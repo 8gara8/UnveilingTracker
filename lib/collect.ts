@@ -192,6 +192,19 @@ export function storedIndex(findings: readonly StoredFindingLike[]): StoredIndex
   return { doi, arxiv, trial };
 }
 
+/**
+ * The stored findings as they stood on `date` (§5.9, row 354): a finding first briefed on `date` or later is not there, a history entry is there once one of its sources was added before `date`,
+ * and a source added on `date` or later is not one of its sources, so a rerun or a dry run for a past date does not label a candidate with a finding or an identifier learned afterwards.
+ * An artefact carries no date, so a finding that is there keeps all of its artefacts.
+ */
+export function storedAsOf<F extends { first_brief?: string | null; sources: readonly { added: string }[] }>(findings: readonly F[], date: string): (F & { sources: F["sources"] })[] {
+  return findings.flatMap((f) => {
+    const sources = f.sources.filter((src) => src.added < date);
+    const there = f.first_brief === undefined || f.first_brief === null ? sources.length > 0 : f.first_brief < date;
+    return there ? [{ ...f, sources }] : [];
+  });
+}
+
 /** The finding a candidate matches by DOI, else arXiv id, else a trial number, or null (§4.14 `stored_finding`). */
 export function storedFindingOf(c: { doi: string | null; arxiv: string | null; trial: readonly string[] }, index: StoredIndex): string | null {
   if (c.doi !== null && index.doi.has(c.doi)) return index.doi.get(c.doi)!;

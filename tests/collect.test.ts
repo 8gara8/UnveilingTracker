@@ -11,7 +11,7 @@ import YAML from "yaml";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   CandidateLogFile, DEGRADED_SHARE, JOURNAL_MAX, TITLE_MAX, TYPE_MAX, ABSTRACT_MAX, arxivAnnouncementOf, arxivCategoryField, arxivCategoryFields, buildPack, emptyPack, emptyPackMd,
-  foldJournal, inRange, isDegraded, journalOf, keptByFeed, mapDrafts, mapFields, needsTopic, packDate, packEvidence, packFeeds, packWindow, safeLink, storedFindingOf, storedIndex,
+  foldJournal, inRange, isDegraded, journalOf, keptByFeed, mapDrafts, mapFields, needsTopic, packDate, packEvidence, packFeeds, packWindow, safeLink, storedAsOf, storedFindingOf, storedIndex,
   summaryLines, toDrafts, trialNumbers, type CollectItem, type DraftWork, type IndexRow,
 } from "@/lib/collect";
 import { normalizeUrl } from "@/lib/urls";
@@ -309,6 +309,22 @@ describe("the field mapping", () => {
     const early = { id: "chem-2026-0003", sources: src, artefacts: none };
     expect(storedIndex([late, early]).doi.get("10.1000/ut-sample-0007")).toBe("chem-2026-0003");
     expect(storedIndex([early, late]).doi.get("10.1000/ut-sample-0007")).toBe("chem-2026-0003");
+  });
+
+  it("storedAsOf(): a finding first briefed on the date or later is not there, a source added on the date or later is not its source, and a history entry is there once one of its sources was added", () => {
+    const none = { doi: [], arxiv: [], trial: [] };
+    const src = (doi: string, added: string) => ({ url: `https://doi.org/${doi}`, doi, added });
+    const old = { id: "chem-2026-0001", first_brief: "2026-10-01", sources: [src("10.1000/ut-sample-0001", "2026-10-01"), src("10.1000/ut-sample-0002", "2026-10-25")], artefacts: none };
+    const same = { id: "chem-2026-0002", first_brief: "2026-10-22", sources: [src("10.1000/ut-sample-0003", "2026-10-22")], artefacts: none };
+    const later = { id: "chem-2026-0003", first_brief: "2026-10-30", sources: [src("10.1000/ut-sample-0004", "2026-10-30")], artefacts: none };
+    const ledger = { id: "chem-2015-0001", first_brief: null, sources: [src("10.1000/ut-sample-0005", "2026-12-03")], artefacts: none };
+    const out = storedAsOf([old, same, later, ledger], "2026-10-22");
+    expect(out.map((f) => [f.id, f.sources.map((x) => x.doi)])).toEqual([["chem-2026-0001", ["10.1000/ut-sample-0001"]]]);
+    expect(storedAsOf([ledger], "2026-12-04").map((f) => f.id)).toEqual(["chem-2015-0001"]);
+    const index = storedIndex(out);
+    expect(index.doi.has("10.1000/ut-sample-0002")).toBe(false);
+    expect(index.doi.has("10.1000/ut-sample-0004")).toBe(false);
+    expect(index.doi.get("10.1000/ut-sample-0001")).toBe("chem-2026-0001");
   });
 
   it("splits off the drafts no mapping gave a field, keeps a reaction with none, and sets the stored finding", () => {
@@ -863,6 +879,18 @@ describe("collect and what the site already holds", () => {
     });
     expect(stored.pack.candidates.map((c) => [c.doi, c.stored_finding])).toEqual([[doi, "math-2026-0007"]]);
     expect(stored.md).toContain("returns to math-2026-0007");
+  });
+
+  it("does not label a candidate with a finding first briefed after the run's date (a rerun for a past date)", async () => {
+    const doi = "10.1038/ut-sample-0102";
+    process.env.UT_FIXTURE_FEEDS = writeFixtureDir({ [nature.url]: { body: body(doi), content_type: "application/rss+xml" } });
+    const finding = (first_brief: string) => ({
+      id: "math-2026-0008", first_brief, sources: [{ url: `https://doi.org/${doi}`, doi, added: first_brief }], artefacts: { doi: [], arxiv: [], trial: [] },
+    });
+    const known = await collectOn(world({ feeds: ["journal-nature"] }), FIXTURE_DATE, { openalex: topicClient, content: { briefs: [], findings: [finding("2026-01-01")] } });
+    expect(known.pack.candidates.map((c) => c.stored_finding)).toEqual(["math-2026-0008"]);
+    const future = await collectOn(world({ feeds: ["journal-nature"] }), FIXTURE_DATE, { openalex: topicClient, content: { briefs: [], findings: [finding("2026-12-30")] } });
+    expect(future.pack.candidates.map((c) => c.stored_finding)).toEqual([null]);
   });
 
   it("reads the content folder the site loads when none is passed: UT_CONTENT_DIR, here the empty one", async () => {

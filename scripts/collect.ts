@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  CandidateLogFile, arxivAnnouncementOf, buildPack, emptyPackMd, isDegraded, keptByFeed, mapDrafts, needsTopic, packFeeds, packWindow, storedIndex,
+  CandidateLogFile, arxivAnnouncementOf, buildPack, emptyPackMd, isDegraded, keptByFeed, mapDrafts, needsTopic, packFeeds, packWindow, storedAsOf, storedIndex,
   summaryLines, toDrafts, type DraftWork, type FeedStats, type IndexRow, type StoredFindingLike,
 } from "../lib/collect";
 import { CONFIG_DIR, loadConfig, type LoadedConfig } from "../lib/config";
@@ -106,7 +106,7 @@ export function fixtureGuard(env: NodeJS.ProcessEnv = process.env, fixtureOk = f
 /** What collect reads of the stored content (`Content` of lib/content.ts satisfies it): the briefs and findings that §5.9 step 1 and `stored_finding` need. */
 export interface StoredContent {
   briefs: UsedContent["briefs"];
-  findings: readonly { id: string; sources: readonly { url: string; doi: string | null; added: string }[]; artefacts: StoredFindingLike["artefacts"] }[];
+  findings: readonly { id: string; first_brief?: string | null; sources: readonly { url: string; doi: string | null; added: string }[]; artefacts: StoredFindingLike["artefacts"] }[];
 }
 
 /** A read that did not happen: a reader that threw (a bug, never a feed's fault) or a feed not started before the deadline. */
@@ -210,7 +210,7 @@ export async function collect(o: CollectOptions): Promise<CollectResult> {
   fs.mkdirSync(paths.feedsDir, { recursive: true });
 
   const stored = o.deps?.content ?? storedContent(root, config, log);
-  const storedKeys = storedIndex(stored.findings);
+  const storedKeys = storedIndex(storedAsOf(stored.findings, D));
   const used = usedSources(stored, D);
 
   const ctx = contextFor(root, paths, { fetch: o.deps?.fetch ?? fetchFeed, now, deadline: o.deadline, log, budgetMs: BUDGET_MS });
