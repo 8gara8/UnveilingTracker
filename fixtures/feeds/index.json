@@ -125,5 +125,15 @@
   "https://www.sciencemediacentre.org/": { "file": "pages/feed-smc-reactions.html", "content_type": "text/html; charset=utf-8" },
   "https://www.sciencemediacentre.org/feed/": { "file": "rss/smc-reactions.xml", "content_type": "application/rss+xml; charset=UTF-8" },
   "https://www.thelancet.com/rssfeed/lancet_current.xml": { "file": "rss/journal-lancet.xml", "content_type": "application/rss+xml; charset=UTF-8" },
-  "https://www.thelancet.com/rssfeed/lancet_online.xml": { "file": "rss/journal-lancet.xml", "content_type": "application/rss+xml; charset=UTF-8" }
+  "https://www.thelancet.com/rssfeed/lancet_online.xml": { "file": "rss/journal-lancet.xml", "content_type": "application/rss+xml; charset=UTF-8" },
+  "https://api.crossref.org/works/10.1126%2Fut-sample-ab-0001": { "file": "api/crossref-work-abstract.json", "content_type": "application/json; charset=UTF-8" },
+  "https://api.crossref.org/works/10.1126%2Fut-sample-ab-0002": { "status": 404 },
+  "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI%3A%2210.1126%2Fut-sample-ab-0002%22&resultType=core&format=json": { "file": "api/europepmc-result.json", "content_type": "application/json;charset=UTF-8" },
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=99000001": { "file": "api/pubmed-summary.json", "content_type": "application/json" },
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&retmode=xml&id=99000001": { "file": "api/pubmed-fetch.xml", "content_type": "text/xml; charset=UTF-8" },
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&retmode=xml&id=9900011": { "file": "api/pmc-efetch-head.xml", "content_type": "text/xml; charset=UTF-8" },
+  "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&retmode=xml&id=9900013": { "file": "api/pmc-efetch-news-head.xml", "content_type": "text/xml; charset=UTF-8" },
+  "https://www.science.org/doi/10.1126/ut-sample-ab-0001": { "status": 403 },
+  "https://www.science.org/doi/10.1126/ut-sample-ab-0002": { "status": 403 },
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC9900011/": { "file": "pages/ledger-paper.html", "content_type": "text/html; charset=utf-8" }
 }

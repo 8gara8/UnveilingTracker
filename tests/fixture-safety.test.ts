@@ -430,7 +430,9 @@ const RAW_TAG = /<\/?[A-Za-z][A-Za-z0-9:-]*(?:\s[^<>]*)?\/?>|<!--|<\?[A-Za-z]|<!
 const MARKUP_FILES = new Set(["fixtures/injection/page.html", "fixtures/injection/item.xml"]);
 /** The Ledger's saved pages (fixtures/feeds/pages/*.html) and the feed captures (fixtures/feeds/**\/*.xml): the formats a reader parses, with invented prose. Only the tag check skips them. */
 const FEED_MARKUP = /^fixtures\/feeds\/(?:pages\/[^/]+\.html|(?:[^/]+\/)*[^/]+\.xml)$/;
-const isMarkupFile = (file: string): boolean => MARKUP_FILES.has(file) || FEED_MARKUP.test(file);
+/** API answers whose JSON strings carry the markup the real service sends (Crossref's JATS abstract, Europe PMC's headings): data the abstract reader strips, never an instruction. */
+const MARKUP_STRING_JSON: ReadonlySet<string> = new Set(["fixtures/feeds/api/crossref-work-abstract.json", "fixtures/feeds/api/europepmc-result.json"]);
+const isMarkupFile = (file: string): boolean => MARKUP_FILES.has(file) || FEED_MARKUP.test(file) || MARKUP_STRING_JSON.has(file);
 const WRAPPER_TAG = /<\/?untrusted(?:\s+source="[a-z0-9-]+")?>/g;
 function tagProblems(texts: readonly FixtureText[]): string[] {
   return texts.filter((t) => !isMarkupFile(t.file)).flatMap((t) => {
@@ -615,6 +617,7 @@ describe("fixture safety: content", () => {
     expect(feedMarkup.length).toBeGreaterThan(0);
     for (const t of feedMarkup) expect(t.text, t.file).toMatch(RAW_TAG);
     expect(TEXTS.filter((t) => t.folder === "feeds" && !FEED_MARKUP.test(t.file)).every((t) => t.file.endsWith(".json"))).toBe(true);
+    for (const f of MARKUP_STRING_JSON) expect(TEXTS.find((t) => t.file === f)?.text, f).toMatch(RAW_TAG);
   });
 });
 

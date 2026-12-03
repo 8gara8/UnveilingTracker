@@ -188,6 +188,8 @@ const RATE_RULES: readonly RateRule[] = [
   },
   // NCBI without a key: at most 3 requests a second (starts 334 ms apart keep any second to 3).
   { queue: "eutils", hosts: ["eutils.ncbi.nlm.nih.gov"], serial: false, spacing: () => ({ key: "all", ms: 334 }) },
+  // Europe PMC's REST API (the abstract fallback, §4.11): 3 requests a second keeps well inside its fair-use limit.
+  { queue: "europepmc", hosts: ["www.ebi.ac.uk"], serial: false, spacing: () => ({ key: "all", ms: 334 }) },
   // OpenAlex (§5.1): one request a second.
   { queue: "openalex", hosts: ["api.openalex.org"], serial: false, spacing: () => ({ key: "all", ms: 1_000 }) },
 ];
@@ -197,7 +199,7 @@ function ruleOf(url: URL): RateRule | null {
   return RATE_RULES.find((r) => r.hosts.includes(host)) ?? null;
 }
 
-/** The queue a request to `url` joins ("arxiv", "crossref", "eutils" or "openalex"), or null for a host with no queue. */
+/** The queue a request to `url` joins ("arxiv", "crossref", "eutils", "europepmc" or "openalex"), or null for a host with no queue. */
 export function rateQueueOf(url: string): string | null {
   try {
     return ruleOf(new URL(url))?.queue ?? null;

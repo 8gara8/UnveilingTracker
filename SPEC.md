@@ -2206,7 +2206,24 @@ loader and are no rows of §4.12's table:
     `article-type` attribute of the root `<article>` (`research-article`, `review-article`, `editorial`,
     `news`, `article-commentary`); that answer carries the whole text, about 100 KB for an article, so its
     body is capped and only that attribute is kept. These types enter the evidence like a snapshot's
-    `article_types`. `refused_pubtypes` holds as written: "News", "Editorial" and "Comment" are PubMed's own
+    `article_types`. **The abstract fallback (JL, 2026-12-03; §0.4 row 361).** A paper's own abstract
+    counts as its fetched text when its page cannot be read. When a cited URL's GET is refused (status
+    401, 403, 429 or 451) or answers 2xx with something that is not HTML (a PDF), and the URL carries a
+    DOI (a `doi.org` address, a `/doi/` path, or `nature.com/articles/<id>`, which is `10.1038/<id>`), the
+    step asks Crossref's `works/<doi>` and then Europe PMC's search (`DOI:"<doi>"`, `resultType=core`) and
+    keeps the first abstract of 40 characters or more whose record names the same DOI. The snapshot is the
+    record's title, a new line and the abstract with its markup removed; its `via` is `crossref` or
+    `europepmc`; its `final_url` is the GET's landing, so `resolved` and the doi.org type check work as
+    before; its `article_types` are Europe PMC's `pubTypeList` (none from Crossref). A 5xx or a network
+    error is no refusal and stays a failure, a blocked host is never read or fallen back on, and a page
+    that was read is never replaced. A PubMed URL is never requested as a page: its snapshot is the title
+    and abstract from E-utilities (`esummary` for the title and `pubtype`, `efetch` for the abstract), `via`
+    `pubmed`, and no record means failure. The link a finding cites still goes to the paper, not to the
+    abstract's service. The addresses are code constants in `scripts/lib/abstracts.ts` (as OpenAlex's is),
+    each service is read within its rate rule (§4.13) and under the run's user agent, and an abstract is
+    data like any fetched page: it is cleaned by `htmlText()` and never obeyed. Kobol's K1 and K2f reads
+    give the real answer shapes. `snapshotUrls()` takes `abstracts: false` for a caller that wants the
+    page alone. `refused_pubtypes` holds as written: "News", "Editorial" and "Comment" are PubMed's own
     strings, and a commentary record carries both "Journal Article" and "Comment" and is refused because
     one of its types is listed. `buildEvidence()` adds
     `types` (for each normalised URL, the pack's types followed by its snapshot's `article_types`) and
@@ -2648,7 +2665,7 @@ test proves each list exact.
 | `XREF` | H (published) | A brief's finding ids exist; each finding's `briefs` lists the briefs that show it (in its story, items or deep dive; a brief that only names it, in its Lead, rung changes, review, correction or report lines, may be listed and need not be) and only editions that name it (§4.6); terms, `related` ids and a glossary term's `first_finding` exist; corrections and reports name existing records, with sequential ids; the path of each `removed` correction holds `REMOVED_TEXT` ("Removed text"); the archive index lists exactly the stored briefs. `validatePublished()` is given one brief and no folder, so it skips what needs the others (another edition's `briefs`, the archive index, the file list, and which terms are hidden for their own name, §8.9: LANG_PARITY then excepts none). A run over a whole content folder (`validateAll()`) also checks that each stored brief has the files it points at, each a regular file: its metrics file (`pace.metrics_file`, unless its Pace `status` is `missing`, §5.4) and its day's `status/D.json`, a data-only edition's included (its inputs manifest is not asked for), else one error at `briefs/D.json: pace.metrics_file` or `briefs/D.json: (status)` naming the file to restore; a file that is there but does not parse is the SCHEMA issue of its own file and is not reported again. Not checked: that a term's `first_date`, a correction's `date` or a report's `resolved_on` is a stored edition's date, that a correction's `report_id` and its report's `correction_id` name each other, and the archive index's `finding_count` and `corrected`. A `publishing` date with no `briefs/D.json` in the folder is one error at `(publishing)`, since no record would then be judged as being published |
 | `LANG_PARITY` | H (published) | A brief with `languages.zh` true has a non-null `zh` on each `L10n` of its own, the `after` of each correction it lists, the title of each finding it names (§4.6), the explainer, figure alt and glossary terms of each finding it first published (except a term hidden for its own name, §8.9), and each rung note recorded on its date in a finding it names. All are fixed once published, so a later English-only edition never fails an older brief; a null `zh` anywhere else, such as a correction's `before` copied from English-only text (§4.1), shows in English (§6) |
 | `FILE_LAYOUT` | H (published) | Cyber's `FILE_UNEXPECTED`: only the paths of §3 under `content/`. The walk ignores `.DS_Store` anywhere and a regular file named `README.md` in the folder's root, the placeholder that keeps an empty content folder in git; any other path is a stray at `<path>: (file)`, a `README.md` in a subfolder, a `README.txt`, a `.gitkeep` and a link or folder named `README.md` among them |
-| `SEED_SOURCES` | H (seed) | With `--verify` (on Kobol): every source URL of a seed file has a page snapshot, one already in `cache/snapshots/` or one taken now from a 2xx answer with HTML, as Cyber's `snapshotUrls()` takes them (a PDF fails: cite its landing page); `ledger-seed.ts` (§8.13) runs it in place of `SOURCE_SEEN`, and `QUOTE_VERBATIM` matches each quote in the snapshots' text; its passing and failing cases are §8.13's tests (P2). **Settled in P2** (K1b, §4.11; §0.4 row 359): 21 of the 31 seed publishers refuse that GET from Kobol (a challenge page, an error answer or a page without the article); a seed whose source is refused cites the same record on a page that answers, such as its PubMed or PMC record where that passes `PRIMARY_ONLY` and holds the quotes, and P2's PR names any seed that still has none, which stays out of `seed/ledger/` until one answers |
+| `SEED_SOURCES` | H (seed) | With `--verify` (on Kobol): every source URL of a seed file has a page snapshot, one already in `cache/snapshots/` or one taken now from a 2xx answer with HTML, as Cyber's `snapshotUrls()` takes them (a PDF or a refused page of a paper with a DOI gets the paper's own abstract, §4.11, row 361); `ledger-seed.ts` (§8.13) runs it in place of `SOURCE_SEEN`, and `QUOTE_VERBATIM` matches each quote in the snapshots' text; its passing and failing cases are §8.13's tests (P2). **Settled in P2** (K1b, §4.11; §0.4 row 359): 21 of the 31 seed publishers refuse that GET from Kobol (a challenge page, an error answer or a page without the article); a seed whose source is refused cites the same record on a page that answers, such as its PubMed or PMC record where that passes `PRIMARY_ONLY` and holds the quotes, and P2's PR names any seed that still has none, which stays out of `seed/ledger/` until one answers |
 
 **Word budgets** (`countWords()`, model prose only; the Chinese caps are these × `zh_factor`, rounded up):
 
@@ -3103,7 +3120,7 @@ API and listing feeds (`export.arxiv.org`, `rss.arxiv.org`): one request at a ti
 least 3 seconds after the previous one ended (arXiv's API terms). Crossref's API (`api.crossref.org`):
 one request at a time, a query or filter (`works?…`) at most one a second and a single record
 (`works/<doi>`) at most 5 a second (its public pool, which a client without `mailto` is in). E-utilities
-(`eutils.ncbi.nlm.nih.gov`): at most 3 requests a second (NCBI's limit without a key). OpenAlex
+(`eutils.ncbi.nlm.nih.gov`): at most 3 requests a second (NCBI's limit without a key). Europe PMC (`www.ebi.ac.uk`, the abstract fallback of §4.11): at most 3 a second, on its own queue. OpenAlex
 (`api.openalex.org`): one a second (§5.1). Collect and `sources:check` read the `arxiv-<cat>` feeds one
 after another in one `pool()` slot, and the watch asks arXiv for up to 100 ids a request (`id_list`,
 with `max_results` set to their number, since it defaults to 10). In fixture runs (`UT_FIXTURE_FEEDS`)

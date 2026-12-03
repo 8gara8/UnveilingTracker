@@ -658,9 +658,20 @@ Credit (zh): 語言數量取自 Wycliffe Global Alliance 的「全球聖經取�
 ### NCBI E-utilities, for article types (not a feed)
 
 - **What:** the snapshot step types a cited PubMed address by its PMID through `esummary` (`db=pubmed`, the `pubtype` list) and a cited PubMed Central address by its number through `efetch`
-  (`db=pmc`, the `article-type` attribute of the root `<article>`), one identifier at a time (SPEC §4.14).
+  (`db=pmc`, the `article-type` attribute of the root `<article>`), one identifier at a time (SPEC §4.14). For an abstract, a cited PubMed address is read through `esummary` (title) and `efetch` (abstract) and never as a page (SPEC §4.11).
 - **Limits:** at most 3 requests a second without a key, the same as the `pubmed` feed, and the body is capped because an `efetch` answer holds the whole text (about 100 KB an article).
 - **Terms:** nothing from these answers is printed except the type, which refuses or admits a citation. The credit is the `pubmed` feed's above, so this section has no credit line of its own.
+
+### Crossref and Europe PMC, for a paper's own abstract (not feeds)
+
+- **What:** when a cited paper's page cannot be read (the publisher refuses the plain GET, or the address is a PDF), the snapshot step reads the paper's abstract instead, by its DOI: Crossref's `works/<doi>` record,
+  then Europe PMC's search (`https://www.ebi.ac.uk/europepmc/webservices/rest/search`, `DOI:"<doi>"`, `resultType=core`). For a PubMed address it reads the record's abstract through E-utilities, never the page
+  (SPEC §4.11, §0.4 row 361). The finding's link still goes to the paper itself.
+- **Limits:** Crossref one record at most 5 a second and one at a time, as for the `crossref-journals` feed. Europe PMC at most 3 requests a second. The bodies are capped at 2 MB.
+- **Terms:** an abstract is the publisher's text and is not copied wholesale: the abstract is read to check a quote or a number, and a finding prints only the short quotation its writer makes, with the link to the paper. Crossref's credit is the `crossref-journals` feed's above.
+
+Credit: Abstracts and article types from Europe PMC (europepmc.org).
+Credit (zh): 摘要與文章類型取自 Europe PMC（europepmc.org）。
 
 ### doi.org (not a feed)
 
