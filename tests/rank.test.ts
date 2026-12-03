@@ -97,7 +97,7 @@ describe("what the last 30 days used (step 1)", () => {
       { date: "2026-10-22", story: null, items: [], sources: [src("https://arxiv.org/abs/2610.99004")] },
     ],
     findings: [
-      { id: "math-2026-0001", sources: [{ ...src("https://www.lila.ai/news/ut-sample-launch"), added: "2026-01-02" }] },
+      { id: "math-2026-0001", sources: [{ ...src("https://www.lila.ai/news/ut-sample-launch"), added: "2026-01-02" }, { ...src("https://arxiv.org/abs/2610.99010"), added: "2026-10-25" }] },
       { id: "math-2026-0002", sources: [{ ...src("https://doi.org/10.1038/ut-sample-0002", "10.1038/ut-sample-0002"), added: "2026-01-03" }] },
       { id: "math-2026-0003", sources: [{ ...src("https://arxiv.org/abs/2610.99005"), added: "2026-10-10" }, { ...src("https://arxiv.org/abs/2610.99006"), added: "2026-09-01" }] },
       { id: "math-2026-0004", sources: [{ ...src("https://arxiv.org/abs/2610.99007"), added: "2026-10-22" }] },
@@ -123,6 +123,12 @@ describe("what the last 30 days used (step 1)", () => {
     expect(u.dois.has("10.1038/ut-sample-0002")).toBe(true);
     expect(u.arxiv.has("2610.99005")).toBe(true);
     expect(u.arxiv.has("2610.99006")).toBe(false);
+  });
+
+  it("does not count a source of a shown finding that was added on the date or later, so a rerun for a past date does not see what it learned afterwards", () => {
+    expect(u.arxiv.has("2610.99010")).toBe(false);
+    expect(usedSources(content, "2026-10-26").arxiv.has("2610.99010")).toBe(true);
+    expect(usedSources(content, "2026-10-25").arxiv.has("2610.99010")).toBe(false);
   });
 
   it("counts a finding source added on the first day of the window (30 days back) and not one added the day before", () => {
@@ -441,6 +447,24 @@ describe("a scientist's reaction (§5.9, §4.14)", () => {
     expect(run({ title: `Expert reaction to ${phrase} work` })).toBe(TITLE_TERM_BONUS);
     expect(run({ abstract: `About ${p.doi}, using ${phrase}.` })).toBe(ABSTRACT_TERM_BONUS);
     expect(run({ title: `Expert reaction to ${phrase} work`, abstract: `About ${p.doi}, using ${phrase}.` })).toBe(TITLE_TERM_BONUS + ABSTRACT_TERM_BONUS);
+  });
+
+  it("gives the +2 only for a reaction that stays in the pack: a reaction the cap cuts takes its bonus with it, and the paper it lifted gives its place back", () => {
+    const a = paper(1);
+    const b = paper(2);
+    const c = draft({ title: "Invented covered preprint c1 c2 c3 c4" });
+    const d = paper(3, { journal_leading: false });
+    const r = reaction({ title: "Expert reaction to a preprint", abstract: `About arXiv:${c.arxiv}.` });
+    // With the bonus C (2 + 2) beats D (3) for the third place and R (0) is cut; without R's bonus D beats C, so the pack is A, B and D.
+    const out = rank([a, b, c, d, r], { limits: { candidates_max: 3, deep_read_max: 3 } });
+    expect(out.kept.map((x) => x.url).sort()).toEqual([a.url, b.url, d.url].sort());
+    expect(out.cut.map((x) => [x.url, x.reason]).sort()).toEqual([[c.url, "below_cap"], [r.url, "below_cap"]].sort());
+    expect(out.kept.find((x) => x.url === d.url)!.score).toBe(3);
+    expect(out.ranked).toBe(5);
+    // With room for all five, the reaction stays, so C keeps its +2.
+    const all = rank([a, b, c, d, r]);
+    expect(all.kept.find((x) => x.url === c.url)!.score).toBe(baseScore(c.url, false, config) + REACTION_BONUS);
+    expect(all.kept.some((x) => x.source_id === "smc-reactions")).toBe(true);
   });
 
   it("drops a reaction that covers nothing, as reaction_alone", () => {

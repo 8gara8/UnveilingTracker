@@ -116,7 +116,8 @@ export interface UsedContent {
 /**
  * The sources used in the 30 days before `date` (§5.9 step 1): the sources of each brief dated in [date − 30, date − 1] (its Also
  * noted lines cite them), the sources of each finding such a brief shows as its story or an item, and every finding source added in
- * those days. A brief of `date` or later does not count, so a rerun or a dry run for a past date sees what that morning saw.
+ * those days. A brief of `date` or later does not count, and neither does a finding source added on `date` or later (a shown finding's too), so a rerun or a dry
+ * run for a past date sees what that morning saw.
  */
 export function usedSources(content: UsedContent, date: string, days: number = USED_DAYS): UsedSources {
   const from = addDays(date, -days);
@@ -139,7 +140,8 @@ export function usedSources(content: UsedContent, date: string, days: number = U
   }
   for (const f of content.findings) {
     const shown = briefed.has(f.id);
-    for (const s of f.sources) if (shown || (s.added >= from && s.added < date)) add(s);
+    // A source learned on `date` or later is one that morning could not have seen, a shown finding's included.
+    for (const s of f.sources) if (s.added < date && (shown || s.added >= from)) add(s);
   }
   return used;
 }
@@ -348,15 +350,23 @@ interface Scored {
   draft: RankDraft;
   score: number;
   copies: MergedEntry[];
+  /** The index of its group, or null for a reaction. */
+  group: number | null;
+  /** The reaction it is, or null for a group's survivor. */
+  reaction: Covering | null;
+}
+
+/** A reaction that covers at least one candidate group, with the groups it covers. */
+interface Covering {
+  draft: RankDraft;
+  groups: number[];
 }
 
 /** Steps 1 to 4 of §5.9. */
 export function rankCandidates(input: RankInput): RankResult {
   const { groups, reactions, dropped } = dropAndMerge(input);
   const phrases = input.aiPhrases;
-  const scored: Scored[] = [];
-  const covered = new Set<number>();
-  const covering: RankDraft[] = [];
+  let active: Covering[] = [];
 
   for (const r of reactions) {
     const coveredGroups = groups.flatMap((g, i) => (reactionCovers(r, g) ? [i] : []));
@@ -364,46 +374,85 @@ export function rankCandidates(input: RankInput): RankResult {
       dropped.push({ source_id: r.source_id, url: r.url, title: r.title, reason: "reaction_alone" });
       continue;
     }
-    for (const i of coveredGroups) covered.add(i);
     const fields = coveredGroups.reduce<FieldId[]>((all, i) => union(all, groups[i]!.survivor.fields), []);
-    covering.push({ ...r, fields });
+    active.push({ draft: { ...r, fields }, groups: coveredGroups });
   }
+  const considered = groups.length + active.length;
 
-  groups.forEach((g, i) => {
-    const d = g.survivor;
-    const score = g.base
-      + (wordsIn(d.title, phrases).length > 0 ? TITLE_TERM_BONUS : 0)
-      + (wordsIn(d.abstract, phrases).length > 0 ? ABSTRACT_TERM_BONUS : 0)
-      + (covered.has(i) ? REACTION_BONUS : 0);
-    scored.push({ draft: d, score, copies: g.copies });
-  });
-  for (const r of covering) {
-    const score = (wordsIn(r.title, phrases).length > 0 ? TITLE_TERM_BONUS : 0) + (wordsIn(r.abstract, phrases).length > 0 ? ABSTRACT_TERM_BONUS : 0);
-    scored.push({ draft: r, score, copies: [] });
-  }
-  scored.sort((a, b) => b.score - a.score || byNewest(a.draft, b.draft));
-
-  const cut: CutRecord[] = [];
-  const log: RankLogLine[] = [];
-  const keptScored: Scored[] = [];
-  const perField = new Map<FieldId, number>();
-  const fullFields = new Set<FieldId>();
-  let capReached = false;
-  for (const s of scored) {
-    const full = s.draft.fields.find((f) => (perField.get(f) ?? 0) >= FIELD_MAX);
-    if (keptScored.length >= input.limits.candidates_max) {
-      capReached = true;
-      cut.push({ source_id: s.draft.source_id, url: s.draft.url, title: s.draft.title, score: s.score, reason: "below_cap", field: null });
-    } else if (full !== undefined) {
-      fullFields.add(full);
-      cut.push({ source_id: s.draft.source_id, url: s.draft.url, title: s.draft.title, score: s.score, reason: "field_full", field: full });
-    } else {
-      keptScored.push(s);
-      for (const f of s.draft.fields) perField.set(f, (perField.get(f) ?? 0) + 1);
+  /**
+   * Scores the groups and the reactions in `reactions`, then keeps the top by the cap and the field caps. A group is scored with the +2 of the
+   * reactions in `reactions` that cover it, so the bonus is only ever given by a reaction the caller still holds.
+   */
+  const rankOnce = (reactionsHeld: readonly Covering[]) => {
+    const covered = new Set<number>();
+    for (const c of reactionsHeld) for (const i of c.groups) covered.add(i);
+    const scored: Scored[] = [];
+    groups.forEach((g, i) => {
+      const d = g.survivor;
+      const score = g.base
+        + (wordsIn(d.title, phrases).length > 0 ? TITLE_TERM_BONUS : 0)
+        + (wordsIn(d.abstract, phrases).length > 0 ? ABSTRACT_TERM_BONUS : 0)
+        + (covered.has(i) ? REACTION_BONUS : 0);
+      scored.push({ draft: d, score, copies: g.copies, group: i, reaction: null });
+    });
+    for (const c of reactionsHeld) {
+      const r = c.draft;
+      const score = (wordsIn(r.title, phrases).length > 0 ? TITLE_TERM_BONUS : 0) + (wordsIn(r.abstract, phrases).length > 0 ? ABSTRACT_TERM_BONUS : 0);
+      scored.push({ draft: r, score, copies: [], group: null, reaction: c });
     }
+    scored.sort((a, b) => b.score - a.score || byNewest(a.draft, b.draft));
+
+    const cut: CutRecord[] = [];
+    const log: RankLogLine[] = [];
+    const keptScored: Scored[] = [];
+    const perField = new Map<FieldId, number>();
+    const fullFields = new Set<FieldId>();
+    let capReached = false;
+    for (const s of scored) {
+      const full = s.draft.fields.find((f) => (perField.get(f) ?? 0) >= FIELD_MAX);
+      if (keptScored.length >= input.limits.candidates_max) {
+        capReached = true;
+        cut.push({ source_id: s.draft.source_id, url: s.draft.url, title: s.draft.title, score: s.score, reason: "below_cap", field: null });
+      } else if (full !== undefined) {
+        fullFields.add(full);
+        cut.push({ source_id: s.draft.source_id, url: s.draft.url, title: s.draft.title, score: s.score, reason: "field_full", field: full });
+      } else {
+        keptScored.push(s);
+        for (const f of s.draft.fields) perField.set(f, (perField.get(f) ?? 0) + 1);
+      }
+    }
+    if (capReached) log.push({ code: "CAP_REACHED", detail: `${keptScored.length} candidates kept; the rest were cut below the cap of ${input.limits.candidates_max}.` });
+    for (const f of [...fullFields].sort(byCodeUnit)) log.push({ code: "FIELD_FULL", detail: `${f} held its ${FIELD_MAX} candidates; the lower ones that also carry it were cut.` });
+    return { scored, cut, log, keptScored };
+  };
+
+  // A reaction is a candidate only while it covers a candidate that is in the pack, and a candidate takes its +2 only from a reaction that is in the pack. Both depend on
+  // the cap, so the pass runs again without each reaction the last one cut or left covering nothing kept, until none is left to remove. The set only shrinks, so it ends.
+  const removed: { cut: CutRecord | null; dropped: DroppedEntry | null }[] = [];
+  let pass = rankOnce(active);
+  for (;;) {
+    const keptGroups = new Set(pass.keptScored.flatMap((s) => (s.group === null ? [] : [s.group])));
+    const keptReactions = new Set(pass.keptScored.flatMap((s) => (s.reaction === null ? [] : [s.reaction])));
+    const stay = active.filter((c) => keptReactions.has(c) && c.groups.some((i) => keptGroups.has(i)));
+    if (stay.length === active.length) break;
+    const cutByUrl = new Map(pass.cut.map((c) => [c.url + "\0" + c.source_id, c]));
+    for (const c of active) {
+      if (stay.includes(c)) continue;
+      const d = c.draft;
+      const cutRecord = cutByUrl.get(d.url + "\0" + d.source_id) ?? null;
+      removed.push({
+        cut: cutRecord,
+        dropped: cutRecord === null ? { source_id: d.source_id, url: d.url, title: d.title, reason: "reaction_alone" } : null,
+      });
+    }
+    active = stay;
+    pass = rankOnce(active);
   }
-  if (capReached) log.push({ code: "CAP_REACHED", detail: `${keptScored.length} candidates kept; the rest were cut below the cap of ${input.limits.candidates_max}.` });
-  for (const f of [...fullFields].sort(byCodeUnit)) log.push({ code: "FIELD_FULL", detail: `${f} held its ${FIELD_MAX} candidates; the lower ones that also carry it were cut.` });
+  const { scored, cut, log, keptScored } = pass;
+  for (const x of removed) {
+    if (x.cut !== null) cut.push(x.cut);
+    if (x.dropped !== null) dropped.push(x.dropped);
+  }
 
   const deepPerField = new Map<FieldId, number>();
   let deep = 0;
@@ -426,7 +475,7 @@ export function rankCandidates(input: RankInput): RankResult {
   const merged = scored.flatMap((s) => s.copies).map((m) => ({ ...m, into: idOfUrl.get(m.into_url) ?? null }));
   merged.sort((a, b) => byCodeUnit(a.into_url, b.into_url) || byCodeUnit(a.url, b.url) || byCodeUnit(a.source_id, b.source_id));
   dropped.sort((a, b) => byCodeUnit(a.url, b.url) || byCodeUnit(a.source_id, b.source_id));
-  return { kept, ranked: scored.length, dropped, merged, cut, log };
+  return { kept, ranked: considered, dropped, merged, cut, log };
 }
 
 /** Finding ids in `compareFindingIds()` order, the smallest first: the stored finding a candidate matching several is given. */

@@ -374,7 +374,7 @@ describe("pmcArticleType", () => {
     expect(await pmcArticleType("9900011", env(fakeFetch({ [URL_]: "<pmc-articleset><article dtd-version='1.4'/>" }).fn))).toBeNull();
   });
 
-  it("N3 a 429 is asked once more after a pause (K1e: one 429 left a PMC record without its type); a second 429 is null, and any other error is not retried", async () => {
+  it("N3 a 429 is asked once more after a pause (K1e: one 429 left a PMC record without its type); a second 429 is null, and any other error, a timeout and a network error included, is not asked again here", async () => {
     const calls: string[] = [];
     const seq = [429, 200];
     const fn = (async (url: string) => {
@@ -392,14 +392,21 @@ describe("pmcArticleType", () => {
     seq.splice(0, 2, 503, 200);
     expect(await pmcArticleType("9900011", { ...env(fn), retryMs: 0 })).toBeNull();
     expect(calls).toHaveLength(1);
-    // A timeout is asked once more too (K1e: Europe PMC timed out on a record it had read an hour before).
+    // A timeout is not asked again here: fetchFeed() has already tried it twice (its own retry), so a third and fourth request would double a dead host's cost.
     calls.length = 0;
     const slow = (async (url: string) => {
       calls.push(url);
       return calls.length === 1 ? { ...answer(url, null), ok: false, status: null, error: "timeout" } : answer(url, body);
     }) as typeof fetchFeed;
-    expect(await pmcArticleType("9900011", { ...env(slow), retryMs: 0 })).toBe("review-article");
-    expect(calls).toHaveLength(2);
+    expect(await pmcArticleType("9900011", { ...env(slow), retryMs: 0 })).toBeNull();
+    expect(calls).toHaveLength(1);
+    calls.length = 0;
+    const down = (async (url: string) => {
+      calls.push(url);
+      return { ...answer(url, null), ok: false, status: null, error: "network" };
+    }) as typeof fetchFeed;
+    expect(await pmcArticleType("9900011", { ...env(down), retryMs: 0 })).toBeNull();
+    expect(calls).toHaveLength(1);
   });
 });
 
