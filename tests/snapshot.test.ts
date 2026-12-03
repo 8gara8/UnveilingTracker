@@ -1130,6 +1130,17 @@ describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.1
     expect(f.calls).toEqual([NATURE, NATURE]);
   });
 
+  it("B20b a browser check that arrives just before the deadline is not waited on: no pause, no second ask, and the page is refused", async () => {
+    const f = sequenced(NATURE, [CHALLENGE, PAGE]);
+    const began = Date.now();
+    // The first pause (2 s) would end past the deadline (1 s away).
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [NATURE], deadline: soon(1_000), config, fetch: f.fn, now: NOW });
+    expect(Date.now() - began).toBeLessThan(1_000);
+    expect(r.taken).toEqual([]);
+    // The page itself is asked once (the DOI's abstract is tried after it, as for any refused page).
+    expect(f.calls.filter((u) => u === NATURE)).toEqual([NATURE]);
+  });
+
   it("B21 a browser check that stays, or an empty page, is no snapshot; for a DOI the abstract stands in", async () => {
     const f = sequenced(SCIENCE, [CHALLENGE], { [CROSSREF]: api(crossref) });
     const r = await snapshotUrls({ root: tmpRoot(), urls: [SCIENCE], deadline: soon(), config, fetch: f.fn, now: NOW, challengeRetryMs: 0 });

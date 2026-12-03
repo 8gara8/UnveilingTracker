@@ -5,6 +5,7 @@
 // weeks are the Mondays from 2026-08-17 (the newest firm week) to 2026-10-12.
 // New for this project; Cyber's tests/metrics-script.test.ts is the pattern (a temp repo, a fixed clock, runMetrics in-process).
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -596,6 +597,30 @@ describe("the counters (SPEC §5.7, §8.4)", () => {
     );
   });
 
+  it("starts the counters' request budget when they are read, not when the run began: a long Pace stage does not spend it", async () => {
+    seedState();
+    world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
+    serveCounterSources(world, config, "2026-10-22");
+    const base = Date.now();
+    // The clock runs a minute with every reading, as it does through a long OpenAlex backfill.
+    let readings = 0;
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => base + 60_000 * (readings += 1));
+    const deadlines: number[] = [];
+    try {
+      const real = (await import("@/lib/feeds/http")).fetchFeed;
+      const r = await runMetrics({
+        date: D, root, apiKey: null, counters: true,
+        feedCtx: { fetch: async (url, opts) => { deadlines.push(opts?.deadline ?? Number.NaN); return real(url, opts); } },
+      });
+      expect(r.code, r.lines.join("\n")).toBe(0);
+    } finally {
+      clock.mockRestore();
+    }
+    expect(deadlines.length).toBeGreaterThan(0);
+    // Run from its start (the real clock at `base`), the budget's deadline would be base + 240 s; read late, it is after that.
+    for (const d of deadlines) expect(d).toBeGreaterThan(base + 240_000 + 30_000);
+  });
+
   it("reads the content folder `UT_CONTENT_DIR` names, for the file that already exists as for the rest", async () => {
     seedState();
     fs.mkdirSync(path.join(root, "alt", "metrics"), { recursive: true });
@@ -709,6 +734,24 @@ describe("--recompute (SPEC §8.4: rebuilds D's file from inputs and the cache, 
     expect(read(path.join(out, "metrics", "inputs", `${D}.json`))).toBe(read(path.join(root, "content", "metrics", "inputs", `${D}.json`)));
     expect(read(path.join(out, "state", "pace-weekly.json"))).toBe(read(path.join(root, "content", "state", "pace-weekly.json")));
     expect(r.lines).toContain("C, D and the ledger counter were computed from the findings as they are now.");
+  });
+
+  it("reproduces an edition after the journals, fields or AI terms were versioned up: it reads config/ at the edition's own commit", async () => {
+    seedState();
+    world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
+    expect((await morning()).code).toBe(0);
+    committed();
+    // A later version of the AI terms (the working tree and a later commit); the state of D was built with the earlier one.
+    const terms = path.join(root, "config", "ai-terms.json");
+    const doc = readJson(terms) as { version: number };
+    fs.writeFileSync(terms, `${JSON.stringify({ ...doc, version: doc.version + 1 }, null, 2)}\n`);
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "ai terms version up");
+    world.refuseAll(500);
+    const r = await recompute();
+    expect(r.lines.join("\n")).not.toMatch(/version/i);
+    expect(r.firstLine).toBe("Reproduced.");
+    expect(fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith("ut-config-") && fs.existsSync(path.join(os.tmpdir(), f, "ai-terms.json")) && JSON.parse(read(path.join(os.tmpdir(), f, "ai-terms.json"))).version === doc.version + 1)).toEqual([]);
   });
 
   it("reproduces without git too, from the working tree's state (the files are written by --out content and not committed yet)", async () => {

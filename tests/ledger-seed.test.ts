@@ -625,6 +625,36 @@ describe("a valid Ledger", () => {
     for (const f of FIVE) expect(readText(w, f), f).toBe(before[f]);
   });
 
+  it("V7b a stored finding that a brief has shown is not written over: the seed stops with a SCHEMA error and the file keeps its history", async () => {
+    const w = world();
+    await seed(w);
+    const file = path.join(w.content, "findings", "bio-2019-0001.json");
+    const stored = JSON.parse(fs.readFileSync(file, "utf8"));
+    stored.first_brief = "2026-12-01";
+    stored.briefs = ["2026-12-01"];
+    stored.updated = "2026-12-01";
+    const text = `${JSON.stringify(stored, null, 2)}\n`;
+    fs.writeFileSync(file, text);
+    const again = await seed(w);
+    expect(again.ok).toBe(false);
+    expect(errorsOf(again.issues).map((x) => [x.code, x.path])).toEqual([["SCHEMA", "seeds[1]"]]);
+    expect(errorsOf(again.issues)[0]!.message).toContain("has changed since it was seeded");
+    expect(again.written).toEqual([]);
+    expect(fs.readFileSync(file, "utf8")).toBe(text);
+  });
+
+  it("V7c a stored finding that was only damaged (it does not parse) or still equals its seed is written as before", async () => {
+    const w = world();
+    await seed(w);
+    const file = path.join(w.content, "findings", "bio-2019-0001.json");
+    const good = fs.readFileSync(file, "utf8");
+    fs.writeFileSync(file, "{ not json");
+    const again = await seed(w);
+    expect(again.ok).toBe(true);
+    expect(again.written).toContain("findings/bio-2019-0001.json");
+    expect(fs.readFileSync(file, "utf8")).toBe(good);
+  });
+
   it("V8 the stored snapshots are read, not taken again: a rerun with no content folder and a later clock gives the same bytes and asks for no page", async () => {
     const w = world();
     await seed(w);

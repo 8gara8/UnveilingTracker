@@ -29,7 +29,7 @@ import { load, type Cheerio, type CheerioAPI } from "cheerio";
 import type { Element } from "domhandler";
 import { isValidDate, taipeiTimestamp, utcDateOf } from "../../lib/dates";
 import {
-  arxivListFor, lookbackAnnouncements, parseArxivEntries, arxivRawItems, submittedDateClause, windowAnnouncement, type ArxivList,
+  arxivListFor, lookbackAnnouncements, nextAnnouncementMs, parseArxivEntries, arxivRawItems, submittedDateClause, windowAnnouncement, type ArxivList,
 } from "../../lib/feeds/arxiv";
 import { cachePaths, type CachePaths } from "../../lib/feeds/cache";
 import { parseCsv } from "../../lib/feeds/csv";
@@ -581,6 +581,10 @@ export async function readArxivList(entry: FeedEntry, ctx: FeedCtx, spend: Spend
     const facts = listingFacts(body);
     if (facts.updatedMs === null || facts.updatedMs < list.announcedMs) {
       throw new FeedParseError("schema", "arXiv: the listing feed was built before the announcement, so it holds an earlier list");
+    }
+    // Both bounds: a listing built at or after the next announcement holds a later day's papers, which the list's date would stamp wrongly and the cache keep.
+    if (facts.updatedMs >= nextAnnouncementMs(list.usDate)) {
+      throw new FeedParseError("schema", "arXiv: the listing feed was built after the next announcement, so it holds a later list");
     }
     const page = parseArxivEntries(body);
     return { items: listItems(page.entries.filter((e) => !facts.revisions.has(e.id)), list), partial: null };

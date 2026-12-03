@@ -346,6 +346,30 @@ export function findingOf(item: IdentifiedSeed, config: Pick<LoadedConfig, "labs
   return Finding.parse({ ...record, disclosure: disclosureOf(record as unknown as Finding, config) });
 }
 
+/**
+ * What a stored finding holds that its seed does not, or null when the file is absent, unreadable as a finding (the write then replaces it) or still
+ * what the seed makes: a brief that shows it, a later step, a source or rung added after seeding, an application, or a later `updated`. Writing the
+ * seed over such a finding would erase its publication history.
+ */
+function changedSinceSeed(file: string, fresh: Finding): string | null {
+  if (!fs.existsSync(file)) return null;
+  let stored: Finding;
+  try {
+    const parsed = Finding.safeParse(JSON.parse(fs.readFileSync(file, "utf8")));
+    if (!parsed.success) return null;
+    stored = parsed.data;
+  } catch {
+    return null;
+  }
+  if (stored.first_brief !== null || stored.briefs.length > 0) return `it has appeared in a brief: first_brief ${stored.first_brief ?? "null"}, ${stored.briefs.length} briefs`;
+  if (stored.since_then.length > 0) return `${stored.since_then.length} later steps in since_then`;
+  if (stored.applications.length > 0) return `${stored.applications.length} applications`;
+  if (stored.sources.some((x) => x.seen_as !== "seed") || stored.sources.length !== fresh.sources.length) return "a source was added after seeding";
+  if (stored.rung_history.length !== fresh.rung_history.length || stored.rung !== fresh.rung) return `its rung moved to ${stored.rung}`;
+  if (stored.updated !== fresh.updated) return `it was updated on ${stored.updated}`;
+  return null;
+}
+
 /** One term the seeds define, with the files that add it. */
 interface TermEntry {
   id: string;
@@ -876,7 +900,12 @@ export async function ledgerSeed(o: SeedOptions): Promise<SeedResult> {
     // (`related` listing the seed's own id) would only name it a second time.
     if (issues.some((x) => x.severity === "error" && x.path.startsWith(`seeds[${i}]`))) return;
     try {
-      findings.push(findingOf(item, config));
+      const fresh = findingOf(item, config);
+      const changed = changedSinceSeed(path.join(folder, "findings", `${fresh.id}.json`), fresh);
+      if (changed === null) findings.push(fresh);
+      else issues.push(error("SCHEMA", `seeds[${i}]`,
+        `${item.name}: the stored finding ${fresh.id} has changed since it was seeded (${changed}), and writing the seed again would erase that.`,
+        "Leave the stored finding as it is. A fix to its text goes through a correction (SPEC §4.10), and what a brief adds is the brief's to keep (SPEC §8.13)."));
     } catch (e) {
       if (!(e instanceof ZodError)) throw e;
       // Every issue of the finding's schema names a path (even its refinements do), so none is at the root.

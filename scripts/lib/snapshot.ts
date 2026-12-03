@@ -362,8 +362,14 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
       // A browser check or an empty shell: ask once more after a pause, and then treat the page as refused (the abstract stands in for a DOI).
       // Up to three more asks, after 2, 6 and 12 s (K1e: PMC's check passed on a second ask for 2 of 4 pages, and 2 stayed).
       for (const delay of CHALLENGE_DELAYS_MS) {
+        // A pause that would end at or past the deadline is not taken: the asks after it would fail at once, so the loop ends and the page is refused.
+        const wait = o.challengeRetryMs ?? delay;
+        if (Date.now() + wait >= o.deadline) {
+          log(`snapshot: ${url} answered a page with no text; the deadline leaves no time to ask again.`);
+          break;
+        }
         log(`snapshot: ${url} answered a page with no text; asking again.`);
-        await new Promise((done) => setTimeout(done, o.challengeRetryMs ?? delay));
+        await new Promise((done) => setTimeout(done, wait));
         r = await get();
         const again = r.ok && r.body !== null && r.status !== null && HTML_TYPE.test(r.contentType ?? "");
         source = again ? decode(r.body!, r.contentType) : "";

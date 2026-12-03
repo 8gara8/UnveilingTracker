@@ -115,7 +115,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   science 5, earth 5, mathematics 2, humanities 1), well short of about 100; `docs/LEDGER.md` gives each entry's
   frame and basis. Kobol's K1e-1 to K1e-3 (2026-12-03) checked the 57 seeds against the live pages (48, then 51,
   then all 57 clean) and wrote `content/` (findings, glossary, archive index; a rerun is byte-identical). Spec
-  changes: §0.4 rows 297 to 347. Still to do on Kobol: the milestone's `sources:check`, `collect`, the backfill run
+  changes: §0.4 rows 297 to 348. Still to do on Kobol: the milestone's `sources:check`, `collect`, the backfill run
   twice byte-identical (about 13,600 OpenAlex credits, over two budget days), `metrics --recompute`, scrubbed
   captures, the OpenAlex fixtures and `pace-reference.json`.
 - **Decisions by JL (do not reopen; design v0.4):**

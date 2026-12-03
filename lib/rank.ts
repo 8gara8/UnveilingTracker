@@ -177,6 +177,8 @@ export interface MergedEntry {
   published_at: string;
   types: string[];
   reason: "doi" | "arxiv" | "title";
+  /** Set only when the survivor had no abstract and took this copy's: the text is this address's, and `packEvidence()` reads it under this `url`. */
+  abstract?: string;
 }
 
 export type CutReason = "below_cap" | "field_full";
@@ -262,8 +264,8 @@ interface Group {
 
 const union = <T>(a: readonly T[], b: readonly T[]): T[] => [...a, ...b.filter((x) => !a.includes(x))];
 
-/** The survivor takes what the copy knows and it lacks. */
-function absorb(g: Group, copy: RankDraft): void {
+/** The survivor takes what the copy knows and it lacks. True when it took the copy's abstract (the copy's `MergedEntry` then keeps that text). */
+function absorb(g: Group, copy: RankDraft): boolean {
   const s = g.survivor;
   s.fields = union(s.fields, copy.fields);
   s.trial = union(s.trial, copy.trial);
@@ -274,11 +276,13 @@ function absorb(g: Group, copy: RankDraft): void {
   s.doi ??= copy.doi;
   s.arxiv ??= copy.arxiv;
   s.journal ??= copy.journal;
-  if (s.abstract === "") s.abstract = copy.abstract;
+  const tookAbstract = s.abstract === "" && copy.abstract !== "";
+  if (tookAbstract) s.abstract = copy.abstract;
   s.stored_finding ??= copy.stored_finding;
   g.dois = union(g.dois, copy.doi === null ? [] : [copy.doi]);
   g.arxiv = union(g.arxiv, copy.arxiv === null ? [] : [copy.arxiv]);
   g.trial = union(g.trial, copy.trial);
+  return tookAbstract;
 }
 
 /** Which of §5.9 step 2's tests joins `d` to the group, or null. */
@@ -308,11 +312,12 @@ function dropAndMerge(input: RankInput): { groups: Group[]; reactions: RankDraft
     for (const g of groups) {
       const reason = mergeReason(g, d);
       if (reason === null) continue;
-      g.copies.push({
+      const copy: MergedEntry = {
         into: null, into_url: g.survivor.url, source_id: d.source_id, url: d.url, title: d.title, doi: d.doi, arxiv: d.arxiv,
         published_at: d.published_at, types: [...d.types], reason,
-      });
-      absorb(g, d);
+      };
+      if (absorb(g, d)) copy.abstract = d.abstract;
+      g.copies.push(copy);
       joined = true;
       break;
     }

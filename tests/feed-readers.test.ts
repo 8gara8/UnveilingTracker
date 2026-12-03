@@ -682,6 +682,14 @@ describe("readArxiv(): the listing fallback and the failures", () => {
     expect(fs.existsSync(arxivCacheFile("arxiv-math", "2026-10-20"))).toBe(false);
   });
 
+  it("refuses a listing built after the next announcement, which holds a later day's list, and keeps nothing in the cache", async () => {
+    const later = listing().toString("utf8").replace("<updated>2026-10-21T04:00:00Z</updated>", "<updated>2026-10-22T04:00:00Z</updated>");
+    fromFixtures(writeFixtureDir({ [MATH_WINDOW_URL]: { status: 503 }, [LISTING]: { body: later, content_type: "application/atom+xml" } }));
+    const r = await readArxiv(entry, ctxFor(), fixtureRun({ lookback: false }));
+    expect([r.ok, r.error, r.triedFallback, r.data]).toEqual([false, "schema", true, null]);
+    expect(fs.existsSync(arxivCacheFile("arxiv-math", "2026-10-20"))).toBe(false);
+  });
+
   it("fails with the error of the last URL tried when the API and the listing both fail, within the budget", async () => {
     fromFixtures(writeFixtureDir({ [MATH_WINDOW_URL]: { status: 503 } }));
     const f = recording();

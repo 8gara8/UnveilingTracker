@@ -441,9 +441,9 @@ export interface PackEvidence {
 /**
  * The pack's contribution to the evidence: every candidate's URL and every merged copy's URL (SPEC §5.9 step 2: a merged candidate keeps every
  * address), seen as "pack", with the candidate's title and abstract as its text and its types. Nothing is "fetched": the pack holds the
- * feed's own words, not the page. Every key is normalised, and a copy's text is its title, since the cut list keeps no more.
+ * feed's own words, not the page. Every key is normalised, and a copy's text is its title, and the abstract it lent a survivor that had none (`abstract` of its cut-list entry), which the survivor's own text then leaves out.
  */
-export function packEvidence(pack: Pick<Pack, "candidates">, merged: readonly Pick<MergedEntry, "url" | "title" | "types">[] = []): PackEvidence {
+export function packEvidence(pack: Pick<Pack, "candidates">, merged: readonly (Pick<MergedEntry, "url" | "title" | "types"> & Partial<Pick<MergedEntry, "into_url" | "abstract">>)[] = []): PackEvidence {
   const out: PackEvidence = { urls: [], fetched: [], texts: {}, seen_as: {}, types: {} };
   const add = (rawUrl: string, text: string, types: readonly string[]): void => {
     const u = normalizeUrl(rawUrl);
@@ -454,8 +454,19 @@ export function packEvidence(pack: Pick<Pack, "candidates">, merged: readonly Pi
     if (text !== "") out.texts[u] = out.texts[u] === undefined ? text : `${out.texts[u]}\n${text}`;
     if (types.length > 0) out.types[u] = [...new Set([...(out.types[u] ?? []), ...types])];
   };
-  for (const c of pack.candidates) add(c.url, [c.title, c.abstract].filter((t) => t !== "").join("\n"), c.types);
-  for (const m of merged) add(m.url, m.title, m.types);
+  // A survivor that had no abstract took a copy's (§5.9 step 2): that text is the copy's address's, not the survivor's, so a quotation from it
+  // cannot be cited under the survivor's URL.
+  const inherited = new Map<string, Set<string>>();
+  for (const m of merged) {
+    if (m.abstract === undefined || m.into_url === undefined) continue;
+    const key = normalizeUrl(m.into_url);
+    inherited.set(key, (inherited.get(key) ?? new Set()).add(m.abstract));
+  }
+  for (const c of pack.candidates) {
+    const borrowed = inherited.get(normalizeUrl(c.url))?.has(c.abstract) === true;
+    add(c.url, [c.title, borrowed ? "" : c.abstract].filter((t) => t !== "").join("\n"), c.types);
+  }
+  for (const m of merged) add(m.url, [m.title, m.abstract ?? ""].filter((t) => t !== "").join("\n"), m.types);
   return out;
 }
 
@@ -485,6 +496,7 @@ export const CandidateLogFile = z.strictObject({
     published_at: z.string().min(1),
     types: z.array(z.string()),
     reason: z.enum(["doi", "arxiv", "title"]),
+    abstract: z.string().optional(),
   })),
   cut: z.array(z.strictObject({
     source_id: ConfigId,

@@ -121,6 +121,16 @@ function utcMinute(ms: number): string {
   return new Date(ms).toISOString().replace(/[-T:]/g, "").slice(0, 12);
 }
 
+/**
+ * The time of the announcement after the one on `usDate`, in epoch ms (the next Sunday to Thursday, a skip ignored): a listing feed built at or
+ * after it holds a later list, not this one.
+ */
+export function nextAnnouncementMs(usDate: string): number {
+  let day = addDays(usDate, 1);
+  while (!isAnnouncementDate(day, [])) day = addDays(day, 1);
+  return usEasternMs(day, ARXIV_ANNOUNCE_HOUR);
+}
+
 /** The announcement on the US date `usDate` and its list, or null when arXiv makes none that day (a Friday or Saturday, or a skipped date). */
 export function arxivListFor(usDate: string, skipped: readonly string[]): ArxivList | null {
   if (!isAnnouncementDate(usDate, skipped)) return null;

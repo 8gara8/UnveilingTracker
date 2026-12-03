@@ -26,6 +26,7 @@
 // version check are this project's.
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -46,7 +47,8 @@ import type { Counter } from "../lib/schema/config";
 import {
   InputsManifest, MetricsFile, PaceWeeklyFile, type CounterInput, type CounterReading, type OpenAlexRequest, type RequestRecord,
 } from "../lib/schema/metrics";
-import { git, GitOutputCut } from "./lib/git";
+import { git, GitOutputCut, GIT_STDOUT_MAX_BYTES } from "./lib/git";
+import { run } from "./lib/run";
 import {
   cachedCtgov, cachedMathlib, cachedPdb, cachedRetractions,
 } from "./lib/feed-cache";
@@ -330,9 +332,11 @@ export async function runMetrics(o: RunMetricsOptions): Promise<RunMetricsResult
       ? await paceStage(config, root, state, o, now)
       : { weekly: { kind: "current", state: o.frozen.state, requests: o.frozen.requests }, built: null, lines: [] };
 
+    // The counters' request budget (§4.13) starts when their first request is sent: a run clock read before a long Pace stage would have
+    // spent it already, so only a clock a test supplies (`o.now`) stays fixed. `now` itself stays the run's start, for the data that is dated by it.
     const readToday = o.frozen !== undefined || countersDue(o.date, o.counters === true);
     const attempts = readToday
-      ? await readApiCounters(config, feedCtx(root, { now: () => now.getTime(), deadline: o.deadline ?? Number.POSITIVE_INFINITY, ...o.feedCtx }), taipeiDateOf(computedAt), (l) => lines.push(l))
+      ? await readApiCounters(config, feedCtx(root, { now: o.now === undefined ? () => Date.now() : () => now.getTime(), deadline: o.deadline ?? Number.POSITIVE_INFINITY, ...o.feedCtx }), taipeiDateOf(computedAt), (l) => lines.push(l))
       : {};
     const result = computeMetrics({
       date: o.date, computedAt, settings: config.run.pace, versions: config.versions, weekly: stage.weekly,
@@ -384,29 +388,71 @@ export function firstDifference(a: unknown, b: unknown, at = ""): string | null 
   return at || "(top level)";
 }
 
+/** The commit that added `metrics/D.json`, when git knows one. A cut `git log` is never taken for no commit. */
+async function editionCommit(root: string, content: string, date: IsoDate): Promise<string | undefined> {
+  const rel = path.relative(root, content).split(path.sep).join("/");
+  try {
+    return (await git(root)(["log", "--diff-filter=A", "--format=%H", "--", `${rel}/metrics/${date}.json`])).split("\n").filter(Boolean).at(-1);
+  } catch (e) {
+    if (e instanceof GitOutputCut) throw e;
+    return undefined;
+  }
+}
+
 /**
  * The weekly state the committed file of `date` was built from: the one at the commit that added `metrics/D.json` when git knows that commit, else the
  * working tree's. Null when there is none. A cut `git show` is never taken for a missing state.
  */
-async function stateOf(root: string, content: string, date: IsoDate): Promise<PaceWeeklyFile | null> {
-  const rel = path.relative(root, content).split(path.sep).join("/");
-  const g = git(root);
-  let commit: string | undefined;
-  try {
-    commit = (await g(["log", "--diff-filter=A", "--format=%H", "--", `${rel}/metrics/${date}.json`])).split("\n").filter(Boolean).at(-1);
-  } catch (e) {
-    if (e instanceof GitOutputCut) throw e;
-  }
+async function stateOf(root: string, content: string, commit: string | undefined): Promise<PaceWeeklyFile | null> {
   if (commit === undefined) return readState(content);
+  const rel = path.relative(root, content).split(path.sep).join("/");
   try {
-    return parseState(`${await g(["show", `${commit}:${rel}/${STATE_FILE}`])}\n`);
+    return parseState(`${await git(root)(["show", `${commit}:${rel}/${STATE_FILE}`])}\n`);
   } catch (e) {
     if (e instanceof GitOutputCut || (e instanceof Error && e.message.startsWith(STATE_FILE))) throw e;
     return null;
   }
 }
 
+/**
+ * The configuration the edition was made with: `config/` as it was at `commit`, written to a temporary folder (the caller removes it), so a later
+ * bump of the journals, fields or AI terms does not stop the state of that day from being replayed. Null when git cannot give it (no commit, or
+ * the commit holds no config): the working tree's config is then used.
+ */
+async function configAt(root: string, commit: string | undefined): Promise<string | null> {
+  if (commit === undefined) return null;
+  const g = git(root);
+  let dir: string | null = null;
+  try {
+    const files = (await g(["ls-tree", "-r", "--name-only", commit, "--", CONFIG_DIR])).split("\n").filter(Boolean);
+    if (files.length === 0) return null;
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "ut-config-"));
+    for (const file of files) {
+      // Not through `g()`, which trims the end of what it returns: a file's bytes are part of what loadConfig() hashes.
+      const r = await run("git", ["show", `${commit}:${file}`], { cwd: root, timeoutMs: 60_000, maxStdoutBytes: GIT_STDOUT_MAX_BYTES });
+      if (r.code !== 0 || r.stdoutCut) throw new Error(`git show ${commit}:${file} failed`);
+      writeFile(path.join(dir, path.relative(CONFIG_DIR, file)), r.stdout);
+    }
+    return dir;
+  } catch {
+    if (dir !== null) fs.rmSync(dir, { recursive: true, force: true });
+    return null;
+  }
+}
+
 async function recompute(o: RunMetricsOptions, root: string): Promise<RunMetricsResult> {
+  const content = path.resolve(root, contentDir());
+  const commit = await editionCommit(root, content, o.date);
+  const replayDir = await configAt(root, commit);
+  try {
+    return await recomputeWith(o, root, commit, replayDir);
+  } finally {
+    if (replayDir !== null) fs.rmSync(replayDir, { recursive: true, force: true });
+  }
+}
+
+/** `recompute` with the configuration of `replayDir` (the edition's commit) for the Pace, the counters and the versions, and the checkout's for the stored findings. */
+async function recomputeWith(o: RunMetricsOptions, root: string, commit: string | undefined, replayDir: string | null): Promise<RunMetricsResult> {
   const D = o.date;
   const content = path.resolve(root, contentDir());
   const file = path.join(content, "metrics", `${D}.json`);
@@ -421,10 +467,12 @@ async function recompute(o: RunMetricsOptions, root: string): Promise<RunMetrics
   if (manifestText === null || !manifestParsed?.success) return done(1, [`metrics/inputs/${D}.json is missing or does not parse: nothing to recompute from.`]);
   const manifest = manifestParsed.data;
 
-  const config = loadConfig(path.join(root, CONFIG_DIR));
+  // The findings are read as they are now, with today's config; everything the day's numbers were made with comes from the edition's own commit.
+  const current = loadConfig(path.join(root, CONFIG_DIR));
+  const config = replayDir === null ? current : loadConfig(replayDir);
   const lines: string[] = [];
-  const stored = loadContent(content, { fresh: true, config, log: () => {} });
-  const after = await stateOf(root, content, D);
+  const stored = loadContent(content, { fresh: true, config: current, log: () => {} });
+  const after = await stateOf(root, content, commit);
   const settings = config.run.pace;
 
   // The weekly state: ok joins the cached answers the manifest lists to the state the run left, and the result must be that state; stale reuses

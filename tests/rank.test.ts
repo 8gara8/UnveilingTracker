@@ -272,6 +272,7 @@ describe("the merge (step 2)", () => {
     expect(c.types).toEqual(["preprint"]);
     expect(c.flags).toEqual(["injection_like"]);
     expect(c.abstract).toBe("An abstract from the copy.");
+    expect(r.merged.find((m) => m.url === pre.url)?.abstract).toBe("An abstract from the copy.");
     expect(c.stored_finding).toBe("math-2026-0009");
     expect(c.journal_leading).toBe(true);
   });

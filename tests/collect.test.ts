@@ -14,6 +14,7 @@ import {
   foldJournal, inRange, isDegraded, journalOf, keptByFeed, mapDrafts, mapFields, needsTopic, packDate, packEvidence, packFeeds, packWindow, safeLink, storedFindingOf, storedIndex,
   summaryLines, toDrafts, trialNumbers, type CollectItem, type DraftWork, type IndexRow,
 } from "@/lib/collect";
+import { normalizeUrl } from "@/lib/urls";
 import { lookbackAnnouncements, windowAnnouncement } from "@/lib/feeds/arxiv";
 import { parseRss } from "@/lib/feeds/rss";
 import { renderPackMd } from "@/lib/pack-md";
@@ -413,6 +414,19 @@ describe("the evidence, the cut list and the summary", () => {
     const twice = packEvidence(pack, [{ url: "https://eurekalert.org/news-releases/ut-sample-0100", title: "Again", types: ["press release", "news"] }, ...merged]);
     expect(twice.types["https://eurekalert.org/news-releases/ut-sample-0100"]).toEqual(["press release", "news"]);
     expect(twice.texts["https://eurekalert.org/news-releases/ut-sample-0100"]).toBe("Again\nA copy elsewhere");
+  });
+
+  it("reads an abstract a survivor took from a copy under the copy's address, not the survivor's", () => {
+    const survivor = pack.candidates[0]!;
+    const withAbstract = { ...pack, candidates: [{ ...survivor, abstract: "Words only the copy's page holds." }, ...pack.candidates.slice(1)] };
+    const copy = { url: "https://arxiv.org/abs/2610.99555", title: "The copy", types: ["preprint"], into_url: survivor.url, abstract: "Words only the copy's page holds." };
+    const e = packEvidence(withAbstract, [copy]);
+    expect(e.texts[normalizeUrl(survivor.url)]).not.toContain("Words only the copy's page holds.");
+    expect(e.texts[normalizeUrl(survivor.url)]).toContain(survivor.title);
+    expect(e.texts["https://arxiv.org/abs/2610.99555"]).toBe("The copy\nWords only the copy's page holds.");
+    // A copy that lent nothing leaves the survivor's own abstract where it is.
+    const plain = packEvidence(withAbstract, [{ ...copy, abstract: undefined }]);
+    expect(plain.texts[normalizeUrl(survivor.url)]).toContain("Words only the copy's page holds.");
   });
 
   it("writes the first summary line with the counts and says DEGRADED, then the failed and stale feeds", () => {
