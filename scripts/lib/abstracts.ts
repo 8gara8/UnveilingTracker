@@ -170,13 +170,30 @@ export const crossrefWorkUrl = (doi: string): string => `${ABSTRACT_ORIGINS.cros
  * `normalizeDoi()` forms), or has no abstract of at least ABSTRACT_MIN_CHARS characters. Crossref types its records `journal-article`,
  * `posted-content` and so on; the type is not an article type here (the page's own type decides, §4.11), so `types` is [].
  */
+/**
+ * True unless the record's abstract opens with a `<jats:title>` other than "Abstract" or "Summary". K2f found that Crossref holds Science's
+ * editor's summary for most papers of 2015 to 2021 (a heading such as "Quantum entanglement goes large", then text that often covers several
+ * papers), and PNAS's lay "Significance" statement for some: neither is the authors' abstract. Such a record is skipped, so the reader falls
+ * through to Europe PMC. A record with no leading title (an abstract written as plain paragraphs) passes.
+ */
+export function isAuthorsAbstract(raw: string): boolean {
+  const m = /^\s*<jats:title>([^<]*)<\/jats:title>/i.exec(raw);
+  if (m === null) return true;
+  const heading = m[1]!.replace(/\s+/g, " ").trim().toLowerCase();
+  return heading === "abstract" || heading === "summary";
+}
+
+/** DOI prefixes whose Crossref abstract is often not the authors' (Science, PNAS): Europe PMC is asked first for them. */
+export const EUROPEPMC_FIRST_PREFIXES: readonly string[] = ["10.1126/", "10.1073/"];
+
 export function parseCrossref(body: Buffer, doi: string): AbstractRecord | null {
   const root = jsonOf(body);
   const message = isObj(root) ? root.message : null;
   if (!isObj(message) || typeof message.DOI !== "string" || normalizeDoi(message.DOI) !== doi) return null;
   if (typeof message.abstract !== "string") return null;
+  if (!isAuthorsAbstract(message.abstract)) return null;
   const abstract = abstractText(message.abstract);
-  if (abstract.length < ABSTRACT_MIN_CHARS) return null;
+  if (abstract.length < ABSTRACT_MIN_CHARS || /^Significance\b/.test(abstract)) return null;
   const title = Array.isArray(message.title) && typeof message.title[0] === "string" ? abstractText(message.title[0]) : "";
   return { via: "crossref", title, abstract, types: [] };
 }
@@ -246,15 +263,25 @@ async function get(env: AbstractEnv, url: string, over: Partial<FetchOptions> = 
 }
 
 /**
- * The abstract of the paper a DOI names: Crossref first, then Europe PMC, each only when the one before gave no usable abstract. Null
+ * The abstract of the paper a DOI names: Crossref first, then Europe PMC, each only when the one before gave no usable abstract (Europe PMC first
+ * for a Science or PNAS DOI, where Crossref often holds an editor's summary or a Significance statement, K2f). Null
  * when neither did. Never throws.
  */
 export async function abstractByDoi(doi: string, env: AbstractEnv): Promise<AbstractRecord | null> {
-  const crossref = await get(env, crossrefWorkUrl(doi));
-  const fromCrossref = crossref === null ? null : parseCrossref(crossref, doi);
-  if (fromCrossref !== null) return fromCrossref;
-  const europe = await get(env, europePmcUrl(doi));
-  return europe === null ? null : parseEuropePmc(europe, doi);
+  const fromCrossref = async (): Promise<AbstractRecord | null> => {
+    const body = await get(env, crossrefWorkUrl(doi));
+    return body === null ? null : parseCrossref(body, doi);
+  };
+  const fromEurope = async (): Promise<AbstractRecord | null> => {
+    const body = await get(env, europePmcUrl(doi));
+    return body === null ? null : parseEuropePmc(body, doi);
+  };
+  const order = EUROPEPMC_FIRST_PREFIXES.some((p) => doi.startsWith(p)) ? [fromEurope, fromCrossref] : [fromCrossref, fromEurope];
+  for (const read of order) {
+    const found = await read();
+    if (found !== null) return found;
+  }
+  return null;
 }
 
 /**

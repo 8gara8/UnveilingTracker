@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import type { FetchOptions, FetchResult, fetchFeed } from "@/lib/feeds/http";
 import {
-  ABSTRACT_LIMITS, ABSTRACT_MIN_CHARS, ABSTRACT_ORIGINS, abstractByDoi, abstractText, crossrefWorkUrl, europePmcUrl, identifiersOf, parseCrossref,
+  ABSTRACT_LIMITS, ABSTRACT_MIN_CHARS, ABSTRACT_ORIGINS, abstractByDoi, abstractText, crossrefWorkUrl, europePmcUrl, identifiersOf, isAuthorsAbstract, parseCrossref,
   parseEuropePmc, pmcArticleType, pmcArticleTypeOf, pmcFetchUrl, pubmedRecord, recordText,
 } from "@/scripts/lib/abstracts";
 
@@ -242,20 +242,24 @@ describe("the addresses", () => {
 });
 
 describe("abstractByDoi", () => {
-  const CROSSREF = crossrefWorkUrl(DOI);
-  const EPMC = europePmcUrl(DOI);
+  // A Nature-style DOI: Crossref first. A Science or PNAS DOI asks Europe PMC first (R6 to R9).
+  const D = "10.1038/ut-sample-ab-0001";
+  const CROSSREF = crossrefWorkUrl(D);
+  const EPMC = europePmcUrl(D);
+  const cr = (over: Record<string, unknown> = {}): string => crossref({ DOI: D, ...over });
+  const ep = (over: Record<string, unknown> = {}): string => europe(hit({ doi: D, ...over }));
 
   it("R1 takes Crossref's abstract and does not ask Europe PMC", async () => {
-    const f = fakeFetch({ [CROSSREF]: crossref(), [EPMC]: europe(hit()) });
-    const record = await abstractByDoi(DOI, env(f.fn));
+    const f = fakeFetch({ [CROSSREF]: cr(), [EPMC]: ep() });
+    const record = await abstractByDoi(D, env(f.fn));
     expect(record?.via).toBe("crossref");
     expect(f.calls.map((c) => c.url)).toEqual([CROSSREF]);
   });
 
   it("R2 asks Europe PMC when Crossref has no usable abstract, whether it answered 404, answered a work with none, or failed", async () => {
-    for (const first of [null, crossref({ abstract: undefined }), "throw", "not json"] as const) {
-      const f = fakeFetch({ [CROSSREF]: first, [EPMC]: europe(hit()) });
-      const record = await abstractByDoi(DOI, env(f.fn));
+    for (const first of [null, cr({ abstract: undefined }), "throw", "not json"] as const) {
+      const f = fakeFetch({ [CROSSREF]: first, [EPMC]: ep() });
+      const record = await abstractByDoi(D, env(f.fn));
       expect(record?.via, String(first)).toBe("europepmc");
       expect(f.calls.map((c) => c.url)).toEqual([CROSSREF, EPMC]);
     }
@@ -264,22 +268,54 @@ describe("abstractByDoi", () => {
   it("R3 is null, without throwing, when neither has one, and logs which host failed but never a body", async () => {
     const log: string[] = [];
     const f = fakeFetch({ [CROSSREF]: "throw", [EPMC]: null });
-    expect(await abstractByDoi(DOI, env(f.fn, log))).toBeNull();
+    expect(await abstractByDoi(D, env(f.fn, log))).toBeNull();
     expect(log).toEqual(["abstract: a read of api.crossref.org failed.", "abstract: www.ebi.ac.uk answered http_404."]);
   });
 
   it("R4 sends the run's user agent, the caller's deadline and the 15 s and 2 MB limits with each request", async () => {
     const f = fakeFetch({ [CROSSREF]: null, [EPMC]: null });
     const e = env(f.fn);
-    await abstractByDoi(DOI, e);
+    await abstractByDoi(D, e);
     for (const c of f.calls) {
       expect(c.options).toMatchObject({ userAgent: e.userAgent, deadline: e.deadline, timeoutMs: ABSTRACT_LIMITS.timeoutMs, maxBytes: ABSTRACT_LIMITS.maxBytes, accept: "application/json" });
     }
   });
 
   it("R5 never asks about a DOI that is another paper's: an answer for a different DOI is no abstract", async () => {
-    const f = fakeFetch({ [CROSSREF]: crossref({ DOI: "10.1126/ut-sample-ab-0099" }), [EPMC]: europe(hit({ doi: "10.1126/ut-sample-ab-0099" })) });
-    expect(await abstractByDoi(DOI, env(f.fn))).toBeNull();
+    const f = fakeFetch({ [CROSSREF]: cr({ DOI: "10.1038/ut-sample-ab-0099" }), [EPMC]: ep({ doi: "10.1038/ut-sample-ab-0099" }) });
+    expect(await abstractByDoi(D, env(f.fn))).toBeNull();
+  });
+
+  it("R6 a Science or PNAS DOI asks Europe PMC first, and Crossref only when Europe PMC has none (K2f: Crossref holds the editor's summary)", async () => {
+    for (const prefix of ["10.1126/science.ut-ab-1", "10.1073/pnas.ut-ab-1"]) {
+      const cu = crossrefWorkUrl(prefix);
+      const eu = europePmcUrl(prefix);
+      const f = fakeFetch({ [cu]: crossref({ DOI: prefix }), [eu]: europe(hit({ doi: prefix })) });
+      expect((await abstractByDoi(prefix, env(f.fn)))?.via, prefix).toBe("europepmc");
+      expect(f.calls.map((c) => c.url), prefix).toEqual([eu]);
+      const g = fakeFetch({ [cu]: crossref({ DOI: prefix }), [eu]: null });
+      expect((await abstractByDoi(prefix, env(g.fn)))?.via, prefix).toBe("crossref");
+      expect(g.calls.map((c) => c.url), prefix).toEqual([eu, cu]);
+    }
+  });
+
+  it("R7 isAuthorsAbstract: a leading title other than Abstract or Summary (an editor's summary heading, a section name) is not the authors' abstract; no title, or Abstract, is", () => {
+    expect(isAuthorsAbstract("<jats:title>Abstract</jats:title><jats:p>x</jats:p>")).toBe(true);
+    expect(isAuthorsAbstract("  <jats:title> Summary </jats:title><jats:p>x</jats:p>")).toBe(true);
+    expect(isAuthorsAbstract("<jats:p>Plain paragraphs only.</jats:p>")).toBe(true);
+    expect(isAuthorsAbstract("<jats:title>Quantum entanglement goes large</jats:title><jats:p>x</jats:p>")).toBe(false);
+    expect(isAuthorsAbstract("<jats:title>Significance</jats:title><jats:p>x</jats:p>")).toBe(false);
+    expect(isAuthorsAbstract("<jats:p>Intro</jats:p><jats:title>Abstract</jats:title>")).toBe(true);
+  });
+
+  it("R8 parseCrossref skips an editor's summary and a Significance statement, so a Crossref-first DOI falls through to Europe PMC", async () => {
+    const summary = cr({ abstract: "<jats:title>Quantum entanglement goes large</jats:title><jats:p>Quantum entanglement occurs when two separate entities become strongly linked in a way that is invented.</jats:p>" });
+    expect(parseCrossref(buf(summary), D)).toBeNull();
+    const significance = cr({ abstract: "Significance Scholars debate whether the first major phase of compilation of invented texts took place long ago." });
+    expect(parseCrossref(buf(significance), D)).toBeNull();
+    const f = fakeFetch({ [CROSSREF]: summary, [EPMC]: ep() });
+    expect((await abstractByDoi(D, env(f.fn)))?.via).toBe("europepmc");
+    expect(f.calls.map((c) => c.url)).toEqual([CROSSREF, EPMC]);
   });
 });
 

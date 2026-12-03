@@ -2216,7 +2216,14 @@ loader and are no rows of §4.12's table:
     401, 403, 429 or 451) or answers 2xx with something that is not HTML (a PDF), and the URL carries a
     DOI (a `doi.org` address, a `/doi/` path, or `nature.com/articles/<id>`, which is `10.1038/<id>`), the
     step asks Crossref's `works/<doi>` and then Europe PMC's search (`DOI:"<doi>"`, `resultType=core`) and
-    keeps the first abstract of 40 characters or more whose record names the same DOI. The snapshot is the
+    keeps the first abstract of 40 characters or more whose record names the same DOI. **Settled by K2f**
+    (Kobol, 2026-12-03, 210 DOIs: Crossref 119, Europe PMC 125, either 160): for a Science (`10.1126/`) or
+    PNAS (`10.1073/`) DOI Europe PMC is asked first, because Crossref holds Science's editor's summary for
+    most papers of 2015 to 2021 (one summary on several DOIs) and PNAS's lay Significance statement for
+    some; and a Crossref abstract whose first element is a `<jats:title>` other than "Abstract" or
+    "Summary", or whose text opens with "Significance", is skipped as not the authors' own. Europe PMC
+    stalls for minutes at a time (133 timeouts in an hour), so the step's deadline and the 15-second limit
+    apply and a failed read is a miss, never a retry loop. The snapshot is the
     record's title, a new line and the abstract with its markup removed; its `via` is `crossref` or
     `europepmc`; its `final_url` is the GET's landing, so `resolved` and the doi.org type check work as
     before; its `article_types` are Europe PMC's `pubTypeList` (none from Crossref). A 5xx or a network

@@ -884,14 +884,15 @@ describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.1
     });
     expect(s.text_sha256).toBe(textSha256(s.text));
     expect(readSnapshot(root, SCIENCE)).toEqual(s);
-    expect(f.calls.map((c) => c.url)).toEqual([SCIENCE, CROSSREF]);
+    // A Science DOI asks Europe PMC first (it has none here), then Crossref.
+    expect(f.calls.map((c) => c.url)).toEqual([SCIENCE, EPMC, CROSSREF]);
   });
 
-  it("B2 Europe PMC stands in when Crossref has no abstract, with the types it gives", async () => {
-    const f = fakeFetch({ [SCIENCE]: refusal(SCIENCE), [CROSSREF]: api(JSON.stringify({ message: { DOI } })), [EPMC]: api(epmc(DOI)) });
+  it("B2 Europe PMC's abstract, with the types it gives, comes first for a Science DOI, and Crossref is not asked", async () => {
+    const f = fakeFetch({ [SCIENCE]: refusal(SCIENCE), [CROSSREF]: api(crossref), [EPMC]: api(epmc(DOI)) });
     const r = await snapshotUrls({ root: tmpRoot(), urls: [SCIENCE], deadline: soon(), config, fetch: f.fn });
     expect(r.taken[0]).toMatchObject({ via: "europepmc", article_types: ["research-article"], text: "A sample study\nSAMPLE Europe PMC abstract of an invented study with enough words." });
-    expect(f.calls.map((c) => c.url)).toEqual([SCIENCE, CROSSREF, EPMC]);
+    expect(f.calls.map((c) => c.url)).toEqual([SCIENCE, EPMC]);
   });
 
   it("B3 when neither has an abstract the URL fails as before, and its landing is still kept in `resolved`", async () => {
