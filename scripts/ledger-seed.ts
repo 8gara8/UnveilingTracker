@@ -347,8 +347,8 @@ export function findingOf(item: IdentifiedSeed, config: Pick<LoadedConfig, "labs
 }
 
 /**
- * What a stored finding holds that its seed does not, or null when the file is absent, unreadable as a finding (the write then replaces it) or still
- * what the seed makes: a brief that shows it, a later step, a source or rung added after seeding, an application, or a later `updated`. Writing the
+ * What a stored finding holds that its seed does not, or null when the file is absent or still what the seed makes. A file that does not read as a
+ * finding is reported too, since what it held may be history. Reported are: a brief that shows it, a later step, a source or rung added after seeding, an application, or a later `updated`. Writing the
  * seed over such a finding would erase its publication history.
  */
 function changedSinceSeed(file: string, fresh: Finding): string | null {
@@ -356,10 +356,10 @@ function changedSinceSeed(file: string, fresh: Finding): string | null {
   let stored: Finding;
   try {
     const parsed = Finding.safeParse(JSON.parse(fs.readFileSync(file, "utf8")));
-    if (!parsed.success) return null;
+    if (!parsed.success) return "the file does not read as a finding, and what it held may be history";
     stored = parsed.data;
   } catch {
-    return null;
+    return "the file does not parse, and what it held may be history";
   }
   if (stored.first_brief !== null || stored.briefs.length > 0) return `it has appeared in a brief: first_brief ${stored.first_brief ?? "null"}, ${stored.briefs.length} briefs`;
   if (stored.since_then.length > 0) return `${stored.since_then.length} later steps in since_then`;

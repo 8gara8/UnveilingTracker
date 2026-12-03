@@ -643,15 +643,20 @@ describe("a valid Ledger", () => {
     expect(fs.readFileSync(file, "utf8")).toBe(text);
   });
 
-  it("V7c a stored finding that was only damaged (it does not parse) or still equals its seed is written as before", async () => {
+  it("V7c a stored finding that does not parse is not written over either; with the damaged file removed the seed writes it again", async () => {
     const w = world();
     await seed(w);
     const file = path.join(w.content, "findings", "bio-2019-0001.json");
     const good = fs.readFileSync(file, "utf8");
     fs.writeFileSync(file, "{ not json");
     const again = await seed(w);
-    expect(again.ok).toBe(true);
-    expect(again.written).toContain("findings/bio-2019-0001.json");
+    expect(again.ok).toBe(false);
+    expect(errorsOf(again.issues).map((x) => [x.code, x.path])).toEqual([["SCHEMA", "seeds[1]"]]);
+    expect(fs.readFileSync(file, "utf8")).toBe("{ not json");
+    fs.rmSync(file);
+    const third = await seed(w);
+    expect(third.ok).toBe(true);
+    expect(third.written).toContain("findings/bio-2019-0001.json");
     expect(fs.readFileSync(file, "utf8")).toBe(good);
   });
 
