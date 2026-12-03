@@ -288,6 +288,27 @@ describe("the build to the earliest edition date, 2019-12-31 (SPEC §8.4, §5.4)
     expect(metrics.counters.find((c) => c.id === "mathlib_theorems")).toMatchObject({ status: "missing", value: null });
   });
 
+  it("starts the counters' request budget when they are read, not when the Pace build began: a long build does not spend it (K1e-8)", async () => {
+    fs.cpSync(path.join(short.root, "cache", "openalex"), path.join(root, "cache", "openalex"), { recursive: true });
+    const base = NOW.getTime();
+    // The run starts at `base`; once the Pace is built (its summary line is printed) the clock is 20 minutes on, as after a 20-minute build.
+    let built = false;
+    const printed: string[] = [];
+    const deadlines: number[] = [];
+    const fetch = (async (url: string, opts?: { deadline?: number }) => {
+      deadlines.push(opts?.deadline ?? Number.NaN);
+      return { ok: false, status: 503, finalUrl: url, body: null, contentType: null, error: "http", detail: "stub", durationMs: 0, attempts: 1 };
+    }) as unknown as typeof fetchFeed;
+    const r = await backfill(["--pace", "--to", EARLIEST], {
+      now: () => new Date(base + (built ? 20 * 60_000 : 0)),
+      print: (l) => { printed.push(l); if (l.startsWith("Pace: ")) built = true; },
+      feedCtx: { fetch, log: () => {} } });
+    expect(r.code, printed.join("\n")).toBe(0);
+    expect(deadlines.length).toBeGreaterThan(0);
+    // From the run's start the budget's deadline would be base + 240 s; read after the build, it is later.
+    for (const d of deadlines) expect(d).toBeGreaterThan(base + 20 * 60_000);
+  });
+
   it("is a failure, exit 1, when the metrics files cannot be written: the state is still staged, and the cause is printed", async () => {
     fs.cpSync(path.join(short.root, "cache", "openalex"), path.join(root, "cache", "openalex"), { recursive: true });
     // `metrics` is a file where the run needs a folder.

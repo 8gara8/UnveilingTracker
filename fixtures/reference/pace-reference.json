@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "inputs": {
+    "edition_date": "2026-12-04",
+    "data_cutoff": "2026-11-29",
+    "versions": {
+      "ai_terms": 2,
+      "journals": 2,
+      "fields": 1,
+      "counters": 2
+    },
+    "requests": 2484
+  },
+  "baseline": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "leading": {
+      "pooled": {
+        "k": 414,
+        "n": 74332,
+        "share": "0.6%"
+      },
+      "by_field": {
+        "mathematics": {
+          "k": 7,
+          "n": 579,
+          "share": "1.2%"
+        },
+        "physics": {
+          "k": 81,
+          "n": 11881,
+          "share": "0.7%"
+        },
+        "chemistry": {
+          "k": 57,
+          "n": 13164,
+          "share": "0.4%"
+        },
+        "biology": {
+          "k": 117,
+          "n": 23346,
+          "share": "0.5%"
+        },
+        "earth": {
+          "k": 119,
+          "n": 19825,
+          "share": "0.6%"
+        },
+        "social": {
+          "k": 19,
+          "n": 3321,
+          "share": "0.6%"
+        },
+        "humanities": {
+          "k": 14,
+          "n": 2216,
+          "share": "0.6%"
+        }
+      }
+    },
+    "all": {
+      "pooled": {
+        "k": 59143,
+        "n": 13635459,
+        "share": "0.4%"
+      },
+      "by_field": {
+        "mathematics": {
+          "k": 1199,
+          "n": 230939,
+          "share": "0.5%"
+        },
+        "physics": {
+          "k": 3306,
+          "n": 460504,
+          "share": "0.7%"
+        },
+        "chemistry": {
+          "k": 3561,
+          "n": 876156,
+          "share": "0.4%"
+        },
+        "biology": {
+          "k": 27216,
+          "n": 5370883,
+          "share": "0.5%"
+        },
+        "earth": {
+          "k": 7856,
+          "n": 838836,
+          "share": "0.9%"
+        },
+        "social": {
+          "k": 14353,
+          "n": 4568637,
+          "share": "0.3%"
+        },
+        "humanities": {
+          "k": 1652,
+          "n": 1289504,
+          "share": "0.1%"
+        }
+      }
+    }
+  },
+  "pace": {
+    "window": {
+      "from": "2026-07-06",
+      "to": "2026-10-04"
+    },
+    "provisional_from": "2026-10-05",
+    "year_ago": {
+      "from": "2025-07-07",
+      "to": "2025-10-05"
+    },
+    "leading": {
+      "pooled": {
+        "window": {
+          "k": 211,
+          "n": 4866,
+          "share": "4.3%"
+        },
+        "year_ago": {
+          "k": 158,
+          "n": 4421,
+          "share": "3.6%"
+        },
+        "vs_baseline": "higher",
+        "vs_year_ago": "up"
+      },
+      "by_field": {
+        "mathematics": {
+          "window": {
+            "k": 2,
+            "n": 38,
+            "share": "5.3%"
+          },
+          "year_ago": {
+            "k": 2,
+            "n": 23,
+            "share": "8.7%"
+          },
+          "vs_baseline": "too_few",
+          "vs_year_ago": "too_few"
+        },
+        "physics": {
+          "window": {
+            "k": 6,
+            "n": 834,
+            "share": "0.7%"
+          },
+          "year_ago": {
+            "k": 13,
+            "n": 752,
+            "share": "1.7%"
+          },
+          "vs_baseline": "too_few",
+          "vs_year_ago": "too_few"
+        },
+        "chemistry": {
+          "window": {
+            "k": 43,
+            "n": 988,
+            "share": "4.4%"
+          },
+          "year_ago": {
+            "k": 34,
+            "n": 939,
+            "share": "3.6%"
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "level"
+        },
+        "biology": {
+          "window": {
+            "k": 50,
+            "n": 1216,
+            "share": "4.1%"
+          },
+          "year_ago": {
+            "k": 34,
+            "n": 1102,
+            "share": "3.1%"
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "earth": {
+          "window": {
+            "k": 103,
+            "n": 1517,
+            "share": "6.8%"
+          },
+          "year_ago": {
+            "k": 68,
+            "n": 1323,
+            "share": "5.1%"
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "social": {
+          "window": {
+            "k": 7,
+            "n": 194,
+            "share": "3.6%"
+          },
+          "year_ago": {
+            "k": 3,
+            "n": 183,
+            "share": "1.6%"
+          },
+          "vs_baseline": "too_few",
+          "vs_year_ago": "too_few"
+        },
+        "humanities": {
+          "window": {
+            "k": 0,
+            "n": 79,
+            "share": "0.0%"
+          },
+          "year_ago": {
+            "k": 4,
+            "n": 99,
+            "share": "4.0%"
+          },
+          "vs_baseline": "too_few",
+          "vs_year_ago": "too_few"
+        }
+      }
+    },
+    "all": {
+      "pooled": {
+        "window": {
+          "k": 65233,
+          "n": 1188792,
+          "share": "5.5%"
+        },
+        "year_ago": {
+          "k": 41676,
+          "n": 993321,
+          "share": "4.2%"
+        },
+        "vs_baseline": "higher",
+        "vs_year_ago": "up"
+      },
+      "by_field": {
+        "mathematics": {
+          "window": {
+            "k": 494,
+            "n": 17177,
+            "share": "2.9%"
+          },
+          "year_ago": {
+            "k": 335,
+            "n": 13994,
+            "share": "2.4%"
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "physics": {
+          "window": {
+            "k": 2231,
+            "n": 39585,
+            "share": "5.6%"
+          },
+          "year_ago": {
+            "k": 1530,
+            "n": 27357,
+            "share": "5.6%"
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "level"
+        },
+        "chemistry": {
+          "window": {
+            "k": 2960,
+            "n": 57515,
+            "share": "5.1%"
+          },
+          "year_ago": {
+            "k": 2022,
+            "n": 49893,
+            "share": "4.1%"
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "biology": {
+          "window": {
+            "k": 22808,
+            "n": 449805,
+            "share": "5.1%"
+          },
+          "year_ago": {
+            "k": 16539,
+            "n": 396209,
+            "share": "4.2%"
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "earth": {
+          "window": {
+            "k": 5693,
+            "n": 73634,
+            "share": "7.7%"
+          },
+          "year_ago": {
+            "k": 3975,
+            "n": 59997,
+            "share": "6.6%"
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "social": {
+          "window": {
+            "k": 28560,
+            "n": 461011,
+            "share": "6.2%"
+          },
+          "year_ago": {
+            "k": 16072,
+            "n": 378597,
+            "share": "4.2%"
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "humanities": {
+          "window": {
+            "k": 2487,
+            "n": 90065,
+            "share": "2.8%"
+          },
+          "year_ago": {
+            "k": 1203,
+            "n": 67274,
+            "share": "1.8%"
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        }
+      }
+    },
+    "sentence": {
+      "en": "The Pace: 4.3% of papers in leading journals named AI methods in the 13 weeks to 4 Oct. That is up from 0.6% in 2015 to 2019, and up from 3.6% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.",
+      "zh": "進度：截至 10 月 4 日的 13 週內，主要期刊有 4.3% 的論文提到 AI 方法，高於 2015 至 2019 年的 0.6%，也高於一年前的 3.6%。7 個領域中有 3 個明顯高於 AI 出現之前。有 4 個領域的案例太少，無法判斷。"
+    }
+  },
+  "landmarks": {
+    "by_year": [
+      {
+        "year": 2015,
+        "ai": 0,
+        "all": 9
+      },
+      {
+        "year": 2016,
+        "ai": 0,
+        "all": 3
+      },
+      {
+        "year": 2017,
+        "ai": 1,
+        "all": 4
+      },
+      {
+        "year": 2018,
+        "ai": 0,
+        "all": 4
+      },
+      {
+        "year": 2019,
+        "ai": 1,
+        "all": 6
+      },
+      {
+        "year": 2020,
+        "ai": 2,
+        "all": 4
+      },
+      {
+        "year": 2021,
+        "ai": 1,
+        "all": 5
+      },
+      {
+        "year": 2022,
+        "ai": 2,
+        "all": 5
+      },
+      {
+        "year": 2023,
+        "ai": 2,
+        "all": 7
+      },
+      {
+        "year": 2024,
+        "ai": 2,
+        "all": 4
+      },
+      {
+        "year": 2025,
+        "ai": 3,
+        "all": 3
+      },
+      {
+        "year": 2026,
+        "ai": 0,
+        "all": 0
+      }
+    ],
+    "baseline": {
+      "ai": 2,
+      "all": 26
+    }
+  },
+  "hold": {
+    "cases": 0,
+    "held": 0,
+    "fell": 0,
+    "open": 0,
+    "too_few": true
+  },
+  "known_differences": [
+    {
+      "figure": "pace.leading.pooled.window",
+      "what": "A later run reads other counts for the window's newest weeks",
+      "why": "OpenAlex changes a work's topic or abstract after it is indexed, so a week's counts move for about two months (§5.4)"
+    },
+    {
+      "figure": "pace.all.pooled.window",
+      "what": "A later run reads other counts for the window's newest weeks",
+      "why": "OpenAlex changes a work's topic or abstract after it is indexed, so a week's counts move for about two months (§5.4)"
+    }
+  ]
+}

@@ -248,7 +248,10 @@ async function buildPace(o: BackfillOptions, d: BackfillDeps): Promise<0 | 1> {
 
   if (!o.push) {
     const r = await runMetrics({
-      date, root, out: o.out ?? DEFAULT_OUT, frozen: { state, requests }, now, apiKey: null, ...(d.feedCtx === undefined ? {} : { feedCtx: d.feedCtx }),
+      date, root, out: o.out ?? DEFAULT_OUT, frozen: { state, requests }, now, apiKey: null,
+      // `now` stays the run's start, for the data dated by it, but the counters' 240 s request budget starts when they are read: after a
+      // 20-minute Pace build a clock fixed at the start would have spent it already (K1e-8 saw the four API counters stale for that cause).
+      feedCtx: { now: () => d.now().getTime(), ...d.feedCtx },
     });
     for (const l of r.lines) d.print(l);
     if (r.code !== 0) return 1;

@@ -34,7 +34,7 @@ const config = loadConfig(path.join(ROOT, "config"));
 const MB = 1024 * 1024;
 
 /** The fixture folders each scanned: P1's, and P2's `feeds` (the saved pages and feed captures; P2 adds the checks they need below). */
-const FAMILIES = ["context", "drafts", "drafts-zh", "empty-content", "evidence", "feeds", "injection", "metrics", "packs", "site-content", "state"];
+const FAMILIES = ["context", "drafts", "drafts-zh", "empty-content", "evidence", "feeds", "injection", "metrics", "openalex", "packs", "reference", "site-content", "state"];
 /** The builders' source code: not a fixture, so it is read only for its links (the world's, never the negatives' in invalid/). */
 const CODE_FOLDER = "src";
 const TEXT_KINDS = [".json", ".md", ".txt", ".xml", ".html"];
@@ -189,6 +189,9 @@ const isFeedXml = (file: string): boolean => /^fixtures\/feeds\/(?:[^/]+\/)*[^/]
 /** A scheme other than http(s) in front of "://". */
 const OTHER_SCHEME = /(?<![A-Za-z0-9+.-])(?![hH][tT][tT][pP][sS]?:\/\/)[A-Za-z][A-Za-z0-9+.-]{1,31}:\/\/\S{0,40}/g;
 
+/** The key of a field in OpenAlex's group-by answers (fixtures/openalex/): an id, not a page. */
+const OPENALEX_FIELD_ID = /^https:\/\/openalex\.org\/fields\/\d{1,3}$/;
+
 /** A request of bioRxiv's or medRxiv's date-range API (`details/<server>/<from>/<to>/<cursor>`): its dates and cursor are the run's own, so it names no page that may exist (P2, the feed readers' fixtures). */
 const RANGE_REQUEST = /^api\.biorxiv\.org\/details\/(?:biorxiv|medrxiv)\/\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}\/\d+$/;
 /**
@@ -212,7 +215,8 @@ function addressProblem(url: string, classify: boolean): string | null {
   if (blocked !== null) return `is blocked (${blocked.reason})`;
   const press = pressHostFor(url, config);
   if (press !== null) return `is on the press host ${press}`;
-  if (!classify || isExampleHost(host) || host === SITE_HOST || RUN_PAGES.has(normalizeUrl(url)) || url.startsWith(OWN_REPO)) return null;
+  // An OpenAlex field id (`https://openalex.org/fields/29`) is the key of a group-by answer, an identifier the run reads and no page it links to.
+  if (!classify || isExampleHost(host) || host === SITE_HOST || RUN_PAGES.has(normalizeUrl(url)) || url.startsWith(OWN_REPO) || OPENALEX_FIELD_ID.test(url)) return null;
   const real = primaryTest(url, config).kinds.length > 0 || config.sourceTiers.figure_hosts.some((h) => hostMatches(host, h));
   let page = `${u.pathname}${u.search}`;
   try {
@@ -551,6 +555,13 @@ describe("fixture safety: links", () => {
       expect(mine.length, `${file} holds its plant`).toBeGreaterThan(0);
       for (const m of mine) expect(LINK_PLANTS[file]!.test(m), `${file}: ${m}`).toBe(true);
     }
+  });
+
+  it("takes an OpenAlex field id as an identifier, and nothing else on openalex.org", () => {
+    const planted = (url: string) => fixtureText("fixtures/openalex/planted.json", JSON.stringify({ key: url }));
+    expect(linkProblems([planted("https://openalex.org/fields/29")])).toEqual([]);
+    expect(linkProblems([planted("https://openalex.org/works/W2741809807")])).toEqual([expect.stringContaining("no host the run")]);
+    expect(linkProblems([planted("https://openalex.org/fields/29/extra")])).toEqual([expect.stringContaining("no host the run")]);
   });
 
   it("every link sits on a primary, figure, example, own or run host, and a real host's page is an invented one", () => {
