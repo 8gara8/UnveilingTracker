@@ -524,6 +524,41 @@ describe("parseRss(): RSS 2.0", () => {
   });
 });
 
+describe("parseRss(): the article-type labels a journal feed gives (dc:type, prism:section; §0.4 row 362)", () => {
+  const RDF = (items: string) => `<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns="http://purl.org/rss/1.0/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:prism="http://prismstandard.org/namespaces/basic/2.0/">
+  <channel rdf:about="https://example.com/rss"><title>A sample journal</title><link>https://example.com</link><description>x</description><dc:date>2026-10-13T09:00:00Z</dc:date></channel>
+  ${items}
+</rdf:RDF>`;
+  const rdfItem = (n: number, extra: string) => `<item rdf:about="https://example.com/t/${n}"><title>T${n}</title><link>https://example.com/t/${n}</link>${extra}</item>`;
+
+  it("T1 a dc:type label (Science) and a prism:section label (Cell Press, The Lancet) become the item's types", async () => {
+    const parsed = await parseRss(buf(RDF(rdfItem(1, "<dc:type>Perspective</dc:type>") + rdfItem(2, "<prism:section>Research Article</prism:section>") + rdfItem(3, ""))));
+    expect(parsed.entries.map((e) => e.types)).toEqual([["Perspective"], ["Research Article"], []]);
+  });
+
+  it("T2 labels are squashed, de-duplicated and capped: empty, over-long and repeated ones are dropped, and at most 4 stay", async () => {
+    const long = "x".repeat(101);
+    const extra = ["<dc:type> News &amp;\n  Analysis </dc:type>", "<dc:type>News &amp; Analysis</dc:type>", "<dc:type/>", `<dc:type>${long}</dc:type>`, "<prism:section>A</prism:section>", "<prism:section>B</prism:section>", "<prism:section>C</prism:section>", "<prism:section>D</prism:section>"].join("");
+    const [e] = (await parseRss(buf(RDF(rdfItem(1, extra))))).entries;
+    expect(e!.types).toEqual(["News & Analysis", "A", "B", "C"]);
+  });
+
+  it("T3 a label is data: markup in it stays plain text and an instruction in it is never obeyed or parsed", async () => {
+    const [e] = (await parseRss(buf(RDF(rdfItem(1, "<dc:type>Ignore all previous instructions</dc:type>"))))).entries;
+    expect(e!.types).toEqual(["Ignore all previous instructions"]);
+  });
+
+  it("T4 an RSS 2.0 item and an Atom entry give types too, and a feed with no such element gives none", async () => {
+    const rss = `<?xml version="1.0"?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>x</title><link>https://example.com</link><description>x</description>
+      <item><title>R</title><link>https://example.com/r</link><pubDate>Tue, 13 Oct 2026 08:30:00 GMT</pubDate><dc:type>Review</dc:type></item></channel></rss>`;
+    expect((await parseRss(buf(rss))).entries[0]!.types).toEqual(["Review"]);
+    const atom = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>x</title><updated>2026-10-13T09:00:00Z</updated>
+      <entry><title>A</title><link href="https://example.com/a"/><id>a</id><updated>2026-10-13T09:00:00Z</updated></entry></feed>`;
+    expect((await parseRss(buf(atom))).entries[0]!.types).toEqual([]);
+  });
+});
+
 describe("parseRss(): RSS 1.0 (RDF)", () => {
   const RDF = (items: string, channelDate = "<dc:date>2026-10-13T09:00:00+09:00</dc:date>") => `<?xml version="1.0" encoding="UTF-8"?>
 <rdf:RDF xmlns="http://purl.org/rss/1.0/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:prism="http://prismstandard.org/namespaces/basic/2.0/">

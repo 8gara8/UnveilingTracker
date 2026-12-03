@@ -3148,7 +3148,7 @@ row.
 `trial` (a list of the `NCT` numbers in its title and abstract, each `^NCT\d{8}$`; `[]` when it has
 none), `published_at`, `journal`, `fields` (by §8.3's field mapping: at least one, none twice),
 `ai_terms_matched`, `journal_leading` (boolean: its `journal` is one that `journals.json` lists, whether
-or not `in_pace` is true), `types` (the article types its feed gives, §4.11, `[]` for a feed that gives
+or not `in_pace` is true), `types` (the article types its feed gives, §4.11: PubMed's `pubtype`, and the label of a journal's RSS feed, Science's `dc:type` or Cell Press's and The Lancet's `prism:section`, squashed, at most 4 of 100 characters, a label only (§0.4 row 362); `[]` for a feed that gives
 none: a publisher page's own type, and a cited PubMed or PMC record's, which the snapshot step reads
 from E-utilities (§4.11), are read when a source is judged and reach the evidence, never the pack), `stored_finding` (the id of an existing finding it matches by DOI, arXiv id or trial number, for
 returning facts, else null), `flags` (below), `score` and `deep_read` (§5.9). The Markdown groups

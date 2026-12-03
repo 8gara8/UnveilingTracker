@@ -27,7 +27,10 @@ type Index = Record<string, { file?: string; content_type?: string; status?: num
 const INDEX = JSON.parse(fs.readFileSync(path.join(FEEDS_DIR, "index.json"), "utf8")) as Index;
 
 /** The Ledger's saved pages (P2's other half) are in the same index; no registry feed reads them. */
-const isLedgerKey = (url: string): boolean => /ut-sample-ledger/.test(url) || (INDEX[url]?.file ?? "").startsWith("pages/ledger-");
+const isLedgerKey = (url: string): boolean => !isSnapshotKey(url) && (/ut-sample-ledger/.test(url) || (INDEX[url]?.file ?? "").startsWith("pages/ledger-"));
+
+/** The abstract fallback's answers (§4.11, row 361): Crossref, Europe PMC and E-utilities records and the refused Science pages, read by the snapshot step only. */
+const isSnapshotKey = (url: string): boolean => /ut-sample-ab-|id=99000001$|id=9900011$|id=9900013$|\/PMC9900011\/|europepmc\/webservices/.test(url);
 
 // ── The walk: every feed read once, from its fixture ─────────────────────────────────────────────
 
@@ -330,8 +333,9 @@ describe("the arXiv feeds with room for a second lookback list", () => {
 describe("the fixture index", () => {
   it("is read in full: every key is asked for by a reader of the registry, but the Ledger's own pages", () => {
     const unused = Object.keys(INDEX).filter((k) => !usedKeys.has(k)).sort(byCodeUnit);
-    expect(unused.filter((k) => !isLedgerKey(k))).toEqual([]);
+    expect(unused.filter((k) => !isLedgerKey(k) && !isSnapshotKey(k))).toEqual([]);
     expect(unused.length).toBeGreaterThan(0);
-    expect(Object.keys(INDEX).filter((k) => usedKeys.has(k) && isLedgerKey(k))).toEqual([]);
+    expect(Object.keys(INDEX).filter((k) => usedKeys.has(k) && (isLedgerKey(k) || isSnapshotKey(k)))).toEqual([]);
+    expect(Object.keys(INDEX).filter(isSnapshotKey)).toHaveLength(10);
   });
 });
