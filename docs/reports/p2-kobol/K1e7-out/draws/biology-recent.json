@@ -1,0 +1,353 @@
+{
+  "name": "biology-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261215,
+    "fields": [
+      "biology"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:11|13|24|27|28|29|30|34|35|36,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261215&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4411728248",
+      "doi": "10.1073/pnas.2518956123",
+      "title": "Coalescence and translation: A language model for population genetics",
+      "publication_date": "2026-04-10",
+      "abstract": "Probabilistic models such as the sequentially Markovian coalescent have long provided a powerful framework for population genetic inference, enabling reconstruction of demographic history and ancestral relationships from genomic data. However, these methods are inherently specialized, relying on predefined assumptions and/or limited scalability. Recent advances in simulation and deep learning provide an alternative approach: learning directly to generalize from synthetic genetic data to infer hidden evolutionary processes. Here we reframe the inference of coalescence times as a problem of translation between two biological languages: the sparse, observable patterns of mutation along the genome and the unobservable ancestral recombination graph that gave rise to them. Inspired by large language models, we develop cxt, a decoder-only transformer that autoregressively predicts coalescent events conditioned on local mutational context. We show that cxt performs competitively with state-of-the-art Markov Chain Monte Carlo-based likelihood models across a broad range of demographic scenarios, matching their accuracy in-distribution and approaching it in out-of-distribution, with the potential for improvement via fine-tuning. Trained on simulations spanning the stdpopsim catalog [J. R. Adrion et al., eLife 9, e54967 (2020); M. E. Lauterbur et al., eLife 12, e84874 (2023); G. Gower et al., Accessible, realistic genome simulation with selection using stdpopsim. bioRxiv [Preprint] (2025). [link].], the model generalizes robustly and enables efficient inference at scale, producing over a million coalescence predictions in minutes. cxt also produces well-calibrated approximate posteriors, enabling principled uncertainty quantification. We apply cxt to population genomic data from both humans and mosquitoes, highlighting the model's ability to deal with the complexities of empirical data.",
+      "names": [
+        "deep learning",
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W4415163207",
+      "doi": "10.1103/lk32-njx7",
+      "title": "Understanding Mechanisms of Molecular Rare Events from Start to Finish",
+      "publication_date": "2026-04-24",
+      "abstract": "Understanding mechanisms of rare but important events in complex molecular systems, such as protein folding or ligand (un)binding, requires accurately mapping transition paths from an initial to a final state. The committor is the ideal reaction coordinate for this purpose, but calculating it for high-dimensional, nonlinear systems has long been considered intractable. Here, we introduce an iterative path-sampling strategy for computing the committor function for systems with high free-energy barriers. We start with an initial guess to define isocommittor interfaces for transition interface sampling. The resulting path ensemble is then reweighted and used to train a neural network, yielding a more accurate committor model. This process is repeated until convergence, effectively solving the long-standing circular problem in enhanced sampling where a good reaction coordinate is needed to generate efficient sampling, and vice versa. The final, converged committor model can be interrogated to extract mechanistic insights. We demonstrate the power of the method on a benchmark 2D potential and a host-guest (un)binding process in an explicit solvent.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4415719247",
+      "doi": "10.1073/pnas.2531253123",
+      "title": "Structural modeling reveals the mechanism of motor ATPase coordination during type IV pilus retraction",
+      "publication_date": "2026-06-08",
+      "abstract": "Diverse bacterial species utilize surface appendages called type IV pili (T4P) to interact with their environment. These structures are dynamically extended and retracted from the cell surface, which is critical for diverse functions. Some T4P systems rely on two distinct motor ATPases, PilT and PilU, whose combined activities are required to power forceful T4P retraction. However, the mechanism by which these motors coordinate to facilitate T4P retraction has remained unclear. Here, we utilize the competence T4P in Vibrio cholerae as a model system to elucidate the molecular basis for PilT-PilU coordination during T4P retraction. Specifically, we modeled the interactions between PilT and PilU using AlphaFold 3 and molecular dynamics (MD) simulations. We then empirically tested these models using a combination of cytological and high-resolution genetic approaches. Our results reveal that interactions between PilT and the PilU C-terminus are critical for these motors to coordinate to drive T4P retraction. Finally, we show that PilT-PilU interactions are broadly conserved in T4P systems from diverse bacterial species, and we experimentally validate that they are required for T4P retraction in Acinetobacter baylyi. Together, this work expands our fundamental understanding of T4P dynamics, and more broadly it provides mechanistic insight into how these ATPases coordinate to assemble some of the strongest biological motors in nature.",
+      "names": [
+        "AlphaFold"
+      ]
+    },
+    {
+      "id": "W4415776252",
+      "doi": "10.1073/pnas.2521914123",
+      "title": "Deep learning–enabled scaffolding of spatial arrays of PfCSP epitopes",
+      "publication_date": "2026-04-07",
+      "abstract": "Malaria is a leading cause of disease in developing countries. The licensed malaria vaccine RTS,S/AS01 confers partial protection in part due to the elicitation of circumsporozoite protein (CSP) antibodies, of which those to the CSP repeat and junctional regions offer the most potent protection. Anti-repeat region antibodies, including the protective antibody L9, frequently develop mutations that promote inter-Fab contacts when bound to CSP in \"spiral\" quaternary structures. As a first step toward the design of immunogens that elicit L9-like antibodies, we utilized generative deep learning models to design epitope scaffolds that incorporated up to three junctional repeat epitopes with structural conformations and relative spatial orientations matching those of the multivalent complex of CSP bound to three copies of L9. Affinity and structural studies demonstrated accurate scaffolding of two epitopes with the intended relative orientation, and displacement of the third epitope, while maintaining inter-Fab contacts between L9 antibodies. In a mouse model of malaria liver invasion, immunization with nanoparticles displaying these scaffold immunogens inhibited liver invasion as potently as matched nanoparticles displaying a short junctional peptide but less potently than the same nanoparticles displaying longer junctional peptides. This study demonstrates a substantial advance for design of multiepitope scaffolds with predetermined relative epitope spatial positioning. The study also represents an initial step toward development of multiepitope immunogens to elicit antibodies that utilize homotypic interactions to bind pathogens in multivalent clusters.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W4416602380",
+      "doi": "10.1021/jacs.5c15421",
+      "title": "Structural Heterogeneity of the Membrane-Interacting Region of the HIV-1 Envelope Glycoprotein",
+      "publication_date": "2025-11-24",
+      "abstract": "The HIV-1 envelope glycoprotein (Env) trimer (gp120/gp41)3 forms the key functional envelope spike and is the target of neutralizing antibodies. The glycoprotein gp41 component mediates the fusion of viral and host cell membranes. The membrane-interacting domain of gp41 consists of the highly conserved membrane proximal external region (MPER), which contains epitopes for broadly neutralizing antibodies, the transmembrane domain (TMD), which anchors Env in the membrane and mediates trimer formation, and the cytoplasmic tail (CT) domain, which plays an important role in the trafficking of Env to HIV-1 assembly sites. Previous experimental studies have extensively characterized the structure of the C-terminal domain of gp41; however, they reported different conformational states of MPER and TMD. In this study, we used all-atom molecular dynamics simulations to investigate the structure and function of the membrane-interacting domain of gp41 in an HIV-1 mimetic membrane bilayer. The basic residues in the CT domain were found to interact favorably with PIP2, leading to lateral demixing of lipids and the accumulation of PIP2 in the cytofacial leaflet around the CT baseplate. Additionally, analysis based on an artificial intelligence (AI) machine learning protocol revealed a diverse conformational ensemble of MPER-TMD, consistent with previous experimental observations. The MPER-TMD adopts both helix-turn-helix and extended helical conformations. We propose that the inherent flexibility of the MPER and the N-terminal region of the TMD can play an important role in facilitating the late stages of membrane fusion.",
+      "names": [
+        "machine learning",
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W4416674591",
+      "doi": "10.1021/acs.est.5c11641",
+      "title": "DART Predictor: A Multi-Label Attention Model for High-Throughput Screening of Chemicals with Developmental and Reproductive Toxicity (DART)",
+      "publication_date": "2025-11-13",
+      "abstract": "Chemicals with developmental and reproductive toxicity (DART) pose significant risks to human health, particularly exposure during critical windows of embryonic and fetal development. Therefore, rapid and accurate identification of DART chemicals is urgently needed. Existing predictive models are predominantly limited to binary classification and lack explicit integration of exposure information, hindering the precise risk extrapolation across realistic exposure scenarios. Herein, we present DART Predictor, a multilabel deep learning model trained using a label-aware attention mechanism to predict six DART outcomes (Growth Disorders, Malformation, Fetal Viability Loss, Maternal Systemic Toxicity, Maternal Pathology, and Fertility Impairment). Trained on 25,175 chemically diverse records integrating molecular descriptors and bioassay activity features calibrated with exposure parameters, DART Predictor achieves state-of-the-art performance (average AUC: 0.964, average recall: 0.923) and strong interpretability and generalizability (AUC: 0.889, recall: 0.959) on two external validation data sets. The exposure parameters enhance model performance by up to 8.6% gain of AUC across multiple DART outcomes, indicating the vital role of realistic exposure information for model improvement. DART Predictor is further deployed into a cloud platform ([link]) to provide high-throughput screening service. Our study provides a novel framework for exposure-informed DART risk assessment, advancing the development of DART-related new approach methodologies.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W4416714805",
+      "doi": "10.1073/pnas.2518711122",
+      "title": "Probing direct interactions between nuclear proteins in cells with nxReLo",
+      "publication_date": "2025-11-26",
+      "abstract": "Nearly all biological processes depend on protein-protein interactions (PPIs). While various methods exist to study these interactions, investigating those that involve nuclear proteins, including structurally complex proteins containing long disordered regions, remains a significant challenge. Here, we developed nxReLo, a simple and fast cell culture-based colocalization assay, designed to identify and characterize interactions between nuclear proteins. PIWI-interacting RNAs (piRNAs) safeguard germline genome integrity, and the PPIs that facilitate piRNA production are therefore essential for animal reproduction, yet remain incompletely understood. We used nxReLo to investigate interactions between members of the Drosophila melanogaster Rhino-Deadlock-Cutoff (RDC) complex and two associated components, Bootlegger and Moonshiner, a nuclear protein network required for piRNA expression. We demonstrate the utility of the nxReLo assay by systematically screening pairwise interactions within the RDC network and by assembling a multiprotein complex from four components. By combining nxReLo assays with AlphaFold structural prediction, we characterized the Cutoff-Deadlock and the Bootlegger-Deadlock complexes in detail, providing molecular and structural insights. Specifically, we refined the domains involved in the interaction and identified interface point mutations that interfered with complex formation, validating the predicted structures. In conclusion, nxReLo facilitates rapid and simple testing of direct interactions between nuclear proteins in a cellular context, which is particularly important when working with structurally challenging proteins or when established interaction assays prove unsuccessful.",
+      "names": [
+        "AlphaFold"
+      ]
+    },
+    {
+      "id": "W4417135112",
+      "doi": "10.1021/acs.est.5c12746",
+      "title": "Nondestructive Quantification of Soil Mineral Associated Organic Carbon Species and Their Distribution at the Global Scale",
+      "publication_date": "2025-12-08",
+      "abstract": "Several traditional chemical methods have been widely used in the evaluation of soil mineral associated organic carbon (MAOC). Yet, these methods may underestimate or overestimate the different MAOC species due to incomplete extraction or weak selectivity. Here, we establish a nondestructive technique to assess different MAOC species using SEM-EDS combined with a mineral fingerprint algorithm. We find that Fe oxyhydroxides (Fe-OC), phyllosilicates (Si-OC), Fe oxyhydroxides-Ca (Fe-Ca-OC) and Ca associated OC (Ca-OC) contribute to MAOC storage by 44.6 ± 29.3%, 24.2 ± 19.9%, 17.2 ± 16.5%, and 14.0 ± 18.8%, respectively, along a latitudinal gradient (18-47 N°, 3600 km) in China. Using the Random Forest model, we estimate the contribution of the four MAOC species to OC preservation in global soils at 1 m depth to be 333 ± 25, 191 ± 36, 207 ± 23, and 194 ± 25 Pg C, respectively. Our predictions challenge prevailing ideas on the preservation and distribution of MAOC species in soils. A holistic conceptual framework is proposed to describe the distribution patterns of MAOC species. Contrary to the current understanding, Fe-Ca-OC and Si-OC may play a critical role in the accumulation of OC in alkaline and acidic soils, respectively.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W4417201384",
+      "doi": "10.1073/pnas.2516279122",
+      "title": "Distinct neural dynamics in the ventral hippocampus and medial prefrontal cortex during social information processing",
+      "publication_date": "2025-12-10",
+      "abstract": "Social information processing involves coordinated neural activity across distributed brain circuits, with the ventral hippocampus (vHPC) and medial prefrontal cortex (mPFC) playing pivotal roles. However, whether these regions employ distinct coding strategies for different social stimuli remains unclear. Using in vivo electrophysiological recordings in freely interacting mice, we show that although both regions respond to social cues, they engage divergent neural coding mechanisms. During social interaction, the mPFC predominately recruits high gamma oscillations with amplitudes modulated by the phase of theta oscillations, whereas the vHPC primarily depends on low gamma activity phase-locked to theta rhythms. Information-theoretic and machine learning analyses demonstrate that neural populations in the mPFC encode social information more robustly than those in the vHPC. Moreover, integrating spiking activity with local field potential oscillations enhances decoding accuracy compared to spike-only models. Neural manifold analysis showed greater signal-noise angle in the mPFC compared to the vHPC, indicating more discriminative and stable social representations in the mPFC. Our findings demonstrate distinct engagement of neuronal populations and gamma oscillations in the vHPC and mPFC during social information processing.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4417230818",
+      "doi": "10.1021/jacs.5c13150",
+      "title": "Machine Learning-Guided Decoding Bioelectronic Signals of Photosynthetic Cyanobacterial Cells by Conducting Polymers",
+      "publication_date": "2025-12-09",
+      "abstract": "Rapid and reliable communication with photosynthetic organisms is essential for monitoring their physiological states, which would reflect their endogenous bioelectric signals. However, these signals are inherently weak and challenging to detect due to the low efficiency of bioelectronic generation and transmission. In this work, we constructed a Syne/PFP/PPy biohybrid system by integrating the photosynthetic cyanobacterial cells of Synechococcus sp. PCC7942 (Syne) with cationic poly(fluorene-co-phenylene) derivative (PFP) and polypyrrole (PPy). Leveraging the superior light-harvesting ability of PFP and the excellent electrical conducting properties of PPy, the Syne/PFP/PPy system can enhance the acquisition of in situ bioelectronic signals from Syne. Compared to single Syne cells, the intensity of bioelectronic signals collected by Syne/PFP/PPy increased over 14 times (from 3.4 to 47.9 nA cm-2). By incorporating machine learning models, we successfully correlated these bioelectronic signals with key physiological conditions, including variations in temperature, light intensity, pH, and nutrient availability (nitrogen and phosphorus). Furthermore, a wireless device was also designed for a simulation application of this system to realize wireless monitoring of Syne cells. This strategy offers a promising platform for decoding intrinsic bioelectronic signals of photosynthetic organisms and providing an efficient method for timely tracking their life status.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7125387879",
+      "doi": "10.1021/acs.est.5c10421",
+      "title": "Climate-Smart Slurry Management for Sustainable Crop Production in a Warming Future",
+      "publication_date": "2026-01-22",
+      "abstract": "The annual nitrogen (N) production from livestock manure is comparable to that of synthetic N fertilizers used globally in croplands. Despite its recognized value for crop nutrition, current inefficient manure application contributes ∼10% to global anthropogenic greenhouse gas (GHG) emissions. Addressing this challenge, we investigated semiliquid manure slurry, which in some regions provides up to half of the N supplied to crops. Using meta-analysis and machine learning methodology, we predicted agricultural and environmental impacts of slurry use in different climate scenarios based on 1952 paired observations in global field experiments. Current suboptimal uses of slurry generate 7% (0.1 Tg N) higher nitrous oxide emissions than synthetic fertilizers. Under future warming scenarios and without optimization, these emissions are projected to increase by an additional 3-5% (∼0.2 Tg N) and total noncarbon dioxide (CO2) GHG emissions by 30% (600 Tg CO2 equivalents year-1). Current evidence identifies the combination of subsurface slurry application and nitrification inhibitors as an effective optimization strategy. This strategy may reduce non-CO2 GHG emissions by 30%, equivalent to an 8% reduction in the total agricultural GHG emissions. We estimated that this optimization, combined with a favorable slurry N-to-total N ratio, has the technological potential to increase global cereal production by up to 20% and restore organic carbon stocks in topsoil by 5% (3400 Tg carbon). Thus, optimizing slurry use should be a priority, as it contributes to climate change mitigation, food security, and soil fertility.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7127317602",
+      "doi": "10.1073/pnas.2534141123",
+      "title": "Genuine learning biases persist after accounting for temporally decreasing learning rates: Insight from fitting six datasets",
+      "publication_date": "2026-02-03",
+      "abstract": "Recent claims suggest that learning-rate asymmetries observed in human reinforcement learning may be artefactual, arising from a failure to account for temporally decreasing learning rates in Bayes-optimal agents. Here, we re-analyzed six datasets and found that models incorporating learning biases systematically outperformed both Bayes-derived and decay-based models, and that learning biases persisted even when temporal decay was explicitly included. These results demonstrate that temporally decreasing learning rates cannot account for learning asymmetries, which instead emerge as robust and reproducible features of human reinforcement learning.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7127438624",
+      "doi": "10.1073/pnas.2524289123",
+      "title": "An interpretable molecular framework for predicting cancer driver missense mutations",
+      "publication_date": "2026-02-03",
+      "abstract": "Missense mutations play a critical role in human disease, contributing to both inherited disorders and cancer. However, accurately predicting their functional impact-particularly for cancer driver mutations-remains a major challenge due to limited validated labels and the complex molecular basis of oncogenesis. Here, we systematically characterized over 120,000 missense variants across pathogenic, benign, driver, passenger, recurrent somatic, and common population classes, using a comprehensive set of mechanistically grounded molecular features. By assessing the statistical burden of variations, we demonstrated that these features effectively discriminate among diverse variant classes and reveal a consistent enrichment of functional sites, structural integrity, and biophysical changes in pathogenic and driver mutations. Building on these insights, we developed MutaPheno, an interpretable framework for predicting the functional consequences of missense mutations. The model integrates 34 molecular-level features, encompassing structural, functional, physicochemical, and contextual descriptors, using a random forest algorithm. Trained exclusively on pathogenic and benign variants, MutaPheno achieved strong accuracy in predicting cancer driver mutations, outperforming both cancer-specific and general pathogenicity tools, while also demonstrating superior robustness when tested on unseen proteins. Our findings highlight the shared mechanisms between pathogenic and driver mutations and emphasize the role of molecular features in improving variant interpretation. MutaPheno provides a transparent and generalizable tool that can facilitate driver discovery and the development of targeted therapies.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W7128217152",
+      "doi": "10.1073/pnas.2512182123",
+      "title": "Carbon–phosphorus exchange rate constrains density–speed trade-off in arbuscular mycorrhizal fungal growth",
+      "publication_date": "2026-02-06",
+      "abstract": "Symbiotic nutrient exchange between arbuscular mycorrhizal (AM) fungi and their host plants varies widely depending on their physical, chemical, and biological environment. Yet dissecting this context dependency remains challenging because we lack methods for tracking nutrients such as carbon (C) and phosphorus (P). Here, we developed an approach to quantitatively estimate C and P fluxes in the AM symbiosis from comprehensive network morphology quantification, achieved by robotic imaging and machine learning based on roughly 100 million hyphal shape measurements. We found that rates of C transfer from the plant and P transfer from the fungus were, on average, related proportionally to one another. This ratio was nearly invariant across AM fungal strains despite contrasting growth phenotypes but was strongly affected by plant host genotype. Fungal phenotype distributions were bounded by a Pareto front with a shape favoring specialization in an exploration-exploitation trade-off. This means AM fungi can be fast range expanders or fast resource extractors, but not both. Manipulating the C/P exchange rate by swapping the plant host genotype shifted this Pareto front, indicating that the exchange rate constrains possible AM fungal growth strategies. We show by mathematical modeling how AM fungal growth at fixed exchange rate leads to qualitatively different symbiotic outcomes depending on fungal traits and nutrient availability.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7128371058",
+      "doi": "10.1021/acs.est.5c14999",
+      "title": "Identification of Key Physicochemical Characteristics Which Influence Epithelial-to-Mesenchymal Transition of Lung Cells after Exposure to Engineered and Natural Stone Dusts via a Hybrid Machine Learning Approach",
+      "publication_date": "2026-02-09",
+      "abstract": "Exposure to respirable and inhalable dust from engineered stone is linked to lung diseases such as silicosis and COPD, yet the physicochemical properties affecting epithelial-to-mesenchymal transition (EMT) remain unclear. Here, 41 physicochemical properties were characterized across 30 dust samples and evaluated for associations with EMT progression in A549 lung epithelial cells after 24-h exposure. EMT was assessed using three hallmarks: E-cadherin downregulation, vimentin upregulation, and α-SMA upregulation. A hybrid feature selection strategy combining correlation filtering with LassoLarsCV reduced feature redundancy and improved model robustness. The selected features were modeled using optimized regressors (Extreme Gradient Boosting regressor for E-cadherin and Vimentin; Support Vector Machine for α-SMA), and SHAP analysis quantified each property's contribution. Crystalline silica emerged as the most influential factor, showing negative associations with E-cadherin and positive associations with Vimentin and α-SMA. In contrast, sodium-, aluminum-, and rutile-bearing components were associated with lower EMT progression, likely reflecting their occurrence within less reactive mineral phases than crystalline silica. Specific surface area and absolute ζ potential were positively associated with the EMT, indicating enhanced particle-cell interactions and surface-related signaling. These findings establish a framework for linking dust physicochemical characteristics to marker-specific EMT responses and demonstrate the effectiveness of interpretable machine learning for particulate toxicity assessment.",
+      "names": [
+        "machine learning",
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W7128675093",
+      "doi": "10.1126/science.adx6931",
+      "title": "Structural ontogeny of protein-protein interactions",
+      "publication_date": "2026-02-12",
+      "abstract": "Understanding how protein binding sites evolve interactions with other proteins could hold clues to targeting \"undruggable\" surfaces. We used synthetic coevolution to engineer new interactions between naïve surfaces, simulating the de novo formation of protein complexes. We isolated seven distinct structural families of protein Z-domain complexes and found that synthetic complexes explore multiple shallow energy wells through ratchet-like docking modes, whereas complexes formed by natural binding sites converged in a deep energy well with a relatively fixed geometry. Epistasis analysis of a machine learning-estimated fitness landscape revealed \"seed\" contacts between binding partners that anchored the earliest stages of encounter complex formation. Our results suggest that \"silent\" surfaces have a shallower energy landscape than natural binding sites, disfavoring tight binding, likely owing to evolutionary counterselection.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7139916843",
+      "doi": "10.1073/pnas.2520482123",
+      "title": "Quantifying the fidelity of in vitro human cell culture systems using a biomedical foundation model",
+      "publication_date": "2026-03-20",
+      "abstract": "Primary cell culture is fast becoming a dominant method for discovery work regarding human disease. Currently, there are no methods to quantitatively benchmark these systems. Here, we apply a uniform in vitro culture system of human intestinal epithelial cells (IECs) to achieve this goal. We previously established methods for long-term two-dimensional (2D) cultivation of mouse IECs using an air-liquid interface (ALI) technique. Here, we further refined these methods for long-term 2D cultivation of human IECs, with histological and molecular features of differentiated intestinal epithelia. Leveraging the power and scalability of a biomedical foundation model (BMFM) trained on single-cell RNA sequencing data (BMFM-RNA), we performed classification tasks to identify cell types across sample sources and to quantitatively benchmark our in vitro differentiated cells against cells collected from patient biopsies. We observed a striking concordance between our in vitro differentiated cells and the corresponding cell types in vivo for multiple differentiated secretory cell types. This approach using BMFM-RNA holds promise to expand our understanding of the regulatory mechanisms, including gene-gene regulation underlying homeostasis and regeneration, as well as the functions of rare and poorly understood lineages within the human intestinal epithelia. Moreover, these methods may be applicable to other organs, model systems, and experimental modalities. We propose that the framework used here can be deployed as a standard benchmarking methodology, ultimately improving the fidelity of primary human culture systems.",
+      "names": [
+        "foundation model"
+      ]
+    },
+    {
+      "id": "W7154093052",
+      "doi": "10.1073/pnas.2532223123",
+      "title": "Deep learning framework for quantifying self-organization in Myxococcus xanthus",
+      "publication_date": "2026-04-13",
+      "abstract": "Under starvation, Myxococcus xanthus bacteria initiate a multicellular developmental program in which cells move to form fruiting bodies and differentiate into distinct cell types. Many genes affecting this process have been identified, and it is assumed that perturbing genes within the same pathway induces similar changes in the phenotype, although these changes may be subtle or obscured by pleiotropy. However, these pathways cannot be systematically mapped because there are no reliable methods for quantifying phenotype similarity. Here, we applied deep learning to quantify phenotype patterns and self-organization dynamics of 292 genetically distinct strains. We integrated ResNet and StyleGAN2 into a Variational Autoencoder and trained it together with a Siamese network that learns phenotypic similarity. This end-to-end system encoded high-resolution microscopy images into 13-dimensional feature vectors, effectively capturing variation in aggregation patterns across time and strains. Human evaluation confirmed that our model's reconstructions were visually indistinguishable from real images and closely aligned with input phenotypes. Importantly, the feature space is interpretable: Individual dimensions correlate with biological features such as aggregate number and size, and extrapolation along these dimensions produces predictable morphological changes. Remarkably, our model revealed that developmental phenotypes and ultimate aggregation fate are predictable from the earliest images before visible aggregation begins. This predictability held across both genetic and environmental sources of variation, suggesting that subtle, early-stage phenotypic signatures carry critical information about developmental trajectories. These results demonstrate how machine learning can reveal hidden aspects of complex multicellular dynamics and provide methods for phenotypic analysis without manual annotation.",
+      "names": [
+        "machine learning",
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W7158024702",
+      "doi": "10.1021/jacs.6c05010",
+      "title": "Machine-Learning-Guided Discovery of Cytochrome P450 Enzymes for Bioproduction of Jolkinolides and Other Labdane-Related Diterpenoids",
+      "publication_date": "2026-04-29",
+      "abstract": "Plant biosynthetic genes often scatter in plant genomes. Cytochrome P450 enzymes (CYPs) play pivotal roles in the oxidation of plant terpenoids, such as hydroxylation and oxidation-mediated formation of other functional groups. Hundreds of CYP genes are usually present in a plant genome, which results in a great bottleneck for accurately identifying target CYPs. Jolkinolides, a group of labdane-related diterpenoids (LRDs), are the characteristic metabolites with potent anticancer activities in Euphorbia herbs, featuring an α,β-unsaturated γ-lactone ring as their vital pharmacophore. Herein, we constructed a model under a supervised paradigm to predict the compatible pairs of CYPs and LRD olefins through navigating both sequence and substrate spaces, which dramatically increases the hit rate. Ten CYPs involved in LRD biosynthesis were characterized from Euphorbia fischeriana Steud., including the ones within five subfamilies (CYP82BU, CYP80C, CYP71BF, CYP82J, and CYP71AN) in which no members have hitherto been reported to be able to oxidize LRD scaffolds. Their discovery enables enzymatic oxidation at 12 sites of four tested LRD olefins for the first time. Notably, the combination of EfCYP71BF25 and EfCYP82BU7 results in the formation of an α,β-unsaturated γ-lactone ring. By coexpressing them with a C-3 oxidase EfCYP76A211 in Nicotiana benthamiana, two minor jolkinolides (helioscopinolides A and E) with potent anticancer activities were produced, and after metabolic optimization, their titers reached 331.0 and 102.2 mg/kg weight of plant material, 103.3 and 30.1 folds of their amounts in E. fischeriana, respectively. These findings provide a high-performance approach for identifying CYPs from plant genomes and enrich the enzymatic catalysts for bioproduction of jolkinolides and other valuable LRDs.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7160267616",
+      "doi": "10.1021/acs.est.5c18135",
+      "title": "EDC Profiler: A High-Throughput Screening Server for Identifying Endocrine Disrupting Chemicals toward Multiple Nuclear Receptors",
+      "publication_date": "2026-05-05",
+      "abstract": "Endocrine disrupting chemicals (EDCs) are associated with various adverse health outcomes, thus necessitating high-throughput screening. However, current EDC screening models struggle to achieve high predictive performance and biological interpretability. Considering the predominant contribution of molecular interactions between EDCs and nuclear receptors (NRs) to molecular initiating events associated with adverse health outcomes, it is essential to integrate chemical-NRs interactions profiles into EDCs screening. Herein, we develop mechanism-driven models by integrating chemical-NRs interactions features of 372 434 chemicals with 16 NRs from large-scale molecular docking and chemical structural features, enabling comprehensive molecular representation of binding potential and physicochemical properties. Multiple models are constructed using diverse algorithms (XGBoost, NGBoost, Random Forest, TabPFN, and graph convolutional network), with SHAP analysis identifying key features of endocrine disruption to link predictions to chemical-NRs interactions. The optimal models achieved impressive performance (AUC: 0.815-0.995) and wide applicability with external validation against published EDCs inventory. The models are implemented in an open-access web server named EDC Profiler ([link]), featuring interactive input interfaces, batch processing capabilities, and intuitive result visualization. The platform facilitates efficient EDCs screening and promotes new approach methods (NAMs) development for EDCs health risk assessment.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W7161651304",
+      "doi": "10.1021/jacs.6c10101",
+      "title": "Structure and Dynamics of the HIV-1 Envelope Protein on the Virion Envelope",
+      "publication_date": "2026-08-14",
+      "abstract": "HIV-1 buds from infected cells as immature virion particles with a scattered envelope glycoprotein (Env) distribution on their envelope. It then undergoes maturation, during which the viral protease cleaves the Gag polyprotein at multiple sites, leading to structural reorganization of the viral particle and lateral redistribution of Env proteins, ultimately rendering the virion infectious. However, the underlying mechanism of maturation-induced Env reorganization remains elusive. In this study, we combine microsecond-long all-atom (AA) and bottom-up coarse-grained (CG) molecular dynamics simulations and diffusion model-based backmapping to investigate the structural organization and key interactions of Env in viral membranes. AA simulations of fully glycosylated Env embedded in HIV-1 mimetic asymmetric bilayers were first performed to characterize its conformational dynamics and Env-lipid interactions. We then developed a bottom-up CG model of glycosylated Env from the AA data and simulated the mature HIV-1 virion envelope containing multiple Env proteins. The CG simulations predict that Env proteins form clusters through interactions mediated by the cytoplasmic tail domain and adopt diverse tilted conformations within these clusters. These CG simulations were then backmapped to AA resolution, and further AA simulations were carried out to identify, in detail, the specific interacting residues in the Env clusters. Additionally, analysis of epitope accessibility shows that broadly neutralizing antibodies (bnAbs) targeting the V1/V2 and V3 loops may efficiently interact with Env clusters on the mature virion surface. Together, these results provide a molecular mechanism for Env oligomerization during viral maturation and offer new insights into the accessibility of bnAb epitopes on Env clusters.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W7162214842",
+      "doi": "10.1126/science.aeg6829",
+      "title": "De novo design of RNA pseudoknots with deep learning",
+      "publication_date": "2026-08-27",
+      "abstract": "RNA design has been hindered by the limited accuracy of three-dimensional (3D) structure prediction. In this study, we show that intricate RNA structures can be generated with current deep learning tools through accurate de novo design of pseudoknot secondary structures. In an Eterna competition involving 57 pseudoknots, generative artificial intelligence (AI) methods matched experienced human designers in solving most blind challenges, evaluated by single nucleotide-resolution chemical mapping, compensatory mutagenesis, and cryo-electron microscopy. AI-generated molecules with accurate secondary structures formed well-ordered 3D folds stabilized by noncanonical tertiary interactions not modeled during design. Success was guided by an RNet foundation model trained on prior chemical mapping data, suggesting that some difficult RNA design tasks may be tractable without first solving RNA 3D structure prediction.",
+      "names": [
+        "deep learning",
+        "artificial intelligence",
+        "foundation model"
+      ]
+    },
+    {
+      "id": "W7162461910",
+      "doi": "10.1073/pnas.2534913123",
+      "title": "A large-scale framework for estimating soil carbon, nitrogen, pH, and salinity dynamics for 1985–2023",
+      "publication_date": "2026-05-26",
+      "abstract": "Soil is fundamental to sustaining life on Earth, providing ecosystem services, regulating climate, and playing a central role in global food systems. In the last decades, due to human activities and climate change, soils worldwide have experienced substantial changes in their key properties, resulting in alterations to their functions. In this context, global soil mapping is crucial for identifying degradation trends and informing effective adaptation strategies. To address these challenges, this work leverages advances in machine learning and cloud computing to develop HUMERIS, a global dataset spanning 1985 to 2023 and covering four key soil properties: salinity (ECe), pH, nitrogen (N), and organic carbon (OC) across natural ice-free land surfaces globally. The goal of HUMERIS is to create a framework able to predict long-term soil dynamics across spatial scales, time, and depth. For topsoil over the reference period, the analysis suggests an increase in N (+0.4% per year) and OC (+0.5% per year), associated with a decrease of ECe (-0.2% per year) and stable values of pH. Looking at biomes and land cover classes two contrasting dynamics emerge. Colder regions show an increase in predicted OC and N compared to warmer ones, while land-use analysis reveals that areas converted from natural to cropland exhibit a relative decrease of -0.2%. These results suggest shifts in global soil properties with implications for agroecological modeling, socioeconomic analysis, and sustainable land management.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7164412175",
+      "doi": "10.1021/acs.est.6c01236",
+      "title": "Transcending Structural Dependencies: A Tunable Mass Spectrometry-Driven Machine Learning Framework for Genotoxicity Prediction",
+      "publication_date": "2026-06-11",
+      "abstract": "The escalating global challenge of genotoxic compounds (GCs) in environmental, pharmaceutical, and food contexts necessitates analytical approaches that combine high efficiency with independence from prior structural information. Here, we present GenoToxMass, a pioneering mass spectrometry-based predictive model that eliminates dependence on prior chemical structure. Constructed from a rigorously curated data set of 16,806 mass spectra and utilizing multimodal features, GenoToxMass achieves an area under the curve (AUC) of 0.95 with robust generalizability in external validation (AUC = 0.89). Real-world application demonstrates ›85% concordance with Ames test outcomes and literature, correctly classifying 42 chemical products and 16 drug impurities in complex matrices. An openly accessible web platform enables practical deployment, while a Standard Operating Procedure (SOP) is provided for regulatory agencies. Interpretable spectral features and structural alerts enhance transparency beyond conventional \"black-box\" predictions, while model performance can be context-adapted through tunable decision thresholds. GenoToxMass establishes a versatile, scalable paradigm for the nontargeted screening of GCs across environmental, industrial, and regulatory landscapes, offering a new pathway that diverges from traditional animal-dependent toxicological methods.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7165162640",
+      "doi": "10.1021/acs.est.6c00371",
+      "title": "Mechanism-Based Multitarget Modeling for Pathway-Level Prediction of PI3K/Akt Signaling Perturbation Induced by Liquid Crystal Monomers",
+      "publication_date": "2026-06-18",
+      "abstract": "Liquid crystal monomers (LCMs) are emerging contaminants whose system-level toxicity mechanisms remain poorly understood. Here, we developed a pathway-centric multitarget framework to characterize coordinated toxicological perturbations at the signaling network level. KEGG enrichment identified the PI3K/Akt pathway as a key mechanistic axis, and a minimal set of 19 proteins covering upstream receptors, central kinases, and downstream effectors was constructed. A multitask deep learning model trained on ChEMBL IC50 data (53 694 molecules; 62 440 data points) achieved strong performance (accuracy ›0.85, up to 0.94) and was applied to 1412 LCMs. EGFR/JAK1 showed up to 20.18% predicted active inhibitors, followed by PIK3CA (18.06%), with some LCMs exhibiting docking energies comparable to known inhibitors. Structural analysis identified fluorinated aromatic rings, cyclohexyl and bicyclic aliphatic scaffolds, and oxygen-containing groups as key contributors to pathway perturbation. Integration of pathway-level inhibition profiles with simulated Gene Ontology enrichment linked multinode interference to cell cycle arrest, apoptosis, immunosuppression, and impaired cell migration. Transcriptomic analysis in human lung epithelial (A549) cells further confirmed the predicted disruption of the PI3K/Akt signaling pathway. This study provides a transferable framework for mechanism-informed toxicity assessment and chemical prioritization under limited experimental data.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W7167068654",
+      "doi": "10.1073/pnas.2535494123",
+      "title": "Beyond native sequence recovery: Improved modeling of the sequence-energy landscape of protein structures",
+      "publication_date": "2026-07-02",
+      "abstract": "Computational protein design using machine learning models has advanced rapidly since the introduction of AlphaFold2. There is now a suite of tools that enable in silico design of proteins with desired structures and properties. Most design workflows require fitting a designed backbone with a sequence that stabilizes it, and many machine learning sequence design models have been proposed. These models are trained to recover the native sequence paired with a known structure, a task known as native sequence recovery (NSR). Here, we demonstrate the limitations of optimizing a sequence design model only for NSR. We show that NSR is often misaligned with more important metrics of model performance: the compatibility of the generated sequence with the desired fold and the ability of the model to predict the energetic effects of mutations. We introduce PottsMPNN, which is trained to generate a Potts energy function consisting of single-residue and residue-pair terms from a protein backbone, and we demonstrate that learning a Potts model reduces NSR but improves sequence generation and energy prediction. We also trained PottsMPNN with noised backbone structures and multiple sequence alignments. In tests on held-out data, NSR decreased, but the quality of the designed sequences and energy predictions improved. By demonstrating the limitations of optimizing for NSR and the effectiveness of strategies that avoid NSR overoptimization, our work advances sequence design and highlights future directions for the broader protein design field.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7167845123",
+      "doi": "10.1126/science.adz4351",
+      "title": "Autonomous biomedical research with an artificial intelligence agent",
+      "publication_date": "2026-07-09",
+      "abstract": "Biomedical research is increasingly constrained by repetitive, fragmented workflows that slow discovery. We introduce Biomni, a general-purpose biomedical artificial intelligence agent that autonomously executes diverse research tasks. To map the biomedical action space, Biomni's action-discovery agent mines tools, databases, and protocols from thousands of publications across 25 domains, building a unified agentic environment. Its general-purpose architecture integrates large language model reasoning with retrieval-augmented planning and code-based execution, dynamically composing workflows without predefined templates. Systematic benchmarking shows strong generalization across heterogeneous tasks-causal gene prioritization, drug repurposing, rare-disease diagnosis, microbiome analysis, and molecular cloning-without task-specific tuning. Real-world case studies demonstrate Biomni interpreting multimodal datasets, optimizing protein stability, orchestrating wet-lab instruments, and generating experimentally testable protocols. Biomni envisions artificial intelligence augmenting human scientists and accelerating discovery.",
+      "names": [
+        "artificial intelligence",
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7171633737",
+      "doi": "10.1073/pnas.2613187123",
+      "title": "A generative model for bipartite gene-sharing networks",
+      "publication_date": "2026-07-29",
+      "abstract": "Gene-sharing networks provide a powerful framework to study the evolution of viruses and mobile genetic elements. These bipartite networks, which link genes to the genomes that contain them, exhibit characteristic degree distributions: a scale-free distribution for genes and an exponential-like decay for genomes. Here, we propose a mechanistic model that explains these patterns through fundamental evolutionary processes including horizontal gene transfer, capture of new genes, emergence of new genomes, and gene loss. Using a mean-field approximation, we derive analytical expressions for the asymptotic gene and genome degree distributions, recapitulating a power-law distribution for genes and an exponential distribution for genomes. Numerical simulations validate these predictions and yield parameter values that closely fit empirical data from dsDNA viruses, RNA viruses, and prokaryotic pangenomes. This simple model with only two parameters provides a generative framework for bipartite gene-sharing networks, offering qualitative and quantitative insights into the main evolutionary forces driving genome plasticity. Setting the gene loss rate to zero, the gene and genome degree distributions of the model closely fit the empirically observed distributions. Thus, evolution of viruses appears to be dominated by gene gain, in agreement with the results of independent reconstructions of viral evolution.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W7211868579",
+      "doi": "10.1021/acs.est.6c06820",
+      "title": "Activity Landscape Roughness Anticipates Machine-Learning Reliability Across Environmental Chemistry Endpoints",
+      "publication_date": "2026-09-07",
+      "abstract": "Machine learning increasingly supports chemical risk assessment under REACH, TSCA, and OECD QSAR frameworks, but random-split performance can be optimistic for structurally novel chemicals. We ask whether task difficulty can be anticipated before model training. EnvMolBench spans 45 datasets, 114,500+ end point-specific records (55,984 unique structures), and 6500+ model-dataset combinations from 13 algorithms and 6 representation categories. Training-set activity landscape roughness, quantified by nearest-neighbor disagreement rate (classification) or the Structure-Activity Landscape Index (regression), was associated with best-observed performance (Spearman ρ = -0.71, 95% CI [-0.94, -0.26], p = 0.0009 for classification; ρ = -0.47, 95% CI [-0.81, -0.04], p = 0.019 for regression), surviving family-wide FDR correction for classification (q = 0.0085) but not regression (q = 0.063). On high-roughness end points, excluding activity-cliff compounds post hoc raised AUC by a mean 0.134 and lowered standardized RMSE by 0.067, whereas removing cliffs from training did not help. The three evaluated pretrained models did not outperform well-tuned baselines on the ten roughest end points. Roughness therefore provides an empirical, representation-relative diagnostic of achievable performance rather than a fundamental ceiling, motivating a workflow linking it to method selection, applicability-domain assessment, and conformal calibration. EnvMolBench, its datasets, splits, and baselines are released openly.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7213447220",
+      "doi": "10.1126/science.aec6129",
+      "title": "An expert-level generalist AI for abdominal CT diagnosis",
+      "publication_date": "2026-09-17",
+      "abstract": "Artificial intelligence (AI) in radiology aspires to deliver expert-level diagnosis across diverse clinical tasks, yet existing supervised strategies remain limited in scope. We developed RADAR, a generalist vision-language model trained on more than 400,000 contrast-enhanced abdominal computed tomography (CT) examinations and 15 million anatomy-wise image-text pairs, learning directly from clinical reports without manual annotation. Throughout internal and external evaluations across multiple centers and varied clinical scenarios, RADAR achieved high diagnostic performance and robust generalization for 18 anatomical structures and 146 imaging findings. In a reader study, RADAR assistance increased the diagnostic sensitivity of 26 radiologists by ~10%. RADAR offers a scalable, versatile, and interpretable solution for abdominal CT, demonstrating that generalist AI can match human experts in general and complicated radiology tasks.",
+      "names": [
+        "artificial intelligence",
+        "language model"
+      ]
+    }
+  ]
+}

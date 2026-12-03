@@ -1,0 +1,242 @@
+{
+  "name": "alone-neural-network",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261203,
+    "include": [
+      "neural network"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22neural%20network%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261203&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W2162063642",
+      "doi": "10.1103/physrevlett.114.078105",
+      "title": "Dynamical Criticality in the Collective Activity of a Population of Retinal Neurons",
+      "publication_date": "2015-02-20",
+      "abstract": "Recent experimental results based on multielectrode and imaging techniques have reinvigorated the idea that large neural networks operate near a critical point, between order and disorder. However, evidence for criticality has relied on the definition of arbitrary order parameters, or on models that do not address the dynamical nature of network activity. Here we introduce a novel approach to assess criticality that overcomes these limitations, while encompassing and generalizing previous criteria. We find a simple model to describe the global activity of large populations of ganglion cells in the rat retina, and show that their statistics are poised near a critical point. Taking into account the temporal dynamics of the activity greatly enhances the evidence for criticality, revealing it where previous methods would not. The approach is general and could be used in other biological networks.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2163960152",
+      "doi": "10.1002/2014jd022641",
+      "title": "Sources of discrepancies between satellite‐derived and land surface model estimates of latent heat fluxes",
+      "publication_date": "2015-03-26",
+      "abstract": "Monthly‐average estimates of latent heat flux have been derived from a combination of satellite‐derived microwave emissivities, day‐night differences in land surface temperature (from microwave AMSR‐E), downward solar and infrared fluxes from ISCCP cloud analysis, and MODIS visible and near‐infrared surface reflectances. The estimates, produced with a neural network, were compared with data from the Noah land surface model, as produced for GLDAS‐2, and with two alternative estimates derived from different datasets and methods. Areas with extensive, persistent, substantial discrepancies between the satellite and land surface model fluxes have been analyzed with the aid of data from flux towers. The sources of discrepancies were found to include problems with the model surface roughness length and turbulent exchange coefficients for midlatitude cropland areas in summer, inaccuracies in the precipitation data that were used as forcing for the land surface model, and model underestimation of transpiration in some forests during dry periods. At the tower sites analyzed, agreement with tower data was generally closer for our satellite‐derived fluxes than for the land surface model fluxes, in terms of monthly averages.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2260202920",
+      "doi": "10.1073/pnas.1506903113",
+      "title": "Central auditory neurons have composite receptive fields",
+      "publication_date": "2016-01-19",
+      "abstract": "High-level neurons processing complex, behaviorally relevant signals are sensitive to conjunctions of features. Characterizing the receptive fields of such neurons is difficult with standard statistical tools, however, and the principles governing their organization remain poorly understood. Here, we demonstrate multiple distinct receptive-field features in individual high-level auditory neurons in a songbird, European starling, in response to natural vocal signals (songs). We then show that receptive fields with similar characteristics can be reproduced by an unsupervised neural network trained to represent starling songs with a single learning rule that enforces sparseness and divisive normalization. We conclude that central auditory neurons have composite receptive fields that can arise through a combination of sparseness and normalization in neural circuits. Our results, along with descriptions of random, discontinuous receptive fields in the central olfactory neurons in mammals and insects, suggest general principles of neural computation across sensory systems and animal classes.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2470768373",
+      "doi": "10.1073/pnas.1602375113",
+      "title": "How van der Waals interactions determine the unique properties of water",
+      "publication_date": "2016-07-08",
+      "abstract": "Whereas the interactions between water molecules are dominated by strongly directional hydrogen bonds (HBs), it was recently proposed that relatively weak, isotropic van der Waals (vdW) forces are essential for understanding the properties of liquid water and ice. This insight was derived from ab initio computer simulations, which provide an unbiased description of water at the atomic level and yield information on the underlying molecular forces. However, the high computational cost of such simulations prevents the systematic investigation of the influence of vdW forces on the thermodynamic anomalies of water. Here, we develop efficient ab initio-quality neural network potentials and use them to demonstrate that vdW interactions are crucial for the formation of water's density maximum and its negative volume of melting. Both phenomena can be explained by the flexibility of the HB network, which is the result of a delicate balance of weak vdW forces, causing, e.g., a pronounced expansion of the second solvation shell upon cooling that induces the density maximum.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2472052094",
+      "doi": "10.1103/physrevlett.118.078301",
+      "title": "Mapping the Structure of Directed Networks: Beyond the Bow-Tie Diagram",
+      "publication_date": "2017-02-17",
+      "abstract": "We reveal a hierarchical, multilayer organization of finite components-i.e., tendrils and tubes-around the giant connected components in directed networks and propose efficient algorithms allowing one to uncover the entire organization of key real-world directed networks, such as the World Wide Web, the neural network of Caenorhabditis elegans, and others. With increasing damage, the giant components decrease in size while the number and size of tendril layers increase, enhancing the susceptibility of the networks to damage.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2518284866",
+      "doi": "10.1002/2016jd026239",
+      "title": "Quantifying the causes of differences in tropospheric OH within global models",
+      "publication_date": "2017-02-10",
+      "abstract": "The hydroxyl radical (OH) is the primary daytime oxidant in the troposphere and provides the main loss mechanism for many pollutants and greenhouse gases, including methane (CH 4). Global mean tropospheric OH differs by as much as 80% among various global models, for reasons that are not well understood. We use neural networks (NNs), trained using archived output from eight chemical transport models (CTMs) that participated in the Polar Study using Aircraft, Remote Sensing, Surface Measurements and Models, of Climate, Chemistry, Aerosols and Transport Model Intercomparison Project (POLMIP), to quantify the factors responsible for differences in tropospheric OH and resulting CH 4 lifetime (τ CH4) between these models. Annual average τ CH4, for loss by OH only, ranges from 8.0 to 11.6 years for the eight POLMIP CTMs. The factors driving these differences were quantified by inputting 3‐D chemical fields from one CTM into the trained NN of another CTM. Across all CTMs, the largest mean differences in τ CH4 (Δ τ CH4) result from variations in chemical mechanisms (Δ τ CH4 = 0.46 years), the photolysis frequency (J) of O 3 → O(1 D) (0.31 years), local O 3 (0.30 years), and CO (0.23 years). The Δ τ CH4 due to CTM differences in NO x (NO + NO 2) is relatively low (0.17 years), although large regional variation in OH between the CTMs is attributed to NO x. Differences in isoprene and J (NO 2) have negligible overall effect on globally averaged tropospheric OH, although the extent of OH variations due to each factor depends on the model being examined. This study demonstrates that NNs can serve as a useful tool for quantifying why tropospheric OH varies between global models, provided that essential chemical fields are archived.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2537627674",
+      "doi": "10.1073/pnas.1608819113",
+      "title": "Dynamic brain network reconfiguration as a potential schizophrenia genetic risk mechanism modulated by NMDA receptor function",
+      "publication_date": "2016-10-17",
+      "abstract": "Schizophrenia is increasingly recognized as a disorder of distributed neural dynamics, but the molecular and genetic contributions are poorly understood. Recent work highlights a role for altered N-methyl-d-aspartate (NMDA) receptor signaling and related impairments in the excitation-inhibitory balance and synchrony of large-scale neural networks. Here, we combined a pharmacological intervention with novel techniques from dynamic network neuroscience applied to functional magnetic resonance imaging (fMRI) to identify alterations in the dynamic reconfiguration of brain networks related to schizophrenia genetic risk and NMDA receptor hypofunction. We quantified \"network flexibility,\" a measure of the dynamic reconfiguration of the community structure of time-variant brain networks during working memory performance. Comparing 28 patients with schizophrenia, 37 unaffected first-degree relatives, and 139 healthy controls, we detected significant differences in network flexibility [F(2,196) = 6.541, P = 0.002] in a pattern consistent with the assumed genetic risk load of the groups (highest for patients, intermediate for relatives, and lowest for controls). In an observer-blinded, placebo-controlled, randomized, cross-over pharmacological challenge study in 37 healthy controls, we further detected a significant increase in network flexibility as a result of NMDA receptor antagonism with 120 mg dextromethorphan [F(1,34) = 5.291, P = 0.028]. Our results identify a potential dynamic network intermediate phenotype related to the genetic liability for schizophrenia that manifests as altered reconfiguration of brain networks during working memory. The phenotype appears to be influenced by NMDA receptor antagonism, consistent with a critical role for glutamate in the temporal coordination of neural networks and the pathophysiology of schizophrenia.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2603164470",
+      "doi": "10.1002/2016jd026037",
+      "title": "Bias adjustment of infrared‐based rainfall estimation using Passive Microwave satellite rainfall data",
+      "publication_date": "2017-04-12",
+      "abstract": "This study explores using Passive Microwave (PMW) rainfall estimation for spatial and temporal adjustment of Precipitation Estimation from Remotely Sensed Information using Artificial Neural Networks‐Cloud Classification System (PERSIANN‐CCS). The PERSIANN‐CCS algorithm collects information from infrared images to estimate rainfall. PERSIANN‐CCS is one of the algorithms used in the Integrated Multisatellite Retrievals for GPM (Global Precipitation Mission) estimation for the time period PMW rainfall estimations are limited or not available. Continued improvement of PERSIANN‐CCS will support Integrated Multisatellite Retrievals for GPM for current as well as retrospective estimations of global precipitation. This study takes advantage of the high spatial and temporal resolution of GEO‐based PERSIANN‐CCS estimation and the more effective, but lower sample frequency, PMW estimation. The Probability Matching Method (PMM) was used to adjust the rainfall distribution of GEO‐based PERSIANN‐CCS toward that of PMW rainfall estimation. The results show that a significant improvement of global PERSIANN‐CCS rainfall estimation is obtained.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2612058584",
+      "doi": "10.1073/pnas.1700111114",
+      "title": "Probing the lithium-response pathway in hiPSCs implicates the phosphoregulatory set-point for a cytoskeletal modulator in bipolar pathogenesis",
+      "publication_date": "2017-05-12",
+      "abstract": "The molecular pathogenesis of bipolar disorder (BPD) is poorly understood. Using human-induced pluripotent stem cells (hiPSCs) to unravel such mechanisms in polygenic diseases is generally challenging. However, hiPSCs from BPD patients responsive to lithium offered unique opportunities to discern lithium's target and hence gain molecular insight into BPD. By profiling the proteomics of BDP-hiPSC-derived neurons, we found that lithium alters the phosphorylation state of collapsin response mediator protein-2 (CRMP2). Active nonphosphorylated CRMP2, which binds cytoskeleton, is present throughout the neuron; inactive phosphorylated CRMP2, which dissociates from cytoskeleton, exits dendritic spines. CRMP2 elimination yields aberrant dendritogenesis with diminished spine density and lost lithium responsiveness (LiR). The \"set-point\" for the ratio of pCRMP2:CRMP2 is elevated uniquely in hiPSC-derived neurons from LiR BPD patients, but not with other psychiatric (including lithium-nonresponsive BPD) and neurological disorders. Lithium (and other pathway modulators) lowers pCRMP2, increasing spine area and density. Human BPD brains show similarly elevated ratios and diminished spine densities; lithium therapy normalizes the ratios and spines. Consistent with such \"spine-opathies,\" human LiR BPD neurons with abnormal ratios evince abnormally steep slopes for calcium flux; lithium normalizes both. Behaviorally, transgenic mice that reproduce lithium's postulated site-of-action in dephosphorylating CRMP2 emulate LiR in BPD. These data suggest that the \"lithium response pathway\" in BPD governs CRMP2's phosphorylation, which regulates cytoskeletal organization, particularly in spines, modulating neural networks. Aberrations in the posttranslational regulation of this developmentally critical molecule may underlie LiR BPD pathogenesis. Instructively, examining the proteomic profile in hiPSCs of a functional agent-even one whose mechanism-of-action is unknown-might reveal otherwise inscrutable intracellular pathogenic pathways.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2614621439",
+      "doi": "10.1073/pnas.1621493114",
+      "title": "Cholinergic shaping of neural correlations",
+      "publication_date": "2017-05-15",
+      "abstract": "A primary function of the brain is to form representations of the sensory world. Its capacity to do so depends on the relationship between signal correlations, associated with neuronal receptive fields, and noise correlations, associated with neuronal response variability. It was recently shown that the behavioral relevance of sensory stimuli can modify the relationship between signal and noise correlations, presumably increasing the encoding capacity of the brain. In this work, we use data from the visual cortex of the awake mouse watching naturalistic stimuli and show that a similar modification is observed under heightened cholinergic modulation. Increasing cholinergic levels in the cortex through optogenetic stimulation of basal forebrain cholinergic neurons decreases the dependency that is commonly observed between signal and noise correlations. Simulations of correlated neural networks with realistic firing statistics indicate that this change in the correlation structure increases the encoding capacity of the network.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2767428711",
+      "doi": "10.1103/physrevlett.120.205302",
+      "title": "Nonlinear Network Description for Many-Body Quantum Systems in Continuous Space",
+      "publication_date": "2018-05-17",
+      "abstract": "We show that the recently introduced iterative backflow wave function can be interpreted as a general neural network in continuum space with nonlinear functions in the hidden units. Using this wave function in variational Monte Carlo simulations of liquid ^{4}He in two and three dimensions, we typically find a tenfold increase in accuracy over currently used wave functions. Furthermore, subsequent stages of the iteration procedure define a set of increasingly good wave functions, each with its own variational energy and variance of the local energy: extrapolation to zero variance gives energies in close agreement with the exact values. For two dimensional ^{4}He, we also show that the iterative backflow wave function can describe both the liquid and the solid phase with the same functional form-a feature shared with the shadow wave function, but now joined by much higher accuracy. We also achieve significant progress for liquid ^{3}He in three dimensions, improving previous variational and fixed-node energies.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2787555285",
+      "doi": "10.1126/science.359.6376.648-r",
+      "title": "A brain rhythm for speech integration",
+      "publication_date": "2018-02-08",
+      "abstract": "Neuroscience Spoken communication demands coordination between auditory and motor aspects of language processing. Assaneo and Poeppel measured brain oscillations while humans listened to speech produced at different rates. Neural synchrony across auditory and motor speech areas was selectively enhanced at 4.5 Hz, a frequency corresponding to the mean syllable rate generated across human languages. Neural network simulations validated the findings, revealing an oscillatory mechanism for coupling sensory and motor codes of speech patterning. Sci. Adv. 10.1126/sciadv.aao3842 (2018).",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2791433556",
+      "doi": "10.1073/pnas.1712538115",
+      "title": "Septal cholinergic neurons gate hippocampal output to entorhinal cortex via oriens lacunosum moleculare interneurons",
+      "publication_date": "2018-02-07",
+      "abstract": "Neuromodulation of neural networks, whereby a selected circuit is regulated by a particular modulator, plays a critical role in learning and memory. Among neuromodulators, acetylcholine (ACh) plays a critical role in hippocampus-dependent memory and has been shown to modulate neuronal circuits in the hippocampus. However, it has remained unknown how ACh modulates hippocampal output. Here, using in vitro and in vivo approaches, we show that ACh, by activating oriens lacunosum moleculare (OLM) interneurons and therefore augmenting the negative-feedback regulation to the CA1 pyramidal neurons, suppresses the circuit from the hippocampal area CA1 to the deep-layer entorhinal cortex (EC). We also demonstrate, using mouse behavior studies, that the ablation of OLM interneurons specifically impairs hippocampus-dependent but not hippocampus-independent learning. These data suggest that ACh plays an important role in regulating hippocampal output to the EC by activating OLM interneurons, which is critical for the formation of hippocampus-dependent memory.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2913453745",
+      "doi": "10.1073/pnas.1902653116",
+      "title": "Robust computation with rhythmic spike patterns",
+      "publication_date": "2019-08-20",
+      "abstract": "Information coding by precise timing of spikes can be faster and more energy efficient than traditional rate coding. However, spike-timing codes are often brittle, which has limited their use in theoretical neuroscience and computing applications. Here, we propose a type of attractor neural network in complex state space and show how it can be leveraged to construct spiking neural networks with robust computational properties through a phase-to-timing mapping. Building on Hebbian neural associative memories, like Hopfield networks, we first propose threshold phasor associative memory (TPAM) networks. Complex phasor patterns whose components can assume continuous-valued phase angles and binary magnitudes can be stored and retrieved as stable fixed points in the network dynamics. TPAM achieves high memory capacity when storing sparse phasor patterns, and we derive the energy function that governs its fixed-point attractor dynamics. Second, we construct 2 spiking neural networks to approximate the complex algebraic computations in TPAM, a reductionist model with resonate-and-fire neurons and a biologically plausible network of integrate-and-fire neurons with synaptic delays and recurrently connected inhibitory interneurons. The fixed points of TPAM correspond to stable periodic states of precisely timed spiking activity that are robust to perturbation. The link established between rhythmic firing patterns and complex attractor dynamics has implications for the interpretation of spike patterns seen in neuroscience and can serve as a framework for computation in emerging neuromorphic devices.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2916274480",
+      "doi": "10.1073/pnas.1814930116",
+      "title": "Neural crest-derived neurons invade the ovary but not the testis during mouse gonad development",
+      "publication_date": "2019-02-28",
+      "abstract": "Testes and ovaries undergo sex-specific morphogenetic changes and adopt strikingly different morphologies, despite the fact that both arise from a common precursor, the bipotential gonad. Previous studies showed that recruitment of vasculature is critical for testis patterning. However, vasculature is not recruited into the early ovary. Peripheral innervation is involved in patterning development of many organs but has been given little attention in gonad development. In this study, we show that while innervation in the male reproductive complex is restricted to the epididymis and vas deferens and never invades the interior of the testis, neural crest-derived innervation invades the interior of the ovary around E16.5. Individual neural crest cells colonize the ovary, differentiate into neurons and glia, and form a dense neural network within the ovarian medulla. Using a sex-reversing mutant mouse line, we show that innervation is specific to ovary development, is not dependent on the genetic sex of gonadal or neural crest cells, and may be blocked by repressive guidance signals elevated in the male pathway. This study reveals another aspect of sexually dimorphic gonad development, establishes a precise timeline and structure of ovarian innervation, and raises many questions for future research.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2919526648",
+      "doi": "10.1029/2018gl081756",
+      "title": "Detecting Regional Modes of Variability in Observation‐Based Surface Ocean pCO2",
+      "publication_date": "2019-03-07",
+      "abstract": "We use a neural network‐based estimate of the sea surface partial pressure of CO2 (pCO2) derived from measurements assembled within the Surface Ocean CO2 Atlas to investigate the dominant modes of pCO2 variability from 1982 through 2015. Our analysis shows that detrended and deseasonalized sea surface pCO2 varies substantially by region and the respective frequencies match those from the major modes of climate variability (Atlantic Multidecadal Oscillation, Pacific Decadal Oscillation, multivariate ENSO index, Southern Annular Mode), suggesting a climate modulated air‐sea exchange of CO2. We find that most of the regional pCO2 variability is driven by changes in the ocean circulation and/or changes in biology, whereas the North Atlantic variability is tightly linked to temperature variations in the surface ocean and the resulting changes in solubility. Despite the 34‐year time series, our analysis reveals that we can currently only detect one to two periods of slow frequency oscillations, challenging our ability to robustly link pCO2 variations to climate variability.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2942216650",
+      "doi": "10.1126/science.aaw5581",
+      "title": "Parallel programming of an ionic floating-gate memory array for scalable neuromorphic computing",
+      "publication_date": "2019-04-25",
+      "abstract": "Neuromorphic computers could overcome efficiency bottlenecks inherent to conventional computing through parallel programming and readout of artificial neural network weights in a crossbar memory array. However, selective and linear weight updates and ‹10-nanoampere read currents are required for learning that surpasses conventional computing efficiency. We introduce an ionic floating-gate memory array based on a polymer redox transistor connected to a conductive-bridge memory (CBM). Selective and linear programming of a redox transistor array is executed in parallel by overcoming the bridging threshold voltage of the CBMs. Synaptic weight readout with currents ‹10 nanoamperes is achieved by diluting the conductive polymer with an insulator to decrease the conductance. The redox transistors endure ›1 billion write-read operations and support ›1-megahertz write-read frequencies.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2944574235",
+      "doi": "10.1126/science.364.6440.542-c",
+      "title": "Ionic floating-gate memories",
+      "publication_date": "2019-05-09",
+      "abstract": "Device Technology Digital implementations of artificial neural networks perform many tasks, such as image recognition and language processing, but are too energy intensive for many applications. Analog circuits that use large crossbar arrays of synaptic memory elements represent a low-power alternative, but most devices cannot update the synaptic weights uniformly or scale to large array sizes. Fuller et al. developed an integrated device, ionic floating-gate memory, that has the gate terminal of a redox transistor electrically connected to a diffusive memristor. This low-power device enabled linear and symmetric weight updates in parallel over an entire crossbar array at megahertz rates over 109 write-read cycles. Science , this issue p. 570 [1]: /lookup/doi/10.1126/science.aaw5581",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2982158940",
+      "doi": "10.1073/pnas.1905926116",
+      "title": "Simple framework for constructing functional spiking recurrent neural networks",
+      "publication_date": "2019-10-21",
+      "abstract": "Cortical microcircuits exhibit complex recurrent architectures that possess dynamically rich properties. The neurons that make up these microcircuits communicate mainly via discrete spikes, and it is not clear how spikes give rise to dynamics that can be used to perform computationally challenging tasks. In contrast, continuous models of rate-coding neurons can be trained to perform complex tasks. Here, we present a simple framework to construct biologically realistic spiking recurrent neural networks (RNNs) capable of learning a wide range of tasks. Our framework involves training a continuous-variable rate RNN with important biophysical constraints and transferring the learned dynamics and constraints to a spiking RNN in a one-to-one manner. The proposed framework introduces only 1 additional parameter to establish the equivalence between rate and spiking RNN models. We also study other model parameters related to the rate and spiking networks to optimize the one-to-one mapping. By establishing a close relationship between rate and spiking models, we demonstrate that spiking RNNs could be constructed to achieve similar performance as their counterpart continuous rate networks.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4248394648",
+      "doi": "10.1353/lan.2019.0002",
+      "title": "Fusion is great, and interpretable fusion could be exciting for theory generation: Response to Pater",
+      "publication_date": "2019-01-01",
+      "abstract": "From my perspective, Pater’s (2019) target article does a great service both to researchers who work in generative linguistics and to researchers who utilize neural networks—and especially to researchers who might find themselves wanting to do both by harnessing the insights of each tradition. The fusion of theories of linguistic representation and probabilistic learning techniques has certainly led to many interesting and valuable insights about the nature of both linguistic representation and the language acquisition process. However, I feel that the most exciting aspect of Pater’s article is the increasing interpretability of neural network models, especially when combined with insightsfrom the theoretical framework of generative linguistics. This allowsfor the possibility that neural networks could be used to actually generate new theories of representation. I describe how I think this theory-generation process might work with interpretable neural networks.",
+      "names": [
+        "neural network"
+      ]
+    }
+  ]
+}

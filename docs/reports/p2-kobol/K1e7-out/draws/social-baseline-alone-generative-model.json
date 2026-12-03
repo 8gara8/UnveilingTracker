@@ -1,0 +1,55 @@
+{
+  "name": "social-baseline-alone-generative-model",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261240,
+    "fields": [
+      "social"
+    ],
+    "include": [
+      "generative model"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:14|18|20|32|33,title_and_abstract.search:(%22generative%20model%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261240&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W2130145803",
+      "doi": "10.1073/pnas.1509757112",
+      "title": "Choosing experiments to accelerate collective discovery",
+      "publication_date": "2015-11-09",
+      "abstract": "A scientist's choice of research problem affects his or her personal career trajectory. Scientists' combined choices affect the direction and efficiency of scientific discovery as a whole. In this paper, we infer preferences that shape problem selection from patterns of published findings and then quantify their efficiency. We represent research problems as links between scientific entities in a knowledge network. We then build a generative model of discovery informed by qualitative research on scientific problem selection. We map salient features from this literature to key network properties: an entity's importance corresponds to its degree centrality, and a problem's difficulty corresponds to the network distance it spans. Drawing on millions of papers and patents published over 30 years, we use this model to infer the typical research strategy used to explore chemical relationships in biomedicine. This strategy generates conservative research choices focused on building up knowledge around important molecules. These choices become more conservative over time. The observed strategy is efficient for initial exploration of the network and supports scientific careers that require steady output, but is inefficient for science as a whole. Through supercomputer experiments on a sample of the network, we study thousands of alternatives and identify strategies much more efficient at exploring mature knowledge networks. We find that increased risk-taking and the publication of experimental failures would substantially improve the speed of discovery. We consider institutional shifts in grant making, evaluation, and publication that would help realize these efficiencies.",
+      "names": [
+        "generative model"
+      ]
+    }
+  ]
+}

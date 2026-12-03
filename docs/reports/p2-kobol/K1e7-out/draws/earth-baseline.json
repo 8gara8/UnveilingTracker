@@ -1,0 +1,353 @@
+{
+  "name": "earth-baseline",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261216,
+    "fields": [
+      "earth"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:19|23,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261216&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W2053459438",
+      "doi": "10.1021/es502579u",
+      "title": "Predictive Modeling of Subsurface Shoreline Oil Encounter Probability from the Exxon Valdez Oil Spill in Prince William Sound, Alaska",
+      "publication_date": "2015-02-26",
+      "abstract": "To better understand the distribution of remaining lingering subsurface oil residues from the Exxon Valdez oil spill (EVOS) along the shorelines of Prince William Sound (PWS), AK, we revised previous modeling efforts to allow spatially explicit predictions of the distribution of subsurface oil. We used a set of pooled field data and predictor variables stored as Geographic Information Systems (GIS) data to generate calibrated boosted tree models predicting the encounter probability of different categories of subsurface oil. The models demonstrated excellent predictive performance as evaluated by cross-validated performance statistics. While the average encounter probabilities at most shoreline locations are low across western PWS, clusters of shoreline locations with elevated encounter probabilities remain in the northern parts of the PWS, as well as more isolated locations. These results can be applied to estimate the location and amount of remaining oil, evaluate potential ongoing impacts, and guide remediation. This is the first application of quantitative machine-learning based modeling techniques in estimating the likelihood of ongoing, long-term shoreline oil persistence after a major oil spill.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2076004554",
+      "doi": "10.1021/acs.est.5b00376",
+      "title": "Biochar and Activated Carbon for Enhanced Trace Organic Contaminant Retention in Stormwater Infiltration Systems",
+      "publication_date": "2015-04-24",
+      "abstract": "To assess the effectiveness of biochar and activated carbon (AC) for enhanced trace organic contaminant (TOrC) retention in stormwater infiltration systems, an approach combining forward-prediction modeling and laboratory verification experiments was employed. Batch and column tests were conducted using representative TOrCs and synthetic stormwater. Based on batch screening tests, two commercially available biochars (BN-biochar and MCG-biochar) and an AC were investigated. The AC exhibited the strongest sorption, followed by MCG-biochar and BN-biochar. Langmuir isotherms provided better fits to equilibrium data than Freundlich isotherms. Due to superior sorption kinetics, 0.2 wt % MCG-biochar in saturated sand columns retained TOrCs more effectively than 1.0 wt % BN-biochar. A forward-prediction intraparticle diffusion model based on the Langmuir isotherm adequately predicted column results when calibrated using only batch parameters, as indicated by a Monte Carlo uncertainty analysis. Case study simulations estimated that an infiltration basin amended with F300-AC or MCG-biochar could obtain sorption-retarded breakthrough times for atrazine of 54 or 5.8 years, respectively, at a 1 in./h infiltration rate. These results indicate that biochars or ACs with superior sorption capacity and kinetics can enhance TOrC retention in infiltration systems, and performance under various conditions can be predicted using results from batch tests.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2317526290",
+      "doi": "10.1002/2015jd024383",
+      "title": "Characteristics of the near‐surface atmosphere over the Ross Ice Shelf, Antarctica",
+      "publication_date": "2016-04-12",
+      "abstract": "Two years of data from a 30 m instrumented tower are used to characterize the near‐surface atmospheric state over the Ross Ice Shelf, Antarctica. Stable stratification dominates the surface layer at this site, occurring 83% of the time. The strongest inversions occur for wind speeds less than 4 m s−1 and the inversion strength decreases rapidly as wind speed increases above 4 m s−1. In summer unstable stratification occurs 50% of the time and unstable conditions are observed in every season. A novel aspect of this work is the use of an artificial neural network pattern identification technique, known as self‐organizing maps, to objectively identify characteristic potential temperature profiles that span the range of profiles present in the 2 year study period. The self‐organizing map clustering technique allows the more than 100,000 observed potential temperature profiles to be represented by just 30 patterns. The pattern‐averaged winds show distinct and physically consistent relationships with the potential temperature profiles. The strongest winds occur for the nearly well mixed but slightly stable patterns and the weakest winds occur for the strongest inversion patterns. The weakest wind shear over the depth of the tower occurs for slightly unstable profiles and the largest wind shear occurs for moderately strong inversions. Pattern‐averaged log wind profiles are consistent with theoretical expectations. The log wind profiles exhibit a kinked profile for the strongest inversion cases indicative of decoupling of the winds between the bottom and top of the tower.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2339131923",
+      "doi": "10.1002/2015jd024540",
+      "title": "Bias adjustment of satellite‐based precipitation estimation using gauge observations: A case study in Chile",
+      "publication_date": "2016-04-21",
+      "abstract": "Satellite‐based precipitation estimates (SPEs) are promising alternative precipitation data for climatic and hydrological applications, especially for regions where ground‐based observations are limited. However, existing satellite‐based rainfall estimations are subject to systematic biases. This study aims to adjust the biases in the Precipitation Estimation from Remotely Sensed Information using Artificial Neural Networks–Cloud Classification System (PERSIANN‐CCS) rainfall data over Chile, using gauge observations as reference. A novel bias adjustment framework, termed QM‐GW, is proposed based on the nonparametric quantile mapping approach and a Gaussian weighting interpolation scheme. The PERSIANN‐CCS precipitation estimates (daily, 0.04°×0.04°) over Chile are adjusted for the period of 2009–2014. The historical data (satellite and gauge) for 2009–2013 are used to calibrate the methodology; nonparametric cumulative distribution functions of satellite and gauge observations are estimated at every 1°×1° box region. One year (2014) of gauge data was used for validation. The results show that the biases of the PERSIANN‐CCS precipitation data are effectively reduced. The spatial patterns of adjusted satellite rainfall show high consistency to the gauge observations, with reduced root‐mean‐square errors and mean biases. The systematic biases of the PERSIANN‐CCS precipitation time series, at both monthly and daily scales, are removed. The extended validation also verifies that the proposed approach can be applied to adjust SPEs into the future, without further need for ground‐based measurements. This study serves as a valuable reference for the bias adjustment of existing SPEs using gauge observations worldwide.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2342533293",
+      "doi": "10.1002/2015jd024456",
+      "title": "Estimating nocturnal opaque ice cloud optical depth from MODIS multispectral infrared radiances using a neural network method",
+      "publication_date": "2016-05-12",
+      "abstract": "Retrieval of ice cloud properties using IR measurements has a distinct advantage over the visible and near‐IR techniques by providing consistent monitoring regardless of solar illumination conditions. Historically, the IR bands at 3.7, 6.7, 11.0, and 12.0 μm have been used to infer ice cloud parameters by various methods, but the reliable retrieval of ice cloud optical depthτis limited to nonopaque cirrus withτ ‹ 8. The Ice Cloud Optical Depth from Infrared using a Neural network (ICODIN) method is developed in this paper by training Moderate Resolution Imaging Spectroradiometer (MODIS) radiances at 3.7, 6.7, 11.0, and 12.0 μm against CloudSat‐estimatedτduring the nighttime using 2 months of matched global data from 2007. An independent data set comprising observations from the same 2 months of 2008 was used to validate the ICODIN. One 4‐channel and three 3‐channel versions of the ICODIN were tested. The training and validation results show that IR channels can be used to estimate ice cloudτup to 150 with correlations above 78% and 69% for all clouds and only opaque ice clouds, respectively. However,τfor the deepest clouds is still underestimated in many instances. The corresponding RMS differences relative to CloudSat are ~100 and ~72%. If the opaque clouds are properly identified with the IR methods, the RMS differences in the retrieved optical depths are ~62%. The 3.7 μm channel appears to be most sensitive to optical depth changes but is constrained by poor precision at low temperatures. A method for estimating total optical depth is explored for estimation of cloud water path in the future. Factors affecting the uncertainties and potential improvements are discussed. With improved techniques for discriminating between opaque and semitransparent ice clouds, the method can ultimately improve cloud property monitoring over the entire diurnal cycle.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2536618555",
+      "doi": "10.1021/acs.est.6b02247",
+      "title": "Capturing Lithium from Wastewater Using a Fixed Bed Packed with 3-D MnO2 Ion Cages",
+      "publication_date": "2016-11-10",
+      "abstract": "3-D MnO2 ion cages (CMO) were fabricated and shown to have a high capacity for lithium removal from wastewater. CMO had a maximum Li(I) adsorption capacity of 56.87 mg/g, which is 1.38 times greater than the highest reported value (41.36 mg/g). X-ray photoelectron spectroscopy indicated that the stability of the -Mn-O-Mn-O- skeleton played an essential role in Li adsorption. The lattice clearance had a high charge density, forming a strong electrostatic field. The Dubinin-Ashtakhov (DA) site energy distribution model based on Polanyi theory described the linear increase of Li adsorption capacity (Q0) with increasing temperature (Q0 = k3 × Em + d3 = k3 × (a × T) + d3). Furthermore, the pore diffusion model (PDM) accurately predicted the lithium breakthrough (R2 ≈ 0.99). The maximum number of bed volumes (BVs) treated was 1374, 1972, and 2493 for 200 μg/L at 20, 30, and 40 °C, respectively. Higher temperatures increased the number of BVs that may be treated, which implies that CMO will be useful in treating industrial Li(I) wastewater in regions with different climates (e.g., Northern or Southern China).",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2543137490",
+      "doi": "10.1073/pnas.1603956113",
+      "title": "Reducing uncertainties in decadal variability of the global carbon budget with multiple datasets",
+      "publication_date": "2016-10-31",
+      "abstract": "Conventional calculations of the global carbon budget infer the land sink as a residual between emissions, atmospheric accumulation, and the ocean sink. Thus, the land sink accumulates the errors from the other flux terms and bears the largest uncertainty. Here, we present a Bayesian fusion approach that combines multiple observations in different carbon reservoirs to optimize the land (B) and ocean (O) carbon sinks, land use change emissions (L), and indirectly fossil fuel emissions (F) from 1980 to 2014. Compared with the conventional approach, Bayesian optimization decreases the uncertainties in B by 41% and in O by 46%. The L uncertainty decreases by 47%, whereas F uncertainty is marginally improved through the knowledge of natural fluxes. Both ocean and net land uptake (B + L) rates have positive trends of 29 ± 8 and 37 ± 17 Tg C⋅y-2 since 1980, respectively. Our Bayesian fusion of multiple observations reduces uncertainties, thereby allowing us to isolate important variability in global carbon cycle processes.",
+      "names": [
+        "Bayesian optimization"
+      ]
+    },
+    {
+      "id": "W2551949619",
+      "doi": "10.1021/acs.est.6b03063",
+      "title": "Marine Primary Productivity as a Potential Indirect Source of Selenium and Other Trace Elements in Atmospheric Deposition",
+      "publication_date": "2016-12-13",
+      "abstract": "Atmospheric processes play an important role in the supply of the trace element selenium (Se) as well as other essential trace elements to terrestrial environments, mainly via wet deposition. Here we investigate whether the marine biosphere can be identified as a source of Se and of other trace elements in precipitation samples. We used artificial neural network (ANN) modeling and other statistical methods to analyze relationships between a high-resolution atmospheric deposition chemistry time series (March 2007-January 2009) from Plynlimon (UK) and exposure of air masses to marine chlorophyll a and to other source proxies. Using ANN sensitivity analyses, we found that higher air mass exposure to marine productivity leads to higher concentrations of dissolved organic carbon (DOC) in rainfall. Furthermore, marine productivity was found to be an important but indirect factor in controlling Se as well as vanadium (V), cobalt (Co), nickel (Ni), zinc (Zn), and aluminum (Al) concentrations in atmospheric deposition, likely via scavenging by organic compounds derived from marine organisms. Marine organisms may thus play an indirect but important role in the delivery of trace elements to terrestrial environments and food chains.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2554327922",
+      "doi": "10.1002/2016gl071269",
+      "title": "Oceanic eddy detection and lifetime forecast using machine learning methods",
+      "publication_date": "2016-12-15",
+      "abstract": "We report a novel altimetry‐based machine learning approach for eddy identification and characterization. The machine learning models use daily maps of geostrophic velocity anomalies and are trained according to the phase angle between the zonal and meridional components at each grid point. The trained models are then used to identify the corresponding eddy phase patterns and to predict the lifetime of a detected eddy structure. The performance of the proposed method is examined at two dynamically different regions to demonstrate its robust behavior and region independency.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2584622573",
+      "doi": "10.1002/2017gl072716",
+      "title": "Enabling large‐scale viscoelastic calculations via neural network acceleration",
+      "publication_date": "2017-03-21",
+      "abstract": "One of the most significant challenges involved in efforts to understand the effects of repeated earthquake cycle activity is the computational costs of large‐scale viscoelastic earthquake cycle models. Computationally intensive viscoelastic codes must be evaluated at thousands of times and locations, and as a result, studies tend to adopt a few fixed rheological structures and model geometries and examine the predicted time‐dependent deformation over short (‹10 years) time periods at a given depth after a large earthquake. Training a deep neural network to learn a computationally efficient representation of viscoelastic solutions, at any time, location, and for a large range of rheological structures, allows these calculations to be done quickly and reliably, with high spatial and temporal resolutions. We demonstrate that this machine learning approach accelerates viscoelastic calculations by more than 50,000%. This magnitude of acceleration will enable the modeling of geometrically complex faults over thousands of earthquake cycles across wider ranges of model parameters and at larger spatial and temporal scales than have been previously possible.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2592685202",
+      "doi": "10.1002/2016jd026009",
+      "title": "Turbulent mixing and removal of ozone within an Amazon rainforest canopy",
+      "publication_date": "2017-03-14",
+      "abstract": "Simultaneous profiles of turbulence statistics and mean ozone mixing ratio are used to establish a relation between eddy diffusivity and ozone mixing within the Amazon forest. A one‐dimensional diffusion model is proposed and used to infer mixing time scales from the eddy diffusivity profiles. Data and model results indicate that during daytime conditions, the upper (lower) half of the canopy is well (partially) mixed most of the time and that most of the vertical extent of the forest can be mixed in less than an hour. During nighttime, most of the canopy is predominantly poorly mixed, except for periods with bursts of intermittent turbulence. Even though turbulence is faster than chemistry during daytime, both processes have comparable time scales in the lower canopy layers during nighttime conditions. Nonchemical loss time scales (associated with stomatal uptake and dry deposition) for the entire forest are comparable to turbulent mixing time scale in the lower canopy during the day and in the entire canopy during the night, indicating a tight coupling between turbulent transport and dry deposition and stomatal uptake processes. Because of the significant time of day and height variability of the turbulent mixing time scale inside the canopy, it is important to take it into account when studying chemical and biophysical processes happening in the forest environment. The method proposed here to estimate turbulent mixing time scales is a reliable alternative to currently used models, especially for situations in which the vertical distribution of the time scale is relevant.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2748086219",
+      "doi": "10.1021/acs.est.7b01413",
+      "title": "Predicting Microbial Fuel Cell Biofilm Communities and Bioreactor Performance using Artificial Neural Networks",
+      "publication_date": "2017-08-25",
+      "abstract": "The complex interactions that occur in mixed-species bioelectrochemical reactors, like microbial fuel cells (MFCs), make accurate predictions of performance outcomes under untested conditions difficult. While direct correlations between any individual waste stream characteristic or microbial community structure and reactor performance have not been able to be directly established, the increase in sequencing data and readily available computational power enables the development of alternate approaches. In the current study, 33 MFCs were evaluated under a range of conditions including eight separate substrates and three different wastewaters. Artificial Neural Networks (ANNs) were used to establish mathematical relationships between wastewater/solution characteristics, biofilm communities, and reactor performance. ANN models that incorporated biotic interactions predicted reactor performance outcomes more accurately than those that did not. The average percent error of power density predictions was 16.01 ± 4.35%, while the average percent error of Coulombic efficiency and COD removal rate predictions were 1.77 ± 0.57% and 4.07 ± 1.06%, respectively. Predictions of power density improved to within 5.76 ± 3.16% percent error through classifying taxonomic data at the family versus class level. Results suggest that the microbial communities and performance of bioelectrochemical systems can be accurately predicted using data-mining, machine-learning techniques.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2751629929",
+      "doi": "10.1002/2017gl074071",
+      "title": "Annual Irrigation Dynamics in the U.S. Northern High Plains Derived from Landsat Satellite Data",
+      "publication_date": "2017-09-25",
+      "abstract": "Sustainable management of agricultural water resources requires improved understanding of irrigation patterns in space and time. We produced annual, high‐resolution (30 m) irrigation maps for 1999–2016 by combining all available Landsat satellite imagery with climate and soil covariables in Google Earth Engine. Random forest classification had accuracies from 92 to 100% and generally agreed with county statistics (r 2 = 0.88–0.96). Two novel indices that integrate plant greenness and moisture information show promise for improving satellite classification of irrigation. We found considerable interannual variability in irrigation location and extent, including a near doubling between 2002 and 2016. Statistical modeling suggested that precipitation and commodity price influenced irrigated extent through time. High prices incentivized expansion to increase crop yield and profit, but dry years required greater irrigation intensity, thus reducing area in this supply‐limited region. Data sets produced with this approach can improve water sustainability by providing consistent, spatially explicit tracking of irrigation dynamics over time.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2762116755",
+      "doi": "10.1002/2017jd027031",
+      "title": "Identifying Meteorological Controls on Open and Closed Mesoscale Cellular Convection Associated with Marine Cold Air Outbreaks",
+      "publication_date": "2017-11-03",
+      "abstract": "Mesoscale cellular convective (MCC) clouds occur in large‐scale patterns over the ocean and have important radiative effects on the climate system. An examination of time‐varying meteorological conditions associated with satellite‐observed open and closed MCC clouds is conducted to illustrate the influence of large‐scale meteorological conditions. Marine cold air outbreaks (MCAO) influence the development of open MCC clouds and the transition from closed to open MCC clouds. MCC neural network classifications on Moderate Resolution Imaging Spectroradiometer (MODIS) data for 2008 are collocated with Clouds and the Earth's Radiant Energy System (CERES) data and ERA‐Interim reanalysis to determine the radiative effects of MCC clouds and their thermodynamic environments. Closed MCC clouds are found to have much higher albedo on average than open MCC clouds for the same cloud fraction. Three meteorological control metrics are tested: sea‐air temperature difference (Δ T), estimated inversion strength (EIS), and a MCAO index (M). These predictive metrics illustrate the importance of atmospheric surface forcing and static stability for open and closed MCC cloud formation. Predictive sigmoidal relations are found between M and MCC cloud frequency globally and regionally: negative for closed MCC cloud and positive for open MCC cloud. The open MCC cloud seasonal cycle is well correlated with M, while the seasonality of closed MCC clouds is well correlated with M in the midlatitudes and EIS in the tropics and subtropics. M is found to best distinguish open and closed MCC clouds on average over shorter time scales. The possibility of a MCC cloud feedback is discussed.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2795928357",
+      "doi": "10.1002/2016jd025783",
+      "title": "A machine learning nowcasting method based on real‐time reanalysis data",
+      "publication_date": "2017-04-14",
+      "abstract": "Despite marked progress over the past several decades, convective storm nowcasting remains a challenge because most nowcasting systems are based on linear extrapolation of radar reflectivity without much consideration for other meteorological fields. The variational Doppler radar analysis system (VDRAS) is an advanced convective‐scale analysis system capable of providing analysis of 3‐D wind, temperature, and humidity by assimilating Doppler radar observations. Although potentially useful, it is still an open question as to how to use these fields to improve nowcasting. In this study, we present results from our first attempt at developing a support vector machine (SVM) box‐based nowcasting (SBOW) method under the machine learning framework using VDRAS analysis data. The key design points of SBOW are as follows: (1) The study domain is divided into many position‐fixed small boxes, and the nowcasting problem is transformed into one question, i.e., will a radar echo › 35 dBZappear in a box in 30 min? (2) Box‐based temporal and spatial features, which include time trends and surrounding environmental information, are constructed. (3) And the box‐based constructed features are used to first train the SVM classifier, and then the trained classifier is used to make predictions. Compared with complicated and expensive expert systems, the above design of SBOW allows the system to be small, compact, straightforward, and easy to maintain and expand at low cost. The experimental results show that although no complicated tracking algorithm is used, SBOW can predict the storm movement trend and storm growth with reasonable skill.",
+      "names": [
+        "machine learning",
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W2801390916",
+      "doi": "10.1029/2018gl077049",
+      "title": "Machine Learning Predictions of a Multiresolution Climate Model Ensemble",
+      "publication_date": "2018-05-05",
+      "abstract": "Statistical models of high‐resolution climate models are useful for many purposes, including sensitivity and uncertainty analyses, but building them can be computationally prohibitive. We generated a unique multiresolution perturbed parameter ensemble of a global climate model. We use a novel application of a machine learning technique known as random forests to train a statistical model on the ensemble to make high‐resolution model predictions of two important quantities: global mean top‐of‐atmosphere energy flux and precipitation. The random forests leverage cheaper low‐resolution simulations, greatly reducing the number of high‐resolution simulations required to train the statistical model. We demonstrate that high‐resolution predictions of these quantities can be obtained by training on an ensemble that includes only a small number of high‐resolution simulations. We also find that global annually averaged precipitation is more sensitive to resolution changes than to any of the model parameters considered.",
+      "names": [
+        "machine learning",
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2802581730",
+      "doi": "10.1029/2017jd027559",
+      "title": "Investigating Satellite Precipitation Uncertainty Over Complex Terrain",
+      "publication_date": "2018-05-18",
+      "abstract": "The estimation of heavy precipitation events is a particularly difficult task, especially over high mountainous terrain typically associated with scant availability of in situ observations. Therefore, quantification of precipitation variability in such data‐limited regions relies on remote sensing estimates, due to their global coverage and near real‐time availability. However, strong underestimation of precipitation associated with low‐level orographic enhancement often limits the quantitative use of these data in applications. This study utilizes state‐of‐the‐art numerical weather prediction simulations, toward the reduction of quantitative errors in satellite precipitation estimates and an insight on the nature of detection limitations. Satellite precipitation products based on different retrieval algorithms (Climate Prediction Center morphing method, Precipitation Estimation from Remotely Sensed Information Using Artificial Neural Networks‐Cloud Classification System, and Global Satellite Mapping of Precipitation) are evaluated for their performance in a number of storm events over mountainous areas with distinct storm characteristics: Upper Blue Nile in Ethiopia and Alto Adige in NE Italy. High‐resolution (1 and 2 km) simulations from the Regional Atmospheric Modeling System/Integrated Community Limited Area Modeling System are used to derive adjustments to the magnitude of satellite estimates. Finally, a microphysical investigation is presented for occurrences of erroneous precipitation detection from the satellite instruments. Statistical indexes showcase improvement in numerical weather prediction‐adjusted satellite products and microphysical commodities among cases of no detection are discussed.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2889060301",
+      "doi": "10.1021/acs.est.8b03328",
+      "title": "Comparison of Machine Learning Approaches with a General Linear Model To Predict Personal Exposure to Benzene",
+      "publication_date": "2018-08-31",
+      "abstract": "Machine learning techniques (MLTs) offer great power in analyzing complex data sets and have not previously been applied to non-occupational pollutant exposure. MLT models that can predict personal exposure to benzene have been developed and compared with a standard model using a linear regression approach (GLM). The models were tested against independent data sets obtained from three personal exposure measurement campaigns. A correlation-based feature subset (CFS) selection algorithm identified a reduced attribute set, with common attributes grouped under the use of paints in homes, upholstery materials, space heating, and environmental tobacco smoke as the attributes suitable to predict the personal exposure to benzene. Personal exposure was categorized as low, medium, and high, and for big data sets, both the GLM and MLTs show high variability in performance to correctly classify greater than 90 percentile concentrations, but the MLT models have a higher score when accounting for divergence of incorrectly classified cases. Overall, the MLTs perform at least as well as the GLM and avoid the need to input microenvironment concentrations.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2897400697",
+      "doi": "10.1073/pnas.1804771115",
+      "title": "Multistability of model and real dryland ecosystems through spatial self-organization",
+      "publication_date": "2018-10-15",
+      "abstract": "Spatial self-organization of dryland vegetation constitutes one of the most promising indicators for an ecosystem's proximity to desertification. This insight is based on studies of reaction-diffusion models that reproduce visual characteristics of vegetation patterns observed on aerial photographs. However, until now, the development of reliable early warning systems has been hampered by the lack of more in-depth comparisons between model predictions and real ecosystem patterns. In this paper, we combined topographical data, (remotely sensed) optical data, and in situ biomass measurements from two sites in Somalia to generate a multilevel description of dryland vegetation patterns. We performed an in-depth comparison between these observed vegetation pattern characteristics and predictions made by the extended-Klausmeier model for dryland vegetation patterning. Consistent with model predictions, we found that for a given topography, there is multistability of ecosystem states with different pattern wavenumbers. Furthermore, observations corroborated model predictions regarding the relationships between pattern wavenumber, total biomass, and maximum biomass. In contrast, model predictions regarding the role of slope angles were not corroborated by the empirical data, suggesting that inclusion of small-scale topographical heterogeneity is a promising avenue for future model development. Our findings suggest that patterned dryland ecosystems may be more resilient to environmental change than previously anticipated, but this enhanced resilience crucially depends on the adaptive capacity of vegetation patterns.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2898407312",
+      "doi": "10.1021/acs.est.8b02917",
+      "title": "An Ensemble Machine-Learning Model To Predict Historical PM 2.5 Concentrations in China from Satellite Data",
+      "publication_date": "2018-10-24",
+      "abstract": "The long satellite aerosol data record enables assessments of historical PM2.5 level in regions where routine PM2.5 monitoring began only recently. However, most previous models reported decreased prediction accuracy when predicting PM2.5 levels outside the model-training period. In this study, we proposed an ensemble machine learning approach that provided reliable PM2.5 hindcast capabilities. The missing satellite data were first filled by multiple imputation. Then the modeling domain, China, was divided into seven regions using a spatial clustering method to control for unobserved spatial heterogeneity. A set of machine learning models including random forest, generalized additive model, and extreme gradient boosting were trained in each region separately. Finally, a generalized additive ensemble model was developed to combine predictions from different algorithms. The ensemble prediction characterized the spatiotemporal distribution of daily PM2.5 well with the cross-validation (CV) R2 (RMSE) of 0.79 (21 μg/m3). The cluster-based subregion models outperformed national models and improved the CV R2 by ∼0.05. Compared with previous studies, our model provided more accurate out-of-range predictions at the daily level ( R2 = 0.58, RMSE = 29 μg/m3) and monthly level ( R2 = 0.76, RMSE = 16 μg/m3). Our hindcast modeling system allows for the construction of unbiased historical PM2.5 levels.",
+      "names": [
+        "machine learning",
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2907022117",
+      "doi": "10.1029/2018jd028883",
+      "title": "A Column Canopy‐Air Turbulent Diffusion Method for Different Canopy Structures",
+      "publication_date": "2019-01-17",
+      "abstract": "An accurate simulation of the sensible heat flux (H) over vegetation from thermal remote sensing requires an a priori estimate of roughness length and the excess resistance parameter kB−1. Despite being the subject of considerable interest in hydrometeorology, there still does not exist a uniform method for estimating roughness length from remote sensing techniques. This study demonstrates a turbulent diffusion method to simulate canopy‐air sensible heat. The performance of the roughness length scheme as described in Chen et al. (2013, [link] ) was examined by comparing simulated H to measured values at 28 flux tower stations, which include seven different land covers (needle forest, broadleaf forest, shrub, savanna, grassland, cropland, and sparsely vegetated land). The model predictions of H for grass, crop, and sparsely vegetated land compare favorably with observed values, when actual canopy height is given. H is significantly underestimated at forest sites due to a high value of kB−1. Among the different physical representations for the canopy, canopy‐soil mixture, and soil component, it is found that such a high kB−1 value is caused by the high kB−1 value for the canopy part. The reasons for this high kB−1 were investigated from canopy‐air physical process of turbulent diffusion. This study introduces the vertical foliage density information into a column canopy‐air turbulent diffusion model to include the different momentum and heat transfer efficiencies in the vertical canopy layers to enhance the thermal turbulent transfer intensity above the tall canopy. The new model has been verified to provide accurate simulation over different canopy structures.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2911777435",
+      "doi": "10.1029/2018gl081109",
+      "title": "High‐Resolution Global Contiguous SIF of OCO‐2",
+      "publication_date": "2019-02-11",
+      "abstract": "The Orbiting Carbon Observatory‐2 (OCO‐2) collects solar‐induced chlorophyll fluorescence (SIF) at high spatial resolution along orbits (oco2_orbit), but its discontinuous spatial coverage precludes its full potential for understanding the mechanistic SIF‐photosynthesis relationship. This study developed a spatially contiguous global OCO‐2 SIF product at 0.05° and 16‐day resolutions (oco2_005) using machine learning constrained by physiological understandings. This was achieved by stratifying biomes and times for training and predictions, which accounts for varying plant physiological properties in space and time. oco2_005 accurately preserved the spatiotemporal variations of oco2_orbit across the globe. Validation of oco2_005 with Chlorophyll Fluorescence Imaging Spectrometer airborne measurements revealed striking consistency (R2 = 0.72; regression slope = 0.96). Further, without time and biome stratification, (1) oco2_005 of croplands, deciduous temperate, and needleleaf forests would be underestimated during the peak season, (2) oco2_005 of needleleaf forests would be overestimated during autumn, and (3) the capability of oco2_005 to detect drought would be diminished.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2922157488",
+      "doi": "10.1029/2018jd029223",
+      "title": "Estimating Climate Feedbacks Using a Neural Network",
+      "publication_date": "2019-03-23",
+      "abstract": "A nonlinear method has been developed to estimate climate feedbacks based on the Neural Network (NN) taking advantage of its self‐learning skills. The NN model developed here is trained using a reanalysis data set and predicts radiation flux globally from atmospheric and surface variables. The radiative feedbacks of temperature, water vapor, surface albedo, and cloud in the interannual climate variations estimated from the NN method are in agreement with those from a broadly used kernel method. However, the NN method demonstrates significant advantages: (1) it withdraws the linearity assumption of the kernel method and accounts for the nonlinear effects of the feedbacks. In the case of large climate perturbations, such as that in the Arctic caused by sea ice melt, the NN method achieves better radiation closure. (2) The method can directly calculate the radiative feedback of cloud and its components. We find that the high, middle, and low cloud feedback components analyzed from the NN method are linearly additive in the interannual climate variations, although there is a considerable nonlinear effect arising from the interactions between cloud and noncloud variables.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2945100201",
+      "doi": "10.1029/2019gl082322",
+      "title": "Involvement of Slab‐Derived Fluid in the Generation of Cenozoic Basalts in Northeast China Inferred From Machine Learning",
+      "publication_date": "2019-05-28",
+      "abstract": "The origin and involvement of fluid in the generation of Cenozoic basalts in Northeast China are still under debate. Here we apply the machine learning methods of random forest and deep neural network to train models using data sets of global island arc and ocean island basalts. The trained models predict that most Cenozoic basalts in Northeast China are influenced by fluid and that the fluid activity decreases from east to west. The boundary defined by fluid activity coincides with the westernmost edge of the present‐day stagnant Pacific slab determined by seismic tomography and with the geochemical boundary defined by magnesium isotopes. These observations support the view that the fluid involved in the generation of the basalts is controlled by the stagnant Pacific slab instead of driven by the plume induced by the sinking Izanagi Plate.",
+      "names": [
+        "machine learning",
+        "neural network",
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2945963864",
+      "doi": "10.1029/2018gl081646",
+      "title": "Using Deep Neural Networks as Cost‐Effective Surrogate Models for Super‐Parameterized E3SM Radiative Transfer",
+      "publication_date": "2019-06-12",
+      "abstract": "Deep neural networks (DNNs) are implemented in Super‐Parameterized Energy Exascale Earth System Model (SP‐E3SM) to imitate the shortwave and longwave radiative transfer calculations. These DNNs were able to emulate the radiation parameters with an accuracy of 90–95% at a cost of 8–10 times cheaper than the original radiation parameterization. A comparison of time‐averaged radiative fluxes and the prognostic variables manifested qualitative and quantitative similarity between the DNN emulation and the original parameterization. It has also been found that the differences between the DNN emulation and the original parameterization are comparable to the internal variability of the original parameterization. Although the DNNs developed in this investigation emulate the radiation parameters for a specific set of initial conditions, the results justify the need of further research to generalize the use of DNNs for the emulations of full model radiation and other parameterization for seasonal predictions and climate simulations.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2961771285",
+      "doi": "10.1029/2018jd030025",
+      "title": "Total Basin Discharge From GRACE and Water Balance Method for the Yarlung Tsangpo River Basin, Southwestern China",
+      "publication_date": "2019-07-27",
+      "abstract": "Total basin discharge plays an important role in the hydrological cycle for the regions. Estimation of total basin discharge cannot only help us manage water resources well but also provide a better understanding about water resources variability and hydrologic cycle. In this study, the Gravity Recovery and Climate Experiment (GRACE) data combined with precipitation and evapotranspiration (ET) is used to present first estimate of total basin discharge (~60.2 km 3 /year) based on water balance method over the entire Yarlung Tsangpo River basin during 2003–2014. The estimated basin discharge shows a good correlation with observed runoff (NSE = 0.70; NRMSE = 0.37; BIAS = −6.1%). An artificial neural network (ANN) model is also proposed to build the relationship between terrestrial water storage anomalies (TWSAs) with the other hydrological data available (e.g., precipitation, temperature, ET, and soil moisture storage) during 2003–2010 and then applied to hindcasting TWSA before 2003 in order to generate a longer record of TWSA. The results show that ANN‐generated TWSA using soil moisture storage and ET matches best with GRACE‐derived TWSA during 2003–2010, showing a correlation coefficient (r) of 0.89 and a normalized root‐mean‐square error (NRMSE) of 0.40, which indicate that the ANN model is an effective way to generate TWSA beyond the GRACE data record. The comparison between total basin discharge using ANN‐generated TWSA with the observed runoff data during 1998–2010 indicates a significant consistency with NSE = 0.66, NRMSE = 0.41, and BIAS = −4.9%. Our findings illustrate that GRACE data and the ANN model can be jointly and effectively used to assess the total basin discharge in the large‐scale basins with limited hydrological data.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2982362436",
+      "doi": "10.1021/acs.est.9b04833",
+      "title": "Using Machine Learning to Classify Bioactivity for 3486 Per- and Polyfluoroalkyl Substances (PFASs) from the OECD List",
+      "publication_date": "2019-10-29",
+      "abstract": "A recent OECD report estimated that more than 4000 per- and polyfluorinated alkyl substances (PFASs) have been produced and used in a broad range of industrial and consumer applications. However, little is known about the potential hazards (e.g., bioactivity, bioaccumulation, and toxicity) of most PFASs. Here, we built machine-learning-based quantitative structure-activity relationship (QSAR) models to predict the bioactivity of those PFASs. By examining a number of available molecular data sets, we constructed the first PFAS-specific database that contains the bioactivity information on 1012 PFASs for 26 bioassays. On the basis of the collected PFAS data set, we trained 5 different machine learning models that cover a variety of conventional models (e.g., random forest and multitask neural network (MNN)) and advanced graph-based models (e.g., graph convolutional network). Those models were evaluated based on the validation data set. Both MNN and graph-based models demonstrated the best performance. The average of the best area-under-the-curve score for each bioassay is 0.916. For predictions on the OECD list, most of the biologically active PFASs have perfluoroalkyl chain lengths less than 12 and are categorized into fluorotelomer-related compounds and perfluoroalkyl acids and their precursors.",
+      "names": [
+        "machine learning",
+        "neural network",
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2990388336",
+      "doi": "10.1029/2019jd031432",
+      "title": "Understanding Terrestrial Water Storage Declining Trends in the Yellow River Basin",
+      "publication_date": "2019-12-15",
+      "abstract": "Under dual impacts from climate change and human activities, the Yellow River Basin (YRB) of China suffers from droughts and water scarcity. Understanding variations of terrestrial water storage (TWS) over the YRB is significant and beneficial to regional water resources management and sustainable development. This study investigates TWS variations in the YRB using data sets from two solutions (RL05 and RL06) of the Gravity Recovery and Climate Experiment (GRACE) satellites, as well as from global land surface models (the NOAH model and Catchment Land Surface Model [CLSM]) and hydrology and water resources model (PCR‐GLOBWB). Annual terrestrial water storage anomalies (TWSA) variation patterns were tracked by introducing a weighed centroid analysis concept. Human water use was analyzed, and its importance to TWS changes was evaluated by using the random forest algorithm. Conclusions can be briefly summarized as follows: (1) The declining trend of TWS in the YRB from the RL06 solution is more negative than that from RL05; the TWS trend from the PCR‐GLOBWB model is more consistent with GRACE than with the NOAH model and CLSM at the basin level, and the three models all underestimate the declining trend of TWS in the midstream relative to the GRACE solutions. (2) Spatial weighed centroids of annual GRACE TWSA moved toward the headwater of the YRB during the 2003–2015 period, suggesting a wide gap of TWS between the upstream and downstream YRB; the TWSA time series well correlate with the long‐term accumulation of climatic water balance, but the connections became weak in the 2010–2015 period. (3) Groundwater withdrawals have been controlled according to the Water Resources Bulletin, but the stress may be partly shifted to surface water; the increasing trend of ecological and industrial surface water use is significant, following the agriculture water use. (4) For the entire YRB, groundwater use accounts for the majority of feature importance in modeling TWSA time series, and the contribution of climate factors is the least. Agricultural water use ranks first relative to other sectors for the YRB, followed by the ecological and industrial use. This study provides a first comparison of TWSA between the latest Center for Space Research (CSR) GRACE RL06 solution and the previous RL05 solution in the YRB. The results are expected to present a comprehensive picture of TWS variations in the YRB and the impacts from climate and human factors.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2991377956",
+      "doi": "10.1029/2019gl084969",
+      "title": "Detecting Climate Change Effects on Vb Cyclones in a 50‐Member Single‐Model Ensemble Using Machine Learning",
+      "publication_date": "2019-12-17",
+      "abstract": "Vb cyclones are major drivers of extreme precipitation and floods in the study area of hydrological Bavaria (Germany). When assessing climate change impacts on Vb cyclones, internal variability of the climate system is an important underlying uncertainty. Here, we employ a 50‐member single‐model initial‐condition large ensemble of a regional climate model to study climate variability and forced change on Vb cyclones. An artificial neural network detects cutoff lows over central Europe, which are associated with extreme precipitation Vb cyclones. Thus, machine learning filters the large ensemble prior to cyclone tracking. Our results show a striking change in Vb seasonality with a strong decrease of Vb cyclones in summer (−52%) and a large increase in spring (+73%) under the Representative Concentration Pathway 8.5. This change exceeds the noise of internal variability and leads to a peak shift from summer to spring. Additionally, we show significant increases in the daily precipitation intensity during Vb cyclones in all seasons.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2991713810",
+      "doi": "10.1029/2019gl085291",
+      "title": "Physics‐Constrained Machine Learning of Evapotranspiration",
+      "publication_date": "2019-12-23",
+      "abstract": "Estimating ecosystem evapotranspiration (ET) is important to understanding the global water cycle and to study land‐atmosphere interactions. We developed a physics constrained machine learning (ML) model (hybrid model) to estimate latent heat flux (LE), which conserves the surface energy budget. By comparing model predictions with observations at 82 eddy covariance tower sites, our hybrid model shows similar performance to the pure ML model in terms of mean metrics (e.g., mean absolute percent errors) but, importantly, the hybrid model conserves the surface energy balance, while the pure ML model does not. A second key result is that the hybrid model extrapolates much better than the pure ML model, emphasizing the benefits of combining physics with ML for increased generalizations. The hybrid model allows inferring the structural dependence of ET and surface resistance (r s), and we find that vegetation height and soil moisture are the main regulators of ET and r s.",
+      "names": [
+        "machine learning"
+      ]
+    }
+  ]
+}

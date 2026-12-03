@@ -1,0 +1,118 @@
+{
+  "name": "alone-generative-model-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261235,
+    "include": [
+      "generative model"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22generative%20model%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261235&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4403169744",
+      "doi": "10.1126/science.adt8343",
+      "title": "A shared code for perceiving and imagining objects in human ventral temporal cortex",
+      "publication_date": "2026-04-09",
+      "abstract": "Mental imagery allows us to remember previous experiences and imagine new ones. Animal studies have yielded rich insight into mechanisms for visual perception, but the neural mechanisms for visual imagery remain poorly understood. We determined that approximately 80% of visually responsive single neurons in the human ventral temporal cortex (VTC) use a distributed axis code to represent objects. We used that code to reconstruct objects and generate maximally effective synthetic stimuli. We then recorded responses from the same neural population while subjects imagined specific objects; about 40% of axis-tuned VTC neurons recapitulated the visual code. Our findings reveal that visual imagery is supported by reactivation of the same neurons involved in perception, providing single-neuron evidence for the existence of a generative model in human VTC.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W4414857975",
+      "doi": "10.1073/pnas.2415665122",
+      "title": "Generative AI for navigating synthesizable chemical space",
+      "publication_date": "2025-10-06",
+      "abstract": "We introduce SynFormer, a generative modeling framework designed to efficiently explore and navigate synthesizable chemical space. Unlike traditional molecular generation approaches, we generate synthetic pathways for molecules to ensure that designs are synthetically tractable. By incorporating a scalable transformer architecture and a diffusion module for building block selection, SynFormer surpasses existing models in synthesizable molecular design. We demonstrate SynFormer's effectiveness in two key applications: 1) local chemical space exploration, where the model generates synthesizable analogs of a query molecule, and 2) global chemical space exploration, where the model aims to identify optimal molecules according to a black-box property prediction oracle. Additionally, we demonstrate the scalability of our approach via the improvement in performance as more computational resources become available. With our code and trained models openly available, we hope that SynFormer will find use across applications in drug discovery and materials science.",
+      "names": []
+    },
+    {
+      "id": "W4414957828",
+      "doi": "10.1073/pnas.2509578122",
+      "title": "Predicting forced responses of probability distributions via the fluctuation–dissipation theorem and generative modeling",
+      "publication_date": "2025-10-08",
+      "abstract": "We present a flexible data-driven framework for estimating the response of higher-order moments of nonlinear stochastic systems to small external perturbations. The classical generalized fluctuation-dissipation theorem (GFDT) links the unperturbed steady-state distribution to the system's linear response. While standard implementations relying on Gaussian approximations can predict the mean response, they often fail to capture changes in higher-order moments. To overcome this, we combine GFDT with score-based generative modeling to estimate the system's score function directly from data. We demonstrate the framework's versatility by employing two complementary score estimation techniques tailored to the system's characteristics: i) a clustering-based algorithm (K-means Gaussian Mixture Modeling) for systems with low-dimensional effective dynamics, and ii) a denoising score matching method implemented with a U-Net architecture for high-dimensional, spatially extended systems where reduced-order modeling is not feasible. Our method is validated on several stochastic models relevant to climate dynamics: three reduced-order models of increasing complexity and a 2D Navier-Stokes model representing a turbulent flow with a localized perturbation. In all cases, the approach accurately captures strongly nonlinear and non-Gaussian features of the system's response, significantly outperforming traditional Gaussian approximations.",
+      "names": []
+    },
+    {
+      "id": "W4415602584",
+      "doi": "10.1073/pnas.2536956123",
+      "title": "Constrained evolutionary funnels shape viral immune escape",
+      "publication_date": "2026-04-15",
+      "abstract": "Understanding how viral proteins adapt under immune pressure while preserving viability is crucial for anticipating antibody-resistant variants. We present a probabilistic framework that predicts viral escape trajectories and shows that immune evasion is channeled into a small set of viable \"escape funnels\" within the vast mutational space. These escape funnels arise from the combined constraints of protein viability and antibody escape, modeled using a generative model trained on homologous sequences and deep mutational scanning data. We derive a mean-field approximation of evolutionary path ensembles, enabling us to quantify both the fitness and entropy of escape routes. Applied to SARS-CoV-2 receptor binding domain, our framework reveals convergent evolution patterns, predicts mutation sites in variants of concern, and explains differences in antibody-cocktail effectiveness. In particular, cocktails with decorrelated escape profiles slow viral adaptation by forcing longer, higher-cost escape paths.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W4417231095",
+      "doi": "10.1073/pnas.2514508122",
+      "title": "Generative epigenetic landscapes map the topology and topography of cell fates",
+      "publication_date": "2025-12-09",
+      "abstract": "Epigenetic landscapes were proposed by Waddington as the central concept to describe cell fate dynamics in a locally low-dimensional space. In modern landscape models, attractors represent cell types, and stochastic jumps and bifurcations drive cellular decisions, allowing for quantitative and predictive descriptions. However, given a biological problem of interest, we still lack tools to infer and build possible Waddington landscapes systematically. In this study, we propose a generative model for deriving epigenetic landscapes compatible with data. To build the landscapes, we combine gradient and rotational vector fields composed of locally weighted elements that encode \"valleys\" of the Waddington landscape, resulting in interpretable models. We optimize landscapes through computational evolution and illustrate our approach with two developmental examples: metazoan segmentation and neuromesoderm differentiation. In both cases, we obtain ensembles of solutions that reveal both known and original landscapes in terms of topology and bifurcations. Conversely, topographic features appear strongly constrained by dynamical data, which suggests that our approach can generically derive interpretable and predictive epigenetic landscapes.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W7125801448",
+      "doi": "10.1029/2025gl119044",
+      "title": "Generative High‐Resolution Ensemble Weather Forecast Supports Renewable Energy Planning and Operation",
+      "publication_date": "2026-01-27",
+      "abstract": "The planning and operation of renewable energy, especially wind power, depend crucially on accurate, timely, and high‐resolution weather information. Coarse‐grid global numerical weather forecasts are typically downscaled to meet these requirements, introducing challenges of scale inconsistency, process representation error, computation cost, and entanglement of distinct uncertainty sources from chaoticity, model bias, and large‐scale forcing. We address these challenges by learning the climatological prior distribution of a target region with a generative model, using its high‐resolution numerical weather simulations. An optimal combination of this learned high‐resolution climatological prior with coarse‐grid large scale forecasts yields highly accurate, fine‐grained, full‐variable, large ensemble of weather pattern forecasts. Using observed meteorological records and wind turbine power outputs as references, the proposed methodology verifies advantageously compared to existing numerical/statistical forecasting‐downscaling pipelines, regarding either deterministic/probabilistic skills or economic gains. Moreover, a 100‐member, 10‐day forecast with spatial resolution of 1 km and output frequency of 15 min takes 1 hr on a moderate‐end GPU, as contrast to CPU hours for conventional numerical simulation. By drastically reducing computational costs while maintaining accuracy, this paradigm paves the way for more efficient and reliable renewable energy planning and operation.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W7171633737",
+      "doi": "10.1073/pnas.2613187123",
+      "title": "A generative model for bipartite gene-sharing networks",
+      "publication_date": "2026-07-29",
+      "abstract": "Gene-sharing networks provide a powerful framework to study the evolution of viruses and mobile genetic elements. These bipartite networks, which link genes to the genomes that contain them, exhibit characteristic degree distributions: a scale-free distribution for genes and an exponential-like decay for genomes. Here, we propose a mechanistic model that explains these patterns through fundamental evolutionary processes including horizontal gene transfer, capture of new genes, emergence of new genomes, and gene loss. Using a mean-field approximation, we derive analytical expressions for the asymptotic gene and genome degree distributions, recapitulating a power-law distribution for genes and an exponential distribution for genomes. Numerical simulations validate these predictions and yield parameter values that closely fit empirical data from dsDNA viruses, RNA viruses, and prokaryotic pangenomes. This simple model with only two parameters provides a generative framework for bipartite gene-sharing networks, offering qualitative and quantitative insights into the main evolutionary forces driving genome plasticity. Setting the gene loss rate to zero, the gene and genome degree distributions of the model closely fit the empirically observed distributions. Thus, evolution of viruses appears to be dominated by gene gain, in agreement with the results of independent reconstructions of viral evolution.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W7201996666",
+      "doi": "10.1021/jacs.6c08189",
+      "title": "An Explicit Interaction-Prompted Diffusion Framework for High-Fidelity 3D Molecular Generation",
+      "publication_date": "2026-08-08",
+      "abstract": "Current structure-based drug design generative models often struggle to faithfully recapitulate genuine ligand-protein binding interactions. Instead, under the coupling of implicit learning architectures and biased training data, they tend to learn spurious statistical correlations. To address this, we propose EIP-Diff (Explicit Interaction-Prompted Diffusion), an architecture featuring a novel explicit interaction-prompt embedding mechanism that is better suited for real-world target-specific drug design. This architecture replaces biased implicit learning with explicit, residue-level biological guidance, thereby promoting more fine-grained geometric fidelity and more precise interaction-aware conditioning. To fully realize the capabilities of EIP-Diff and provide a reliable basis for performance evaluation, we further constructed CrystalData set, which provides higher-fidelity and less-biased structural supervision than existing data sets. This explicit architecture markedly improves distribution consistency: even when trained on the crossdocked data set, EIP-Diff achieves the highest alignment with authentic pharmacological distributions among evaluated models. Training on CrystalData set further enhances this alignment and improves 3D geometric accuracy, while retaining strong controllability, high chemical space coverage, and near-perfect uniqueness. In addition, target-based validation on KAT6A and YTHDC1 confirmed that EIP-Diff accurately recapitulates native-like binding modes. Furthermore, in a real-world drug design task against IDO1, we successfully designed a novel lead compound with nanomolar potency (IC50 = 0.31 nM). These results demonstrate that the EIP-Diff architecture can explicitly leverage experimentally derived structural data and biologically meaningful interaction information for target-specific molecular generation, thereby enabling its effective application to real-world structure-based drug design.",
+      "names": [
+        "generative model"
+      ]
+    }
+  ]
+}

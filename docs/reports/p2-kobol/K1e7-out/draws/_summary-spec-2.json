@@ -1,0 +1,80 @@
+{
+  "base_seed": 20261203,
+  "periods": {
+    "baseline": {
+      "from": "2015-01-05",
+      "to": "2019-12-29"
+    },
+    "recent": {
+      "from": "2025-10-06",
+      "to": "2026-10-04"
+    }
+  },
+  "draws": [
+    {
+      "name": "biology-baseline-resample",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261247
+    },
+    {
+      "name": "social-baseline-resample",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261248
+    },
+    {
+      "name": "humanities-recent-resample",
+      "drawn": 3,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261249
+    },
+    {
+      "name": "biology-baseline-proposed",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261250
+    },
+    {
+      "name": "social-baseline-proposed",
+      "drawn": 19,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261251
+    },
+    {
+      "name": "humanities-recent-proposed",
+      "drawn": 2,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261252
+    },
+    {
+      "name": "alone-language-model",
+      "drawn": 2,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261253
+    },
+    {
+      "name": "alone-language-model-recent",
+      "drawn": 10,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261254
+    },
+    {
+      "name": "alone-bayesian-optimization",
+      "drawn": 3,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261255
+    }
+  ],
+  "requests": 9,
+  "credits": 90
+}

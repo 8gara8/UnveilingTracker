@@ -1,0 +1,71 @@
+{
+  "name": "humanities-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261221,
+    "fields": [
+      "humanities"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:12,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261221&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4416398024",
+      "doi": "10.4102/hts.v81i1.10877",
+      "title": "Imago Dei and artificial intelligence: A theological inquiry into personhood and human ontological boundaries",
+      "publication_date": "2025-11-19",
+      "abstract": "Advancements in artificial intelligence (AI) technology challenge traditional theological understandings of human personhood. This article examines the concept of personhood in light of the doctrines of Imago Dei, Christology and pneumatology, and contrasts it with the phenomenon of ‘simulated personhood’ in AI. Employing a systematic theological approach and interdisciplinary reflection, the article argues that human personhood is rooted in Trinitarian relationality and participation in the Holy Spirit – dimensions that cannot be reduced to cognitive functions or digital simulations. Contribution: The original contribution of this study lies in introducing the category of ‘simulated personhood’ and in developing a framework for digital pastoral theology. Engagement with African theological voices enriches the analysis of personhood as a relational and communal reality. The article concludes with recommendations for further research in the areas of digital liturgy, contextual pneumatology and the ethics of technology.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W7128602635",
+      "doi": "10.15184/aqy.2025.10264",
+      "title": "Ludus Coriovalli: using artificial intelligence-driven simulations to identify rules for an ancient board game",
+      "publication_date": "2026-02-01",
+      "abstract": "The history of games is obscured by our inability to recognise indicators of play in the archaeological record. Lines incised on a piece of rounded limestone found at the Roman site of Coriovallum in Heerlen, The Netherlands, evoke a board game yet do not reflect the grid of any game known today. Here, the results of use-wear analysis are used to inform artificial intelligence-driven simulations based on permutations of rules from historic Northern European games. Disproportionate wear along specific lines favours the rules of blocking games, potentially extending the time depth and regional use of this game type.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W7154938696",
+      "doi": "10.1073/pnas.2513356123",
+      "title": "Dopaminergic modulation of the sense of agency influences moral behavior in Parkinson’s disease",
+      "publication_date": "2026-04-20",
+      "abstract": "Embodied accounts of morality propose that corporeal self-awareness helps restrain immoral actions. The Sense of Agency (SoA)-the feeling of controlling one's actions and their consequences-drops when individuals harm others. However, whether modulating SoA shifts moral behavior remains unclear. Parkinson's Disease (PD) offers a unique model to address this question, because dopaminergic dysfunction affects both SoA and moral decision-making. We tested 23 individuals with PD in ON and OFF dopaminergic state, and 24 healthy controls using two tasks assessing SoA (SoA-GAME) and moral decision-making (Temptation to Lie Card Game, TLCG), respectively. The SoA-GAME quantified perceived synchrony between executed and observed virtual actions, indexing SoA changes driven by action-related prediction errors (PEs). The TLCG measures self-serving dishonesty by tempting participants to deceive another player for monetary gain. Dopaminergic medication increased SoA relative to OFF state-especially when virtual movements matched participants' movements but failed to achieve the intended goal-and was associated with reduced dishonest behavior. Drift diffusion modeling showed that dopaminergic state modulated the accumulation of evidence underlying agency judgments, specifically in response to action-related PEs. Critically, higher perceived synchrony in the SoA-GAME predicted a reduction of dishonest choices, but only when individuals with PD were tested ON dopaminergic medication. These findings indicate that dopaminergic modulation of SoA and of the action-related PEs that inform it can influence moral behavior, supporting a direct connection between corporeal self-awareness and morality.",
+      "names": []
+    }
+  ]
+}

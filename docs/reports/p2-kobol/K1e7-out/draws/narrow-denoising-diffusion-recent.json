@@ -1,0 +1,70 @@
+{
+  "name": "narrow-denoising-diffusion-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261232,
+    "include": [
+      "denoising diffusion"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22denoising%20diffusion%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261232&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4414857964",
+      "doi": "10.1073/pnas.2415666122",
+      "title": "Manifold-constrained nucleus-level denoising diffusion model for structure-based drug design",
+      "publication_date": "2025-10-06",
+      "abstract": "AI models have shown great potential in structure-based drug design, generating ligands with high binding affinities. However, existing models have often overlooked a crucial physical prior: Atoms must maintain a minimum pairwise distance to avoid atomic collision, a phenomenon governed by the balance of attractive and repulsive forces. To mitigate such atomic collisions, we propose NucleusDiff. It enforces spatial distance constraints between atomic nuclei and auxiliary mesh points placed on a spherical surface around each atom, approximating van der Waals boundaries to reduce atomic collisions. We quantitatively evaluate NucleusDiff using the CrossDocked2020 dataset and a COVID-19 therapeutic target, demonstrating that NucleusDiff reduces collision rate by up to 100.00% and enhances binding affinity by up to 22.16%, surpassing state-of-the-art models for structure-based drug design. We also provide qualitative analysis through manifold sampling, visually confirming the effectiveness of NucleusDiff in reducing atomic collisions and improving binding affinities.",
+      "names": [
+        "diffusion model",
+        "denoising diffusion"
+      ]
+    },
+    {
+      "id": "W4414950527",
+      "doi": "10.1029/2025gl118581",
+      "title": "Refined Reconstruction of Multimodal Mesospheric Temperature Fields Based on Diffusion Model",
+      "publication_date": "2025-10-07",
+      "abstract": "Mesosphere is the core region of atmospheric wave activities, where fine temperature data are essential for analyzing its dynamic processes. We use an interpretable Data Diffusion Fusion Model to fuse sparse Sounding of the Atmosphere using Broadband Emission Radiometry (SABER) observations with coarse‐resolution Modern‐Era Retrospective Analysis for Research and Applications V2. By combining spatiotemporal properties, F10.7 and Kp, the mesospheric temperature is reconstructed with high‐precision, increasing resolution by 5 times. Results show that Denoising Diffusion Fusion Model outputs incorporates more information from SABER data, improving the Peak Signal‐to‐Noise Ratio by 5.02 dB. Our reconstruction model demonstrates excellent global stability (R 2 › 0.94). In the January 2019 Sudden Stratospheric Warming event, the model not only accurately reproduces the small‐scale features, but also significantly reduces the deviation from 21.7% to 14.9% with SABER data. This outcome fully proves its superior performance in handling extreme events. Importantly, even in the absence of observations, our model can still deliver high‐precision data set to support scientific investigations.",
+      "names": [
+        "diffusion model",
+        "denoising diffusion"
+      ]
+    },
+    {
+      "id": "W4415304299",
+      "doi": "10.1029/2025gl118607",
+      "title": "Physics‐Aware Probabilistic Modeling of Subsurface Soil Moisture Using Diffusion Processes Across Different Climate Settings",
+      "publication_date": "2025-10-16",
+      "abstract": "We developed a physics‐aware denoising diffusion based probabilistic model for estimating subsurface soil moisture from surface observations. Unlike traditional physical‐based methods that rely on site‐specific soil parameters, our approach leverages a data‐driven framework constrained by smoothness and Fickian diffusion principles to ensure physically consistent predictions. The model is trained and evaluated on hourly soil moisture data from 20 globally distributed sites, and further validated on high‐resolution 10‐min observations from four African stations. The results demonstrate robust performance across depths (10–40 cm), with the model maintaining high accuracy and low bias, even under varying temporal resolutions. We also analyzed the effect of input noise through a structured uncertainty experiment, highlighting the model's stability and reliability. By eliminating the need for explicit physical inputs and enabling uncertainty quantification, this framework offers a scalable solution for operational soil moisture monitoring, particularly in data‐sparse or heterogeneous regions.",
+      "names": [
+        "denoising diffusion"
+      ]
+    }
+  ]
+}

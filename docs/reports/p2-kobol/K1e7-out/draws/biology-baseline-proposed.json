@@ -1,0 +1,359 @@
+{
+  "name": "biology-baseline-proposed",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261250,
+    "fields": [
+      "biology"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "autonomous laboratory",
+      "self-driving laboratory",
+      "artificial neural network",
+      "deep neural network",
+      "neural network potential",
+      "physics-informed neural network",
+      "deep reinforcement learning",
+      "generative adversarial network",
+      "denoising diffusion"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:11|13|24|27|28|29|30|34|35|36,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&sample=30&seed=20261250&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W1917894041",
+      "doi": "10.1073/pnas.1505935112",
+      "title": "Automatic classification of prostate cancer Gleason scores from multiparametric magnetic resonance images",
+      "publication_date": "2015-11-02",
+      "abstract": "Noninvasive, radiological image-based detection and stratification of Gleason patterns can impact clinical outcomes, treatment selection, and the determination of disease status at diagnosis without subjecting patients to surgical biopsies. We present machine learning-based automatic classification of prostate cancer aggressiveness by combining apparent diffusion coefficient (ADC) and T2-weighted (T2-w) MRI-based texture features. Our approach achieved reasonably accurate classification of Gleason scores (GS) 6(3 + 3) vs. ≥7 and 7(3 + 4) vs. 7(4 + 3) despite the presence of highly unbalanced samples by using two different sample augmentation techniques followed by feature selection-based classification. Our method distinguished between GS 6(3 + 3) and ≥7 cancers with 93% accuracy for cancers occurring in both peripheral (PZ) and transition (TZ) zones and 92% for cancers occurring in the PZ alone. Our approach distinguished the GS 7(3 + 4) from GS 7(4 + 3) with 92% accuracy for cancers occurring in both the PZ and TZ and with 93% for cancers occurring in the PZ alone. In comparison, a classifier using only the ADC mean achieved a top accuracy of 58% for distinguishing GS 6(3 + 3) vs. GS ≥7 for cancers occurring in PZ and TZ and 63% for cancers occurring in PZ alone. The same classifier achieved an accuracy of 59% for distinguishing GS 7(3 + 4) from GS 7(4 + 3) occurring in the PZ and TZ and 60% for cancers occurring in PZ alone. Separate analysis of the cancers occurring in TZ alone was not performed owing to the limited number of samples. Our results suggest that texture features derived from ADC and T2-w MRI together with sample augmentation can help to obtain reasonably accurate classification of Gleason patterns.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2523590463",
+      "doi": "10.1073/pnas.1606567113",
+      "title": "Support vector machine applied to predict the zoonotic potential of E. coli O157 cattle isolates",
+      "publication_date": "2016-09-19",
+      "abstract": "Sequence analyses of pathogen genomes facilitate the tracking of disease outbreaks and allow relationships between strains to be reconstructed and virulence factors to be identified. However, these methods are generally used after an outbreak has happened. Here, we show that support vector machine analysis of bovine E. coli O157 isolate sequences can be applied to predict their zoonotic potential, identifying cattle strains more likely to be a serious threat to human health. Notably, only a minor subset (less than 10%) of bovine E. coli O157 isolates analyzed in our datasets were predicted to have the potential to cause human disease; this is despite the fact that the majority are within previously defined pathogenic lineages I or I/II and encode key virulence factors. The predictive capacity was retained when tested across datasets. The major differences between human and bovine E. coli O157 isolates were due to the relative abundances of hundreds of predicted prophage proteins. This finding has profound implications for public health management of disease because interventions in cattle, such a vaccination, can be targeted at herds carrying strains of high zoonotic potential. Machine-learning approaches should be applied broadly to further our understanding of pathogen biology.",
+      "names": [
+        "machine learning",
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W2557187647",
+      "doi": "10.1073/pnas.1616440113",
+      "title": "Evaluating the evaluation of cancer driver genes",
+      "publication_date": "2016-11-22",
+      "abstract": "Sequencing has identified millions of somatic mutations in human cancers, but distinguishing cancer driver genes remains a major challenge. Numerous methods have been developed to identify driver genes, but evaluation of the performance of these methods is hindered by the lack of a gold standard, that is, bona fide driver gene mutations. Here, we establish an evaluation framework that can be applied to driver gene prediction methods. We used this framework to compare the performance of eight such methods. One of these methods, described here, incorporated a machine-learning-based ratiometric approach. We show that the driver genes predicted by each of the eight methods vary widely. Moreover, the P values reported by several of the methods were inconsistent with the uniform values expected, thus calling into question the assumptions that were used to generate them. Finally, we evaluated the potential effects of unexplained variability in mutation rates on false-positive driver gene predictions. Our analysis points to the strengths and weaknesses of each of the currently available methods and offers guidance for improving them in the future.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2571642833",
+      "doi": "10.1073/pnas.1621481114",
+      "title": "Intrinsic map dynamics exploration for uncharted effective free-energy landscapes",
+      "publication_date": "2017-06-20",
+      "abstract": "Significance Direct simulations explore the dynamics of physical systems at their natural pace. Molecular dynamics (MD) simulations (e.g., of macromolecular folding) extensively revisit typical configurations until rare and interesting transition events occur. Biasing the simulator away from regions already explored can, therefore, drastically accelerate the discovery of features. We propose an enhanced sampling simulation framework, where MD and machine learning adaptively bootstrap each other. Machine learning guides the search for important configurations by processing information from previous explorations. This search proceeds iteratively in an algorithmically orchestrated fashion without advance knowledge of suitable collective variables. Applied to a molecular sensor of lipid saturation in membranes, a helix dissociation pathway not seen in millisecond simulations is discovered at the second iteration.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2663574681",
+      "doi": "10.1073/pnas.1703577114",
+      "title": "DNA methylation markers for diagnosis and prognosis of common cancers",
+      "publication_date": "2017-06-26",
+      "abstract": "The ability to identify a specific cancer using minimally invasive biopsy holds great promise for improving the diagnosis, treatment selection, and prediction of prognosis in cancer. Using whole-genome methylation data from The Cancer Genome Atlas (TCGA) and machine learning methods, we evaluated the utility of DNA methylation for differentiating tumor tissue and normal tissue for four common cancers (breast, colon, liver, and lung). We identified cancer markers in a training cohort of 1,619 tumor samples and 173 matched adjacent normal tissue samples. We replicated our findings in a separate TCGA cohort of 791 tumor samples and 93 matched adjacent normal tissue samples, as well as an independent Chinese cohort of 394 tumor samples and 324 matched adjacent normal tissue samples. The DNA methylation analysis could predict cancer versus normal tissue with more than 95% accuracy in these three cohorts, demonstrating accuracy comparable to typical diagnostic methods. This analysis also correctly identified 29 of 30 colorectal cancer metastases to the liver and 32 of 34 colorectal cancer metastases to the lung. We also found that methylation patterns can predict prognosis and survival. We correlated differential methylation of CpG sites predictive of cancer with expression of associated genes known to be important in cancer biology, showing decreased expression with increased methylation, as expected. We verified gene expression profiles in a mouse model of hepatocellular carcinoma. Taken together, these findings demonstrate the utility of methylation biomarkers for the molecular characterization of cancer, with implications for diagnosis and prognosis.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2735006823",
+      "doi": "10.1073/pnas.1706359114",
+      "title": "Intestinal virome changes precede autoimmunity in type I diabetes-susceptible children",
+      "publication_date": "2017-07-10",
+      "abstract": "Viruses have long been considered potential triggers of autoimmune diseases. Here we defined the intestinal virome from birth to the development of autoimmunity in children at risk for type 1 diabetes (T1D). A total of 220 virus-enriched preparations from serially collected fecal samples from 11 children (cases) who developed serum autoantibodies associated with T1D (of whom five developed clinical T1D) were compared with samples from controls. Intestinal viromes of case subjects were less diverse than those of controls. Among eukaryotic viruses, we identified significant enrichment of Circoviridae-related sequences in samples from controls in comparison with cases. Enterovirus, kobuvirus, parechovirus, parvovirus, and rotavirus sequences were frequently detected but were not associated with autoimmunity. For bacteriophages, we found higher Shannon diversity and richness in controls compared with cases and observed that changes in the intestinal virome over time differed between cases and controls. Using Random Forests analysis, we identified disease-associated viral bacteriophage contigs after subtraction of age-associated contigs. These disease-associated contigs were statistically linked to specific components of the bacterial microbiome. Thus, changes in the intestinal virome preceded autoimmunity in this cohort. Specific components of the virome were both directly and inversely associated with the development of human autoimmune disease.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2753215236",
+      "doi": "10.1073/pnas.1702581114",
+      "title": "Global transcriptional regulatory network for Escherichia coli robustly connects gene expression to transcription factor activities",
+      "publication_date": "2017-09-05",
+      "abstract": "Transcriptional regulatory networks (TRNs) have been studied intensely for ›25 y. Yet, even for the Escherichia coli TRN-probably the best characterized TRN-several questions remain. Here, we address three questions: (i) How complete is our knowledge of the E. coli TRN; (ii) how well can we predict gene expression using this TRN; and (iii) how robust is our understanding of the TRN? First, we reconstructed a high-confidence TRN (hiTRN) consisting of 147 transcription factors (TFs) regulating 1,538 transcription units (TUs) encoding 1,764 genes. The 3,797 high-confidence regulatory interactions were collected from published, validated chromatin immunoprecipitation (ChIP) data and RegulonDB. For 21 different TF knockouts, up to 63% of the differentially expressed genes in the hiTRN were traced to the knocked-out TF through regulatory cascades. Second, we trained supervised machine learning algorithms to predict the expression of 1,364 TUs given TF activities using 441 samples. The algorithms accurately predicted condition-specific expression for 86% (1,174 of 1,364) of the TUs, while 193 TUs (14%) were predicted better than random TRNs. Third, we identified 10 regulatory modules whose definitions were robust against changes to the TRN or expression compendium. Using surrogate variable analysis, we also identified three unmodeled factors that systematically influenced gene expression. Our computational workflow comprehensively characterizes the predictive capabilities and systems-level functions of an organism's TRN from disparate data types.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2759983049",
+      "doi": "10.1073/pnas.1715888115",
+      "title": "Comprehensive, high-resolution binding energy landscapes reveal context dependencies of transcription factor binding",
+      "publication_date": "2018-03-27",
+      "abstract": "Transcription factors (TFs) are primary regulators of gene expression in cells, where they bind specific genomic target sites to control transcription. Quantitative measurements of TF-DNA binding energies can improve the accuracy of predictions of TF occupancy and downstream gene expression in vivo and shed light on how transcriptional networks are rewired throughout evolution. Here, we present a sequencing-based TF binding assay and analysis pipeline (BET-seq, for Binding Energy Topography by sequencing) capable of providing quantitative estimates of binding energies for more than one million DNA sequences in parallel at high energetic resolution. Using this platform, we measured the binding energies associated with all possible combinations of 10 nucleotides flanking the known consensus DNA target interacting with two model yeast TFs, Pho4 and Cbf1. A large fraction of these flanking mutations change overall binding energies by an amount equal to or greater than consensus site mutations, suggesting that current definitions of TF binding sites may be too restrictive. By systematically comparing estimates of binding energies output by deep neural networks (NNs) and biophysical models trained on these data, we establish that dinucleotide (DN) specificities are sufficient to explain essentially all variance in observed binding behavior, with Cbf1 binding exhibiting significantly more nonadditivity than Pho4. NN-derived binding energies agree with orthogonal biochemical measurements and reveal that dynamically occupied sites in vivo are both energetically and mutationally distant from the highest affinity sites.",
+      "names": [
+        "neural network",
+        "deep neural network"
+      ]
+    },
+    {
+      "id": "W2785148091",
+      "doi": "10.1073/pnas.1717960115",
+      "title": "Prediction of inherited genomic susceptibility to 20 common cancer types by a supervised machine-learning method",
+      "publication_date": "2018-01-22",
+      "abstract": "Prevention and early intervention are the most effective ways of avoiding or minimizing psychological, physical, and financial suffering from cancer. However, such proactive action requires the ability to predict the individual's susceptibility to cancer with a measure of probability. Of the triad of cancer-causing factors (inherited genomic susceptibility, environmental factors, and lifestyle factors), the inherited genomic component may be derivable from the recent public availability of a large body of whole-genome variation data. However, genome-wide association studies have so far showed limited success in predicting the inherited susceptibility to common cancers. We present here a multiple classification approach for predicting individuals' inherited genomic susceptibility to acquire the most likely phenotype among a panel of 20 major common cancer types plus 1 \"healthy\" type by application of a supervised machine-learning method under competing conditions among the cohorts of the 21 types. This approach suggests that, depending on the phenotypes of 5,919 individuals of \"white\" ethnic population in this study, (i) the portion of the cohort of a cancer type who acquired the observed type due to mostly inherited genomic susceptibility factors ranges from about 33 to 88% (or its corollary: the portion due to mostly environmental and lifestyle factors ranges from 12 to 67%), and (ii) on an individual level, the method also predicts individuals' inherited genomic susceptibility to acquire the other types ranked with associated probabilities. These probabilities may provide practical information for individuals, heath professionals, and health policymakers related to prevention and/or early intervention of cancer.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2790085922",
+      "doi": "10.1126/science.359.6381.1228-b",
+      "title": "Predicting fecal transplant success",
+      "publication_date": "2018-03-15",
+      "abstract": "Microbiota Consumption of fecal matter is taboo, unless you have a life-threatening disease, such as Clostridium difficile infection. In these cases, fecal microbiota transplantation (FMT) is extraordinarily effective at restoring gut function to a healthier state. However, FMT does not work so well for other indications that are less strongly associated with the microbiota. We have a weak understanding of what factors allow microbial engraftment in the gut. Smillie et al. took genomic data from FMT-treated C. difficile patients to build a machine-learning statistical model that tells us which bacterial strains will engraft. The main predictive factors are abundance of a strain in the donor and the species present in the patient. Donor strains whose species are also present in the patient always engraft. If the taxa are discordant, then it appears that microbial interactions prevent engraftment. Cell Host Microbe 10.1016/j.chom.2018.01.003 (2018).",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2790631129",
+      "doi": "10.1073/pnas.1711872115",
+      "title": "Noninvasive detection of macrophage activation with single-cell resolution through machine learning",
+      "publication_date": "2018-03-06",
+      "abstract": "We present a method enabling the noninvasive study of minute cellular changes in response to stimuli, based on the acquisition of multiple parameters through label-free microscopy. The retrieved parameters are related to different attributes of the cell. Morphological variables are extracted from quantitative phase microscopy and autofluorescence images, while molecular indicators are retrieved via Raman spectroscopy. We show that these independent parameters can be used to build a multivariate statistical model based on logistic regression, which we apply to the detection at the single-cell level of macrophage activation induced by lipopolysaccharide (LPS) exposure and compare their respective performance in assessing the individual cellular state. The models generated from either morphology or Raman can reliably and independently detect the activation state of macrophage cells, which is validated by comparison with their cytokine secretion and intracellular expression of molecules related to the immune response. The independent models agree on the degree of activation, showing that the features provide insight into the cellular response heterogeneity. We found that morphological indicators are linked to the phenotype, which is mostly related to downstream effects, making the results obtained with these variables dose-dependent. On the other hand, Raman indicators are representative of upstream intracellular molecular changes related to specific activation pathways. By partially inhibiting the LPS-induced activation using progesterone, we could identify several subpopulations, showing the ability of our approach to identify the effect of LPS activation, specific inhibition of LPS, and also the effect of progesterone alone on macrophage cells.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2799437918",
+      "doi": "10.1073/pnas.1716999115",
+      "title": "An explainable deep machine vision framework for plant stress phenotyping",
+      "publication_date": "2018-04-16",
+      "abstract": "Current approaches for accurate identification, classification, and quantification of biotic and abiotic stresses in crop research and production are predominantly visual and require specialized training. However, such techniques are hindered by subjectivity resulting from inter- and intrarater cognitive variability. This translates to erroneous decisions and a significant waste of resources. Here, we demonstrate a machine learning framework's ability to identify and classify a diverse set of foliar stresses in soybean [Glycine max (L.) Merr.] with remarkable accuracy. We also present an explanation mechanism, using the top-K high-resolution feature maps that isolate the visual symptoms used to make predictions. This unsupervised identification of visual symptoms provides a quantitative measure of stress severity, allowing for identification (type of foliar stress), classification (low, medium, or high stress), and quantification (stress severity) in a single framework without detailed symptom annotation by experts. We reliably identified and classified several biotic (bacterial and fungal diseases) and abiotic (chemical injury and nutrient deficiency) stresses by learning from over 25,000 images. The learned model is robust to input image perturbations, demonstrating viability for high-throughput deployment. We also noticed that the learned model appears to be agnostic to species, seemingly demonstrating an ability of transfer learning. The availability of an explainable model that can consistently, rapidly, and accurately identify and quantify foliar stresses would have significant implications in scientific research, plant breeding, and crop production. The trained model could be deployed in mobile platforms (e.g., unmanned air vehicles and automated ground scouts) for rapid, large-scale scouting or as a mobile application for real-time detection of stress by farmers and researchers.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2803763306",
+      "doi": "10.1073/pnas.1721487115",
+      "title": "Temporal transcriptional logic of dynamic regulatory networks underlying nitrogen signaling and use in plants",
+      "publication_date": "2018-05-16",
+      "abstract": "This study exploits time, the relatively unexplored fourth dimension of gene regulatory networks (GRNs), to learn the temporal transcriptional logic underlying dynamic nitrogen (N) signaling in plants. Our \"just-in-time\" analysis of time-series transcriptome data uncovered a temporal cascade of cis elements underlying dynamic N signaling. To infer transcription factor (TF)-target edges in a GRN, we applied a time-based machine learning method to 2,174 dynamic N-responsive genes. We experimentally determined a network precision cutoff, using TF-regulated genome-wide targets of three TF hubs (CRF4, SNZ, and CDF1), used to \"prune\" the network to 155 TFs and 608 targets. This network precision was reconfirmed using genome-wide TF-target regulation data for four additional TFs (TGA1, HHO5/6, and PHL1) not used in network pruning. These higher-confidence edges in the GRN were further filtered by independent TF-target binding data, used to calculate a TF \"N-specificity\" index. This refined GRN identifies the temporal relationship of known/validated regulators of N signaling (NLP7/8, TGA1/4, NAC4, HRS1, and LBD37/38/39) and 146 additional regulators. Six TFs-CRF4, SNZ, CDF1, HHO5/6, and PHL1-validated herein regulate a significant number of genes in the dynamic N response, targeting 54% of N-uptake/assimilation pathway genes. Phenotypically, inducible overexpression of CRF4 in planta regulates genes resulting in altered biomass, root development, and 15NO3- uptake, specifically under low-N conditions. This dynamic N-signaling GRN now provides the temporal \"transcriptional logic\" for 155 candidate TFs to improve nitrogen use efficiency with potential agricultural applications. Broadly, these time-based approaches can uncover the temporal transcriptional logic for any biological response system in biology, agriculture, or medicine.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2884396138",
+      "doi": "10.1073/pnas.1808021115",
+      "title": "Cytoskeletal tension regulates mesodermal spatial organization and subsequent vascular fate",
+      "publication_date": "2018-07-23",
+      "abstract": "Morphogenesis during human development relies on the interplay between physiochemical cues that are mediated in part by cellular density and cytoskeletal tension. Here, we interrogated these factors on vascular lineage specification during human-induced pluripotent stem-cell (hiPSC) fate decision. We found that independent of chemical cues, spatially presented physical cues induce the self-organization of Brachyury-positive mesodermal cells, in a RhoA/Rho-associated kinase (ROCK)-dependent manner. Using unbiased support vector machine (SVM) learning, we found that density alone is sufficient to predict mesodermal fate. Furthermore, the long-withstanding presentation of spatial confinement during hiPSC differentiation led to an organized vascular tissue, reminiscent of native blood vessels, a process dependent on cell density as found by SVM analysis. Collectively, these results show how tension and density relate to vascular identity mirroring early morphogenesis. We propose that such a system can be applied to study other aspects of the stem-cell niche and its role in embryonic patterning.",
+      "names": [
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W2898873576",
+      "doi": "10.1073/pnas.1808790115",
+      "title": "The in silico human surfaceome",
+      "publication_date": "2018-10-29",
+      "abstract": "Cell-surface proteins are of great biomedical importance, as demonstrated by the fact that 66% of approved human drugs listed in the DrugBank database target a cell-surface protein. Despite this biomedical relevance, there has been no comprehensive assessment of the human surfaceome, and only a fraction of the predicted 5,000 human transmembrane proteins have been shown to be located at the plasma membrane. To enable analysis of the human surfaceome, we developed the surfaceome predictor SURFY, based on machine learning. As a training set, we used experimentally verified high-confidence cell-surface proteins from the Cell Surface Protein Atlas (CSPA) and trained a random forest classifier on 131 features per protein and, specifically, per topological domain. SURFY was used to predict a human surfaceome of 2,886 proteins with an accuracy of 93.5%, which shows excellent overlap with known cell-surface protein classes (i.e., receptors). In deposited mRNA data, we found that between 543 and 1,100 surfaceome genes were expressed in cancer cell lines and maximally 1,700 surfaceome genes were expressed in embryonic stem cells and derivative lines. Thus, the surfaceome diversity depends on cell type and appears to be more dynamic than the nonsurface proteome. To make the predicted surfaceome readily accessible to the research community, we provide visualization tools for intuitive interrogation (wlab.ethz.ch/surfaceome). The in silico surfaceome enables the filtering of data generated by multiomics screens and supports the elucidation of the surfaceome nanoscale organization.",
+      "names": [
+        "machine learning",
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2899114220",
+      "doi": "10.1126/science.362.6414.554-l",
+      "title": "Predicting hosts and vectors",
+      "publication_date": "2018-11-01",
+      "abstract": "Epidemiology During outbreaks of mysterious infections, events can rapidly become dangerous and confusing. A combination of increasing experience with outbreaks and genome-sequencing technology now means the pathogen can often be identified within days. But for some of the most frightening viral pathogens, the originating hosts and possible vectors often remain obscure. Babayan et al. took sequence data from more than 500 single-stranded RNA viruses (see the Perspective by Woolhouse) and used machine-learning algorithms to extract evolutionary signals imprinted in the virus sequence that offer information about its original hosts and if an arthropod vector, and what type, plays a part in the virus's natural ecology. Science , this issue p. 577; see also p. 524 [1]: /lookup/doi/10.1126/science.aap9072 [2]: /lookup/doi/10.1126/science.aav4265",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2899317755",
+      "doi": "10.1126/science.aap9072",
+      "title": "Predicting reservoir hosts and arthropod vectors from evolutionary signatures in RNA virus genomes",
+      "publication_date": "2018-11-01",
+      "abstract": "Identifying the animal origins of RNA viruses requires years of field and laboratory studies that stall responses to emerging infectious diseases. Using large genomic and ecological datasets, we demonstrate that animal reservoirs and the existence and identity of arthropod vectors can be predicted directly from viral genome sequences via machine learning. We illustrate the ability of these models to predict the epidemiology of diverse viruses across most human-infective families of single-stranded RNA viruses, including 69 viruses with previously elusive or never-investigated reservoirs or vectors. Models such as these, which capitalize on the proliferation of low-cost genomic sequencing, can narrow the time lag between virus discovery and targeted research, surveillance, and management.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2917580301",
+      "doi": "10.1073/pnas.1901979116",
+      "title": "Machine learning-assisted directed protein evolution with combinatorial libraries",
+      "publication_date": "2019-04-12",
+      "abstract": "To reduce experimental effort associated with directed protein evolution and to explore the sequence space encoded by mutating multiple positions simultaneously, we incorporate machine learning into the directed evolution workflow. Combinatorial sequence space can be quite expensive to sample experimentally, but machine-learning models trained on tested variants provide a fast method for testing sequence space computationally. We validated this approach on a large published empirical fitness landscape for human GB1 binding protein, demonstrating that machine learning-guided directed evolution finds variants with higher fitness than those found by other directed evolution approaches. We then provide an example application in evolving an enzyme to produce each of the two possible product enantiomers (i.e., stereodivergence) of a new-to-nature carbene Si-H insertion reaction. The approach predicted libraries enriched in functional enzymes and fixed seven mutations in two rounds of evolution to identify variants for selective catalysis with 93% and 79% ee (enantiomeric excess). By greatly increasing throughput with in silico modeling, machine learning enhances the quality and diversity of sequence solutions for a protein engineering problem.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2922040209",
+      "doi": "10.1073/pnas.1819250116",
+      "title": "Unifying structural signature of eukaryotic α-helical host defense peptides",
+      "publication_date": "2019-03-15",
+      "abstract": "Diversity of α-helical host defense peptides (αHDPs) contributes to immunity against a broad spectrum of pathogens via multiple functions. Thus, resolving common structure-function relationships among αHDPs is inherently difficult, even for artificial-intelligence-based methods that seek multifactorial trends rather than foundational principles. Here, bioinformatic and pattern recognition methods were applied to identify a unifying signature of eukaryotic αHDPs derived from amino acid sequence, biochemical, and three-dimensional properties of known αHDPs. The signature formula contains a helical domain of 12 residues with a mean hydrophobic moment of 0.50 and favoring aliphatic over aromatic hydrophobes in 18-aa windows of peptides or proteins matching its semantic definition. The holistic α-core signature subsumes existing physicochemical properties of αHDPs, and converged strongly with predictions of an independent machine-learning-based classifier recognizing sequences inducing negative Gaussian curvature in target membranes. Queries using the α-core formula identified 93% of all annotated αHDPs in proteomic databases and retrieved all major αHDP families. Synthesis and antimicrobial assays confirmed efficacies of predicted sequences having no previously known antimicrobial activity. The unifying α-core signature establishes a foundational framework for discovering and understanding αHDPs encompassing diverse structural and mechanistic variations, and affords possibilities for deterministic design of antiinfectives.",
+      "names": [
+        "machine learning",
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2932083559",
+      "doi": "10.1073/pnas.1816640116",
+      "title": "Repertoires of G protein-coupled receptors for Ciona -specific neuropeptides",
+      "publication_date": "2019-04-01",
+      "abstract": "Neuropeptides play pivotal roles in various biological events in the nervous, neuroendocrine, and endocrine systems, and are correlated with both physiological functions and unique behavioral traits of animals. Elucidation of functional interaction between neuropeptides and receptors is a crucial step for the verification of their biological roles and evolutionary processes. However, most receptors for novel peptides remain to be identified. Here, we show the identification of multiple G protein-coupled receptors (GPCRs) for species-specific neuropeptides of the vertebrate sister group, Ciona intestinalis Type A, by combining machine learning and experimental validation. We developed an original peptide descriptor-incorporated support vector machine and used it to predict 22 neuropeptide-GPCR pairs. Of note, signaling assays of the predicted pairs identified 1 homologous and 11 Ciona-specific neuropeptide-GPCR pairs for a 41% hit rate: the respective GPCRs for Ci-GALP, Ci-NTLP-2, Ci-LF-1, Ci-LF-2, Ci-LF-5, Ci-LF-6, Ci-LF-7, Ci-LF-8, Ci-YFV-1, and Ci-YFV-3. Interestingly, molecular phylogenetic tree analysis revealed that these receptors, excluding the Ci-GALP receptor, were evolutionarily unrelated to any other known peptide GPCRs, confirming that these GPCRs constitute unprecedented neuropeptide receptor clusters. Altogether, these results verified the neuropeptide-GPCR pairs in the protochordate and evolutionary lineages of neuropeptide GPCRs, and pave the way for investigating the endogenous roles of novel neuropeptides in the closest relatives of vertebrates and the evolutionary processes of neuropeptidergic systems throughout chordates. In addition, the present study also indicates the versatility of the machine-learning-assisted strategy for the identification of novel peptide-receptor pairs in various organisms.",
+      "names": [
+        "machine learning",
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W2943134999",
+      "doi": "10.1126/science.364.6439.447-n",
+      "title": "Predicting behavior of visual neurons",
+      "publication_date": "2019-05-02",
+      "abstract": "Neuroscience To what extent are predictive deep learning models of neural responses useful for generating experimental hypotheses? Bashivan et al. took an artificial neural network built to model the behavior of the target visual system and used it to construct images predicted to either broadly activate large populations of neurons or selectively activate one population while keeping the others unchanged. They then analyzed the effectiveness of these images in producing the desired effects in the macaque visual cortex. The manipulations showed very strong effects and achieved considerable and highly selective influence over the neuronal populations. Using novel and non-naturalistic images, the neural network was shown to reproduce the overall behavior of the animals' neural responses. Science , this issue p. eaav9436 [1]: /lookup/doi/10.1126/science.aav9436",
+      "names": [
+        "deep learning",
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2949598989",
+      "doi": "10.1073/pnas.1815601116",
+      "title": "Predicting disease-causing variant combinations",
+      "publication_date": "2019-05-24",
+      "abstract": "Notwithstanding important advances in the context of single-variant pathogenicity identification, novel breakthroughs in discerning the origins of many rare diseases require methods able to identify more complex genetic models. We present here the Variant Combinations Pathogenicity Predictor (VarCoPP), a machine-learning approach that identifies pathogenic variant combinations in gene pairs (called digenic or bilocus variant combinations). We show that the results produced by this method are highly accurate and precise, an efficacy that is endorsed when validating the method on recently published independent disease-causing data. Confidence labels of 95% and 99% are identified, representing the probability of a bilocus combination being a true pathogenic result, providing geneticists with rational markers to evaluate the most relevant pathogenic combinations and limit the search space and time. Finally, the VarCoPP has been designed to act as an interpretable method that can provide explanations on why a bilocus combination is predicted as pathogenic and which biological information is important for that prediction. This work provides an important step toward the genetic understanding of rare diseases, paving the way to clinical knowledge and improved patient care.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2953321375",
+      "doi": "10.1073/pnas.1821905116",
+      "title": "Deep learning enables high-quality and high-throughput prediction of enzyme commission numbers",
+      "publication_date": "2019-06-20",
+      "abstract": "High-quality and high-throughput prediction of enzyme commission (EC) numbers is essential for accurate understanding of enzyme functions, which have many implications in pathologies and industrial biotechnology. Several EC number prediction tools are currently available, but their prediction performance needs to be further improved to precisely and efficiently process an ever-increasing volume of protein sequence data. Here, we report DeepEC, a deep learning-based computational framework that predicts EC numbers for protein sequences with high precision and in a high-throughput manner. DeepEC takes a protein sequence as input and predicts EC numbers as output. DeepEC uses 3 convolutional neural networks (CNNs) as a major engine for the prediction of EC numbers, and also implements homology analysis for EC numbers that cannot be classified by the CNNs. Comparative analyses against 5 representative EC number prediction tools show that DeepEC allows the most precise prediction of EC numbers, and is the fastest and the lightest in terms of the disk space required. Furthermore, DeepEC is the most sensitive in detecting the effects of mutated domains/binding site residues of protein sequences. DeepEC can be used as an independent tool, and also as a third-party software component in combination with other computational platforms that examine metabolic reactions.",
+      "names": [
+        "deep learning",
+        "neural network",
+        "convolutional neural"
+      ]
+    },
+    {
+      "id": "W2963647538",
+      "doi": "10.1073/pnas.1820847116",
+      "title": "Deep learning of spontaneous arousal fluctuations detects early cholinergic defects across neurodevelopmental mouse models and patients",
+      "publication_date": "2019-07-22",
+      "abstract": "Neurodevelopmental spectrum disorders like autism (ASD) are diagnosed, on average, beyond age 4 y, after multiple critical periods of brain development close and behavioral intervention becomes less effective. This raises the urgent need for quantitative, noninvasive, and translational biomarkers for their early detection and tracking. We found that both idiopathic (BTBR) and genetic (CDKL5- and MeCP2-deficient) mouse models of ASD display an early, impaired cholinergic neuromodulation as reflected in altered spontaneous pupil fluctuations. Abnormalities were already present before the onset of symptoms and were rescued by the selective expression of MeCP2 in cholinergic circuits. Hence, we trained a neural network (ConvNetACh) to recognize, with 97% accuracy, patterns of these arousal fluctuations in mice with enhanced cholinergic sensitivity (LYNX1-deficient). ConvNetACh then successfully detected impairments in all ASD mouse models tested except in MeCP2-rescued mice. By retraining only the last layers of ConvNetACh with heart rate variation data (a similar proxy of arousal) directly from Rett syndrome patients, we generated ConvNetPatients, a neural network capable of distinguishing them from typically developing subjects. Even with small cohorts of rare patients, our approach exhibited significant accuracy before (80% in the first and second year of life) and into regression (88% in stage III patients). Thus, transfer learning across species and modalities establishes spontaneous arousal fluctuations combined with deep learning as a robust noninvasive, quantitative, and sensitive translational biomarker for the rapid and early detection of neurodevelopmental disorders before major symptom onset.",
+      "names": [
+        "deep learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2971420569",
+      "doi": "10.1126/science.365.6457.995-h",
+      "title": "Animal behavior analysis at scale",
+      "publication_date": "2019-09-05",
+      "abstract": "Research Methods Video data provides insights into the social dynamics of wild animals, but processing large video datasets can be expensive and labor intensive. Using a deep convolutional neural network, Schofield et al. developed an automated pipeline to detect, track, and recognize individual animals from video in the wild. They demonstrate and evaluate this approach using a multiyear chimpanzee dataset. This system allowed researchers to monitor individual animals and automatically extract behavioral and social dynamics of individuals and groups directly from video. Sci. Adv. 10.1126/sciadv.aaw0736 (2019).",
+      "names": [
+        "neural network",
+        "convolutional neural"
+      ]
+    },
+    {
+      "id": "W2981873522",
+      "doi": "10.1021/jacs.9b05895",
+      "title": "Rapid and Accurate Prediction of pKa Values of C–H Acids Using Graph Convolutional Neural Networks",
+      "publication_date": "2019-10-21",
+      "abstract": "The ability to estimate the acidity of C-H groups within organic molecules in non-aqueous solvents is important in synthetic planning to correctly predict which protons will be abstracted in reactions such as alkylations, Michael additions, or aldol condensations. This Article describes the use of the so-called graph convolutional neural networks (GCNNs) to perform such predictions on the time scales of milliseconds and with accuracy comparing favorably with state-of-the-art solutions, including commercial ones. The crux of the method is to train GCNNs using descriptors that reflect not only topological but also chemical properties of atomic environments. The model is validated against adversarial controls, supplemented by the discussion of realistic synthetic problems (on which it correctly predicts the most acidic protons in ›90% of cases), and accompanied by a Web application intended to aid the community in everyday synthetic planning.",
+      "names": [
+        "neural network",
+        "convolutional neural"
+      ]
+    },
+    {
+      "id": "W2981941315",
+      "doi": "10.1073/pnas.1908021116",
+      "title": "Expert-level detection of acute intracranial hemorrhage on head computed tomography using deep learning",
+      "publication_date": "2019-10-21",
+      "abstract": "Computed tomography (CT) of the head is used worldwide to diagnose neurologic emergencies. However, expertise is required to interpret these scans, and even highly trained experts may miss subtle life-threatening findings. For head CT, a unique challenge is to identify, with perfect or near-perfect sensitivity and very high specificity, often small subtle abnormalities on a multislice cross-sectional (three-dimensional [3D]) imaging modality that is characterized by poor soft tissue contrast, low signal-to-noise using current low radiation-dose protocols, and a high incidence of artifacts. We trained a fully convolutional neural network with 4,396 head CT scans performed at the University of California at San Francisco and affiliated hospitals and compared the algorithm's performance to that of 4 American Board of Radiology (ABR) certified radiologists on an independent test set of 200 randomly selected head CT scans. Our algorithm demonstrated the highest accuracy to date for this clinical application, with a receiver operating characteristic (ROC) area under the curve (AUC) of 0.991 ± 0.006 for identification of examinations positive for acute intracranial hemorrhage, and also exceeded the performance of 2 of 4 radiologists. We demonstrate an end-to-end network that performs joint classification and segmentation with examination-level classification comparable to experts, in addition to robust localization of abnormalities, including some that are missed by radiologists, both of which are critically important elements for this application.",
+      "names": [
+        "deep learning",
+        "neural network",
+        "convolutional neural"
+      ]
+    },
+    {
+      "id": "W2989704783",
+      "doi": "10.1126/science.366.6468.966-p",
+      "title": "AI in resource-poor health care systems",
+      "publication_date": "2019-11-21",
+      "abstract": "Global Health The increasing development of artificial intelligence (AI) applications for health care is mostly relevant to health care systems in high-income countries. In a Perspective, Hosny and Aerts discuss how AI applications can be developed to support health care in low- and middle-income countries. With increasing rates of noncommunicable diseases, such as cardiovascular disease and cancer, come complex challenges to health care systems that have limited resources, staffing, and expertise. The authors argue that AI applications on mobile devices for diagnostics and advice, those focused on clinical decisionmaking, and those that assess public health needs are likely to confer the greatest benefit to resource-poor health care systems, but numerous challenges must be overcome. Science , this issue p. 955 [1]: /lookup/doi/10.1126/science.aay5189",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2995436454",
+      "doi": "10.1126/science.aba2238",
+      "title": "Foods of the future",
+      "publication_date": "2019-12-13",
+      "abstract": "![][1] ILLUSTRATION: LEONARD DUPOND We asked young scientists to write an advertisement that answers this question: How will food options, food availability, and individuals' food choices change in the future? A selection of their suggested marketing campaigns is below. Follow NextGen Voices on Twitter with hashtag #NextGenSci. Read previous NextGen Voices survey results at . —Jennifer Sills Tired of managing your diet? Health Capsule provides non-invasive, cognitive control of your hunger, satiation, and weight. Made possible by deep brain stimulation and neuromodulation technology, this environmentally sustainable capsule will keep you healthy and fit while satisfying all your cravings. Put calculating your calories and carbon footprint behind you! Saima Naz Lahore, 54570, Pakistan. Email: saimanaz85{at}gmail.com Try our new Bacteri-Os: The Sustainable Microbial SustenanceTM! We start with the freshest plasmids and gene fragments, harvested from diverse biospheres and raised organically and sustainably. Then, we splice and dice these into stable, non-infective carrier organisms, ensuring production of all secondary metabolites and metabolic fuels growing eukaryotes might need: yeasty vitamins, siderophore mineral sponges, and essential amino acids. A little sprinkle of HMG-CoA adds your fats and sterols, et voila! Buy your Bacteri-Os pellets wherever fine nutritional cakes and shakes are sold. Michael A. Tarselli SLAS, Oak Brook, IL 60523, USA. Email: tarselli{at}gmail.com Tired of your 3D-printed food all tasting the same? Make your fab food fabulous! Our FlavorPackTM inks will make your proteins meatier, desserts sweeter, and veggies crunchier. Compatible with any home fab unit! Mark Martin Jensen Massachusetts General Hospital, Department of Surgery, Harvard Medical School, Boston, MA 02114, USA. Email: MMJensen{at}MGH.Harvard.edu Send us your DNA, and we will predict your food preferences! Receive your personalized food basket, with a day-by-day diet program. We will send you full meals and personalized smoothies based on your genetic taste predisposition. We know what you love; it's in your DNA. Ada Gabriela Blidner Laboratorio de Inmunopatologia, IBYME-CONICET, 1428 Ciudad Autonoma de Buenos Aires, Argentina. Twitter: @adagbb Introducing Broth-3D technologies, by machine-learning chefs! Broth recipes use boiled local and seasonal ingredients. Miss your grandmother's recipes and the beautiful plating of the past? We've uploaded images of meals created by 33,003 grandmothers and distilled their knowledge into 3D-printable dishes using broth solidifiers. Add nostalgic structure to your dish! Athanasia Nikolaou Department of Physics, Sapienza University of Rome, Rome, Italy. Email: athanasia.nikolaou{at}protonmail.com Convert polluted ambient air into basic nutrients with Smart Straw! Sensors in this nano-technological device identify potentially nutritious particles suspended in the air around you. Just take a sip, press the Convert button, and imbibe basic nutrients through chemical reactions and filtering. Emre Ozan Polat ICFO–The Institute of Photonic Sciences, Castelldefels, Barcelona, 08860, Spain. Email: emre-ozan.polat{at}icfo.eu With intravenous (IV) nutrients, you no longer need to make time for trivial things like sitting down to a full meal! Plus, our targeted modulation of the hunger hormone ghrelin means no more hunger pangs. Don't be tied down by mundane human concerns like eating and weight gain—make time for more with IV nutrients! Mallory Peterson Penn State College of Medicine, Hershey, PA 17033, USA. Email: mpeterson1{at}pennstatehealth.psu.edu BeephTM is the newest, tastiest insect patty! If you're old enough to remember Kobe, you're in for a treat! Made with pure, farm-raised Periplaneta and synthetic spice blend for that wholesome goodness your family loves. When you're hungry for burgers, think BeephTM—It's what's for dinner! Donnelly A. West Walnut Creek, CA 94597, USA. Twitter: @catscausetypos Sustainable Steaks provides the most scrumptious, environmentally sensitive beef. Our steaks are sourced from natural grasslands and prairies, where livestock now fills the ecological roles left vacant by the wild grazers that used to roam these plains. Using our open-source FoodFootprint supplementary feeding system, we enhance natural grazing with protein-rich fodder to optimize animal growth while minimizing methane production and water consumption. At only $219.00/kg (including carbon taxes and ecological levies), our steaks are affordable for the whole family. Falko Buschke Centre for Environmental Management, University of the Free State, Bloemfontein, 9300, South Africa. Email: falko.buschke{at}gmail.com As Earth's temperatures rose, temperate zones were lost. Do you miss sweet temperate fruits? Welcome to our Moon Farm. Our fruit trees are planted in hybri-soil and artificial air that simulate Earth's environment from 5000 years ago. Pick fruits with your family or ship to your d…",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4244293867",
+      "doi": "10.1073/pnas.ss11428",
+      "title": "PNAS Plus Significance Statements",
+      "publication_date": "2017-07-11",
+      "abstract": "Direct simulations explore the dynamics of physical systems at their natural pace. Molecular dynamics (MD) simulations (e.g., of macromolecular folding) extensively revisit typical configurations until rare and interesting transition events occur. Biasing the simulator away from regions already explored can, therefore, drastically accelerate the discovery of features. We propose an enhanced sampling simulation framework, where MD and machine learning adaptively bootstrap each other. Machine learning guides the search for important configurations by processing information from previous explorations. This search proceeds iteratively in an algorithmically orchestrated fashion without advance knowledge of suitable collective variables. Applied to a molecular sensor of lipid saturation in membranes, a helix dissociation pathway not seen in millisecond simulations is discovered at the second iteration.(See pp.E5494-E5503.",
+      "names": [
+        "machine learning"
+      ]
+    }
+  ]
+}

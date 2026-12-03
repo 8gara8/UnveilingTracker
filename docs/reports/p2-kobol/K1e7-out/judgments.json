@@ -1,0 +1,6725 @@
+{
+  "seeds": "see draws/_summary-*.json and spec-*.json",
+  "judge": "Claude, from title and abstract",
+  "rule": "a phrase is true when it means an AI method in the paper (SPEC §10 P2 step 2); uses_ai records whether the paper itself uses one",
+  "judgments": [
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2162063642",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "retinal neurons' own networks"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2163960152",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "latent heat fluxes estimated with a neural network"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2260202920",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "unsupervised network trained on starling songs"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2470768373",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "neural network potentials for water"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2472052094",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "the C. elegans nervous system as a directed network"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2518284866",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "NNs trained on chemical transport model output"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2537627674",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "large-scale brain networks (fMRI)"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2603164470",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "PERSIANN-CCS uses artificial neural networks"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2612058584",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "neuronal networks of hiPSC-derived cells"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2614621439",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "simulated biological networks with realistic firing"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2767428711",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "backflow wave function as a neural network (variational Monte Carlo)"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2787555285",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "simulation of oscillating brain circuits for speech"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2791433556",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "neuromodulation of hippocampal circuits"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2913453745",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "attractor network built for computing (Hebbian associative memory)"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2916274480",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "neural crest neurons forming a network in the ovary"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2919526648",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "neural-network-based pCO2 estimate"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2942216650",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "crossbar hardware for artificial neural network weights"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2944574235",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "analog hardware for artificial neural networks"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W2982158940",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "trained spiking recurrent neural networks"
+    },
+    {
+      "draw": "alone-neural-network",
+      "openalex_id": "W4248394648",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "commentary on neural networks in linguistics"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2170651797",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human goals and habits"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2228005960",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human goal selection"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2230797602",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "dopamine signals in animals"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2414558218",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "human perceptual decision biases"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2416943787",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "human reward learning task"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2494808947",
+      "phrases": {
+        "reinforcement learning": true
+      },
+      "uses_ai": true,
+      "note": "RL algorithms train simulated gliders"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2509871142",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human prosocial learning"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2584231952",
+      "phrases": {
+        "reinforcement learning": true
+      },
+      "uses_ai": true,
+      "note": "RL algorithm for smart microswimmers"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2607455562",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human epiphany learning"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2756144379",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL as a model of how players learn in a game"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2763251868",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human reversal learning under stress"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2769753143",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of monkey dopamine neurons"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2785318639",
+      "phrases": {
+        "reinforcement learning": true
+      },
+      "uses_ai": true,
+      "note": "deep RL with LSTM policies for collective swimming"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2901507688",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human trading behaviour"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2903616845",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "monkeys' reward learning task"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2921935742",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human evaluation learning"
+    },
+    {
+      "draw": "alone-reinforcement-learning",
+      "openalex_id": "W2951314628",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "human RL and working memory (EEG)"
+    },
+    {
+      "draw": "alone-generative-model",
+      "openalex_id": "W2130145803",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a statistical network model of scientific discovery"
+    },
+    {
+      "draw": "alone-generative-model",
+      "openalex_id": "W2276644383",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a model of noise correlations in V1 neurons"
+    },
+    {
+      "draw": "alone-generative-model",
+      "openalex_id": "W2375070860",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a statistical network model (community detection)"
+    },
+    {
+      "draw": "alone-generative-model",
+      "openalex_id": "W2468774291",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a random-graph growth mechanism"
+    },
+    {
+      "draw": "alone-generative-model",
+      "openalex_id": "W2523282106",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a statistical model of rainfall clusters"
+    },
+    {
+      "draw": "alone-generative-model",
+      "openalex_id": "W2998671225",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a statistical model of tumour timelines"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2006725547",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "physical diffusion in DGT samplers"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2123303394",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "radiation-belt particle diffusion"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2216807603",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "1D diffusion of peptide chains"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2418697921",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "Gaussian atmospheric dispersion model"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2526011394",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "reaction-diffusion model of bacteria"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2536618555",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "pore diffusion model of adsorption"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2591598241",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "radial diffusion of radiation-belt electrons"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2618880417",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "topographic diffusion of craters"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2735123679",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "spin diffusion in DNP"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2737034123",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "surface diffusion model of ion exchange"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2761372026",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "reaction-diffusion chemical waves"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2888081067",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "advection-diffusion of temperature"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2897400697",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "reaction-diffusion vegetation models"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2911558871",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "cultural diffusion of megaliths"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2913842684",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion model of children's decisions"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2945780648",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "jump diffusion of polymer rings"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2946394068",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "solution-diffusion model of membranes"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2968989163",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "radial diffusion of radiation-belt electrons"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2980251873",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "jump diffusion of polymer segments"
+    },
+    {
+      "draw": "alone-diffusion-model",
+      "openalex_id": "W2985506234",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion model of decisions"
+    },
+    {
+      "draw": "alone-active-learning",
+      "openalex_id": "W2313861746",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "alone-active-learning",
+      "openalex_id": "W2339731643",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "alone-active-learning",
+      "openalex_id": "W2553840203",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "alone-active-learning",
+      "openalex_id": "W2605938272",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "alone-active-learning",
+      "openalex_id": "W2728325918",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "alone-active-learning",
+      "openalex_id": "W2884814587",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "alone-active-learning",
+      "openalex_id": "W2912426348",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "alone-active-learning",
+      "openalex_id": "W2971755171",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "mathematics-baseline",
+      "openalex_id": "W2462689321",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "introduction to causal inference for machine learning readers"
+    },
+    {
+      "draw": "mathematics-baseline",
+      "openalex_id": "W2477684130",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true,
+        "random forest": true
+      },
+      "uses_ai": true,
+      "note": "ML regression adjustments"
+    },
+    {
+      "draw": "mathematics-baseline",
+      "openalex_id": "W2605925153",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "reaction-diffusion of a gene drive"
+    },
+    {
+      "draw": "mathematics-baseline",
+      "openalex_id": "W2624816748",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true,
+        "random forest": true
+      },
+      "uses_ai": true,
+      "note": "metalearners built on RFs and NNs"
+    },
+    {
+      "draw": "mathematics-baseline",
+      "openalex_id": "W2788724289",
+      "phrases": {
+        "machine learning": true,
+        "random forest": true
+      },
+      "uses_ai": true,
+      "note": "iterative random forest"
+    },
+    {
+      "draw": "mathematics-baseline",
+      "openalex_id": "W2893859774",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "ML named only as where such problems arise"
+    },
+    {
+      "draw": "mathematics-baseline",
+      "openalex_id": "W2900900389",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true,
+      "note": "theory of ML sampling and optimisation"
+    },
+    {
+      "draw": "mathematics-baseline",
+      "openalex_id": "W2953171343",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "cloning biological networks with DNA barcodes"
+    },
+    {
+      "draw": "mathematics-baseline",
+      "openalex_id": "W2954074144",
+      "phrases": {
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true,
+      "note": "CNNs read vote-tally sheets"
+    },
+    {
+      "draw": "mathematics-baseline",
+      "openalex_id": "W2956072795",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "visualizing a neural network model with InPCA"
+    },
+    {
+      "draw": "mathematics-recent",
+      "openalex_id": "W4415523121",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true,
+      "note": "ML forecasting methods augmented"
+    },
+    {
+      "draw": "mathematics-recent",
+      "openalex_id": "W4416248783",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true,
+      "note": "proof verification generated by an LLM"
+    },
+    {
+      "draw": "mathematics-recent",
+      "openalex_id": "W4416714820",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true,
+        "graph neural network": true
+      },
+      "uses_ai": false,
+      "note": "named only as application areas"
+    },
+    {
+      "draw": "mathematics-recent",
+      "openalex_id": "W4416952565",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "ML research named as an audience"
+    },
+    {
+      "draw": "mathematics-recent",
+      "openalex_id": "W7135187500",
+      "phrases": {
+        "foundation model": true,
+        "AlphaFold": true
+      },
+      "uses_ai": false,
+      "note": "perspective on AI foundation models for epidemics"
+    },
+    {
+      "draw": "mathematics-recent",
+      "openalex_id": "W7207852525",
+      "phrases": {
+        "machine learning": true,
+        "large language model": true,
+        "language model": true,
+        "diffusion model": true
+      },
+      "uses_ai": true,
+      "note": "GenAI representations for causal inference"
+    },
+    {
+      "draw": "mathematics-recent",
+      "openalex_id": "W7212168785",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "reaction-diffusion of tumour-immune kinetics"
+    },
+    {
+      "draw": "mathematics-recent",
+      "openalex_id": "W7214639071",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "ML named as an application of SDP"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2282276114",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI as a symposium topic"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2339619249",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true,
+      "note": "ML handwriting analysis"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2568187431",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": true,
+      "note": "AI techniques for named entities"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2605341992",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true,
+      "note": "stylometry and ML"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2782922548",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI as a film topic"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2883330792",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": true,
+      "note": "installation as a test bed for AI"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2889007866",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "editorial naming AI"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2905623858",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "history of artificial neural networks and linguistics"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2911558871",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "cultural diffusion of megaliths"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2915765757",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": false,
+      "note": "commentary on deep learning in semantics"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2916237294",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "commentary on ML and neural networks"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2917136280",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "commentary on neural networks in linguistics"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2917613320",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "commentary on neural networks modelling grammar"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2920859164",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": true,
+      "note": "AI-generated paintings rated"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2982731577",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "theology of the Fourth Industrial Revolution"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W2990301408",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "philosophy of AI"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W4245961824",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "commentary on ML and neural networks"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W4248394648",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "commentary on neural networks in linguistics"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W4248439082",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": false,
+      "note": "commentary on deep learning in semantics"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W4250867365",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "neural networks as the brain's infrastructure of consciousness"
+    },
+    {
+      "draw": "humanities-baseline",
+      "openalex_id": "W4252588748",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "history of artificial neural networks and linguistics"
+    },
+    {
+      "draw": "humanities-recent",
+      "openalex_id": "W4416398024",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "theology of AI personhood"
+    },
+    {
+      "draw": "humanities-recent",
+      "openalex_id": "W7128602635",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": true,
+      "note": "AI-driven simulations of game rules"
+    },
+    {
+      "draw": "humanities-recent",
+      "openalex_id": "W7154938696",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion modelling of agency judgments"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W1613088149",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2333357071",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named only as a field or application"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2468774291",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a random-graph growth model"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2472472130",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named only as a field or application"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2521267242",
+      "phrases": {
+        "machine learning": true,
+        "artificial intelligence": true,
+        "reinforcement learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2530777497",
+      "phrases": {
+        "machine learning": true,
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named only as a field or application"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2607764563",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "nuclear spin diffusion"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2750673150",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2765167983",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2766323574",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2792946961",
+      "phrases": {
+        "machine learning": true,
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2799261665",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2803629276",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true,
+        "reinforcement learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2808711456",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2810767255",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "Turing reaction-diffusion toy model"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2885451615",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "spiking model of developing biological networks"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2889786171",
+      "phrases": {
+        "language model": false
+      },
+      "uses_ai": false,
+      "reason": "random context-free grammars, not an AI language model"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2890592254",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2897050953",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2898884749",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named only as a field or application"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2900475422",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2902476098",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named only as a field or application"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2914465168",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2930380020",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2948025775",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2963092996",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named only as a field or application"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2974626015",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2980992947",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W2985623876",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "AI named only as a field or application"
+    },
+    {
+      "draw": "physics-baseline",
+      "openalex_id": "W3100200625",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4414633578",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4414857988",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4414943256",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4414957828",
+      "phrases": {
+        "generative model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4414989745",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4415087582",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4415166500",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4415887252",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4416187052",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named only as a field or application"
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4416283963",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4416980748",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4417094436",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4417214699",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4417222511",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named only as a field or application"
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4417268096",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W4417465985",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7118072989",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7118797711",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7124311426",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7129386067",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7129647776",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7138989409",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7141019431",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7156155688",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7161635052",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7162010138",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7163214008",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7202111482",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7202340667",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named only as a field or application"
+    },
+    {
+      "draw": "physics-recent",
+      "openalex_id": "W7203473056",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W1865667476",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W1936066510",
+      "phrases": {
+        "machine learning": true,
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2323082653",
+      "phrases": {
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2470051161",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2470768373",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2513827012",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "Fick diffusion of cations"
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2516912949",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2735123679",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "spin diffusion in DNP"
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2736859409",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2756417922",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2770290347",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2779991275",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "matrix diffusion in granite"
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2785942661",
+      "phrases": {
+        "machine learning": true,
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2793368664",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2810731239",
+      "phrases": {
+        "machine learning": true,
+        "deep learning": true,
+        "neural network": true,
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2886812206",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2886881512",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2894355378",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2901155091",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2908677458",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2910222073",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true,
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2912168000",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2913902213",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2922733622",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2945780648",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "jump diffusion of polymer rings"
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2968071222",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2987347482",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2988426845",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2992303292",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-baseline",
+      "openalex_id": "W2996028791",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W4415868664",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W4416724586",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W4417401115",
+      "phrases": {
+        "machine learning": true,
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W4417526298",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W4417538477",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7125910376",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7128087234",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7133566325",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7139000229",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7139957960",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7140805735",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7152473059",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7155375804",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7158902695",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7163141596",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7163535470",
+      "phrases": {
+        "machine learning": true,
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7165375863",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7168295361",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7168909407",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7169891561",
+      "phrases": {
+        "machine learning": true,
+        "Bayesian optimization": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7170505220",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7172421339",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7207621139",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7211962285",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7212129816",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true,
+        "active learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7212403218",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7212561020",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7213152755",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7213264465",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "chemistry-recent",
+      "openalex_id": "W7214466198",
+      "phrases": {
+        "machine learning": true,
+        "active learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2000470900",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "dynamics of model brain circuits"
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2230797602",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "dopamine reward signals in animals"
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2280426979",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2412040923",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "the brain learning regularities (predictive coding)"
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2472295098",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2523590463",
+      "phrases": {
+        "machine learning": true,
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2525984666",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2754486364",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "recording biological neural networks"
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2790085922",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2791433556",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "neuromodulation of hippocampal circuits"
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2894837309",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2898873576",
+      "phrases": {
+        "machine learning": true,
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2898929289",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2900796884",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "plasticity of brain networks"
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2902410320",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2906353349",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2909846126",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2912446381",
+      "phrases": {
+        "machine learning": true,
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2917541250",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2918126309",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2922101233",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "large-scale brain networks"
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2922304567",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "memory stored in brain networks"
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2949598989",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2955728019",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2963978251",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2969093152",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2971794924",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2980541791",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W2998671225",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a mathematical model of tumour evolution"
+    },
+    {
+      "draw": "biology-baseline",
+      "openalex_id": "W4244293867",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W4411728248",
+      "phrases": {
+        "deep learning": true,
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W4415163207",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W4415719247",
+      "phrases": {
+        "AlphaFold": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W4415776252",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W4416602380",
+      "phrases": {
+        "machine learning": true,
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W4416674591",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W4416714805",
+      "phrases": {
+        "AlphaFold": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W4417135112",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W4417201384",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W4417230818",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7125387879",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7127317602",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human learning rates"
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7127438624",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7128217152",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7128371058",
+      "phrases": {
+        "machine learning": true,
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7128675093",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7139916843",
+      "phrases": {
+        "foundation model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7154093052",
+      "phrases": {
+        "machine learning": true,
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7158024702",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7160267616",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7161651304",
+      "phrases": {
+        "diffusion model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7162214842",
+      "phrases": {
+        "deep learning": true,
+        "artificial intelligence": true,
+        "foundation model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7162461910",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7164412175",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7165162640",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7167068654",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7167845123",
+      "phrases": {
+        "artificial intelligence": true,
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7171633737",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a mechanistic model of gene-sharing networks"
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7211868579",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-recent",
+      "openalex_id": "W7213447220",
+      "phrases": {
+        "artificial intelligence": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2053459438",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2076004554",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "intraparticle diffusion of contaminants"
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2317526290",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2339131923",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2342533293",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2536618555",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "pore diffusion model of adsorption"
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2543137490",
+      "phrases": {
+        "Bayesian optimization": false
+      },
+      "uses_ai": false,
+      "reason": "Bayesian inversion of the carbon budget, not the ML method"
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2551949619",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2554327922",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2584622573",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2592685202",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "turbulent diffusion of ozone"
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2748086219",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2751629929",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2762116755",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2795928357",
+      "phrases": {
+        "machine learning": true,
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2801390916",
+      "phrases": {
+        "machine learning": true,
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2802581730",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2889060301",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2897400697",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "reaction-diffusion vegetation models"
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2898407312",
+      "phrases": {
+        "machine learning": true,
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2907022117",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "turbulent canopy diffusion"
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2911777435",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2922157488",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2945100201",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true,
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2945963864",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2961771285",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2982362436",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true,
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2990388336",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2991377956",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-baseline",
+      "openalex_id": "W2991713810",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W4415249626",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W4415265191",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W4415318863",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W4415432707",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W4415449672",
+      "phrases": {
+        "machine learning": true,
+        "deep learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W4416432803",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W4417529864",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7116691895",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7121606476",
+      "phrases": {
+        "machine learning": true,
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7124441799",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7128919773",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7130827006",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7140037283",
+      "phrases": {
+        "deep learning": true,
+        "foundation model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7147679766",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "physics-based radiation-belt diffusion modelling"
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7151484188",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7151507758",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7155511554",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7155601820",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7161202252",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7162209530",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7163551121",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7164207276",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7164919299",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7168080436",
+      "phrases": {
+        "deep learning": true,
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7168093120",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7168271044",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7169766973",
+      "phrases": {
+        "machine learning": true,
+        "neural network": true,
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7202213928",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7208765345",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "earth-recent",
+      "openalex_id": "W7214115425",
+      "phrases": {
+        "neural network": true,
+        "graph neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2130145803",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a statistical model of scientific discovery"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2154868463",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2313861746",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2339731643",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2414558218",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "principles of human/animal learning"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2469834425",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2553840203",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2584924584",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2605938272",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2607455562",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human epiphany learning"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2728325918",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2756144379",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL as a model of how players learn"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2770820547",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2773085311",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2783871677",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2784038212",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2791480691",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "the brain networks of motion perception"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2795741574",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2810043513",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2884814587",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2886460306",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2901507688",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human trading behaviour"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2913842684",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion model of children's decisions"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2917127670",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2924260403",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2951647174",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "infant-adult brain connectivity"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2953790339",
+      "phrases": {
+        "language model": false
+      },
+      "uses_ai": false,
+      "reason": "a conventional language as a model for homesigners"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2960924854",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W2971755171",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline",
+      "openalex_id": "W3124636409",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W4413751992",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W4414651304",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W4415123123",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W4415159118",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W4416424397",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W4416590006",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL framework as a model of human social learning"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W4416714798",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W4417474777",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7127986727",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7129597820",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7138940638",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7140282983",
+      "phrases": {
+        "(none named)": false
+      },
+      "uses_ai": false,
+      "reason": "no AI phrase in title or abstract (replicator equations); OpenAlex matched it on text not shown"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7140329876",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7155535979",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL theory of human curiosity"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7155934209",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7160823251",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7161011374",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7161680857",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7162561184",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7162657887",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7162778545",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7164828231",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7165798429",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7166550851",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL model of human compromise"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7168235219",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7168569729",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7169089738",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7202196341",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7202214893",
+      "phrases": {
+        "large language model": true,
+        "language model": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-recent",
+      "openalex_id": "W7213891383",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W1533450988",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W1877601466",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W1902859291",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2019538185",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2104210163",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2180264337",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2222470993",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2230907156",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2279879244",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2314599115",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2314868391",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2407649162",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2419037685",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2430288995",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2432218761",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2470101582",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2471718566",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2493326760",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2524190106",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2588154577",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2606417400",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2610889593",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2756163062",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2765371575",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2766384758",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2770144792",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2774764611",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2783693642",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2792041311",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2795639846",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2801416352",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2804718198",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2806058558",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2811505569",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2892808236",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2900524236",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2901372095",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2903474573",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2905129590",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2918083042",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2939061017",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2944054732",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2949077583",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2951131433",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2958200777",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2970433948",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2972924520",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W2991401196",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W3013239903",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-baseline",
+      "openalex_id": "W4229958641",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4411109365",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4415033421",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4415151183",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4415294649",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4415397642",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4415601018",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4416048541",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4416178987",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4416347591",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4416460671",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4417005602",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4417170638",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4417267995",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W4417436761",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7117167199",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7117714035",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7124255712",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7125517791",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7126071118",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7126377921",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7128591147",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7128596279",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7129612256",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7130689450",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7133490380",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7138926875",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7140170057",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7140368992",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7149616348",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7160548441",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7160984120",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7163042611",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7165565845",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7166008350",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7166706933",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7167118666",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7167737314",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7167917672",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7169585177",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7169857587",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7170674517",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7170772403",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7172425901",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7202364277",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7204772261",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7204819718",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7207599574",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7212320571",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7213407409",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "recall-recent",
+      "openalex_id": "W7213563043",
+      "miss": false,
+      "reason": "reports no AI method"
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W1907919993",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": false,
+      "note": "names an ANN-based product; the paper does not use AI"
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W1997011259",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2159484213",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2317526290",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2470051161",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2513550624",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": false,
+      "note": "names an ANN-based product; the paper does not use AI"
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2517648041",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2551949619",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2563923357",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": false,
+      "note": "names an ANN-based product; the paper does not use AI"
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2603164470",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2761329292",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2787295326",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2802581730",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": false,
+      "note": "names an ANN-based product; the paper does not use AI"
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2806218200",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2845055700",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2895477987",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2898929289",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2910618474",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2942216650",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-artificial-neural-network",
+      "openalex_id": "W2944574235",
+      "phrases": {
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2742127985",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2759983049",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2766309150",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2775970449",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2790707260",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": false,
+      "note": "names an ANN-based product; the paper does not use AI"
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2894355378",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2898796705",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2901383498",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2930380020",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2945963864",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2946617578",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2948025775",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2949986381",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2971794924",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2985876790",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2997723830",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-neural-network",
+      "openalex_id": "W2998438489",
+      "phrases": {
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-recurrent-neural-network",
+      "openalex_id": "W2262074521",
+      "phrases": {
+        "recurrent neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-recurrent-neural-network",
+      "openalex_id": "W2792385890",
+      "phrases": {
+        "recurrent neural network": false
+      },
+      "uses_ai": false,
+      "reason": "a recurrent model of cortical circuits"
+    },
+    {
+      "draw": "narrow-recurrent-neural-network",
+      "openalex_id": "W2898796705",
+      "phrases": {
+        "recurrent neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-recurrent-neural-network",
+      "openalex_id": "W2920978910",
+      "phrases": {
+        "recurrent neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-recurrent-neural-network",
+      "openalex_id": "W2982158940",
+      "phrases": {
+        "recurrent neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-neural-network-potential",
+      "openalex_id": "W2470768373",
+      "phrases": {
+        "neural network potential": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-neural-network-potential",
+      "openalex_id": "W2788158835",
+      "phrases": {
+        "neural network potential": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-neural-network-potential",
+      "openalex_id": "W2894355378",
+      "phrases": {
+        "neural network potential": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-deep-reinforcement-learning",
+      "openalex_id": "W2785318639",
+      "phrases": {
+        "deep reinforcement learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-generative-adversarial-network",
+      "openalex_id": "W2775970449",
+      "phrases": {
+        "generative adversarial network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-physics-informed-neural-network-recent",
+      "openalex_id": "W4417529864",
+      "phrases": {
+        "physics-informed neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-physics-informed-neural-network-recent",
+      "openalex_id": "W7127582531",
+      "phrases": {
+        "physics-informed neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-physics-informed-neural-network-recent",
+      "openalex_id": "W7150929175",
+      "phrases": {
+        "physics-informed neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-physics-informed-neural-network-recent",
+      "openalex_id": "W7151507758",
+      "phrases": {
+        "physics-informed neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-physics-informed-neural-network-recent",
+      "openalex_id": "W7214280823",
+      "phrases": {
+        "physics-informed neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-denoising-diffusion-recent",
+      "openalex_id": "W4414857964",
+      "phrases": {
+        "denoising diffusion": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-denoising-diffusion-recent",
+      "openalex_id": "W4414950527",
+      "phrases": {
+        "denoising diffusion": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "narrow-denoising-diffusion-recent",
+      "openalex_id": "W4415304299",
+      "phrases": {
+        "denoising diffusion": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W4410579942",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W4415166500",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W4415746960",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "a model of memory consolidation in brain networks"
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W4415749118",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W4416021868",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "AI named, not used"
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W4416100783",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": false,
+      "note": "AI named, not used"
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W4417515686",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W4417529864",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7118019241",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "neuronal network activity in mice"
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7129647776",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7130955161",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7134939070",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7135021918",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7151354524",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7155492481",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7158219487",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7163214008",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7166478651",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7166570927",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-neural-network-recent",
+      "openalex_id": "W7208743907",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W4415965215",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of dopamine neurons in animals"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W4416590006",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL framework as a model of human social learning"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W4416994249",
+      "phrases": {
+        "reinforcement learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W4417251385",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of basal ganglia learning"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W4417431662",
+      "phrases": {
+        "reinforcement learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W7127317602",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human learning rates"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W7128702605",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL agent as a model of zebrafish hunting"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W7134964410",
+      "phrases": {
+        "reinforcement learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W7154604059",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human learning from fake news"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W7155535979",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL theory of human curiosity"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W7162021421",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "animals reward learning"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W7164998451",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL model of C. elegans navigation"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W7166550851",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL model of human compromise"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W7168174098",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL model of rats reversal learning"
+    },
+    {
+      "draw": "alone-reinforcement-learning-recent",
+      "openalex_id": "W7214187510",
+      "phrases": {
+        "reinforcement learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-generative-model-recent",
+      "openalex_id": "W4403169744",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "the brain's own generative model of objects"
+    },
+    {
+      "draw": "alone-generative-model-recent",
+      "openalex_id": "W4414857975",
+      "phrases": {
+        "generative model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-generative-model-recent",
+      "openalex_id": "W4414957828",
+      "phrases": {
+        "generative model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-generative-model-recent",
+      "openalex_id": "W4415602584",
+      "phrases": {
+        "generative model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-generative-model-recent",
+      "openalex_id": "W4417231095",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a mathematical model of epigenetic landscapes"
+    },
+    {
+      "draw": "alone-generative-model-recent",
+      "openalex_id": "W7125801448",
+      "phrases": {
+        "generative model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-generative-model-recent",
+      "openalex_id": "W7171633737",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a mechanistic model of gene-sharing networks"
+    },
+    {
+      "draw": "alone-generative-model-recent",
+      "openalex_id": "W7201996666",
+      "phrases": {
+        "generative model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W4414857964",
+      "phrases": {
+        "diffusion model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W4414950527",
+      "phrases": {
+        "diffusion model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W4415626523",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "physical diffusion across membranes"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W4415965167",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "reaction-diffusion of chromosomes"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W4416460635",
+      "phrases": {
+        "diffusion model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W4416672718",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "chemical diffusion gradients"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W4416965804",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion model of evidence accumulation"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W4417399962",
+      "phrases": {
+        "diffusion model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W4417513183",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "intraparticle pore diffusion"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7147679766",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "radiation-belt diffusion modelling"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7154938696",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion modelling of agency judgments"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7160132278",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "exciton diffusion"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7161651304",
+      "phrases": {
+        "diffusion model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7163651513",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "reaction-diffusion model of CO2 fixation"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7163991954",
+      "phrases": {
+        "diffusion model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7164529091",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "advection-diffusion in lunar regolith"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7169656803",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "eddy diffusion of contaminants"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7203441388",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "solubility-diffusion model of permeation"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7212168785",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "reaction-diffusion of tumour-immune kinetics"
+    },
+    {
+      "draw": "alone-diffusion-model-recent",
+      "openalex_id": "W7214751367",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "jump diffusion of ions"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W1422690792",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "attractor model of memory in neuronal networks"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W1899468091",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "nascent neural networks after spinal injury"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2000470900",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "dynamics of model brain circuits"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2165243321",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2260202920",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "unsupervised network trained on starling songs"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2512266290",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "brain networks influencing the adrenal medulla"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2537627674",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "large-scale brain networks (fMRI)"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2612058584",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "neuronal networks of hiPSC-derived cells"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2614621439",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "simulated biological networks with realistic firing"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2790749154",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "oscillations in model brain networks"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2791433556",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "neuromodulation of hippocampal circuits"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2807913270",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "brain networks retuned by cello training"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2898929289",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2900796884",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "plasticity of brain networks"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2913453745",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "attractor network built for computing (Hebbian associative memory)"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2920978910",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2922304567",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "memory stored in brain networks"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2928674060",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "chimera states in brain networks"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2982158940",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true,
+      "note": "trained spiking recurrent neural networks"
+    },
+    {
+      "draw": "biology-baseline-alone-neural-network",
+      "openalex_id": "W2997723830",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2170651797",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human goals and habits"
+    },
+    {
+      "draw": "biology-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2228005960",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human goal selection"
+    },
+    {
+      "draw": "biology-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2230797602",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "dopamine signals in animals"
+    },
+    {
+      "draw": "biology-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2416943787",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "human reward learning task"
+    },
+    {
+      "draw": "biology-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2509871142",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human prosocial learning"
+    },
+    {
+      "draw": "biology-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2763251868",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human reversal learning under stress"
+    },
+    {
+      "draw": "biology-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2769753143",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of monkey dopamine neurons"
+    },
+    {
+      "draw": "biology-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2903616845",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "monkeys' reward learning task"
+    },
+    {
+      "draw": "biology-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2921935742",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human evaluation learning"
+    },
+    {
+      "draw": "biology-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2951314628",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "human RL and working memory (EEG)"
+    },
+    {
+      "draw": "biology-baseline-alone-generative-model",
+      "openalex_id": "W2276644383",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a model of noise correlations in V1 neurons"
+    },
+    {
+      "draw": "biology-baseline-alone-generative-model",
+      "openalex_id": "W2998671225",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a statistical model of tumour timelines"
+    },
+    {
+      "draw": "social-baseline-alone-generative-model",
+      "openalex_id": "W2130145803",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a statistical network model of scientific discovery"
+    },
+    {
+      "draw": "social-baseline-alone-active-learning",
+      "openalex_id": "W2313861746",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-alone-active-learning",
+      "openalex_id": "W2339731643",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-alone-active-learning",
+      "openalex_id": "W2553840203",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-alone-active-learning",
+      "openalex_id": "W2605938272",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-alone-active-learning",
+      "openalex_id": "W2728325918",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-alone-active-learning",
+      "openalex_id": "W2884814587",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-alone-active-learning",
+      "openalex_id": "W2912426348",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-alone-active-learning",
+      "openalex_id": "W2971755171",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2414558218",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "human perceptual decision biases"
+    },
+    {
+      "draw": "social-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2607455562",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human epiphany learning"
+    },
+    {
+      "draw": "social-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2756144379",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL as a model of how players learn in a game"
+    },
+    {
+      "draw": "social-baseline-alone-reinforcement-learning",
+      "openalex_id": "W2901507688",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human trading behaviour"
+    },
+    {
+      "draw": "social-baseline-alone-neural-network",
+      "openalex_id": "W2791480691",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "the brain networks of motion perception"
+    },
+    {
+      "draw": "social-baseline-alone-neural-network",
+      "openalex_id": "W2951647174",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "infant-adult brain connectivity"
+    },
+    {
+      "draw": "social-baseline-alone-diffusion-model",
+      "openalex_id": "W2913842684",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion model of children's decisions"
+    },
+    {
+      "draw": "social-baseline-alone-language-model",
+      "openalex_id": "W2953790339",
+      "phrases": {
+        "language model": false
+      },
+      "uses_ai": false,
+      "reason": "a conventional language as a model for homesigners"
+    },
+    {
+      "draw": "humanities-recent-alone-diffusion-model",
+      "openalex_id": "W7154938696",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion modelling of agency judgments"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W1589010633",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "hippocampal network theory"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W1843099843",
+      "phrases": {
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W1899468091",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "nascent neural networks after spinal injury"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W1997011259",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2148915281",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "models of cortical firing"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2403085872",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2472295098",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2555630365",
+      "phrases": {
+        "machine learning": true,
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2574976425",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "a brain network of metamemory"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2589330732",
+      "phrases": {
+        "machine learning": true,
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2774857749",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2777153816",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "the brain network of a fear engram"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2790631129",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2796101516",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2801696608",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2889825441",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "hypothalamic feeding networks"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2896561023",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "fetal neural networks"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2896871853",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2898929289",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2902410320",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2903616845",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "monkeys reward learning task"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2912446381",
+      "phrases": {
+        "machine learning": true,
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2913330134",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2917541250",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2922101233",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "large-scale brain networks"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2951435914",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2971794924",
+      "phrases": {
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2981941315",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W2985506234",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion model of decisions"
+    },
+    {
+      "draw": "biology-baseline-resample",
+      "openalex_id": "W4244293867",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2130145803",
+      "phrases": {
+        "generative model": false
+      },
+      "uses_ai": false,
+      "reason": "a statistical network model of scientific discovery"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2154868463",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2313861746",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2339731643",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2469834425",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2489258484",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2553840203",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2584924584",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2592667291",
+      "phrases": {
+        "machine learning": true,
+        "active learning": false
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2595296791",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2605938272",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2607455562",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human epiphany learning"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2756144379",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "RL as a model of how players learn"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2770820547",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2773085311",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2784038212",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2791480691",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "brain networks of motion perception"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2792826282",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2810043513",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2884814587",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2886460306",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2901507688",
+      "phrases": {
+        "reinforcement learning": false
+      },
+      "uses_ai": false,
+      "reason": "model of human trading behaviour"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2912426348",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2913842684",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion model of children's decisions"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2917127670",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2924260403",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2951647174",
+      "phrases": {
+        "neural network": false
+      },
+      "uses_ai": false,
+      "reason": "infant-adult brain connectivity"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2960924854",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W2971755171",
+      "phrases": {
+        "active learning": false
+      },
+      "uses_ai": false,
+      "reason": "a way of teaching"
+    },
+    {
+      "draw": "social-baseline-resample",
+      "openalex_id": "W3124636409",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "humanities-recent-resample",
+      "openalex_id": "W4416398024",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "humanities-recent-resample",
+      "openalex_id": "W7128602635",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "humanities-recent-resample",
+      "openalex_id": "W7154938696",
+      "phrases": {
+        "diffusion model": false
+      },
+      "uses_ai": false,
+      "reason": "drift diffusion modelling of agency judgments"
+    },
+    {
+      "draw": "humanities-recent-proposed",
+      "openalex_id": "W4416398024",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "humanities-recent-proposed",
+      "openalex_id": "W7128602635",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W1917894041",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2523590463",
+      "phrases": {
+        "machine learning": true,
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2557187647",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2571642833",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2663574681",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2735006823",
+      "phrases": {
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2753215236",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2759983049",
+      "phrases": {
+        "neural network": true,
+        "deep neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2785148091",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2790085922",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2790631129",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2799437918",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2803763306",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2884396138",
+      "phrases": {
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2898873576",
+      "phrases": {
+        "machine learning": true,
+        "random forest": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2899114220",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2899317755",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2917580301",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2922040209",
+      "phrases": {
+        "machine learning": true,
+        "artificial intelligence": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2932083559",
+      "phrases": {
+        "machine learning": true,
+        "support vector machine": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2943134999",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true,
+        "artificial neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2949598989",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2953321375",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2963647538",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2971420569",
+      "phrases": {
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2981873522",
+      "phrases": {
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2981941315",
+      "phrases": {
+        "deep learning": true,
+        "neural network": true,
+        "convolutional neural": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2989704783",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W2995436454",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "biology-baseline-proposed",
+      "openalex_id": "W4244293867",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2154868463",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2469834425",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2489258484",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2584924584",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2592667291",
+      "phrases": {
+        "machine learning": true,
+        "active learning": false
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2595296791",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2770820547",
+      "phrases": {
+        "deep learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2773085311",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2783871677",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2784038212",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2792826282",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2795741574",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2810043513",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2886460306",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2917127670",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2924260403",
+      "phrases": {
+        "artificial intelligence": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2953790339",
+      "phrases": {
+        "language model": false
+      },
+      "uses_ai": false,
+      "reason": "a conventional language as a model for homesigners"
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W2960924854",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "social-baseline-proposed",
+      "openalex_id": "W3124636409",
+      "phrases": {
+        "machine learning": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-language-model",
+      "openalex_id": "W2889786171",
+      "phrases": {
+        "language model": false
+      },
+      "uses_ai": false,
+      "reason": "random context-free grammars, not an AI language model"
+    },
+    {
+      "draw": "alone-language-model",
+      "openalex_id": "W2953790339",
+      "phrases": {
+        "language model": false
+      },
+      "uses_ai": false,
+      "reason": "a conventional language as a model for homesigners"
+    },
+    {
+      "draw": "alone-language-model-recent",
+      "openalex_id": "W4407873517",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-language-model-recent",
+      "openalex_id": "W4414056940",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-language-model-recent",
+      "openalex_id": "W7119500342",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-language-model-recent",
+      "openalex_id": "W7129452383",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-language-model-recent",
+      "openalex_id": "W7134261326",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": false,
+      "note": "AI named or discussed, not used"
+    },
+    {
+      "draw": "alone-language-model-recent",
+      "openalex_id": "W7161814920",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-language-model-recent",
+      "openalex_id": "W7162446016",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-language-model-recent",
+      "openalex_id": "W7165032227",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-language-model-recent",
+      "openalex_id": "W7201864296",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-language-model-recent",
+      "openalex_id": "W7211962285",
+      "phrases": {
+        "language model": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-bayesian-optimization",
+      "openalex_id": "W1678620623",
+      "phrases": {
+        "Bayesian optimization": true
+      },
+      "uses_ai": true
+    },
+    {
+      "draw": "alone-bayesian-optimization",
+      "openalex_id": "W2530675557",
+      "phrases": {
+        "Bayesian optimization": false
+      },
+      "uses_ai": false,
+      "reason": "DREAM(ZS) MCMC parameter estimation, not the ML method"
+    },
+    {
+      "draw": "alone-bayesian-optimization",
+      "openalex_id": "W2543137490",
+      "phrases": {
+        "Bayesian optimization": false
+      },
+      "uses_ai": false,
+      "reason": "Bayesian inversion of the carbon budget, not the ML method"
+    }
+  ]
+}

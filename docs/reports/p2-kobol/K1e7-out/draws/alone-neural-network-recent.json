@@ -1,0 +1,242 @@
+{
+  "name": "alone-neural-network-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261233,
+    "include": [
+      "neural network"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22neural%20network%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261233&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4410579942",
+      "doi": "10.1073/pnas.2601841123",
+      "title": "Stabilization of recurrent neural networks through divisive normalization",
+      "publication_date": "2026-07-23",
+      "abstract": "Stability is a fundamental requirement for both biological and engineered neural circuits, yet it is surprisingly difficult to guarantee in the presence of recurrent interactions. Standard linear dynamical models of recurrent networks are sensitive to the precise values of the synaptic weights, since stability requires all eigenvalues of the recurrent matrix to lie within the unit circle. Here we demonstrate, both theoretically and numerically, that an arbitrary recurrent neural network can remain stable even when its spectral radius exceeds 1, provided it incorporates divisive normalization, a dynamical neural operation that suppresses the responses of individual neurons. Sufficiently strong recurrent weights lead to instability, but the approach to the unstable phase is preceded by a regime of critical slowing down, a well-known early warning signal for loss of stability. Remarkably, the onset of critical slowing down coincides with the breakdown of normalization, which we predict analytically as a function of the synaptic strength and the magnitude of the external input. Our findings suggest that the widespread implementation of normalization across neural systems may be linked to its essential role in ensuring dynamical stability in the presence of the strong recurrent interactions required for complex cortical computations.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4415166500",
+      "doi": "10.1103/nwzw-tqzp",
+      "title": "Closing the Detection Loophole in the Triangle Network with High-Dimensional Photonic States",
+      "publication_date": "2025-10-14",
+      "abstract": "Bell nonlocality without input settings, .g., in the triangle network, has been perceived to be particularly fragile, with low robustness to noise in physical implementations. Here, we show to the contrary that nonlocality based on N00N states already for N=2 has an exceptionally high robustness to photon loss. For the dominant noise factor, single photon loss in the transmission channels, we can certify noise robustness up to 10% loss, while for a realistic noise model we use neural network-based heuristics to observe ∼50% robustness. Moreover we show that the robustness holds even for imperfect sources based on spontaneous parametric down-conversion sources, where the heralding information of the sources can be used to avoid any global postprocessing of the outcomes, such as discarding rounds when photons fail to arrive, and thus demonstrate how the detection loophole in the triangle network can be closed.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4415746960",
+      "doi": "10.1073/pnas.2422602122",
+      "title": "Two-factor synaptic consolidation reconciles robustness with pruning and homeostatic scaling",
+      "publication_date": "2025-10-31",
+      "abstract": "Memory consolidation refers to a process of engram reorganization and stabilization that is thought to occur primarily during sleep through a combination of neural replay, homeostatic plasticity, synaptic maturation, and pruning. From a computational perspective, however, this process remains puzzling, as it is unclear how to incorporate the underlying mechanisms into a common mathematical model of learning and memory. Here, we propose a solution by deriving a self-supervised consolidation model that uses replay and two-factor synapses to encode memories in neural networks in a way that maximizes the robustness of cued recall with respect to intrinsic synaptic noise. We show that the dynamics of this optimization make the connectivity sparse and offer a unified account of several experimentally observed signs of consolidation, such as multiplicative homeostatic scaling, task-driven synaptic pruning, increased neural stimulus selectivity, and preferential strengthening of weak memories. The model also reproduces developmental trends in connectivity and stimulus selectivity better than previous models. Finally, it predicts that intrinsic synaptic noise fluctuations should scale sublinearly with synaptic strength; we find support for this in a meta-analysis of published synaptic imaging datasets.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4415749118",
+      "doi": "10.1073/pnas.2527937123",
+      "title": "Two-dimensional NMR from a single pulse: Reconstructing heteronuclear 2D spectra via off-resonance decoupling and deep neural networks",
+      "publication_date": "2026-04-21",
+      "abstract": "NMR spectroscopy is ubiquitous in many areas of science, including chemistry, material science, biophysics, and structural biology. Heteronuclear two-dimensional (2D) NMR experiments form the basis of several NMR-based investigations, especially those involving biomolecules like proteins. However, in solution, as the molecule of interest becomes larger, transverse relaxation times of the spins of interest become shorter. This makes it difficult to record 2D 1H-13C or 1H-15N correlation maps of large protein molecules using standard Fourier transform-based experiments as they contain transfer delays that are long compared to the short relaxation times. Herein, we explore the possibility of leveraging deep neural networks (DNNs) to obtain 2D correlation maps of proteins while eliminating transfer delays from experiments. In this study, we show that 2D methyl 1H-13C correlation maps can be obtained from experiments containing only a single 1H excitation pulse followed by off-resonance 13C continuous-wave decoupling. A DNN was successfully trained to reconstruct the 2D 1H-13C correlation map from datasets recorded with two 13C decoupling fields using protein samples enriched with isoleucine, leucine, and valine (ILV) 13CHD2 methyl-groups in a 2H background. The efficacy of this strategy is demonstrated by using the DNN to reconstruct methyl 1H-13C correlation maps of the ~8 kDa FF domain from human HYPA/FBP11, the ~18 kDa T4 phage lysozyme, the ~360 kDa α7α7 particle from the Thermoplasma acidophilum proteasome and a ~530 kDa ancestrally reconstructed L8S8 Rubisco complex. This study illustrates the potential for improving the sensitivity and resolution of NMR spectra by designing experiments tailored for use with DNNs.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4416021868",
+      "doi": "10.1073/pnas.2532099123",
+      "title": "Epithelial convergent extension as a tuning process",
+      "publication_date": "2026-08-31",
+      "abstract": "Self-tuning-the ability of disordered systems to develop desired collective behaviors by tuning internal couplings in response to feedback-has recently emerged as a powerful framework for understanding adaptation in amorphous solids, mechanical metamaterials, and electrical networks. These systems can learn desired responses, encode memory, and robustly reorganize under repeated stimuli, much like artificial neural networks but without requiring processors to adjust their weights. Here, we extend this paradigm to morphogenesis and show that it is useful to view the epithelium as tunable matter and epithelial convergent extension (CE) as a self-tuning process. Using a vertex model with active interfacial tensions, we systematically compare distinct tension-update processes, including externally imposed shear, global gradient descent optimization, and decentralized local feedback rules. We find that while all methods can generate tissue elongation, only a local orientation- and length-sensitive rule reproduces key experimental features of CE with reasonable fidelity. These features include supracellular actomyosin pattern formation, cell shape changes, and junctional alignment. In contrast, global optimization produces homogeneous, nearly isotropic tension patterns and tissue states that are less robust to force perturbations. By interpreting CE through the lens of tuning, our framework bridges the physics of tunable matter with developmental biology, revealing how simple, local rules enable tissues to efficiently orchestrate complex morphogenetic outcomes through decentralized mechanical feedback and adaptation.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4416100783",
+      "doi": "10.1103/156q-3ngc",
+      "title": "Lost in Retraining: Closed-Loop Learning and Model Collapse in Exponential Families",
+      "publication_date": "2026-05-14",
+      "abstract": "Closed-loop learning is the process of repeatedly estimating a model from data generated from the model itself. It is receiving great attention due to the possibility that large neural network models may, in the future, be primarily trained with data generated by artificial neural networks themselves. We study this process for models that belong to exponential families, deriving equations of motion that govern the dynamics of the parameters. We show that maximum likelihood estimation of the parameters endows sufficient statistics with the martingale property and that as a result the process converges to absorbing states that amplify initial biases present in the data. However, we show that, for exponential families, this outcome may be prevented if, at each closed-loop retraining iteration, the data contains at least one data point generated from a ground truth model, by relying on maximum a posteriori estimation or by introducing regularization.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4417515686",
+      "doi": "10.1103/lfdh-86x6",
+      "title": "Atomistic Structure of Transient Switching States in Ferroelectric AlScN",
+      "publication_date": "2026-01-14",
+      "abstract": "We provide atomistic insights into the microscopic mechanism of polarization switching in wurtzite ferroelectric AlScN by integrating advanced thin-film fabrication, ferroelectric switching dynamics characterizations, high-resolution scanning transmission electron microscopy (STEM), and large-scale molecular dynamics simulations enabled by a deep neural network-based interatomic potential. Contrary to earlier interpretations proposing a transient nonpolar intermediate phase, our Letter provides strong evidence that the broad transitional regions previously observed in STEM images are consistent with projection artifacts resulting from the intrinsic three-dimensional zigzag morphology of 180° domain walls, which are a characteristic form of inversion domain boundary. This is further confirmed by STEM imaging of strategically prepared, partially switched Al_{0.75}Sc_{0.25}N thin films. Our simulations reveal that switching proceeds through collective, column-by-column atomic displacements, directly explaining the emergence of zigzag-shaped domain walls, and is consistent with the nucleation-limited switching behavior observed in experimental switching dynamic measurements. Furthermore, we show that increasing Sc content systematically lowers domain wall energy and associated nucleation barrier, thereby reducing the switching field in agreement with experimental trends. These findings establish a direct connection between local domain wall structure, switching dynamics, and macroscopic ferroelectric behavior.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4417529864",
+      "doi": "10.1029/2025gl121532",
+      "title": "Physics‐Informed Neural Networks for Modeling the Martian Induced Magnetosphere",
+      "publication_date": "2026-05-28",
+      "abstract": "Understanding the magnetic field environment around Mars and its response to upstream solar wind conditions provide key insights into the processes driving atmospheric ion escape. To date, global models of Martian induced magnetosphere have been exclusively physics‐based, relying on computationally intensive simulations. For the first time, we develop a data‐driven model of the Martian induced magnetospheric magnetic field using Physics‐Informed Neural Network (PINN) combined with MAVEN observations and physical laws. Trained under varying solar wind conditions, the data‐driven model accurately reconstructs the three‐dimensional magnetic field configuration and its variability in response to upstream solar wind drivers. Based on the PINN results, we identify key dependencies of magnetic field configuration on solar wind parameters, including a more negative component in the ‐E hemisphere near the Martian south pole. These findings offer valuable insights into how the configuration of the induced magnetosphere varies with upstream solar wind parameters.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7118019241",
+      "doi": "10.1073/pnas.2513172122",
+      "title": "Mechanical compression induces neuronal apoptosis, reduces synaptic activity, and promotes glial neuroinflammation in mice and humans",
+      "publication_date": "2026-01-02",
+      "abstract": "Mass effect, characterized by the compression and deformation of neural tissue from space-occupying lesions, can lead to debilitating neurological symptoms and poses a significant clinical challenge. In the primary brain tumor glioblastoma (GBM), we have shown previously that compressive solid stress originating from the growing tumor reduces cerebral blood flow, leading to neuronal loss, increased functional impairment, and poor clinical outcomes. However, the direct effects of compression on neurons and the underlying biophysical mechanisms are poorly understood. Here, using multiscale compression systems and physiologically relevant in vitro and in vivo models, we find that chronic mechanical compression induces neuronal apoptosis and loss of synaptic puncta, leading to disrupted neural network activity, as assessed by calcium imaging. This is accompanied by increased HIF-1 signaling and upregulation of downstream stress-adaptive genes in neurons. We further show that chronic compression triggers AP-1-driven gene expression in glial cells, promoting a neuroinflammatory response. Together, these findings reveal that solid stress directly contributes to neuronal dysfunction and inflammation caused by GBM by activating distinct pathways that can be targeted in future studies for neuroprotection.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7129647776",
+      "doi": "10.1103/wsk2-qcvy",
+      "title": "Accurate Ground States of SU(2) Lattice Gauge Theory in 2 + 1 D and 3 + 1 D",
+      "publication_date": "2026-03-11",
+      "abstract": "We present a neural network wave function framework for solving non-Abelian lattice gauge theories in a continuous group representation. Using a combination of SU(2) equivariant neural networks alongside an SU(2) invariant, physics-inspired ansatz, we learn a parametrization of the ground state wave function of SU(2) lattice gauge theory in 2+1 and 3+1 dimensions. Our method, performed in the Hamiltonian formulation, has a straightforward generalization to SU(N). We benchmark our approach against a solely invariant ansatz by computing the ground state energy, demonstrating the need for bespoke gauge equivariant transformations. We evaluate the Creutz ratio and average Wilson loop, and obtain results in strong agreement with perturbative expansions. Our method opens up an avenue for studying lattice gauge theories beyond one dimension, with efficient scaling to larger systems, and in a way that avoids both the sign problem and any discretization of the gauge group.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7130955161",
+      "doi": "10.1029/2025gl118996",
+      "title": "Satellite‐Based Estimation of Near‐Surface Specific Humidity During Tropical Cyclones in the Western North Pacific and North Atlantic",
+      "publication_date": "2026-02-22",
+      "abstract": "The near‐surface specific humidity is critical for accurately estimating the enthalpy flux from the ocean, which plays an important role in tropical cyclone intensification. However, under the severe oceanic and atmospheric conditions of these storms, even spaceborne microwave radiometers struggle to retrieve reliable humidity data. This limitation stems primarily from heavy precipitation, which masks the water‐vapor signal in the observed brightness temperatures. To overcome these challenges, this study introduces a two‐pronged approach: (a) a neural network‐based screening of brightness temperatures to filter out precipitation‐contaminated measurements, and (b) the first use of low‐frequency microwave channel for humidity estimation in tropical cyclones. Comparisons with independent in situ observations demonstrate that our method provides more accurate near‐surface humidity estimates than previous techniques that do not use low‐frequency channels. These improvements will enhance the estimation of ocean‐to‐atmosphere enthalpy fluxes during tropical cyclones and may support better understanding of air‐sea interaction processes under extreme weather conditions.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7134939070",
+      "doi": "10.1073/pnas.2608831123",
+      "title": "Diffusion of neuromodulators for temporal credit assignment",
+      "publication_date": "2026-09-14",
+      "abstract": "Biological learning achieves temporal credit assignment despite sparse and imprecise feedback, often relying on neuromodulatory signals acting over space and time. Here, we introduce a learning mechanism in which error information diffuses locally through the network, similar to volume transmission of neuromodulators. This distributed modulation allows neurons to learn even in the absence of direct feedback, using the local concentration of the diffusing credit signal. Applied to recurrent spiking neural networks with sparse feedback connectivity, diffusive credit signaling improves learning across three benchmark tasks. Using eligibility propagation as a baseline, we show how diffusion-based modulation can provide a plausible mechanism for credit assignment in sparsely connected neural circuits.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7135021918",
+      "doi": "10.1029/2025jd045585",
+      "title": "Tibetan Plateau Mountain Wave Simulation Using AI‐Driven 3D Adaptive Mesh Refinement",
+      "publication_date": "2026-03-11",
+      "abstract": "Accurately simulating orography‐induced mountain waves over steep terrain, such as the Tibetan Plateau (TP), remains a major challenge for numerical weather prediction (NWP) models due to grid distortions inherent in traditional terrain‐following coordinates. To address this issue, we developed an AI‐driven adaptive mesh refinement (AMR) framework within the Fluidity‐Atmosphere model, which employs a 3D unstructured mesh to mitigate geometric distortions. A Long Short‐Term Memory (LSTM) neural network is integrated to enhance the AMR process, replacing traditional adaptation criteria with data‐driven predictions. A series of idealized 2D and 3D experiments demonstrate that both the traditional AMR and LSTM‐driven approaches reproduce mountain wave dynamics with higher efficiency than fixed mesh. Furthermore, the LSTM model suppresses numerical noise near terrain, preventing spurious over‐refinement. In realistic simulations over the TP, the LSTM‐enhanced model successfully captured the life cycle of mountain waves, reproducing key physical features such as vertical velocity structures, wave amplitude decay, and upstream phase tilt. Comparative tests further revealed efficiency gains of up to 71.4% over fixed meshes and 23.8% over traditional AMR at high resolution, alongside accuracy improvements in vertical velocity, potential temperature, and wave propagation. These findings validate the LSTM‐based AMR framework as a robust and efficient approach for atmospheric simulations over complex terrain. By intelligently allocating computational resources while preserving physical accuracy, this method offers a scalable pathway toward next‐generation atmospheric modeling, with future applications targeted at realistic meteorological conditions over the TP.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7151354524",
+      "doi": "10.1021/acs.est.5c12307",
+      "title": "Twin Threats in the Deepest Ocean: Novel PFAS Drive Exposure While Legacy PFAS Drive Risk",
+      "publication_date": "2026-04-07",
+      "abstract": "Although per- and polyfluoroalkyl substances (PFAS) are widespread in global ecosystems, their presence in the hadal zone, particularly that of novel compounds, remains unexplored. In this study, 15 PFAS were detected in amphipods from the Mariana, Mussau, and New Britain Trenches (ranging from 0.4-37.5 ng g-1 dry weight), whereas all seawater and sediment samples fell below the detection limit. We quantified organism-water partitioning, analyzed structural and concentration similarity via COSMO-RS, applied neural networks to predict bioaccumulation, and prioritized PFAS risks using a persistence-bioaccumulation-toxicity framework. Short-chain novel PFAS (e.g., PFBA and PFPeA) formed the largest share of total PFAS loads (up to 4.2 ng g-1 dw) but contributed minimally to risk. In contrast, long-chain PFAS (PFTrDA and PFUnDA), though less abundant, exhibited substantially higher risk potential. The novel compound F-53B was detected exclusively in Mariana amphipods. Overall, the accumulation patterns across PFAS classes reflect the combined influence of external exposure and internal partitioning constraints. These findings demonstrate that structural modification does not inherently reduce PFAS hazards and highlight the necessity of including hadal organisms in global chemical risk evaluation.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7155492481",
+      "doi": "10.1073/pnas.2522094123",
+      "title": "Neural reservoir control of a bio-hybrid soft arm",
+      "publication_date": "2026-04-24",
+      "abstract": "A long-standing engineering problem, the control of soft robots is difficult because of their highly nonlinear, heterogeneous, anisotropic, and distributed nature. Here, bridging engineering and biology, neural reservoirs are employed for the dynamic control of a bio-hybrid model arm made of multiple muscle-tendon groups enveloping an elastic spine. We show how the use of reservoirs facilitates simultaneous control and self-modeling across challenging tasks, outperforming classic neural network approaches. Further, through the use of spiking reservoirs on neuromorphic hardware, energy efficiency gains of up to 75 and 45 times are obtained relative to standard and high-efficiency CPUs, with implications for the on-board control of untethered, small-scale systems.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7158219487",
+      "doi": "10.1103/g4ym-rzkt",
+      "title": "Search for Electroweakinos in Compressed-Spectrum Scenarios with Low-Momentum Isolated Tracks in Proton-Proton Collisions at s = 13 TeV",
+      "publication_date": "2026-09-22",
+      "abstract": "A search for supersymmetric electroweakinos is performed using events with a low-momentum (soft) isolated track and large missing transverse momentum, targeting nearly mass-degenerate higgsinolike charginos and neutralinos. For mass splittings of 0.3-1 GeV, the chargino decays to the lightest neutralino and a low-momentum pion, which can produce a soft, potentially displaced track. A parametrized neural network separates signal from background using kinematic and impact parameter information. The analysis uses 138 fb^{-1} of proton-proton collision data at a center-of-mass energy of 13 TeV recorded with the CMS detector. No significant excess above the standard model expectation is observed. At 95% confidence level, the considered higgsino model is excluded for mass splittings in the range 0.28-1.15 GeV and for chargino masses up to 185 GeV, setting stringent constraints on natural supersymmetry scenarios.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7163214008",
+      "doi": "10.1103/y222-kfxl",
+      "title": "Neural-Network-Assisted Bayesian Qubit Readout at the Single-Photon Level for Scalable Atomic Quantum Processors",
+      "publication_date": "2026-06-30",
+      "abstract": "Quantum state readout with minimal resources is crucial for scalable quantum information processing. As a leading platform, neutral atom arrays rely on fluorescence readout, requiring short-exposure schemes to mitigate heating and atom loss. However, a fundamental challenge arises in the single-photon regime where severe overlap in state distributions causes conventional threshold discrimination to fail. Here, we report a neural-network-assisted Bayesian inference method for fluorescence readout in neutral atom arrays. We introduce a weakly anchored Bayesian scheme that requires calibration of only one state, addressing asymmetric calibration challenges common across quantum platforms. Acceleration via a permutation-invariant neural network, yields a 100-fold speedup by compressing Bayesian inference into a single forward pass. The approach achieves relative readout fidelity above 99% and 98% for histogram overlaps of 61% and 72%, respectively, enabling reliable extraction of Rabi oscillations and Ramsey interference-results unattainable with conventional threshold-based methods.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7166478651",
+      "doi": "10.1029/2026gl123513",
+      "title": "Calibration of a Neural Network Ocean Closure for Improved Mean State and Variability",
+      "publication_date": "2026-06-28",
+      "abstract": "Global ocean models exhibit biases in the mean state and variability, particularly at coarse resolution, where mesoscale eddies are unresolved. To address these biases, parameterization coefficients are typically tuned ad hoc. Here, we formulate parameter tuning as a calibration problem using Ensemble Kalman Inversion (EKI). We optimize parameters of a neural network parameterization of mesoscale eddies in two idealized ocean models at coarse resolution. The calibrated parameterization reduces errors in the time‐averaged fluid interfaces and their variability by factors of 1.7–3.3 compared to the unparameterized model, depending on the metric and configuration. The EKI method is robust to noise in time‐averaged statistics arising from chaotic ocean dynamics. Furthermore, we propose an efficient calibration protocol that bypasses integration to statistical equilibrium by carefully choosing an initial condition. These results demonstrate that systematic calibration can substantially improve coarse‐resolution ocean simulations and provide a practical pathway for reducing biases in global ocean models.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7166570927",
+      "doi": "10.1103/b1dd-gzf3",
+      "title": "Displacive Quantum Critical Point in Superconducting Hydrides: The Case of H 3 S",
+      "publication_date": "2026-07-21",
+      "abstract": "H_{3}S sulfur hydride has been widely investigated for its high superconducting critical temperature T_{c} of 203 K at about p_{c}=155 GPa. Despite being the precursor of superconducting hydrides, a detailed picture of its structural phase diagram in an extended temperature and pressure range is still missing. To determine it with inclusion of both thermal and quantum effects, we carry out path integral molecular dynamics combined to a MACE neural network potential trained on BLYP density functional theory configurations. The resulting H_{3}S phase diagram is characterized by the displacive transition between the centrosymmetric Im3[over ̄]m and polar R3m phases, which originates from a quantum critical point (QCP) located at p_{QCP}≈134 GPa. We show that the experimental T_{c} peak falls into a centrosymmetric region of large nuclear quantum fluctuations above the displacive QCP, as measured by local phonon Green's functions resolved in imaginary time, where fluctuating moments are at play. We study the critical behavior of the system in the proximity of the QCP by a finite-size scaling analysis, showing that it belongs to the 4D Ising universality class. We finally discuss its implications for the superconducting state.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7208743907",
+      "doi": "10.1021/jacs.6c13080",
+      "title": "Biomimetic Nanofluidic Synapse with Programmable DNA Ion Gating for Neuromorphic Sensing and Computing",
+      "publication_date": "2026-09-04",
+      "abstract": "Biological synapses process information through coupled neurotransmitter and ion fluxes, while conventional electron-based solid-state devices struggle to replicate this chemoelectrical signaling mechanism. Herein, we develop a biomimetic nanofluidic synapse designed for precise and programmable chemical gating. The platform integrates programmable DNA nanochannel (DN) arrays within a phospholipid multilayer assembled in situ on a robust anodic aluminum oxide membrane (termed DPAM), forming a bioinspired ion-gating interface. Crucially, DNA sequence programming enables plug-and-play adaptability for diverse neurotransmitters, while tuning DN dimensions customizes ion transport kinetics. As a prototypical example, glutamate-gated N-methyl-d-aspartate-like signaling is demonstrated to regulate transmembrane Ca2+ flux, successfully emulating fundamental synaptic plasticity. Furthermore, by integrating these synaptic units into an artificial neural network, we demonstrate a chemically encoded handwritten-digit recognition task with an accuracy of 97.1%. This work establishes a versatile platform for neuromorphic systems allow directly processing biochemical signals, holding great promise for brain-machine interfaces and intelligent biosensing.",
+      "names": [
+        "neural network"
+      ]
+    }
+  ]
+}

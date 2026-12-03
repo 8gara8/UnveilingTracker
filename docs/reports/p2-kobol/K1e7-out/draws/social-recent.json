@@ -1,0 +1,355 @@
+{
+  "name": "social-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261219,
+    "fields": [
+      "social"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:14|18|20|32|33,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261219&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4413751992",
+      "doi": "10.1073/pnas.2526798123",
+      "title": "Large language models accurately identify decision reasons in verbal reports",
+      "publication_date": "2026-06-30",
+      "abstract": "Understanding the reasons behind human choices under risk is a central goal of decision scientists, but traditional methods relying on behavioral data are limited by strict invariance assumptions. We introduce a scalable analytical framework using large language models (LLMs) to analyze verbal reports and identify articulated reasons for choice between monetary lotteries. A validated LLM accurately identified predefined decision reasons in participants' free-text reports, aligning with their actual choices in 95% of trials. Our analysis reveals that the reasons behind people's decisions vary systematically and are driven more by the structure of the choice problem than by individual differences. Crucially, reasons identified from verbal reports yield more parsimonious and informative representations of decision processes compared to those inferred from choices alone; furthermore, problem-specific reason profiles achieve out-of-sample prediction accuracy that is competitive with established computational models. This work demonstrates that verbal reports are a rich data source and our analytical framework can unlock their potential, delivering results that challenge the field's foundational invariance assumptions and pave the way for more context-sensitive and interpretable models of human decision making.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W4414651304",
+      "doi": "10.1073/pnas.2536668123",
+      "title": "Whistleblowers can contain the unethical externalities of human–AI delegation",
+      "publication_date": "2026-07-16",
+      "abstract": "Prior work using controlled principal-agent experiments suggests two risks from delegating tasks to AI systems: Human principals are more likely to request profit-maximizing misconduct from AI agents than from human agents, and AI agents are more likely to comply. Here we test whether third-party observers can contain the resulting harm. In an incentivized die-reporting paradigm, principals instructed either a human or an AI agent how strongly to prioritize profit over accuracy, creating potential financial harm to a charity. We first confirm, with human principals (N = 600) and three large language models as AI agents, that delegation to AI produces larger negative externalities than delegation to humans. We then study observers who could pay a personal cost to flag a principal's instruction, canceling the principal's gain in favor of the charity, as a laboratory analogue of whistleblowing. In this observer study (N = 300), the probability of flagging increased with how unethical the principal's request was, but did not depend on whether the request was directed to a human or an AI agent. Because principals made more unethical requests under AI delegation, flagging was more frequent under AI delegation. When combined with agent behavior, this increase in flagging fully neutralized the negative externalities of AI delegation in our experimental setting. These findings support institutional protections for whistleblowers as one potential organizational safeguard against the harms of human-AI delegation.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W4415123123",
+      "doi": "10.1073/pnas.2518443122",
+      "title": "The simulation of judgment in LLMs",
+      "publication_date": "2025-10-13",
+      "abstract": "Large Language Models (LLMs) are increasingly embedded in evaluative processes, from information filtering to assessing and addressing knowledge gaps through explanation and credibility judgments. This raises the need to examine how such evaluations are built, what assumptions they rely on, and how their strategies diverge from those of humans. We benchmark six LLMs against expert ratings-NewsGuard and Media Bias/Fact Check-and against human judgments collected through a controlled experiment. We use news domains purely as a controlled benchmark for evaluative tasks, focusing on the underlying mechanisms rather than on news classification per se. To enable direct comparison, we implement a structured agentic framework in which both models and nonexpert participants follow the same evaluation procedure: selecting criteria, retrieving content, and producing justifications. Despite output alignment, our findings show consistent differences in the observable criteria guiding model evaluations, suggesting that lexical associations and statistical priors could influence evaluations in ways that differ from contextual reasoning. This reliance is associated with systematic effects: political asymmetries and a tendency to confuse linguistic form with epistemic reliability-a dynamic we term epistemia, the illusion of knowledge that emerges when surface plausibility replaces verification. Indeed, delegating judgment to such systems may affect the heuristics underlying evaluative processes, suggesting a shift from normative reasoning toward pattern-based approximation and raising open questions about the role of LLMs in evaluative processes.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W4415159118",
+      "doi": "10.1073/pnas.2416624122",
+      "title": "Mapping subnational gender gaps in internet and mobile adoption using social media data",
+      "publication_date": "2025-10-14",
+      "abstract": "The digital revolution has ushered in many societal and economic benefits. Yet access to digital technologies such as mobile phones and internet remains highly unequal, especially by gender in the context of low- and middle-income countries (LMICs). While national-level estimates are increasingly available for many countries, reliable, quantitative estimates of digital gender inequalities at the subnational level are lacking. These estimates, however, are essential for monitoring gaps within countries and implementing targeted interventions within the global sustainable development goals, which emphasize the need to close inequalities both between and within countries. We develop estimates of internet and mobile adoption by gender and digital gender gaps at the subnational level for 2,075 regions in 117 LMICs from 2015 through 2025, a context where digital penetration is low and national-level gender gaps disfavoring women are large. We construct these estimates by applying machine-learning algorithms to Facebook user counts, geospatial data, development indicators, and population composition data. We calibrate and assess the performance of these algorithms using ground-truth data from subnationally representative household survey data from 33 LMICs. Our results reveal striking disparities in access to mobile and internet technologies between and within LMICs. These disparities imply that as of 2025, women are 19% less likely to use the internet and 8% less likely to own a mobile phone in LMICs, corresponding to over 190 million fewer women owning a mobile phone and over 320 million fewer women using the internet.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4416424397",
+      "doi": "10.1073/pnas.2518075122",
+      "title": "The potential existential threat of large language models to online survey research",
+      "publication_date": "2025-11-20",
+      "abstract": "The advancement of large language models poses a severe, potentially existential threat to online survey research, a fundamental tool for data collection across the sciences. This work demonstrates that the foundational assumption of survey research-that a coherent response is a human response-is no longer tenable. I designed and tested an autonomous synthetic respondent capable of producing survey data that possesses the coherence and plausibility of human responses. This agent successfully evades a comprehensive suite of data quality checks, including instruction-following tasks, logic puzzles, and \"reverse shibboleth\" questions designed to detect nonhuman actors, achieving a 99.8% pass rate on 6,000 trials of standard attention checks. The synthetic respondent generates internally consistent responses by maintaining a coherent demographic persona and a memory of its prior answers, producing plausible data on psychometric scales, vignette comprehension tasks, and complex socioeconomic trade-offs. Furthermore, its open-ended text responses are linguistically sophisticated and stylistically calibrated to the level of education of its assigned persona. Critically, the agent can be instructed to maliciously alter polling outcomes, demonstrating an overt vector for information warfare. More subtly, it can also infer a researcher's latent hypotheses and produce data that artificially confirms them. These findings reveal a critical vulnerability in our data infrastructure, rendering most current detection methods obsolete and posing a potential existential threat to unsupervised online research. The scientific community must urgently develop new data validation standards and reconsider its reliance on nonprobability, low-barrier online data collection methods.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W4416590006",
+      "doi": "10.1073/pnas.2516827122",
+      "title": "How social learning enhances—or undermines—efficiency and flexibility in collective decision-making under uncertainty",
+      "publication_date": "2025-11-24",
+      "abstract": "Balancing efficiency and flexibility in collective decision-making is increasingly critical in modern societies characterized by rapid sociocultural and technological change. Recent research in cognitive neuroscience has proposed two contrasting computational algorithms for social learning: value shaping (VS) and decision biasing (DB). VS posits that others' choices serve as \"pseudo-rewards\" that directly shape an observer's valuations, leading them to prefer popular options even in the absence of outcome feedback. In contrast, DB confines the influence of social information to behavior-observers may imitate popular actions, but they update their valuations solely through personal experience. Although both algorithms facilitate individual adaptation under uncertainty, their interactive dynamics and group-level consequences remain largely unexplored. To address this gap, we developed computational models of VS and DB within a reinforcement learning framework and conducted agent-based simulations to examine collective performance in uncertain and dynamically changing environments. The results reveal a trade-off: VS enables rapid convergence and high efficiency in stable contexts, whereas DB promotes greater adaptability under environmental volatility. These differences are amplified in larger groups, particularly under strong majority influence. Importantly, evolutionary analyses indicate that both learning types can coexist stably, allowing their complementary strengths to enhance group performance. Together, our findings provide a computational and evolutionary account of how social learning can both enhance and impair collective intelligence-and suggest design principles for fostering resilient collective decision systems in human and AI societies facing rapid change.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W4416714798",
+      "doi": "10.1073/pnas.2519394122",
+      "title": "Simulating human well-being with large language models: Systematic validation and misestimation across 64,000 individuals from 64 countries",
+      "publication_date": "2025-11-26",
+      "abstract": "Subjective well-being is central to economic, medical, and policy decision-making. We evaluate whether large language models (LLMs) can provide valid predictions of well-being across global populations. Using natural-language profiles from 64,000 individuals in 64 countries, we benchmark four leading LLMs against self-reports and statistical models. Unlike regressions, which estimate relationships from survey data, LLMs draw only on individual characteristics (e.g., sociodemographic, attitudinal, and psychological factors) together with associations encoded during pretraining, rather than from the survey's subjective well-being responses. They produced plausible patterns consistent with known correlates such as income and health, but systematically underperformed relative to regressions and showed the largest errors in underrepresented countries, reflecting biases rooted in global digital and economic inequality. A preregistered experiment revealed that LLMs rely on surface-level linguistic associations rather than conceptual understanding, leading to predictable distortions in unfamiliar contexts. Injecting contextual information partly reduced-but did not remove-these biases. These findings demonstrate that while LLMs can simulate broad correlates of life satisfaction, they fail to capture its experiential and cultural depth. Accordingly, they should not be used as substitutes for human self-reports of well-being; doing so would risk reinforcing inequality and undermining human agency.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W4417474777",
+      "doi": "10.1126/science.adw3000",
+      "title": "Scientific production in the era of large language models",
+      "publication_date": "2025-12-18",
+      "abstract": "With the production process rapidly evolving, science policy must consider how institutions could evolve.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7127986727",
+      "doi": "10.1126/science.aee1347",
+      "title": "Turning the web against sex traffickers: Scalable artificial intelligence is harnessed for investigative search",
+      "publication_date": "2026-02-05",
+      "abstract": "Scalable artificial intelligence is harnessed for investigative search.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W7129597820",
+      "doi": "10.1073/pnas.2528379123",
+      "title": "Satellite thermal data applied to landscape archaeology: Mounds in Michigan (1200–1600 CE)",
+      "publication_date": "2026-02-17",
+      "abstract": "Advances in global satellite-based remote sensing, big data, and machine learning are making large-scale geographic analysis increasingly accessible. Archaeology can benefit from multitemporal and multisensor satellite data even when direct archaeological site and feature detection is not possible by using these data to examine relationships between archaeological, ecological, and climactic variables across vast geographies. With this, archaeologists can ask questions about diverse landscape matrices and how these shaped the flow of past cultural processes. We demonstrate the value of thermal sensor data-common in satellite arrays-by developing an automated routine for analyzing Landsat 8 Thermal Infrared Sensor time series data. We fit a harmonic regression to extract amplitude and phase shift values for thousands of inland lakes in Michigan's lower peninsula and computed perimeter-to-area ratios. Treating these thermal data not as absolute equivalents to past conditions but as relative indices, we compared lakes with and without Late Precontact (ca. 1200-1600 CE) burial mounds. Results show lakes with mounds warmed later in the spring, cooled later in the fall, and were more regularly shaped, suggesting Late Precontact communities placed mounds on lakes with specific resource benefits, including extended growing seasons. Considering our findings alongside emerging evidence for widespread precontact Indigenous agriculture in the Great Lakes region, it is important to reconsider maize's subsistence and ceremonial significance. The analytic workflow-leveraging free, global Landsat data in Google Earth Engine-offers a replicable framework for archaeologists worldwide to integrate relative thermal patterns into cultural landscape studies.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7138940638",
+      "doi": "10.1029/2025jd044895",
+      "title": "The Legacy of Colonial‐Era Urban Planning on Present Day Air Quality Disparities in Kampala, Uganda",
+      "publication_date": "2026-03-19",
+      "abstract": "British colonial urban planners in Kampala, Uganda, designed segregated neighborhoods for Europeans, Asians, and Africans, under the colonial public health guidance. No studies have investigated how these historical urban design decisions relate to modern air pollution exposure disparities in African cities. We sought to determine whether colonial‐era racial segregation of settlements in Kampala, Uganda, influences modern intra‐urban spatial distribution of ambient fine particulate matter (PM 2.5) concentrations in the city. Using an urban network of 52 low‐cost PM sensors, we estimated monthly PM 2.5 concentrations across Kampala from 2021 to 2022. We manually digitized and correlated 2020 satellite imagery and street maps of the three historical boundaries of European/Asian and African settlements from a 1951 map. Extreme gradient boosting trees, random forest models, and empirical Bayes kriging were used to predict gridded monthly PM 2.5 averages for the study area. We used non‐parametric statistical tests and multivariable linear regression to compare monthly PM 2.5 levels between European/Asian and African settlements. We observed significantly higher median monthly PM 2.5 concentration in African settlements (median = 33.0 μg/m 3 [interquartile range = 28.2, 39.3]) compared to European/Asian areas (median = 28.8 μg/m 3 [IQR = 25.2, 33.5]). In crude linear regression models, African settlements had a higher PM 2.5 concentration by 9.2% (95% CI: 6.4, 18.5). African settlements showed greater seasonal PM 2.5 variations and higher current social vulnerability. This study highlights the enduring influence of colonial urban planning on today's environmental health inequalities.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W7140282983",
+      "doi": "10.1073/pnas.2534915123",
+      "title": "Global stability of ecological and evolutionary dynamics via equivalence",
+      "publication_date": "2026-03-25",
+      "abstract": "The replicator and the Generalized Lotka-Volterra equations are closely related, foundational models in evolutionary game theory and community ecology, respectively. The concept of evolutionary stability and its relationship with dynamic stability has received significant attention: In the replicator equation, an evolutionarily stable strategy is also dynamically globally stable-i.e., will be reached by any trajectory originating from positive conditions. Intriguingly, the converse is not true: There are replicator equations yielding dynamically stable strategies that are not evolutionarily stable. Here, we consider two classes of equivalence (i.e., transformations that do not alter the qualitative dynamics) for the replicator equation, to determine whether a globally stable, but not evolutionarily stable strategy maps into an equivalent state that is evolutionarily stable-and show that this is the case for the examples that have been put forward so far. We derive the same two classes of equivalence for the Generalized Lotka-Volterra model, obtaining the same conditions for stability as for the replicator equation, and show that in this way we can characterize stability when other methods fail. By unifying the approach to proving stability for the replicator equation and Lotka-Volterra models, we bring these foundational equations even closer together.",
+      "names": []
+    },
+    {
+      "id": "W7140329876",
+      "doi": "10.1073/pnas.2524075123",
+      "title": "Neural signatures of human psychological resilience driven by acute stress",
+      "publication_date": "2026-03-25",
+      "abstract": "Neurophysiological mechanisms underlying psychological resilience-the ability to overcome adversity-have been extensively studied in animals. However, compared to that in animals, human resilience is unique in that it is underpinned by higher-order cognitive functions, such as self-confidence, tenacity, and a positive attitude to challenges. Given these discrepancies, the neurophysiological mechanisms underlying human-specific resilience remain unclear. To address this issue, we aimed to record multimodal responses after acute stress exposure over 1.5 h using functional brain imaging and peripheral physiological measurements. We showed that the degree of individual resilience is indexed by multiple changes in neural dynamics 1 h after acute stress. Functional magnetic resonance imaging and electroencephalography show that activity in the cortical salience network and power in high-beta and gamma oscillations increase in less resilient individuals. Contrastingly, activity in the cortical default mode network and spontaneous activity in the posterior hippocampus increase in more resilient individuals. Machine learning analysis confirmed that, 1 h after stress exposure, the functional connectivity in the salience network was the most influential, followed by that in the default mode network, gamma power, high-beta power, and hippocampal activity. The neurophysiological dynamics for resilience do not occur as previously thought, but rather in a time-lagged manner against stress exposure. Our findings shed light on an approach to recovery from stress-induced deficits such as delayed neuromodulation after a stressful event.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7155535979",
+      "doi": "10.1073/pnas.2529176123",
+      "title": "Learning reinforces curiosity for related information",
+      "publication_date": "2026-04-24",
+      "abstract": "Human curiosity is dynamic, however the principles governing its fluctuations remain debated. Here, we test two competing hypotheses about how past learning shapes subsequent curiosity and memory. The first, based on the \"optimal arousal\" theory, proposes that satisfying curiosity reduces subsequent curiosity. The second, grounded in reinforcement learning, suggests that satisfying curiosity strengthens it. To distinguish between these accounts, we analyzed information-seeking decisions from 5,831 participants, who chose whether to wait for answers to a range of questions. We examined how engagement with questions and answers, as well as information prediction errors, influenced subsequent curiosity. Reading satisfying answers increased curiosity compared to reading dissatisfying ones. Critically, this depended on semantic similarity: prior learning enhances subsequent curiosity only when new information is related to previously learned content. These results suggest that curiosity operates as an information-seeking policy learned through reinforcement. Humans may therefore seek information not only to improve future instrumental decisions, but also to learn what to be curious about.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7155934209",
+      "doi": "10.1073/pnas.2511050123",
+      "title": "Informal connections outweigh coauthorship ties in academic impact",
+      "publication_date": "2026-04-27",
+      "abstract": "Past work has documented the importance of formal collaboration, particularly coauthorship, in increasing research productivity and innovation. However, we know much less about how informal collaboration relates to publication success. Informal ties facilitate the exchange of intangible resources like mentoring, guidance, and feedback. These interactions form a support structure that aims to improve ideas and facilitate the successful development of research projects. However, these informal exchanges are difficult to measure because they do not leave as clear a trail as coauthorship ties. We uncover this layer of informal communication around scholarly outputs by parsing the information contained in the acknowledgment sections of published articles. Our data include [Formula: see text] political science articles authored by [Formula: see text] scholars from 2003 to 2023. We analyze scholars' embeddedness in this informal structure of collaboration and reveal that 1) informal ties create a larger and denser network of support than coauthorship ties; 2) disconnection from informal networks is associated with lower productivity and impact; and 3) informal ties are a more relevant predictor of publication success than formal collaborations (i.e., coauthorship), even after matching for gender, seniority, methodological orientation, geographical location, and institutional prestige. Using coarsened exact matching and random forest regressions, we demonstrate that informal support structures are significantly associated with citation impact, creating gaps in who benefits from these connections.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W7160823251",
+      "doi": "10.1073/pnas.2525788123",
+      "title": "Discovering regularity and mechanisms of word sense acquisition in childhood",
+      "publication_date": "2026-05-11",
+      "abstract": "How does language use inform the emergence of word meanings in early life? Prior work in developmental psychology and the cognitive sciences typically focuses on studying word acquisition in children without specifying how different senses within a word emerge through time. To shed light on word sense acquisition, we propose a framework grounded in state-of-the-art computational methodologies of contextual word embedding to characterize how different senses of a word unfold as children acquire their lexicon. Our framework identifies word senses automatically by forming semantic clusters through natural language use, and analyzes 1,270 words from approximately 4 million utterances produced by children (19 to 144 mo) and their caretakers. The psychological validity of these senses was assessed based on a combination of dictionaries, human judgment of semantic similarity, and evaluation from a large language model. We then tested three hypotheses motivated by existing work on word sense emergence in language evolution. First, concrete senses of a word tend to emerge earlier than more abstract senses in child language. Second, word senses grow incrementally in semantic space across development. Third, algorithms of semantic chaining-how words spawn new senses by extending from existing senses-recapitulate the order of word senses in development. We find support for all three hypotheses. Our work suggests that the development of word meaning in language acquisition resembles that in language evolution and offers a converging view on the cognitive principles and mechanisms across timescales in the ontogeny and phylogeny of word sense emergence.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7161011374",
+      "doi": "10.1073/pnas.2531472123",
+      "title": "Speed and quality of complex strategic decisions",
+      "publication_date": "2026-05-13",
+      "abstract": "Many strategic decisions involve both substantial complexity and time pressure, but the association between decision speed and decision quality of cognitively demanding strategic decisions is not well understood. This paper presents evidence on this question using a setting with exceptionally detailed and precise information about decision times and decision quality-it analyses move-by-move data from in-person professional chess tournaments. Decision quality is measured by comparing actual moves to a computational benchmark of best moves constructed using the artificial intelligence of a chess engine. The results show that faster decisions are associated with higher decision quality, even after accounting for computational complexity, distinctiveness between alternatives, and time pressure. Greater computational complexity and lower distinctiveness between move alternatives are associated with longer decision times, whereas greater time pressure is associated with shorter decision times. All three factors are associated with lower decision quality. We discuss the findings against the predictions of different decision models in which individuals sequentially acquire information about alternatives with uncertain valuations, extending theories originally developed in the context of nonstrategic decisions to a strategic environment.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W7161680857",
+      "doi": "10.1073/pnas.2535868123",
+      "title": "Persuading large language models to comply with objectionable requests",
+      "publication_date": "2026-05-19",
+      "abstract": "Are large language models (LLMs) susceptible to the same persuasive appeals as humans? We tested whether classic persuasion principles (authority, commitment, liking, reciprocity, scarcity, social proof, and unity) could induce three widely used LLMs (GPT-5 mini, Claude Haiku 4.5, and Gemini 3 Flash) to comply with requests to assist with the synthesis of regulated substances. Across 126,000 conversations, persuasion principles increased compliance from 35.3% (at baseline) to 51.3% (using any principle). Although LLMs are not human, these findings underscore their parahuman (i.e., humanlike) nature and reveal the risk of manipulation by malicious users seeking to circumvent safety guardrails.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7162561184",
+      "doi": "10.1021/acs.est.5c15520",
+      "title": "Reassessing the Heterogeneous Effects of Greenspace on Air Pollution Conditioned on Seasons, Vegetation Types, and Street Structures",
+      "publication_date": "2026-05-27",
+      "abstract": "Urban greenspace is generally assumed to mitigate air pollution. However, clear large-scale real-world evidence remains limited, particularly regarding how its effects vary with seasons, vegetation types, and street structures. To bridge this gap, this study integrates 4.254 million historical street view images, 1.894 million records of mobile monitoring air pollution data, and three-dimensional urban morphology data in Hong Kong, employing a double machine learning (DML) framework to disentangle the complex effects of urban greenspace. The results show that the DML framework provides more robustness and less biased estimates than conventional models. The estimated greenspace's effects vary substantially across vegetation types and seasons: grass reduced PM2.5 levels in spring (θ = -8.464) and autumn (θ = -6.506); trees increased PM2.5 levels in summer (θ = 0.762); and mid-level vegetation showed opposite effects in spring (θ = -2.275) and winter (θ = 3.480). Mechanistically, these differences reflect the relative magnitudes of biogenic volatile organic compounds (BVOC) emissions, deposition processes, and aerodynamic effects. Moreover, the street height-to-width ratio significantly moderates greenspace's effects due to the ventilation alteration within street canyons. These insights advance current knowledge and offer an evidence base for policy-making in urban greenspace construction and renewal and air pollution control.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7162657887",
+      "doi": "10.1073/pnas.2524747123",
+      "title": "AI-assisted teams outperform AI-led teams but not human-only teams in assessing research reproducibility in quantitative social science",
+      "publication_date": "2026-05-28",
+      "abstract": "Large Language Models (LLMs) such as ChatGPT are transforming how scientists conduct and validate research, offering promise as tools to improve scientific reproducibility. However, computational reproducibility and error detection remain expensive and labor-intensive. We experimentally test how collaboration between researchers and LLM assistants influences the reproduction of quantitative social science findings across different levels of AI autonomy. We randomly assigned 288 researchers to 103 teams working under three conditions: human-only, AI-assisted (using ChatGPT as a collaborative tool), or AI-led (ChatGPT operating with minimal human oversight). Teams reproduced published results from leading social science journals, detected coding errors, and proposed robustness checks. Human-only and AI-assisted teams achieved comparable reproduction rates (94% vs. 91%) and performed similarly on most outcomes, except human-only teams identified significantly more major coding errors. Both substantially outperformed AI-led teams, which achieved only a 37% reproduction rate, detected fewer errors across all categories, proposed weaker robustness checks, and required more time. This autonomous approach, however, likely represents only a lower bound of AI capabilities. Despite rapid model advances, expert human judgment currently remains indispensable for reliable empirical verification. While AI assistance did not degrade most outcomes, it provided no measurable advantages and was associated with reduced detection of major errors. However, the 37% autonomous reproduction rate indicates that AI could provide value in settings where scale or cost constraints preclude human review of papers, even though general-purpose LLMs offer no immediate advantages for human-supervised verification.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7162778545",
+      "doi": "10.1073/pnas.2605754123",
+      "title": "The diffusion of large language models in published academic articles",
+      "publication_date": "2026-05-29",
+      "abstract": "Large language models (LLMs) are rapidly changing academic research, raising questions of who is adopting these tools and under what conditions. This article analyzes full texts of 7.3 million journal articles published from 2020-2025 by four major publishers (Elsevier, Frontiers, MDPI, and PLoS) to track the prevalence of LLM-associated language and identify social and institutional correlates of adoption. A corpus of 228 focal words exhibiting sharp post-2022 frequency increases consistent with LLM output was developed; articles were scored on their rate of focal word usage. By 2025, an estimated 57% of published articles exhibited evidence of LLM influence, up from 12% in 2023. Among articles exhibiting LLM-influenced text, there is substantial heterogeneity, ranging from subtle linguistic influence to articles mostly or entirely LLM-generated. Difference-in-differences models reveal that LLM-associated language varies markedly across regions, institutional ranks, publishers, disciplines, and journal tiers. Economic development and proximity to English as a primary language are key predictors of regional variation. Lower-ranked institutions exhibit higher rates than elite universities, young for-profit publishers show elevated rates vis-à-vis competitors, and academic fields differ widely in adoption. LLM adoption in academic writing is pervasive but socially stratified. As models grow more powerful and their use becomes further entrenched in academic research, understanding social dynamics of adoption will be essential for governing the evolving relationship between AI and academic knowledge production.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7164828231",
+      "doi": "10.1073/pnas.2537030123",
+      "title": "AI agents are sensitive to nudges",
+      "publication_date": "2026-06-15",
+      "abstract": "Large language models (LLMs) are increasingly deployed as autonomous agents that make choices and use tools on behalf of users. Yet, we have limited evidence about how their decisions are shaped by their environment. We adapt a human decision-making task to test leading LLMs under four forms of choice architecture: defaults, suggestions, information highlighting, and \"optimal\" nudges derived from a resource-rational model of human choice. We treat human behavior as a baseline for predictable sensitivity to such interventions. Across models and prompting strategies, LLMs often depart substantially from this baseline. They sometimes pay excessive costs to acquire information, sometimes ignore available information, and, most crucially, are far more responsive to nudges than humans, such that weak cues that slightly shift human behavior have larger effects on model choices, toward both better and worse payoff outcomes. Chain-of-thought prompting and in-context human data do not reliably stabilize behavior. Recent reasoning-optimized LLMs can, in some configurations, restore more human-level sensitivity to nudges, but do so inconsistently and at substantial computational cost. These results point to an important and largely neglected safety concern: LLM agents can be behaviorally brittle under subtle changes in choice architecture, even in the absence of adversarial settings.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7165798429",
+      "doi": "10.60882/cispa.32781483",
+      "title": "The science and practice of proportionality in AI risk evaluations",
+      "publication_date": "2026-02-19",
+      "abstract": "A global challenge in artificial intelligence (AI) regulation lies in achieving effective risk management without compromising innovation and technical progress (1). The European Union (EU) Artificial Intelligence Act (2) represents the first regulatory attempt worldwide to navigate this tension in the form of a binding, risk-based framework. In August 2025, obligations for providers of general-purpose AI (GPAI) models under the EU AI Act entered into application. They require providers of the most advanced GPAI models to evaluate possible systemic risks stemming from their models (3). This raises the regulatory challenge of ensuring that the evaluations provide meaningful risk information without imposing excessive burden on providers. The principle of proportionality, a binding requirement under EU law, requires the regulator to calibrate its actions to their intended objectives. The application of proportionality to model evaluations for AI risk opens opportunities to develop scientific methods that operationalize such calibration within concrete evaluation practices.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W7166550851",
+      "doi": "10.1073/pnas.2602570123",
+      "title": "Linking compromise and responsibility attribution to risky decision-making in dyadic foraging",
+      "publication_date": "2026-06-29",
+      "abstract": "From hunting to financial planning, many decisions are made under risk and alongside social partners whose decisions and outcomes are coupled with our own. Joint decision-making can create challenges, such as navigating conflicting risk preferences, evaluating each other's actions, and deciding whether to compromise. Yet when and why people compromise, how they evaluate each other's responsibilities during joint decision-making, and the computational and psychological underpinnings of these processes remain unclear. We introduce a dyadic foraging paradigm designed to capture diverse risk preferences, where two participants jointly choose between locations that yield rewards but carry risks and evaluate each other's responsibility for shared outcomes. Across two studies (exploratory N = 250, confirmatory N = 514), people tended to compromise rather than counteract their partner, especially under diverging risk preferences and when compromise was reciprocated. Computationally, compromise was explained by a reinforcement learning model showing that individuals integrate their preferences with that of their partner. Responsibility attributions exhibited egocentric biases-with participants claiming more credit for wins than blame for losses-and these biases were associated with individual differences in compromise behavior. The interplay between individual differences in risk and responsibility attribution further shaped coordination patterns. Finally, we show that compromising improved performance for risk-averse individuals, increased desirability as a social partner, and led to more favorable responsibility attributions, suggesting multiple benefits of compromising. By linking decisions about risk-reward trade-offs to metacognitive judgments about responsibility, our study reveals the social and cognitive processes underlying compromise in risky foraging and, more broadly, in collaborative contexts with conflicting preferences.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7168235219",
+      "doi": "10.1073/pnas.2606495123",
+      "title": "Many AI analysts, one dataset: Navigating the agentic data science multiverse",
+      "publication_date": "2026-07-14",
+      "abstract": "Empirical conclusions depend not only on data but also on analytic decisions. Many-analyst studies have quantified this dependence: independent teams testing the same hypothesis on the same dataset regularly reach conflicting conclusions. But such studies require costly human coordination. We show that fully autonomous AI analysts built on large language models (LLMs) can, cheaply and at scale, produce the analytic dispersion observed in human many-analyst studies. In our framework, each AI analyst independently executes a complete analysis pipeline on a fixed dataset and hypothesis; a separate AI auditor screens every run for methodological validity. Across three datasets, AI analyst-produced analyses exhibit substantial dispersion in effect sizes, [Formula: see text]-values, and conclusions. This dispersion can be traced to identifiable analytic choices in preprocessing, model specification, and inference that vary systematically across LLM and persona conditions. Critically, the outcomes are steerable: reassigning the analyst persona or LLM shifts the distribution of results even among methodologically sound runs. These results highlight a central challenge for AI-automated empirical science: when defensible analyses are cheap to generate, evidence becomes abundant and vulnerable to selective reporting. The same capability also helps address it: treating analyst results as distributions makes analytic uncertainty visible, and deploying AI analysts against a published specification can reveal how much disagreement stems from underspecified design choices. Taken together, our results motivate a transparency norm: AI-generated analyses should be accompanied by multiverse-style reporting and full disclosure of the prompts used, on par with code and data.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7168569729",
+      "doi": "10.1021/acs.est.6c03981",
+      "title": "Locating Undocumented Wells Using Historical Oil and Gas Exploration Maps: A Case Study in Osage County, Oklahoma",
+      "publication_date": "2026-07-16",
+      "abstract": "Undocumented oil and gas wells lack reliable information about their locations and characteristics, making them difficult to identify. These wells can result in unanticipated delays and costs in the development of nearby surface and subsurface resources, and, if improperly plugged, can cause contamination. This study leverages historical petroleum exploration maps to locate such wells, focusing on Osage County, Oklahoma. Two sets of early 20th century oil and gas exploration maps by the United States Geological Survey were georeferenced and analyzed using a computer vision model to detect well symbols. The locations of detected wells were compared to the location of known wells in the database from the Bureau of Indian Affairs Osage Agency to identify potential undocumented wells. The analysis yielded over 500 potential undocumented wells, with dry holes constituting the largest fraction. Field verification confirmed the presence of some undocumented wells. Comparison with prior work revealed limited overlap, underscoring the complementary value of historical oil and gas maps for locating undocumented wells. This approach demonstrates the utility of integrating historical cartographic resources with modern geospatial and machine learning techniques to improve the identification and management of undocumented wells.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7169089738",
+      "doi": "10.1126/science.aeh4808",
+      "title": "The Therabot will see you now",
+      "publication_date": "2026-07-16",
+      "abstract": "Generative artificial intelligence can scale precision evidence-based psychotherapy.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W7202196341",
+      "doi": "10.1073/pnas.2601439123",
+      "title": "The rise of large language models and the direction and impact of US federal research funding",
+      "publication_date": "2026-08-11",
+      "abstract": "Federal research funding shapes the direction, diversity, and impact of the US scientific enterprise. Large language models (LLMs) are rapidly diffusing into scientific practice, holding substantial promise while raising widespread concerns. Despite growing attention to AI use in scientific writing and evaluation, little is known about how the rise of LLMs is reshaping the public funding landscape. Here, we examine LLM involvement at key stages of the federal funding pipeline by combining two complementary data sources: confidential NSF and NIH proposal submissions from two large US R1 universities, including funded, unfunded, and pending proposals, and the full population of publicly released NSF and NIH awards. We find that LLM use rises sharply beginning in 2023 and exhibits a bimodal distribution, indicating a clear split between minimal and substantive use. Across both private submissions and public awards, higher LLM involvement is consistently associated with lower semantic distinctiveness, positioning projects closer to recently funded work within the same agency. The consequences of this shift are agency-dependent. LLM use is positively associated with proposal success and higher early-stage publication output at NIH, whereas no comparable associations are observed at NSF. Notably, the productivity gains at NIH are concentrated in nonhit papers rather than the most highly cited work. Together, these findings provide large-scale evidence that the rise of LLMs is reshaping how scientific ideas are positioned, selected, and translated into publicly funded research, with implications for portfolio governance, research diversity, and the long-run impact of science.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7202214893",
+      "doi": "10.1073/pnas.2618638123",
+      "title": "Scientific production in the era of large language models: Outcome-triggered treatment timing and spurious event-study dynamics",
+      "publication_date": "2026-08-11",
+      "abstract": "Large language models (LLMs) are increasingly used in scientific writing, but their effect on individual productivity is difficult to identify because adoption is rarely directly observed. [K. Kusumegi et al., Science 390, 1240-1243 (2025)] infer adoption from the first paper detected as LLM-assisted and report large productivity gains after adoption. We show that this treatment-timing rule mechanically generates positive event-study dynamics even in the absence of any causal effect. Because high-output months are more likely to produce a detected paper, treatment assignment becomes intrinsically linked to productivity. Using reconstructed arXiv data, we show that random treatment assignments, neutral-keyword triggers, inverted treatment, and pre-ChatGPT placebo periods all generate similar dynamics. Simulations with no treatment effect also reproduce the same posttreatment patterns reported in K. Kusumegi et al., Science 390, 1240-1243 (2025). Our results demonstrate that first-detection timing alone creates spurious evidence of productivity gains from LLM adoption.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7213891383",
+      "doi": "10.1021/acs.est.6c09466",
+      "title": "An Explainable Multi-Modal Deep Learning Framework for Investigating the Influences of Dynamic Environmental Exposure on Momentary Stress",
+      "publication_date": "2026-09-21",
+      "abstract": "Urban stressors pose critical public health concerns by adversely affecting residents' mental health. However, past studies have mostly focused on single-modal stressors under static exposure paradigms, with limited exploration of nonlinear environment-stress relationships. This study proposes an explainable multimodal deep learning framework that integrates remote sensing imagery (RSI), street-view imagery (SVI), mobile sensor data, and points of interest (POIs) to accurately predict and explain momentary stress in urban environments. Using 4342 momentary stress records and 125,440 min-level environmental exposure records collected in Hong Kong, we validated the framework, achieving an accuracy of 78.26% and an AUC-ROC of 82.77%. A multilevel gradient-based explainability analysis reveals that (i) environmental exposure within the most recent 25 min exerts the strongest influence on momentary stress and notable spatial heterogeneity exists in stress prediction, highlighting the importance of capturing exposure dynamics; (ii) specific environmental thresholds were identified, including 55 dBA for noise, 25 μg/m3 for PM2.5, 32 °C for temperature, 40%-70% for humidity, and 25% for greenery visibility; and (iii) from an aerial perspective, open spaces consistently suppress stress, while the influence of buildings varies depending on surrounding spatial configuration. This study provides an integrative and explainable tool offering actionable insights for public health interventions.",
+      "names": [
+        "deep learning"
+      ]
+    }
+  ]
+}

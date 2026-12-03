@@ -1,0 +1,358 @@
+{
+  "name": "physics-baseline",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261210,
+    "fields": [
+      "physics"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:31,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261210&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W1613088149",
+      "doi": "10.1103/physrevlett.114.200501",
+      "title": "Machine Learning for Discriminating Quantum Measurement Trajectories and Improving Readout",
+      "publication_date": "2015-05-18",
+      "abstract": "Current methods for classifying measurement trajectories in superconducting qubit systems produce fidelities systematically lower than those predicted by experimental parameters. Here, we place current classification methods within the framework of machine learning (ML) algorithms and improve on them by investigating more sophisticated ML approaches. We find that nonlinear algorithms and clustering methods produce significantly higher assignment fidelities that help close the gap to the fidelity possible under ideal noise conditions. Clustering methods group trajectories into natural subsets within the data, which allows for the diagnosis of systematic errors. We find large clusters in the data associated with T1 processes and show these are the main source of discrepancy between our experimental and ideal fidelities. These error diagnosis techniques help provide a path forward to improve qubit measurements.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2333357071",
+      "doi": "10.1126/science.352.6281.49-a",
+      "title": "Machine learning in cosmological models",
+      "publication_date": "2016-03-31",
+      "abstract": "Galaxy Simulations!Figure Machine learning can help model the formation and evolution of galaxies PHOTO: NASA/ESA/AND THE HUBBLE SM4 ERO TEAM A cosmological simulation containing only dark matter is relatively easy to run, but adding gas, stars, and galaxies to the model requires sophisticated hydrodynamics and subgrid physics. These are very computationally expensive, but Kamdar et al. have used a machine learning algorithm to massively speed up the process. By training the algorithm on part of a large hydrodynamic simulation, they are able to reproduce many galactic properties in the rest of the simulation just from the dark matter information, and in much less time. The technique could be used to quickly scale up detailed hydrodynamic simulations to larger dark matter–only ones, aiding in the interpretation of observational surveys. Mon. Not. R. Astron. Soc. 457 , 1162 (2016). [1]: pending:yes",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2468774291",
+      "doi": "10.1103/physrevlett.117.218301",
+      "title": "Structural Transitions in Densifying Networks",
+      "publication_date": "2016-11-16",
+      "abstract": "We introduce a minimal generative model for densifying networks in which a new node attaches to a randomly selected target node and also to each of its neighbors with probability p. The networks that emerge from this copying mechanism are sparse for p‹1/2 and dense (average degree increasing with number of nodes N) for p≥1/2. The behavior in the dense regime is especially rich; for example, individual network realizations that are built by copying are disparate and not self-averaging. Further, there is an infinite sequence of structural anomalies at p=2/3, 3/4, 4/5, etc., where the N dependences of the number of triangles (3-cliques), 4-cliques, undergo phase transitions. When linking to second neighbors of the target can occur, the probability that the resulting graph is complete-all nodes are connected-is nonzero as N→∞.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W2472472130",
+      "doi": "10.1073/pnas.1611275114",
+      "title": "Block models and personalized PageRank",
+      "publication_date": "2016-12-20",
+      "abstract": "Methods for ranking the importance of nodes in a network have a rich history in machine learning and across domains that analyze structured data. Recent work has evaluated these methods through the \"seed set expansion problem\": given a subset [Formula: see text] of nodes from a community of interest in an underlying graph, can we reliably identify the rest of the community? We start from the observation that the most widely used techniques for this problem, personalized PageRank and heat kernel methods, operate in the space of \"landing probabilities\" of a random walk rooted at the seed set, ranking nodes according to weighted sums of landing probabilities of different length walks. Both schemes, however, lack an a priori relationship to the seed set objective. In this work, we develop a principled framework for evaluating ranking methods by studying seed set expansion applied to the stochastic block model. We derive the optimal gradient for separating the landing probabilities of two classes in a stochastic block model and find, surprisingly, that under reasonable assumptions the gradient is asymptotically equivalent to personalized PageRank for a specific choice of the PageRank parameter [Formula: see text] that depends on the block model parameters. This connection provides a formal motivation for the success of personalized PageRank in seed set expansion and node ranking generally. We use this connection to propose more advanced techniques incorporating higher moments of landing probabilities; our advanced methods exhibit greatly improved performance, despite being simple linear classification rules, and are even competitive with belief propagation.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2521267242",
+      "doi": "10.1103/physrevlett.117.130501",
+      "title": "Quantum-Enhanced Machine Learning",
+      "publication_date": "2016-09-20",
+      "abstract": "The emerging field of quantum machine learning has the potential to substantially aid in the problems and scope of artificial intelligence. This is only enhanced by recent successes in the field of classical machine learning. In this work we propose an approach for the systematic treatment of machine learning, from the perspective of quantum information. Our approach is general and covers all three main branches of machine learning: supervised, unsupervised, and reinforcement learning. While quantum improvements in supervised and unsupervised learning have been reported, reinforcement learning has received much less attention. Within our approach, we tackle the problem of quantum enhancements in reinforcement learning as well, and propose a systematic scheme for providing improvements. As an example, we show that quadratic improvements in learning efficiency, and exponential improvements in performance over limited time periods, can be obtained for a broad class of learning problems.",
+      "names": [
+        "machine learning",
+        "artificial intelligence",
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W2530777497",
+      "doi": "10.1126/science.354.6309.193-g",
+      "title": "A quantum leap for machine learning",
+      "publication_date": "2016-10-13",
+      "abstract": "Machine Learning Machine learning is a field of artificial intelligence in which a set of algorithms and training sets can teach a computer to learn and then to independently perform a particular set of tasks. These thinking machines are now at the stage of pitting their wits against human opponents",
+      "names": [
+        "machine learning",
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2607764563",
+      "doi": "10.1103/physrevlett.118.177702",
+      "title": "Spectrum of the Nuclear Environment for GaAs Spin Qubits",
+      "publication_date": "2017-04-28",
+      "abstract": "Using a singlet-triplet spin qubit as a sensitive spectrometer of the GaAs nuclear spin bath, we demonstrate that the spectrum of Overhauser noise agrees with a classical spin diffusion model over 6 orders of magnitude in frequency, from 1 mHz to 1 kHz, is flat below 10 mHz, and falls as 1/f^{2} for frequency f≳1 Hz. Increasing the applied magnetic field from 0.1 to 0.75 T suppresses electron-mediated spin diffusion, which decreases the spectral content in the 1/f^{2} region and lowers the saturation frequency, each by an order of magnitude, consistent with a numerical model. Spectral content at megahertz frequencies is accessed using dynamical decoupling, which shows a crossover from the few-pulse regime (≲16π pulses), where transverse Overhauser fluctuations dominate dephasing, to the many-pulse regime (≳32 π pulses), where longitudinal Overhauser fluctuations with a 1/f spectrum dominate.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2750673150",
+      "doi": "10.1103/physrevlett.120.066401",
+      "title": "Machine Learning Topological Invariants with Neural Networks",
+      "publication_date": "2018-02-06",
+      "abstract": "In this Letter we supervisedly train neural networks to distinguish different topological phases in the context of topological band insulators. After training with Hamiltonians of one-dimensional insulators with chiral symmetry, the neural network can predict their topological winding numbers with nearly 100% accuracy, even for Hamiltonians with larger winding numbers that are not included in the training data. These results show a remarkable success that the neural network can capture the global and nonlinear topological features of quantum phases from local inputs. By opening up the neural network, we confirm that the network does learn the discrete version of the winding number formula. We also make a couple of remarks regarding the role of the symmetry and the opposite effect of regularization techniques when applying machine learning to physical systems.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2765167983",
+      "doi": "10.1103/physrevlett.120.033204",
+      "title": "Machine Learning Based Localization and Classification with Atomic Magnetometers",
+      "publication_date": "2018-01-18",
+      "abstract": "We demonstrate identification of position, material, orientation, and shape of objects imaged by a ^{85}Rb atomic magnetometer performing electromagnetic induction imaging supported by machine learning. Machine learning maximizes the information extracted from the images created by the magnetometer, demonstrating the use of hidden data. Localization 2.6 times better than the spatial resolution of the imaging system and successful classification up to 97% are obtained. This circumvents the need of solving the inverse problem and demonstrates the extension of machine learning to diffusive systems, such as low-frequency electrodynamics in media. Automated collection of task-relevant information from quantum-based electromagnetic imaging will have a relevant impact from biomedicine to security.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2766323574",
+      "doi": "10.1103/physrevlett.120.257204",
+      "title": "Machine Learning Out-of-Equilibrium Phases of Matter",
+      "publication_date": "2018-06-21",
+      "abstract": "Neural-network-based machine learning is emerging as a powerful tool for obtaining phase diagrams when traditional regression schemes using local equilibrium order parameters are not available, as in many-body localized (MBL) or topological phases. Nevertheless, instances of machine learning offering new insights have been rare up to now. Here we show that a single feed-forward neural network can decode the defining structures of two distinct MBL phases and a thermalizing phase, using entanglement spectra obtained from individual eigenstates. For this, we introduce a simplicial geometry-based method for extracting multipartite phase boundaries. We find that this method outperforms conventional metrics for identifying MBL phase transitions, revealing a sharper phase boundary and shedding new insight on the topology of the phase diagram. Furthermore, the phase diagram we acquire from a single disorder configuration confirms that the machine-learning-based approach we establish here can enable speedy exploration of large phase spaces that can assist with the discovery of new MBL phases. To our knowledge, this Letter represents the first example of a standard machine learning approach revealing new information on phase transitions.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2792946961",
+      "doi": "10.1103/physrevlett.122.040504",
+      "title": "Quantum Machine Learning in Feature Hilbert Spaces",
+      "publication_date": "2019-02-01",
+      "abstract": "A basic idea of quantum computing is surprisingly similar to that of kernel methods in machine learning, namely, to efficiently perform computations in an intractably large Hilbert space. In this Letter we explore some theoretical foundations of this link and show how it opens up a new avenue for the design of quantum machine learning algorithms. We interpret the process of encoding inputs in a quantum state as a nonlinear feature map that maps data to quantum Hilbert space. A quantum computer can now analyze the input data in this feature space. Based on this link, we discuss two approaches for building a quantum model for classification. In the first approach, the quantum device estimates inner products of quantum states to compute a classically intractable kernel. The kernel can be fed into any classical kernel method such as a support vector machine. In the second approach, we use a variational quantum circuit as a linear model that classifies data explicitly in Hilbert space. We illustrate these ideas with a feature map based on squeezing in a continuous-variable system, and visualize the working principle with two-dimensional minibenchmark datasets.",
+      "names": [
+        "machine learning",
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W2799261665",
+      "doi": "10.1103/physrevlett.120.176401",
+      "title": "Discriminative Cooperative Networks for Detecting Phase Transitions",
+      "publication_date": "2018-04-26",
+      "abstract": "The classification of states of matter and their corresponding phase transitions is a special kind of machine-learning task, where physical data allow for the analysis of new algorithms, which have not been considered in the general computer-science setting so far. Here we introduce an unsupervised machine-learning scheme for detecting phase transitions with a pair of discriminative cooperative networks (DCNs). In this scheme, a guesser network and a learner network cooperate to detect phase transitions from fully unlabeled data. The new scheme is efficient enough for dealing with phase diagrams in two-dimensional parameter spaces, where we can utilize an active contour model-the snake-from computer vision to host the two networks. The snake, with a DCN \"brain,\" moves and learns actively in the parameter space, and locates phase boundaries automatically.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2803629276",
+      "doi": "10.1073/pnas.1718942115",
+      "title": "Solving high-dimensional partial differential equations using deep learning",
+      "publication_date": "2018-08-06",
+      "abstract": "Developing algorithms for solving high-dimensional partial differential equations (PDEs) has been an exceedingly difficult task for a long time, due to the notoriously difficult problem known as the \"curse of dimensionality.\" This paper introduces a deep learning-based approach that can handle general high-dimensional parabolic PDEs. To this end, the PDEs are reformulated using backward stochastic differential equations and the gradient of the unknown solution is approximated by neural networks, very much in the spirit of deep reinforcement learning with the gradient acting as the policy function. Numerical results on examples including the nonlinear Black-Scholes equation, the Hamilton-Jacobi-Bellman equation, and the Allen-Cahn equation suggest that the proposed algorithm is quite effective in high dimensions, in terms of both accuracy and cost. This opens up possibilities in economics, finance, operational research, and physics, by considering all participating agents, assets, resources, or particles together at the same time, instead of making ad hoc assumptions on their interrelationships.",
+      "names": [
+        "deep learning",
+        "neural network",
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W2808711456",
+      "doi": "10.1103/physrevlett.120.240501",
+      "title": "Experimental Machine Learning of Quantum States",
+      "publication_date": "2018-06-11",
+      "abstract": "Quantum information technologies provide promising applications in communication and computation, while machine learning has become a powerful technique for extracting meaningful structures in \"big data.\" A crossover between quantum information and machine learning represents a new interdisciplinary area stimulating progress in both fields. Traditionally, a quantum state is characterized by quantum-state tomography, which is a resource-consuming process when scaled up. Here we experimentally demonstrate a machine-learning approach to construct a quantum-state classifier for identifying the separability of quantum states. We show that it is possible to experimentally train an artificial neural network to efficiently learn and classify quantum states, without the need of obtaining the full information of the states. We also show how adding a hidden layer of neurons to the neural network can significantly boost the performance of the state classifier. These results shed new light on how classification of quantum states can be achieved with limited resources, and represent a step towards machine-learning-based applications in quantum information processing.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2810767255",
+      "doi": "10.1073/pnas.1805847115",
+      "title": "Self-organized criticality and pattern emergence through the lens of tropical geometry",
+      "publication_date": "2018-08-15",
+      "abstract": "Tropical geometry, an established field in pure mathematics, is a place where string theory, mirror symmetry, computational algebra, auction theory, and so forth meet and influence one another. In this paper, we report on our discovery of a tropical model with self-organized criticality (SOC) behavior. Our model is continuous, in contrast to all known models of SOC, and is a certain scaling limit of the sandpile model, the first and archetypical model of SOC. We describe how our model is related to pattern formation and proportional growth phenomena and discuss the dichotomy between continuous and discrete models in several contexts. Our aim in this context is to present an idealized tropical toy model (cf. Turing reaction-diffusion model), requiring further investigation.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2885451615",
+      "doi": "10.1103/physrevlett.121.058301",
+      "title": "Growing Critical: Self-Organized Criticality in a Developing Neural System",
+      "publication_date": "2018-08-03",
+      "abstract": "Experiments in various neural systems found avalanches: bursts of activity with characteristics typical for critical dynamics. A possible explanation for their occurrence is an underlying network that self-organizes into a critical state. We propose a simple spiking model for developing neural networks, showing how these may \"grow into\" criticality. Avalanches generated by our model correspond to clusters of widely applied Hawkes processes. We analytically derive the cluster size and duration distributions and find that they agree with those of experimentally observed neuronal avalanches.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2889786171",
+      "doi": "10.1103/physrevlett.122.128301",
+      "title": "Random Language Model",
+      "publication_date": "2019-03-29",
+      "abstract": "Many complex generative systems use languages to create structured objects. We consider a model of random languages, defined by weighted context-free grammars. As the distribution of grammar weights broadens, a transition is found from a random phase, in which sentences are indistinguishable from noise, to an organized phase in which nontrivial information is carried. This marks the emergence of deep structure in the language, and can be understood by a competition between energy and entropy.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W2890592254",
+      "doi": "10.1073/pnas.1811501115",
+      "title": "Approaching the adiabatic timescale with machine learning",
+      "publication_date": "2018-12-07",
+      "abstract": "The control and manipulation of quantum systems without excitation are challenging, due to the complexities in fully modeling such systems accurately and the difficulties in controlling these inherently fragile systems experimentally. For example, while protocols to decompress Bose-Einstein condensates (BECs) faster than the adiabatic timescale (without excitation or loss) have been well developed theoretically, experimental implementations of these protocols have yet to reach speeds faster than the adiabatic timescale. In this work, we experimentally demonstrate an alternative approach based on a machine-learning algorithm which makes progress toward this goal. The algorithm is given control of the coupled decompression and transport of a metastable helium condensate, with its performance determined after each experimental iteration by measuring the excitations of the resultant BEC. After each iteration the algorithm adjusts its internal model of the system to create an improved control output for the next iteration. Given sufficient control over the decompression, the algorithm converges to a solution that sets the current speed record in relation to the adiabatic timescale, beating out other experimental realizations based on theoretical approaches. This method presents a feasible approach for implementing fast-state preparations or transformations in other quantum systems, without requiring a solution to a theoretical model of the system. Implications for fundamental physics and cooling are discussed.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2897050953",
+      "doi": "10.1103/physrevlett.121.150503",
+      "title": "Machine-Learning-Assisted Many-Body Entanglement Measurement",
+      "publication_date": "2018-10-12",
+      "abstract": "Entanglement not only plays a crucial role in quantum technologies, but is key to our understanding of quantum correlations in many-body systems. However, in an experiment, the only way of measuring entanglement in a generic mixed state is through reconstructive quantum tomography, requiring an exponential number of measurements in the system size. Here, we propose a machine-learning-assisted scheme to measure the entanglement between arbitrary subsystems of size N_{A} and N_{B}, with O(N_{A}+N_{B}) measurements, and without any prior knowledge of the state. The method exploits a neural network to learn the unknown, nonlinear function relating certain measurable moments and the logarithmic negativity. Our procedure will allow entanglement measurements in a wide variety of systems, including strongly interacting many-body systems in both equilibrium and nonequilibrium regimes.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2898884749",
+      "doi": "10.1103/physrevlett.123.142001",
+      "title": "Entropy of a Jet",
+      "publication_date": "2019-09-30",
+      "abstract": "Scattering processes often inevitably include the production of infrared states, which are highly correlated with the hard scattering event, and decohere the hard states. This can be described using the entropy of the hard reduced density matrix, which is obtained from tracing over infrared states. We determine this entropy for an asymptotically free gauge theory by separating the Hilbert space into hard and infrared states, and calculate it in a leading-logarithmic approximation for jets. We find that the entropy increases when the resolution scales defining the hard radiation are lowered, that this entropy is related to the subjet multiplicity, and explore connections to using jet images for machine learning, and the forward-scattering density matrix of partons in a nucleon probed in deep-inelastic scattering.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2900475422",
+      "doi": "10.1073/pnas.1815117116",
+      "title": "Ab initio thermodynamics of liquid and solid water",
+      "publication_date": "2019-01-04",
+      "abstract": "Thermodynamic properties of liquid water as well as hexagonal (Ih) and cubic (Ic) ice are predicted based on density functional theory at the hybrid-functional level, rigorously taking into account quantum nuclear motion, anharmonic fluctuations, and proton disorder. This is made possible by combining advanced free-energy methods and state-of-the-art machine-learning techniques. The ab initio description leads to structural properties in excellent agreement with experiments and reliable estimates of the melting points of light and heavy water. We observe that nuclear-quantum effects contribute a crucial [Formula: see text] to the stability of ice Ih, making it more stable than ice Ic. Our computational approach is general and transferable, providing a comprehensive framework for quantitative predictions of ab initio thermodynamic properties using machine-learning potentials as an intermediate step.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2902476098",
+      "doi": "10.1103/physrevlett.122.160401",
+      "title": "Simulation Complexity of Open Quantum Dynamics: Connection with Tensor Networks",
+      "publication_date": "2019-04-23",
+      "abstract": "The difficulty to simulate the dynamics of open quantum systems resides in their coupling to many-body reservoirs with exponentially large Hilbert space. Applying a tensor network approach in the time domain, we demonstrate that effective small reservoirs can be defined and used for modeling open quantum dynamics. The key element of our technique is the timeline reservoir network (TRN), which contains all the information on the reservoir's characteristics, in particular, the memory effects timescale. The TRN has a one-dimensional tensor network structure, which can be effectively approximated in full analogy with the matrix product approximation of spin-chain states. We derive the sufficient bond dimension in the approximated TRN with a reduced set of physical parameters: coupling strength, reservoir correlation time, minimal timescale, and the system's number of degrees of freedom interacting with the environment. The bond dimension can be viewed as a measure of the open dynamics complexity. Simulation is based on the semigroup dynamics of the system and effective reservoir of finite dimension. We provide an illustrative example showing the scope for new numerical and machine learning-based methods for open quantum systems.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2914465168",
+      "doi": "10.1103/physrevlett.122.250502",
+      "title": "Neural-Network Approach to Dissipative Quantum Many-Body Dynamics",
+      "publication_date": "2019-06-28",
+      "abstract": "In experimentally realistic situations, quantum systems are never perfectly isolated and the coupling to their environment needs to be taken into account. Often, the effect of the environment can be well approximated by a Markovian master equation. However, solving this master equation for quantum many-body systems becomes exceedingly hard due to the high dimension of the Hilbert space. Here we present an approach to the effective simulation of the dynamics of open quantum many-body systems based on machine-learning techniques. We represent the mixed many-body quantum states with neural networks in the form of restricted Boltzmann machines and derive a variational Monte Carlo algorithm for their time evolution and stationary states. We document the accuracy of the approach with numerical examples for a dissipative spin lattice system.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2930380020",
+      "doi": "10.1073/pnas.1906995116",
+      "title": "Data-driven discovery of coordinates and governing equations",
+      "publication_date": "2019-10-21",
+      "abstract": "The discovery of governing equations from scientific data has the potential to transform data-rich fields that lack well-characterized quantitative descriptions. Advances in sparse regression are currently enabling the tractable identification of both the structure and parameters of a nonlinear dynamical system from data. The resulting models have the fewest terms necessary to describe the dynamics, balancing model complexity with descriptive ability, and thus promoting interpretability and generalizability. This provides an algorithmic approach to Occam's razor for model discovery. However, this approach fundamentally relies on an effective coordinate system in which the dynamics have a simple representation. In this work, we design a custom deep autoencoder network to discover a coordinate transformation into a reduced space where the dynamics may be sparsely represented. Thus, we simultaneously learn the governing equations and the associated coordinate system. We demonstrate this approach on several example high-dimensional systems with low-dimensional behavior. The resulting modeling framework combines the strengths of deep neural networks for flexible representation and sparse identification of nonlinear dynamics (SINDy) for parsimonious models. This method places the discovery of coordinates and models on an equal footing.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2948025775",
+      "doi": "10.1103/physrevlett.123.161802",
+      "title": "Search for Neutrinoless Double- β Decay with the Complete EXO-200 Dataset",
+      "publication_date": "2019-10-18",
+      "abstract": "A search for neutrinoless double-β decay (0νββ) in ^{136}Xe is performed with the full EXO-200 dataset using a deep neural network to discriminate between 0νββ and background events. Relative to previous analyses, the signal detection efficiency has been raised from 80.8% to 96.4±3.0%, and the energy resolution of the detector at the Q value of ^{136}Xe 0νββ has been improved from σ/E=1.23% to 1.15±0.02% with the upgraded detector. Accounting for the new data, the median 90% confidence level 0νββ half-life sensitivity for this analysis is 5.0×10^{25} yr with a total ^{136}Xe exposure of 234.1 kg yr. No statistically significant evidence for 0νββ is observed, leading to a lower limit on the 0νββ half-life of 3.5×10^{25} yr at the 90% confidence level.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2963092996",
+      "doi": "10.1073/pnas.1914893116",
+      "title": "Message passing on networks with loops",
+      "publication_date": "2019-11-04",
+      "abstract": "Message passing is a fundamental technique for performing calculations on networks and graphs with applications in physics, computer science, statistics, and machine learning, including Bayesian inference, spin models, satisfiability, graph partitioning, network epidemiology, and the calculation of matrix eigenvalues. Despite its wide use, however, it has long been recognized that the method has a fundamental flaw: It works poorly on networks that contain short loops. Loops introduce correlations that can cause the method to give inaccurate answers or to fail completely in the worst cases. Unfortunately, most real-world networks contain many short loops, which limits the usefulness of the message-passing approach. In this paper we demonstrate how to rectify this shortcoming and create message-passing methods that work on any network. We give 2 example applications, one to the percolation properties of networks and the other to the calculation of the spectra of sparse matrices.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2974626015",
+      "doi": "10.1073/pnas.1821378116",
+      "title": "High-resolution limited-angle phase tomography of dense layered objects using deep neural networks",
+      "publication_date": "2019-09-16",
+      "abstract": "We present a machine learning-based method for tomographic reconstruction of dense layered objects, with range of projection angles limited to [Formula: see text] Whereas previous approaches to phase tomography generally require 2 steps, first to retrieve phase projections from intensity projections and then to perform tomographic reconstruction on the retrieved phase projections, in our work a physics-informed preprocessor followed by a deep neural network (DNN) conduct the 3-dimensional reconstruction directly from the intensity projections. We demonstrate this single-step method experimentally in the visible optical domain on a scaled-up integrated circuit phantom. We show that even under conditions of highly attenuated photon fluxes a DNN trained only on synthetic data can be used to successfully reconstruct physical samples disjoint from the synthetic training set. Thus, the need for producing a large number of physical examples for training is ameliorated. The method is generally applicable to tomography with electromagnetic or other types of radiation at all bands.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2980992947",
+      "doi": "10.1103/physrevlett.123.163202",
+      "title": "Excitonic Wave Function Reconstruction from Near-Field Spectra Using Machine Learning Techniques",
+      "publication_date": "2019-10-17",
+      "abstract": "A general problem in quantum mechanics is the reconstruction of eigenstate wave functions from measured data. In the case of molecular aggregates, information about excitonic eigenstates is vitally important to understand their optical and transport properties. Here we show that from spatially resolved near field spectra it is possible to reconstruct the underlying delocalized aggregate eigenfunctions. Although this high-dimensional nonlinear problem defies standard numerical or analytical approaches, we have found that it can be solved using a convolutional neural network. For both one-dimensional and two-dimensional aggregates we find that the reconstruction is robust to various types of disorder and noise.",
+      "names": [
+        "machine learning",
+        "neural network",
+        "convolutional neural"
+      ]
+    },
+    {
+      "id": "W2985623876",
+      "doi": "10.1126/science.aay8645",
+      "title": "Nano–opto-electro-mechanical switches operated at CMOS-level voltages",
+      "publication_date": "2019-11-15",
+      "abstract": "Combining reprogrammable optical networks with complementary metal-oxide semiconductor (CMOS) electronics is expected to provide a platform for technological developments in on-chip integrated optoelectronics. We demonstrate how opto-electro-mechanical effects in micrometer-scale hybrid photonic-plasmonic structures enable light switching under CMOS voltages and low optical losses (0.1 decibel). Rapid (for example, tens of nanoseconds) switching is achieved by an electrostatic, nanometer-scale perturbation of a thin, and thus low-mass, gold membrane that forms an air-gap hybrid photonic-plasmonic waveguide. Confinement of the plasmonic portion of the light to the variable-height air gap yields a strong opto-electro-mechanical effect, while photonic confinement of the rest of the light minimizes optical losses. The demonstrated hybrid architecture provides a route to develop applications for CMOS-integrated, reprogrammable optical systems such as optical neural networks for deep learning.",
+      "names": [
+        "deep learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W3100200625",
+      "doi": "10.1103/physrevlett.122.200401",
+      "title": "Machine Learning Nonlocal Correlations",
+      "publication_date": "2019-05-22",
+      "abstract": "The ability to witness nonlocal correlations lies at the core of foundational aspects of quantum mechanics and its application in the processing of information. Commonly, this is achieved via the violation of Bell inequalities. Unfortunately, however, their systematic derivation quickly becomes unfeasible as the scenario of interest grows in complexity. To cope with that, here, we propose a machine learning approach for the detection and quantification of nonlocality. It consists of an ensemble of multilayer perceptrons blended with genetic algorithms achieving a high performance in a number of relevant Bell scenarios. As we show, not only can the machine learn to quantify nonlocality, but discover new kinds of nonlocal correlations inaccessible with other current methods as well. We also apply our framework to distinguish between classical, quantum, and even postquantum correlations. Our results offer a novel method and a proof-of-principle for the relevance of machine learning for understanding nonlocality.",
+      "names": [
+        "machine learning"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "base_seed": 20261203,
+  "periods": {
+    "baseline": {
+      "from": "2015-01-05",
+      "to": "2019-12-29"
+    },
+    "recent": {
+      "from": "2025-10-06",
+      "to": "2026-10-04"
+    }
+  },
+  "draws": [
+    {
+      "name": "alone-neural-network",
+      "drawn": 20,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261203
+    },
+    {
+      "name": "alone-reinforcement-learning",
+      "drawn": 17,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261204
+    },
+    {
+      "name": "alone-generative-model",
+      "drawn": 6,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261205
+    },
+    {
+      "name": "alone-diffusion-model",
+      "drawn": 20,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261206
+    },
+    {
+      "name": "alone-active-learning",
+      "drawn": 8,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261207
+    },
+    {
+      "name": "mathematics-baseline",
+      "drawn": 10,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261208
+    },
+    {
+      "name": "mathematics-recent",
+      "drawn": 8,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261209
+    },
+    {
+      "name": "physics-baseline",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261210
+    },
+    {
+      "name": "physics-recent",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261211
+    },
+    {
+      "name": "chemistry-baseline",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261212
+    },
+    {
+      "name": "chemistry-recent",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261213
+    },
+    {
+      "name": "biology-baseline",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261214
+    },
+    {
+      "name": "biology-recent",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261215
+    },
+    {
+      "name": "earth-baseline",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261216
+    },
+    {
+      "name": "earth-recent",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261217
+    },
+    {
+      "name": "social-baseline",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261218
+    },
+    {
+      "name": "social-recent",
+      "drawn": 30,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261219
+    },
+    {
+      "name": "humanities-baseline",
+      "drawn": 21,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261220
+    },
+    {
+      "name": "humanities-recent",
+      "drawn": 3,
+      "requested": 30,
+      "method": "sample",
+      "seed": 20261221
+    },
+    {
+      "name": "recall-baseline",
+      "drawn": 50,
+      "requested": 50,
+      "method": "sample",
+      "seed": 20261222
+    },
+    {
+      "name": "recall-recent",
+      "drawn": 50,
+      "requested": 50,
+      "method": "sample",
+      "seed": 20261223
+    }
+  ],
+  "requests": 21,
+  "credits": 210
+}

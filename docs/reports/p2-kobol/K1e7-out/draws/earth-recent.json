@@ -1,0 +1,353 @@
+{
+  "name": "earth-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261217,
+    "fields": [
+      "earth"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:19|23,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261217&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4415249626",
+      "doi": "10.1021/acs.est.5c05955",
+      "title": "A Large Language Model-based Framework to Retrieve Life Cycle Inventory and Environmental Impact Data from Scientific Literature",
+      "publication_date": "2025-10-16",
+      "abstract": "Life cycle assessment (LCA) quantifies environmental impacts from raw material extraction to end-of-life (EoL) treatment, yet its accuracy depends on reliable life cycle inventory (LCI) data. However, obtaining such data is time-consuming and requires an extensive literature review or access to databases that are often behind paywalls that hinder transparent research. This study introduces a systematic framework leveraging a retrained large language model (LLM) to assist LCA practitioners in retrieving LCI data and insightful information about their environmental impact. The framework follows a three-stage process: (i) a fine-tuned classification model identifies relevant documents, (ii) the LLaMA-2-7B model is pretrained on selected texts to inject domain knowledge into its database, and (iii) a fine-tuned Q&A model extracts LCI and environmental impact data from the scientific literature. The resulting LLM is termed as \"Sustain-LLaMA\". We implement this framework in two cases: methanol production and plastic packaging EoL treatment. After retraining, the classification models achieve high accuracies (0.850 for methanol, 0.952 for plastic packaging) for unseen data, which means effectively distinguishing relevant studies. The Q&A models with Retrieval Augmentated Generation (RAG) yield F1 scores of 0.823 for methanol and 0.855 for plastic studies. The Q&A models' performances are validated against the version of LLaMA-2-7B without retraining, ChatGPT-4o, and the USLCI database, demonstrating comparable or superior accuracy and efficiency. This framework enhances scalability and precision by automating LCI data retrieval, offering a promising tool for guiding the chemical and plastic industries toward sustainability.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W4415265191",
+      "doi": "10.1021/acs.est.5c08213",
+      "title": "Mapping National-to-Global Heterogeneities of Metal-Containing Nanoparticles in Municipal Solid Waste Leachates",
+      "publication_date": "2025-10-16",
+      "abstract": "The occurrence of metal-containing nanoparticles (Fe-, Pb-, Ti-, Cu-, Mn-, Cr-, Hg-, and Ag-NPs) in leachates from 74 municipal solid waste (MSW) disposal sites, spanning 7500 latitudinal kilometers and serving an urban population of 39.6 million, was quantified by single-particle inductively coupled plasma mass spectrometry. All leachate samples contained more than three metal-containing NPs, with the summed number concentrations and sizes ranging from 109 to 1014 particles L-1 and from 12 to 100 nm, respectively. Transmission electron microscopy with energy-dispersive X-ray spectroscopy analysis of representative subsamples further revealed the colocalization of multiple elements within individual NPs, indicating heteroaggregation and/or complexation with metal ions. MSW leachates serve as long-term sources of metal-containing NPs to groundwater because the summed number concentrations of metal-containing NPs in the downgradient groundwater were 2.2-515.7 times higher than their counterparts in the upgradient groundwater. Random forest models further identified leachate total organic carbon (TOC) and total metal concentrations as the primary drivers of NP spatial heterogeneity, enabling global NP mapping and hotspots identification. Under effective TOC mitigation (≤30.3 mg L-1), 84% of leachates showed NP reductions of 6-99.4%. These findings provide a prioritized framework for NP monitoring and MSW sites management, supporting the Basel Convention's goals for sustainable waste management.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W4415318863",
+      "doi": "10.1029/2025jd044595",
+      "title": "Probabilistic Near‐Real‐Time Retrievals of Rain Over Africa Using Deep Learning",
+      "publication_date": "2025-10-18",
+      "abstract": "We introduce Rain over Africa (RoA), a public retrieval algorithm providing near‐real‐time precipitation estimates over the African continent. The retrievals are based on Meteosat thermal infrared observations. Therefore, rain can be monitored constantly, minutes after input data dissemination. Despite this low latency, RoA accuracy is comparable to estimates requiring hours or more to obtain. Consequently, RoA is of particular interest where a rapid response is critical, such as for disaster preparedness. RoA retrievals employ a convolutional and quantile regression neural network: the latter enables detailed case‐specific descriptions of the retrieval uncertainty. Four years of data from the calibration satellite in the GPM mission were used as training and evaluation labels. With this setup, limitations in earlier near‐real‐time retrievals for Africa were overcome. Moreover, the RoA network runs on regular workstations. With a 30‐km effective resolution, RoA retrievals over land are more timely and detailed than the established IMERG precipitation estimates. RoA is also applicable over the surrounding ocean regions, maintaining a similar performance. However, there IMERG exhibits a better effective resolution, at least for its more favorable conditions. Additionally, RoA's probabilistic nature enables addressing the inherent uncertainties of satellite precipitation retrievals by using probabilities of exceeding precipitation thresholds. Further assessment reveals similar diurnal cycles between RoA and IMERG, although IMERG shows some instability. Visual inspection of rain evolution patterns also indicates that RoA is more consistent. Finally, an annual mean analysis including CHIRPS estimates shows regional differences among the three, with no clear outlier behavior for RoA.",
+      "names": [
+        "deep learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4415432707",
+      "doi": "10.1029/2025gl118748",
+      "title": "Diverse Environmental Factors Shape Patterns of Terrestrial and Riverine Productivity Decoupling",
+      "publication_date": "2025-10-22",
+      "abstract": "Synchronization of terrestrial and riverine gross primary productivity (GPP) reflects seasonal coordination of carbon uptake across land–water interfaces. Although watershed processes link terrestrial and aquatic ecosystems, the environmental influences on their productivity synchronization remain insufficiently quantified. To address this, we analyzed coupling strength (CS), defined as the annual correlation between daily terrestrial and riverine GPP, across 142 U.S. watersheds. Using interpretable machine learning, we found that water temperature, reach width, watershed area, and terrestrial leaf area index were the strongest predictors of CS, with non‐linear, context‐dependent effects and interactions among factors. Clustering analysis based on interpreted predictor effects revealed four distinct coupling regimes, reflecting contrasting combinations of watershed attributes such as climate, land cover, and anthropogenic impacts. Our study provides a robust and interpretable framework for evaluating productivity alignment across terrestrial–riverine ecosystems, highlighting the diverse local environmental influences on continental‐scale watershed carbon dynamics.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4415449672",
+      "doi": "10.1029/2025jd044882",
+      "title": "Machine Learning‐Driven MLT Temperature Retrieval Based on O2b1Σg+ Airglow Observation From ICON/MIGHTI",
+      "publication_date": "2025-10-22",
+      "abstract": "The ICON/MIGHTI designed by NASA is an advanced satellite payload for detecting temperature characteristics in the mesosphere and lower thermosphere (MLT), with an observation range of 90–140 km. However, the maximum height of its temperature profile product is only 125 km. To improve the spatial coverage, this study proposes a machine learning (ML) method called Bayesian genetic backpropagation neural network (BGBN) to achieve high‐precision and large spatial‐coverage of the temperature profile retrieval through combing airglow data observed by the instrument with its existing temperature products. By comparing and analyzing with the official temperature product (MIGHTI v05) and other ML/deep learning models, the reliability and scientificity of the BGBN model were verified. The accuracy of the BGBN was analyzed by comparing independent results of two vertical fields of view. With the help of the interpretability analysis method, the relative variation characteristics consistent with the theory of molecular energy level in the model results were further revealed. On this basis, the model was optimized to improve the spatial coverage of its temperature retrieval results. The results indicate that the average deviation between BGBN retrieval results and MIGHTI‐v05 temperature is less than 5 K, and the self‐consistency is improved by 6.31%. The optimized model extends temperature profiles to 140 km, as validated against MIGHTI v06 data, and provides effective temperature data to some extent for nighttime observations and in extreme regions (like South Atlantic Anomaly). This methodology is expected to establish an effective paradigm for synergistic fusion of machine learning with MLT retrieval.",
+      "names": [
+        "machine learning",
+        "deep learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4416432803",
+      "doi": "10.1126/science.adz8538",
+      "title": "The 2025 Santorini unrest unveiled: Rebounding magmatic dike intrusion with triggered seismicity",
+      "publication_date": "2025-11-20",
+      "abstract": "Magmatic intrusion in Earth's crust can lead to hazardous volcanic eruptions, but the physical processes involved remain largely hidden from direct observation. We used machine learning-derived seismicity as virtual stress meters at depth to study the disruptive 2025 seismogeodetic unrest in Greece between the Santorini volcano and the epicenter of the devastating moment magnitude 7.7 Amorgos earthquake that occurred in 1956. We show that the cause of unrest was magmatic dike propagation, which we imaged with ~25,000 relocated earthquakes occurring over 2 months. The dike propagated horizontally ~30 kilometers as multiscale rebounding waves of dike opening, magma pressure, and breaking of barriers while triggering intense surrounding seismicity. Our results establish magmatic intrusion as a more complex feedback process than previously recognized and can facilitate physics-based and data-driven modeling and eruption forecasting.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4417529864",
+      "doi": "10.1029/2025gl121532",
+      "title": "Physics‐Informed Neural Networks for Modeling the Martian Induced Magnetosphere",
+      "publication_date": "2026-05-28",
+      "abstract": "Understanding the magnetic field environment around Mars and its response to upstream solar wind conditions provide key insights into the processes driving atmospheric ion escape. To date, global models of Martian induced magnetosphere have been exclusively physics‐based, relying on computationally intensive simulations. For the first time, we develop a data‐driven model of the Martian induced magnetospheric magnetic field using Physics‐Informed Neural Network (PINN) combined with MAVEN observations and physical laws. Trained under varying solar wind conditions, the data‐driven model accurately reconstructs the three‐dimensional magnetic field configuration and its variability in response to upstream solar wind drivers. Based on the PINN results, we identify key dependencies of magnetic field configuration on solar wind parameters, including a more negative component in the ‐E hemisphere near the Martian south pole. These findings offer valuable insights into how the configuration of the induced magnetosphere varies with upstream solar wind parameters.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7116691895",
+      "doi": "10.1029/2025jd044790",
+      "title": "Impacts of Socio‐Economic Development Scenarios on Long‐Term Oceanic Emissions and Abundances of Atmospheric Bromoform and Dibromomethane",
+      "publication_date": "2025-12-22",
+      "abstract": "Oceans are the primary source of atmospheric bromoform (CHBr 3) and dibromomethane (CH 2 Br 2), with implications for tropospheric chemistry and the ozone layer. Nevertheless, socio‐economic developments are changing the oceans' biological characteristics, which could impact the magnitude and distribution of oceanic emissions in the future. In this work, we couple a machine learning (ML) framework to the Community Earth System Model (CESM) data of the Coupled Model Intercomparison Project (CMIP) and estimate the monthly sea surface concentrations of CHBr 3 and CH 2 Br 2 between 2015 and 2100, under different climate change scenarios. We use these estimates to run CESM version 2 (CESM2), with comprehensive halogen chemistry, and calculate present‐day global emissions of 269–271 Gg Br and 61–65 Gg Br for CHBr 3 and CH 2 Br 2, respectively, based on different scenarios. Furthermore, we project 14%–40% and 8%–23% increases for global mean emissions of CHBr 3 and CH 2 Br 2, respectively, by 2100; where more stringent scenarios lead to smaller enhancements. Regionally, there are uncertainties within the magnitudes and signs of the changes that depend on the climate scenarios considered. Nevertheless, the largest enhancements, under all scenarios, were predicted over the western tropical Pacific Ocean, tropical Atlantic Ocean, and Indian Ocean. We attribute these changes primarily to biological parameters rather than physical parameters. These changes project a 0.47–1.13 ppt Br increase from the combined source gases (CHBr 3 and CH 2 Br 2) in the upper troposphere by 2100, which could impact the stratospheric ozone budget. Overall, this study highlights the far‐reaching influence of human activities on natural oceanic emissions and atmospheric chemistry.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7121606476",
+      "doi": "10.1029/2024jd043116",
+      "title": "Employing Machine Learning for New Particle Formation Identification and Mechanistic Analysis: Insights From a Six‐Year Observational Study in the Southern Great Plains",
+      "publication_date": "2026-01-10",
+      "abstract": "We present a supervised machine learning (ML) framework to automatically identify new particle formation (NPF) events and analyze key atmospheric factors associated with their occurrence and growth. We applied ML to detect NPF events using start time and particle concentrations across size ranges, while identifying atmospheric variables including ambient temperature, relative humidity, solar radiation intensity (SRI), wind speed, wind direction, boundary layer height, total organics, sulfate, nitrate, total surface area concentration, sulfur dioxide, and turbulent kinetic energy (TKE). We analyzed a 6‐year data set from the Atmospheric Radiation Measurement at the Southern Great Plains (SGP) site in Oklahoma, USA. Using long‐term ground‐based measurements, we identified NPF events and applied Random Forest Classifiers, which achieved 90%–95% prediction accuracy. Feature importance analysis highlighted SRI, relative humidity, and ambient temperature as the most influential variables, contributing normalized importances of 28%, 17%, and 10%. Partial Dependence Plots (PDPs) indicated that higher SRI and lower relative humidity were critical in promoting NPF formation at SGP. Seasonally, NPF events were more frequent in winter (42.1%) and spring (35.5%), and least in summer (4.0%). Particle growth rates also exhibited a seasonal variation, with the lowest in winter (below 2 nm hr −1) and highest in late spring and early summer (exceeding 5 nm hr −1). Temperature, turbulent kinetic energy, and aerosol properties were the primary factors of growth rate variability. This study advances predictive modeling of NPF, offers insights for future campaign deployments, and demonstrates the effectiveness of ML in understanding the formation and growth of atmospheric aerosols.",
+      "names": [
+        "machine learning",
+        "random forest"
+      ]
+    },
+    {
+      "id": "W7124441799",
+      "doi": "10.1021/acs.est.5c11992",
+      "title": "Machine Learning-Based Bias-Corrected Future Projections of Ozone Concentrations from a Chemistry-Climate Model",
+      "publication_date": "2026-01-16",
+      "abstract": "Reliable projections of future surface ozone are crucial for air quality management and health risk assessment. However, potential biases in spatial distribution, magnitude, and trends in ozone simulated by global chemistry-climate models limit their applicability in regional evaluations. In this study, LightGBM, a machine learning (ML) algorithm, is applied to correct biases in CESM2-simulated ozone over China, the United States, and Europe and to calibrate future projections under two Shared Socioeconomic Pathways (SSP1-2.6 and SSP5-8.5) from 2020 to 2060. The ML-based correction significantly improves spatial distribution and reduces bias by 40 to 60%, also reversing the potentially incorrect trend under SSP1-2.6 in eastern China. When the ML-based correction is applied to CESM2 projections, the warm-season mean ozone shows substantial changes from 2020 to 2060. Under SSP1-2.6, corrected ozone decreases by 13.5, 17.9, and 13.7 μg/m3 in China, the United States, and Europe, respectively. In contrast, under SSP5-8.5, ozone increases over the same period by 9.4, 2.0, and 5.2 μg/m3 in these regions. The decomposition analysis shows that anthropogenic emission changes dominate future ozone trends, while a strong climate penalty occurs in polluted eastern China and climate benefits are found in western China, the United States, and Europe under SSP5-8.5. These findings demonstrate the value of combining ML with chemistry-climate models to produce more accurate air quality projections, indicating more effective and region-specific environmental protection strategies.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7128919773",
+      "doi": "10.1029/2025jd045250",
+      "title": "Frequency‐Intensity Decoupling and Drivers of China's Dust Storms From 1961 to 2024",
+      "publication_date": "2026-02-14",
+      "abstract": "Dust storms (DSs) have significant impacts on human health, air quality, and terrestrial ecosystems. In recent years, the increasing frequency of extreme DSs has underscored the urgent need to better understand their historical characteristics and dominant drivers. Here, we examined a 64‐year observational record (1961–2024) of springtime DS in China, emphasizing the spatiotemporal variations of DS across different intensities. A significant nationwide decrease in the frequency of DSs has been observed, primarily attributed to a reduction in lower‐intensity (ODS; ordinary DS) events. The proportion of severe and extreme dust storms (SEDS) has significantly increased since the early 2000s, suggesting a transition toward fewer but more intense occurrences. Using machine learning with interpretable methods, we show that ODS are primarily driven by synoptic‐scale dynamics, whereas SEDS are more sensitive to land‐surface deficits. SEDS frequency increases sharply when evaporation reaches extremely low values (‹50 mm) and top‐layer soil temperature exhibits rapid warming (exceeding 290 K), These conditions indicate a precipitation‐limited surface state, with strong winds serving as the final trigger for SEDS. The increases in SEDS since 1990 in northwestern China coincide with intensifying spring drought and strengthening wind extremes, while in North China, despite only modest increases in wind speed, persistent surface drying has sustained elevated SEDS activity. In contrast, the eastern Tibetan Plateau exhibits a clear decline, consistent with progressive wetting and a notable weakening of near‐surface winds. Our findings identify early‐warning predictors that can improve the interpretation and development of future dust‐storm projections under climate change.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7130827006",
+      "doi": "10.1021/acs.est.5c13469",
+      "title": "Exploring Global Aerosol Size Dynamics from 2001 to 2024 Using the Pretrained Remote sensing pIxel-based Spatial-teMporal Deep Neural Network",
+      "publication_date": "2026-02-21",
+      "abstract": "Aerosols shape both climate and air quality, yet global understanding of their size distribution remains limited by the challenge of retrieving fine-mode (fAOD) and coarse-mode (cAOD) aerosol optical depths. Here, we introduce the Pretrained Remote sensing pIxel-based Spatial-teMporal Deep Neural Network (PRISM-DNN), an advanced deep learning framework that couples unsupervised pretraining on vast unlabeled satellite data with supervised fine-tuning using ground-based measurements. PRISM-DNN extracts rich spatiotemporal features and produces stable, robust global fAOD and cAOD retrievals for 2001-2024. Compared with established satellite products (POLDER and MISR), PRISM-DNN achieves markedly higher correlation coefficients with AERONET, reaching 0.94 for fAOD (+26%) and 0.91 for cAOD (+58%) relative to their mean performance. The model also performs well on additional ground networks excluded from training with correlation coefficients of 0.84 and 0.80 for fAOD and cAOD, respectively. The 24-year data set reveals pronounced regional disparities, with eastern China showing substantial declines in both fAOD and cAOD consistent with long-term emission control efforts, whereas parts of India exhibit increasing fine-mode aerosol loading associated with intensified human activities. These findings highlight how integrating unsupervised pretraining enables robust long-term aerosol component retrievals, strengthening satellite-based environmental monitoring and paving the way for broader AI-driven advances in earth system science.",
+      "names": [
+        "deep learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7140037283",
+      "doi": "10.1029/2026gl122814",
+      "title": "Geospatial Foundation Embeddings as Transferable Catchment Descriptors",
+      "publication_date": "2026-08-12",
+      "abstract": "Deep learning hydrological models rely on static catchment attributes to characterize basin heterogeneity, but these traditional descriptors suffer from regional inconsistency and limited temporal representativeness. This study evaluates geospatial foundation model embeddings (from AlphaEarth and StefaLand) as transferable catchment descriptors for rainfall‐runoff modeling. Temporal validation across 531 CAMELS basins showed that deep learning models trained on AlphaEarth embeddings alone achieved comparable performance to those trained on traditional attributes (median Nash‐Sutcliffe Efficiency (NSE) 0.779 vs. 0.781). In a global prediction in ungauged basins (PUB) scenario with 3,434 basins, combining embeddings with traditional attributes improved median NSE from 0.683 to 0.720. A dual‐path gated model revealed structured spatiotemporal reliance patterns: models preferentially utilized embeddings during snowmelt transitions and in humid basins, with limited reliance in arid catchments. Independent validation with StefaLand embeddings from a land‐surface foundation model yielded consistent temporal validation results, supporting the broader use of learned embeddings as transferable catchment descriptors.",
+      "names": [
+        "deep learning",
+        "foundation model"
+      ]
+    },
+    {
+      "id": "W7147679766",
+      "doi": "10.1029/2026gl122294",
+      "title": "Global Effects of Chorus and Hiss Waves on Trapped Energetic Electrons at Jupiter",
+      "publication_date": "2026-04-01",
+      "abstract": "Unlike Earth, where whistler‐mode chorus is generally observed outside the plasmasphere and hiss is predominantly confined within it, Jupiter's magnetosphere frequently hosts both wave modes simultaneously. Using Juno observations, we present a global survey of whistler‐mode waves at Jupiter, demonstrating that both chorus and hiss are prevalent over 6 ‹ M ‹ 13, with chorus confined to lower latitudes and hiss extending to higher latitudes. Based on the observed wave and plasma characteristics, we apply physics‐based global diffusion modeling to assess the separate and combined effects of chorus and hiss waves on energetic electron dynamics. The simulations show that, near regions of peak wave activity, chorus waves lead to net electron losses below ∼1 MeV while producing acceleration at higher energies. Hiss waves primarily drive electron losses, but in combination with chorus waves, they can also enable electron acceleration above ∼1 MeV at specific pitch angles.",
+      "names": []
+    },
+    {
+      "id": "W7151484188",
+      "doi": "10.1021/acs.est.6c01678",
+      "title": "Development of Bioaccessibility-Based Soil Environmental Criteria for PFAS through the Establishment of In Vitro Methods and Machine Learning Models",
+      "publication_date": "2026-04-07",
+      "abstract": "Per- and polyfluoroalkyl substances (PFAS) are ubiquitously distributed in the environment, with soil increasingly serving as one of the major matrices. Soil environmental criteria (SEC) are primarily based on total concentrations of pollutants. However, actual biological effects are driven by bioavailable concentrations. There is no systematic and standardized in vitro method for measuring PFAS bioaccessibility in soil. In this study, we developed extraction methods for PFAS bioaccessibility in soil toward different soil organisms (i.e., plants and earthworms) using in vivo tests as the benchmark. It was shown that water extraction was suitable for predicting the accumulation of 15 PFAS in plant shoots and short-chain PFAS (C ≤ 7) in plant roots, while C18 membrane extraction was feasible for long-chain PFAS (C › 7) in plant roots and 15 PFAS in earthworms. Based on 3,474 experimental data points from 44 soil samples across 18 provinces in China, a machine learning (ML) model for predicting PFAS bioaccessibility was developed. We further derived bioaccessibility-based ecotoxicity data based on the ML model to construct species sensitivity distribution curves, resulting in HC5 values of 0.229, 0.330, and 0.313 mg/kg for PFOA, PFHxS, and PFOS, respectively. These values reduced the uncertainty associated with soil variability and more accurately reflected the actual ecological risk of PFAS in soil. Overall, this study established a novel framework for deriving PFAS SEC and facilitated the transition from total concentration-based to bioaccessibility-based ecological risk assessment.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7151507758",
+      "doi": "10.1029/2025gl120275",
+      "title": "High‐Precision Delineation of Curie Point Depth Under Remanent Magnetization Using Physics‐Informed Neural Networks",
+      "publication_date": "2026-04-07",
+      "abstract": "The Curie point depth (CPD), a key indicator of the lithosphere's thermal structure, is typically estimated using spectral analysis or interface inversion methods. However, these approaches often neglect the effects of remanent magnetization, leading to substantial uncertainty. To address this limitation, we propose a Curie‐Physics Informed Neural Network for high precision CPD estimation under strong remanence conditions. Our approach integrates realistic geological modeling by synthesizing a double magnetic interface with spatially correlated remanent magnetization. Synthetic magnetic anomalies are then efficiently generated using frequency domain computations. Furthermore, to ensure geological rationality, we incorporate a spectral constraint into the network, leveraging it as physical information to guide and regularize the training process. The effectiveness of our method is validated on both synthetic magnetic anomalies and field data from the Ordos region, China, demonstrating an improvement in precision under remanence conditions compared to conventional approaches.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7155511554",
+      "doi": "10.1021/acs.est.5c17147",
+      "title": "Optimizing Ternary Preparation Parameters of Thin-Film Nanocomposite Membranes for Tailored Selectivity via Interpretable Machine Learning",
+      "publication_date": "2026-04-24",
+      "abstract": "Novel thin-film nanocomposite (TFN) nanofiltration membranes have attracted wide attention for their generally boosted water permeability. However, the incorporation of diverse nanomaterials introduces significant uncertainty in tuning the pore size of TFN membranes, thereby complicating the regulation of solute selectivity. This challenge is further amplified by the complex interactions among the substrate, loaded nanomaterials, and interfacial polymerization (IP) for the polyamide layer formation, hindering the efficient optimization of membrane fabrication parameters. In this study, the ternary preparation parameters (substrate, nanomaterials, and IP) were decoupled to tailor the pore-size-dominated selectivity of TFN membranes, with the molecular weight cutoff (MWCO) used as a key indicator predicted via interpretable machine learning. Critical factors for attaining a low membrane MWCO were revealed to include selecting a moderately dense substrate, optimizing nanomaterial load and monomer concentration, and ensuring compatibility between nanomaterial stacking and other preparation parameters. Furthermore, a novel SHAP fusion strategy was proposed to refine MWCO optimization by leveraging MgCl2 rejection insights as performance constraints, aiming for simultaneously low MWCO (generally high removal of organics) and high mineral ion passage, which were usually desired in drinking water purification. This study provides a systematic understanding of TFN membrane formation and offers an efficient, data-driven approach for customizing nanofiltration membranes for advanced water treatment applications.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7155601820",
+      "doi": "10.1029/2026gl122006",
+      "title": "Below‐Cloud CCN Concentrations Provide Better Constraints on the Twomey Effect Than Aerosol Optical Properties",
+      "publication_date": "2026-04-25",
+      "abstract": "The primary uncertainty in anthropogenic climate forcing arises from a limited understanding of aerosol effects on cloud albedo, which in combination with other effects, is termed the radiative forcing from aerosol‐cloud interactions (RF aci). Although climate models provide estimates of RF aci, observational constraints remain critical for reducing its uncertainty. Observationally based estimates of RF aci traditionally have been inferred from large‐scale satellite relationships between aerosol and cloud properties, but these approaches rely on substantial assumptions. Here, we develop a novel framework that investigates cloud responses to aerosol variability using Machine Learning (ML) derived cloud condensation nuclei (CCN) profiles from lidar, combined with polarimetric cloud retrievals. Our results demonstrate that the ML‐CCN product consistently improves estimates of CCN‐cloud relationships. By providing vertically resolved CCN information and avoiding complications from aerosol humidification and vertical heterogeneity, this approach yields tighter and more physically plausible constraints on aerosol‐cloud interactions than conventional methods based on aerosol optical properties.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7161202252",
+      "doi": "10.1029/2025jd046036",
+      "title": "Rapid Retrieval of Diurnal Cycle Ammonia Using Multi‐Modal Deep Learning From Geostationary Hyperspectral Sounder Observations",
+      "publication_date": "2026-05-14",
+      "abstract": "Atmospheric ammonia (NH 3) is challenging to monitor accurately due to its short lifetime, high variability, and weak signal. Here, an advancing real‐time NH 3 retrieval model was developed that leverages high‐frequency Fengyun‐4B (FY‐4B) GIIRS observations and meteorological data to generate 2‐hourly NH 3 maps over East Asia in tens of seconds, without costly radiative transfer simulations. Validations against the IASI product and FY‐4B optimal estimation retrievals demonstrate high robustness (R › 0.75). A key advantage of this model is its ability to extract multiple source features, thereby producing physically consistent NH 3 retrievals under weak‐signal conditions, effectively eliminating 31.7% negative NH 3 estimates produced by IASI at nighttime. This capability enables the timely tracking of the diurnal evolution of regional NH 3 pollution, providing new insights into its emission patterns and transport processes.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W7162209530",
+      "doi": "10.1029/2026gl122190",
+      "title": "River‐Floodplain Exchange Influences Basin‐Scale Mixing During Large Fluvial Flood Events",
+      "publication_date": "2026-05-23",
+      "abstract": "River‐floodplain exchange occurs when high flows inundate the floodplain and exchange water bi‐directionally between substrates and communities. While well‐understood locally, the full spatial heterogeneity of exchange event duration (the residence time) and magnitude (the exchange flux, or discharge) remains poorly constrained, limiting our understanding of the role that underlying structural connectivity and hydrologic regime plays in basin‐scale mixing. Here, we use machine learning to predict river‐floodplain exchange duration and magnitude for over 1.8M rivers in the contiguous United States. We find residence time is on average 3.4 times longer in the floodplain than the river, with that difference decreasing as both event and river size increase. Further, more than 31% of basin water may exchange with the floodplain during large floods. We confirm that the cumulative effect of reach‐scale exchange influences basin‐scale mixing and subsequent biogeochemical processing, though the nature of that influence will be region, river, and constituent specific.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7163551121",
+      "doi": "10.1029/2026gl122728",
+      "title": "Listening to Bryde's Whales With an Island Seismometer: Low‐Frequency Call Detection and Seasonal Patterns Revealed by Deep Learning",
+      "publication_date": "2026-06-04",
+      "abstract": "Bryde's whales form a major coastal aggregation in the Beibu Gulf, China. Using 1 year of continuous island‐based seismic recordings from Xieyang Island, we established a large labeled data set of coastal Bryde's whale calls with more than 1.7 million samples. A convolutional neural network trained on these data achieved 99.7% accuracy in binary classification of seismic spectrograms as whale call or non‐call. Analysis of the detected calls revealed ultralow frequencies down to 5 Hz and rhythmic repetition with variable interpulse intervals. Vocal activity persisted from January to July, with a preliminary suggestion of reduced calling during early afternoon hours. These results demonstrate the effectiveness of onshore seismometers and deep learning for continuous, low‐cost monitoring of coastal baleen whales.",
+      "names": [
+        "deep learning",
+        "neural network",
+        "convolutional neural"
+      ]
+    },
+    {
+      "id": "W7164207276",
+      "doi": "10.1021/acs.est.6c05733",
+      "title": "Enhanced Environmental PFAS Characterization Using a Virtual High-Resolution Mass Spectral Library Generated by Transfer Learning-Based Neural Network",
+      "publication_date": "2026-06-10",
+      "abstract": "Per- and polyfluoroalkyl substances (PFAS) represent a critical class of persistent environmental contaminants with significant ecological and human health implications. However, the rapid emergence of novel PFAS has far outpaced the development of reference mass spectral databases. Here, Neural Per- and Polyfluoroalkyl Substances Mass Spectrometry (NPFAS-MS), a transfer learning-based neural network model, was developed to predict PFAS-specific high-resolution mass spectra. NPFAS-MS was fine-tuned from a pretrained model using PFAS tandem mass (MS/MS) spectra. NPFAS-MS outperformed other in silico spectral prediction models for PFAS spectra prediction across multiple spectral similarity metrics. In library searching tasks, libraries generated by other spectral prediction models showed top-1 recall between 42.1% and 55.4%, while NPFAS-MS demonstrated 71.1%. Applying the virtual PFAS mass spectral library generated with NPFAS-MS using 10,553 PFAS structures from the U.S. EPA and NORMAN databases to groundwater and aqueous film-forming foam (AFFF) samples revealed more potential PFAS than other mass spectral databases. Specifically, 38 potential PFAS were annotated in AFFF products and 40 in groundwater samples. NPFAS-MS enabled characterization of emerging PFAS, including ultrashort-chain, unsaturated, and substituted derivatives in environmental matrices. This advancement enables comprehensive environmental monitoring of rapidly evolving PFAS contamination. NPFAS-MS and associated resources were deployed as a web-based tool at [link], enabling both structure-to-spectrum prediction and library searching against 31,659 predicted PFAS spectra.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7164919299",
+      "doi": "10.15184/aqy.2026.10372",
+      "title": "Assessment of the threatened geoglyphs of Alto Caramucho, in the Atacama Desert, using new technologies",
+      "publication_date": "2026-06-16",
+      "abstract": "Photographed over more than two decades, alterations to the Alto Caramucho geoglyphs in the Atacama Desert show the unfolding of a heritage disaster. This article presents research that integrates new digital technologies (photogrammetry and artificial intelligence) for the evaluation and documentation of the deterioration of the geoglyphs.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W7168080436",
+      "doi": "10.1021/acs.est.6c04963",
+      "title": "Knowledge-Based Feature Selection Substantially Enhances Data-Driven Wastewater Treatment Modeling",
+      "publication_date": "2026-07-12",
+      "abstract": "Data-driven modeling in wastewater treatment is increasingly constrained by the reality of small, high-dimensional data, where the abundant monitoring parameters in small-sized data sets obscure fundamental mechanistic understandings. This study proposes a knowledge-driven feature selection framework that integrates mechanistic insights with statistical correlations to identify the most informative predictive features. Using nitrous oxide (N2O) emission prediction at a full-scale plant as a case study, we compared classic deep-learning feature selection algorithms using attention mechanisms against two new knowledge-based approaches: (i) expert-guided feature selection and (ii) large language model (LLM)-augmented feature selection. Expert-knowledge-guided feature selection substantially enhances predictive accuracy, achieving a mean R2 of 0.723 and an MAE of 0.033, compared to R2 = 0.712 and MAE = 0.033 for the best-performing attention-based architecture. More importantly, the proposed framework markedly improves model generalizability: under out-of-distribution high-flow conditions where the attention-based model fails to capture N2O emission patterns, the expert-selected model continues to reproduce the dominant temporal dynamics of N2O emissions. The LLM-assisted approach also delivers competitive accuracy (mean R2 = 0.596, MAE = 0.041) and similarly preserves generalizability under an input distributional shift. By introducing mechanistic understanding into the feature selection process, this framework offers a generalizable pathway for addressing complex wastewater treatment challenges while maintaining a computational efficiency.",
+      "names": [
+        "deep learning",
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7168093120",
+      "doi": "10.1021/acs.est.6c00119",
+      "title": "Human Sweat-Mediated Aggregation of Nanoplastics as a Driver of Dermal Exposure",
+      "publication_date": "2026-07-12",
+      "abstract": "Nanoplastics inevitably interact with human sweat upon dermal contact, where their aggregation behavior governs the subsequent migration and penetration risks. However, the driving factors and underlying mechanisms have remained poorly understood. Herein, polyethylene nanoplastics (PENPs), the main type of nanoplastics detected in skin care products and airborne particles, were studied in batch experiments with data analyzed by machine learning. The nanoplastic concentration level (49.8%), photoaging (17.1%), and organic constituents (8.7%, mainly l-histidine) were identified as dominant factors governing aggregation. Increasing PENP concentration promoted aggregation, thereby reducing penetration possibility through sweat glands and hair follicle pores. In contrast, photoaging suppressed aggregation and elevated the penetration possibility of photoaged PENPs (APENPs). l-Histidine adsorbed on PENPs via electrostatic attraction and hydrophobic interactions enhanced their dispersion and penetration possibility, whereas l-histidine promoted the aggregation of APENPs through cooperative LH-mediated electrostatic bridging among APENPs, thus reducing their penetration possibility. Moreover, model predictions indicated that higher penetration possibility in females, overweight individuals, trunk skin regions, and populations in China and Europe was attributed to higher dispersion due to lower particle concentration, stronger photoaging, and higher lactic acid in sweat. These findings contribute to understanding realistic exposure of PENPs and their molecular mechanisms of aggregation in sweat, thus providing useful insights into human health risks from dermal exposures.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7168271044",
+      "doi": "10.1021/acs.est.6c05122",
+      "title": "Abiotic Pathways Bridge the Molecular Transformation from Terrestrial to Lacustrine Dissolved Organic Matter in Shallow Lakes",
+      "publication_date": "2026-07-14",
+      "abstract": "Terrestrial dissolved organic matter (DOM) is a dominant allochthonous input to shallow lakes but exhibits low bioavailability due to prior microbial degradation and complex aromatic structures. In contrast, lacustrine DOM is more saturated and structurally homogeneous, implying in-lake transformation. Herein, we investigated the abiotic transformation of terrestrial and lacustrine DOM using Fourier transform ion cyclotron resonance mass spectrometry (FT-ICR MS), linkage reaction classification, and XGBoost-SHAP machine learning. Under coupled simulated sunlight and MnO2 exposure, terrestrial DOM is more prone to dearomatization and partial oxidation, with limited carbon backbone cleavage due to stable condensed aromatic frameworks. Conversely, while partial oxidation remains a primary pathway, aliphatic-rich lacustrine DOM readily undergoes carbon backbone fragmentation. Notably, MnO2 acts as an electron acceptor and reactive oxygen species regulator, mitigating direct photosensitized carbon backbone cleavage while enhancing oxidation and structural complexity. Machine learning confirms that, despite distinct origins, both DOM types exhibit consistent shifts toward higher oxygenation and aliphatic character. Furthermore, this analysis provides new insights, identifying the nitrogen content and DBE/O as universal indicators of DOM reactivity. Ultimately, abiotic processes impose common molecular constraints, guiding DOM transformation along partially convergent pathways and driving structurally distinct DOM pools toward a shared chemical fate.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7169766973",
+      "doi": "10.1021/acs.est.6c05904",
+      "title": "Unraveling Microplastics in Lakes with a Mechanism-Informed, Few-Shot Data-Driven Liquid Neural Networks",
+      "publication_date": "2026-07-20",
+      "abstract": "Simulating microplastic (MP) transport in aquatic environments faces two persistent bottlenecks: error accumulation in purely physical models and the intrinsic difficulty of machine learning methods with sparse, discontinuous field observations. Here, we introduce a mechanism-informed, few-shot data-driven framework powered by Liquid time-constant networks, the first application of continuous-time neural ordinary differential equation models to pollutant transport prediction. The framework employs the MIKE21 hydrodynamic particle tracking model as a physics knowledge generator, whose high-resolution fields augment limited measurements to train a physically constrained closed-form continuous-time (CfC) neural network. With learnable time constants and nonlinear synaptic coupling, the networks assimilate sparse observations directly without interpolation, correcting spatial distortions in nearshore zones and suppressing long-term error propagation. Demonstrated on Poyang Lake using only sparse monitoring data, the model achieves R2 values of 0.867 and 0.895 for dry and wet seasons, respectively, markedly outperforming Random Forest and other benchmarks. SHAP analysis further identifies flow velocity, water depth, and suspended sediment concentration as dominant regional drivers. This paradigm offers both a transferable solution for lacustrine MP prediction and a new avenue for environmental simulation in data-sparse contexts.",
+      "names": [
+        "machine learning",
+        "neural network",
+        "random forest"
+      ]
+    },
+    {
+      "id": "W7202213928",
+      "doi": "10.1029/2026jd047020",
+      "title": "An Integrated Process‐Based Approach for Interpreting Precipitation Isotopes Using North‐Central Texas as a Testbed",
+      "publication_date": "2026-08-11",
+      "abstract": "The isotopic composition of precipitation reflects the combined influences of moisture sources, rainout history, and convective intensity, but the relative importance of these controls varies among regions and remains poorly understood in continental settings. North‐central Texas, characterized by increasing 1‐day extreme precipitation and strong seasonal changes in moisture provenance, provides an ideal testbed for evaluating these interacting controls on precipitation isotope variability at daily and sub‐daily scales. Here, we test the hypothesis that precipitation isotope variability is governed primarily by the combined effects of moisture source origin and local convective intensity rather than rainfall type alone. To evaluate this, precipitation isotope data (N = 459; 2022, 2023, and 2024) collected in Arlington, Texas (Dallas‐Fort Worth metroplex, USA) were integrated with surface meteorological observations, vertical soundings, satellite and radar products, and air mass back trajectories using linear and nonlinear machine‐learning regression models. Results show that seasonal isotope variability is strongly controlled by relative humidity conditions at the moisture source, whereas daily and sub‐daily isotope depletion is primarily associated with cloud‐top brightness temperature, reflecting enhanced deep convection. These findings demonstrate that precipitation isotope variability in north‐central Texas is controlled by regional and local atmospheric processes, challenging interpretations based solely on rainfall type. This study introduces an integrated process‐based approach for interpreting precipitation isotopes and provides new insights into the links among atmospheric transport, local convective activity, and isotopic fractionation in continental midlatitude environments.",
+      "names": []
+    },
+    {
+      "id": "W7208765345",
+      "doi": "10.1021/acs.est.6c04755",
+      "title": "Climate Factors, Air Pollutants, and Extreme Events Shape Influenza Risk in China: A Hospital-Based Case-Crossover and Machine-Learning Study",
+      "publication_date": "2026-09-03",
+      "abstract": "Although the link between seasonal influenza and environment has been established, the heterogeneous impacts of climate extreme events with their interactions remain poorly understood. Based on 630,120 influenza-positive cases from hospitals in 335 Chinese cities (2005-2019), this case-crossover study adopted distributed lag nonlinear models to quantify exposure-lag-response relationships between environmental exposures and influenza, applied machine learning to rank dominant variables, and performed a Long Short-Term Memory (LSTM) model using Beijing as proof of concept to test the forecasting utility of extreme events. Meteorological variables, air pollution, and extreme events are significantly associated with influenza risk. Machine learning models indicate that atmospheric temperature, humidity, and particulate matter may be the primary contributors. Co-exposure to extreme events showed a higher joint risk than single exposure, with a significant submultiplicative interaction on the multiplicative scale and no evidence of additive interaction. Based on the Beijing-specific LSTM proof-of-concept framework, integrating extreme events significantly enhanced daily influenza forecasting performance. Climate factors, air pollution, and extreme events potentially shape influenza risk, with heterogeneous effects across subtypes, demographics, and geography. These findings underscore the potential benefits of integrating extreme climate events into influenza forecasting and precise public health responses in the era of climate change.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7214115425",
+      "doi": "10.1021/acs.est.6c05985",
+      "title": "Cross-Radical Knowledge Sharing via Graph Neural Networks for Unified Prediction of Aqueous Organic Contaminant Second-Order Radical Reaction Rate Constants",
+      "publication_date": "2026-09-23",
+      "abstract": "Selecting among hydroxyl (HO•), sulfate (SO4•-), and carbonate (CO3•-) radical advanced oxidation processes requires reliable intrinsic second-order rate constants, yet the corresponding curated data sets contain 1250, 493, and 248 records, respectively. Reframing this imbalance as a cross-radical few-shot learning problem, we introduce maco, a radical-conditioned graph neural network that uses shared molecular representation learning, oxidant/pH cross-attention, residual adapters, and a two-stage curriculum to transfer structural knowledge from the data-rich HO• task to the lower-data SO4•- and CO3•- tasks. On similarity-stratified held-out tests, maco achieved R2 = 0.855 (95% CI 0.711-0.906) for SO4•- and 0.815 (0.269-0.944) for CO3•-; on the more stringent scaffold-disjoint Murcko tests, the corresponding values were 0.652 (0.447-0.779) and 0.715 (0.500-0.825). Temperature-conditioned sensitivity analyses showed no statistically discernible generalization gain under the highly asymmetric temperature coverage. Functional-group attention analysis identified radical- and pH-dependent reactive-site patterns, while applicability-domain assessment and ensemble uncertainty quantified prediction reliability for target-radical scaffold-novel contaminants. maco provides a reproducible screening input for prioritising radical-contaminant measurements and process-specific evaluation. A browser-accessible WebUI further provides single-compound predictions, uncertainty estimates, and applicability-domain flags without local installation.",
+      "names": [
+        "neural network",
+        "graph neural network"
+      ]
+    }
+  ]
+}

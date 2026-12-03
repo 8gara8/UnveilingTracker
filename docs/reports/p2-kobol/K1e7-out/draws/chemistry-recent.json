@@ -1,0 +1,353 @@
+{
+  "name": "chemistry-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261213,
+    "fields": [
+      "chemistry"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:15|16|25,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261213&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4415868664",
+      "doi": "10.1021/jacs.5c15577",
+      "title": "Data-Driven Discovery of Metal–Organic Frameworks for Sieving Separation of Quinary C5 Olefin Mixtures",
+      "publication_date": "2025-11-04",
+      "abstract": "C5 olefins are widely used as chemical feedstocks for producing high-performance polymers and pharmaceuticals, and their separation requires complex and energy-intensive processes. Herein, we report the adsorptive separation of a quinary C5 mixture through the data-driven discovery of sieving sorbents. By systematically analyzing 1067 literature sources using large language models, a data set of 345 metal-organic frameworks (MOFs) and their corresponding sieving performance was established. This data set enabled the determination of effective pore sizes for MOFs, which subsequently guided the discovery of ZIF-8 as an exceptional sorbent capable of producing 99.99% pure isoprene from the C5 mixture. In a pilot-scale breakthrough experiment, 350 mL of high-purity isoprene was obtained by using 1.8 kg of shaped MOF. Extending this approach, three additional MOFs (Co-FA, Co(pz-NH2)Ni, and Co-gallate) were discovered for the separation of remaining four C5 components. Finally, integrating these four MOFs in a sequential separation process achieved complete isolation of all five C5 compounds (isoprene, 1-pentene, cis-2-pentene, trans-2-pentene, and n-pentane) with high purity and demonstrated remarkable cycling stability over consecutive operations.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W4416724586",
+      "doi": "10.1021/jacs.5c18916",
+      "title": "Efficient Product Regulation of CO 2 Hydrogenation over an Intelligent Dual-Zeolite System",
+      "publication_date": "2025-11-26",
+      "abstract": "Precisely regulating the product distribution to directly synthesize the target products with the desired compositions is of great significance for heterogeneous catalysis. However, due to the product orientation, it is difficult to achieve this purpose through a single catalytic component. Herein, we report a dual-zeolite-regulation strategy that simultaneously employs two high-selective zeolites with different product tendencies for CO2 hydrogenation. By changing the configuration composition of the two zeolites, the desired components in the target products can be freely switched. Taking liquefied petroleum gas as an example, a wide-range adjustment of propane/butane ratios is successfully achieved between 0.53 and 4.31 under high overall selectivity. The dual-zeolite regulation strategy can simplify the separation steps and shorten the production time, thus significantly reducing the total cost. Furthermore, machine-learning models are constructed with a low mean-square error (MSE) based on the reaction results, enabling the users to better predict and customize the required product composition.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4417401115",
+      "doi": "10.1021/jacs.5c13960",
+      "title": "Highly Accurate and Fast Prediction of MOF Free Energy via Machine Learning",
+      "publication_date": "2025-12-16",
+      "abstract": "A major bottleneck in translating computational screening of metal-organic frameworks (MOFs) to laboratory synthesis is the uncertain synthetic accessibility of computer-generated MOF designs. While MOF free energy calculations are emerging as a way to anticipate synthetic accessibility, the computational cost of traditional molecular simulation methods remains incompatible with the immense MOF design space, which spans trillions of structures. Here, we propose and demonstrate the efficient prediction of this important quantity using machine learning. Our approach is based on three ingredients: (1) a newly curated data set of nearly 1 million MOFs (MOFMinE) and their properties, including simulated strain energies, as well as simulated free energies for a subset of these structures; (2) a novel sequence representation of MOFs, called MOFSeq, that incorporates both local and global MOF features; and (3) a large language model (LLM-Prop) pretrained on strain energy prediction and then fine-tuned on free energy prediction using MOFSeq. Our trained model achieves a mean absolute error (MAE) of 0.789 kJ/molMOFatom on free energy prediction. Remarkably, this same model, without retraining, demonstrated exceptional versatility by predicting whether MOFs were above or below an empirical free energy-based synthesizability threshold with a 97% F1 score. Furthermore, it correctly selected the lowest free energy MOF polymorph with an average accuracy of 78.1%, with this accuracy increasing to 100% for free energy differences greater than 4.05 kJ/molMOFatom and remaining above 60% even when having to sort out free energy differences as low as 0.16 kJ/molMOFatom.",
+      "names": [
+        "machine learning",
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W4417526298",
+      "doi": "10.1021/jacs.5c16333",
+      "title": "Deep Learning Guided Exploration of Transition Metal Oxide Catalysts in Acetylene Selective Hydrogenation",
+      "publication_date": "2025-12-20",
+      "abstract": "The development of empirical materials, hindered by the complex interplay between material properties and reaction mechanisms, typically necessitates an extensive trial-and-error process to identify optimal catalysts. In our study, we integrate density functional theory (DFT) predictions to generate mappings of electronic and molecular adsorption properties, which are then employed to identify novel materials using deep learning algorithms. These newly identified materials were synthesized and assessed for their catalytic performance in the selective hydrogenation of acetylene. Notably, CuTiO3 catalysts demonstrated exceptional performance, achieving acetylene conversion exceeding 99% and ethylene selectivity greater than 99% at a relatively low temperature of 75 °C. Additionally, CuO-doped TiO2 was observed to form strong acetylene adsorption sites and weaker ethylene adsorption sites (Cu-O-Ti). The p-π hybridized coupling between the oxygen p-orbitals and the π-electrons of acetylene in the Cu-O-Ti structure was found to play a critical role in facilitating the conversion of acetylene to ethylene.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W4417538477",
+      "doi": "10.1126/science.aeh1429",
+      "title": "Preferred synthesis of armchair transition metal dichalcogenide nanotubes",
+      "publication_date": "2026-07-16",
+      "abstract": "Nanotubes represent an important class of crystalline materials, but controlling their structures, particularly chiralities, remains a fundamental challenge. In this work, we report a strategy for synthesizing transition metal dichalcogenide nanotubes with preferred armchair chirality. Tin disulfide, molybdenum disulfide, and tungsten disulfide nanotubes were formed with high yield and structural purity inside boron nitride nanotube channels. Atomic-resolution imaging, electron diffraction, and circular dichroism revealed an armchair preference up to 83%. Density functional theory ruled out structural stability as the origin of this preference but confirmed that zigzag nanoribbons are energetically more stable. Machine learning potential molecular dynamics simulated that zigzag nanoribbons roll up to form armchair nanotubes, a process that was subsequently observed by in situ transmission electron microscope. This work may inspire the achievement of on-demand synthesis of various nanotubes with specific chiralities.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7125910376",
+      "doi": "10.1073/pnas.2524602123",
+      "title": "The seeds of the future are in the present: A blind exploration of metastable states",
+      "publication_date": "2026-01-28",
+      "abstract": "In this work, we present a type of molecular dynamics simulation that aims at finding, in a blind way, metastable states. Using only data coming from an initial unbiased simulation, and with the help of an appropriately defined loss function, we compute a bias that favors sampling yet unexplored configurational space regions, encouraging the system to leave the initial basin. In our work, we take advantage of what is normally thought to be a defect, namely the difficulty of neural networks to generalize. Contrary to most other enhanced sampling methods, which need previous knowledge of the reactive process, we are able to explore in a blind way metastable states, overcoming otherwise insuperable kinetic bottlenecks. We illustrate the workings of the method with a number of instructive examples.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7128087234",
+      "doi": "10.1021/jacs.5c22389",
+      "title": "Sculpting Superior Subnanometer Catalysts Directly from Inert Gold",
+      "publication_date": "2026-02-05",
+      "abstract": "Bulk gold, renowned for its catalytic inertness, can be transformed into an exceptionally active catalyst by engineering undercoordinated sites on its surface. However, directly sculpting such active sites from extended terraces remains a fundamental challenge. Here, we demonstrate a programmable strategy to dynamically generate subnanometer Au clusters directly from inert Au(111) surfaces, unlocking superior activity for CO oxidation. By integrating large-scale machine learning molecular dynamics with density functional theory, we decode the atomistic pathway of this restructuring process. Our approach employs thermal-CO pressure cycles to induce the ejection of step-edge atoms, forming mobile Au-CO complexes. Subsequent cooling kinetically traps these complexes into metastable, subnanometer clusters (3-6 atoms). A controlled reduction of CO exposure then precisely exposes the catalytically crucial undercoordinated sites while maintaining cluster stability. Crucially, these sculpted clusters exhibit a CO oxidation activity that far exceeds that of pristine step edges, terraces, or conventional single-atom sites. This work establishes reaction condition engineering as a powerful paradigm for sculpting active catalysts directly from bulk materials by bypassing traditional synthetic routes.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7133566325",
+      "doi": "10.1021/jacs.5c21416",
+      "title": "Graph-Based Machine Learning Identifies Oxygenated Block Polymer Replacements for Conventional Plastics and Elastics",
+      "publication_date": "2026-03-04",
+      "abstract": "Oxygenated block polymers, comprising esters and carbonates, are priority materials to replace petrochemical polymers in a circular plastics economy. These materials should repopulate the thermomechanical property space mapped by current plastics and elastomers. Here, a novel machine learning approach, PolyReco, predicts structures of oxygenated block polymers meeting the mechanical performance thresholds for widely used and hard-to-replace petroleum derived hydrocarbon polymers. Triblock oxygenated polymers are represented as graphs, and a link prediction algorithm enables feature extraction to identify new block polymer combinations, and associated degrees of polymerization, to meet the target properties. PolyReco is paired with a visualization tool for further material down selection based on user requirements. Three case studies highlight and experimentally validate its predictive power for identifying high-performance oxygenated block polymers, with new block polymers prepared and tested. These new block polymers exhibit tensile mechanical properties in the range of high-impact polystyrene, poly(dimethylsiloxane), and styrenic elastomers; the experimental results indicate that PolyReco may help support the identification of sustainable materials that could reduce dependence on fossil-based polymer incumbents.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7139000229",
+      "doi": "10.1021/jacs.5c21164",
+      "title": "Hard–Soft Acid–Base Principle Drives Rational Synthesis of Super-Dense Rare-Earth-Based Diatomic Sites",
+      "publication_date": "2026-03-18",
+      "abstract": "Diatomic catalysts (DACs) hold inherent superiority in atomic economy and synergistic catalysis for complex multi-intermediate reactions. However, several fundamental challenges persist, including typically low diatomic loading (‹2 wt %), ambiguous diatomic site identification, and most critically, the lack of universal design principles for rational synthesis. Herein, we present a general synthetic strategy guided by the hard-soft acid-base (HSAB) principle, successfully yielding 14 rare-earth (RE)-based DACs with record-high metal loadings (12.8-30.7 wt %, 3.2-5.4 at. %) and corresponding atomic site densities exceeding 1.12 × 1021 sites g-1. Through an advanced deep learning-powered diatomic recognition method, we unambiguously identify the heterodiatomic configurations with consistently high pairing ratios (60.5%-70.3%) across the DACs. Mechanistic studies combining experimental and theoretical analyses disclose that the strategic incorporation of soft-base phosphorus in the synthesis effectively diminishes coordination dynamics between hard-acid metals and hard-base nitrogen ligands via the HSAB principle-driven antibonding interactions, thus achieving the superdense diatomic sites. Significantly, the high-loading DACs demonstrate superior electrocatalytic nitrate reduction performance, exhibiting up to a 2.7-fold enhancement in ammonia yield rates over their low-loading counterparts. This work establishes a general coordination chemistry-based design principle for rational construction of advanced diatomic catalysts.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W7139957960",
+      "doi": "10.1073/pnas.2531605123",
+      "title": "Liquid anomalies and fragility of supercooled antimony",
+      "publication_date": "2026-03-20",
+      "abstract": "Phase-change materials (PCMs) based on group IV, V, and VI elements, such as Ge, Sb, and Te, exhibit distinctive liquid-state features, including thermodynamic anomalies and unusual dynamical properties, which are believed to play a key role in their fast and reversible crystallization behavior. Antimony (Sb), a monoatomic PCM with ultrafast switching capabilities, stands out as the only elemental member of this group for which the properties of the liquid and supercooled states have so far remained unknown. In this work, we use large-scale molecular dynamics simulations with a neural network potential trained on first-principles data to investigate the liquid, supercooled, and amorphous phases of Sb across a broad pressure-temperature range. We uncover clear signatures of anomalous behavior, including a density maximum and nonmonotonic thermodynamic response functions, which are described by a two-state model based on the structural evolution of the liquid. Moreover, extrapolation of the viscosity to the glass transition, based on configurational and excess entropies, indicates that Sb is a highly fragile material. Our results present a compelling case for the connection between the liquid-state properties of PCMs and their unique ability to combine high amorphous-phase stability with ultrafast crystallization.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7140805735",
+      "doi": "10.1021/jacs.6c01526",
+      "title": "Molecularly Engineered SERS Platform with Microturbulence-Enhanced Electrohydrodynamics for Multiplexed Profiling of Lung Cancer ctDNA",
+      "publication_date": "2026-03-26",
+      "abstract": "Precise profiling of multiple circulating tumor DNA (ctDNA) is hindered by the challenge of resolving single-nucleotide variants (SNVs) and their trace abundance. Herein, we present an integrated SERS platform that combines rationally molecularly engineered nanotags with a novel microturbulent electrofluidic interface for multiplexed SNV-level profiling of lung cancer ctDNAs. In particular, the SERS nanotags incorporate (1) a de novo isomeric Raman reporter library that systematically tailors vibrational signatures through molecular symmetry and electronic effects, (2) hollow hyperbranched Cu2O/CuO@Ag heterostructures engineered to suppress carrier recombination for maximized electromagnetic-chemical signal enhancement, and (3) rationally designed dCas9-sgRNA units that confer single-nucleotide discrimination. To overcome diffusion-limited mass transport and further boost the signal, we fabricated nanopebble-structured asymmetric microelectrodes on aluminum foil. Unlike a conventional smooth interface, this unique topography induces powerful microturbulence-enhanced electrohydrodynamics (mt-EHD) that disrupts the interfacial depletion layer to accelerate target delivery while simultaneously offering high-density \"hot spots\" within interpebble gaps for secondary Raman signal amplification. This integrated system achieved the simultaneous quantification of six ctDNA mutations in 131 clinical samples. By leveraging machine learning algorithms, the platform enables accurate diagnosis, prognostic stratification, and dynamic treatment monitoring, establishing an integrated chemical-electrofluidic strategy for precision liquid biopsy.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7152473059",
+      "doi": "10.1021/jacs.5c21040",
+      "title": "Seed-Mediated Colloidal Synthesis of Multimetallic and High-Entropy Alloy Nanocrystal Libraries with Enhanced Catalytic Performance",
+      "publication_date": "2026-04-09",
+      "abstract": "Engineering colloidally stable multimetallic nanocrystals offers many benefits in a wide range of applications and allows manipulation of physical, chemical, and electronic properties of materials at the nanoscale. Synthesis routes are challenged by the chemical complexity required to temporally and spatially coordinate the reduction and alloying of multiple metal species, which has hampered the development of tunable libraries of colloidal materials to date. In this work, we demonstrate a seed-mediated synthesis method to incorporate five or more metal elements into uniform, colloidally stable nanocrystals. By integrating machine learning-accelerated simulations, the synthesis of shortlisted high-entropy alloy nanocrystals was demonstrated. Multiple seed materials can be used, leading to a library of multimetallic nanocrystals with tunable electronic, physical, and alloy structures. The advantage of this synthetic protocol is highlighted in the preparation of catalytic materials that showed 2 orders of magnitude higher reaction rates than monometallic catalysts and outstanding thermal stability, thus highlighting the promise of this approach for high-performance materials in many areas.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7155375804",
+      "doi": "10.1021/jacs.6c13431",
+      "title": "Domain-Wall-Mediated Ultralow-Barrier Sliding and Pinning in Ferroelectric Moiré Superlattices Revealed by Machine Learning",
+      "publication_date": "2026-09-30",
+      "abstract": "Sliding ferroelectrics built from stacked nonpolar monolayers enable out-of-plane polarization and unconventional switching via interlayer sliding, yet the microscopic sliding dynamics remain unclear. Using machine-learning molecular dynamics, we reveal spontaneous, thermally driven interlayer sliding in ferroelectric MoS2 moiré superlattices, with relative velocities on the order of 1 m/s at 300 K. Instead of rigid translation of the entire bilayer, the motion appears as a global drift of the moiré pattern. Such thermally driven sliding is inconsistent with a meV/atom-scale rigid-sliding barrier. In contrast, when constrained relaxation is allowed, the sliding proceeds along an almost barrierless pathway that directly reproduces the global drift of the moiré pattern. Furthermore, sulfur vacancies trigger a sliding-to-pinning transition, with ∼0.1% S vacancies already sufficient to convert the long-range sliding into localized oscillations. This pinning originates from the stacking-dependent vacancy energy, whose minimum at the nodes of domain-wall networks defines pinning centers, as further supported by the dynamical sliding-to-pinning process. Energetic analysis attributes the thermally driven sliding-to-pinning transition to competition between defect-induced pinning and moiré deformation. These results reveal that the sliding process in strongly reconstructed moiré superlattices is governed by a domain-wall-mediated collective reconstruction pathway with an ultralow barrier, rather than rigid layer translation, deepening the understanding of microscopic dynamics in moiré superlattices and sliding ferroelectrics.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7158902695",
+      "doi": "10.1021/jacs.6c03132",
+      "title": "SPACESHIP: Autonomous Mapping of Hardware-Dependent Synthesizable Space in Solution-Phase Gold Nanomaterials",
+      "publication_date": "2026-04-29",
+      "abstract": "Autonomous laboratories hold great promise for accelerating materials discovery but often inherit hidden limits because experimental boundaries have been predefined by human intuition or literature precedents. Such a priori constraints risk excluding feasible regions, particularly since synthesizable conditions can shift with hardware or environmental factors. We present SPACESHIP, an AI framework integrated with automated experimental hardware for adaptive exploration of chemical spaces free from literature- or expert-derived feasibility constraints. Through an AI-based prediction, robotic synthesis, real-time characterization, and model update, SPACESHIP combines probabilistic models with an Autopilot acquisition strategy that dynamically switches between models to refine synthesizable regions using both successful and failed experiments. Applied to gold nanoparticle (NP) and nanorod (NR) synthesis, this AI-robotics system achieved 90% accuracy in only 23 experiments, compared with 512 required for the ground truth. It uncovered distinct growth regimes across optical property classes and expanded synthesizable regions by factors of 8 (NPs) and 4 (NRs) beyond literature maps, adapting to hardware-specific conditions rather than relying on fixed, external constraints. By merging machine learning with autonomous experimentation, SPACESHIP addresses the long-standing reproducibility gap in science by diagnosing and adapting to system-specific synthesizable boundaries that shift across laboratories and environments, rather than assuming one universal map.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7163141596",
+      "doi": "10.1073/pnas.2532550123",
+      "title": "Layerwise stratification and band reordering in twisted multilayer MoTe 2",
+      "publication_date": "2026-06-02",
+      "abstract": "We introduce a physics-informed training-data generation strategy that efficiently captures the complete interlayer interactions in multilayer moiré systems, enabling a machine-learning force field transferable across layer numbers and stacking configurations, beyond twist angles. Applying this to multilayer twisted MoTe2 (tMoTe2), we identify a structural and electronic stratification: The two moiré interface (MI) layers retain substantial lattice reconstruction even in thick multilayers, while outer bulk-like layers show rapidly attenuated distortions. Surprisingly, this stratification becomes strongest not in the ultrasmall twist angle regime (≲1°), where in-plane domain formation is well known, but rather at intermediate angles (2 to 5°). Simultaneously, interlayer hybridization across the MI-bulk boundary is strongly suppressed, leading to electronic isolation. In twisted double bilayer MoTe2, this stratification gives rise to coexisting honeycomb and triangular lattice motifs in the frontier valence bands. We further demonstrate that twist angle and weak gating can create energy shift of bands belonging to the two motifs, producing Chern band reordering and nonlinear electric polarization with modest hole doping. Our approach allows efficient simulation of multilayer moiré systems and reveals structural-electronic separation phenomena absent in bilayer systems.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7163535470",
+      "doi": "10.1021/jacs.6c04549",
+      "title": "Data-Driven, Mechanistically Guided Prediction of Yield and Chemoselectivity in SuFEx Reactions",
+      "publication_date": "2026-06-04",
+      "abstract": "Sulfur(VI) fluoride exchange (SuFEx) has emerged as a powerful click reaction for constructing diverse S(VI)-based linkages across chemical biology, materials science, and drug discovery. However, the diversity of SuFEx hubs and native nucleophiles generates a high-dimensional reaction landscape in which yields and chemoselectivities are not always straightforward to anticipate, limiting its predictability in synthetic planning. Here, we demonstrate that both SuFEx yield and chemoselectivity can be rendered predictable by integrating machine learning with curated reaction data and mechanistic insight. Using large-language-model-enabled agents, we constructed a comprehensive literature-derived data set encompassing successful, low-yielding, and failed SuFEx reactions. Models trained on this data set provide quantitative estimates of reaction yields and enable qualitative forecasting of chemoselectivities across diverse SuFEx hubs, nucleophiles, and additives. DFT calculations reveal how SuFEx-hub electrophilicity, nucleophile acidity, and additive basicity cooperatively govern chemoselectivity, leading to a mechanistically transparent framework for chemoselectivity control. Deployment as a publicly accessible platform, SuFExPredictor, enables model-guided reaction optimization, recovery of unproductive transformations, and late-stage functionalization of drug-relevant molecules.",
+      "names": [
+        "machine learning",
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7165375863",
+      "doi": "10.1021/jacs.6c05203",
+      "title": "Construction of an Interpretable Regression Model for Yield Prediction and Mechanistic Insight Enabled by Automated Reaction Path Exploration",
+      "publication_date": "2026-06-19",
+      "abstract": "In the past decade, machine learning has emerged as a powerful tool to predict reaction outcomes. However, mechanistic interpretability of the constructed machine learning models remains limited due to the use of domain-specific and often arbitrary descriptors. Herein we demonstrate that an energy descriptor comprising the energies of the possible intermediates in the reaction system serves as a physically motivated representation for constructing interpretable regression models that provide mechanistic insight. The energy descriptor was calculated using the single-component artificial force induced reaction (SC-AFIR) method, which autonomously and comprehensively searches for intermediates of a target reaction, and subsequently used to train regression models for reaction yield prediction. Linear models with regularization showed good predictions for the hold-out samples (RMSE ‹ 7% yield) and the coefficients of the models provided information on how the energies of the intermediates relate to the reaction outcome. This work highlights the utility of energy descriptors in constructing mechanistically interpretable regression models for predictive tasks in chemistry.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7168295361",
+      "doi": "10.1021/jacs.6c06886",
+      "title": "Machine Learning-Assisted Development of High-Performance Ethanol Synthesis Catalysts via CO2 Hydrogenation",
+      "publication_date": "2026-07-14",
+      "abstract": "The discovery and development of high-performance catalysts, which is crucial across all catalysis areas, requires advanced technologies and innovative approaches. Recently, machine learning (ML) has shown promise in accelerating this process, but its capability and examples of discovery of truly novel catalysts have remained limited. In this study, we describe an ML approach that goes beyond the traditional element pool, incorporating elements that have not been previously studied, to develop highly efficient catalysts for ethanol synthesis via CO2 hydrogenation. Starting with an initial data set of 58 catalysts (274 data points obtained at reaction temperatures ranging from 240-400 °C), we conducted 24 iterations of a closed-loop discovery system (ML predictions + experimental validation), testing a total of 555 catalysts (2477 data points), and building a large experimental data set. More than 50 catalysts with superior activity were discovered through this data-driven approach. The multielemental Pd(0.8)-Au(0.3)/K(2.5)-Sr(1)-Fe(20)-Zn(4)-Cd(2)-Yb(1)-Re(1)/CeO2(25%)-ZrO2 catalyst, where the numbers in parentheses represent weight percent (wt %), was identified as the most effective catalyst for ethanol synthesis (ethanol space-time yield: 8.2 mmol gcat-1 h-1 with a CO2 conversion of 57.6% and an ethanol selectivity of 23.2% under reaction conditions of 360 °C, 4 MPa, 12 L gcat-1 h-1, H2/CO2 = 3/1). Comprehensive characterizations, including in situ/operando techniques such as X-ray absorption spectroscopy (XAS), ambient-pressure X-ray photoelectron spectroscopy (AP-XPS), and diffuse reflectance infrared Fourier transform spectroscopy (DRIFTS), enable us to highlight the critical roles of each constituting element in improving ethanol synthesis efficiency.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7168909407",
+      "doi": "10.1021/jacs.6c08871",
+      "title": "Role of Coordination Environment in Synergistic Catalysis: A Molecular Orbital Perspective on M1M2N6 Catalysts",
+      "publication_date": "2026-07-16",
+      "abstract": "Visualizing the coordination environment-dependent synergistic mechanisms that govern the structural stability and adsorption behavior of dual-atom catalysts (DACs) is pivotal for precise catalyst design. However, insights into these mechanisms at the molecular orbital level remain elusive. Herein, we present large-scale density functional theory calculations to elucidate how synergistic effects arise from the combination of d atomic orbitals into molecular orbitals between M1 and M2 sites, with notable variations observed from M1-N3-M2-N3-C to M1-N4-M2-N4-C. We identify an average weakening of M1/M2-N bond strength in M1-N3-M2-N3-C relative to M1-N4-M2-N4-C, which is attributed to a shift from direct dx2-y2 orbital overlap to nitrogen-mediated interactions involving the hybridization of bridge nitrogen 2p orbitals. Using hydrogen as a model adsorbate, we demonstrate that hydrogen adsorption on M1-N3-M2-N3-C shifts from wild modulation via a bridge configuration to mild modulation through an end-on configuration, signifying a selective orbital coupling from dx2-y2 to dz2 orbitals. In contrast, hydrogen adsorption on M1-N4-M2-N4-C exhibits only mild modulation via an end-on configuration. This behavior is ascribed to the symmetry constraints of antibonding (d-d/d*)-p* molecular orbitals near the Fermi level, mediated by nitrogen-mediated dz2-dz2* molecular orbitals. Furthermore, machine learning analyses corroborate these coordination environment-dependent synergistic mechanisms. Our findings provide a comprehensive molecular orbital-level understanding of how the interplay between coordination environments and electronic structures influences the properties of M1M2N6 catalysts, thereby establishing a theoretical framework for enhanced DACs design.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7169891561",
+      "doi": "10.1021/jacs.6c04301",
+      "title": "Coupling High-Throughput Density Functional Theory, Automated Experimentation, and Adaptive Experimental Design To Achieve Selective Rare-Earth Element Separations",
+      "publication_date": "2026-07-21",
+      "abstract": "Developing new separation technologies for rare-earth elements is essential for sustaining the critical materials supply chain. Toward this end, we developed a pH-controlled solvent extraction strategy employing an aqueous-phase holdback agent to enable selective lanthanide separations, using an integrated computational, machine learning, and automated experimental high-throughput workflow. Database screening, density functional theory (DFT) calculations, and initial experimental evaluation identified oxaloacetic acid as a promising holdback agent that enhanced selective extraction of four lanthanides (Nd, Eu, Dy, Ho) when paired with the di(2-ethylhexyl)phosphoric acid (HDEHP or D2EHPA) extractant. Within this framework, the dependence of lanthanide solvent extraction was determined across a multidimensional chemical matrix (pH, extractant concentration, holdback agent concentration, and salt concentration) using automated, high-throughput experiments coupled with multi-objective Bayesian Optimization. Through efficient exploration of a large experimental space, we discovered Eu, Dy, and Ho could be selectively extracted over Nd in acidic media at pH ∼2.0, while a modest decrease in pH to ∼0.5 shifted the selectivity to enable Eu separation from Dy and Ho. The use of multi-objective Bayesian Optimization quickly yielded a 4-fold increase in separation factors compared to our HDEHP-only system, eliminating the need for a complete grid-based, exhaustive sampling approach. Overall, this work establishes a hierarchical and data-driven framework to identify selective separation conditions and provides a foundation for accelerating separations discovery and design.",
+      "names": [
+        "machine learning",
+        "Bayesian optimization"
+      ]
+    },
+    {
+      "id": "W7170505220",
+      "doi": "10.1073/pnas.2610049123",
+      "title": "A unified machine-learning framework for ab initio multiscale modeling of liquids",
+      "publication_date": "2026-07-24",
+      "abstract": "Understanding and predicting the behavior of liquid matter across length scales-using only the microscopic interactions encoded in the Schrödinger equation-remains a central challenge in the physical sciences. Achieving this goal requires not only an accurate and efficient description of intermolecular forces but also a consistent framework that bridges the micro-, meso-, and macroscales. Here, by combining machine-learned interatomic potentials (MLIPs) with neural classical density functional theory (cDFT), we present such a framework. MLIPs trained on quantum-mechanical energies and forces are used to generate inhomogeneous density profiles, which then serve as the training data for neural cDFT. The resulting ab initio neural cDFT is more computationally efficient than molecular simulations and provides a conceptually transparent route to the thermodynamics of both homogeneous and planar inhomogeneous systems. We demonstrate the approach for both water and carbon dioxide using several exchange-correlation functionals. Beyond accurately reproducing-at the level of the underlying approximate electronic structure-bulk equations of state and liquid-vapor phase diagrams, ab initio neural cDFT predicts, from first principles, how confinement modifies liquid-vapor coexistence in water. It also captures complex behavior in supercritical carbon dioxide such as the Fisher-Widom and Widom lines. While current applications are limited to bulk fluids and planar geometries, this approach establishes a general first-principles route to multiscale modeling of fluids by unifying two independently developed machine-learning paradigms. This work represents an important step toward generalizing cDFT beyond simple empirical potentials to chemically complex systems.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7172421339",
+      "doi": "10.1021/jacs.6c11189",
+      "title": "Solvation-Mediated Ammonia Synthesis in a Nanoheterogeneous Liquid Alloy",
+      "publication_date": "2026-08-01",
+      "abstract": "Liquid catalysts challenge the conventional notion of active site, because reactivity can arise from transient solvation environments formed within dynamically structured liquids. Here, we investigate this effect for ammonia synthesis in a liquid Li-Na alloy using machine learning-accelerated molecular dynamics and enhanced sampling simulations. We show that Li0.64Na0.36, close to its consolute point, forms nanoscale Li-rich and Na-rich domains separated by fluctuating interfaces. These transient environments play distinct and cooperative roles along the reaction pathway. Molecular nitrogen is preferentially activated in Li-rich coordination environments, where strong electron donation weakens the N-N bond and promotes dissociation. In contrast, progressive hydrogenation of nitrogen intermediates is accompanied by increasing stabilization in Na-rich regions. Ammonia formation, therefore, proceeds through a solvation-mediated mechanism in which chemical transformations are coupled to the redistribution of reactive species across dynamically evolving liquid domains. These findings suggest that liquid alloy catalysts can be designed by controlling nanoscale heterogeneity, allowing dynamic solvation environments to orchestrate the sequence of catalytic steps.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7207621139",
+      "doi": "10.1021/jacs.6c08089",
+      "title": "Decoupling Local Chemistry and Electrostatics for Scalable and Accurate Prediction of Core-Level Binding Energies",
+      "publication_date": "2026-09-02",
+      "abstract": "Accurate interpretation of X-ray photoelectron spectroscopy (XPS) in complex environments remains a longstanding challenge, as core-level binding energies (BEs) reflect a convolution of local chemical bonding and long-range electrostatic effects. In heterogeneous systems such as electrochemical interfaces and solvated phases, this interplay obscures chemical assignment and limits the quantitative power of XPS. Here, using representative surface, molecular, and solvated systems, we demonstrate that core-level BEs are intrinsically multiscale observables and cannot, in general, be described as purely local quantities. Building on this insight, we introduce a physics-informed, multistage machine learning framework that explicitly decouples electrostatic and local contributions. By treating the electrostatic potential via learned atomic charges and modeling the residual term with local descriptors, the approach restores both accuracy and transferability across diverse chemical environments. The framework further enables scalable prediction of final-state BEs, bypassing the prohibitive cost of ΔSCF calculations. Application to depth-resolved XPS simulations of liquid water demonstrates agreement with experiment and reveals the microscopic origin of spectral shifts. This work establishes a computational framework for disentangling chemical and electrostatic effects in XPS and provides a scalable route for interpreting spectroscopy in heterogeneous systems.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7211962285",
+      "doi": "10.1021/jacs.6c06920",
+      "title": "Flow-Guided Chemical Language Modeling for Linker Design in Reticular Chemistry",
+      "publication_date": "2026-09-08",
+      "abstract": "Reticular chemistry has enabled the synthesis of tens of thousands of metal-organic frameworks (MOFs), yet the discovery of new materials still relies largely on intuition-driven linker design and iterative experimentation. As a result, researchers explore only a small fraction of the vast chemical space accessible to reticular materials, limiting the systematic discovery of frameworks with targeted properties. Here, we introduce NexerraR1, a building-block chemical language model that enables inverse design in reticular chemistry through targeted generation of organic linkers. Rather than generating complete frameworks directly, Nexerra operates at the level of molecular building blocks, preserving the modular logic that underpins reticular synthesis. The model supports both unconstrained generation of low-connectivity linkers and scaffold-constrained design of symmetric multidentate motifs compatible with predefined nodes and topologies. We further combine linker generation with flow-guided distributional targeting to steer the generative process toward application-relevant objectives while maintaining chemical validity and assembly feasibility. The generated linkers are subsequently assembled into three-dimensional frameworks and structurally optimized to produce candidate materials compatible with experimental synthesis. Using NexerraR1, we validate this strategy by rediscovering known MOFs and by proposing the experimental synthesis of a previously unreported framework, CU-525, generated in silico. Together, these results establish a controllable building-block-level design framework for reticular chemistry in which chemical language modeling enables the direct translation from computational design to synthesizable frameworks.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W7212129816",
+      "doi": "10.1021/jacs.6c12198",
+      "title": "Neural-Network-Based Molecular Dynamics Unravel Generic Multitransition States in CVD Growth of Planar Honeycomb 2D Lattices",
+      "publication_date": "2026-09-10",
+      "abstract": "The chemical vapor deposition (CVD) of two-dimensional (2D) materials proceeds through a complex cascade of nonequilibrium, high-temperature surface reactions. Atomistically resolving such dynamically evolving vapor-solid interfaces remains a major challenge in both in situ experimental detection and theoretical simulations of time-dependent aggregation coupled with covalent-bond formation at the atomic scale. Here, we develop a chemistry-aware active-learning distillation (Chem-ALD) framework to construct computationally efficient, high-fidelity machine-learning force fields (MLFFs) with near quantum-chemical accuracy. By deploying the CVD-MLFF across distinct prototypical CVD systems-graphene and h-BN-on different substrates, we reveal a universal, nonclassical nucleation pathway governed by a generic multitransition states (MTSs) mechanism. Fundamentally bypassing the single-step barrier assumed by classical nucleation theory, this MTS pathway proceeds through the continuous evolution of highly fluctuating intermediates: the assembly of vapor precursors into nanochains, their progressive coalescence into branched networks, and a rate-determining transformation into critical \"nano-sea-star-like\" structures. In the subsequent postnucleation stage, a hexagonal nanoplatelet crystallite emerges within a fractal-like intermediate. This continuous evolution relies on the \"nano-sea-star-like\" topology acting as a universal kinetic funnel that connects surrounding transient states. By mapping these complex reactive landscapes at an atomistic resolution, our framework yields a unified physical picture linking localized transition-state kinetics to the macroscopic, wafer-scale synthesis of 2D single crystals.",
+      "names": [
+        "machine learning",
+        "neural network",
+        "active learning"
+      ]
+    },
+    {
+      "id": "W7212403218",
+      "doi": "10.1021/jacs.6c10605",
+      "title": "Mechanistic Diversity of Mg(I)-Mediated 2–6-CO Coupling Revealed through Computational Reaction Path Exploration",
+      "publication_date": "2026-09-12",
+      "abstract": "Reductive coupling of CO in homogeneous systems has long been used to model the Fischer-Tropsch reaction. Mg(I) complexes have enabled multiple CO coupling reactions; however, their mechanisms are challenging to characterize due to strong ionic interactions and multiple competing pathways. Here, we performed automated reaction path network exploration for 2-, 3-, 4-, and 6-CO coupling reactions mediated by Mg(I) complexes using the single-component artificial force induced reaction (SC-AFIR) and the Δ-learning neural network potential methodologies to provide deeper understanding. These unbiased explorations reveal pathways for all experimentally observed products while uncovering a rich mechanistic landscape. While CO coupling steps for 2- and 3-CO coupling reactions are similar to earlier reports, the network uncovers new pathways for C-H activation in the 2-CO coupling reaction. SC-AFIR exploration of the 4-CO coupling reaction highlights competing reaction pathways, leading to both kinetically and thermodynamically controlled products. A key resting state for Mg complexes provides a rationale for related CO coupling in Al complexes with similar ligand environments. Intrinsic bond orbital (IBO) analysis shows that strong ionic Mg-O interactions facilitate the rare event of C-O cleavage in the 4-CO coupling reaction. The 6-CO coupling proceeds stepwise, contrasting earlier reports, with the Mo-center acting as an organizing nucleus that facilitates sequential CO coupling. The network also identifies several accessible channels for previously unidentified products. Overall, this study reveals pronounced mechanistic diversity in Mg(I)-mediated CO coupling and demonstrates how reaction path network exploration can resolve complex, multichannel reactivity in low-valent main-group systems.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7212561020",
+      "doi": "10.1021/jacs.6c10981",
+      "title": "Machine Learning-Guided Scope Selection to Balance Performance and Substrate Similarity",
+      "publication_date": "2026-09-14",
+      "abstract": "The determination of a reaction substrate scope enables downstream users to assess whether a specific transformation is suitable for an intended application. The information content of this scope, characterized by its performance and structural diversity, is crucial to ensuring the quality of such decisions. Despite their importance, scopes have historically been evaluated subjectively, leading to well-documented selection biases that compromise the scope quality. Herein, we report a scope score to analyze scopes quantitatively within a specific chemical search space, enabling the benchmarking of common selection methods. Additionally, we developed a broadly applicable and user-friendly machine learning algorithm, ScopeBO, for selecting scopes that effectively balance substrate performance and diversity. The scope score is used to optimize the hyperparameters of ScopeBO and validate its performance across several reaction data sets. Using statistical tests, we found that ScopeBO outperforms all other selection methods considered. Consequently, ScopeBO provides an objective and standardized approach to scope selection that maximizes the information content of the evaluated substrates, addressing a long-standing challenge in reaction development.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7213152755",
+      "doi": "10.1021/jacs.6c13252",
+      "title": "Knowledge-Guided Autonomous Discovery of Microenvironment-Tuned Metal–Organic Framework Photocatalysts",
+      "publication_date": "2026-09-14",
+      "abstract": "Designing second-sphere microenvironments that promote proton-coupled electron transfer is central to catalysis yet difficult to achieve in porous solids, such as metal-organic frameworks (MOFs). Here, we report an end-to-end workflow that couples literature-guided large-language-model (LLM) reasoning with real-time experimental feedback to propose, test, and refine microenvironment designs in MOF photocatalysts. The system mined and fused three domains (namely, photocatalytic H2 production, hydrogenases and enzyme-mimetic catalysis) and deduced the hypothesis that placing basic, hydrogen-bonding groups near catalytic centers would facilitate water activation and proton transfer. The hypothesis was instantiated by postsynthetic modification of UiO-67, generating 31 Pt@UiO-67-X variants and evaluating them across six closed-loop iterations on an automated platform. The search converged on Pt@UiO-67-30 (8-quinolinecarboxylic acid), which delivered 2.33 mmol g-1 h-1, a ∼36-fold improvement over the parent material; in a larger, optimally illuminated reactor the same catalyst reached 12.48 mmol g-1 h-1 while preserving the library's rank order. Photoluminescence quenching, enhanced photocurrent, and reduced impedance are consistent with faster charge separation, and first-principles calculations are consistent with reduced proton-transfer barriers via N···H hydrogen-bond networks. These results establish a practical microenvironment-engineering strategy in MOFs and show how LLM-guided knowledge fusion with experiment-in-the-loop reasoning can systematize and accelerate targeted discovery of functional materials.",
+      "names": [
+        "large language model",
+        "language model"
+      ]
+    },
+    {
+      "id": "W7213264465",
+      "doi": "10.1073/pnas.2616547123",
+      "title": "NMR crystallography reveals active-site protonation states of Toho-1 β-lactamase in complex with avibactam",
+      "publication_date": "2026-09-15",
+      "abstract": "The determination of active-site protonation states is critical for a full mechanistic understanding of enzyme catalysis and inhibition. Here, we employ NMR crystallography-the integrated combination of solid-state NMR spectroscopy, X-ray diffraction, and first-principles computational chemistry-to determine the protonation states of the active site of Toho-1 β-lactamase in complex with the non-β-lactam inhibitor avibactam. We report two X-ray crystal structures of the Toho-1:avibactam complex, along with high-field solid-state NMR measurements that enable near-complete backbone and side-chain resonance assignments. To overcome the computational scaling limits that have traditionally hindered NMR crystallography in large systems, we use an accelerated workflow in which machine-learning interatomic potentials enable efficient geometry refinement prior to density functional theory chemical shift calculations. For Toho-1, quantitative analysis of the active-site chemical shifts and chemical shift tensors using this hybrid protocol reveals that the key active-site side chains retain their canonical charge states in the presence of avibactam, with Lys73 and Lys234 protonated and positively charged, and Glu166 deprotonated and poised to function as a general base. Contrary to recent proposals suggesting that avibactam inhibits by suppressing essential proton transfers through pKa perturbations, our data point to a more direct chemical origin arising from the intrinsic resistance of the Ser70-avibactam carbamoyl linkage to hydrolysis.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7214466198",
+      "doi": "10.1021/acs.est.6c07244",
+      "title": "Active Learning-Guided Optimization of Moisture Swing Adsorption for Direct Air Capture",
+      "publication_date": "2026-09-26",
+      "abstract": "Moisture swing adsorption (MSA) offers an energy-efficient route for direct air capture of CO2 by exploiting humidity-driven sorbent regeneration, yet its performance remains difficult to predict due to the coupled effects of sorbent chemistry, counterion properties, and operating conditions. Here, we present a data-efficient experimental and modeling strategy that systematically maps these interactions across a high-dimensional design space. Using active learning to target regions of maximal uncertainty, we expand experimental coverage from 19 to 77 conditions and, together with curated literature data, assemble a unified dataset of 290 data points (201 distinct experimental conditions) spanning 20 commercial ion-exchange resins. Interpretable machine-learning models trained on this dataset predict CO2 capture capacity (R2 = 0.702, RMSE = 0.164) and identify functional groups, anion basicity, humidity, and CO2 concentration as dominant performance determinants. Guided by these insights, we experimentally validate model-selected resin-anion combinations for two practical scenarios─maximum CO2 capture capacity and moisture-swing efficiency. This work converts fragmented experimental observations into a predictive structure-property framework and demonstrates a generalizable approach for understanding and optimizing complex adsorption systems under data and experimental constraints.",
+      "names": [
+        "machine learning",
+        "active learning"
+      ]
+    }
+  ]
+}

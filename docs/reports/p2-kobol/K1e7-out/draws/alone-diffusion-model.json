@@ -1,0 +1,240 @@
+{
+  "name": "alone-diffusion-model",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261206,
+    "include": [
+      "diffusion model"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22diffusion%20model%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261206&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W2006725547",
+      "doi": "10.1021/acs.est.5b00134",
+      "title": "Numerical Evaluation of Lateral Diffusion Inside Diffusive Gradients in Thin Films Samplers",
+      "publication_date": "2015-04-15",
+      "abstract": "Using numerical simulation of diffusion inside diffusive gradients in thin films (DGT) samplers, we show that the effect of lateral diffusion inside the sampler on the solute flux into the sampler is a nonlinear function of the diffusion layer thickness and the physical sampling window size. In contrast, earlier work concluded that this effect was constant irrespective of parameters of the sampler geometry. The flux increase caused by lateral diffusion inside the sampler was determined to be ∼8.8% for standard samplers, which is considerably lower than the previous estimate of ∼20%. Lateral diffusion is also propagated to the diffusive boundary layer (DBL), where it leads to a slightly stronger decrease in the mass uptake than suggested by the common 1D diffusion model that is applied for evaluating DGT results. We introduce a simple correction procedure for lateral diffusion and demonstrate how the effect of lateral diffusion on diffusion in the DBL can be accounted for. These corrections often result in better estimates of the DBL thickness (δ) and the DGT-measured concentration than earlier approaches and will contribute to more accurate concentration measurements in solute monitoring in waters.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2123303394",
+      "doi": "10.1002/2014gl062710",
+      "title": "Analytical approximation of transit time scattering due to magnetosonic waves",
+      "publication_date": "2015-03-13",
+      "abstract": "Recent test particle simulations have shown that energetic electrons traveling through fast magnetosonic (MS) wave packets can experience an effect which is specifically associated with the tight equatorial confinement of these waves, known as transit time scattering. However, such test particle simulations can be computationally cumbersome and offer limited insight into the dominant physical processes controlling the wave‐particle interactions, that is, in determining the effects of the various wave parameters and equatorial confinement on the particle scattering. In this paper, we show that such nonresonant effects can be effectively captured with a straightforward analytical treatment that is made possible with a set of reasonable, simplifying assumptions. It is shown that the effect of the wave confinement, which is not captured by the standard quasi‐linear theory approach, acts in such a way as to broaden the range of particle energies and pitch angles that can effectively resonate with the wave. The resulting diffusion coefficients can be readily incorporated into global diffusion models in order to test the effects of transit time scattering on the dynamical evolution of radiation belt fluxes.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2216807603",
+      "doi": "10.1103/physrevlett.116.068102",
+      "title": "Diffusive Dynamics of Contact Formation in Disordered Polypeptides",
+      "publication_date": "2016-02-11",
+      "abstract": "Experiments measuring contact formation between probes in disordered chains provide information on the fundamental time scales relevant to protein folding. However, their interpretation usually relies on one-dimensional (1D) diffusion models, as do many experiments probing a single distance. Here, we use all-atom molecular simulations to capture both the time scales of contact formation, as well as the scaling with peptide length for tryptophan triplet quenching experiments, revealing the sensitivity of the experimental quenching times to the configurational space explored by the chain. We find a remarkable consistency between the results of the full calculation and from Szabo-Schulten-Schulten theory applied to a 1D diffusion model, supporting the validity of such models. The significant reduction in diffusion coefficient at the small probe separations which most influence quenching rate, suggests that contact formation and Förster resonance energy transfer correlation experiments provide complementary information on diffusivity.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2418697921",
+      "doi": "10.1021/acs.est.5b04626",
+      "title": "Spatial Distribution of Atmospheric PCBs in Zurich, Switzerland: Do Joint Sealants Still Matter?",
+      "publication_date": "2015-12-08",
+      "abstract": "Passive air samplers were deployed at 23 sites across the city of Zurich, Switzerland to investigate the spatial distribution of polychlorinated biphenyls (PCBs) in air. Concentrations of the six indicator PCBs (iPCBs) in air ranged from 54 to 3160 pg·m(-3) in the two sampling campaigns (spring 2011 and spring 2013). Measurements at two sampling sites were significantly higher than the median in both years, because of the proximity to primary PCB sources. Concentrations at most other stations were in a narrow range, suggesting that atmospheric PCB concentrations in Zurich are mainly caused by a high number of rather small sources. A correlation of iPCB concentrations in air with the number of buildings constructed between 1955 and 1975 in the surrounding areas of the sampling sites was observed. This demonstrates that PCB-containing building materials, such as joint sealants, influence PCB levels in urban air. Additionally, atmospheric iPCB concentrations were measured in the surrounding of a housing complex with PCB-contaminated joint sealants. Using a Gaussian diffusion model, annual iPCB emissions of 110-190 g were calculated for this housing complex. This appreciable amount released by a single building points out that more efforts are required to further eliminate remaining PCB stocks.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2526011394",
+      "doi": "10.1073/pnas.1601306113",
+      "title": "Effect of flow and peristaltic mixing on bacterial growth in a gut-like channel",
+      "publication_date": "2016-09-28",
+      "abstract": "The ecology of microbes in the gut has been shown to play important roles in the health of the host. To better understand microbial growth and population dynamics in the proximal colon, the primary region of bacterial growth in the gut, we built and applied a fluidic channel that we call the \"minigut.\" This is a channel with an array of membrane valves along its length, which allows mimicking active contractions of the colonic wall. Repeated contraction is shown to be crucial in maintaining a steady-state bacterial population in the device despite strong flow along the channel that would otherwise cause bacterial washout. Depending on the flow rate and the frequency of contractions, the bacterial density profile exhibits varying spatial dependencies. For a synthetic cross-feeding community, the species abundance ratio is also strongly affected by mixing and flow along the length of the device. Complex mixing dynamics due to contractions is described well by an effective diffusion term. Bacterial dynamics is captured by a simple reaction-diffusion model without adjustable parameters. Our results suggest that flow and mixing play a major role in shaping the microbiota of the colon.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2536618555",
+      "doi": "10.1021/acs.est.6b02247",
+      "title": "Capturing Lithium from Wastewater Using a Fixed Bed Packed with 3-D MnO2 Ion Cages",
+      "publication_date": "2016-11-10",
+      "abstract": "3-D MnO2 ion cages (CMO) were fabricated and shown to have a high capacity for lithium removal from wastewater. CMO had a maximum Li(I) adsorption capacity of 56.87 mg/g, which is 1.38 times greater than the highest reported value (41.36 mg/g). X-ray photoelectron spectroscopy indicated that the stability of the -Mn-O-Mn-O- skeleton played an essential role in Li adsorption. The lattice clearance had a high charge density, forming a strong electrostatic field. The Dubinin-Ashtakhov (DA) site energy distribution model based on Polanyi theory described the linear increase of Li adsorption capacity (Q0) with increasing temperature (Q0 = k3 × Em + d3 = k3 × (a × T) + d3). Furthermore, the pore diffusion model (PDM) accurately predicted the lithium breakthrough (R2 ≈ 0.99). The maximum number of bed volumes (BVs) treated was 1374, 1972, and 2493 for 200 μg/L at 20, 30, and 40 °C, respectively. Higher temperatures increased the number of BVs that may be treated, which implies that CMO will be useful in treating industrial Li(I) wastewater in regions with different climates (e.g., Northern or Southern China).",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2591598241",
+      "doi": "10.1002/2017gl072811",
+      "title": "Ultra‐relativistic radiation belt extinction and ULF wave radial diffusion: Modeling the September 2014 extended dropout event",
+      "publication_date": "2017-03-25",
+      "abstract": "In September 2014 an unusually long‐lasting (≳10 days) ultra‐relativistic electron flux depletion occurred in the outer radiation belt despite ongoing solar wind forcing. We simulate this period using a ULF wave radial diffusion model, driven by observed ULF wave power coupled to flux variations at the outer boundary at L* = 5, including empirical electron loss models due to chorus and hiss wave scattering. Our results show that unexplained rapid main phase loss, that depletes the belt within hours, is essential to explain the observations. Such ultra‐relativistic electron extinction decouples the prestorm and poststorm fluxes, revealing the subsequent belt dynamics to be surprisingly independent of prestorm flux. However, once this extinction is included, ULF wave transport and coupling to the outer boundary explain the extended depletion event and also the eventual flux recovery. Neither local acceleration nor ongoing losses from hiss or chorus wave scattering to the atmosphere are required.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2618880417",
+      "doi": "10.1002/2017gl073769",
+      "title": "Evidence for rapid topographic evolution and crater degradation on Mercury from simple crater morphometry",
+      "publication_date": "2017-06-12",
+      "abstract": "Examining the topography of impact craters and their evolution with time is useful for assessing how fast planetary surfaces evolve. Here, new measurements of depth/diameter (d/D) ratios for 204 craters of 2.5 to 5 km in diameter superposed on Mercury's smooth plains are reported. The median d/D is 0.13, much lower than expected for newly formed simple craters (~0.21). In comparison, lunar craters that postdate the maria are much less modified, and the median crater in the same size range has a d/D ratio that is nearly indistinguishable from the fresh value. This difference in crater degradation is remarkable given that Mercury's smooth plains and the lunar maria likely have ages that are comparable, if not identical. Applying a topographic diffusion model, these results imply that crater degradation is faster by a factor of approximately two on Mercury than on the Moon, suggesting more rapid landform evolution on Mercury at all scales.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2735123679",
+      "doi": "10.1021/jacs.7b05194",
+      "title": "Dynamic Nuclear Polarization Efficiency Increased by Very Fast Magic Angle Spinning",
+      "publication_date": "2017-07-10",
+      "abstract": "Dynamic nuclear polarization (DNP) has recently emerged as a tool to enhance the sensitivity of solid-state NMR experiments. However, so far high enhancements (›100) are limited to relatively low magnetic fields, and DNP at fields higher than 9.4 T significantly drops in efficiency. Here we report solid-state Overhauser effect DNP enhancements of over 100 at 18.8 T. This is achieved through the unexpected discovery that enhancements increase rapidly with increasing magic angle spinning (MAS) rates. The measurements are made using 1,3-bisdiphenylene-2-phenylallyl dissolved in o-terphenyl at 40 kHz MAS. We introduce a source-sink diffusion model for polarization transfer which is capable of explaining the experimental observations. The advantage of this approach is demonstrated on mesoporous alumina with the acquisition of well-resolved DNP surface-enhanced 27Al cross-polarization spectra.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2737034123",
+      "doi": "10.1021/acs.est.7b02273",
+      "title": "Fixed Bed Modeling of Nonsteroidal Anti-Inflammatory Drug Removal by Ion-Exchange in Synthetic Urine: Mass Removal or Toxicity Reduction?",
+      "publication_date": "2017-07-21",
+      "abstract": "Ion-exchange removal of nonsteroidal anti-inflammatory drugs (NSAIDs) in synthetic urine can selectively remove pharmaceuticals with minimal coremoval of nutrients to enhance nutrient recovery efforts. However, the effect of endogenous metabolites in urine on ion-exchange removal, and the corresponding reduction in ecotoxicity potential of pharmaceuticals in treated urine entering the environment, is unknown. To assess treatment efficacy, this work paired predicted breakthrough curves determined by the homogeneous surface diffusion model to an in vitro bioassay to evaluate COX-1 inhibition. The presence of endogenous metabolites in urine significantly impacted pharmaceutical removal, by competing for ion-exchange sites on the resin and reducing the resin capacity for pharmaceuticals. This indicates ion-exchange would be ineffective at removing NSAIDs and other negatively charged compounds in urine. Due to hydrolysis of pharmaceutical metabolites back to the parent compound, treatment systems should be designed based on the ultimate pharmaceutical concentration in ureolyzed urine. Mass removal and COX-1 inhibition followed a nonlinear correlation and mixture toxicity followed the generalized concentration addition model. This work demonstrates the importance of evaluating removal of contaminants of emerging concern, such as pharmaceuticals, using a risk-based approach to ecotoxicity end points in conjunction with mass removal.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2761372026",
+      "doi": "10.1103/physrevlett.120.268001",
+      "title": "Geometry of Wave Propagation on Active Deformable Surfaces",
+      "publication_date": "2018-06-29",
+      "abstract": "Fundamental biological and biomimetic processes, from tissue morphogenesis to soft robotics, rely on the propagation of chemical and mechanical surface waves to signal and coordinate active force generation. The complex interplay between surface geometry and contraction wave dynamics remains poorly understood, but it will be essential for the future design of chemically driven soft robots and active materials. Here, we couple prototypical chemical wave and reaction-diffusion models to non-Euclidean shell mechanics to identify and characterize generic features of chemomechanical wave propagation on active deformable surfaces. Our theoretical framework is validated against recent data from contractile wave measurements on ascidian and starfish oocytes, producing good quantitative agreement in both cases. The theory is then applied to illustrate how geometry and preexisting discrete symmetries can be utilized to focus active elastic surface waves. We highlight the practical potential of chemomechanical coupling by demonstrating spontaneous wave-induced locomotion of elastic shells of various geometries. Altogether, our results show how geometry, elasticity, and chemical signaling can be harnessed to construct dynamically adaptable, autonomously moving mechanical surface waveguides.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2888081067",
+      "doi": "10.1029/2018gl079324",
+      "title": "Large‐Scale Atmospheric Control on Non‐Gaussian Tails of Midlatitude Temperature Distributions",
+      "publication_date": "2018-09-06",
+      "abstract": "Observed surface temperature distributions are non‐Gaussian, which has important implications for the likelihood of extreme events in a changing climate. We use a two‐dimensional advection‐diffusion model of temperature stirred by stochastically generated Rossby waves with a sustained background temperature gradient to explore non‐Gaussian temperature distributions. We examine how these distributions change with changes to thermal relaxation and eddy stirring. Weakening the background temperature gradient leads to decreased variance but no changes in other moments, while the eddy properties affect both the variance and skewness. A poleward movement of eddy stirring latitude leads to reduced skewness for most latitudes, implying a shift toward longer negative tails in temperature distributions, all else being equal. In contrast, the dependence of temperature skewness on eddy speed is a nuanced, nonlinear relationship.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2897400697",
+      "doi": "10.1073/pnas.1804771115",
+      "title": "Multistability of model and real dryland ecosystems through spatial self-organization",
+      "publication_date": "2018-10-15",
+      "abstract": "Spatial self-organization of dryland vegetation constitutes one of the most promising indicators for an ecosystem's proximity to desertification. This insight is based on studies of reaction-diffusion models that reproduce visual characteristics of vegetation patterns observed on aerial photographs. However, until now, the development of reliable early warning systems has been hampered by the lack of more in-depth comparisons between model predictions and real ecosystem patterns. In this paper, we combined topographical data, (remotely sensed) optical data, and in situ biomass measurements from two sites in Somalia to generate a multilevel description of dryland vegetation patterns. We performed an in-depth comparison between these observed vegetation pattern characteristics and predictions made by the extended-Klausmeier model for dryland vegetation patterning. Consistent with model predictions, we found that for a given topography, there is multistability of ecosystem states with different pattern wavenumbers. Furthermore, observations corroborated model predictions regarding the relationships between pattern wavenumber, total biomass, and maximum biomass. In contrast, model predictions regarding the role of slope angles were not corroborated by the empirical data, suggesting that inclusion of small-scale topographical heterogeneity is a promising avenue for future model development. Our findings suggest that patterned dryland ecosystems may be more resilient to environmental change than previously anticipated, but this enhanced resilience crucially depends on the adaptive capacity of vegetation patterns.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2911558871",
+      "doi": "10.1073/pnas.1813268116",
+      "title": "Radiocarbon dates and Bayesian modeling support maritime diffusion model for megaliths in Europe",
+      "publication_date": "2019-02-11",
+      "abstract": "There are two competing hypotheses for the origin of megaliths in Europe. The conventional view from the late 19th and early 20th centuries was of a single-source diffusion of megaliths in Europe from the Near East through the Mediterranean and along the Atlantic coast. Following early radiocarbon dating in the 1970s, an alternative hypothesis arose of regional independent developments in Europe. This model has dominated megalith research until today. We applied a Bayesian statistical approach to 2,410 currently available radiocarbon results from megalithic, partly premegalithic, and contemporaneous nonmegalithic contexts in Europe to resolve this long-standing debate. The radiocarbon results suggest that megalithic graves emerged within a brief time interval of 200 y to 300 y in the second half of the fifth millennium calibrated years BC in northwest France, the Mediterranean, and the Atlantic coast of Iberia. We found decisive support for the spread of megaliths along the sea route in three main phases. Thus, a maritime diffusion model is the most likely explanation of their expansion.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2913842684",
+      "doi": "10.1073/pnas.1808153116",
+      "title": "Developmental trajectory of social influence integration into perceptual decisions in children",
+      "publication_date": "2019-01-28",
+      "abstract": "The opinions of others have a profound influence on decision making in adults. The impact of social influence appears to change during childhood, but the underlying mechanisms and their development remain unclear. We tested 125 neurotypical children between the ages of 6 and 14 years on a perceptual decision task about 3D-motion figures under informational social influence. In these children, a systematic bias in favor of the response of another person emerged at around 12 years of age, regardless of whether the other person was an age-matched peer or an adult. Drift diffusion modeling indicated that this social influence effect in neurotypical children was due to changes in the integration of sensory information, rather than solely a change in decision behavior. When we tested a smaller cohort of 30 age- and IQ-matched autistic children on the same task, we found some early decision bias to social influence, but no evidence for the development of systematic integration of social influence into sensory processing for any age group. Our results suggest that by the early teens, typical neurodevelopment allows social influence to systematically bias perceptual processes in a visual task previously linked to the dorsal visual stream. That the same bias did not appear to emerge in autistic adolescents in this study may explain some of their difficulties in social interactions.",
+      "names": []
+    },
+    {
+      "id": "W2945780648",
+      "doi": "10.1021/jacs.9b03792",
+      "title": "Molecular Dynamics of Polyrotaxane in Solution Investigated by Quasi-Elastic Neutron Scattering and Molecular Dynamics Simulation: Sliding Motion of Rings on Polymer",
+      "publication_date": "2019-05-15",
+      "abstract": "In this study, we investigated the molecular dynamics of polyrotaxane (PR), composed of α-cyclodextrins (CDs) and a poly(ethylene glycol) (PEG) axial chain, in solution by means of quasi-elastic neutron scattering (QENS) measurements and full-atomistic molecular dynamics (MD) simulations. From QENS experiments, we estimated the diffusion coefficients of CD and PEG monomers in PR, which are in quantitative agreement with those obtained by MD simulations. By analyzing the simulation results, we succeeded, for the first time, in observing and quantifying the sliding motion of CD along a PEG chain. The diffusion coefficient for the sliding motion is almost 6 times lower than that of the translational diffusion of CD in PR at room temperature. The retardation of the sliding motion is caused by the energy barrier on PEG produced by molecular interactions between CD and PEG. We propose a simple equation to describe the diffusion coefficient of the sliding dynamics in PR by combining the Einstein-Stokes diffusion model and a one-dimensional jump diffusion model. This work provides a general strategy for the molecular designs to control the sliding motion in PR.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2946394068",
+      "doi": "10.1021/acs.est.9b02214",
+      "title": "Molecular Insights into the Composition–Structure–Property Relationships of Polyamide Thin Films for Reverse Osmosis Desalination",
+      "publication_date": "2019-05-13",
+      "abstract": "A molecular-level understanding of the structure-property relationship of polyamide (PA) active layers in thin-film-composite membranes remains unclear. We developed an approach to build and hydrate the PA layer in molecular dynamics simulations and reproduced realistic membrane properties, which enabled us to examine the composition-structure-permeability relationships at the molecular level. We discovered the variation of pore size distributions in the dry PA structures at different monomer compositions, leading to different water cluster distributions and wetting properties of hydrated PA films. Membrane swelling was linearly dependent on the degree of cross-linking (DC), and higher water flux was obtained in the more swelling-prone PA films because of the transition in water transport mechanisms. Continuum-like and jumping transport both occurred in PA films with smaller DC, where visible and more persistent channels existed. In the denser films, water molecules relied only on the on-and-off channels to jump from one cavity to another; however, jumping transport was more pronounced even in the less dense PA films, and all the PA structures exhibited oscillations, which provided evidence for the solution-diffusion model rather than the pore-flow model. The results not only contribute to fundamental understanding but also provide insights into the molecule-level design for next-generation membranes.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2968989163",
+      "doi": "10.1029/2019gl084419",
+      "title": "Modeling the Magnetopause Shadowing Loss During the June 2015 Dropout Event",
+      "publication_date": "2019-08-28",
+      "abstract": "Fast dropout of relativistic and ultrarelativistic electrons at both high and low L* regions were observed during the intense coronal mass ejection driven storm in June 2015. An improved radial diffusion model, using an event‐specific last closed drift shell and newly available radial diffusion coefficients (DLL), is implemented to simulate the magnetopause shadowing loss of electrons. The model captures the fast shadowing loss of electrons well at high L* regions after both interplanetary shocks, and reproduces the initial adiabatic loss of the high‐energy storage ring at low L* regions after the second strong shock. We show for the first time that using the event‐specific and K‐dependent last closed drift shell and improved DLL is critical to reproduce the observed dropout features, including the timing, location, and the butterfly electron pitch angle distribution. Future inclusion of the electromagnetic ion cyclotron wave scattering process is needed to model the observed further depletion of the storage ring.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2980251873",
+      "doi": "10.1103/physrevlett.123.158003",
+      "title": "Accelerated Local Dynamics in Matrix-Free Polymer Grafted Nanoparticles",
+      "publication_date": "2019-10-09",
+      "abstract": "The tracer diffusion coefficient of six different permanent gases in polymer-grafted nanoparticle (GNP) membranes, i.e., neat GNP constructs with no solvent, show a maximum as a function of the grafted chain length at fixed grafting density. This trend is reproduced for two different NP sizes and three different polymer chemistries. We postulate that nonmonotonic changes in local, segmental friction as a function of graft chain length (at fixed grafting density) must underpin these effects, and use quasielastic neutron scattering to probe the self-motions of polymer chains at the relevant segmental scale (i.e., sampling local friction or viscosity). These data, when interpreted with a jump diffusion model, show that, in addition to the speeding-up in local chain dynamics, the elementary distance over which segments hop is strongly dependent on graft chain length. We therefore conclude that transport modifications in these GNP layers, which are underpinned by a structural transition from a concentrated brush to semidilute polymer brush, are a consequence of both spatial and temporal changes, both of which are likely driven by the lower polymer densities of the GNPs relative to the neat polymer.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2985506234",
+      "doi": "10.1073/pnas.1906787116",
+      "title": "Learning optimal decisions with confidence",
+      "publication_date": "2019-11-15",
+      "abstract": "Diffusion decision models (DDMs) are immensely successful models for decision making under uncertainty and time pressure. In the context of perceptual decision making, these models typically start with two input units, organized in a neuron-antineuron pair. In contrast, in the brain, sensory inputs are encoded through the activity of large neuronal populations. Moreover, while DDMs are wired by hand, the nervous system must learn the weights of the network through trial and error. There is currently no normative theory of learning in DDMs and therefore no theory of how decision makers could learn to make optimal decisions in this context. Here, we derive such a rule for learning a near-optimal linear combination of DDM inputs based on trial-by-trial feedback. The rule is Bayesian in the sense that it learns not only the mean of the weights but also the uncertainty around this mean in the form of a covariance matrix. In this rule, the rate of learning is proportional (respectively, inversely proportional) to confidence for incorrect (respectively, correct) decisions. Furthermore, we show that, in volatile environments, the rule predicts a bias toward repeating the same choice after correct decisions, with a bias strength that is modulated by the previous choice's difficulty. Finally, we extend our learning rule to cases for which one of the choices is more likely a priori, which provides insights into how such biases modulate the mechanisms leading to optimal decisions in diffusion models.",
+      "names": [
+        "diffusion model"
+      ]
+    }
+  ]
+}
