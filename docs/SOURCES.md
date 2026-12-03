@@ -565,7 +565,7 @@ Credit (zh): Retraction Watch 資料庫（科學誠信中心），由 Crossref �
 
 - **What:** ClinicalTrials.gov API v2, the trials of config/ai-drugs.json and of stored findings.
 - **Read at:** `https://clinicaltrials.gov/api/v2/studies`.
-- **Limits:** None stated on the API page read, which asks for reasonable use. A request asks for up to 100 trials (`filter.ids` with `pageSize`).
+- **Limits:** None stated on the API page read, which asks for reasonable use. A request asks for up to 100 trials (`filter.ids` with `pageSize` one more than the ids, since a full page carries a `nextPageToken` even when nothing follows).
 - **Terms:** U.S. government data. NLM asks for the source and the date retrieved, which each reading's `as_of` gives.
 
 Credit: Trial records from ClinicalTrials.gov, U.S. National Library of Medicine.

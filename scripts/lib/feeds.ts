@@ -1538,17 +1538,20 @@ export async function readSmc(entry: FeedEntry, ctx: FeedCtx): Promise<Read<Feed
 
 // ── The counters' sources (SPEC §5.7) ────────────────────────────────────────────────────────────
 
-/** The NCT ids one `filter.ids` request asks for (§4.13: up to 100, with `pageSize` set to their number). */
+/** The NCT ids one `filter.ids` request asks for (§4.13: up to 100, with `pageSize` set to their number plus one). */
 export const CTGOV_BATCH = 100;
 
 const NCT_ID = /^NCT\d{8}$/;
 
-/** `studies?filter.ids=<id>,<id>...&pageSize=<n>&fields=NCTId,OverallStatus,Phase`: the commas are written as they are. */
-export const ctgovUrl = (url: string, ncts: readonly string[]): string => `${url}?filter.ids=${ncts.join(",")}&pageSize=${ncts.length}&fields=NCTId,OverallStatus,Phase`;
+/**
+ * `studies?filter.ids=<id>,<id>...&pageSize=<n + 1>&fields=NCTId,OverallStatus,Phase`: the commas are written as they are. The API adds a `nextPageToken`
+ * whenever a page is full, even when nothing follows (K1e-5), so a page one larger than the ids asked carries a token only when the list is really cut.
+ */
+export const ctgovUrl = (url: string, ncts: readonly string[]): string => `${url}?filter.ids=${ncts.join(",")}&pageSize=${ncts.length + 1}&fields=NCTId,OverallStatus,Phase`;
 
 /**
  * The studies of a ClinicalTrials.gov API v2 answer, by NCT id, each as far as the counter reads it (status and phases). A study with no readable NCT
- * id is left out. An answer that has a `nextPageToken` is not the whole list (`pageSize` was set to the number asked for), so it is a `schema` failure.
+ * id is left out. An answer that has a `nextPageToken` is not the whole list (`pageSize` was set to one more than the number asked for), so it is a `schema` failure.
  */
 export function parseCtgov(body: Buffer): Map<string, TrialRecord> {
   const root = jsonObject(body, "ClinicalTrials.gov");

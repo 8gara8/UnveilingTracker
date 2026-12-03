@@ -2039,7 +2039,7 @@ describe("ClinicalTrials.gov", () => {
   const entry = feedEntry("ctgov");
 
   it("asks for the ids it is given with the page size set to their number, the commas as written", () => {
-    expect(ctgovUrl(CTGOV_URL, ["NCT09990201", "NCT09990202"])).toBe("https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT09990201,NCT09990202&pageSize=2&fields=NCTId,OverallStatus,Phase");
+    expect(ctgovUrl(CTGOV_URL, ["NCT09990201", "NCT09990202"])).toBe("https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT09990201,NCT09990202&pageSize=3&fields=NCTId,OverallStatus,Phase");
     expect(CTGOV_BATCH).toBe(100);
   });
 
@@ -2070,7 +2070,7 @@ describe("ClinicalTrials.gov", () => {
     fromFixtures();
     const f = recording();
     const r = await readCtgov(entry, ctxFor({ fetch: f.fetch }), ["NCT09990203", "NCT09990201", "NCT09990202", "NCT09990201"]);
-    expect(f.urls()).toEqual(["https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT09990201,NCT09990202,NCT09990203&pageSize=3&fields=NCTId,OverallStatus,Phase"]);
+    expect(f.urls()).toEqual(["https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT09990201,NCT09990202,NCT09990203&pageSize=4&fields=NCTId,OverallStatus,Phase"]);
     expect([r.ok, r.requests, r.note, r.error]).toEqual([true, 1, null, null]);
     expect([...r.data!.keys()]).toEqual(["NCT09990201", "NCT09990202", "NCT09990203"]);
     expect(r.data!.get("NCT09990201")).toEqual({ protocolSection: { statusModule: { overallStatus: "RECRUITING" }, designModule: { phases: ["PHASE2"] } } });
@@ -2083,7 +2083,7 @@ describe("ClinicalTrials.gov", () => {
     const f = fakeFetch(() => answer(fixtureBytes("api/ctgov-studies.json")));
     const ctx = ctxFor({ fetch: f.fetch });
     const r = await readCtgov(entry, ctx, ["NCT09990201", "nct09990201", "NCT123", "", "NCT09990202 ", "NCT09990203"]);
-    expect(f.urls()).toEqual(["https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT09990201,NCT09990203&pageSize=2&fields=NCTId,OverallStatus,Phase"]);
+    expect(f.urls()).toEqual(["https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT09990201,NCT09990203&pageSize=3&fields=NCTId,OverallStatus,Phase"]);
     expect([...r.data!.entries()].map(([k, v]) => [k, v === null]).sort()).toEqual([
       ["", true], ["NCT09990201", false], ["NCT09990202 ", true], ["NCT123", true], ["NCT09990203", false], ["nct09990201", true],
     ].sort());
@@ -2097,7 +2097,7 @@ describe("ClinicalTrials.gov", () => {
       return answer(JSON.stringify({ studies: asked.map((id) => ctgovStudy(id)) }));
     });
     const r = await readCtgov(entry, ctxFor({ fetch: f.fetch }), ids);
-    expect(f.calls.map((c) => /pageSize=(\d+)/.exec(c.url)![1])).toEqual(["100", "1"]);
+    expect(f.calls.map((c) => /pageSize=(\d+)/.exec(c.url)![1])).toEqual(["101", "2"]);
     expect([r.ok, r.requests, r.data!.size, r.fetched.length]).toEqual([true, 2, 101, 2]);
     expect(cached("ctgov.p0.json")).not.toBeNull();
     expect(cached("ctgov.p1.json")).not.toBeNull();
@@ -2506,7 +2506,7 @@ describe("probeDataFeed()", () => {
     const f = fakeFetch(() => answer(JSON.stringify({ message: { items: [] }, studies: [] })));
     await probeDataFeed(feedEntry("crossref-updates"), ctxFor({ fetch: f.fetch }), fixtureRun({ probe: { dois: watchDois(80) } }));
     await probeDataFeed(feedEntry("ctgov"), ctxFor({ fetch: f.fetch }), fixtureRun({ probe: { ncts: nctIds(150) } }));
-    expect(f.calls.map((c) => c.url.includes("updates:") ? c.url.split("updates:").length - 1 : /pageSize=(\d+)/.exec(c.url)![1])).toEqual([50, "100"]);
+    expect(f.calls.map((c) => c.url.includes("updates:") ? c.url.split("updates:").length - 1 : /pageSize=(\d+)/.exec(c.url)![1])).toEqual([50, "101"]);
   });
 });
 

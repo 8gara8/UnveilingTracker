@@ -47,7 +47,7 @@
   "https://api.crossref.org/works?filter=issn:2397-3374,from-pub-date:2026-10-20&rows=100": { "file": "api/crossref-empty.json", "content_type": "application/json; charset=UTF-8" },
   "https://api.crossref.org/works?filter=updates:10.1000/ut-sample-rw-0001,updates:10.1000/ut-sample-rw-0002&rows=1000": { "file": "api/crossref-updates.json", "content_type": "application/json; charset=UTF-8" },
   "https://arcinstitute.org/news": { "file": "pages/feed-lab-arc-institute.html", "content_type": "text/html; charset=utf-8" },
-  "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT09990201,NCT09990202,NCT09990203&pageSize=3&fields=NCTId,OverallStatus,Phase": { "file": "api/ctgov-studies.json", "content_type": "application/json; charset=UTF-8" },
+  "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT09990201,NCT09990202,NCT09990203&pageSize=4&fields=NCTId,OverallStatus,Phase": { "file": "api/ctgov-studies.json", "content_type": "application/json; charset=UTF-8" },
   "https://deepmind.google/blog/rss.xml": { "file": "rss/lab-deepmind.xml", "content_type": "application/rss+xml; charset=UTF-8" },
   "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&retmode=xml&id=9900011": { "file": "api/pmc-efetch-head.xml", "content_type": "text/xml; charset=UTF-8" },
   "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&retmode=xml&id=9900013": { "file": "api/pmc-efetch-news-head.xml", "content_type": "text/xml; charset=UTF-8" },
