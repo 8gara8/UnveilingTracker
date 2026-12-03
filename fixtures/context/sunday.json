@@ -2115,6 +2115,39 @@
         ]
       },
       {
+        "id": "ametsoc",
+        "name": "American Meteorological Society journals",
+        "hosts": [
+          "journals.ametsoc.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "iop",
+        "name": "IOP Publishing journals",
+        "hosts": [
+          "iopscience.iop.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "aip",
+        "name": "AIP Publishing journals",
+        "hosts": [
+          "pubs.aip.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
         "id": "taylor-francis",
         "name": "Taylor & Francis Online",
         "hosts": [

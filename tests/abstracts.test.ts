@@ -373,6 +373,26 @@ describe("pmcArticleType", () => {
     expect(await pmcArticleType("9900011", env(fakeFetch({ [URL_]: "throw" }).fn))).toBeNull();
     expect(await pmcArticleType("9900011", env(fakeFetch({ [URL_]: "<pmc-articleset><article dtd-version='1.4'/>" }).fn))).toBeNull();
   });
+
+  it("N3 a 429 is asked once more after a pause (K1e: one 429 left a PMC record without its type); a second 429 is null, and any other error is not retried", async () => {
+    const calls: string[] = [];
+    const seq = [429, 200];
+    const fn = (async (url: string) => {
+      calls.push(url);
+      const status = seq[Math.min(calls.length - 1, seq.length - 1)]!;
+      return status === 200 ? answer(url, body) : { ...answer(url, null), ok: false, status, error: `http_${status}` };
+    }) as typeof fetchFeed;
+    expect(await pmcArticleType("9900011", { ...env(fn), retryMs: 0 })).toBe("review-article");
+    expect(calls).toHaveLength(2);
+    calls.length = 0;
+    seq.splice(0, 2, 429, 429);
+    expect(await pmcArticleType("9900011", { ...env(fn), retryMs: 0 })).toBeNull();
+    expect(calls).toHaveLength(2);
+    calls.length = 0;
+    seq.splice(0, 2, 503, 200);
+    expect(await pmcArticleType("9900011", { ...env(fn), retryMs: 0 })).toBeNull();
+    expect(calls).toHaveLength(1);
+  });
 });
 
 describe("recordText", () => {

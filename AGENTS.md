@@ -113,7 +113,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   with whatever passes, no per-field targets, the count stated plainly; **English first**, the Chinese pass and
   `/zh/` pages becoming P6 after go-live. The Ledger holds 57 entries (biology 26, physics 13, chemistry 5, social
   science 5, earth 5, mathematics 2, humanities 1), well short of about 100; `docs/LEDGER.md` gives each entry's
-  frame and basis. Spec changes: §0.4 rows 297 to 346. Still to do on Kobol: K1e (`ledger:seed --verify`, the
+  frame and basis. Spec changes: §0.4 rows 297 to 347. Still to do on Kobol: K1e (`ledger:seed --verify`, the
   backfill run twice byte-identical, `sources:check`, scrubbed captures, the OpenAlex fixtures and
   `pace-reference.json`).
 - **Decisions by JL (do not reopen; design v0.4):**

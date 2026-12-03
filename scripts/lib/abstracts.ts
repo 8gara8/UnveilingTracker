@@ -32,7 +32,7 @@ export type AbstractVia = (typeof ABSTRACT_VIA)[number];
 /** An abstract shorter than this is not one (a title repeated, a stub): 40 characters. */
 export const ABSTRACT_MIN_CHARS = 40;
 /** The limits of one read: 15 s, 2 MB for a record, 64 KB for the head of a PMC article (only its first tag is read). */
-export const ABSTRACT_LIMITS = { timeoutMs: 15_000, maxBytes: 2 * 1024 * 1024, pmcHeadBytes: 64 * 1024 } as const;
+export const ABSTRACT_LIMITS = { timeoutMs: 15_000, maxBytes: 2 * 1024 * 1024, pmcHeadBytes: 64 * 1024, retryMs: 1500 } as const;
 
 /** The most article types one record keeps, each at most this long (a record is data and cannot make a long list). */
 const TYPES_MAX = 8;
@@ -100,6 +100,8 @@ export interface AbstractEnv {
   /** Epoch ms on the `Date.now()` clock: no request starts at or after it. */
   deadline: number;
   log?: (line: string) => void;
+  /** Ms to wait before the one retry of a request answered 429 (default `ABSTRACT_LIMITS.retryMs`); tests pass 0. */
+  retryMs?: number;
 }
 
 /** One paper's record as an API gave it: its title, its abstract (empty when it has none) and its article types. */
@@ -253,7 +255,13 @@ async function get(env: AbstractEnv, url: string, over: Partial<FetchOptions> = 
   const fetch = env.fetch ?? realFetchFeed;
   const log = env.log ?? (() => {});
   try {
-    const r = await fetch(url, options(env, over));
+    let r = await fetch(url, options(env, over));
+    if (!r.ok && r.status === 429) {
+      // Too many requests: one retry after a pause (K1e: a single 429 left a PMC record without its type).
+      log(`abstract: ${new URL(url).hostname} answered http_429; one retry.`);
+      await new Promise((done) => setTimeout(done, env.retryMs ?? ABSTRACT_LIMITS.retryMs));
+      r = await fetch(url, options(env, over));
+    }
     if (r.ok && r.body !== null) return r.body;
     log(`abstract: ${new URL(url).hostname} answered ${r.error ?? "no body"}.`);
   } catch {

@@ -449,8 +449,8 @@ describe("snapshotUrls", () => {
     const inside = "https://example.org/ut-sample/sniff-inside";
     const outside = "https://example.org/ut-sample/sniff-outside";
     const f = fakeFetch({
-      [inside]: { contentType: null, html: `${" ".repeat(506)}<html>` }, // "<html>" fills bytes 507 to 512
-      [outside]: { contentType: null, html: `${" ".repeat(507)}<html>` }, // its ">" is byte 513
+      [inside]: { contentType: null, html: `${" ".repeat(506)}<html>Sample sniff text` }, // "<html>" fills bytes 507 to 512
+      [outside]: { contentType: null, html: `${" ".repeat(507)}<html>Sample sniff text` }, // its ">" is byte 513
     });
     const r = await snapshotUrls({ root: tmpRoot(), urls: [inside, outside], deadline: soon(), config, fetch: f.fn });
     expect(r.taken.map((s) => s.url)).toEqual([inside]);
@@ -969,7 +969,7 @@ describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.1
     expect(r.skipped).toEqual([blocked]);
     expect(f.calls).toEqual([]);
     const hop = `https://www.science.org/doi/full/${DOI}`;
-    const g = fakeFetch({ [hop]: { ok: false, status: null, error: "redirects", body: null } as never, [CROSSREF]: api(crossref) });
+    const g = fakeFetch({ [hop]: { ok: false, status: null, error: "redirects", detail: "a redirect to a refused URL (a blocked host)", body: null } as never, [CROSSREF]: api(crossref) });
     const r2 = await snapshotUrls({ root: tmpRoot(), urls: [hop], deadline: soon(), config, fetch: g.fn });
     expect(r2.failed).toEqual([hop]);
     expect(g.calls.map((c) => c.url)).toEqual([hop]);
@@ -1092,6 +1092,64 @@ describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.1
     expect(by.get(urls[2]!)!.text).toContain("Invented background about a sample triage tool.");
     expect(by.get(urls[3]!)).toMatchObject({ article_types: ["research-article"] });
     expect(by.get(urls[3]!)!.via).toBeUndefined();
+  });
+
+  const CHALLENGE = "<html><head><title>Just a moment...</title></head><body><p>Checking your browser before accessing pmc.ncbi.nlm.nih.gov. This process is automatic.</p></body></html>";
+  /** A fetch that answers `url` from `seq` in turn (the last answer repeats) and every other URL from `others`. */
+  const sequenced = (url: string, seq: string[], others: Record<string, Partial<FetchResult> & { html?: string }> = {}) => {
+    const calls: string[] = [];
+    let n = 0;
+    const fn = (async (u: string) => {
+      calls.push(u);
+      if (u === url) return answer(u, seq[Math.min(n++, seq.length - 1)]!);
+      const r = others[u];
+      if (r === undefined) return answer(u, PAGE);
+      const { html, ...rest } = r;
+      return answer(u, html ?? PAGE, rest);
+    }) as typeof fetchFeed;
+    return { calls, fn };
+  };
+
+  it("B20 a page that answers a browser check is asked once more; the second answer, when whole, is the snapshot", async () => {
+    const f = sequenced(NATURE, [CHALLENGE, PAGE]);
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [NATURE], deadline: soon(), config, fetch: f.fn, now: NOW, challengeRetryMs: 0 });
+    expect(r.failed).toEqual([]);
+    expect(r.taken[0]!.text).toBe(PAGE_TEXT);
+    expect(f.calls).toEqual([NATURE, NATURE]);
+  });
+
+  it("B21 a browser check that stays, or an empty page, is no snapshot; for a DOI the abstract stands in", async () => {
+    const f = sequenced(SCIENCE, [CHALLENGE], { [CROSSREF]: api(crossref) });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [SCIENCE], deadline: soon(), config, fetch: f.fn, now: NOW, challengeRetryMs: 0 });
+    expect(r.taken[0]).toMatchObject({ via: "crossref", text: "A sample report on invented glacier data\nSAMPLE abstract. Invented glaciers lost 3 percent of their ice." });
+    expect(f.calls.filter((c) => c === SCIENCE)).toHaveLength(2);
+    const g = sequenced(NATURE, ["<html><head><title>x</title></head><body></body></html>"]);
+    const r2 = await snapshotUrls({ root: tmpRoot(), urls: [NATURE], deadline: soon(), config, fetch: g.fn, now: NOW, challengeRetryMs: 0 });
+    expect(r2).toMatchObject({ taken: [], failed: [NATURE] });
+    expect(g.calls.filter((c) => c === NATURE)).toHaveLength(2);
+  });
+
+  it("B22 a short real page is a snapshot, and so is a long page that mentions a browser check", async () => {
+    const short = "<html><body><p>Trial NCT05938920: a short record page.</p></body></html>";
+    const f = sequenced(NATURE, [short]);
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [NATURE], deadline: soon(), config, fetch: f.fn, now: NOW, challengeRetryMs: 0 });
+    expect(r.taken[0]!.text).toContain("NCT05938920");
+    expect(f.calls).toEqual([NATURE]);
+    const long = `<html><body><p>Checking your browser is a phrase. ${"A real sentence about an invented study. ".repeat(40)}</p></body></html>`;
+    const g = sequenced(NATURE, [long]);
+    const r2 = await snapshotUrls({ root: tmpRoot(), urls: [NATURE], deadline: soon(), config, fetch: g.fn, now: NOW, challengeRetryMs: 0 });
+    expect(r2.taken).toHaveLength(1);
+    expect(g.calls).toEqual([NATURE]);
+  });
+
+  it("B23 a DOI whose redirects loop falls back to its abstract, but a redirect into a blocked host does not", async () => {
+    const loop = fakeFetch({ [SCIENCE_DOI]: { ok: false, status: 302, error: "redirects", detail: "5 redirects, then another", finalUrl: LANDING, body: null } as never, [CROSSREF]: api(crossref) });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [SCIENCE_DOI], deadline: soon(), config, fetch: loop.fn, now: NOW });
+    expect(r.taken[0]).toMatchObject({ via: "crossref", final_url: LANDING });
+    const blocked = fakeFetch({ [SCIENCE_DOI]: { ok: false, status: 302, error: "redirects", detail: "a redirect to a refused URL (a press host)", finalUrl: LANDING, body: null } as never, [CROSSREF]: api(crossref) });
+    const r2 = await snapshotUrls({ root: tmpRoot(), urls: [SCIENCE_DOI], deadline: soon(), config, fetch: blocked.fn, now: NOW });
+    expect(r2.failed).toEqual([SCIENCE_DOI]);
+    expect(blocked.calls.map((c) => c.url)).toEqual([SCIENCE_DOI]);
   });
 });
 

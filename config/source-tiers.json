@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": 2,
+  "version": 3,
   "publishers": [
     {
       "id": "nature",
@@ -462,6 +462,60 @@
       "name": "Oxford Academic",
       "hosts": [
         "academic.oup.com"
+      ],
+      "kinds": [
+        "paper",
+        "notice"
+      ],
+      "paths": [
+        "/"
+      ],
+      "deny_paths": [],
+      "reaction_paths": [],
+      "type_field": null,
+      "types": {}
+    },
+    {
+      "id": "ametsoc",
+      "name": "American Meteorological Society journals",
+      "hosts": [
+        "journals.ametsoc.org"
+      ],
+      "kinds": [
+        "paper",
+        "notice"
+      ],
+      "paths": [
+        "/view/journals/"
+      ],
+      "deny_paths": [],
+      "reaction_paths": [],
+      "type_field": null,
+      "types": {}
+    },
+    {
+      "id": "iop",
+      "name": "IOP Publishing journals",
+      "hosts": [
+        "iopscience.iop.org"
+      ],
+      "kinds": [
+        "paper",
+        "notice"
+      ],
+      "paths": [
+        "/article/"
+      ],
+      "deny_paths": [],
+      "reaction_paths": [],
+      "type_field": null,
+      "types": {}
+    },
+    {
+      "id": "aip",
+      "name": "AIP Publishing journals",
+      "hosts": [
+        "pubs.aip.org"
       ],
       "kinds": [
         "paper",

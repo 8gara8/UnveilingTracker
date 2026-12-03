@@ -232,6 +232,8 @@ export interface SnapshotOptions {
    * gives the plain GET of Cyber's step (a page that is refused is a failure) for a caller that must not call the three API hosts.
    */
   abstracts?: boolean;
+  /** Ms before the one retry of a page that answered a browser check (default 2000); tests pass 0. */
+  challengeRetryMs?: number;
 }
 
 export interface SnapshotResult {
@@ -257,6 +259,17 @@ interface Round {
 
 /** The statuses that mean the journal refused a plain GET (§4.11): unauthorised, forbidden, too many requests, unavailable for legal reasons. A 5xx is a failure to retry later, not a refusal. */
 const REFUSED_STATUSES: ReadonlySet<number> = new Set([401, 403, 429, 451]);
+
+/**
+ * A page that answered 2xx but holds no page: no text at all, or a short browser check ("Checking your browser", "Just a moment") that a
+ * site serves now and then (K1e: PMC served 3 of 37 pages this way). Such a page is not a snapshot (§4.12 SEED_SOURCES), since a quote cannot
+ * be found in it and its type would be read from a page nobody can read.
+ */
+const CHALLENGE_TEXT = /checking your browser|just a moment|verify(?:ing)? you are (?:a )?human|enable javascript and cookies|attention required/i;
+export function isEmptyPage(text: string): boolean {
+  const t = text.trim();
+  return t === "" || (t.length < 1000 && CHALLENGE_TEXT.test(t));
+}
 
 const NO_IDS: Identifiers = { doi: null, pmid: null, pmcid: null };
 
@@ -290,7 +303,7 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
       }
       return { url, snap: keep(url, url, 200, "text/plain; charset=utf-8", recordText(record), record.types, "pubmed"), started: true, final: null };
     }
-    const r = await fetch(url, {
+    const get = (): ReturnType<typeof realFetchFeed> => fetch(url, {
       accept: SNAPSHOT_HEADERS.accept,
       acceptLanguage: SNAPSHOT_HEADERS.acceptLanguage,
       userAgent: o.config.run.user_agent,
@@ -303,13 +316,16 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
       // A redirect into a blocked host ends the fetch before that hop (§4.12 step 1: BLOCKED_HOSTS are never fetched).
       refuseRedirect: (hop) => blockedEntry(hop)?.reason ?? null,
     });
+    let r = await get();
     const gotBody = r.ok && r.body !== null && r.status !== null;
     const html = gotBody && (HTML_TYPE.test(r.contentType ?? "") || (!r.contentType && HTML_SNIFF.test(r.body!.subarray(0, 512).toString("latin1"))));
     if (!html) {
       if (!gotBody) log(`snapshot: ${url} not read (${r.error ?? "network"}${r.status ? `, HTTP ${r.status}` : ""}).`);
       else log(`snapshot: ${url} is not HTML (${(r.contentType ?? "no content type").slice(0, 80)}); no snapshot.`);
       // The journal refused the page, or answered a file where a page was: the paper's own abstract stands in, when the URL names a DOI.
-      const refused = r.status !== null && (REFUSED_STATUSES.has(r.status) || gotBody);
+      // A redirect chain that ends in a loop or a bad Location (not one into a blocked host) is a refusal too (K1e: SAGE's DOI).
+      const loops = r.error === "redirects" && !(r.detail ?? "").startsWith("a redirect to a refused URL");
+      const refused = r.status !== null && (REFUSED_STATUSES.has(r.status) || gotBody) || loops;
       if (refused && ids.doi !== null) {
         const record = await abstractByDoi(ids.doi, env);
         if (record !== null) {
@@ -320,8 +336,28 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
       }
       return { url, snap: null, started: true, final: r.finalUrl };
     }
-    const source = decode(r.body!, r.contentType);
-    const text = htmlText(source);
+    let source = decode(r.body!, r.contentType);
+    let text = htmlText(source);
+    if (isEmptyPage(text)) {
+      // A browser check or an empty shell: ask once more after a pause, and then treat the page as refused (the abstract stands in for a DOI).
+      log(`snapshot: ${url} answered a page with no text; one retry.`);
+      await new Promise((done) => setTimeout(done, o.challengeRetryMs ?? 2000));
+      r = await get();
+      const again = r.ok && r.body !== null && r.status !== null && HTML_TYPE.test(r.contentType ?? "");
+      source = again ? decode(r.body!, r.contentType) : "";
+      text = again ? htmlText(source) : "";
+      if (isEmptyPage(text)) {
+        log(`snapshot: ${url} still answers a page with no text; no snapshot.`);
+        if (ids.doi !== null) {
+          const record = await abstractByDoi(ids.doi, env);
+          if (record !== null) {
+            log(`snapshot: ${url} read as the abstract from ${record.via}.`);
+            return { url, snap: keep(url, r.finalUrl, 200, "text/plain; charset=utf-8", recordText(record), record.types, record.via), started: true, final: r.finalUrl };
+          }
+        }
+        return { url, snap: null, started: true, final: r.finalUrl };
+      }
+    }
     const types = articleTypesOf(source, r.finalUrl, o.config);
     if (ids.pmcid !== null) {
       // A PMC page shows no article type: E-utilities' root `article-type` is it (§4.11).

@@ -522,7 +522,13 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
 
   it("holds K1b's source-tiers: the refusal lists of the two registries, the DOI prefixes, the suffixes and the reaction sources", () => {
     const t = SEED.sourceTiers;
-    expect(t.version).toBe(2);
+    expect(t.version).toBe(3);
+    // Version 3 (K1e, section 0.4 row 347): three publishers whose DOIs land on their own pages, kinds paper and notice, no type.
+    expect(t.publishers.filter((p) => ["ametsoc", "iop", "aip"].includes(p.id)).map((p) => [p.id, p.hosts, p.paths, p.kinds, p.type_field])).toEqual([
+      ["ametsoc", ["journals.ametsoc.org"], ["/view/journals/"], ["paper", "notice"], null],
+      ["iop", ["iopscience.iop.org"], ["/article/"], ["paper", "notice"], null],
+      ["aip", ["pubs.aip.org"], ["/"], ["paper", "notice"], null],
+    ]);
     expect(Object.fromEntries(t.registries.filter((r) => r.deny_hosts.length + r.deny_paths.length > 0).map((r) => [r.id, [r.deny_hosts, r.deny_paths]]))).toEqual({
       github: [["docs.github.com"], []],
       huggingface: [["discuss.huggingface.co"], ["/docs", "/blog", "/learn", "/posts", "/papers"]],
