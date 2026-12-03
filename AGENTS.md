@@ -3,7 +3,7 @@
 > Internal AI working notes in a public repo: keep secrets, tokens, personal data and Kobol's security
 > details out. Never publish this file on the site.
 
-Last reviewed 2026-11-28 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
+Last reviewed 2026-12-03 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
 8gara8/UnveilingTracker · Claude project: Geo Tracker
 
 ## 1. Who and what
@@ -11,7 +11,7 @@ Last reviewed 2026-11-28 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobo
 The Unveiling Tracker is a daily morning brief, on Taipei time, on what AI is helping humanity discover in
 the natural sciences, mathematics, the social sciences, theology and the humanities. Each finding is
 explained so a curious generalist understands it, linked only to primary sources, and marked with how sure
-we are (the Verification Ladder), in English and in Traditional Chinese as used in Taiwan. Measurement is
+we are (the Verification Ladder), in English, and from P6 also in Traditional Chinese as used in Taiwan. Measurement is
 secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 
 - **Owner and main reader:** JL (GitHub `8gara8`), who reads the chat edition in the Claude app and the
@@ -121,7 +121,9 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
     year-ago comparison.
   - The Landmark Ledger of every Landmark since 2015 (about 100), built in P2.
   - The site in English and Traditional Chinese (Taiwan usage, the English term once); the chat edition
-    in English. Tagline "What AI is helping us discover, explained".
+    in English. Tagline "What AI is helping us discover, explained". **English first (JL, 2026-12-03,
+    replacing the bilingual launch):** P3 to P5 build and launch the English run and site; the Chinese pass
+    and the `/zh/` pages are P6, after go-live. P1's Chinese schemas and validator stay.
   - The chat edition: the Pace line, the story in full, one line for each other finding.
   - The paper's own figure when its licence allows.
   - The task "Unveiling morning" at 03:15 Taipei, done by 04:25.
@@ -135,11 +137,12 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | Phase | Branch | PR | State |
 |---|---|---|---|
 | Foundation: repo, fork, spec, scaffolding | `p0-setup` | #1 | Merged 2026-11-23, 13:05 Taipei (05:05 UTC) |
-| P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Open for review |
-| P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | | Not started |
-| P3 Morning pipeline, the Chinese pass, reader reports, dry runs on Kobol | `p3-pipeline` | | Not started |
-| P4 Site in both languages | `p4-site` | | Not started |
-| P5 Supervised go-live | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |
+| P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Merged 2026-11-28 (`main` at `8b50b6d`) |
+| P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | | In progress (PR opens at the milestone) |
+| P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | | Not started |
+| P4 Site in English | `p4-site` | | Not started |
+| P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |
+| P6 The Chinese pass and the `/zh/` pages, after go-live | `p6-chinese` | | Not started |
 | Calibration, about four weeks after go-live | `calibration` | | Not started |
 
 - **Kobol workspace (2026-11-22):** the repo at `/Users/kobol/Projects/UnveilingTracker`; the Claude

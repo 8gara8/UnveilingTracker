@@ -47,17 +47,22 @@ sure we are. Measurement is secondary: one Pace line a day and charts on Mondays
    - P4: §4.3 to §4.10, §5.2 to §5.7 (display), §6, §7, §8.1, §9.1, §9.7 (`UT_ACCENT`), §9.9, §11
      (`STYLE-METHOD-ZH.md`), Appendix A.
    - P5: §8.2, §8.8, §9.3, §9.9, §10, §11.
+   - P6: §4.6, §4.12 (the Chinese rules), §6, §7, §8.2 (stage 8), §8.5, §8.6, §9.5, §10 P6, §11 (the Chinese prompts and
+     style files).
    - Calibration: §4.12 (writing rules), §5, §9.3, §10.
-2. Build the phases of §10 in order, one branch and one PR each (P5 adds fix PRs and a report PR):
+2. Build the phases of §10 in order, one branch and one PR each (P5 adds fix PRs and a report PR). **English
+   first (JL, 2026-12-03; §0.4 row 363):** P3 to P5 build and launch the English run and site; the Chinese
+   pass and the `/zh/` pages are P6, after go-live (§10):
 
    | Phase | Branch |
    |---|---|
    | Foundation: repo, fork, this spec, scaffolding, Cyber's domain removed | `p0-setup` (PR #1) |
    | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` |
    | P2 Feeds, the Pace from 2015, counters, the Landmark Ledger since 2015 | `p2-feeds-ledger` |
-   | P3 Morning pipeline, the Chinese pass, reader reports, dry runs on Kobol | `p3-pipeline` |
-   | P4 Site in both languages | `p4-site` |
-   | P5 Supervised go-live | `p5-golive`; `p5-fix-<topic>` for a fix that must reach the next morning; `p5-report` at the end |
+   | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` |
+   | P4 Site in English | `p4-site` |
+   | P5 Supervised go-live, in English | `p5-golive`; `p5-fix-<topic>` for a fix that must reach the next morning; `p5-report` at the end |
+   | P6 The Chinese pass and the `/zh/` pages (after go-live) | `p6-chinese` |
    | Calibration, one PR about four weeks after go-live | `calibration` |
 
 3. Code is written in the project's cloud container, on the phase branch pushed to GitHub, or in a
@@ -2296,8 +2301,8 @@ loader and are no rows of §4.12's table:
 - **`counters.json`** (`version`): the seven counters of §5.7, in its order (`erdos_ai`,
   `mathlib_theorems`, `ai_drugs`, `pdb_structures`, `ai_retractions`, `full_bibles`,
   `ancient_texts_ai`), each `{ id, label: L10n, unit: L10n, kind, source, value, as_of, source_url,
-  figures }`. A counter's `kind` is one that §5.7 gives its id (`erdos_ai` is `api` or `manual`; at
-  version 2 it is `manual`), `source` says in words where the figure comes from, and `source_url` is an
+  figures }`. A counter's `kind` is one that §5.7 gives its id (`erdos_ai` is `manual`, the only kind the schema allows it;
+  §0.4 row 364), `source` says in words where the figure comes from, and `source_url` is an
   https page on every counter (the tracker's own `content/findings` folder on GitHub for
   `ancient_texts_ai`). `value` and `as_of` are set, together (a value has its date), only for the `manual`
   counters other than `full_bibles`, changed by PR with a source. `full_bibles` keeps them null and holds
@@ -3755,7 +3760,7 @@ Every route exists under `/` and `/zh/`.
 | `/glossary` | none | Every term, both languages on each page (the page's language first), with its first finding and the banners of the corrections on it (§4.10) | "No terms yet." |
 | `/didnt-hold-up` | none | Findings now Disputed or Retracted, newest change first, each with its rung history and what happened | "Nothing has fallen yet." |
 | `/archive` | none | Every edition, newest first, with its edition kind and finding count | "No editions yet." |
-| `/methodology` | none | STYLE.md sections by number (`STYLE_SECTIONS`; `/zh/methodology` renders the same numbers from `routine/STYLE-METHOD-ZH.md`, §11), the Pace method with its config versions, the journals and phrases it counts (`in_pace` true) and how it treats a week's uneven counts (§5.4), the ladder and AI roles, the primary-source rule and allowlist summary, feed status (14 days), the corrections log | Renders from vocab and config |
+| `/methodology` | none | STYLE.md sections by number (`STYLE_SECTIONS`; `/zh/methodology` renders the same numbers from `routine/STYLE-METHOD-ZH.md`, §11), the Pace method with its config versions, the journals and phrases it counts (`in_pace` true), named plainly ("16 leading journals", with the 14 left out and why: Nature, Cell, The Lancet and others lack abstracts in OpenAlex before 2021, which A needs for 2015 to 2019; §4.11) and how it treats a week's uneven counts (§5.4), the ladder and AI roles, the primary-source rule and allowlist summary, feed status (14 days), the corrections log | Renders from vocab and config |
 | `/about` | none | Who writes it, how, data credits (each `Credit:` line of `docs/SOURCES.md`; on `/zh/about` the `Credit (zh):` line that follows it, §10 P2), how to report an error, and every report with its status | Always the same |
 | `/feed.xml`, `/zh/feed.xml` | n/a | RSS 2.0 of the last 30 valid briefs, in that language | A valid channel with no items |
 | `/og/findings/[id]`, `/og/brief/[date]` | as their pages | 1200 × 630 PNG share previews (§7) | n/a |
@@ -3874,8 +3879,10 @@ Cyber's hand-written server SVG parts (`components/charts/parts.tsx`, `scale.ts`
 - **`PaceSmallMultiples`:** seven small panels, one per field, each with A (the gold line, monthly
   shares from the weekly counts) and B (an ink line, labelled "All papers: adoption, not discovery"),
   the 2015 to 2019 baseline as a dashed band, the provisional weeks hatched, the `markers.json` markers
-  as thin rules with labels. Monthly by default; the Trends page also shows the newest 52 weeks weekly.
-  Never daily counts. A month or week with no papers has no point or band, and its figure reads "no
+  as thin rules with labels. Monthly by default; the Trends page also shows the newest 52 weeks, in 13
+  blocks of 4 weeks, not weekly: OpenAlex dates a paper that has a month and no day to the 1st, so a week
+  that holds a 1st of the month counts 1.7 to 2.1 times the weeks around it, and a four-week block holds
+  that spike once in every block (§0.4 row 364). Never daily counts. A month or week with no papers has no point or band, and its figure reads "no
   papers" (§5.3).
 - **`LandmarkBars` (C):** a bar for every year from 2015 to the edition's year, oldest first (a year with
   no Landmark reads 0 of 0), Landmarks with and without an AI role, with counts printed.
@@ -3889,7 +3896,9 @@ Cyber's hand-written server SVG parts (`components/charts/parts.tsx`, `scale.ts`
   (`counters.stale`), and one that is `missing` shows `counters.missing` in place of its value.
 
 The Monday review shows `PaceSmallMultiples` (monthly) inside the one dark panel (Appendix A), with C and
-D beneath, then `CounterRows`; the Trends page shows all of them on paper. Each chart has a text summary
+D beneath, then `CounterRows` (without `erdos_ai`, which is a frozen historical figure and not a Monday
+counter); the Trends page shows all of them on paper, `erdos_ai` as a dated line ("69 problems, as of
+2026-06-30; its source is no longer updated"). Each chart has a text summary
 for screen readers from the same numbers.
 
 ### Share previews
@@ -5165,6 +5174,19 @@ most 3 rounds, JL merges. Its "For JL" list holds only that phase's items of §0
 `content/briefs/` before the first supervised morning; until then `content/` changes only through the
 P2 PR and the `p5-golive` PR (§3). Milestones run on Kobol with `/opt/homebrew/bin` first on the PATH.
 
+**English first (JL, 2026-12-03; §0.4 row 363).** The design settled on both languages at launch; JL
+replaced that, after P2's live reads showed how much P2 and P3 still had to carry, with English at launch
+and the Chinese as its own phase after go-live. So P3 to P5 build, prove and launch the English run and
+the English site, and P6 adds the Chinese pass and the `/zh/` pages. What stays in place from P1, and is
+not rebuilt: the Chinese schemas, `lib/zh.ts`, the Chinese validator and its rules, `config/terms-zh.json`,
+the Chinese labels and page text in `lib/vocab.ts` and `lib/page-text.ts`, and the Chinese style files. Until
+P6, no stage of the morning builds a Chinese context or runs a Chinese pass (stage 8 of §8.2 is not built),
+every edition is English-only (§4.5; its label "English-only · 僅英文版" is the one the stored editions
+carry), every finding's and term's Chinese is null, and no `/zh/` route exists. Nothing in P3 to P5 may
+make P6 harder: a stored record, the archive index and the status file keep their Chinese fields. P6 then
+translates what the English-only editions left untranslated: the backlog (§4.6) is every English-only
+finding to date, which P6 works off in capped batches over several mornings.
+
 `.github/pull_request_template.md` is Cyber's: What this delivers, For JL, Milestone (commands and the
 output lines that show the result), Verify results (What, How, Found), Spec changes (§0.4 rows, or
 "None."), Screenshots (P4, P5), Review (Codex round k of at most 3).
@@ -5454,10 +5476,19 @@ the phrases set false or added; each journal's yearly counts and `in_pace`; C's 
 Ledger's entry list with fields, years and AI roles; what each Verify item of the allowlists found; how
 many candidates of a real week's packs `injectionLike()` flags. Merging it accepts the history (§0.3).
 
-### P3: Morning pipeline, the Chinese pass, reports and dry runs on Kobol
+### P3: Morning pipeline (English), reports and dry runs on Kobol
 
-**Branch:** `p3-pipeline`. **Goal:** `daily.sh` runs the whole morning, both passes are sandboxed and
+**Branch:** `p3-pipeline`. **Goal:** `daily.sh` runs the whole English morning, the English pass is sandboxed and
 proven, and dry runs on past dates pass.
+
+**English first (§10 intro):** this phase builds nothing for the Chinese pass. Items 1 to 6 below read
+with these changes, and P6 builds what they leave out: in item 1, `buildZhContext()`, `scripts/lib/zh-pass.ts`,
+the Chinese agent's harness use and `routine/agent-settings-zh.json`, and §8.2's stage 8; in item 2, `PROMPT-ZH.md`
+and `REPAIR-ZH.md`; in item 3, the agent checks cover the English pass alone; in item 4, the dry runs are
+English-only editions and there is no `--simulate-zh-failure` run (the flag itself is P6's); in item 6, the
+樂詞網 check, the Chinese pass's time on the largest backlog and the `zhStartBy` fit. The English pass has
+the morning to itself, so the timed run's English draft sits inside attempt 1's budget as §8.2 says, with
+no Chinese pass after it, and the run ends when its edition is published and checked.
 
 1. `scripts/daily.ts` and its stages (§8.2), `scripts/preflight.ts`, `scripts/publish.ts` (§8.7),
    `scripts/recheck.ts` (§8.9), `scripts/build-context.ts` (§8.5), `lib/context.ts` (`buildContext()` and `buildZhContext()`, §4.15, §4.6), `lib/run-inputs.ts`, `lib/apply.ts`, `lib/data-only.ts`,
@@ -5531,10 +5562,16 @@ UT_CONTENT_DIR=logs/dry-run/tree npm run validate:all                       # 0 
 three dry-run chat editions; their word counts, Chinese character counts and reading grades; the stage
 timings; the agent:check table.
 
-### P4: Site in both languages
+### P4: Site in English
 
-**Branch:** `p4-site`. **Goal:** every route of §6 in English and Chinese, the charts, the share
+**Branch:** `p4-site`. **Goal:** every route of §6 in English, the charts, the share
 previews and the colour check.
+
+**English first (§10 intro):** this phase builds the English routes only. The `/zh/` routes, the
+`app/(zh)/zh/` root layout, the language switch, `routine/STYLE-METHOD-ZH.md`, the Chinese fonts and the
+`/zh/` screenshots are P6's; the Chinese strings already in `lib/page-text.ts` stay unused. The pages are
+built so P6 adds the second layout without touching them: every fixed string comes from `pageText(key, lang)`,
+and the site reads a record's `zh` fields nowhere yet.
 
 1. `app/` (§6), `components/` (§7), `lib/site.ts` (P1's part, plus what only the pages read), `lib/site-data.ts`,
    `lib/stale.ts` (its text is `staleBanner()`, §7), the fonts, `next.config.ts`'s CSP
@@ -5573,7 +5610,7 @@ npm run color:check                                         # 0 failed
 **Done when:** the site tests pass (§7); every colour pair passes Appendix A.5 (in both accents until the
 pick); JL has picked the accent and the other is gone (A.2); JL merges.
 
-### P5: Supervised go-live
+### P5: Supervised go-live (English)
 
 **Branches:** `p5-golive`, then `p5-fix-<topic>` for a fix that must reach the next morning, and
 `p5-report`. **Goal:** the task runs unattended.
@@ -5593,10 +5630,33 @@ pick); JL has picked the accent and the other is gone (A.2); JL merges.
    reading grades, Chinese checks, usage, and what calibration should look at. Unattended from the day
    after JL merges it.
 
-**Done when:** three supervised mornings published full editions in both languages by 04:25; JL merges
+**Done when:** three supervised mornings published full English editions by 04:25; JL merges
 the report.
 
+### P6: The Chinese pass and the `/zh/` pages
+
+**Branch:** `p6-chinese`. **Goal:** every edition is in English and Traditional Chinese as used in
+Taiwan, the `/zh/` site is live, and the English-only backlog is translated. **Starts** after P5's
+report is merged and JL says to begin; the English morning keeps running meanwhile (§9.3: work in a
+worktree, never `content/` by hand).
+
+1. The Chinese pass: `buildZhContext()` (§4.6), `scripts/lib/zh-pass.ts`, stage 8 of §8.2 (and the
+   `--simulate-zh-failure` flag), `routine/agent-settings-zh.json` (§9.5), `PROMPT-ZH.md`, `REPAIR-ZH.md`
+   (§11), `STYLE-METHOD-ZH.md`, and the P3 tests and fixtures that only the Chinese pass needs.
+2. The site: the `app/(zh)/zh/` root layout and every route under `/zh/`, the language switch, the Chinese
+   fonts, the Chinese share previews and charts, and the `/zh/` screenshots.
+3. The backlog: every finding and term published English-only since go-live gets its Chinese, in capped
+   batches (§4.6) over several mornings after the pass is proven; the first batches run as supervised
+   mornings.
+4. **Verify:** the P3 Verify items that the Chinese pass left out (樂詞網's served HTML, the pass's time on
+   the largest backlog, the `zhStartBy` fit) and the Chinese fonts' page weight on a phone.
+
+**Done when:** three supervised mornings published full editions in both languages by 04:25, the `/zh/`
+site passes the same checks as the English one, and JL merges. The task's finish time moves with it:
+§0.4's row for this phase restates `zh_start_by` and `hard_stop` if the figures change.
+
 ### Calibration, about four weeks after go-live
+
 
 **Branch:** `calibration`, one PR. Settles, with JL where it is JL's call (decision cards in the thread):
 
