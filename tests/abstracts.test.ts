@@ -1,4 +1,4 @@
-// A paper's own abstract and article types from open APIs (SPEC §4.11 "Where the types come from", §0.4 rows 359 and 361): scripts/lib/abstracts.ts.
+// A paper's own abstract and article types from open APIs (SPEC §4.11 "Where the types come from", §0.4 rows 341 and 343): scripts/lib/abstracts.ts.
 // What each part of the spec says is one test: the identifiers a URL carries, the cleaning of a JATS or HTML abstract, each API's answer read
 // (Crossref, Europe PMC, PubMed and PMC through E-utilities), the addresses built from a DOI or an id, and the reads themselves with a fake
 // fetch (order, the options, a failure that never throws). Every request goes to a fake fetch; no test touches the network. Bodies are real

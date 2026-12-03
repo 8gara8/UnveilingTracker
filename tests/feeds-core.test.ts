@@ -524,7 +524,7 @@ describe("parseRss(): RSS 2.0", () => {
   });
 });
 
-describe("parseRss(): the article-type labels a journal feed gives (dc:type, prism:section; §0.4 row 362)", () => {
+describe("parseRss(): the article-type labels a journal feed gives (dc:type, prism:section; §0.4 row 344)", () => {
   const RDF = (items: string) => `<?xml version="1.0" encoding="UTF-8"?>
 <rdf:RDF xmlns="http://purl.org/rss/1.0/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:prism="http://prismstandard.org/namespaces/basic/2.0/">
   <channel rdf:about="https://example.com/rss"><title>A sample journal</title><link>https://example.com</link><description>x</description><dc:date>2026-10-13T09:00:00Z</dc:date></channel>

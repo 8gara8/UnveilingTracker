@@ -1,0 +1,127 @@
+{
+  "field": "social",
+  "subfield": "psychology",
+  "kind": "check",
+  "title": {
+    "en": "A large review of nudging studies is challenged by two letters",
+    "zh": "一項大型推力研究整合分析，遭兩封信函質疑"
+  },
+  "explainer": {
+    "found": {
+      "en": "A University of Geneva team pooled more than 200 studies of nudges, changes in how choices are presented. It reported a small to medium average effect, and noted that small studies with successful results seem more likely to be reported.",
+      "zh": "日內瓦大學團隊整合了 200 多項推力研究，推力是改變選項呈現方式的做法。團隊報告平均效果小到中等，也指出樣本小而結果成功的研究似乎較常被報導。"
+    },
+    "matters": {
+      "en": "Two letters dispute it. One says no evidence for nudging remains once the extra reporting of successful results is allowed for. The other sees no reason to expect large effects.",
+      "zh": "兩封信函提出異議。一封說，把成功結果較常被報導這點納入考量後，推力已無證據可言。另一封認為，沒有理由期待推力有大效果。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Disputed. The journal that published the paper, Proceedings of the National Academy of Sciences, also printed two letters by other teams questioning it. It lists a reply, not read here.",
+      "zh": "有爭議。刊出這篇論文的《美國國家科學院院刊》，也刊出兩封由其他團隊撰寫、質疑它的信函。期刊列有一則回覆，本文未讀。"
+    },
+    "background": {
+      "en": "Pooling many studies gives an average effect. The average can mislead if studies that find little are less likely to be reported.",
+      "zh": "整合許多研究可得出平均效果。若發現不多的研究較少被報導，平均值就可能誤導人。"
+    },
+    "could_lead": {
+      "en": "Future studies that report every result, whatever they find, could show how large the real effect is.",
+      "zh": "未來不論結果如何都全數報告的研究，可能讓人看清真正的效果有多大。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2021-12-29",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Published in the journal as a research article.",
+        "zh": "於期刊發表為研究論文。"
+      }
+    },
+    {
+      "rung": "disputed",
+      "date": "2022-07-18",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A letter in the same journal challenges the headline result.",
+        "zh": "同一期刊的一封信函質疑其主要結論。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "The effectiveness of nudging: A meta-analysis of choice architecture interventions across behavioral domains",
+      "publisher": "Proceedings of the National Academy of Sciences",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8740589/",
+      "doi": "10.1073/pnas.2107346118",
+      "published_at": "2021-12-29"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "No evidence for nudging after adjusting for publication bias",
+      "publisher": "Proceedings of the National Academy of Sciences",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9351501/",
+      "doi": "10.1073/pnas.2200300119",
+      "published_at": "2022-07-18"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "No reason to expect large and consistent effects of nudge interventions",
+      "publisher": "Proceedings of the National Academy of Sciences",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9351519/",
+      "doi": "10.1073/pnas.2200732119",
+      "published_at": "2022-07-18"
+    }
+  ],
+  "reactions": [
+    {
+      "source_id": "s2",
+      "who": "Maximilian Maier",
+      "affiliation": "University College London",
+      "quote": "when this publication bias is appropriately corrected for, no evidence for the effectiveness of nudges remains"
+    },
+    {
+      "source_id": "s3",
+      "who": "Barnabas Szaszi",
+      "affiliation": "ELTE Eötvös Loránd University",
+      "quote": "we see no reason to expect large and consistent effects when designing nudge experiments or running interventions"
+    }
+  ],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Stephanie Mertens, Mario Herberz, Ulf Hahnel and Tobias Brosch, University of Geneva",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2021-12-29",
+  "seeded": "2026-11-28"
+}

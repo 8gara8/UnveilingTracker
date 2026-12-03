@@ -1,0 +1,150 @@
+{
+  "field": "physics",
+  "subfield": "astronomy",
+  "kind": "result",
+  "title": {
+    "en": "Pulsar timing teams report evidence of a gravitational-wave background",
+    "zh": "脈衝星計時團隊報告重力波背景的證據"
+  },
+  "explainer": {
+    "found": {
+      "en": "In June 2023, teams that time the pulses of spinning stars called pulsars reported evidence of a background of gravitational waves. NANOGrav found timing shifts shared across 67 pulsars, in 15 years of data, that follow the pattern expected from such waves.",
+      "zh": "2023 年 6 月，一些長年為脈衝星（pulsar）的脈衝計時的團隊，報告了重力波（gravitational wave）背景的證據。NANOGrav 發現，15 年資料中 67 顆脈衝星的計時，出現彼此相關的變化，樣式符合這類波的預期。"
+    },
+    "matters": {
+      "en": "NANOGrav says the signal fits what a crowd of pairs of supermassive black holes would produce, though stranger sources cannot be ruled out.",
+      "zh": "NANOGrav 表示，這個訊號符合大量成對的超大質量黑洞會產生的結果，不過更奇特的來源也無法排除。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed, in part. The Astrophysical Journal Letters published a paper by another team, the Parkes array. Its data also fit a background, but less strongly than NANOGrav's. The European team calls its own evidence marginal.",
+      "zh": "已證實，但只是部分。The Astrophysical Journal Letters 發表了另一個團隊 Parkes 陣列的論文，其資料同樣符合背景，但強度不如 NANOGrav 的結果。歐洲團隊則稱自己的證據微弱。"
+    },
+    "background": {
+      "en": "A background of gravitational waves slightly shifts when each pulsar's pulses arrive, in a pattern shared across pulsars.",
+      "zh": "重力波背景會讓每顆脈衝星的脈衝抵達時間稍微位移，而且各脈衝星之間有共同的樣式。"
+    },
+    "could_lead": {
+      "en": "The European team expects that joining data in the International Pulsar Timing Array could measure the signal better. A later MeerKAT paper found that, in its own data, the signal's strength depends on how noise is modelled.",
+      "zh": "歐洲團隊預期，把資料合併到國際脈衝星計時陣列，可能更準確地量測這個訊號。後來的 MeerKAT 論文發現，在它自己的資料中，訊號的強度取決於如何為雜訊建立模型。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2023-06-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "NANOGrav posted its paper on arXiv.",
+        "zh": "NANOGrav 把論文張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2023-06-29",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A different team, the Parkes array, published its own search in a journal.",
+        "zh": "另一個團隊，Parkes 陣列，在期刊上發表了自己的搜尋結果。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "The NANOGrav 15-year Data Set: Evidence for a Gravitational-Wave Background",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2306.16213",
+      "doi": null,
+      "published_at": "2023-06-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Search for an Isotropic Gravitational-wave Background with the Parkes Pulsar Timing Array",
+      "publisher": "The Astrophysical Journal Letters",
+      "url": "https://doi.org/10.3847/2041-8213/acdd02",
+      "doi": "10.3847/2041-8213/acdd02",
+      "published_at": "2023-06-29"
+    },
+    {
+      "id": "s3",
+      "kind": "preprint",
+      "title": "The second data release from the European Pulsar Timing Array III. Search for gravitational wave signals",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2306.16214",
+      "doi": null,
+      "published_at": "2023-06-28"
+    },
+    {
+      "id": "s4",
+      "kind": "preprint",
+      "title": "The MeerKAT Pulsar Timing Array: The first search for gravitational waves with the MeerKAT radio telescope",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2412.01153",
+      "doi": null,
+      "published_at": "2024-12-02"
+    },
+    {
+      "id": "s5",
+      "kind": "preprint",
+      "title": "Search for an isotropic gravitational-wave background with the Parkes Pulsar Timing Array",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2306.16215",
+      "doi": null,
+      "published_at": "2023-06-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2306.16213"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "NANOGrav Collaboration",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": false,
+      "id": "gravitational-wave"
+    },
+    {
+      "new": true,
+      "term": "pulsar",
+      "definition": "The dense, spinning core left after a star dies. It sends out radio pulses so regular that they work like a clock.",
+      "zh": {
+        "term": "脈衝星",
+        "definition": "恆星死亡後留下的緻密核心，高速旋轉並規律地發出無線電脈衝，穩定得像時鐘一樣。",
+        "official": null,
+        "official_url": null
+      }
+    }
+  ],
+  "related": [],
+  "first_published": "2023-06-28",
+  "seeded": "2026-11-28"
+}

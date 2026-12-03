@@ -1,0 +1,142 @@
+{
+  "field": "mathematics",
+  "subfield": "combinatorics",
+  "kind": "result",
+  "title": {
+    "en": "A short proof settles a decades-old question about yes-or-no functions",
+    "zh": "簡短證明解決了布林函數懸而未決數十年的問題"
+  },
+  "explainer": {
+    "found": {
+      "en": "Hao Huang proved a fact about the n-dimensional cube. Pick more than half its corners, and some picked corner has at least the square root of n picked neighbours. As a direct result, two measures of how complex a yes-or-no function is are linked.",
+      "zh": "Hao Huang 證明了 n 維立方體的一項性質。只要選出超過一半的角，就一定有某個被選中的角，至少有 n 的平方根個被選中的鄰角。由此可直接推得，衡量布林函數複雜度的兩種量彼此相連。"
+    },
+    "matters": {
+      "en": "The link had resisted attack for decades. Huang calls it a foundational problem in theoretical computer science.",
+      "zh": "這個關聯已讓人苦思數十年。Huang 稱它是理論電腦科學的基礎難題。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. A survey in the Bulletin of the American Mathematical Society (AMS), written by a different team, says Huang gave a very succinct proof. Annals of Mathematics published his own paper.",
+      "zh": "已證實。美國數學會（American Mathematical Society (AMS)）《通報》上由另一團隊撰寫的綜述，指出 Huang 給出了非常簡潔的證明。他自己的論文則由《數學年刊》（Annals of Mathematics）發表。"
+    },
+    "background": {
+      "en": "Two corners of the cube are joined by an edge when they differ in one coordinate. Huang's proof uses a special grid of numbers, a matrix. A later note on arXiv sheds light on where it comes from.",
+      "zh": "立方體的兩個角只要在一個座標上不同，就以一條邊相連。Huang 的證明用到一個特殊的數字方陣，也就是矩陣。後來 arXiv 上的一篇短文說明了這個矩陣的來由。"
+    },
+    "could_lead": {
+      "en": "Another arXiv note restates the proof in language physicists know. Its authors hope this may inspire future work.",
+      "zh": "另一篇 arXiv 短文用物理學家熟悉的語言重述了這個證明，作者希望這能啟發後續研究。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s3",
+    "s4"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2019-07-01",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Huang posted the proof on arXiv.",
+        "zh": "Huang 把證明張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2019-11-01",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Annals of Mathematics published the paper.",
+        "zh": "《數學年刊》發表了這篇論文。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2020-03-27",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "A survey by another team says Huang gave a very succinct proof.",
+        "zh": "另一個團隊的綜述指出 Huang 給出了非常簡潔的證明。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Induced subgraphs of hypercubes and a proof of the Sensitivity Conjecture",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1907.00847",
+      "doi": null,
+      "published_at": "2019-07-01"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Induced subgraphs of hypercubes and a proof of the Sensitivity Conjecture",
+      "publisher": "Annals of Mathematics",
+      "url": "https://annals.math.princeton.edu/2019/190-3/p06",
+      "doi": "10.4007/annals.2019.190.3.6",
+      "published_at": "2019-11-01"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "On the resolution of the sensitivity conjecture",
+      "publisher": "American Mathematical Society (AMS)",
+      "url": "https://pubs.ams.org/journals/bull/2020-57-04/S0273-0979-2020-01697-6",
+      "doi": "10.1090/bull/1697",
+      "published_at": "2020-03-27"
+    },
+    {
+      "id": "s4",
+      "kind": "preprint",
+      "title": "Huang's theorem and the exterior algebra",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1907.11175",
+      "doi": null,
+      "published_at": "2019-07-25"
+    },
+    {
+      "id": "s5",
+      "kind": "preprint",
+      "title": "Majorana fermions and the Sensitivity Conjecture",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1908.06322",
+      "doi": null,
+      "published_at": "2019-08-17"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Hao Huang",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2019-07-01",
+  "seeded": "2026-11-28"
+}

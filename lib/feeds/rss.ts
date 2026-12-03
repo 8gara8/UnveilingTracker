@@ -179,7 +179,7 @@ function categoryText(c: unknown): string | undefined {
  * - **journal:** `prism:publicationName`, else `dc:source`.
  * - **types:** the labels a journal's feed gives for the item: Science's `dc:type` and Cell Press's and The Lancet's `prism:section` ("Perspective",
  *   "Research Article", "News & Analysis"), each squashed, at most `MAX_FEED_TYPES` of at most `MAX_FEED_TYPE_CHARS` characters, without repeats; `[]` for a feed
- *   that gives none. They are labels the type check reads like PubMed's `pubtype` (§4.14, §0.4 row 362); no label refuses anything unless `refused_pubtypes` lists it.
+ *   that gives none. They are labels the type check reads like PubMed's `pubtype` (§4.14, §0.4 row 344); no label refuses anything unless `refused_pubtypes` lists it.
  */
 export function rssItems(parsed: RssParsed, dateZone: string | null = null): RawItem[] {
   const channelDate = [parsed.pubDate, parsed.lastBuildDate, parsed["dc:date"], parsed["raw-updated"]].map(textOf).find((d) => d !== undefined);

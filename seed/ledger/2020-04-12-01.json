@@ -1,0 +1,141 @@
+{
+  "field": "physics",
+  "subfield": "quantum",
+  "kind": "result",
+  "title": {
+    "en": "Two tiny vibrating drumheads are entangled in the lab",
+    "zh": "兩個微小的振動鼓面在實驗室中產生糾纏"
+  },
+  "explainer": {
+    "found": {
+      "en": "A team at the National Institute of Standards and Technology entangled two vibrating drumheads with masses of 70 picograms. A team at Aalto University and UNSW Canberra reports entangling two other tiny oscillators.",
+      "zh": "美國國家標準與技術研究院的團隊讓兩個質量 70 皮克的鼓面產生糾纏（entanglement）。阿爾托大學與坎培拉新南威爾斯大學的團隊報告，另外兩個振子也產生糾纏。"
+    },
+    "matters": {
+      "en": "Quantum mechanics presumably applies at all sizes, but entanglement is harder to see in heavier objects. The authors say such systems could help test quantum mechanics.",
+      "zh": "量子力學想必適用於所有大小的物體，但物體越重，糾纏越難觀察。作者表示，這類系統可用來檢驗量子力學。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Science published a second paper, by different authors at Aalto University and UNSW Canberra. It also reports verifying entanglement of two oscillators, in a different set-up. Each team reports its own work, and neither paper repeats the other.",
+      "zh": "已證實。Science 另發表一篇論文，作者是阿爾托大學與坎培拉新南威爾斯大學的另一批人，也報告在不同裝置中驗證了兩個振子的糾纏。各團隊報告自己的研究，兩篇並非彼此重複。"
+    },
+    "background": {
+      "en": "Entangled objects move with such a high degree of correlation that they can no longer be described separately.",
+      "zh": "糾纏的物體，運動之間的關聯高到無法再分開描述。"
+    },
+    "could_lead": {
+      "en": "The authors say entangled objects like these could allow more precise sensing and serve as nodes of future quantum networks. That is a stated possibility, not a result.",
+      "zh": "作者表示，這類糾纏的物體有望讓感測更精確，也可能成為未來量子網路的節點。這只是作者提出的可能性，還不是成果。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s3",
+    "s1"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2020-04-12",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The first team posted its paper on arXiv.",
+        "zh": "第一個團隊把論文張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2021-05-07",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Science published the first team's paper.",
+        "zh": "Science 發表了第一個團隊的論文。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2021-05-07",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "Science published a paper by a different team that also verifies entanglement.",
+        "zh": "Science 發表了另一個團隊的論文，同樣驗證了糾纏。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Direct observation of deterministic macroscopic entanglement",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2004.05515",
+      "doi": null,
+      "published_at": "2020-04-12"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Direct observation of deterministic macroscopic entanglement",
+      "publisher": "Science",
+      "url": "https://doi.org/10.1126/science.abf2998",
+      "doi": "10.1126/science.abf2998",
+      "published_at": "2021-05-07"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Quantum mechanics-free subsystem with mechanical oscillators",
+      "publisher": "Science",
+      "url": "https://doi.org/10.1126/science.abf5389",
+      "doi": "10.1126/science.abf5389",
+      "published_at": "2021-05-07"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.abf2998",
+      "10.1126/science.abf5389"
+    ],
+    "arxiv": [
+      "2004.05515"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "National Institute of Standards and Technology, Boulder",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "entanglement",
+      "definition": "A quantum link in which two objects move so closely together that they cannot be described separately.",
+      "zh": {
+        "term": "糾纏",
+        "definition": "一種量子上的連結：兩個物體的運動緊密相關，無法再分開描述。",
+        "official": null,
+        "official_url": null
+      }
+    }
+  ],
+  "related": [],
+  "first_published": "2020-04-12",
+  "seeded": "2026-11-28"
+}

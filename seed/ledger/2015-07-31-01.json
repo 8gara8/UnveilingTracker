@@ -1,0 +1,116 @@
+{
+  "field": "biology",
+  "subfield": "infection-immunity",
+  "kind": "result",
+  "title": {
+    "en": "Ebola vaccine protected contacts in a Guinea trial, then won EU approval",
+    "zh": "伊波拉疫苗在幾內亞試驗保護接觸者，後獲歐盟核准"
+  },
+  "explainer": {
+    "found": {
+      "en": "Contacts of Ebola patients in Guinea were vaccinated at once or later. The trial team's final data show no Ebola cases among those vaccinated at once, from 10 days after groups were assigned.",
+      "zh": "在幾內亞，伊波拉患者的接觸者有的立即接種疫苗，有的延後接種。試驗團隊的最終資料顯示，從分組後第 10 天起，立即接種者沒有出現伊波拉病例。"
+    },
+    "matters": {
+      "en": "The European Medicines Agency called the vaccine, Ervebo, the first to protect against Ebola.",
+      "zh": "歐洲藥品管理局稱這款疫苗 Ervebo 是第一款能預防伊波拉的疫苗。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The European Medicines Agency's own page says Ervebo received a conditional marketing authorisation valid throughout the EU on 11 November 2019. The trial team reported the no-case result itself. The trial did not hide who was vaccinated, and the result combines groups not chosen by lot.",
+      "zh": "已應用。歐洲藥品管理局自己的頁面指出，Ervebo 於 2019 年 11 月 11 日獲得在整個歐盟有效的附條件上市許可。無病例這項結果是試驗團隊自己報告的。這項試驗沒有隱瞞誰接種了疫苗，這個結果也合併了並非隨機分配的組別。"
+    },
+    "background": {
+      "en": "Ring vaccination means vaccinating the contacts of a patient, and their contacts, like a ring around each new case. One group was vaccinated at once and another 21 days later.",
+      "zh": "環狀接種是為病患的接觸者及其接觸者接種，像在每個新病例周圍圍成一圈。一組立即接種，另一組 21 天後才接種。"
+    },
+    "could_lead": {
+      "en": "The authors say ring vaccination with an effective vaccine could help control future outbreaks.",
+      "zh": "作者表示，用有效疫苗做環狀接種，可能有助控制日後的疫情。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2017-01-31",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The Lancet published the trial's final results.",
+        "zh": "《The Lancet》發表了這項試驗的最終結果。"
+      }
+    },
+    {
+      "rung": "applied",
+      "date": "2019-11-11",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Ervebo received a conditional marketing authorisation valid throughout the EU.",
+        "zh": "Ervebo 獲得在整個歐盟有效的附條件上市許可。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Efficacy and effectiveness of an rVSV-vectored vaccine in preventing Ebola virus disease: final results from the Guinea ring vaccination, open-label, cluster-randomised trial (Ebola Ça Suffit!)",
+      "publisher": "The Lancet",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5364328/",
+      "doi": "10.1016/s0140-6736(16)32621-6",
+      "published_at": "2017-01-31"
+    },
+    {
+      "id": "s2",
+      "kind": "checker",
+      "title": "Ervebo | European Medicines Agency (EMA)",
+      "publisher": "European Medicines Agency",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/ervebo",
+      "doi": null,
+      "published_at": "2019-12-12"
+    },
+    {
+      "id": "s3",
+      "kind": "statement",
+      "title": "First vaccine to protect against Ebola | European Medicines Agency (EMA)",
+      "publisher": "European Medicines Agency",
+      "url": "https://www.ema.europa.eu/en/news/first-vaccine-protect-against-ebola",
+      "doi": null,
+      "published_at": "2019-10-18"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1016/s0140-6736(16)32621-6"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Ebola Ça Suffit trial team",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2015-07-31",
+  "seeded": "2026-11-28"
+}

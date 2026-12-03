@@ -1,0 +1,172 @@
+{
+  "field": "chemistry",
+  "subfield": "synthesis",
+  "kind": "capability",
+  "title": {
+    "en": "A program guided by neural networks plans routes for making molecules",
+    "zh": "以神經網路引導的程式規劃製造分子的路線"
+  },
+  "explainer": {
+    "found": {
+      "en": "A program planned routes for making small molecules, guided by neural networks trained on 12 million published reactions. The authors report chemists rated its routes equal to published ones.",
+      "zh": "一個程式規劃出製造小分子的路線，由以 1,200 萬筆已發表反應訓練的神經網路引導。作者報告，化學家評為與已發表的路線相當。"
+    },
+    "matters": {
+      "en": "Planning molecule-making by computer has been slow. The authors expect their method to help chemists plan better routes faster.",
+      "zh": "以電腦規劃製造分子一向很慢。作者預期其方法能幫化學家更快規劃出更好的路線。"
+    },
+    "ai_helped": {
+      "en": "University of Münster researchers built a program combining tree search with neural networks, named 3N-MCTS in a later paper. It proposed the routes; chemists judged them.",
+      "zh": "明斯特大學的研究人員建立了結合樹狀搜尋與神經網路的程式，後來的論文稱為 3N-MCTS。路線由它提出，再由化學家評判。"
+    },
+    "how_sure": {
+      "en": "Confirmed, for the approach only. Another team built its own tool on the same idea (Journal of Cheminformatics). Only the original authors ran the blind test.",
+      "zh": "已證實，僅限於這個作法。另一個團隊發表了以同樣想法建立的自家工具（Journal of Cheminformatics）。盲測僅由原作者進行。"
+    },
+    "background": {
+      "en": "Chemists plan a molecule by working backward. They break the target into simpler pieces until they reach chemicals they can buy.",
+      "zh": "化學家從目標往回推，把目標分解成更簡單的部分，直到得到能買到的化學品為止。"
+    },
+    "could_lead": {
+      "en": "The authors hope it could speed up finding medicines and materials, and allow fully automated robot synthesis. That is a hope, not a result.",
+      "zh": "作者希望它可能加快找到藥物與材料，並讓機器人全自動合成成為可能。這是期望，不是研究結果。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s1",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "3N-MCTS",
+        "maker": "University of Münster"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s2",
+        "quote": "In a double-blind AB test, chemists on average considered our computer-generated routes to be equivalent to reported literature routes.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s4",
+        "quote": "combined Monte Carlo Tree Search (MCTS) with three networks to perform chemical synthesis planning",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2017-08-14",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Posted on arXiv.",
+        "zh": "發表於 arXiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2018-03-29",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Published in Nature.",
+        "zh": "發表於 Nature。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2020-11-17",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "A different group published its own tool on the same idea.",
+        "zh": "另一個團隊發表了以同樣想法建立的自家工具。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Learning to Plan Chemical Syntheses",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1708.04202",
+      "doi": null,
+      "published_at": "2017-08-14"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Planning chemical syntheses with deep neural networks and symbolic AI",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/nature25978",
+      "doi": "10.1038/nature25978",
+      "published_at": "2018-03-29"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "AiZynthFinder: a fast, robust and flexible open-source software for retrosynthetic planning",
+      "publisher": "Journal of Cheminformatics",
+      "url": "https://link.springer.com/article/10.1186/s13321-020-00472-1",
+      "doi": "10.1186/s13321-020-00472-1",
+      "published_at": "2020-11-17"
+    },
+    {
+      "id": "s4",
+      "kind": "paper",
+      "title": "Retrosynthetic planning with experience-guided Monte Carlo tree search",
+      "publisher": "Communications Chemistry",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10257190/",
+      "doi": "10.1038/s42004-023-00911-8",
+      "published_at": "2023-06-09"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/nature25978"
+    ],
+    "arxiv": [
+      "1708.04202"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "University of Münster",
+      "ror": null
+    },
+    {
+      "name": "Shanghai University",
+      "ror": null
+    },
+    {
+      "name": "Marwin Segler",
+      "ror": null
+    },
+    {
+      "name": "Mike Preuss",
+      "ror": null
+    },
+    {
+      "name": "Mark Waller",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2017-08-14",
+  "seeded": "2026-11-28"
+}

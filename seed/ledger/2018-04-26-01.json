@@ -1,0 +1,127 @@
+{
+  "field": "biology",
+  "subfield": "cells",
+  "kind": "result",
+  "title": {
+    "en": "Teams read gene activity cell by cell in zebrafish and frog embryos",
+    "zh": "團隊逐個細胞讀取斑馬魚與青蛙胚胎的基因活動"
+  },
+  "explainer": {
+    "found": {
+      "en": "One team read gene activity in over 92,000 zebrafish embryo cells and mapped how the cells specialise. The same team studied frog embryos. A second team mapped zebrafish cells too.",
+      "zh": "一個團隊讀取了超過 92,000 個斑馬魚胚胎細胞的基因活動，並描繪出這些細胞如何分化。同一個團隊也研究了青蛙胚胎。另一個團隊同樣繪製了斑馬魚的細胞圖譜。"
+    },
+    "matters": {
+      "en": "Cell-by-cell maps show which genes each type of cell uses as a body grows. Science named tracking development cell by cell its 2018 Breakthrough of the Year.",
+      "zh": "逐個細胞的圖譜能顯示，身體成長時每一種細胞用了哪些基因。Science 把「逐個細胞追蹤發育」選為 2018 年度突破。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. A second team, with different authors and a different lab, published its own zebrafish map in Science. Each team reports its own work, and the pages read do not show the two maps agree in detail.",
+      "zh": "已證實。第二個團隊的作者與實驗室都不同，在 Science 發表了自己的斑馬魚圖譜。各團隊報告的是自己的研究成果，已讀的頁面並未顯示這兩份圖譜在細節上相符。"
+    },
+    "background": {
+      "en": "Cells in a body carry the same genes, but each type switches on a different set. Reading which genes are active shows what kind of cell it is.",
+      "zh": "身體裡的細胞帶有相同的基因，但每一種細胞啟動的基因組合不同。讀出哪些基因活躍，就能看出它是哪一種細胞。"
+    },
+    "could_lead": {
+      "en": "One team says such maps could help study how bodies develop and how disease arises. That is a hope, not a result.",
+      "zh": "其中一個團隊表示，這類圖譜可能有助於研究身體如何發育、疾病如何產生。這是期望，不是研究結果。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s4"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2018-04-26",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Published in Science.",
+        "zh": "發表於 Science。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2018-04-26",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A second team published its own zebrafish map in Science.",
+        "zh": "第二個團隊在 Science 發表了自己的斑馬魚圖譜。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Single-cell mapping of gene expression landscapes and lineage in the zebrafish embryo",
+      "publisher": "Science",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6083445/",
+      "doi": "10.1126/science.aar4362",
+      "published_at": "2018-04-26"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Single-cell reconstruction of developmental trajectories during zebrafish embryogenesis",
+      "publisher": "Science",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6247916/",
+      "doi": "10.1126/science.aar3131",
+      "published_at": "2018-04-26"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "The dynamics of gene expression in vertebrate embryogenesis at single-cell resolution",
+      "publisher": "Science",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6038144/",
+      "doi": "10.1126/science.aar5780",
+      "published_at": "2018-04-26"
+    },
+    {
+      "id": "s4",
+      "kind": "statement",
+      "title": "Tracking Development Cell by Cell is Science's Breakthrough of 2018",
+      "publisher": "American Association for the Advancement of Science",
+      "url": "https://www.aaas.org/news/tracking-development-cell-cell-sciences-breakthrough-2018",
+      "doi": null,
+      "published_at": null
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Allon Klein, Sean Megason and colleagues, Harvard Medical School",
+      "ror": null
+    },
+    {
+      "name": "Alexander Schier, Aviv Regev and colleagues, Harvard University and the Broad Institute",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2018-04-26",
+  "seeded": "2026-11-28"
+}

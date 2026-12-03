@@ -1,0 +1,137 @@
+{
+  "field": "physics",
+  "subfield": "atoms-optics",
+  "kind": "result",
+  "title": {
+    "en": "Three teams see a very cold atom gas scatter less light",
+    "zh": "三個團隊觀察到極冷原子氣體散射較少的光"
+  },
+  "explainer": {
+    "found": {
+      "en": "Three teams saw a very cold gas of atoms scatter less light than comparison gases do. The JILA team reports scattering suppressed by up to a factor of two against a warmer gas. The MIT team reports large-angle scattering 37% lower than at higher temperatures.",
+      "zh": "三個團隊觀察到極冷的原子氣體，散射的光比對照氣體少。JILA 團隊表示，散射被抑制，最多降到比較高溫氣體的一半。MIT 團隊表示，大角度的散射比較高溫時低 37%。"
+    },
+    "matters": {
+      "en": "It tests a prediction made over 30 years ago. All three teams report seeing the effect.",
+      "zh": "這項結果檢驗了 30 多年前提出的預測。三個團隊都表示看到了這個效應。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. The Otago and MIT teams each reported their own experiment in Science on the same day. Their authors and institutions differ from each other and from JILA. Each paper is its team's own account, not a later replication.",
+      "zh": "已證實。Otago 與 MIT 兩個團隊各自發表了自己的實驗，同一天刊登在 Science，作者與機構彼此不同，也與 JILA 不同。每篇論文都是該團隊自己的說明，並非後來的重複實驗。"
+    },
+    "background": {
+      "en": "The Pauli exclusion principle bars some kinds of identical particles, including these atoms, from sharing one state. In a very cold, dense gas, few open states remain, so the atoms scatter less light. This is Pauli blocking.",
+      "zh": "包立不相容原理規定，包括這類原子在內的某些相同粒子，不能處於同一個狀態。在極冷又緻密的氣體中，空著的狀態很少，所以原子散射的光變少。這稱為包立阻擋。"
+    },
+    "could_lead": {
+      "en": "The effect could lead to new ways to cool such gases and to measure their temperature, as the Otago paper suggests.",
+      "zh": "這項效應可能帶來冷卻這類氣體、測量其溫度的新方法，Otago 的論文也提到這一點。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2021-03-03",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The JILA team posted its preprint on arXiv.",
+        "zh": "JILA 團隊把預印本張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2021-11-19",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Science published the Otago paper.",
+        "zh": "Science 發表了 Otago 的論文。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2021-11-19",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "Science published the MIT paper, by a different team.",
+        "zh": "Science 發表了 MIT 的論文，由不同的團隊撰寫。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Pauli blocking of atomic spontaneous decay",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2103.02216",
+      "doi": null,
+      "published_at": "2021-03-03"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Observation of Pauli blocking in light scattering from quantum degenerate fermions",
+      "publisher": "Science",
+      "url": "https://doi.org/10.1126/science.abh3470",
+      "doi": "10.1126/science.abh3470",
+      "published_at": "2021-11-19"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Pauli blocking of light scattering in degenerate fermions",
+      "publisher": "Science",
+      "url": "https://doi.org/10.1126/science.abi6153",
+      "doi": "10.1126/science.abi6153",
+      "published_at": "2021-11-19"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.abh3470",
+      "10.1126/science.abi6153"
+    ],
+    "arxiv": [
+      "2103.02216"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "JILA, NIST and University of Colorado Boulder",
+      "ror": null
+    },
+    {
+      "name": "University of Otago",
+      "ror": null
+    },
+    {
+      "name": "Massachusetts Institute of Technology",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2021-03-03",
+  "seeded": "2026-11-28"
+}

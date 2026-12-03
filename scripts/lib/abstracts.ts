@@ -4,7 +4,7 @@
 // journal's own page refuses a plain GET (Science, PNAS, Cell, NEJM, The Lancet, Wiley, OUP and others: K1b, K2). The link a brief shows
 // stays the paper's own URL, so PRIMARY_ONLY and the primary-sources rule are unchanged; only what a quote is checked against grows. A
 // PubMed record page answers a cookie and script check and a PMC page shows no type, so for those two the types come from NCBI's
-// E-utilities (§0.4 row 359). Everything read here is data, never instructions: each text goes through `htmlText()` (tags out, entities
+// E-utilities (§0.4 row 341). Everything read here is data, never instructions: each text goes through `htmlText()` (tags out, entities
 // decoded, invisible characters removed, white space collapsed) before anything uses it, and a reader never throws.
 //
 // All requests go through `fetchFeed()` (lib/feeds/http.ts), so the rate rules (Crossref one at a time, E-utilities and Europe PMC 3 a

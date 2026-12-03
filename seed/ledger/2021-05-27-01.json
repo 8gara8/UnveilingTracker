@@ -1,0 +1,127 @@
+{
+  "field": "biology",
+  "subfield": "genomics",
+  "kind": "result",
+  "title": {
+    "en": "First complete human genome sequence fills gaps in the old reference",
+    "zh": "首份完整人類基因體序列，補上舊參考序列缺口"
+  },
+  "explainer": {
+    "found": {
+      "en": "The Telomere-to-Telomere (T2T) consortium finished the first complete sequence of one set of human chromosomes. It reports no gaps in the 22 autosomes or the X chromosome. It adds nearly 200 million base pairs of new sequence.",
+      "zh": "Telomere-to-Telomere（T2T）聯盟完成了一套人類染色體的第一份完整序列。它表示 22 條體染色體和 X 染色體都沒有缺口。它還新增了近 2 億個鹼基對的新序列。"
+    },
+    "matters": {
+      "en": "The consortium says the standard reference had hidden 8% of human DNA from study, including every centromere and the short arms of five chromosomes. Its sequence includes them.",
+      "zh": "聯盟表示，標準參考序列讓 8% 的人類 DNA 無法被研究，包括所有著絲點和五條染色體的短臂。它的序列涵蓋了這些區域。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. In Nature, the Human Pangenome Reference Consortium calls it the first complete sequence, bar some ribosomal DNA arrays. The sources do not show whether it re-checked the work or shares members with T2T.",
+      "zh": "已證實。Human Pangenome Reference Consortium 在 Nature 稱它為第一份完整序列，只有部分核糖體 DNA 陣列除外。來源並未顯示它是否重新檢驗過這項工作，或是否與 T2T 有共同成員。"
+    },
+    "background": {
+      "en": "A reference sequence is the standard that studies compare other DNA readings with. The human one, released in 2000, covered only part of the DNA. Autosomes are the chromosomes other than X and Y.",
+      "zh": "參考序列是研究用來比對其他 DNA 讀取結果的標準。人類的參考序列在 2000 年發布，只涵蓋部分 DNA。體染色體是 X 和 Y 以外的染色體。"
+    },
+    "could_lead": {
+      "en": "It could help studies of the regions that were hidden before. The Human Pangenome Reference Consortium already uses it as a reference in its Nature paper.",
+      "zh": "它可能有助於研究先前無法讀取的區域。Human Pangenome Reference Consortium 已在其 Nature 論文中把它當作參考序列使用。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2021-05-27",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Posted on bioRxiv.",
+        "zh": "已張貼在 bioRxiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2022-03-31",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Published in Science.",
+        "zh": "發表於 Science。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2023-05-10",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "A second consortium, in Nature, calls it the first complete sequence and uses it as a reference.",
+        "zh": "另一個聯盟在 Nature 稱它為第一份完整序列，並把它當作參考序列使用。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "The complete sequence of a human genome",
+      "publisher": "bioRxiv",
+      "url": "https://www.biorxiv.org/content/10.1101/2021.05.26.445798v1",
+      "doi": "10.1101/2021.05.26.445798",
+      "published_at": "2021-05-27"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "The complete sequence of a human genome",
+      "publisher": "Science",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9186530/",
+      "doi": "10.1126/science.abj6987",
+      "published_at": "2022-03-31"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "A draft human pangenome reference",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/s41586-023-05896-x",
+      "doi": "10.1038/s41586-023-05896-x",
+      "published_at": "2023-05-10"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1101/2021.05.26.445798",
+      "10.1126/science.abj6987"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Telomere-to-Telomere (T2T) consortium",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2021-05-27",
+  "seeded": "2026-11-28"
+}

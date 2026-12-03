@@ -1,0 +1,144 @@
+{
+  "field": "physics",
+  "subfield": "condensed-matter",
+  "kind": "result",
+  "title": {
+    "en": "Sulfur hydride loses all electrical resistance at 203 kelvin under high pressure",
+    "zh": "硫氫化物在高壓下於 203 克耳文失去全部電阻"
+  },
+  "explainer": {
+    "found": {
+      "en": "A team in Mainz, Germany, reported superconductivity in sulfur hydride at 203 kelvin under high pressure. The team says the material's electrical resistance dropped to zero.",
+      "zh": "德國美因茲的團隊報告，硫氫化物在高壓下於 203 克耳文出現超導性（superconductivity）。團隊表示，這種材料的電阻降為零。"
+    },
+    "matters": {
+      "en": "The temperature is well above the highest obtained in copper oxides, another superconducting family. The authors say it raises hopes of even higher temperatures in other hydrogen-rich materials.",
+      "zh": "這個溫度遠高於銅氧化物中得到的最高溫度，銅氧化物是另一類超導材料。作者表示，這讓人期待其他富含氫的材料達到更高溫度。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. National Science Review published a second team's paper reporting its own magnetic evidence of superconductivity in sulfur hydride. A comment by Hirsch argues that evidence is faulty. The 203 kelvin figure and the drop to zero resistance are the Mainz team's own, published in Nature.",
+      "zh": "已證實。National Science Review 發表了第二個團隊的論文，報告自己的磁性證據，顯示硫氫化物有超導性。Hirsch 的一篇評論主張這項證據有瑕疵。203 克耳文這個數字和電阻降為零，是美因茲團隊自己的發現，發表於 Nature。"
+    },
+    "background": {
+      "en": "A superconducting material loses its resistance when cooled below a certain temperature. Kelvin is a scale that counts from absolute zero, the coldest possible temperature.",
+      "zh": "超導材料冷卻到某個溫度以下時，電阻會消失。克耳文是從絕對零度算起的溫標，絕對零度是可能的最低溫度。"
+    },
+    "could_lead": {
+      "en": "If the authors are right, other hydrogen-rich materials could stay superconducting at even higher temperatures. This result needed high pressure.",
+      "zh": "如果作者說得對，其他富含氫的材料可能在更高的溫度下仍保持超導。這項結果需要高壓。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s3",
+    "s1"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2015-06-26",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The Mainz team posted its paper on arXiv.",
+        "zh": "美因茲團隊把論文張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2015-08-17",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Nature published the Mainz team's paper.",
+        "zh": "Nature 發表了美因茲團隊的論文。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2019-05-08",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "National Science Review published a second team's magnetic evidence of superconductivity in sulfur hydride.",
+        "zh": "National Science Review 發表了第二個團隊在硫氫化物中的超導性磁性證據。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Conventional superconductivity at 203 K at high pressures",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1506.08190",
+      "doi": null,
+      "published_at": "2015-06-26"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Conventional superconductivity at 203 kelvin at high pressures in the sulfur hydride system",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/nature14964",
+      "doi": "10.1038/nature14964",
+      "published_at": "2015-08-17"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "High-temperature superconductivity in sulfur hydride evidenced by alternating-current magnetic susceptibility",
+      "publisher": "National Science Review",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8291430/",
+      "doi": "10.1093/nsr/nwz061",
+      "published_at": "2019-05-08"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/nature14964"
+    ],
+    "arxiv": [
+      "1506.08190"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Max-Planck-Institut für Chemie",
+      "ror": null
+    },
+    {
+      "name": "Drozdov, Eremets, Troyan and colleagues",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "superconductivity",
+      "definition": "A state in which a material carries electric current with no resistance.",
+      "zh": {
+        "term": "超導性",
+        "definition": "材料讓電流通過而完全沒有電阻的狀態。",
+        "official": null,
+        "official_url": null
+      }
+    }
+  ],
+  "related": [],
+  "first_published": "2015-06-26",
+  "seeded": "2026-11-28"
+}

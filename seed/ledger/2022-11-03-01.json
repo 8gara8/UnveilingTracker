@@ -1,0 +1,172 @@
+{
+  "field": "earth",
+  "subfield": "weather",
+  "kind": "capability",
+  "title": {
+    "en": "AI model Pangu-Weather forecasts weather about as well as a physics-based system",
+    "zh": "AI 模型 Pangu-Weather 的天氣預報表現與物理式系統相當"
+  },
+  "explainer": {
+    "found": {
+      "en": "Pangu-Weather, an AI model, forecasts weather up to a week ahead. Its makers report it scored better than the European Centre for Medium-Range Weather Forecasts' physics-based system on past records.",
+      "zh": "AI 模型 Pangu-Weather 能預報一週內的天氣。它的開發者表示，在過去的資料上，它的得分優於歐洲中期天氣預報中心的物理式系統。"
+    },
+    "matters": {
+      "en": "Physics-based forecasts need heavy computing. The Nature paper reports Pangu-Weather ran more than 10,000 times faster than that system, so forecasts could cost less.",
+      "zh": "物理式預報需要大量運算。Nature 論文表示，Pangu-Weather 比該系統快上超過 1 萬倍，預報成本可能因此降低。"
+    },
+    "ai_helped": {
+      "en": "Huawei Cloud built Pangu-Weather and trained it on 39 years of weather records. It learns from data, not by solving physics equations.",
+      "zh": "Huawei Cloud 開發了 Pangu-Weather，並以 39 年的天氣紀錄訓練它。它從資料中學習，而不是求解物理方程式。"
+    },
+    "how_sure": {
+      "en": "Confirmed. The American Meteorological Society published a test by that centre's staff, not Huawei Cloud's authors. They found comparable skill and smoother forecasts.",
+      "zh": "已證實。美國氣象學會發表了該中心人員所做的測試，這些人並非 Huawei Cloud 的作者。測試發現預報能力相當，預報也較平滑。"
+    },
+    "background": {
+      "en": "Usual forecasts solve physics equations for the air, step by step. Pangu-Weather instead learned patterns from decades of past weather.",
+      "zh": "一般的預報會逐步求解空氣的物理方程式。Pangu-Weather 則是從數十年的過去天氣中學會規律。"
+    },
+    "could_lead": {
+      "en": "If the skill holds up, forecast centres could run many more forecasts for the same cost. The European centre's own test also found errors that drift at longer ranges.",
+      "zh": "如果這樣的預報能力經得起檢驗，預報中心就能以相同成本跑出多得多的預報。歐洲中心自己做的測試也發現，預報時間愈長，誤差愈會偏移。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s3",
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "Pangu-Weather",
+        "maker": "Huawei Cloud"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s2",
+        "quote": "Pangu-Weather produces better deterministic forecast results on reanalysis data than the world’s best NWP system",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s3",
+        "quote": "we apply common forecast verification tools to assess to what extent a data-driven forecast produced with one of the recently developed ML models (PanguWeather)",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2022-11-03",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Posted on arXiv as a preprint.",
+        "zh": "以預印本形式張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2023-07-05",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Published in Nature after peer review.",
+        "zh": "經同儕審查後發表於 Nature。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2024-05-31",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "Staff of the forecasting centre, not Huawei Cloud, tested it and reported comparable skill.",
+        "zh": "預報中心的人員（並非 Huawei Cloud）測試了它，並報告其預報能力相當。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Pangu-Weather: A 3D High-Resolution Model for Fast and Accurate Global Weather Forecast",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2211.02556",
+      "doi": null,
+      "published_at": "2022-11-03"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Accurate medium-range global weather forecasting with 3D neural networks",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/s41586-023-06185-3",
+      "doi": "10.1038/s41586-023-06185-3",
+      "published_at": "2023-07-05"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "The Rise of Data-Driven Weather Forecasting: A First Statistical Assessment of Machine Learning–Based Weather Forecasts in an Operational-Like Context",
+      "publisher": "American Meteorological Society",
+      "url": "https://doi.org/10.1175/bams-d-23-0162.1",
+      "doi": "10.1175/bams-d-23-0162.1",
+      "published_at": "2024-05-31"
+    },
+    {
+      "id": "s4",
+      "kind": "preprint",
+      "title": "The rise of data-driven weather forecasting",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2307.10128",
+      "doi": null,
+      "published_at": "2023-07-19"
+    },
+    {
+      "id": "s5",
+      "kind": "reaction",
+      "title": "The outlook for AI weather prediction",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/d41586-023-02084-9",
+      "doi": null,
+      "published_at": "2023-07-05"
+    }
+  ],
+  "reactions": [
+    {
+      "source_id": "s5",
+      "who": "Imme Ebert-Uphoff and Kyle Hilburn",
+      "affiliation": "Cooperative Institute for Research in the Atmosphere, Colorado State University",
+      "quote": "Both studies are impressive, and together they provide a timely opportunity to examine the benefits and risks of these new developments."
+    }
+  ],
+  "artefacts": {
+    "doi": [
+      "10.1038/s41586-023-06185-3"
+    ],
+    "arxiv": [
+      "2211.02556"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Huawei Cloud",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2022-11-03",
+  "seeded": "2026-11-28"
+}

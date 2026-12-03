@@ -1,0 +1,145 @@
+{
+  "field": "social",
+  "subfield": "economics",
+  "kind": "result",
+  "title": {
+    "en": "Six microcredit trials in six countries find modest, not transformative, effects",
+    "zh": "六國六項小額貸款試驗：有小幅效果，稱不上根本改變"
+  },
+  "explainer": {
+    "found": {
+      "en": "Six randomised trials in six countries tested expanded access to loans, called microcredit. The introduction's authors report modestly positive, but not transformative, effects.",
+      "zh": "六項隨機試驗在六個國家，檢驗擴大貸款機會（稱為小額貸款）的效果。導論作者歸納的結果是：效果小幅正面，但稱不上根本改變。"
+    },
+    "matters": {
+      "en": "People debate how well microcredit works for development. In Morocco, overall there was no gain in income or consumption. In Mexico, 37 outcomes showed no evidence of transformative impacts.",
+      "zh": "人們對小額貸款能否促進發展有爭論。在摩洛哥，整體收入與消費都沒有增加。在墨西哥，37 項成果都沒發現根本性影響的證據。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. The American Economic Journal: Applied Economics published the Morocco and Mexico papers, by teams sharing no authors. They agree, but are different trials, not a repeat. The six-trial summary is the introduction's authors' own reading, and two wrote the Mexico paper.",
+      "zh": "已證實。American Economic Journal: Applied Economics 發表了摩洛哥與墨西哥兩篇論文，兩團隊作者沒有重疊。兩者結果一致，但屬不同試驗，並非重做。六項試驗的總結是導論作者的解讀，其中兩位也寫了墨西哥那篇。"
+    },
+    "background": {
+      "en": "A randomised trial uses chance to decide which places can get loans, so the groups can be compared fairly.",
+      "zh": "隨機試驗用隨機方式決定哪些地方可以取得貸款，因此能公平比較不同組別。"
+    },
+    "could_lead": {
+      "en": "If other trials show the same pattern, governments and donors could treat microcredit as one modest tool among many.",
+      "zh": "如果其他試驗呈現相同的模式，政府與捐助者可能會把小額貸款看成眾多工具中效果有限的一項。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2015-01-01",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The Mexico trial appeared in the American Economic Journal: Applied Economics.",
+        "zh": "墨西哥試驗發表於《美國經濟期刊：應用經濟學》。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2015-01-01",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A different team's Morocco trial, in the same journal, found no gain in income or consumption.",
+        "zh": "不同團隊在同一期刊發表的摩洛哥試驗，發現收入與消費都沒有增加。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Microcredit Impacts: Evidence from a Randomized Microcredit Program Placement Experiment by Compartamos Banco",
+      "publisher": "American Economic Journal: Applied Economics",
+      "url": "https://doi.org/10.1257/app.20130537",
+      "doi": "10.1257/app.20130537",
+      "published_at": "2015-01-01"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Estimating the Impact of Microcredit on Those Who Take It Up: Evidence from a Randomized Experiment in Morocco",
+      "publisher": "American Economic Journal: Applied Economics",
+      "url": "https://doi.org/10.1257/app.20130535",
+      "doi": "10.1257/app.20130535",
+      "published_at": "2015-01-01"
+    },
+    {
+      "id": "s3",
+      "kind": "statement",
+      "title": "Six Randomized Evaluations of Microcredit: Introduction and Further Steps",
+      "publisher": "MIT DSpace",
+      "url": "https://dspace.mit.edu/entities/publication/fb384a6d-2c47-40e8-9476-80e887186c5a",
+      "doi": null,
+      "published_at": "2015-01-01"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1257/app.20130537",
+      "10.1257/app.20130535"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Manuela Angelucci",
+      "ror": null
+    },
+    {
+      "name": "Dean Karlan",
+      "ror": null
+    },
+    {
+      "name": "Jonathan Zinman",
+      "ror": null
+    },
+    {
+      "name": "Bruno Crépon",
+      "ror": null
+    },
+    {
+      "name": "Florencia Devoto",
+      "ror": null
+    },
+    {
+      "name": "Esther Duflo",
+      "ror": null
+    },
+    {
+      "name": "William Parienté",
+      "ror": null
+    },
+    {
+      "name": "Abhijit Banerjee",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2015-01-01",
+  "seeded": "2026-11-28"
+}

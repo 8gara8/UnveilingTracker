@@ -1,0 +1,163 @@
+{
+  "field": "biology",
+  "subfield": "proteins",
+  "kind": "capability",
+  "title": {
+    "en": "Two AI tools design new proteins, and another team used them",
+    "zh": "兩個 AI 工具能設計新蛋白質，另一團隊也用過"
+  },
+  "explainer": {
+    "found": {
+      "en": "ProteinMPNN (2022) suggests amino acid sequences for chosen protein shapes. RFdiffusion (2023) generates new protein structures, many with little resemblance to solved ones.",
+      "zh": "ProteinMPNN（2022）能為選定的蛋白質形狀提出胺基酸序列；RFdiffusion（2023）能產生新的蛋白質結構，許多與已解出的結構相似度很低。"
+    },
+    "matters": {
+      "en": "The authors report about 1 second for ProteinMPNN to suggest a sequence. Rosetta-based design of one earlier set needed more than a week of manual work.",
+      "zh": "作者表示，ProteinMPNN 約 1 秒就能提出一條序列。較早以 Rosetta 為基礎的設計，其中一組需要一週以上的人工處理。"
+    },
+    "ai_helped": {
+      "en": "The models propose designs; in the ProteinMPNN paper, people made and tested the proteins. Dauparas and colleagues built ProteinMPNN, Watson and colleagues RFdiffusion.",
+      "zh": "模型負責提出設計；ProteinMPNN 論文中的蛋白質由研究人員製作並測試。ProteinMPNN 由 Dauparas 等人開發，RFdiffusion 由 Watson 等人開發。"
+    },
+    "how_sure": {
+      "en": "Confirmed. In Science Advances, other authors say they used both tools to design 11 ubiquitin-binding proteins. One showed specificity for its target. That is one project.",
+      "zh": "已證實。《Science Advances》上，另一組作者表示用這兩項工具設計了 11 個與泛素（ubiquitin）結合的蛋白質，其中一個對目標有專一性。僅此一項研究。"
+    },
+    "background": {
+      "en": "Before ProteinMPNN, its authors write, almost all designed proteins tested in the lab came from physics-based methods such as Rosetta.",
+      "zh": "ProteinMPNN 的作者寫道，在它出現之前，經實驗檢驗的設計蛋白質，幾乎都來自 Rosetta 這類以物理為基礎的方法。"
+    },
+    "could_lead": {
+      "en": "Labs could use the tools to design proteins that bind chosen targets. The RFdiffusion paper names binder design as one such challenge.",
+      "zh": "實驗室或許能用這些工具設計與指定目標結合的蛋白質。RFdiffusion 論文把設計結合蛋白列為這類挑戰之一。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s3",
+    "s4"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "ProteinMPNN",
+        "maker": "Dauparas and colleagues"
+      },
+      {
+        "name": "RFdiffusion",
+        "maker": "Watson and colleagues"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Here we describe a deep learning based protein sequence design method, ProteinMPNN, with outstanding performance in both in silico and experimental tests.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s4",
+        "quote": "Using RFdiffusion, we then designed 11 novel ubiquitin-binding proteins (UBiPs), among which UBiP10 showed specificity for unanchored ubiquitin.",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2022-06-04",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The ProteinMPNN authors posted the paper on bioRxiv.",
+        "zh": "ProteinMPNN 的作者群將論文張貼於 bioRxiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2022-10-07",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "The ProteinMPNN paper was published in Science after peer review.",
+        "zh": "ProteinMPNN 的論文經同儕審查後發表於 Science。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2026-09-25",
+      "source_id": "s4",
+      "by": "seed",
+      "note": {
+        "en": "Other authors report using both tools to design 11 ubiquitin-binding proteins, in Science Advances.",
+        "zh": "另一組作者回報用這兩項工具設計了 11 個與泛素結合的蛋白質，發表於 Science Advances。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Robust deep learning based protein sequence design using ProteinMPNN",
+      "publisher": "bioRxiv",
+      "url": "https://www.biorxiv.org/content/10.1101/2022.06.03.494563v1.full",
+      "doi": "10.1101/2022.06.03.494563",
+      "published_at": "2022-06-04"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Robust deep learning based protein sequence design using ProteinMPNN",
+      "publisher": "Science",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9997061/",
+      "doi": "10.1126/science.add2187",
+      "published_at": "2022-10-07"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "De novo design of protein structure and function with RFdiffusion",
+      "publisher": "Nature",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10468394/",
+      "doi": "10.1038/s41586-023-06415-8",
+      "published_at": "2023-07-11"
+    },
+    {
+      "id": "s4",
+      "kind": "paper",
+      "title": "A designed ubiquitin-binding protein selectively enriches and visualizes unanchored ubiquitin",
+      "publisher": "Science Advances",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13614405/",
+      "doi": "10.1126/sciadv.aec0818",
+      "published_at": "2026-09-25"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.add2187",
+      "10.1038/s41586-023-06415-8"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Dauparas, Anishchenko, Bennett and colleagues",
+      "ror": null
+    },
+    {
+      "name": "Watson, Juergens, Bennett and colleagues",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2022-06-04",
+  "seeded": "2026-11-28"
+}

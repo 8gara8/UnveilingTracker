@@ -22,7 +22,7 @@ import type { RequestRecord } from "@/lib/schema/metrics";
 
 const SEED = loadConfig(path.join(__dirname, "..", "config"));
 const configCounter = (id: string): Counter => structuredClone(SEED.counters.counters.find((c) => c.id === id)!);
-/** A counter as the tests below read it: the config's own entry (`erdos_ai` is a manual counter with a value, SPEC §4.11, §0.4 rows 352 and 359). */
+/** A counter as the tests below read it: the config's own entry (`erdos_ai` is a manual counter with a value, SPEC §4.11, §0.4 rows 334 and 341). */
 const counter = (id: string): Counter => configCounter(id);
 /** The em dash and en dash, built from their code points so that no source line holds one. */
 /** A pattern that matches exactly this message, nothing before it and nothing after. */

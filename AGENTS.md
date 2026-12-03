@@ -67,7 +67,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   as code defaults, and is JL's call). Codex round 2 found nothing. Kobol ran the Foundation checks again
   on the final commit and they passed. JL chose to keep the `/Users/kobol` username in those code defaults
   (2026-11-23, 13:04 Taipei). Vercel builds the `main` branch as production.
-- **P1 on `p1-contract`, PR #2 (open for review):** the data contract, the seed configs, the validator in
+- **P1 on `p1-contract`, PR #2, merged by JL on 2026-11-28 (`main` at `8b50b6d`; Codex round 1 found nothing):** the data contract, the seed configs, the validator in
   both languages, the content loader, the chat edition, the sample content and the two style guides, built
   in the cloud container from 2026-11-23. The build paused on 2026-11-23 at 23:22 Taipei (15:22 UTC) at
   JL's request, to wait for the account usage reset, and resumed on 2026-11-27 at 21:57 Taipei (13:57 UTC).
@@ -101,9 +101,21 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
     gave 0 errors, the sample Monday printed in 21 lines, and `fixtures/src/tools/simplified.ts --fetch
     --check config/terms-zh.json` exited 0 with the file byte-identical. The sample's Pace line says
     "13 weeks to 9 Aug" and its footer "Pace data to 4 Oct" on purpose: the newest 8 weeks are provisional
-    (SPEC §5.3), so the line stops 8 weeks before the data does. Codex reviews the PR next.
+    (SPEC §5.3), so the line stops 8 weeks before the data does. 
   - **Reversible defaults JL may overrule** are listed in the PR description (SPEC §0.4 gives the reason
     for each).
+- **P2 on `p2-feeds-ledger`, PR #3 (2026-11-28 to 2026-12-03):** the feed readers and cache, collect, rank and the
+  pack renderer, the OpenAlex client, the Pace from 2015, the counters and the backfill, the Ledger seeder
+  (`ledger-seed.ts`), the abstract fallback (`scripts/lib/abstracts.ts`) and the Landmark Ledger itself, built in
+  the cloud container, with every live read run on Kobol in batches K1a to K1d and K2 to K2f (reports in
+  `docs/reports/p2-kobol/`). JL stored the OpenAlex key on 2026-11-28. JL's decisions of 2026-12-03 (cards): a
+  paper's own abstract counts as quotable text when its page is blocked; the Ledger is widened a little and shipped
+  with whatever passes, no per-field targets, the count stated plainly; **English first**, the Chinese pass and
+  `/zh/` pages becoming P6 after go-live. The Ledger holds 57 entries (biology 26, physics 13, chemistry 5, social
+  science 5, earth 5, mathematics 2, humanities 1), well short of about 100; `docs/LEDGER.md` gives each entry's
+  frame and basis. Spec changes: §0.4 rows 297 to 346. Still to do on Kobol: K1e (`ledger:seed --verify`, the
+  backfill run twice byte-identical, `sources:check`, scrubbed captures, the OpenAlex fixtures and
+  `pace-reference.json`).
 - **Decisions by JL (do not reopen; design v0.4):**
   - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger. Morning only,
     everything ready before 08:00 Taipei. No alerts of any kind. No day count.
@@ -138,7 +150,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 |---|---|---|---|
 | Foundation: repo, fork, spec, scaffolding | `p0-setup` | #1 | Merged 2026-11-23, 13:05 Taipei (05:05 UTC) |
 | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Merged 2026-11-28 (`main` at `8b50b6d`) |
-| P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | | In progress (PR opens at the milestone) |
+| P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | | PR open for review; Kobol's K1e still to run |
 | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | | Not started |
 | P4 Site in English | `p4-site` | | Not started |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |

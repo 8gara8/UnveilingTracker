@@ -853,7 +853,7 @@ describe("snapshotUrls through the real fetchFeed()", () => {
   });
 });
 
-describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.11, §0.4 rows 359 and 361)", () => {
+describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.11, §0.4 rows 341 and 343)", () => {
   const DOI = "10.1126/ut-sample-ab-0001";
   const SCIENCE = `https://www.science.org/doi/${DOI}`;
   const SCIENCE_DOI = `https://doi.org/${DOI}`;
