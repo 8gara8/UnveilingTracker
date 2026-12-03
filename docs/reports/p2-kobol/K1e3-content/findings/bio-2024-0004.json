@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "id": "bio-2024-0004",
+  "field": "biology",
+  "subfield": "infection-immunity",
+  "kind": "result",
+  "title": {
+    "en": "Twice-yearly lenacapavir injection to prevent HIV is authorised in the EU",
+    "zh": "每年兩次的 lenacapavir 注射用於預防愛滋病毒，已在歐盟獲准"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Yeytuo, a lenacapavir injection given every 6 months, is authorised in the EU to prevent HIV. The European Medicines Agency reports that none of 2,134 people given it got HIV, against 16 of 1,068 given Truvada. In a second comparison, 2 of 2,179 did, against 9 of 1,086.",
+      "zh": "Yeytuo 是每 6 個月注射一次的 lenacapavir 藥物，已獲准在歐盟用於預防愛滋病毒（HIV）感染。歐洲藥品管理局報告，2,134 位使用者無人感染 HIV，而使用 Truvada 的 1,068 人中有 16 人感染。在另一項比較中，2,179 人中有 2 人感染，Truvada 組 1,086 人中有 9 人。"
+    },
+    "matters": {
+      "en": "HIV infects more than a million people each year. The agency says a shot twice a year may help people keep up prevention, unlike daily dosing.",
+      "zh": "愛滋病毒每年感染超過一百萬人。該機構表示，一年兩次的注射可能幫助人們持續預防，不像每天用藥。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The European Medicines Agency's page says Yeytuo received an EU marketing authorisation on 25 August 2025, and gives these figures. We read no trial paper.",
+      "zh": "已應用。歐洲藥品管理局的網頁指出，Yeytuo 於 2025 年 8 月 25 日取得歐盟上市許可，並列出這些數字。我們沒有讀到試驗論文。"
+    },
+    "background": {
+      "en": "Lenacapavir attaches to proteins that make up the shell around the HIV-1 virus genetic material. Science named it its 2024 Breakthrough of the Year.",
+      "zh": "Lenacapavir 會附著在構成 HIV-1 病毒遺傳物質外殼的蛋白質上。《Science》將它選為 2024 年度突破。"
+    },
+    "could_lead": {
+      "en": "A shot every six months could make prevention easier to keep up for people who find daily pills hard.",
+      "zh": "每六個月一次的注射，可能讓覺得每天吃藥很困難的人更容易持續預防。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "applied",
+  "rung_history": [
+    {
+      "rung": "applied",
+      "date": "2025-08-25",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The agency's page says the medicine received its EU marketing authorisation on this date.",
+        "zh": "該機構的頁面表示，這種藥於這一天取得歐盟上市許可。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "checker",
+      "title": "Yeytuo | European Medicines Agency (EMA)",
+      "publisher": "European Medicines Agency",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/yeytuo",
+      "doi": null,
+      "published_at": null,
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "statement",
+      "title": "Breakthrough of the Year: A drug that prevents HIV infection, providing six months of protection per shot",
+      "publisher": "AAAS",
+      "url": "https://www.eurekalert.org/news-releases/1067507",
+      "doi": null,
+      "published_at": "2024-12-13",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "European Medicines Agency",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2024-12-13",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

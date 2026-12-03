@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "id": "bio-2021-0003",
+  "field": "biology",
+  "subfield": "drugs",
+  "kind": "result",
+  "title": {
+    "en": "Weekly semaglutide cut body weight by about 15% in a trial",
+    "zh": "每週注射 semaglutide 的試驗中，體重平均減輕約 15%"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Adults with obesity or overweight took weekly semaglutide 2.4 mg or placebo for 68 weeks, with lifestyle help. Weight fell by a mean of 14.9% on the drug and 2.4% on placebo.",
+      "zh": "肥胖或過重的成人連續 68 週，每週使用 2.4 毫克的 semaglutide 或安慰劑，並配合生活方式調整。體重平均下降，藥物組為 14.9%，安慰劑組為 2.4%。"
+    },
+    "matters": {
+      "en": "The authors note there are few drug options for effective weight management. About half of those on semaglutide lost at least 15% of their weight, against 4.9% on placebo.",
+      "zh": "作者指出，能有效管理體重的藥物選擇不多。用藥的人中約有一半減重至少 15%，安慰劑組只有 4.9%。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The European Medicines Agency gave Wegovy an EU-wide marketing authorisation on 6 January 2022. The trial numbers are the team's own; the agency's summary gives a similar result, about 15% against 2%. We read no separate repeat trial.",
+      "zh": "已應用。歐洲藥品管理局於 2022 年 1 月 6 日給予這種藥（商品名 Wegovy）歐盟全境的上市許可。試驗數字是試驗團隊自己的報告；該機構的摘要給出相近的結果，約 15% 對 2%。我們沒有讀到另外重複的試驗。"
+    },
+    "background": {
+      "en": "The 2024 Lasker Award honours work on GLP-1, a hormone. Joel Habener and Svetlana Mojsov found its active form, and Lotte Bjerre Knudsen of Novo Nordisk turned it into weight-loss medicines.",
+      "zh": "2024 年拉斯克獎表彰 GLP-1 這種荷爾蒙的研究。Joel Habener 與 Svetlana Mojsov 找出它具活性的形式，Novo Nordisk 的 Lotte Bjerre Knudsen 將它做成減重藥物。"
+    },
+    "could_lead": {
+      "en": "The agency says people must keep taking Wegovy to avoid regaining weight, so studies of longer use could show how long the loss lasts.",
+      "zh": "該機構表示，必須持續使用 Wegovy 才不會復胖，所以研究更長期的使用，也許能顯示減重效果可維持多久。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "applied",
+  "rung_history": [
+    {
+      "rung": "applied",
+      "date": "2022-01-06",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "The EMA page says Wegovy received an EU-wide marketing authorisation on 6 January 2022.",
+        "zh": "歐洲藥品管理局的頁面表示，Wegovy 於 2022 年 1 月 6 日獲得歐盟全境的上市許可。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Efficacy and Safety of Once-Weekly Subcutaneous Semaglutide 2.4 MG in Adults With Overweight or Obesity (STEP 1)",
+      "publisher": "Journal of the Endocrine Society",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8089593/",
+      "doi": "10.1210/jendso/bvab048.018",
+      "published_at": "2021-05-01",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "checker",
+      "title": "Wegovy | European Medicines Agency (EMA)",
+      "publisher": "European Medicines Agency",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/wegovy",
+      "doi": null,
+      "published_at": null,
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "checker",
+      "title": "FDA Approves First Treatment to Reduce Risk of Serious Heart Problems Specifically in Adults with Obesity or Overweight",
+      "publisher": "US Food and Drug Administration",
+      "url": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-treatment-reduce-risk-serious-heart-problems-specifically-adults-obesity-or",
+      "doi": null,
+      "published_at": "2024-03-08",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s4",
+      "kind": "statement",
+      "title": "GLP-1-based therapy for obesity - Lasker Foundation",
+      "publisher": "Lasker Foundation",
+      "url": "https://laskerfoundation.org/winners/glp-1-based-therapy-for-obesity/",
+      "doi": null,
+      "published_at": "2024-08-14",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Novo Nordisk",
+      "ror": null
+    },
+    {
+      "name": "STEP 1 trial investigators",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2021-05-01",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

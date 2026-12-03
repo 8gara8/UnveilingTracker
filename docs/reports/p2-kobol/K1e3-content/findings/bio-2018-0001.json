@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "id": "bio-2018-0001",
+  "field": "biology",
+  "subfield": "drugs",
+  "kind": "result",
+  "title": {
+    "en": "Kymriah cell therapy for young leukaemia patients is approved in the EU",
+    "zh": "Kymriah 細胞治療用於年輕白血病患者，在歐盟獲准"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Kymriah is made from a patient's own white blood cells, genetically modified in a laboratory. A global study enrolled young people whose B-cell leukaemia had returned or resisted treatment. Of 75 evaluated, 81% reached remission within 3 months.",
+      "zh": "Kymriah 以病人自己的白血球製成，在實驗室中經基因改造。一項全球研究納入 B 細胞白血病復發或治療無效的年輕人。75 名可評估者中，81% 在 3 個月內達到緩解。"
+    },
+    "matters": {
+      "en": "The European Medicines Agency authorised Kymriah across the EU on 23 August 2018 for people up to 25 with B-cell leukaemia.",
+      "zh": "歐洲藥品管理局於 2018 年 8 月 23 日核准 Kymriah 在歐盟上市，用於 25 歲以下的 B 細胞白血病病人。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The European Medicines Agency's page says the benefits are greater than the risks. The remission figures are the trial team's own, and Novartis funded the paper's editorial help. Counting all 92 enrolled, the rate was 66%.",
+      "zh": "已應用。歐洲藥品管理局頁面指出益處大於風險。緩解率是試驗團隊自己的數字，論文編輯協助由諾華藥廠出資。計入全部 92 名收案者，緩解率為 66%。"
+    },
+    "background": {
+      "en": "The EMA page says B-cell leukaemia patients have poor outcomes and Kymriah did better than other medicines for this condition.",
+      "zh": "歐洲藥品管理局的頁面指出，B 細胞白血病患者的預後不佳，而 Kymriah 的成效優於這類病症的其他藥物。"
+    },
+    "could_lead": {
+      "en": "The trial paper says Kymriah produced durable remissions without additional therapy. If that holds with longer follow-up, it could matter for high-risk young patients.",
+      "zh": "試驗論文指出，Kymriah 在沒有額外治療的情況下帶來持久緩解。如果追蹤更久後仍然如此，可能對高風險的年輕病人有幫助。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "applied",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2018-01-31",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The trial results were published in a peer-reviewed journal.",
+        "zh": "試驗結果刊登於同行審查期刊。"
+      }
+    },
+    {
+      "rung": "applied",
+      "date": "2018-08-23",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "The European Medicines Agency authorised Kymriah for the EU.",
+        "zh": "歐洲藥品管理局核准 Kymriah 在歐盟上市。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Tisagenlecleucel in Children and Young Adults with B-Cell Lymphoblastic Leukemia",
+      "publisher": "New England Journal of Medicine",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5996391/",
+      "doi": "10.1056/nejmoa1709866",
+      "published_at": "2018-01-31",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "checker",
+      "title": "Kymriah",
+      "publisher": "European Medicines Agency",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/kymriah",
+      "doi": null,
+      "published_at": "2018-08-23",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1056/nejmoa1709866"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Novartis",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2018-01-31",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "id": "bio-2021-0005",
+  "field": "biology",
+  "subfield": "proteins",
+  "kind": "infrastructure",
+  "title": {
+    "en": "AlphaFold Database gives free access to predicted protein shapes",
+    "zh": "AlphaFold 資料庫開放免費取用預測的蛋白質形狀"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Google DeepMind and EMBL-EBI made AlphaFold's predicted protein shapes freely available, starting with human proteins in 2021. The database's page lists over 200 million entries.",
+      "zh": "Google DeepMind 與 EMBL-EBI 讓 AlphaFold 預測的蛋白質形狀可免費取用，2021 年先從人類蛋白質開始。資料庫網頁列出超過 2 億筆資料。"
+    },
+    "matters": {
+      "en": "The Nobel Prize site says over two million people from 190 countries had used the AlphaFold2 model by October 2024.",
+      "zh": "諾貝爾獎網站表示，到 2024 年 10 月，來自 190 個國家、超過兩百萬人用過 AlphaFold2 模型。"
+    },
+    "ai_helped": {
+      "en": "AlphaFold, an AI system from Google DeepMind, predicts a protein's 3D shape from its amino acid sequence. The authors ran it on a reference list of human proteins.",
+      "zh": "AlphaFold 是 Google DeepMind 的 AI 系統，能依胺基酸序列預測蛋白質的 3D 形狀。作者用它處理一份人類蛋白質參考清單。"
+    },
+    "how_sure": {
+      "en": "Confirmed. A PLOS paper by a separate team says AlphaFold predictions significantly increased coverage of all human proteins. A bioRxiv preprint finds most predictions differ from experiment.",
+      "zh": "已證實。另一個團隊在 PLOS 的論文表示，AlphaFold 的預測顯著提高了所有人類蛋白質的涵蓋範圍。bioRxiv 預印本發現，多數預測與實驗有差異。"
+    },
+    "background": {
+      "en": "The Nature paper says protein shapes can give very useful information for understanding biological processes and for developing drugs.",
+      "zh": "Nature 論文指出，蛋白質的形狀能提供非常有用的資訊，幫助理解生物過程，也有助於研發藥物。"
+    },
+    "could_lead": {
+      "en": "Martyn Winn of STFC Scientific Computing says researchers can study how proteins link to health and disease. They can also study what kind of drugs might work with them.",
+      "zh": "STFC Scientific Computing 的 Martyn Winn 表示，研究人員可以研究蛋白質與健康、疾病有什麼關聯。他們也可以研究哪一類藥物可能對這些蛋白質有效。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s1",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "AlphaFold",
+        "maker": "Google DeepMind"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s2",
+        "quote": "AlphaFold is an AI system developed by Google DeepMind that predicts a protein’s 3D structure from its amino acid sequence.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s4",
+        "quote": "This has allowed them to predict the structure of almost all 200 million known proteins.",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2021-07-22",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The Nature paper reports the human proteome predictions and says they are freely accessible.",
+        "zh": "Nature 論文報告了人類蛋白質體的預測，並表示可免費取用。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2022-01-24",
+      "recorded": "2026-11-28",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "A separate team's PLOS paper says AlphaFold predictions significantly increased coverage of the human proteome.",
+        "zh": "另一個團隊在 PLOS 的論文表示，AlphaFold 的預測大幅提高了人類蛋白質體的涵蓋範圍。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Highly accurate protein structure prediction for the human proteome",
+      "publisher": "Nature",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8387240/",
+      "doi": "10.1038/s41586-021-03828-1",
+      "published_at": "2021-07-22",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "dataset",
+      "title": "AlphaFold Protein Structure Database",
+      "publisher": "EMBL-EBI",
+      "url": "https://alphafold.ebi.ac.uk/",
+      "doi": null,
+      "published_at": null,
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "The structural coverage of the human proteome before and after AlphaFold",
+      "publisher": "PLOS",
+      "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1009818",
+      "doi": "10.1371/journal.pcbi.1009818",
+      "published_at": "2022-01-24",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s4",
+      "kind": "statement",
+      "title": "Nobel Prize in Chemistry 2024",
+      "publisher": "NobelPrize.org",
+      "url": "https://www.nobelprize.org/prizes/chemistry/2024/popular-information/",
+      "doi": null,
+      "published_at": null,
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s5",
+      "kind": "reaction",
+      "title": "expert reaction to the 2024 Nobel Prize in Chemistry being awarded to David Baker for computational protein design and Demis Hassabis and John M. Jumper for protein structure prediction",
+      "publisher": "Science Media Centre",
+      "url": "https://www.sciencemediacentre.org/expert-reaction-to-the-2024-nobel-prize-in-chemistry-being-awarded-to-david-baker-for-computational-protein-design-and-demis-hassabis-and-john-m-jumper-for-protein-structure-prediction/",
+      "doi": null,
+      "published_at": null,
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s6",
+      "kind": "preprint",
+      "title": "AlphaFold predictions: great hypotheses but no match for experiment",
+      "publisher": "bioRxiv",
+      "url": "https://www.biorxiv.org/content/10.1101/2022.11.21.517405v1",
+      "doi": "10.1101/2022.11.21.517405",
+      "published_at": "2022-11-22",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [
+    {
+      "source_id": "s5",
+      "who": "Dr Martyn Winn",
+      "affiliation": "STFC Scientific Computing",
+      "quote": "AlphaFold has had an incredible effect on research activities in the biomedical sciences over the last few years."
+    }
+  ],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Google DeepMind",
+      "ror": null
+    },
+    {
+      "name": "EMBL-EBI",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2021-07-22",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

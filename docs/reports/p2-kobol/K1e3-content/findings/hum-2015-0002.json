@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "id": "hum-2015-0002",
+  "field": "humanities",
+  "subfield": "archaeology",
+  "kind": "result",
+  "title": {
+    "en": "DNA from ancient people shows migrations, one from the steppe, shaped Europe",
+    "zh": "古人的 DNA 顯示，多次遷徙塑造歐洲，其一來自草原"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "DNA from 69 ancient Europeans shows a large migration from the Eurasian steppe about 4,500 years ago. Corded Ware people in Germany traced about 75% of their ancestry to the Yamnaya, steppe herders.",
+      "zh": "69 位古代歐洲人的 DNA 顯示，約 4,500 年前有一大批人從歐亞草原遷入。德國的 Corded Ware 人群約 75% 的祖先來自草原牧民 Yamnaya。"
+    },
+    "matters": {
+      "en": "Europeans still carry this ancestry. The authors link it to the spread of some Indo-European languages, a large language family.",
+      "zh": "歐洲人至今仍帶有這種祖先。作者把它和部分印歐語系語言（一個龐大的語系）的傳播連結起來。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed for the broad result. Nature published the main paper. A second Nature paper, by a different team using DNA from 101 ancient people, found that large migrations shaped Europe and Asia. Only the first paper's text shows the steppe origin and the 75%.",
+      "zh": "已證實，指大方向的結果。Nature 發表了主要論文。另一個團隊在 Nature 的第二篇論文，用 101 位古人的 DNA，發現大規模遷徙塑造了歐洲與亞洲。草原來源與 75%，只見於第一篇論文的文字。"
+    },
+    "background": {
+      "en": "The steppe is the wide grassland east of Europe. The Yamnaya were herders who lived there.",
+      "zh": "草原是歐洲以東的廣闊草地。Yamnaya 是住在那裡的牧民。"
+    },
+    "could_lead": {
+      "en": "It could help trace where Europe's peoples came from. The language link is a theory the authors support, not a settled fact.",
+      "zh": "這可能有助於追溯歐洲人群的來源。語言的關聯是作者支持的一種理論，並非定論。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s3",
+    "s1"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2015-02-10",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Posted on bioRxiv.",
+        "zh": "已張貼在 bioRxiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2015-03-02",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Published in Nature.",
+        "zh": "發表於 Nature。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2015-06-10",
+      "recorded": "2026-11-28",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "A second Nature paper, by another team, reports large migrations that shaped Europe and Asia.",
+        "zh": "另一個團隊在 Nature 發表第二篇論文，報告了塑造歐洲與亞洲的大規模遷徙。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Massive migration from the steppe is a source for Indo-European languages in Europe",
+      "publisher": "bioRxiv",
+      "url": "https://www.biorxiv.org/content/10.1101/013433v1",
+      "doi": "10.1101/013433",
+      "published_at": "2015-02-10",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Massive migration from the steppe was a source for Indo-European languages in Europe",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/nature14317",
+      "doi": "10.1038/nature14317",
+      "published_at": "2015-03-02",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Population genomics of Bronze Age Eurasia",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/nature14507",
+      "doi": "10.1038/nature14507",
+      "published_at": "2015-06-10",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1101/013433",
+      "10.1038/nature14317"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Wolfgang Haak, Johannes Krause, David Reich and colleagues",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2015-02-10",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "id": "chem-2019-0003",
+  "field": "chemistry",
+  "subfield": "materials",
+  "kind": "capability",
+  "title": {
+    "en": "Neural networks beat earlier methods on the Schrödinger equation for small molecules",
+    "zh": "神經網路在小分子薛丁格方程式上勝過早期方法"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A neural network gave more accurate answers to the Schrödinger equation for atoms and small molecules than other methods of its kind.",
+      "zh": "一個神經網路在原子和小分子的薛丁格方程式上，給出比同類其他方法更準確的解。"
+    },
+    "matters": {
+      "en": "With accurate solutions, nearly all chemistry could be derived from first principles, the FermiNet authors say.",
+      "zh": "FermiNet 的作者表示，有了準確的解，幾乎所有化學都可以從第一原理推導出來。"
+    },
+    "ai_helped": {
+      "en": "Google DeepMind researchers designed FermiNet, a neural network that describes the electrons inside an established calculation method. The network is one part of that method.",
+      "zh": "Google DeepMind 的研究人員設計了 FermiNet，這是一個在既有計算方法中描述電子的神經網路。網路只是該方法的一部分。"
+    },
+    "how_sure": {
+      "en": "Confirmed. Nature Chemistry published a paper by a different team, Hermann, Schätzle and Noé. Their network, PauliNet, also beats earlier methods of its kind. It does not rerun FermiNet. Google DeepMind reports FermiNet's own results.",
+      "zh": "已證實。Nature Chemistry 發表了另一個團隊 Hermann、Schätzle 和 Noé 的論文，內容是另一種網路 PauliNet，同樣勝過同類的早期方法。該論文並未重做 FermiNet。FermiNet 本身的結果由 Google DeepMind 自行報告。"
+    },
+    "background": {
+      "en": "The Schrödinger equation describes the electrons of a molecule. It can be solved exactly with a formula only for the hydrogen atom.",
+      "zh": "薛丁格方程式描述分子中電子的行為，只有氫原子能用公式求出精確解。"
+    },
+    "could_lead": {
+      "en": "The FermiNet authors say this could open accurate calculations for many-electron systems that are out of reach now. The results so far are for atoms and small molecules.",
+      "zh": "FermiNet 的作者表示，這可能為目前難以處理的多電子系統帶來準確的計算。目前的結果只涵蓋原子和小分子。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "FermiNet",
+        "maker": "Google DeepMind"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Here we introduce a novel deep learning architecture, the Fermionic Neural Network, as a powerful wavefunction Ansatz for many-electron systems.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2019-09-05",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The FermiNet team posted its paper on arXiv.",
+        "zh": "FermiNet 團隊把論文張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2020-09-16",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Physical Review Research published the FermiNet paper after peer review.",
+        "zh": "Physical Review Research 在同儕審查後發表了 FermiNet 的論文。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2020-09-23",
+      "recorded": "2026-11-28",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "Nature Chemistry published a second team's different network, PauliNet.",
+        "zh": "Nature Chemistry 發表了第二個團隊的另一種網路 PauliNet。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Ab-Initio Solution of the Many-Electron Schrödinger Equation with Deep Neural Networks",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1909.02487",
+      "doi": null,
+      "published_at": "2019-09-05",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Ab initio solution of the many-electron Schrödinger equation with deep neural networks",
+      "publisher": "Physical Review Research",
+      "url": "https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.2.033429",
+      "doi": "10.1103/physrevresearch.2.033429",
+      "published_at": "2020-09-16",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Deep-neural-network solution of the electronic Schrödinger equation",
+      "publisher": "Nature Chemistry",
+      "url": "https://link.springer.com/article/10.1038/s41557-020-0544-y",
+      "doi": "10.1038/s41557-020-0544-y",
+      "published_at": "2020-09-23",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1103/physrevresearch.2.033429"
+    ],
+    "arxiv": [
+      "1909.02487"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Google DeepMind",
+      "ror": null
+    },
+    {
+      "name": "Imperial College London",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2019-09-05",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

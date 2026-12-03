@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "soc-2018-0004",
+  "field": "social",
+  "subfield": "replication",
+  "kind": "result",
+  "title": {
+    "en": "29 teams analyse one soccer data set and reach different answers",
+    "zh": "29 組團隊分析同一份足球資料集，得出不同答案"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "29 teams, 61 analysts in all, used one soccer data set to ask if referees give more red cards to darker-skinned players. 20 teams found a positive effect that passed a standard test. Nine did not.",
+      "zh": "29 組團隊、共 61 位分析者，用同一份足球資料集探討裁判是否較常向膚色較深的球員出示紅牌。20 組團隊發現正向效應，且通過常用的統計檢驗；9 組沒有。"
+    },
+    "matters": {
+      "en": "Experts with honest intentions, using the same data, still reached different answers. The authors say this may be hard to avoid.",
+      "zh": "懷有誠意的專家，用同一份資料，仍得出不同答案。作者認為這種情形可能難以避免。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. This holds for the pattern, not the soccer result. Economic Inquiry published a separate team's study where seven replicators redid two other studies and got large differences. The 29-team result is the 2018 authors' own report.",
+      "zh": "已證實。僅限於這種模式，不是足球結果本身。《Economic Inquiry》刊出另一支團隊的研究，7 位重做者各自重做另外兩項研究，結果差異很大。29 組團隊的結果是 2018 年作者自己的報告。"
+    },
+    "background": {
+      "en": "The 29 analyses used 21 different sets of other factors to adjust for. Choices like these affect results. A 73-team project later reported widely differing results on another question.",
+      "zh": "29 項分析共用了 21 組不同的調整因素。這類選擇會影響結果。後來一項有 73 組團隊的研究，在另一個問題上也得到差異很大的結果。"
+    },
+    "could_lead": {
+      "en": "Many teams could be asked to study one question at once, a strategy the paper calls crowdsourcing data analysis. The paper says it makes analysts' choices transparent.",
+      "zh": "可以請多組團隊同時研究同一個問題，論文稱這種做法為群眾外包資料分析。論文指出，這能讓分析者的選擇變得透明。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2018-08-23",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": null
+    },
+    {
+      "rung": "confirmed",
+      "date": "2021-03-22",
+      "recorded": "2026-11-28",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "A separate team's study found large differences between replicators of two other studies.",
+        "zh": "另一支團隊的研究發現，重做另外兩項研究的人之間差異很大。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Many Analysts, One Data Set: Making Transparent How Variations in Analytic Choices Affect Results",
+      "publisher": "Advances in Methods and Practices in Psychological Science",
+      "url": "https://doi.org/10.1177/2515245917747646",
+      "doi": "10.1177/2515245917747646",
+      "published_at": "2018-08-23",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Observing many researchers using the same data and hypothesis reveals a hidden universe of uncertainty",
+      "publisher": "Proceedings of the National Academy of Sciences",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9636921/",
+      "doi": "10.1073/pnas.2203150119",
+      "published_at": "2022-10-27",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "The influence of hidden researcher decisions in applied microeconomics",
+      "publisher": "Economic Inquiry",
+      "url": "https://doi.org/10.1111/ecin.12992",
+      "doi": "10.1111/ecin.12992",
+      "published_at": "2021-03-22",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1177/2515245917747646"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Raphael Silberzahn",
+      "ror": null
+    },
+    {
+      "name": "Eric L. Uhlmann",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2018-08-23",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

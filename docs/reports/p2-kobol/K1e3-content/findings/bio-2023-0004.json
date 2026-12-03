@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "id": "bio-2023-0004",
+  "field": "biology",
+  "subfield": "neuroscience",
+  "kind": "capability",
+  "title": {
+    "en": "Two brain implants turn attempted speech into words",
+    "zh": "兩種腦部植入裝置把嘗試說出的話轉成文字"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Two teams built brain implants that turn the attempted speech of people with paralysis into words. UCSF's also made speech sound and an animated face.",
+      "zh": "兩個團隊做出腦部植入裝置，把癱瘓者嘗試說的話轉成文字。UCSF 的裝置還合成語音和動畫臉孔。"
+    },
+    "matters": {
+      "en": "A Nature commentary says such implants could let people unable to speak communicate at much greater rates than other options. Both handle vocabularies above 1,000 words.",
+      "zh": "Nature 的評論指出，這類裝置可能讓無法說話的人，以遠高於其他方式的速度溝通。兩種裝置的詞彙量都超過 1,000 個詞。"
+    },
+    "ai_helped": {
+      "en": "Stanford University trained a recurrent neural network decoder on brain signals. UCSF trained deep-learning models. Both are self-reported.",
+      "zh": "史丹佛大學用腦訊號訓練遞迴神經網路解碼器，UCSF 訓練深度學習模型。兩者都是團隊自述。"
+    },
+    "how_sure": {
+      "en": "Confirmed. Nature published both papers, by different teams: Stanford University and the University of California, San Francisco. No source shows either repeating the other, or any outside test.",
+      "zh": "已證實。Nature 發表兩篇論文，來自不同團隊：史丹佛大學與加州大學舊金山分校。來源未顯示彼此重複，也沒有外部測試。"
+    },
+    "background": {
+      "en": "A brain implant records activity from the brain. Sensors on or in the brain's speech areas pick it up as the person tries to speak. A program turns it into words.",
+      "zh": "腦部植入裝置會記錄大腦的活動。感測器放在腦部掌管說話的區域上或區域內，在人嘗試說話時收集活動訊號，再由程式轉成文字。"
+    },
+    "could_lead": {
+      "en": "Stanford's release quotes its participant, who writes that technology will eventually catch up, so that people who cannot speak could use it easily. That is her expectation, not a result.",
+      "zh": "史丹佛的新聞稿引述其受試者的話：她寫道，科技終究會跟上，讓無法說話的人可以輕易使用。這是她的期望，不是研究結果。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "recurrent neural network decoder",
+        "maker": "Stanford University"
+      },
+      {
+        "name": "deep-learning speech decoding models",
+        "maker": "University of California, San Francisco"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "We trained a recurrent neural network (RNN) decoder to emit, at each 80 ms time step, the probability of each phoneme",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s2",
+        "quote": "We trained and evaluated deep-learning models using neural data collected as the participant attempted to silently speak sentences.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2023-08-23",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Published in Nature.",
+        "zh": "發表於 Nature。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2023-08-23",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A paper from a different team, at UCSF, appeared in Nature the same day.",
+        "zh": "另一個團隊（UCSF）的論文同一天發表於 Nature。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "A high-performance speech neuroprosthesis",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/s41586-023-06377-x",
+      "doi": "10.1038/s41586-023-06377-x",
+      "published_at": "2023-08-23",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "A high-performance neuroprosthesis for speech decoding and avatar control",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/s41586-023-06443-4",
+      "doi": "10.1038/s41586-023-06443-4",
+      "published_at": "2023-08-23",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "statement",
+      "title": "Brain implants, software guide speech-disabled person’s intended words to computer screen",
+      "publisher": "Stanford Medicine",
+      "url": "https://med.stanford.edu/news/all-news/2023/08/brain-implant-speech-als.html",
+      "doi": null,
+      "published_at": "2023-08-23",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s4",
+      "kind": "reaction",
+      "title": "Brain implants that enable speech pass performance milestones",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/d41586-023-02546-0",
+      "doi": "10.1038/d41586-023-02546-0",
+      "published_at": "2023-08-23",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/s41586-023-06377-x",
+      "10.1038/s41586-023-06443-4"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Stanford University",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2023-08-23",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

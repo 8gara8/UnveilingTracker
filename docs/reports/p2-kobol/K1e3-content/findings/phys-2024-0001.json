@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "id": "phys-2024-0001",
+  "field": "physics",
+  "subfield": "atoms-optics",
+  "kind": "result",
+  "title": {
+    "en": "Lasers excite the nucleus of thorium-229 inside crystals",
+    "zh": "雷射激發晶體中釷-229 的原子核"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Three teams used lasers to excite the nucleus of thorium-229 inside crystals. The nucleus has a transition of unusually low energy. One team also compared the transition's frequency with a strontium atomic clock.",
+      "zh": "三個團隊用雷射激發了晶體中釷-229 的原子核。這個原子核有一種能量異常低的躍遷。其中一個團隊還把這個躍遷的頻率與鍶原子鐘比較。"
+    },
+    "matters": {
+      "en": "Thorium-229 has been proposed as the basis of the first nuclear clock. The Physical Review Letters page says the work paves the way for precise timekeeping.",
+      "zh": "釷-229 被提議作為第一座原子核鐘的基礎。Physical Review Letters 的頁面表示，這項研究為精準計時鋪路。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Physical Review Letters published a paper whose authors include researchers at TU Wien. It reports the excitation in a different crystal from another team's arXiv preprint. The strontium clock report is cited here as an arXiv preprint.",
+      "zh": "已證實。Physical Review Letters 發表了一篇論文，作者包括 TU Wien 的研究人員。論文報告的激發，發生在與另一個團隊的 arXiv 預印本不同的晶體中。這裡引用的鍶原子鐘報告是 arXiv 預印本。"
+    },
+    "background": {
+      "en": "The thorium-229 nucleus has a transition of unusually low energy, within reach of laser light. The transition sits at 8.4 electronvolts (eV), a unit of energy.",
+      "zh": "釷-229 的原子核有一種能量異常低的躍遷，低到雷射光可以觸及。這個躍遷的能量是 8.4 電子伏特（eV），電子伏特是能量單位。"
+    },
+    "could_lead": {
+      "en": "A nuclear clock could follow. The team that compared the transition with a strontium clock says its results mark the start of a solid-state nuclear clock.",
+      "zh": "之後可能出現原子核鐘。把這個躍遷與鍶原子鐘比較的團隊表示，他們的結果是固態原子核鐘的起點。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s1",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2024-04-18",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "One team posted its preprint on arXiv.",
+        "zh": "有一個團隊把預印本張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2024-04-29",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Physical Review Letters published another team's paper reporting the excitation in a different crystal.",
+        "zh": "Physical Review Letters 發表了另一個團隊的論文，報告在不同晶體中的激發。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Laser excitation of the 229Th nuclear isomeric transition in a solid-state host",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2404.12311",
+      "doi": null,
+      "published_at": "2024-04-18",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Laser Excitation of the Th-229 Nucleus",
+      "publisher": "Physical Review Letters",
+      "url": "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.132.182501",
+      "doi": "10.1103/physrevlett.132.182501",
+      "published_at": "2024-04-29",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "preprint",
+      "title": "Frequency ratio of the 229mTh nuclear isomeric transition and the 87Sr atomic clock",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2406.18719",
+      "doi": "10.1038/s41586-024-07839-6",
+      "published_at": "2024-06-26",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1103/physrevlett.132.182501",
+      "10.1038/s41586-024-07839-6"
+    ],
+    "arxiv": [
+      "2404.12311",
+      "2406.18719"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Elwell and colleagues",
+      "ror": null
+    },
+    {
+      "name": "Tiedau and colleagues",
+      "ror": null
+    },
+    {
+      "name": "Zhang and colleagues",
+      "ror": null
+    },
+    {
+      "name": "TU Wien",
+      "ror": null
+    },
+    {
+      "name": "PTB",
+      "ror": null
+    },
+    {
+      "name": "JILA",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2024-04-18",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

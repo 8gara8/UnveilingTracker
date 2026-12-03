@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "id": "earth-2025-0003",
+  "field": "earth",
+  "subfield": "weather",
+  "kind": "infrastructure",
+  "title": {
+    "en": "US National Hurricane Center used DeepMind's experimental AI cyclone model in 2025",
+    "zh": "美國國家颶風中心 2025 年使用 DeepMind 實驗性 AI 氣旋模型"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "The US National Hurricane Center used an experimental AI cyclone model from Google DeepMind in the 2025 season.",
+      "zh": "美國國家颶風中心在 2025 年颶風季使用了 Google DeepMind 的實驗性 AI 氣旋模型。"
+    },
+    "matters": {
+      "en": "Tropical cyclones endanger lives. Forecasters who issue storm warnings tried an AI model beside physics-based models.",
+      "zh": "熱帶氣旋會危及生命。發布風暴警報的預報人員，除了物理模型，也試用了 AI 模型。"
+    },
+    "ai_helped": {
+      "en": "Google DeepMind built the experimental cyclone model. It says Center forecasters saw the model's live predictions beside physics-based models and observations.",
+      "zh": "Google DeepMind 開發了實驗性氣旋模型。DeepMind 表示，颶風中心預報人員除了物理模型和觀測資料，也看到這個模型的即時預測。"
+    },
+    "how_sure": {
+      "en": "Applied. The National Weather Service says the Center used the model experimentally in 2025. Google DeepMind's own post describes the same use. The Center is a development partner of DeepMind. We make no claim about how well the model performed.",
+      "zh": "已應用。美國國家氣象局表示，颶風中心在 2025 年以實驗方式使用這個模型。Google DeepMind 自己的文章描述了同一項使用。颶風中心是 DeepMind 的開發夥伴。我們不評斷它表現如何。"
+    },
+    "background": {
+      "en": "A physics-based model works out future weather from the laws of physics. An AI model instead learns from past weather data.",
+      "zh": "物理模型依物理定律推算未來的天氣。AI 模型則是從過去的天氣資料中學習。"
+    },
+    "could_lead": {
+      "en": "If the model proves reliable, forecasters could lean on AI tools like it more in future seasons.",
+      "zh": "如果這個模型證明可靠，預報人員在未來的颶風季可能更依賴像它這樣的 AI 工具。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "experimental cyclone model",
+        "maker": "Google DeepMind"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "NHC expert forecasters are now seeing live predictions from our experimental AI models, alongside other physics-based models and observations.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s2",
+        "quote": "NHC has partnered directly with Google DeepMind to develop a new AI hurricane forecast model that was used experimentally during the 2025 season.",
+        "from_claimant": false
+      },
+      {
+        "source_id": "s2",
+        "quote": "Google DeepMind (orange) and NOAA AI-GEFS (yellow) ensemble forecast systems are both displayed in NHC’s experimental cloud AWIPS system.",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung": "applied",
+  "rung_history": [
+    {
+      "rung": "claimed",
+      "date": "2025-06-12",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Google DeepMind's post says National Hurricane Center forecasters are seeing live predictions from its experimental AI models.",
+        "zh": "Google DeepMind 的文章表示，國家颶風中心預報人員正在查看它的實驗性 AI 模型的即時預測。"
+      }
+    },
+    {
+      "rung": "applied",
+      "date": "2026-11-02",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "The National Weather Service says the National Hurricane Center used the model experimentally in 2025.",
+        "zh": "美國國家氣象局表示，國家颶風中心在 2025 年以實驗方式使用這個模型。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "lab_post",
+      "title": "How we're supporting better tropical cyclone prediction with AI",
+      "publisher": "Google DeepMind",
+      "url": "https://deepmind.google/blog/how-were-supporting-better-tropical-cyclone-prediction-with-ai/",
+      "doi": null,
+      "published_at": "2025-06-12",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "statement",
+      "title": "AI in Hurricane Forecasting at the National Hurricane Center",
+      "publisher": "National Weather Service",
+      "url": "https://www.weather.gov/news/261102-AI-Hurricane-Forecasting",
+      "doi": null,
+      "published_at": null,
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Google DeepMind",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2025-06-12",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}
