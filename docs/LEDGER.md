@@ -14,6 +14,10 @@ By field: biology 26, physics 13, chemistry 5, social 5, earth 5, mathematics 2,
 
 By bar: rung 55, reactions 2.
 
+## Checked against the live pages
+
+On 2026-12-03 Kobol read every source of the 57 seeds (183 addresses: 165 as pages, 11 through Crossref's abstract and 7 through Europe PMC's) with `npm run ledger:seed -- --in seed/ledger --verify`: every quote was found word for word, every number is in a cited text, every artefact is shown by a cited page and every source passes the primary-source check. The first two runs found 9 and then 6 faults, which were fixed in the snapshot step, the publisher list and two seeds' addresses (SPEC §0.4 row 347); the third run passed with no error or warning, and a second run on the same snapshots wrote byte-identical files. `content/` holds the result (`findings/`, `glossary.json`, `archive-index.json`), and `docs/reports/p2-kobol/K1e*-ledger-verify.md` has each run.
+
 ## Independence
 
 For a paper, only the finding's own `who`, the earlier entry's own source and the same paper are compared (JL, 2026-11-28). A seed that reaches Confirmed on a second paper in the original's own journal is accepted only when the writer and the reviewer compared the author lists and institutions on the two papers' pages and found a different team (SPEC §4.12 RUNG_EVIDENCE). A paper's abstract grounds its claim and numbers, and shows no reaction and no confirmation.
