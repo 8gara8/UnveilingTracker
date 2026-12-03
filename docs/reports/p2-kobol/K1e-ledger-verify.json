@@ -1,0 +1,329 @@
+{
+  "ok": false,
+  "seeds": [
+    {
+      "id": "chem-2010-0001",
+      "file": "2010-04-09-01.json"
+    },
+    {
+      "id": "soc-2015-0001",
+      "file": "2015-01-01-01.json"
+    },
+    {
+      "id": "hum-2015-0002",
+      "file": "2015-02-10-01.json"
+    },
+    {
+      "id": "phys-2015-0003",
+      "file": "2015-02-12-01.json"
+    },
+    {
+      "id": "bio-2015-0004",
+      "file": "2015-04-22-01.json"
+    },
+    {
+      "id": "soc-2015-0005",
+      "file": "2015-05-15-01.json"
+    },
+    {
+      "id": "phys-2015-0006",
+      "file": "2015-06-26-01.json"
+    },
+    {
+      "id": "bio-2015-0007",
+      "file": "2015-07-31-01.json"
+    },
+    {
+      "id": "phys-2015-0008",
+      "file": "2015-08-24-01.json"
+    },
+    {
+      "id": "chem-2015-0009",
+      "file": "2015-12-17-01.json"
+    },
+    {
+      "id": "phys-2016-0001",
+      "file": "2016-02-11-01.json"
+    },
+    {
+      "id": "bio-2016-0002",
+      "file": "2016-04-20-01.json"
+    },
+    {
+      "id": "earth-2016-0003",
+      "file": "2016-07-15-01.json"
+    },
+    {
+      "id": "bio-2017-0001",
+      "file": "2017-07-13-01.json"
+    },
+    {
+      "id": "chem-2017-0002",
+      "file": "2017-08-14-01.json"
+    },
+    {
+      "id": "phys-2017-0003",
+      "file": "2017-10-16-01.json"
+    },
+    {
+      "id": "earth-2017-0004",
+      "file": "2017-10-18-01.json"
+    },
+    {
+      "id": "bio-2018-0001",
+      "file": "2018-01-31-01.json"
+    },
+    {
+      "id": "phys-2018-0002",
+      "file": "2018-03-05-01.json"
+    },
+    {
+      "id": "bio-2018-0003",
+      "file": "2018-04-26-01.json"
+    },
+    {
+      "id": "soc-2018-0004",
+      "file": "2018-08-23-01.json"
+    },
+    {
+      "id": "bio-2019-0001",
+      "file": "2019-05-24-01.json"
+    },
+    {
+      "id": "math-2019-0002",
+      "file": "2019-07-01-01.json"
+    },
+    {
+      "id": "chem-2019-0003",
+      "file": "2019-09-05-01.json"
+    },
+    {
+      "id": "bio-2019-0004",
+      "file": "2019-10-21-01.json"
+    },
+    {
+      "id": "phys-2019-0005",
+      "file": "2019-10-23-01.json"
+    },
+    {
+      "id": "bio-2019-0006",
+      "file": "2019-10-30-01.json"
+    },
+    {
+      "id": "bio-2020-0001",
+      "file": "2020-02-03-01.json"
+    },
+    {
+      "id": "bio-2020-0002",
+      "file": "2020-04-07-01.json"
+    },
+    {
+      "id": "phys-2020-0003",
+      "file": "2020-04-12-01.json"
+    },
+    {
+      "id": "bio-2020-0004",
+      "file": "2020-11-30-01.json"
+    },
+    {
+      "id": "bio-2020-0005",
+      "file": "2020-12-10-01.json"
+    },
+    {
+      "id": "phys-2021-0001",
+      "file": "2021-03-03-01.json"
+    },
+    {
+      "id": "bio-2021-0002",
+      "file": "2021-04-30-01.json"
+    },
+    {
+      "id": "bio-2021-0003",
+      "file": "2021-05-01-01.json"
+    },
+    {
+      "id": "bio-2021-0004",
+      "file": "2021-05-27-01.json"
+    },
+    {
+      "id": "bio-2021-0005",
+      "file": "2021-07-22-01.json"
+    },
+    {
+      "id": "soc-2021-0006",
+      "file": "2021-12-29-01.json"
+    },
+    {
+      "id": "bio-2022-0001",
+      "file": "2022-02-15-01.json"
+    },
+    {
+      "id": "earth-2022-0002",
+      "file": "2022-05-12-01.json"
+    },
+    {
+      "id": "bio-2022-0003",
+      "file": "2022-06-04-01.json"
+    },
+    {
+      "id": "earth-2022-0004",
+      "file": "2022-11-03-01.json"
+    },
+    {
+      "id": "phys-2022-0005",
+      "file": "2022-12-08-01.json"
+    },
+    {
+      "id": "phys-2023-0001",
+      "file": "2023-06-28-01.json"
+    },
+    {
+      "id": "bio-2023-0002",
+      "file": "2023-07-06-01.json"
+    },
+    {
+      "id": "chem-2023-0003",
+      "file": "2023-08-08-01.json"
+    },
+    {
+      "id": "bio-2023-0004",
+      "file": "2023-08-23-01.json"
+    },
+    {
+      "id": "bio-2023-0005",
+      "file": "2023-09-19-01.json"
+    },
+    {
+      "id": "phys-2023-0006",
+      "file": "2023-11-13-01.json"
+    },
+    {
+      "id": "bio-2023-0007",
+      "file": "2023-12-08-01.json"
+    },
+    {
+      "id": "phys-2024-0001",
+      "file": "2024-04-18-01.json"
+    },
+    {
+      "id": "bio-2024-0002",
+      "file": "2024-05-08-01.json"
+    },
+    {
+      "id": "soc-2024-0003",
+      "file": "2024-09-12-01.json"
+    },
+    {
+      "id": "bio-2024-0004",
+      "file": "2024-12-13-01.json"
+    },
+    {
+      "id": "math-2025-0001",
+      "file": "2025-05-14-01.json"
+    },
+    {
+      "id": "bio-2025-0002",
+      "file": "2025-06-03-01.json"
+    },
+    {
+      "id": "earth-2025-0003",
+      "file": "2025-06-12-01.json"
+    }
+  ],
+  "written": [],
+  "errors": [
+    {
+      "code": "SEED_SOURCES",
+      "severity": "error",
+      "path": "seeds[20].sources[0].url",
+      "message": "2018-08-23-01.json: the source s1 (https://doi.org/10.1177/2515245917747646) has no page snapshot: the page did not answer 2xx with HTML (a PDF fails too).",
+      "hint": "Cite the record's landing page, or the same record on a page that answers, such as its PubMed or PMC record where that passes PRIMARY_ONLY and holds the quotes; if no source answers, the seed stays out of seed/ledger/ (SPEC §4.12 SEED_SOURCES)."
+    },
+    {
+      "code": "SEED_SOURCES",
+      "severity": "error",
+      "path": "seeds[22].sources[2].url",
+      "message": "2019-07-01-01.json: the source s3 (https://pubs.ams.org/journals/bull/2020-57-04/S0273-0979-2020-01697-6) has no page snapshot: the page did not answer 2xx with HTML (a PDF fails too).",
+      "hint": "Cite the record's landing page, or the same record on a page that answers, such as its PubMed or PMC record where that passes PRIMARY_ONLY and holds the quotes; if no source answers, the seed stays out of seed/ledger/ (SPEC §4.12 SEED_SOURCES)."
+    },
+    {
+      "code": "ARTEFACT_FORMAT",
+      "severity": "error",
+      "path": "seeds[31].artefacts.doi[1]",
+      "message": "The DOI \"10.1056/nejmoa2035389\" appears in the URL or fetched text of none of this finding's sources (s1, s2, s3).",
+      "hint": "An artefact is the finding's own record, such as its paper's DOI or its preprint's arXiv id. Cite the page that shows it among the finding's sources, or take the artefact out; never write one from memory."
+    },
+    {
+      "code": "NUMBER_SOURCED",
+      "severity": "error",
+      "path": "seeds[31].explainer.found",
+      "message": "This text holds 94.1%, which the fetched text of no cited source (s1, s2, s3) shows and no quotable figure gives.",
+      "hint": "Copy each number as a cited source writes it (2,000 and 2000, 5% and 5 per cent are the same), copy a quotable figure exactly, write a number up to ten as a word, or take the number out. Never add, subtract or compare numbers."
+    },
+    {
+      "code": "ARTEFACT_FORMAT",
+      "severity": "error",
+      "path": "seeds[33].artefacts.doi[0]",
+      "message": "The DOI \"10.1016/s0140-6736(21)00943-0\" appears in the URL or fetched text of none of this finding's sources (s1, s2).",
+      "hint": "An artefact is the finding's own record, such as its paper's DOI or its preprint's arXiv id. Cite the page that shows it among the finding's sources, or take the artefact out; never write one from memory."
+    },
+    {
+      "code": "NUMBER_SOURCED",
+      "severity": "error",
+      "path": "seeds[33].explainer.found",
+      "message": "This text holds 75%, which the fetched text of no cited source (s1, s2) shows and no quotable figure gives.",
+      "hint": "Copy each number as a cited source writes it (2,000 and 2000, 5% and 5 per cent are the same), copy a quotable figure exactly, write a number up to ten as a word, or take the number out. Never add, subtract or compare numbers."
+    },
+    {
+      "code": "PRIMARY_ONLY",
+      "severity": "error",
+      "path": "seeds[38].sources[2].url",
+      "message": "s3 (kind \"paper\"): The run shows no publication type for this record, so it cannot be told from a news item or a comment. Cite another primary record of the work, or leave it out.",
+      "hint": "Cite a page that the allowlist in your context lists for the source's kind (a paper's page on its publisher, a preprint server, a registry, the lab's or institution's own site), never press."
+    },
+    {
+      "code": "QUOTE_VERBATIM",
+      "severity": "error",
+      "path": "seeds[40].ai.evidence[1].quote",
+      "message": "The quote is not in the fetched text of s4 (https://pmc.ncbi.nlm.nih.gov/articles/PMC13614405/). Copy it word for word from that page, or cite the source it comes from.",
+      "hint": "A quote is the source's own words, copied exactly. Fix a quote only by copying it from the page; ignore the case, the spacing, the quotation marks and the dashes, which the check does too."
+    },
+    {
+      "code": "PRIMARY_ONLY",
+      "severity": "error",
+      "path": "seeds[41].sources[2].url",
+      "message": "s3 (kind \"paper\"): This DOI lands on a page that is not a primary source for kind \"paper\". No source list names this page. Cite the paper's page on its publisher, a preprint server, a registry, the lab's own site or the institution's own release. It lands on https://journals.ametsoc.org/view/journals/bams/105/6/BAMS-D-23-0162.1.xml.",
+      "hint": "Cite a page that the allowlist in your context lists for the source's kind (a paper's page on its publisher, a preprint server, a registry, the lab's or institution's own site), never press."
+    },
+    {
+      "code": "PRIMARY_ONLY",
+      "severity": "error",
+      "path": "seeds[43].sources[1].url",
+      "message": "s2 (kind \"paper\"): This DOI lands on a page that is not a primary source for kind \"paper\". No source list names this page. Cite the paper's page on its publisher, a preprint server, a registry, the lab's own site or the institution's own release. It lands on https://iopscience.iop.org/article/10.3847/2041-8213/acdd02.",
+      "hint": "Cite a page that the allowlist in your context lists for the source's kind (a paper's page on its publisher, a preprint server, a registry, the lab's or institution's own site), never press."
+    },
+    {
+      "code": "PRIMARY_ONLY",
+      "severity": "error",
+      "path": "seeds[45].sources[1].url",
+      "message": "s2 (kind \"paper\"): This DOI lands on a page that is not a primary source for kind \"paper\". No source list names this page. Cite the paper's page on its publisher, a preprint server, a registry, the lab's own site or the institution's own release. It lands on https://pubs.aip.org/apm/article/11/10/101128/2918237/Single-crystal-synthesis-structure-and-magnetism.",
+      "hint": "Cite a page that the allowlist in your context lists for the source's kind (a paper's page on its publisher, a preprint server, a registry, the lab's or institution's own site), never press."
+    }
+  ],
+  "warnings": [
+    {
+      "code": "INPUT_MISSING",
+      "severity": "warning",
+      "path": "seeds[20]",
+      "message": "2018-08-23-01.json: the page-text checks were skipped, since a source has no snapshot.",
+      "hint": null
+    },
+    {
+      "code": "INPUT_MISSING",
+      "severity": "warning",
+      "path": "seeds[22]",
+      "message": "2019-07-01-01.json: the page-text checks were skipped, since a source has no snapshot.",
+      "hint": null
+    }
+  ]
+}
