@@ -3552,7 +3552,7 @@ where it collaborated with humans; none where it worked alongside the literature
 it is not a benchmark, and the counter cannot grow while the page is frozen; JL may prefer to retire it.
 
 **`mathlib_theorems`** reads `https://mathlib.org/mathlib_stats.html` (`mathlib-stats`, §4.13; K1d, row
-353): the Theorems cell, the second cell of the second row of the page's first `table.table-borderless`
+335): the Theorems cell, the second cell of the second row of the page's first `table.table-borderless`
 (its columns are Definitions, Theorems and Contributors), which read 297,154 on 2026-11-28. The page
 gives its date only in a script of 2.5 MB, so the reading is dated by the day it was fetched.
 
@@ -5512,7 +5512,7 @@ terms and its two credit lines, and a note and no credit lines for a feed the ru
    `statement_suffixes` hosts and the countries' forms; `reaction_sources`' paths; `labs.json`'s hosts;
    and each `figure_hosts` host against the images its publisher's pages serve.
    `tests/primary.test.ts` passes on the result. **Settled in P2** (Kobol's K1b and K1d, 2026-11-28; §0.4 rows
-   341 to 351 and 359; §4.11 holds each result): 10 of the 31 publishers serve a readable page to a plain GET,
+   323 to 333 and 341; §4.11 holds each result): 10 of the 31 publishers serve a readable page to a plain GET,
    so only Nature, Springer and PLOS keep a type, and Science, Cell Press and PNAS lose theirs and the
    `reaction` kind; of the four `deny_doi_prefixes` one is dropped (`10.1056/nejm-jw.`) and one added
    (`10.1038/nature.20`); `github.com` and `huggingface.co` refuse their documentation, forum and blog
