@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": 1,
+  "version": 2,
   "phrases": [
     {
       "phrase": "machine learning",
@@ -12,7 +12,7 @@
     },
     {
       "phrase": "neural network",
-      "in_pace": true
+      "in_pace": false
     },
     {
       "phrase": "artificial intelligence",
@@ -32,15 +32,15 @@
     },
     {
       "phrase": "reinforcement learning",
-      "in_pace": true
+      "in_pace": false
     },
     {
       "phrase": "generative model",
-      "in_pace": true
+      "in_pace": false
     },
     {
       "phrase": "diffusion model",
-      "in_pace": true
+      "in_pace": false
     },
     {
       "phrase": "graph neural network",
@@ -72,7 +72,7 @@
     },
     {
       "phrase": "active learning",
-      "in_pace": true
+      "in_pace": false
     },
     {
       "phrase": "autonomous laboratory",
@@ -80,6 +80,34 @@
     },
     {
       "phrase": "self-driving laboratory",
+      "in_pace": true
+    },
+    {
+      "phrase": "artificial neural network",
+      "in_pace": true
+    },
+    {
+      "phrase": "deep neural network",
+      "in_pace": true
+    },
+    {
+      "phrase": "neural network potential",
+      "in_pace": true
+    },
+    {
+      "phrase": "physics-informed neural network",
+      "in_pace": true
+    },
+    {
+      "phrase": "deep reinforcement learning",
+      "in_pace": true
+    },
+    {
+      "phrase": "generative adversarial network",
+      "in_pace": true
+    },
+    {
+      "phrase": "denoising diffusion",
       "in_pace": true
     }
   ]

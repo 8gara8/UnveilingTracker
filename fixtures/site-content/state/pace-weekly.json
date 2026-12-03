@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "versions": {
-    "ai_terms": 1,
+    "ai_terms": 2,
     "journals": 2,
     "fields": 1
   },

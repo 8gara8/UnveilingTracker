@@ -427,8 +427,17 @@ describe("config/journals.json and config/ai-terms.json", () => {
     for (const f of FIELDS) expect(SEED.journals.journals.some((j) => j.in_pace && j.fields.length === 1 && j.fields[0] === f), f).toBe(true);
   });
 
-  it("lists the twenty phrases of section 4.11", () => {
+  it("lists the twenty phrases of section 4.11 and the seven that K1e-7 added", () => {
     const phrases = SEED.aiTerms.phrases.map((p) => p.phrase);
+    // version 2 (K1e-7, row 351): five of them are off in the Pace and seven narrower ones are on
+    for (const phrase of [
+      "artificial neural network", "deep neural network", "neural network potential", "physics-informed neural network", "deep reinforcement learning",
+      "generative adversarial network", "denoising diffusion",
+    ]) expect(SEED.aiTerms.phrases.find((p) => p.phrase === phrase)?.in_pace, phrase).toBe(true);
+    for (const phrase of ["neural network", "reinforcement learning", "generative model", "diffusion model", "active learning"]) {
+      expect(SEED.aiTerms.phrases.find((p) => p.phrase === phrase)?.in_pace, phrase).toBe(false);
+    }
+    expect(SEED.aiTerms.version).toBe(2);
     for (const phrase of [
       "machine learning", "deep learning", "neural network", "artificial intelligence", "large language model", "language model", "transformer model",
       "reinforcement learning", "generative model", "diffusion model", "graph neural network", "foundation model", "AlphaFold", "convolutional neural",
@@ -3056,7 +3065,8 @@ describe("the lookups of loadConfig().index", () => {
     const journals = raw("journals");
     journals.journals[0].in_pace = false;
     const c = loadConfig(configDir, { overrides: { aiTerms, journals } });
-    expect(c.index.pacePhrases).toEqual(aiTerms.phrases.slice(1).map((p: any) => p.phrase));
+    expect(c.index.pacePhrases).toEqual(aiTerms.phrases.filter((p: any) => p.in_pace).map((p: any) => p.phrase));
+    expect(c.index.pacePhrases).not.toContain("machine learning");
     expect(c.index.aiPhrases).toHaveLength(aiTerms.phrases.length);
     expect(c.index.aiPhrases[0]).toBe("machine learning");
     expect(c.index.paceJournals.map((j) => j.id)).not.toContain("nature");
