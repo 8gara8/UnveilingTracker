@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-12-03",
-  "computed_at": "2026-12-03T22:30:50+08:00",
+  "computed_at": "2026-12-03T22:38:17+08:00",
   "data_cutoff": "2026-11-29",
   "versions": {
     "ai_terms": 1,
@@ -681,11 +681,28 @@
     {
       "id": "ai_drugs",
       "kind": "api",
-      "value": null,
-      "as_of": null,
-      "breakdown": [],
+      "value": 4,
+      "as_of": "2026-12-03",
+      "breakdown": [
+        {
+          "key": "1",
+          "value": 1
+        },
+        {
+          "key": "2",
+          "value": 2
+        },
+        {
+          "key": "3",
+          "value": 1
+        },
+        {
+          "key": "approved",
+          "value": 0
+        }
+      ],
       "source_url": "https://clinicaltrials.gov/",
-      "status": "missing"
+      "status": "ok"
     },
     {
       "id": "pdb_structures",

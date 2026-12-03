@@ -18,6 +18,7 @@
     "sources:check": "tsx scripts/collect.ts --check-feeds",
     "metrics": "tsx scripts/metrics.ts",
     "backfill": "tsx scripts/backfill.ts",
+    "samples": "tsx scripts/pace-samples.ts",
     "ledger:seed": "tsx scripts/ledger-seed.ts",
     "chat": "tsx scripts/chat.ts",
     "check": "npm run typecheck && npm test && npm run schema:check && npm run fixtures:check && npm run validate:sample && npm run validate:all"

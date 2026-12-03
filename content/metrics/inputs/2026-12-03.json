@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-12-03",
-  "computed_at": "2026-12-03T22:30:50+08:00",
+  "computed_at": "2026-12-03T22:38:17+08:00",
   "data_cutoff": "2026-11-29",
   "versions": {
     "ai_terms": 1,
@@ -47218,7 +47218,7 @@
       "requests": [
         {
           "url": "https://mathlib.org/mathlib_stats.html",
-          "fetched_at": "2026-12-03T22:30:50+08:00",
+          "fetched_at": "2026-12-03T22:38:17+08:00",
           "sha256": "ebb489204990c54c3e8a50fe85cf2b254a0283a6a72cbb7039b3613919234cbc"
         }
       ],
@@ -47226,25 +47226,31 @@
     },
     {
       "id": "ai_drugs",
-      "requests": [],
-      "value": null
+      "requests": [
+        {
+          "url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT05154240,NCT05552755,NCT05938920,NCT05975983,NCT06005974,NCT06012578,NCT06566079,NCT07265570,NCT07687459&pageSize=10&fields=NCTId,OverallStatus,Phase",
+          "fetched_at": "2026-12-03T22:38:17+08:00",
+          "sha256": "2c07698c8c4159fa153ab47a09a452a9a5afbfb188d8eeeda2dc69e43f64e87b"
+        }
+      ],
+      "value": 4
     },
     {
       "id": "pdb_structures",
       "requests": [
         {
           "url": "https://search.rcsb.org/rcsbsearch/v2/query?json=%7B%22query%22%3A%7B%22type%22%3A%22terminal%22%2C%22service%22%3A%22text%22%2C%22parameters%22%3A%7B%22attribute%22%3A%22rcsb_accession_info.deposit_date%22%2C%22operator%22%3A%22range%22%2C%22value%22%3A%7B%22from%22%3A%222025-01-01%22%2C%22to%22%3A%222025-12-31%22%2C%22include_lower%22%3Atrue%2C%22include_upper%22%3Atrue%7D%7D%7D%2C%22return_type%22%3A%22entry%22%2C%22request_options%22%3A%7B%22return_counts%22%3Atrue%7D%7D",
-          "fetched_at": "2026-12-03T22:30:50+08:00",
-          "sha256": "980f57d918f1e7305f36204454e47c7ca2d61978affed4e8ae8505564fbeb401"
+          "fetched_at": "2026-12-03T22:38:17+08:00",
+          "sha256": "5b3ecb1cf572aa5c2d718acdcb0460660cee10d2654dabd0801a57ca87f07972"
         },
         {
           "url": "https://search.rcsb.org/rcsbsearch/v2/query?json=%7B%22query%22%3A%7B%22type%22%3A%22terminal%22%2C%22service%22%3A%22text%22%2C%22parameters%22%3A%7B%22attribute%22%3A%22rcsb_accession_info.deposit_date%22%2C%22operator%22%3A%22range%22%2C%22value%22%3A%7B%22from%22%3A%222026-01-01%22%2C%22to%22%3A%222026-12-03%22%2C%22include_lower%22%3Atrue%2C%22include_upper%22%3Atrue%7D%7D%7D%2C%22return_type%22%3A%22entry%22%2C%22request_options%22%3A%7B%22return_counts%22%3Atrue%7D%7D",
-          "fetched_at": "2026-12-03T22:30:50+08:00",
-          "sha256": "6ddc64a818cbb0c63228b31e9dfce72ef6c57162b701e07313f391c8ecf64fe4"
+          "fetched_at": "2026-12-03T22:38:17+08:00",
+          "sha256": "17cbc64529592e25cc9e63e2fae2d999c8e2669f7740484411f9b9513d50ca62"
         },
         {
           "url": "https://files.rcsb.org/pub/pdb/holdings/unreleased_entries.json.gz",
-          "fetched_at": "2026-12-03T22:30:50+08:00",
+          "fetched_at": "2026-12-03T22:38:17+08:00",
           "sha256": "99026b121970e0718f8e17e074c57244442212751606a3582ebf72e41ba914bc"
         }
       ],
@@ -47255,7 +47261,7 @@
       "requests": [
         {
           "url": "https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv",
-          "fetched_at": "2026-12-03T22:30:50+08:00",
+          "fetched_at": "2026-12-03T22:38:17+08:00",
           "sha256": "aa7d1c38ccae2bf4996b7c3544d1a24ef667607b8cd16590edca8c9ce4285915"
         }
       ],
