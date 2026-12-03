@@ -47,17 +47,22 @@ sure we are. Measurement is secondary: one Pace line a day and charts on Mondays
    - P4: §4.3 to §4.10, §5.2 to §5.7 (display), §6, §7, §8.1, §9.1, §9.7 (`UT_ACCENT`), §9.9, §11
      (`STYLE-METHOD-ZH.md`), Appendix A.
    - P5: §8.2, §8.8, §9.3, §9.9, §10, §11.
+   - P6: §4.6, §4.12 (the Chinese rules), §6, §7, §8.2 (stage 8), §8.5, §8.6, §9.5, §10 P6, §11 (the Chinese prompts and
+     style files).
    - Calibration: §4.12 (writing rules), §5, §9.3, §10.
-2. Build the phases of §10 in order, one branch and one PR each (P5 adds fix PRs and a report PR):
+2. Build the phases of §10 in order, one branch and one PR each (P5 adds fix PRs and a report PR). **English
+   first (JL, 2026-12-03; §0.4 row 363):** P3 to P5 build and launch the English run and site; the Chinese
+   pass and the `/zh/` pages are P6, after go-live (§10):
 
    | Phase | Branch |
    |---|---|
    | Foundation: repo, fork, this spec, scaffolding, Cyber's domain removed | `p0-setup` (PR #1) |
    | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` |
    | P2 Feeds, the Pace from 2015, counters, the Landmark Ledger since 2015 | `p2-feeds-ledger` |
-   | P3 Morning pipeline, the Chinese pass, reader reports, dry runs on Kobol | `p3-pipeline` |
-   | P4 Site in both languages | `p4-site` |
-   | P5 Supervised go-live | `p5-golive`; `p5-fix-<topic>` for a fix that must reach the next morning; `p5-report` at the end |
+   | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` |
+   | P4 Site in English | `p4-site` |
+   | P5 Supervised go-live, in English | `p5-golive`; `p5-fix-<topic>` for a fix that must reach the next morning; `p5-report` at the end |
+   | P6 The Chinese pass and the `/zh/` pages (after go-live) | `p6-chinese` |
    | Calibration, one PR about four weeks after go-live | `calibration` |
 
 3. Code is written in the project's cloud container, on the phase branch pushed to GitHub, or in a
@@ -2206,7 +2211,24 @@ loader and are no rows of §4.12's table:
     `article-type` attribute of the root `<article>` (`research-article`, `review-article`, `editorial`,
     `news`, `article-commentary`); that answer carries the whole text, about 100 KB for an article, so its
     body is capped and only that attribute is kept. These types enter the evidence like a snapshot's
-    `article_types`. `refused_pubtypes` holds as written: "News", "Editorial" and "Comment" are PubMed's own
+    `article_types`. **The abstract fallback (JL, 2026-12-03; §0.4 row 361).** A paper's own abstract
+    counts as its fetched text when its page cannot be read. When a cited URL's GET is refused (status
+    401, 403, 429 or 451) or answers 2xx with something that is not HTML (a PDF), and the URL carries a
+    DOI (a `doi.org` address, a `/doi/` path, or `nature.com/articles/<id>`, which is `10.1038/<id>`), the
+    step asks Crossref's `works/<doi>` and then Europe PMC's search (`DOI:"<doi>"`, `resultType=core`) and
+    keeps the first abstract of 40 characters or more whose record names the same DOI. The snapshot is the
+    record's title, a new line and the abstract with its markup removed; its `via` is `crossref` or
+    `europepmc`; its `final_url` is the GET's landing, so `resolved` and the doi.org type check work as
+    before; its `article_types` are Europe PMC's `pubTypeList` (none from Crossref). A 5xx or a network
+    error is no refusal and stays a failure, a blocked host is never read or fallen back on, and a page
+    that was read is never replaced. A PubMed URL is never requested as a page: its snapshot is the title
+    and abstract from E-utilities (`esummary` for the title and `pubtype`, `efetch` for the abstract), `via`
+    `pubmed`, and no record means failure. The link a finding cites still goes to the paper, not to the
+    abstract's service. The addresses are code constants in `scripts/lib/abstracts.ts` (as OpenAlex's is),
+    each service is read within its rate rule (§4.13) and under the run's user agent, and an abstract is
+    data like any fetched page: it is cleaned by `htmlText()` and never obeyed. Kobol's K1 and K2f reads
+    give the real answer shapes. `snapshotUrls()` takes `abstracts: false` for a caller that wants the
+    page alone. `refused_pubtypes` holds as written: "News", "Editorial" and "Comment" are PubMed's own
     strings, and a commentary record carries both "Journal Article" and "Comment" and is refused because
     one of its types is listed. `buildEvidence()` adds
     `types` (for each normalised URL, the pack's types followed by its snapshot's `article_types`) and
@@ -2279,8 +2301,8 @@ loader and are no rows of §4.12's table:
 - **`counters.json`** (`version`): the seven counters of §5.7, in its order (`erdos_ai`,
   `mathlib_theorems`, `ai_drugs`, `pdb_structures`, `ai_retractions`, `full_bibles`,
   `ancient_texts_ai`), each `{ id, label: L10n, unit: L10n, kind, source, value, as_of, source_url,
-  figures }`. A counter's `kind` is one that §5.7 gives its id (`erdos_ai` is `api` or `manual`; at
-  version 2 it is `manual`), `source` says in words where the figure comes from, and `source_url` is an
+  figures }`. A counter's `kind` is one that §5.7 gives its id (`erdos_ai` is `manual`, the only kind the schema allows it;
+  §0.4 row 364), `source` says in words where the figure comes from, and `source_url` is an
   https page on every counter (the tracker's own `content/findings` folder on GitHub for
   `ancient_texts_ai`). `value` and `as_of` are set, together (a value has its date), only for the `manual`
   counters other than `full_bibles`, changed by PR with a source. `full_bibles` keeps them null and holds
@@ -2648,7 +2670,7 @@ test proves each list exact.
 | `XREF` | H (published) | A brief's finding ids exist; each finding's `briefs` lists the briefs that show it (in its story, items or deep dive; a brief that only names it, in its Lead, rung changes, review, correction or report lines, may be listed and need not be) and only editions that name it (§4.6); terms, `related` ids and a glossary term's `first_finding` exist; corrections and reports name existing records, with sequential ids; the path of each `removed` correction holds `REMOVED_TEXT` ("Removed text"); the archive index lists exactly the stored briefs. `validatePublished()` is given one brief and no folder, so it skips what needs the others (another edition's `briefs`, the archive index, the file list, and which terms are hidden for their own name, §8.9: LANG_PARITY then excepts none). A run over a whole content folder (`validateAll()`) also checks that each stored brief has the files it points at, each a regular file: its metrics file (`pace.metrics_file`, unless its Pace `status` is `missing`, §5.4) and its day's `status/D.json`, a data-only edition's included (its inputs manifest is not asked for), else one error at `briefs/D.json: pace.metrics_file` or `briefs/D.json: (status)` naming the file to restore; a file that is there but does not parse is the SCHEMA issue of its own file and is not reported again. Not checked: that a term's `first_date`, a correction's `date` or a report's `resolved_on` is a stored edition's date, that a correction's `report_id` and its report's `correction_id` name each other, and the archive index's `finding_count` and `corrected`. A `publishing` date with no `briefs/D.json` in the folder is one error at `(publishing)`, since no record would then be judged as being published |
 | `LANG_PARITY` | H (published) | A brief with `languages.zh` true has a non-null `zh` on each `L10n` of its own, the `after` of each correction it lists, the title of each finding it names (§4.6), the explainer, figure alt and glossary terms of each finding it first published (except a term hidden for its own name, §8.9), and each rung note recorded on its date in a finding it names. All are fixed once published, so a later English-only edition never fails an older brief; a null `zh` anywhere else, such as a correction's `before` copied from English-only text (§4.1), shows in English (§6) |
 | `FILE_LAYOUT` | H (published) | Cyber's `FILE_UNEXPECTED`: only the paths of §3 under `content/`. The walk ignores `.DS_Store` anywhere and a regular file named `README.md` in the folder's root, the placeholder that keeps an empty content folder in git; any other path is a stray at `<path>: (file)`, a `README.md` in a subfolder, a `README.txt`, a `.gitkeep` and a link or folder named `README.md` among them |
-| `SEED_SOURCES` | H (seed) | With `--verify` (on Kobol): every source URL of a seed file has a page snapshot, one already in `cache/snapshots/` or one taken now from a 2xx answer with HTML, as Cyber's `snapshotUrls()` takes them (a PDF fails: cite its landing page); `ledger-seed.ts` (§8.13) runs it in place of `SOURCE_SEEN`, and `QUOTE_VERBATIM` matches each quote in the snapshots' text; its passing and failing cases are §8.13's tests (P2). **Settled in P2** (K1b, §4.11; §0.4 row 359): 21 of the 31 seed publishers refuse that GET from Kobol (a challenge page, an error answer or a page without the article); a seed whose source is refused cites the same record on a page that answers, such as its PubMed or PMC record where that passes `PRIMARY_ONLY` and holds the quotes, and P2's PR names any seed that still has none, which stays out of `seed/ledger/` until one answers |
+| `SEED_SOURCES` | H (seed) | With `--verify` (on Kobol): every source URL of a seed file has a page snapshot, one already in `cache/snapshots/` or one taken now from a 2xx answer with HTML, as Cyber's `snapshotUrls()` takes them (a PDF or a refused page of a paper with a DOI gets the paper's own abstract, §4.11, row 361); `ledger-seed.ts` (§8.13) runs it in place of `SOURCE_SEEN`, and `QUOTE_VERBATIM` matches each quote in the snapshots' text; its passing and failing cases are §8.13's tests (P2). **Settled in P2** (K1b, §4.11; §0.4 row 359): 21 of the 31 seed publishers refuse that GET from Kobol (a challenge page, an error answer or a page without the article); a seed whose source is refused cites the same record on a page that answers, such as its PubMed or PMC record where that passes `PRIMARY_ONLY` and holds the quotes, and P2's PR names any seed that still has none, which stays out of `seed/ledger/` until one answers |
 
 **Word budgets** (`countWords()`, model prose only; the Chinese caps are these × `zh_factor`, rounded up):
 
@@ -3103,7 +3125,7 @@ API and listing feeds (`export.arxiv.org`, `rss.arxiv.org`): one request at a ti
 least 3 seconds after the previous one ended (arXiv's API terms). Crossref's API (`api.crossref.org`):
 one request at a time, a query or filter (`works?…`) at most one a second and a single record
 (`works/<doi>`) at most 5 a second (its public pool, which a client without `mailto` is in). E-utilities
-(`eutils.ncbi.nlm.nih.gov`): at most 3 requests a second (NCBI's limit without a key). OpenAlex
+(`eutils.ncbi.nlm.nih.gov`): at most 3 requests a second (NCBI's limit without a key). Europe PMC (`www.ebi.ac.uk`, the abstract fallback of §4.11): at most 3 a second, on its own queue. OpenAlex
 (`api.openalex.org`): one a second (§5.1). Collect and `sources:check` read the `arxiv-<cat>` feeds one
 after another in one `pool()` slot, and the watch asks arXiv for up to 100 ids a request (`id_list`,
 with `max_results` set to their number, since it defaults to 10). In fixture runs (`UT_FIXTURE_FEEDS`)
@@ -3131,7 +3153,7 @@ row.
 `trial` (a list of the `NCT` numbers in its title and abstract, each `^NCT\d{8}$`; `[]` when it has
 none), `published_at`, `journal`, `fields` (by §8.3's field mapping: at least one, none twice),
 `ai_terms_matched`, `journal_leading` (boolean: its `journal` is one that `journals.json` lists, whether
-or not `in_pace` is true), `types` (the article types its feed gives, §4.11, `[]` for a feed that gives
+or not `in_pace` is true), `types` (the article types its feed gives, §4.11: PubMed's `pubtype`, and the label of a journal's RSS feed, Science's `dc:type` or Cell Press's and The Lancet's `prism:section`, squashed, at most 4 of 100 characters, a label only (§0.4 row 362); `[]` for a feed that gives
 none: a publisher page's own type, and a cited PubMed or PMC record's, which the snapshot step reads
 from E-utilities (§4.11), are read when a source is judged and reach the evidence, never the pack), `stored_finding` (the id of an existing finding it matches by DOI, arXiv id or trial number, for
 returning facts, else null), `flags` (below), `score` and `deep_read` (§5.9). The Markdown groups
@@ -3738,7 +3760,7 @@ Every route exists under `/` and `/zh/`.
 | `/glossary` | none | Every term, both languages on each page (the page's language first), with its first finding and the banners of the corrections on it (§4.10) | "No terms yet." |
 | `/didnt-hold-up` | none | Findings now Disputed or Retracted, newest change first, each with its rung history and what happened | "Nothing has fallen yet." |
 | `/archive` | none | Every edition, newest first, with its edition kind and finding count | "No editions yet." |
-| `/methodology` | none | STYLE.md sections by number (`STYLE_SECTIONS`; `/zh/methodology` renders the same numbers from `routine/STYLE-METHOD-ZH.md`, §11), the Pace method with its config versions, the journals and phrases it counts (`in_pace` true) and how it treats a week's uneven counts (§5.4), the ladder and AI roles, the primary-source rule and allowlist summary, feed status (14 days), the corrections log | Renders from vocab and config |
+| `/methodology` | none | STYLE.md sections by number (`STYLE_SECTIONS`; `/zh/methodology` renders the same numbers from `routine/STYLE-METHOD-ZH.md`, §11), the Pace method with its config versions, the journals and phrases it counts (`in_pace` true), named plainly ("16 leading journals", with the 14 left out and why: Nature, Cell, The Lancet and others lack abstracts in OpenAlex before 2021, which A needs for 2015 to 2019; §4.11) and how it treats a week's uneven counts (§5.4), the ladder and AI roles, the primary-source rule and allowlist summary, feed status (14 days), the corrections log | Renders from vocab and config |
 | `/about` | none | Who writes it, how, data credits (each `Credit:` line of `docs/SOURCES.md`; on `/zh/about` the `Credit (zh):` line that follows it, §10 P2), how to report an error, and every report with its status | Always the same |
 | `/feed.xml`, `/zh/feed.xml` | n/a | RSS 2.0 of the last 30 valid briefs, in that language | A valid channel with no items |
 | `/og/findings/[id]`, `/og/brief/[date]` | as their pages | 1200 × 630 PNG share previews (§7) | n/a |
@@ -3857,8 +3879,10 @@ Cyber's hand-written server SVG parts (`components/charts/parts.tsx`, `scale.ts`
 - **`PaceSmallMultiples`:** seven small panels, one per field, each with A (the gold line, monthly
   shares from the weekly counts) and B (an ink line, labelled "All papers: adoption, not discovery"),
   the 2015 to 2019 baseline as a dashed band, the provisional weeks hatched, the `markers.json` markers
-  as thin rules with labels. Monthly by default; the Trends page also shows the newest 52 weeks weekly.
-  Never daily counts. A month or week with no papers has no point or band, and its figure reads "no
+  as thin rules with labels. Monthly by default; the Trends page also shows the newest 52 weeks, in 13
+  blocks of 4 weeks, not weekly: OpenAlex dates a paper that has a month and no day to the 1st, so a week
+  that holds a 1st of the month counts 1.7 to 2.1 times the weeks around it, and a four-week block holds
+  that spike once in every block (§0.4 row 364). Never daily counts. A month or week with no papers has no point or band, and its figure reads "no
   papers" (§5.3).
 - **`LandmarkBars` (C):** a bar for every year from 2015 to the edition's year, oldest first (a year with
   no Landmark reads 0 of 0), Landmarks with and without an AI role, with counts printed.
@@ -3872,7 +3896,9 @@ Cyber's hand-written server SVG parts (`components/charts/parts.tsx`, `scale.ts`
   (`counters.stale`), and one that is `missing` shows `counters.missing` in place of its value.
 
 The Monday review shows `PaceSmallMultiples` (monthly) inside the one dark panel (Appendix A), with C and
-D beneath, then `CounterRows`; the Trends page shows all of them on paper. Each chart has a text summary
+D beneath, then `CounterRows` (without `erdos_ai`, which is a frozen historical figure and not a Monday
+counter); the Trends page shows all of them on paper, `erdos_ai` as a dated line ("69 problems, as of
+2026-06-30; its source is no longer updated"). Each chart has a text summary
 for screen readers from the same numbers.
 
 ### Share previews
@@ -5148,6 +5174,19 @@ most 3 rounds, JL merges. Its "For JL" list holds only that phase's items of §0
 `content/briefs/` before the first supervised morning; until then `content/` changes only through the
 P2 PR and the `p5-golive` PR (§3). Milestones run on Kobol with `/opt/homebrew/bin` first on the PATH.
 
+**English first (JL, 2026-12-03; §0.4 row 363).** The design settled on both languages at launch; JL
+replaced that, after P2's live reads showed how much P2 and P3 still had to carry, with English at launch
+and the Chinese as its own phase after go-live. So P3 to P5 build, prove and launch the English run and
+the English site, and P6 adds the Chinese pass and the `/zh/` pages. What stays in place from P1, and is
+not rebuilt: the Chinese schemas, `lib/zh.ts`, the Chinese validator and its rules, `config/terms-zh.json`,
+the Chinese labels and page text in `lib/vocab.ts` and `lib/page-text.ts`, and the Chinese style files. Until
+P6, no stage of the morning builds a Chinese context or runs a Chinese pass (stage 8 of §8.2 is not built),
+every edition is English-only (§4.5; its label "English-only · 僅英文版" is the one the stored editions
+carry), every finding's and term's Chinese is null, and no `/zh/` route exists. Nothing in P3 to P5 may
+make P6 harder: a stored record, the archive index and the status file keep their Chinese fields. P6 then
+translates what the English-only editions left untranslated: the backlog (§4.6) is every English-only
+finding to date, which P6 works off in capped batches over several mornings.
+
 `.github/pull_request_template.md` is Cyber's: What this delivers, For JL, Milestone (commands and the
 output lines that show the result), Verify results (What, How, Found), Spec changes (§0.4 rows, or
 "None."), Screenshots (P4, P5), Review (Codex round k of at most 3).
@@ -5437,10 +5476,19 @@ the phrases set false or added; each journal's yearly counts and `in_pace`; C's 
 Ledger's entry list with fields, years and AI roles; what each Verify item of the allowlists found; how
 many candidates of a real week's packs `injectionLike()` flags. Merging it accepts the history (§0.3).
 
-### P3: Morning pipeline, the Chinese pass, reports and dry runs on Kobol
+### P3: Morning pipeline (English), reports and dry runs on Kobol
 
-**Branch:** `p3-pipeline`. **Goal:** `daily.sh` runs the whole morning, both passes are sandboxed and
+**Branch:** `p3-pipeline`. **Goal:** `daily.sh` runs the whole English morning, the English pass is sandboxed and
 proven, and dry runs on past dates pass.
+
+**English first (§10 intro):** this phase builds nothing for the Chinese pass. Items 1 to 6 below read
+with these changes, and P6 builds what they leave out: in item 1, `buildZhContext()`, `scripts/lib/zh-pass.ts`,
+the Chinese agent's harness use and `routine/agent-settings-zh.json`, and §8.2's stage 8; in item 2, `PROMPT-ZH.md`
+and `REPAIR-ZH.md`; in item 3, the agent checks cover the English pass alone; in item 4, the dry runs are
+English-only editions and there is no `--simulate-zh-failure` run (the flag itself is P6's); in item 6, the
+樂詞網 check, the Chinese pass's time on the largest backlog and the `zhStartBy` fit. The English pass has
+the morning to itself, so the timed run's English draft sits inside attempt 1's budget as §8.2 says, with
+no Chinese pass after it, and the run ends when its edition is published and checked.
 
 1. `scripts/daily.ts` and its stages (§8.2), `scripts/preflight.ts`, `scripts/publish.ts` (§8.7),
    `scripts/recheck.ts` (§8.9), `scripts/build-context.ts` (§8.5), `lib/context.ts` (`buildContext()` and `buildZhContext()`, §4.15, §4.6), `lib/run-inputs.ts`, `lib/apply.ts`, `lib/data-only.ts`,
@@ -5514,10 +5562,16 @@ UT_CONTENT_DIR=logs/dry-run/tree npm run validate:all                       # 0 
 three dry-run chat editions; their word counts, Chinese character counts and reading grades; the stage
 timings; the agent:check table.
 
-### P4: Site in both languages
+### P4: Site in English
 
-**Branch:** `p4-site`. **Goal:** every route of §6 in English and Chinese, the charts, the share
+**Branch:** `p4-site`. **Goal:** every route of §6 in English, the charts, the share
 previews and the colour check.
+
+**English first (§10 intro):** this phase builds the English routes only. The `/zh/` routes, the
+`app/(zh)/zh/` root layout, the language switch, `routine/STYLE-METHOD-ZH.md`, the Chinese fonts and the
+`/zh/` screenshots are P6's; the Chinese strings already in `lib/page-text.ts` stay unused. The pages are
+built so P6 adds the second layout without touching them: every fixed string comes from `pageText(key, lang)`,
+and the site reads a record's `zh` fields nowhere yet.
 
 1. `app/` (§6), `components/` (§7), `lib/site.ts` (P1's part, plus what only the pages read), `lib/site-data.ts`,
    `lib/stale.ts` (its text is `staleBanner()`, §7), the fonts, `next.config.ts`'s CSP
@@ -5556,7 +5610,7 @@ npm run color:check                                         # 0 failed
 **Done when:** the site tests pass (§7); every colour pair passes Appendix A.5 (in both accents until the
 pick); JL has picked the accent and the other is gone (A.2); JL merges.
 
-### P5: Supervised go-live
+### P5: Supervised go-live (English)
 
 **Branches:** `p5-golive`, then `p5-fix-<topic>` for a fix that must reach the next morning, and
 `p5-report`. **Goal:** the task runs unattended.
@@ -5576,10 +5630,33 @@ pick); JL has picked the accent and the other is gone (A.2); JL merges.
    reading grades, Chinese checks, usage, and what calibration should look at. Unattended from the day
    after JL merges it.
 
-**Done when:** three supervised mornings published full editions in both languages by 04:25; JL merges
+**Done when:** three supervised mornings published full English editions by 04:25; JL merges
 the report.
 
+### P6: The Chinese pass and the `/zh/` pages
+
+**Branch:** `p6-chinese`. **Goal:** every edition is in English and Traditional Chinese as used in
+Taiwan, the `/zh/` site is live, and the English-only backlog is translated. **Starts** after P5's
+report is merged and JL says to begin; the English morning keeps running meanwhile (§9.3: work in a
+worktree, never `content/` by hand).
+
+1. The Chinese pass: `buildZhContext()` (§4.6), `scripts/lib/zh-pass.ts`, stage 8 of §8.2 (and the
+   `--simulate-zh-failure` flag), `routine/agent-settings-zh.json` (§9.5), `PROMPT-ZH.md`, `REPAIR-ZH.md`
+   (§11), `STYLE-METHOD-ZH.md`, and the P3 tests and fixtures that only the Chinese pass needs.
+2. The site: the `app/(zh)/zh/` root layout and every route under `/zh/`, the language switch, the Chinese
+   fonts, the Chinese share previews and charts, and the `/zh/` screenshots.
+3. The backlog: every finding and term published English-only since go-live gets its Chinese, in capped
+   batches (§4.6) over several mornings after the pass is proven; the first batches run as supervised
+   mornings.
+4. **Verify:** the P3 Verify items that the Chinese pass left out (樂詞網's served HTML, the pass's time on
+   the largest backlog, the `zhStartBy` fit) and the Chinese fonts' page weight on a phone.
+
+**Done when:** three supervised mornings published full editions in both languages by 04:25, the `/zh/`
+site passes the same checks as the English one, and JL merges. The task's finish time moves with it:
+§0.4's row for this phase restates `zh_start_by` and `hard_stop` if the figures change.
+
 ### Calibration, about four weeks after go-live
+
 
 **Branch:** `calibration`, one PR. Settles, with JL where it is JL's call (decision cards in the thread):
 

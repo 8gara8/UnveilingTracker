@@ -1163,7 +1163,7 @@ export async function readCrossrefUpdates(entry: FeedEntry, ctx: FeedCtx, dois: 
 
 /**
  * A journal's, lab's or other RSS or Atom feed (the registry's `rss` kind): the feed's URL, then its fallback when it fails or does not parse, each read by
- * `parseRss()` (RSS 1.0, RSS 2.0 and Atom). Items keep what the feed gives (types stay empty: only PubMed gives them, §4.14); markup is taken out of the title and the abstract.
+ * `parseRss()` (RSS 1.0, RSS 2.0 and Atom). Items keep what the feed gives (types: PubMed's `pubtype`, or a journal feed's `dc:type` or `prism:section` label, §4.14); markup is taken out of the title and the abstract.
  */
 export async function readRssFeed(entry: FeedEntry, ctx: FeedCtx): Promise<Read<FeedData>> {
   const spend = spendOf(entry);

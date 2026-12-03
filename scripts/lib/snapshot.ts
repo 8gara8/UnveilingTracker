@@ -25,6 +25,7 @@ import { sanitizeChars } from "../../lib/sanitize";
 import { typeFieldKind } from "../../lib/schema/config";
 import type { Evidence } from "../../lib/schema/misc";
 import { blockedEntry, normalizeUrl } from "../../lib/urls";
+import { abstractByDoi, identifiersOf, pmcArticleType, pubmedRecord, recordText, ABSTRACT_VIA, type AbstractEnv, type AbstractVia, type Identifiers } from "./abstracts";
 import type { Clock } from "./clock";
 
 /** §4.12: 15 s per GET, 5 redirects, the body cut at 3 MB, 6 at a time, 3 minutes per round (`P3_LIMITS.snapshotRoundMs` is the morning's). */
@@ -45,8 +46,13 @@ export interface Snapshot {
   fetched_at: string;
   content_type: string;
   text_sha256: string;
-  /** What the `type_field` of the entry `final_url` is on finds in the HTML (`articleTypesOf()`); [] when that entry has none or the page shows none. */
+  /**
+   * What the `type_field` of the entry `final_url` is on finds in the HTML (`articleTypesOf()`); [] when that entry has none or the page
+   * shows none. For a PMC page, E-utilities' article type; for a PubMed record, its `pubtype` strings.
+   */
   article_types: string[];
+  /** Absent for a page read by GET. Set when `text` is the paper's own title and abstract from an open API instead of the page (SPEC §4.11). */
+  via?: AbstractVia;
   text: string;
 }
 
@@ -63,7 +69,7 @@ export function snapshotFile(root: string, url: string): string {
   return path.join(snapshotsDir(root), `${sha256Hex(normalizeUrl(url))}.json`);
 }
 
-const isSnapshot = (x: unknown): x is Omit<Snapshot, "article_types"> & { article_types?: unknown } => {
+const isSnapshot = (x: unknown): x is Omit<Snapshot, "article_types" | "via"> & { article_types?: unknown; via?: unknown } => {
   if (!x || typeof x !== "object") return false;
   const o = x as Record<string, unknown>;
   return ["url", "final_url", "fetched_at", "content_type", "text_sha256", "text"].every((k) => typeof o[k] === "string")
@@ -72,7 +78,7 @@ const isSnapshot = (x: unknown): x is Omit<Snapshot, "article_types"> & { articl
 
 /**
  * The stored snapshot of `url` (matched on the normalised URL); null when absent, unreadable or not a snapshot. A file with no
- * `article_types` (or one that is no list of strings) reads as having none.
+ * `article_types` (or one that is no list of strings) reads as having none, and one with no `via`, or one that names none of ABSTRACT_VIA, as a page.
  */
 export function readSnapshot(root: string, url: string): Snapshot | null {
   let raw: unknown;
@@ -83,9 +89,10 @@ export function readSnapshot(root: string, url: string): Snapshot | null {
   }
   if (!isSnapshot(raw) || normalizeUrl(raw.url) !== normalizeUrl(url)) return null;
   const types = Array.isArray(raw.article_types) && raw.article_types.every((t) => typeof t === "string") ? (raw.article_types as string[]) : [];
+  const via = (ABSTRACT_VIA as readonly unknown[]).includes(raw.via) ? (raw.via as AbstractVia) : undefined;
   return {
     url: raw.url, final_url: raw.final_url, status: raw.status, fetched_at: raw.fetched_at, content_type: raw.content_type,
-    text_sha256: raw.text_sha256, article_types: [...types], text: raw.text,
+    text_sha256: raw.text_sha256, article_types: [...types], ...(via === undefined ? {} : { via }), text: raw.text,
   };
 }
 
@@ -220,6 +227,11 @@ export interface SnapshotOptions {
    * passed; a URL not started in a round starts the next one. Absent: one round, and a URL it does not start is `skipped`.
    */
   roundMs?: number;
+  /**
+   * Read the paper's own abstract when the page is refused, and E-utilities for a PubMed or PMC URL (SPEC §4.11). Default true; false
+   * gives the plain GET of Cyber's step (a page that is refused is a failure) for a caller that must not call the three API hosts.
+   */
+  abstracts?: boolean;
 }
 
 export interface SnapshotResult {
@@ -243,12 +255,41 @@ interface Round {
   resolved: Record<string, string>;
 }
 
+/** The statuses that mean the journal refused a plain GET (§4.11): unauthorised, forbidden, too many requests, unavailable for legal reasons. A 5xx is a failure to retry later, not a refusal. */
+const REFUSED_STATUSES: ReadonlySet<number> = new Set([401, 403, 429, 451]);
+
+const NO_IDS: Identifiers = { doi: null, pmid: null, pmcid: null };
+
 async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: number): Promise<Round> {
   const fetch = o.fetch ?? realFetchFeed;
   const now = o.now ?? Date.now;
   const log = o.log ?? (() => {});
+  const env: AbstractEnv = { fetch, userAgent: o.config.run.user_agent, deadline: o.deadline, log };
+  /** Writes a snapshot file (atomically) and returns it. */
+  const keep = (url: string, finalUrl: string, status: number, contentType: string, text: string, types: string[], via?: AbstractVia): Snapshot => {
+    const snap: Snapshot = {
+      url, final_url: finalUrl, status, fetched_at: taipeiTimestamp(new Date(now())), content_type: contentType, text_sha256: textSha256(text),
+      article_types: types, ...(via === undefined ? {} : { via }), text,
+    };
+    const file = snapshotFile(o.root, url);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = `${file}.tmp-${process.pid}`;
+    fs.writeFileSync(tmp, jsonText(snap));
+    fs.renameSync(tmp, file);
+    return snap;
+  };
   const results = await pool(queue, SNAPSHOT_LIMITS.concurrency, async (url): Promise<{ url: string; snap: Snapshot | null; started: boolean; final: string | null }> => {
     if (Date.now() >= deadline) return { url, snap: null, started: false, final: null };
+    const ids = o.abstracts === false ? NO_IDS : identifiersOf(url);
+    if (ids.pmid !== null) {
+      // A PubMed record page answers a cookie and script check, so it is never requested: E-utilities give its types and abstract (§4.11).
+      const record = await pubmedRecord(ids.pmid, env);
+      if (record === null) {
+        log(`snapshot: ${url} not read (E-utilities gave no PubMed record).`);
+        return { url, snap: null, started: true, final: null };
+      }
+      return { url, snap: keep(url, url, 200, "text/plain; charset=utf-8", recordText(record), record.types, "pubmed"), started: true, final: null };
+    }
     const r = await fetch(url, {
       accept: SNAPSHOT_HEADERS.accept,
       acceptLanguage: SNAPSHOT_HEADERS.acceptLanguage,
@@ -262,27 +303,32 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
       // A redirect into a blocked host ends the fetch before that hop (§4.12 step 1: BLOCKED_HOSTS are never fetched).
       refuseRedirect: (hop) => blockedEntry(hop)?.reason ?? null,
     });
-    if (!r.ok || !r.body || r.status === null) {
-      log(`snapshot: ${url} not read (${r.error ?? "network"}${r.status ? `, HTTP ${r.status}` : ""}).`);
-      return { url, snap: null, started: true, final: r.finalUrl };
-    }
-    const html = HTML_TYPE.test(r.contentType ?? "") || (!r.contentType && HTML_SNIFF.test(r.body.subarray(0, 512).toString("latin1")));
+    const gotBody = r.ok && r.body !== null && r.status !== null;
+    const html = gotBody && (HTML_TYPE.test(r.contentType ?? "") || (!r.contentType && HTML_SNIFF.test(r.body!.subarray(0, 512).toString("latin1"))));
     if (!html) {
-      log(`snapshot: ${url} is not HTML (${(r.contentType ?? "no content type").slice(0, 80)}); no snapshot.`);
+      if (!gotBody) log(`snapshot: ${url} not read (${r.error ?? "network"}${r.status ? `, HTTP ${r.status}` : ""}).`);
+      else log(`snapshot: ${url} is not HTML (${(r.contentType ?? "no content type").slice(0, 80)}); no snapshot.`);
+      // The journal refused the page, or answered a file where a page was: the paper's own abstract stands in, when the URL names a DOI.
+      const refused = r.status !== null && (REFUSED_STATUSES.has(r.status) || gotBody);
+      if (refused && ids.doi !== null) {
+        const record = await abstractByDoi(ids.doi, env);
+        if (record !== null) {
+          log(`snapshot: ${url} read as the abstract from ${record.via}.`);
+          const snap = keep(url, r.finalUrl, 200, "text/plain; charset=utf-8", recordText(record), record.types, record.via);
+          return { url, snap, started: true, final: r.finalUrl };
+        }
+      }
       return { url, snap: null, started: true, final: r.finalUrl };
     }
-    const source = decode(r.body, r.contentType);
+    const source = decode(r.body!, r.contentType);
     const text = htmlText(source);
-    const snap: Snapshot = {
-      url, final_url: r.finalUrl, status: r.status, fetched_at: taipeiTimestamp(new Date(now())),
-      content_type: r.contentType || "text/html", text_sha256: textSha256(text), article_types: articleTypesOf(source, r.finalUrl, o.config), text,
-    };
-    const file = snapshotFile(o.root, url);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    const tmp = `${file}.tmp-${process.pid}`;
-    fs.writeFileSync(tmp, jsonText(snap));
-    fs.renameSync(tmp, file);
-    return { url, snap, started: true, final: r.finalUrl };
+    const types = articleTypesOf(source, r.finalUrl, o.config);
+    if (ids.pmcid !== null) {
+      // A PMC page shows no article type: E-utilities' root `article-type` is it (§4.11).
+      const type = await pmcArticleType(ids.pmcid, env);
+      if (type !== null && !types.includes(type)) types.push(type);
+    }
+    return { url, snap: keep(url, r.finalUrl, r.status!, r.contentType || "text/html", text, types), started: true, final: r.finalUrl };
   });
   const round: Round = { taken: [], failed: [], unstarted: [], resolved: {} };
   for (const r of results) {

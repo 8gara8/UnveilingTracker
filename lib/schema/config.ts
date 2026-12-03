@@ -526,9 +526,9 @@ export const AiDrugsFile = z.strictObject({
 /** The counters of §5.7, in the order the file lists them. */
 export const COUNTER_IDS = ["erdos_ai", "mathlib_theorems", "ai_drugs", "pdb_structures", "ai_retractions", "full_bibles", "ancient_texts_ai"] as const;
 
-/** The kinds each counter may have (§5.7): `erdos_ai` reads an API, else a manual figure. */
+/** The kinds each counter may have (§5.7): `erdos_ai` is a manual figure (its source stopped updating on 2026-06-30), `full_bibles` too. */
 const COUNTER_KINDS_OF: Record<(typeof COUNTER_IDS)[number], readonly CounterKind[]> = {
-  erdos_ai: ["api", "manual"],
+  erdos_ai: ["manual"],
   mathlib_theorems: ["api"],
   ai_drugs: ["api"],
   pdb_structures: ["api"],

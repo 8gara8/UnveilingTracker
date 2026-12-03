@@ -22,6 +22,8 @@ const RAW_PUBLISHED = "raw-published";
 const RAW_UPDATED = "raw-updated";
 const RAW_CATEGORY = "raw-category";
 const RAW_IDENTIFIER = "raw-identifier";
+const RAW_DC_TYPE = "raw-dc-type";
+const RAW_SECTION = "raw-section";
 const rawDateTag = (name: string): string => (name === "published" ? RAW_PUBLISHED : name === "updated" ? RAW_UPDATED : name);
 
 /**
@@ -37,6 +39,8 @@ export function rssParser(): Parser {
         "a10:updated", "atom:updated", RAW_PUBLISHED, RAW_UPDATED, "dc:date", "prism:doi", "prism:publicationName", "prism:publicationDate",
         ["category", RAW_CATEGORY, { keepArray: true }],
         ["dc:identifier", RAW_IDENTIFIER, { keepArray: true }],
+        ["dc:type", RAW_DC_TYPE, { keepArray: true }],
+        ["prism:section", RAW_SECTION, { keepArray: true }],
       ],
     },
     xml2js: { tagNameProcessors: [rawDateTag] },
@@ -116,6 +120,7 @@ export interface RssParsed {
     "a10:updated"?: unknown; "atom:updated"?: unknown; "prism:publicationDate"?: unknown;
     contentSnippet?: unknown; summary?: unknown; "content:encodedSnippet"?: unknown;
     "prism:doi"?: unknown; "raw-identifier"?: unknown; "prism:publicationName"?: unknown; source?: unknown; "raw-category"?: unknown;
+    "raw-dc-type"?: unknown; "raw-section"?: unknown;
   }[];
 }
 
@@ -142,6 +147,16 @@ function textsOf(v: unknown): string[] {
   });
 }
 
+/** The most labels, and the most characters in one, that an item's feed types keep. */
+export const MAX_FEED_TYPES = 4;
+export const MAX_FEED_TYPE_CHARS = 100;
+
+/** A feed's article-type labels: the text of each `dc:type` and `prism:section`, squashed, empty and over-long ones dropped. */
+function feedTypes(i: { "raw-dc-type"?: unknown; "raw-section"?: unknown }): string[] {
+  const all = [...textsOf(i["raw-dc-type"]), ...textsOf(i["raw-section"])].map((t) => squash(t)).filter((t) => t !== "" && t.length <= MAX_FEED_TYPE_CHARS);
+  return [...new Set(all)].slice(0, MAX_FEED_TYPES);
+}
+
 /** A `<category>` or Atom `<category term="…"/>` as text: the element's text, else its `term`, else its `label`. */
 function categoryText(c: unknown): string | undefined {
   const text = textOf(c);
@@ -162,7 +177,9 @@ function categoryText(c: unknown): string | undefined {
  * - **doi:** the first of `prism:doi`, each `dc:identifier`, the `guid` or Atom `id` and the link that reads as
  *   a DOI (`doi:10.…`, a bare DOI or a doi.org address), in §4.1's stored form.
  * - **journal:** `prism:publicationName`, else `dc:source`.
- * - **types:** `[]`: the pack's `types` come from PubMed's `pubtype` only (§4.14).
+ * - **types:** the labels a journal's feed gives for the item: Science's `dc:type` and Cell Press's and The Lancet's `prism:section` ("Perspective",
+ *   "Research Article", "News & Analysis"), each squashed, at most `MAX_FEED_TYPES` of at most `MAX_FEED_TYPE_CHARS` characters, without repeats; `[]` for a feed
+ *   that gives none. They are labels the type check reads like PubMed's `pubtype` (§4.14, §0.4 row 362); no label refuses anything unless `refused_pubtypes` lists it.
  */
 export function rssItems(parsed: RssParsed, dateZone: string | null = null): RawItem[] {
   const channelDate = [parsed.pubDate, parsed.lastBuildDate, parsed["dc:date"], parsed["raw-updated"]].map(textOf).find((d) => d !== undefined);
@@ -179,7 +196,7 @@ export function rssItems(parsed: RssParsed, dateZone: string | null = null): Raw
       .map((t) => normalizeDoi(t)).find((d) => d !== null) ?? null;
     const journal = [i["prism:publicationName"], i.source].map(textOf).map((t) => squash(t ?? "")).find((t) => t !== "") ?? null;
     const categories = [...new Set((Array.isArray(i["raw-category"]) ? i["raw-category"] : []).map(categoryText).map((t) => squash(t ?? "")).filter((t) => t !== ""))];
-    return [rawItem({ title, url, published_at, abstract, doi, journal, categories })];
+    return [rawItem({ title, url, published_at, abstract, doi, journal, types: feedTypes(i), categories })];
   });
 }
 
