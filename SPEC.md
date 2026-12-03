@@ -6129,14 +6129,41 @@ Remote Control session on Kobol.
 ## Appendix D. Reference numbers for acceptance tests
 
 P2 fills this appendix from the backfill and freezes the inputs in `fixtures/reference/` and
-`fixtures/openalex/`, so `tests/reference.test.ts` reproduces every figure offline:
+`fixtures/openalex/`, so `tests/reference.test.ts` reproduces every figure offline.
 
-- **D.1 Inputs:** the backfill's edition date (§8.4) and its cutoff, the config versions and the
-  request count.
-- **D.2 The baseline:** A and B per field and pooled for 2015 to 2019 (`k`, `n`, share).
-- **D.3 The window on the backfill's edition date:** A and B per field, the year-ago window, the
-  verdicts, and the Pace sentence in both languages.
-- **D.4 C and D:** the Landmark counts by year from the Ledger, and the Hold rate (zero cases at go-live).
-- **D.5 Known differences:** anything a later figure disagrees with and why ("do not fix these").
+**Frozen on 2026-12-04** (K1e-8, `docs/reports/p2-kobol/K1e8-milestone.md`; `tests/reference.test.ts` reproduces every figure below from `fixtures/reference/pace-reference.json`, the 136 answers in `fixtures/openalex/` and the stored state and metrics).
 
-Until P2, the fixtures' invented counts test the arithmetic only.
+- **D.1 Inputs:** edition date 2026-12-04, data cutoff 2026-11-29, config versions ai_terms 2, journals 2, fields 1, counters 2, 2,484 OpenAlex requests (621 weeks of four).
+- **D.2 The baseline** (2015-01-05 to 2019-12-29), A (leading journals) and B (all papers), `k/n (share)`:
+
+| Field | A | B |
+|---|---|---|
+| Mathematics | 7/579 (1.2%) | 1199/230939 (0.5%) |
+| Physics | 81/11881 (0.7%) | 3306/460504 (0.7%) |
+| Chemistry and materials | 57/13164 (0.4%) | 3561/876156 (0.4%) |
+| Biology and medicine | 117/23346 (0.5%) | 27216/5370883 (0.5%) |
+| Earth and climate | 119/19825 (0.6%) | 7856/838836 (0.9%) |
+| Social science | 19/3321 (0.6%) | 14353/4568637 (0.3%) |
+| Theology and humanities | 14/2216 (0.6%) | 1652/1289504 (0.1%) |
+| **Pooled** | **414/74332 (0.6%)** | **59143/13635459 (0.4%)** |
+
+- **D.3 The window** 2026-07-06 to 2026-10-04 (the provisional weeks start 2026-10-05) **and the year-ago window** 2025-07-07 to 2025-10-05, with the verdicts (against the baseline, against the year ago):
+
+| Field | A window | A year ago | A verdicts | B window | B year ago |
+|---|---|---|---|---|---|
+| Mathematics | 2/38 (5.3%) | 2/23 (8.7%) | too_few, too_few | 494/17177 (2.9%) | 335/13994 (2.4%) |
+| Physics | 6/834 (0.7%) | 13/752 (1.7%) | too_few, too_few | 2231/39585 (5.6%) | 1530/27357 (5.6%) |
+| Chemistry and materials | 43/988 (4.4%) | 34/939 (3.6%) | higher, level | 2960/57515 (5.1%) | 2022/49893 (4.1%) |
+| Biology and medicine | 50/1216 (4.1%) | 34/1102 (3.1%) | higher, up | 22808/449805 (5.1%) | 16539/396209 (4.2%) |
+| Earth and climate | 103/1517 (6.8%) | 68/1323 (5.1%) | higher, up | 5693/73634 (7.7%) | 3975/59997 (6.6%) |
+| Social science | 7/194 (3.6%) | 3/183 (1.6%) | too_few, too_few | 28560/461011 (6.2%) | 16072/378597 (4.2%) |
+| Theology and humanities | 0/79 (0.0%) | 4/99 (4.0%) | too_few, too_few | 2487/90065 (2.8%) | 1203/67274 (1.8%) |
+| **Pooled** | **211/4866 (4.3%)** | **158/4421 (3.6%)** | **higher, up** | **65233/1188792 (5.5%)** | **41676/993321 (4.2%)** |
+
+  The Pace sentence, English: "The Pace: 4.3% of papers in leading journals named AI methods in the 13 weeks to 4 Oct. That is up from 0.6% in 2015 to 2019, and up from 3.6% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4."
+  Chinese: "進度：截至 10 月 4 日的 13 週內，主要期刊有 4.3% 的論文提到 AI 方法，高於 2015 至 2019 年的 0.6%，也高於一年前的 3.6%。7 個領域中有 3 個明顯高於 AI 出現之前。有 4 個領域的案例太少，無法判斷。"
+
+- **D.4 C and D:** the Landmark counts by year from the Ledger (`ai` of `all`): 2015 0/9, 2016 0/3, 2017 1/4, 2018 0/4, 2019 1/6, 2020 2/4, 2021 1/5, 2022 2/5, 2023 2/7, 2024 2/4, 2025 3/3, 2026 0/0; the baseline years together 2/26. The Hold rate: 0 cases, so "too few" (zero cases at go-live).
+- **D.5 Known differences** ("do not fix these"): pace.leading.pooled.window: A later run reads other counts for the window's newest weeks. OpenAlex changes a work's topic or abstract after it is indexed, so a week's counts move for about two months (§5.4). pace.all.pooled.window: A later run reads other counts for the window's newest weeks. OpenAlex changes a work's topic or abstract after it is indexed, so a week's counts move for about two months (§5.4). Also: the figures above use `ai-terms.json` version 2 (row 351); the version 1 figures of 2026-12-03 (pooled A 0.79% in the baseline, 4.73% in the newest 52 firm weeks) were replaced and are not a reference.
+
+The fixtures' invented counts (`fixtures/state/`, `fixtures/site-content/`) still test the arithmetic only; these are the real ones.
