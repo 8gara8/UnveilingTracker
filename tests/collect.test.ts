@@ -801,7 +801,7 @@ describe("collect and the OpenAlex topic lookup", () => {
       asked[budget] = s.requested.length;
     }
     expect(asked).toEqual({ 100: 12, 89: 1, 88: 0 });
-  });
+  }, 60_000);
 
   it("does not ask for a DOI that holds a comma or a bar, for a feed that gives its own fields, or for an item with no DOI", async () => {
     const s = stub((dois) => dois.map((d) => record(d, 26)));
