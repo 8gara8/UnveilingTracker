@@ -1615,14 +1615,8 @@ describe("AiDrugsFile", () => {
 
 describe("CountersFile", () => {
   const seed = (): any => raw("counters");
-  /** The seed with erdos_ai read from an API again (no value, no date): the form most mutations below start from, since the seed's own is manual. */
-  const counters = (): any => {
-    const f = seed();
-    f.counters[0].kind = "api";
-    f.counters[0].value = null;
-    f.counters[0].as_of = null;
-    return f;
-  };
+  /** The seed itself: `erdos_ai` is a manual counter with a value (its source list stopped updating on 2026-06-30, SPEC §5.7). */
+  const counters = (): any => seed();
   const at = (id: string): number => (COUNTER_IDS as readonly string[]).indexOf(id);
   const figure = (as_of: string): any => ({ as_of, total: 756, source_url: "https://www.wycliffe.net/resources/statistics/" });
 
@@ -1643,31 +1637,39 @@ describe("CountersFile", () => {
     for (const bad of ["Erdos", "erdos-ai", "1erdos", ""]) expectMutationFails(CountersFile, counters(), (f) => { f.counters[0].id = bad; }, "counters.0.id");
   });
 
-  it("gives each counter the kinds its id allows: erdos_ai api or manual, full_bibles manual, ancient_texts_ai ledger, the rest api", () => {
+  it("gives each counter the kinds its id allows: erdos_ai and full_bibles manual, ancient_texts_ai ledger, the rest api", () => {
     const wrong: [string, string][] = [
-      ["mathlib_theorems", "manual"], ["mathlib_theorems", "ledger"], ["ai_drugs", "manual"], ["ai_drugs", "ledger"], ["pdb_structures", "manual"], ["pdb_structures", "ledger"],
-      ["ai_retractions", "manual"], ["ai_retractions", "ledger"], ["full_bibles", "api"], ["full_bibles", "ledger"], ["ancient_texts_ai", "api"], ["ancient_texts_ai", "manual"],
-      ["erdos_ai", "ledger"],
+      ["erdos_ai", "api"], ["erdos_ai", "ledger"], ["mathlib_theorems", "manual"], ["mathlib_theorems", "ledger"], ["ai_drugs", "manual"], ["ai_drugs", "ledger"],
+      ["pdb_structures", "manual"], ["pdb_structures", "ledger"], ["ai_retractions", "manual"], ["ai_retractions", "ledger"], ["full_bibles", "api"],
+      ["full_bibles", "ledger"], ["ancient_texts_ai", "api"], ["ancient_texts_ai", "manual"],
     ];
-    for (const [id, kind] of wrong) expectMutationFails(CountersFile, counters(), (f) => { f.counters[at(id)].kind = kind; }, `counters.${at(id)}.kind`, "(§5.7)");
+    // a kind change keeps the value rules satisfied, so only the kind rule can fail: an api or ledger counter holds no value, a manual one other than full_bibles holds one
+    const as = (id: string, kind: string): any => {
+      const f = counters();
+      const c = f.counters[at(id)];
+      c.kind = kind;
+      if (kind === "manual" && id !== "full_bibles") {
+        c.value = 12;
+        c.as_of = "2026-11-20";
+      } else {
+        c.value = null;
+        c.as_of = null;
+      }
+      return f;
+    };
+    for (const [id, kind] of wrong) expectIssue(CountersFile, as(id, kind), `counters.${at(id)}.kind`, "(§5.7)");
     // seven ids by three kinds: each pair is in the list above or is accepted
     for (const id of COUNTER_IDS) {
       for (const kind of ["api", "manual", "ledger"]) {
         if (wrong.some(([w, k]) => w === id && k === kind)) continue;
-        const ok = counters();
-        ok.counters[at(id)].kind = kind;
-        expectValid(CountersFile, ok);
+        expectValid(CountersFile, as(id, kind));
       }
     }
-    const manual = counters();
-    manual.counters[0].kind = "manual";
-    expectValid(CountersFile, manual);
     expectMutationFails(CountersFile, counters(), (f) => { f.counters[0].kind = "fetch"; }, "counters.0.kind");
   });
 
   it("lets only a manual counter other than full_bibles hold a value and its date, together", () => {
     const manual = counters();
-    manual.counters[0].kind = "manual";
     manual.counters[0].value = 12;
     manual.counters[0].as_of = "2026-11-20";
     expectValid(CountersFile, manual);
@@ -1678,8 +1680,9 @@ describe("CountersFile", () => {
     expectMutationFails(CountersFile, manual, (f) => { f.counters[0].value = -1; }, "counters.0.value");
     expectMutationFails(CountersFile, manual, (f) => { f.counters[0].value = 1.5; }, "counters.0.value");
     expectMutationFails(CountersFile, manual, (f) => { f.counters[0].as_of = "2026-02-30"; }, "counters.0.as_of");
-    expectMutationFails(CountersFile, counters(), (f) => { f.counters[0].value = 12; f.counters[0].as_of = "2026-11-20"; }, "counters.0.value", "only a manual counter");
-    expectMutationFails(CountersFile, counters(), (f) => { f.counters[0].as_of = "2026-11-20"; }, "counters.0.as_of", "only a manual counter");
+    const api = at("mathlib_theorems");
+    expectMutationFails(CountersFile, counters(), (f) => { f.counters[api].value = 12; f.counters[api].as_of = "2026-11-20"; }, `counters.${api}.value`, "only a manual counter");
+    expectMutationFails(CountersFile, counters(), (f) => { f.counters[api].as_of = "2026-11-20"; }, `counters.${api}.as_of`, "only a manual counter");
     expectMutationFails(CountersFile, counters(), (f) => { f.counters[at("full_bibles")].value = 5; f.counters[at("full_bibles")].as_of = "2026-11-20"; }, `counters.${at("full_bibles")}.value`, "only a manual counter");
     expectMutationFails(CountersFile, counters(), (f) => { f.counters[at("ancient_texts_ai")].value = 5; }, `counters.${at("ancient_texts_ai")}.value`);
   });

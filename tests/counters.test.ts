@@ -12,7 +12,7 @@ import { loadConfig } from "@/lib/config";
 import type { FilingCorrection } from "@/lib/items";
 import {
   ANCIENT_TEXTS, COMPUTER_GENERATED, DRUG_STAGES, RETRACTION_COLUMNS, STARTED_STATUSES, WITHDRAWN_STATUS,
-  aiDrugs, aiRetractionYears, aiRetractions, ancientTextsAi, computeCounters, countersDue, drugStage, erdosAi, fullBibles, isComputerGenerated,
+  aiDrugs, aiRetractionYears, aiRetractions, ancientTextsAi, computeCounters, countersDue, drugStage, fullBibles, isComputerGenerated,
   manualReading, mathlibTheorems, missingReading, parseRetractionRow, pdbStructures, settleCounter, trialPhase, unreleasedByYear,
   type CounterAttempt, type CounterFinding, type PreviousCounters, type RetractionRow, type TrialLookup, type TrialRecord,
 } from "@/lib/metrics/counters";
@@ -22,12 +22,8 @@ import type { RequestRecord } from "@/lib/schema/metrics";
 
 const SEED = loadConfig(path.join(__dirname, "..", "config"));
 const configCounter = (id: string): Counter => structuredClone(SEED.counters.counters.find((c) => c.id === id)!);
-/**
- * A counter as the tests below read it. `erdos_ai` is the P1 seed's: an api counter with no value, which the functions of
- * `erdosAi()` read. At version 2 the config holds it as a manual counter with a value (SPEC §4.11, §0.4 row 352), which the
- * tests of the config's own counters read through `configCounter()`.
- */
-const counter = (id: string): Counter => (id === "erdos_ai" ? { ...configCounter(id), kind: "api", value: null, as_of: null } : configCounter(id));
+/** A counter as the tests below read it: the config's own entry (`erdos_ai` is a manual counter with a value, SPEC §4.11, §0.4 rows 352 and 359). */
+const counter = (id: string): Counter => configCounter(id);
 /** The em dash and en dash, built from their code points so that no source line holds one. */
 /** A pattern that matches exactly this message, nothing before it and nothing after. */
 const exact = (message: string): RegExp => new RegExp(`^${message.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
@@ -585,23 +581,9 @@ describe("aiRetractions: retractions per year whose reason includes computer-gen
   });
 });
 
-// ── erdos_ai and mathlib_theorems ────────────────────────────────────────────────────────────────
+// ── mathlib_theorems ────────────────────────────────────────────────────────────────
 
-describe("erdosAi and mathlibTheorems", () => {
-  const erdos = counter("erdos_ai");
-  const problem = (id: string, solved: boolean, ai_credit: boolean) => ({ id, solved, ai_credit });
-
-  it("counts the problems that are solved and credit AI", () => {
-    const r = valid(erdosAi(erdos, [problem("1", true, true), problem("2", true, false), problem("3", false, true), problem("4", false, false), problem("5", true, true)], "2026-11-23"));
-    expect(r.value).toBe(2);
-    expect(r).toMatchObject({ id: "erdos_ai", kind: "api", breakdown: [], as_of: "2026-11-23", status: "ok" });
-    expect(erdosAi(erdos, [], "2026-11-23").value).toBe(0);
-  });
-
-  it("throws on a problem listed twice", () => {
-    expect(() => erdosAi(erdos, [problem("7", true, true), problem("7", true, true)], "2026-11-23")).toThrow(exact("Erdős problem 7 is listed twice"));
-  });
-
+describe("mathlibTheorems", () => {
   it("reads mathlib's number of theorems", () => {
     const r = valid(mathlibTheorems(counter("mathlib_theorems"), 218_450, "2026-11-23"));
     expect(r).toMatchObject({ id: "mathlib_theorems", kind: "api", value: 218_450, breakdown: [], as_of: "2026-11-23", status: "ok" });
@@ -626,13 +608,13 @@ describe("manualReading and missingReading", () => {
   });
 
   it("is missing when the config has no value", () => {
-    const erdos: Counter = { ...counter("erdos_ai"), kind: "manual" };
+    const erdos: Counter = { ...counter("erdos_ai"), kind: "manual", value: null, as_of: null };
     expect(valid(manualReading(erdos))).toEqual(missingReading(erdos));
     expect(missingReading(erdos)).toEqual({ id: "erdos_ai", kind: "manual", value: null, as_of: null, breakdown: [], source_url: erdos.source_url, status: "missing" });
   });
 
   it("is missing when the config has only one of the value and its date", () => {
-    const base: Counter = { ...counter("erdos_ai"), kind: "manual" };
+    const base: Counter = { ...counter("erdos_ai"), kind: "manual", value: null, as_of: null };
     expect(manualReading({ ...base, value: 41, as_of: null })).toEqual(missingReading(base));
     expect(manualReading({ ...base, value: null, as_of: "2026-11-02" })).toEqual(missingReading(base));
     expect(manualReading({ ...base, value: 0, as_of: "2026-11-02" })).toMatchObject({ value: 0, as_of: "2026-11-02", status: "ok" });
@@ -718,9 +700,9 @@ describe("settleCounter: read, failed and not read today", () => {
   });
 
   it("refuses an attempt whose reading is another counter's or is not ok", () => {
-    const erdosReading = erdosAi(counter("erdos_ai"), [], "2026-11-23");
+    const drugsReading: CounterReading = { ...lastWeek(), id: "ai_drugs" };
     const message = "The attempt for mathlib_theorems holds a reading that is not its own, ok reading";
-    expect(() => settleCounter(mathlib, { outcome: "read", reading: erdosReading, requests: [] }, null)).toThrow(exact(message));
+    expect(() => settleCounter(mathlib, { outcome: "read", reading: drugsReading, requests: [] }, null)).toThrow(exact(message));
     expect(() => settleCounter(mathlib, { outcome: "read", reading: lastWeek({ status: "stale" }), requests: [] }, null)).toThrow(exact(message));
   });
 
@@ -744,7 +726,7 @@ describe("countersDue: counters are read on Mondays, and when forced", () => {
 });
 
 describe("computeCounters: the seven readings of a day", () => {
-  const configCounters = SEED.counters.counters.map((c) => (c.id === "erdos_ai" ? counter("erdos_ai") : c));
+  const configCounters = SEED.counters.counters;
   const MONDAY = "2026-11-23";
   const TUESDAY = "2026-11-24";
   const ok = (id: string, over: Partial<CounterReading> = {}): CounterReading => {
@@ -769,12 +751,12 @@ describe("computeCounters: the seven readings of a day", () => {
   });
 
   it("reads each API counter from its attempt on a day it is read", () => {
-    const attempts = { mathlib_theorems: attemptFor(mathlibTheorems(mathlib, 150, MONDAY)), erdos_ai: attemptFor(erdosAi(counter("erdos_ai"), [], MONDAY), [REQ]) };
+    const attempts = { mathlib_theorems: attemptFor(mathlibTheorems(mathlib, 150, MONDAY)), pdb_structures: attemptFor(ok("pdb_structures", { value: 0, as_of: MONDAY }), [REQ]) };
     const r = run({ attempts, previous: previousWeek });
     const m = r.readings.find((x) => x.id === "mathlib_theorems")!;
     expect(m).toMatchObject({ value: 150, as_of: MONDAY, status: "ok" });
     expect(r.inputs.find((x) => x.id === "mathlib_theorems")).toEqual({ id: "mathlib_theorems", requests: [REQ2], value: 150 });
-    expect(r.readings.find((x) => x.id === "erdos_ai")).toMatchObject({ value: 0, as_of: MONDAY });
+    expect(r.readings.find((x) => x.id === "pdb_structures")).toMatchObject({ value: 0, as_of: MONDAY });
   });
 
   it("keeps the last reading of an API counter stale when its attempt failed, and says so in the log", () => {
@@ -791,8 +773,8 @@ describe("computeCounters: the seven readings of a day", () => {
 
   it("has no reading for an API counter with no attempt and no earlier reading, and says so", () => {
     const r = run();
-    expect(r.readings.find((x) => x.id === "erdos_ai")).toEqual(missingReading(counter("erdos_ai")));
-    expect(r.log).toContain("Counter erdos_ai: no reading.");
+    expect(r.readings.find((x) => x.id === "pdb_structures")).toEqual(missingReading(counter("pdb_structures")));
+    expect(r.log).toContain("Counter pdb_structures: no reading.");
   });
 
   it("reads full_bibles from its figures every day, and it is missing with fewer than two", () => {

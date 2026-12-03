@@ -5,7 +5,7 @@
 // asks a host. Every function takes the counter's own entry from `config/counters.json` (or just its id, kind and `source_url`)
 // and returns a `CounterReading` the schema accepts.
 //
-//   erdos_ai          problems the reader marks solved with AI credit (the data format is a Verify item, §5.7)
+//   erdos_ai          a manual figure from `counters.json` (the source list stopped updating on 2026-06-30, §5.7)
 //   mathlib_theorems  the number the statistics page gives
 //   ai_drugs          `config/ai-drugs.json` and each trial's status and phases: the highest stage each drug reached
 //   pdb_structures    released entries by deposit date plus unreleased entries deposited that year, withdrawn ones left out
@@ -267,26 +267,7 @@ export function aiRetractions(counter: CounterIdentity, rows: readonly Retractio
   return okReading(counter, (breakdown[1] as CounterBreakdownRow).value, asOf, breakdown);
 }
 
-// ── erdos_ai and mathlib_theorems ────────────────────────────────────────────────────────────────
-
-/** An Erdős problem as the reader normalises erdosproblems.com's data: whether it is solved and whether the data credits AI with the solution. */
-export interface ErdosProblem {
-  readonly id: string;
-  readonly solved: boolean;
-  readonly ai_credit: boolean;
-}
-
-/** The `erdos_ai` reading when its kind is `api`: the problems solved with AI credit. A problem listed twice is a misread file and throws. */
-export function erdosAi(counter: CounterIdentity, problems: readonly ErdosProblem[], asOf: IsoDate): CounterReading {
-  const seen = new Set<string>();
-  let value = 0;
-  for (const problem of problems) {
-    if (seen.has(problem.id)) throw new RangeError(`Erdős problem ${problem.id} is listed twice`);
-    seen.add(problem.id);
-    if (problem.solved && problem.ai_credit) value += 1;
-  }
-  return okReading(counter, value, asOf, []);
-}
+// ── mathlib_theorems ─────────────────────────────────────────────────────────────────────────────
 
 /** The `mathlib_theorems` reading: the number of theorems the statistics page gives. */
 export function mathlibTheorems(counter: CounterIdentity, theorems: number, asOf: IsoDate): CounterReading {
