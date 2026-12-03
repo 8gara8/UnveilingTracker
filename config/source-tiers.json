@@ -285,7 +285,14 @@
         "notice"
       ],
       "paths": [
-        "/journals/"
+        "/journals/",
+        "/bull/",
+        "/jams/",
+        "/mcom/",
+        "/proc/",
+        "/tran/",
+        "/memo/",
+        "/notices/"
       ],
       "deny_paths": [],
       "reaction_paths": [],

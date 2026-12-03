@@ -392,6 +392,14 @@ describe("pmcArticleType", () => {
     seq.splice(0, 2, 503, 200);
     expect(await pmcArticleType("9900011", { ...env(fn), retryMs: 0 })).toBeNull();
     expect(calls).toHaveLength(1);
+    // A timeout is asked once more too (K1e: Europe PMC timed out on a record it had read an hour before).
+    calls.length = 0;
+    const slow = (async (url: string) => {
+      calls.push(url);
+      return calls.length === 1 ? { ...answer(url, null), ok: false, status: null, error: "timeout" } : answer(url, body);
+    }) as typeof fetchFeed;
+    expect(await pmcArticleType("9900011", { ...env(slow), retryMs: 0 })).toBe("review-article");
+    expect(calls).toHaveLength(2);
   });
 });
 

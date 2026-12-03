@@ -232,7 +232,7 @@ export interface SnapshotOptions {
    * gives the plain GET of Cyber's step (a page that is refused is a failure) for a caller that must not call the three API hosts.
    */
   abstracts?: boolean;
-  /** Ms before the one retry of a page that answered a browser check (default 2000); tests pass 0. */
+  /** Ms before each of the three further asks of a page that answered a browser check or had no text (default 2, 6 and 12 s); tests pass 0. */
   challengeRetryMs?: number;
 }
 
@@ -266,9 +266,28 @@ const REFUSED_STATUSES: ReadonlySet<number> = new Set([401, 403, 429, 451]);
  * be found in it and its type would be read from a page nobody can read.
  */
 const CHALLENGE_TEXT = /checking your browser|just a moment|verify(?:ing)? you are (?:a )?human|enable javascript and cookies|attention required/i;
+/** The pauses before each further ask of a page that answered a browser check or had no text. */
+const CHALLENGE_DELAYS_MS = [2_000, 6_000, 12_000] as const;
 export function isEmptyPage(text: string): boolean {
   const t = text.trim();
   return t === "" || (t.length < 1000 && CHALLENGE_TEXT.test(t));
+}
+
+/**
+ * The address an abstract-stood-in snapshot keeps as its `final_url`, which the doi.org type check judges (§4.12 PRIMARY_ONLY): where the GET
+ * ended, upgraded to https when a hop was http (K1e: SAGE's chain ended on `http://journals.sagepub.com`), and the cited address itself when the GET
+ * ended on a cookie, challenge or error page and not on the paper (K1e: Science's `/action/cookieAbsent`).
+ */
+const NOT_A_LANDING = /cookie|captcha|challenge|verify|login|signin|sso|error|denied|blocked/i;
+export function landingFor(url: string, finalUrl: string): string {
+  try {
+    const u = new URL(finalUrl);
+    if (NOT_A_LANDING.test(u.pathname)) return url;
+    if (u.protocol === "http:") u.protocol = "https:";
+    return u.href;
+  } catch {
+    return url;
+  }
 }
 
 const NO_IDS: Identifiers = { doi: null, pmid: null, pmcid: null };
@@ -330,8 +349,9 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
         const record = await abstractByDoi(ids.doi, env);
         if (record !== null) {
           log(`snapshot: ${url} read as the abstract from ${record.via}.`);
-          const snap = keep(url, r.finalUrl, 200, "text/plain; charset=utf-8", recordText(record), record.types, record.via);
-          return { url, snap, started: true, final: r.finalUrl };
+          const landing = landingFor(url, r.finalUrl);
+          const snap = keep(url, landing, 200, "text/plain; charset=utf-8", recordText(record), record.types, record.via);
+          return { url, snap, started: true, final: landing };
         }
       }
       return { url, snap: null, started: true, final: r.finalUrl };
@@ -340,19 +360,24 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
     let text = htmlText(source);
     if (isEmptyPage(text)) {
       // A browser check or an empty shell: ask once more after a pause, and then treat the page as refused (the abstract stands in for a DOI).
-      log(`snapshot: ${url} answered a page with no text; one retry.`);
-      await new Promise((done) => setTimeout(done, o.challengeRetryMs ?? 2000));
-      r = await get();
-      const again = r.ok && r.body !== null && r.status !== null && HTML_TYPE.test(r.contentType ?? "");
-      source = again ? decode(r.body!, r.contentType) : "";
-      text = again ? htmlText(source) : "";
+      // Up to three more asks, after 2, 6 and 12 s (K1e: PMC's check passed on a second ask for 2 of 4 pages, and 2 stayed).
+      for (const delay of CHALLENGE_DELAYS_MS) {
+        log(`snapshot: ${url} answered a page with no text; asking again.`);
+        await new Promise((done) => setTimeout(done, o.challengeRetryMs ?? delay));
+        r = await get();
+        const again = r.ok && r.body !== null && r.status !== null && HTML_TYPE.test(r.contentType ?? "");
+        source = again ? decode(r.body!, r.contentType) : "";
+        text = again ? htmlText(source) : "";
+        if (!isEmptyPage(text)) break;
+      }
       if (isEmptyPage(text)) {
         log(`snapshot: ${url} still answers a page with no text; no snapshot.`);
         if (ids.doi !== null) {
           const record = await abstractByDoi(ids.doi, env);
           if (record !== null) {
             log(`snapshot: ${url} read as the abstract from ${record.via}.`);
-            return { url, snap: keep(url, r.finalUrl, 200, "text/plain; charset=utf-8", recordText(record), record.types, record.via), started: true, final: r.finalUrl };
+            const landing = landingFor(url, r.finalUrl);
+            return { url, snap: keep(url, landing, 200, "text/plain; charset=utf-8", recordText(record), record.types, record.via), started: true, final: landing };
           }
         }
         return { url, snap: null, started: true, final: r.finalUrl };

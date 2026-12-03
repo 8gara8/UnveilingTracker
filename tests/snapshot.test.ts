@@ -21,6 +21,7 @@ import {
   ARTICLE_TYPE_MAX, ARTICLE_TYPES_MAX, SNAPSHOT_HEADERS, SNAPSHOT_LIMITS, articleTypesOf, citedUntyped, citedUnseen, citedUrls,
   readSnapshot, snapshotFile, snapshotHashes, snapshotTargets, snapshotUrls, type Snapshot,
 } from "@/scripts/lib/snapshot";
+import { landingFor } from "@/scripts/lib/snapshot";
 import { crossrefWorkUrl, europePmcUrl, pmcFetchUrl } from "@/scripts/lib/abstracts";
 import { buildEvidence } from "@/scripts/lib/evidence";
 import { articleTypeFits } from "@/lib/primary";
@@ -1094,6 +1095,17 @@ describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.1
     expect(by.get(urls[3]!)!.via).toBeUndefined();
   });
 
+  it("B24 an abstract snapshot keeps the landing the GET ended on, upgraded to https, and the cited address when the GET ended on a cookie or error page", async () => {
+    expect(landingFor(SCIENCE, "http://journals.sagepub.com/doi/10.1177/ut-sample")).toBe("https://journals.sagepub.com/doi/10.1177/ut-sample");
+    expect(landingFor(SCIENCE_DOI, "https://www.science.org/action/cookieAbsent")).toBe(SCIENCE_DOI);
+    expect(landingFor(SCIENCE_DOI, LANDING)).toBe(LANDING);
+    expect(landingFor(SCIENCE_DOI, "not a url")).toBe(SCIENCE_DOI);
+    const f = fakeFetch({ [SCIENCE_DOI]: refusal("https://www.science.org/action/cookieAbsent"), [CROSSREF]: api(crossref) });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [SCIENCE_DOI], deadline: soon(), config, fetch: f.fn, now: NOW });
+    expect(r.taken[0]).toMatchObject({ final_url: SCIENCE_DOI, via: "crossref" });
+    expect(r.resolved).toEqual({});
+  });
+
   const CHALLENGE = "<html><head><title>Just a moment...</title></head><body><p>Checking your browser before accessing pmc.ncbi.nlm.nih.gov. This process is automatic.</p></body></html>";
   /** A fetch that answers `url` from `seq` in turn (the last answer repeats) and every other URL from `others`. */
   const sequenced = (url: string, seq: string[], others: Record<string, Partial<FetchResult> & { html?: string }> = {}) => {
@@ -1110,7 +1122,7 @@ describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.1
     return { calls, fn };
   };
 
-  it("B20 a page that answers a browser check is asked once more; the second answer, when whole, is the snapshot", async () => {
+  it("B20 a page that answers a browser check is asked again (up to three more times); the second answer, when whole, is the snapshot", async () => {
     const f = sequenced(NATURE, [CHALLENGE, PAGE]);
     const r = await snapshotUrls({ root: tmpRoot(), urls: [NATURE], deadline: soon(), config, fetch: f.fn, now: NOW, challengeRetryMs: 0 });
     expect(r.failed).toEqual([]);
@@ -1122,11 +1134,11 @@ describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.1
     const f = sequenced(SCIENCE, [CHALLENGE], { [CROSSREF]: api(crossref) });
     const r = await snapshotUrls({ root: tmpRoot(), urls: [SCIENCE], deadline: soon(), config, fetch: f.fn, now: NOW, challengeRetryMs: 0 });
     expect(r.taken[0]).toMatchObject({ via: "crossref", text: "A sample report on invented glacier data\nSAMPLE abstract. Invented glaciers lost 3 percent of their ice." });
-    expect(f.calls.filter((c) => c === SCIENCE)).toHaveLength(2);
+    expect(f.calls.filter((c) => c === SCIENCE)).toHaveLength(4);
     const g = sequenced(NATURE, ["<html><head><title>x</title></head><body></body></html>"]);
     const r2 = await snapshotUrls({ root: tmpRoot(), urls: [NATURE], deadline: soon(), config, fetch: g.fn, now: NOW, challengeRetryMs: 0 });
     expect(r2).toMatchObject({ taken: [], failed: [NATURE] });
-    expect(g.calls.filter((c) => c === NATURE)).toHaveLength(2);
+    expect(g.calls.filter((c) => c === NATURE)).toHaveLength(4);
   });
 
   it("B22 a short real page is a snapshot, and so is a long page that mentions a browser check", async () => {

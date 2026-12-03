@@ -256,9 +256,10 @@ async function get(env: AbstractEnv, url: string, over: Partial<FetchOptions> = 
   const log = env.log ?? (() => {});
   try {
     let r = await fetch(url, options(env, over));
-    if (!r.ok && r.status === 429) {
-      // Too many requests: one retry after a pause (K1e: a single 429 left a PMC record without its type).
-      log(`abstract: ${new URL(url).hostname} answered http_429; one retry.`);
+    if (!r.ok && (r.status === 429 || r.error === "timeout" || r.error === "network")) {
+      // Too many requests, a timeout or a network error: one more try after a pause (K1e: a single 429 left a PMC record without its type, and
+      // Europe PMC timed out on a record it had read an hour before).
+      log(`abstract: ${new URL(url).hostname} answered ${r.error ?? "http_429"}; one retry.`);
       await new Promise((done) => setTimeout(done, env.retryMs ?? ABSTRACT_LIMITS.retryMs));
       r = await fetch(url, options(env, over));
     }
