@@ -1,8 +1,8 @@
 // The capture tool and the saved captures (SPEC §4.12, §8.10; fixtures/src/scrub-feed.ts): what the scrubber keeps, replaces and refuses for each of its six
 // kinds, and that its output still reads through the production readers; the namespace list held equal to tests/fixture-safety.test.ts's; and the
 // command line. Every input is hand-made in the real format with invented prose and ids (no real person, paper or page); nothing reaches a host.
-// There are no live captures yet (Kobol's K1e makes them, SPEC §10 P2 step 2): the folder fixtures/feeds/live/ may be absent, and when it is present each
-// file in it must be named after a registry id and read through its reader, which the last block checks. New for this project; the layout of the cases
+// The live captures (Kobol's K1e-9, SPEC row 353) are in fixtures/feeds/live/: the folder may be absent, and each file in it must be named after a registry id
+// and read through its reader, which the last block checks. New for this project; the layout of the cases
 // follows Cyber's tests/captures.test.ts and the scrubber's own cases at the fork commit 3ced1fb, adapted.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -815,11 +815,11 @@ function rssBad(): string {
 
 // ── The live captures, when there are some ───────────────────────────────────────────────────────
 
-describe("the live captures Kobol commits (fixtures/feeds/live/)", () => {
+describe("the live captures Kobol made (fixtures/feeds/live/)", () => {
   const dir = path.join(FEEDS_DIR, "live");
   const files = fs.existsSync(dir) ? fs.readdirSync(dir).sort(byCodeUnit) : [];
 
-  it("holds only files named after a registry id, when the folder exists (there are none before Kobol's K1e)", () => {
+  it("holds only files named after a registry id, when the folder exists", () => {
     const ids = new Set(realConfig().sources.feeds.map((f) => f.id));
     for (const f of files) expect(ids.has(f.replace(/\.[A-Za-z0-9.]+$/, "")), f).toBe(true);
   });

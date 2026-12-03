@@ -143,7 +143,11 @@ describe("config/sources.yaml and the readers", () => {
 
 const walkFiles = (dir: string): string[] =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkFiles(path.join(dir, e.name)) : [path.join(dir, e.name)]));
-const FILES = walkFiles(FEEDS_DIR).map((f) => path.relative(FEEDS_DIR, f).split(path.sep).join("/")).filter((f) => f !== "index.json");
+const ALL_FILES = walkFiles(FEEDS_DIR).map((f) => path.relative(FEEDS_DIR, f).split(path.sep).join("/")).filter((f) => f !== "index.json");
+/** The fixture bodies the index names. The live captures (Kobol's K1e-9, `live/<registry id>.<ext>`) are no fixture of the walk: tests/captures.test.ts reads each through its reader. */
+const FILES = ALL_FILES.filter((f) => !f.startsWith("live/"));
+/** The live captures: each is checked for its text like a fixture body, but is named by no key. */
+const CAPTURES = ALL_FILES.filter((f) => f.startsWith("live/"));
 
 describe("fixtures/feeds/index.json and its bodies", () => {
   it("lists the Ledger's six keys first, as they were written, then the feeds' keys sorted by code unit; each entry is a file with its content type, or a status alone", () => {
@@ -190,7 +194,7 @@ describe("fixtures/feeds/index.json and its bodies", () => {
 
   it("holds strict UTF-8 text, small, with no em dash, no byte order mark, no NUL, no e-mail address on a real domain and no machine path", () => {
     const decoder = new TextDecoder("utf-8", { fatal: true });
-    for (const f of FILES) {
+    for (const f of ALL_FILES) {
       const bytes = fs.readFileSync(path.join(FEEDS_DIR, f));
       expect(bytes.length, f).toBeGreaterThan(0);
       expect(bytes.length, f).toBeLessThan(64 * 1024);
@@ -205,13 +209,21 @@ describe("fixtures/feeds/index.json and its bodies", () => {
   });
 
   it("holds well-formed JSON in each .json body, and no document type declaration that names an address or an entity in any .xml body", () => {
-    for (const f of FILES) {
+    for (const f of ALL_FILES) {
       const text = fs.readFileSync(path.join(FEEDS_DIR, f), "utf8");
       if (f.endsWith(".json")) expect(() => JSON.parse(text), f).not.toThrow();
       if (f.endsWith(".xml")) {
         expect(text.trimStart().startsWith("<"), f).toBe(true);
         expect(/<!DOCTYPE[^>]*(?:SYSTEM|PUBLIC|\[)|<!ENTITY/i.test(text), f).toBe(false);
       }
+    }
+  });
+
+  it("keeps the live captures in `live/`, named after a registry id, as .json or .xml", () => {
+    const ids = new Set(FEEDS.map((f) => f.id));
+    for (const f of CAPTURES) {
+      expect(/^live\/[a-z0-9-]+\.(?:json|xml)$/.test(f), f).toBe(true);
+      expect(ids.has(f.slice("live/".length).replace(/\.[a-z]+$/, "")), f).toBe(true);
     }
   });
 

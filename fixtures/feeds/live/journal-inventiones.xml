@@ -1,0 +1,49 @@
+<rss version="2.0">
+<channel>
+<title>SAMPLE title 1</title>
+<description>SAMPLE text 8</description>
+<link>https://link.springer.com/ut-sample/item-1</link>
+<item>
+<title>SAMPLE title 2</title>
+<description>SAMPLE text 9</description>
+<link>https://link.springer.com/ut-sample/item-2</link>
+<pubDate>2026-11-30</pubDate>
+<guid>10.1000/ut-sample-0001</guid>
+</item>
+<item>
+<title>SAMPLE title 3</title>
+<description>SAMPLE text 10</description>
+<link>https://link.springer.com/ut-sample/item-3</link>
+<pubDate>2026-11-20</pubDate>
+<guid>10.1000/ut-sample-0002</guid>
+</item>
+<item>
+<title>SAMPLE title 4</title>
+<description>SAMPLE text 11</description>
+<link>https://link.springer.com/ut-sample/item-4</link>
+<pubDate>2026-11-17</pubDate>
+<guid>10.1000/ut-sample-0003</guid>
+</item>
+<item>
+<title>SAMPLE title 5</title>
+<description>SAMPLE text 12</description>
+<link>https://link.springer.com/ut-sample/item-5</link>
+<pubDate>2026-11-11</pubDate>
+<guid>10.1000/ut-sample-0004</guid>
+</item>
+<item>
+<title>SAMPLE title 6</title>
+<description>SAMPLE text 13</description>
+<link>https://link.springer.com/ut-sample/item-6</link>
+<pubDate>2026-11-10</pubDate>
+<guid>10.1000/ut-sample-0005</guid>
+</item>
+<item>
+<title>SAMPLE title 7</title>
+<description>SAMPLE text 14</description>
+<link>https://link.springer.com/ut-sample/item-7</link>
+<pubDate>2026-11-09</pubDate>
+<guid>10.1000/ut-sample-0006</guid>
+</item>
+</channel>
+</rss>
