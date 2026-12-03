@@ -1,0 +1,19 @@
+{
+  "studies": [
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT09990001"
+        },
+        "statusModule": {
+          "overallStatus": "COMPLETED"
+        },
+        "designModule": {
+          "phases": [
+            "PHASE3"
+          ]
+        }
+      }
+    }
+  ]
+}

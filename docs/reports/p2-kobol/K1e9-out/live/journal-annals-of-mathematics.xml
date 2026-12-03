@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>SAMPLE title 1</title>
+	<atom:link href="https://annals.math.princeton.edu/ut-sample/item-1" rel="self" type="application/rss+xml" />
+	<link>https://annals.math.princeton.edu/ut-sample/item-2</link>
+	<description>SAMPLE text 8</description>
+	<lastBuildDate>Wed, 02 Dec 2026 03:28:56 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>SAMPLE text 27</generator>
+	<item>
+		<title>SAMPLE title 2</title>
+		<link>https://annals.math.princeton.edu/ut-sample/item-3</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Sat, 07 Nov 2026 03:28:59 +0000</pubDate>
+				<category>SAMPLE text 21</category>
+		<guid isPermaLink="false">https://annals.math.princeton.edu/ut-sample/item-4</guid>
+
+					<description>SAMPLE text 9</description>
+										<content:encoded>SAMPLE text 15</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>SAMPLE title 3</title>
+		<link>https://annals.math.princeton.edu/ut-sample/item-5</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Thu, 05 Nov 2026 14:54:01 +0000</pubDate>
+				<category>SAMPLE text 22</category>
+		<guid isPermaLink="false">https://annals.math.princeton.edu/ut-sample/item-6</guid>
+
+					<description>SAMPLE text 10</description>
+										<content:encoded>SAMPLE text 16</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>SAMPLE title 4</title>
+		<link>https://annals.math.princeton.edu/ut-sample/item-7</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Thu, 27 Aug 2026 22:39:28 +0000</pubDate>
+				<category>SAMPLE text 23</category>
+		<guid isPermaLink="false">https://annals.math.princeton.edu/ut-sample/item-8</guid>
+
+					<description>SAMPLE text 11</description>
+										<content:encoded>SAMPLE text 17</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>SAMPLE title 5</title>
+		<link>https://annals.math.princeton.edu/ut-sample/item-9</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Tue, 21 Jul 2026 19:02:18 +0000</pubDate>
+				<category>SAMPLE text 24</category>
+		<guid isPermaLink="false">https://annals.math.princeton.edu/ut-sample/item-10</guid>
+
+					<description>SAMPLE text 12</description>
+										<content:encoded>SAMPLE text 18</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>SAMPLE title 6</title>
+		<link>https://annals.math.princeton.edu/ut-sample/item-11</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Wed, 15 Jul 2026 19:16:47 +0000</pubDate>
+				<category>SAMPLE text 25</category>
+		<guid isPermaLink="false">https://annals.math.princeton.edu/ut-sample/item-12</guid>
+
+					<description>SAMPLE text 13</description>
+										<content:encoded>SAMPLE text 19</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>SAMPLE title 7</title>
+		<link>https://annals.math.princeton.edu/ut-sample/item-13</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Wed, 15 Jul 2026 18:10:42 +0000</pubDate>
+				<category>SAMPLE text 26</category>
+		<guid isPermaLink="false">https://annals.math.princeton.edu/ut-sample/item-14</guid>
+
+					<description>SAMPLE text 14</description>
+										<content:encoded>SAMPLE text 20</content:encoded>
+					
+		
+		
+			</item>
+		</channel>
+</rss>

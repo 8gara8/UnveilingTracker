@@ -1,0 +1,126 @@
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:prism="http://prismstandard.org/namespaces/basic/2.0/" xmlns:dc="http://purl.org/dc/elements/1.1/"
+         xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns="http://purl.org/rss/1.0/" xmlns:admin="http://webns.net/mvcb/">
+    <channel rdf:about="https://www.example.com/ut-sample/item-1">
+        <title>SAMPLE title 1</title>
+        <description>SAMPLE text 9</description>
+        <link>https://www.example.com/ut-sample/item-1</link>
+        <admin:generatorAgent rdf:resource="https://www.nature.com/ut-sample/item-2"/>
+        <admin:errorReportsTo rdf:resource="mailto:sample@example.com"/>
+        <dc:publisher>Nature Publishing Group</dc:publisher>
+        <dc:language>en</dc:language>
+        <dc:rights>SAMPLE text 22</dc:rights>
+        <prism:publicationName>Nature Geoscience</prism:publicationName>
+        
+        
+        <prism:copyright>© 2026 Macmillan Publishers Limited, part of Springer Nature. All rights reserved.</prism:copyright>
+        <prism:rightsAgent>sample@example.com</prism:rightsAgent>
+        <image rdf:resource="https://www.nature.com/ut-sample/item-3"/>
+        <items>
+            <rdf:Seq>
+                
+                    <rdf:li rdf:resource="https://www.nature.com/ut-sample/item-4"/>
+                
+                    <rdf:li rdf:resource="https://www.nature.com/ut-sample/item-5"/>
+                
+                    <rdf:li rdf:resource="https://www.nature.com/ut-sample/item-6"/>
+                
+                    <rdf:li rdf:resource="https://www.nature.com/ut-sample/item-7"/>
+                
+                    <rdf:li rdf:resource="https://www.nature.com/ut-sample/item-8"/>
+                
+                    <rdf:li rdf:resource="https://www.nature.com/ut-sample/item-9"/>
+                
+                    </rdf:Seq>
+        </items>
+    </channel>
+    <image rdf:about="https://www.nature.com/ut-sample/item-3">
+        <title>SAMPLE title 2</title>
+        <url>https://www.nature.com/ut-sample/item-3</url>
+        <link>https://www.example.com/ut-sample/item-1</link>
+    </image>
+    
+        <item rdf:about="https://www.nature.com/ut-sample/item-4">
+            <title>SAMPLE title 3</title>
+            <link>https://www.nature.com/ut-sample/item-4</link>
+            <content:encoded>SAMPLE text 10</content:encoded>
+            <dc:title>SAMPLE title 16</dc:title>
+            <dc:creator>SAMPLE Author</dc:creator>
+            <dc:identifier>doi:10.1000/ut-sample-0001</dc:identifier>
+            <dc:source>Nature Geoscience, Published online: 2026-12-03; | doi:10.1000/ut-sample-0001</dc:source>
+            <dc:date>2026-12-03</dc:date>
+            <prism:publicationName>Nature Geoscience</prism:publicationName>
+            <prism:doi>10.1000/ut-sample-0001</prism:doi>
+            <prism:url>https://www.nature.com/ut-sample/item-4</prism:url>
+        </item>
+    
+        <item rdf:about="https://www.nature.com/ut-sample/item-5">
+            <title>SAMPLE title 4</title>
+            <link>https://www.nature.com/ut-sample/item-5</link>
+            <content:encoded>SAMPLE text 11</content:encoded>
+            <dc:title>SAMPLE title 17</dc:title>
+            <dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator>
+            <dc:identifier>doi:10.1000/ut-sample-0002</dc:identifier>
+            <dc:source>Nature Geoscience, Published online: 2026-12-03; | doi:10.1000/ut-sample-0002</dc:source>
+            <dc:date>2026-12-03</dc:date>
+            <prism:publicationName>Nature Geoscience</prism:publicationName>
+            <prism:doi>10.1000/ut-sample-0002</prism:doi>
+            <prism:url>https://www.nature.com/ut-sample/item-5</prism:url>
+        </item>
+    
+        <item rdf:about="https://www.nature.com/ut-sample/item-6">
+            <title>SAMPLE title 5</title>
+            <link>https://www.nature.com/ut-sample/item-6</link>
+            <content:encoded>SAMPLE text 12</content:encoded>
+            <dc:title>SAMPLE title 18</dc:title>
+            <dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator>
+            <dc:identifier>doi:10.1000/ut-sample-0003</dc:identifier>
+            <dc:source>Nature Geoscience, Published online: 2026-11-27; | doi:10.1000/ut-sample-0003</dc:source>
+            <dc:date>2026-11-27</dc:date>
+            <prism:publicationName>Nature Geoscience</prism:publicationName>
+            <prism:doi>10.1000/ut-sample-0003</prism:doi>
+            <prism:url>https://www.nature.com/ut-sample/item-6</prism:url>
+        </item>
+    
+        <item rdf:about="https://www.nature.com/ut-sample/item-7">
+            <title>SAMPLE title 6</title>
+            <link>https://www.nature.com/ut-sample/item-7</link>
+            <content:encoded>SAMPLE text 13</content:encoded>
+            <dc:title>SAMPLE title 19</dc:title>
+            <dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator>
+            <dc:identifier>doi:10.1000/ut-sample-0004</dc:identifier>
+            <dc:source>Nature Geoscience, Published online: 2026-11-27; | doi:10.1000/ut-sample-0004</dc:source>
+            <dc:date>2026-11-27</dc:date>
+            <prism:publicationName>Nature Geoscience</prism:publicationName>
+            <prism:doi>10.1000/ut-sample-0004</prism:doi>
+            <prism:url>https://www.nature.com/ut-sample/item-7</prism:url>
+        </item>
+    
+        <item rdf:about="https://www.nature.com/ut-sample/item-8">
+            <title>SAMPLE title 7</title>
+            <link>https://www.nature.com/ut-sample/item-8</link>
+            <content:encoded>SAMPLE text 14</content:encoded>
+            <dc:title>SAMPLE title 20</dc:title>
+            <dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator>
+            <dc:identifier>doi:10.1000/ut-sample-0005</dc:identifier>
+            <dc:source>Nature Geoscience, Published online: 2026-11-25; | doi:10.1000/ut-sample-0005</dc:source>
+            <dc:date>2026-11-25</dc:date>
+            <prism:publicationName>Nature Geoscience</prism:publicationName>
+            <prism:doi>10.1000/ut-sample-0005</prism:doi>
+            <prism:url>https://www.nature.com/ut-sample/item-8</prism:url>
+        </item>
+    
+        <item rdf:about="https://www.nature.com/ut-sample/item-9">
+            <title>SAMPLE title 8</title>
+            <link>https://www.nature.com/ut-sample/item-9</link>
+            <content:encoded>SAMPLE text 15</content:encoded>
+            <dc:title>SAMPLE title 21</dc:title>
+            <dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator><dc:creator>SAMPLE Author</dc:creator>
+            <dc:identifier>doi:10.1000/ut-sample-0006</dc:identifier>
+            <dc:source>Nature Geoscience, Published online: 2026-11-23; | doi:10.1000/ut-sample-0006</dc:source>
+            <dc:date>2026-11-23</dc:date>
+            <prism:publicationName>Nature Geoscience</prism:publicationName>
+            <prism:doi>10.1000/ut-sample-0006</prism:doi>
+            <prism:url>https://www.nature.com/ut-sample/item-9</prism:url>
+        </item>
+    
+        </rdf:RDF>

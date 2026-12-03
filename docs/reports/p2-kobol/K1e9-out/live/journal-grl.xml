@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom"
+     xmlns:content="http://purl.org/rss/1.0/modules/content/"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:prism="http://prismstandard.org/namespaces/basic/2.0/"
+     version="2.0">
+   <channel>
+      <title>SAMPLE title 1</title>
+      <link>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-1</link>
+      <description>SAMPLE text 9</description>
+      <language>en-US</language>
+      <copyright/>
+      <managingEditor>SAMPLE Author</managingEditor>
+      <pubDate>Thu, 03 Dec 2026 09:38:58 +0000</pubDate>
+      <lastBuildDate>Thu, 03 Dec 2026 09:38:58 +0000</lastBuildDate>
+      <generator>SAMPLE text 41</generator>
+      <docs>https://www.example.com/ut-sample/item-2</docs>
+      <ttl>10080</ttl>
+      <dc:title>SAMPLE title 22</dc:title>
+      <dc:publisher>Wiley</dc:publisher>
+      <prism:publicationName>Geophysical Research Letters</prism:publicationName>
+      <atom:link href="https://agupubs.onlinelibrary.wiley.com/ut-sample/item-1"
+                 rel="self"
+                 type="application/atom+xml"/>
+      <image>
+         <title>SAMPLE title 2</title>
+         <url>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-3</url>
+         <link>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-1</link>
+      </image>
+      <item>
+         <link>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-4</link>
+         <pubDate>Wed, 02 Dec 2026 07:55:06 -0800</pubDate>
+         <dc:date>2026-12-02T07:55:06-08:00</dc:date>
+         <source url="https://agupubs.onlinelibrary.wiley.com/ut-sample/item-1">Wiley: Geophysical Research Letters: Table of Contents</source>
+         <prism:coverDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDate>
+         <prism:coverDisplayDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDisplayDate>
+         <guid isPermaLink="false">10.1000/ut-sample-0001</guid>
+         <title>SAMPLE title 3</title>
+         <description>SAMPLE text 10</description>
+         <dc:description>SAMPLE text 29</dc:description>
+         <content:encoded>SAMPLE text 16</content:encoded>
+         <dc:creator>SAMPLE Author</dc:creator>
+         <category>SAMPLE text 35</category>
+         <dc:title>SAMPLE title 23</dc:title>
+         <dc:identifier>10.1000/ut-sample-0001</dc:identifier>
+         <prism:publicationName>Geophysical Research Letters</prism:publicationName>
+         <prism:doi>10.1000/ut-sample-0001</prism:doi>
+         <prism:url>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-4</prism:url>
+         <prism:section>Research Letter</prism:section>
+         <prism:volume>53</prism:volume>
+         <prism:number>23</prism:number>
+      </item>
+      <item>
+         <link>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-5</link>
+         <pubDate>Wed, 02 Dec 2026 07:44:11 -0800</pubDate>
+         <dc:date>2026-12-02T07:44:11-08:00</dc:date>
+         <source url="https://agupubs.onlinelibrary.wiley.com/ut-sample/item-1">Wiley: Geophysical Research Letters: Table of Contents</source>
+         <prism:coverDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDate>
+         <prism:coverDisplayDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDisplayDate>
+         <guid isPermaLink="false">10.1000/ut-sample-0002</guid>
+         <title>SAMPLE title 4</title>
+         <description>SAMPLE text 11</description>
+         <dc:description>SAMPLE text 30</dc:description>
+         <content:encoded>SAMPLE text 17</content:encoded>
+         <dc:creator>SAMPLE Author</dc:creator>
+         <category>SAMPLE text 36</category>
+         <dc:title>SAMPLE title 24</dc:title>
+         <dc:identifier>10.1000/ut-sample-0002</dc:identifier>
+         <prism:publicationName>Geophysical Research Letters</prism:publicationName>
+         <prism:doi>10.1000/ut-sample-0002</prism:doi>
+         <prism:url>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-5</prism:url>
+         <prism:section>Research Letter</prism:section>
+         <prism:volume>53</prism:volume>
+         <prism:number>23</prism:number>
+      </item>
+      <item>
+         <link>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-6</link>
+         <pubDate>Wed, 02 Dec 2026 07:41:00 -0800</pubDate>
+         <dc:date>2026-12-02T07:41:00-08:00</dc:date>
+         <source url="https://agupubs.onlinelibrary.wiley.com/ut-sample/item-1">Wiley: Geophysical Research Letters: Table of Contents</source>
+         <prism:coverDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDate>
+         <prism:coverDisplayDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDisplayDate>
+         <guid isPermaLink="false">10.1000/ut-sample-0003</guid>
+         <title>SAMPLE title 5</title>
+         <description>SAMPLE text 12</description>
+         <dc:description>SAMPLE text 31</dc:description>
+         <content:encoded>SAMPLE text 18</content:encoded>
+         <dc:creator>SAMPLE Author</dc:creator>
+         <category>SAMPLE text 37</category>
+         <dc:title>SAMPLE title 25</dc:title>
+         <dc:identifier>10.1000/ut-sample-0003</dc:identifier>
+         <prism:publicationName>Geophysical Research Letters</prism:publicationName>
+         <prism:doi>10.1000/ut-sample-0003</prism:doi>
+         <prism:url>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-6</prism:url>
+         <prism:section>Research Letter</prism:section>
+         <prism:volume>53</prism:volume>
+         <prism:number>23</prism:number>
+      </item>
+      <item>
+         <link>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-7</link>
+         <pubDate>Wed, 02 Dec 2026 07:15:15 -0800</pubDate>
+         <dc:date>2026-12-02T07:15:15-08:00</dc:date>
+         <source url="https://agupubs.onlinelibrary.wiley.com/ut-sample/item-1">Wiley: Geophysical Research Letters: Table of Contents</source>
+         <prism:coverDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDate>
+         <prism:coverDisplayDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDisplayDate>
+         <guid isPermaLink="false">10.1000/ut-sample-0004</guid>
+         <title>SAMPLE title 6</title>
+         <description>SAMPLE text 13</description>
+         <dc:description>SAMPLE text 32</dc:description>
+         <content:encoded>SAMPLE text 19</content:encoded>
+         <dc:creator>SAMPLE Author</dc:creator>
+         <category>SAMPLE text 38</category>
+         <dc:title>SAMPLE title 26</dc:title>
+         <dc:identifier>10.1000/ut-sample-0004</dc:identifier>
+         <prism:publicationName>Geophysical Research Letters</prism:publicationName>
+         <prism:doi>10.1000/ut-sample-0004</prism:doi>
+         <prism:url>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-7</prism:url>
+         <prism:section>Research Letter</prism:section>
+         <prism:volume>53</prism:volume>
+         <prism:number>23</prism:number>
+      </item>
+      <item>
+         <link>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-8</link>
+         <pubDate>Tue, 01 Dec 2026 07:09:01 -0800</pubDate>
+         <dc:date>2026-12-01T07:09:01-08:00</dc:date>
+         <source url="https://agupubs.onlinelibrary.wiley.com/ut-sample/item-1">Wiley: Geophysical Research Letters: Table of Contents</source>
+         <prism:coverDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDate>
+         <prism:coverDisplayDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDisplayDate>
+         <guid isPermaLink="false">10.1000/ut-sample-0005</guid>
+         <title>SAMPLE title 7</title>
+         <description>SAMPLE text 14</description>
+         <dc:description>SAMPLE text 33</dc:description>
+         <content:encoded>SAMPLE text 20</content:encoded>
+         <dc:creator>SAMPLE Author</dc:creator>
+         <category>SAMPLE text 39</category>
+         <dc:title>SAMPLE title 27</dc:title>
+         <dc:identifier>10.1000/ut-sample-0005</dc:identifier>
+         <prism:publicationName>Geophysical Research Letters</prism:publicationName>
+         <prism:doi>10.1000/ut-sample-0005</prism:doi>
+         <prism:url>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-8</prism:url>
+         <prism:section>Research Letter</prism:section>
+         <prism:volume>53</prism:volume>
+         <prism:number>23</prism:number>
+      </item>
+      <item>
+         <link>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-9</link>
+         <pubDate>Tue, 01 Dec 2026 02:35:02 -0800</pubDate>
+         <dc:date>2026-12-01T02:35:02-08:00</dc:date>
+         <source url="https://agupubs.onlinelibrary.wiley.com/ut-sample/item-1">Wiley: Geophysical Research Letters: Table of Contents</source>
+         <prism:coverDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDate>
+         <prism:coverDisplayDate>Wed, 16 Dec 2026 00:00:00 -0800</prism:coverDisplayDate>
+         <guid isPermaLink="false">10.1000/ut-sample-0006</guid>
+         <title>SAMPLE title 8</title>
+         <description>SAMPLE text 15</description>
+         <dc:description>SAMPLE text 34</dc:description>
+         <content:encoded>SAMPLE text 21</content:encoded>
+         <dc:creator>SAMPLE Author</dc:creator>
+         <category>SAMPLE text 40</category>
+         <dc:title>SAMPLE title 28</dc:title>
+         <dc:identifier>10.1000/ut-sample-0006</dc:identifier>
+         <prism:publicationName>Geophysical Research Letters</prism:publicationName>
+         <prism:doi>10.1000/ut-sample-0006</prism:doi>
+         <prism:url>https://agupubs.onlinelibrary.wiley.com/ut-sample/item-9</prism:url>
+         <prism:section>Research Letter</prism:section>
+         <prism:volume>53</prism:volume>
+         <prism:number>23</prism:number>
+      </item>
+      </channel>
+</rss>

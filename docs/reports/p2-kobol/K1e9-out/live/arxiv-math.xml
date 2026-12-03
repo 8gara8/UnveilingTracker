@@ -1,0 +1,153 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://www.example.com/ut-sample/item-1</id>
+  <title>SAMPLE title 1</title>
+  <updated>2026-12-03T16:45:16Z</updated>
+  <link href="https://www.example.com/ut-sample/item-2))+AND+submittedDate:%22202612011900+TO+202612021900%22&amp;start=0&amp;max_results=2000&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>2000</opensearch:itemsPerPage>
+  <opensearch:totalResults>479</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99001v1</id>
+    <title>SAMPLE title 2</title>
+    <updated>2026-12-01T19:00:02Z</updated>
+    <link href="https://arxiv.org/abs/2612.99001v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99001v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 8</summary>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.QA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T19:00:02Z</published>
+    <arxiv:comment>SAMPLE text 14</arxiv:comment>
+    <arxiv:primary_category term="cond-mat.str-el"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99002v1</id>
+    <title>SAMPLE title 3</title>
+    <updated>2026-12-01T19:00:07Z</updated>
+    <link href="https://arxiv.org/abs/2612.99002v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99002v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 9</summary>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.KT" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T19:00:07Z</published>
+    <arxiv:comment>SAMPLE text 15</arxiv:comment>
+    <arxiv:primary_category term="hep-th"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99003v1</id>
+    <title>SAMPLE title 4</title>
+    <updated>2026-12-01T19:00:13Z</updated>
+    <link href="https://arxiv.org/abs/2612.99003v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99003v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 10</summary>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.AG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T19:00:13Z</published>
+    <arxiv:comment>SAMPLE text 16</arxiv:comment>
+    <arxiv:primary_category term="hep-th"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99004v1</id>
+    <title>SAMPLE title 5</title>
+    <updated>2026-12-01T19:00:18Z</updated>
+    <link href="https://arxiv.org/abs/2612.99004v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99004v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 11</summary>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="gr-qc" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T19:00:18Z</published>
+    <arxiv:comment>SAMPLE text 17</arxiv:comment>
+    <arxiv:primary_category term="hep-th"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99005v1</id>
+    <title>SAMPLE title 6</title>
+    <updated>2026-12-01T19:01:31Z</updated>
+    <link href="https://arxiv.org/abs/2612.99005v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99005v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 12</summary>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T19:01:31Z</published>
+    <arxiv:primary_category term="hep-th"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99006v1</id>
+    <title>SAMPLE title 7</title>
+    <updated>2026-12-01T19:13:47Z</updated>
+    <link href="https://arxiv.org/abs/2612.99006v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99006v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 13</summary>
+    <category term="cs.IT" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T19:13:47Z</published>
+    <arxiv:primary_category term="cs.IT"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  </feed>

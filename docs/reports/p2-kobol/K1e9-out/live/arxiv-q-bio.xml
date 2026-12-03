@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://www.example.com/ut-sample/item-1</id>
+  <title>SAMPLE title 1</title>
+  <updated>2026-12-03T16:01:22Z</updated>
+  <link href="https://www.example.com/ut-sample/item-2" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>2000</opensearch:itemsPerPage>
+  <opensearch:totalResults>19</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99001v1</id>
+    <title>SAMPLE title 2</title>
+    <updated>2026-12-01T20:03:41Z</updated>
+    <link href="https://arxiv.org/abs/2612.99001v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99001v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 8</summary>
+    <category term="cs.DC" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-bio.GN" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T20:03:41Z</published>
+    <arxiv:comment>SAMPLE text 14</arxiv:comment>
+    <arxiv:primary_category term="cs.DC"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99002v1</id>
+    <title>SAMPLE title 3</title>
+    <updated>2026-12-01T22:14:20Z</updated>
+    <link href="https://arxiv.org/abs/2612.99002v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99002v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 9 machine learning neural network</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-bio.NC" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T22:14:20Z</published>
+    <arxiv:comment>SAMPLE text 15</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99003v1</id>
+    <title>SAMPLE title 4</title>
+    <updated>2026-12-01T22:29:26Z</updated>
+    <link href="https://arxiv.org/abs/2612.99003v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99003v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 10 machine learning</summary>
+    <category term="stat.ME" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-bio.QM" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T22:29:26Z</published>
+    <arxiv:comment>SAMPLE text 16</arxiv:comment>
+    <arxiv:primary_category term="stat.ME"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99004v1</id>
+    <title>SAMPLE title 5</title>
+    <updated>2026-12-01T23:03:31Z</updated>
+    <link href="https://arxiv.org/abs/2612.99004v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99004v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 11 Bayesian optimization</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-bio.QM" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T23:03:31Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99005v1</id>
+    <title>SAMPLE title 6</title>
+    <updated>2026-12-01T23:55:23Z</updated>
+    <link href="https://arxiv.org/abs/2612.99005v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99005v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 12</summary>
+    <category term="q-bio.NC" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-01T23:55:23Z</published>
+    <arxiv:comment>SAMPLE text 17</arxiv:comment>
+    <arxiv:primary_category term="q-bio.NC"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2612.99006v1</id>
+    <title>SAMPLE title 7</title>
+    <updated>2026-12-02T00:21:46Z</updated>
+    <link href="https://arxiv.org/abs/2612.99006v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/abs/2612.99006v1" rel="related" type="application/pdf" title="SAMPLE"/>
+    <summary>SAMPLE text 13 language model machine learning</summary>
+    <category term="q-bio.NC" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-02T00:21:46Z</published>
+    <arxiv:comment>SAMPLE text 18</arxiv:comment>
+    <arxiv:primary_category term="q-bio.NC"/>
+    <author>
+      <name>SAMPLE Author</name>
+    </author>
+  </entry>
+  </feed>
