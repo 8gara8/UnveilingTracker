@@ -289,10 +289,16 @@ const NOTE_RES = {
 /** What a seed file's name may be in a Note (§3: `<first_published>-<nn>.json`): a plain file name, never a path or text. */
 const SEED_FILE_RE = /^[0-9A-Za-z._-]{1,80}$/;
 
+/** How many stale or failed feed ids the Notes line names before it counts the rest (§8.8); the partial notice names five too (§4.2). */
+export const FEEDS_STALE_NAMED = 5;
+
 /** The Notes line's entries (§8.8), each in the spec's words. */
 export const CHAT_NOTES = {
   dropped: (n: number) => `${count(n, "finding")} dropped (unverified)`,
-  feedsStale: (ids: readonly string[]) => `feeds stale: ${ids.join(", ")}`,
+  feedsStale: (ids: readonly string[]) =>
+    ids.length > FEEDS_STALE_NAMED
+      ? `feeds stale: ${ids.slice(0, FEEDS_STALE_NAMED).join(", ")} and ${ids.length - FEEDS_STALE_NAMED} more`
+      : `feeds stale: ${ids.join(", ")}`,
   paceStale: (cutoff: string) => `Pace stale: data to ${dayMonth(cutoff)}`,
   chineseNotReady: "Chinese edition not ready (E_ZH)",
   links: (broken: number, changed: number) => `links: ${broken} broken, ${changed} changed`,

@@ -1601,6 +1601,10 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     expect(STAGE_NOTES.depsChanged).toBe("Dependencies changed since the last npm ci.");
     expect(STAGE_NOTES.notValid).toBe("Not valid: the full edition failed whole-tree validation (see the Validation lines in the daily log).");
     expect(CHAT_NOTES.feedsStale(["a", "b"])).toBe("feeds stale: a, b");
+    // Five ids are named in full; a sixth and more are counted (a collect that fails outright lists every candidate feed).
+    expect(CHAT_NOTES.feedsStale(["a", "b", "c", "d", "e"])).toBe("feeds stale: a, b, c, d, e");
+    expect(CHAT_NOTES.feedsStale(["a", "b", "c", "d", "e", "f"])).toBe("feeds stale: a, b, c, d, e and 1 more");
+    expect(CHAT_NOTES.feedsStale(Array.from({ length: 54 }, (_, i) => `f${i}`))).toBe("feeds stale: f0, f1, f2, f3, f4 and 49 more");
     expect(CHAT_NOTES.paceStale("2026-10-04")).toBe("Pace stale: data to 4 Oct");
     expect(CHAT_NOTES.chineseNotReady).toBe("Chinese edition not ready (E_ZH)");
     expect(CHAT_NOTES.links(1, 2)).toBe("links: 1 broken, 2 changed");
