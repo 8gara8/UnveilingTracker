@@ -1,0 +1,1810 @@
+{
+  "status": "ok",
+  "message-type": "work-list",
+  "message-version": "1.0.0",
+  "message": {
+    "facets": {},
+    "total-results": 52,
+    "items": [
+      {
+        "indexed": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:12:44Z",
+          "timestamp": 1796227964656,
+          "version": "4.11.3"
+        },
+        "reference-count": 152,
+        "publisher": "Springer Science and Business Media LLC",
+        "license": [
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "tdm",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-1"
+          },
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "vor",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-1"
+          }
+        ],
+        "content-domain": {
+          "domain": [
+            "link.springer.com"
+          ],
+          "crossmark-restriction": false
+        },
+        "short-container-title": [
+          "Nature"
+        ],
+        "abstract": "SAMPLE abstract 1",
+        "DOI": "10.1000/ut-sample-0001",
+        "type": "journal-article",
+        "created": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:03:10Z",
+          "timestamp": 1796227390000
+        },
+        "update-policy": "https://doi.org/10.1000/ut-sample-0002",
+        "source": "Crossref",
+        "is-referenced-by-count": 0,
+        "title": [
+          "SAMPLE title 2"
+        ],
+        "prefix": "10.1038",
+        "author": [
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          }
+        ],
+        "member": "297",
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "reference": [
+          {
+            "key": "11193_CR1",
+            "doi-asserted-by": "publisher",
+            "first-page": "8232",
+            "DOI": "10.1000/ut-sample-0003",
+            "volume": "112",
+            "author": "SAMPLE Author",
+            "year": "2015",
+            "unstructured": "SAMPLE unstructured 3",
+            "journal-title": "SAMPLE journal-title 4"
+          },
+          {
+            "key": "11193_CR2",
+            "doi-asserted-by": "publisher",
+            "first-page": "61",
+            "DOI": "10.1000/ut-sample-0004",
+            "volume": "581-582",
+            "author": "SAMPLE Author",
+            "year": "2021",
+            "unstructured": "SAMPLE unstructured 5",
+            "journal-title": "SAMPLE journal-title 6"
+          },
+          {
+            "key": "11193_CR3",
+            "doi-asserted-by": "publisher",
+            "first-page": "200",
+            "DOI": "10.1000/ut-sample-0005",
+            "volume": "534",
+            "author": "SAMPLE Author",
+            "year": "2016",
+            "unstructured": "SAMPLE unstructured 7",
+            "journal-title": "Nature"
+          },
+          {
+            "key": "11193_CR4",
+            "doi-asserted-by": "publisher",
+            "first-page": "117",
+            "DOI": "10.1000/ut-sample-0006",
+            "volume": "615",
+            "author": "SAMPLE Author",
+            "year": "2023",
+            "unstructured": "SAMPLE unstructured 8",
+            "journal-title": "Nature"
+          },
+          {
+            "key": "11193_CR5",
+            "doi-asserted-by": "publisher",
+            "first-page": "130",
+            "DOI": "10.1000/ut-sample-0007",
+            "volume": "30",
+            "author": "SAMPLE Author",
+            "year": "2019",
+            "unstructured": "SAMPLE unstructured 9",
+            "journal-title": "Paleo"
+          },
+          {
+            "key": "11193_CR6",
+            "doi-asserted-by": "publisher",
+            "first-page": "1658",
+            "DOI": "10.1000/ut-sample-0008",
+            "volume": "6",
+            "author": "SAMPLE Author",
+            "year": "2022",
+            "unstructured": "SAMPLE unstructured 10",
+            "journal-title": "SAMPLE journal-title 11"
+          }
+        ],
+        "container-title": [
+          "Nature"
+        ],
+        "language": "en",
+        "link": [
+          {
+            "URL": "https://www.nature.com/ut-sample/item-2",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-3",
+            "content-type": "text/html",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-2",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "similarity-checking"
+          }
+        ],
+        "deposited": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:03:19Z",
+          "timestamp": 1796227399000
+        },
+        "score": 0,
+        "resource": {
+          "primary": {
+            "URL": "https://www.nature.com/ut-sample/item-3"
+          }
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "references-count": 152,
+        "alternative-id": [
+          "11193"
+        ],
+        "URL": "https://doi.org/10.1000/ut-sample-0001",
+        "ISSN": [
+          "0028-0836",
+          "1476-4687"
+        ],
+        "issn-type": [
+          {
+            "value": "0028-0836",
+            "type": "print"
+          },
+          {
+            "value": "1476-4687",
+            "type": "electronic"
+          }
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "assertion": [
+          {
+            "value": "SAMPLE value 12",
+            "order": 1,
+            "name": "SAMPLE Author",
+            "label": "Received",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 13"
+            }
+          },
+          {
+            "value": "SAMPLE value 14",
+            "order": 2,
+            "name": "SAMPLE Author",
+            "label": "Accepted",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 15"
+            }
+          },
+          {
+            "value": "SAMPLE value 16",
+            "order": 3,
+            "name": "SAMPLE Author",
+            "label": "SAMPLE label 17",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 18"
+            }
+          },
+          {
+            "value": "SAMPLE value 19",
+            "order": 1,
+            "name": "SAMPLE Author",
+            "label": "SAMPLE label 20",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "Ethics"
+            }
+          }
+        ]
+      },
+      {
+        "indexed": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T12:10:01Z",
+          "timestamp": 1796213401256,
+          "version": "4.11.3"
+        },
+        "reference-count": 0,
+        "publisher": "Springer Science and Business Media LLC",
+        "license": [
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "tdm",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-4"
+          },
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "vor",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-4"
+          }
+        ],
+        "content-domain": {
+          "domain": [],
+          "crossmark-restriction": false
+        },
+        "short-container-title": [
+          "Nature"
+        ],
+        "DOI": "10.1000/ut-sample-0009",
+        "type": "journal-article",
+        "created": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T12:02:44Z",
+          "timestamp": 1796212964000
+        },
+        "source": "Crossref",
+        "is-referenced-by-count": 0,
+        "title": [
+          "SAMPLE title 21"
+        ],
+        "prefix": "10.1038",
+        "author": [
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          }
+        ],
+        "member": "297",
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "container-title": [
+          "Nature"
+        ],
+        "language": "en",
+        "link": [
+          {
+            "URL": "https://www.nature.com/ut-sample/item-5",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-6",
+            "content-type": "text/html",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-5",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "similarity-checking"
+          }
+        ],
+        "deposited": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T12:02:44Z",
+          "timestamp": 1796212964000
+        },
+        "score": 0,
+        "resource": {
+          "primary": {
+            "URL": "https://www.nature.com/ut-sample/item-6"
+          }
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "references-count": 0,
+        "alternative-id": [
+          "CM53916066"
+        ],
+        "URL": "https://doi.org/10.1000/ut-sample-0009",
+        "ISSN": [
+          "0028-0836",
+          "1476-4687"
+        ],
+        "issn-type": [
+          {
+            "value": "0028-0836",
+            "type": "print"
+          },
+          {
+            "value": "1476-4687",
+            "type": "electronic"
+          }
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        }
+      },
+      {
+        "indexed": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T19:09:27Z",
+          "timestamp": 1796238567319,
+          "version": "4.11.3"
+        },
+        "reference-count": 1,
+        "publisher": "Springer Science and Business Media LLC",
+        "license": [
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "tdm",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-4"
+          },
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "vor",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-4"
+          }
+        ],
+        "content-domain": {
+          "domain": [],
+          "crossmark-restriction": false
+        },
+        "short-container-title": [
+          "Nature"
+        ],
+        "DOI": "10.1000/ut-sample-0010",
+        "type": "journal-article",
+        "created": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:16:43Z",
+          "timestamp": 1796228203000
+        },
+        "source": "Crossref",
+        "is-referenced-by-count": 0,
+        "title": [
+          "SAMPLE title 22"
+        ],
+        "prefix": "10.1038",
+        "author": [
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          }
+        ],
+        "member": "297",
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "reference": [
+          {
+            "key": "CM54039410_CR1",
+            "doi-asserted-by": "publisher",
+            "DOI": "10.1000/ut-sample-0011",
+            "author": "SAMPLE Author",
+            "year": "2026",
+            "unstructured": "SAMPLE unstructured 23",
+            "journal-title": "Nature"
+          }
+        ],
+        "container-title": [
+          "Nature"
+        ],
+        "language": "en",
+        "link": [
+          {
+            "URL": "https://www.nature.com/ut-sample/item-7",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-8",
+            "content-type": "text/html",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-7",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "similarity-checking"
+          }
+        ],
+        "deposited": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T18:57:51Z",
+          "timestamp": 1796237871000
+        },
+        "score": 0,
+        "resource": {
+          "primary": {
+            "URL": "https://www.nature.com/ut-sample/item-8"
+          }
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "references-count": 1,
+        "alternative-id": [
+          "CM54039410"
+        ],
+        "URL": "https://doi.org/10.1000/ut-sample-0010",
+        "ISSN": [
+          "0028-0836",
+          "1476-4687"
+        ],
+        "issn-type": [
+          {
+            "value": "0028-0836",
+            "type": "print"
+          },
+          {
+            "value": "1476-4687",
+            "type": "electronic"
+          }
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        }
+      },
+      {
+        "indexed": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:12:50Z",
+          "timestamp": 1796227970243,
+          "version": "4.11.3"
+        },
+        "reference-count": 60,
+        "publisher": "Springer Science and Business Media LLC",
+        "license": [
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "tdm",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-1"
+          },
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "vor",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-1"
+          }
+        ],
+        "content-domain": {
+          "domain": [
+            "link.springer.com"
+          ],
+          "crossmark-restriction": false
+        },
+        "short-container-title": [
+          "Nature"
+        ],
+        "abstract": "SAMPLE abstract 24",
+        "DOI": "10.1000/ut-sample-0012",
+        "type": "journal-article",
+        "created": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:03:07Z",
+          "timestamp": 1796227387000
+        },
+        "update-policy": "https://doi.org/10.1000/ut-sample-0002",
+        "source": "Crossref",
+        "is-referenced-by-count": 0,
+        "title": [
+          "SAMPLE title 25"
+        ],
+        "prefix": "10.1038",
+        "author": [
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          }
+        ],
+        "member": "297",
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "reference": [
+          {
+            "key": "11392_CR1",
+            "doi-asserted-by": "publisher",
+            "first-page": "217",
+            "DOI": "10.1000/ut-sample-0013",
+            "volume": "539",
+            "author": "SAMPLE Author",
+            "year": "2016",
+            "unstructured": "SAMPLE unstructured 26",
+            "journal-title": "Nature"
+          },
+          {
+            "key": "11392_CR2",
+            "doi-asserted-by": "publisher",
+            "DOI": "10.1000/ut-sample-0014",
+            "author": "SAMPLE Author",
+            "year": "2021",
+            "unstructured": "SAMPLE unstructured 27",
+            "journal-title": "SAMPLE journal-title 28"
+          },
+          {
+            "key": "11392_CR3",
+            "doi-asserted-by": "publisher",
+            "DOI": "10.1000/ut-sample-0015",
+            "volume": "13",
+            "author": "SAMPLE Author",
+            "year": "2022",
+            "unstructured": "SAMPLE unstructured 29",
+            "journal-title": "SAMPLE journal-title 30"
+          },
+          {
+            "key": "11392_CR4",
+            "doi-asserted-by": "publisher",
+            "DOI": "10.1000/ut-sample-0016",
+            "volume": "13",
+            "author": "SAMPLE Author",
+            "year": "2022",
+            "unstructured": "SAMPLE unstructured 31",
+            "journal-title": "SAMPLE journal-title 32"
+          },
+          {
+            "key": "11392_CR5",
+            "doi-asserted-by": "publisher",
+            "first-page": "e1010947",
+            "DOI": "10.1000/ut-sample-0017",
+            "volume": "18",
+            "author": "SAMPLE Author",
+            "year": "2022",
+            "unstructured": "SAMPLE unstructured 33",
+            "journal-title": "SAMPLE journal-title 34"
+          },
+          {
+            "key": "11392_CR6",
+            "doi-asserted-by": "publisher",
+            "DOI": "10.1000/ut-sample-0018",
+            "author": "SAMPLE Author",
+            "year": "2023",
+            "unstructured": "SAMPLE unstructured 35",
+            "journal-title": "SAMPLE journal-title 36"
+          }
+        ],
+        "container-title": [
+          "Nature"
+        ],
+        "language": "en",
+        "link": [
+          {
+            "URL": "https://www.nature.com/ut-sample/item-9",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-10",
+            "content-type": "text/html",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-9",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "similarity-checking"
+          }
+        ],
+        "deposited": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:03:09Z",
+          "timestamp": 1796227389000
+        },
+        "score": 0,
+        "resource": {
+          "primary": {
+            "URL": "https://www.nature.com/ut-sample/item-10"
+          }
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "references-count": 60,
+        "alternative-id": [
+          "11392"
+        ],
+        "URL": "https://doi.org/10.1000/ut-sample-0012",
+        "ISSN": [
+          "0028-0836",
+          "1476-4687"
+        ],
+        "issn-type": [
+          {
+            "value": "0028-0836",
+            "type": "print"
+          },
+          {
+            "value": "1476-4687",
+            "type": "electronic"
+          }
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "assertion": [
+          {
+            "value": "SAMPLE value 37",
+            "order": 1,
+            "name": "SAMPLE Author",
+            "label": "Received",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 38"
+            }
+          },
+          {
+            "value": "SAMPLE value 39",
+            "order": 2,
+            "name": "SAMPLE Author",
+            "label": "Accepted",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 40"
+            }
+          },
+          {
+            "value": "SAMPLE value 41",
+            "order": 3,
+            "name": "SAMPLE Author",
+            "label": "SAMPLE label 42",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 43"
+            }
+          },
+          {
+            "value": "SAMPLE value 44",
+            "order": 1,
+            "name": "SAMPLE Author",
+            "label": "SAMPLE label 45",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "Ethics"
+            }
+          }
+        ]
+      },
+      {
+        "indexed": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:12:36Z",
+          "timestamp": 1796227956015,
+          "version": "4.11.3"
+        },
+        "reference-count": 62,
+        "publisher": "Springer Science and Business Media LLC",
+        "license": [
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "tdm",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-1"
+          },
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "vor",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-1"
+          }
+        ],
+        "content-domain": {
+          "domain": [
+            "link.springer.com"
+          ],
+          "crossmark-restriction": false
+        },
+        "short-container-title": [
+          "Nature"
+        ],
+        "abstract": "SAMPLE abstract 46",
+        "DOI": "10.1000/ut-sample-0019",
+        "type": "journal-article",
+        "created": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:02:47Z",
+          "timestamp": 1796227367000
+        },
+        "update-policy": "https://doi.org/10.1000/ut-sample-0002",
+        "source": "Crossref",
+        "is-referenced-by-count": 0,
+        "title": [
+          "SAMPLE title 47"
+        ],
+        "prefix": "10.1038",
+        "author": [
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              },
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              },
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          }
+        ],
+        "member": "297",
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "reference": [
+          {
+            "key": "11334_CR1",
+            "doi-asserted-by": "publisher",
+            "first-page": "330",
+            "DOI": "10.1000/ut-sample-0020",
+            "volume": "9",
+            "author": "SAMPLE Author",
+            "year": "2021",
+            "unstructured": "SAMPLE unstructured 48",
+            "journal-title": "SAMPLE journal-title 49"
+          },
+          {
+            "key": "11334_CR2",
+            "doi-asserted-by": "publisher",
+            "first-page": "337",
+            "DOI": "10.1000/ut-sample-0021",
+            "volume": "406",
+            "author": "SAMPLE Author",
+            "year": "2025",
+            "unstructured": "SAMPLE unstructured 50",
+            "journal-title": "Lancet"
+          },
+          {
+            "key": "11334_CR3",
+            "doi-asserted-by": "publisher",
+            "first-page": "e385",
+            "DOI": "10.1000/ut-sample-0022",
+            "volume": "11",
+            "author": "SAMPLE Author",
+            "year": "2023",
+            "unstructured": "SAMPLE unstructured 51",
+            "journal-title": "SAMPLE journal-title 52"
+          },
+          {
+            "key": "11334_CR4",
+            "doi-asserted-by": "publisher",
+            "first-page": "1981",
+            "DOI": "10.1000/ut-sample-0023",
+            "volume": "389",
+            "author": "SAMPLE Author",
+            "year": "2017",
+            "unstructured": "SAMPLE unstructured 53",
+            "journal-title": "Lancet"
+          },
+          {
+            "key": "11334_CR5",
+            "doi-asserted-by": "publisher",
+            "first-page": "603",
+            "DOI": "10.1000/ut-sample-0024",
+            "volume": "405",
+            "author": "SAMPLE Author",
+            "year": "2025",
+            "unstructured": "SAMPLE unstructured 54",
+            "journal-title": "Lancet"
+          },
+          {
+            "key": "11334_CR6",
+            "doi-asserted-by": "publisher",
+            "DOI": "10.1000/ut-sample-0025",
+            "volume": "24",
+            "author": "SAMPLE Author",
+            "year": "2025",
+            "unstructured": "SAMPLE unstructured 55",
+            "journal-title": "SAMPLE journal-title 56"
+          }
+        ],
+        "container-title": [
+          "Nature"
+        ],
+        "language": "en",
+        "link": [
+          {
+            "URL": "https://www.nature.com/ut-sample/item-11",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-12",
+            "content-type": "text/html",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-11",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "similarity-checking"
+          }
+        ],
+        "deposited": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:02:53Z",
+          "timestamp": 1796227373000
+        },
+        "score": 0,
+        "resource": {
+          "primary": {
+            "URL": "https://www.nature.com/ut-sample/item-12"
+          }
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "references-count": 62,
+        "alternative-id": [
+          "11334"
+        ],
+        "URL": "https://doi.org/10.1000/ut-sample-0019",
+        "ISSN": [
+          "0028-0836",
+          "1476-4687"
+        ],
+        "issn-type": [
+          {
+            "value": "0028-0836",
+            "type": "print"
+          },
+          {
+            "value": "1476-4687",
+            "type": "electronic"
+          }
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "assertion": [
+          {
+            "value": "SAMPLE value 57",
+            "order": 1,
+            "name": "SAMPLE Author",
+            "label": "Received",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 58"
+            }
+          },
+          {
+            "value": "SAMPLE value 59",
+            "order": 2,
+            "name": "SAMPLE Author",
+            "label": "Accepted",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 60"
+            }
+          },
+          {
+            "value": "SAMPLE value 61",
+            "order": 3,
+            "name": "SAMPLE Author",
+            "label": "SAMPLE label 62",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 63"
+            }
+          },
+          {
+            "value": "SAMPLE value 64",
+            "order": 1,
+            "name": "SAMPLE Author",
+            "label": "SAMPLE label 65",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "Ethics"
+            }
+          }
+        ]
+      },
+      {
+        "indexed": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:12:01Z",
+          "timestamp": 1796227921915,
+          "version": "4.11.3"
+        },
+        "reference-count": 56,
+        "publisher": "Springer Science and Business Media LLC",
+        "license": [
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "tdm",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-1"
+          },
+          {
+            "start": {
+              "date-parts": [
+                [
+                  2026,
+                  12,
+                  2
+                ]
+              ],
+              "date-time": "2026-12-02T00:00:00Z",
+              "timestamp": 1796169600000
+            },
+            "content-version": "vor",
+            "delay-in-days": 0,
+            "URL": "https://www.example.com/ut-sample/item-1"
+          }
+        ],
+        "content-domain": {
+          "domain": [
+            "link.springer.com"
+          ],
+          "crossmark-restriction": false
+        },
+        "short-container-title": [
+          "Nature"
+        ],
+        "abstract": "SAMPLE abstract 66",
+        "DOI": "10.1000/ut-sample-0026",
+        "type": "journal-article",
+        "created": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:03:19Z",
+          "timestamp": 1796227399000
+        },
+        "update-policy": "https://doi.org/10.1000/ut-sample-0002",
+        "source": "Crossref",
+        "is-referenced-by-count": 0,
+        "title": [
+          "SAMPLE title 67"
+        ],
+        "prefix": "10.1038",
+        "author": [
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              },
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          },
+          {
+            "ORCID": "SAMPLE Author",
+            "authenticated-orcid": false,
+            "given": "SAMPLE Author",
+            "family": "SAMPLE Author",
+            "sequence": "SAMPLE Author",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "SAMPLE Author",
+                "vocabulary": "SAMPLE Author"
+              }
+            ]
+          }
+        ],
+        "member": "297",
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "reference": [
+          {
+            "key": "11379_CR1",
+            "doi-asserted-by": "publisher",
+            "first-page": "913",
+            "DOI": "10.1000/ut-sample-0027",
+            "volume": "434",
+            "author": "SAMPLE Author",
+            "year": "2005",
+            "unstructured": "SAMPLE unstructured 68",
+            "journal-title": "Nature"
+          },
+          {
+            "key": "11379_CR2",
+            "doi-asserted-by": "publisher",
+            "first-page": "917",
+            "DOI": "10.1000/ut-sample-0028",
+            "volume": "434",
+            "author": "SAMPLE Author",
+            "year": "2005",
+            "unstructured": "SAMPLE unstructured 69",
+            "journal-title": "Nature"
+          },
+          {
+            "key": "11379_CR3",
+            "doi-asserted-by": "publisher",
+            "first-page": "123",
+            "DOI": "10.1000/ut-sample-0029",
+            "volume": "361",
+            "author": "SAMPLE Author",
+            "year": "2009",
+            "unstructured": "SAMPLE unstructured 70",
+            "journal-title": "SAMPLE journal-title 71"
+          },
+          {
+            "key": "11379_CR4",
+            "doi-asserted-by": "publisher",
+            "first-page": "789",
+            "DOI": "10.1000/ut-sample-0030",
+            "volume": "378",
+            "author": "SAMPLE Author",
+            "year": "1995",
+            "unstructured": "SAMPLE unstructured 72",
+            "journal-title": "Nature"
+          },
+          {
+            "key": "11379_CR5",
+            "doi-asserted-by": "publisher",
+            "first-page": "511",
+            "DOI": "10.1000/ut-sample-0031",
+            "volume": "4",
+            "author": "SAMPLE Author",
+            "year": "1999",
+            "unstructured": "SAMPLE unstructured 73",
+            "journal-title": "SAMPLE journal-title 74"
+          },
+          {
+            "key": "11379_CR6",
+            "doi-asserted-by": "publisher",
+            "first-page": "263",
+            "DOI": "10.1000/ut-sample-0032",
+            "volume": "7",
+            "author": "SAMPLE Author",
+            "year": "2001",
+            "unstructured": "SAMPLE unstructured 75",
+            "journal-title": "SAMPLE journal-title 76"
+          }
+        ],
+        "container-title": [
+          "Nature"
+        ],
+        "language": "en",
+        "link": [
+          {
+            "URL": "https://www.nature.com/ut-sample/item-13",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-14",
+            "content-type": "text/html",
+            "content-version": "vor",
+            "intended-application": "text-mining"
+          },
+          {
+            "URL": "https://www.nature.com/ut-sample/item-13",
+            "content-type": "application/pdf",
+            "content-version": "vor",
+            "intended-application": "similarity-checking"
+          }
+        ],
+        "deposited": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ],
+          "date-time": "2026-12-02T16:03:20Z",
+          "timestamp": 1796227400000
+        },
+        "score": 0,
+        "resource": {
+          "primary": {
+            "URL": "https://www.nature.com/ut-sample/item-14"
+          }
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "references-count": 56,
+        "alternative-id": [
+          "11379"
+        ],
+        "URL": "https://doi.org/10.1000/ut-sample-0026",
+        "ISSN": [
+          "0028-0836",
+          "1476-4687"
+        ],
+        "issn-type": [
+          {
+            "value": "0028-0836",
+            "type": "print"
+          },
+          {
+            "value": "1476-4687",
+            "type": "electronic"
+          }
+        ],
+        "published": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              2
+            ]
+          ]
+        },
+        "assertion": [
+          {
+            "value": "SAMPLE value 77",
+            "order": 1,
+            "name": "SAMPLE Author",
+            "label": "Received",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 78"
+            }
+          },
+          {
+            "value": "SAMPLE value 79",
+            "order": 2,
+            "name": "SAMPLE Author",
+            "label": "Accepted",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 80"
+            }
+          },
+          {
+            "value": "SAMPLE value 81",
+            "order": 3,
+            "name": "SAMPLE Author",
+            "label": "SAMPLE label 82",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "SAMPLE label 83"
+            }
+          },
+          {
+            "value": "SAMPLE value 84",
+            "order": 1,
+            "name": "SAMPLE Author",
+            "label": "SAMPLE label 85",
+            "group": {
+              "name": "SAMPLE Author",
+              "label": "Ethics"
+            }
+          }
+        ]
+      }
+    ],
+    "items-per-page": 100,
+    "query": {
+      "start-index": 0,
+      "search-terms": null
+    }
+  }
+}

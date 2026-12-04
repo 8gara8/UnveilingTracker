@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "bio-2019-0004",
+  "field": "biology",
+  "subfield": "genomics",
+  "kind": "result",
+  "title": {
+    "en": "Prime editing changes DNA without cutting both strands",
+    "zh": "先導編輯能改變 DNA，不必切斷雙股"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Prime editing writes a chosen change into DNA without cutting both strands or needing a donor DNA template. The Broad Institute's David Liu and colleagues reported more than 175 edits in human cells.",
+      "zh": "先導編輯（prime editing）能把指定的改變寫進 DNA，不必切斷雙股，也不需供體 DNA 模板。Broad Institute 的 David Liu 與同事報告，在人類細胞中做了超過 175 次編輯。"
+    },
+    "matters": {
+      "en": "The authors say most DNA changes that contribute to disease are hard to correct cleanly. They say prime editing could help correct the vast majority of them.",
+      "zh": "作者表示，大多數促成疾病的 DNA 變化都很難乾淨地修正。他們表示，先導編輯可能有助於修正其中絕大多數。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Plant Biotechnology Journal published another group's use of prime editing in rice. That group says the system needs further improvement in plants. Authors of the first paper have filed patent applications, and Liu co-founded companies that use gene editing.",
+      "zh": "已證實。Plant Biotechnology Journal 發表了另一個團隊在水稻中使用先導編輯的研究。這個團隊表示，這套系統在植物中仍需進一步改進。第一篇論文的作者已提出專利申請，Liu 也共同創辦了使用基因編輯的公司。"
+    },
+    "background": {
+      "en": "A guide molecule steers prime editing to a chosen spot in the DNA. The paper says the guide molecule also holds a template that contains the edit.",
+      "zh": "引導分子會把先導編輯帶到 DNA 的指定位置。論文表示，這個引導分子也帶有一個模板，其中含有這項改變。"
+    },
+    "could_lead": {
+      "en": "Prime editing could be used to engineer more traits in plants. The rice group says the system first needs further assessment of whether it can make diverse kinds of edits for different traits.",
+      "zh": "先導編輯可能用來改造植物的更多性狀。水稻研究團隊表示，這套系統還需要進一步評估，了解它是否能為不同性狀做出多種不同的編輯。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s3",
+    "s2"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2019-10-21",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Nature published the prime editing paper.",
+        "zh": "Nature 發表了先導編輯的論文。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2020-06-10",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Plant Biotechnology Journal published a different research group's report of using prime editing in rice to make plants resist a herbicide.",
+        "zh": "Plant Biotechnology Journal 發表了另一組研究人員的報告，他們在水稻中使用先導編輯，讓水稻能抵抗除草劑。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Search-and-replace genome editing without double-strand breaks or donor DNA",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/s41586-019-1711-4",
+      "doi": "10.1038/s41586-019-1711-4",
+      "published_at": "2019-10-21",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Engineering herbicide resistance via prime editing in rice",
+      "publisher": "Plant Biotechnology Journal",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7680537/",
+      "doi": "10.1111/pbi.13399",
+      "published_at": "2020-06-10",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Search-and-replace genome editing without double-strand breaks or donor DNA",
+      "publisher": "Nature",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6907074/",
+      "doi": "10.1038/s41586-019-1711-4",
+      "published_at": "2019-10-21",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/s41586-019-1711-4"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "David R. Liu",
+      "ror": null
+    },
+    {
+      "name": "Broad Institute of Harvard and MIT",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2019-10-21",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

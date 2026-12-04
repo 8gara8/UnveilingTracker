@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "bio-2022-0001",
+  "field": "biology",
+  "subfield": "infection-immunity",
+  "kind": "result",
+  "title": {
+    "en": "In a trial, early Paxlovid treatment cut COVID-19 hospital admission or death",
+    "zh": "試驗中，早期使用 Paxlovid 減少 COVID-19 住院或死亡"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "The US FDA says Paxlovid cut COVID-19 hospital admission or death from any cause by 86% against a placebo, through 28 days. Paxlovid pairs nirmatrelvir with ritonavir. The EPIC-HR trial tested it in high-risk adults not in hospital.",
+      "zh": "美國 FDA 表示，與安慰劑相比，Paxlovid 在 28 天內使 COVID-19 住院或任何原因死亡減少 86%。Paxlovid 由 nirmatrelvir 搭配 ritonavir 組成。EPIC-HR 試驗在沒有住院的高風險成年人身上測試了它。"
+    },
+    "matters": {
+      "en": "It was the first antiviral pill the FDA approved to treat COVID-19 in adults. The 86% is for patients treated within five days of symptoms, with no monoclonal antibody treatment.",
+      "zh": "它是 FDA 核准用來治療成人 COVID-19 的第一種抗病毒藥丸。這個 86% 是針對症狀出現五天內接受治療、且未接受單株抗體（monoclonal antibody）治療的病人。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The US Food and Drug Administration approved Paxlovid and reports the 86% figure. Pfizer made the trial's nirmatrelvir and placebo, and the paper lists a Pfizer address for its contact author.",
+      "zh": "已應用。美國食品藥物管理局核准了 Paxlovid，並公布 86% 這個數字。Pfizer 製造了試驗用的 nirmatrelvir 和安慰劑，論文列出的作者聯絡地址屬於 Pfizer。"
+    },
+    "background": {
+      "en": "A placebo looks like the drug but holds no active medicine. EPIC-HR was randomised and double-blind: chance decided who got which pill, and neither patients nor doctors knew.",
+      "zh": "安慰劑外觀像藥，但不含有效成分。EPIC-HR 採隨機、雙盲設計：由機率決定誰拿到哪種藥丸，病人和醫師都不知道。"
+    },
+    "could_lead": {
+      "en": "A study of Israeli health records found lower rates of severe COVID-19 outcomes in adults aged 65 or older who took the drug. Similar studies could show how well it works in other groups.",
+      "zh": "一項分析以色列醫療紀錄的研究發現，65 歲以上成年人中服用這種藥的人，發生嚴重 COVID-19 後果的比率較低。類似的研究可能顯示，它對其他族群的效果如何。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "applied",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2022-02-15",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": null
+    },
+    {
+      "rung": "applied",
+      "date": "2023-05-25",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "The FDA approved Paxlovid to treat mild-to-moderate COVID-19 in adults at high risk of severe disease.",
+        "zh": "FDA 核准 Paxlovid 治療輕度至中度 COVID-19，對象為重症風險高的成年人。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Oral Nirmatrelvir for High-Risk, Nonhospitalized Adults with Covid-19",
+      "publisher": "New England Journal of Medicine",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8908851/",
+      "doi": "10.1056/nejmoa2118542",
+      "published_at": "2022-02-15",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "checker",
+      "title": "FDA Approves First Oral Antiviral for Treatment of COVID-19 in Adults",
+      "publisher": "US Food and Drug Administration",
+      "url": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-oral-antiviral-treatment-covid-19-adults",
+      "doi": null,
+      "published_at": "2023-05-25",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Nirmatrelvir Use and Severe Covid-19 Outcomes during the Omicron Surge",
+      "publisher": "New England Journal of Medicine",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9454652/",
+      "doi": "10.1056/nejmoa2204919",
+      "published_at": "2022-08-23",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Pfizer",
+      "ror": null
+    },
+    {
+      "name": "EPIC-HR investigators",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "monoclonal-antibody"
+  ],
+  "related": [],
+  "first_published": "2022-02-15",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

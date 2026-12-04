@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+  <rss version="2.0">
+    <channel>
+      <title>SAMPLE title 1</title>
+      <link>https://allenai.org/ut-sample/item-1</link>
+      <description>SAMPLE text 8</description>
+      
+      <item>
+        <guid isPermaLink="false">https://allenai.org/ut-sample/item-2</guid>
+        <title>SAMPLE title 2 language model</title>
+        <link>https://allenai.org/ut-sample/item-2</link>
+        <pubDate>2026-12-03T00:00:00-08:00</pubDate>
+        <description>SAMPLE text 9 language model</description>
+      </item>
+      
+      <item>
+        <guid isPermaLink="false">https://allenai.org/ut-sample/item-3</guid>
+        <title>SAMPLE title 3 reinforcement learning</title>
+        <link>https://allenai.org/ut-sample/item-3</link>
+        <pubDate>2026-12-02T00:00:00-08:00</pubDate>
+        <description>SAMPLE text 10 reinforcement learning</description>
+      </item>
+      
+      <item>
+        <guid isPermaLink="false">https://allenai.org/ut-sample/item-4</guid>
+        <title>SAMPLE title 4</title>
+        <link>https://allenai.org/ut-sample/item-4</link>
+        <pubDate>2026-12-01T00:00:00-08:00</pubDate>
+        <description>SAMPLE text 11</description>
+      </item>
+      
+      <item>
+        <guid isPermaLink="false">https://allenai.org/ut-sample/item-5</guid>
+        <title>SAMPLE title 5</title>
+        <link>https://allenai.org/ut-sample/item-5</link>
+        <pubDate>2026-11-30T00:00:00-08:00</pubDate>
+        <description>SAMPLE text 12 language model</description>
+      </item>
+      
+      <item>
+        <guid isPermaLink="false">https://allenai.org/ut-sample/item-6</guid>
+        <title>SAMPLE title 6</title>
+        <link>https://allenai.org/ut-sample/item-6</link>
+        <pubDate>2026-11-30T00:00:00-08:00</pubDate>
+        <description>SAMPLE text 13</description>
+      </item>
+      
+      <item>
+        <guid isPermaLink="false">https://allenai.org/ut-sample/item-7</guid>
+        <title>SAMPLE title 7</title>
+        <link>https://allenai.org/ut-sample/item-7</link>
+        <pubDate>2026-11-25T00:00:00-08:00</pubDate>
+        <description>SAMPLE text 14</description>
+      </item>
+      
+      </channel>
+  </rss>

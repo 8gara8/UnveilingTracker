@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "id": "bio-2023-0005",
+  "field": "biology",
+  "subfield": "genomics",
+  "kind": "capability",
+  "title": {
+    "en": "AlphaMissense sorts 89% of 71 million possible protein-changing variants",
+    "zh": "AlphaMissense 為 7,100 萬種可能改變蛋白質的變異中的 89% 分類"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Google DeepMind's AlphaMissense sorted 89% of all 71 million possible protein-changing DNA variants as likely harmful or likely harmless.",
+      "zh": "Google DeepMind 的 AlphaMissense 把全部 7,100 萬種可能改變蛋白質的 DNA 變異中的 89% 歸為可能有害或可能無害。"
+    },
+    "matters": {
+      "en": "Experts have labelled only 2% of the more than 4 million such variants seen in people.",
+      "zh": "在人類身上已見的 400 萬多種此類變異中，專家只標註了 2%。"
+    },
+    "ai_helped": {
+      "en": "AlphaMissense, a Google DeepMind model, did the sorting. DeepMind's team fine-tuned its AlphaFold model on labels that separate variants seen in humans and closely related primates.",
+      "zh": "AlphaMissense 是 Google DeepMind 的模型，負責做這項分類。DeepMind 團隊用標籤微調自家的 AlphaFold 模型，這些標籤區分人類與近緣靈長類所見的變異。"
+    },
+    "how_sure": {
+      "en": "Confirmed. A separate team's benchmark in Genome Biology ranked AlphaMissense first of 24 tools at inferring human traits. The 89% figure is DeepMind's own. Another study found limits in rare diseases.",
+      "zh": "已證實。另一個團隊刊於《基因體（genome）生物學》（Genome Biology）的比較，在 24 種工具中把 AlphaMissense 排第一，評的是推測人類特徵的能力。89% 是 DeepMind 自己的數字。另一項研究發現它在罕見疾病上有限制。"
+    },
+    "background": {
+      "en": "A protein-changing variant, called a missense variant, is a DNA change that alters one amino acid of a protein. DeepMind calls finding the root causes of disease one of the greatest challenges in human genetics.",
+      "zh": "會改變蛋白質的變異稱為錯義變異，指 DNA 的改變讓蛋白質中的一個胺基酸不同。DeepMind 指出，找出疾病的根本原因是人類遺傳學最大的挑戰之一。"
+    },
+    "could_lead": {
+      "en": "It could help researchers choose which prediction tool to use. A Scientific Data study says its performance may vary across protein types.",
+      "zh": "它或許能協助研究人員選擇使用哪種預測工具。Scientific Data 的一項研究指出，其表現可能因蛋白質類型而異。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "AlphaMissense",
+        "maker": "Google DeepMind"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "we fine-tuned AlphaFold on labels distinguishing variants seen in human and closely related primate populations",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s2",
+        "quote": "finding AlphaMissense to be the top performer in each",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "claimed",
+      "date": "2023-09-19",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Google DeepMind's own post describes the catalogue and says a Science paper reports it.",
+        "zh": "Google DeepMind 自己的文章介紹了這份目錄，並表示 Science 論文有報告。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2024-07-01",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A separate team's Genome Biology benchmark of 24 predictors found AlphaMissense the top performer in two large groups of people.",
+        "zh": "另一個團隊在 Genome Biology 對 24 種預測工具的比較中，發現 AlphaMissense 在兩個大型人群資料中表現最佳。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "lab_post",
+      "title": "A catalogue of genetic mutations to help pinpoint the cause of diseases",
+      "publisher": "Google DeepMind",
+      "url": "https://deepmind.google/blog/a-catalogue-of-genetic-mutations-to-help-pinpoint-the-cause-of-diseases/",
+      "doi": null,
+      "published_at": "2023-09-19",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Benchmarking computational variant effect predictors by their ability to infer human traits",
+      "publisher": "Genome Biology",
+      "url": "https://link.springer.com/article/10.1186/s13059-024-03314-7?error=cookies_not_supported&code=24f1e15e-bcdd-4dad-8cc0-26e790fa6a34",
+      "doi": "10.1186/s13059-024-03314-7",
+      "published_at": "2024-07-01",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Discordance between a deep learning model and clinical-grade variant pathogenicity classification in a rare disease cohort",
+      "publisher": "npj Genomic Medicine",
+      "url": "https://www.nature.com/articles/s41525-025-00480-w?error=cookies_not_supported&code=e5a1b03d-cf45-48ee-8b33-2e1b586facb8",
+      "doi": "10.1038/s41525-025-00480-w",
+      "published_at": "2025-02-28",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s4",
+      "kind": "paper",
+      "title": "Analysis of AlphaMissense data in different protein groups and structural context",
+      "publisher": "Scientific Data",
+      "url": "https://www.nature.com/articles/s41597-024-03327-8?error=cookies_not_supported&code=41a71fa0-8822-49d6-a70f-1b33f7cb71a6",
+      "doi": "10.1038/s41597-024-03327-8",
+      "published_at": "2024-05-14",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Google DeepMind",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "genome"
+  ],
+  "related": [],
+  "first_published": "2023-09-19",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

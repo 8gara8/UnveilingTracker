@@ -1,0 +1,102 @@
+{
+  "name": "alone-generative-model",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261205,
+    "include": [
+      "generative model"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22generative%20model%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261205&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W2130145803",
+      "doi": "10.1073/pnas.1509757112",
+      "title": "Choosing experiments to accelerate collective discovery",
+      "publication_date": "2015-11-09",
+      "abstract": "A scientist's choice of research problem affects his or her personal career trajectory. Scientists' combined choices affect the direction and efficiency of scientific discovery as a whole. In this paper, we infer preferences that shape problem selection from patterns of published findings and then quantify their efficiency. We represent research problems as links between scientific entities in a knowledge network. We then build a generative model of discovery informed by qualitative research on scientific problem selection. We map salient features from this literature to key network properties: an entity's importance corresponds to its degree centrality, and a problem's difficulty corresponds to the network distance it spans. Drawing on millions of papers and patents published over 30 years, we use this model to infer the typical research strategy used to explore chemical relationships in biomedicine. This strategy generates conservative research choices focused on building up knowledge around important molecules. These choices become more conservative over time. The observed strategy is efficient for initial exploration of the network and supports scientific careers that require steady output, but is inefficient for science as a whole. Through supercomputer experiments on a sample of the network, we study thousands of alternatives and identify strategies much more efficient at exploring mature knowledge networks. We find that increased risk-taking and the publication of experimental failures would substantially improve the speed of discovery. We consider institutional shifts in grant making, evaluation, and publication that would help realize these efficiencies.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W2276644383",
+      "doi": "10.1073/pnas.1508738112",
+      "title": "Origin of information-limiting noise correlations",
+      "publication_date": "2015-11-30",
+      "abstract": "The ability to discriminate between similar sensory stimuli relies on the amount of information encoded in sensory neuronal populations. Such information can be substantially reduced by correlated trial-to-trial variability. Noise correlations have been measured across a wide range of areas in the brain, but their origin is still far from clear. Here we show analytically and with simulations that optimal computation on inputs with limited information creates patterns of noise correlations that account for a broad range of experimental observations while at same time causing information to saturate in large neural populations. With the example of a network of V1 neurons extracting orientation from a noisy image, we illustrate to our knowledge the first generative model of noise correlations that is consistent both with neurophysiology and with behavioral thresholds, without invoking suboptimal encoding or decoding or internal sources of variability such as stochastic network dynamics or cortical state fluctuations. We further show that when information is limited at the input, both suboptimal connectivity and internal fluctuations could similarly reduce the asymptotic information, but they have qualitatively different effects on correlations leading to specific experimental predictions. Our study indicates that noise at the sensory periphery could have a major effect on cortical representations in widely studied discrimination tasks. It also provides an analytical framework to understand the functional relevance of different sources of experimentally measured correlations.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W2375070860",
+      "doi": "10.1103/physrevlett.117.078301",
+      "title": "Estimating the Number of Communities in a Network",
+      "publication_date": "2016-08-11",
+      "abstract": "Community detection, the division of a network into dense subnetworks with only sparse connections between them, has been a topic of vigorous study in recent years. However, while there exist a range of effective methods for dividing a network into a specified number of communities, it is an open question how to determine exactly how many communities one should use. Here we describe a mathematically principled approach for finding the number of communities in a network by maximizing the integrated likelihood of the observed network structure under an appropriate generative model. We demonstrate the approach on a range of benchmark networks, both real and computer generated.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W2468774291",
+      "doi": "10.1103/physrevlett.117.218301",
+      "title": "Structural Transitions in Densifying Networks",
+      "publication_date": "2016-11-16",
+      "abstract": "We introduce a minimal generative model for densifying networks in which a new node attaches to a randomly selected target node and also to each of its neighbors with probability p. The networks that emerge from this copying mechanism are sparse for p‹1/2 and dense (average degree increasing with number of nodes N) for p≥1/2. The behavior in the dense regime is especially rich; for example, individual network realizations that are built by copying are disparate and not self-averaging. Further, there is an infinite sequence of structural anomalies at p=2/3, 3/4, 4/5, etc., where the N dependences of the number of triangles (3-cliques), 4-cliques, undergo phase transitions. When linking to second neighbors of the target can occur, the probability that the resulting graph is complete-all nodes are connected-is nonzero as N→∞.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W2523282106",
+      "doi": "10.1002/2016gl070692",
+      "title": "The size distribution of spatiotemporal extreme rainfall clusters around the globe",
+      "publication_date": "2016-09-23",
+      "abstract": "The scaling behavior of rainfall has been extensively studied both in terms of event magnitudes and in terms of spatial extents of the events. Different heavy‐tailed distributions have been proposed as candidates for both instances, but statistically rigorous treatments are rare. Here we combine the domains of event magnitudes and event area sizes by a spatiotemporal integration of 3‐hourly rain rates corresponding to extreme events derived from the quasi‐global high‐resolution rainfall product Tropical Rainfall Measuring Mission 3B42. A maximum likelihood evaluation reveals that the distribution of spatiotemporally integrated extreme rainfall cluster sizes over the oceans is best described by a truncated power law, calling into question previous statements about scale‐free distributions. The observed subpower law behavior of the distribution's tail is evaluated with a simple generative model, which indicates that the exponential truncation of an otherwise scale‐free spatiotemporal cluster size distribution over the oceans could be explained by the existence of land masses on the globe.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W2998671225",
+      "doi": "10.1073/pnas.1914589117",
+      "title": "Revisiting the tumorigenesis timeline with a data-driven generative model",
+      "publication_date": "2019-12-27",
+      "abstract": "Cancer is driven by the sequential accumulation of genetic and epigenetic changes in oncogenes and tumor suppressor genes. The timing of these events is not well understood. Moreover, it is currently unknown why the same driver gene change appears as an early event in some cancer types and as a later event, or not at all, in others. These questions have become even more topical with the recent progress brought by genome-wide sequencing studies of cancer. Focusing on mutational events, we provide a mathematical model of the full process of tumor evolution that includes different types of fitness advantages for driver genes and carrying-capacity considerations. The model is able to recapitulate a substantial proportion of the observed cancer incidence in several cancer types (colorectal, pancreatic, and leukemia) and inherited conditions (Lynch and familial adenomatous polyposis), by changing only 2 tissue-specific parameters: the number of stem cells in a tissue and its cell division frequency. The model sheds light on the evolutionary dynamics of cancer by suggesting a generalized early onset of tumorigenesis followed by slow mutational waves, in contrast to previous conclusions. Formulas and estimates are provided for the fitness increases induced by driver mutations, often much larger than previously described, and highly tissue dependent. Our results suggest a mechanistic explanation for why the selective fitness advantage introduced by specific driver genes is tissue dependent.",
+      "names": [
+        "generative model"
+      ]
+    }
+  ]
+}

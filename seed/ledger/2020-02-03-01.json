@@ -1,0 +1,130 @@
+{
+  "field": "biology",
+  "subfield": "drugs",
+  "kind": "result",
+  "title": {
+    "en": "A knowledge graph helps flag baricitinib for COVID-19; a trial supports it",
+    "zh": "知識圖譜協助標出 baricitinib 可能治療 COVID-19，試驗後來支持"
+  },
+  "explainer": {
+    "found": {
+      "en": "In early 2020 a knowledge graph helped identify baricitinib, an anti-inflammatory drug, as a possible COVID-19 treatment. A later trial found a benefit alongside remdesivir.",
+      "zh": "2020 年初，一個知識圖譜（knowledge graph）協助找出可能治療 COVID-19 的抗發炎藥物 baricitinib。後來的試驗發現，與 remdesivir 併用有好處。"
+    },
+    "matters": {
+      "en": "In hospitalised adults, recovery was a median of 1 day faster than with remdesivir alone.",
+      "zh": "在住院的成年人身上，康復所需時間的中位數比只用 remdesivir 少了 1 天。"
+    },
+    "ai_helped": {
+      "en": "Researchers used the BenevolentAI knowledge graph, made by BenevolentAI. They identified baricitinib, which is predicted to reduce the virus's ability to infect lung cells.",
+      "zh": "研究人員使用 BenevolentAI 製作的知識圖譜。他們找出 baricitinib，據預測它能降低病毒感染肺細胞的能力。"
+    },
+    "how_sure": {
+      "en": "Confirmed. A trial by other researchers, in the New England Journal of Medicine, found a benefit. It tested the drug, not the graph. The graph's part comes from a report that BenevolentAI employees helped write.",
+      "zh": "已證實。其他研究人員的試驗刊登在 New England Journal of Medicine，發現有好處。這項試驗測試的是藥物，不是知識圖譜。圖譜的部分，出自 BenevolentAI 員工參與撰寫的報告。"
+    },
+    "background": {
+      "en": "A knowledge graph joins medical facts from many sources into one large database. Software can search the links between the facts.",
+      "zh": "知識圖譜把來自許多來源的醫學事實，連成一個大型資料庫。軟體可以搜尋這些事實之間的關聯。"
+    },
+    "could_lead": {
+      "en": "Such searches could help find new uses for existing drugs. That might give doctors options sooner when a new disease spreads.",
+      "zh": "這類搜尋可能有助於找出現有藥物的新用途。新的疾病擴散時，這可能讓醫師更早有選擇。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "BenevolentAI knowledge graph",
+        "maker": "BenevolentAI"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "The BenevolentAI knowledge graph integrates biomedical data from structured and unstructured sources.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "Of 378 AAK1 inhibitors in the knowledge graph, 47 have been approved for medical use and six inhibited AAK1 with high affinity.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "We identified baricitinib, which is predicted to reduce the ability of the virus to infect lung cells.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "confirmed",
+      "date": "2020-12-10",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A trial by other researchers of baricitinib with remdesivir, in the New England Journal of Medicine, found a benefit.",
+        "zh": "其他研究人員以 baricitinib 搭配 remdesivir 做的試驗，刊登在 New England Journal of Medicine，發現有好處。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Baricitinib as potential treatment for 2019-nCoV acute respiratory disease",
+      "publisher": "The Lancet",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7137985/",
+      "doi": "10.1016/s0140-6736(20)30304-4",
+      "published_at": "2020-02-03"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Baricitinib plus Remdesivir for Hospitalized Adults with Covid-19",
+      "publisher": "New England Journal of Medicine",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7745180/",
+      "doi": "10.1056/nejmoa2031994",
+      "published_at": "2020-12-10"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "BenevolentAI",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "knowledge graph",
+      "definition": "A large database that links facts, such as drugs, proteins and diseases, so that software can search the links between them.",
+      "zh": {
+        "term": "知識圖譜",
+        "definition": "一個大型資料庫，把藥物、蛋白質和疾病等事實連結起來，讓軟體能搜尋它們之間的關聯。",
+        "official": null,
+        "official_url": null
+      }
+    }
+  ],
+  "related": [],
+  "first_published": "2020-02-03",
+  "seeded": "2026-11-28"
+}

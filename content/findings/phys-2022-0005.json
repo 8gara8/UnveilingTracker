@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "id": "phys-2022-0005",
+  "field": "physics",
+  "subfield": "astronomy",
+  "kind": "result",
+  "title": {
+    "en": "Webb telescope spectra confirm very early galaxies",
+    "zh": "韋伯望遠鏡的光譜證實極早期星系"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Spectra from the James Webb Space Telescope show that four galaxies picked out in its images lie at redshift 10.3 to 13.2. The authors say Webb images had flagged tens of candidates above redshift 10.",
+      "zh": "詹姆斯·韋伯太空望遠鏡的光譜顯示，先前從影像中挑出的四個星系，紅移（redshift）介於 10.3 到 13.2。作者說，韋伯影像先前已挑出數十個紅移大於 10 的候選星系。"
+    },
+    "matters": {
+      "en": "Distances estimated from images alone can occasionally be badly wrong, so spectra are needed. The authors say the findings show the first galaxies emerged rapidly.",
+      "zh": "單憑影像推算的距離偶爾會嚴重出錯，所以需要光譜。作者說，這些發現顯示第一批星系很快就出現了。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. A separate team's Nature paper reports its own Webb spectra of early galaxies. It says they reinforce the evidence for rapid early formation, and it refutes some candidates. The first paper passed peer review at Nature Astronomy.",
+      "zh": "已證實。另一團隊在《自然》發表的論文，報告了自己取得的韋伯光譜。論文指出光譜強化了星系早期快速形成的證據，也否定了部分候選星系。第一篇論文則通過《自然天文學》的同儕審查。"
+    },
+    "background": {
+      "en": "Light from far-off galaxies is stretched on its way to us. The more it is stretched, the farther the galaxy is and the earlier we see it. That stretch is called redshift.",
+      "zh": "遙遠星系的光在傳到我們眼前的途中會被拉長。拉得越長，星系越遠，我們看到的也就越早。這種拉長就叫紅移。"
+    },
+    "could_lead": {
+      "en": "The Nature paper says the large number of bright early galaxies may point to shortcomings in current models of how galaxies form.",
+      "zh": "《自然》論文指出，這麼多明亮的早期星系，可能意味著現有的星系形成模型有不足之處。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2022-12-08",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Posted on arXiv by the paper's authors.",
+        "zh": "由論文作者張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2023-04-04",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Published in Nature Astronomy.",
+        "zh": "發表於《自然天文學》。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2023-08-14",
+      "recorded": "2026-11-28",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "A separate team's Nature paper reports spectra of early galaxies.",
+        "zh": "另一團隊的《自然》論文報告了早期星系的光譜。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Spectroscopic confirmation of four metal-poor galaxies at z=10.3-13.2",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2212.04568",
+      "doi": null,
+      "published_at": "2022-12-08",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Spectroscopic confirmation of four metal-poor galaxies at z = 10.3–13.2",
+      "publisher": "Nature Astronomy",
+      "url": "https://www.nature.com/articles/s41550-023-01918-w",
+      "doi": "10.1038/s41550-023-01918-w",
+      "published_at": "2023-04-04",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Confirmation and refutation of very luminous galaxies in the early Universe",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/s41586-023-06521-7",
+      "doi": "10.1038/s41586-023-06521-7",
+      "published_at": "2023-08-14",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s4",
+      "kind": "preprint",
+      "title": "Confirmation and refutation of very luminous galaxies in the early universe",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2303.15431",
+      "doi": null,
+      "published_at": "2023-03-27",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/s41550-023-01918-w"
+    ],
+    "arxiv": [
+      "2212.04568"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Emma Curtis-Lake",
+      "ror": null
+    },
+    {
+      "name": "Stefano Carniani",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "redshift"
+  ],
+  "related": [],
+  "first_published": "2022-12-08",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

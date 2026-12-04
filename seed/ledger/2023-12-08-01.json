@@ -1,0 +1,96 @@
+{
+  "field": "biology",
+  "subfield": "genomics",
+  "kind": "result",
+  "title": {
+    "en": "FDA approves Casgevy, a gene editing treatment for sickle cell disease",
+    "zh": "FDA 核准基因編輯療法 Casgevy 用於鐮刀型貧血症"
+  },
+  "explainer": {
+    "found": {
+      "en": "The US Food and Drug Administration approved Casgevy, a cell-based gene therapy for sickle cell disease. It is for people aged 12 and older who keep having vaso-occlusive crises, flare-ups of the disease.",
+      "zh": "美國食品藥物管理局核准了 Casgevy，這是一種以細胞為基礎的基因治療（gene therapy），用於鐮刀型貧血症。適用對象是 12 歲以上、一再出現血管阻塞危象的人，危象指的是這種病的發作。"
+    },
+    "matters": {
+      "en": "The FDA calls Casgevy the first treatment it has approved that uses a new type of gene editing. It says this signals an innovative advancement in gene therapy.",
+      "zh": "FDA 稱 Casgevy 是它核准的第一個使用新型基因編輯的療法。FDA 表示，這標示著基因治療的一項創新進展。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The US Food and Drug Administration says it approved Casgevy and granted the approval to Vertex Pharmaceuticals. This entry rests on the FDA's announcement alone and covers the approval only.",
+      "zh": "已應用。美國食品藥物管理局表示，它核准了 Casgevy，並把核准授予 Vertex Pharmaceuticals。本條目只依據 FDA 的公告，且只涵蓋核准。"
+    },
+    "background": {
+      "en": "In the same announcement, the FDA also approved Lyfgenia, a second treatment for the disease. For Lyfgenia, it says the patient's blood stem cells have their genes changed so they make a haemoglobin that works like normal adult haemoglobin.",
+      "zh": "在同一份公告中，FDA 也核准了第二種治療這種病的療法 Lyfgenia。FDA 表示，使用 Lyfgenia 時，病人的血液幹細胞會被改變基因，製造出功能類似正常成人血紅素的血紅素。"
+    },
+    "could_lead": {
+      "en": "Other treatments that use this type of gene editing could follow.",
+      "zh": "使用這類基因編輯的其他療法，之後可能還會出現。"
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "applied",
+      "date": "2023-12-08",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The FDA approved Casgevy for sickle cell disease in patients 12 and older with recurrent vaso-occlusive crises.",
+        "zh": "FDA 核准 Casgevy 用於 12 歲以上、反覆出現血管阻塞危象的鐮刀型貧血症患者。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "checker",
+      "title": "FDA Approves First Gene Therapies to Treat Patients with Sickle Cell Disease",
+      "publisher": "US Food and Drug Administration",
+      "url": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-gene-therapies-treat-patients-sickle-cell-disease",
+      "doi": null,
+      "published_at": "2023-12-08"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Vertex Pharmaceuticals",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "gene therapy",
+      "definition": "A treatment that works by adding or changing genes in a person's cells.",
+      "zh": {
+        "term": "基因治療",
+        "definition": "一種在人體細胞中加入或改變基因來發揮作用的治療方法。",
+        "official": null,
+        "official_url": null
+      }
+    }
+  ],
+  "related": [],
+  "first_published": "2023-12-08",
+  "seeded": "2026-11-28"
+}

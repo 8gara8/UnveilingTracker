@@ -1,0 +1,245 @@
+{
+  "name": "biology-baseline-alone-neural-network",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261237,
+    "fields": [
+      "biology"
+    ],
+    "include": [
+      "neural network"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:11|13|24|27|28|29|30|34|35|36,title_and_abstract.search:(%22neural%20network%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261237&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W1422690792",
+      "doi": "10.1126/science.349.6244.150-o",
+      "title": "Memory storage in neural networks",
+      "publication_date": "2015-07-09",
+      "abstract": "Place Cells Neuronal networks can store and retrieve discrete memories, but often fail to retrieve stored sequences. This is because error decreases over time for a static attractor, but builds up drastically over time if patterns are not trained to retrieve themselves but to retrieve the next item in a sequence. Pfeiffer and Foster studied brain activity in awake but immobile rats. Recording simultaneously from a large number of place cells in the hippocampal formation, they found that internally generated sequences alternated between periods of hovering in place while being strengthened, and periods of abrupt transition to a new place. Science , this issue p. 180 [1]: /lookup/doi/10.1126/science.aaa9633",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W1899468091",
+      "doi": "10.1073/pnas.1510194112",
+      "title": "NT3-chitosan elicits robust endogenous neurogenesis to enable functional recovery after spinal cord injury",
+      "publication_date": "2015-10-12",
+      "abstract": "Neural stem cells (NSCs) in the adult mammalian central nervous system (CNS) hold the key to neural regeneration through proper activation, differentiation, and maturation, to establish nascent neural networks, which can be integrated into damaged neural circuits to repair function. However, the CNS injury microenvironment is often inhibitory and inflammatory, limiting the ability of activated NSCs to differentiate into neurons and form nascent circuits. Here we report that neurotrophin-3 (NT3)-coupled chitosan biomaterial, when inserted into a 5-mm gap of completely transected and excised rat thoracic spinal cord, elicited robust activation of endogenous NSCs in the injured spinal cord. Through slow release of NT3, the biomaterial attracted NSCs to migrate into the lesion area, differentiate into neurons, and form functional neural networks, which interconnected severed ascending and descending axons, resulting in sensory and motor behavioral recovery. Our study suggests that enhancing endogenous neurogenesis could be a novel strategy for treatment of spinal cord injury.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2000470900",
+      "doi": "10.1103/physrevlett.114.088101",
+      "title": "Transition to Chaos in Random Networks with Cell-Type-Specific Connectivity",
+      "publication_date": "2015-02-23",
+      "abstract": "In neural circuits, statistical connectivity rules strongly depend on cell-type identity. We study dynamics of neural networks with cell-type-specific connectivity by extending the dynamic mean-field method and find that these networks exhibit a phase transition between silent and chaotic activity. By analyzing the locus of this transition, we derive a new result in random matrix theory: the spectral radius of a random connectivity matrix with block-structured variances. We apply our results to show how a small group of hyperexcitable neurons within the network can significantly increase the network's computational capacity by bringing it into the chaotic regime.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2165243321",
+      "doi": "10.1002/2014gl062575",
+      "title": "Long‐term changes in soil pH across major forest ecosystems in China",
+      "publication_date": "2015-02-10",
+      "abstract": "Atmospheric acidic deposition has been a major environmental problem since the industrial revolution. However, our understanding of the effect of acidic deposition on soil pH is inconclusive. Here we examined temporal variations in topsoil pH and their relationships with atmospheric sulfur and nitrogen deposition across China's forests from the 1980s to the 2000s. To accomplish this goal, we conducted artificial neural network simulations using historical soil inventory data from the 1980s and a data set synthesized from literature published after 2000. Our results indicated that significant decreases in soil pH occurred in broadleaved forests, while minor changes were observed in coniferous and mixed coniferous and broadleaved forests. The magnitude of soil pH change was negatively correlated with atmospheric sulfur and nitrogen deposition. This relationship highlights the need for stringent measures that reduce sulfur and nitrogen emissions so as to maintain ecosystem structure and function.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2260202920",
+      "doi": "10.1073/pnas.1506903113",
+      "title": "Central auditory neurons have composite receptive fields",
+      "publication_date": "2016-01-19",
+      "abstract": "High-level neurons processing complex, behaviorally relevant signals are sensitive to conjunctions of features. Characterizing the receptive fields of such neurons is difficult with standard statistical tools, however, and the principles governing their organization remain poorly understood. Here, we demonstrate multiple distinct receptive-field features in individual high-level auditory neurons in a songbird, European starling, in response to natural vocal signals (songs). We then show that receptive fields with similar characteristics can be reproduced by an unsupervised neural network trained to represent starling songs with a single learning rule that enforces sparseness and divisive normalization. We conclude that central auditory neurons have composite receptive fields that can arise through a combination of sparseness and normalization in neural circuits. Our results, along with descriptions of random, discontinuous receptive fields in the central olfactory neurons in mammals and insects, suggest general principles of neural computation across sensory systems and animal classes.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2512266290",
+      "doi": "10.1073/pnas.1605044113",
+      "title": "Motor, cognitive, and affective areas of the cerebral cortex influence the adrenal medulla",
+      "publication_date": "2016-08-15",
+      "abstract": "Modern medicine has generally viewed the concept of \"psychosomatic\" disease with suspicion. This view arose partly because no neural networks were known for the mind, conceptually associated with the cerebral cortex, to influence autonomic and endocrine systems that control internal organs. Here, we used transneuronal transport of rabies virus to identify the areas of the primate cerebral cortex that communicate through multisynaptic connections with a major sympathetic effector, the adrenal medulla. We demonstrate that two broad networks in the cerebral cortex have access to the adrenal medulla. The larger network includes all of the cortical motor areas in the frontal lobe and portions of somatosensory cortex. A major component of this network originates from the supplementary motor area and the cingulate motor areas on the medial wall of the hemisphere. These cortical areas are involved in all aspects of skeletomotor control from response selection to motor preparation and movement execution. The second, smaller network originates in regions of medial prefrontal cortex, including a major contribution from pregenual and subgenual regions of anterior cingulate cortex. These cortical areas are involved in higher-order aspects of cognition and affect. These results indicate that specific multisynaptic circuits exist to link movement, cognition, and affect to the function of the adrenal medulla. This circuitry may mediate the effects of internal states like chronic stress and depression on organ function and, thus, provide a concrete neural substrate for some psychosomatic illness.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2537627674",
+      "doi": "10.1073/pnas.1608819113",
+      "title": "Dynamic brain network reconfiguration as a potential schizophrenia genetic risk mechanism modulated by NMDA receptor function",
+      "publication_date": "2016-10-17",
+      "abstract": "Schizophrenia is increasingly recognized as a disorder of distributed neural dynamics, but the molecular and genetic contributions are poorly understood. Recent work highlights a role for altered N-methyl-d-aspartate (NMDA) receptor signaling and related impairments in the excitation-inhibitory balance and synchrony of large-scale neural networks. Here, we combined a pharmacological intervention with novel techniques from dynamic network neuroscience applied to functional magnetic resonance imaging (fMRI) to identify alterations in the dynamic reconfiguration of brain networks related to schizophrenia genetic risk and NMDA receptor hypofunction. We quantified \"network flexibility,\" a measure of the dynamic reconfiguration of the community structure of time-variant brain networks during working memory performance. Comparing 28 patients with schizophrenia, 37 unaffected first-degree relatives, and 139 healthy controls, we detected significant differences in network flexibility [F(2,196) = 6.541, P = 0.002] in a pattern consistent with the assumed genetic risk load of the groups (highest for patients, intermediate for relatives, and lowest for controls). In an observer-blinded, placebo-controlled, randomized, cross-over pharmacological challenge study in 37 healthy controls, we further detected a significant increase in network flexibility as a result of NMDA receptor antagonism with 120 mg dextromethorphan [F(1,34) = 5.291, P = 0.028]. Our results identify a potential dynamic network intermediate phenotype related to the genetic liability for schizophrenia that manifests as altered reconfiguration of brain networks during working memory. The phenotype appears to be influenced by NMDA receptor antagonism, consistent with a critical role for glutamate in the temporal coordination of neural networks and the pathophysiology of schizophrenia.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2612058584",
+      "doi": "10.1073/pnas.1700111114",
+      "title": "Probing the lithium-response pathway in hiPSCs implicates the phosphoregulatory set-point for a cytoskeletal modulator in bipolar pathogenesis",
+      "publication_date": "2017-05-12",
+      "abstract": "The molecular pathogenesis of bipolar disorder (BPD) is poorly understood. Using human-induced pluripotent stem cells (hiPSCs) to unravel such mechanisms in polygenic diseases is generally challenging. However, hiPSCs from BPD patients responsive to lithium offered unique opportunities to discern lithium's target and hence gain molecular insight into BPD. By profiling the proteomics of BDP-hiPSC-derived neurons, we found that lithium alters the phosphorylation state of collapsin response mediator protein-2 (CRMP2). Active nonphosphorylated CRMP2, which binds cytoskeleton, is present throughout the neuron; inactive phosphorylated CRMP2, which dissociates from cytoskeleton, exits dendritic spines. CRMP2 elimination yields aberrant dendritogenesis with diminished spine density and lost lithium responsiveness (LiR). The \"set-point\" for the ratio of pCRMP2:CRMP2 is elevated uniquely in hiPSC-derived neurons from LiR BPD patients, but not with other psychiatric (including lithium-nonresponsive BPD) and neurological disorders. Lithium (and other pathway modulators) lowers pCRMP2, increasing spine area and density. Human BPD brains show similarly elevated ratios and diminished spine densities; lithium therapy normalizes the ratios and spines. Consistent with such \"spine-opathies,\" human LiR BPD neurons with abnormal ratios evince abnormally steep slopes for calcium flux; lithium normalizes both. Behaviorally, transgenic mice that reproduce lithium's postulated site-of-action in dephosphorylating CRMP2 emulate LiR in BPD. These data suggest that the \"lithium response pathway\" in BPD governs CRMP2's phosphorylation, which regulates cytoskeletal organization, particularly in spines, modulating neural networks. Aberrations in the posttranslational regulation of this developmentally critical molecule may underlie LiR BPD pathogenesis. Instructively, examining the proteomic profile in hiPSCs of a functional agent-even one whose mechanism-of-action is unknown-might reveal otherwise inscrutable intracellular pathogenic pathways.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2614621439",
+      "doi": "10.1073/pnas.1621493114",
+      "title": "Cholinergic shaping of neural correlations",
+      "publication_date": "2017-05-15",
+      "abstract": "A primary function of the brain is to form representations of the sensory world. Its capacity to do so depends on the relationship between signal correlations, associated with neuronal receptive fields, and noise correlations, associated with neuronal response variability. It was recently shown that the behavioral relevance of sensory stimuli can modify the relationship between signal and noise correlations, presumably increasing the encoding capacity of the brain. In this work, we use data from the visual cortex of the awake mouse watching naturalistic stimuli and show that a similar modification is observed under heightened cholinergic modulation. Increasing cholinergic levels in the cortex through optogenetic stimulation of basal forebrain cholinergic neurons decreases the dependency that is commonly observed between signal and noise correlations. Simulations of correlated neural networks with realistic firing statistics indicate that this change in the correlation structure increases the encoding capacity of the network.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2790749154",
+      "doi": "10.1073/pnas.1716933115",
+      "title": "Resonance with subthreshold oscillatory drive organizes activity and optimizes learning in neural networks",
+      "publication_date": "2018-03-15",
+      "abstract": "Network oscillations across and within brain areas are critical for learning and performance of memory tasks. While a large amount of work has focused on the generation of neural oscillations, their effect on neuronal populations' spiking activity and information encoding is less known. Here, we use computational modeling to demonstrate that a shift in resonance responses can interact with oscillating input to ensure that networks of neurons properly encode new information represented in external inputs to the weights of recurrent synaptic connections. Using a neuronal network model, we find that due to an input current-dependent shift in their resonance response, individual neurons in a network will arrange their phases of firing to represent varying strengths of their respective inputs. As networks encode information, neurons fire more synchronously, and this effect limits the extent to which further \"learning\" (in the form of changes in synaptic strength) can occur. We also demonstrate that sequential patterns of neuronal firing can be accurately stored in the network; these sequences are later reproduced without external input (in the context of subthreshold oscillations) in both the forward and reverse directions (as has been observed following learning in vivo). To test whether a similar mechanism could act in vivo, we show that periodic stimulation of hippocampal neurons coordinates network activity and functional connectivity in a frequency-dependent manner. We conclude that resonance with subthreshold oscillations provides a plausible network-level mechanism to accurately encode and retrieve information without overstrengthening connections between neurons.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2791433556",
+      "doi": "10.1073/pnas.1712538115",
+      "title": "Septal cholinergic neurons gate hippocampal output to entorhinal cortex via oriens lacunosum moleculare interneurons",
+      "publication_date": "2018-02-07",
+      "abstract": "Neuromodulation of neural networks, whereby a selected circuit is regulated by a particular modulator, plays a critical role in learning and memory. Among neuromodulators, acetylcholine (ACh) plays a critical role in hippocampus-dependent memory and has been shown to modulate neuronal circuits in the hippocampus. However, it has remained unknown how ACh modulates hippocampal output. Here, using in vitro and in vivo approaches, we show that ACh, by activating oriens lacunosum moleculare (OLM) interneurons and therefore augmenting the negative-feedback regulation to the CA1 pyramidal neurons, suppresses the circuit from the hippocampal area CA1 to the deep-layer entorhinal cortex (EC). We also demonstrate, using mouse behavior studies, that the ablation of OLM interneurons specifically impairs hippocampus-dependent but not hippocampus-independent learning. These data suggest that ACh plays an important role in regulating hippocampal output to the EC by activating OLM interneurons, which is critical for the formation of hippocampus-dependent memory.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2807913270",
+      "doi": "10.1073/pnas.1721414115",
+      "title": "Neural network retuning and neural predictors of learning success associated with cello training",
+      "publication_date": "2018-06-11",
+      "abstract": "The auditory and motor neural systems are closely intertwined, enabling people to carry out tasks such as playing a musical instrument whose mapping between action and sound is extremely sophisticated. While the dorsal auditory stream has been shown to mediate these audio-motor transformations, little is known about how such mapping emerges with training. Here, we use longitudinal training on a cello as a model for brain plasticity during the acquisition of specific complex skills, including continuous and many-to-one audio-motor mapping, and we investigate individual differences in learning. We trained participants with no musical background to play on a specially designed MRI-compatible cello and scanned them before and after 1 and 4 wk of training. Activation of the auditory-to-motor dorsal cortical stream emerged rapidly during the training and was similarly activated during passive listening and cello performance of trained melodies. This network activation was independent of performance accuracy and therefore appears to be a prerequisite of music playing. In contrast, greater recruitment of regions involved in auditory encoding and motor control over the training was related to better musical proficiency. Additionally, pre-supplementary motor area activity and its connectivity with the auditory cortex during passive listening before training was predictive of final training success, revealing the integrative function of this network in auditory-motor information processing. Together, these results clarify the critical role of the dorsal stream and its interaction with auditory areas in complex audio-motor learning.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2898929289",
+      "doi": "10.1126/science.aav9436",
+      "title": "Neural population control via deep image synthesis",
+      "publication_date": "2019-05-02",
+      "abstract": "Particular deep artificial neural networks (ANNs) are today's most accurate models of the primate brain's ventral visual stream. Using an ANN-driven image synthesis method, we found that luminous power patterns (i.e., images) can be applied to primate retinae to predictably push the spiking activity of targeted V4 neural sites beyond naturally occurring levels. This method, although not yet perfect, achieves unprecedented independent control of the activity state of entire populations of V4 neural sites, even those with overlapping receptive fields. These results show how the knowledge embedded in today's ANN models might be used to noninvasively set desired internal brain states at neuron-level resolution, and suggest that more accurate ANN models would produce even more accurate control.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2900796884",
+      "doi": "10.1073/pnas.1810125115",
+      "title": "Arc/Arg3.1 mediates a critical period for spatial learning and hippocampal networks",
+      "publication_date": "2018-11-15",
+      "abstract": "During early postnatal development, sensory regions of the brain undergo periods of heightened plasticity which sculpt neural networks and lay the foundation for adult sensory perception. Such critical periods were also postulated for learning and memory but remain elusive and poorly understood. Here, we present evidence that the activity-regulated and memory-linked gene Arc/Arg3.1 is transiently up-regulated in the hippocampus during the first postnatal month. Conditional removal of Arc/Arg3.1 during this period permanently alters hippocampal oscillations and diminishes spatial learning capacity throughout adulthood. In contrast, post developmental removal of Arc/Arg3.1 leaves learning and network activity patterns intact. Long-term memory storage continues to rely on Arc/Arg3.1 expression throughout life. These results demonstrate that Arc/Arg3.1 mediates a critical period for spatial learning, during which Arc/Arg3.1 fosters maturation of hippocampal network activity necessary for future learning and memory storage.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2913453745",
+      "doi": "10.1073/pnas.1902653116",
+      "title": "Robust computation with rhythmic spike patterns",
+      "publication_date": "2019-08-20",
+      "abstract": "Information coding by precise timing of spikes can be faster and more energy efficient than traditional rate coding. However, spike-timing codes are often brittle, which has limited their use in theoretical neuroscience and computing applications. Here, we propose a type of attractor neural network in complex state space and show how it can be leveraged to construct spiking neural networks with robust computational properties through a phase-to-timing mapping. Building on Hebbian neural associative memories, like Hopfield networks, we first propose threshold phasor associative memory (TPAM) networks. Complex phasor patterns whose components can assume continuous-valued phase angles and binary magnitudes can be stored and retrieved as stable fixed points in the network dynamics. TPAM achieves high memory capacity when storing sparse phasor patterns, and we derive the energy function that governs its fixed-point attractor dynamics. Second, we construct 2 spiking neural networks to approximate the complex algebraic computations in TPAM, a reductionist model with resonate-and-fire neurons and a biologically plausible network of integrate-and-fire neurons with synaptic delays and recurrently connected inhibitory interneurons. The fixed points of TPAM correspond to stable periodic states of precisely timed spiking activity that are robust to perturbation. The link established between rhythmic firing patterns and complex attractor dynamics has implications for the interpretation of spike patterns seen in neuroscience and can serve as a framework for computation in emerging neuromorphic devices.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2920978910",
+      "doi": "10.1073/pnas.1901695116",
+      "title": "In silico learning of tumor evolution through mutational time series",
+      "publication_date": "2019-04-23",
+      "abstract": "Cancer arises through the accumulation of somatic mutations over time. Understanding the sequence of mutation occurrence during cancer progression can assist early and accurate diagnosis and improve clinical decision-making. Here we employ long short-term memory (LSTM) networks, a class of recurrent neural network, to learn the evolution of a tumor through an ordered sequence of mutations. We demonstrate the capacity of LSTMs to learn complex dynamics of the mutational time series governing tumor progression, allowing accurate prediction of the mutational burden and the occurrence of mutations in the sequence. Using the probabilities learned by the LSTM, we simulate mutational data and show that the simulation results are statistically indistinguishable from the empirical data. We identify passenger mutations that are significantly associated with established cancer drivers in the sequence and demonstrate that the genes carrying these mutations are substantially enriched in interactions with the corresponding driver genes. Breaking the network into modules consisting of driver genes and their interactors, we show that these interactions are associated with poor patient prognosis, thus likely conferring growth advantage for tumor progression. Thus, application of LSTM provides for prediction of numerous additional conditional drivers and reveals hitherto unknown aspects of cancer evolution.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2922304567",
+      "doi": "10.1073/pnas.1816833116",
+      "title": "Cholecystokinin release triggered by NMDA receptors produces LTP and sound–sound associative memory",
+      "publication_date": "2019-03-08",
+      "abstract": "Memory is stored in neural networks via changes in synaptic strength mediated in part by NMDA receptor (NMDAR)-dependent long-term potentiation (LTP). Here we show that a cholecystokinin (CCK)-B receptor (CCKBR) antagonist blocks high-frequency stimulation-induced neocortical LTP, whereas local infusion of CCK induces LTP. CCK-/- mice lacked neocortical LTP and showed deficits in a cue-cue associative learning paradigm; and administration of CCK rescued associative learning deficits. High-frequency stimulation-induced neocortical LTP was completely blocked by either the NMDAR antagonist or the CCKBR antagonist, while application of either NMDA or CCK induced LTP after low-frequency stimulation. In the presence of CCK, LTP was still induced even after blockade of NMDARs. Local application of NMDA induced the release of CCK in the neocortex. These findings suggest that NMDARs control the release of CCK, which enables neocortical LTP and the formation of cue-cue associative memory.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2928674060",
+      "doi": "10.1126/science.364.6435.38-r",
+      "title": "Chimera states in neural networks",
+      "publication_date": "2019-04-04",
+      "abstract": "Cognitive Neuroscience Chimera states occur when complex systems produce coexisting patterns of synchrony and desynchrony. The neurons that make up the human brain form just such an intricate system. Bansal et al. assembled digitized and personalized brain network models based on diffusion spectrum imaging of 30 healthy individuals, which could then be probed by in silico stimulation. More central and more connected regions produced greater synchrony when stimulated in the model, but chimera states were the most prevalent state overall. This pattern is likely due to the need for both segregated and integrated processing in many brain activities. These models captured fundamental patterns related to brain architecture but reveal individual variability, especially with regard to higher cognitive functions. Sci. Adv. 10.1126/sciadv.aau8535 (2019).",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2982158940",
+      "doi": "10.1073/pnas.1905926116",
+      "title": "Simple framework for constructing functional spiking recurrent neural networks",
+      "publication_date": "2019-10-21",
+      "abstract": "Cortical microcircuits exhibit complex recurrent architectures that possess dynamically rich properties. The neurons that make up these microcircuits communicate mainly via discrete spikes, and it is not clear how spikes give rise to dynamics that can be used to perform computationally challenging tasks. In contrast, continuous models of rate-coding neurons can be trained to perform complex tasks. Here, we present a simple framework to construct biologically realistic spiking recurrent neural networks (RNNs) capable of learning a wide range of tasks. Our framework involves training a continuous-variable rate RNN with important biophysical constraints and transferring the learned dynamics and constraints to a spiking RNN in a one-to-one manner. The proposed framework introduces only 1 additional parameter to establish the equivalence between rate and spiking RNN models. We also study other model parameters related to the rate and spiking networks to optimize the one-to-one mapping. By establishing a close relationship between rate and spiking models, we demonstrate that spiking RNNs could be constructed to achieve similar performance as their counterpart continuous rate networks.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2997723830",
+      "doi": "10.1073/pnas.1916219117",
+      "title": "Accurate and rapid background estimation in single-molecule localization microscopy using the deep neural network BGnet",
+      "publication_date": "2019-12-23",
+      "abstract": "Background fluorescence, especially when it exhibits undesired spatial features, is a primary factor for reduced image quality in optical microscopy. Structured background is particularly detrimental when analyzing single-molecule images for 3-dimensional localization microscopy or single-molecule tracking. Here, we introduce BGnet, a deep neural network with a U-net-type architecture, as a general method to rapidly estimate the background underlying the image of a point source with excellent accuracy, even when point-spread function (PSF) engineering is in use to create complex PSF shapes. We trained BGnet to extract the background from images of various PSFs and show that the identification is accurate for a wide range of different interfering background structures constructed from many spatial frequencies. Furthermore, we demonstrate that the obtained background-corrected PSF images, for both simulated and experimental data, lead to a substantial improvement in localization precision. Finally, we verify that structured background estimation with BGnet results in higher quality of superresolution reconstructions of biological structures.",
+      "names": [
+        "neural network"
+      ]
+    }
+  ]
+}

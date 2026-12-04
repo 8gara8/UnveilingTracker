@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "id": "earth-2017-0004",
+  "field": "earth",
+  "subfield": "ecology",
+  "kind": "result",
+  "title": {
+    "en": "Flying-insect weight fell by over 75 percent in German protected areas",
+    "zh": "德國保護區內飛行昆蟲的總重量下降超過 75%"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Traps run over 27 years in 63 German protected areas caught less flying-insect weight as time passed. The authors estimate the weight caught in a season fell by 76%, and by 82% in mid-summer.",
+      "zh": "德國 63 處保護區在 27 年間設置的陷阱，捕到的飛行昆蟲總重量逐漸減少。作者估計，一個季節捕到的總重量下降 76%，仲夏下降 82%。"
+    },
+    "matters": {
+      "en": "The authors call the fall alarming, since all traps stood in protected areas meant to preserve biodiversity.",
+      "zh": "作者稱這樣的下降令人憂心，因為所有陷阱都設在以保護生物多樣性為目的的保護區內。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Nature published a second team's study of German grasslands and forests, which also reports arthropod decline, insects included. Text on that page says four of five of that study's declines no longer passed the usual statistical test after one adjustment. Both study Germany only.",
+      "zh": "已證實。Nature 發表了第二個團隊對德國草地與森林的研究，同樣報告節肢動物（包括昆蟲在內）減少。該頁文字指出，經過一項調整後，該研究的五項下降中有四項不再通過一般的統計檢定。兩項研究都只涵蓋德國。"
+    },
+    "background": {
+      "en": "Biomass is the total weight of living things. Here it means the weight of all the insects the traps caught.",
+      "zh": "生物量是生物的總重量。這裡指的是陷阱捕到的所有昆蟲的重量。"
+    },
+    "could_lead": {
+      "en": "The Nature study suggests the main causes act over large areas and, for grasslands, are linked to farming. That may guide where researchers look next.",
+      "zh": "Nature 的研究顯示，主要原因作用在大範圍上，就草地而言與農業有關。這可能有助於指引研究者下一步往哪裡找。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2017-10-18",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Published in PLOS ONE.",
+        "zh": "發表於 PLOS ONE。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2019-10-30",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A second team published a study of arthropod decline in Nature.",
+        "zh": "第二個團隊在 Nature 發表了節肢動物減少的研究。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "More than 75 percent decline over 27 years in total flying insect biomass in protected areas",
+      "publisher": "PLOS ONE",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0185809",
+      "doi": "10.1371/journal.pone.0185809",
+      "published_at": "2017-10-18",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Arthropod decline in grasslands and forests is associated with landscape-level drivers",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/s41586-019-1684-3",
+      "doi": "10.1038/s41586-019-1684-3",
+      "published_at": "2019-10-30",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1371/journal.pone.0185809"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Entomological Society Krefeld",
+      "ror": null
+    },
+    {
+      "name": "Hallmann, Sorg, Jongejans and colleagues",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2017-10-18",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

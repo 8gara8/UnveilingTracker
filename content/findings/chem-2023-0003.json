@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "chem-2023-0003",
+  "field": "chemistry",
+  "subfield": "materials",
+  "kind": "check",
+  "title": {
+    "en": "Checks find pure LK-99 crystals are not superconductors",
+    "zh": "檢驗發現純 LK-99 晶體不是超導體"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "LK-99, a copper-doped lead compound, was claimed to be a room-temperature superconductor. A Beijing team saw no zero resistance in its samples. A Stuttgart team grew pure crystals and rules out that they are superconductors.",
+      "zh": "LK-99 是一種摻銅的鉛化合物，曾被宣稱是室溫超導體（superconductor）。北京團隊在樣品中沒看到零電阻。斯圖加特團隊培育出純晶體，並排除它們是超導體的可能。"
+    },
+    "matters": {
+      "en": "A superconductor carries current with no resistance. The Stuttgart paper says the claim has sparked considerable interest, so independent tests answer a widely watched question.",
+      "zh": "超導體能讓電流毫無電阻地通過。斯圖加特的論文說，這項宣稱引起相當大的關注，所以獨立檢驗能回答一個備受矚目的問題。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. The journal APL Materials, from AIP Publishing, carries the Stuttgart paper. Its authors share no name or institution with the Beijing team. It tested pure crystals, not the Beijing samples.",
+      "zh": "已證實。期刊 APL Materials（AIP Publishing 出版）刊出斯圖加特論文，其作者與機構都和北京團隊不同。它檢驗的是純晶體，不是北京團隊的樣品。"
+    },
+    "background": {
+      "en": "LK-99 is a lead compound with some copper added. An Illinois preprint says its samples hold a significant fraction of copper sulfide. That compound changes sharply at 104 degrees C, which should match the LK-99 readings.",
+      "zh": "LK-99 是加了一些銅的鉛化合物。伊利諾的預印本說，樣品含有相當比例的硫化亞銅。這種化合物在攝氏 104 度會急劇變化，預期與 LK-99 的讀數吻合。"
+    },
+    "could_lead": {
+      "en": "A clear test could need LK-99 made without any copper sulfide, the Illinois preprint says. The Stuttgart team grew its crystals to limit impurities.",
+      "zh": "伊利諾的預印本說，要做清楚的檢驗，可能需要不含任何硫化亞銅的 LK-99。斯圖加特團隊培育晶體時，儘量減少雜質。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2023-08-08",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The abstract reports no zero resistivity but does not say LK-99 is not a superconductor.",
+        "zh": "摘要指出沒有零電阻率，但沒有說 LK-99 不是超導體。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2023-10-01",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Different authors and institutions from the Beijing preprint.",
+        "zh": "作者與機構都不同於北京的預印本。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "First order transition in Pb10-xCux(PO4)6O (0.9<x<1.1) containing Cu2S",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2308.04353",
+      "doi": null,
+      "published_at": "2023-08-08",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Single crystal synthesis, structure, and magnetism of Pb10-xCux(PO4)6O",
+      "publisher": "AIP Publishing",
+      "url": "https://doi.org/10.1063/5.0172755",
+      "doi": "10.1063/5.0172755",
+      "published_at": "2023-10-01",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "preprint",
+      "title": "Superionic phase transition of copper(I) sulfide and its implication for purported superconductivity of LK-99",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2308.05222",
+      "doi": null,
+      "published_at": "2023-08-09",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1063/5.0172755"
+    ],
+    "arxiv": [
+      "2308.04353"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Institute of Physics, Chinese Academy of Sciences (Zhu, Wu, Li and Luo)",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "superconductor"
+  ],
+  "related": [],
+  "first_published": "2023-08-08",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

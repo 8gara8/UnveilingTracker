@@ -1,0 +1,128 @@
+{
+  "field": "chemistry",
+  "subfield": "materials",
+  "kind": "result",
+  "title": {
+    "en": "Borophene: two teams grow atomically thin boron sheets on silver",
+    "zh": "硼烯：兩個團隊在銀上生長出原子級厚度的硼薄片"
+  },
+  "explainer": {
+    "found": {
+      "en": "A team with researchers at Argonne National Laboratory and Northwestern University grew atomically thin boron sheets on silver, which it calls borophene. A second team grew boron sheets on silver too.",
+      "zh": "一個團隊的成員包括阿貢國家實驗室和西北大學的研究人員，在銀上生長出原子級厚度的硼薄片，稱為硼烯。第二個團隊也在銀上長出硼薄片。"
+    },
+    "matters": {
+      "en": "The first team reports that, unlike bulk boron, which is not a metal, its sheets show metallic properties. Atomically thin sheets of one element, such as graphene, are rare.",
+      "zh": "第一個團隊指出，塊狀的硼不是金屬，但他們的薄片表現出金屬的性質。由單一元素構成的原子級薄片很罕見，例如石墨烯。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. A second team, with different lead authors, published its own boron sheets in Nature Chemistry. It calls its work parallel, so it is not a repeat, and the sources do not show its sheets match the first team's.",
+      "zh": "已證實。第二個團隊的主要作者與第一個團隊不同，在 Nature Chemistry 發表了自己的硼薄片。他們稱這是平行研究，因此並非重複實驗，且來源並未顯示它的薄片與第一個團隊的相同。"
+    },
+    "background": {
+      "en": "A two-dimensional material is a sheet only as thick as its atoms. Theory had predicted such sheets for boron.",
+      "zh": "二維材料是厚度只有原子大小的薄片。理論曾預測硼能形成這樣的薄片。"
+    },
+    "could_lead": {
+      "en": "In a Northwestern release, Argonne's Nathan Guisinger, who led the experiment, says borophene could suit uses from electronics to solar cells. That is a hope, not a result.",
+      "zh": "阿貢國家實驗室的 Nathan Guisinger 主導了這項實驗，他在西北大學的新聞稿中表示，硼烯可能適用於從電子元件到太陽能電池的用途。這是一種期望，不是研究結果。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2015-12-17",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Published in Science.",
+        "zh": "發表於 Science。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2016-03-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A second team published its own boron sheets in Nature Chemistry.",
+        "zh": "第二個團隊在 Nature Chemistry 發表了自己的硼薄片。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Synthesis of borophenes: Anisotropic, two-dimensional boron polymorphs",
+      "publisher": "Science",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4922135/",
+      "doi": "10.1126/science.aad1080",
+      "published_at": "2015-12-17"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Experimental realization of two-dimensional boron sheets",
+      "publisher": "Nature Chemistry",
+      "url": "https://link.springer.com/article/10.1038/nchem.2491",
+      "doi": "10.1038/nchem.2491",
+      "published_at": "2016-03-28"
+    },
+    {
+      "id": "s3",
+      "kind": "statement",
+      "title": "Scientists Create Atomically Thin Metallic Boron",
+      "publisher": "Northwestern University",
+      "url": "https://www.mccormick.northwestern.edu/news/articles/2015/12/scientists-create-atomically-thin-metallic-boron.html",
+      "doi": null,
+      "published_at": "2015-12-17"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.aad1080"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Argonne National Laboratory",
+      "ror": null
+    },
+    {
+      "name": "Northwestern University",
+      "ror": null
+    },
+    {
+      "name": "Stony Brook University",
+      "ror": null
+    },
+    {
+      "name": "Hui Li, Lan Chen, Kehui Wu and colleagues",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2015-12-17",
+  "seeded": "2026-11-28"
+}

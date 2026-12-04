@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message-version": "1.0.0",
+  "message": {
+    "DOI": "10.1126/ut-sample-ab-0001",
+    "type": "journal-article",
+    "title": [
+      "A sample report on invented glacier data"
+    ],
+    "container-title": [
+      "Science"
+    ],
+    "abstract": "<jats:title>Abstract</jats:title><jats:p>SAMPLE abstract. Invented glaciers in an invented range lost <jats:italic>3 percent</jats:italic> of their ice in one season.</jats:p><jats:p>The invented team measured it with a made-up instrument.</jats:p>",
+    "issued": {
+      "date-parts": [
+        [
+          2026,
+          10,
+          21
+        ]
+      ]
+    }
+  }
+}

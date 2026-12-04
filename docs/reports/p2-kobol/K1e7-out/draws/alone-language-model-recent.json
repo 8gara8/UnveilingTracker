@@ -1,0 +1,142 @@
+{
+  "name": "alone-language-model-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261254,
+    "include": [
+      "language model"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22language%20model%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261254&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4407873517",
+      "doi": "10.1073/pnas.2604369123",
+      "title": "Conceptual priorities shape individual gaze patterns during naturalistic visual attention",
+      "publication_date": "2026-06-12",
+      "abstract": "Our visual landscape consists of not only people, places, and objects (e.g., \"soldier,\" \"stadium,\" \"flag\") but also the conceptual relationships that unite them (e.g., \"patriotism\"). Because conceptual knowledge varies across individuals, this level of structure may support individualized patterns of attentional selection during naturalistic scene viewing. Here, we ask whether individuals' gaze patterns reflect, in part, latent attentional priorities organized in conceptual space. Participants (N = 61) freely explored a diverse set of immersive real-world scenes (N = 100) in head-mounted VR while their gaze position was continuously recorded. We modeled gaze behavior using spatial, visual, and conceptual feature spaces, leveraging embeddings from large vision and language models, to uncover the latent priorities guiding individuals' unique patterns of selective attention across environments. Individuals exhibited stable and idiosyncratic gaze patterns across scenes and test-retest sessions, consistent with trait-like individual differences in attention. Spatial, visual, and conceptual feature spaces each explained unique variance in individual gaze patterns, with conceptual features contributing variance beyond that explained by spatial and visual features alone. Notably, language-model-based predictions were particularly effective at capturing these individualized patterns. Together, these findings indicate that naturalistic visual attention is structured at multiple levels-including a conceptual level-revealing stable individual differences in how people sample and prioritize information across complex visual environments.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W4414056940",
+      "doi": "10.1073/pnas.2532702123",
+      "title": "Contrastive learning unites sequence and structure in a global representation of protein space",
+      "publication_date": "2026-08-03",
+      "abstract": "Establishing a coherent mapping of the relationships among all known proteins is crucial for elucidating processes of protein emergence and evolution. Yet the capacity to fully capture relationships of protein similarity is complicated by the nonstraightforward interplay between sequence and structure; indeed, proteins with unrelated sequences can adopt similar structures, and, conversely, proteins with similar or identical sequences can manifest radically different structures. Here, we introduce Contrastive Learning Sequence-Structure (CLSS), a contrastive protein language model (PLM) trained to coembed sequence and structure information in a self-supervised manner, facilitating a holistic representation of protein relatedness. CLSS represents the structures and sequences of full domains and domain subsequences as vectors in the same high-dimensional latent space. We show that this approach yields meaningful shared representations, which recapitulate the extensive structure- and sequence-based knowledge encoded in human-curated hierarchical protein classification systems (ECOD and CATH). Moreover, the representations generated by CLSS outperform those generated by alternative state-of-the-art PLMs in downstream classification tasks. Notably, we show that even the far larger space of domain subsequences is successfully coembedded, establishing a PLM tailored to these evolutionarily meaningful objects. CLSS embeddings produce informative representations of the protein universe without further downstream processing, as we demonstrate by analyzing preferential associations between protein architectures and ligand types across protein space.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W7119500342",
+      "doi": "10.1126/science.adt3130",
+      "title": "Chinese Immune Multi-Omics Atlas",
+      "publication_date": "2026-01-08",
+      "abstract": "Human peripheral blood exhibits molecular and cellular heterogeneity across populations, yet the underlying mechanisms remain unclear. We present the Chinese Immune Multi-Omics Atlas (CIMA), characterizing molecular variations linked to sex, age, and genetic variants through multi-omics analysis of more than 10 million circulating immune cells from 428 Chinese adults. CIMA established an enhancer-driven gene regulatory network comprising 237 robust regulons; identified 9600 eGenes and 52,361 caPeaks at cell type resolution; and revealed pleiotropic associations among immune-related disease risk loci, cis-expression quantitative trait loci (QTLs), and chromatin accessibility QTLs. Furthermore, the cell language model CIMA-CLM predicted chromatin accessibility and evaluated the effects of noncoding variants from chromatin sequences and gene expression. CIMA provides a comprehensive reference for immune-related disease research.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W7129452383",
+      "doi": "10.1073/pnas.2522052123",
+      "title": "Pichia-CLM: A language model–based codon optimization pipeline for Komagataella phaffii",
+      "publication_date": "2026-02-17",
+      "abstract": "The preference in synonymous codon usage-the so-called codon usage bias (CUB)-is governed by several factors such as the host organism, context and function of the gene, and the position of the codon within the gene itself. We demonstrated that this mapping can be learned from the host's genome using language models and subsequently applied for codon optimization of heterologous proteins expressed by the host. This pipeline called Pichia-Codon language model (Pichia-CLM) was applied to the industrial host organism, Komagataella phaffii. With this approach, production of heterologous proteins was enhanced up to threefold compared to their native sequences. Furthermore, Pichia-CLM consistently yielded constructs with enhanced productivity for proteins of varied complexity, compared to commercially available tools. Finally, we showed that Pichia-CLM generates sequences resembling the properties of codon usage found in the host's intrinsic host cell proteins and learned features such as avoiding negative cis-regulatory and repeat elements based on patterns in the genome data. These results show the potential of language models to unbiasedly learn patterns and design robust sequences for improved protein production.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W7134261326",
+      "doi": "10.1073/pnas.2530194123",
+      "title": "Pareto optimality reveals an atlas of cellular archetypes",
+      "publication_date": "2026-03-09",
+      "abstract": "We sought to identify universal organizing principles behind phenotypic variation within cell types. Pareto optimality describes how trade-offs between optimal solutions account for variation, predicting that the boundary points of a data distribution reflect specialized functions. We hypothesized that transcriptomic variation was explained by Pareto optimality across all cell types. We then used the Tabula Sapiens Atlas of single-cell RNA sequencing across cell types and tissues in the human body to test this hypothesis and found that most cell types adhere to this theory. This enabled us to use this principled method to characterize the functions performed by each cell type. These phenotypes are derived from an unbiased approach and do not incorporate ideas from existing biological models or theories, and yet in many cases they recapitulate our understanding of the functions of major cell types. Ultimately, we conclude that multiobjective optimization broadly shapes the observed phenotypic variation within cell types. This finding enables us to write explicit representations of the low-dimensional manifolds on which transcriptomes of single cells reside. This can inform the design of the next generation of virtual cell language models, which aim to statistically learn low-dimensional transcriptomic manifolds.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W7161814920",
+      "doi": "10.1073/pnas.2524201123",
+      "title": "ProteomeLM: A proteome-scale language model enables accurate and rapid prediction of protein–protein interactions and gene essentiality across taxa",
+      "publication_date": "2026-05-20",
+      "abstract": "Language models trained on biological sequences are advancing inference tasks from the scale of single proteins to that of genomic neighborhoods. Here, we introduce ProteomeLM, a transformer-based language model that uniquely operates on entire proteomes from species spanning the tree of life. ProteomeLM is trained to reconstruct masked protein embeddings using the whole proteomic context, yielding contextualized protein representations that reflect proteome-scale functional constraints. Notably, ProteomeLM's attention coefficients encode protein-protein interactions (PPI), despite being trained without interaction labels. Furthermore, it enables interactome-wide PPI screening that is substantially more accurate, and orders of magnitude faster, than amino acid coevolution-based methods. We further develop ProteomeLM-PPI, a supervised model that combines ProteomeLM embeddings and attention coefficients to achieve state-of-the-art PPI prediction across benchmarks and species. Finally, we introduce ProteomeLM-Ess, a supervised gene essentiality predictor that generalizes across diverse taxa. Our results demonstrate the potential of proteome-scale language models for addressing function and interactions at the organism level.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W7162446016",
+      "doi": "10.1073/pnas.2531932123",
+      "title": "amyloid-predict and LLPS-predict: Predicting phase separation propensities in the intrinsically disordered proteome",
+      "publication_date": "2026-05-26",
+      "abstract": "Amyloid formation and liquid-liquid phase separation (LLPS) are two important phenomena in cellular biology, linked to both normal physiological functions and various pathologies. Here, we present a computational framework that scores amyloid propensities (amyloid-predict) or LLPS propensities (LLPS-predict) from protein language model embeddings, enabling rapid proteome-wide annotation of peptides and residues. amyloid-predict achieves classification performance that exceeds existing AI and physics-based tools on a hexapeptide benchmark while enabling substantially faster high-throughput screening; notably, amyloid-predict is sensitive to subtle mutational effects and is influenced by sequence patterning and context rather than amino acid composition alone. We apply these protein language model classifiers to all the IDRs in the human proteome and uncover several protein categories with significant enhancement in amyloid and/or LLPS propensity, suggesting insights into the biological roles of these protein categories. For example, signaling receptors, carbohydrate-binding proteins, and Ca2+ binding proteins are enriched in aggregation propensity, while mRNA-binding proteins, ribonucleoprotein complex, and nuclear matrix proteins are enriched in LLPS propensity. Interestingly, we observe patterns of both high amyloid and LLPS propensity in several amyloid-forming and prionic proteins. Together, these results provide side-by-side landscapes of LLPS and amyloid potential across the disordered human proteome while offering a rapid screening tool for basic biology, disease-mechanism studies, and rational design of peptide therapeutics.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W7165032227",
+      "doi": "10.1073/pnas.2610619123",
+      "title": "Linear-time prediction of proteome-scale microbial protein interactions",
+      "publication_date": "2026-06-17",
+      "abstract": "Protein-protein interactions (PPIs) underpin biological function, yet proteome-scale interaction prediction remains bottlenecked by the quadratic computational complexity of all-vs.-all pairwise comparisons. Here, we present FlashPPI, a contrastive learning framework, grounded in residue-level interactions, that enables linear-time prediction of physical protein interfaces across a microbial proteome. By leveraging a genomic language model that captures cross-protein coevolutionary signals from metagenomic sequences, FlashPPI aligns interacting partners in a shared latent space. We demonstrate a four-fold performance increase over existing sequence-based methods, while reducing proteome-wide screening time from days to minutes. Crucially, FlashPPI achieves comparable screening performance to state-of-the-art structure-folding models at a fraction of the computational cost. Finally, we integrate FlashPPI into an interactive web platform that combines predicted networks with functional annotations and genomic context, making proteome-wide network analysis rapid and accessible for microbial discovery.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W7201864296",
+      "doi": "10.1073/pnas.2532230123",
+      "title": "Eye movements reveal a dissociation between prediction and structural processing difficulty in language comprehension",
+      "publication_date": "2026-08-07",
+      "abstract": "In the process of extracting a meaning from a text, our eyes linger much more on some words than others, and we often reread earlier portions of the text. These disruptions to the reading process are particularly common in syntactically ambiguous sentences. What explains the difficulty presented by these sentences? One prominent hypothesis explains it as a special case of the impact of a word's predictability (operationalized via surprisal) on the difficulty of processing the word. This contrasts with theories that attribute these disruptions to errors in the structure-building process. Earlier attempts to address this debate have been inconclusive because of small numbers of participants, coarse measurements of the reading process that are ill-suited to disentangling these competing views, and a limited range of surprisal estimates. Here, we conduct a large-scale study ([Formula: see text]) examining eye movements during the reading of syntactically challenging sentences, using 409 types of surprisal estimates from language models with multiple architectures and training settings. We find a stark dissociation: Early effects of syntactic disambiguation are well-approximated by language model surprisal, but syntactic disambiguation incurs a significant additional cost, reflected in an increase in rereading that is not explained by language model surprisal. We conclude that surprisal can capture routine structure-building, but not the cost of detecting or correcting errors in the structure-building process.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W7211962285",
+      "doi": "10.1021/jacs.6c06920",
+      "title": "Flow-Guided Chemical Language Modeling for Linker Design in Reticular Chemistry",
+      "publication_date": "2026-09-08",
+      "abstract": "Reticular chemistry has enabled the synthesis of tens of thousands of metal-organic frameworks (MOFs), yet the discovery of new materials still relies largely on intuition-driven linker design and iterative experimentation. As a result, researchers explore only a small fraction of the vast chemical space accessible to reticular materials, limiting the systematic discovery of frameworks with targeted properties. Here, we introduce NexerraR1, a building-block chemical language model that enables inverse design in reticular chemistry through targeted generation of organic linkers. Rather than generating complete frameworks directly, Nexerra operates at the level of molecular building blocks, preserving the modular logic that underpins reticular synthesis. The model supports both unconstrained generation of low-connectivity linkers and scaffold-constrained design of symmetric multidentate motifs compatible with predefined nodes and topologies. We further combine linker generation with flow-guided distributional targeting to steer the generative process toward application-relevant objectives while maintaining chemical validity and assembly feasibility. The generated linkers are subsequently assembled into three-dimensional frameworks and structurally optimized to produce candidate materials compatible with experimental synthesis. Using NexerraR1, we validate this strategy by rediscovering known MOFs and by proposing the experimental synthesis of a previously unreported framework, CU-525, generated in silico. Together, these results establish a controllable building-block-level design framework for reticular chemistry in which chemical language modeling enables the direct translation from computational design to synthesizable frameworks.",
+      "names": [
+        "language model"
+      ]
+    }
+  ]
+}

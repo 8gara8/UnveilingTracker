@@ -1,0 +1,343 @@
+{
+  "name": "physics-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261211,
+    "fields": [
+      "physics"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:31,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261211&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4414633578",
+      "doi": "10.1103/k41k-2pnc",
+      "title": "Machine-Learned Renormalization-Group-Improved Gauge Actions and Classically Perfect Gradient Flows",
+      "publication_date": "2026-01-21",
+      "abstract": "Extracting continuum properties of quantum field theories from discretized spacetime is challenging due to lattice artifacts. Renormalization-group (RG)-improved lattice actions can preserve continuum properties, but are in general difficult to parameterize. Machine learning (ML) with gauge-equivariant convolutional neural networks provides a way to efficiently describe such actions. We test a machine-learned RG-improved lattice gauge action, the classically perfect fixed-point (FP) action, for four-dimensional SU(3) gauge theory through Monte Carlo simulations. We establish that the gradient flow of the FP action is free of tree-level discretization effects to all orders in the lattice spacing, making it classically perfect. This allows us to test the quality of improvement of the FP action, without introducing additional artifacts. We find that discretization effects in gradient-flow observables are highly suppressed and less than 1% up to lattice spacings of 0.14 fm, allowing continuum physics to be extracted from coarse lattices. The quality of improvement achieved motivates the use of the FP action in future gauge theory studies. The advantages of ML-based parameterizations also highlight the possibility of realizing quantum perfect actions in lattice gauge theory.",
+      "names": [
+        "machine learning",
+        "neural network",
+        "convolutional neural"
+      ]
+    },
+    {
+      "id": "W4414857988",
+      "doi": "10.1073/pnas.2415656122",
+      "title": "The principles behind equivariant neural networks for physics and chemistry",
+      "publication_date": "2025-10-06",
+      "abstract": "A distinguishing feature of the neural network models used in Physics and Chemistry is that they must obey basic underlying symmetries, such as symmetry to translations, rotations, and the exchange of identical particles. Over the course of the last several years, the artificial neural networks community has developed a class of networks called group-equivariant neural nets that can efficiently \"bake-in\" such symmetries into the structure of the network itself. Equivariant neural nets leverage ideas from group representation theory and express all variables in the generalized Fourier space corresponding to the underlying group. In this article, we review this formalism and derive the general form of operations allowable in equivariant neural networks. Specifically, we discuss why the Clebsch-Gordan transform appears in such architectures, and how it can play the role of an equivariant nonlinearity.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4414943256",
+      "doi": "10.1073/pnas.2535288123",
+      "title": "Neural network–augmented Pfaffian wave-functions for scalable simulations of interacting fermions",
+      "publication_date": "2026-08-28",
+      "abstract": "Developing accurate numerical methods for strongly interacting fermions is crucial for improving our understanding of various quantum many-body phenomena, especially unconventional superconductivity. Recently, neural quantum states have emerged as a promising approach for studying correlated fermions, highlighted by the hidden fermion and backflow methods, which use neural networks to model corrections to fermionic quasiparticle orbitals. In this work, we expand these ideas to the space of Pfaffians, a wave-function that naturally expresses superconducting pairings, and propose the hidden fermion Pfaffian state (HFPS), which flexibly represents both unpaired and superconducting phases and scales to large systems with favorable asymptotic complexity. In our numerical experiments, HFPS provides state-of-the-art variational accuracy in different regimes of both the attractive and repulsive Hubbard models. We show that the HFPS is able to capture general phases with and without pairing, and therefore may be a useful tool for modeling phases with unconventional superconductivity.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4414957828",
+      "doi": "10.1073/pnas.2509578122",
+      "title": "Predicting forced responses of probability distributions via the fluctuation–dissipation theorem and generative modeling",
+      "publication_date": "2025-10-08",
+      "abstract": "We present a flexible data-driven framework for estimating the response of higher-order moments of nonlinear stochastic systems to small external perturbations. The classical generalized fluctuation-dissipation theorem (GFDT) links the unperturbed steady-state distribution to the system's linear response. While standard implementations relying on Gaussian approximations can predict the mean response, they often fail to capture changes in higher-order moments. To overcome this, we combine GFDT with score-based generative modeling to estimate the system's score function directly from data. We demonstrate the framework's versatility by employing two complementary score estimation techniques tailored to the system's characteristics: i) a clustering-based algorithm (K-means Gaussian Mixture Modeling) for systems with low-dimensional effective dynamics, and ii) a denoising score matching method implemented with a U-Net architecture for high-dimensional, spatially extended systems where reduced-order modeling is not feasible. Our method is validated on several stochastic models relevant to climate dynamics: three reduced-order models of increasing complexity and a 2D Navier-Stokes model representing a turbulent flow with a localized perturbation. In all cases, the approach accurately captures strongly nonlinear and non-Gaussian features of the system's response, significantly outperforming traditional Gaussian approximations.",
+      "names": []
+    },
+    {
+      "id": "W4414989745",
+      "doi": "10.1103/ckpr-s876",
+      "title": "DeepQuark: A Deep-Neural-Network Approach to Multiquark Bound States",
+      "publication_date": "2026-02-18",
+      "abstract": "For the first time, we implement the deep-neural-network-based variational Monte Carlo approach for the multiquark bound states, whose complexity surpasses that of electron or nucleon systems due to strong SU(3) color interactions. We design a novel and high-efficiency architecture, DeepQuark, to address the unique challenges in multiquark systems such as stronger correlations, extra discrete quantum numbers, and intractable confinement interaction. Our method demonstrates competitive performance with state-of-the-art approaches, including diffusion Monte Carlo and Gaussian expansion method, in the nucleon, doubly heavy tetraquark, and fully heavy tetraquark systems. Notably, it outperforms existing calculations for pentaquarks, exemplified by the triply heavy pentaquark. For the nucleon, we successfully incorporate three-body flux-tube confinement interactions without additional computational costs. In tetraquark systems, we consistently describe hadronic molecule T_{cc} and compact tetraquark T_{bb} with an unbiased form of wave function ansatz. In the pentaquark sector, we obtain weakly bound D[over ̄]^{}Ξ_{cc}^{} molecule P_{ccc[over ̄]}(5715) with S=5/2 and its bottom partner P_{bbb[over ̄]}(15569). They can be viewed as the analogs of the molecular T_{cc}. We recommend experimental search of P_{ccc[over ̄]}(5715) in the D-wave J/ψΛ_{c} channel. DeepQuark holds great promise for extension to larger multiquark systems, overcoming the computational barriers in conventional methods. It also serves as a powerful framework for exploring confining mechanism beyond two-body interactions in multiquark states, which may offer valuable insights into nonperturbative QCD and general many-body physics.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4415087582",
+      "doi": "10.1073/pnas.2529120123",
+      "title": "Predictive free energy simulations through hierarchical distillation of quantum Hamiltonians",
+      "publication_date": "2026-02-05",
+      "abstract": "Obtaining the free energies of condensed phase chemical reactions remains computationally prohibitive for high-level quantum mechanical methods. We introduce a hierarchical machine learning framework that bridges this gap by distilling knowledge from a small number of high-fidelity quantum calculations into increasingly coarse-grained, machine-learned quantum Hamiltonians. By retaining explicit electronic degrees of freedom, our approach further enables a faithful embedding of quantum and classical degrees of freedom that captures long-range electrostatics and the quantum response to a classical environment to infinite order. As validation, we compute the proton dissociation constants of weak acids and the kinetic rate of an enzymatic reaction entirely from first principles, reproducing experimental measurements within chemical accuracy or their uncertainties. Our work demonstrates a path to condensed phase simulations of reaction free energies at the highest levels of accuracy with converged statistics.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4415166500",
+      "doi": "10.1103/nwzw-tqzp",
+      "title": "Closing the Detection Loophole in the Triangle Network with High-Dimensional Photonic States",
+      "publication_date": "2025-10-14",
+      "abstract": "Bell nonlocality without input settings, .g., in the triangle network, has been perceived to be particularly fragile, with low robustness to noise in physical implementations. Here, we show to the contrary that nonlocality based on N00N states already for N=2 has an exceptionally high robustness to photon loss. For the dominant noise factor, single photon loss in the transmission channels, we can certify noise robustness up to 10% loss, while for a realistic noise model we use neural network-based heuristics to observe ∼50% robustness. Moreover we show that the robustness holds even for imperfect sources based on spontaneous parametric down-conversion sources, where the heralding information of the sources can be used to avoid any global postprocessing of the outcomes, such as discarding rounds when photons fail to arrive, and thus demonstrate how the detection loophole in the triangle network can be closed.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4415887252",
+      "doi": "10.1103/rk6w-1pcl",
+      "title": "Observation of t W Z Production at the CMS Experiment",
+      "publication_date": "2026-02-25",
+      "abstract": "The first observation of single top quark production in association with a W and a Z boson in proton-proton collisions is reported. The analysis uses data at center-of-mass energies of 13 and 13.6 TeV recorded with the CMS detector at the CERN LHC, corresponding to a total integrated luminosity of 200 fb^{-1}. Events with three or four charged leptons, which can be electrons or muons, are selected. Advanced machine-learning algorithms and improved reconstruction methods, compared to an earlier analysis, result in an unprecedented sensitivity to tWZ production. The measured cross sections for tWZ production are 248±52 fb and 242±77 fb for sqrt[s]=13 and 13.6 TeV, respectively. The signal is established with a statistical significance of 5.8 standard deviations, with 3.5 expected, compared to the background-only hypothesis.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4416187052",
+      "doi": "10.1103/92ky-ln8f",
+      "title": "Quantum Advantage via Efficient Postprocessing on Qudit Classical Shadow Tomography",
+      "publication_date": "2025-11-13",
+      "abstract": "Computing inner products of the form tr(AB), where A is a d-dimensional density matrix [with tr(A)=1, A≥0] and B is a bounded-norm observable [Hermitian with tr(B^{2})≤O[poly(logd)] and tr(B) known], is fundamental across quantum science and artificial intelligence. Classically, both computing and storing such inner products require O(d^{2}) resources, which rapidly becomes prohibitive as d grows exponentially. In this Letter, we introduce a quantum approach based on qudit classical shadow tomography, significantly reducing computational complexity from O(d^{2}) down to O[poly(logd)] in typical cases and at least to O[dpoly(logd)] in the worst case. Specifically, for n-qubit systems (with n being the number of qubit and d=2^{n}), our method guarantees efficient estimation of tr(ρO) for any known stabilizer state ρ and arbitrary bounded-norm observable O, using polynomial computational resources. Crucially, it ensures constant-time classical postprocessing per measurement and supports qubit and qudit platforms. Moreover, classical storage complexity of A reduces from O(d^{2}) to O(mlogd), where the sample complexity m is typically exponentially smaller than d^{2}. Our results establish a practical and modular quantum subroutine, enabling scalable quantum advantages in tasks involving high-dimensional data analysis and processing.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W4416283963",
+      "doi": "10.1103/8yzy-t59w",
+      "title": "Ten-Dimensional Neural Network Emulator for the Nonlinear Matter Power Spectrum",
+      "publication_date": "2026-02-09",
+      "abstract": "We present gokunemu, a ten-dimensional neural network emulator for the nonlinear matter power spectrum, designed to support next-generation cosmological analyses. Built on the Goku $N$-body simulation suite and the t2n-muse emulation framework, gokunemu predicts the matter power spectrum with $\\ensuremath{\\sim}0.5%$ average accuracy for redshifts $0\\ensuremath{\\le}z\\ensuremath{\\le}3$ and scales $0.006\\ensuremath{\\le}k/(h\\text{ }{\\mathrm{Mpc}}^{\\ensuremath{-}1})\\ensuremath{\\le}10$. The emulator models a 10D parameter space that extends beyond $\\mathrm{\\ensuremath{\\Lambda}}$-cold dark matter ($\\mathrm{\\ensuremath{\\Lambda}}\\mathrm{CDM}$) to include dynamical dark energy (characterized by ${w}{0}$ and ${w}{a}$), massive neutrinos ($\\ensuremath{\\sum}{m}_{\\ensuremath{\\nu}}$), the effective number of neutrinos (${N}{\\mathrm{eff}}$), and running of the primordial spectral index (${\\ensuremath{\\alpha}}{\\mathrm{s}}$). Its broad parameter coverage, particularly for the extensions, makes it the only matter power spectrum emulator encompassing the range of dynamical dark energy models preferred by recent DESI constraints. In addition, it requires only $\\ensuremath{\\sim}2$ milliseconds to predict a single cosmology on a laptop, orders of magnitude faster than existing emulators. These features make gokunemu a uniquely powerful tool for interpreting observational data from upcoming surveys such as LSST, Euclid, the Roman Space Telescope, and CSST.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4416980748",
+      "doi": "10.1103/1zqs-nbt7",
+      "title": "Model-Free Learning of Probability Flows: Elucidating the Nonequilibrium Dynamics of Flocking",
+      "publication_date": "2025-12-02",
+      "abstract": "Active systems comprise a class of nonequilibrium dynamics in which individual components autonomously dissipate energy. Efforts towards understanding the role played by activity have centered on computation of the entropy production rate (EPR), which quantifies the breakdown of time reversal symmetry. A fundamental difficulty in this program is that high dimensionality of the phase space renders traditional computational techniques infeasible for estimating the EPR. Here, we overcome this challenge with a novel deep learning approach that estimates probability currents directly from stochastic system trajectories. We derive a new physical connection between the probability current and two local definitions of the EPR for inertial systems, which we apply to characterize the departure from equilibrium in a canonical model of flocking. Our results highlight that entropy is produced and consumed on the spatial interface of a flock as the interplay between alignment and fluctuation dynamically creates and annihilates order. By enabling the direct visualization of when and where a given system is out of equilibrium, we anticipate that our methodology will advance the understanding of a broad class of complex nonequilibrium dynamics.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W4417094436",
+      "doi": "10.1103/ygkf-llyp",
+      "title": "Neural Quantum States for Light Nuclei with Chiral Two- and Three-Body Interactions",
+      "publication_date": "2026-05-01",
+      "abstract": "Finding high-quality trial wave functions for quantum Monte Carlo calculations of light nuclei requires a strong intuition for modeling the interparticle correlations as well as large computational resources for exploring the space of variational parameters. Moreover, for systems with three-body interactions, the wave function should account for many-body effects beyond simple pairwise correlations. In this Letter, we design neural networks that efficiently incorporate these factors to generate expressive wave function Ansätze for light nuclei using variational Monte Carlo. Our neural-network approach for A=3 nuclei can capture, already at the level of variational Monte Carlo, the overwhelming majority of the ground-state energy estimated by Green's function Monte Carlo (GFMC). It achieves a ground-state energy within 0.45% of the GFMC result for ^{3}H using the softest chiral interaction, representing a substantial improvement over standard variational Monte Carlo, which exhibits a 3.7% deviation. The result indicates the potential of neural networks to construct effective trial wave functions for quantum Monte Carlo calculations.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4417214699",
+      "doi": "10.1103/yfb3-fgf2",
+      "title": "Enhancing Gravitational-Wave Detection: A Machine Learning Pipeline Combination Approach with Robust Uncertainty Quantification",
+      "publication_date": "2026-01-08",
+      "abstract": "Gravitational-wave data from advanced-era interferometric detectors consists of background Gaussian noise, frequent transient artifacts, and rare astrophysical signals. Multiple search algorithms exist to detect the signals from compact binary coalescences, but their varying performance complicates interpretation. We present a machine-learning-driven approach that combines results from individual pipelines and utilizes conformal prediction to provide robust, calibrated uncertainty quantification. Using simulations, we demonstrate improved detection efficiency and apply our model to GWTC-3, enhancing confidence in multipipeline detections, such as the subthreshold binary neutron star candidate GW200311_103121.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4417222511",
+      "doi": "10.1103/tgt8-gb13",
+      "title": "Topological Defects and Geometrical Frustration in Fourier Photonic Simulator",
+      "publication_date": "2025-12-16",
+      "abstract": "The XY models with continuous spin orientation play a pivotal role in understanding topological phase transitions and emergent frustration phenomena such as superconducting and superfluid phase transitions. However, the complex energy landscapes arising from frustrated lattice geometries and competing spin interactions make these models computationally intractable. To address this challenge, we designed a programmable photonic spin simulator capable of emulating the XY models with tunable lattice geometries and spin couplings, allowing systematic exploration of their statistical properties. We experimentally observed the Berezinskii-Kosterlitz-Thouless transition in a square-lattice XY model with nearest-neighbor interactions and determined its critical temperature. Expanding to frustrated systems, we implemented the approach in triangular and honeycomb lattices, uncovering sophisticated phase transitions and frustration effects, which were consistent with theoretical predictions. This versatile platform opens avenues for probing unexplored XY model phenomena across diverse geometries and interaction schemes, with potential applications in solving complex optimization and machine learning problems.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4417268096",
+      "doi": "10.1103/9nwb-splk",
+      "title": "Simultaneous Probe of the Charm and Bottom Quark Yukawa Couplings Using t t ̄ H Events",
+      "publication_date": "2026-01-02",
+      "abstract": "A search for the standard model Higgs boson decaying to a charm quark-antiquark pair, H→cc[over ̄], produced in association with a top quark-antiquark pair (tt[over ̄]H) is presented. The search is performed with data from proton-proton collisions at sqrt[s]=13 TeV, corresponding to an integrated luminosity of 138 fb^{-1}. Advanced machine learning techniques are employed for jet flavor identification and event classification. The Higgs boson decay to a bottom quark-antiquark pair is measured simultaneously and the observed tt[over ̄]H(H→bb[over ̄]) event rate relative to the standard model expectation is 0.91_{-0.22}^{+0.26}. The observed (expected) upper limit on the product of production cross section and branching fraction σ(tt[over ̄]H)B(H→cc[over ̄]) is 0.11 (0.13) pb at 95% confidence level, corresponding to 7.8 (8.7) times the standard model prediction. When combined with the previous search for H→cc[over ̄] via associated production with a W or Z boson, the observed (expected) 95% confidence interval on the Higgs-charm Yukawa coupling modifier, κ_{c}, is |κ_{c}|‹3.5 (2.7), the most stringent constraint to date.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W4417465985",
+      "doi": "10.1073/pnas.2523012122",
+      "title": "Heavy-tailed update distributions arise from information-driven self-organization in nonequilibrium learning",
+      "publication_date": "2025-12-18",
+      "abstract": "Like human decision-making under real-world constraints, artificial neural networks may balance free exploration in parameter space with task-relevant adaptation. In this study, we identify consistent signatures of criticality during neural network training and provide theoretical evidence that such scaling behavior arises naturally from information-driven self-organization: a dynamic balance between the maximum entropy principle that promotes unbiased exploration and mutual information constraint that relates updates with task objective. We numerically demonstrate that the power-law exponent of updates remains stable throughout training, supporting the presence of self-organized criticality. Furthermore, we show that the loss landscape exhibits exponential ruggedness under small perturbations, transitioning to power-law ruggedness at larger scales, in the absence of mini-batch noise, indicating an intrinsic geometric landscape. We also observe a power-law distribution in the intervals between large updates, indicating an intermittent learning process. Together, these findings suggest that neural network learning reflects a nonequilibrium process governed by the fundamental trade-off between randomness and relevance, highlighting its dynamic nature and offering insights into the interpretability of AI systems.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7118072989",
+      "doi": "10.1103/tlqz-nw28",
+      "title": "Nuclear Responses with Neural-Network Quantum States",
+      "publication_date": "2026-01-23",
+      "abstract": "We introduce a variational Monte Carlo framework that combines neural-network quantum states with the Lorentz integral transform technique to compute the dynamical properties of self-bound quantum many-body systems in continuous Hilbert spaces. While broadly applicable to various quantum systems, including atoms and molecules, in this initial application we focus on the photoabsorption cross section of light nuclei, where benchmarks against numerically exact techniques are available. Our accurate theoretical predictions are complemented by robust uncertainty quantification, enabling meaningful comparisons with experiments. We demonstrate that a relatively simple nuclear Hamiltonian-based on a leading-order pionless EFT expansion and known to accurately reproduce ground-state energies of nuclei with A≤40-also provides a reliable description of the photoabsorption cross section.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7118797711",
+      "doi": "10.1103/w27h-sclq",
+      "title": "Spectral Similarity Masks Structural Diversity at Hydrophobic Water Interfaces",
+      "publication_date": "2026-02-03",
+      "abstract": "The air-water and graphene-water interfaces represent quintessential examples of the liquid-gas and liquid-solid boundaries, respectively. While the sum-frequency generation (SFG) spectra of these interfaces show similarities, a consensus on their signals and interpretations has yet to be reached. Leveraging deep learning, we computed first-principles SFG spectra for both systems, addressing experimental discrepancies. Our findings reveal that similarities in SFG signals do not translate into comparable interfacial microscopic properties. Instead, graphene-water and air-water interfaces exhibit fundamental differences in SFG-active thicknesses, hydrogen-bonding networks, and surface dynamics. These distinctions underscore roughness suppression and electronic interactions present at the solid-liquid interface but absent at the gas-liquid interface.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W7124311426",
+      "doi": "10.1103/y94p-4qcz",
+      "title": "Entropy Production in Non-Gaussian Active Matter: A Unified Fluctuation Theorem and Deep Learning Framework",
+      "publication_date": "2026-02-11",
+      "abstract": "We present a general framework for deriving entropy production rates in active matter systems driven by non-Gaussian active fluctuations. Employing the probability-flow equivalence technique, we rigorously obtain an entropy production (EP) decomposition formula. We demonstrate that the EP, $\\mathrm{\\ensuremath{\\Delta}}{s}{\\mathrm{tot}}$, satisfies a detailed fluctuation theorem, ${\\ensuremath{\\rho}}{\\mathcal{R}}(\\mathrm{\\ensuremath{\\Sigma}})/{\\ensuremath{\\rho}}{\\mathcal{R}}(\\ensuremath{-}\\mathrm{\\ensuremath{\\Sigma}})={e}^{\\mathrm{\\ensuremath{\\Sigma}}}$, which holds for the distribution ${\\ensuremath{\\rho}}{\\mathcal{R}}(\\mathrm{\\ensuremath{\\Sigma}})$ defined as the probability of observing a value $\\mathrm{\\ensuremath{\\Sigma}}$ of the quantity $\\mathcal{R}\\ensuremath{\\equiv}\\mathrm{\\ensuremath{\\Delta}}{s}{\\mathrm{tot}}\\ensuremath{-}{B}{\\mathrm{act}}$, where ${B}{\\mathrm{act}}$ is a path-dependent random variable associated with active fluctuations. Moreover, an integral fluctuation theorem, $⟨{e}^{\\ensuremath{-}\\mathcal{R}}⟩=1$, and the generalized second law of thermodynamics, $⟨\\mathrm{\\ensuremath{\\Delta}}{s}{\\mathrm{tot}}⟩\\ensuremath{\\ge}⟨{B}_{\\mathrm{act}}⟩$, follow directly. Our results hold under steady-state conditions and can be straightforwardly extended to arbitrary initial states. In the limiting case where active fluctuations vanish, these theorems reduce to the established results of stochastic thermodynamics. Building on this theoretical foundation, we introduce a deep-learning-based methodology for efficiently computing the EP, utilizing the L\\'evy score we propose. To illustrate the validity of our approach, we apply it to two representative systems: a Brownian particle in a periodic active bath and an active polymer composed of an active Brownian cross-linker interacting with passive Brownian beads. Our Letter provides a unified framework for analyzing EP in active matter and offers practical computational tools for investigating complex nonequilibrium behavior.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W7129386067",
+      "doi": "10.1103/5hh2-wypm",
+      "title": "Macro-Dipole-Constrained Learning of Atomic Charges for Accurate Electrostatic Potentials at Electrochemical Interfaces",
+      "publication_date": "2026-03-16",
+      "abstract": "Large thermal fluctuations of the liquid phase obscure the weak macroscopic electric field that drives electrochemical reactions, rendering the extraction of reliable interfacial charge distributions from ab initio molecular dynamics extremely challenging. We introduce SMILE (Scalar Macro-dipole Integrated LEarning) charge partition, a macro-dipole-constrained scheme that infers atomic charges using only the instantaneous atomic coordinates and the total dipole moment of the simulation cell-quantities routinely available from standard density functional theory calculations. SMILE preserves both the global electrostatic field and the local potential without invoking any explicit charge-partitioning scheme. Benchmarks on three representative electrochemical interfaces-nanoconfined water, Mg^{2+} dissolution in water, and a kinked Mg vicinal surface under anodic bias-show that SMILE eliminates the qualitative errors observed for unconstrained charge decompositions. The method is computationally inexpensive and data-efficient, opening the door to charge-aware machine-learning potentials capable of bias-controlled, nanosecond-scale simulations of realistic electrochemical systems.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7129647776",
+      "doi": "10.1103/wsk2-qcvy",
+      "title": "Accurate Ground States of SU(2) Lattice Gauge Theory in 2 + 1 D and 3 + 1 D",
+      "publication_date": "2026-03-11",
+      "abstract": "We present a neural network wave function framework for solving non-Abelian lattice gauge theories in a continuous group representation. Using a combination of SU(2) equivariant neural networks alongside an SU(2) invariant, physics-inspired ansatz, we learn a parametrization of the ground state wave function of SU(2) lattice gauge theory in 2+1 and 3+1 dimensions. Our method, performed in the Hamiltonian formulation, has a straightforward generalization to SU(N). We benchmark our approach against a solely invariant ansatz by computing the ground state energy, demonstrating the need for bespoke gauge equivariant transformations. We evaluate the Creutz ratio and average Wilson loop, and obtain results in strong agreement with perturbative expansions. Our method opens up an avenue for studying lattice gauge theories beyond one dimension, with efficient scaling to larger systems, and in a way that avoids both the sign problem and any discretization of the gauge group.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7138989409",
+      "doi": "10.1021/jacs.5c20209",
+      "title": "Breaking the Air–Water Paradigm: Ion Behavior at Hydrophobic Solid–Water Interfaces",
+      "publication_date": "2026-03-19",
+      "abstract": "Hydrophobic solid-water interfaces underpin processes in nanofluidics, electrochemistry, and energy technologies. Microscopic insights into these systems are often inferred from our understanding of the air-water interface, which is assumed to exhibit similar behavior. Here, we challenge this paradigm by combining heterodyne-detected vibrational sum-frequency generation spectroscopy with machine-learning molecular dynamics simulations at first-principles accuracy to investigate the graphene-NaCl(aq) interface as a prototypical hydrophobic solid-water system. Spectroscopic results suggest that ions have a minimal effect on the structure of the interfacial water, while simulations reveal that Na+ and Cl- accumulate densely at the surface. Together, these findings reveal a new adsorption mechanism that departs from the established air-water interface paradigm, where interfacial ion adsorption is typically associated with, and often detected through, a pronounced alteration of the interfacial water alignment and orientation. This difference arises because ions cannot penetrate the solid boundary and reside at a similar depth as the interfacial water molecules. As a consequence, large ion populations can be accommodated within the extended two-dimensional hydrogen-bond network at the interface, causing only minor local distortions but significant changes to its longer-range connectivity. These results reveal a distinct mechanism of electrolyte organization at aqueous-carbon interfaces, relevant to energy applications, where performance is highly sensitive to the local organization of interfacial water.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7141019431",
+      "doi": "10.1103/jt6y-h375",
+      "title": "Monte Carlo Event Generation with Continuous Normalizing Flows",
+      "publication_date": "2026-08-27",
+      "abstract": "We apply continuous normalizing flows trained with the flow matching method to the problem of phase-space sampling in Monte Carlo event generation for high-energy collider physics. Focusing on lepton-pair and top-quark pair production with multiple jets, the two computationally most expensive processes at the Large Hadron Collider, we train helicity-conditioned continuous normalizing flows to remap the random numbers used in matrix element evaluation. Compared to standard methods, we achieve unweighting efficiency improvements by factors of up to 184 and 25 for the two processes at their respective highest jet number, at the cost of an increased evaluation time. When combining the advantages of continuous normalizing flows with the fast evaluation times of coupling-layer-based flows, using the RegFlow approach, we find parton-level unweighted event generation walltime gains of about a factor of 10 at the highest jet numbers. These substantial gains highlight the promise of samplers based on machine learning for next-generation collider experiments.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7156155688",
+      "doi": "10.1073/pnas.2530330123",
+      "title": "Accurate and scalable deep Maxwell solvers",
+      "publication_date": "2026-04-27",
+      "abstract": "Neural networks have promise as surrogate partial differential equation (PDE) solvers, but it remains a challenge to use these concepts to solve problems with high accuracy and scalability. In this work, we show that neural network surrogates can combine with iterative algorithms to accurately solve PDE problems featuring different scales, resolutions, and boundary conditions. We develop a subdomain neural operator model that supports arbitrary Robin-type boundary condition inputs, and we show that it can be utilized as a flexible preconditioner to iteratively solve subdomain problems with bounded accuracy. We further show that our subdomain models can facilitate the construction of global coarse spaces to enable accelerated, large scale PDE problem solving based on iterative multilevel domain decomposition. With two-dimensional Maxwell's equations as a model system, we train a single network to simulate large scale problems with different sizes, resolutions, wavelengths, and dielectric media distribution. We further demonstrate the utility of our platform in performing the accurate inverse design of multiwavelength nanophotonic devices. Our work presents a promising path to building accurate and scalable multiphysics surrogate solvers for large practical problems.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7161635052",
+      "doi": "10.1103/yltb-6jkj",
+      "title": "Quantitative and Predictive Folding Models from Limited Single-Molecule Data Using Simulation-Based Inference",
+      "publication_date": "2026-08-19",
+      "abstract": "Single-molecule force spectroscopy resolves folding dynamics one molecule at a time, but extracting quantitative free-energy landscapes typically requires extensive datasets and careful instrument calibration to disentangle the molecule from linker and apparatus artifacts. We introduce a simulation-based inference framework that combines physics-based modeling with deep learning to recover the Bayesian posterior of a folding model directly from a single short trajectory. A 2-s constant-force measurement of a DNA hairpin is sufficient to reconstruct the folding landscape, matching deconvolution baselines that require 20-100 times more data and eliminating separate linker or instrument characterization. The same approach recovers four metastable states of a riboswitch aptamer from a single 5-s trajectory. Every parameter, including diffusion coefficients and linker stiffness, is included in the calibrated posterior. The current implementation assumes one-dimensional Markovian dynamics, but more complex models can be substituted within the same framework, opening single-molecule force spectroscopy to high-throughput parallel experiments and to systems where extensive data collection is impractical.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W7162010138",
+      "doi": "10.1103/9bp2-42v3",
+      "title": "Benchmarking a Tunable Quantum Neural Network on Trapped-Ion and Superconducting Hardware",
+      "publication_date": "2026-07-22",
+      "abstract": "We implement a quantum neural network on trapped-ion and IBM superconducting quantum computers for Modified National Institute of Standards image classification. Feedforward is realized through qubit rotations conditioned on measurement outcomes from previous layers. The network is trained classically, while inference is performed experimentally on quantum hardware. A tunable interpolation parameter connects the classical and quantum regimes. Moderate values improve classification performance by introducing measurement uncertainty. For borderline images misclassified classically but correctly identified quantum mechanically, we observe strong deviations from idealized simulations due to physical noise, consistent with fluctuations between nearby minima in the classification landscape. We further benchmark noise by inserting additional single- and two-qubit gate pairs into the circuits. Our results motivate more complex quantum neural networks on noisy intermediate-scale quantum devices and suggest a possible route toward classically nonsimulable architectures.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7163214008",
+      "doi": "10.1103/y222-kfxl",
+      "title": "Neural-Network-Assisted Bayesian Qubit Readout at the Single-Photon Level for Scalable Atomic Quantum Processors",
+      "publication_date": "2026-06-30",
+      "abstract": "Quantum state readout with minimal resources is crucial for scalable quantum information processing. As a leading platform, neutral atom arrays rely on fluorescence readout, requiring short-exposure schemes to mitigate heating and atom loss. However, a fundamental challenge arises in the single-photon regime where severe overlap in state distributions causes conventional threshold discrimination to fail. Here, we report a neural-network-assisted Bayesian inference method for fluorescence readout in neutral atom arrays. We introduce a weakly anchored Bayesian scheme that requires calibration of only one state, addressing asymmetric calibration challenges common across quantum platforms. Acceleration via a permutation-invariant neural network, yields a 100-fold speedup by compressing Bayesian inference into a single forward pass. The approach achieves relative readout fidelity above 99% and 98% for histogram overlaps of 61% and 72%, respectively, enabling reliable extraction of Rabi oscillations and Ramsey interference-results unattainable with conventional threshold-based methods.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7202111482",
+      "doi": "10.1073/pnas.2619198123",
+      "title": "Molecular assembly as a universal biosignature measurable by mass spectrometry",
+      "publication_date": "2026-08-10",
+      "abstract": "Detecting life beyond Earth requires biosignatures that do not depend on the chemistry of known organisms. Molecular assembly (MA), derived from Assembly Theory, quantifies how difficult it is to build a molecule from basic building blocks, linking complexity directly to selection and evolution. Here, we show that MA can serve as a universal biosignature that is both interpretable and experimentally measurable. Unlike information-theoretic measures, MA can be inferred directly from mass spectrometry data without structural elucidation. We demonstrate this using a machine learning model trained on standardized single-stage (MS1) spectra, which predicts MA with three-fold lower error than baseline methods. Simulated multistage (MSn) data reveal that small instrumental variations can double prediction error, highlighting the importance of calibration. These findings establish molecular assembly as a physically grounded, quantifiable biosignature measurable by mass spectrometry whose interpretation depends on careful control of instrumental effects, offering a scalable route to life detection on future planetary missions.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7202340667",
+      "doi": "10.1021/jacs.6c06567",
+      "title": "Element-Specific Donor Numbers for Anions",
+      "publication_date": "2026-08-13",
+      "abstract": "Anion interactions with cations/molecules are crucial across chemistry and biology: in battery electrolytes, synthesis, atmospheric processes, and protein denaturation. Selecting the optimum anion represents an immense challenge, as anion interactions are diverse and complex. Descriptors are needed that quantitatively capture the ability of anions to interact with cations and molecules. However, only a small number of experimental anion interaction descriptors exist, all with similar limitations. Here we show that core-level anion electron binding energies, EB(core,anion), can be used to produce a new atomic-level descriptor for each of the key donor elements for anion interactions (O, N, F, Cl, Br, I, S), the element-specific donor number (DNE-XPS). DNE-XPS descriptors are intrinsic, capturing the anion interaction abilities independent of any probe, countercation, or solvent. DNE-XPS descriptors are also interpretable, as EB(core,anion) and therefore DNE-XPS are proportional to the electrostatic potential at the specific donor atom nucleus. Experimental core-level X-ray photoelectron spectroscopy (XPS) is used to measure EB(core,anion) and therefore DNE-XPS. Furthermore, DNE-XPS descriptors are produced easily and at low cost using lone-anion-SMD (solvation model density) calculations, a significant advance on the current anion descriptors, greatly reducing and potentially removing the need for experimental anion characterization. This work will greatly facilitate anion selection, especially for complex anions capable of forming interactions through multiple different atoms. We envisage our calculation method enabling the production of a very large database of DNE-XPS for each key element, ideal for use as machine learning training data sets.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W7203473056",
+      "doi": "10.1103/ppfx-xnzt",
+      "title": "Polaronic Lattice State Hybridization in Reduced Oxide Surface Reconstructions",
+      "publication_date": "2026-09-10",
+      "abstract": "Reduced oxide surfaces often undergo complex reconstructions in which atomic rearrangements and reduction-induced electronic redistribution are strongly coupled, obscuring the electronic principles that govern their stability. Here, we address this problem on the prototypical rutile TiO_{2}(110) surface by combining machine-learning-accelerated global structure search, first-principles calculations, simulated scanning tunneling microscopy, and data-driven electronic-structure analysis. We identify previously unreported Ti_{3}O_{2}-(2×1) and Ti_{3}O_{4}-(2×1) reconstructions, with Ti_{3}O_{2}-(2×1) being more stable than the previously proposed Ti_{3}O_{2}-(1×2) model by up to 0.67 eV per minimal reconstruction unit and reproducing the experimentally observed rosettelike STM motifs. Analysis of 80 Ti_{3}O_{2} reconstruction configurations reveals that their thermodynamic stability is governed by the integrated hybridization between occupied Ti 3d states associated with Ti^{3+} small polarons and O 2p states of the reconstructed oxide lattice. This polaronic lattice state hybridization distinguishes low-energy reconstructions from the broader configurational ensemble and explains the stabilization of the newly found ground-state structure. The Ti^{3+}-derived states are also present near the Fermi level, which facilitates electron transfer to adsorbates, allowing the reconstructed surface to combine thermodynamic stability with chemical activity. These results establish polaronic lattice state hybridization as a microscopic mechanism for stabilizing reduced TiO_{2} surface reconstructions and suggest a broader electronic principle governing reconstruction of defect-rich reducible oxide surfaces.",
+      "names": [
+        "machine learning"
+      ]
+    }
+  ]
+}

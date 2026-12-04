@@ -194,7 +194,7 @@ describe("the words rules are pure on every case of the group", () => {
       expect(frozen, c.name).toEqual(plain);
       expect(plain.map((i) => i.code).filter((code) => !MINE.includes(code)), c.name).toEqual([]);
     }
-  });
+  }, 60_000);
 
   it("reports no issue twice and none with half a character in its message", () => {
     for (const c of WORDS_CASES) {

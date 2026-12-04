@@ -1,0 +1,114 @@
+{
+  "field": "social",
+  "subfield": "economics",
+  "kind": "result",
+  "title": {
+    "en": "Six trials find a support bundle lifts spending of very poor households",
+    "zh": "六項試驗發現，一套扶助方案能提高極貧家庭的支出"
+  },
+  "explainer": {
+    "found": {
+      "en": "Six randomised trials gave very poor households an asset, living-cost support, training, coaching and savings encouragement. Spending and self-employment income rose, and the gains lasted at least a year after the programme ended.",
+      "zh": "六項隨機試驗給極貧家庭資產、生活費支持、訓練、輔導和儲蓄鼓勵。支出和自營收入增加，成效在方案結束後至少持續一年。"
+    },
+    "matters": {
+      "en": "A fairly short programme left poor households better off for at least a year after it ended.",
+      "zh": "一項時間不長的方案，讓貧困家庭在結束後至少一年仍過得比較好。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Science published the paper after peer review. A different team's Bangladesh trial in The Quarterly Journal of Economics found poverty reduction sustained after four and seven years. It tests a different programme, so it backs the approach, not these figures.",
+      "zh": "已證實。Science 在同儕審查後刊出這篇論文。另一個團隊刊於 The Quarterly Journal of Economics 的孟加拉試驗，發現減貧成效在四年和七年後仍維持。它檢驗的是另一項方案，所以支持的是做法，不是這些數字。"
+    },
+    "background": {
+      "en": "A randomised trial uses chance to pick which households get the programme, so the groups can be compared fairly.",
+      "zh": "隨機試驗以抽籤決定哪些家庭獲得方案，因此能公平地比較不同組別。"
+    },
+    "could_lead": {
+      "en": "If the gains hold in other places, governments and aid groups could use short programmes like this to help the very poor.",
+      "zh": "如果其他地方也有同樣成效，政府與援助團體可能會用這類短期方案來幫助極貧家庭。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2015-05-15",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The six-country paper appeared in Science.",
+        "zh": "六國研究論文刊於 Science。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2017-03-20",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A different team's Bangladesh trial found poverty reduction sustained after four and seven years.",
+        "zh": "另一個團隊的孟加拉試驗發現，減貧成效在四年和七年後仍維持。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "A multifaceted program causes lasting progress for the very poor: Evidence from six countries",
+      "publisher": "Science",
+      "url": "https://doi.org/10.1126/science.1260799",
+      "doi": "10.1126/science.1260799",
+      "published_at": "2015-05-15"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Labor Markets and Poverty in Village Economies",
+      "publisher": "The Quarterly Journal of Economics",
+      "url": "https://doi.org/10.1093/qje/qjx003",
+      "doi": "10.1093/qje/qjx003",
+      "published_at": "2017-03-20"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.1260799"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Abhijit Banerjee, Esther Duflo, Dean Karlan, Christopher Udry and colleagues",
+      "ror": null
+    },
+    {
+      "name": "Innovations for Poverty Action",
+      "ror": null
+    },
+    {
+      "name": "Abdul Latif Jameel Poverty Action Lab (J-PAL)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2015-05-15",
+  "seeded": "2026-11-28"
+}

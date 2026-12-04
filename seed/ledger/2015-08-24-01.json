@@ -1,0 +1,164 @@
+{
+  "field": "physics",
+  "subfield": "quantum",
+  "kind": "result",
+  "title": {
+    "en": "Three teams close the main loopholes in tests of Bell's theorem",
+    "zh": "三個團隊在貝爾定理檢驗中堵住主要漏洞"
+  },
+  "explainer": {
+    "found": {
+      "en": "Three teams each ran a Bell test with the main loopholes closed. One team measured electron spins 1.3 kilometres apart. The other two used entangled photons.",
+      "zh": "三個團隊各自做了貝爾檢驗，並堵住了主要漏洞。其中一個測量相隔 1.3 公里的電子自旋。另外兩個使用糾纏光子。"
+    },
+    "matters": {
+      "en": "Earlier tests needed extra assumptions, which left loopholes. A Viewpoint on the Physical Review Letters page says three such tests remove the last doubts about giving up local realism.",
+      "zh": "先前的檢驗需要額外的假設，因此留下了漏洞。Physical Review Letters 頁面上的 Viewpoint 文章表示，三項這類檢驗消除了對放棄定域實在論（local realism）的最後疑慮。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. After Nature published the first team's test, Physical Review Letters published a second team's, with contributions from the National Institute of Standards and Technology. A third team says it closed the most significant loopholes at once. Each reports its own work.",
+      "zh": "已證實。Nature 發表第一個團隊的檢驗後，Physical Review Letters 發表第二個團隊的檢驗，其中有 National Institute of Standards and Technology 的貢獻。第三個團隊表示已同時堵住最重要的漏洞。各團隊報告的是自己的研究。"
+    },
+    "background": {
+      "en": "Local realism is the view that things have properties of their own before anyone measures them, and that no influence travels faster than light. Bell showed that quantum theory predicts results this view cannot match.",
+      "zh": "定域實在論認為，事物在被測量之前就有自己的性質，而且沒有任何影響能比光傳得更快。貝爾指出，量子理論預測出這種看法無法吻合的結果。"
+    },
+    "could_lead": {
+      "en": "The same Viewpoint says such tests also open the door to new quantum information technologies. That is a possibility, not a result.",
+      "zh": "同一篇 Viewpoint 文章表示，這類檢驗也為新的量子資訊技術打開了大門。這只是一種可能，還不是成果。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s3",
+    "s4"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2015-08-24",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The first team posted its test on arXiv.",
+        "zh": "第一個團隊把檢驗張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2015-10-21",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Nature published the first team's paper.",
+        "zh": "Nature 發表了第一個團隊的論文。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2015-12-16",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "Physical Review Letters published a second team's test, which also found a conflict with local realism.",
+        "zh": "Physical Review Letters 發表了第二個團隊的檢驗，結果同樣與定域實在論相互矛盾。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Experimental loophole-free violation of a Bell inequality using entangled electron spins separated by 1.3 km",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1508.05949",
+      "doi": null,
+      "published_at": "2015-08-24"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/nature15759",
+      "doi": "10.1038/nature15759",
+      "published_at": "2015-10-21"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Strong Loophole-Free Test of Local Realism",
+      "publisher": "Physical Review Letters",
+      "url": "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.115.250402",
+      "doi": "10.1103/physrevlett.115.250402",
+      "published_at": "2015-12-16"
+    },
+    {
+      "id": "s4",
+      "kind": "preprint",
+      "title": "Significant-loophole-free test of Bell's theorem with entangled photons",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1511.03190",
+      "doi": null,
+      "published_at": "2015-11-10"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/nature15759",
+      "10.1103/physrevlett.115.250401",
+      "10.1103/physrevlett.115.250402"
+    ],
+    "arxiv": [
+      "1508.05949",
+      "1511.03190"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "B. Hensen and colleagues",
+      "ror": null
+    },
+    {
+      "name": "Marissa Giustina and colleagues",
+      "ror": null
+    },
+    {
+      "name": "Lynden K. Shalm and colleagues",
+      "ror": null
+    },
+    {
+      "name": "National Institute of Standards and Technology",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "local realism",
+      "definition": "The view that objects have properties before anyone measures them, and that no influence travels faster than light.",
+      "zh": {
+        "term": "定域實在論",
+        "definition": "認為物體在被測量之前就有自己的性質，而且沒有任何影響能比光傳得更快的看法。",
+        "official": null,
+        "official_url": null
+      }
+    }
+  ],
+  "related": [],
+  "first_published": "2015-08-24",
+  "seeded": "2026-11-28"
+}

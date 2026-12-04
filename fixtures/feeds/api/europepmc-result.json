@@ -1,0 +1,44 @@
+{
+  "version": "6.9",
+  "hitCount": 2,
+  "request": {
+    "queryString": "DOI:\"10.1126/ut-sample-ab-0002\"",
+    "resultType": "core",
+    "cursorMark": "*",
+    "pageSize": 25,
+    "sort": ""
+  },
+  "resultList": {
+    "result": [
+      {
+        "id": "99000012",
+        "source": "MED",
+        "pmid": "99000012",
+        "doi": "10.1126/ut-sample-ab-0099",
+        "title": "A sample near match that is another paper",
+        "abstractText": "SAMPLE abstract of a different invented paper, which a search for the other DOI must never use.",
+        "pubTypeList": {
+          "pubType": [
+            "Journal Article"
+          ]
+        }
+      },
+      {
+        "id": "99000011",
+        "source": "MED",
+        "pmid": "99000011",
+        "pmcid": "PMC9900011",
+        "doi": "10.1126/ut-sample-ab-0002",
+        "title": "A sample study of an invented enzyme",
+        "abstractText": "<h4>Background</h4>SAMPLE abstract. An invented enzyme folds in <i>two</i> steps.<h4>Results</h4>The invented team found a 12 &percnt; faster fold &amp; a lower error rate.",
+        "pubTypeList": {
+          "pubType": [
+            "research-article",
+            "Journal Article"
+          ]
+        },
+        "isOpenAccess": "N"
+      }
+    ]
+  }
+}

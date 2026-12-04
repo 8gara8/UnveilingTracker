@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "bio-2020-0002",
+  "field": "biology",
+  "subfield": "diagnosis",
+  "kind": "setback",
+  "title": {
+    "en": "Two reviews find COVID-19 prediction models not ready for clinical use",
+    "zh": "兩項回顧發現 COVID-19 預測模型尚難用於臨床"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A BMJ review rated every COVID-19 prediction model it examined at high or unclear risk of bias. A Nature Machine Intelligence review found no imaging model of potential clinical use.",
+      "zh": "《BMJ》的一項回顧把它檢視的每個 COVID-19 預測模型，都評為偏誤風險高或不明。《Nature Machine Intelligence》的回顧發現，沒有影像模型具臨床使用潛力。"
+    },
+    "matters": {
+      "en": "The BMJ review says a model at high risk of bias will probably do worse in new samples than reported.",
+      "zh": "《BMJ》的回顧指出，偏誤風險高的模型在新樣本上的表現，很可能比報告的差。"
+    },
+    "ai_helped": {
+      "en": "Researchers built machine learning models to diagnose COVID-19, or predict its course, from chest X-ray and CT images. The second review covers only those.",
+      "zh": "研究人員打造機器學習模型，從胸部 X 光與電腦斷層影像診斷 COVID-19，或預測病程。第二項回顧只涵蓋這類模型。"
+    },
+    "how_sure": {
+      "en": "Confirmed. Nature Machine Intelligence published a second review, by other authors, with a similar verdict for imaging models. Both are the reviewers' own appraisals.",
+      "zh": "已證實。《Nature Machine Intelligence》刊出另一組作者撰寫的第二項回顧，對影像模型得到相近的結論。兩者都是回顧作者自己的評估。"
+    },
+    "background": {
+      "en": "A prediction model uses patient data to estimate who has COVID-19 or how a patient's illness will go. The second review covers papers and preprints from 1 January to 3 October 2020.",
+      "zh": "預測模型利用病人資料，估計誰罹患 COVID-19，或病人病程會如何。第二項回顧涵蓋 2020 年 1 月 1 日至 10 月 3 日的論文與預印本。"
+    },
+    "could_lead": {
+      "en": "The BMJ review says studies should follow the TRIPOD reporting guideline, which could make later models easier to judge.",
+      "zh": "《BMJ》的回顧表示，研究應遵循 TRIPOD 報告指引，這可能讓之後的模型更容易評估。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "confirmed",
+    "systems": [],
+    "evidence": [
+      {
+        "source_id": "s2",
+        "quote": "describe new machine learning models for the diagnosis or prognosis of COVID-19 from CXR or CT images",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "major",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2020-04-07",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The BMJ published its review of COVID-19 prediction models.",
+        "zh": "《BMJ》發表了對 COVID-19 預測模型的回顧。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2021-03-15",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Another author group's review of imaging models found none of potential clinical use.",
+        "zh": "另一組作者對影像模型的回顧發現，沒有一個具臨床使用的潛力。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Prediction models for diagnosis and prognosis of covid-19: systematic review and critical appraisal",
+      "publisher": "BMJ",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7222643/",
+      "doi": "10.1136/bmj.m1328",
+      "published_at": "2020-04-07",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Common pitfalls and recommendations for using machine learning to detect and prognosticate for COVID-19 using chest radiographs and CT scans",
+      "publisher": "Nature Machine Intelligence",
+      "url": "https://www.nature.com/articles/s42256-021-00307-0",
+      "doi": "10.1038/s42256-021-00307-0",
+      "published_at": "2021-03-15",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Wynants and colleagues (BMJ review)",
+      "ror": null
+    },
+    {
+      "name": "Roberts and colleagues (Nature Machine Intelligence review)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2020-04-07",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

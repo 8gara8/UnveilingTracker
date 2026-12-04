@@ -1,0 +1,178 @@
+{
+  "base_seed": 20261203,
+  "periods": {
+    "baseline": {
+      "from": "2015-01-05",
+      "to": "2019-12-29"
+    },
+    "recent": {
+      "from": "2025-10-06",
+      "to": "2026-10-04"
+    }
+  },
+  "draws": [
+    {
+      "name": "narrow-artificial-neural-network",
+      "drawn": 20,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261224
+    },
+    {
+      "name": "narrow-deep-neural-network",
+      "drawn": 17,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261225
+    },
+    {
+      "name": "narrow-recurrent-neural-network",
+      "drawn": 5,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261226
+    },
+    {
+      "name": "narrow-neural-network-potential",
+      "drawn": 3,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261227
+    },
+    {
+      "name": "narrow-deep-reinforcement-learning",
+      "drawn": 1,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261228
+    },
+    {
+      "name": "narrow-generative-adversarial-network",
+      "drawn": 1,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261229
+    },
+    {
+      "name": "narrow-variational-autoencoder",
+      "drawn": 0,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261230
+    },
+    {
+      "name": "narrow-physics-informed-neural-network-recent",
+      "drawn": 5,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261231
+    },
+    {
+      "name": "narrow-denoising-diffusion-recent",
+      "drawn": 3,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261232
+    },
+    {
+      "name": "alone-neural-network-recent",
+      "drawn": 20,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261233
+    },
+    {
+      "name": "alone-reinforcement-learning-recent",
+      "drawn": 15,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261234
+    },
+    {
+      "name": "alone-generative-model-recent",
+      "drawn": 8,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261235
+    },
+    {
+      "name": "alone-diffusion-model-recent",
+      "drawn": 20,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261236
+    },
+    {
+      "name": "biology-baseline-alone-neural-network",
+      "drawn": 20,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261237
+    },
+    {
+      "name": "biology-baseline-alone-reinforcement-learning",
+      "drawn": 10,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261238
+    },
+    {
+      "name": "biology-baseline-alone-generative-model",
+      "drawn": 2,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261239
+    },
+    {
+      "name": "social-baseline-alone-generative-model",
+      "drawn": 1,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261240
+    },
+    {
+      "name": "social-baseline-alone-active-learning",
+      "drawn": 8,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261241
+    },
+    {
+      "name": "social-baseline-alone-reinforcement-learning",
+      "drawn": 4,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261242
+    },
+    {
+      "name": "social-baseline-alone-neural-network",
+      "drawn": 2,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261243
+    },
+    {
+      "name": "social-baseline-alone-diffusion-model",
+      "drawn": 1,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261244
+    },
+    {
+      "name": "social-baseline-alone-language-model",
+      "drawn": 1,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261245
+    },
+    {
+      "name": "humanities-recent-alone-diffusion-model",
+      "drawn": 1,
+      "requested": 20,
+      "method": "sample",
+      "seed": 20261246
+    }
+  ],
+  "requests": 23,
+  "credits": 230
+}

@@ -1,0 +1,157 @@
+{
+  "field": "physics",
+  "subfield": "astronomy",
+  "kind": "result",
+  "title": {
+    "en": "Gravitational waves and light seen together from a neutron-star merger",
+    "zh": "同一次中子星合併，觀測到重力波與光"
+  },
+  "explainer": {
+    "found": {
+      "en": "On 17 August 2017, the LIGO and Virgo detectors recorded gravitational waves from two merging neutron stars. A gamma-ray burst was detected 1.7 seconds after the merger. Telescopes then found a fading light at the same spot.",
+      "zh": "2017 年 8 月 17 日，LIGO 與 Virgo 的偵測器記錄到兩顆中子星（neutron star）合併時發出的重力波（gravitational wave）。合併後 1.7 秒，偵測到一次伽瑪射線暴。接著，望遠鏡在同一處發現一個逐漸變暗的光源。"
+    },
+    "matters": {
+      "en": "The LIGO and Virgo paper says the burst gave the first direct evidence linking such mergers to short gamma-ray bursts. Its journal page says both light and gravitational waves were detected from one event for the first time.",
+      "zh": "LIGO 與 Virgo 的論文表示，這次伽瑪射線暴首次提供了直接證據，顯示這類合併與短伽瑪射線暴有關聯。論文的期刊頁面則表示，這是首次從同一事件偵測到光與重力波。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Nature published a paper by another team that reports the light from the same event. The waves are LIGO and Virgo's own finding.",
+      "zh": "已證實。Nature 發表了另一個團隊的論文，報告了同一事件的光。重力波則是 LIGO 與 Virgo 自己的發現。"
+    },
+    "background": {
+      "en": "Detectors sense gravitational waves, while telescopes collect light. Here both signals came from one event.",
+      "zh": "偵測器能感測重力波，望遠鏡則收集光。這一次，兩種訊號來自同一個事件。"
+    },
+    "could_lead": {
+      "en": "If more mergers are seen in both signals, researchers could learn more about how heavy elements form. The Nature paper says its observations and modelling indicate that such mergers are a source of them.",
+      "zh": "如果更多合併事件被兩種訊號都看見，研究人員可能更了解重元素如何形成。Nature 的論文表示，它的觀測與模型顯示，這類合併是重元素的來源之一。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s3",
+    "s4"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2017-10-16",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Posted on arXiv.",
+        "zh": "已張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2017-10-16",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Published in Physical Review Letters.",
+        "zh": "已發表於 Physical Review Letters。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2017-10-16",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "A separate team reports the light from the same event in Nature.",
+        "zh": "另一個團隊在 Nature 報告了同一事件的光。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "GW170817: Observation of Gravitational Waves from a Binary Neutron Star Inspiral",
+      "publisher": "Physical Review Letters",
+      "url": "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.119.161101",
+      "doi": "10.1103/physrevlett.119.161101",
+      "published_at": "2017-10-16"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "GW170817: Observation of Gravitational Waves from a Binary Neutron Star Inspiral",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1710.05832v1",
+      "doi": null,
+      "published_at": "2017-10-16"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "A kilonova as the electromagnetic counterpart to a gravitational-wave source",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/nature24303",
+      "doi": "10.1038/nature24303",
+      "published_at": "2017-10-16"
+    },
+    {
+      "id": "s4",
+      "kind": "preprint",
+      "title": "Swope Supernova Survey 2017a (SSS17a), the Optical Counterpart to a Gravitational Wave Source",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1710.05452",
+      "doi": null,
+      "published_at": "2017-10-16"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1103/physrevlett.119.161101"
+    ],
+    "arxiv": [
+      "1710.05832"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "LIGO Scientific Collaboration and Virgo Collaboration",
+      "ror": null
+    },
+    {
+      "name": "Swope Supernova Survey",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": false,
+      "id": "gravitational-wave"
+    },
+    {
+      "new": true,
+      "term": "neutron star",
+      "definition": "The extremely dense core that is left when a large star dies.",
+      "zh": {
+        "term": "中子星",
+        "definition": "大型恆星死亡後留下的極高密度核心。",
+        "official": null,
+        "official_url": null
+      }
+    }
+  ],
+  "related": [],
+  "first_published": "2017-10-16",
+  "seeded": "2026-11-28"
+}

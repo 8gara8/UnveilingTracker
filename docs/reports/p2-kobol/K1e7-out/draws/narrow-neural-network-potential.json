@@ -1,0 +1,71 @@
+{
+  "name": "narrow-neural-network-potential",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261227,
+    "include": [
+      "neural network potential"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22neural%20network%20potential%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261227&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W2470768373",
+      "doi": "10.1073/pnas.1602375113",
+      "title": "How van der Waals interactions determine the unique properties of water",
+      "publication_date": "2016-07-08",
+      "abstract": "Whereas the interactions between water molecules are dominated by strongly directional hydrogen bonds (HBs), it was recently proposed that relatively weak, isotropic van der Waals (vdW) forces are essential for understanding the properties of liquid water and ice. This insight was derived from ab initio computer simulations, which provide an unbiased description of water at the atomic level and yield information on the underlying molecular forces. However, the high computational cost of such simulations prevents the systematic investigation of the influence of vdW forces on the thermodynamic anomalies of water. Here, we develop efficient ab initio-quality neural network potentials and use them to demonstrate that vdW interactions are crucial for the formation of water's density maximum and its negative volume of melting. Both phenomena can be explained by the flexibility of the HB network, which is the result of a delicate balance of weak vdW forces, causing, e.g., a pronounced expansion of the second solvation shell upon cooling that induces the density maximum.",
+      "names": [
+        "neural network",
+        "neural network potential"
+      ]
+    },
+    {
+      "id": "W2788158835",
+      "doi": "10.1021/jacs.7b11239",
+      "title": "Metastable Structures in Cluster Catalysis from First-Principles: Structural Ensemble in Reaction Conditions and Metastability Triggered Reactivity",
+      "publication_date": "2018-02-20",
+      "abstract": "Reactivity studies on catalytic transition metal clusters are usually performed on a single global minimum structure. With the example of a Pt13 cluster under a pressure of hydrogen, we show from first-principle calculations that low energy metastable structures of the cluster can play a major role for catalytic reactivity and that hence consideration of the global minimum structure alone can severely underestimate the activity. The catalyst is fluxional with an ensemble of metastable structures energetically accessible at reaction conditions. A modified genetic algorithm is proposed to comprehensively search for the low energy metastable ensemble (LEME) structures instead of merely the global minimum structure. In order to reduce the computational cost of density functional calculations, a high dimensional neural network potential is employed to accelerate the exploration. The presence and influence of LEME structures during catalysis is discussed by the example of H covered Pt13 clusters for two reactions of major importance: hydrogen evolution reaction and methane activation. The results demonstrate that although the number of accessible metastable structures is reduced under reaction condition for Pt13 clusters, these metastable structures can exhibit high activity and dominate the observed activity due to their unique electronic or structural properties. This underlines the necessity of thoroughly exploring the LEME structures in catalysis simulations. The approach enables one to systematically address the impact of isomers in catalysis studies, taking into account the high adsorbate coverage induced by reaction conditions.",
+      "names": [
+        "neural network",
+        "neural network potential"
+      ]
+    },
+    {
+      "id": "W2894355378",
+      "doi": "10.1103/physrevlett.121.265701",
+      "title": "Silicon Liquid Structure and Crystal Nucleation from Ab Initio Deep Metadynamics",
+      "publication_date": "2018-12-26",
+      "abstract": "Studying the crystallization process of silicon is a challenging task since empirical potentials are not able to reproduce well the properties of both a semiconducting solid and metallic liquid. On the other hand, nucleation is a rare event that occurs in much longer timescales than those achievable by ab initio molecular dynamics. To address this problem, we train a deep neural network potential based on a set of data generated by metadynamics simulations using a classical potential. We show how this is an effective way to collect all the relevant data for the process of interest. In order to efficiently drive the crystallization process, we introduce a new collective variable based on the Debye structure factor. We are able to encode the long-range order information in a local variable which is better suited to describe the nucleation dynamics. The reference energies are then calculated using the strongly constrained and appropriately normed (SCAN) exchange-correlation functional, which is able to get a better description of the bonding complexity of the Si phase diagram. Finally, we recover the free energy surface with a density functional theory accuracy, and we compute the thermodynamics properties near the melting point, obtaining a good agreement with experimental data. In addition, we study the early stages of the crystallization process, unveiling features of the nucleation mechanism.",
+      "names": [
+        "neural network",
+        "neural network potential"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "field": "biology",
+  "subfield": "infection-immunity",
+  "kind": "result",
+  "title": {
+    "en": "Malaria vaccine RTS,S cut cases in African children and WHO recommends it",
+    "zh": "瘧疾疫苗 RTS,S 降低非洲兒童病例，世衛建議使用"
+  },
+  "explainer": {
+    "found": {
+      "en": "The RTS,S malaria vaccine was tested in African infants and young children. Without a booster dose, it cut clinical malaria by about 28% in children and 18% in young infants over the full follow-up. A booster added protection.",
+      "zh": "RTS,S 瘧疾疫苗在非洲的嬰兒與幼童身上接受試驗。整個追蹤期間，沒有追加劑時，兒童的臨床瘧疾約減少 28%，年幼嬰兒約減少 18%。追加劑則帶來更多保護。"
+    },
+    "matters": {
+      "en": "Later the World Health Organization recommended it for children in sub-Saharan Africa. A pilot programme in Ghana, Kenya and Malawi had reached more than 900 000 children.",
+      "zh": "後來，世界衛生組織建議撒哈拉以南非洲的兒童使用這款疫苗。在此之前，迦納、肯亞與馬拉威的試辦計畫已涵蓋超過 900 000 名兒童。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The World Health Organization's page recommends widespread use. The efficacy figures come from the trial's own final report; no outside repeat is cited. No significant protection against severe malaria was found without a booster.",
+      "zh": "已應用。世界衛生組織的頁面建議廣泛使用。效力數字來自試驗自己的最終報告，未引用外部重複驗證。沒有追加劑時，未發現對重症瘧疾有顯著保護。"
+    },
+    "background": {
+      "en": "Malaria remains a primary cause of childhood illness and death in sub-Saharan Africa. WHO says more than 260 000 African children under five die from it each year.",
+      "zh": "瘧疾仍是撒哈拉以南非洲兒童生病與死亡的主要原因。世界衛生組織指出，每年有超過 260 000 名非洲五歲以下兒童死於瘧疾。"
+    },
+    "could_lead": {
+      "en": "A WHO statement says using the vaccine on top of existing tools could save tens of thousands of young lives each year.",
+      "zh": "世界衛生組織的聲明指出，在現有工具之外再使用這款疫苗，每年可能挽救數萬名幼童的生命。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2015-04-22",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The Lancet published the final trial results.",
+        "zh": "《The Lancet》發表了這項試驗的最終結果。"
+      }
+    },
+    {
+      "rung": "applied",
+      "date": "2021-10-06",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "WHO recommended widespread use in children, after a pilot reached more than 900 000 children.",
+        "zh": "世界衛生組織建議廣泛用於兒童，此前試辦計畫已涵蓋超過 900 000 名兒童。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Efficacy and safety of RTS,S/AS01 malaria vaccine with or without a booster dose in infants and children in Africa: final results of a phase 3, individually randomised, controlled trial",
+      "publisher": "The Lancet",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5626001/",
+      "doi": "10.1016/s0140-6736(15)60721-8",
+      "published_at": "2015-04-22"
+    },
+    {
+      "id": "s2",
+      "kind": "statement",
+      "title": "WHO recommends groundbreaking malaria vaccine for children at risk",
+      "publisher": "World Health Organization",
+      "url": "https://www.who.int/news/item/06-10-2021-who-recommends-groundbreaking-malaria-vaccine-for-children-at-risk",
+      "doi": null,
+      "published_at": "2021-10-06"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1016/s0140-6736(15)60721-8"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "RTS,S Clinical Trials Partnership",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2015-04-22",
+  "seeded": "2026-11-28"
+}

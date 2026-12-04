@@ -1,0 +1,96 @@
+{
+  "field": "biology",
+  "subfield": "genomics",
+  "kind": "result",
+  "title": {
+    "en": "FDA approves Zolgensma for children under two with spinal muscular atrophy",
+    "zh": "FDA 核准 Zolgensma 用於未滿兩歲的脊髓性肌肉萎縮症兒童"
+  },
+  "explainer": {
+    "found": {
+      "en": "The US Food and Drug Administration approved Zolgensma, a gene therapy for children under two with spinal muscular atrophy. The FDA says the disease is rare and a leading genetic cause of infant mortality.",
+      "zh": "美國食品藥物管理局核准了 Zolgensma，這是一種基因治療（gene therapy），用於未滿兩歲的脊髓性肌肉萎縮症兒童。FDA 表示，這種病很罕見，也是嬰兒死亡的主要遺傳原因之一。"
+    },
+    "matters": {
+      "en": "The FDA calls Zolgensma the first gene therapy approved for children under two with the disease. It says such products could change the lives of patients who may have faced a terminal condition.",
+      "zh": "FDA 稱，Zolgensma 是第一個獲准治療這種疾病、對象為未滿兩歲兒童的基因治療。FDA 表示，這類產品可能改變病人的人生，這些病人原本可能面臨絕症。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The US Food and Drug Administration says it approved Zolgensma. This entry rests on the FDA's own announcement. It covers the approval, not the trial results behind it.",
+      "zh": "已應用。美國食品藥物管理局表示，它核准了 Zolgensma。這個條目只依據 FDA 自己的公告。它涵蓋的是核准，不是背後的試驗結果。"
+    },
+    "background": {
+      "en": "The FDA says the disease is caused by a mutation in the survival motor neuron 1 gene. A gene therapy treats a disease by adding or changing genes in a person's cells.",
+      "zh": "FDA 表示，這種病是運動神經元存活基因 1 突變造成的。基因治療是在人體細胞中加入或改變基因，來治療疾病。"
+    },
+    "could_lead": {
+      "en": "The FDA's acting commissioner called the approval another milestone in the power of gene and cell therapies to treat a wide range of diseases. If more such therapies are approved, more diseases could be treated this way.",
+      "zh": "FDA 代理局長稱這項核准又是一個里程碑，標誌著基因與細胞治療有能力治療範圍廣泛的疾病。如果有更多這類治療獲得核准，可能有更多疾病能用這種方式治療。"
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "applied",
+      "date": "2019-05-24",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The FDA approved Zolgensma for children under two with spinal muscular atrophy.",
+        "zh": "FDA 核准 Zolgensma 用於未滿兩歲的脊髓性肌肉萎縮症兒童。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "checker",
+      "title": "FDA approves innovative gene therapy to treat pediatric patients with spinal muscular atrophy, a rare disease and leading genetic cause of infant mortality",
+      "publisher": "US Food and Drug Administration",
+      "url": "https://www.fda.gov/news-events/press-announcements/fda-approves-innovative-gene-therapy-treat-pediatric-patients-spinal-muscular-atrophy-rare-disease",
+      "doi": null,
+      "published_at": "2019-05-24"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "US Food and Drug Administration",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "gene therapy",
+      "definition": "A treatment that works by adding or changing genes in a person's cells.",
+      "zh": {
+        "term": "基因治療",
+        "definition": "一種在人體細胞中加入或改變基因來發揮作用的治療方法。",
+        "official": null,
+        "official_url": null
+      }
+    }
+  ],
+  "related": [],
+  "first_published": "2019-05-24",
+  "seeded": "2026-11-28"
+}

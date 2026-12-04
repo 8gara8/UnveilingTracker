@@ -1,0 +1,124 @@
+{
+  "field": "earth",
+  "subfield": "climate",
+  "kind": "result",
+  "title": {
+    "en": "Antarctic ozone layer begins to heal as chlorine falls",
+    "zh": "南極臭氧層開始復原，氯含量下降"
+  },
+  "explainer": {
+    "found": {
+      "en": "Observations and model calculations indicate that the Antarctic ozone layer has begun to heal in September. Since 2000, ozone amounts have risen and the ozone hole has shrunk in area.",
+      "zh": "觀測與模型計算顯示，南極臭氧層在九月已開始復原。自 2000 年起，臭氧量逐漸增加，臭氧洞的面積也縮小了。"
+    },
+    "matters": {
+      "en": "The Montreal Protocol phased out industrial chemicals that destroy ozone, and the layer was expected to recover. These results show healing has begun.",
+      "zh": "《蒙特婁議定書》淘汰了會破壞臭氧的工業化學物質，臭氧層原本就預期會恢復。這些結果顯示，復原已經開始。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Science published the study, by researchers at MIT and others. A separate NASA-based team found less Antarctic chlorine in 2013 to 2016 than in 2004 to 2007, and less ozone loss. It reported this in Geophysical Research Letters. Its abstract does not give the hole's area.",
+      "zh": "已證實。《科學》期刊發表了這項研究，作者來自麻省理工學院等機構。另一支以美國太空總署為基地的團隊在《地球物理研究通訊》報告，2013 至 2016 年南極的氯含量比 2004 至 2007 年低，臭氧損失也減少。該摘要未提臭氧洞面積。"
+    },
+    "background": {
+      "en": "Ozone is a gas high in the atmosphere. Chlorine from industrial chemicals depletes it.",
+      "zh": "臭氧是高空大氣中的一種氣體。工業化學物質釋出的氯會消耗它。"
+    },
+    "could_lead": {
+      "en": "If chlorine keeps falling, the hole could keep shrinking. Volcanic eruptions have interfered with healing before, notably in 2015.",
+      "zh": "如果氯含量持續下降，臭氧洞可能會繼續縮小。火山爆發過去也曾干擾復原，2015 年尤其明顯。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2016-07-15",
+      "source_id": "s1",
+      "by": "seed",
+      "note": null
+    },
+    {
+      "rung": "confirmed",
+      "date": "2018-01-04",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A separate team measured less chlorine and less ozone loss.",
+        "zh": "另一支團隊測得氯含量較低、臭氧損失較少。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Emergence of healing in the Antarctic ozone layer",
+      "publisher": "Science",
+      "url": "https://www.science.org/doi/10.1126/science.aae0061",
+      "doi": "10.1126/science.aae0061",
+      "published_at": "2016-07-15"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Decline in Antarctic Ozone Depletion and Lower Stratospheric Chlorine Determined From Aura Microwave Limb Sounder Observations",
+      "publisher": "Geophysical Research Letters",
+      "url": "https://doi.org/10.1002/2017GL074830",
+      "doi": "10.1002/2017gl074830",
+      "published_at": "2018-01-04"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.aae0061",
+      "10.1002/2017gl074830"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Susan Solomon",
+      "ror": null
+    },
+    {
+      "name": "Diane J. Ivy",
+      "ror": null
+    },
+    {
+      "name": "Doug Kinnison",
+      "ror": null
+    },
+    {
+      "name": "Michael J. Mills",
+      "ror": null
+    },
+    {
+      "name": "Ryan R. Neely",
+      "ror": null
+    },
+    {
+      "name": "Anja Schmidt",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2016-07-15",
+  "seeded": "2026-11-28"
+}

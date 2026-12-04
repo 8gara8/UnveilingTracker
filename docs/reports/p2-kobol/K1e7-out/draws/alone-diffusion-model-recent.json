@@ -1,0 +1,228 @@
+{
+  "name": "alone-diffusion-model-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261236,
+    "include": [
+      "diffusion model"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22diffusion%20model%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261236&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4414857964",
+      "doi": "10.1073/pnas.2415666122",
+      "title": "Manifold-constrained nucleus-level denoising diffusion model for structure-based drug design",
+      "publication_date": "2025-10-06",
+      "abstract": "AI models have shown great potential in structure-based drug design, generating ligands with high binding affinities. However, existing models have often overlooked a crucial physical prior: Atoms must maintain a minimum pairwise distance to avoid atomic collision, a phenomenon governed by the balance of attractive and repulsive forces. To mitigate such atomic collisions, we propose NucleusDiff. It enforces spatial distance constraints between atomic nuclei and auxiliary mesh points placed on a spherical surface around each atom, approximating van der Waals boundaries to reduce atomic collisions. We quantitatively evaluate NucleusDiff using the CrossDocked2020 dataset and a COVID-19 therapeutic target, demonstrating that NucleusDiff reduces collision rate by up to 100.00% and enhances binding affinity by up to 22.16%, surpassing state-of-the-art models for structure-based drug design. We also provide qualitative analysis through manifold sampling, visually confirming the effectiveness of NucleusDiff in reducing atomic collisions and improving binding affinities.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W4414950527",
+      "doi": "10.1029/2025gl118581",
+      "title": "Refined Reconstruction of Multimodal Mesospheric Temperature Fields Based on Diffusion Model",
+      "publication_date": "2025-10-07",
+      "abstract": "Mesosphere is the core region of atmospheric wave activities, where fine temperature data are essential for analyzing its dynamic processes. We use an interpretable Data Diffusion Fusion Model to fuse sparse Sounding of the Atmosphere using Broadband Emission Radiometry (SABER) observations with coarse‐resolution Modern‐Era Retrospective Analysis for Research and Applications V2. By combining spatiotemporal properties, F10.7 and Kp, the mesospheric temperature is reconstructed with high‐precision, increasing resolution by 5 times. Results show that Denoising Diffusion Fusion Model outputs incorporates more information from SABER data, improving the Peak Signal‐to‐Noise Ratio by 5.02 dB. Our reconstruction model demonstrates excellent global stability (R 2 › 0.94). In the January 2019 Sudden Stratospheric Warming event, the model not only accurately reproduces the small‐scale features, but also significantly reduces the deviation from 21.7% to 14.9% with SABER data. This outcome fully proves its superior performance in handling extreme events. Importantly, even in the absence of observations, our model can still deliver high‐precision data set to support scientific investigations.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W4415626523",
+      "doi": "10.1073/pnas.2517944122",
+      "title": "Structural pores not required: Antimicrobial peptides induce ion permeabilization of lipid membranes through transient water channels",
+      "publication_date": "2025-10-28",
+      "abstract": "Antimicrobial peptides (AMPs) are highly potent and broad-spectrum antibiotics, found as components of the innate immune system in almost all forms of life. Despite being commonly accepted that the mechanism of action of AMPs is associated with the permeabilization of the cell membrane, the structural and dynamical means by which this occurs are still heavily debated. In this work, we employ experimental time-resolved small angle X-ray scattering to follow in real time the AMP-induced ion transport in lipid vesicles, while simultaneously resolving the membrane structure and peptide partitioning. For several natural AMPs, we show that they can effectively permeabilize the lipid membrane despite only binding peripherally to the outer membrane leaflet. Our experiments reveal rapid ion transport associated with AMP binding, yielding salt equilibration in a few tens of milliseconds, while not detecting evidence of transversal and structurally stable peptide pores. On the contrary, new analysis of previously reported all-atom molecular dynamics simulations shows that lipid flip-flop, accelerated by the peripherally bound peptides, leads to the formation of transient, ion-conducting water channels. A corresponding diffusional model indicates that such short-lived, transient pores explain the observed ion transport better than stable pores.",
+      "names": []
+    },
+    {
+      "id": "W4415965167",
+      "doi": "10.1073/pnas.2508100122",
+      "title": "The role of active mRNA–ribosome dynamics and closing constriction in daughter chromosome separation in Escherichia coli",
+      "publication_date": "2025-11-06",
+      "abstract": "The mechanisms by which two sister chromosomes separate and partition into daughter cells in bacteria remain poorly understood. A recent theoretical model has proposed that out-of-equilibrium central dogma reactions involving mRNA and ribosomes play a significant role in this process. Here, we test this idea in the Escherichia coli model system using high-throughput fluorescence microscopy in microfluidic devices. We compare our experimental observations with predictions from a reaction-diffusion model that includes central dogma-related reactions and excluded volume interactions between ribosomal subunits, polysomes, and chromosomal DNA. Our results show that the nonequilibrium reactions of ribosomes cause them to aggregate at the midcell, and this process facilitates the separation of the two daughter chromosomes. However, the observed effects are weaker in live cells than our one-dimensional reaction-diffusion model predicts. Rather than relying solely on active mRNA-ribosome dynamics, our data suggest that the closing division septum via steric interactions and potentially entropic forces between two DNA strands coupled to cell elongation act as additional mechanisms to ensure faithful partitioning of the nucleoids to two daughter cells.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W4416460635",
+      "doi": "10.1029/2025gl118000",
+      "title": "Generative Subsurface Flow Modeling With Pretrained Diffusion Model and Training‐Free Knowledge Alignment",
+      "publication_date": "2025-11-21",
+      "abstract": "We introduce a versatile generative learning framework that integrates probabilistic diffusion models, observational data, and domain knowledge for stochastic modeling of flow in porous media. The framework begins by pretraining an unconditional diffusion model to approximate the joint distribution of subsurface parameters and state variables, effectively capturing prior information of dynamical systems. By leveraging Bayesian conditional sampling, the model flexibly incorporates specific constraints and adapts to multiple modeling tasks without retraining or fine‐tuning. Furthermore, we devise a training‐free knowledge alignment strategy that embeds domain‐specific knowledge into the sampling process to generate spatiotemporal fields more compatible with physical principles. Extensive evaluations on diverse subsurface flow problems demonstrate that a single pretrained diffusion model, equipped with optimized generative paths, delivers superior performance in unconditional generation, forward prediction, uncertainty quantification, and inverse modeling with sparse and noisy data. These findings underscore the potential of knowledge‐aligned generative learning to advance subsurface flow modeling research.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W4416672718",
+      "doi": "10.1021/jacs.5c11734",
+      "title": "Protocell Survival Networks in Spatially Modulated Chemical Gradients",
+      "publication_date": "2025-11-25",
+      "abstract": "Coupling molecular-level chemical networks to macroscopic functions provides a step toward the implementation of rudimentary forms of agency in life-like objects and materials. Here, a negative feedback circuit within a networked binary protocell community is linked to higher-level spatial dynamic behaviors by exposing the consortium to a unidirectional reaction-diffusion gradient of an activator. The activator initiates artificial lysis and release of protocell-encapsulated enzymes, which spatiotemporally restrict membrane disassembly to generate distinct protocell survival boundaries within homogeneously distributed or segregated arrangements of the binary populations. We track the collective defense responses under nonequilibrium conditions and show that spatial symmetry breaking is related to the local generation of a hydrogen peroxide gradient and is strongly influenced by confinement and edge effects that spatially modulate the protocell survival networks formed within the hydrogels. In each case, the results are validated by computer simulations based on reaction-diffusion modeling. Overall, our work presents a general approach to implementing and decoding the spatial dynamic behaviors and collective responses of chemically networked protocell communities operating under nonequilibrium conditions and provides a pathway to self-protective cytomimetic systems that exhibit quasi-intelligent spatiotemporal behaviors in response to gradient-mediated activation.",
+      "names": []
+    },
+    {
+      "id": "W4416965804",
+      "doi": "10.1073/pnas.2503629122",
+      "title": "Conscious awareness, sensory integration, and evidence accumulation in bodily self-perception",
+      "publication_date": "2025-12-03",
+      "abstract": "Conscious awareness refers to the subjective experience of perceiving, thinking, and feeling and the ability to report these experiences. These perceptions and thoughts are experienced as bound to an individual self. A fundamental aspect of this self-consciousness is the sense of bodily self-the experience of one's physical presence distinct from the external world, serving as the spatial reference point for conscious perceptions. A key component of the bodily self is body ownership, the experience of the body as one's own. Research shows this sense involves integrating signals from different sensory modalities, including vision, touch, and proprioception, into a coherent multisensory percept. However, the relationship between body ownership and conscious awareness remains unclear. To investigate this, we developed a psychophysical paradigm to objectively quantify multisensory integration, conscious awareness, and their relationships within a bodily illusion manipulating body ownership perception. Using signal-detection analysis, metacognitive computational modeling, and drift-diffusion modeling, we found conscious awareness reports closely matched objective discrimination of body ownership. This relationship remained consistent across different levels of multisensory integration and evidence accumulation. A visuotactile control experiment revealed that this strong conscious access is specific to body ownership, not general to multisensory integration. These findings suggest that conscious awareness has continuous and prioritized access to body ownership, implying that the self-related form of multisensory integration supporting body ownership is largely implemented at the level of conscious processing. This provides theoretical insight into how conscious awareness and the bodily self are intertwined, with wide-reaching implications for consciousness and body representation research.",
+      "names": []
+    },
+    {
+      "id": "W4417399962",
+      "doi": "10.1073/pnas.2517520122",
+      "title": "Four-hour thunderstorm nowcasting using a deep diffusion model for satellite data",
+      "publication_date": "2025-12-16",
+      "abstract": "Convection (thunderstorm) develops rapidly within hours and is highly destructive, posing a significant challenge for nowcasting and resulting in substantial losses to infrastructure and society. After the emergence of AI-based methods, convection nowcasting has experienced rapid advancements, with its performance surpassing that of physics-based numerical weather prediction and other conventional approaches. However, the lead time and coverage of it still leave much to be desired and hardly meet the needs of disaster emergency response. Here, we propose a deep diffusion model for satellite data (DDMS) to establish an AI-based convection nowcasting system. Specifically, DDMS employs diffusion processes to effectively simulate complicated spatiotemporal evolution patterns of convective clouds, achieving more accurate forecasts of convective growth and dissipation over longer lead times. Additionally, it combines geostationary satellite brightness temperature data and domain knowledge from meteorological experts, thereby achieving planetary-scale forecast coverage. During long-term tests and objective validation based on the FengYun-4A satellite, our system achieves effective convection nowcasting up to 4 h, with broad coverage (about 20,000,000 km2), remarkable accuracy, and high resolution (15 min; 4 km). Its performance reaches a new height in convection nowcasting compared to the existing models. In terms of application, our system is highly transferable with the potential to collaborate with multiple satellites for global convection nowcasting. Furthermore, our results highlight the remarkable capabilities of diffusion models in convective clouds forecasting, as well as the significant value of geostationary satellite data when empowered by AI technologies.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W4417513183",
+      "doi": "10.1021/acs.est.5c08255",
+      "title": "Dissolved Organic Carbon Source Impact on Perfluoroalkyl Substances Removal from Stormwater Using Activated Carbon and Ion Exchange Resin",
+      "publication_date": "2025-12-19",
+      "abstract": "The capture and recharge of urban stormwater can augment water supplies in dry regions. To safely use urban runoff, it is necessary to remove harmful trace organic contaminants, especially perfluoroalkyl substances (PFASs). This study assesses the removal of six PFASs from synthetic stormwater with dissolved organic carbon (DOC) derived from straw and compost, which are representative materials observed in stormwater catch basins. Activated carbon (AC) and ion-exchange resin (IX) alone or in tandem are used to assess the impact of DOC on the sorbent performance and lifetime. PFAS breakthrough profiles in column studies are used to model contaminant removal via a 1-D intraparticle pore diffusion model, which is then used to predict contaminant removal under varying environmental conditions. Experimental results show PFAS removal is worst when biodegradable straw DOC is present, indicating larger kinetic limitations to sorption than nonbiodegradable compost DOC. The use of AC and IX in combination shows additive improvements over using the sorbents individually. Modeled parameters from replicate tests show consistency in the predicted breakthrough. With 3 mg/L compost DOC and 80 cm/h face velocity, models show that 50-100 cm AC followed by 12.5-50 cm IX provides long-term PFAS removal, ca. 10 years or 90,000 empty bed volumes.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W7147679766",
+      "doi": "10.1029/2026gl122294",
+      "title": "Global Effects of Chorus and Hiss Waves on Trapped Energetic Electrons at Jupiter",
+      "publication_date": "2026-04-01",
+      "abstract": "Unlike Earth, where whistler‐mode chorus is generally observed outside the plasmasphere and hiss is predominantly confined within it, Jupiter's magnetosphere frequently hosts both wave modes simultaneously. Using Juno observations, we present a global survey of whistler‐mode waves at Jupiter, demonstrating that both chorus and hiss are prevalent over 6 ‹ M ‹ 13, with chorus confined to lower latitudes and hiss extending to higher latitudes. Based on the observed wave and plasma characteristics, we apply physics‐based global diffusion modeling to assess the separate and combined effects of chorus and hiss waves on energetic electron dynamics. The simulations show that, near regions of peak wave activity, chorus waves lead to net electron losses below ∼1 MeV while producing acceleration at higher energies. Hiss waves primarily drive electron losses, but in combination with chorus waves, they can also enable electron acceleration above ∼1 MeV at specific pitch angles.",
+      "names": []
+    },
+    {
+      "id": "W7154938696",
+      "doi": "10.1073/pnas.2513356123",
+      "title": "Dopaminergic modulation of the sense of agency influences moral behavior in Parkinson’s disease",
+      "publication_date": "2026-04-20",
+      "abstract": "Embodied accounts of morality propose that corporeal self-awareness helps restrain immoral actions. The Sense of Agency (SoA)-the feeling of controlling one's actions and their consequences-drops when individuals harm others. However, whether modulating SoA shifts moral behavior remains unclear. Parkinson's Disease (PD) offers a unique model to address this question, because dopaminergic dysfunction affects both SoA and moral decision-making. We tested 23 individuals with PD in ON and OFF dopaminergic state, and 24 healthy controls using two tasks assessing SoA (SoA-GAME) and moral decision-making (Temptation to Lie Card Game, TLCG), respectively. The SoA-GAME quantified perceived synchrony between executed and observed virtual actions, indexing SoA changes driven by action-related prediction errors (PEs). The TLCG measures self-serving dishonesty by tempting participants to deceive another player for monetary gain. Dopaminergic medication increased SoA relative to OFF state-especially when virtual movements matched participants' movements but failed to achieve the intended goal-and was associated with reduced dishonest behavior. Drift diffusion modeling showed that dopaminergic state modulated the accumulation of evidence underlying agency judgments, specifically in response to action-related PEs. Critically, higher perceived synchrony in the SoA-GAME predicted a reduction of dishonest choices, but only when individuals with PD were tested ON dopaminergic medication. These findings indicate that dopaminergic modulation of SoA and of the action-related PEs that inform it can influence moral behavior, supporting a direct connection between corporeal self-awareness and morality.",
+      "names": []
+    },
+    {
+      "id": "W7160132278",
+      "doi": "10.1103/sslb-bpc9",
+      "title": "Exciton Steering via Potential Landscape Engineered by Excited Electron-Hole Phase Transition",
+      "publication_date": "2026-06-17",
+      "abstract": "Controlling exciton transport-especially intralayer excitons with strong light-matter interactions-is challenging due to the lack of efficient, tunable driving mechanisms, hindering practical excitonic device development. In this Letter, we demonstrate all-optical steering of intralayer excitons in monolayer MoS_{2} through optically driven, highly excited excitonic phase transitions. Combining spatial emission, microscopic theory, and drift-diffusion modeling, we show that spatial screening from high-excitation phase transitions generates exciton binding energy gradients, driving excitons toward higher binding energy regions. The engineered screening profile creates an energy landscape that drives excitons and unbound electrons and holes in opposite directions. This counterflow, enabled by their distinct responses, can be optically switched via the exciton-Mott transition. Our findings disentangle the transport mechanisms of excitons and unbound electrons and holes, demonstrating that excitons in 2D semiconductors propagate as cohesive quasiparticles, while free carriers move along band edges. This enables all-optical control of photocarrier transport and provides a new approach to engineer energy landscapes, paving the way for reconfigurable excitonic interconnects and quantum optical devices.",
+      "names": []
+    },
+    {
+      "id": "W7161651304",
+      "doi": "10.1021/jacs.6c10101",
+      "title": "Structure and Dynamics of the HIV-1 Envelope Protein on the Virion Envelope",
+      "publication_date": "2026-08-14",
+      "abstract": "HIV-1 buds from infected cells as immature virion particles with a scattered envelope glycoprotein (Env) distribution on their envelope. It then undergoes maturation, during which the viral protease cleaves the Gag polyprotein at multiple sites, leading to structural reorganization of the viral particle and lateral redistribution of Env proteins, ultimately rendering the virion infectious. However, the underlying mechanism of maturation-induced Env reorganization remains elusive. In this study, we combine microsecond-long all-atom (AA) and bottom-up coarse-grained (CG) molecular dynamics simulations and diffusion model-based backmapping to investigate the structural organization and key interactions of Env in viral membranes. AA simulations of fully glycosylated Env embedded in HIV-1 mimetic asymmetric bilayers were first performed to characterize its conformational dynamics and Env-lipid interactions. We then developed a bottom-up CG model of glycosylated Env from the AA data and simulated the mature HIV-1 virion envelope containing multiple Env proteins. The CG simulations predict that Env proteins form clusters through interactions mediated by the cytoplasmic tail domain and adopt diverse tilted conformations within these clusters. These CG simulations were then backmapped to AA resolution, and further AA simulations were carried out to identify, in detail, the specific interacting residues in the Env clusters. Additionally, analysis of epitope accessibility shows that broadly neutralizing antibodies (bnAbs) targeting the V1/V2 and V3 loops may efficiently interact with Env clusters on the mature virion surface. Together, these results provide a molecular mechanism for Env oligomerization during viral maturation and offer new insights into the accessibility of bnAb epitopes on Env clusters.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W7163651513",
+      "doi": "10.1073/pnas.2609915123",
+      "title": "Mapping CO 2 fixation to two effective parameters: A framework toward data-informed species and model comparison",
+      "publication_date": "2026-06-05",
+      "abstract": "To improve crop yield and resilience, it is essential to identify the steps limiting [Formula: see text] assimilation rate in plant leaves. The combined effect of multiple traits can be resolved by mechanistic models of the underlying diffusion, biochemistry, and geometry. Yet the widely used simple serial resistance models overlook tissue geometry, and detailed anatomical models are computationally heavy and rely on parameters that are difficult to measure. Here, we develop a framework for systematic species and model comparison, and find that the necessary level of model resolution is species-specific. We apply a minimal reaction-diffusion model and reduce [Formula: see text] fixation in leaves to two key parameters. These parameters comprise a compact phase space in which three rate-limiting regimes emerge naturally: stomatal uptake, intercellular diffusion, and intracellular processes. Mapping diverse plant species into this phase space reveals: 1) dominant colimitations by stomatal and intracellular processes, 2) an equal partition between species that require spatially resolved leaf-scale models and species where intracellular models suffice. Taken together, we present a scalable path for interpreting complex trait data and bridging between models.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W7163991954",
+      "doi": "10.1073/pnas.2607035123",
+      "title": "Void-X: A generative void-filling model for predicting atomic packing in proteins",
+      "publication_date": "2026-06-09",
+      "abstract": "Generative AI algorithms such as the transformer and diffusion models have greatly empowered de novo design of proteins capable of specifically interacting with designated structural sites on another protein. Most of these design methods employ a top-down approach, in which an overall protein shape is generated by an AI model to pack against a given structural site, followed by sequence design to optimize the interaction. Despite being trained on limited protein complex structures available in the database, the top-down approach has yielded encouraging results. Here, we propose a bottom-up approach that generates atom clusters for optimal packing against a specified structured region for informing the design of protein-protein interactions. To this end, we trained a masked discrete diffusion model, named Void-X, that uses the diffusion transformer to learn atomic-level interactions and fill atomic voids in protein interaction interfaces. Void-X was trained using 8.7 million spherical clusters of atoms from experimental structures in the Protein Data Bank. In each cluster, ~70% of the atoms are used as context (or prompt), and ~30% are masked for information recovery (or answer). By training the model with 172 million parameters, Void-X achieves an overall accuracy of 78.3% and 68.2% for intra- and interchain spherical clusters, respectively. Furthermore, we find that information entropy is a reliable indicator of the prediction accuracy for Void-X. This level of performance allows de novo generation of molecular interactions at the atomic level, offering an alternative approach of protein design complementary to the existing ones.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W7164529091",
+      "doi": "10.1103/14kh-nkgl",
+      "title": "Gardening on the Moon: An Advection-Diffusion Model to Guide the Search for Supernova Debris in the Lunar Regolith",
+      "publication_date": "2026-08-14",
+      "abstract": "The vertical redistribution of materials in the lunar regolith-ranging from continuously produced space-weathering products to sporadic pulses of supernova- or kilonova-derived isotopes-remains a fundamental problem in planetary science. We present a unified stochastic model of regolith gardening induced by the impact flux. Treating gardening as a competition between impact-driven advection and diffusion predicts the maturity profiles of Apollo cores over more than 2 orders of magnitude in time (1.4×10^{7} to 4.5×10^{8} yr). This model describes well the depth profiles of live ^{60}Fe in Apollo regolith samples, suggesting that supernova dust capture is independent of native iron abundance, and is consistent with a uniform influx at the latitudes of the Apollo landing sites. We extend our model to predict lunar signals for live r-process species that might originate from supernovae or kilonovae: ^{244}Pu tied to terrestrial detections, and ^{129}I, ^{182}Hf, and ^{247}Cm based on r-process calculations. The ^{244}Pu/^{60}Fe depth profile can probe the origin of ^{244}Pu, motivating searches in Artemis regolith samples down to depths O(100) cm.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W7169656803",
+      "doi": "10.1021/acs.est.6c01538",
+      "title": "In Situ Measurement of Eddy Diffusion Fluxes of Trace Hydrophobic Organic Contaminants across the Water-Sediment Interface in Lakes",
+      "publication_date": "2026-07-18",
+      "abstract": "While difficult to measure, approximating reliable eddy diffusion fluxes of trace hydrophobic organic contaminants across the water-sediment interface (WSI) is important for contaminant fate and remediation strategies. Here, we present an updated bottleneck boundary theory and a corresponding theoretical model to quantify these fluxes. Our innovative, field-based approach integrates passive sampling and eddy diffusion modeling at high vertical resolution. We performed an in situ measurement at an offshore site in Dianshan Lake, Shanghai. High-resolution passive sampling revealed vertical concentration gradients of polycyclic aromatic hydrocarbons from the sediment to the air. Vertical eddy diffusivities in the water column were calculated by using the heat flux-gradient method. Mass transport through the overlying water column above the interface was eddy diffusion-controlled and thus was well described mathematically. Using this framework, the WSI fluxes aligned well with independently measured concurrent water-air exchange fluxes. In principle, this methodology is broadly applicable to any dissolved species that diffuses across aquatic interfaces.",
+      "names": []
+    },
+    {
+      "id": "W7203441388",
+      "doi": "10.1073/pnas.2606178123",
+      "title": "Mechanistic insights into cooperative permeation of glycerol and water through human aquaporin-10",
+      "publication_date": "2026-08-14",
+      "abstract": "Human aquaporins are integral membrane proteins that facilitate transmembrane transport of small molecules. Among the 13 members of this family, pH-regulated human aquaporin-10 (hAQP10) plays a critical role in glycerol metabolism and lipid homeostasis. A molecular-level understanding of water and glycerol transport through hAQP10 nanopores is essential for enabling rational therapeutic interventions. We present an all-atom molecular dynamics (MD) simulation study characterizing the nanoscale structure, thermodynamic stability, and glycerol permeability of tetrameric hAQP10 channels embedded in lipid bilayer membranes. Using equilibrium and advanced sampling MD simulations, we investigate the cooperative diffusion of water and glycerol through the channel. Free energy (ΔG) landscape derived from replica-exchange umbrella sampling simulations reveals multiple binding sites and energy barriers of a few kBT along the channel axis. Integrating the (ΔG) profile with the inhomogeneous solubility-diffusion model, we estimate a single channel diffusive permeability of glycerol through hAQP10 to be 4 × 10-17 cm3/s at a concentration of 100 mM. Glycerol residence times in the channel during unbiased simulations range from nanoseconds to microseconds. Transport kinetics, characterized using a theoretical model derived by coarse-graining all-atom simulation trajectories, indicate a mean first-passage time of several microseconds. Steered molecular dynamics simulations comparing water and glycerol permeation energetics reveal similar barriers in the open conformation. Together, these findings provide a comprehensive quantitative picture of glycerol and water permeation through hAQP10, with potential implications in understanding physiological role of hAQP10 in human health.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W7212168785",
+      "doi": "10.1073/pnas.2532976123",
+      "title": "Integrating tumor–immune mechanistic modeling with transcriptomics reveals pattern-driven prognostic biomarkers in tumors",
+      "publication_date": "2026-09-10",
+      "abstract": "The spatial patterns of immune cells within the tumor microenvironment hold profound prognostic implications, yet a mechanistic understanding of their formation and functional impact remains lacking. Current mechanistic models operate in a theoretical vacuum, while spatial transcriptomics (ST) provides static snapshots without dynamic insight. To bridge this gap, we present an integrative framework that couples a reaction-diffusion model of tumor-immune kinetics with multicohort ST data. We theoretically explore the spatiotemporal conditions for Turing spatial patterns. Stability analysis identifies a sufficient condition for immune-dominant patterns and predicts that tumor cell motility disrupts the spot-dominant state. The numerical simulations reveal that the spot-dominant immune pattern provides stronger tumor suppression than the stripe-dominant pattern and the increased movement of persistent and resistant tumor cells disrupts this immune dominance. Furthermore, analyses of ST data from three independent tumor cohorts confirm modeling findings, identifying distinct spot-like and stripe-like immune patterns that correlate with the patient prognosis and revealing enrichment of persister cells in stripe regions. Integrating these approaches, we demonstrate that spot-like, but not stripe-like, immune patterns associate with effective tumor suppression and serve as a robust, prognostic biomarker for favorable outcomes. This pattern-driven prognostic power is linked to the underlying biology: spatial cell-cell communication analysis reveals that spot-patterned niches are characterized by enhanced MHC-I antigen presentation, while stripe-like, immunosuppressive microenvironments exhibit aberrant ECM-mediated signaling. Together, this study bridges theoretical modeling and computational spatial omics, establishing a spatiotemporal analysis framework for dissecting immune spatial organization and therapeutic outcomes in solid tumors.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W7214751367",
+      "doi": "10.1021/jacs.6c11926",
+      "title": "Calorimetric and Quasielastic Neutron Scattering Studies on a Mg-Ion Conductor Using a Metal–Organic Framework MIL-101 Involving Acetonitrile",
+      "publication_date": "2026-09-29",
+      "abstract": "A metal-organic framework (MOF) MIL-101 containing Mg(TFSI)2 (TFSI: bis(trifluoromethanesulfonyl)imide) and guest molecules within pores exhibits high Mg2+ conductivity (›10-3 S cm-1) at room temperature and is attracting attention as a hopeful solid Mg conductor. To investigate the phase behavior and the dynamics of acetonitrile (AN) molecules in the pores, heat capacity (Cp) and quasielastic neutron scattering (QENS) experiments were performed for MIL-101/Mg(TFSI)2/AN, MIL-101/AN, bulk AN/Mg(TFSI)2, bulk AN, and dry MIL-101. The Cp measurement of MIL-101/AN revealed a broad phase transition around 110-250 K, corresponding to some sort of order/disorder process of AN molecules within the pores. A similar Cp peak accompanied by a glass transition at the Cp rising part appeared in MIL-101/Mg(TFSI)2/AN. This glass transition corresponds to the freezing of the AN motion in the pores. The samples containing AN exhibited QENS broadening above the phase transitions. The QENS spectra of the samples with Mg(TFSI)2 were well explained by the jump diffusion model, while those without Mg(TFSI)2 by the continuous diffusion model. The jump length was about 1.6 Å, which is thought to be related to the connection/disconnection processes of AN molecules to Mg2+ ions. The diffusion coefficient of AN molecules decreased in the order of bulk AN › bulk AN/Mg(TFSI)2 › MIL-101/AN › MIL-101/Mg(TFSI)2/AN. Only MIL-101/Mg(TFSI)2/AN exhibited non-Arrhenius temperature dependence. These results are consistent with our proposed model that the coordination of AN to Mg2+ shields interionic electrostatic interactions and enhances the Mg2+ mobility, leading to the high Mg2+ conductivity in MIL-101/Mg(TFSI)2/AN.",
+      "names": [
+        "diffusion model"
+      ]
+    }
+  ]
+}

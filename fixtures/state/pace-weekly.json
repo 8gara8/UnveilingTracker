@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "versions": {
-    "ai_terms": 1,
-    "journals": 1,
+    "ai_terms": 2,
+    "journals": 2,
     "fields": 1
   },
   "updated": "2026-10-14",

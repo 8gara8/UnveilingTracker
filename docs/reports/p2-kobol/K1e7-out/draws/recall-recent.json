@@ -1,0 +1,440 @@
+{
+  "name": "recall-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 50,
+    "seed": 20261223,
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=50&seed=20261223&per-page=50&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4411109365",
+      "doi": "10.1073/pnas.2600891123",
+      "title": "The immunophenotype and proviral landscape of HIV-infected CD4 T cells during antiretroviral therapy",
+      "publication_date": "2026-08-18",
+      "abstract": "In individuals on effective antiretroviral therapy (ART), integrated HIV proviruses persist within CD4 T cells, forming a viral reservoir that rebounds if treatment is stopped. Identifying and targeting these rare, infected cells is critical for advancing therapies, but methods to study reservoir cells are limited, and their unique properties remain largely unknown. We applied DAb-seq, a high-throughput method that combines single-cell DNA and surface protein sequencing, to profile ~527,000 CD4 T cells from the blood of six individuals on ART. Infected cells were distributed across all CD4 T cell subsets but were enriched in central memory subsets and in a CD4 subset with Th17-like signatures expressing high levels of integrin β7. Attempts to identify surface markers distinguishing infected from uninfected cells revealed epitopes that largely reflected the subsets most enriched for infection. However, while central memory T cells harbored the majority of HIV, proviruses with a greater number of genomic regions were enriched relative to their more defective counterparts in the CD4 Naïve, transitional memory (Ttm), and regulatory (Treg) subsets, suggesting that these subsets differentially maintain more complete proviral genomes. In summary, we developed DAb-seq as an open-source platform to link proviral sequences to cellular phenotypes, revealing heterogeneity in surface protein expression and proviral fate across infected subsets.",
+      "names": []
+    },
+    {
+      "id": "W4415033421",
+      "doi": "10.1126/science.aec8710",
+      "title": "Seeking ghosts",
+      "publication_date": "2025-10-09",
+      "abstract": "A Japanese botanist is revealing the secrets of plants that have given up photosynthesis.",
+      "names": []
+    },
+    {
+      "id": "W4415151183",
+      "doi": "10.1029/2025gl116529",
+      "title": "Greenland Ice Core Isotope Variability Strongly Influenced by Systematic Changes in Depositional Noise",
+      "publication_date": "2025-10-14",
+      "abstract": "Stable water isotopes from ice cores are a unique proxy for reconstructing polar climate variability. Their interpretation is, however, challenging due to the impact of depositional noise. Here, we analyze the centennial‐ to millennial‐scale isotope variability of the Greenland ice cores NGRIP, GRIP, and GISP2 to investigate how their coherent signal and local noise have evolved over the last 100,000 years. We show that the noise systematically depends on the climate state, with higher levels under colder temperatures and lower accumulation rates. Most of the noise originates from local stratigraphic disturbances, while additional noise variability only emerges in the Greenland stadials. The remaining climate signal variability is higher in the last glacial period compared to the Holocene, but does not systematically differ between stadials and interstadials. We show that, by considering systematic changes of noise, it is possible to achieve more accurate estimates of past climate variability.",
+      "names": []
+    },
+    {
+      "id": "W4415294649",
+      "doi": "10.1126/science.aea4024",
+      "title": "Chile’s framework law erodes institutions",
+      "publication_date": "2025-10-16",
+      "abstract": "On 29 September, Chile passed Law No. 21,770, which eases the environmental permitting process for governmental and industrial projects. A response to the assumption that environmental permits slow down investment and stall the country’s economic development, the law aims to shorten sectoral permitting times by 30 to 70% (1). However, the regulatory changes in the law undermine Chile’s decades-long process of modernizing and strengthening its environmental institutions. To protect ecosystems that are critical to scientific research and climate action, Chile should implement strong secondary regulations and transparent oversight mechanisms.",
+      "names": []
+    },
+    {
+      "id": "W4415397642",
+      "doi": "10.1103/l4mx-l3xx",
+      "title": "Tile Codes: High-Efficiency Quantum Codes on a Lattice with Boundary",
+      "publication_date": "2025-10-21",
+      "abstract": "We introduce tile codes, a simple yet powerful way of constructing quantum codes that are local on a planar 2D lattice. Tile codes generalize the usual surface code by allowing for a bit more flexibility in terms of locality and stabilizer weight. Our construction does not compromise on the fact that the codes are local on a lattice with open boundary conditions. Despite its simplicity, we use our construction to find codes with parameters [[288,8,12]] using weight-6 stabilizers and [[288,8,14]] using weight-8 stabilizers, outperforming all previously known constructions in this direction. Allowing for a slightly higher nonlocality, we find a [[512,18,19]] code using weight-8 stabilizers, which outperforms the rotated surface code by a factor of more than 12. Our approach provides a unified framework for understanding the structure of codes that are local on a 2D planar lattice and offers a systematic way to explore the space of possible code parameters. In particular, due to its simplicity, the construction naturally accommodates various types of boundary conditions and stabilizer configurations, making it a versatile tool for quantum error-correction code design.",
+      "names": []
+    },
+    {
+      "id": "W4415601018",
+      "doi": "10.1021/jacs.5c09642",
+      "title": "Monomicelle-Encapsulated Nanocrystals as Versatile Building Blocks for Hydrogen-Bonded Superlattices with Enhanced Mechanical Properties",
+      "publication_date": "2025-10-27",
+      "abstract": "We present a general strategy for constructing mechanically robust superlattices using monomicelle-encapsulated nanocrystals (MENCs) as building blocks. MENCs are created by encapsulating individual nanocrystals within micelles of poly(styrene-co-maleic anhydride), driven by hydrophobic interactions between styrene segments and native surface ligands. Concurrent hydrolysis of maleic anhydride moieties generates carboxyl groups that establish intramicelle hydrogen bonds (H-bonds), stabilizing MENCs in aqueous dispersion. Upon solvent evaporation, MENCs self-assemble into long-range-ordered, three-dimensional superlattices. Crucially, postassembly intermicelle H-bonding spontaneously fuses adjacent MENCs into a continuous, cross-linked architecture. This dual-level H-bonding imparts exceptional structural cohesion, yielding superlattices with elastic moduli of up to 18.73 GPa, far exceeding conventional superlattices stabilized by van der Waals or H-bonding interactions.",
+      "names": []
+    },
+    {
+      "id": "W4416048541",
+      "doi": "10.1103/wrv8-4f7k",
+      "title": "Raman Optical Activity Induced by Ferroaxial Order in NiTiO 3",
+      "publication_date": "2026-05-19",
+      "abstract": "Raman optical activity (ROA), the dependence of Raman intensity on the circular polarization of incident and scattered light, has traditionally been observed in chiral molecules and magnetic materials, where inversion or time-reversal symmetry is broken. Here we demonstrate that ROA can also arise in a centrosymmetric and nonmagnetic ferroaxial crystal. Using circularly polarized Raman spectroscopy on single-crystalline NiTiO_{3}, we observed a pronounced ROA signal in the cross-circular polarization configurations, which correlates with the ferroaxial domain structure. Our symmetry analysis, first-principles calculations of phonons, and tight-binding model calculations reveal that the natural ROA originates from the ferroaxial order and persists even within the electric dipole approximation. These results establish ROA as a powerful probe of ferroaxial order in centrosymmetric systems.",
+      "names": []
+    },
+    {
+      "id": "W4416178987",
+      "doi": "10.1073/pnas.2513844122",
+      "title": "The function of Mak16 in ribosome biogenesis depends on its [4Fe-4S] cluster",
+      "publication_date": "2025-11-13",
+      "abstract": "Mak16 and its interacting partner Rpf1 play a critical role at an early step in the maturation of the ribosomal 60S subunit of eukaryotes, as revealed by cryoelectron microscopy structures. While these studies suggested no metal participation or the presence of a Zn2+ ion in Mak16, we identify a previously unexplored iron-sulfur (Fe/S) cluster in yeast Mak16 through both in vivo and in vitro methods. We demonstrate a functional link between mitochondrial and cytosolic Fe/S protein biogenesis and ribosome assembly, highlighting an overlooked aspect of 60S ribosomal biogenesis. Characterization of human and yeast Mak16 revealed a redox-active [4Fe-4S]2+/1+ cluster with a midpoint potential below -500 mV. Oxidative stress destabilizes Mak16 and disrupts its interaction with Rpf1 in vivo, while in vitro H2O2 causes [3Fe-4S]1+ cluster formation. Our findings also reveal that upon binding to rRNA expansion segment 7 the redox properties of the nearby Fe/S cluster largely remain unchanged. However, disruption of Fe/S cluster coordination destabilized Mak16, impaired the Mak16-Rpf1 complex formation and decreased the 25S rRNA level. The critical role of Fe/S proteins in eukaryotic DNA replication and repair, mitoribosomal function, and maturation has now been extended to nuclear ribosomal assembly. Relying on a vulnerable cofactor comes at a cost, as cluster loss can severely disrupt essential cellular processes. The inherent biosynthetic complexity and instability of the Fe/S cluster of Mak16 allows it to function as sensor for redox imbalance, creating the possibility to regulate cellular homeostasis under stress.",
+      "names": []
+    },
+    {
+      "id": "W4416347591",
+      "doi": "10.1073/pnas.2531232123",
+      "title": "Vimentin promotes actin assembly by stabilizing ATP-actin subunits at the barbed end",
+      "publication_date": "2026-07-06",
+      "abstract": "Vimentin intermediate filaments play essential roles in maintaining cell integrity and regulating numerous cellular functions. In particular, vimentin cooperates with the actin cytoskeleton in key cellular processes that rely on actin dynamics, such as migration, division, and mechanosensing. While there is evidence that these two cytoskeletal components interact in cells, the underlying molecular mechanisms are only partially understood. Actin and vimentin can interact through biochemical signaling pathways or via cross-linkers, but whether they engage in a direct protein-protein interaction has remained controversial, in part because such interactions are difficult to isolate and characterize in cells. Using in vitro reconstitution coupled to theoretical modeling, and total internal reflection fluorescence microscopy to monitor the elongation of single actin filaments, we show that vimentin promotes actin elongation by stabilizing actin subunits at the barbed end in a dose-dependent manner. Strikingly, this effect depends on the nucleotide state of actin, as the acceleration is only observed for the elongation from adenosine triphosphate (ATP)-actin, and not adenosine diphosphate (ADP)-actin monomers. We further establish that neither the vimentin tail nor head domains are required for this effect, and both filamentous and nonfilamentous vimentin enhance actin elongation. Finally, we find that vimentin promotes the nucleation of actin filaments. Consistently, magnetic pull-down assays demonstrate a direct interaction between vimentin and ATP-actin monomers. Altogether, these findings identify vimentin as an unexpected new actor in the regulation of actin dynamics at the barbed end and bring new insights into the functional role of vimentin through cytoskeletal crosstalk.",
+      "names": []
+    },
+    {
+      "id": "W4416460671",
+      "doi": "10.1029/2025gl117826",
+      "title": "Slab Tearing and Break‐Off Revealed by the 2024 M7.4 Taiwan Earthquake",
+      "publication_date": "2025-11-21",
+      "abstract": "Subduction zone earthquakes typically occur along plate interfaces or within subducting slabs, but rupture mechanisms at mixed collision–subduction boundaries remain poorly understood. The 2024 Mw 7.4 Hualien earthquake struck the suture between the Philippine Sea Plate and the Eurasian Plate in eastern Taiwan. Joint source inversion reveals that the rupture involved two distinct faults: a west‐dipping subduction interface and a steep tear fault within the slab. The rupture initiated on the intraplate tear fault and propagated onto the interface, producing significant thrust motion. Although uncertainties remain in the detailed fault geometry and limited geodetic constraints, seismological observations consistently support a dual‐faulting process. This event provides direct evidence of slab‐edge detachment coupled with interface slip—a mechanism not previously documented in this region. Our results highlight the structural complexity of this transitional plate boundary and underscore the need to account for such multi‐fault ruptures in regional seismic hazard assessments.",
+      "names": []
+    },
+    {
+      "id": "W4417005602",
+      "doi": "10.1021/jacs.5c16703",
+      "title": "Atomically Paired Cu–Co Dual Sites for Near-Unity Ammonia Selectivity in Nitrate Electroreduction",
+      "publication_date": "2025-12-04",
+      "abstract": "Electrochemical nitrate-to-ammonia conversion enables sustainable, decentralized ammonia synthesis and environmental remediation. However, industrial-current-density ammonia selectivity requires atomic-level coupled catalytic sites to resolve the multistep proton-coupled electron transfer kinetics. Herein, we report an interpenetrating polymer network to atomically integrate immiscible Cu and Co dual sites. The network architecture combines a nonconjugated poly(styrenesulfonate) copolymer with a conjugated poly(3,4-ethylenedioxythiophene) network, interconnected by a polypyrrole molecular bridge by electrostatic and π-π stacking interactions. The design homogenizes charge distribution, enabling spatially precise codeposition of Cu-Co dual sites. The resulting adjacent Cu-Co dual sites accelerate intermediate hydrogenation, achieving 99% ammonia Faradaic efficiency at 3.5 A cm-2 in a two-electrode flow cell (20 °C) with 200-h stability. Under industrial conditions (60 °C, 1.6 V), the system achieves 7.3 A cm-2 current densities for simultaneous ammonia and oxygen production. Operando studies confirm that atomic Cu-Co proximity effectively addresses the kinetic barriers in the ammonia formation pathway. Our results bridge molecular-level catalyst design with industrial-level electrocatalysis, demonstrating the viability of dual-active-site engineering for high-throughput ammonia electrosynthesis.",
+      "names": []
+    },
+    {
+      "id": "W4417170638",
+      "doi": "10.1073/pnas.2504528122",
+      "title": "Molecular mechanisms underlying p62-dependent secretion of the Alzheimer-associated ubiquitin variant UBB +1",
+      "publication_date": "2025-12-09",
+      "abstract": "UBB+1, a ubiquitin variant protein resulting from a frameshift in the ubiquitin-B gene, is a pathological hallmark of Alzheimer disease (AD). At the cellular level, UBB+1 disrupts the ubiquitin-proteasome system while inducing autophagy. Notably, UBB+1 itself is secreted via autophagosome-like vesicles. Here, we demonstrate that UBB+1 can be removed from the cell by degradative and secretory autophagy. Sequestosome 1 (SQSTM1)/p62 functions as a pivotal ubiquitin receptor for UBB+1, recognizing its ubiquitin domain and facilitating loading into autophagosomes. Oligomerization of SQSTM1/p62 was critical to isolate UBB+1 in bodies preventing its aggregation. Intriguingly, both gain- and loss-of-function SQSTM1/p62 suppressed UBB+1 secretion, causing intracellular retention: SQSTM1/p62 knockout led to UBB+1 accumulation in insoluble aggregates, while its overexpression promoted the formation of p62-UBB+1 bodies. We further identified distinct roles for SNARE-mediated membrane fusion in secretory autophagy of UBB+1. Specifically, the R-SNARE SEC22B and the Q-SNAREs Syntaxin-4 and SNAP23 participated in UBB+1 exocytosis. Disruption of SEC22B impaired the fusion of UBB+1-containing autophagosomes with the plasma membrane, reducing UBB+1 secretion without affecting its intracellular turnover. Inhibition of lysosomes partially stabilized UBB+1 indicating that degradation and secretion are complementary processes that determine the fate of UBB+1. This study elucidates the dual roles of autophagy in managing neurotoxic proteins, highlighting SQSTM1/p62 as a key mediator of UBB+1 trafficking and secretion. Although ubiquitin typically acts as a degradation signal, our findings reveal a rare instance of a ubiquitin-related protein driving secretory autophagy. These findings advance our understanding of cellular mechanisms underlying the clearance of misfolded proteins in neurodegenerative diseases.",
+      "names": []
+    },
+    {
+      "id": "W4417267995",
+      "doi": "10.1103/h96x-9d3y",
+      "title": "Intrinsic Heavy Wigner Crystal Forged by Transferred 4 f Electrons",
+      "publication_date": "2025-12-23",
+      "abstract": "As a quintessential quantum matter, realizing robust Wigner crystals and achieving their angstrom-scale imaging remain formidable challenges. Here, we devise an original charge-transfer-crystallization strategy to realize an intrinsic electron solid made of 4f electrons. The highly localized and correlated nature of 4f electrons gives rise to a heavy Wigner crystal. This unprecedented heaviness manifests as an electron solid with record-high density (2.02×10^{13}/cm^{-2}) and melting temperature (›60 K). Q-plus atomic force microscopy and Kelvin probe force microscopy are employed to directly image the Wigner crystal, by which the sub-unit-cell localization and electrostatic influence of Wigner electrons are accurately determined. Moreover, the collective tunneling is captured, underlining the quantum nature of a Wigner crystal. Our discovery presents the 4f system as a tunable platform with the charge-transfer degree of freedom to study the 2D many-body correlation of heavy electrons.",
+      "names": []
+    },
+    {
+      "id": "W4417436761",
+      "doi": "10.1073/pnas.2520814122",
+      "title": "DNA methylation shapes transcription factor binding beyond canonical CpG contexts",
+      "publication_date": "2025-12-17",
+      "abstract": "Cytosine methylation is a key epigenetic modification that regulates transcription factor (TF) binding and gene expression. While most current understanding of methylation-sensitive TF binding derives from studies focused exclusively on fully methylated CpG sites, alternative forms-such as non-CpG and hemimethylation-are increasingly recognized as widespread and functionally important, particularly in embryonic stem cells and neurons. However, the direct impact of these alternative methylation contexts on TF-DNA interactions remains poorly defined, largely because current binding assays introduce methylation enzymatically, which precludes strand-specific and position-resolved measurements. Here, we systematically profile the methylation sensitivity of 18 human TFs spanning 11 structural families using chemically synthesized DNA libraries containing position-specific 5-methylcytosines (5mC) in CpG, non-CpG, and hemimethylated contexts, measured via high-throughput protein-binding microarrays. Our results reveal extensive TF sensitivity to methylation state, position, and strand orientation, including strong binding of several TFs to non-CpG and hemimethylated sites. The presence of 5mC can dramatically alter TF-DNA interactions: transforming low-affinity sites into high-affinity ones by enabling new contacts or silencing otherwise favorable motifs through steric hindrance. Genomic analyses further show that the methylation-sensitive sequences identified in vitro are represented within enhancers and regulatory elements, exhibiting distinct methylation patterns across cell types. Together, our findings uncover a previously hidden layer of methylation-dependent TF-DNA recognition, broadening the understanding of epigenetics in transcriptional regulation.",
+      "names": []
+    },
+    {
+      "id": "W7117167199",
+      "doi": "10.1021/acs.est.5c09819",
+      "title": "Potential Interactions Between Birds And Floating Photovoltaic Solar Energy: Spatially Informed Species Vulnerabilities, Techno-Ecological Risks, And Sustainability Trade-Offs",
+      "publication_date": "2025-12-23",
+      "abstract": "Floating photovoltaics (floating solar panels; FPV) can reduce the negative impacts of solar energy development in terrestrial environments, but their effects on freshwater ecosystems remain poorly understood. We examined potential FPV interactions with avian biodiversity, using previously modeled technical potential of FPV in the northeastern United States. We developed a vulnerability index based on avian species': (i) morphological traits, (ii) level of conservation concern, and (iii) habitat requirements. Using eBird participatory science data, we assessed the risk of FPV to 291 species of birds occurring at FPV-suitable waterbodies based on their vulnerability index and estimated relative abundance at each location. The greatest risk of FPVs to birds was associated with waterbodies near the Atlantic coast and Great Lakes, and most (80%) of these high-risk waterbodies were smaller waterbodies. Because the avian risk at FPV-suitable waterbodies was not correlated with estimated energy generation, reducing risk to birds might not require energy trade-offs. Moreover, avoiding FPV installations at waterbodies predicted to pose high risk to birds is likely to return social and recreational benefits while minimizing risk of biofouling. Our analysis provides a framework for proactively evaluating risk, reducing potential adverse impacts of FPV to birds, and identifying cobenefits of sustainable FPV siting across waterscapes.",
+      "names": []
+    },
+    {
+      "id": "W7117714035",
+      "doi": "10.1021/jacs.5c14589",
+      "title": "Designable Multiphase Nanocrystals Based on Phase Rearrangement",
+      "publication_date": "2025-12-30",
+      "abstract": "Phase engineering is a significant means of effectively enhancing catalytic performance. However, achieving continuous and precise phase control in intermetallic compounds remains a challenge, which has hindered the development of phase-dependent catalysis. In this work, we demonstrate continuous phase regulation and unveil the crucial role of phase rearrangement in the selective construction of nanocrystals. Through a mechanistic investigation, we uncovered a phase-dependent behavior governing the selective phase transformation during phase rearrangement. When a Pd-rich (Pd20Te7, the ratios of Pd/Te › 1) template was used, Pd20Te7 rearranged into PdTe. The Te vacancies generated in this process were occupied by Pb atoms, leading to the formation of a Pd-Pb alloy. Conversely, Te-rich template (PdTe2, the ratios of Pd/Te ‹ 1) rearranged to PdTe, with the resulting Pd vacancies being occupied by Pb atoms to form a Pb-Te alloy. The customized interface in PdTe-PbTe significantly enhanced its formic acid oxidation reaction (FAOR) activity. The catalyst achieved a mass activity of 4.17 A mgPd-1 and a specific activity of 9.12 mA cm-2, surpassing commercial Pd/C by factors of 16.68 and 12.67, respectively. This work establishes a selective phase-regulation strategy to create customized nanostructures for diverse applications.",
+      "names": []
+    },
+    {
+      "id": "W7124255712",
+      "doi": "10.1029/2025gl120067",
+      "title": "Evidence for Virtual Source‐Receiver Refractions in Cross Correlations of Infrasonic Ambient Noise",
+      "publication_date": "2026-01-14",
+      "abstract": "Seasonal variability in source activity and atmospheric temperature were retrieved from 11 years of infrasonic ambient noise. Variable lag times between an array and single microbarometer were obtained from envelopes of cross‐correlation functions. Beamforming and one‐bit normalization significantly enhanced the stationary phase. Both microbaroms and surf appeared abundantly present, in the 0.1–2.0 Hz frequency band. Modeling revealed both tropospheric and stratospheric propagation of the infrasound, following traditional and more unconventional propagation mechanisms. Virtual source‐receiver refractions from stratospheric altitudes appeared a plausible explanation for the unusual short lag times, which allows for new ways to passively probe the stratosphere.",
+      "names": []
+    },
+    {
+      "id": "W7125517791",
+      "doi": "10.1029/2025jd044196",
+      "title": "Evaluating CAM‐Chem Modeled Atmospheric Wet Deposition With Observed Long‐Term Records",
+      "publication_date": "2026-01-21",
+      "abstract": "Accurate modeling of carbon, nitrogen, and sulfur wet deposition (i.e., through rain, snow, or graupel) flux is important for characterizing and quantifying the role of deposition in global biogeochemical cycles. The simulation of wet deposition of solutes, alongside precipitation rates, in the Community Atmosphere Model version 6 with Chemistry (CAM‐chem) has had limited previous evaluation leaving an opportunity to determine its accuracy in simulating precipitation chemistry. Here, we assessed the accuracy of 1° resolution CAM‐chem outputs of wet deposition over the contiguous U.S. (CONUS) from 2002 to 2022, comparing model outputs for observed equivalents of sulfate (SO 4 2−), ammonium (NH 4 +), nitrate (NO 3 −), and dissolved organic carbon (DOC) wet deposition with long‐term records collected at hundreds of stations across CONUS. After evaluating the temporal, spatial, and quantile differences between modeled and observed wet deposition fluxes, we find the model captures long‐term and seasonal patterns but consistently overestimates NO 3 −, while underestimating SO 4 2−, NH 4 +, and DOC wet deposition fluxes. Model‐measurement agreement improved at higher deposition flux quantiles and site‐specific alignment was strongest for NO 3 −, and moderate for SO 4 2− and NH 4 +. Low model‐measurement agreement for DOC comparisons is likely due to focusing on aerosol contributions. Higher resolution model simulations (∼14 km) resulted in equivalent comparisons as the 1° model, suggesting that wet deposition processes are represented consistently across different model simulations and spatial resolution is not the main driver of inaccuracies of model deposition. Benchmarking modeled deposition outputs is crucial for evaluating CAM‐chem's performance and its utility in understanding landscape drivers of deposition chemistry within Earth system models.",
+      "names": []
+    },
+    {
+      "id": "W7126071118",
+      "doi": "10.1073/pnas.2518486123",
+      "title": "Payoff equivalence and complete strategy spaces of direct reciprocity",
+      "publication_date": "2026-01-29",
+      "abstract": "Repeated games and stochastic games are important frameworks to study direct reciprocity. Individuals react strategically to their coplayers' previous behavior. While strategies in such games can be arbitrarily complex, explorations of evolutionary dynamics are often done in specific strategy spaces. Individuals may consider a fixed number of past rounds, or only some of the partner's previous actions. Such restrictions can make the interpretation of the results difficult. Strategies found to be superior within a restricted set may lose stability when more complex strategies are permitted. We discuss two notions of completeness that rule out this possibility. If a strategy space, S, is best-reply-complete, then any strategy in S is guaranteed to have a best reply in S. If a space, S, is payoff-complete, then any strategy playing against an opponent in S can be replaced by an equivalent strategy within S without affecting either player's payoff. Sufficient conditions for best-reply-completeness have been given in a seminal paper by Levínský et al. Here, we show that for strategies of bounded memory, the same conditions are sufficient for payoff-completeness. Furthermore, using those conditions, we illustrate how to construct many complete spaces for simple games. Taken together, our findings highlight the importance of complete strategy spaces, which are particularly useful when interpreting evolutionary simulations and determining best responses.",
+      "names": []
+    },
+    {
+      "id": "W7126377921",
+      "doi": "10.1029/2025gl116851",
+      "title": "How Can FengYun—3G Satellite Precipitation Radar and Microwave Imager Unveil Multi—Phase Hydrometeors?",
+      "publication_date": "2026-01-31",
+      "abstract": "The observations from Precipitation Measurement Radar (PMR) and Microwave Radiation Imager (MWRI‐RM) onboard FengYun‐3G satellite are first time utilized to derive multi‐phase hydrometeors in clouds. The FY‐3G hydrometeor retrieval algorithm utilizes the Advanced Radiative Transfer Modeling System (ARMS) as its core module. It incorporates PMR‐derived graupel and rainwater data as first guess for retrieving cloud parameters from MWRI‐RM observations. Since the ARMS includes the graupel in its forward simulations, FY‐3G algorithm can retrieve more accurate distributions of graupel water and rain water through radar‐informed 1D‐Var retrieval (One‐dimensional variational). After incorporating the PMR results, it becomes evident that the profile of rainwater content has increased with the more detail vertical structures. In a high‐value region of rainwater path, the magnitude increases about 25% from 4 mm of MWRI‐RM value. Meanwhile, the graupel water path decreases about 17% from 0.8 mm.",
+      "names": []
+    },
+    {
+      "id": "W7128591147",
+      "doi": "10.1073/pnas.2529376123",
+      "title": "What is the general Welfare: Welfare economic perspectives on equity",
+      "publication_date": "2026-02-11",
+      "abstract": "Researchers cannot definitely interpret what the framers of the United States Constitution intended when they wrote of the \"general Welfare.\" Nevertheless, researchers can conjecture by specifying social welfare functions that aim to express the preferences of the population. An extensive literature in welfare economics addresses the matter. Nevertheless, economists have often simplified policy analysis by assuming that individuals have homogeneous, consequentialist, and self-centered preferences. Individuals may hold heterogeneous private and distributional preferences. To enhance policy analysis, economists should specify social welfare functions that express the richness and variety of actual personal preferences. The possibilities are vast. I focus on preferences for equity. There has been much controversy regarding interpretation of equity, a term that public discourse has used in vague and conflicting ways. Specifying social welfare functions that formally express different interpretations of equity will not eliminate disagreements, but it should clarify concepts and reduce the inconsistencies that afflict verbal communication.",
+      "names": []
+    },
+    {
+      "id": "W7128596279",
+      "doi": "10.1073/pnas.2520566123",
+      "title": "Natalizumab exacerbates astrocytopathy in NMOSD via blockade of endothelial VCAM1–astrocytic integrin α4 interaction",
+      "publication_date": "2026-02-11",
+      "abstract": "Neuromyelitis optica spectrum disorder (NMOSD) is a rare autoimmune inflammatory disorder of the central nervous system (CNS) that shares clinical features with multiple sclerosis (MS) but typically manifests with more severe symptoms. The presence of pathogenic IgG autoantibodies targeting aquaporin-4 (AQP4) channels on astrocytes serves as a highly specific biomarker that distinguishes NMOSD from MS. Unlike MS, NMOSD is characterized by profound astrocytic destruction and exhibits a distinct response to therapies. Notably, disease-modifying therapies (DMTs) effective in MS, including natalizumab, interferon-β, and fingolimod, not only fail to benefit NMOSD patients but may also exacerbate disease progression. The precise molecular mechanisms underlying this immunomodulator-induced exacerbation, however, remain not yet fully elucidated. Here, we demonstrate that natalizumab alleviated experimental autoimmune encephalomyelitis (EAE) while exacerbating the autoimmune astrocytopathy in an \"EAE-NMOSD\" mouse model, a phenomenon associated with a reduction in actively proliferating astrocytes. Through molecular and signaling pathway analyses, we identify that endothelial-derived vascular cell adhesion molecule 1 (VCAM1) activates astrocytes via integrin α4 signaling, thereby mitigating astrocytopathy in NMOSD-like mice. Furthermore, astrocyte-specific integrin α4 deficiency exacerbates astrocytopathy, and notably, natalizumab-induced disease exacerbation does not occur in integrin α4-conditional knockout (CKO) mice. Finally, pharmacological activation of astrocytes rescues natalizumab-induced damage and ameliorates demyelination in NMOSD-like mice. Collectively, our findings provide mechanistic gaps regarding the clinical phenomenon underlying natalizumab-induced NMOSD exacerbation and suggest astrocyte-targeted therapeutic strategies as a potential intervention for NMOSD.",
+      "names": []
+    },
+    {
+      "id": "W7129612256",
+      "doi": "10.1021/acs.est.5c12712",
+      "title": "Spatiotemporal Heterogeneity of Redox Characteristics and Molecular Assembly Mechanisms of Dissolved Organic Matter during Landfill Stabilization: Insights from Integrated Molecular and Ecological Models",
+      "publication_date": "2026-02-17",
+      "abstract": "As the most mobile and reactive organic fraction, the spatiotemporal evolution of dissolved organic matter (DOM) governs the stabilization of municipal solid waste landfills and critically regulates their ecological risk trajectories. However, the spatiotemporal heterogeneity in molecular assembly mechanisms and redox characteristics of DOM remains unclear, hindering the mechanistic understanding of landfill stabilization. Here, we develop a novel molecular modeling approach integrated with an ecological model to elucidate DOM molecular chemical heterogeneity, redox properties, and assembly dynamics across 20 year landfill layers. Ar-OH, quinone, Ar-COO-, Ar-SH, and Ar-NH2 are key redox sites. The enhanced electron transfer capacity of DOM during stabilization arises from synergistic electronic-structural interactions throughout its entire molecular framework rather than isolated redox sites, including ortho-positioned -NH2 and -OH, electron-withdrawing -COO- and electron-donating -OH adjacent to -SH on benzene rings, and π-π stacking. Molecules containing multiple redox sites and featuring extensively π-conjugated systems play a crucial role in enhancing the long-term stability of landfills. Ecological models revealed that stochastic processes dominate DOM molecular dynamics (›90%), while deterministic processes slightly strengthened with the stabilization process (from 8.55% to 9.18%), governing its chemical and redox properties. This research advances molecular-level insights into waste stabilization processes that will inform refined waste management strategies to mitigate landfill ecological impacts.",
+      "names": []
+    },
+    {
+      "id": "W7130689450",
+      "doi": "10.1103/d2br-hl5x",
+      "title": "Exactly Solvable Model of Wave-Mean Field Interaction in Integrable Turbulence",
+      "publication_date": "2026-04-06",
+      "abstract": "The kinetic theory of soliton gases (SG) is used to develop a solvable model for wave-mean field interaction in integrable turbulence. The waves are stochastic soliton ensembles that scatter off a critically dense SG or soliton condensate-the mean field. The derived two-fluid kinetic-hydrodynamic equations admit exact solutions predicting an induced mean field and SG filtering. The obtained SG statistical moments agree with ensemble averages of numerical simulations. The developed theory readily generalizes, with applications in fluids, nonlinear optics, and condensed matter.",
+      "names": []
+    },
+    {
+      "id": "W7133490380",
+      "doi": "10.1073/pnas.2514520123",
+      "title": "Mechanical compliance enhances the impulsive energy absorption of glassy polymer films",
+      "publication_date": "2026-03-04",
+      "abstract": "From soft tissues to seismic damping systems, mechanical compliance is widely exploited by natural and engineered systems for dissipating energy and averting catastrophic failure. While this principle is well understood under quasi-static conditions, the role of compliance at extreme strain rates is less explored. Here, we integrate laser-ablation-based membrane expansion testing, ultra-high-speed imaging, and mechanical modeling to study the real-time dynamic response of glassy poly(methyl methacrylate) (PMMA) films subjected to impulsive loading at strain rates ranging from Formula: see text to Formula: see text. Although PMMA ordinarily exhibits low impact resistance, under these conditions, the films deform and can sustain unexpectedly large biaxial strains without catastrophic failure. By tuning the film thickness, we demonstrate that the increased compliance of thinner films promotes plastic deformation, enabling more effective energy absorption. Our findings suggest strategies for designing lighter, tougher materials for impact mitigation under extreme dynamic loading.",
+      "names": []
+    },
+    {
+      "id": "W7138926875",
+      "doi": "10.1073/pnas.2514719123",
+      "title": "Photoreceptor control of Platynereis growth and lifespan via evolutionarily conserved molecular pathways",
+      "publication_date": "2026-03-19",
+      "abstract": "Natural light is severely affected by human impact on Earth, yet little is known about the roles light receptors have outside vision and rhythmic processes, despite their tremendously wide abundance. Here we show that loss-of-function of the light-receptive cryptochrome (l-cry) in marine bristleworms significantly increases lifespan and adult size, similarly to wild-types reared in constant darkness. Quantitative transcriptomics revealed hormonal players crucial for invertebrate and vertebrate sexual development and reproduction affected in l-cry mutants. These include nr0b1/2, ortholog of dax-1 (nr0b1) and shp (nr0b2), long considered vertebrate novelties. Depending on moon-phase, nr0b1/2 is up- or down-regulated in l-cry mutants. Matching the complex regulation, data consistent with loss of nr0b1/2 function partially recapitulate l-cry phenotypes. Molecularly, Platynereis Nr0b1/2 affects steroidogenic and other endocrine pathways, nuclear receptor signaling, and transcription factor orthologs involved in sexual developmental, reproductive, and timing processes in other organisms. Thus, our study suggests profound and direct effects of light on adult animal life-time, likely at least in part via conserved endocrine pathways involved in sexual maturation and reproduction in annelids and vertebrates.",
+      "names": []
+    },
+    {
+      "id": "W7140170057",
+      "doi": "10.1073/pnas.2602529123",
+      "title": "Inorganic phosphate and the rapid mobilization of metabolic energy in neurons",
+      "publication_date": "2026-03-24",
+      "abstract": "Neurons experience brief, intense periods of energy demand when they are excited, but how they rapidly coordinate energy expenditure with production is incompletely understood. Part of the difficulty has been measuring the levels of molecules involved in this metabolic response with spatiotemporal precision in single live cells. Here, we engineered a quantitative fluorescent biosensor to monitor cytosolic inorganic phosphate (Pi), a fundamental component of energy metabolism that has a classically proposed but largely neglected role in activating glycolysis. Using two-photon fluorescence lifetime imaging, we observed millimolar increases in Pi within seconds of stimulating mouse neurons both ex vivo and in vivo. Drawing on results from metabolic modeling, biosensor imaging, and enzymology, we argue that Pi is a sensitive reporter of energy usage that potently links metabolic energy supply with demand in neurons. Quantitative live-cell imaging of Pi should be a valuable approach for studying bioenergetics more generally.",
+      "names": []
+    },
+    {
+      "id": "W7140368992",
+      "doi": "10.1126/science.aeh4463",
+      "title": "In Science Journals",
+      "publication_date": "2026-03-26",
+      "abstract": "Highlights from the Science family of journals.",
+      "names": []
+    },
+    {
+      "id": "W7149616348",
+      "doi": "10.1021/jacs.6c01273",
+      "title": "Design of Unique Amorphous FeO x Mesoporous Nanosheets for Structural–Electronic Synergy toward Highly Selective and Efficient CO 2 Photoconversion into Multicarbon Fuels",
+      "publication_date": "2026-04-04",
+      "abstract": "The photocatalytic conversion of CO2 into high-energy-density hydrocarbons presents significant challenges, requiring not only high photon utilization efficiency but also superior catalytic activity. Herein, we present a rationally designed photocatalyst that leverages the structural flexibility and tunable electronic properties of amorphous FeOx to effectively address these requirements. The catalyst, based on several synergistic factors, exhibits an apparent quantum efficiency of 1.60% at 520 nm, with ethane selectivities of ∼70% (yield-based) and ∼94% (electron-based). Specifically, the amorphous framework combined with mesoporosity provides abundant disordered sites, strongly enhancing molecule adsorption and activation; the thin walls of the mesopores shorten charge diffusion paths to the surface; and the laser-induced oxygen vacancies increase Fe2+/Fe3+ ratio and establish a tandem catalytic pathway, where Fe2+ can promote C-C coupling effectively by stabilizing *OCCO intermediates. This study offers a design principle for steering CO2 conversion toward value-added multicarbon fuels through cross-scale structural synergy.",
+      "names": []
+    },
+    {
+      "id": "W7160548441",
+      "doi": "10.1021/jacs.6c05085",
+      "title": "Spin Polarization Enhanced Ethanol Selectivity in Electrocatalytic CO 2 Reduction on the Paramagnetic CuO Surface",
+      "publication_date": "2026-05-07",
+      "abstract": "We report an electrochemical CO2 reduction reaction catalyzed by a paramagnetic and conductive CuO/Cu interface with spins polarized by a moderate external magnetic field (MF) of ∼800 gauss, achieving a ∼30% increase in CO2-to-C2+ Faradaic efficiency (FE) compared to that in the absence of the MF in a flow cell electrolyzer. At a current density of 400 mA/cm2, the CO2-to-C2+ FE reached 86.7 ± 2.7% with 47.9 ± 1.4% cathodic energy efficiency (EE) in contrast to the CO2-to-C2+ FE of 67.6% with 36.4% of EE in the absence of MF. Notably, ethanol production exhibits a much higher response to the MF (∼55.6% increase in FE) than ethylene (∼6.4% increase in FE) at 400 mA/cm2. In situ surface-enhanced Raman spectroscopy (SERS) captured magnetic-field-enhanced *CO coverage and ethanol-forming C2 intermediates on CuO/Cu, providing direct spectroscopic evidence of spin-modulated pathway selection. Computational study suggests that the enhancement of ethanol selectivity is due to the reduced reaction kinetic barrier under MF, while the ethylene selectivity is less affected, mainly due to the insensitivity of the kinetic barriers under MF.",
+      "names": []
+    },
+    {
+      "id": "W7160984120",
+      "doi": "10.1073/pnas.2533498123",
+      "title": "A hemispheric decoding principle for vestibular heading perception in the posterior sylvian area",
+      "publication_date": "2026-05-13",
+      "abstract": "Identifying functional links between neural activity and behavioral perception is a fundamental neuroscience issue for inferring causality and means of information-decoding. Using perturbation methods, numerous studies have provided direct evidence showing that sensory information in many systems (e.g., vision) is causally read out for subjects' perceptual choice with respect to the manipulated neurons' preferred feature (labeled-line code). Here we report an alternative decoding principle in the visual posterior sylvian area (VPS). Specifically, VPS neurons in each hemisphere encode heading information symmetrically in terms of leftward vs. rightward preference in the earth-horizontal plane based on inertial or visual motion cues. In a heading discrimination task, correlation between neural activity and perceptual choice on a trial-by-trial basis (choice probability) was also significantly dependent on the neurons' tuning functions. However, electrical microstimulation in VPS significantly biased macaques' heading judgments toward the ipsilateral hemisphere, irrespective of the artificially-stimulated neurons' encoded heading preference. This effect was observed exclusively in the vestibular but not visual condition, and in VPS but not neighboring areas. The microstimulation induced perceptual bias could be complemented by chemical inactivation manipulations. A noninvasive galvanic vestibular stimulation applied at the peripheral inner ear organs produced similar bias in the subjects' behavioral performance, as well as activation in the central VPS. Our findings reveal a hemispheric-readout algorithm that predominates over the labeled-line code in the central vestibular system, which may constrain the way of information integration across sensory modalities.",
+      "names": []
+    },
+    {
+      "id": "W7163042611",
+      "doi": "10.1073/pnas.2611388123",
+      "title": "“Alternative” or integrated role of mitochondrial glycerol-3-phosphate dehydrogenase",
+      "publication_date": "2026-06-01",
+      "abstract": "Herpe et al. (1) investigate the role of mitochondrial glycerol-3phosphate dehydrogenase (mtGpDH; E.C. 1.1.5.3) in Drosophila bioenergetics. The flavoprotein mtGpDH in the mitochondrial inner membrane is not a proton pump, comparable to Complex II (CII), electron-transferring flavoprotein dehydrogenase (ETFDH), and proline dehydrogenase (ProDH; Fig. 1). Like Complex I (CI), these enzymes transfer electrons to the Q-junction.mtGpDH, and similarly ProDH, play important physiological roles not only when CI is impaired but within the metabolic context integrating oxidative phosphorylation, glycolysis, lipid metabolism, and gluconeogenesis in various tissues of many species (2-5). Interpretation of the reported phenotypes is therefore complex, particularly given the high mortality (~45 %) in the mtGpDH-deficient group, since primary effects on bioenergetics are likely confounded by secondary mitochondrial dysfunction associated with organismal failure. Regarding the ATP-yield and the contribution of glycerophosphate to O 2 consumption, the enzymes CI, CII, and mtG-pDH must be distinguished from the NADH-, succinate-, and glycerophosphate-linked electron transfer pathways to oxygen (N, S, and Gp, respectively; Fig. 1). Respiration was measured with substrate combinations NS and NSGp, not Gp alone. The contribution of the Gp-pathway to NSGp respiration cannot be quantified by the flux control efficiency, j = (NSGp -NS)/NSGp, which expresses the relative stimulatory effect of Gp on NS-respiration (6). Herpe et al. (1) misinterpret j = 1.0 (i.e., NS = 0) as a doubling of oxygen consumption after Gp addition. In fact, doubling flux would yield j = 0.5. This affects interpretation of their results. An NS-pathway capacity close to zero, indicated by j -values up to 0.99 in controls (1), is incompatible with insect physiology (7-9). Expressing ATP yield as \"1.5 ATP per FADH 2 \" compared to the N-pathway is misleading, because glycerophosphate and succinate-not tightly bound FADH 2 -are the sources of reducing equivalents, 2{H + +e -}, in the Gp-and S-electron transfer pathways (10), whereas NADH supplies electrons to CI in the N-pathway (Fig. 1). Inconsistencies arise in calculating ATP/O ratios from ATP production and oxygen consumption (Fig. 3 A and D ). These reach implausibly high values (CTRL: 461; GPO1: 245) far outside the range of 1 to 2 presented in Fig. 3G .The discrepancy likely reflects a unit error in ATP production (μmol vs. nmol), while conversion of O 2 -to atomic O-equivalents requires doubling rather than using half the corresponding O 2 consumption rate. More importantly, the highest and lowest ATP/O values (CTRL group) are omitted from Fig. 3G and suggested to be outliers, which was not confirmed by reanalysis with a Grubbs' test. Excluding these values affects the statistical outcome. Notably, because more protons are translocated in the N-than the Gp-pathway, loss of mtGpDH-supported respiration should increase the relative contribution of the",
+      "names": []
+    },
+    {
+      "id": "W7165565845",
+      "doi": "10.1029/2026gl122255",
+      "title": "Atmospheric Tides Imprint a Wavenumber‐4 Structure in Topside Ionospheric ELF Wave Intensity",
+      "publication_date": "2026-06-22",
+      "abstract": "Atmospheric tides produce a well known pronounced longitudinal wavenumber‐4 (WN‐4) structure in the ionosphere, but their influence on electromagnetic‐wave propagation through the ionosphere remains poorly constrained. Here we use DEMETER satellite measurements to show that the extremely low frequency (ELF) electric field in the low‐latitude topside ionosphere contained a robust daytime WN‐4 pattern during 2006–2010. The seasonal variation of the WN‐4 amplitude is consistent with the reported climatology of the diurnal eastward‐propagating tide with zonal wavenumber 3 (DE3). The meridional phase structure of WN‐4 is in‐phase between geomagnetic low‐latitudes and the magnetic equator, indicating that the pattern is unlikely to be imprinted by the F‐region ionosphere but is rather driven by the tidal modulation of lower‐ionospheric attenuation during the trans‐ionospheric propagation of ELF waves. These results suggest a coupling pathway by which lower‐atmospheric tides can modulate the trans‐ionospheric propagation of ELF electromagnetic waves.",
+      "names": []
+    },
+    {
+      "id": "W7166008350",
+      "doi": "10.1073/pnas.2519056123",
+      "title": "Collagen-producing eye cell atlas reveals distinct fibroblast fates in early injury vs. fibrotic subretinal disease",
+      "publication_date": "2026-06-26",
+      "abstract": "Fibrosis is the end-stage of a maladaptive process that occurs when the body's normal wound-healing strategy becomes dysregulated. Subretinal fibrosis is the end stage of neovascular age-related macular degeneration (nAMD), the most common cause of central vision loss in people over the age of 50. The cellular sources of excess extracellular matrix (ECM) contributing to subretinal fibrosis are unknown, as is the heterogeneity of cells involved in the fibrotic process. Here we identify cells contributing to subretinal fibrosis by using Col1a1-YFP reporter mice to noninvasively image collagen production in real-time in vivo in two disease models, 1) a resolving retinal injury model and 2) a fibrotic model of subretinal disease. We create a collagen-producing eye cell atlas for subretinal injury and demonstrate subretinal fibroblast heterogeneity in healthy, resolving, and fibrotic tissue. We identify distinct molecular characteristics of general repair/resolving fibroblast populations versus pathogenic pro-fibrotic collagen-producing fibroblasts. Integration of this collagen-producing eye cell atlas with a published collagen-producing lung cell atlas shows conserved pro-fibrotic fibroblasts in both organs, yet also uncovers tissue-specific fibroblast populations unique to subretinal fibrosis. A Fap+Fgl2+ fibroblast population significantly expands in subretinal fibrosis that expresses the highest levels of collagens and distinctively expresses ECM components Periostin, Col15a1 and Col6a5. Immunolabeling of mouse and human-donor eye tissue support the fibroblastic expression and perivascular location of periostin as clearly distinguishing between bona fide fibrosis and early disease in nAMD. Our collagen-producing eye cell atlas is a valuable resource for studying distinct fibroblast subsets in homeostasis, early injury, and fibrosis.",
+      "names": []
+    },
+    {
+      "id": "W7166706933",
+      "doi": "10.1073/pnas.2537087123",
+      "title": "Elastocapillary adhesion of soft gel microspheres",
+      "publication_date": "2026-06-30",
+      "abstract": "Softer means stickier for solid adhesives, because material compliance facilitates close contact between nonconformal surfaces. Recent discoveries have revealed that soft materials can exhibit a rich array of new physics arising from competing effects of continuum elasticity, fluid-like surface mechanics, and internal poroelastic flows, all of which can directly impact interfacial interactions. In this work, we investigate this complex interplay across several orders of magnitude of elastic stiffness by measuring the complete adhesive contact geometry between compliant silicone gel microspheres and flat, rigid substrates. We observe a continuous elastocapillary transition in adhesion mechanics, revealed by both the breadth of data and the detailed contact geometries. Importantly, soft gel spheres exhibit a remarkably broad range of near-equilibrium contact morphologies and their contact line deformation is always mediated by a fluid contact zone that phase separates from the gel. To explain this, we develop a model incorporating elastocapillary and poroelastic mechanics that predicts the complete range of adhesive behavior and elucidates energetic tradeoffs. The data and model together reveal a shallow energy landscape that may contribute to the robustness of everyday adhesives.",
+      "names": []
+    },
+    {
+      "id": "W7167118666",
+      "doi": "10.1021/jacs.6c10644",
+      "title": "Arylboron Tetraphenylethylene-Analog AIEgens Enabling Reversible Closed-Shell/Open-Shell Switching",
+      "publication_date": "2026-07-02",
+      "abstract": "Achieving the synergistic integration of emission regulation and reversible electronic-state switching in aggregation-induced emission (AIE) systems remains challenging, as it requires balancing restriction of intramolecular motion (RIM) with spin delocalization. Here, we construct a class of arylboron-functionalized tetraphenylethylene-analog molecules and systematically elucidate an RIM-governed AIE mechanism via a rotor-locking strategy. Structure-property correlations reveal that rotor positioning decisively dictates conformational freedom and emission behavior, endowing the system with pronounced AIE activity and reversible mechano-/piezochromic responses. Upon electrochemical reduction, stable boron-olefin radicals are generated, exhibiting broadband absorption spanning the visible to the NIR-II region. Leveraging the reversible redox activity of the boron center, electrochemical switching between closed- and open-shell states is achieved, enabling electrochromic devices with high optical contrast and fast response. These systems are further extended to applications in smart displays, large-area smart windows, and light-adaptive electrochromic canopy system.",
+      "names": []
+    },
+    {
+      "id": "W7167737314",
+      "doi": "10.1103/tppy-pdds",
+      "title": "Universal Valley Filtering via Uniform Dissipation and Velocity Contrast",
+      "publication_date": "2026-08-13",
+      "abstract": "Valley, as a ubiquitous degree of freedom in lattices, has found wide applications in both electronic and classical-wave devices in recent years. However, achieving valley-polarized states, a prerequisite for valley-based operations, still remains challenging. Here, we propose and experimentally demonstrate a universal non-Hermitian mechanism for valley filtering using only uniform background dissipation, which creates a propagation length contrast between valleys through their intrinsic group velocity differences. We implement this concept in an acoustic crystal, observing switchable and robust valley polarization of sound through large-scale field mapping. Remarkably, our approach is solely based on uniform loss, without the need for any special lattice structures, tailored excitations, or external fields. We further provide designs of our non-Hermitian valley filter on photonic and electronic platforms. Our results offer a simple and effective solution to valley-polarized state generation and may advance the development of novel valley-based devices in both classical and quantum regimes.",
+      "names": []
+    },
+    {
+      "id": "W7167917672",
+      "doi": "10.1029/2026gl122199",
+      "title": "The Role of the Heterogeneous Variation of East Asian Subtropical Jet in the 2024 Heatwave Over Yangtze‐Huaihe River Basin",
+      "publication_date": "2026-07-10",
+      "abstract": "The Yangtze‐Huaihe River Basin (YHRB) has witnessed severe heatwaves in summer 2024, characterized by extremely high temperatures during both daytime and nighttime. Based on the daily maximum and minimum temperature data from the China Meteorological Administration, three dominant heatwave periods were identified over YHRB in summer 2024: mixture of compound, independent daytime and independent nighttime heatwaves in July 18–28, and compound and independent daytime heatwaves dominated in August 01–12 and August 21–27. Specifically, the East Asian subtropical jet (EASJ) exhibits significant heterogenous variation during the three periods, and acts as a key atmospheric circulation feature during different heatwave periods. The EASJ shifts northward significantly during three typical periods, inducing downward airflow anomaly over YHRB, beneficial to daytime warming. Meanwhile, the EASJ also exhibits significant cyclonic meandering during July 18–28 and August 01–12, favoring upward air flow and local convection to the north of YHRB, restraining the nighttime cooling and leading to compound heatwave. Our work provides insight into the understanding of the characteristics and mechanisms of compound heatwaves.",
+      "names": []
+    },
+    {
+      "id": "W7169585177",
+      "doi": "10.1021/jacs.6c12367",
+      "title": "An Iron(V)-Oxo TAML Radical Cation Complex in Photocatalytic Water Oxidation and Electron-Transfer Reactions",
+      "publication_date": "2026-07-17",
+      "abstract": "Iron(V)-oxo complexes have been proposed as critical reactive intermediates in catalytic water oxidation. However, iron-oxo complexes bearing redox-active (noninnocent) ligands with a formal oxidation state exceeding +5 have remained elusive. Herein, we report that an iron(V)-oxo complex bearing a one-electron oxidized tetraamido macrocyclic ligand, [FeV(O)(TAML•+)], effectively oxidizes water to evolve dioxygen (O2) via O-O bond formation. The precursor [FeIII(TAML)]- complex acts as an effective catalyst for the photochemical oxidation of water by 2,3-dichloro-5,6-dicyano-p-benzoquinone (DDQ). Transient absorption measurements reveal a stepwise, photodriven pathway: [FeIII(TAML)]- and DDQ first generate [FeV(O)(TAML)]- via a μ-oxo dimer intermediate, [(TAML)FeIV(O)FeIV(TAML)]2-. Subsequent electron transfer (ET) to the triplet excited state of DDQ (3DDQ*) yields the [FeV(O)(TAML•+)] intermediate and DDQ•-. In the presence of water, this complex reacts to produce a presumed [FeIV(OOH)(TAML)]- intermediate. The rate constants of the reaction of [FeV(O)(TAML•+)] with H2O and D2O at 298 K are determined to be 1.4 × 106 and 7.1 × 105 M-1 s-1, respectively, giving a deuterium kinetic isotope effect (KIE) of 2.0. In ET reactions, [FeV(O)(TAML•+)] is a highly reactive oxidant with an extremely small reorganization energy (λ = 0.80 eV). Such a small reorganization energy is ascribed to the TAML ligand-centered ET reduction of [FeV(O)(TAML•+)]. To the best of our knowledge, this iron(V)-oxo TAML radical cation complex, [FeV(O)(TAML•+)], represents one of the most powerful high-valent iron-oxo oxidants identified to date in water oxidation and electron transfer reactions.",
+      "names": []
+    },
+    {
+      "id": "W7169857587",
+      "doi": "10.1029/2025jd045900",
+      "title": "Triple Isotopes of Oxygen as a Proxy for Carbon Dioxide in Altered Early Pleistocene Ice Core Samples",
+      "publication_date": "2026-07-21",
+      "abstract": "Traditional ice cores provide invaluable insights into changes in past atmospheric greenhouse gas levels, like carbon dioxide (CO 2), and their relationship to climate over the last 800,000 years. Recently, ice as old as 6 million years (Ma) has been retrieved from the Allan Hills Blue Ice Area (BIA), Antarctica. However, CO 2 levels in samples older than 3 Ma are anomalously elevated by post‐depositional processes. In this work, we explore the viability of using triple isotopic composition of atmospheric oxygen (Δ 17 O‐O 2) as an independent approach for reconstructing atmospheric CO 2 from such altered samples. Atmospheric Δ 17 O‐O 2 and CO 2 are dynamically linked via photochemically driven isotope exchange reactions in the stratosphere. While Δ 17 O‐O 2 is also modulated by global biospheric productivity (GPP), its observed covariation with CO 2 on glacial‐interglacial timescales indicate that Δ 17 O‐O 2, to first order, is affected by atmospheric CO 2 levels. We employ this covariation to reconstruct atmospheric CO 2 concentrations from both pristine and altered ice samples from the Allan Hills BIA back to 2.7 Ma. We find the Δ 17 O‐O 2 accurately reproduces pristine CO 2 values to within 18 ± 15 ppm (1σ) and confirms recent direct observations that long‐term mean values remained below 300 ppm for the entire Pleistocene epoch. Additionally, our results exhibit a secular ∼20 ppm decline in mean CO 2 from the early to mid‐Pleistocene transition (2.7–1.2 Ma), followed by stabile values across the MPT. Finally, we obtain first‐order estimates of early‐mid Pleistocene (2.4–0.8 Ma) GPP using paired Δ 17 O‐O 2 and CO 2 measurements in pristine samples.",
+      "names": []
+    },
+    {
+      "id": "W7170674517",
+      "doi": "10.1073/pnas.2622611123",
+      "title": "Christopher A. Sims (1942–2026): Paradigm-shifting macroeconomist and econometrician",
+      "publication_date": "2026-07-24",
+      "abstract": "Christopher A. Sims, who died on March 14, 2026, left behind an indelible mark on macroeconomics and econometrics. His Nobel Prize winning research reshaped the paradigm for empirical macroeconomics, creating a rigorous and flexible framework for inferring the effects of macroeconomic policies. He also made important contributions to time series forecasting, Bayesian econometrics, factor modeling, approximation theory, and models of monetary and fiscal policy. Few academics have had as direct an impact on the work of central banks throughout the world. A frank and generous mentor with numerous students, Chris's impact extends well beyond his published papers.",
+      "names": []
+    },
+    {
+      "id": "W7170772403",
+      "doi": "10.1103/wcqv-pcls",
+      "title": "Spinon Singlet Pairing: Origin of d -Wave Sign Structure in a Partially Filled Stripe",
+      "publication_date": "2026-08-21",
+      "abstract": "Significant research advances have led to a consensus that the Fermi-Hubbard model and its extended variants are archetypical frameworks for elucidating the intertwined relationship between stripe orders and superconductivity in hole-doped high-T_{c} materials. Notably, the Hubbard quantum simulator has recently achieved several remarkable breakthroughs, e.g., being cooled down to the cryogenic regime and enabling the observation of stable fluctuating stripes. However, the microscopic mechanism underlying the d-wave pairing of electrons in the presence of stripes at low temperatures remains poorly understood due to the intricate interplay between strongly correlated effects and non-negligible thermal fluctuations. Here, we conduct a close investigation of a partially filled stripe in the representative t-J and t-t^{'}-U models with both numerical and analytical methods. Analogous to quantum gas microscopy, the perfect sampling technique allows us to obtain the high-confidence-level statistics of the Fock basis states appearing in the ground-state wave function. In a novel physical paradigm, these data demonstrate that two spinons with opposite chiralities tend to pair spontaneously into a singlet state, thereby naturally giving rise to the d-wave pairing pattern. Then, using the updated effective theory of quantum colored string, we have reconstructed the wave function and have determined the nature of spinon pairing and its connection to the d-wave sign structure of pair-pair correlation. Furthermore, spinon singlet pairs enable the establishment of a long-range pair-pair correlation between the two stripes. Our Letter offers new insights into the microscopic physics of stripes and paves the way for further exploration of multistripe-mediated pairing mechanisms in the Fermi-Hubbard model.",
+      "names": []
+    },
+    {
+      "id": "W7172425901",
+      "doi": "10.1021/jacs.6c12142",
+      "title": "Chiral-Structured Superconductors TrX4 (Tr = Rh, Ir; X = Ge, Si): A Platform for Mixed-Parity Pairing and Topological States",
+      "publication_date": "2026-07-27",
+      "abstract": "Chiral-structured superconductors, with simultaneous broken mirror and inversion symmetries, promote unconventional superconductivity through parity-mixing mechanisms. Yet a few bulk chiral-structured superconductors are known, partly due to the difficulty in directly determining their atomic-scale chirality. Here, we report three chiral-structured superconductors, RhGe4, IrGe4, and IrSi4, synthesized under high pressure, with Tc values of ∼2.6, 1.1, and 2.5 K, respectively. Using atomic-resolution Cs-corrected scanning transmission electron microscopy (STEM) combined with X-ray diffraction characterizations, we directly confirm their chiral structure (space group P3121). This real-space imaging approach overcomes ambiguities in traditional diffraction-based methods. These materials exhibit type-II superconductivity, and the enhancement of spin-orbit coupling (SOC) leads to the emergence of mixed-parity pairing. Calculations also reveal symmetry-protected Weyl points near the Fermi level, which is robust against the SOC. Our work not only expands the family of chiral-structured superconductors but also demonstrates the indispensable role of STEM in directly determining chiral crystal structures. These materials thus offer a clean platform to explore the interplay among structural chirality, spin-orbit coupling, mixed-parity superconductivity, and topological quantum phenomena.",
+      "names": []
+    },
+    {
+      "id": "W7202364277",
+      "doi": "10.1126/science.ael4194",
+      "title": "Tau can wreak havoc in brain cells’ energy factories",
+      "publication_date": "2026-08-13",
+      "abstract": "Study of mitochondria suggests new treatment strategy for Alzheimer's and other diseases.",
+      "names": []
+    },
+    {
+      "id": "W7204772261",
+      "doi": "10.1021/jacs.6c15193",
+      "title": "NMR-Solved Proton Fine Locations Reveal the Dynamic Flexibility of Brønsted Acid Sites in the SAPO-34 Molecular Sieve",
+      "publication_date": "2026-08-24",
+      "abstract": "As Brønsted acid sites (BASs) serve as the active centers in zeolite-catalyzed reactions, comprehending their precise location, population, and dynamic behavior is crucial for catalyst optimization─yet their characterization remains a significant challenge. Here, we demonstrate that 29Si NMR exhibits high environmental sensitivity in silicoaluminophosphate molecular sieves, allowing us to refine proton locations via NMR crystallography and to elucidate their inherent dynamics. Advanced solid-state NMR experiments, supported by 29Si/17O isotopic enrichment, correct the long-standing misassignment in 29Si NMR spectroscopy. Combined with theoretical calculations and neutron diffraction, these experiments precisely identify protons on all four crystallographic oxygen sites within SAPO-34, preferentially located at the intersection of two four-membered rings (O1 + O4 = 76%). Broad-range variable-temperature 1H/29Si NMR spectra (22-650 °C) reveal that protons begin hopping among the four tetrahedral oxygen sites of the T-site above 200 °C (tens to hundreds of Hz), and eventually attain dynamic uniformity above 500 °C (hundreds to over 1000 Hz). Basic molecules such as NH3 and amines ionize the proton even upon single-molecule adsorption, whereas water requires a larger proton-water complex for significant deprotonation (3 molecules) and high fluxionality (›5 molecules). These mechanistic insights elucidate the subtle nature of BASs in SAPO-34, offering a foundation for rational catalyst design.",
+      "names": []
+    },
+    {
+      "id": "W7204819718",
+      "doi": "10.1021/jacs.6c11511",
+      "title": "Recrystallization-Driven Assembly of Cs3Cd2Cl7 Nanoplatelets into Hybrid Organic–Inorganic Ruddlesden–Popper Stacks",
+      "publication_date": "2026-08-24",
+      "abstract": "The long-term aging of metal-halide perovskite nanocrystals is usually associated with uncontrolled degradation or transformation into unwanted phases. In contrast with this expected behavior, we report the spontaneous evolution of A3Cd2Cl7 (A = Cs, Rb) Ruddlesden-Popper nanoplatelets into crystalline multilayered stacks during prolonged storage in nonpolar solvents. This thermodynamically driven recrystallization is initiated by ligand interdigitation, which promotes face-to-face self-assembly, and is followed by Ostwald ripening within the stacks into a hybrid layered phase. These early assemblies are crucial in imposing the geometric constraints that make platelets converge toward the same morphology. This drives coordinated lateral growth and size-focusing over several months, yielding large, morphologically homogeneous nanosheet stacks. Multilayer X-ray diffraction reveals that these stacks consist of atomically precise inorganic slabs alternating with oleylammonium cation bilayers, corresponding to a stoichiometry of (oleylammonium)2Cs4Cd4Cl14, thereby identifying the assemblies as a new hybrid organic-inorganic Ruddlesden-Popper phase. Their persistence beyond one year without further evolution and their resistance to sonication demonstrate interplatelet interactions far more durable than typical colloidal assembly interactions. Nevertheless, stresses generated during solvent evaporation can induce lateral sliding, twisting and the collapse of stacks, generating characteristic card-deck patterns on transmission electron microscopy grids. Similar early assembly and lateral growth were observed for Cs2PbI2Cl2 nanoplatelets, suggesting that this pathway extends beyond Cd-based systems to other 2D-layered metal halides. These findings establish ligand interdigitation and aging-assisted ripening as a route to hybrid organic-inorganic phases and provide mechanistic insight into the self-organization of colloidal 2D nanocrystals into ordered superstructures inaccessible through direct synthetic routes.",
+      "names": []
+    },
+    {
+      "id": "W7207599574",
+      "doi": "10.1021/jacs.6c08648",
+      "title": "Deciphering Electrocatalytic Sulfur Reduction Reactions in Al–S Batteries via Single-Particle Electrodes",
+      "publication_date": "2026-09-08",
+      "abstract": "The kinetically sluggish sulfur reduction reaction (SRR) governs the performance of ultrahigh-capacity aluminum-sulfur batteries, while deciphering the SRR process is critical for rationally electrocatalyzing reaction kinetics to unlock their full energy output. To overcome this challenge, a single-particle electrochemical methodology has been developed to investigate the SRR process on a cobalt/nickel and nitrogen codoped graphene (CoNi-NG) electrocatalyst. The SRR process involves a major route of S8 → Al2S8 → Al2S4 → Al2S3 with a minor route of Al2S8 → Al2S6 → Al2S4, where Al2S4 conversion governs the overall SRR kinetics and Al2S4 contributes the most to the shuttle effect owing to its fastest generation and slowest consumption. The CoNi-NG raises the Co d-orbital energy level via Ni-to-Co electron transfer to accelerate cleavage of polysulfides, which doubles the exchange current density of rate-determining Al2S4 conversion. Consequently, the sulfur composite (S@CoNi-NG) electrode delivers a specific capacity of ∼1480 mAh gsulfur-1. Such a single-particle methodology for quantitatively deciphering electrocatalytic SRRs offers mechanistic guidance for rationally enhancing battery performance.",
+      "names": []
+    },
+    {
+      "id": "W7212320571",
+      "doi": "10.1029/2025jd046266",
+      "title": "Contrasting Skills of S2S Models in Predicting Downward Propagation of Weak and Strong Polar Vortex Events and Impacts on Surface Temperature",
+      "publication_date": "2026-09-11",
+      "abstract": "Variations in the stratospheric polar vortex (SPV) intensity can influence large‐scale tropospheric circulation and surface weather through downward propagation of Northern Annular Mode (NAM) signals, offering a source of subseasonal‐to‐seasonal (S2S) predictability. This study evaluates the skill of S2S models in predicting the downward propagating (DP) characteristics of weak and strong stratospheric polar vortex (SPV) events, respectively, and their associated 2m‐temperature (T 2m) anomalies. Using ERA5 reanalysis and real‐time forecasts from S2S models during winter 2014–2024, SPV events are identified based on the 10 hPa NAM and classified into DP and non‐downward‐propagating (NDP) types according to their vertical propagation to 500 hPa. Results reveal that models capture well DP events but overestimate downward propagation for NDP events, beyond ∼20‐day leads. This bias is slightly stronger for weak events. Forecast skill of T 2m anomalies over Northern Hemisphere continents is enhanced for DP‐type weak and strong SPV events, with a larger advantage for weak events. However, skill is significantly weakened for NDP‐type weak events over Asia, where T 2m anomaly patterns that follow DP‐ and NDP‐type weak events are opposite. For NDP‐type strong events, skill degradation is over Europe and North America, with a generally smaller DP versus NDP contrast than weak events. Beside the forecasting failure of NDP‐type SPV signals, tropospheric teleconnection biases also play a role in determining the location of severe skill degradation. These findings call for more attention to the NDP weak SPV events, both in terms of better modeling and in the application of stratospheric signals to subseasonal prediction.",
+      "names": []
+    },
+    {
+      "id": "W7213407409",
+      "doi": "10.1073/pnas.2608395123",
+      "title": "Magnetic vortex state of natural lunar γ-Fe",
+      "publication_date": "2026-09-16",
+      "abstract": "On the lunar surface α-Fe and Fe-Ni alloys are widespread and the dominant carriers of the lunar remanent magnetization. Metallic γ-Fe, however, is stable only at high temperatures and has not been documented in lunar samples. Here we report the identification of ambient stable γ-Fe preserved as nanometer-scale particles in Chang'e-6 impact glass fragments from the South Pole-Aitken Basin. Electron holography analyses reveal that these γ-Fe particles have a magnetic vortex domain state. Based on these results, we propose that the formation and preservation of γ-Fe at lunar surface temperature requires incorporation of trace γ-phase-stabilizing elements together with extremely rapid quenching during lunar impact processes. Our findings provide a basis for understanding the lunar core dynamo evolution and impact-induced magnetic recording mechanisms.",
+      "names": []
+    },
+    {
+      "id": "W7213563043",
+      "doi": "10.1021/jacs.6c11850",
+      "title": "Unlocking Water as Docking Sites in Covalent Organic Frameworks for Enhanced Physisorptive Carbon Capture under Wet Conditions",
+      "publication_date": "2026-09-18",
+      "abstract": "The physisorptive CO2 capture process frequently faces the challenge of competing with moisture adsorption. Incorporating strong nucleophiles into porous materials can circumvent this issue by forming bicarbonate in the presence of moisture. However, the moisture-enhanced carbon capture (MECC) in physisorptive systems is still rarely reported. Herein, we present a physisorptive MECC capable of operating at a wide range of relative humidity (RH), employing newly developed covalent organic frameworks (COFs) with Brønsted-acidic squaramide as linkage. Specifically, the squaramide linkage and a specific pore size jointly disrupt hydrogen bonds (HBs) in water molecules, thereby converting them into effective docking sites for CO2 adsorption within the amphiphilic pores. Comprehensive column breakthrough experiments highlight a substantial enhancement in CO2 uptake capacity in the squaramide-linked COFs in the presence of moisture (up to 75% RH) compared to dry conditions. The distinctive adsorption mechanism is further interpreted through in situ diffuse reflectance infrared Fourier transform spectroscopy (DRIFTS), solid-state 1H magic angle spinning nuclear magnetic resonance (ss 1H MAS NMR), dielectric analysis, and sorption simulation, demonstrating that the water around the squaramide linkage could play a crucial role in enhancing CO2 adsorption in the presence of moisture. This work provides new insight into converting water as an additional sorption site and a strategy for addressing the influence of moisture in physisorptive carbon capture processes.",
+      "names": []
+    }
+  ]
+}

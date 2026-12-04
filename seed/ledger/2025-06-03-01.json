@@ -1,0 +1,136 @@
+{
+  "field": "biology",
+  "subfield": "drugs",
+  "kind": "result",
+  "title": {
+    "en": "AI-designed drug rentosertib is well tolerated in a lung fibrosis trial",
+    "zh": "AI 設計的藥物 rentosertib 在肺纖維化試驗中耐受性良好"
+  },
+  "explainer": {
+    "found": {
+      "en": "In a phase 2a trial, patients with idiopathic pulmonary fibrosis took the AI-designed drug rentosertib for 12 weeks. The paper reports it safe and well tolerated. At 60 mg, lung function rose most on average and fell on placebo.",
+      "zh": "在第 2a 期試驗中，特發性肺纖維化患者服用 AI 設計的藥物 rentosertib，為期 12 週。論文報告這種藥物安全，耐受性良好。劑量 60 毫克時，肺功能平均上升最多，安慰劑組則下降。"
+    },
+    "matters": {
+      "en": "The disease has a high death rate, and few AI-designed drugs have reached human trials.",
+      "zh": "這種疾病的死亡率很高，只有少數 AI 設計的藥物進入過人體試驗。"
+    },
+    "ai_helped": {
+      "en": "Insilico Medicine says its PandaOmics proposed the target, TNIK, and its Chemistry42 generated candidate molecules. People ran the trial.",
+      "zh": "Insilico Medicine 表示，其 PandaOmics 提出標靶 TNIK，其 Chemistry42 則生成了候選分子。試驗本身由人執行。"
+    },
+    "how_sure": {
+      "en": "Confirmed. It rests on the trial's safety result in Nature Medicine, not on a repeat by another team. Insilico Medicine, the AI's maker, co-wrote the paper.",
+      "zh": "已證實。依據是試驗的安全性結果，刊登於 Nature Medicine，而不是其他團隊的重複驗證。AI 的開發者 Insilico Medicine 是這篇論文的共同作者。"
+    },
+    "background": {
+      "en": "Phase 2a is an early test in patients. A placebo is a dummy treatment, and comparing against it shows what the drug itself does.",
+      "zh": "第 2a 期是在患者身上進行的早期測試。安慰劑是一種沒有藥效的假治療，與它比較，能看出藥物本身的作用。"
+    },
+    "could_lead": {
+      "en": "If later trials confirm the lung benefit, rentosertib could become a treatment. That is a possibility, not yet a result.",
+      "zh": "如果之後的試驗證實肺功能確實獲益，rentosertib 可能成為一種治療方法。這只是一種可能，還不是結果。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "PandaOmics",
+        "maker": "Insilico Medicine"
+      },
+      {
+        "name": "Chemistry42",
+        "maker": "Insilico Medicine"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s3",
+        "quote": "The PandaOmics target-discovery platform was applied to lung and kidney fibrosis datasets to generate target hypotheses",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s3",
+        "quote": "followed by the Chemistry42 platform application to generate small-molecule leads targeting TNIK",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "a first-in-class AI-generated small-molecule inhibitor of TNIK, a first-in-class target in idiopathic pulmonary fibrosis (IPF) discovered using generative AI",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "confirmed",
+      "date": "2025-06-03",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Nature Medicine published the trial, which reported the drug safe and well tolerated over 12 weeks.",
+        "zh": "Nature Medicine 發表了這項試驗，報告這種藥物在 12 週內安全且耐受性良好。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "A generative AI-discovered TNIK inhibitor for idiopathic pulmonary fibrosis: a randomized phase 2a trial",
+      "publisher": "Nature Medicine",
+      "url": "https://doi.org/10.1038/s41591-025-03743-2",
+      "doi": "10.1038/s41591-025-03743-2",
+      "published_at": "2025-06-03"
+    },
+    {
+      "id": "s2",
+      "kind": "registry",
+      "title": "Study Evaluating INS018_055 Administered Orally to Subjects With Idiopathic Pulmonary Fibrosis (IPF)",
+      "publisher": "ClinicalTrials.gov",
+      "url": "https://clinicaltrials.gov/study/NCT05938920",
+      "doi": null,
+      "published_at": null
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "A small-molecule TNIK inhibitor targets fibrosis in preclinical and clinical models",
+      "publisher": "Nature Biotechnology",
+      "url": "https://doi.org/10.1038/s41587-024-02143-0",
+      "doi": "10.1038/s41587-024-02143-0",
+      "published_at": "2024-03-08"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/s41591-025-03743-2"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [
+      "NCT05938920"
+    ],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Insilico Medicine",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2025-06-03",
+  "seeded": "2026-11-28"
+}

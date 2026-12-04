@@ -1,0 +1,107 @@
+{
+  "field": "biology",
+  "subfield": "drugs",
+  "kind": "result",
+  "title": {
+    "en": "FDA says a trial verified lecanemab's benefit in Alzheimer's disease",
+    "zh": "FDA 表示試驗驗證了 lecanemab 對阿茲海默症的效益"
+  },
+  "explainer": {
+    "found": {
+      "en": "The US Food and Drug Administration says a confirmatory trial verified the clinical benefit of Leqembi (lecanemab-irmb). It was approved to treat Alzheimer's disease.",
+      "zh": "美國食品藥物管理局表示，一項確認性試驗驗證了 Leqembi（lecanemab-irmb）的臨床效益。它獲准用於治療阿茲海默症。"
+    },
+    "matters": {
+      "en": "The FDA then moved Leqembi from accelerated approval to traditional approval. It calls Leqembi the first antibody directed at amyloid beta to make that move for Alzheimer's disease.",
+      "zh": "FDA 隨後把 Leqembi 從加速核准改為傳統核准。針對 β 類澱粉蛋白（amyloid）的抗體（antibody）中，FDA 稱 Leqembi 是第一個在阿茲海默症上完成這種轉換的。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The US Food and Drug Administration says so in its own release, the only source here. Eisai Inc. got the approval, and the FDA says it required the applicant to run the trial. This entry gives neither the size of the benefit nor the side effects.",
+      "zh": "已應用。美國食品藥物管理局在自己發布的公告中這樣表示，這是本條目唯一的來源。Eisai Inc. 取得核准，FDA 也表示它要求申請者執行這項試驗。本條目未提供效益大小與副作用。"
+    },
+    "background": {
+      "en": "Leqembi first had accelerated approval. The FDA says that approval required a trial, often called a confirmatory study, to verify the anticipated clinical benefit.",
+      "zh": "Leqembi 起初獲得的是加速核准。FDA 表示，這項核准要求再做一項試驗（通常稱為確認性研究），驗證預期的臨床效益。"
+    },
+    "could_lead": {
+      "en": "Doctors could weigh this when choosing treatment. The FDA says treatment was started in patients with mild cognitive impairment or mild dementia. The drug's labelling has no safety or effectiveness data on earlier or later stages than those studied.",
+      "zh": "醫師可能會參考這項結果選擇治療。FDA 表示，治療是在輕度認知障礙或輕度失智症患者身上開始的。藥品仿單沒有比研究更早或更晚疾病階段的安全性或有效性資料。"
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "applied",
+      "date": "2023-07-06",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The FDA converted Leqembi to traditional approval.",
+        "zh": "FDA 把 Leqembi 轉為傳統核准。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "checker",
+      "title": "FDA Converts Novel Alzheimer’s Disease Treatment to Traditional Approval",
+      "publisher": "US Food and Drug Administration",
+      "url": "https://www.fda.gov/news-events/press-announcements/fda-converts-novel-alzheimers-disease-treatment-traditional-approval",
+      "doi": null,
+      "published_at": "2023-07-06"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Eisai Inc.",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "antibody",
+      "definition": "A protein that attaches to a specific target, such as a molecule in the body.",
+      "zh": {
+        "term": "抗體",
+        "definition": "一種會附著在特定目標（例如體內某種分子）上的蛋白質。",
+        "official": null,
+        "official_url": null
+      }
+    },
+    {
+      "new": true,
+      "term": "amyloid",
+      "definition": "A protein that can build up in clumps. In Alzheimer's disease, amyloid beta can build up in the brain.",
+      "zh": {
+        "term": "類澱粉蛋白",
+        "definition": "一種可能堆積成團塊的蛋白質。在阿茲海默症中，β 類澱粉蛋白可能會在大腦中堆積。",
+        "official": null,
+        "official_url": null
+      }
+    }
+  ],
+  "related": [],
+  "first_published": "2023-07-06",
+  "seeded": "2026-11-28"
+}

@@ -1,0 +1,236 @@
+{
+  "name": "social-baseline-proposed",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261251,
+    "fields": [
+      "social"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "autonomous laboratory",
+      "self-driving laboratory",
+      "artificial neural network",
+      "deep neural network",
+      "neural network potential",
+      "physics-informed neural network",
+      "deep reinforcement learning",
+      "generative adversarial network",
+      "denoising diffusion"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:14|18|20|32|33,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&sample=30&seed=20261251&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W2154868463",
+      "doi": "10.1073/pnas.1418680112",
+      "title": "Computer-based personality judgments are more accurate than those made by humans",
+      "publication_date": "2015-01-12",
+      "abstract": "Judging others' personalities is an essential skill in successful social living, as personality is a key driver behind people's interactions, behaviors, and emotions. Although accurate personality judgments stem from social-cognitive skills, developments in machine learning show that computer models can also make valid judgments. This study compares the accuracy of human and computer-based personality judgments, using a sample of 86,220 volunteers who completed a 100-item personality questionnaire. We show that (i) computer predictions based on a generic digital footprint (Facebook Likes) are more accurate (r = 0.56) than those made by the participants' Facebook friends using a personality questionnaire (r = 0.49); (ii) computer models show higher interjudge agreement; and (iii) computer personality judgments have higher external validity when predicting life outcomes such as substance use, political attitudes, and physical health; for some outcomes, they even outperform the self-rated personality scores. Computers outpacing humans in personality judgment presents significant opportunities and challenges in the areas of psychological assessment, marketing, and privacy.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2469834425",
+      "doi": "10.1073/pnas.1604126113",
+      "title": "Decoding and disrupting left midfusiform gyrus activity during word reading",
+      "publication_date": "2016-06-20",
+      "abstract": "The nature of the visual representation for words has been fiercely debated for over 150 y. We used direct brain stimulation, pre- and postsurgical behavioral measures, and intracranial electroencephalography to provide support for, and elaborate upon, the visual word form hypothesis. This hypothesis states that activity in the left midfusiform gyrus (lmFG) reflects visually organized information about words and word parts. In patients with electrodes placed directly in their lmFG, we found that disrupting lmFG activity through stimulation, and later surgical resection in one of the patients, led to impaired perception of whole words and letters. Furthermore, using machine-learning methods to analyze the electrophysiological data from these electrodes, we found that information contained in early lmFG activity was consistent with an orthographic similarity space. Finally, the lmFG contributed to at least two distinguishable stages of word processing, an early stage that reflects gist-level visual representation sensitive to orthographic statistics, and a later stage that reflects more precise representation sufficient for the individuation of orthographic word forms. These results provide strong support for the visual word form hypothesis and demonstrate that across time the lmFG is involved in multiple stages of orthographic representation.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2489258484",
+      "doi": "10.1017/s0003055417000570",
+      "title": "Reading Between the Lines: Prediction of Political Violence Using Newspaper Text",
+      "publication_date": "2017-12-14",
+      "abstract": "This article provides a new methodology to predict armed conflict by using newspaper text. Through machine learning, vast quantities of newspaper text are reduced to interpretable topics. These topics are then used in panel regressions to predict the onset of conflict. We propose the use of the within-country variation of these topics to predict the timing of conflict. This allows us to avoid the tendency of predicting conflict only in countries where it occurred before. We show that the within-country variation of topics is a good predictor of conflict and becomes particularly useful when risk in previously peaceful countries arises. Two aspects seem to be responsible for these features. Topics provide depth because they consist of changing, long lists of terms that make them able to capture the changing context of conflict. At the same time, topics provide width because they are summaries of the full text, including stabilizing factors.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2584924584",
+      "doi": "10.1126/science.aal4321",
+      "title": "Beyond prediction: Using big data for policy problems",
+      "publication_date": "2017-02-02",
+      "abstract": "Machine-learning prediction methods have been extremely productive in applications ranging from medicine to allocating fire and health inspectors in cities. However, there are a number of gaps between making a prediction and making a decision, and underlying assumptions need to be understood in order to optimize data-driven decision-making.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2592667291",
+      "doi": "10.1073/pnas.1618693114",
+      "title": "Classroom sound can be used to classify teaching practices in college science courses",
+      "publication_date": "2017-03-06",
+      "abstract": "Active-learning pedagogies have been repeatedly demonstrated to produce superior learning gains with large effect sizes compared with lecture-based pedagogies. Shifting large numbers of college science, technology, engineering, and mathematics (STEM) faculty to include any active learning in their teaching may retain and more effectively educate far more students than having a few faculty completely transform their teaching, but the extent to which STEM faculty are changing their teaching methods is unclear. Here, we describe the development and application of the machine-learning-derived algorithm Decibel Analysis for Research in Teaching (DART), which can analyze thousands of hours of STEM course audio recordings quickly, with minimal costs, and without need for human observers. DART analyzes the volume and variance of classroom recordings to predict the quantity of time spent on single voice (e.g., lecture), multiple voice (e.g., pair discussion), and no voice (e.g., clicker question thinking) activities. Applying DART to 1,486 recordings of class sessions from 67 courses, a total of 1,720 h of audio, revealed varied patterns of lecture (single voice) and nonlecture activity (multiple and no voice) use. We also found that there was significantly more use of multiple and no voice strategies in courses for STEM majors compared with courses for non-STEM majors, indicating that DART can be used to compare teaching strategies in different types of courses. Therefore, DART has the potential to systematically inventory the presence of active learning with ∼90% accuracy across thousands of courses in diverse settings with minimal effort.",
+      "names": [
+        "machine learning",
+        "active learning"
+      ]
+    },
+    {
+      "id": "W2595296791",
+      "doi": "10.1073/pnas.1619385114",
+      "title": "Predicting the knowledge–recklessness distinction in the human brain",
+      "publication_date": "2017-03-13",
+      "abstract": "Criminal convictions require proof that a prohibited act was performed in a statutorily specified mental state. Different legal consequences, including greater punishments, are mandated for those who act in a state of knowledge, compared with a state of recklessness. Existing research, however, suggests people have trouble classifying defendants as knowing, rather than reckless, even when instructed on the relevant legal criteria. We used a machine-learning technique on brain imaging data to predict, with high accuracy, which mental state our participants were in. This predictive ability depended on both the magnitude of the risks and the amount of information about those risks possessed by the participants. Our results provide neural evidence of a detectable difference in the mental state of knowledge in contrast to recklessness and suggest, as a proof of principle, the possibility of inferring from brain data in which legally relevant category a person belongs. Some potential legal implications of this result are discussed.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2770820547",
+      "doi": "10.1073/pnas.1700035114",
+      "title": "Using deep learning and Google Street View to estimate the demographic makeup of neighborhoods across the United States",
+      "publication_date": "2017-11-28",
+      "abstract": "The United States spends more than $250 million each year on the American Community Survey (ACS), a labor-intensive door-to-door study that measures statistics relating to race, gender, education, occupation, unemployment, and other demographic factors. Although a comprehensive source of data, the lag between demographic changes and their appearance in the ACS can exceed several years. As digital imagery becomes ubiquitous and machine vision techniques improve, automated data analysis may become an increasingly practical supplement to the ACS. Here, we present a method that estimates socioeconomic characteristics of regions spanning 200 US cities by using 50 million images of street scenes gathered with Google Street View cars. Using deep learning-based computer vision techniques, we determined the make, model, and year of all motor vehicles encountered in particular neighborhoods. Data from this census of motor vehicles, which enumerated 22 million automobiles in total (8% of all automobiles in the United States), were used to accurately estimate income, race, education, and voting patterns at the zip code and precinct level. (The average US precinct contains ∼1,000 people.) The resulting associations are surprisingly simple and powerful. For instance, if the number of sedans encountered during a drive through a city is higher than the number of pickup trucks, the city is likely to vote for a Democrat during the next presidential election (88% chance); otherwise, it is likely to vote Republican (82%). Our results suggest that automated systems for monitoring demographics may effectively complement labor-intensive approaches, with the potential to measure demographics with fine spatial resolution, in close to real time.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W2773085311",
+      "doi": "10.1073/pnas.1704093114",
+      "title": "Critical dynamics in population vaccinating behavior",
+      "publication_date": "2017-12-11",
+      "abstract": "Vaccine refusal can lead to renewed outbreaks of previously eliminated diseases and even delay global eradication. Vaccinating decisions exemplify a complex, coupled system where vaccinating behavior and disease dynamics influence one another. Such systems often exhibit critical phenomena-special dynamics close to a tipping point leading to a new dynamical regime. For instance, critical slowing down (declining rate of recovery from small perturbations) may emerge as a tipping point is approached. Here, we collected and geocoded tweets about measles-mumps-rubella vaccine and classified their sentiment using machine-learning algorithms. We also extracted data on measles-related Google searches. We find critical slowing down in the data at the level of California and the United States in the years before and after the 2014-2015 Disneyland, California measles outbreak. Critical slowing down starts growing appreciably several years before the Disneyland outbreak as vaccine uptake declines and the population approaches the tipping point. However, due to the adaptive nature of coupled behavior-disease systems, the population responds to the outbreak by moving away from the tipping point, causing \"critical speeding up\" whereby resilience to perturbations increases. A mathematical model of measles transmission and vaccine sentiment predicts the same qualitative patterns in the neighborhood of a tipping point to greatly reduced vaccine uptake and large epidemics. These results support the hypothesis that population vaccinating behavior near the disease elimination threshold is a critical phenomenon. Developing new analytical tools to detect these patterns in digital social data might help us identify populations at heightened risk of widespread vaccine refusal.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2783871677",
+      "doi": "10.1126/science.aao4408",
+      "title": "Improving refugee integration through data-driven algorithmic assignment",
+      "publication_date": "2018-01-18",
+      "abstract": "Developed democracies are settling an increased number of refugees, many of whom face challenges integrating into host societies. We developed a flexible data-driven algorithm that assigns refugees across resettlement locations to improve integration outcomes. The algorithm uses a combination of supervised machine learning and optimal matching to discover and leverage synergies between refugee characteristics and resettlement sites. The algorithm was tested on historical registry data from two countries with different assignment regimes and refugee populations, the United States and Switzerland. Our approach led to gains of roughly 40 to 70%, on average, in refugees' employment outcomes relative to current assignment practices. This approach can provide governments with a practical and cost-efficient policy tool that can be immediately implemented within existing institutional structures.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2784038212",
+      "doi": "10.1126/science.359.6373.285-a",
+      "title": "Data-driven refugee assignment",
+      "publication_date": "2018-01-18",
+      "abstract": "Social Science The continuing refugee crisis has made it necessary for governments to find ways to resettle individuals and families in host communities. Bansak et al. used a machine learning approach to develop an algorithm for geographically placing refugees to optimize their overall employment rate. The authors developed and tested the algorithm on segments of registry data from the United States and Switzerland. The algorithm improved the employment prospects of refugees in the United States by ∼40% and in Switzerland by ∼75%. Science , this issue p. 325 [1]: /lookup/doi/10.1126/science.aao4408",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2792826282",
+      "doi": "10.1073/pnas.1716686115",
+      "title": "Multivariate resting-state functional connectivity predicts response to cognitive behavioral therapy in obsessive–compulsive disorder",
+      "publication_date": "2018-02-12",
+      "abstract": "Cognitive behavioral therapy (CBT) is an effective treatment for many with obsessive-compulsive disorder (OCD). However, response varies considerably among individuals. Attaining a means to predict an individual's potential response would permit clinicians to more prudently allocate resources for this often stressful and time-consuming treatment. We collected resting-state functional magnetic resonance imaging from adults with OCD before and after 4 weeks of intensive daily CBT. We leveraged machine learning with cross-validation to assess the power of functional connectivity (FC) patterns to predict individual posttreatment OCD symptom severity. Pretreatment FC patterns within the default mode network and visual network significantly predicted posttreatment OCD severity, explaining up to 67% of the variance. These networks were stronger predictors than pretreatment clinical scores. Results have clinical implications for developing personalized medicine approaches to identifying individual OCD patients who will maximally benefit from intensive CBT.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2795741574",
+      "doi": "10.1073/pnas.1718678115",
+      "title": "Hominin skeletal part abundances and claims of deliberate disposal of corpses in the Middle Pleistocene",
+      "publication_date": "2018-04-02",
+      "abstract": "Humans are set apart from other organisms by the realization of their own mortality. Thus, determining the prehistoric emergence of this capacity is of significant interest to understanding the uniqueness of the human animal. Tracing that capacity chronologically is possible through archaeological investigations that focus on physical markers that reflect \"mortality salience.\" Among these markers is the deliberate and culturally mediated disposal of corpses. Some Neandertal bone assemblages are among the earliest reasonable claims for the deliberate disposal of hominins, but even these are vigorously debated. More dramatic assertions center on the Middle Pleistocene sites of Sima de los Huesos (SH, Spain) and the Dinaledi Chamber (DC, South Africa), where the remains of multiple hominin individuals were found in deep caves, and under reported taphonomic circumstances that seem to discount the possibility that nonhominin actors and processes contributed to their formation. These claims, with significant implications for charting the evolution of the \"human condition,\" deserve scrutiny. We test these assertions through machine-learning analyses of hominin skeletal part representation in the SH and DC assemblages. Our results indicate that nonanthropogenic agents and abiotic processes cannot yet be ruled out as significant contributors to the ultimate condition of both collections. This finding does not falsify hypotheses of deliberate disposal for the SH and DC corpses, but does indicate that the data also support partially or completely nonanthropogenic formational histories.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2810043513",
+      "doi": "10.1126/science.aar5045",
+      "title": "Predictive modeling of U.S. health care spending in late life",
+      "publication_date": "2018-06-28",
+      "abstract": "That one-quarter of Medicare spending in the United States occurs in the last year of life is commonly interpreted as waste. But this interpretation presumes knowledge of who will die and when. Here we analyze how spending is distributed by predicted mortality, based on a machine-learning model of annual mortality risk built using Medicare claims. Death is highly unpredictable. Less than 5% of spending is accounted for by individuals with predicted mortality above 50%. The simple fact that we spend more on the sick-both on those who recover and those who die-accounts for 30 to 50% of the concentration of spending on the dead. Our results suggest that spending on the ex post dead does not necessarily mean that we spend on the ex ante \"hopeless.\"",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2886460306",
+      "doi": "10.1126/science.361.6402.618",
+      "title": "How to start a research lab",
+      "publication_date": "2018-08-10",
+      "abstract": "As September approaches, a new cohort of junior faculty members are taking up their first positions as research group leaders. I was there 3 years ago, making career-shaping decisions—sometimes without much mentoring or support. I learned a lot in my first years—how to write a grant, manage rejection, and supervise students, to name just a few—and it was all trial by fire. Though I made it through and had some successes along the way, I certainly could have used advice about how to set up and run my lab. I've learned that my experience is the norm, which inspired me and a group of other early-career principal investigators to interview leaders in our fields about how they built successful research groups. Here are some of the lessons they shared.!Figure ILLUSTRATION: ROBERT NEUBECKER FIND YOUR NICHE. Before you even begin to interview for a faculty job, you need to decide what your lab's focus will be. You must be a pioneer, “carving out a niche for yourself that is unique, and where you'll be at the top of the heap,” says Margaret McFall-Ngai, a professor at the University of Hawaii at Manoa who was among the first to study squid-bacteria interactions. Identify how your skills intersect with the science that excites you, in the most promising uncharted territory. Plan big while identifying key publication checkpoints along the way. Your tenure case depends on it. FIND YOUR PEOPLE. Good science is done by talented people. “If you have an excellent person who wants to work with you, try to hire them at all costs, even if you have to spend the last of your money,” says Gregor Weihs, a professor of photonics at the University of Innsbruck in Austria. On the flip side, hiring the wrong people can be a real drain on the group. “Never hire just because you can,” Weihs says. Get to know prospective lab members by teaching graduate classes and taking on undergraduates for smaller projects, and use your network to find promising graduate students at other institutions. IT PAYS TO WORK TOGETHER. To secure major funding, “it's better to try and see if you can chase it together rather than all competing for the same buck,” says Melvyn Goodale, a professor of neuroscience at Western University in London, Canada, who helped form an 11-institution research consortium, the Canadian Action and Perception Network. If your goals are aligned with those of other labs, then it makes sense to work together on a joint application rather than against each other. Writing grant applications as a group can help spark new ideas, and many minds working together can increase your chance of success. Even if you don't get funded, writing a group grant can deepen your collaborative relationships for years to come. BUILD A NETWORK. To make connections when you're just starting out, you need to be your own marketing department. “It's not just doing the research; it's making it known,” says Yoshua Bengio, a professor at the University of Montreal in Canada who works on artificial intelligence. These days, a lot of networking is done online. Get on Twitter and follow your 10 favorite research labs. Look at who they follow to find more connections. Tweet about the work you publish and interesting papers you read to help people identify your niche and get to know your research brand. Finally, don't be afraid to reach out to senior faculty members to seek out mentoring, share your work, and ask for input on grant applications. Their feedback will be invaluable, and some day you will pay it forward to a new cohort of junior faculty members. There is knowledge and experience all around. You may be surprised at people's willingness to share it. [1]: pending:yes",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2917127670",
+      "doi": "10.1126/science.363.6429.831-d",
+      "title": "Concentrated news precedes legislation",
+      "publication_date": "2019-02-21",
+      "abstract": "News and Politics News coverage can play a crucial role in shaping or reflecting public opinion and legislation. Sheshadri and Singh used machine-learning techniques to analyze 25 years of news articles from the New York Times and the Guardian , along with Google Trends data and U.S. federal legislation outcomes. Prolonged bursts of similarly framed articles were found to precede changes in public perception and new legislation. As an example, the framing around “surveillance” changed in conjunction with an uptick in the word “Snowden,” reflecting a shift in focus from national security to individual liberty. These findings illustrate the critical interplay between news, public attitudes, and new laws. Sci. Adv. 10.1126/sciadv.aat8296 (2019).",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2924260403",
+      "doi": "10.1073/pnas.1900949116",
+      "title": "Toward understanding the impact of artificial intelligence on labor",
+      "publication_date": "2019-03-25",
+      "abstract": "Rapid advances in artificial intelligence (AI) and automation technologies have the potential to significantly disrupt labor markets. While AI and automation can augment the productivity of some workers, they can replace the work done by others and will likely transform almost all occupations at least to some degree. Rising automation is happening in a period of growing economic inequality, raising fears of mass technological unemployment and a renewed call for policy efforts to address the consequences of technological change. In this paper we discuss the barriers that inhibit scientists from measuring the effects of AI and automation on the future of work. These barriers include the lack of high-quality data about the nature of work (e.g., the dynamic requirements of occupations), lack of empirically informed models of key microlevel processes (e.g., skill substitution and human-machine complementarity), and insufficient understanding of how cognitive technologies interact with broader economic dynamics and institutional mechanisms (e.g., urban migration and international trade policy). Overcoming these barriers requires improvements in the longitudinal and spatial resolution of data, as well as refinements to data on workplace skills. These improvements will enable multidisciplinary research to quantitatively monitor and predict the complex evolution of work in tandem with technological progress. Finally, given the fundamental uncertainty in predicting technological change, we recommend developing a decision framework that focuses on resilience to unexpected scenarios in addition to general equilibrium behavior.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2953790339",
+      "doi": "10.1353/lan.2019.0030",
+      "title": "The Noun-Verb Distinction in Established and Emergent Sign Systems",
+      "publication_date": "2019-06-01",
+      "abstract": "In a number of signed languages, the distinction between nouns and verbs is evident in the morphophonology of the signs themselves. Here we use a novel elicitation paradigm to investigate the systematicity, emergence, and development of the noun-verb distinction (qua objects vs. actions) in an established sign language, American Sign Language (ASL), an emerging sign language, Nicaraguan Sign Language (NSL), and in the precursor to NSL, Nicaraguan homesigns. We show that a distinction between nouns and verbs is marked (by utterance position and movement size) and thus present in all groups—even homesigners, who have invented their systems without a conventional language model. However, there is also evidence of emerging crosslinguistic variation in whether a base hand is used to mark the noun-verb contrast. Finally, variation in how movement repetition and base hand are used across Nicaraguan groups offers insight into the pressures that influence the development of a linguistic system. Specifically, early signers of NSL use movement repetition and base hand in ways similar to homesigners but different from signers who entered the NSL community more recently, suggesting that intergenerational transmission to new learners (not just sharing a language with a community) plays a key role in the development of these devices. These results bear not only on the importance of the noun-verb distinction in human communication, but also on how this distinction emerges and develops in a new (sign) language.",
+      "names": [
+        "language model"
+      ]
+    },
+    {
+      "id": "W2960924854",
+      "doi": "10.1073/pnas.1903064116",
+      "title": "Predicting neighborhoods’ socioeconomic attributes using restaurant data",
+      "publication_date": "2019-07-15",
+      "abstract": "Accessing high-resolution, timely socioeconomic data such as data on population, employment, and enterprise activity at the neighborhood level is critical for social scientists and policy makers to design and implement location-based policies. However, in many developing countries or cities, reliable local-scale socioeconomic data remain scarce. Here, we show an easily accessible and timely updated location attribute-restaurant-can be used to accurately predict a range of socioeconomic attributes of urban neighborhoods. We merge restaurant data from an online platform with 3 microdatasets for 9 Chinese cities. Using features extracted from restaurants, we train machine-learning models to estimate daytime and nighttime population, number of firms, and consumption level at various spatial resolutions. The trained model can explain 90 to 95% of the variation of those attributes across neighborhoods in the test dataset. We analyze the tradeoff between accuracy, spatial resolution, and number of training samples, as well as the heterogeneity of the predicted results across different spatial locations, demographics, and firm industries. Finally, we demonstrate the cross-city generality of this method by training the model in one city and then applying it directly to other cities. The transferability of this restaurant model can help bridge data gaps between cities, allowing all cities to enjoy big data and algorithm dividends.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W3124636409",
+      "doi": "10.1017/s0003055419000522",
+      "title": "Understanding Delegation Through Machine Learning: A Method and Application to the European Union",
+      "publication_date": "2019-11-11",
+      "abstract": "Delegation of powers represents a grant of authority by politicians to one or more agents whose powers are determined by the conditions in enabling statutes. Extant empirical studies of this problem have relied on labor-intensive content analysis that ultimately restricts our knowledge of how delegation has responded to politics and institutional change in recent years. We present a machine learning approach to the empirical estimation of authority and constraint in European Union (EU) legislation, and demonstrate its ability to accurately generate the same discretionary measures used in an original study directly using all EU directives and regulations enacted between 1958–2017. We assess validity by training our classifier on a random sample of only 10% of hand-coded provisions and replicating an important substantive finding. While our principal interest lies in delegation, our method is extensible to any context in which human coding has been profitably produced.",
+      "names": [
+        "machine learning"
+      ]
+    }
+  ]
+}

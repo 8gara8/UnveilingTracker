@@ -1,0 +1,1653 @@
+{
+  "schema_version": 1,
+  "editions": [],
+  "urls": {
+    "https://aaas.org/news/sciences-2021-breakthrough-ai-powered-protein-prediction": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0004"
+      ],
+      "sha256": "cfe76c9743d3a1cba314a99af6e5c35a124dc52ff32f4825c41651c2000f92a5",
+      "hashed_at": "2026-12-03T15:02:39+08:00",
+      "last_check": null
+    },
+    "https://aaas.org/news/tracking-development-cell-cell-sciences-breakthrough-2018": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2018-0003"
+      ],
+      "sha256": "4dbde91c571c344e5a9899f52fd2227b8774d296e934e0d539125339e4b0346f",
+      "hashed_at": "2026-12-03T15:02:31+08:00",
+      "last_check": null
+    },
+    "https://alphafold.ebi.ac.uk": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0005"
+      ],
+      "sha256": "479e7a34571821adee4161d7cae07a1aee6e94aa39eb380d8f414f3b2bfc15e9",
+      "hashed_at": "2026-12-03T15:02:48+08:00",
+      "last_check": null
+    },
+    "https://annals.math.princeton.edu/2019/190-3/p06": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "math-2019-0002"
+      ],
+      "sha256": "69833f63dd27bddb6c99b4b36a2ad7a95bc363cfe91d39f615ab775ac26481f1",
+      "hashed_at": "2026-12-03T15:02:34+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1502.03807": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2015-0003"
+      ],
+      "sha256": "60d8c1dc9601858a5c965b8933d37dbf56458f96507871658e2e12621020973d",
+      "hashed_at": "2026-12-03T15:02:11+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1502.04684": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2015-0003"
+      ],
+      "sha256": "1338a5d09a020e38589ac89cef8a805d7bb866f7d60d6a0142682ff498b78129",
+      "hashed_at": "2026-12-03T15:02:11+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1506.08190": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2015-0006"
+      ],
+      "sha256": "f009c6c9aa0e48871db39867945f865e79696d12133b482354b3e4156673fc3b",
+      "hashed_at": "2026-12-03T15:02:13+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1508.05949": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2015-0008"
+      ],
+      "sha256": "f34441a5c7b5637a2b2959f21a9831e3408a60d622b92c0b0ccdc54755ebf440",
+      "hashed_at": "2026-12-03T15:02:15+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1511.03190": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2015-0008"
+      ],
+      "sha256": "9a4e81db5b28e02f6927efb0fd41e9ff478a29c2f6637465cf273a0cf26f49cc",
+      "hashed_at": "2026-12-03T15:02:16+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1602.03837": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2016-0001"
+      ],
+      "sha256": "a41051c33770ad7d5330e95fc2231a8b793388875d8eacf5e778023154912427",
+      "hashed_at": "2026-12-03T15:02:18+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1708.04202": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2017-0002"
+      ],
+      "sha256": "db9ee5ec505dd390e7ed1c73479892832926d3f29bc83f5a00744ed0fd11b611",
+      "hashed_at": "2026-12-03T15:02:22+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1710.05452": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2017-0003"
+      ],
+      "sha256": "505563b632fdbe12ad2766de6c8865687e072a1f29bf68fbd82e45be025bce3a",
+      "hashed_at": "2026-12-03T15:02:25+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1710.05832v1": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2017-0003"
+      ],
+      "sha256": "7eb728bf2c87866cd24e70c9e04d3c41181406ea3278519c27bf20497f9165aa",
+      "hashed_at": "2026-12-03T15:02:25+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1808.07865": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2018-0002"
+      ],
+      "sha256": "ec35b100431312e48b4dfe485d9e0154a7d6457afa2334280a87291841c371ca",
+      "hashed_at": "2026-12-03T15:02:28+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1907.00847": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "math-2019-0002"
+      ],
+      "sha256": "132807143eb358d5cb0f3fe7cbc6d0945a02d32c5099825567ba528346085ec1",
+      "hashed_at": "2026-12-03T15:02:32+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1907.11175": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "math-2019-0002"
+      ],
+      "sha256": "213bf68ed6c64d5212bb8ec5f0d5a7eab654b1fac518d12305588a5bab6d5c36",
+      "hashed_at": "2026-12-03T15:02:33+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1908.06322": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "math-2019-0002"
+      ],
+      "sha256": "a49771d0655bab3d135c1577f0fecb0249932bef429a6f8e9135ef5581dba4a0",
+      "hashed_at": "2026-12-03T15:02:33+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/1909.02487": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2019-0003"
+      ],
+      "sha256": "8acc0e8cceed44900f30503ee3af27a8399029d84f86fe064ac3fe698d300b24",
+      "hashed_at": "2026-12-03T15:02:33+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2004.05515": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2020-0003"
+      ],
+      "sha256": "e6a1938a5c1e3246c4ffaaf0a19abbf99e8bfb88036a64a7fcc74e53b76be9d8",
+      "hashed_at": "2026-12-03T15:02:36+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2103.02216": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2021-0001"
+      ],
+      "sha256": "4293169f87cf273f43f8c006ff29bf05bf6336a19cddf61f4d5a43eb30ca352e",
+      "hashed_at": "2026-12-03T15:02:40+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2111.03011": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2019-0005"
+      ],
+      "sha256": "a1e33d67dcfff7e707ef926586494c97670dbb9b6c5ec55ebb14382f395bc106",
+      "hashed_at": "2026-12-03T15:02:35+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2211.02556": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2022-0004"
+      ],
+      "sha256": "d30208b449a26ec53bac7228c3bd80428a9fb6e62a0836c4954d329f04bc3c90",
+      "hashed_at": "2026-12-03T15:02:58+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2212.04568": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2022-0005"
+      ],
+      "sha256": "a97ff61093e8feff3ea4cafbdec3e249bfd437e8ca5db81bd09bca3e721d6ea5",
+      "hashed_at": "2026-12-03T15:03:00+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2303.15431": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2022-0005"
+      ],
+      "sha256": "b6e59d251063e22712d3d05c1a6f5640c5561e2d83be32d92ed17dd6b0a49c7b",
+      "hashed_at": "2026-12-03T15:03:02+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2306.16213": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2023-0001"
+      ],
+      "sha256": "5783f7f777aa4c206886fb310624eb016f65c0e84f414a930013fcf1aca7107d",
+      "hashed_at": "2026-12-03T15:03:02+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2306.16214": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2023-0001"
+      ],
+      "sha256": "e30aef847816e50e545a08e073e371b570787bbdcc3e4dd23a82d2a52d230120",
+      "hashed_at": "2026-12-03T15:03:03+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2306.16215": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2023-0001"
+      ],
+      "sha256": "9b51001e10a40d18fb63bdad9e60f83506754ed73df3de1a928c9ec1800160c9",
+      "hashed_at": "2026-12-03T15:03:03+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2307.10128": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2022-0004"
+      ],
+      "sha256": "e5e8280a2377fbb42e1e974c1904e272a7621840e0813c43a6138f049fa2161d",
+      "hashed_at": "2026-12-03T15:02:59+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2308.04353": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2023-0003"
+      ],
+      "sha256": "067cc5b762b79319e51c3688b5dfb291732eaf20d718b7a22d4cbcfe7e1218b2",
+      "hashed_at": "2026-12-03T15:03:03+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2308.05222": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2023-0003"
+      ],
+      "sha256": "a8dd5fd5a5ffeabdb870e4ab2e1332c58fd4c8b9ac57928f0b764302aa778965",
+      "hashed_at": "2026-12-03T15:03:03+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2311.07288": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2023-0006"
+      ],
+      "sha256": "827de65d3b1f39dd4f7354776755b9e74edb2888fdd8d792c79b1b87ef0791fb",
+      "hashed_at": "2026-12-03T15:03:10+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2404.12311": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2024-0001"
+      ],
+      "sha256": "6748c7667bc85095db7db1099b7f31e0c14bfc051bc02ede173927ccc6a76ceb",
+      "hashed_at": "2026-12-03T15:03:11+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2406.18719": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2024-0001"
+      ],
+      "sha256": "739d8b3c26b2e2b19ca6718b750a4cc53db2445a9f9597b9ae931ef97afc4aa4",
+      "hashed_at": "2026-12-03T15:03:11+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2412.01153": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2023-0001"
+      ],
+      "sha256": "fd24a271923e37a112806b557e1501dab8c6668c5c84d5ad1b1e2ebfcd18292e",
+      "hashed_at": "2026-12-03T15:03:03+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2506.13131": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "math-2025-0001"
+      ],
+      "sha256": "dd332374eb4743aa4ca8eb3cb87c2c55185497c2edfa924183f4dece05d0f69d",
+      "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2506.13242": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "math-2025-0001"
+      ],
+      "sha256": "1e55ee8d42b736de21d53dd0dc8b2d33c1a4ec972aad27291fe8c21ce66c6e1b",
+      "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2601.05050": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2024-0003"
+      ],
+      "sha256": "87bba3e0ba33724a165bfe8e2d0719e34b03251ff38cd448e7e4b52faae338b8",
+      "hashed_at": "2026-12-03T15:03:14+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2602.13171": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "math-2025-0001"
+      ],
+      "sha256": "3094d8853f13ca659a98de15ace70832820ab25eaad9d594248c8c0e736c8a35",
+      "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.1101/013433v1": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "hum-2015-0002"
+      ],
+      "sha256": "1037b5de9cfc498b94dc29b7cee3f8b175581e46393823f50069af47cba9e815",
+      "hashed_at": "2026-12-03T15:02:11+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.1101/2021.05.26.445798v1": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0004"
+      ],
+      "sha256": "bc0d231409627b5b510ec235611c3718992718c7a18158ea7510aeca63605980",
+      "hashed_at": "2026-12-03T15:02:46+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.1101/2022.06.03.494563v1.full": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2022-0003"
+      ],
+      "sha256": "1cbdf21997d4d8029e4d7c5d8888f7064cc4726c8b923ab6f36abc3fdb4ae59b",
+      "hashed_at": "2026-12-03T15:02:57+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.1101/2022.11.21.517405v1": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0005"
+      ],
+      "sha256": "d7fe2a987b0141a22b83d1733264f03e5d7cb60d650d85d103ee5e5fbd67c0b2",
+      "hashed_at": "2026-12-03T15:02:51+08:00",
+      "last_check": null
+    },
+    "https://clinicaltrials.gov/study/NCT05938920": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2025-0002"
+      ],
+      "sha256": "be467891e2ea5e3faf4c0ae82c2184a37aacaeafde9ee5f571b8594679424f21",
+      "hashed_at": "2026-12-03T15:03:16+08:00",
+      "last_check": null
+    },
+    "https://cms-results.web.cern.ch/cms-results/public-results/publications/TOP-23-001/index.html": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2023-0006"
+      ],
+      "sha256": "27ac6164fba6009d12eea442fab0dad80dcc1b7160e78767c1455b97c503036a",
+      "hashed_at": "2026-12-03T15:03:12+08:00",
+      "last_check": null
+    },
+    "https://cris.huji.ac.il/en/publications/complex-to-rational-fast-matrix-multiplication": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "math-2025-0001"
+      ],
+      "sha256": "cc310faf049857c5c65ed6525887e7c37531a006d878c54555cb6f433ae23b48",
+      "hashed_at": "2026-12-03T15:03:16+08:00",
+      "last_check": null
+    },
+    "https://deepmind.google/blog/a-catalogue-of-genetic-mutations-to-help-pinpoint-the-cause-of-diseases": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2023-0005"
+      ],
+      "sha256": "527c6a2828d589423af42a6977d7390b3f803ef3def4843688fece1be27be0c7",
+      "hashed_at": "2026-12-03T15:03:08+08:00",
+      "last_check": null
+    },
+    "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "math-2025-0001"
+      ],
+      "sha256": "d87bbe94be8366e9d533d1f73c6945d5710ab3ee2c549c25707d036050a5d38d",
+      "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://deepmind.google/blog/alphafold-a-solution-to-a-50-year-old-grand-challenge-in-biology": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0004"
+      ],
+      "sha256": "79228033b9b2a40676e76101a3d15abbb343d71ad47239c2d8d6d885eef8fb2f",
+      "hashed_at": "2026-12-03T15:02:38+08:00",
+      "last_check": null
+    },
+    "https://deepmind.google/blog/how-were-supporting-better-tropical-cyclone-prediction-with-ai": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2025-0003"
+      ],
+      "sha256": "47d8e0e498e2428012aef673de9a4caa1136a4460b3994dea36b0329f6c0860e",
+      "hashed_at": "2026-12-03T15:03:16+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1002/2017GL074830": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2016-0003"
+      ],
+      "sha256": "32ba6a6fcd5067f9c6c81b1a07409ba8d9b07f441a890ff644676ee582515f49",
+      "hashed_at": "2026-12-03T15:02:22+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1038/s41586-021-03819-2": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0004"
+      ],
+      "sha256": "aea98df0d3986d1a16bea128f3ee819a8b53160ad6972ba10878cfebf1e0a7a4",
+      "hashed_at": "2026-12-03T15:02:40+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1038/s41586-024-07487-w": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2024-0002"
+      ],
+      "sha256": "934c73089eeb0d2b64e2c40320621904832c1d6e7912c817fb848772ce692e6c",
+      "hashed_at": "2026-12-03T15:03:14+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1038/s41587-024-02143-0": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2025-0002"
+      ],
+      "sha256": "da56868fe98fb67d7d5e76c90c91ae481baf371bc4dec8dd2eca3f2c6bd2f7e3",
+      "hashed_at": "2026-12-03T15:03:18+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1038/s41591-025-03743-2": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2025-0002"
+      ],
+      "sha256": "ee33b7615af39a03b0f6b9d52f22f3d6bece3b8b4fa7cb06e7fab363076b0061",
+      "hashed_at": "2026-12-03T15:03:18+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1063/5.0172755": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2023-0003"
+      ],
+      "sha256": "161795f3f78f1ce7637a8812ac74435a88147e6d9f219c3ed2a0309905a6a0f8",
+      "hashed_at": "2026-12-03T15:03:04+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1090/bull/1697": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "math-2019-0002"
+      ],
+      "sha256": "592d80bda32699867b4070975159677a5883a86ac159ea3dbdaa15ed9b69afd4",
+      "hashed_at": "2026-12-03T15:02:33+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1093/qje/qjx003": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2015-0005"
+      ],
+      "sha256": "c4bc033d7b20c3ef102c718f0d1b2463466b83012e7d48e53ba3024d792c2e1c",
+      "hashed_at": "2026-12-03T15:02:13+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1111/ecin.12992": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2018-0004"
+      ],
+      "sha256": "efaafe0e0555583693041aa7781cf498f384afeba56c950971eb4ddd6bf15cc4",
+      "hashed_at": "2026-12-03T15:02:33+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.1260799": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2015-0005"
+      ],
+      "sha256": "14fc337a9bea1c04dd628ab2c69ff811e5949224e4aa426b44717d0e63ee7fe2",
+      "hashed_at": "2026-12-03T15:02:20+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.abf2998": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2020-0003"
+      ],
+      "sha256": "4a2dce067e7c5ccb3138cde8f22391f35f02afb2c3e68a184357574101fd8f8f",
+      "hashed_at": "2026-12-03T15:03:11+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.abf5389": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2020-0003"
+      ],
+      "sha256": "6cba1dcbd0a579c97fee291d3c89b41e3aaa14d34b1f5e90b0a156575f210147",
+      "hashed_at": "2026-12-03T15:03:11+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.abh3470": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2021-0001"
+      ],
+      "sha256": "65424047653713beefb0f164bd5166f60c33b2766c78009490470dde9b8a6c68",
+      "hashed_at": "2026-12-03T15:02:58+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.abo7063": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2022-0002"
+      ],
+      "sha256": "7a9dc424bb709c2da8147fb6d276bdbd1b40a4b6c14084fbbf903036835f4979",
+      "hashed_at": "2026-12-03T15:02:54+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1175/bams-d-23-0162.1": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2022-0004"
+      ],
+      "sha256": "dcc0f60902109e106eff5f9494f1cc2d6db5fd35f834e837c9ec5d81c1b4edaa",
+      "hashed_at": "2026-12-03T15:03:00+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1177/2515245917747646": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2018-0004"
+      ],
+      "sha256": "9d39c9c161418dba8bd9701298eff8700cd7a6cd798d5cfaded75d74f0fbb479",
+      "hashed_at": "2026-12-03T15:02:32+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1257/app.20130535": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2015-0001"
+      ],
+      "sha256": "43ed9bd791806ca18927b3eee1aadae18cda933ae5b9af5ebf27f58abbf97ab9",
+      "hashed_at": "2026-12-03T15:02:10+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1257/app.20130537": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2015-0001"
+      ],
+      "sha256": "74831604cba780a76ca7355d472b31894a3f3ddaddda9e1f2ff2fb1bc90c95bc",
+      "hashed_at": "2026-12-03T15:02:10+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1515/pac-2015-0501": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2010-0001"
+      ],
+      "sha256": "4d02bcf423756251cf0d409873a08b6962688d7462704c09af92cee115231168",
+      "hashed_at": "2026-12-03T15:02:34+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1515/pac-2015-0502": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2010-0001"
+      ],
+      "sha256": "3d9e26644a80535e4595e6fd278ba3861bca6bfa4f08cc3e450cf033b4a3ebda",
+      "hashed_at": "2026-12-03T15:02:34+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.3847/2041-8213/acdd02": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2023-0001"
+      ],
+      "sha256": "d2fbe1b9c65a9a6fd6c673030647cbc5060d8a9b8506c5be456deba0040235f0",
+      "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://dspace.mit.edu/entities/publication/fb384a6d-2c47-40e8-9476-80e887186c5a": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2015-0001"
+      ],
+      "sha256": "658212a18ba65134dc37cbeb7295f90f948b08db4e2a43a1760c9d35f22983d3",
+      "hashed_at": "2026-12-03T15:02:09+08:00",
+      "last_check": null
+    },
+    "https://ema.europa.eu/en/medicines/human/EPAR/ervebo": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2015-0007"
+      ],
+      "sha256": "866acf9b49de0bb1161af983c054836383ba3b07b7465efee2185ce3e08e30bf",
+      "hashed_at": "2026-12-03T15:02:15+08:00",
+      "last_check": null
+    },
+    "https://ema.europa.eu/en/medicines/human/EPAR/kymriah": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2018-0001"
+      ],
+      "sha256": "11532dcb076903410275efc64533a14690485b86c3cc233eb052ad935eff0549",
+      "hashed_at": "2026-12-03T15:02:28+08:00",
+      "last_check": null
+    },
+    "https://ema.europa.eu/en/medicines/human/EPAR/wegovy": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0003"
+      ],
+      "sha256": "5307bd36b0915807a249dca27404568d5562c9e9e77e4b9fd748950abd1716d8",
+      "hashed_at": "2026-12-03T15:02:44+08:00",
+      "last_check": null
+    },
+    "https://ema.europa.eu/en/medicines/human/EPAR/yeytuo": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2024-0004"
+      ],
+      "sha256": "cf0913e76d9f2cdf67279e11626c8ed5a29224b647ed5ccd6c44166e2d0eba4f",
+      "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://ema.europa.eu/en/news/first-vaccine-protect-against-ebola": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2015-0007"
+      ],
+      "sha256": "5b88cb512f76f03507e2738fc57753a4a444734954e9fe2066219e08e7ca6339",
+      "hashed_at": "2026-12-03T15:02:16+08:00",
+      "last_check": null
+    },
+    "https://eurekalert.org/news-releases/1067507": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2024-0004"
+      ],
+      "sha256": "db33984520339715eb30ff2155cc999465ae98ffc53e26092ac3994bd0717d70",
+      "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://fda.gov/news-events/press-announcements/fda-approves-first-gene-therapies-treat-patients-sickle-cell-disease": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2023-0007"
+      ],
+      "sha256": "e1b3d675e2f8c678cd0eb2ed86035dec830eeb8b9cd0b65d396918e74e18c133",
+      "hashed_at": "2026-12-03T15:03:11+08:00",
+      "last_check": null
+    },
+    "https://fda.gov/news-events/press-announcements/fda-approves-first-oral-antiviral-treatment-covid-19-adults": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2022-0001"
+      ],
+      "sha256": "178d7ad23a78afc22eae4b42c3ab9ab0cdd788680be3fe5d448c18a873575770",
+      "hashed_at": "2026-12-03T15:02:53+08:00",
+      "last_check": null
+    },
+    "https://fda.gov/news-events/press-announcements/fda-approves-first-treatment-reduce-risk-serious-heart-problems-specifically-adults-obesity-or": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0003"
+      ],
+      "sha256": "8d737934f70ae773cc5fab938146bc7a77f962d120aedf64a1591bc88edf613b",
+      "hashed_at": "2026-12-03T15:02:44+08:00",
+      "last_check": null
+    },
+    "https://fda.gov/news-events/press-announcements/fda-approves-innovative-gene-therapy-treat-pediatric-patients-spinal-muscular-atrophy-rare-disease": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2019-0001"
+      ],
+      "sha256": "27c5f26cc05efc190e1355885a4d16d6a68a6ca0678b8fb644b8e8f27889167a",
+      "hashed_at": "2026-12-03T15:02:32+08:00",
+      "last_check": null
+    },
+    "https://fda.gov/news-events/press-announcements/fda-converts-novel-alzheimers-disease-treatment-traditional-approval": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2023-0002"
+      ],
+      "sha256": "6943cd4f8106aeaea4fd1f701407011b99df78c904a3c127ffa66fd582aca287",
+      "hashed_at": "2026-12-03T15:03:03+08:00",
+      "last_check": null
+    },
+    "https://fda.gov/vaccines-blood-biologics/cellular-gene-therapy-products/luxturna": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2017-0001"
+      ],
+      "sha256": "ba43f7f9fc67dfccf639380996d6dcd73e8ebb23ffef42ada9c15672b7168d34",
+      "hashed_at": "2026-12-03T15:02:22+08:00",
+      "last_check": null
+    },
+    "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.104.142502": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2010-0001"
+      ],
+      "sha256": "24c8265ce22c1b1d4a00ac3e7f6e656291af6498eaa7f9685a603ce408b56a67",
+      "hashed_at": "2026-12-03T15:02:09+08:00",
+      "last_check": null
+    },
+    "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.115.250402": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2015-0008"
+      ],
+      "sha256": "d0b9f742ed86af503601549298019566b3917c781e61bddd58335943b41e4e65",
+      "hashed_at": "2026-12-03T15:02:16+08:00",
+      "last_check": null
+    },
+    "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.116.061102": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2016-0001"
+      ],
+      "sha256": "bca203d827714d17ea53fe3e4f4a2a1e9596c88851ac56ec42d59118b2ec6aaa",
+      "hashed_at": "2026-12-03T15:02:19+08:00",
+      "last_check": null
+    },
+    "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.119.161101": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2017-0003"
+      ],
+      "sha256": "8fb07c38f2bdd2166997c3bbc0638db9a7a36e7626fa7a9682f6a807df836b97",
+      "hashed_at": "2026-12-03T15:02:27+08:00",
+      "last_check": null
+    },
+    "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.127.180501": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2019-0005"
+      ],
+      "sha256": "91d4c7080e6149173bb50c233f1c01800d4e27bb0d86f970dbc8f1b025333ead",
+      "hashed_at": "2026-12-03T15:02:35+08:00",
+      "last_check": null
+    },
+    "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.132.182501": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2024-0001"
+      ],
+      "sha256": "c5e07f812c83e40c9822ab3979b5ccd4edb52d8e11ba34d608d9b524879d5c9a",
+      "hashed_at": "2026-12-03T15:03:12+08:00",
+      "last_check": null
+    },
+    "https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.2.033429": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2019-0003"
+      ],
+      "sha256": "db0308c3a0339a34b3ec5f2fbd8b5784912beddddfcbb8ca2a3b53631502cbea",
+      "hashed_at": "2026-12-03T15:02:33+08:00",
+      "last_check": null
+    },
+    "https://journals.aps.org/prx/abstract/10.1103/PhysRevX.5.031013": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2015-0003"
+      ],
+      "sha256": "c91a18a03bb541923c7b142bd84e67926808b68ae205ca1bc3ff706c13cb1597",
+      "hashed_at": "2026-12-03T15:02:11+08:00",
+      "last_check": null
+    },
+    "https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1009818": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0005"
+      ],
+      "sha256": "d0c0545862848fbb3a8c0b834f666e563200dd5b84c9c0a4012036f8a9078c86",
+      "hashed_at": "2026-12-03T15:02:49+08:00",
+      "last_check": null
+    },
+    "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0185809": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2017-0004"
+      ],
+      "sha256": "a87c7db97e8cd75ec5c4567936bddd4da8093340e1c7157e5144fbf913ca31d8",
+      "hashed_at": "2026-12-03T15:02:26+08:00",
+      "last_check": null
+    },
+    "https://laskerfoundation.org/winners/glp-1-based-therapy-for-obesity": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0003"
+      ],
+      "sha256": "4685df6d9a8c8079956b00b368a2d51d6135db93ee8fb63849fde5f5f85f0520",
+      "hashed_at": "2026-12-03T15:02:45+08:00",
+      "last_check": null
+    },
+    "https://link.springer.com/article/10.1038/nchem.2491": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2015-0009"
+      ],
+      "sha256": "9285b7b8981f0559e2909cfccaf35240813a39eaaabab3f42301bcb33be31862",
+      "hashed_at": "2026-12-03T15:02:18+08:00",
+      "last_check": null
+    },
+    "https://link.springer.com/article/10.1038/s41557-020-0544-y": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2019-0003"
+      ],
+      "sha256": "76541095db3d72d2439cc8e2ecb13db8f2209ab40b8f2950b15229b5e54ecb09",
+      "hashed_at": "2026-12-03T15:02:35+08:00",
+      "last_check": null
+    },
+    "https://link.springer.com/article/10.1186/s13059-024-03314-7?code=24f1e15e-bcdd-4dad-8cc0-26e790fa6a34&error=cookies_not_supported": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2023-0005"
+      ],
+      "sha256": "ffd5a5ae2b17c9d76c5a633a3ea4ff5b87e852c14e027e434eb4f53d538dd3ee",
+      "hashed_at": "2026-12-03T15:03:10+08:00",
+      "last_check": null
+    },
+    "https://link.springer.com/article/10.1186/s13321-020-00472-1": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2017-0002"
+      ],
+      "sha256": "43b230e18ead8617fe9c7b366b66c57d483c44445e1c1c656ece43a74d2175eb",
+      "hashed_at": "2026-12-03T15:02:25+08:00",
+      "last_check": null
+    },
+    "https://mccormick.northwestern.edu/news/articles/2015/12/scientists-create-atomically-thin-metallic-boron.html": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2015-0009"
+      ],
+      "sha256": "fa0594b8f0a00ebfd996509edab526cdd76f5d54747d773c1c85fde08223f859",
+      "hashed_at": "2026-12-03T15:02:18+08:00",
+      "last_check": null
+    },
+    "https://med.stanford.edu/news/all-news/2023/08/brain-implant-speech-als.html": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2023-0004"
+      ],
+      "sha256": "14e52c9c0a8880eefed065f9d0d7f28775a89f76c8d0c54f98cb30df25927680",
+      "hashed_at": "2026-12-03T15:03:07+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/d41586-018-02660-4": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2018-0002"
+      ],
+      "sha256": "7b4b8a56b5db7ae4392ad95ad207e5b688ac1ef2df447b4059ed26ceede82932",
+      "hashed_at": "2026-12-03T15:02:30+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/d41586-023-02084-9": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2022-0004"
+      ],
+      "sha256": "b10d69c102237499337495d7c451541c8bc218315b921833a61d87f1bd7ab788",
+      "hashed_at": "2026-12-03T15:03:02+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/d41586-023-02546-0": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2023-0004"
+      ],
+      "sha256": "aff64efd24de7c022c9d42b7837b1db4cdc1dd0be65a028c77a6b0a436850df1",
+      "hashed_at": "2026-12-03T15:03:09+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/nature14317": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "hum-2015-0002"
+      ],
+      "sha256": "4f76d3afe870d4ad1fcc4577c037e00279036e9f4bd5bc519debcc90989ba937",
+      "hashed_at": "2026-12-03T15:02:11+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/nature14507": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "hum-2015-0002"
+      ],
+      "sha256": "1a05be6fc9a901dfb7f51c15684b1f826068cb6f188b03dea26a783cd0933f55",
+      "hashed_at": "2026-12-03T15:02:13+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/nature14964": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2015-0006"
+      ],
+      "sha256": "b5276ecb523d80218dce372f480d95de37cfe8d0d8e4854d84d5edb79bda8c2a",
+      "hashed_at": "2026-12-03T15:02:15+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/nature15759": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2015-0008"
+      ],
+      "sha256": "53b911d6d59fcc7b8c53ed4599b37d4ac8f16e55f887080ef18b0dee56622758",
+      "hashed_at": "2026-12-03T15:02:17+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/nature17946": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2016-0002"
+      ],
+      "sha256": "e07bed8bd86605f2d34a2628eac2a287a1b4a7e93ed00ddeae6f5061913379d1",
+      "hashed_at": "2026-12-03T15:02:22+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/nature24303": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2017-0003"
+      ],
+      "sha256": "f6b6b8be54387a07d5a9a696f269ff8347f52f399e5f0d20ee6dd1b597e48369",
+      "hashed_at": "2026-12-03T15:02:27+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/nature25978": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2017-0002"
+      ],
+      "sha256": "b1d841461f65ff891e6a586d1b7bd0bd84f826cb5cde25aabcfe4d332ec0b044",
+      "hashed_at": "2026-12-03T15:02:24+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/nature26160": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2018-0002"
+      ],
+      "sha256": "db21555725aa6f6d2c9f9cef9ff89cab5f8845d6853d648162300e9aa20145a5",
+      "hashed_at": "2026-12-03T15:02:30+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/nbt.3816": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2016-0002"
+      ],
+      "sha256": "91d10e5f4e6171eb3e88214acfe11ce1148ae5dce4c4b1aea00603bf1c244760",
+      "hashed_at": "2026-12-03T15:02:22+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41525-025-00480-w?code=e5a1b03d-cf45-48ee-8b33-2e1b586facb8&error=cookies_not_supported": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2023-0005"
+      ],
+      "sha256": "a7fd18b1b1d5316c1575194f23de6512a428bacbe32531725fbef8757e1cc0c7",
+      "hashed_at": "2026-12-03T15:03:10+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41550-023-01918-w": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2022-0005"
+      ],
+      "sha256": "3114ed85f0f7a22887fb9627c76dda7fb0158c429e48166b8882bb8d71ee5f90",
+      "hashed_at": "2026-12-03T15:03:03+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-019-1666-5": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2019-0005"
+      ],
+      "sha256": "bb763c9818564353f1d3dddcda7f18c065b6afa5ce5e72118f1bba6b89012f7d",
+      "hashed_at": "2026-12-03T15:02:36+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-019-1684-3": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2017-0004"
+      ],
+      "sha256": "d92d5f59e05888916b0cda8eb82dfae8b7b3459e4ec2d0cbb6832c42658778a2",
+      "hashed_at": "2026-12-03T15:02:28+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-019-1695-0": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2018-0002"
+      ],
+      "sha256": "6517f602b9913a99bd63066406ef0bb8b9ed24a2e9b6cc5a8f939a7e1befdef2",
+      "hashed_at": "2026-12-03T15:02:30+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-019-1711-4": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2019-0004"
+      ],
+      "sha256": "7d88b13c0f8383737bd8bb566696eb031d3aecd7ef092dc1343919fe16201d95",
+      "hashed_at": "2026-12-03T15:02:35+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-022-05012-5": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2022-0002"
+      ],
+      "sha256": "2bda34159b3e198b325285b7fe363acb2367935e46062bcf252d43e806b18e9a",
+      "hashed_at": "2026-12-03T15:02:57+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-023-05896-x": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0004"
+      ],
+      "sha256": "47d9286f025e5950ab38707f2a00f28cb3e1f4825a5c5bfc8f8a4e3c60ac5a96",
+      "hashed_at": "2026-12-03T15:02:49+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-023-06185-3": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2022-0004"
+      ],
+      "sha256": "6daffc153841eca23c23c03c6473e5f0deb5bbc7e61441dd0819f6493134d8dc",
+      "hashed_at": "2026-12-03T15:03:00+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-023-06377-x": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2023-0004"
+      ],
+      "sha256": "85f1a3ffc6d22dee325cb56d6a07a4a70c81d778244a7a50eb5ccb9c5d3083f2",
+      "hashed_at": "2026-12-03T15:03:06+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-023-06443-4": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2023-0004"
+      ],
+      "sha256": "6e64ebf3768ab4a7d86547272fcdf2e7415342c76c6e6af282798bb3860f72e7",
+      "hashed_at": "2026-12-03T15:03:06+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-023-06521-7": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2022-0005"
+      ],
+      "sha256": "75e060b56402299ed77a030d0089fafecfd42719f0619a575ac1b487a9aacc3b",
+      "hashed_at": "2026-12-03T15:03:03+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41586-024-07824-z": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2023-0006"
+      ],
+      "sha256": "2f0f1666f8aede50b9543a5e6c3203c0ef4e9c69bc9b949662f8975a34570238",
+      "hashed_at": "2026-12-03T15:03:13+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41597-024-03327-8?code=41a71fa0-8822-49d6-a70f-1b33f7cb71a6&error=cookies_not_supported": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2023-0005"
+      ],
+      "sha256": "18cff4a44ae779a1bb7826836bbe3f5a436ba4097197d4a01072beca2028d646",
+      "hashed_at": "2026-12-03T15:03:10+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s41598-026-66242-5": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2024-0003"
+      ],
+      "sha256": "510308c4a97a8f16924df0c939b30716a05ea116c52ef347ad48798d406d7b7c",
+      "hashed_at": "2026-12-03T15:03:16+08:00",
+      "last_check": null
+    },
+    "https://nature.com/articles/s42256-021-00307-0": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0002"
+      ],
+      "sha256": "94bcacaa79f64a9a16c41847957c145bee19e4854aba75ad09e29dc949e0e084",
+      "hashed_at": "2026-12-03T15:02:38+08:00",
+      "last_check": null
+    },
+    "https://news.cornell.edu/stories/2024/09/ai-succeeds-combatting-conspiracy-theories": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2024-0003"
+      ],
+      "sha256": "56010ff4b5476b35a28c789f224b40262ccd035a5c8739d971869e0867c36b2a",
+      "hashed_at": "2026-12-03T15:03:14+08:00",
+      "last_check": null
+    },
+    "https://news.mit.edu/2020/mit-pablo-jarillo-herrero-wins-wolf-prize-physics-0116": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2018-0002"
+      ],
+      "sha256": "1a883352d9360f1f42e2acebf410051643dfec01e56e6c3b58ede8c123c871b6",
+      "hashed_at": "2026-12-03T15:02:30+08:00",
+      "last_check": null
+    },
+    "https://niddk.nih.gov/news/archive/2019/therapies-treat-molecular-cause-cystic-fibrosis-now-approved-for-ninety-percent-people-with-disease": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2019-0006"
+      ],
+      "sha256": "e7f7c33df5ba84acf2110114abca47c357dbfe80d069263f90b71b82bff39067",
+      "hashed_at": "2026-12-03T15:02:38+08:00",
+      "last_check": null
+    },
+    "https://nobelprize.org/prizes/chemistry/2024/popular-information": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0005"
+      ],
+      "sha256": "6d35da12ca105b9d8cdae8bb63c054e7651482738e53460d821e5a56882eab5e",
+      "hashed_at": "2026-12-03T15:02:49+08:00",
+      "last_check": null
+    },
+    "https://nobelprize.org/prizes/chemistry/2024/press-release": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0004"
+      ],
+      "sha256": "d85321d5e8261db0388319d7704e9e238777879408c3bb5660f69860adaf817b",
+      "hashed_at": "2026-12-03T15:02:39+08:00",
+      "last_check": null
+    },
+    "https://nobelprize.org/prizes/medicine/2023/press-release": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0005"
+      ],
+      "sha256": "6a64a175c090c23fed417fc07287d7705b531404035770ba88eb3b3f2e3f7a67",
+      "hashed_at": "2026-12-03T15:02:41+08:00",
+      "last_check": null
+    },
+    "https://nobelprize.org/prizes/physics/2017/press-release": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2016-0001"
+      ],
+      "sha256": "1d073cc6f6a66409df21d3e9d915a10cfd491577db020f71f2eef454cdcbeebf",
+      "hashed_at": "2026-12-03T15:02:20+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC10257190": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2017-0002"
+      ],
+      "sha256": "717fe906ac1e34441a0aa4e27edc7d06c9be6866c78d2134ce951d206d41d99b",
+      "hashed_at": "2026-12-03T15:02:24+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC10468394": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2022-0003"
+      ],
+      "sha256": "98ccba8d82867bc50578180998256dea9513c77c3aebd702f965d294dd9f3057",
+      "hashed_at": "2026-12-03T15:02:59+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11634763": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2024-0002"
+      ],
+      "sha256": "da471e2e2f9327d08071d42b3de4c430e4b99886151b855222c620dbd7417869",
+      "hashed_at": "2026-12-03T15:03:14+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12713542": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2016-0002"
+      ],
+      "sha256": "8d362ae05fcaa6cccf66abc12e681ec343cddcbcb62077b6430484cf4620ef81",
+      "hashed_at": "2026-12-03T15:02:21+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12750038": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2024-0002"
+      ],
+      "sha256": "6789ffff4c1151a8ae3ea6a62b1e36d683ae52ccef196f800c7c3a8127d98ba2",
+      "hashed_at": "2026-12-03T15:03:13+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13614405": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2022-0003"
+      ],
+      "sha256": "730daeed2dc68783458fb49e512301de260deea397c20b3225ea8b57fdbabacc",
+      "hashed_at": "2026-12-03T15:02:59+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13661253": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2024-0002"
+      ],
+      "sha256": "3ccf4fe1a60d568fb84afcd3c1a9e0bd22fc28caf28e378a154edb87521131fa",
+      "hashed_at": "2026-12-03T15:03:14+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC4922135": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2015-0009"
+      ],
+      "sha256": "5802aef4088b5a2e9f8b6f08399d1aac2f2cfe57ddf0dd532364fa92101eb581",
+      "hashed_at": "2026-12-03T15:02:17+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5364328": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2015-0007"
+      ],
+      "sha256": "c02b15d60b0e0171fbafc76fd0d12e25204d597827a7820c43cfd8faf9feab0d",
+      "hashed_at": "2026-12-03T15:02:15+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5626001": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2015-0004"
+      ],
+      "sha256": "c79a0bc34f67272c289824357283075deba64462b13bdbb76e3d4a92c83db20b",
+      "hashed_at": "2026-12-03T15:02:14+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5726391": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2017-0001"
+      ],
+      "sha256": "5fb6c2115dda55d2ff993a618e514252a1660eb0b987d8967d35dddd6ed22c73",
+      "hashed_at": "2026-12-03T15:02:23+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC5996391": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2018-0001"
+      ],
+      "sha256": "1f5239bb3a14ce010602c3c1fd40340e176f4e4f907b41492ae5d5c8ac9a2d88",
+      "hashed_at": "2026-12-03T15:02:28+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6038144": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2018-0003"
+      ],
+      "sha256": "2736e07bc3ac4b13e93553a4df08a9fb450f11e978aad2c139287e50ab01cbae",
+      "hashed_at": "2026-12-03T15:02:32+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6083445": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2018-0003"
+      ],
+      "sha256": "a77b33458463f567d38d2a8223fa4c2639a871410cbee1389b3b24a8fafee8f0",
+      "hashed_at": "2026-12-03T15:02:31+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6247916": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2018-0003"
+      ],
+      "sha256": "8f552b3343e2d51e8370688e1e8b919466523d2271d5c43dc50c9753f926611d",
+      "hashed_at": "2026-12-03T15:02:32+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC6907074": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2019-0004"
+      ],
+      "sha256": "f915c8da6ee895d438737937ceca4ee3aa6afbc1d6d0c71ec35894316d3ed7cf",
+      "hashed_at": "2026-12-03T15:02:35+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7137985": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0001"
+      ],
+      "sha256": "b49255695795e701e105b8e768a35b9da0258c974f88de41712ad2dc824076ee",
+      "hashed_at": "2026-12-03T15:02:36+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7222643": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0002"
+      ],
+      "sha256": "e8400248171e7745afd1f392b3c83eef18dd3a93128c5e8a0807f63355fd6b9b",
+      "hashed_at": "2026-12-03T15:02:39+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7282384": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2019-0006"
+      ],
+      "sha256": "a1091485a50885d9200342d5e7e20756f011fd7d2a0aa5175ca925e45d78a173",
+      "hashed_at": "2026-12-03T15:02:36+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7571408": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2019-0006"
+      ],
+      "sha256": "91070838889d528f702d384a8bd493d6190fe58dd4b7ad377f67cc629470b100",
+      "hashed_at": "2026-12-03T15:02:36+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7680537": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2019-0004"
+      ],
+      "sha256": "82eca7cca772fc173e57cfcb85cc60c2119d6596c2dcbe1e839877760129da19",
+      "hashed_at": "2026-12-03T15:02:34+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7745180": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0001"
+      ],
+      "sha256": "a18e93bb5e22d3804f3be7be97718239e1605813216676dc5db5b9a46d7ef25d",
+      "hashed_at": "2026-12-03T15:02:37+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7745181": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0005"
+      ],
+      "sha256": "61d903a29aab141475843b7fc87b7170e2608190fb06b0edf04b87c6e43e0054",
+      "hashed_at": "2026-12-03T15:02:42+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7787219": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0005"
+      ],
+      "sha256": "083784682d3947e21fc9fe6f676bb15770b84f3c355c77b31d86b393490ceff1",
+      "hashed_at": "2026-12-03T15:02:43+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8089593": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0003"
+      ],
+      "sha256": "28cef57495927ef648f3faad99f2be84e9edffed725423b634d57aedea1af68a",
+      "hashed_at": "2026-12-03T15:02:44+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8121760": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0002"
+      ],
+      "sha256": "afb82e3138e31ca9c5cd7e42f0586d84e4bfa848ac351dca60b0a90125df3988",
+      "hashed_at": "2026-12-03T15:02:44+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8291430": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2015-0006"
+      ],
+      "sha256": "6912b6081c45c6a27778b950fea6a3c6f3e2df05344611504a8c6d3a4724358f",
+      "hashed_at": "2026-12-03T15:02:14+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8387240": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0005"
+      ],
+      "sha256": "6b3d7367b60f6d8e316ae91325433c0a92994960516c5c58118b2ab9f7a50e57",
+      "hashed_at": "2026-12-03T15:02:47+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8616817": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2020-0004"
+      ],
+      "sha256": "04ba003f6aa29043366437c573b42f493eae8be5af30f62952f8aa1955c9f342",
+      "hashed_at": "2026-12-03T15:02:39+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8740589": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2021-0006"
+      ],
+      "sha256": "0f7876c0784fe4e0efdbcb36b1d1faa728fb5f689480c45abe2ae89af5d96454",
+      "hashed_at": "2026-12-03T15:02:52+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8908851": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2022-0001"
+      ],
+      "sha256": "e2f23084b5705d86e67c60f714262b383fe2a9235549cf23ed20a252bddd24b5",
+      "hashed_at": "2026-12-03T15:02:54+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9186530": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0004"
+      ],
+      "sha256": "790637e0c339b87baf5979fa6d7828372313ac3a5bbf17fd7df5df4eae0cfd72",
+      "hashed_at": "2026-12-03T15:02:46+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9351501": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2021-0006"
+      ],
+      "sha256": "a853aa892aeb5867179ee7acf0edd1c206c7a5ed4852f48811edeb97553bb900",
+      "hashed_at": "2026-12-03T15:02:52+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9351519": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2021-0006"
+      ],
+      "sha256": "4c9e75b6009067a6484a132a4e9c0f02581c4c1f20f1e39fea0021d2191e1d99",
+      "hashed_at": "2026-12-03T15:02:53+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9454652": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2022-0001"
+      ],
+      "sha256": "eba50696bee5dd99c15a8ef3474890157a2e007f11c5263aea7c2aa8645d23ec",
+      "hashed_at": "2026-12-03T15:02:54+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9636921": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "soc-2018-0004"
+      ],
+      "sha256": "7f0d0dae0f798eeb71dbe5f14d8b699881d6f0067723dd3d5f7e47e5d94d4931",
+      "hashed_at": "2026-12-03T15:02:33+08:00",
+      "last_check": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9997061": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2022-0003"
+      ],
+      "sha256": "3ea029c9c5eae695f333daa39f4d868d6cff188cf3d931d6926272203ca537f1",
+      "hashed_at": "2026-12-03T15:02:58+08:00",
+      "last_check": null
+    },
+    "https://riken.jp/en/news_pubs/news/2016/20161130_1": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2010-0001"
+      ],
+      "sha256": "52872908c9584eef91f4b7012711585a10d3e9fd4132942fe21d221c89d076d8",
+      "hashed_at": "2026-12-03T15:02:09+08:00",
+      "last_check": null
+    },
+    "https://riken.jp/en/news_pubs/research_news/pr/2015/20151231_1": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "chem-2010-0001"
+      ],
+      "sha256": "12193279e9bb87a25f38a775416cf7b2b512ef0bac950df5ee0d0b3f277f7c49",
+      "hashed_at": "2026-12-03T15:02:09+08:00",
+      "last_check": null
+    },
+    "https://science.org/doi/10.1126/science.aae0061": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2016-0003"
+      ],
+      "sha256": "e648588bfabd3daf421b0906b6e4abdd56066a6ca43231ec63596c2bd93b23b1",
+      "hashed_at": "2026-12-03T15:02:31+08:00",
+      "last_check": null
+    },
+    "https://science.org/doi/10.1126/science.abi6153": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2021-0001"
+      ],
+      "sha256": "e292a2d080dcaeb8bbab0b52751fd0c790c6249ed63562a46d5d54f5c4fb01a6",
+      "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://sciencemediacentre.org/expert-reaction-to-announcement-on-gravitational-waves": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2016-0001"
+      ],
+      "sha256": "4083d2b22f1250edfd35328d2e40c183ed3061538b77f7870dc8bc7b45509bc4",
+      "hashed_at": "2026-12-03T15:02:20+08:00",
+      "last_check": null
+    },
+    "https://sciencemediacentre.org/expert-reaction-to-announcement-that-the-nobel-prize-in-physics-2017-has-been-awarded-to-three-scientists-for-their-work-on-gravitational-waves": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "phys-2016-0001"
+      ],
+      "sha256": "20a0a1bd0227e6d7d367a81cb8ac3f2fc6d72a403cb3bebdba5b2047ca190e9e",
+      "hashed_at": "2026-12-03T15:02:20+08:00",
+      "last_check": null
+    },
+    "https://sciencemediacentre.org/expert-reaction-to-the-2024-nobel-prize-in-chemistry-being-awarded-to-david-baker-for-computational-protein-design-and-demis-hassabis-and-john-m-jumper-for-protein-structure-prediction": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0005"
+      ],
+      "sha256": "dce03f4f5f608ee358532ec04a5b187a29951a14c60da95cb45e16485a2837e0",
+      "hashed_at": "2026-12-03T15:02:50+08:00",
+      "last_check": null
+    },
+    "https://sciencemediacentre.org/expert-reaction-to-the-latest-version-of-deepminds-alphafold": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2024-0002"
+      ],
+      "sha256": "a3efbf5ec978699feba64b6b3ba9036d231b80a058959d7f74bd7726be26bc93",
+      "hashed_at": "2026-12-03T15:03:14+08:00",
+      "last_check": null
+    },
+    "https://weather.gov/news/261102-AI-Hurricane-Forecasting": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "earth-2025-0003"
+      ],
+      "sha256": "66a7fb0f145d6faf643997eec35411906c5055f51bca63c45e90f76cf2404e96",
+      "hashed_at": "2026-12-03T15:03:16+08:00",
+      "last_check": null
+    },
+    "https://who.int/news/item/06-10-2021-who-recommends-groundbreaking-malaria-vaccine-for-children-at-risk": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2015-0004"
+      ],
+      "sha256": "76d56aa812ed6e7574f7ec7ac5b6ff97eab085e00ed311e0f28126d1b4d630fe",
+      "hashed_at": "2026-12-03T15:02:12+08:00",
+      "last_check": null
+    },
+    "https://who.int/news/item/21-12-2023-who-prequalifies-a-second-malaria-vaccine-a-significant-milestone-in-prevention-of-the-disease": {
+      "first_cited": "2026-11-28",
+      "refs": [
+        "bio-2021-0002"
+      ],
+      "sha256": "9324396a8e78529d5c09c21520712002a1f8d1a660bf7af74ba8f61525bff1dd",
+      "hashed_at": "2026-12-03T15:02:43+08:00",
+      "last_check": null
+    }
+  }
+}

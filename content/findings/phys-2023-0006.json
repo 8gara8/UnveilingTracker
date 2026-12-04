@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "id": "phys-2023-0006",
+  "field": "physics",
+  "subfield": "particles-nuclei",
+  "kind": "result",
+  "title": {
+    "en": "ATLAS and CMS each report entanglement between top quarks",
+    "zh": "ATLAS 與 CMS 分別回報頂夸克之間的量子糾纏"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "The ATLAS experiment at CERN's particle collider reports the first observation of entanglement in a pair of quarks, a top and an antitop. It says the result is over five standard deviations from a scenario without entanglement.",
+      "zh": "CERN 對撞機上的 ATLAS 實驗報告，首度觀測到一對夸克（quark）之間的量子糾纏（entanglement），即一個頂夸克和一個反頂夸克，結果與沒有糾纏的情況相差超過五個標準差。"
+    },
+    "matters": {
+      "en": "ATLAS calls it the highest-energy observation of entanglement so far, and says it shows the potential of colliders for testing quantum mechanics.",
+      "zh": "ATLAS 稱這是迄今能量最高的量子糾纏觀測，並表示這顯示對撞機有潛力用來檢驗量子力學。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed, on the word of the CMS Collaboration. CMS, a separate experiment, reports its own observation at 5.1 standard deviations on its results page, using a different method. Nature later published the ATLAS paper.",
+      "zh": "已證實，依據是 CMS Collaboration 自己的說法。獨立的 CMS 實驗在成果頁面報告了自己的觀測，顯著度 5.1 個標準差，方法不同。Nature 後來發表了 ATLAS 論文。"
+    },
+    "background": {
+      "en": "ATLAS finds entanglement from one measured quantity, inferred from the angle between two charged particles. The collisions it uses are near the energy where top quark pairs first form.",
+      "zh": "ATLAS 從一個測量量找出量子糾纏，這個量由兩個帶電粒子之間的夾角推得，所用的碰撞發生在頂夸克對剛開始產生的能量附近。"
+    },
+    "could_lead": {
+      "en": "The ATLAS authors see colliders as possible tools for testing quantum mechanics at the highest energies a laboratory can reach. That is their view of the potential, not a result.",
+      "zh": "ATLAS 的作者認為，對撞機有可能成為在實驗室所能達到的最高能量下檢驗量子力學的工具。這是他們對潛力的看法，不是研究結果。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2023-11-13",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "ATLAS posted its paper on arXiv.",
+        "zh": "ATLAS 把論文張貼在 arXiv。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2024-06-06",
+      "recorded": "2026-11-28",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "CMS, a separate experiment, reported its own observation on its results page.",
+        "zh": "獨立的 CMS 實驗在其成果頁面報告了自己的觀測。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Observation of quantum entanglement in top-quark pairs using the ATLAS detector",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2311.07288",
+      "doi": null,
+      "published_at": "2023-11-13",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Observation of quantum entanglement with top quarks at the ATLAS detector",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/s41586-024-07824-z",
+      "doi": "10.1038/s41586-024-07824-z",
+      "published_at": "2024-09-18",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "statement",
+      "title": "CMS-TOP-23-001: Observation of quantum entanglement in top quark pair production in proton-proton collisions at 13 TeV",
+      "publisher": "CMS Collaboration",
+      "url": "https://cms-results.web.cern.ch/cms-results/public-results/publications/TOP-23-001/index.html",
+      "doi": null,
+      "published_at": "2024-06-06",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/s41586-024-07824-z"
+    ],
+    "arxiv": [
+      "2311.07288"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "ATLAS Collaboration",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "entanglement",
+    "quark"
+  ],
+  "related": [],
+  "first_published": "2023-11-13",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

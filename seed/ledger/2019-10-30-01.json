@@ -1,0 +1,115 @@
+{
+  "field": "biology",
+  "subfield": "drugs",
+  "kind": "result",
+  "title": {
+    "en": "A three-drug cystic fibrosis treatment gets US approval",
+    "zh": "囊狀纖維化症的三種藥物療法獲美國核准"
+  },
+  "explainer": {
+    "found": {
+      "en": "A combination of three drugs, elexacaftor, tezacaftor and ivacaftor, helps the faulty CFTR protein of cystic fibrosis work. A 24-week trial included 403 patients with one copy of the Phe508del mutation. The combination worked where earlier drugs had not.",
+      "zh": "elexacaftor、tezacaftor 與 ivacaftor 三種藥物的組合，能幫助囊狀纖維化症中有缺陷的 CFTR 蛋白質運作。一項為期 24 週的試驗納入 403 名帶有一個 Phe508del 突變複本的患者。對這些患者，先前的藥物無效，這個組合卻有效。"
+    },
+    "matters": {
+      "en": "Earlier two-drug treatments left CFTR working too poorly in people with two copies of Phe508del. Treatments aimed at the cause are now approved for most people with the disease.",
+      "zh": "先前由兩種藥物組成的療法，在有兩個 Phe508del 複本的人身上，仍讓 CFTR 功能太低。針對病因的治療，現已獲核准用於大多數患者。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The National Institute of Diabetes and Digestive and Kidney Diseases says the FDA approved it. The New England Journal of Medicine and The Lancet published the trials after peer review.",
+      "zh": "已應用。National Institute of Diabetes and Digestive and Kidney Diseases 表示，FDA 已核准它。The New England Journal of Medicine 與 The Lancet 在同儕審查後發表了這些試驗。"
+    },
+    "background": {
+      "en": "CFTR is a protein channel for chloride, one of the two parts of table salt. A common change in its gene, called Phe508del, makes the protein defective.",
+      "zh": "CFTR 是讓氯離子通過的蛋白質通道，氯是食鹽的兩種成分之一。它的基因上有一種常見的改變，稱為 Phe508del，會使這個蛋白質出現缺陷。"
+    },
+    "could_lead": {
+      "en": "The 403-patient trial lasted 24 weeks, so longer studies could show how long the benefit lasts.",
+      "zh": "這項有 403 名患者的試驗歷時 24 週，因此更長期的研究可能顯示這項益處能持續多久。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2019-10-30",
+      "source_id": "s1",
+      "by": "seed",
+      "note": null
+    },
+    {
+      "rung": "applied",
+      "date": "2019-10-31",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "In its statement, the institute says the FDA has approved the combination for people aged 12 and over.",
+        "zh": "這個研究所在聲明中表示，FDA 已核准這個組合，用於 12 歲以上的人。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Elexacaftor–Tezacaftor–Ivacaftor for Cystic Fibrosis with a Single Phe508del Allele",
+      "publisher": "New England Journal of Medicine",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7282384/",
+      "doi": "10.1056/nejmoa1908639",
+      "published_at": "2019-10-30"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Efficacy and safety of the elexacaftor/tezacaftor/ivacaftor combination regimen in people with cystic fibrosis homozygous for the F508del mutation: a double-blind, randomised, phase 3 trial",
+      "publisher": "The Lancet",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7571408/",
+      "doi": "10.1016/s0140-6736(19)32597-8",
+      "published_at": "2019-10-30"
+    },
+    {
+      "id": "s3",
+      "kind": "statement",
+      "title": "Therapies To Treat the Molecular Cause of Cystic Fibrosis Now Approved for Ninety Percent of People with the Disease",
+      "publisher": "National Institute of Diabetes and Digestive and Kidney Diseases",
+      "url": "https://www.niddk.nih.gov/news/archive/2019/therapies-treat-molecular-cause-cystic-fibrosis-now-approved-for-ninety-percent-people-with-disease",
+      "doi": null,
+      "published_at": "2019-10-31"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Middleton, Mall, Dřevínek and colleagues",
+      "ror": null
+    },
+    {
+      "name": "Heijerman, McKone, Downey and colleagues",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2019-10-30",
+  "seeded": "2026-11-28"
+}

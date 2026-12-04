@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "terms": [
+    {
+      "id": "amyloid",
+      "en": {
+        "term": "amyloid",
+        "definition": "A protein that can build up in clumps. In Alzheimer's disease, amyloid beta can build up in the brain."
+      },
+      "zh": {
+        "term": "類澱粉蛋白",
+        "definition": "一種可能堆積成團塊的蛋白質。在阿茲海默症中，β 類澱粉蛋白可能會在大腦中堆積。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2023-0002",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "antibody",
+      "en": {
+        "term": "antibody",
+        "definition": "A protein that attaches to a specific target, such as a molecule in the body."
+      },
+      "zh": {
+        "term": "抗體",
+        "definition": "一種會附著在特定目標（例如體內某種分子）上的蛋白質。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2023-0002",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "base-editing",
+      "en": {
+        "term": "base editing",
+        "definition": "Changing one DNA base into another at a chosen spot, without cutting both DNA strands."
+      },
+      "zh": {
+        "term": "鹼基編輯",
+        "definition": "在選定的位置把一個 DNA 鹼基換成另一個，不切斷 DNA 雙股。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2016-0002",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "entanglement",
+      "en": {
+        "term": "entanglement",
+        "definition": "A quantum link in which two objects move so closely together that they cannot be described separately."
+      },
+      "zh": {
+        "term": "糾纏",
+        "definition": "一種量子上的連結：兩個物體的運動緊密相關，無法再分開描述。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2020-0003",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "fermi-arc",
+      "en": {
+        "term": "Fermi arc",
+        "definition": "A line of electron states on the surface of a Weyl semimetal that joins two Weyl fermions."
+      },
+      "zh": {
+        "term": "費米弧",
+        "definition": "外爾半金屬表面上的一條電子態連線，連接兩個外爾費米子。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2015-0003",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "fermion",
+      "en": {
+        "term": "fermion",
+        "definition": "A kind of particle that includes the electron. Weyl fermions are one type of it, with unusual properties."
+      },
+      "zh": {
+        "term": "費米子",
+        "definition": "一類粒子，電子也屬於其中。外爾費米子是其中一種，性質不尋常。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2015-0003",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "gene-therapy",
+      "en": {
+        "term": "gene therapy",
+        "definition": "A treatment that works by adding or changing genes in a person's cells."
+      },
+      "zh": {
+        "term": "基因治療",
+        "definition": "一種在人體細胞中加入或改變基因來發揮作用的治療方法。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2017-0001",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "genome",
+      "en": {
+        "term": "genome",
+        "definition": "All the DNA of a living thing."
+      },
+      "zh": {
+        "term": "基因體",
+        "definition": "一種生物全部的 DNA。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2023-0005",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "gravitational-wave",
+      "en": {
+        "term": "gravitational wave",
+        "definition": "A ripple in space and time, made when very heavy objects such as black holes orbit each other and merge."
+      },
+      "zh": {
+        "term": "重力波",
+        "definition": "當黑洞等極重的天體互相繞行並合併時，在時空中產生的漣漪。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2016-0001",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "knowledge-graph",
+      "en": {
+        "term": "knowledge graph",
+        "definition": "A large database that links facts, such as drugs, proteins and diseases, so that software can search the links between them."
+      },
+      "zh": {
+        "term": "知識圖譜",
+        "definition": "一個大型資料庫，把藥物、蛋白質和疾病等事實連結起來，讓軟體能搜尋它們之間的關聯。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2020-0001",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "local-realism",
+      "en": {
+        "term": "local realism",
+        "definition": "The view that objects have properties before anyone measures them, and that no influence travels faster than light."
+      },
+      "zh": {
+        "term": "定域實在論",
+        "definition": "認為物體在被測量之前就有自己的性質，而且沒有任何影響能比光傳得更快的看法。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2015-0008",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "monoclonal-antibody",
+      "en": {
+        "term": "monoclonal antibody",
+        "definition": "A protein made in a lab that attaches to a virus and helps the body fight it."
+      },
+      "zh": {
+        "term": "單株抗體",
+        "definition": "在實驗室製造的蛋白質，會附著在病毒上，幫助身體對抗病毒。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2022-0001",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "neutron-star",
+      "en": {
+        "term": "neutron star",
+        "definition": "The extremely dense core that is left when a large star dies."
+      },
+      "zh": {
+        "term": "中子星",
+        "definition": "大型恆星死亡後留下的極高密度核心。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2017-0003",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "phase-3-trial",
+      "en": {
+        "term": "phase 3 trial",
+        "definition": "A large, late-stage test of a treatment in people, run after smaller early studies, to see whether it works and is safe."
+      },
+      "zh": {
+        "term": "第3期試驗",
+        "definition": "在較小的早期研究之後進行的大型後期人體試驗，用來檢視療法是否有效與安全。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2017-0001",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "pulsar",
+      "en": {
+        "term": "pulsar",
+        "definition": "The dense, spinning core left after a star dies. It sends out radio pulses so regular that they work like a clock."
+      },
+      "zh": {
+        "term": "脈衝星",
+        "definition": "恆星死亡後留下的緻密核心，高速旋轉並規律地發出無線電脈衝，穩定得像時鐘一樣。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2023-0001",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "quark",
+      "en": {
+        "term": "quark",
+        "definition": "One of the basic particles that make up protons and neutrons."
+      },
+      "zh": {
+        "term": "夸克",
+        "definition": "構成質子和中子的基本粒子之一。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2023-0006",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "redshift",
+      "en": {
+        "term": "redshift",
+        "definition": "How much the light of a far-off galaxy has been stretched on its way to us. A bigger number means a farther galaxy, seen as it was earlier in time."
+      },
+      "zh": {
+        "term": "紅移",
+        "definition": "遙遠星系的光在傳到我們眼前的途中被拉長的程度。數字越大，星系越遠，我們看到的是它更早之前的樣子。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2022-0005",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "superconductivity",
+      "en": {
+        "term": "superconductivity",
+        "definition": "A state in which a material carries electric current with no resistance."
+      },
+      "zh": {
+        "term": "超導性",
+        "definition": "材料讓電流通過而完全沒有電阻的狀態。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2015-0006",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "superconductor",
+      "en": {
+        "term": "superconductor",
+        "definition": "A material that carries electric current with no resistance, so no energy is lost as heat."
+      },
+      "zh": {
+        "term": "超導體",
+        "definition": "電阻為零的材料，電流通過時不會以熱的形式損失能量。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "chemistry"
+      ],
+      "first_finding": "chem-2023-0003",
+      "first_date": "2026-11-28"
+    },
+    {
+      "id": "weyl-semimetal",
+      "en": {
+        "term": "Weyl semimetal",
+        "definition": "A crystal in which electrons act as Weyl fermions, particles with unusual properties. Its surface shows Fermi arcs."
+      },
+      "zh": {
+        "term": "外爾半金屬",
+        "definition": "一種晶體，其中的電子行為像外爾費米子，這是一種性質不尋常的粒子。它的表面會出現費米弧。",
+        "official": null,
+        "official_url": null
+      },
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2015-0003",
+      "first_date": "2026-11-28"
+    }
+  ]
+}

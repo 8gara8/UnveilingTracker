@@ -1,0 +1,125 @@
+{
+  "field": "biology",
+  "subfield": "infection-immunity",
+  "kind": "result",
+  "title": {
+    "en": "Two mRNA COVID-19 vaccines showed about 95% protection in trials",
+    "zh": "兩款 mRNA COVID-19 疫苗在試驗中顯示約 95% 的保護力"
+  },
+  "explainer": {
+    "found": {
+      "en": "In a trial of 43,548 people, the BNT162b2 mRNA vaccine gave 95% protection against COVID-19 compared with a placebo. A second mRNA vaccine, mRNA-1273, showed 94.1% efficacy in its own trial.",
+      "zh": "在一項有 43,548 名受試者的試驗中，BNT162b2 mRNA 疫苗與安慰劑相比，對 COVID-19 有 95% 的保護力。第二款 mRNA 疫苗 mRNA-1273 在自己的試驗中顯示 94.1% 的效力。"
+    },
+    "matters": {
+      "en": "COVID-19 had afflicted tens of millions of people. In the first trial, serious health problems were uncommon and similar in the vaccine and placebo groups.",
+      "zh": "COVID-19 已使數千萬人受到影響。第一項試驗發現，嚴重的健康問題很少見，疫苗組與安慰劑組相近。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The Nobel Prize press release reports protection of around 95% and says both vaccines were approved as early as December 2020. The trial figures come from each trial team's own report. We read no regulator's own record and no outside repeat.",
+      "zh": "已應用。諾貝爾獎新聞稿提到約 95% 的保護力，並表示兩款疫苗最早在 2020 年 12 月獲得核准。試驗數字來自各試驗團隊自己的報告。我們沒有讀到主管機關自己的紀錄，也沒有讀到外部團隊的重複驗證。"
+    },
+    "background": {
+      "en": "Cells read mRNA to make proteins. The 2023 Nobel Prize in Physiology or Medicine went to Katalin Karikó and Drew Weissman. It honours their discoveries about changes to mRNA's building blocks that enabled the development of effective mRNA vaccines.",
+      "zh": "細胞會讀取 mRNA 來製造蛋白質。2023 年諾貝爾生理學或醫學獎頒給 Katalin Karikó 和 Drew Weissman。這個獎表彰他們關於 mRNA 構成單元改變的發現，這些發現促成了有效 mRNA 疫苗的研發。"
+    },
+    "could_lead": {
+      "en": "The first trial calls its evidence on severe disease preliminary, so longer follow-up could show whether that protection holds.",
+      "zh": "第一項試驗說，它在重症方面的證據只是初步的，所以更長期的追蹤可能顯示這種保護是否持續。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2020-12-10",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The BNT162b2 trial report was published in the New England Journal of Medicine.",
+        "zh": "BNT162b2 試驗報告發表於 New England Journal of Medicine。"
+      }
+    },
+    {
+      "rung": "applied",
+      "date": "2023-10-02",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "The Nobel Prize press release of this date says both vaccines were approved as early as December 2020.",
+        "zh": "這一天的諾貝爾獎新聞稿表示，兩款疫苗最早在 2020 年 12 月就獲得核准。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Safety and Efficacy of the BNT162b2 mRNA Covid-19 Vaccine",
+      "publisher": "New England Journal of Medicine",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7745181/",
+      "doi": "10.1056/nejmoa2034577",
+      "published_at": "2020-12-10"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Efficacy and Safety of the mRNA-1273 SARS-CoV-2 Vaccine",
+      "publisher": "New England Journal of Medicine",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7787219/",
+      "doi": "10.1056/nejmoa2035389",
+      "published_at": null
+    },
+    {
+      "id": "s3",
+      "kind": "statement",
+      "title": "Nobel Prize in Physiology or Medicine 2023",
+      "publisher": "Nobel Prize",
+      "url": "https://www.nobelprize.org/prizes/medicine/2023/press-release/",
+      "doi": null,
+      "published_at": null
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1056/nejmoa2034577",
+      "10.1056/nejmoa2035389"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Pfizer",
+      "ror": null
+    },
+    {
+      "name": "BioNTech",
+      "ror": null
+    },
+    {
+      "name": "Moderna",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2020-12-10",
+  "seeded": "2026-11-28"
+}

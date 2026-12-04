@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns="http://purl.org/rss/1.0/"
+         xmlns:dc="http://purl.org/dc/elements/1.1/"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xmlns:prism="http://prismstandard.org/namespaces/1.2/basic/"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.w3.org/1999/02/22-rdf-syntax-ns# uri:atypon.com:cms:schema:rdf.xsd">
+   <channel rdf:about="https://www.thelancet.com/ut-sample/item-1">
+      <title>SAMPLE title 1</title>
+      <description>SAMPLE text 8</description>
+      <link>https://www.thelancet.com/ut-sample/item-1</link>
+      <dc:publisher>Elsevier Limited</dc:publisher>
+      <dc:language>en</dc:language>
+      <dc:rights>SAMPLE text 21</dc:rights>
+      <prism:publicationName>The Lancet</prism:publicationName>
+      <prism:issn>0140-6736</prism:issn>
+      <prism:publicationDate>2026-11-26-08:00</prism:publicationDate>
+      <prism:copyright>Copyright © 2026 Elsevier Limited</prism:copyright>
+      <prism:rightsAgent>sample@example.com</prism:rightsAgent>
+      <prism:volume>408</prism:volume>
+      <prism:number>10570</prism:number>
+      <items>
+         <rdf:Seq>
+            <rdf:li rdf:resource="https://www.thelancet.com/ut-sample/item-2)02407-4/fulltext?rss=yes"/>
+            <rdf:li rdf:resource="https://www.thelancet.com/ut-sample/item-2)02160-4/fulltext?rss=yes"/>
+            <rdf:li rdf:resource="https://www.thelancet.com/ut-sample/item-2)02200-2/fulltext?rss=yes"/>
+            <rdf:li rdf:resource="https://www.thelancet.com/ut-sample/item-2)02193-8/fulltext?rss=yes"/>
+            <rdf:li rdf:resource="https://www.thelancet.com/ut-sample/item-2)02198-7/fulltext?rss=yes"/>
+            <rdf:li rdf:resource="https://www.thelancet.com/ut-sample/item-2)01917-3/fulltext?rss=yes"/>
+            </rdf:Seq>
+      </items>
+   </channel>
+   <item rdf:about="https://www.thelancet.com/ut-sample/item-2)02407-4/fulltext?rss=yes">
+      <title>SAMPLE title 2</title>
+      <link>https://www.thelancet.com/ut-sample/item-2)02407-4/fulltext?rss=yes</link>
+      <description>SAMPLE text 9</description>
+      <dc:title>SAMPLE title 15</dc:title>
+      <dc:creator>SAMPLE Author</dc:creator>
+      <dc:identifier>10.1000/ut-sample-0001</dc:identifier>
+      <dc:source>The Lancet 408, 10570 (2026)</dc:source>
+      <dc:date>2026-11-28</dc:date>
+      <prism:publicationName>The Lancet</prism:publicationName>
+      <prism:publicationDate>2026-11-28</prism:publicationDate>
+      <prism:volume>408</prism:volume>
+      <prism:number>10570</prism:number>
+      <prism:issueIdentifier>S0140-6736(26)X2045-1</prism:issueIdentifier>
+      <prism:section>Editorial</prism:section>
+      <prism:startingPage>2271</prism:startingPage>
+   </item>
+   <item rdf:about="https://www.thelancet.com/ut-sample/item-2)02160-4/fulltext?rss=yes">
+      <title>SAMPLE title 3</title>
+      <link>https://www.thelancet.com/ut-sample/item-2)02160-4/fulltext?rss=yes</link>
+      <description>SAMPLE text 10</description>
+      <dc:title>SAMPLE title 16</dc:title>
+      <dc:creator>SAMPLE Author</dc:creator>
+      <dc:identifier>10.1000/ut-sample-0002</dc:identifier>
+      <dc:source>The Lancet 408, 10570 (2026)</dc:source>
+      <dc:date>2026-11-28</dc:date>
+      <prism:publicationName>The Lancet</prism:publicationName>
+      <prism:publicationDate>2026-11-28</prism:publicationDate>
+      <prism:volume>408</prism:volume>
+      <prism:number>10570</prism:number>
+      <prism:issueIdentifier>S0140-6736(26)X2045-1</prism:issueIdentifier>
+      <prism:section>Comment</prism:section>
+      <prism:startingPage>2272</prism:startingPage>
+      <prism:endingPage>2274</prism:endingPage>
+   </item>
+   <item rdf:about="https://www.thelancet.com/ut-sample/item-2)02200-2/fulltext?rss=yes">
+      <title>SAMPLE title 4</title>
+      <link>https://www.thelancet.com/ut-sample/item-2)02200-2/fulltext?rss=yes</link>
+      <description>SAMPLE text 11</description>
+      <dc:title>SAMPLE title 17</dc:title>
+      <dc:creator>SAMPLE Author</dc:creator>
+      <dc:identifier>10.1000/ut-sample-0003</dc:identifier>
+      <dc:source>The Lancet 408, 10570 (2026)</dc:source>
+      <dc:date>2026-11-04T23:30:02Z</dc:date>
+      <prism:publicationName>The Lancet</prism:publicationName>
+      <prism:publicationDate>2026-11-04T23:30:02Z</prism:publicationDate>
+      <prism:volume>408</prism:volume>
+      <prism:number>10570</prism:number>
+      <prism:issueIdentifier>S0140-6736(26)X2045-1</prism:issueIdentifier>
+      <prism:section>Comment</prism:section>
+      <prism:startingPage>2274</prism:startingPage>
+      <prism:endingPage>2276</prism:endingPage>
+   </item>
+   <item rdf:about="https://www.thelancet.com/ut-sample/item-2)02193-8/fulltext?rss=yes">
+      <title>SAMPLE title 5</title>
+      <link>https://www.thelancet.com/ut-sample/item-2)02193-8/fulltext?rss=yes</link>
+      <description>SAMPLE text 12</description>
+      <dc:title>SAMPLE title 18</dc:title>
+      <dc:creator>SAMPLE Author</dc:creator>
+      <dc:identifier>10.1000/ut-sample-0004</dc:identifier>
+      <dc:source>The Lancet 408, 10570 (2026)</dc:source>
+      <dc:date>2026-11-09T18:00:02Z</dc:date>
+      <prism:publicationName>The Lancet</prism:publicationName>
+      <prism:publicationDate>2026-11-09T18:00:02Z</prism:publicationDate>
+      <prism:volume>408</prism:volume>
+      <prism:number>10570</prism:number>
+      <prism:issueIdentifier>S0140-6736(26)X2045-1</prism:issueIdentifier>
+      <prism:section>Comment</prism:section>
+      <prism:startingPage>2276</prism:startingPage>
+      <prism:endingPage>2278</prism:endingPage>
+   </item>
+   <item rdf:about="https://www.thelancet.com/ut-sample/item-2)02198-7/fulltext?rss=yes">
+      <title>SAMPLE title 6</title>
+      <link>https://www.thelancet.com/ut-sample/item-2)02198-7/fulltext?rss=yes</link>
+      <description>SAMPLE text 13</description>
+      <dc:title>SAMPLE title 19</dc:title>
+      <dc:creator>SAMPLE Author</dc:creator>
+      <dc:identifier>10.1000/ut-sample-0005</dc:identifier>
+      <dc:source>The Lancet 408, 10570 (2026)</dc:source>
+      <dc:date>2026-11-10T23:30:05Z</dc:date>
+      <prism:publicationName>The Lancet</prism:publicationName>
+      <prism:publicationDate>2026-11-10T23:30:05Z</prism:publicationDate>
+      <prism:volume>408</prism:volume>
+      <prism:number>10570</prism:number>
+      <prism:issueIdentifier>S0140-6736(26)X2045-1</prism:issueIdentifier>
+      <prism:section>Comment</prism:section>
+      <prism:startingPage>2278</prism:startingPage>
+      <prism:endingPage>2280</prism:endingPage>
+   </item>
+   <item rdf:about="https://www.thelancet.com/ut-sample/item-2)01917-3/fulltext?rss=yes">
+      <title>SAMPLE title 7</title>
+      <link>https://www.thelancet.com/ut-sample/item-2)01917-3/fulltext?rss=yes</link>
+      <description>SAMPLE text 14</description>
+      <dc:title>SAMPLE title 20</dc:title>
+      <dc:creator>SAMPLE Author</dc:creator>
+      <dc:identifier>10.1000/ut-sample-0006</dc:identifier>
+      <dc:source>The Lancet 408, 10570 (2026)</dc:source>
+      <dc:date>2026-10-12T22:30:01Z</dc:date>
+      <prism:publicationName>The Lancet</prism:publicationName>
+      <prism:publicationDate>2026-10-12T22:30:01Z</prism:publicationDate>
+      <prism:volume>408</prism:volume>
+      <prism:number>10570</prism:number>
+      <prism:issueIdentifier>S0140-6736(26)X2045-1</prism:issueIdentifier>
+      <prism:section>Comment</prism:section>
+      <prism:startingPage>2280</prism:startingPage>
+      <prism:endingPage>2282</prism:endingPage>
+   </item>
+   </rdf:RDF>

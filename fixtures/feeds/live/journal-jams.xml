@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<rss version="2.0">
+    <channel>
+        <title>SAMPLE title 1</title>
+        <description>SAMPLE text 6</description>
+        <link>https://www.ams.org/ut-sample/item-1</link>
+        <copyright>SAMPLE text 11</copyright>
+        <docs>https://www.example.com/ut-sample/item-2</docs>
+        <language>en-us</language>
+        <lastBuildDate>Thu, 24 Sep 2026 12:53 EDT</lastBuildDate>
+        <webMaster>SAMPLE Author</webMaster>
+        <item>
+            <title>SAMPLE title 2</title>
+            <description>SAMPLE text 7</description>
+            <link>https://www.ams.org/ut-sample/item-3</link>
+            <guid
+            isPermaLink="false">7e64e923330530395d87109ad0e89935</guid>
+            <pubDate>Thu, 24 Sep 2026 12:53 EDT</pubDate>
+        </item>
+        <item>
+            <title>SAMPLE title 3</title>
+            <description>SAMPLE text 8</description>
+            <link>https://www.ams.org/ut-sample/item-4</link>
+            <guid
+            isPermaLink="false">1039596e682ac097c1b583a84164e218</guid>
+            <pubDate>Thu, 24 Sep 2026 12:53 EDT</pubDate>
+        </item>
+        <item>
+            <title>SAMPLE title 4</title>
+            <description>SAMPLE text 9</description>
+            <link>https://www.ams.org/ut-sample/item-5</link>
+            <guid
+            isPermaLink="false">b3502f58de887a036e027811d8ddafcb</guid>
+            <pubDate>Thu, 24 Sep 2026 12:53 EDT</pubDate>
+        </item>
+        <item>
+            <title>SAMPLE title 5</title>
+            <description>SAMPLE text 10</description>
+            <link>https://www.ams.org/ut-sample/item-6</link>
+            <guid
+            isPermaLink="false">7f9cc9876c648ae01d9f64b4c8e3783a</guid>
+            <pubDate>Thu, 24 Sep 2026 12:53 EDT</pubDate>
+        </item>
+    </channel>
+</rss>

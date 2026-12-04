@@ -1,0 +1,440 @@
+{
+  "name": "recall-baseline",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 50,
+    "seed": 20261222,
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=50&seed=20261222&per-page=50&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W1533450988",
+      "doi": "10.1073/pnas.1509325112",
+      "title": "African mammals, foodwebs, and coexistence",
+      "publication_date": "2015-06-16",
+      "abstract": "In the 65 million years since a mass extinction led to the demise of dinosaurs, evolution has generated amazingly diverse and complex foodwebs on each continent (1). These foodwebs contain hundreds to thousands of interacting species, each linked to other species either by feeding on them or by being fed on by them. However, it has been difficult to determine consumer diets across seasons, individuals, and space, and especially hard to quantify the strengths of these linkages in all but the simplest foodwebs. These issues have limited the ability of ecologists to understand how foodwebs are structured, how so many interacting species can coexist, and how the patterning and strengths of these linkages determine the stability of foodwebs (2). The use of next-generation sequencing is emerging as a key tool for quantifying, with fine resolution, the diet composition of consumers (3). By using these high-throughput techniques on fecal samples from large African herbivore species to quantify their diets, Kartzinel et al. (4) provide important insights into foodweb structure and coexistence in one of the few remaining terrestrial foodwebs that still has its full complement of large mammals.",
+      "names": []
+    },
+    {
+      "id": "W1877601466",
+      "doi": "10.1073/pnas.1510104112",
+      "title": "Genetic architecture of natural variation in Drosophila melanogaster aggressive behavior",
+      "publication_date": "2015-06-22",
+      "abstract": "Aggression is an evolutionarily conserved complex behavior essential for survival and the organization of social hierarchies. With the exception of genetic variants associated with bioamine signaling, which have been implicated in aggression in many species, the genetic basis of natural variation in aggression is largely unknown. Drosophila melanogaster is a favorable model system for exploring the genetic basis of natural variation in aggression. Here, we performed genome-wide association analyses using the inbred, sequenced lines of the Drosophila melanogaster Genetic Reference Panel (DGRP) and replicate advanced intercross populations derived from the most and least aggressive DGRP lines. We identified genes that have been previously implicated in aggressive behavior as well as many novel loci, including gustatory receptor 63a (Gr63a), which encodes a subunit of the receptor for CO2, and genes associated with development and function of the nervous system. Although genes from the two association analyses were largely nonoverlapping, they mapped onto a genetic interaction network inferred from an analysis of pairwise epistasis in the DGRP. We used mutations and RNAi knock-down alleles to functionally validate 79% of the candidate genes and 75% of the candidate epistatic interactions tested. Epistasis for aggressive behavior causes cryptic genetic variation in the DGRP that is revealed by changing allele frequencies in the outbred populations derived from extreme DGRP lines. This phenomenon may pertain to other fitness traits and species, with implications for evolution, applied breeding, and human genetics.",
+      "names": []
+    },
+    {
+      "id": "W1902859291",
+      "doi": "10.1073/pnas.1413143112",
+      "title": "New approach for optimal electricity planning and dispatching with hourly time-scale air quality and health considerations",
+      "publication_date": "2015-08-17",
+      "abstract": "Integrating accurate air quality modeling with decision making is hampered by complex atmospheric physics and chemistry and its coupling with atmospheric transport. Existing approaches to model the physics and chemistry accurately lead to significant computational burdens in computing the response of atmospheric concentrations to changes in emissions profiles. By integrating a reduced form of a fully coupled atmospheric model within a unit commitment optimization model, we allow, for the first time to our knowledge, a fully dynamical approach toward electricity planning that accurately and rapidly minimizes both cost and health impacts. The reduced-form model captures the response of spatially resolved air pollutant concentrations to changes in electricity-generating plant emissions on an hourly basis with accuracy comparable to a comprehensive air quality model. The integrated model allows for the inclusion of human health impacts into cost-based decisions for power plant operation. We use the new capability in a case study of the state of Georgia over the years of 2004-2011, and show that a shift in utilization among existing power plants during selected hourly periods could have provided a health cost savings of $175.9 million dollars for an additional electricity generation cost of $83.6 million in 2007 US dollars (USD2007). The case study illustrates how air pollutant health impacts can be cost-effectively minimized by intelligently modulating power plant operations over multihour periods, without implementing additional emissions control technologies.",
+      "names": []
+    },
+    {
+      "id": "W2019538185",
+      "doi": "10.1073/pnas.1503667112",
+      "title": "Climate change and California drought in the 21st century",
+      "publication_date": "2015-03-23",
+      "abstract": "Climate science has advanced over decades from an initial focus on the development and use of numerical models of Earth's climate and compilation of rich networks of observational data, to now being in a position to \"detect\" and \"attribute\" specific impacts and events to anthropogenic climate change. Recent analyses have thus established the \"fingerprint\" of anthropogenic climate change in an increasingly diverse array of meteorological and hydrological phenomena around the world, from heat waves to coastal damages during extreme tides and storms, flooding from more intense precipitation events, and severe drought (1). In a new study published in PNAS, Diffenbaugh et al. now add weight to the accumulating evidence that anthropogenic climatic changes are already influencing the frequency, magnitude, and duration of drought in California (2). The authors show that the increasing co-occurrence of dry years with warm years raises the risk of drought despite limited evidence of a trend in precipitation itself, highlighting the critical role of elevated temperatures in altering water availability and increasing overall drought intensity and impact.",
+      "names": []
+    },
+    {
+      "id": "W2104210163",
+      "doi": "10.1002/2015gl064172",
+      "title": "Interhemispheric transit time distributions and path‐dependent lifetimes constrained by measurements of SF6, CFCs, and CFC replacements",
+      "publication_date": "2015-06-02",
+      "abstract": "We constrain tropospheric transport from Northern Hemisphere midlatitudes to the Southern Hemisphere (SH) surface using measurements of SF6, CFCs, and CFC replacement gases and a novel maximum‐entropy‐based inversion approach. We provide the first estimate of the width Δ of the tropospheric interhemispheric transit time distribution (TTD). We find that Δ has a value of ∼1.3 years that varies little with SH latitude, compared to the mean transit time Γ that increases from ∼1.1 years in the SH tropics to ∼1.4 years at the South Pole. The TTD shape parameter Δ/Γ is thus larger in the SH tropics than at middle and high SH latitudes. Our analysis introduces a simple path‐dependent lifetime that parameterizes chemical losses. The path‐dependent lifetimes are estimated for CFC replacements, and systematic differences between path‐dependent and global lifetimes are interpreted. The path‐dependent lifetimes have the potential to provide new observational constraints on tropospheric and stratospheric loss processes.",
+      "names": []
+    },
+    {
+      "id": "W2180264337",
+      "doi": "10.1126/science.aad4972",
+      "title": "Electron-hole pair excitation determines the mechanism of hydrogen atom adsorption",
+      "publication_date": "2015-11-26",
+      "abstract": "How much translational energy atoms and molecules lose in collisions at surfaces determines whether they adsorb or scatter. The fact that hydrogen (H) atoms stick to metal surfaces poses a basic question. Momentum and energy conservation demands that the light H atom cannot efficiently transfer its energy to the heavier atoms of the solid in a binary collision. How then do H atoms efficiently stick to metal surfaces? We show through experiments that H-atom collisions at an insulating surface (an adsorbed xenon layer on a gold single-crystal surface) are indeed nearly elastic, following the predictions of energy and momentum conservation. In contrast, H-atom collisions with the bare gold surface exhibit a large loss of translational energy that can be reproduced by an atomic-level simulation describing electron-hole pair excitation.",
+      "names": []
+    },
+    {
+      "id": "W2222470993",
+      "doi": "10.1126/science.aad4026",
+      "title": "Statistical ortho-to-para ratio of water desorbed from ice at 10 kelvin",
+      "publication_date": "2015-12-31",
+      "abstract": "The anomalously low ortho-to-para ratios (OPRs) exhibited by gaseous water in space have been used to determine the formation temperature (‹50 kelvin) of ice on cold interstellar dust. This approach assumes that the OPR of water desorbed from ice is related to the ice formation temperature on the dust. However, we report that water desorbed from ice at 10 kelvin shows a statistical high-temperature OPR of 3, even when the ice is produced in situ by hydrogenation of O2, a known formation process of interstellar water. This invalidates the assumed relation between OPR and temperature. The necessary reinterpretation of the low OPRs will help elucidate the chemical history of interstellar water from molecular clouds and processes in the early solar system, including comet formation.",
+      "names": []
+    },
+    {
+      "id": "W2230907156",
+      "doi": "10.1021/acs.est.5b00997",
+      "title": "Adapting OECD Aquatic Toxicity Tests for Use with Manufactured Nanomaterials: Key Issues and Consensus Recommendations",
+      "publication_date": "2015-07-16",
+      "abstract": "The unique or enhanced properties of manufactured nanomaterials (MNs) suggest that their use in nanoenabled products will continue to increase. This will result in increased potential for human and environmental exposure to MNs during manufacturing, use, and disposal of nanoenabled products. Scientifically based risk assessment for MNs necessitates the development of reproducible, standardized hazard testing methods such as those provided by the Organisation of Economic Cooperation and Development (OECD). Currently, there is no comprehensive guidance on how best to address testing issues specific to MN particulate, fibrous, or colloidal properties. This paper summarizes the findings from an expert workshop convened to develop a guidance document that addresses the difficulties encountered when testing MNs using OECD aquatic and sediment test guidelines. Critical components were identified by workshop participants that require specific guidance for MN testing: preparation of dispersions, dose metrics, the importance and challenges associated with maintaining and monitoring exposure levels, and the need for reliable methods to quantify MNs in complex media. To facilitate a scientific advance in the consistency of nanoecotoxicology test results, we identify and discuss critical considerations where expert consensus recommendations were and were not achieved and provide specific research recommendations to resolve issues for which consensus was not reached. This process will enable the development of prescriptive testing guidance for MNs. Critically, we highlight the need to quantify and properly interpret and express exposure during the bioassays used to determine hazard values.",
+      "names": []
+    },
+    {
+      "id": "W2279879244",
+      "doi": "10.1073/pnas.1600715113",
+      "title": "Marine microplastics spell big problems for future generations",
+      "publication_date": "2016-02-22",
+      "abstract": "This is the author accepted manuscript. The final version is available from the National Academy of Sciences via the DOI in this record.",
+      "names": []
+    },
+    {
+      "id": "W2314599115",
+      "doi": "10.1002/2016gl068757",
+      "title": "Assessing the impact of satellite‐based observations in sea surface temperature trends",
+      "publication_date": "2016-04-13",
+      "abstract": "Global trends of sea surface temperature (SST) are assessed for the existing and new experimental SST analyses that incorporate advanced very high resolution radiometer (AVHRR) observations from NOAA polar‐orbiting satellites. These analyses show that globally and annually averaged SST trends over the 21st century (2000–2015) are similar to the trends for the full satellite record period (1982–2015), regardless of whether AVHRR data are included in the analyses. It is shown that appropriate bias correction is an important step to remove discontinuities of AVHRR data for consistent time series and trend analysis.",
+      "names": []
+    },
+    {
+      "id": "W2314868391",
+      "doi": "10.1002/2015jd023837",
+      "title": "Mid‐Holocene permafrost: Results from CMIP5 simulations",
+      "publication_date": "2016-01-14",
+      "abstract": "Distribution of frozen ground and active layer thickness in the Northern Hemisphere during the mid‐Holocene (MH) and differences with respect to the preindustrial (PI) were investigated here using the Coupled Model Intercomparison Project Phase 5 (CMIP5) models. Two typical diagnostic methods, respectively, based on soil temperature (Ts based; a direct method) and air temperature (Ta based; an indirect method) were employed to classify categories and extents of frozen ground. In relation to orbitally induced changes in climate and in turn freezing and thawing indices, the MH permafrost extent was 20.5% (1.8%) smaller than the PI, whereas seasonally frozen ground increased by 9.2% (0.8%) in the Northern Hemisphere according to the Ts‐based (Ta‐based) method. Active layer thickness became larger, but by ≤ 1.0 m in most of permafrost areas during the MH. Intermodel disagreement remains within areas of permafrost boundary by both the Ts‐based and Ta‐based results, with the former demonstrating less agreement among the CMIP5 models because of larger variation in land model abilities to represent permafrost processes. However, both the methods were able to reproduce the MH relatively degenerated permafrost and increased active layer thickness (although with smaller magnitudes) as observed in data reconstruction. Disparity between simulation and reconstruction was mainly found in the seasonally frozen ground regions at low to middle latitudes, where the reconstruction suggested a reduction of seasonally frozen ground extent to the north, whereas the simulation demonstrated a slightly expansion to the south for the MH compared to the PI.",
+      "names": []
+    },
+    {
+      "id": "W2407649162",
+      "doi": "10.1021/acs.est.6b01111",
+      "title": "Enantioselective Characteristics and Montmorillonite-Mediated Removal Effects of α-Hexachlorocyclohexane in Laying Hens",
+      "publication_date": "2016-05-19",
+      "abstract": "α-Hexachlorocyclohexane (α-HCH) is a chiral organochlorine pesticide that is often ubiquitously detected in various environmental matrices and may be absorbed by the human body via food consumption, with serious detriments to human health. In this study, enantioselective degradation kinetics and residues of α-HCH in laying hens were investigated after a single dose of exposure to the pesticide, whereas enantioselectivity and residues of α-HCH in eggs, droppings, and various tissues were investigated after long-term exposure. Meanwhile, montmorillonite (MMT), a feed additive with high capacity of adsorption, was investigated for its ability to remove α-HCH from laying hens. Most non-brain tissues enantioselectively accumulated (-)-α-HCH, while (+)-α-HCH was preferentially accumulated in the brain. The enantiomer fractions (EFs) in most tissues gradually decreased, implying continuous depletion of (+)-α-HCH in laying hens. After 30 days of exposure and 31 days of elimination, the concentration of α-HCH in eggs and tissues of laying hens with MMT-containing feed was lower than that with MMT-free feed, indicating the removal effects of MMT for α-HCH in laying hens. The findings presented herein suggest that modified MMT may potentially be useful in reducing the enrichment of α-HCH in laying hens and eggs, thus lowering the risk of human intake of α-HCH.",
+      "names": []
+    },
+    {
+      "id": "W2419037685",
+      "doi": "10.1021/acs.est.6b01108",
+      "title": "A Method for Continuous 239Pu Determinations in Arctic and Antarctic Ice Cores",
+      "publication_date": "2016-06-14",
+      "abstract": "Atmospheric nuclear weapons testing (NWT) resulted in the injection of plutonium (Pu) into the atmosphere and subsequent global deposition. We present a new method for continuous semiquantitative measurement of (239)Pu in ice cores, which was used to develop annual records of fallout from NWT in ten ice cores from Greenland and Antarctica. The (239)Pu was measured directly using an inductively coupled plasma-sector field mass spectrometer, thereby reducing analysis time and increasing depth-resolution with respect to previous methods. To validate this method, we compared our one year averaged results to published (239)Pu records and other records of NWT. The (239)Pu profiles from the Arctic ice cores reflected global trends in NWT and were in agreement with discrete Pu profiles from lower latitude ice cores. The (239)Pu measurements in the Antarctic ice cores tracked low latitude NWT, consistent with previously published discrete records from Antarctica. Advantages of the continuous (239)Pu measurement method are (1) reduced sample preparation and analysis time; (2) no requirement for additional ice samples for NWT fallout determinations; (3) measurements are exactly coregistered with all other chemical, elemental, isotopic, and gas measurements from the continuous analytical system; and (4) the long half-life means the (239)Pu record is stable through time.",
+      "names": []
+    },
+    {
+      "id": "W2430288995",
+      "doi": "10.1002/2015gl067316",
+      "title": "Near‐relativistic electron acceleration by Landau trapping in time domain structures",
+      "publication_date": "2016-01-26",
+      "abstract": "Data from the Van Allen Probes have provided the first extensive evidence of nonlinear (as opposed to quasi‐linear) wave‐particle interactions in space with the associated rapid (less than a bounce period) electron acceleration to hundreds of keV by Landau resonance in the parallel electric field of time domain structures (TDSs) traveling at high speeds (~20,000 km/s). This observational evidence is supported by simulations and discussion of the source and spatial extent of the fast TDS. This result indicates the possibility that the electrostatic fields in TDS may generate the electron seed population for cyclotron resonance interaction with chorus waves to make higher‐energy electrons.",
+      "names": []
+    },
+    {
+      "id": "W2432218761",
+      "doi": "10.1021/jacs.6b03202",
+      "title": "Toward the Digital Electrochemical Recognition of Cobalt, Iridium, Nickel, and Iron Ion Collisions by Catalytic Amplification",
+      "publication_date": "2016-07-01",
+      "abstract": "We report the electrochemical detection of femtomolar amounts of cobalt, iridium, nickel, and iron ions in solution by electrocatalyst formation and amplification. The metal oxides of these ions can be formed electrochemically and can catalyze the oxidation of water. Alternatively, the reduction of metal ions to metals, such as the reduction of IrCl6(3-) to iridium, is capable of electrocatalytically reducing protons to molecular hydrogen, as shown previously with Pt. These events, which manifest themselves in amperometry, correspond to the formation of electrocatalytic nuclei on the electrode surface, capable of electrocatalytically oxidizing water or reducing protons. An analysis of the frequency of anodic blips compared to theory implies that the requirement for water oxidation is 10 ± 1 ions of cobalt, 13 ± 4 ions of iridium, and 11 ± 3 ions of nickel. A similar analysis for iridium reduction and the corresponding catalytic reduction of protons implies that 6 ± 2 ions of iridium are required for proton reduction. These numbers are confirmed in an analysis of the time of first nucleation event, i.e. the time at which the first blip on the amperometric i-t experiment occurs. We further show that the anodic blips in detecting nickel increase in intensity upon increasing amounts of iron ions in solution to a ratio of Ni/Fe of ∼5, surprisingly close to that for bulk electrocatalysts of Ni-Fe.",
+      "names": []
+    },
+    {
+      "id": "W2470101582",
+      "doi": "10.1002/2016gl069243",
+      "title": "Deep time evidence for climate sensitivity increase with warming",
+      "publication_date": "2016-06-28",
+      "abstract": "Future global warming from anthropogenic greenhouse gas emissions will depend on climate feedbacks, the effect of which is expressed by climate sensitivity, the warming for a doubling of atmospheric CO2 content. It is not clear how feedbacks, sensitivity, and temperature will evolve in our warming world, but past warming events may provide insight. Here we employ paleoreconstructions and new climate‐carbon model simulations in a novel framework to explore a wide scenario range for the Paleocene‐Eocene Thermal Maximum (PETM) carbon release and global warming event 55.8 Ma ago, a possible future warming analogue. We obtain constrained estimates of CO2 and climate sensitivity before and during the PETM and of the PETM carbon input amount and nature. Sensitivity increased from 3.3–5.6 to 3.7–6.5 K (Kelvin) into the PETM. When taken together with Last Glacial Maximum and modern estimates, this result indicates climate sensitivity increase with global warming.",
+      "names": []
+    },
+    {
+      "id": "W2471718566",
+      "doi": "10.4102/hts.v72i4.3226",
+      "title": "A therapeutic community as a relevant and efficient ecclesial model in African Christianity",
+      "publication_date": "2016-05-31",
+      "abstract": "This article sets forth the argument that Christian ministry in Africa must become socially and culturally informed and constructed or else it will not touch the African soul and thus remain superficial. Black African people aspire above everything else to experience fullness of life and wellbeing here and now, as demonstrated by their greetings that are actually an enquiry into each other’s health and an expression of the wish for the other’s good health and wellbeing. The mainline churches that operate in Africa should embrace the scripturally sound Christian healing ministry in obedience to Christ’s commission to preach the gospel and heal the sick, if they are to prosper. Hence, this article discusses the following eight points, namely, (1) good health and healing as Africans’ important aspiration, (2) healing as the work of God and thus of the church, (3) the imperative of serious consideration of and respect for the African worldview, (4) membership decline and mainline churches’ loss of influence, (5) rethinking church in African Christianity, (6) the need for the black African church to adopt a therapeutic or healing community ecclesial model in order to position itself strategically to cater for the holistic needs of African (South African) church members and surrounding communities, (7) the rationale of the healing ministry in today’s Reformed Church in Africa and (8) the recommended healing ministry. The article closes with a few concluding statements and advice",
+      "names": []
+    },
+    {
+      "id": "W2493326760",
+      "doi": "10.1103/physrevlett.118.041301",
+      "title": "From Planck Data to Planck Era: Observational Tests of Holographic Cosmology",
+      "publication_date": "2017-01-27",
+      "abstract": "We test a class of holographic models for the very early Universe against cosmological observations and find that they are competitive to the standard cold dark matter model with a cosmological constant (ΛCDM) of cosmology. These models are based on three-dimensional perturbative superrenormalizable quantum field theory (QFT), and, while they predict a different power spectrum from the standard power law used in ΛCDM, they still provide an excellent fit to the data (within their regime of validity). By comparing the Bayesian evidence for the models, we find that ΛCDM does a better job globally, while the holographic models provide a (marginally) better fit to the data without very low multipoles (i.e., l≲30), where the QFT becomes nonperturbative. Observations can be used to exclude some QFT models, while we also find models satisfying all phenomenological constraints: The data rule out the dual theory being a Yang-Mills theory coupled to fermions only but allow for a Yang-Mills theory coupled to nonminimal scalars with quartic interactions. Lattice simulations of 3D QFTs can provide nonperturbative predictions for large-angle statistics of the cosmic microwave background and potentially explain its apparent anomalies.",
+      "names": []
+    },
+    {
+      "id": "W2524190106",
+      "doi": "10.1002/2016jd025491",
+      "title": "Sampling variability effects in drop‐resolving disdrometer observations",
+      "publication_date": "2016-10-10",
+      "abstract": "Rain events are often studied with raindrop disdrometers—instruments designed to measure and record individual drop properties. Data from these instruments reveal that the instantaneous raindrop arrival rate is highly variable, with drop counts in consecutive time intervals occasionally changing by an order of magnitude or more. These drop count fluctuations result from some unknown combination of real physical changes in the underlying rainfall in conjunction with statistical fluctuations due to instrumental imperfections, limited sampling area, and the correlated nature of drop arrivals. Here empirical observations are used to drive a simulation that explores the degree to which observed variability in bulk rainfall observations might be produced by statistical fluctuations. It is shown that meaningful conclusions about true underlying rain properties require more drops than previously thought. Revisions to the interpretation of disdrometer data are discussed.",
+      "names": []
+    },
+    {
+      "id": "W2588154577",
+      "doi": "10.1073/pnas.1616133114",
+      "title": "Liquid behavior of cross-linked actin bundles",
+      "publication_date": "2017-02-15",
+      "abstract": "The actin cytoskeleton is a critical regulator of cytoplasmic architecture and mechanics, essential in a myriad of physiological processes. Here we demonstrate a liquid phase of actin filaments in the presence of the physiological cross-linker, filamin. Filamin condenses short actin filaments into spindle-shaped droplets, or tactoids, with shape dynamics consistent with a continuum model of anisotropic liquids. We find that cross-linker density controls the droplet shape and deformation timescales, consistent with a variable interfacial tension and viscosity. Near the liquid-solid transition, cross-linked actin bundles show behaviors reminiscent of fluid threads, including capillary instabilities and contraction. These data reveal a liquid droplet phase of actin, demixed from the surrounding solution and dominated by interfacial tension. These results suggest a mechanism to control organization, morphology, and dynamics of the actin cytoskeleton.",
+      "names": []
+    },
+    {
+      "id": "W2606417400",
+      "doi": "10.1021/acs.est.6b06300",
+      "title": "A Direct Observation of the Fine Aromatic Clusters and Molecular Structures of Biochars",
+      "publication_date": "2017-04-12",
+      "abstract": "Biochar is a promising carbon material to improve soil quality and relieve global warming by adding it into soil. Though biochar has been used for millennia as a soil ingredient, fundamental studies on the structure of biochar have only recently attracted great interest, and molecular-level structures are being pursued. In this study, by applying solvent exfoliation, high-resolution transmission electron microscopy with Cs-correction and quadrupole time-of-flight mass spectroscopy, we report, for the first time, an atomic-level observation of the fine aromatic cluster and molecular structure of the exfoliated biochars. The observed aromatic clusters are generally smaller than 5 nm and decorate the graphene-like aggregates at different depths. The Stone-Wales transformation in the dispersed biochars was observed, which is critical to form carbon nanotubes, fullerenes, and other carbon nanostructures in the natural environment. In addition, the C-C bond length decreases as the pyrolysis temperature increases from 500 to 700 °C, indicating that aliphatic carbon transforms into aromatic carbon. The quaternary structure of biochar, including heterogeneous phases, graphene-like aggregates, nanosized aromatic clusters, and atomic arrangements, is conceptualized to enhance our knowledge of the biochar structure, which greatly aids in understanding the novel functions of biochar and offers a molecular guide for potential applications of biochar.",
+      "names": []
+    },
+    {
+      "id": "W2610889593",
+      "doi": "10.1021/jacs.7b02430",
+      "title": "Intermolecular On-Surface σ-Bond Metathesis",
+      "publication_date": "2017-05-10",
+      "abstract": "Silylation and desilylation are important functional group manipulations in solution-phase organic chemistry that are heavily used to protect/deprotect different functionalities. Herein, we disclose the first examples of the σ-bond metathesis of silylated alkynes with aromatic carboxylic acids on the Ag(111) and Au(111) surfaces to give the corresponding terminal alkynes and silyl esters, which is supported by density functional theory calculations and further confirmed by X-ray photoelectron spectroscopy analysis. Such a protecting group strategy applied to on-surface chemistry allows self-assembly structures to be generated from molecules that are inherently unstable in solution and in the solid state. This is shown by the successful formation of self-assembled hexaethynylbenzene at Ag(111). Furthermore, it is also shown that on the Au(111) surface this σ-bond metathesis can be combined with Glaser coupling to fabricate covalent polymers via a cascade process.",
+      "names": []
+    },
+    {
+      "id": "W2756163062",
+      "doi": "10.1073/pnas.1710708114",
+      "title": "Exceptionally tight membrane-binding may explain the key role of the synaptotagmin-7 C 2 A domain in asynchronous neurotransmitter release",
+      "publication_date": "2017-09-18",
+      "abstract": "Synaptotagmins (Syts) act as Ca2+ sensors in neurotransmitter release by virtue of Ca2+-binding to their two C2 domains, but their mechanisms of action remain unclear. Puzzlingly, Ca2+-binding to the C2B domain appears to dominate Syt1 function in synchronous release, whereas Ca2+-binding to the C2A domain mediates Syt7 function in asynchronous release. Here we show that crystal structures of the Syt7 C2A domain and C2AB region, and analyses of intrinsic Ca2+-binding to the Syt7 C2 domains using isothermal titration calorimetry, did not reveal major differences that could explain functional differentiation between Syt7 and Syt1. However, using liposome titrations under Ca2+ saturating conditions, we show that the Syt7 C2A domain has a very high membrane affinity and dominates phospholipid binding to Syt7 in the presence or absence of l-α-phosphatidylinositol 4,5-diphosphate (PIP2). For Syt1, the two Ca2+-saturated C2 domains have similar affinities for membranes lacking PIP2, but the C2B domain dominates binding to PIP2-containing membranes. Mutagenesis revealed that the dramatic differences in membrane affinity between the Syt1 and Syt7 C2A domains arise in part from apparently conservative residue substitutions, showing how striking biochemical and functional differences can result from the cumulative effects of subtle residue substitutions. Viewed together, our results suggest that membrane affinity may be a key determinant of the functions of Syt C2 domains in neurotransmitter release.",
+      "names": []
+    },
+    {
+      "id": "W2765371575",
+      "doi": "10.1103/physrevlett.119.183902",
+      "title": "Enhancing High Harmonic Output in Solids through Quantum Confinement",
+      "publication_date": "2017-11-03",
+      "abstract": "We investigate theoretically the effect of quantum confinement on high harmonic generation (HHG) in semiconductors by systematically varying the width of a model quantum nanowire. Our analysis reveals a reduction in ionization and a concurrent growth in HHG efficiency with increasing confinement. The drop in ionization results from an increase in the band gap due to stronger confinement. The increase in harmonic efficiency comes as a result of the confinement restricting the spreading of the transverse wave packet. As a result, intense laser driven 1D and 2D nanosystems present a potential pathway to increasing yield and photon energy of HHG in solids.",
+      "names": []
+    },
+    {
+      "id": "W2766384758",
+      "doi": "10.1021/acs.est.7b04179",
+      "title": "Characterization of Individual Isopropylated and tert -Butylated Triarylphosphate (ITP and TBPP) Isomers in Several Commercial Flame Retardant Mixtures and House Dust Standard Reference Material SRM 2585",
+      "publication_date": "2017-11-13",
+      "abstract": "Since the phase-out of pentaBDE in the early 2000s, replacement flame-retardant mixtures including Firemaster 550 (FM 550), Firemaster 600 (FM 600), and organophosphate aryl ester technical mixtures have been increasingly used to treat polyurethane foam in residential upholstered furniture. These mixtures contain isomers of isopropylated and tert-butylated triarylphosphate esters (ITPs and TBPPs), which have similar or greater neuro- and developmental toxicity compared to BDE 47 in high-throughput assays. Additionally, human exposure to ITPs and TBPPs has been demonstrated to be widespread in several recent studies; however, the relative composition of these mixtures has remained largely uncharacterized. Using available authentic standards, the present study quantified the contribution of individual ITP and TBPP isomers in four commercial flame retardant mixtures: FM 550, FM 600, an ITP mixture, and a TBPP mixture. Findings suggest similarities between FM 550 and the ITP mixture, with 2-isopropylphenyl diphenyl phosphate (2IPPDPP), 2,4-diisopropylphenyl diphenyl phosphate (24DIPPDPP), and bis(2-isopropylphenyl) phenyl phosphate (B2IPPPP) being the most prevalent ITP isomers in both mixtures. FM 600 differed from FM 550 in that it contained TBPP isomers instead of ITP isomers. These analytes were also detected and quantified in a house dust standard reference material, SRM 2585, demonstrating their environmental relevance.",
+      "names": []
+    },
+    {
+      "id": "W2770144792",
+      "doi": "10.1073/pnas.1711734114",
+      "title": "Imaging and quantifying ganglion cells and other transparent neurons in the living human retina",
+      "publication_date": "2017-11-14",
+      "abstract": "Ganglion cells (GCs) are fundamental to retinal neural circuitry, processing photoreceptor signals for transmission to the brain via their axons. However, much remains unknown about their role in vision and their vulnerability to disease leading to blindness. A major bottleneck has been our inability to observe GCs and their degeneration in the living human eye. Despite two decades of development of optical technologies to image cells in the living human retina, GCs remain elusive due to their high optical translucency. Failure of conventional imaging-using predominately singly scattered light-to reveal GCs has led to a focus on multiply-scattered, fluorescence, two-photon, and phase imaging techniques to enhance GC contrast. Here, we show that singly scattered light actually carries substantial information that reveals GC somas, axons, and other retinal neurons and permits their quantitative analysis. We perform morphometry on GC layer somas, including projection of GCs onto photoreceptors and identification of the primary GC subtypes, even beneath nerve fibers. We obtained singly scattered images by: (i) marrying adaptive optics to optical coherence tomography to avoid optical blurring of the eye; (ii) performing 3D subcellular image registration to avoid motion blur; and (iii) using organelle motility inside somas as an intrinsic contrast agent. Moreover, through-focus imaging offers the potential to spatially map individual GCs to underlying amacrine, bipolar, horizontal, photoreceptor, and retinal pigment epithelium cells, thus exposing the anatomical substrate for neural processing of visual information. This imaging modality is also a tool for improving clinical diagnosis and assessing treatment of retinal disease.",
+      "names": []
+    },
+    {
+      "id": "W2774764611",
+      "doi": "10.1073/pnas.1807703115",
+      "title": "Quantum optics approach to radiation from atoms falling into a black hole",
+      "publication_date": "2018-07-20",
+      "abstract": "We show that atoms falling into a black hole (BH) emit acceleration radiation which, under appropriate initial conditions, looks to a distant observer much like (but is different from) Hawking BH radiation. In particular, we find the entropy of the acceleration radiation via a simple laser-like analysis. We call this entropy horizon brightened acceleration radiation (HBAR) entropy to distinguish it from the BH entropy of Bekenstein and Hawking. This analysis also provides insight into the Einstein principle of equivalence between acceleration and gravity.",
+      "names": []
+    },
+    {
+      "id": "W2783693642",
+      "doi": "10.1021/jacs.7b11007",
+      "title": "The Effect of Water on Quinone Redox Mediators in Nonaqueous Li-O2 Batteries",
+      "publication_date": "2018-01-18",
+      "abstract": "The parasitic reactions associated with reduced oxygen species and the difficulty in achieving the high theoretical capacity have been major issues plaguing development of practical nonaqueous Li-O2 batteries. We hereby address the above issues by exploring the synergistic effect of 2,5-di-tert-butyl-1,4-benzoquinone and H2O on the oxygen chemistry in a nonaqueous Li-O2 battery. Water stabilizes the quinone monoanion and dianion, shifting the reduction potentials of the quinone and monoanion to more positive values (vs Li/Li+). When water and the quinone are used together in a (largely) nonaqueous Li-O2 battery, the cell discharge operates via a two-electron oxygen reduction reaction to form Li2O2, with the battery discharge voltage, rate, and capacity all being considerably increased and fewer side reactions being detected. Li2O2 crystals can grow up to 30 μm, more than an order of magnitude larger than cases with the quinone alone or without any additives, suggesting that water is essential to promoting a solution dominated process with the quinone on discharging. The catalytic reduction of O2 by the quinone monoanion is predominantly responsible for the attractive features mentioned above. Water stabilizes the quinone monoanion via hydrogen-bond formation and by coordination of the Li+ ions, and it also helps increase the solvation, concentration, lifetime, and diffusion length of reduced oxygen species that dictate the discharge voltage, rate, and capacity of the battery. When a redox mediator is also used to aid the charging process, a high-power, high energy density, rechargeable Li-O2 battery is obtained.",
+      "names": []
+    },
+    {
+      "id": "W2792041311",
+      "doi": "10.1073/pnas.1722030115",
+      "title": "Cancer researcher looks to artists for inspiration",
+      "publication_date": "2018-01-30",
+      "abstract": "Working with cancer biologist Dhruba Deb, artist Caroline Ometz explored cancer's effects on cells, including in this painting, Order to Chaos, which depicts a healthy cell (center) being attacked by a yellow cancer-shaped cell. Image",
+      "names": []
+    },
+    {
+      "id": "W2795639846",
+      "doi": "10.1002/2016jd025170",
+      "title": "Crosstalk effect mitigation in black body warm‐up cool‐down calibration for Terra MODIS longwave infrared photovoltaic bands",
+      "publication_date": "2016-07-27",
+      "abstract": "The crosstalk phenomena in Terra MODerate‐resolution Imaging Spectroradiometer (MODIS) midwave‐to‐longwave infrared (LWIR) photovoltaic (PV) bands (bands 27‐30) have recently been individually studied and characterized, and a correction algorithm has been developed. The routine calibration of the four LWIR PV bands uses an onboard black body (BB) based on a quadratic model for the relationship between the at‐aperture radiance and the background subtracted instrument response. While the crosstalk correction has been successfully applied in both the routine BB calibration (scan basis) to correct the crosstalk effect in the linear term and the Earth view (EV) radiance in our previous investigations on the bands 27–29, the most recent work on band 30 demonstrated a newfound necessity to include the impact of the crosstalk effect on the nonlinear term as well as the offset. In this paper, we analyze the calibration calculation under a variety of conditions consistent with the MODIS Collection 6 settings to examine the impact of the crosstalk effect in the two terms derived from the BB warm‐up‐cool‐down (WUCD) calibration. We show that with correct account of the crosstalk effect in the WUCD calibration, the sudden changes and other abnormal features that have been observed in the two terms for many years are effectively and remarkably removed. In addition, imagery for bands 27–29 using the calibration result fully corrected for the electronic crosstalk effect shows further improvement over previous results that account for only the corrected linear term, whereas for the band 30 different testing scenes validate the previous fully corrected findings.",
+      "names": []
+    },
+    {
+      "id": "W2801416352",
+      "doi": "10.1021/jacs.8b02886",
+      "title": "Room Temperature One-Step Conversion from Elemental Sulfur to Functional Polythioureas through Catalyst-Free Multicomponent Polymerizations",
+      "publication_date": "2018-04-23",
+      "abstract": "The utilization of sulfur is a global concern, considering the abundant and cheap source of sulfur from nature and petroleum industry, its limited consumption, and the safety/environmental problems caused during storage. The economic and efficient transformation of sulfur remains to be a great challenge for both academia and industry. Herein, a room temperature conversion from sulfur to functional polythioureas was reported through a catalyst-free multicomponent polymerization of sulfur, aliphatic diamines, and diisocyanides in air with 100% atom economy. The polymerization enjoys quick reaction and wide monomer scope, which affords 16 polythioureas with well-defined structures, high molecular weights ( Mws up to 242 500 g/mol), and excellent yields (up to 95%). The polythioureas can be utilized to detect mercury pollution with high sensitivity ( Ksv = 224 900 L/mol) and high selectivity, clean Hg2+ with high removal efficiency (›99.99%) to achieve drinking water standard, and monitor the real-time removal process by fluorescence.",
+      "names": []
+    },
+    {
+      "id": "W2804718198",
+      "doi": "10.1021/acs.est.8b00770",
+      "title": "Perfluoroalkyl Acids (PFAAs) in Serum from 2–4-Month-Old Infants: Influence of Maternal Serum Concentration, Gestational Age, Breast-Feeding, and Contaminated Drinking Water",
+      "publication_date": "2018-05-15",
+      "abstract": "Little is known about factors influencing infant perfluorinated alkyl acid (PFAA) concentrations. Associations between serum PFAA concentrations in 2-4-month-old infants ( n = 101) and determinants were investigated by multiple linear regression and general linear model analysis. In exclusively breast-fed infants, maternal serum PFAA concentrations 3 weeks after delivery explained 13% (perfluoroundecanoic acid, PFUnDA) to 73% (perfluorohexanesulfonate, PFHxS) of infant PFAA concentration variation. Median infant/maternal ratios decreased with increasing PFAA carbon chain length from 2.8 for perfluoroheptanoic acid and perfluorooctanoic acid (PFOA) to 0.53 for PFUnDA and from 1.2 to 0.69 for PFHxS and perfluorooctanesulfonate (PFOS). Infant PFOA, perfluorononanoic acid (PFNA), and PFOS levels increased 0.7-1.2% per day of gestational age. Bottle-fed infants had mean concentrations of PFAAs 2 times lower than and a mean percentage of branched (%br) PFOS isomers 1.3 times higher than those of exclusively breast-fed infants. PFOA, PFNA, and PFHxS levels increased 8-11% per week of exclusive breast-feeding. Infants living in an area receiving PFAA-contaminated drinking water had 3-fold higher mean perfluorobutanesulfonate (PFBS) and PFHxS concentrations and higher mean %br PFHxS. Prenatal PFAA exposure and postnatal PFAA exposure significantly contribute to infant PFAA serum concentrations, depending on PFAA carbon chain length. Moderately PFBS- and PFHxS-contaminated drinking water is an important indirect exposure source.",
+      "names": []
+    },
+    {
+      "id": "W2806058558",
+      "doi": "10.1029/2018gl077526",
+      "title": "Intense Granular Sheetflow in Steep Streams",
+      "publication_date": "2018-06-09",
+      "abstract": "Quantifying sediment transport rates in mountainous streams is important for hazard prediction, stream restoration, and landscape evolution. While much of the channel network has steep bed slopes, little is known about the mechanisms of sediment transport for bed slopes between 10% ‹ S ‹ 30%, where both fluvial transport and debris flows occur. To explore these slopes, we performed experiments in a 12‐m‐long sediment recirculating flume with a nearly uniform gravel bed. At 20% and 30% bed gradients, we observed a 4‐to‐10 particle‐diameter thick, highly concentrated sheetflow layer between the static bed below and the more dilute bedload layer above. Sheetflow thickness increased with steeper bed slopes, and particle velocities increased with bed shear velocity. Sheetflows occurred at Shields stresses close to the predicted bedload‐to‐debris flow transition, suggesting a change of behavior from bedload to sheetflow to debris flow as the bed steepens.",
+      "names": []
+    },
+    {
+      "id": "W2811505569",
+      "doi": "10.1029/2017jd028169",
+      "title": "Atmospheric Boundary Layer Classification With Doppler Lidar",
+      "publication_date": "2018-08-06",
+      "abstract": "We present a method using Doppler lidar data for identifying the main sources of turbulent mixing within the atmospheric boundary layer. The method identifies the presence of turbulence and then assigns a turbulent source by combining several lidar quantities: attenuated backscatter coefficient, vertical velocity skewness, dissipation rate of turbulent kinetic energy, and vector wind shear. Both buoyancy‐driven and shear‐driven situations are identified, and the method operates in both clear‐sky and cloud‐topped conditions, with some reservations in precipitation. To capture the full seasonal cycle, the classification method was applied to more than 1 year of data from two sites, Hyytiälä, Finland, and Jülich, Germany. Analysis showed seasonal variation in the diurnal cycle at both sites; a clear diurnal cycle was observed in spring, summer, and autumn seasons, but due to their respective latitudes, a weaker cycle in winter at Jülich, and almost non‐existent at Hyytiälä. Additionally, there are significant contributions from sources other than convective mixing, with cloud‐driven mixing being observed even within the first 500 m above ground. Also evident is the considerable amount of nocturnal mixing within the lowest 500 m at both sites, especially during the winter. The presence of a low‐level jet was often detected when sources of nocturnal mixing were diagnosed as wind shear. The classification scheme and the climatology extracted from the classification provide insight into the processes responsible for mixing within the atmospheric boundary layer, how variable in space and time these can be, and how they vary with location.",
+      "names": []
+    },
+    {
+      "id": "W2892808236",
+      "doi": "10.1021/jacs.8b06109",
+      "title": "Bioinspired Metal–Organic Framework for Trace CO 2 Capture",
+      "publication_date": "2018-09-26",
+      "abstract": "A Zn benzotriazolate metal-organic framework (MOF), [Zn(ZnO2CCH3)4(bibta)3] (1, bibta2- = 5,5'-bibenzotriazolate), has been subjected to a mild CH3CO2-/HCO3- ligand exchange procedure followed by thermal activation to generate nucleophilic Zn-OH groups that resemble the active site of α-carbonic anhydrase. The postsynthetically modified MOF, [Zn(ZnOH)4(bibta)3] (2*), exhibits excellent performance for trace CO2 capture and can be regenerated at mild temperatures. IR spectroscopic data and density functional theory (DFT) calculations reveal that intercluster hydrogen bonding interactions augment a Zn-OH/Zn-O2COH fixation mechanism.",
+      "names": []
+    },
+    {
+      "id": "W2900524236",
+      "doi": "10.1073/pnas.1813572115",
+      "title": "DksA–DnaJ redox interactions provide a signal for the activation of bacterial RNA polymerase",
+      "publication_date": "2018-11-14",
+      "abstract": "RNA polymerase is the only known protein partner of the transcriptional regulator DksA. Herein, we demonstrate that the chaperone DnaJ establishes direct, redox-based interactions with oxidized DksA. Cysteine residues in the zinc finger of DksA become oxidized in Salmonella exposed to low concentrations of hydrogen peroxide (H2O2). The resulting disulfide bonds unfold the globular domain of DksA, signaling high-affinity interaction of the C-terminal α-helix to DnaJ. Oxidoreductase and chaperone activities of DnaJ reduce the disulfide bonds of its client and promote productive interactions between DksA and RNA polymerase. Simultaneously, guanosine tetraphosphate (ppGpp), which is synthesized by RelA in response to low concentrations of H2O2, binds at site 2 formed at the interface of DksA and RNA polymerase and synergizes with the DksA/DnaJ redox couple, thus activating the transcription of genes involved in amino acid biosynthesis and transport. However, the high concentrations of ppGpp produced by Salmonella experiencing oxidative stress oppose DksA/DnaJ-dependent transcription. Cumulatively, the interplay of DksA, DnaJ, and ppGpp on RNA polymerase protects Salmonella from the antimicrobial activity of the NADPH phagocyte oxidase. Our research has identified redox-based signaling that activates the transcriptional activity of the RNA polymerase regulator DksA.",
+      "names": []
+    },
+    {
+      "id": "W2901372095",
+      "doi": "10.1021/jacs.8b09487",
+      "title": "Engineering Titanium Dioxide Nanostructures for Enhanced Lithium-Ion Storage",
+      "publication_date": "2018-11-12",
+      "abstract": "Various kinds of nanostructured materials have been extensively investigated as lithium ion battery electrode materials derived from their numerous advantageous features including enhanced energy and power density and cyclability. However, little is known about the microscopic origin of how nanostructures can enhance lithium storage performance. Herein, we identify the microscopic origin of enhanced lithium storage in anatase TiO2 nanostructure and report a reversible and stable route to achieve enhanced lithium storage capacity in anatase TiO2. We designed hollow anatase TiO2 nanostructures composed of interconnected ∼5 nm sized nanocrystals, which can individually reach the theoretical lithium storage limit and maintain a stable capacity during prolonged cycling (i.e., 330 mAh g-1 for the initial cycle and 228 mAh g-1 for the 100th cycle, at 0.1 A g-1). In situ characterization by X-ray diffraction and X-ray absorption spectroscopy shows that enhanced lithium storage into the anatase TiO2 nanocrystal results from the insertion reaction, which expands the crystal lattice during the sequential phase transition (anatase TiO2 → Li0.55TiO2 → LiTiO2). In addition to the pseudocapacitive charge storage of nanostructures, our approach extends the utilization of nanostructured TiO2 for significantly stabilizing excess lithium storage in crystal structures for long-term cycling, which can be readily applied to other lithium storage materials.",
+      "names": []
+    },
+    {
+      "id": "W2903474573",
+      "doi": "10.1126/science.362.6418.1014-o",
+      "title": "Memories reach the cortex rapidly",
+      "publication_date": "2018-11-29",
+      "abstract": "Neuroscience How fast do learning-induced anatomical changes occur in the brain? The traditional view postulates that neocortical memory representations reflect reinstatement processes initiated by the hippocampus and that a genuine physical trace develops only through reactivation over extended periods. Brodt et al. combined functional magnetic resonance imaging (MRI) with diffusion-weighted MRI during an associative declarative learning task to examine experience-dependent structural brain plasticity in human subjects (see the Perspective by Assaf). This plasticity was rapidly induced after learning, persisted for more than 12 hours, drove behavior, and was localized in areas displaying memory-related functional brain activity. These plastic changes in the posterior parietal cortex, and their fast temporal dynamics, challenge traditional views of systems memory consolidation. Science , this issue p. 1045; see also p. 994 [1]: /lookup/doi/10.1126/science.aau2528 [2]: /lookup/doi/10.1126/science.aav7357",
+      "names": []
+    },
+    {
+      "id": "W2905129590",
+      "doi": "10.1021/jacs.8b09756",
+      "title": "Chemical Interventions for the Opioid Crisis: Key Advances and Remaining Challenges",
+      "publication_date": "2018-12-11",
+      "abstract": "The present United States opioid crisis requires urgent and innovative scientific intervention. This perspective highlights a role for the chemical sciences by expounding upon three key research areas identified as priorities by the National Institute on Drug Abuse (NIDA). Specifically, important advances in chemical interventions for overdose reversal, strategies for opioid use disorder (OUD) treatment, including immunopharmacotherapies, and next-generation alternatives for pain management will be discussed. Ultimately, progress made will be presented in light of remaining challenges for the field.",
+      "names": []
+    },
+    {
+      "id": "W2918083042",
+      "doi": "10.1126/science.363.6429.831-o",
+      "title": "Harnessing self-tuned strain",
+      "publication_date": "2019-02-21",
+      "abstract": "Electrochemistry Strain can modify the electronic properties of a metal and has provided a method for enhancing electrocatalytic activity. For practical catalysts, nanomaterials with high surface areas are needed. However, for nanoparticles, strain is often induced with overlayers (adsorbates or heteroatoms) that can undergo reconstruction during operation that releases the induced strain. Wang et al. show that freestanding palladium nanosheets (three to five monolayers thick) form with an internal compressive strain of 1 to 2% and can be much more active for both the oxygen and hydrogen evolution reactions under alkaline conditions compared with nanoparticles. Science , this issue p. 870 [1]: /lookup/doi/10.1126/science.aat8051",
+      "names": []
+    },
+    {
+      "id": "W2939061017",
+      "doi": "10.1021/jacs.9b00196",
+      "title": "Methylated Histidines Alter Tautomeric Preferences that Influence the Rates of Cu Nitrite Reductase Catalysis in Designed Peptides",
+      "publication_date": "2019-04-15",
+      "abstract": "Copper proteins have the capacity to serve as both redox active catalysts and purely electron transfer centers. A longstanding question in this field is how the function of histidine ligated Cu centers are modulated by δ vs ε-nitrogen ligation of the imidazole. Evaluating the impact of these coordination modes on structure and function by comparative analysis of deposited crystal structures is confounded by factors such as differing protein folds and disparate secondary coordination spheres that make direct comparison of these isomers difficult. Here, we present a series of de novo designed proteins using the noncanonical amino acids 1-methyl-histidine and 3-methyl-histidine to create Cu nitrite reductases where δ- or ε-nitrogen ligation is enforced by the opposite nitrogen's methylation as a means of directly comparing these two ligation states in the same protein fold. We find that ε-nitrogen ligation allows for a better nitrite reduction catalyst, displaying 2 orders of magnitude higher activity than the δ-nitrogen ligated construct. Methylation of the δ nitrogen, combined with a secondary sphere mutation we have previously published, has produced a new record for efficiency within a homogeneous aqueous system, improving by 1 order of magnitude the previously published most efficient construct. Furthermore, we have measured Michaelis-Menten kinetics on these highly active constructs, revealing that the remaining barriers to matching the catalytic efficiency ( kcat/ KM) of native Cu nitrite reductase involve both substrate binding ( KM) and catalysis ( kcat).",
+      "names": []
+    },
+    {
+      "id": "W2944054732",
+      "doi": "10.1021/acs.est.9b01183",
+      "title": "A Unified Surface Complexation Modeling Approach for Chromate Adsorption on Iron Oxides",
+      "publication_date": "2019-05-07",
+      "abstract": "A multistart optimization algorithm for surface complexation equilibrium parameters (MUSE) was applied to a large and diverse data set for chromate adsorption on iron (oxy)hydroxides (ferrihydrite and goethite). Within the Basic Stern and the charge-distribution multisite complexation (CD-MUSIC) framework, chromate binding constants and the Stern Layer capacitance were optimized simultaneously to develop a consistent parameter set for surface complexation models. This analysis resulted in three main conclusions regarding the model parameters: (a) There is no single set of parameter values that describes such diverse data sets when modeled independently. (b) Parameter differences among the data sets are mainly due to different amounts of total sites, i.e., surface area and surface coverages, rather than structural differences between the iron (oxy)hydroxides. (c) Unified equilibrium constants can be extracted if total site dependencies are taken into account. The implementation of the MUSE algorithm automated the process of optimizing the parameters in an objective and consistent manner and facilitated the extraction of predictive relationships for unified equilibrium constants. The extracted unified parameters can be implemented in reactive transport modeling in the field by either adopting the appropriate values for each surface coverage or by estimating error bounds for different conditions. The evaluation of a forward model with unified parameters successfully predicted chromate adsorption for a range of capacitance values.",
+      "names": []
+    },
+    {
+      "id": "W2949077583",
+      "doi": "10.1126/science.364.6444.966-j",
+      "title": "Somatic mosaicism in normal tissues",
+      "publication_date": "2019-06-06",
+      "abstract": "Human Genetics Somatic cells can accumulate mutations over the course of an individual's lifetime. This generates cells that differ genetically at specific loci within the genome. To explore how this genetic diversity in individuals contributes to disease, Yizhak et al. developed a method to detect mutations from RNA sequencing data (see the Perspective by Tomasetti). Applying this method to Cancer Genome Atlas samples and normal samples from the Genotype-Tissue Expression (GTEx) project generated a tissue-specific study of mutation accumulation. Somatic mutations were detected in nearly all individuals and across many normal human tissues in genomic regions called cancer hotspots and in genes that play a role in cancer. Interestingly, the skin, lung, and esophagus exhibited the most mutations, suggesting that the environment generates many human mutations. Science , this issue p. eaaw0726; see also p. 938 [1]: /lookup/doi/10.1126/science.aaw0726 [2]: /lookup/doi/10.1126/science.aax5525",
+      "names": []
+    },
+    {
+      "id": "W2951131433",
+      "doi": "10.1103/physrevlett.123.162003",
+      "title": "Deuteronlike Heavy Dibaryons from Lattice Quantum Chromodynamics",
+      "publication_date": "2019-10-18",
+      "abstract": "We report the first lattice quantum chromodynamics (QCD) study of deuteronlike ($np$-like) dibaryons with heavy quark flavors. These include particles with the following dibaryon structures and valence quark contents: ${\\mathrm{\\ensuremath{\\Sigma}}}{c}{\\mathrm{\\ensuremath{\\Xi}}}{cc}(uucucc)$, ${\\mathrm{\\ensuremath{\\Omega}}}{c}{\\mathrm{\\ensuremath{\\Omega}}}{cc}(sscscc)$, ${\\mathrm{\\ensuremath{\\Sigma}}}{b}{\\mathrm{\\ensuremath{\\Xi}}}{bb}(uububb)$, ${\\mathrm{\\ensuremath{\\Omega}}}{b}{\\mathrm{\\ensuremath{\\Omega}}}{bb}(ssbsbb)$, and ${\\mathrm{\\ensuremath{\\Omega}}}{ccb}{\\mathrm{\\ensuremath{\\Omega}}}{cbb}(ccbcbb)$, and with spin ($J$) parity ($P$), ${J}^{P}\\ensuremath{\\equiv}{1}^{+}$. Using a state-of-the art lattice QCD calculation, after controlling relevant systematic errors, we unambiguously find that the ground state masses of dibaryons ${\\mathrm{\\ensuremath{\\Omega}}}{c}{\\mathrm{\\ensuremath{\\Omega}}}{cc}(sscscc)$, ${\\mathrm{\\ensuremath{\\Omega}}}{b}{\\mathrm{\\ensuremath{\\Omega}}}{bb}(ssbsbb)$, and ${\\mathrm{\\ensuremath{\\Omega}}}{ccb}{\\mathrm{\\ensuremath{\\Omega}}}{cbb}(ccbcbb)$ are below their respective two-baryon thresholds, suggesting the presence of bound states that are stable under strong and electromagnetic interactions. We also predict their masses precisely. For dibaryons ${\\mathrm{\\ensuremath{\\Sigma}}}{c}{\\mathrm{\\ensuremath{\\Xi}}}{cc}(uucucc)$, and ${\\mathrm{\\ensuremath{\\Sigma}}}{b}{\\mathrm{\\ensuremath{\\Xi}}}{bb}(uububb)$, we could not reach to a definitive conclusion about the presence of any bound state due to large systematics associated with these states. We also find that the binding of these dibaryons becomes stronger as they become heavier in mass. This study also opens up the possibility of the existence of many other exotic nuclei, which can be formed through the fusion of heavy baryons, similar to the formation of nuclei of elements in the periodic table.",
+      "names": []
+    },
+    {
+      "id": "W2958200777",
+      "doi": "10.1029/2019gl083019",
+      "title": "Internal Drainage Has Sustained Low‐Relief Tibetan Landscapes Since the Early Miocene",
+      "publication_date": "2019-08-05",
+      "abstract": "The timing of formation of the low‐gradient, internally drained landscape of the Tibetan Plateau is fundamental to understanding the evolution of the plateau as a whole. Well‐dated sedimentary records of internal drainage of rivers into lakes are used to reveal the timing of this evolution. Here we redate the youngest continental sedimentary successions of central Tibet in the Lunpola Basin and propose a new age range of ca. 35 to 9 Ma, significantly younger than previously thought. We demonstrate long‐standing internal drainage in central Tibet since the late Eocene and stable sedimentary environments, source regions, and low topographic relief since at least the early Miocene. We suggest that sediment aggradation of internal drainage and reduction of hillslope gradients by erosion dominate the formation of low‐relief landscapes and that the late Cenozoic drainage basins in central Tibet developed in response to flow in the lower crust and/or mantle lithosphere.",
+      "names": []
+    },
+    {
+      "id": "W2970433948",
+      "doi": "10.1126/science.aax1192",
+      "title": "Archaeological assessment reveals Earth’s early transformation through land use",
+      "publication_date": "2019-08-29",
+      "abstract": "Environmentally transformative human use of land accelerated with the emergence of agriculture, but the extent, trajectory, and implications of these early changes are not well understood. An empirical global assessment of land use from 10,000 years before the present (yr B.P.) to 1850 CE reveals a planet largely transformed by hunter-gatherers, farmers, and pastoralists by 3000 years ago, considerably earlier than the dates in the land-use reconstructions commonly used by Earth scientists. Synthesis of knowledge contributed by more than 250 archaeologists highlighted gaps in archaeological expertise and data quality, which peaked for 2000 yr B.P. and in traditionally studied and wealthier regions. Archaeological reconstruction of global land-use history illuminates the deep roots of Earth's transformation and challenges the emerging Anthropocene paradigm that large-scale anthropogenic global environmental change is mostly a recent phenomenon.",
+      "names": []
+    },
+    {
+      "id": "W2972924520",
+      "doi": "10.1021/jacs.9b08238",
+      "title": "Hemilabile Benzyl Ether Enables γ-C(sp3)–H Carbonylation and Olefination of Alcohols",
+      "publication_date": "2019-09-13",
+      "abstract": "Pd-catalyzed C(sp3)-H activation of alcohol typically shows β-selectivity due to the required distance between the chelating atom in the attached directing group and the targeted C-H bonds. Herein we report the design of a hemilabile directing group which exploits the chelation of a readily removable benzyl ether moiety to direct γ- or δ-C-H carbonylation and olefination of alcohols. The utility of this approach is also demonstrated in the late-stage C-H functionalization of β-estradiol to rapidly prepare desired analogues that required multi-step syntheses with classical methods.",
+      "names": []
+    },
+    {
+      "id": "W2991401196",
+      "doi": "10.1073/pnas.1908936116",
+      "title": "Evolutionary dynamics with game transitions",
+      "publication_date": "2019-11-26",
+      "abstract": "The environment has a strong influence on a population's evolutionary dynamics. Driven by both intrinsic and external factors, the environment is subject to continual change in nature. To capture an ever-changing environment, we consider a model of evolutionary dynamics with game transitions, where individuals' behaviors together with the games that they play in one time step influence the games to be played in the next time step. Within this model, we study the evolution of cooperation in structured populations and find a simple rule: Weak selection favors cooperation over defection if the ratio of the benefit provided by an altruistic behavior, b, to the corresponding cost, c, exceeds [Formula: see text], where k is the average number of neighbors of an individual and [Formula: see text] captures the effects of the game transitions. Even if cooperation cannot be favored in each individual game, allowing for a transition to a relatively valuable game after mutual cooperation and to a less valuable game after defection can result in a favorable outcome for cooperation. In particular, small variations in different games being played can promote cooperation markedly. Our results suggest that simple game transitions can serve as a mechanism for supporting prosocial behaviors in highly connected populations.",
+      "names": []
+    },
+    {
+      "id": "W3013239903",
+      "doi": "10.1103/physrevlett.123.246804",
+      "title": "Dynamics of Single-Molecule Dissociation by Selective Excitation of Molecular Phonons",
+      "publication_date": "2019-12-13",
+      "abstract": "Breaking bonds selectively in molecules is vital in many chemistry reactions and custom nanoscale device fabrications. The scanning tunneling microscope (STM) has proved to be an ideal tool to initiate and view bond-selective chemistry at the single-molecule level, offering opportunities for the further study of the dynamics in single molecules on metal surfaces. We demonstrate H─HS and H─S bond breaking on Au(111) induced by tunneling electrons using low-temperature STM. An experimental study combined with theoretical calculations shows that the dissociation pathway is facilitated by vibrational excitations. Furthermore, the dissociation probabilities of the two different dissociation processes are bias dependent due to different inelastic-tunneling probabilities, and they are also closely linked to the lifetime of inelastic-tunneling electrons. Combined with time-dependent ab initio nonadiabatic molecular dynamics simulations, the dynamics of the injected electron and the phonon-excitation-induced molecule dissociation can be understood at the atomic scale, demonstrating the potential application of STM for the investigation of excited-state dynamics of single molecules on surfaces.",
+      "names": []
+    },
+    {
+      "id": "W4229958641",
+      "doi": "10.1126/science.2017.6330.355_1085a",
+      "title": "New Products",
+      "publication_date": "2017-03-17",
+      "abstract": "A weekly roundup of information on newly offered instrumentation, apparatus, and laboratory materials of potential interest to researchers.",
+      "names": []
+    }
+  ]
+}

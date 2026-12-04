@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "id": "math-2025-0001",
+  "field": "mathematics",
+  "subfield": "algebra",
+  "kind": "capability",
+  "title": {
+    "en": "AlphaEvolve finds a 48-multiplication method for 4x4 complex matrices",
+    "zh": "AlphaEvolve 找到 4x4 複數矩陣相乘只需 48 次乘法的方法"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "DeepMind says AlphaEvolve found a way to multiply two 4x4 complex matrices with 48 scalar multiplications, improving on Strassen's 1969 method.",
+      "zh": "DeepMind 表示，AlphaEvolve 找到一種方法，只用 48 次純量乘法就能算出兩個 4x4 複數矩陣的乘積，勝過 1969 年的 Strassen 方法。"
+    },
+    "matters": {
+      "en": "DeepMind says AlphaEvolve matched the best known solutions in about 75% of open-problem cases and improved them in 20%.",
+      "zh": "DeepMind 表示，AlphaEvolve 在約 75% 的開放問題案例中追平了已知最佳解，另有 20% 做得更好。"
+    },
+    "ai_helped": {
+      "en": "AlphaEvolve, from Google DeepMind, is a coding agent that pairs large language models with automated evaluators. DeepMind says it found the method.",
+      "zh": "Google DeepMind 的 AlphaEvolve 是結合大型語言模型與自動評估程式的程式碼代理。DeepMind 表示，方法是它找出的。"
+    },
+    "how_sure": {
+      "en": "Confirmed, but indirectly. Another team's paper, listed by Hebrew University of Jerusalem, recovers Dumas, Pernet and Sedoglavic's rational version. A later preprint names Kaporin's earlier complex 48-multiplication scheme (2024), so who was first is open.",
+      "zh": "已證實，但屬間接證據。另一團隊的論文（耶路撒冷希伯來大學列出）得出 Dumas、Pernet 與 Sedoglavic 的有理數版本。後來的預印本提到 Kaporin（2024）更早的複數 48 次乘法方案，所以誰最先做到並不確定。"
+    },
+    "background": {
+      "en": "A scalar multiplication multiplies two single numbers. Two rounds of Strassen's method need 49 of them for 4x4 matrices. An earlier result reached 47, but only in a restricted kind of arithmetic.",
+      "zh": "純量乘法是兩個單一數字相乘。對 4x4 矩陣，兩輪 Strassen 方法需要 49 次。更早的結果做到 47 次，但只適用於一種受限的算術。"
+    },
+    "could_lead": {
+      "en": "Dumas, Pernet and Sedoglavic removed the need for complex numbers, which could make the method easier to use. That is a hope, not a result.",
+      "zh": "Dumas、Pernet 與 Sedoglavic 去除了對複數的需求，這可能讓方法更容易使用。這只是期望，不是研究結果。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s3",
+    "s4"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "AlphaEvolve",
+        "maker": "Google DeepMind"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "procedure found an algorithm to multiply 4x4 complex-valued matrices using 48 scalar multiplications",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s3",
+        "quote": "and more recently to 48 in \\cite{alphaevolve} over the complex numbers",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "claimed",
+      "date": "2025-05-14",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "DeepMind announced AlphaEvolve and the 48-multiplication method.",
+        "zh": "DeepMind 發表 AlphaEvolve 與 48 次乘法的方法。"
+      }
+    },
+    {
+      "rung": "preprint",
+      "date": "2025-06-16",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A white paper on AlphaEvolve was posted on arXiv.",
+        "zh": "一份介紹 AlphaEvolve 的白皮書發布於 arXiv。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2026-07-12",
+      "recorded": "2026-11-28",
+      "source_id": "s4",
+      "by": "seed",
+      "note": {
+        "en": "A conference paper by another team recovers the results of Dumas, Pernet and Sedoglavic (2025).",
+        "zh": "另一團隊的會議論文得出 Dumas、Pernet 與 Sedoglavic（2025）的結果。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "lab_post",
+      "title": "AlphaEvolve: A Gemini-powered coding agent for designing advanced algorithms",
+      "publisher": "Google DeepMind",
+      "url": "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/",
+      "doi": null,
+      "published_at": "2025-05-14",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "AlphaEvolve: A coding agent for scientific and algorithmic discovery",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2506.13131",
+      "doi": null,
+      "published_at": "2025-06-16",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "preprint",
+      "title": "A non-commutative algorithm for multiplying 4x4 matrices using 48 non-complex multiplications",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2506.13242",
+      "doi": null,
+      "published_at": "2025-06-16",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s4",
+      "kind": "statement",
+      "title": "Complex to Rational Fast Matrix Multiplication",
+      "publisher": "Hebrew University of Jerusalem",
+      "url": "https://cris.huji.ac.il/en/publications/complex-to-rational-fast-matrix-multiplication/",
+      "doi": "10.1145/3815436.3815461",
+      "published_at": "2026-07-12",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s5",
+      "kind": "preprint",
+      "title": "Complex to Rational Fast Matrix Multiplication",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2602.13171",
+      "doi": null,
+      "published_at": "2026-02-13",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2506.13131"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Google DeepMind",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2025-05-14",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

@@ -1,0 +1,348 @@
+{
+  "name": "biology-baseline-resample",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261247,
+    "fields": [
+      "biology"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:11|13|24|27|28|29|30|34|35|36,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261247&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W1589010633",
+      "doi": "10.1126/science.aaa9633",
+      "title": "Autoassociative dynamics in the generation of sequences of hippocampal place cells",
+      "publication_date": "2015-07-09",
+      "abstract": "Neuronal circuits produce self-sustaining sequences of activity patterns, but the precise mechanisms remain unknown. Here we provide evidence for autoassociative dynamics in sequence generation. During sharp-wave ripple (SWR) events, hippocampal neurons express sequenced reactivations, which we show are composed of discrete attractors. Each attractor corresponds to a single location, the representation of which sharpens over the course of several milliseconds, as the reactivation focuses at that location. Subsequently, the reactivation transitions rapidly to a spatially discontiguous location. This alternation between sharpening and transition occurs repeatedly within individual SWRs and is locked to the slow-gamma (25 to 50 hertz) rhythm. These findings support theoretical notions of neural network function and reveal a fundamental discretization in the retrieval of memory in the hippocampus, together with a function for gamma oscillations in the control of attractor dynamics.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W1843099843",
+      "doi": "10.1073/pnas.1516645112",
+      "title": "Human pluripotent stem cell-derived neural constructs for predicting neural toxicity",
+      "publication_date": "2015-09-21",
+      "abstract": "Human pluripotent stem cell-based in vitro models that reflect human physiology have the potential to reduce the number of drug failures in clinical trials and offer a cost-effective approach for assessing chemical safety. Here, human embryonic stem (ES) cell-derived neural progenitor cells, endothelial cells, mesenchymal stem cells, and microglia/macrophage precursors were combined on chemically defined polyethylene glycol hydrogels and cultured in serum-free medium to model cellular interactions within the developing brain. The precursors self-assembled into 3D neural constructs with diverse neuronal and glial populations, interconnected vascular networks, and ramified microglia. Replicate constructs were reproducible by RNA sequencing (RNA-Seq) and expressed neurogenesis, vasculature development, and microglia genes. Linear support vector machines were used to construct a predictive model from RNA-Seq data for 240 neural constructs treated with 34 toxic and 26 nontoxic chemicals. The predictive model was evaluated using two standard hold-out testing methods: a nearly unbiased leave-one-out cross-validation for the 60 training compounds and an unbiased blinded trial using a single hold-out set of 10 additional chemicals. The linear support vector produced an estimate for future data of 0.91 in the cross-validation experiment and correctly classified 9 of 10 chemicals in the blinded trial.",
+      "names": [
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W1899468091",
+      "doi": "10.1073/pnas.1510194112",
+      "title": "NT3-chitosan elicits robust endogenous neurogenesis to enable functional recovery after spinal cord injury",
+      "publication_date": "2015-10-12",
+      "abstract": "Neural stem cells (NSCs) in the adult mammalian central nervous system (CNS) hold the key to neural regeneration through proper activation, differentiation, and maturation, to establish nascent neural networks, which can be integrated into damaged neural circuits to repair function. However, the CNS injury microenvironment is often inhibitory and inflammatory, limiting the ability of activated NSCs to differentiate into neurons and form nascent circuits. Here we report that neurotrophin-3 (NT3)-coupled chitosan biomaterial, when inserted into a 5-mm gap of completely transected and excised rat thoracic spinal cord, elicited robust activation of endogenous NSCs in the injured spinal cord. Through slow release of NT3, the biomaterial attracted NSCs to migrate into the lesion area, differentiate into neurons, and form functional neural networks, which interconnected severed ascending and descending axons, resulting in sensory and motor behavioral recovery. Our study suggests that enhancing endogenous neurogenesis could be a novel strategy for treatment of spinal cord injury.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W1997011259",
+      "doi": "10.1073/pnas.1500973112",
+      "title": "TCR contact residue hydrophobicity is a hallmark of immunogenic CD8 + T cell epitopes",
+      "publication_date": "2015-03-23",
+      "abstract": "Despite the availability of major histocompatibility complex (MHC)-binding peptide prediction algorithms, the development of T-cell vaccines against pathogen and tumor antigens remains challenged by inefficient identification of immunogenic epitopes. CD8(+) T cells must distinguish immunogenic epitopes from nonimmunogenic self peptides to respond effectively against an antigen without endangering the viability of the host. Because this discrimination is fundamental to our understanding of immune recognition and critical for rational vaccine design, we interrogated the biochemical properties of 9,888 MHC class I peptides. We identified a strong bias toward hydrophobic amino acids at T-cell receptor contact residues within immunogenic epitopes of MHC allomorphs, which permitted us to develop and train a hydrophobicity-based artificial neural network (ANN-Hydro) to predict immunogenic epitopes. The immunogenicity model was validated in a blinded in vivo overlapping epitope discovery study of 364 peptides from three HIV-1 Gag protein variants. Applying the ANN-Hydro model on existing peptide-MHC algorithms consistently reduced the number of candidate peptides across multiple antigens and may provide a correlate with immunodominance. Hydrophobicity of TCR contact residues is a hallmark of immunogenic epitopes and marks a step toward eliminating the need for empirical epitope testing for vaccine development.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2148915281",
+      "doi": "10.1073/pnas.1411513112",
+      "title": "Cortical network models of impulse firing in the resting and active states predict cortical energetics",
+      "publication_date": "2015-03-16",
+      "abstract": "Measurements of the cortical metabolic rate of glucose oxidation [CMR(glc(ox))] have provided a number of interesting and, in some cases, surprising observations. One is the decline in CMR(glc(ox)) during anesthesia and non-rapid eye movement (NREM) sleep, and another, the inverse relationship between the resting-state CMR(glc(ox)) and the transient following input from the thalamus. The recent establishment of a quantitative relationship between synaptic and action potential activity on the one hand and CMR(glc(ox)) on the other allows neural network models of such activity to probe for possible mechanistic explanations of these phenomena. We have carried out such investigations using cortical models consisting of networks of modules with excitatory and inhibitory neurons, each receiving excitatory inputs from outside the network in addition to intermodular connections. Modules may be taken as regions of cortical interest, the inputs from outside the network as arising from the thalamus, and the intermodular connections as long associational fibers. The model shows that the impulse frequency of different modules can differ from each other by less than 10%, consistent with the relatively uniform CMR(glc(ox)) observed across different regions of cortex. The model also shows that, if correlations of the average impulse rate between different modules decreases, there is a concomitant decrease in the average impulse rate in the modules, consistent with the observed drop in CMR(glc(ox)) in NREM sleep and under anesthesia. The model also explains why a transient thalamic input to sensory cortex gives rise to responses with amplitudes inversely dependent on the resting-state frequency, and therefore resting-state CMR(glc(ox)).",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2403085872",
+      "doi": "10.1073/pnas.1524294113",
+      "title": "Severe adult malaria is associated with specific PfEMP1 adhesion types and high parasite biomass",
+      "publication_date": "2016-05-16",
+      "abstract": "The interplay between cellular and molecular determinants that lead to severe malaria in adults is unexplored. Here, we analyzed parasite virulence factors in an infected adult population in India and investigated whether severe malaria isolates impair endothelial protein C receptor (EPCR), a protein involved in coagulation and endothelial barrier permeability. Severe malaria isolates overexpressed specific members of the Plasmodium falciparum var gene/PfEMP1 (P. falciparum erythrocyte membrane protein 1) family that bind EPCR, including DC8 var genes that have previously been linked to severe pediatric malaria. Machine learning analysis revealed that DC6- and DC8-encoding var transcripts in combination with high parasite biomass were the strongest indicators of patient hospitalization and disease severity. We found that DC8 CIDRα1 domains from severe malaria isolates had substantial differences in EPCR binding affinity and blockade activity for its ligand activated protein C. Additionally, even a low level of inhibition exhibited by domains from two cerebral malaria isolates was sufficient to interfere with activated protein C-barrier protective activities in human brain endothelial cells. Our findings demonstrate an interplay between parasite biomass and specific PfEMP1 adhesion types in the development of adult severe malaria, and indicate that low impairment of EPCR function may contribute to parasite virulence.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2472295098",
+      "doi": "10.1073/pnas.1521083113",
+      "title": "Disruptions of network connectivity predict impairment in multiple behavioral domains after stroke",
+      "publication_date": "2016-07-11",
+      "abstract": "Deficits following stroke are classically attributed to focal damage, but recent evidence suggests a key role of distributed brain network disruption. We measured resting functional connectivity (FC), lesion topography, and behavior in multiple domains (attention, visual memory, verbal memory, language, motor, and visual) in a cohort of 132 stroke patients, and used machine-learning models to predict neurological impairment in individual subjects. We found that visual memory and verbal memory were better predicted by FC, whereas visual and motor impairments were better predicted by lesion topography. Attention and language deficits were well predicted by both. Next, we identified a general pattern of physiological network dysfunction consisting of decrease of interhemispheric integration and intrahemispheric segregation, which strongly related to behavioral impairment in multiple domains. Network-specific patterns of dysfunction predicted specific behavioral deficits, and loss of interhemispheric communication across a set of regions was associated with impairment across multiple behavioral domains. These results link key organizational features of brain networks to brain-behavior relationships in stroke.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2555630365",
+      "doi": "10.1073/pnas.1609893113",
+      "title": "Mapping membrane activity in undiscovered peptide sequence space using machine learning",
+      "publication_date": "2016-11-14",
+      "abstract": "There are some ∼1,100 known antimicrobial peptides (AMPs), which permeabilize microbial membranes but have diverse sequences. Here, we develop a support vector machine (SVM)-based classifier to investigate ⍺-helical AMPs and the interrelated nature of their functional commonality and sequence homology. SVM is used to search the undiscovered peptide sequence space and identify Pareto-optimal candidates that simultaneously maximize the distance σ from the SVM hyperplane (thus maximize its \"antimicrobialness\") and its ⍺-helicity, but minimize mutational distance to known AMPs. By calibrating SVM machine learning results with killing assays and small-angle X-ray scattering (SAXS), we find that the SVM metric σ correlates not with a peptide's minimum inhibitory concentration (MIC), but rather its ability to generate negative Gaussian membrane curvature. This surprising result provides a topological basis for membrane activity common to AMPs. Moreover, we highlight an important distinction between the maximal recognizability of a sequence to a trained AMP classifier (its ability to generate membrane curvature) and its maximal antimicrobial efficacy. As mutational distances are increased from known AMPs, we find AMP-like sequences that are increasingly difficult for nature to discover via simple mutation. Using the sequence map as a discovery tool, we find a unexpectedly diverse taxonomy of sequences that are just as membrane-active as known AMPs, but with a broad range of primary functions distinct from AMP functions, including endogenous neuropeptides, viral fusion proteins, topogenic peptides, and amyloids. The SVM classifier is useful as a general detector of membrane activity in peptide sequences.",
+      "names": [
+        "machine learning",
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W2574976425",
+      "doi": "10.1126/science.aal0162",
+      "title": "Causal neural network of metamemory for retrospection in primates",
+      "publication_date": "2017-01-12",
+      "abstract": "We know how confidently we know: Metacognitive self-monitoring of memory states, so-called \"metamemory,\" enables strategic and efficient information collection based on past experiences. However, it is unknown how metamemory is implemented in the brain. We explored causal neural mechanism of metamemory in macaque monkeys performing metacognitive confidence judgments on memory. By whole-brain searches via functional magnetic resonance imaging, we discovered a neural correlate of metamemory for temporally remote events in prefrontal area 9 (or 9/46d), along with that for recent events within area 6. Reversible inactivation of each of these identified loci induced doubly dissociated selective impairments in metacognitive judgment performance on remote or recent memory, without impairing recognition performance itself. The findings reveal that parallel metamemory streams supervise recognition networks for remote and recent memory, without contributing to recognition itself.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2589330732",
+      "doi": "10.1126/science.aal2014",
+      "title": "Predicting human olfactory perception from chemical features of odor molecules",
+      "publication_date": "2017-02-20",
+      "abstract": "It is still not possible to predict whether a given molecule will have a perceived odor or what olfactory percept it will produce. We therefore organized the crowd-sourced DREAM Olfaction Prediction Challenge. Using a large olfactory psychophysical data set, teams developed machine-learning algorithms to predict sensory attributes of molecules based on their chemoinformatic features. The resulting models accurately predicted odor intensity and pleasantness and also successfully predicted 8 among 19 rated semantic descriptors (\"garlic,\" \"fish,\" \"sweet,\" \"fruit,\" \"burnt,\" \"spices,\" \"flower,\" and \"sour\"). Regularized linear models performed nearly as well as random forest-based ones, with a predictive accuracy that closely approaches a key theoretical limit. These models help to predict the perceptual qualities of virtually any molecule with high accuracy and also reverse-engineer the smell of a molecule.",
+      "names": [
+        "machine learning",
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2774857749",
+      "doi": "10.1073/pnas.1704907114",
+      "title": "Machine learning shows association between genetic variability in PPARG and cerebral connectivity in preterm infants",
+      "publication_date": "2017-12-11",
+      "abstract": "Preterm infants show abnormal structural and functional brain development, and have a high risk of long-term neurocognitive problems. The molecular and cellular mechanisms involved are poorly understood, but novel methods now make it possible to address them by examining the relationship between common genetic variability and brain endophenotype. We addressed the hypothesis that variability in the Peroxisome Proliferator Activated Receptor (PPAR) pathway would be related to brain development. We employed machine learning in an unsupervised, unbiased, combined analysis of whole-brain diffusion tractography together with genomewide, single-nucleotide polymorphism (SNP)-based genotypes from a cohort of 272 preterm infants, using Sparse Reduced Rank Regression (sRRR) and correcting for ethnicity and age at birth and imaging. Empirical selection frequencies for SNPs associated with cerebral connectivity ranged from 0.663 to zero, with multiple highly selected SNPs mapping to genes for PPARG (six SNPs), ITGA6 (four SNPs), and FXR1 (two SNPs). SNPs in PPARG were significantly overrepresented (ranked 7-11 and 67 of 556,000 SNPs; P ‹ 2.2 × 10-7), and were mostly in introns or regulatory regions with predicted effects including protein coding and nonsense-mediated decay. Edge-centric graph-theoretic analysis showed that highly selected white-matter tracts were consistent across the group and important for information transfer (P ‹ 2.2 × 10-17); they most often connected to the insula (P ‹ 6 × 10-17). These results suggest that the inhibited brain development seen in humans exposed to the stress of a premature extrauterine environment is modulated by genetic factors, and that PPARG signaling has a previously unrecognized role in cerebral development.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2777153816",
+      "doi": "10.1073/pnas.1713530115",
+      "title": "Removal of perineuronal nets disrupts recall of a remote fear memory",
+      "publication_date": "2017-12-26",
+      "abstract": "Throughout life animals learn to recognize cues that signal danger and instantaneously initiate an adequate threat response. Memories of such associations may last a lifetime and far outlast the intracellular molecules currently found to be important for memory processing. The memory engram may be supported by other more stable molecular components, such as the extracellular matrix structure of perineuronal nets (PNNs). Here, we show that recall of remote, but not recent, visual fear memories in rats depend on intact PNNs in the secondary visual cortex (V2L). Supporting our behavioral findings, increased synchronized theta oscillations between V2L and basolateral amygdala, a physiological correlate of successful recall, was absent in rats with degraded PNNs in V2L. Together, our findings suggest a role for PNNs in remote memory processing by stabilizing the neural network of the engram.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2790631129",
+      "doi": "10.1073/pnas.1711872115",
+      "title": "Noninvasive detection of macrophage activation with single-cell resolution through machine learning",
+      "publication_date": "2018-03-06",
+      "abstract": "We present a method enabling the noninvasive study of minute cellular changes in response to stimuli, based on the acquisition of multiple parameters through label-free microscopy. The retrieved parameters are related to different attributes of the cell. Morphological variables are extracted from quantitative phase microscopy and autofluorescence images, while molecular indicators are retrieved via Raman spectroscopy. We show that these independent parameters can be used to build a multivariate statistical model based on logistic regression, which we apply to the detection at the single-cell level of macrophage activation induced by lipopolysaccharide (LPS) exposure and compare their respective performance in assessing the individual cellular state. The models generated from either morphology or Raman can reliably and independently detect the activation state of macrophage cells, which is validated by comparison with their cytokine secretion and intracellular expression of molecules related to the immune response. The independent models agree on the degree of activation, showing that the features provide insight into the cellular response heterogeneity. We found that morphological indicators are linked to the phenotype, which is mostly related to downstream effects, making the results obtained with these variables dose-dependent. On the other hand, Raman indicators are representative of upstream intracellular molecular changes related to specific activation pathways. By partially inhibiting the LPS-induced activation using progesterone, we could identify several subpopulations, showing the ability of our approach to identify the effect of LPS activation, specific inhibition of LPS, and also the effect of progesterone alone on macrophage cells.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2796101516",
+      "doi": "10.1056/nejmp1716891",
+      "title": "Bedside Computer Vision — Moving Artificial Intelligence from Driver Assistance to Patient Safety",
+      "publication_date": "2018-04-04",
+      "abstract": "Computer vision, a rapidly progressing domain of artificial intelligence, may ultimately permit further improvement in patient safety. Researchers have been testing an AI-based system for detecting deviations from such essential behavior as maintaining hand hygiene.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2801696608",
+      "doi": "10.1073/pnas.1801512115",
+      "title": "Volatile biomarkers of symptomatic and asymptomatic malaria infection in humans",
+      "publication_date": "2018-05-14",
+      "abstract": "Malaria remains among the world's deadliest diseases, and control efforts depend critically on the availability of effective diagnostic tools, particularly for the identification of asymptomatic infections, which play a key role in disease persistence and may account for most instances of transmission but often evade detection by current screening methods. Research on humans and in animal models has shown that infection by malaria parasites elicits changes in host odors that influence vector attraction, suggesting that such changes might yield robust biomarkers of infection status. Here we present findings based on extensive collections of skin volatiles from human populations with high rates of malaria infection in Kenya. We report broad and consistent effects of malaria infection on human volatile profiles, as well as significant divergence in the effects of symptomatic and asymptomatic infections. Furthermore, predictive models based on machine learning algorithms reliably determined infection status based on volatile biomarkers. Critically, our models identified asymptomatic infections with 100% sensitivity, even in the case of low-level infections not detectable by microscopy, far exceeding the performance of currently available rapid diagnostic tests in this regard. We also identified a set of individual compounds that emerged as consistently important predictors of infection status. These findings suggest that volatile biomarkers may have significant potential for the development of a robust, noninvasive screening method for detecting malaria infections under field conditions.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2889825441",
+      "doi": "10.1073/pnas.1802237115",
+      "title": "Uneven balance of power between hypothalamic peptidergic neurons in the control of feeding",
+      "publication_date": "2018-09-17",
+      "abstract": "Two classes of peptide-producing neurons in the arcuate nucleus (Arc) of the hypothalamus are known to exert opposing actions on feeding: the anorexigenic neurons that express proopiomelanocortin (POMC) and the orexigenic neurons that express agouti-related protein (AgRP) and neuropeptide Y (NPY). These neurons are thought to arise from a common embryonic progenitor, but our anatomical and functional understanding of the interplay of these two peptidergic systems that contribute to the control of feeding remains incomplete. The present study uses a combination of optogenetic stimulation with viral and transgenic approaches, coupled with neural activity mapping and brain transparency visualization to demonstrate the following: (i) selective activation of Arc POMC neurons inhibits food consumption rapidly in unsated animals; (ii) activation of Arc neurons arising from POMC-expressing progenitors, including POMC and a subset of AgRP neurons, triggers robust feeding behavior, even in the face of satiety signals from POMC neurons; (iii) the opposing effects on food intake are associated with distinct neuronal projection and activation patterns of adult hypothalamic POMC neurons versus Arc neurons derived from POMC-expressing lineages; and (iv) the increased food intake following the activation of orexigenic neurons derived from POMC-expressing progenitors engages an extensive neural network that involves the endogenous opioid system. Together, these findings shed further light on the dynamic balance between two peptidergic systems in the moment-to-moment regulation of feeding behavior.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2896561023",
+      "doi": "10.1126/science.aau1810",
+      "title": "In vivo modeling of human neuron dynamics and Down syndrome",
+      "publication_date": "2018-10-11",
+      "abstract": "Harnessing the potential of human stem cells for modeling the physiology and diseases of cortical circuitry requires monitoring cellular dynamics in vivo. We show that human induced pluripotent stem cell (iPSC)-derived cortical neurons transplanted into the adult mouse cortex consistently organized into large (up to ~100 mm3) vascularized neuron-glia territories with complex cytoarchitecture. Longitudinal imaging of ›4000 grafted developing human neurons revealed that neuronal arbors refined via branch-specific retraction; human synaptic networks substantially restructured over 4 months, with balanced rates of synapse formation and elimination; and oscillatory population activity mirrored the patterns of fetal neural networks. Lastly, we found increased synaptic stability and reduced oscillations in transplants from two individuals with Down syndrome, demonstrating the potential of in vivo imaging in human tissue grafts for patient-specific modeling of cortical development, physiology, and pathogenesis.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2896871853",
+      "doi": "10.1073/pnas.1817503116",
+      "title": "Connectional architecture of a mouse hypothalamic circuit node controlling social behavior",
+      "publication_date": "2019-03-21",
+      "abstract": "Type 1 estrogen receptor-expressing neurons in the ventrolateral subdivision of the ventromedial hypothalamus (VMHvlEsr1) play a causal role in the control of social behaviors, including aggression. Here we use six different viral-genetic tracing methods to systematically map the connectional architecture of VMHvlEsr1 neurons. These data reveal a high level of input convergence and output divergence (\"fan-in/fan-out\") from and to over 30 distinct brain regions, with a high degree (∼90%) of bidirectionality, including both direct as well as indirect feedback. Unbiased collateralization mapping experiments indicate that VMHvlEsr1 neurons project to multiple targets. However, we identify two anatomically distinct subpopulations with anterior vs. posterior biases in their collateralization targets. Nevertheless, these two subpopulations receive indistinguishable inputs. These studies suggest an overall system architecture in which an anatomically feed-forward sensory-to-motor processing stream is integrated with a dense, highly recurrent central processing circuit. This architecture differs from the \"brain-inspired,\" hierarchical feed-forward circuits used in certain types of artificial intelligence networks.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2898929289",
+      "doi": "10.1126/science.aav9436",
+      "title": "Neural population control via deep image synthesis",
+      "publication_date": "2019-05-02",
+      "abstract": "Particular deep artificial neural networks (ANNs) are today's most accurate models of the primate brain's ventral visual stream. Using an ANN-driven image synthesis method, we found that luminous power patterns (i.e., images) can be applied to primate retinae to predictably push the spiking activity of targeted V4 neural sites beyond naturally occurring levels. This method, although not yet perfect, achieves unprecedented independent control of the activity state of entire populations of V4 neural sites, even those with overlapping receptive fields. These results show how the knowledge embedded in today's ANN models might be used to noninvasively set desired internal brain states at neuron-level resolution, and suggest that more accurate ANN models would produce even more accurate control.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2902410320",
+      "doi": "10.1073/pnas.1804725115",
+      "title": "Excitation-multiplexed multicolor superresolution imaging with fm-STORM and fm-DNA-PAINT",
+      "publication_date": "2018-12-03",
+      "abstract": "Recent advancements in single-molecule-based superresolution microscopy have made it possible to visualize biological structures with unprecedented spatial resolution. Determining the spatial coorganization of these structures within cells under physiological and pathological conditions is an important biological goal. This goal has been stymied by the current limitations of carrying out superresolution microscopy in multiple colors. Here, we develop an approach for simultaneous multicolor superresolution imaging which relies solely on fluorophore excitation, rather than fluorescence emission properties. By modulating the intensity of the excitation lasers at different frequencies, we show that the color channel can be determined based on the fluorophore's response to the modulated excitation. We use this frequency multiplexing to reduce the image acquisition time of multicolor superresolution DNA-PAINT while maintaining all its advantages: minimal color cross-talk, minimal photobleaching, maximal signal throughput, ability to maintain the fluorophore density per imaged color, and ability to use the full camera field of view. We refer to this imaging modality as \"frequency multiplexed DNA-PAINT,\" or fm-DNA-PAINT for short. We also show that frequency multiplexing is fully compatible with STORM superresolution imaging, which we term fm-STORM. Unlike fm-DNA-PAINT, fm-STORM is prone to color cross-talk. To overcome this caveat, we further develop a machine-learning algorithm to correct for color cross-talk with more than 95% accuracy, without the need for prior information about the imaged structure.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2903616845",
+      "doi": "10.1073/pnas.1809833115",
+      "title": "Ventral striatum’s role in learning from gains and losses",
+      "publication_date": "2018-12-13",
+      "abstract": "Adaptive behavior requires animals to learn from experience. Ideally, learning should both promote choices that lead to rewards and reduce choices that lead to losses. Because the ventral striatum (VS) contains neurons that respond to aversive stimuli and aversive stimuli can drive dopamine release in the VS, it is possible that the VS contributes to learning about aversive outcomes, including losses. However, other work suggests that the VS may play a specific role in learning to choose among rewards, with other systems mediating learning from aversive outcomes. To examine the role of the VS in learning from gains and losses, we compared the performance of macaque monkeys with VS lesions and unoperated controls on a reinforcement learning task. In the task, the monkeys gained or lost tokens, which were periodically cashed out for juice, as outcomes for choices. They learned over trials to choose cues associated with gains, and not choose cues associated with losses. We found that monkeys with VS lesions had a deficit in learning to choose between cues that differed in reward magnitude. By contrast, monkeys with VS lesions performed as well as controls when choices involved a potential loss. We also fit reinforcement learning models to the behavior and compared learning rates between groups. Relative to controls, the monkeys with VS lesions had reduced learning rates for gain cues. Therefore, in this task, the VS plays a specific role in learning to choose between rewarding options.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W2912446381",
+      "doi": "10.1021/jacs.8b13879",
+      "title": "Machine Learning Identifies Chemical Characteristics That Promote Enzyme Catalysis",
+      "publication_date": "2019-02-14",
+      "abstract": "Despite tremendous progress in understanding and engineering enzymes, knowledge of how enzyme structures and their dynamics induce observed catalytic properties is incomplete, and capabilities to engineer enzymes fall far short of industrial needs. Here, we investigate the structural and dynamic drivers of enzyme catalysis for the rate-limiting step of the industrially important enzyme ketol-acid reductoisomerase (KARI) and identify a region of the conformational space of the bound enzyme-substrate complex that, when populated, leads to large increases in reactivity. We apply computational statistical mechanical methods that implement transition interface sampling to simulate the kinetics of the reaction and combine this with machine learning techniques from artificial intelligence to select features relevant to reactivity and to build predictive models for reactive trajectories. We find that conformational descriptors alone, without the need for dynamic ones, are sufficient to predict reactivity with greater than 85% accuracy (90% AUC). Key descriptors distinguishing reactive from almost-reactive trajectories quantify substrate conformation, substrate bond polarization, and metal coordination geometry and suggest their role in promoting substrate reactivity. Moreover, trajectories constrained to visit a region of the reactant well, separated from the rest by a simple hyperplane defined by ten conformational parameters, show increases in computed reactivity by many orders of magnitude. This study provides evidence for the existence of reactivity promoting regions within the conformational space of the enzyme-substrate complex and develops methodology for identifying and validating these particularly reactive regions of phase space. We suggest that identification of reactivity promoting regions and re-engineering enzymes to preferentially populate them may lead to significant rate enhancements.",
+      "names": [
+        "machine learning",
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2913330134",
+      "doi": "10.1073/pnas.1822167116",
+      "title": "The future of influenza forecasts",
+      "publication_date": "2019-02-08",
+      "abstract": "Recent years have seen a growing interest in generating real-time epidemic forecasts to help control infectious diseases, prompted by a succession of global and regional outbreaks. Increased availability of epidemiological data and novel digital data streams such as search engine queries and social media (1, 2), together with the rise of machine learning and sophisticated statistical approaches, have injected new blood into the science of outbreak forecasts (3, 4). In parallel, mechanistic transmission models have benefited from computational advances and extensive data on the mobility and sociodemographic structure of human populations (5, 6). In this rapidly advancing research landscape, modeling consortiums have generated systematic model comparisons of the impact of new interventions and ensemble predictions of outbreak trajectory, for use by decision makers (7⇓⇓⇓⇓–12). Despite the rapid development of disease forecasting as a discipline, however, and the interest of public health policy makers in making better use of analytics tools to control outbreaks, forecasts are rarely operational in the same way that weather forecasts, extreme events, and climate predictions are. The influenza study by Reich et al. (13) in PNAS is a unique example of multiyear infectious disease forecasts featuring a variety of modeling approaches, with consistent model formulations and forecasting targets throughout the 7-y study period (13). This is a major improvement over previous model comparison studies that used different targets and time horizons and sometimes different epidemiological datasets. While there is considerable interest among modelers in advancing the science of disease forecasts, the level of confidence of the public health community in exploiting these predictions in real-world situations remains unclear. The disconnect is in part due to poor understanding of modeling concepts by policy experts, which is compounded by a lack of a well-established operational framework for using and … ↵1To whom correspondence should be addressed. Email: viboudc{at}mail.nih.gov. [1]: #xref-corresp-1-1",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2917541250",
+      "doi": "10.1073/pnas.1815909116",
+      "title": "Simultaneous spatiotemporal tracking and oxygen sensing of transient implants in vivo using hot-spot MRI and machine learning",
+      "publication_date": "2019-02-26",
+      "abstract": "A varying oxygen environment is known to affect cellular function in disease as well as activity of various therapeutics. For transient structures, whether they are unconstrained therapeutic transplants, migrating cells during tumor metastasis, or cell populations induced by an immunological response, the role of oxygen in their fate and function is known to be pivotal albeit not well understood in vivo. To address such a challenge in the case of generation of a bioartificial pancreas, we have combined fluorine magnetic resonance imaging and unsupervised machine learning to monitor over time the spatial arrangement and the oxygen content of implants encapsulating pancreatic islets that are unconstrained in the intraperitoneal (IP) space of healthy and diabetic mice. Statistically significant trends in the postimplantation temporal dependence of oxygen content between aggregates of 0.5-mm or 1.5-mm alginate microcapsules were identified in vivo by looking at their dispersity as well as arrangement in clusters of different size and estimating oxygen content on a pixel-by-pixel basis from thousands of 2D images. Ultimately, we found that this dependence is stronger for decreased implant capsule size consistent with their tendency to also induce a larger immunological response. Beyond the bioartificial pancreas, this work provides a framework for the simultaneous spatiotemporal tracking and oxygen sensing of other cell populations and biomaterials that change over time to better understand and improve therapeutic design across diverse applications such as cellular transplant therapy, treatments preventing metastatic formation, and modulators for improving immunologic response, for all of which oxygen is a major mechanistic component.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2922101233",
+      "doi": "10.1073/pnas.1901513116",
+      "title": "Glucocorticoid enhancement of recognition memory via basolateral amygdala-driven facilitation of prelimbic cortex interactions",
+      "publication_date": "2019-03-15",
+      "abstract": "Extensive evidence indicates that the basolateral amygdala (BLA) interacts with other brain regions in mediating stress hormone and emotional arousal effects on memory consolidation. Brain activation studies have shown that arousing conditions lead to the activation of large-scale neural networks and several functional connections between brain regions beyond the BLA. Whether such distal interactions on memory consolidation also depend on BLA activity is not as yet known. We investigated, in male Sprague-Dawley rats, whether BLA activity enables prelimbic cortex (PrL) interactions with the anterior insular cortex (aIC) and dorsal hippocampus (dHPC) in regulating glucocorticoid effects on different components of object recognition memory. The glucocorticoid receptor (GR) agonist RU 28362 administered into the PrL, but not infralimbic cortex, immediately after object recognition training enhanced 24-hour memory of both the identity and location of the object via functional interactions with the aIC and dHPC, respectively. Importantly, posttraining inactivation of the BLA by the noradrenergic antagonist propranolol abolished the effect of GR agonist administration into the PrL on memory enhancement of both the identity and location of the object. BLA inactivation by propranolol also blocked the effect of GR agonist administration into the PrL on inducing changes in neuronal activity within the aIC and dHPC during the postlearning consolidation period as well as on structural changes in spine morphology assessed 24 hours later. These findings provide evidence that BLA noradrenergic activity enables functional interactions between the PrL and the aIC and dHPC in regulating stress hormone and emotional arousal effects on memory.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2951435914",
+      "doi": "10.1073/pnas.1715766115",
+      "title": "Heterogeneity within the frontoparietal control network and its relationship to the default and dorsal attention networks",
+      "publication_date": "2018-01-30",
+      "abstract": "The frontoparietal control network (FPCN) plays a central role in executive control. It has been predominantly viewed as a unitary domain general system. Here, we examined patterns of FPCN functional connectivity (FC) across multiple conditions of varying cognitive demands, to test for FPCN heterogeneity. We identified two distinct subsystems within the FPCN based on hierarchical clustering and machine learning classification analyses of within-FPCN FC patterns. These two FPCN subsystems exhibited distinct patterns of FC with the default network (DN) and the dorsal attention network (DAN). FPCNA exhibited stronger connectivity with the DN than the DAN, whereas FPCNB exhibited the opposite pattern. This twofold FPCN differentiation was observed across four independent datasets, across nine different conditions (rest and eight tasks), at the level of individual-participant data, as well as in meta-analytic coactivation patterns. Notably, the extent of FPCN differentiation varied across conditions, suggesting flexible adaptation to task demands. Finally, we used meta-analytic tools to identify several functional domains associated with the DN and DAN that differentially predict activation in the FPCN subsystems. These findings reveal a flexible and heterogeneous FPCN organization that may in part emerge from separable DN and DAN processing streams. We propose that FPCNA may be preferentially involved in the regulation of introspective processes, whereas FPCNB may be preferentially involved in the regulation of visuospatial perceptual attention.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2971794924",
+      "doi": "10.1103/physrevlett.123.108002",
+      "title": "Structural Prediction and Inverse Design by a Strongly Correlated Neural Network",
+      "publication_date": "2019-09-04",
+      "abstract": "Macromolecules contain molecular units as the coding information for their correlated structures in physical dimensions. The relationship between these two features is governed by the interaction energies of the involved molecular units and their encoded sequences. We present a neural network algorithm that treats molecular units themselves as neural networks, which has the flexibility to allow each unit to respond to its own environment and to influence others in the system. Through a deep neural network and a self-consistent procedure, molecular units in the network establish a strong correlation to produce the desirable features in the physical world. The proposed framework is applied to the HP model. Both the forward problem of predicting folded structures from given sequences and the inverse problem of predicting required sequences for a given structure are examined.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2981941315",
+      "doi": "10.1073/pnas.1908021116",
+      "title": "Expert-level detection of acute intracranial hemorrhage on head computed tomography using deep learning",
+      "publication_date": "2019-10-21",
+      "abstract": "Computed tomography (CT) of the head is used worldwide to diagnose neurologic emergencies. However, expertise is required to interpret these scans, and even highly trained experts may miss subtle life-threatening findings. For head CT, a unique challenge is to identify, with perfect or near-perfect sensitivity and very high specificity, often small subtle abnormalities on a multislice cross-sectional (three-dimensional [3D]) imaging modality that is characterized by poor soft tissue contrast, low signal-to-noise using current low radiation-dose protocols, and a high incidence of artifacts. We trained a fully convolutional neural network with 4,396 head CT scans performed at the University of California at San Francisco and affiliated hospitals and compared the algorithm's performance to that of 4 American Board of Radiology (ABR) certified radiologists on an independent test set of 200 randomly selected head CT scans. Our algorithm demonstrated the highest accuracy to date for this clinical application, with a receiver operating characteristic (ROC) area under the curve (AUC) of 0.991 ± 0.006 for identification of examinations positive for acute intracranial hemorrhage, and also exceeded the performance of 2 of 4 radiologists. We demonstrate an end-to-end network that performs joint classification and segmentation with examination-level classification comparable to experts, in addition to robust localization of abnormalities, including some that are missed by radiologists, both of which are critically important elements for this application.",
+      "names": [
+        "deep learning",
+        "neural network",
+        "convolutional neural"
+      ]
+    },
+    {
+      "id": "W2985506234",
+      "doi": "10.1073/pnas.1906787116",
+      "title": "Learning optimal decisions with confidence",
+      "publication_date": "2019-11-15",
+      "abstract": "Diffusion decision models (DDMs) are immensely successful models for decision making under uncertainty and time pressure. In the context of perceptual decision making, these models typically start with two input units, organized in a neuron-antineuron pair. In contrast, in the brain, sensory inputs are encoded through the activity of large neuronal populations. Moreover, while DDMs are wired by hand, the nervous system must learn the weights of the network through trial and error. There is currently no normative theory of learning in DDMs and therefore no theory of how decision makers could learn to make optimal decisions in this context. Here, we derive such a rule for learning a near-optimal linear combination of DDM inputs based on trial-by-trial feedback. The rule is Bayesian in the sense that it learns not only the mean of the weights but also the uncertainty around this mean in the form of a covariance matrix. In this rule, the rate of learning is proportional (respectively, inversely proportional) to confidence for incorrect (respectively, correct) decisions. Furthermore, we show that, in volatile environments, the rule predicts a bias toward repeating the same choice after correct decisions, with a bias strength that is modulated by the previous choice's difficulty. Finally, we extend our learning rule to cases for which one of the choices is more likely a priori, which provides insights into how such biases modulate the mechanisms leading to optimal decisions in diffusion models.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W4244293867",
+      "doi": "10.1073/pnas.ss11428",
+      "title": "PNAS Plus Significance Statements",
+      "publication_date": "2017-07-11",
+      "abstract": "Direct simulations explore the dynamics of physical systems at their natural pace. Molecular dynamics (MD) simulations (e.g., of macromolecular folding) extensively revisit typical configurations until rare and interesting transition events occur. Biasing the simulator away from regions already explored can, therefore, drastically accelerate the discovery of features. We propose an enhanced sampling simulation framework, where MD and machine learning adaptively bootstrap each other. Machine learning guides the search for important configurations by processing information from previous explorations. This search proceeds iteratively in an algorithmically orchestrated fashion without advance knowledge of suitable collective variables. Applied to a molecular sensor of lipid saturation in membranes, a helix dissociation pathway not seen in millisecond simulations is discovered at the second iteration.(See pp.E5494-E5503.",
+      "names": [
+        "machine learning"
+      ]
+    }
+  ]
+}

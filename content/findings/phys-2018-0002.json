@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "id": "phys-2018-0002",
+  "field": "physics",
+  "subfield": "condensed-matter",
+  "kind": "result",
+  "title": {
+    "en": "Two graphene sheets twisted at a magic angle can become superconducting",
+    "zh": "兩片石墨烯以魔角扭轉後可出現超導性"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A team at MIT stacked two sheets of graphene and twisted one against the other by about 1.1 degrees. It reports that the stack insulates, and shows superconductivity when charge carriers are added.",
+      "zh": "麻省理工學院的團隊把兩片石墨烯疊起來，並將其中一片相對另一片扭轉約 1.1 度。團隊指出，這疊材料呈絕緣狀態，加入電荷載子後則出現超導性（superconductivity）。"
+    },
+    "matters": {
+      "en": "The authors say its chart of states against temperature and charge is similar to that of copper oxides. Yet it is purely carbon and precisely tunable.",
+      "zh": "作者表示，它在不同溫度與電荷量下的狀態圖，與銅氧化物相似。但它完全由碳構成，而且能精確調控。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Nature published the MIT team's paper. A second team at ICFO in Barcelona, with different authors, then reported its own magic-angle devices in Nature. The paper's title mentions superconductivity. A third group's preprint also reports superconducting states.",
+      "zh": "已證實。Nature 發表了麻省理工學院團隊的論文。巴塞隆納 ICFO 的第二個團隊（作者不同）後來也在 Nature 報告了自己的魔角元件。這篇論文的標題提到超導性。第三個團隊的預印本也報告了超導狀態。"
+    },
+    "background": {
+      "en": "MIT says its group's experiments were inspired by a 2011 paper by theorists. It predicted interesting properties of electrons in twisted, stacked layers of graphene.",
+      "zh": "麻省理工學院表示，其團隊的實驗受到一篇 2011 年的理論論文啟發。那篇論文預測，扭轉堆疊的石墨烯層會讓電子出現有趣的性質。"
+    },
+    "could_lead": {
+      "en": "MIT says the work has long-range potential for creating new superconducting materials. That could happen, but it is MIT's stated hope, not a finding.",
+      "zh": "麻省理工學院表示，這項研究長遠來看有潛力創造新的超導材料。這有可能實現，但那是麻省理工學院所說的期望，不是研究發現。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2018-03-05",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Published in Nature.",
+        "zh": "發表於 Nature。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2019-10-30",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A second team reported its own magic-angle devices in Nature.",
+        "zh": "第二個團隊在 Nature 報告了自己的魔角元件。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Unconventional superconductivity in magic-angle graphene superlattices",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/nature26160",
+      "doi": "10.1038/nature26160",
+      "published_at": "2018-03-05",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Superconductors, orbital magnets and correlated states in magic-angle bilayer graphene",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/s41586-019-1695-0",
+      "doi": "10.1038/s41586-019-1695-0",
+      "published_at": "2019-10-30",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "preprint",
+      "title": "Tuning superconductivity in twisted bilayer graphene",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1808.07865",
+      "doi": null,
+      "published_at": "2018-08-23",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s4",
+      "kind": "reaction",
+      "title": "Novel electronic states seen in graphene",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/d41586-018-02660-4",
+      "doi": "10.1038/d41586-018-02660-4",
+      "published_at": "2018-03-05",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s5",
+      "kind": "statement",
+      "title": "Pablo Jarillo-Herrero wins Wolf Prize for groundbreaking work on twistronics",
+      "publisher": "MIT News",
+      "url": "https://news.mit.edu/2020/mit-pablo-jarillo-herrero-wins-wolf-prize-physics-0116",
+      "doi": null,
+      "published_at": "2020-01-16",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [
+    {
+      "source_id": "s4",
+      "who": "Eugene J. Mele",
+      "affiliation": "Department of Physics and Astronomy, University of Pennsylvania",
+      "quote": "This connection between the states is unlikely to be a coincidence — as Sherlock Holmes might have commented, “the universe is rarely so lazy”."
+    }
+  ],
+  "artefacts": {
+    "doi": [
+      "10.1038/nature26160"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Massachusetts Institute of Technology (Jarillo-Herrero group)",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "superconductivity"
+  ],
+  "related": [],
+  "first_published": "2018-03-05",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

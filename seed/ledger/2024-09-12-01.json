@@ -1,0 +1,141 @@
+{
+  "field": "social",
+  "subfield": "psychology",
+  "kind": "result",
+  "title": {
+    "en": "Chats with an AI chatbot lowered belief in conspiracy theories",
+    "zh": "與 AI 聊天機器人對談降低了陰謀論信念"
+  },
+  "explainer": {
+    "found": {
+      "en": "More than 2,000 people who believed a conspiracy theory discussed it with a GPT-4 Turbo chatbot that gave personalised, evidence-based replies. The authors report their belief fell.",
+      "zh": "2,000 多位相信陰謀論的人，與 GPT-4 Turbo 聊天機器人討論自己的看法，得到個人化、有證據的回應。作者表示，他們的相信程度下降了。"
+    },
+    "matters": {
+      "en": "Arguing with a conspiracy believer is usually futile. A chat that answers each person's own reasons is another way to try.",
+      "zh": "與陰謀論信徒爭辯通常徒勞。針對每個人自身理由回應的對話，是另一條可以嘗試的路。"
+    },
+    "ai_helped": {
+      "en": "OpenAI's GPT-4 Turbo summarised each person's belief and evidence, then held the dialogue. The research team set up the study.",
+      "zh": "OpenAI 的 GPT-4 Turbo 先摘要每個人的看法與依據，再進行對話。研究團隊設計了這項研究。"
+    },
+    "how_sure": {
+      "en": "Confirmed. A different team, in Scientific Reports, tested a health-related conspiracy and found belief fell too. It is a similar test, not an exact repeat. The first result is the authors' own.",
+      "zh": "已證實。另一個團隊在《Scientific Reports》發表測試，針對與健康相關的陰謀論，同樣發現相信程度下降。這是類似的測試，不是原樣重做。最初的結果出自原作者。"
+    },
+    "background": {
+      "en": "Many people assume conspiracy beliefs cannot be shaken by evidence. This work tested that assumption with personal, back-and-forth chats.",
+      "zh": "許多人認為證據動搖不了陰謀論的信念。這項研究以一對一、你來我往的對話檢驗了這個假設。"
+    },
+    "could_lead": {
+      "en": "The authors say AI can be part of the solution to disinformation. A later preprint reports that a similar chat method might also persuade people to believe conspiracies.",
+      "zh": "作者表示，AI 也可以成為解決不實資訊的一部分。後來的一篇預印本則報告，類似的對話方法也可能說服人去相信陰謀論。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_ran",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "GPT-4 Turbo",
+        "maker": "OpenAI"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "GPT-4 Turbo then used this information to generate a personalized summary of the participant's belief and initiate a dialogue.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s2",
+        "quote": "After debating common conspiracies with an LLM-driven chatbot, Costello et al. found U.S. study participants to report substantially reduced confidence in these theories",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "claimed",
+      "date": "2024-09-12",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Cornell's news page reports the authors' result.",
+        "zh": "康乃爾大學的新聞頁報導了作者的結果。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2026-08-17",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A different team's similar test on a health conspiracy.",
+        "zh": "另一個團隊針對健康相關陰謀論的類似測試。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "statement",
+      "title": "AI succeeds in combatting conspiracy theories",
+      "publisher": "Cornell University",
+      "url": "https://news.cornell.edu/stories/2024/09/ai-succeeds-combatting-conspiracy-theories",
+      "doi": null,
+      "published_at": "2024-09-12"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Chatbots reduce health-related conspiracy beliefs not because of but despite being perceived as AI",
+      "publisher": "Scientific Reports",
+      "url": "https://www.nature.com/articles/s41598-026-66242-5",
+      "doi": "10.1038/s41598-026-66242-5",
+      "published_at": "2026-08-17"
+    },
+    {
+      "id": "s3",
+      "kind": "preprint",
+      "title": "Large language models can effectively convince people to believe conspiracies",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2601.05050",
+      "doi": null,
+      "published_at": "2026-01-08"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Cornell University",
+      "ror": null
+    },
+    {
+      "name": "American University",
+      "ror": null
+    },
+    {
+      "name": "Massachusetts Institute of Technology",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2024-09-12",
+  "seeded": "2026-11-28"
+}

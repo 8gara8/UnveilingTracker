@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "phys-2015-0003",
+  "field": "physics",
+  "subfield": "condensed-matter",
+  "kind": "result",
+  "title": {
+    "en": "Two teams report finding a Weyl semimetal",
+    "zh": "兩個團隊報告發現外爾半金屬"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Within days of each other, two teams posted papers reporting a Weyl semimetal, a kind of crystal. Both report Fermi arcs, a surface feature.",
+      "zh": "兩個團隊相隔幾天發布論文，報告發現外爾半金屬（Weyl semimetal），這是一種晶體。兩者都報告了費米弧（Fermi arc），這是表面的特徵。"
+    },
+    "matters": {
+      "en": "In a Weyl semimetal, electrons act as Weyl fermions, which have unusual properties. The Physical Review X page says the second team's paper shows for the first time that Weyl semimetals can be identified in experiments.",
+      "zh": "在外爾半金屬中，電子的行為像外爾費米子（fermion），這種粒子性質不尋常。Physical Review X 的頁面表示，第二個團隊的論文首次顯示，實驗中可以辨識出外爾半金屬。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Physical Review X published a second team's paper, with authors at the Institute of Physics, Chinese Academy of Sciences. The two author lists start with different names. Each team reports its own work, and no outside expert is cited.",
+      "zh": "已證實。Physical Review X 發表了第二個團隊的論文，有作者任職於中國科學院物理研究所。兩份論文的作者名單，開頭的名字不同。兩個團隊各自報告自己的成果，這裡未引用外部專家。"
+    },
+    "background": {
+      "en": "Theory had predicted that crystals of the TaAs family would be Weyl semimetals. The second team reports one in TaAs. Seeing Fermi arcs, which join pairs of Weyl fermions on the surface, is one hallmark.",
+      "zh": "理論曾預測 TaAs 家族的晶體會是外爾半金屬。第二個團隊報告在 TaAs 中找到了這種晶體。費米弧在表面上連接成對的外爾費米子，看到它是外爾半金屬的特徵之一。"
+    },
+    "could_lead": {
+      "en": "That could let researchers study the unusual properties of Weyl fermions in real crystals. It is a possibility, not a result.",
+      "zh": "這可能讓研究人員在真實的晶體中研究外爾費米子的不尋常性質。這是一種可能性，不是研究結果。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2015-02-12",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The first team posted its paper on arXiv.",
+        "zh": "第一個團隊把論文發布在 arXiv。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2015-07-31",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Physical Review X published a second team's paper. Its own arXiv preprint came a few days after the first team's.",
+        "zh": "Physical Review X 發表了第二個團隊的論文。該團隊自己的 arXiv 預印本，比第一個團隊的晚了幾天。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Discovery of a Weyl Fermion Semimetal and Topological Fermi Arcs",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1502.03807",
+      "doi": null,
+      "published_at": "2015-02-12",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Experimental Discovery of Weyl Semimetal TaAs",
+      "publisher": "Physical Review X",
+      "url": "https://journals.aps.org/prx/abstract/10.1103/PhysRevX.5.031013",
+      "doi": "10.1103/physrevx.5.031013",
+      "published_at": "2015-07-31",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "preprint",
+      "title": "Experimental discovery of Weyl semimetal TaAs",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1502.04684",
+      "doi": null,
+      "published_at": "2015-02-16",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "1502.03807"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Su-Yang Xu and colleagues",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "weyl-semimetal",
+    "fermi-arc",
+    "fermion"
+  ],
+  "related": [],
+  "first_published": "2015-02-12",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

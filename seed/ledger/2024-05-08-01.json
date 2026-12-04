@@ -1,0 +1,160 @@
+{
+  "field": "biology",
+  "subfield": "proteins",
+  "kind": "capability",
+  "title": {
+    "en": "AlphaFold 3 predicts how proteins, DNA, RNA and small molecules fit together",
+    "zh": "AlphaFold 3 預測蛋白質、DNA、RNA 與小分子如何結合"
+  },
+  "explainer": {
+    "found": {
+      "en": "AlphaFold 3 predicts how proteins, DNA, RNA and small molecules fit together. Its makers say it is more accurate than AlphaFold-Multimer for protein complexes.",
+      "zh": "AlphaFold 3 能預測蛋白質、DNA、RNA 與小分子如何結合在一起。開發團隊表示，它在蛋白質複合體上比 AlphaFold-Multimer 更準確。"
+    },
+    "matters": {
+      "en": "Drug makers need to know how small molecules fit proteins. Predictions could help them choose what to test.",
+      "zh": "藥廠需要知道小分子如何與蛋白質結合。預測結果可能有助於他們挑選要測試的分子。"
+    },
+    "ai_helped": {
+      "en": "Google DeepMind built AlphaFold 3, a deep learning model. It makes each prediction. People judge it against experiments.",
+      "zh": "Google DeepMind 開發了 AlphaFold 3，這是一個深度學習模型。每個預測由模型做出，再由人對照實驗來評斷。"
+    },
+    "how_sure": {
+      "en": "Confirmed. In a Wiley journal, the CASP16 assessors say AlphaFold 3 did very well at predicting how small molecules sit in proteins. They ran it as a baseline. DeepMind first reported it in Nature.",
+      "zh": "已證實。CASP16 的評估者在 Wiley 期刊上表示，AlphaFold 3 在預測小分子如何嵌入蛋白質上表現很好。他們把它當基準線來跑。DeepMind 最早在 Nature 報告。"
+    },
+    "background": {
+      "en": "CASP is a contest held every two years. Groups predict molecule shapes before experiments are public, and assessors compare the predictions with the experiments. Entrants could not use AlphaFold 3, so assessors ran it.",
+      "zh": "CASP 是每兩年舉行一次的競賽。各組在實驗結果公開前預測分子形狀，評估者再把預測和實驗比對。參賽者無法使用 AlphaFold 3，所以評估者自己執行它。"
+    },
+    "could_lead": {
+      "en": "Google DeepMind has since released its code, so other labs may test it. A later test of four such methods found they largely memorise how small molecules sit in training data.",
+      "zh": "Google DeepMind 後來釋出程式碼，其他實驗室可能因此自行測試。後續一項針對四種同類方法的測試發現，它們大多記住訓練資料中小分子的結合方式。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "AlphaFold 3",
+        "maker": "Google DeepMind"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "capable of predicting the joint structure of complexes including proteins, nucleic acids, small molecules, ions and modified residues",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s2",
+        "quote": "Perhaps the most striking result is that AlphaFold 3 did very well at pose predictions.",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2024-05-08",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Google DeepMind's team published the model and its tests in Nature.",
+        "zh": "Google DeepMind 團隊在 Nature 發表了這個模型與測試結果。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2025-10-04",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "CASP16 assessors, a separate team, report that AlphaFold 3 did very well at predicting how small molecules sit in proteins.",
+        "zh": "另一個團隊，也就是 CASP16 的評估者，報告 AlphaFold 3 在預測小分子如何嵌入蛋白質上表現很好。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Accurate structure prediction of biomolecular interactions with AlphaFold 3",
+      "publisher": "Nature",
+      "url": "https://doi.org/10.1038/s41586-024-07487-w",
+      "doi": "10.1038/s41586-024-07487-w",
+      "published_at": "2024-05-08"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Assessment of Pharmaceutical Protein–Ligand Pose and Affinity Predictions in CASP16",
+      "publisher": "Wiley",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12750038/",
+      "doi": "10.1002/prot.70061",
+      "published_at": "2025-10-04"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Evaluating generalization in protein–ligand cofolding methods",
+      "publisher": "Nature Structural & Molecular Biology",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13661253/",
+      "doi": "10.1038/s41594-026-01797-5",
+      "published_at": "2026-04-30"
+    },
+    {
+      "id": "s4",
+      "kind": "notice",
+      "title": "Addendum: Accurate structure prediction of biomolecular interactions with AlphaFold 3",
+      "publisher": "Nature",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11634763/",
+      "doi": "10.1038/s41586-024-08416-7",
+      "published_at": "2024-11-27"
+    },
+    {
+      "id": "s5",
+      "kind": "reaction",
+      "title": "expert reaction to the latest version of DeepMind’s AlphaFold",
+      "publisher": "Science Media Centre",
+      "url": "https://www.sciencemediacentre.org/expert-reaction-to-the-latest-version-of-deepminds-alphafold/",
+      "doi": null,
+      "published_at": null
+    }
+  ],
+  "reactions": [
+    {
+      "source_id": "s5",
+      "who": "Dr Nicole Wheeler",
+      "affiliation": "University of Birmingham",
+      "quote": "It’s impressive to see the more generalised modelling approach taken by AlphaFold 3 outperform a diverse range of specialised applications built on AlphaFold 2."
+    }
+  ],
+  "artefacts": {
+    "doi": [
+      "10.1038/s41586-024-07487-w"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Google DeepMind",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2024-05-08",
+  "seeded": "2026-11-28"
+}

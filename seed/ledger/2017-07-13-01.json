@@ -1,0 +1,143 @@
+{
+  "field": "biology",
+  "subfield": "genomics",
+  "kind": "result",
+  "title": {
+    "en": "FDA lists voretigene neparvovec gene therapy for an inherited eye disease",
+    "zh": "美國食品藥物管理局列出遺傳性眼疾基因療法"
+  },
+  "explainer": {
+    "found": {
+      "en": "Voretigene neparvovec is a gene therapy for inherited retinal dystrophy linked to the RPE65 gene. In a phase 3 trial, 31 people were randomly assigned to treatment (21) or a control group (10). The paper reports better light sensitivity, visual fields and dim-light navigation.",
+      "zh": "Voretigene neparvovec 是用於 RPE65 基因相關遺傳性視網膜病變的基因治療（gene therapy）。在一項第3期試驗（phase 3 trial）中，31 人被隨機分配到治療組（21 人）或對照組（10 人）。論文指出，光敏感度、視野與昏暗環境下的行動能力都有改善。"
+    },
+    "matters": {
+      "en": "The paper calls it the first gene therapy potentially available for a visual impairment that established drug classes cannot treat.",
+      "zh": "論文稱它是第一種可能用於這類視力受損的基因治療，現有各類藥物都無法治療。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The US Food and Drug Administration's product page gives its indication. The Lancet paper is peer reviewed, but Spark Therapeutics funded it and some authors work there. It was open label.",
+      "zh": "已應用。美國食品藥物管理局的產品頁面載明其適應症。《刺胳針》論文經同行審查，但由 Spark Therapeutics 出資，部分作者任職於該公司。試驗為開放標示。"
+    },
+    "background": {
+      "en": "The paper says these patients had no approved drug treatment. Earlier phase 1 studies had shown possible benefit from gene replacement.",
+      "zh": "論文指出，這些病人沒有獲准的藥物治療。先前的第1期研究已顯示，基因替代可能有益。"
+    },
+    "could_lead": {
+      "en": "The authors say the manufacturing methods developed for this therapy might be applied to treating other genetic diseases.",
+      "zh": "作者表示，為這項療法發展出的製造方法，可能用於治療其他遺傳疾病。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2017-07-13",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The phase 3 trial was published in The Lancet, a peer-reviewed journal.",
+        "zh": "第3期試驗刊登於同行審查期刊《刺胳針》。"
+      }
+    },
+    {
+      "rung": "applied",
+      "date": "2017-12-19",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "The US Food and Drug Administration lists the therapy with an indication and package insert.",
+        "zh": "美國食品藥物管理局列出這項療法的適應症與仿單。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Efficacy and safety of voretigene neparvovec (AAV2-hRPE65v2) in patients with RPE65-mediated inherited retinal dystrophy: a randomised, controlled, open-label, phase 3 trial",
+      "publisher": "The Lancet",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5726391/",
+      "doi": "10.1016/s0140-6736(17)31868-8",
+      "published_at": "2017-07-13"
+    },
+    {
+      "id": "s2",
+      "kind": "checker",
+      "title": "LUXTURNA",
+      "publisher": "US Food and Drug Administration",
+      "url": "https://www.fda.gov/vaccines-blood-biologics/cellular-gene-therapy-products/luxturna",
+      "doi": null,
+      "published_at": "2022-06-09"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1016/s0140-6736(17)31868-8"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [
+      "NCT00999609"
+    ],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Spark Therapeutics",
+      "ror": null
+    },
+    {
+      "name": "University of Iowa",
+      "ror": null
+    },
+    {
+      "name": "University of Pennsylvania",
+      "ror": null
+    },
+    {
+      "name": "Children's Hospital of Philadelphia",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "gene therapy",
+      "definition": "A treatment that works by adding or changing genes in a person's cells.",
+      "zh": {
+        "term": "基因治療",
+        "definition": "一種在人體細胞中加入或改變基因來發揮作用的治療方法。",
+        "official": null,
+        "official_url": null
+      }
+    },
+    {
+      "new": true,
+      "term": "phase 3 trial",
+      "definition": "A large, late-stage test of a treatment in people, run after smaller early studies, to see whether it works and is safe.",
+      "zh": {
+        "term": "第3期試驗",
+        "definition": "在較小的早期研究之後進行的大型後期人體試驗，用來檢視療法是否有效與安全。",
+        "official": null,
+        "official_url": null
+      }
+    }
+  ],
+  "related": [],
+  "first_published": "2017-07-13",
+  "seeded": "2026-11-28"
+}

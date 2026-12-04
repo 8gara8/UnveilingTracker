@@ -1,0 +1,148 @@
+{
+  "field": "chemistry",
+  "subfield": "synthesis",
+  "kind": "result",
+  "title": {
+    "en": "Elements 113, 115, 117 and 118 are recognised, completing the seventh row",
+    "zh": "113、115、117 與 118 號元素獲認定，週期表第七列補齊"
+  },
+  "explainer": {
+    "found": {
+      "en": "A joint IUPAC and IUPAP panel reviewed claims to elements 113, 115, 117 and 118. It found that RIKEN met the criteria for 113. The Dubna, Livermore and Oak Ridge teams met them for 115 and 117, Dubna and Livermore for 118.",
+      "zh": "IUPAC 與 IUPAP 的聯合小組審查了 113、115、117 與 118 號元素的發現主張。小組認定理化學研究所（RIKEN）符合 113 號的標準，杜布納、利弗莫爾與橡樹嶺的團隊符合 115 與 117 號，杜布納與利弗莫爾符合 118 號。"
+    },
+    "matters": {
+      "en": "The panel's second report is titled as completing the seventh row. RIKEN says 113 is the first element found in Asia.",
+      "zh": "小組的第二份報告，標題即稱這些元素補齊了週期表第七列。理化學研究所表示，113 號是第一個在亞洲發現的元素。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed by the IUPAC and IUPAP panel, whose reports Pure and Applied Chemistry published. The panel is not the discoverers. It reviewed the published literature and, as far as the sources show, ran no experiments.",
+      "zh": "已證實，由 IUPAC 與 IUPAP 的小組認定，其報告刊登於 Pure and Applied Chemistry。這個小組不是發現者。它審查的是已發表的文獻，就來源所示，並未進行新的實驗。"
+    },
+    "background": {
+      "en": "Elements 113 and 117 were each made in a lab by fusing two atomic nuclei. The 113 nuclei made at RIKEN lasted less than a thousandth of a second.",
+      "zh": "113 號與 117 號元素都是在實驗室裡讓兩個原子核融合而成。理化學研究所製出的 113 號原子核，存在時間不到千分之一秒。"
+    },
+    "could_lead": {
+      "en": "RIKEN could then propose a name for 113. It proposed nihonium, symbol Nh, and IUPAC announced approval on 30 November.",
+      "zh": "理化學研究所因此可以為 113 號提出名稱。它提出「鉨」（nihonium，符號 Nh），IUPAC 在 11 月 30 日宣布核准。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s4"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2010-04-09",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "The report of element 117 was published in Physical Review Letters.",
+        "zh": "117 號元素的報告發表於 Physical Review Letters。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2016-01-21",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The panel's report found the criteria met for 113, 115 and 117. A second report covers 118.",
+        "zh": "小組報告認定 113、115 與 117 號符合標準。第二份報告涵蓋 118 號。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Discovery of the elements with atomic numbers Z = 113, 115 and 117 (IUPAC Technical Report)",
+      "publisher": "Pure and Applied Chemistry",
+      "url": "https://doi.org/10.1515/pac-2015-0502",
+      "doi": "10.1515/pac-2015-0502",
+      "published_at": "2016-01-21"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Discovery of the element with atomic number Z = 118 completing the 7th row of the periodic table (IUPAC Technical Report)",
+      "publisher": "Pure and Applied Chemistry",
+      "url": "https://doi.org/10.1515/pac-2015-0501",
+      "doi": "10.1515/pac-2015-0501",
+      "published_at": "2016-01-21"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Synthesis of a New Element with Atomic Number Z=117",
+      "publisher": "Physical Review Letters",
+      "url": "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.104.142502",
+      "doi": "10.1103/physrevlett.104.142502",
+      "published_at": "2010-04-09"
+    },
+    {
+      "id": "s4",
+      "kind": "statement",
+      "title": "It's official! Element 113 was discovered at RIKEN",
+      "publisher": "RIKEN",
+      "url": "https://www.riken.jp/en/news_pubs/research_news/pr/2015/20151231_1/",
+      "doi": null,
+      "published_at": "2015-12-31"
+    },
+    {
+      "id": "s5",
+      "kind": "statement",
+      "title": "Element 113 has an official name! The name is nihonium, and the chemical symbol Nh",
+      "publisher": "RIKEN",
+      "url": "https://www.riken.jp/en/news_pubs/news/2016/20161130_1/",
+      "doi": null,
+      "published_at": "2016-11-30"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1515/pac-2015-0502",
+      "10.1515/pac-2015-0501",
+      "10.1103/physrevlett.104.142502"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "RIKEN",
+      "ror": null
+    },
+    {
+      "name": "Joint Institute for Nuclear Research",
+      "ror": null
+    },
+    {
+      "name": "Lawrence Livermore National Laboratory",
+      "ror": null
+    },
+    {
+      "name": "Oak Ridge National Laboratory",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2010-04-09",
+  "seeded": "2026-11-28"
+}

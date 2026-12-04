@@ -1,0 +1,176 @@
+{
+  "field": "biology",
+  "subfield": "proteins",
+  "kind": "capability",
+  "title": {
+    "en": "AlphaFold2 predicts protein shapes far more accurately than other CASP14 entries",
+    "zh": "AlphaFold2 預測蛋白質形狀，準確度遠勝其他 CASP14 參賽預測"
+  },
+  "explainer": {
+    "found": {
+      "en": "In the CASP14 contest, AlphaFold2 predicted protein shapes far more accurately than other entries. DeepMind's paper says that in most cases it was competitive with experimental structures.",
+      "zh": "在 CASP14 競賽中，AlphaFold2 預測蛋白質形狀的準確度，遠高於其他參賽預測。DeepMind 的論文表示，多數情況下它可媲美實驗得到的結構。"
+    },
+    "matters": {
+      "en": "Half of the 2024 Nobel Prize in Chemistry went to Demis Hassabis and John Jumper, who developed AlphaFold2, for protein structure prediction.",
+      "zh": "2024 年諾貝爾化學獎有一半，頒給開發 AlphaFold2 的 Demis Hassabis 與 John Jumper，以表彰蛋白質結構預測。"
+    },
+    "ai_helped": {
+      "en": "Google DeepMind built AlphaFold2, a neural network that predicts a protein's 3D shape from its amino acid sequence. DeepMind's team trained and tested it.",
+      "zh": "Google DeepMind 開發了 AlphaFold2，這是一個神經網路，能依胺基酸序列預測蛋白質的 3D 形狀。DeepMind 的團隊訓練並測試了它。"
+    },
+    "how_sure": {
+      "en": "Confirmed. A separate team's assessment, published by Wiley, says some CASP14 models, particularly AlphaFold2, are remarkably accurate. It focuses on proteins solved by the lab method NMR.",
+      "zh": "已證實。另一個團隊的評估由 Wiley 出版，表示部分 CASP14 模型，尤其是 AlphaFold2，準確度出色。這項評估著重於用實驗室方法 NMR 解出的蛋白質。"
+    },
+    "background": {
+      "en": "CASP is a blind contest held every two years. Groups predict protein shapes, and the predictions are then compared with shapes found by experiment.",
+      "zh": "CASP 是每兩年舉行一次的盲測競賽。各組預測蛋白質形狀，再把預測結果和實驗得到的形狀比對。"
+    },
+    "could_lead": {
+      "en": "DeepMind says the method may help study proteins that are very hard to solve by experiment. It says the work could also help drug development.",
+      "zh": "DeepMind 表示，這個方法可能有助於研究很難用實驗解出的蛋白質。DeepMind 也表示，這項成果可能有助於藥物研發。"
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s1",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "AlphaFold2",
+        "maker": "Google DeepMind"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s2",
+        "quote": "demonstrating accuracy competitive with experimental structures in a majority of cases and greatly outperforming other methods",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s3",
+        "quote": "These results demonstrate the remarkable accuracy of some CASP14 prediction models, particularly AlphaFold2",
+        "from_claimant": false
+      },
+      {
+        "source_id": "s5",
+        "quote": "showed protein structure prediction at accuracies comparable to current experimental techniques",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "landmark",
+  "rung_history": [
+    {
+      "rung": "claimed",
+      "date": "2020-11-30",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "DeepMind's own post says the CASP organisers recognised AlphaFold as a solution to the grand challenge.",
+        "zh": "DeepMind 自己的貼文表示，CASP 主辦單位認可 AlphaFold 是這項重大挑戰的解方。"
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2021-07-15",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "DeepMind's team published the method and the CASP14 results in Nature.",
+        "zh": "DeepMind 團隊在 Nature 發表了這項方法與 CASP14 的結果。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2021-10-19",
+      "source_id": "s3",
+      "by": "seed",
+      "note": {
+        "en": "A separate team's NMR-focused CASP14 assessment says some models, particularly AlphaFold2, are remarkably accurate.",
+        "zh": "另一個團隊以 NMR 為主的 CASP14 評估表示，部分模型，尤其是 AlphaFold2，準確度出色。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "lab_post",
+      "title": "AlphaFold: a solution to a 50-year-old grand challenge in biology",
+      "publisher": "Google DeepMind",
+      "url": "https://deepmind.google/blog/alphafold-a-solution-to-a-50-year-old-grand-challenge-in-biology/",
+      "doi": null,
+      "published_at": "2020-11-30"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Highly accurate protein structure prediction with AlphaFold",
+      "publisher": "Nature",
+      "url": "https://doi.org/10.1038/s41586-021-03819-2",
+      "doi": "10.1038/s41586-021-03819-2",
+      "published_at": "2021-07-15"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Assessment of prediction methods for protein structures determined by NMR in CASP14: Impact of AlphaFold2",
+      "publisher": "Wiley",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8616817/",
+      "doi": "10.1002/prot.26246",
+      "published_at": "2021-10-19"
+    },
+    {
+      "id": "s4",
+      "kind": "statement",
+      "title": "Nobel Prize in Chemistry 2024",
+      "publisher": "NobelPrize.org",
+      "url": "https://www.nobelprize.org/prizes/chemistry/2024/press-release/",
+      "doi": null,
+      "published_at": null
+    },
+    {
+      "id": "s5",
+      "kind": "statement",
+      "title": "Science’s 2021 Breakthrough: AI-powered Protein Prediction",
+      "publisher": "American Association for the Advancement of Science",
+      "url": "https://www.aaas.org/news/sciences-2021-breakthrough-ai-powered-protein-prediction",
+      "doi": null,
+      "published_at": null
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/s41586-021-03819-2"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Google DeepMind",
+      "ror": null
+    },
+    {
+      "name": "John Jumper",
+      "ror": null
+    },
+    {
+      "name": "Demis Hassabis",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2020-11-30",
+  "seeded": "2026-11-28"
+}

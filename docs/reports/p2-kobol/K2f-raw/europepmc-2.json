@@ -1,0 +1,708 @@
+{
+ "doi": "10.1016/j.cell.2020.01.021",
+ "note": "untouched",
+ "body": {
+  "version": "6.9",
+  "hitCount": 1,
+  "request": {
+   "queryString": "DOI:\"10.1016/j.cell.2020.01.021\"",
+   "resultType": "core",
+   "cursorMark": "*",
+   "pageSize": 25,
+   "sort": "",
+   "synonym": false
+  },
+  "resultList": {
+   "result": [
+    {
+     "id": "32084340",
+     "source": "MED",
+     "pmid": "32084340",
+     "pmcid": "PMC8349178",
+     "fullTextIdList": {
+      "fullTextId": [
+       "PMC8349178"
+      ]
+     },
+     "doi": "10.1016/j.cell.2020.01.021",
+     "title": "A Deep Learning Approach to Antibiotic Discovery.",
+     "authorString": "Stokes JM, Yang K, Swanson K, Jin W, Cubillos-Ruiz A, Donghia NM, MacNair CR, French S, Carfrae LA, Bloom-Ackermann Z, Tran VM, Chiappino-Pepe A, Badran AH, Andrews IW, Chory EJ, Church GM, Brown ED, Jaakkola TS, Barzilay R, Collins JJ.",
+     "authorList": {
+      "author": [
+       {
+        "fullName": "Stokes JM",
+        "lastName": "Stokes",
+        "firstName": "Jonathan M",
+        "initials": "JM",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biological Engineering, Synthetic Biology Center, Institute for Medical Engineering and Science, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Broad Institute of MIT and Harvard, Cambridge, MA 02142, USA; Machine Learning for Pharmaceutical Discovery and Synthesis Consortium, Massachusetts Institute of Technology, Cambridge, MA 02139, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Yang K",
+        "lastName": "Yang",
+        "firstName": "Kevin",
+        "initials": "K",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Machine Learning for Pharmaceutical Discovery and Synthesis Consortium, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, MA 02139, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Swanson K",
+        "lastName": "Swanson",
+        "firstName": "Kyle",
+        "initials": "K",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Machine Learning for Pharmaceutical Discovery and Synthesis Consortium, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, MA 02139, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Jin W",
+        "lastName": "Jin",
+        "firstName": "Wengong",
+        "initials": "W",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Machine Learning for Pharmaceutical Discovery and Synthesis Consortium, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, MA 02139, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Cubillos-Ruiz A",
+        "lastName": "Cubillos-Ruiz",
+        "firstName": "Andres",
+        "initials": "A",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biological Engineering, Synthetic Biology Center, Institute for Medical Engineering and Science, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Broad Institute of MIT and Harvard, Cambridge, MA 02142, USA; Wyss Institute for Biologically Inspired Engineering, Harvard University, Boston, MA 02115, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Donghia NM",
+        "lastName": "Donghia",
+        "firstName": "Nina M",
+        "initials": "NM",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biological Engineering, Synthetic Biology Center, Institute for Medical Engineering and Science, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Wyss Institute for Biologically Inspired Engineering, Harvard University, Boston, MA 02115, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "MacNair CR",
+        "lastName": "MacNair",
+        "firstName": "Craig R",
+        "initials": "CR",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biochemistry and Biomedical Sciences, Michael G. DeGroote Institute for Infectious Disease Research, McMaster University, Hamilton, ON L8N 3Z5, Canada."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "French S",
+        "lastName": "French",
+        "firstName": "Shawn",
+        "initials": "S",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biochemistry and Biomedical Sciences, Michael G. DeGroote Institute for Infectious Disease Research, McMaster University, Hamilton, ON L8N 3Z5, Canada."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Carfrae LA",
+        "lastName": "Carfrae",
+        "firstName": "Lindsey A",
+        "initials": "LA",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0002-0561-9246"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biochemistry and Biomedical Sciences, Michael G. DeGroote Institute for Infectious Disease Research, McMaster University, Hamilton, ON L8N 3Z5, Canada."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Bloom-Ackermann Z",
+        "lastName": "Bloom-Ackermann",
+        "firstName": "Zohar",
+        "initials": "Z",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0001-9149-4218"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Broad Institute of MIT and Harvard, Cambridge, MA 02142, USA; Department of Genetics, Harvard Medical School, Boston, MA 02115, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Tran VM",
+        "lastName": "Tran",
+        "firstName": "Victoria M",
+        "initials": "VM",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Broad Institute of MIT and Harvard, Cambridge, MA 02142, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Chiappino-Pepe A",
+        "lastName": "Chiappino-Pepe",
+        "firstName": "Anush",
+        "initials": "A",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0002-3993-907X"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Wyss Institute for Biologically Inspired Engineering, Harvard University, Boston, MA 02115, USA; Department of Genetics, Harvard Medical School, Boston, MA 02115, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Badran AH",
+        "lastName": "Badran",
+        "firstName": "Ahmed H",
+        "initials": "AH",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Broad Institute of MIT and Harvard, Cambridge, MA 02142, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Andrews IW",
+        "lastName": "Andrews",
+        "firstName": "Ian W",
+        "initials": "IW",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biological Engineering, Synthetic Biology Center, Institute for Medical Engineering and Science, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Broad Institute of MIT and Harvard, Cambridge, MA 02142, USA; Wyss Institute for Biologically Inspired Engineering, Harvard University, Boston, MA 02115, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Chory EJ",
+        "lastName": "Chory",
+        "firstName": "Emma J",
+        "initials": "EJ",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0001-8541-9289"
+        },
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biological Engineering, Synthetic Biology Center, Institute for Medical Engineering and Science, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Broad Institute of MIT and Harvard, Cambridge, MA 02142, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Church GM",
+        "lastName": "Church",
+        "firstName": "George M",
+        "initials": "GM",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Wyss Institute for Biologically Inspired Engineering, Harvard University, Boston, MA 02115, USA; Department of Genetics, Harvard Medical School, Boston, MA 02115, USA; Harvard-MIT Program in Health Sciences and Technology, Cambridge, MA 02139, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Brown ED",
+        "lastName": "Brown",
+        "firstName": "Eric D",
+        "initials": "ED",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biochemistry and Biomedical Sciences, Michael G. DeGroote Institute for Infectious Disease Research, McMaster University, Hamilton, ON L8N 3Z5, Canada."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Jaakkola TS",
+        "lastName": "Jaakkola",
+        "firstName": "Tommi S",
+        "initials": "TS",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Machine Learning for Pharmaceutical Discovery and Synthesis Consortium, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, MA 02139, USA."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Barzilay R",
+        "lastName": "Barzilay",
+        "firstName": "Regina",
+        "initials": "R",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Machine Learning for Pharmaceutical Discovery and Synthesis Consortium, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Abdul Latif Jameel Clinic for Machine Learning in Health, Massachusetts Institute of Technology, Cambridge, MA 02139, USA. Electronic address: regina@csail.mit.edu."
+          }
+         ]
+        }
+       },
+       {
+        "fullName": "Collins JJ",
+        "lastName": "Collins",
+        "firstName": "James J",
+        "initials": "JJ",
+        "authorAffiliationDetailsList": {
+         "authorAffiliation": [
+          {
+           "affiliation": "Department of Biological Engineering, Synthetic Biology Center, Institute for Medical Engineering and Science, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Broad Institute of MIT and Harvard, Cambridge, MA 02142, USA; Wyss Institute for Biologically Inspired Engineering, Harvard University, Boston, MA 02115, USA; Harvard-MIT Program in Health Sciences and Technology, Cambridge, MA 02139, USA; Abdul Latif Jameel Clinic for Machine Learning in Health, Massachusetts Institute of Technology, Cambridge, MA 02139, USA. Electronic address: jimjc@mit.edu."
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "authorIdList": {
+      "authorId": [
+       {
+        "type": "ORCID",
+        "value": "0000-0001-8541-9289"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0001-9149-4218"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0002-0561-9246"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0002-3993-907X"
+       },
+       {
+        "type": "ORCID",
+        "value": "0009-0008-7048-5409"
+       }
+      ]
+     },
+     "dataLinksTagsList": {
+      "dataLinkstag": [
+       "altmetrics",
+       "supporting_data",
+       "recommended_reviews",
+       "related_data",
+       "wikipedia"
+      ]
+     },
+     "journalInfo": {
+      "issue": "4",
+      "volume": "180",
+      "journalIssueId": 2915461,
+      "dateOfPublication": "2020 Feb",
+      "monthOfPublication": 2,
+      "yearOfPublication": 2020,
+      "journal": {
+       "medlineAbbreviation": "Cell",
+       "title": "Cell",
+       "essn": "1097-4172",
+       "issn": "0092-8674",
+       "nlmid": "0413066",
+       "isoabbreviation": "Cell"
+      },
+      "printPublicationDate": "2020-02-01"
+     },
+     "pubYear": "2020",
+     "pageInfo": "688-702.e13",
+     "abstractText": "Due to the rapid emergence of antibiotic-resistant bacteria, there is a growing need to discover new antibiotics. To address this challenge, we trained a deep neural network capable of predicting molecules with antibacterial activity. We performed predictions on multiple chemical libraries and discovered a molecule from the Drug Repurposing Hub-halicin-that is structurally divergent from conventional antibiotics and displays bactericidal activity against a wide phylogenetic spectrum of pathogens including Mycobacterium tuberculosis and carbapenem-resistant Enterobacteriaceae. Halicin also effectively treated Clostridioides difficile and pan-resistant Acinetobacter baumannii infections in murine models. Additionally, from a discrete set of 23 empirically tested predictions from >107 million molecules curated from the ZINC15 database, our model identified eight antibacterial compounds that are structurally distant from known antibiotics. This work highlights the utility of deep learning approaches to expand our antibiotic arsenal through the discovery of structurally distinct antibacterial molecules.",
+     "affiliation": "Department of Biological Engineering, Synthetic Biology Center, Institute for Medical Engineering and Science, Massachusetts Institute of Technology, Cambridge, MA 02139, USA; Broad Institute of MIT and Harvard, Cambridge, MA 02142, USA; Machine Learning for Pharmaceutical Discovery and Synthesis Consortium, Massachusetts Institute of Technology, Cambridge, MA 02139, USA.",
+     "publicationStatus": "ppublish",
+     "language": "eng",
+     "pubModel": "Print",
+     "pubTypeList": {
+      "pubType": [
+       "Research Support, Non-U.S. Gov't",
+       "research-article",
+       "Research Support, U.S. Gov't, Non-P.H.S.",
+       "Journal Article",
+       "Research Support, N.I.H., Extramural"
+      ]
+     },
+     "grantsList": {
+      "grant": [
+       {
+        "agency": "CIHR",
+        "grantId": "FRN 143215",
+        "orderIn": 0
+       },
+       {
+        "agency": "Canada Foundation for Innovation",
+        "orderIn": 0
+       },
+       {
+        "agency": "Canada Research Chairs",
+        "orderIn": 0
+       },
+       {
+        "agency": "Defense Threat Reduction Agency",
+        "orderIn": 0
+       },
+       {
+        "agency": "Pershing Square Foundation",
+        "orderIn": 0
+       },
+       {
+        "agency": "Swiss National Science Foundation",
+        "grantId": "181884",
+        "orderIn": 0
+       },
+       {
+        "agency": "Broad Institute",
+        "orderIn": 0
+       },
+       {
+        "agency": "Defense Advanced Research Projects Agency",
+        "orderIn": 0
+       },
+       {
+        "agency": "NIH HHS",
+        "acronym": "OD",
+        "grantId": "DP5 OD024590",
+        "orderIn": 0
+       },
+       {
+        "agency": "Canadian Institutes of Health Research",
+        "orderIn": 0
+       },
+       {
+        "agency": "Swiss National Science Foundation",
+        "orderIn": 0
+       },
+       {
+        "agency": "National Institutes of Health",
+        "orderIn": 0
+       },
+       {
+        "agency": "National Science Foundation",
+        "orderIn": 0
+       }
+      ]
+     },
+     "meshHeadingList": {
+      "meshHeading": [
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Animals"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Mice, Inbred BALB C"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Mice, Inbred C57BL"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Mice"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Acinetobacter baumannii",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "DE",
+           "qualifierName": "drug effects"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Mycobacterium tuberculosis",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "DE",
+           "qualifierName": "drug effects"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Thiadiazoles",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "Y",
+           "abbreviation": "PD",
+           "qualifierName": "pharmacology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "CH",
+           "qualifierName": "chemistry"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Anti-Bacterial Agents",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "Y",
+           "abbreviation": "PD",
+           "qualifierName": "pharmacology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "CH",
+           "qualifierName": "chemistry"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Small Molecule Libraries",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "PD",
+           "qualifierName": "pharmacology"
+          },
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "CH",
+           "qualifierName": "chemistry"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Drug Discovery",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "Y",
+           "abbreviation": "MT",
+           "qualifierName": "methods"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Databases, Chemical"
+       },
+       {
+        "majorTopic_YN": "Y",
+        "descriptorName": "Machine Learning"
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Cheminformatics",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "MT",
+           "qualifierName": "methods"
+          }
+         ]
+        }
+       },
+       {
+        "majorTopic_YN": "N",
+        "descriptorName": "Clostridioides difficile",
+        "meshQualifierList": {
+         "meshQualifier": [
+          {
+           "majorTopic_YN": "N",
+           "abbreviation": "DE",
+           "qualifierName": "drug effects"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "keywordList": {
+      "keyword": [
+       "Antibiotics",
+       "Antibiotic Resistance",
+       "drug discovery",
+       "Machine Learning",
+       "Antibiotic Tolerance"
+      ]
+     },
+     "chemicalList": {
+      "chemical": [
+       {
+        "name": "Anti-Bacterial Agents",
+        "registryNumber": "0"
+       },
+       {
+        "name": "Thiadiazoles",
+        "registryNumber": "0"
+       },
+       {
+        "name": "Small Molecule Libraries",
+        "registryNumber": "0"
+       },
+       {
+        "name": "SU 3327",
+        "registryNumber": "0"
+       }
+      ]
+     },
+     "subsetList": {
+      "subset": [
+       {
+        "code": "IM",
+        "name": "Index Medicus"
+       }
+      ]
+     },
+     "fullTextUrlList": {
+      "fullTextUrl": [
+       {
+        "availability": "Subscription required",
+        "availabilityCode": "S",
+        "documentStyle": "doi",
+        "site": "DOI",
+        "url": "https://doi.org/10.1016/j.cell.2020.01.021"
+       },
+       {
+        "availability": "Free",
+        "availabilityCode": "F",
+        "documentStyle": "html",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC8349178"
+       },
+       {
+        "availability": "Free",
+        "availabilityCode": "F",
+        "documentStyle": "pdf",
+        "site": "Europe_PMC",
+        "url": "https://europepmc.org/articles/PMC8349178?pdf=render"
+       },
+       {
+        "availability": "Free",
+        "availabilityCode": "F",
+        "documentStyle": "doi",
+        "site": "DOI",
+        "url": "https://doi.org/10.1016/j.cell.2020.01.021"
+       }
+      ]
+     },
+     "commentCorrectionList": {
+      "commentCorrection": [
+       {
+        "source": "MED",
+        "id": "32302574",
+        "reference": "Cell. 2020 Apr 16;181(2):475-483. doi: 10.1016/j.cell.2020.04.001",
+        "type": "Erratum in",
+        "orderIn": 1
+       },
+       {
+        "source": "MED",
+        "id": "32315170",
+        "reference": "Biochemistry. 2020 May 5;59(17):1645-1646. doi: 10.1021/acs.biochem.0c00278",
+        "type": "Comment in",
+        "orderIn": 2
+       }
+      ]
+     },
+     "isOpenAccess": "N",
+     "inEPMC": "Y",
+     "inPMC": "Y",
+     "citedByCount": 1357,
+     "hasReferences": "Y",
+     "hasTextMinedTerms": "Y",
+     "hasDbCrossReferences": "Y",
+     "dbCrossReferenceList": {
+      "dbName": [
+       "CHEBI"
+      ]
+     },
+     "hasPDF": "Y",
+     "hasBook": "N",
+     "hasSuppl": "Y",
+     "hasLabsLinks": "Y",
+     "hasData": "Y",
+     "authMan": "Y",
+     "epmcAuthMan": "N",
+     "nihAuthMan": "Y",
+     "manuscriptId": "NIHMS1723185",
+     "hasTMAccessionNumbers": "Y",
+     "tmAccessionTypeList": {
+      "accessionType": [
+       "bioproject"
+      ]
+     },
+     "dateOfCompletion": "2020-08-24",
+     "dateOfCreation": "2020-02-22",
+     "dateOfRevision": "2022-01-14",
+     "firstPublicationDate": "2020-02-01",
+     "firstIndexDate": "2020-02-23",
+     "fullTextReceivedDate": "2025-02-02",
+     "hasEvaluations": "N"
+    }
+   ]
+  }
+ }
+}

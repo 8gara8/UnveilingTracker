@@ -1,0 +1,90 @@
+{
+  "name": "narrow-physics-informed-neural-network-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261231,
+    "include": [
+      "physics-informed neural network"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22physics-informed%20neural%20network%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261231&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4417529864",
+      "doi": "10.1029/2025gl121532",
+      "title": "Physics‐Informed Neural Networks for Modeling the Martian Induced Magnetosphere",
+      "publication_date": "2026-05-28",
+      "abstract": "Understanding the magnetic field environment around Mars and its response to upstream solar wind conditions provide key insights into the processes driving atmospheric ion escape. To date, global models of Martian induced magnetosphere have been exclusively physics‐based, relying on computationally intensive simulations. For the first time, we develop a data‐driven model of the Martian induced magnetospheric magnetic field using Physics‐Informed Neural Network (PINN) combined with MAVEN observations and physical laws. Trained under varying solar wind conditions, the data‐driven model accurately reconstructs the three‐dimensional magnetic field configuration and its variability in response to upstream solar wind drivers. Based on the PINN results, we identify key dependencies of magnetic field configuration on solar wind parameters, including a more negative component in the ‐E hemisphere near the Martian south pole. These findings offer valuable insights into how the configuration of the induced magnetosphere varies with upstream solar wind parameters.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7127582531",
+      "doi": "10.1029/2025gl120217",
+      "title": "An Efficient Multi‐Physics GPT‐PINN Framework for Predicting Reactive Solute Transport in Parameterized Groundwater Systems",
+      "publication_date": "2026-02-04",
+      "abstract": "Modeling coupled groundwater flow and reactive transport for multi‐query tasks is computationally prohibitive, and standard Physics‐Informed Neural Networks (PINNs) require costly retraining for each new parameter. We introduce the Multi‐Physics Generative Pre‐trained PINN (MP‐GPT‐PINN), a meta‐learning framework to resolve this bottleneck. Its innovation is a two‐stage strategy: an offline pre‐training stage uses a greedy algorithm to build a compact library of PINN solutions for key parameters. A rapid online stage then generates new solutions by combining these pre‐trained bases in an optimal linear manner. For multi‐physics problems, we designed a parallel dual‐network architecture to couple the seepage and chemical fields robustly. Validated across complex groundwater systems, MP‐GPT‐PINN accelerates online predictions by four orders of magnitude while maintaining high fidelity, with dimensionless relative errors for physical fields approaching 10 −3. This efficiency breakthrough makes computationally intensive tasks, such as large‐scale parameter inversion and uncertainty quantification, feasible in geosciences.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7150929175",
+      "doi": "10.1029/2025gl121605",
+      "title": "A Physics‐Informed Neural Network Approach to the Gannon Storm",
+      "publication_date": "2026-04-06",
+      "abstract": "Extreme geomagnetic storms, such as the May 2024 Gannon event, pose significant risks to technological infrastructure, requiring robust forecasting models. Here, we apply Physics‐Informed Neural Networks (PINNs) to the Burton equation to model the storm's ring current dynamics by studying the temporal evolution of the SuperMAG SMR index during the Gannon storm. By solving the inverse problem, we determine optimal parameters for multiple solar wind‐magnetosphere coupling functions while enforcing physical consistency. We use an ensemble PINN approach with Random Fourier Features to capture high‐frequency fluctuations in the index and quantify epistemic uncertainties. Our comparative analysis reveals that physically motivated merging functions best describe the main phase energy injection, whereas electric field proxies maximize the global fit. These findings demonstrate that PINNs effectively automate model discovery and validate physical hypotheses crucial for the development of next‐generation for operational space weather forecasting tools.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W7151507758",
+      "doi": "10.1029/2025gl120275",
+      "title": "High‐Precision Delineation of Curie Point Depth Under Remanent Magnetization Using Physics‐Informed Neural Networks",
+      "publication_date": "2026-04-07",
+      "abstract": "The Curie point depth (CPD), a key indicator of the lithosphere's thermal structure, is typically estimated using spectral analysis or interface inversion methods. However, these approaches often neglect the effects of remanent magnetization, leading to substantial uncertainty. To address this limitation, we propose a Curie‐Physics Informed Neural Network for high precision CPD estimation under strong remanence conditions. Our approach integrates realistic geological modeling by synthesizing a double magnetic interface with spatially correlated remanent magnetization. Synthetic magnetic anomalies are then efficiently generated using frequency domain computations. Furthermore, to ensure geological rationality, we incorporate a spectral constraint into the network, leveraging it as physical information to guide and regularize the training process. The effectiveness of our method is validated on both synthetic magnetic anomalies and field data from the Ordos region, China, demonstrating an improvement in precision under remanence conditions compared to conventional approaches.",
+      "names": [
+        "neural network",
+        "physics-informed neural network"
+      ]
+    },
+    {
+      "id": "W7214280823",
+      "doi": "10.1021/acs.est.6c11826",
+      "title": "Physics-Informed Inversion of Process Parameters and Electro-Hydro-Chemical Fields in Soil Electrokinetic Remediation",
+      "publication_date": "2026-09-25",
+      "abstract": "Electrokinetic remediation (EKR) holds promise for in situ cleanup of heavy-metal-contaminated soils, yet rational design has been hampered by the undetectability of process parameters and physical fields. This study reported the inversion of EKR process parameters and electro-hydro-chemical (EHC) fields from limited-view and sparse data by physics-informed neural networks that embed the coupled Richards-Nernst-Planck equations (RNP-PINNs). Reaction-transport stiffness in the RNP equation was mitigated by local-equilibrium formulation, field-wise subnetworks, physics-based nondimensionalization, and sequentially coupled optimization. Pointwise pH values and endpoint total-Pb data were used for inversion of half-adsorption pH (pH50), dimensionless electroosmotic scaling factor (Keos), and H+ buffering coefficient (RH), together with the neural-network parameters. The parameters were tightly clustered across 500 bootstrap refits (Keos = 0.8-0.9, RH = 18.5-19.2, pH50 = 2.9-3.2), revealing weak pairwise compensation (absolute Pearson correlations ≤0.13). This allowed inversion of the spatiotemporal EHC fields with RMSEs of 1.3 × 10-1 mol m-3 d-1 for total-Pb transport and 2 × 10-3 d-1 for Richards equation residuals. The RNP-PINNs offered mechanistic insights into the way saturation reorganized pore-water transport, accelerated acid-front propagation, and promoted Pb redistribution and re-adsorption near the pH front. Compared with conventional theoretical numerical modeling or experimental investigation, this study provides a \"theory + data\" double-driven paradigm for the inversion of EKR processes.",
+      "names": [
+        "neural network",
+        "physics-informed neural network"
+      ]
+    }
+  ]
+}

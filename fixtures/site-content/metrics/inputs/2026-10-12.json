@@ -4,18 +4,18 @@
   "computed_at": "2026-10-12T03:17:30+08:00",
   "data_cutoff": "2026-10-04",
   "versions": {
-    "ai_terms": 1,
-    "journals": 1,
+    "ai_terms": 2,
+    "journals": 2,
     "fields": 1,
-    "counters": 1
+    "counters": 2
   },
   "openalex": [
     {
       "request": "leading_total",
       "week_start": "2026-08-03",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-03,to_publication_date:2026-08-09,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-03,to_publication_date:2026-08-09,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:42+08:00",
-      "sha256": "e16487f8ee714a2318a52a6abaa02f20f8a347153d14571eba3911a195ebf346",
+      "sha256": "b6fffd43babf03b91bfa3a6cdfc48217b806c91917e3d292d364b7a2a2f427f9",
       "counts": {
         "mathematics": 60,
         "physics": 280,
@@ -31,9 +31,9 @@
     {
       "request": "leading_ai",
       "week_start": "2026-08-03",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-03,to_publication_date:2026-08-09,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-03,to_publication_date:2026-08-09,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:43+08:00",
-      "sha256": "dccd56f4b4af9ad20a1ec72ac7cd39ffed936e2cb13e1beeb5bbb71392147420",
+      "sha256": "b79c3f3921672c49913ec4387c5ad72740a41dddc0034b0c7c0e67d1d5c6e97f",
       "counts": {
         "mathematics": 3,
         "physics": 19,
@@ -67,9 +67,9 @@
     {
       "request": "all_ai",
       "week_start": "2026-08-03",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-03,to_publication_date:2026-08-09,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-03,to_publication_date:2026-08-09,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:45+08:00",
-      "sha256": "247d5b53ca62d28a2de151f6442eddc70e9129f5ceeaedc2f3beb57a653cba4e",
+      "sha256": "3a90dd4fbcbd908f152b04007b8d3096eb9e21be46c851e03ba8722a14912368",
       "counts": {
         "mathematics": 14,
         "physics": 156,
@@ -85,9 +85,9 @@
     {
       "request": "leading_total",
       "week_start": "2026-08-10",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-10,to_publication_date:2026-08-16,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-10,to_publication_date:2026-08-16,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:46+08:00",
-      "sha256": "74d0073ed62d3f37d52f923c5c2c94c97b49a9086a4a89fcf560904cb03a77c8",
+      "sha256": "d1697e7af982f44319dcdf6ba861cdcfd5f2268333d02d52c2c121159a261713",
       "counts": {
         "mathematics": 62,
         "physics": 246,
@@ -103,9 +103,9 @@
     {
       "request": "leading_ai",
       "week_start": "2026-08-10",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-10,to_publication_date:2026-08-16,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-10,to_publication_date:2026-08-16,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:47+08:00",
-      "sha256": "7102343455f50f0462ca76f14919a1c7a5be6ddb296b094a1df03112c2d36654",
+      "sha256": "2694996715b6ace91a57373d9d412d4720b3cecedaa0900820d9ddea0cc364da",
       "counts": {
         "mathematics": 2,
         "physics": 16,
@@ -139,9 +139,9 @@
     {
       "request": "all_ai",
       "week_start": "2026-08-10",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-10,to_publication_date:2026-08-16,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-10,to_publication_date:2026-08-16,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:49+08:00",
-      "sha256": "575cda52f3671844e8f36e624ae6aaea54c618553f4300d8387801b8849217e5",
+      "sha256": "4400777bd24dac2065e2347c372c48461cad48e14a5f149c849759a0d9d28ff5",
       "counts": {
         "mathematics": 12,
         "physics": 141,
@@ -157,9 +157,9 @@
     {
       "request": "leading_total",
       "week_start": "2026-08-17",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-17,to_publication_date:2026-08-23,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-17,to_publication_date:2026-08-23,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:50+08:00",
-      "sha256": "94e43590c74116785e49485603cc303e30cf3fe36e8665aacd0a01c2acfcd4e4",
+      "sha256": "5c3d65f61f63335ada5aa85667ff714638d251b47df691411dc680f6c63d9a4b",
       "counts": {
         "mathematics": 60,
         "physics": 240,
@@ -175,9 +175,9 @@
     {
       "request": "leading_ai",
       "week_start": "2026-08-17",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-17,to_publication_date:2026-08-23,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-17,to_publication_date:2026-08-23,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:51+08:00",
-      "sha256": "4e1781b10e03d05196f96c6b4017f1641d55b361301eca534c3c3826d2eb5efc",
+      "sha256": "db4bc198b0a0700567554a7fd21e45b93889c69373e51f7d0b95f460a05745bb",
       "counts": {
         "mathematics": 3,
         "physics": 16,
@@ -211,9 +211,9 @@
     {
       "request": "all_ai",
       "week_start": "2026-08-17",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-17,to_publication_date:2026-08-23,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-17,to_publication_date:2026-08-23,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:53+08:00",
-      "sha256": "bf3f3e6785e939b3b7e0ecef843aba9a49526731ffb9b81257e104c0b21927b2",
+      "sha256": "68d370155acb5475befb69f7634b7e23d4c8b8779bf2bc9190e54209b65b48e9",
       "counts": {
         "mathematics": 11,
         "physics": 137,
@@ -229,9 +229,9 @@
     {
       "request": "leading_total",
       "week_start": "2026-08-24",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-24,to_publication_date:2026-08-30,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-24,to_publication_date:2026-08-30,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:54+08:00",
-      "sha256": "2cac32bca09051251d670d3572327ce8d5d27403e81bda035fa5af0821474e1c",
+      "sha256": "d3e62f569de851b87d05ca1e4dfc4505d336e0c170c8a4cab0cd978c57236b14",
       "counts": {
         "mathematics": 59,
         "physics": 234,
@@ -247,9 +247,9 @@
     {
       "request": "leading_ai",
       "week_start": "2026-08-24",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-24,to_publication_date:2026-08-30,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-24,to_publication_date:2026-08-30,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:55+08:00",
-      "sha256": "d0f902171c0a6c27dccc766e64f0d5e7b4b04b94672be68fc1059d21e227b6a9",
+      "sha256": "088fce4e02a4ef524323ba1a859b7a464a9c730a1b8d1fa648999a949349cb8d",
       "counts": {
         "mathematics": 3,
         "physics": 16,
@@ -283,9 +283,9 @@
     {
       "request": "all_ai",
       "week_start": "2026-08-24",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-24,to_publication_date:2026-08-30,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-24,to_publication_date:2026-08-30,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:57+08:00",
-      "sha256": "bb96c7fb9a8f6ed67a5cfb131c1016259e48c870d02eebe5f3fae2a1726fbb18",
+      "sha256": "7c1bb5488b88c70bc4d28c329dc97e50d684ef0dce00cf4cbcbf090abc225d24",
       "counts": {
         "mathematics": 12,
         "physics": 159,
@@ -301,9 +301,9 @@
     {
       "request": "leading_total",
       "week_start": "2026-08-31",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-31,to_publication_date:2026-09-06,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-31,to_publication_date:2026-09-06,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:58+08:00",
-      "sha256": "f7a9dd76891327040e77ffa27cf8639c472643f6d7a8a6b5205988534a4a47f5",
+      "sha256": "06480de14591b5e441298a1bf4cf35359a6dac7e91ec5e6e2a59691b3826dc02",
       "counts": {
         "mathematics": 58,
         "physics": 229,
@@ -319,9 +319,9 @@
     {
       "request": "leading_ai",
       "week_start": "2026-08-31",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-31,to_publication_date:2026-09-06,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-31,to_publication_date:2026-09-06,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:16:59+08:00",
-      "sha256": "9d6d26378c453f6317c5934f85290ee779541fbe15c305a3e746ee1e6e58aa16",
+      "sha256": "4038ce6a1266e2e627e98e2c223348f223820685175e5026f6b30c64cb0d3408",
       "counts": {
         "mathematics": 2,
         "physics": 15,
@@ -355,9 +355,9 @@
     {
       "request": "all_ai",
       "week_start": "2026-08-31",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-31,to_publication_date:2026-09-06,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-08-31,to_publication_date:2026-09-06,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:01+08:00",
-      "sha256": "155f44dabfc45de3c3092c5bb6d5eeddda5facd2ef2e3eb9773a6f1287eae5c3",
+      "sha256": "7b3356da60f4c192d80ca821ecbf3626bad1e10b0ed6b9a7de279b095fd57d08",
       "counts": {
         "mathematics": 13,
         "physics": 155,
@@ -373,9 +373,9 @@
     {
       "request": "leading_total",
       "week_start": "2026-09-07",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-07,to_publication_date:2026-09-13,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-07,to_publication_date:2026-09-13,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:02+08:00",
-      "sha256": "95070a8e89b7c9c4d5b3090495711025ea33b2187838b0fe06ca1a3dc17391c7",
+      "sha256": "e56d7e0a1972cbe20d1d177cfc040bbc77c2350cebc7e7074aab296841dc694c",
       "counts": {
         "mathematics": 56,
         "physics": 222,
@@ -391,9 +391,9 @@
     {
       "request": "leading_ai",
       "week_start": "2026-09-07",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-07,to_publication_date:2026-09-13,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-07,to_publication_date:2026-09-13,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:03+08:00",
-      "sha256": "f32a733c31bd69583c5008ba1b83c58181647e48f937a7dc0d73eb78cc793fae",
+      "sha256": "eac4c32de4981e6071e35b9653695b0ec6cd003c0d998445cbc2c5b95a8535b1",
       "counts": {
         "mathematics": 3,
         "physics": 15,
@@ -427,9 +427,9 @@
     {
       "request": "all_ai",
       "week_start": "2026-09-07",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-07,to_publication_date:2026-09-13,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-07,to_publication_date:2026-09-13,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:05+08:00",
-      "sha256": "1d613d1514865bd12ba25c263e0366553f227cb75fa40dd924a2d18d2bbf4bc2",
+      "sha256": "922e8220b1b4bd21b7690abf259889e9ce20df19459cd0ae277f6e197d18d9a6",
       "counts": {
         "mathematics": 14,
         "physics": 152,
@@ -445,9 +445,9 @@
     {
       "request": "leading_total",
       "week_start": "2026-09-14",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-14,to_publication_date:2026-09-20,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-14,to_publication_date:2026-09-20,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:06+08:00",
-      "sha256": "ce7117d61b86379900e0112b3f1d17d886d3e012688218271edba2c066208090",
+      "sha256": "660ceff76e3c53ca1e689159aa328f59000e2e104837e91c198de6d1a799e605",
       "counts": {
         "mathematics": 55,
         "physics": 217,
@@ -463,9 +463,9 @@
     {
       "request": "leading_ai",
       "week_start": "2026-09-14",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-14,to_publication_date:2026-09-20,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-14,to_publication_date:2026-09-20,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:07+08:00",
-      "sha256": "816d5e508fec9a2efb9fd77229b56d9a33a2ef8b60db31fd394d24664e611e08",
+      "sha256": "d3c0835a7973dc1ca894948cb95cca21254196225954ee5b04341152f6bf7c95",
       "counts": {
         "mathematics": 2,
         "physics": 15,
@@ -499,9 +499,9 @@
     {
       "request": "all_ai",
       "week_start": "2026-09-14",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-14,to_publication_date:2026-09-20,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-14,to_publication_date:2026-09-20,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:09+08:00",
-      "sha256": "698febf9ce7d4a3893b6ce0a5061d82ff67813688d4c04bc21c6204f4b3cb91e",
+      "sha256": "bb5df9da07f4e3330821f2527b0840bb91adc03b8dbd719861f656f4725673e9",
       "counts": {
         "mathematics": 13,
         "physics": 148,
@@ -517,9 +517,9 @@
     {
       "request": "leading_total",
       "week_start": "2026-09-21",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-21,to_publication_date:2026-09-27,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-21,to_publication_date:2026-09-27,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:10+08:00",
-      "sha256": "eed2680344a0094a2a60104bf7d86e22eba9c607a69e76781a56bf2404dd1962",
+      "sha256": "20bbcb48f72bbefc14fb89140166b214dad6a79a24b805584ab24533e6d062e0",
       "counts": {
         "mathematics": 53,
         "physics": 248,
@@ -535,9 +535,9 @@
     {
       "request": "leading_ai",
       "week_start": "2026-09-21",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-21,to_publication_date:2026-09-27,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-21,to_publication_date:2026-09-27,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:11+08:00",
-      "sha256": "c5f18ab371c36c202fa1c77ead814ad67b35ae33f6c314ae66eb923d07944d28",
+      "sha256": "6b519437f8f3a5ed9f85cb886316fd5c05777d56a1a9d92bff0c264fb3ae9fcf",
       "counts": {
         "mathematics": 3,
         "physics": 17,
@@ -571,9 +571,9 @@
     {
       "request": "all_ai",
       "week_start": "2026-09-21",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-21,to_publication_date:2026-09-27,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-21,to_publication_date:2026-09-27,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:13+08:00",
-      "sha256": "d3b678e49c33497806580ca70423798e20c0c5d0f8e77b6228f3fbbd109f2127",
+      "sha256": "d10fa58072756e919b7c0601bab2b1c98c0005bdc8c9352e3b9a48f29490d79a",
       "counts": {
         "mathematics": 12,
         "physics": 146,
@@ -589,9 +589,9 @@
     {
       "request": "leading_total",
       "week_start": "2026-09-28",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-28,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-28,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:14+08:00",
-      "sha256": "e67f09e948f375c4a0dc7d8b99d79672cf35a8e0a8c30841f6fe3d296b14305d",
+      "sha256": "a9516f8d3798672b6abae4dda6d69aa655d559d0805623fc7af9f3a03c46c0db",
       "counts": {
         "mathematics": 61,
         "physics": 243,
@@ -607,9 +607,9 @@
     {
       "request": "leading_ai",
       "week_start": "2026-09-28",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-28,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S137773608|S3880285|S110447773|S125754415|S24807848|S9999999901|S9999999902|S9999999903|S9999999904|S9999999905|S203256638|S62468778|S49861241|S9999999906|S9999999907|S9999999908|S23254222|S176007004|S9999999910|S9999999911|S9999999912,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-28,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:15+08:00",
-      "sha256": "ade72d8c9c6a651a64605877d759f0b841ba71e1cc35cf902abebfc7d505543c",
+      "sha256": "fb283aa1077dd5731f05e6faeb6101a591fbb26bc266ae2f4552489c9ceb8197",
       "counts": {
         "mathematics": 3,
         "physics": 17,
@@ -643,9 +643,9 @@
     {
       "request": "all_ai",
       "week_start": "2026-09-28",
-      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-28,to_publication_date:2026-10-04,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&group_by=primary_topic.field.id",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-09-28,to_publication_date:2026-10-04,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
       "fetched_at": "2026-10-12T03:17:17+08:00",
-      "sha256": "c53dc2179507478358352a0b4d2bdb8d1f50a2bbfe948c64bd09430019ef2a40",
+      "sha256": "d878eb54bf8016053ae37dba97e6ffea6317d31fe2bb1770c1b4dc83c7227692",
       "counts": {
         "mathematics": 12,
         "physics": 142,
@@ -662,22 +662,16 @@
   "counters": [
     {
       "id": "erdos_ai",
-      "requests": [
-        {
-          "url": "https://www.erdosproblems.com/",
-          "fetched_at": "2026-10-12T03:17:18+08:00",
-          "sha256": "e19de545e54022dd8623b800d0512877ee7770d6d295c80cd1756faf8d18c731"
-        }
-      ],
+      "requests": [],
       "value": 53
     },
     {
       "id": "mathlib_theorems",
       "requests": [
         {
-          "url": "https://leanprover-community.github.io/mathlib_stats.html",
+          "url": "https://mathlib.org/mathlib_stats.html",
           "fetched_at": "2026-10-12T03:17:19+08:00",
-          "sha256": "63afae95dcffaacad734aac47d93d3e1609eb06d963ce0af6de7beafed8d3048"
+          "sha256": "17a1c4eacbd77f7e32d2b84559bf87dae726f429833a30b202f674cec2b2309e"
         }
       ],
       "value": 109200

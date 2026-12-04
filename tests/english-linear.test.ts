@@ -173,10 +173,11 @@ describe("countSyllables() reads a word of millions of characters without overfl
   });
 
   it("reads 5,000,000 capital letters, 5,000,000 apostrophes and a 1,700,000-piece hyphenated word", () => {
-    expect(within(4000, () => countSyllables("A".repeat(5_000_000)))).toBe(5_000_000);
-    expect(within(4000, () => countSyllables("'".repeat(5_000_000)))).toBe(0);
-    expect(within(4000, () => countSyllables("ab-".repeat(1_700_000)))).toBe(1_700_000);
-  });
+    // Linear time reads each in well under a second on a quiet machine; a quadratic read takes minutes. The bound leaves room for a loaded CI runner (4.5 s was seen).
+    expect(within(12_000, () => countSyllables("A".repeat(5_000_000)))).toBe(5_000_000);
+    expect(within(12_000, () => countSyllables("'".repeat(5_000_000)))).toBe(0);
+    expect(within(12_000, () => countSyllables("ab-".repeat(1_700_000)))).toBe(1_700_000);
+  }, 60_000);
 
   it("reads a long token through readingStats() the same way, with an issue and no exception", () => {
     const stats = within(6000, () => readingStats(`See a${MARK.repeat(5_000_000)}b now`));

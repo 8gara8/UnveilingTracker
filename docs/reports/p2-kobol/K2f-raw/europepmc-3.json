@@ -1,0 +1,165 @@
+{
+ "doi": "10.1007/s10021-022-00789-y",
+ "note": "untouched",
+ "body": {
+  "version": "6.9",
+  "hitCount": 1,
+  "request": {
+   "queryString": "DOI:\"10.1007/s10021-022-00789-y\"",
+   "resultType": "core",
+   "cursorMark": "*",
+   "pageSize": 25,
+   "sort": "",
+   "synonym": false
+  },
+  "resultList": {
+   "result": [
+    {
+     "id": "IND608052543",
+     "source": "AGR",
+     "doi": "10.1007/s10021-022-00789-y",
+     "title": "An Outlook for Deep Learning in Ecosystem Science",
+     "authorString": "Perry GLW, Seidl R, Bellvé AM, Rammer W.",
+     "authorList": {
+      "author": [
+       {
+        "fullName": "Perry GLW",
+        "lastName": "Perry",
+        "firstName": "George L W",
+        "initials": "GLW"
+       },
+       {
+        "fullName": "Seidl R",
+        "lastName": "Seidl",
+        "firstName": "Rupert",
+        "initials": "R",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0002-3338-3402"
+        }
+       },
+       {
+        "fullName": "Bellvé AM",
+        "lastName": "Bellvé",
+        "firstName": "André M",
+        "initials": "AM",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0002-8206-1880"
+        }
+       },
+       {
+        "fullName": "Rammer W",
+        "lastName": "Rammer",
+        "firstName": "Werner",
+        "initials": "W",
+        "authorId": {
+         "type": "ORCID",
+         "value": "0000-0001-6871-6759"
+        }
+       }
+      ]
+     },
+     "authorIdList": {
+      "authorId": [
+       {
+        "type": "ORCID",
+        "value": "0000-0001-6871-6759"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0002-3338-3402"
+       },
+       {
+        "type": "ORCID",
+        "value": "0000-0002-8206-1880"
+       }
+      ]
+     },
+     "dataLinksTagsList": {
+      "dataLinkstag": [
+       "altmetrics"
+      ]
+     },
+     "journalInfo": {
+      "issue": "8",
+      "volume": "25",
+      "journalIssueId": 3602566,
+      "dateOfPublication": "2023 Dec",
+      "monthOfPublication": 12,
+      "yearOfPublication": 2023,
+      "journal": {
+       "medlineAbbreviation": "Ecosystems.",
+       "title": "Ecosystems",
+       "issn": "1432-9840"
+      },
+      "printPublicationDate": "2023-12-01"
+     },
+     "pubYear": "2023",
+     "pageInfo": "1700-1718",
+     "abstractText": "Rapid advances in hardware and software, accompanied by public- and private-sector investment, have led to a new generation of data-driven computational tools. Recently, there has been a particular focus on deep learning—a class of machine learning algorithms that uses deep neural networks to identify patterns in large and heterogeneous datasets. These developments have been accompanied by both hype and scepticism by ecologists and others. This review describes the context in which deep learning methods have emerged, the deep learning methods most relevant to ecosystem ecologists, and some of the problem domains they have been applied to. Deep learning methods have high predictive performance in a range of ecological contexts, leveraging the large data resources now available. Furthermore, deep learning tools offer ecosystem ecologists new ways to learn about ecosystem dynamics. In particular, recent advances in interpretable machine learning and in developing hybrid approaches combining deep learning and mechanistic models provide a bridge between pure prediction and causal explanation. We conclude by looking at the opportunities that deep learning tools offer ecosystem ecologists and assess the challenges in interpretability that deep learning applications pose.",
+     "language": "eng",
+     "pubModel": "Undetermined",
+     "pubTypeList": {
+      "pubType": [
+       "Journal Article"
+      ]
+     },
+     "grantsList": {
+      "grant": [
+       {
+        "agency": "University of Auckland",
+        "orderIn": 0
+       },
+       {
+        "agency": "European Research Council",
+        "grantId": "101001905",
+        "orderIn": 0
+       }
+      ]
+     },
+     "fullTextUrlList": {
+      "fullTextUrl": [
+       {
+        "availability": "Open access",
+        "availabilityCode": "OA",
+        "documentStyle": "pdf",
+        "site": "Unpaywall",
+        "url": "https://link.springer.com/content/pdf/10.1007/s10021-022-00789-y.pdf"
+       },
+       {
+        "availability": "Subscription required",
+        "availabilityCode": "S",
+        "documentStyle": "doi",
+        "site": "DOI",
+        "url": "https://doi.org/10.1007/s10021-022-00789-y"
+       }
+      ]
+     },
+     "isOpenAccess": "N",
+     "inEPMC": "N",
+     "inPMC": "N",
+     "citedByCount": 6,
+     "hasReferences": "Y",
+     "hasTextMinedTerms": "Y",
+     "hasDbCrossReferences": "N",
+     "hasPDF": "N",
+     "hasBook": "N",
+     "hasSuppl": "N",
+     "hasLabsLinks": "Y",
+     "hasData": "N",
+     "license": "cc by",
+     "authMan": "N",
+     "epmcAuthMan": "N",
+     "nihAuthMan": "N",
+     "hasTMAccessionNumbers": "N",
+     "dateOfCompletion": "2023-06-28",
+     "dateOfCreation": "2023-06-28",
+     "firstPublicationDate": "2023-12-01",
+     "firstIndexDate": "2023-07-12",
+     "hasEvaluations": "N"
+    }
+   ]
+  }
+ }
+}

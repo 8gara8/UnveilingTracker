@@ -1,0 +1,342 @@
+{
+  "name": "social-baseline-resample",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261248,
+    "fields": [
+      "social"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:14|18|20|32|33,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261248&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W2130145803",
+      "doi": "10.1073/pnas.1509757112",
+      "title": "Choosing experiments to accelerate collective discovery",
+      "publication_date": "2015-11-09",
+      "abstract": "A scientist's choice of research problem affects his or her personal career trajectory. Scientists' combined choices affect the direction and efficiency of scientific discovery as a whole. In this paper, we infer preferences that shape problem selection from patterns of published findings and then quantify their efficiency. We represent research problems as links between scientific entities in a knowledge network. We then build a generative model of discovery informed by qualitative research on scientific problem selection. We map salient features from this literature to key network properties: an entity's importance corresponds to its degree centrality, and a problem's difficulty corresponds to the network distance it spans. Drawing on millions of papers and patents published over 30 years, we use this model to infer the typical research strategy used to explore chemical relationships in biomedicine. This strategy generates conservative research choices focused on building up knowledge around important molecules. These choices become more conservative over time. The observed strategy is efficient for initial exploration of the network and supports scientific careers that require steady output, but is inefficient for science as a whole. Through supercomputer experiments on a sample of the network, we study thousands of alternatives and identify strategies much more efficient at exploring mature knowledge networks. We find that increased risk-taking and the publication of experimental failures would substantially improve the speed of discovery. We consider institutional shifts in grant making, evaluation, and publication that would help realize these efficiencies.",
+      "names": [
+        "generative model"
+      ]
+    },
+    {
+      "id": "W2154868463",
+      "doi": "10.1073/pnas.1418680112",
+      "title": "Computer-based personality judgments are more accurate than those made by humans",
+      "publication_date": "2015-01-12",
+      "abstract": "Judging others' personalities is an essential skill in successful social living, as personality is a key driver behind people's interactions, behaviors, and emotions. Although accurate personality judgments stem from social-cognitive skills, developments in machine learning show that computer models can also make valid judgments. This study compares the accuracy of human and computer-based personality judgments, using a sample of 86,220 volunteers who completed a 100-item personality questionnaire. We show that (i) computer predictions based on a generic digital footprint (Facebook Likes) are more accurate (r = 0.56) than those made by the participants' Facebook friends using a personality questionnaire (r = 0.49); (ii) computer models show higher interjudge agreement; and (iii) computer personality judgments have higher external validity when predicting life outcomes such as substance use, political attitudes, and physical health; for some outcomes, they even outperform the self-rated personality scores. Computers outpacing humans in personality judgment presents significant opportunities and challenges in the areas of psychological assessment, marketing, and privacy.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2313861746",
+      "doi": "10.1126/science.348.6239.1103-g",
+      "title": "Review sessions: From passive to active",
+      "publication_date": "2015-06-04",
+      "abstract": "Education Most science lectures begin with a 5- to 10-min review of what was covered previously, but is this time well spent? Using trained observers, Maxwell et al. showed that students lose focus during review sessions, ultimately leading to more time being lost as students attempt to reengage when new material is presented. To alleviate this, a “two-stage” review session, where students work on problems relating to the review material first alone and then in groups, was introduced. Results show that the active review sessions increased student engagement, allowed instructors to immediately know with what content students were or were not struggling, and allowed students to participate in active learning. J. Coll. Sci. Teach. 44 , 48 (2015).",
+      "names": [
+        "active learning"
+      ]
+    },
+    {
+      "id": "W2339731643",
+      "doi": "10.1126/science.351.6268.38-e",
+      "title": "Peer + peer = increased learning",
+      "publication_date": "2015-12-31",
+      "abstract": "EDUCATION In math education, the definition of “cooperative learning” is greater than the sum of these two words. Reinholz describes peer-assisted reflection (PAR) in an introductory calculus class, where students work together to attempt to solve a problem, reflect on their work, conference with a peer, and revise and submit a final solution. PAR emphasizes problem-solving processes, including explanation and justification, similar to an inquiry-based science class. The PAR model stresses peer interaction, with students analyzing their peers' work in order to develop analytic skills that they can then apply to their own learning. Student success through PAR was significant and comparable to similar active learning interventions in STEM (science, technology, engineering, and mathematics) courses. Most importantly, PAR resulted in students being less likely to drop introductory calculus. Int. J. Res. Undergrad. Math. Ed. 10.1007/s40753-015-0005-y (2015).",
+      "names": [
+        "active learning"
+      ]
+    },
+    {
+      "id": "W2469834425",
+      "doi": "10.1073/pnas.1604126113",
+      "title": "Decoding and disrupting left midfusiform gyrus activity during word reading",
+      "publication_date": "2016-06-20",
+      "abstract": "The nature of the visual representation for words has been fiercely debated for over 150 y. We used direct brain stimulation, pre- and postsurgical behavioral measures, and intracranial electroencephalography to provide support for, and elaborate upon, the visual word form hypothesis. This hypothesis states that activity in the left midfusiform gyrus (lmFG) reflects visually organized information about words and word parts. In patients with electrodes placed directly in their lmFG, we found that disrupting lmFG activity through stimulation, and later surgical resection in one of the patients, led to impaired perception of whole words and letters. Furthermore, using machine-learning methods to analyze the electrophysiological data from these electrodes, we found that information contained in early lmFG activity was consistent with an orthographic similarity space. Finally, the lmFG contributed to at least two distinguishable stages of word processing, an early stage that reflects gist-level visual representation sensitive to orthographic statistics, and a later stage that reflects more precise representation sufficient for the individuation of orthographic word forms. These results provide strong support for the visual word form hypothesis and demonstrate that across time the lmFG is involved in multiple stages of orthographic representation.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2489258484",
+      "doi": "10.1017/s0003055417000570",
+      "title": "Reading Between the Lines: Prediction of Political Violence Using Newspaper Text",
+      "publication_date": "2017-12-14",
+      "abstract": "This article provides a new methodology to predict armed conflict by using newspaper text. Through machine learning, vast quantities of newspaper text are reduced to interpretable topics. These topics are then used in panel regressions to predict the onset of conflict. We propose the use of the within-country variation of these topics to predict the timing of conflict. This allows us to avoid the tendency of predicting conflict only in countries where it occurred before. We show that the within-country variation of topics is a good predictor of conflict and becomes particularly useful when risk in previously peaceful countries arises. Two aspects seem to be responsible for these features. Topics provide depth because they consist of changing, long lists of terms that make them able to capture the changing context of conflict. At the same time, topics provide width because they are summaries of the full text, including stabilizing factors.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2553840203",
+      "doi": "10.1126/science.348.6242.1441-g",
+      "title": "A PORTAAL to active learning",
+      "publication_date": "2015-06-25",
+      "abstract": "Education The shift from traditional lectures to active learning continues in science education. Eddy et al. report on the Practical Observation Rubric To Assess Active Learning (PORTAAL), a new assessment tool designed to help teachers implement active learning activities. A thorough review of the discipline-based education research literature led to the identification of 21 readily implemented elements shown to increase relevant learning goals with undergraduate students, which are now easily evaluated using PORTAAL. After only 5 hours of training, teachers can use PORTALL to measure how their teaching practices and classrooms align with research-supported best practices for active learning. Additionally, PORTAAL provides feedback and guidance to instructors, allowing them to improve their pedagogy. CBE Life Sci. Educ. 14 , ar23; 10.1187/cbe.14-06-0095 (2015).",
+      "names": [
+        "active learning"
+      ]
+    },
+    {
+      "id": "W2584924584",
+      "doi": "10.1126/science.aal4321",
+      "title": "Beyond prediction: Using big data for policy problems",
+      "publication_date": "2017-02-02",
+      "abstract": "Machine-learning prediction methods have been extremely productive in applications ranging from medicine to allocating fire and health inspectors in cities. However, there are a number of gaps between making a prediction and making a decision, and underlying assumptions need to be understood in order to optimize data-driven decision-making.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2592667291",
+      "doi": "10.1073/pnas.1618693114",
+      "title": "Classroom sound can be used to classify teaching practices in college science courses",
+      "publication_date": "2017-03-06",
+      "abstract": "Active-learning pedagogies have been repeatedly demonstrated to produce superior learning gains with large effect sizes compared with lecture-based pedagogies. Shifting large numbers of college science, technology, engineering, and mathematics (STEM) faculty to include any active learning in their teaching may retain and more effectively educate far more students than having a few faculty completely transform their teaching, but the extent to which STEM faculty are changing their teaching methods is unclear. Here, we describe the development and application of the machine-learning-derived algorithm Decibel Analysis for Research in Teaching (DART), which can analyze thousands of hours of STEM course audio recordings quickly, with minimal costs, and without need for human observers. DART analyzes the volume and variance of classroom recordings to predict the quantity of time spent on single voice (e.g., lecture), multiple voice (e.g., pair discussion), and no voice (e.g., clicker question thinking) activities. Applying DART to 1,486 recordings of class sessions from 67 courses, a total of 1,720 h of audio, revealed varied patterns of lecture (single voice) and nonlecture activity (multiple and no voice) use. We also found that there was significantly more use of multiple and no voice strategies in courses for STEM majors compared with courses for non-STEM majors, indicating that DART can be used to compare teaching strategies in different types of courses. Therefore, DART has the potential to systematically inventory the presence of active learning with ∼90% accuracy across thousands of courses in diverse settings with minimal effort.",
+      "names": [
+        "machine learning",
+        "active learning"
+      ]
+    },
+    {
+      "id": "W2595296791",
+      "doi": "10.1073/pnas.1619385114",
+      "title": "Predicting the knowledge–recklessness distinction in the human brain",
+      "publication_date": "2017-03-13",
+      "abstract": "Criminal convictions require proof that a prohibited act was performed in a statutorily specified mental state. Different legal consequences, including greater punishments, are mandated for those who act in a state of knowledge, compared with a state of recklessness. Existing research, however, suggests people have trouble classifying defendants as knowing, rather than reckless, even when instructed on the relevant legal criteria. We used a machine-learning technique on brain imaging data to predict, with high accuracy, which mental state our participants were in. This predictive ability depended on both the magnitude of the risks and the amount of information about those risks possessed by the participants. Our results provide neural evidence of a detectable difference in the mental state of knowledge in contrast to recklessness and suggest, as a proof of principle, the possibility of inferring from brain data in which legally relevant category a person belongs. Some potential legal implications of this result are discussed.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2605938272",
+      "doi": "10.1126/science.356.6335.281-c",
+      "title": "The physics of social butterflies",
+      "publication_date": "2017-04-20",
+      "abstract": "Education As science education moves toward more active classes, what can we learn about how student socialization affects learning? Zwolak et al. used social network analysis to investigate the academic and social experiences of students in an introductory Modeling Instruction (active learning) physics course. Students were asked to list the names of fellow students with whom they had a meaningful interaction five times throughout the semester. Using centralities, which are measures of position within the social network, intrapersonal interactions between students were quantified. Results showed that students with a higher centrality at the end of the semester were more likely to persist in physics (i.e., continue through the sequence of courses), suggesting that social integration may help in keeping students in science, technology, engineering, and math disciplines. Phys. Rev. Phys. Educ. Res. 10.1103/PhysRevPhysEducRes. 13.010113 (2017).",
+      "names": [
+        "active learning"
+      ]
+    },
+    {
+      "id": "W2607455562",
+      "doi": "10.1073/pnas.1618161114",
+      "title": "Computational modeling of epiphany learning",
+      "publication_date": "2017-04-17",
+      "abstract": "Models of reinforcement learning (RL) are prevalent in the decision-making literature, but not all behavior seems to conform to the gradual convergence that is a central feature of RL. In some cases learning seems to happen all at once. Limited prior research on these \"epiphanies\" has shown evidence of sudden changes in behavior, but it remains unclear how such epiphanies occur. We propose a sequential-sampling model of epiphany learning (EL) and test it using an eye-tracking experiment. In the experiment, subjects repeatedly play a strategic game that has an optimal strategy. Subjects can learn over time from feedback but are also allowed to commit to a strategy at any time, eliminating all other options and opportunities to learn. We find that the EL model is consistent with the choices, eye movements, and pupillary responses of subjects who commit to the optimal strategy (correct epiphany) but not always of those who commit to a suboptimal strategy or who do not commit at all. Our findings suggest that EL is driven by a latent evidence accumulation process that can be revealed with eye-tracking data.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W2756144379",
+      "doi": "10.1073/pnas.1704032114",
+      "title": "Evolution of flexibility and rigidity in retaliatory punishment",
+      "publication_date": "2017-09-11",
+      "abstract": "Natural selection designs some social behaviors to depend on flexible learning processes, whereas others are relatively rigid or reflexive. What determines the balance between these two approaches? We offer a detailed case study in the context of a two-player game with antisocial behavior and retaliatory punishment. We show that each player in this game-a \"thief\" and a \"victim\"-must balance two competing strategic interests. Flexibility is valuable because it allows adaptive differentiation in the face of diverse opponents. However, it is also risky because, in competitive games, it can produce systematically suboptimal behaviors. Using a combination of evolutionary analysis, reinforcement learning simulations, and behavioral experimentation, we show that the resolution to this tension-and the adaptation of social behavior in this game-hinges on the game's learning dynamics. Our findings clarify punishment's adaptive basis, offer a case study of the evolution of social preferences, and highlight an important connection between natural selection and learning in the resolution of social conflicts.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W2770820547",
+      "doi": "10.1073/pnas.1700035114",
+      "title": "Using deep learning and Google Street View to estimate the demographic makeup of neighborhoods across the United States",
+      "publication_date": "2017-11-28",
+      "abstract": "The United States spends more than $250 million each year on the American Community Survey (ACS), a labor-intensive door-to-door study that measures statistics relating to race, gender, education, occupation, unemployment, and other demographic factors. Although a comprehensive source of data, the lag between demographic changes and their appearance in the ACS can exceed several years. As digital imagery becomes ubiquitous and machine vision techniques improve, automated data analysis may become an increasingly practical supplement to the ACS. Here, we present a method that estimates socioeconomic characteristics of regions spanning 200 US cities by using 50 million images of street scenes gathered with Google Street View cars. Using deep learning-based computer vision techniques, we determined the make, model, and year of all motor vehicles encountered in particular neighborhoods. Data from this census of motor vehicles, which enumerated 22 million automobiles in total (8% of all automobiles in the United States), were used to accurately estimate income, race, education, and voting patterns at the zip code and precinct level. (The average US precinct contains ∼1,000 people.) The resulting associations are surprisingly simple and powerful. For instance, if the number of sedans encountered during a drive through a city is higher than the number of pickup trucks, the city is likely to vote for a Democrat during the next presidential election (88% chance); otherwise, it is likely to vote Republican (82%). Our results suggest that automated systems for monitoring demographics may effectively complement labor-intensive approaches, with the potential to measure demographics with fine spatial resolution, in close to real time.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W2773085311",
+      "doi": "10.1073/pnas.1704093114",
+      "title": "Critical dynamics in population vaccinating behavior",
+      "publication_date": "2017-12-11",
+      "abstract": "Vaccine refusal can lead to renewed outbreaks of previously eliminated diseases and even delay global eradication. Vaccinating decisions exemplify a complex, coupled system where vaccinating behavior and disease dynamics influence one another. Such systems often exhibit critical phenomena-special dynamics close to a tipping point leading to a new dynamical regime. For instance, critical slowing down (declining rate of recovery from small perturbations) may emerge as a tipping point is approached. Here, we collected and geocoded tweets about measles-mumps-rubella vaccine and classified their sentiment using machine-learning algorithms. We also extracted data on measles-related Google searches. We find critical slowing down in the data at the level of California and the United States in the years before and after the 2014-2015 Disneyland, California measles outbreak. Critical slowing down starts growing appreciably several years before the Disneyland outbreak as vaccine uptake declines and the population approaches the tipping point. However, due to the adaptive nature of coupled behavior-disease systems, the population responds to the outbreak by moving away from the tipping point, causing \"critical speeding up\" whereby resilience to perturbations increases. A mathematical model of measles transmission and vaccine sentiment predicts the same qualitative patterns in the neighborhood of a tipping point to greatly reduced vaccine uptake and large epidemics. These results support the hypothesis that population vaccinating behavior near the disease elimination threshold is a critical phenomenon. Developing new analytical tools to detect these patterns in digital social data might help us identify populations at heightened risk of widespread vaccine refusal.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2784038212",
+      "doi": "10.1126/science.359.6373.285-a",
+      "title": "Data-driven refugee assignment",
+      "publication_date": "2018-01-18",
+      "abstract": "Social Science The continuing refugee crisis has made it necessary for governments to find ways to resettle individuals and families in host communities. Bansak et al. used a machine learning approach to develop an algorithm for geographically placing refugees to optimize their overall employment rate. The authors developed and tested the algorithm on segments of registry data from the United States and Switzerland. The algorithm improved the employment prospects of refugees in the United States by ∼40% and in Switzerland by ∼75%. Science , this issue p. 325 [1]: /lookup/doi/10.1126/science.aao4408",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2791480691",
+      "doi": "10.1073/pnas.1722625115",
+      "title": "Stepping into the genetics of biological motion processing",
+      "publication_date": "2018-02-12",
+      "abstract": "Person perception (1) and action understanding (2) are complex, interrelated skills at the very heart of our social world. The ability to process biological motion (BM)—to extract information by observing the movement of others (3)—provides one crucial link between these skills, and research into how we perceive moving bodies has contributed greatly to our wider understanding of social cognition/perception (4). It has long been established that BM processing is subserved by a number of mechanisms operating at different perceptual levels that recruit a range of broadly distributed neural networks (2, 4). In PNAS, Wang et al. (5) take an important step forward in showing that at least one of these mechanisms—the ability to perceive local motion signals—is strongly heritable. As described in more detail below, local motion refers to the movement of isolated body parts, in contrast to the global processing of an entire figure. Within the context of a classic twin study design, Wang et al. (5) use behavioral genetic techniques to show that up to 50% of the individual performance variation in processing local BM signals can be accounted for by genetic factors. The study not only adds to our knowledge of specific mechanisms but also hints at how traditional behavioral, physiological, and neuroimaging approaches to the study of BM (2, 4) could be augmented in the future by considering how genetic, epigenetic, and cellular mechanisms also influence ongoing behavior (6, 7). Gunnar Johansson first demonstrated how the point-light technique could be used to generate experimental stimuli that emphasized human motion rather than human form. By attaching light sources to the major joints and adjusting the contrast levels, Johansson produced simple “point-light” movies in which only the movement of the actor, but not the underlying body form, could be observed (Fig. 1). Johansson’s initial … ↵1Email: ian.thornton{at}um.edu.mt. [1]: #xref-corresp-1-1",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2792826282",
+      "doi": "10.1073/pnas.1716686115",
+      "title": "Multivariate resting-state functional connectivity predicts response to cognitive behavioral therapy in obsessive–compulsive disorder",
+      "publication_date": "2018-02-12",
+      "abstract": "Cognitive behavioral therapy (CBT) is an effective treatment for many with obsessive-compulsive disorder (OCD). However, response varies considerably among individuals. Attaining a means to predict an individual's potential response would permit clinicians to more prudently allocate resources for this often stressful and time-consuming treatment. We collected resting-state functional magnetic resonance imaging from adults with OCD before and after 4 weeks of intensive daily CBT. We leveraged machine learning with cross-validation to assess the power of functional connectivity (FC) patterns to predict individual posttreatment OCD symptom severity. Pretreatment FC patterns within the default mode network and visual network significantly predicted posttreatment OCD severity, explaining up to 67% of the variance. These networks were stronger predictors than pretreatment clinical scores. Results have clinical implications for developing personalized medicine approaches to identifying individual OCD patients who will maximally benefit from intensive CBT.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2810043513",
+      "doi": "10.1126/science.aar5045",
+      "title": "Predictive modeling of U.S. health care spending in late life",
+      "publication_date": "2018-06-28",
+      "abstract": "That one-quarter of Medicare spending in the United States occurs in the last year of life is commonly interpreted as waste. But this interpretation presumes knowledge of who will die and when. Here we analyze how spending is distributed by predicted mortality, based on a machine-learning model of annual mortality risk built using Medicare claims. Death is highly unpredictable. Less than 5% of spending is accounted for by individuals with predicted mortality above 50%. The simple fact that we spend more on the sick-both on those who recover and those who die-accounts for 30 to 50% of the concentration of spending on the dead. Our results suggest that spending on the ex post dead does not necessarily mean that we spend on the ex ante \"hopeless.\"",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2884814587",
+      "doi": "10.1126/science.361.6400.376-b",
+      "title": "Taking anxiety out of active learning",
+      "publication_date": "2018-07-26",
+      "abstract": "Education As STEM (science, technology, engineering, and mathematics) education becomes more centered on active learning practices, what happens to students' anxiety levels? Specifically, what aspects of evaluative active learning practices cause student anxiety to increase or decrease? After measuring students' baseline anxiety levels, Cooper et al. conducted semi-structured interviews to explore how students' anxiety levels were altered in an active learning classroom. Results show that the way that the active learning activity is implemented and the extent to which students perceive the activity to be beneficial influence its effect on their anxiety. The authors encourage instructors to consider student anxiety when implementing active learning. Int. J. STEM Educ. 10.1186/s40594-018-0123-6 (2018).",
+      "names": [
+        "active learning"
+      ]
+    },
+    {
+      "id": "W2886460306",
+      "doi": "10.1126/science.361.6402.618",
+      "title": "How to start a research lab",
+      "publication_date": "2018-08-10",
+      "abstract": "As September approaches, a new cohort of junior faculty members are taking up their first positions as research group leaders. I was there 3 years ago, making career-shaping decisions—sometimes without much mentoring or support. I learned a lot in my first years—how to write a grant, manage rejection, and supervise students, to name just a few—and it was all trial by fire. Though I made it through and had some successes along the way, I certainly could have used advice about how to set up and run my lab. I've learned that my experience is the norm, which inspired me and a group of other early-career principal investigators to interview leaders in our fields about how they built successful research groups. Here are some of the lessons they shared.!Figure ILLUSTRATION: ROBERT NEUBECKER FIND YOUR NICHE. Before you even begin to interview for a faculty job, you need to decide what your lab's focus will be. You must be a pioneer, “carving out a niche for yourself that is unique, and where you'll be at the top of the heap,” says Margaret McFall-Ngai, a professor at the University of Hawaii at Manoa who was among the first to study squid-bacteria interactions. Identify how your skills intersect with the science that excites you, in the most promising uncharted territory. Plan big while identifying key publication checkpoints along the way. Your tenure case depends on it. FIND YOUR PEOPLE. Good science is done by talented people. “If you have an excellent person who wants to work with you, try to hire them at all costs, even if you have to spend the last of your money,” says Gregor Weihs, a professor of photonics at the University of Innsbruck in Austria. On the flip side, hiring the wrong people can be a real drain on the group. “Never hire just because you can,” Weihs says. Get to know prospective lab members by teaching graduate classes and taking on undergraduates for smaller projects, and use your network to find promising graduate students at other institutions. IT PAYS TO WORK TOGETHER. To secure major funding, “it's better to try and see if you can chase it together rather than all competing for the same buck,” says Melvyn Goodale, a professor of neuroscience at Western University in London, Canada, who helped form an 11-institution research consortium, the Canadian Action and Perception Network. If your goals are aligned with those of other labs, then it makes sense to work together on a joint application rather than against each other. Writing grant applications as a group can help spark new ideas, and many minds working together can increase your chance of success. Even if you don't get funded, writing a group grant can deepen your collaborative relationships for years to come. BUILD A NETWORK. To make connections when you're just starting out, you need to be your own marketing department. “It's not just doing the research; it's making it known,” says Yoshua Bengio, a professor at the University of Montreal in Canada who works on artificial intelligence. These days, a lot of networking is done online. Get on Twitter and follow your 10 favorite research labs. Look at who they follow to find more connections. Tweet about the work you publish and interesting papers you read to help people identify your niche and get to know your research brand. Finally, don't be afraid to reach out to senior faculty members to seek out mentoring, share your work, and ask for input on grant applications. Their feedback will be invaluable, and some day you will pay it forward to a new cohort of junior faculty members. There is knowledge and experience all around. You may be surprised at people's willingness to share it. [1]: pending:yes",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2901507688",
+      "doi": "10.1073/pnas.1813197115",
+      "title": "Contrasting temporal difference and opportunity cost reinforcement learning in an empirical money-emergence paradigm",
+      "publication_date": "2018-11-15",
+      "abstract": "Money is a fundamental and ubiquitous institution in modern economies. However, the question of its emergence remains a central one for economists. The monetary search-theoretic approach studies the conditions under which commodity money emerges as a solution to override frictions inherent to interindividual exchanges in a decentralized economy. Although among these conditions, agents' rationality is classically essential and a prerequisite to any theoretical monetary equilibrium, human subjects often fail to adopt optimal strategies in tasks implementing a search-theoretic paradigm when these strategies are speculative, i.e., involve the use of a costly medium of exchange to increase the probability of subsequent and successful trades. In the present work, we hypothesize that implementing such speculative behaviors relies on reinforcement learning instead of lifetime utility calculations, as supposed by classical economic theory. To test this hypothesis, we operationalized the Kiyotaki and Wright paradigm of money emergence in a multistep exchange task and fitted behavioral data regarding human subjects performing this task with two reinforcement learning models. Each of them implements a distinct cognitive hypothesis regarding the weight of future or counterfactual rewards in current decisions. We found that both models outperformed theoretical predictions about subjects' behaviors regarding the implementation of speculative strategies and that the latter relies on the degree of the opportunity costs consideration in the learning process. Speculating about the marketability advantage of money thus seems to depend on mental simulations of counterfactual events that agents are performing in exchange situations.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W2912426348",
+      "doi": "10.1126/science.363.6425.361-e",
+      "title": "Debunking an active-learning myth",
+      "publication_date": "2019-01-24",
+      "abstract": "Education Is there any truth to the notion that college instructors who implement active learning receive lower teaching evaluations? Henderson et al. present data from college physics instructors who attended a new-faculty workshop and attempted to incorporate active learning into their introductory course. Contrary to common belief, 48% of these instructors reported an increase in student evaluations, 32% reported no change, and only 20% reported a decrease in their evaluations. The authors acknowledge the limitations of the study, including the nature of self-reported data as well as changes in student evaluations over time, yet provide the overall recommendation that instructors (and institutions) should not let perceived anxiety over negative student evaluations be a reason to avoid implementing evidence-based teaching practices. Am. J. Phys. 86 , 934 (2018).",
+      "names": [
+        "active learning"
+      ]
+    },
+    {
+      "id": "W2913842684",
+      "doi": "10.1073/pnas.1808153116",
+      "title": "Developmental trajectory of social influence integration into perceptual decisions in children",
+      "publication_date": "2019-01-28",
+      "abstract": "The opinions of others have a profound influence on decision making in adults. The impact of social influence appears to change during childhood, but the underlying mechanisms and their development remain unclear. We tested 125 neurotypical children between the ages of 6 and 14 years on a perceptual decision task about 3D-motion figures under informational social influence. In these children, a systematic bias in favor of the response of another person emerged at around 12 years of age, regardless of whether the other person was an age-matched peer or an adult. Drift diffusion modeling indicated that this social influence effect in neurotypical children was due to changes in the integration of sensory information, rather than solely a change in decision behavior. When we tested a smaller cohort of 30 age- and IQ-matched autistic children on the same task, we found some early decision bias to social influence, but no evidence for the development of systematic integration of social influence into sensory processing for any age group. Our results suggest that by the early teens, typical neurodevelopment allows social influence to systematically bias perceptual processes in a visual task previously linked to the dorsal visual stream. That the same bias did not appear to emerge in autistic adolescents in this study may explain some of their difficulties in social interactions.",
+      "names": []
+    },
+    {
+      "id": "W2917127670",
+      "doi": "10.1126/science.363.6429.831-d",
+      "title": "Concentrated news precedes legislation",
+      "publication_date": "2019-02-21",
+      "abstract": "News and Politics News coverage can play a crucial role in shaping or reflecting public opinion and legislation. Sheshadri and Singh used machine-learning techniques to analyze 25 years of news articles from the New York Times and the Guardian , along with Google Trends data and U.S. federal legislation outcomes. Prolonged bursts of similarly framed articles were found to precede changes in public perception and new legislation. As an example, the framing around “surveillance” changed in conjunction with an uptick in the word “Snowden,” reflecting a shift in focus from national security to individual liberty. These findings illustrate the critical interplay between news, public attitudes, and new laws. Sci. Adv. 10.1126/sciadv.aat8296 (2019).",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2924260403",
+      "doi": "10.1073/pnas.1900949116",
+      "title": "Toward understanding the impact of artificial intelligence on labor",
+      "publication_date": "2019-03-25",
+      "abstract": "Rapid advances in artificial intelligence (AI) and automation technologies have the potential to significantly disrupt labor markets. While AI and automation can augment the productivity of some workers, they can replace the work done by others and will likely transform almost all occupations at least to some degree. Rising automation is happening in a period of growing economic inequality, raising fears of mass technological unemployment and a renewed call for policy efforts to address the consequences of technological change. In this paper we discuss the barriers that inhibit scientists from measuring the effects of AI and automation on the future of work. These barriers include the lack of high-quality data about the nature of work (e.g., the dynamic requirements of occupations), lack of empirically informed models of key microlevel processes (e.g., skill substitution and human-machine complementarity), and insufficient understanding of how cognitive technologies interact with broader economic dynamics and institutional mechanisms (e.g., urban migration and international trade policy). Overcoming these barriers requires improvements in the longitudinal and spatial resolution of data, as well as refinements to data on workplace skills. These improvements will enable multidisciplinary research to quantitatively monitor and predict the complex evolution of work in tandem with technological progress. Finally, given the fundamental uncertainty in predicting technological change, we recommend developing a decision framework that focuses on resilience to unexpected scenarios in addition to general equilibrium behavior.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2951647174",
+      "doi": "10.1073/pnas.1702493114",
+      "title": "Speaker gaze increases information coupling between infant and adult brains",
+      "publication_date": "2017-11-28",
+      "abstract": "When infants and adults communicate, they exchange social signals of availability and communicative intention such as eye gaze. Previous research indicates that when communication is successful, close temporal dependencies arise between adult speakers' and listeners' neural activity. However, it is not known whether similar neural contingencies exist within adult-infant dyads. Here, we used dual-electroencephalography to assess whether direct gaze increases neural coupling between adults and infants during screen-based and live interactions. In experiment 1 (n = 17), infants viewed videos of an adult who was singing nursery rhymes with (i) direct gaze (looking forward), (ii) indirect gaze (head and eyes averted by 20°), or (iii) direct-oblique gaze (head averted but eyes orientated forward). In experiment 2 (n = 19), infants viewed the same adult in a live context, singing with direct or indirect gaze. Gaze-related changes in adult-infant neural network connectivity were measured using partial directed coherence. Across both experiments, the adult had a significant (Granger) causal influence on infants' neural activity, which was stronger during direct and direct-oblique gaze relative to indirect gaze. During live interactions, infants also influenced the adult more during direct than indirect gaze. Further, infants vocalized more frequently during live direct gaze, and individual infants who vocalized longer also elicited stronger synchronization from the adult. These results demonstrate that direct gaze strengthens bidirectional adult-infant neural connectivity during communication. Thus, ostensive social signals could act to bring brains into mutual temporal alignment, creating a joint-networked state that is structured to facilitate information transfer during early communication and learning.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2960924854",
+      "doi": "10.1073/pnas.1903064116",
+      "title": "Predicting neighborhoods’ socioeconomic attributes using restaurant data",
+      "publication_date": "2019-07-15",
+      "abstract": "Accessing high-resolution, timely socioeconomic data such as data on population, employment, and enterprise activity at the neighborhood level is critical for social scientists and policy makers to design and implement location-based policies. However, in many developing countries or cities, reliable local-scale socioeconomic data remain scarce. Here, we show an easily accessible and timely updated location attribute-restaurant-can be used to accurately predict a range of socioeconomic attributes of urban neighborhoods. We merge restaurant data from an online platform with 3 microdatasets for 9 Chinese cities. Using features extracted from restaurants, we train machine-learning models to estimate daytime and nighttime population, number of firms, and consumption level at various spatial resolutions. The trained model can explain 90 to 95% of the variation of those attributes across neighborhoods in the test dataset. We analyze the tradeoff between accuracy, spatial resolution, and number of training samples, as well as the heterogeneity of the predicted results across different spatial locations, demographics, and firm industries. Finally, we demonstrate the cross-city generality of this method by training the model in one city and then applying it directly to other cities. The transferability of this restaurant model can help bridge data gaps between cities, allowing all cities to enjoy big data and algorithm dividends.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2971755171",
+      "doi": "10.1073/pnas.1821936116",
+      "title": "Measuring actual learning versus feeling of learning in response to being actively engaged in the classroom",
+      "publication_date": "2019-09-04",
+      "abstract": "We compared students' self-reported perception of learning with their actual learning under controlled conditions in large-enrollment introductory college physics courses taught using 1) active instruction (following best practices in the discipline) and 2) passive instruction (lectures by experienced and highly rated instructors). Both groups received identical class content and handouts, students were randomly assigned, and the instructor made no effort to persuade students of the benefit of either method. Students in active classrooms learned more (as would be expected based on prior research), but their perception of learning, while positive, was lower than that of their peers in passive environments. This suggests that attempts to evaluate instruction based on students' perceptions of learning could inadvertently promote inferior (passive) pedagogical methods. For instance, a superstar lecturer could create such a positive feeling of learning that students would choose those lectures over active learning. Most importantly, these results suggest that when students experience the increased cognitive effort associated with active learning, they initially take that effort to signify poorer learning. That disconnect may have a detrimental effect on students' motivation, engagement, and ability to self-regulate their own learning. Although students can, on their own, discover the increased value of being actively engaged during a semester-long course, their learning may be impaired during the initial part of the course. We discuss strategies that instructors can use, early in the semester, to improve students' response to being actively engaged in the classroom.",
+      "names": [
+        "active learning"
+      ]
+    },
+    {
+      "id": "W3124636409",
+      "doi": "10.1017/s0003055419000522",
+      "title": "Understanding Delegation Through Machine Learning: A Method and Application to the European Union",
+      "publication_date": "2019-11-11",
+      "abstract": "Delegation of powers represents a grant of authority by politicians to one or more agents whose powers are determined by the conditions in enabling statutes. Extant empirical studies of this problem have relied on labor-intensive content analysis that ultimately restricts our knowledge of how delegation has responded to politics and institutional change in recent years. We present a machine learning approach to the empirical estimation of authority and constraint in European Union (EU) legislation, and demonstrate its ability to accurately generate the same discretionary measures used in an original study directly using all EU directives and regulations enacted between 1958–2017. We assess validity by training our classifier on a random sample of only 10% of hand-coded provisions and replicating an important substantive finding. While our principal interest lies in delegation, our method is extensible to any context in which human coding has been profitably produced.",
+      "names": [
+        "machine learning"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "id": "bio-2016-0002",
+  "field": "biology",
+  "subfield": "genomics",
+  "kind": "result",
+  "title": {
+    "en": "Base editing changes single DNA bases without cutting both strands",
+    "zh": "鹼基編輯能改變單一 DNA 鹼基，不必切斷雙股"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A team including Alexis Komor and David Liu reports base editing. It turns one chosen DNA base into another without cutting both strands or needing a donor template.",
+      "zh": "包括 Alexis Komor 與 David Liu 在內的團隊報告了鹼基編輯（base editing）。它能把選定的一個 DNA 鹼基換成另一個，不必切斷雙股，也不需要供體模板。"
+    },
+    "matters": {
+      "en": "The journal's summary says cutting both strands can often cause random insertions or deletions of bases. Base editing avoids that cut.",
+      "zh": "期刊的摘要指出，切斷雙股常會造成鹼基隨機插入或缺失。鹼基編輯避開了這一刀。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Nature Biotechnology published a paper that used base editors to make single-base changes in mouse embryos. Its corresponding author, Jin-Soo Kim, is not an author of the original paper. He is a founder of and shareholder in the company ToolGen.",
+      "zh": "已證實。Nature Biotechnology 發表了一篇論文，用鹼基編輯器在小鼠胚胎中做出單一鹼基的改變。論文的通訊作者 Jin-Soo Kim 不是原始論文的作者，他是 ToolGen 這家公司的創辦人之一，也是股東。"
+    },
+    "background": {
+      "en": "DNA is a chain of units called bases. Base editing swaps one base for another at a chosen spot.",
+      "zh": "DNA 是由稱為鹼基的單位連成的長鏈。鹼基編輯會在選定的位置，把一個鹼基換成另一個。"
+    },
+    "could_lead": {
+      "en": "Base editing could be used to treat genetic disease. A 2025 paper reports a customised base-editing therapy developed for a newborn with a severe genetic disease.",
+      "zh": "鹼基編輯可能用來治療遺傳疾病。2025 年的一篇論文報告，研究團隊為一名患有嚴重遺傳疾病的新生兒，量身開發了鹼基編輯療法。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2016-04-20",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Nature published the base editing paper.",
+        "zh": "Nature 發表了鹼基編輯的論文。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2017-02-27",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "Nature Biotechnology published a paper using base editors in mouse embryos. Its corresponding author is not an author of the original paper.",
+        "zh": "Nature Biotechnology 發表了一篇在小鼠胚胎中使用鹼基編輯器的論文，其通訊作者不是原始論文的作者。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Programmable editing of a target base in genomic DNA without double-stranded DNA cleavage",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/nature17946",
+      "doi": "10.1038/nature17946",
+      "published_at": "2016-04-20",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Highly efficient RNA-guided base editing in mouse embryos",
+      "publisher": "Nature Biotechnology",
+      "url": "https://www.nature.com/articles/nbt.3816",
+      "doi": "10.1038/nbt.3816",
+      "published_at": "2017-02-27",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s3",
+      "kind": "paper",
+      "title": "Patient-Specific In Vivo Gene Editing to Treat a Rare Genetic Disease",
+      "publisher": "New England Journal of Medicine",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12713542/",
+      "doi": "10.1056/nejmoa2504747",
+      "published_at": "2025-05-14",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/nature17946"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Alexis C. Komor",
+      "ror": null
+    },
+    {
+      "name": "David R. Liu",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "base-editing"
+  ],
+  "related": [],
+  "first_published": "2016-04-20",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

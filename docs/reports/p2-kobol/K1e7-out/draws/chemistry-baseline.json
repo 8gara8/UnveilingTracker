@@ -1,0 +1,357 @@
+{
+  "name": "chemistry-baseline",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261212,
+    "fields": [
+      "chemistry"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:15|16|25,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261212&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W1865667476",
+      "doi": "10.1103/physrevlett.117.135502",
+      "title": "Machine Learning Energies of 2 Million Elpasolite (A B C 2 D 6) Crystals",
+      "publication_date": "2016-09-20",
+      "abstract": "Elpasolite is the predominant quaternary crystal structure (${\\mathrm{AlNaK}}{2}{\\mathrm{F}}{6}$ prototype) reported in the Inorganic Crystal Structure Database. We develop a machine learning model to calculate density functional theory quality formation energies of all $\\ensuremath{\\sim}2\\ifmmode\\times\\else\\texttimes\\fi{}{10}^{6}$ pristine $AB{C}{2}{D}{6}$ elpasolite crystals that can be made up from main-group elements (up to bismuth). Our model's accuracy can be improved systematically, reaching a mean absolute error of $0.1\\text{ }\\text{ }\\mathrm{eV}/\\mathrm{atom}$ for a training set consisting of $10\\ifmmode\\times\\else\\texttimes\\fi{}{10}^{3}$ crystals. Important bonding trends are revealed: fluoride is best suited to fit the coordination of the $D$ site, which lowers the formation energy whereas the opposite is found for carbon. The bonding contribution of the elements $A$ and $B$ is very small on average. Low formation energies result from $A$ and $B$ being late elements from group II, $C$ being a late (group I) element, and $D$ being fluoride. Out of $2\\ifmmode\\times\\else\\texttimes\\fi{}{10}^{6}$ crystals, 90 unique structures are predicted to be on the convex hull---among which is ${\\mathrm{NFAl}}{2}{\\mathrm{Ca}}{6}$, with a peculiar stoichiometry and a negative atomic oxidation state for Al.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W1936066510",
+      "doi": "10.1073/pnas.1423101112",
+      "title": "MALDI mass spectrometry imaging analysis of pituitary adenomas for near-real-time tumor delineation",
+      "publication_date": "2015-07-27",
+      "abstract": "We present a proof of concept study designed to support the clinical development of mass spectrometry imaging (MSI) for the detection of pituitary tumors during surgery. We analyzed by matrix-assisted laser desorption/ionization (MALDI) MSI six nonpathological (NP) human pituitary glands and 45 hormone secreting and nonsecreting (NS) human pituitary adenomas. We show that the distribution of pituitary hormones such as prolactin (PRL), growth hormone (GH), adrenocorticotropic hormone (ACTH), and thyroid stimulating hormone (TSH) in both normal and tumor tissues can be assessed by using this approach. The presence of most of the pituitary hormones was confirmed by using MS/MS and pseudo-MS/MS methods, and subtyping of pituitary adenomas was performed by using principal component analysis (PCA) and support vector machine (SVM). Our proof of concept study demonstrates that MALDI MSI could be used to directly detect excessive hormonal production from functional pituitary adenomas and generally classify pituitary adenomas by using statistical and machine learning analyses. The tissue characterization can be completed in fewer than 30 min and could therefore be applied for the near-real-time detection and delineation of pituitary tumors for intraoperative surgical decision-making.",
+      "names": [
+        "machine learning",
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W2323082653",
+      "doi": "10.1021/es504272x",
+      "title": "In Situ Measurements of Organic Carbon in Soil Profiles Using vis-NIR Spectroscopy on the Qinghai–Tibet Plateau",
+      "publication_date": "2015-04-08",
+      "abstract": "We wish to estimate the amount of carbon (C) stored in the soil at high altitudes, for which there is little information. Collecting and transporting large numbers of soil samples from such terrain are difficult, and we have therefore evaluated the feasibility of scanning with visible near-infrared (vis-NIR) spectroscopy in situ for the rapid measurement of the soil in the field. We took 28 cores (≈1 m depth and 5 cm diameter) of soil at altitudes from 2900 to 4500 m in the Sygera Mountains on the Qinghai-Tibet Plateau, China. Spectra were acquired from fresh, vertical faces 5 × 5 cm in area from the centers of the cores to give 413 spectra in all. The raw spectra were pretreated by several methods to remove noise, and statistical models were built to predict of the organic C in the samples from the spectra by partial least-squares regression (PLSR) and least-squares support vector machine (LS-SVM). The bootstrap was used to assess the uncertainty of the predictions by the several combinations of pretreatment and models. The predictions by LS-SVM from the field spectra, for which R(2) = 0.81, the root-mean-square error RMSE = 8.40, and the ratio of the interquartile distance RPIQ = 2.66, were comparable to the PLSR predictions from the laboratory spectra (R(2) = 0.85, RMSE = 7.28, RPIQ = 3.09). We conclude that vis-NIR scanning in situ in the field is a sufficiently accurate rapid means of estimating the concentration of organic C in soil profiles in this high region and perhaps elsewhere.",
+      "names": [
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W2470051161",
+      "doi": "10.1021/acs.est.6b01407",
+      "title": "The First Attempt at Non-Linear in Silico Prediction of Sampling Rates for Polar Organic Chemical Integrative Samplers (POCIS)",
+      "publication_date": "2016-07-01",
+      "abstract": "Modeling and prediction of polar organic chemical integrative sampler (POCIS) sampling rates (Rs) for 73 compounds using artificial neural networks (ANNs) is presented for the first time. Two models were constructed: the first was developed ab initio using a genetic algorithm (GSD-model) to shortlist 24 descriptors covering constitutional, topological, geometrical and physicochemical properties and the second model was adapted for Rs prediction from a previous chromatographic retention model (RTD-model). Mechanistic evaluation of descriptors showed that models did not require comprehensive a priori information to predict Rs. Average predicted errors for the verification and blind test sets were 0.03 ± 0.02 L d(-1) (RTD-model) and 0.03 ± 0.03 L d(-1) (GSD-model) relative to experimentally determined Rs. Prediction variability in replicated models was the same or less than for measured Rs. Networks were externally validated using a measured Rs data set of six benzodiazepines. The RTD-model performed best in comparison to the GSD-model for these compounds (average absolute errors of 0.0145 ± 0.008 L d(-1) and 0.0437 ± 0.02 L d(-1), respectively). Improvements to generalizability of modeling approaches will be reliant on the need for standardized guidelines for Rs measurement. The use of in silico tools for Rs determination represents a more economical approach than laboratory calibrations.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2470768373",
+      "doi": "10.1073/pnas.1602375113",
+      "title": "How van der Waals interactions determine the unique properties of water",
+      "publication_date": "2016-07-08",
+      "abstract": "Whereas the interactions between water molecules are dominated by strongly directional hydrogen bonds (HBs), it was recently proposed that relatively weak, isotropic van der Waals (vdW) forces are essential for understanding the properties of liquid water and ice. This insight was derived from ab initio computer simulations, which provide an unbiased description of water at the atomic level and yield information on the underlying molecular forces. However, the high computational cost of such simulations prevents the systematic investigation of the influence of vdW forces on the thermodynamic anomalies of water. Here, we develop efficient ab initio-quality neural network potentials and use them to demonstrate that vdW interactions are crucial for the formation of water's density maximum and its negative volume of melting. Both phenomena can be explained by the flexibility of the HB network, which is the result of a delicate balance of weak vdW forces, causing, e.g., a pronounced expansion of the second solvation shell upon cooling that induces the density maximum.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2513827012",
+      "doi": "10.1021/jacs.6b05949",
+      "title": "Kinetics of Isovalent (Cd2+) and Aliovalent (In3+) Cation Exchange in Cd1–xMnxSe Nanocrystals",
+      "publication_date": "2016-09-22",
+      "abstract": "Ion exchange, in which an in-diffusing ion replaces a lattice ion, has been widely exploited as a synthetic tool for semiconductor doping and solid-to-solid chemical transformations, both in bulk and at the nanoscale. Here, we present a systematic investigation of cation-exchange reactions that involve the displacement of Mn2+ from CdSe nanocrystals by Cd2+ or In3+. For both incoming cations, Mn2+ displacement is spontaneous but thermally activated, following Arrhenius behavior over a broad experimental temperature range. At any given temperature, cation exchange by In3+ is approximately 2 orders of magnitude faster than that by Cd2+, illustrating a critical dependence on the incoming cation. Quantitative analysis of the kinetics data within a Fick's-law diffusion model yields diffusion barriers (ED) and limiting diffusivities (D0) for both incoming ions. Despite their very different kinetics, indistinguishable diffusion barriers of ED ≈ 1.1 eV are found for both reactions (In3+ and Cd2+). A dramatically enhanced diffusivity is found for Mn2+ cation exchange by In3+. Overall, these findings provide unique experimental insights into cation diffusion within colloidal semiconductor nanocrystals, contributing to our fundamental understanding of this rich and important area of nanoscience.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2516912949",
+      "doi": "10.1073/pnas.1610204114",
+      "title": "Relationship between local structure and relaxation in out-of-equilibrium glassy systems",
+      "publication_date": "2016-12-27",
+      "abstract": "The dynamical glass transition is typically taken to be the temperature at which a glassy liquid is no longer able to equilibrate on experimental timescales. Consequently, the physical properties of these systems just above or below the dynamical glass transition, such as viscosity, can change by many orders of magnitude over long periods of time following external perturbation. During this progress toward equilibrium, glassy systems exhibit a history dependence that has complicated their study. In previous work, we bridged the gap between structure and dynamics in glassy liquids above their dynamical glass transition temperatures by introducing a scalar field called \"softness,\" a quantity obtained using machine-learning methods. Softness is designed to capture the hidden patterns in relative particle positions that correlate strongly with dynamical rearrangements of particle positions. Here we show that the out-of-equilibrium behavior of a model glass-forming system can be understood in terms of softness. To do this we first demonstrate that the evolution of behavior following a temperature quench is a primarily structural phenomenon: The structure changes considerably, but the relationship between structure and dynamics remains invariant. We then show that the relaxation time can be robustly computed from structure as quantified by softness, with the same relation holding both in equilibrium and as the system ages. Together, these results show that the history dependence of the relaxation time in glasses requires knowledge only of the softness in addition to the usual state variables.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2735123679",
+      "doi": "10.1021/jacs.7b05194",
+      "title": "Dynamic Nuclear Polarization Efficiency Increased by Very Fast Magic Angle Spinning",
+      "publication_date": "2017-07-10",
+      "abstract": "Dynamic nuclear polarization (DNP) has recently emerged as a tool to enhance the sensitivity of solid-state NMR experiments. However, so far high enhancements (›100) are limited to relatively low magnetic fields, and DNP at fields higher than 9.4 T significantly drops in efficiency. Here we report solid-state Overhauser effect DNP enhancements of over 100 at 18.8 T. This is achieved through the unexpected discovery that enhancements increase rapidly with increasing magic angle spinning (MAS) rates. The measurements are made using 1,3-bisdiphenylene-2-phenylallyl dissolved in o-terphenyl at 40 kHz MAS. We introduce a source-sink diffusion model for polarization transfer which is capable of explaining the experimental observations. The advantage of this approach is demonstrated on mesoporous alumina with the acquisition of well-resolved DNP surface-enhanced 27Al cross-polarization spectra.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2736859409",
+      "doi": "10.1073/pnas.1705691114",
+      "title": "De novo peptide sequencing by deep learning",
+      "publication_date": "2017-07-18",
+      "abstract": "De novo peptide sequencing from tandem MS data is the key technology in proteomics for the characterization of proteins, especially for new sequences, such as mAbs. In this study, we propose a deep neural network model, DeepNovo, for de novo peptide sequencing. DeepNovo architecture combines recent advances in convolutional neural networks and recurrent neural networks to learn features of tandem mass spectra, fragment ions, and sequence patterns of peptides. The networks are further integrated with local dynamic programming to solve the complex optimization task of de novo sequencing. We evaluated the method on a wide variety of species and found that DeepNovo considerably outperformed state of the art methods, achieving 7.7-22.9% higher accuracy at the amino acid level and 38.1-64.0% higher accuracy at the peptide level. We further used DeepNovo to automatically reconstruct the complete sequences of antibody light and heavy chains of mouse, achieving 97.5-100% coverage and 97.2-99.5% accuracy, without assisting databases. Moreover, DeepNovo is retrainable to adapt to any sources of data and provides a complete end-to-end training and prediction solution to the de novo sequencing problem. Not only does our study extend the deep learning revolution to a new field, but it also shows an innovative approach in solving optimization problems by using deep learning and dynamic programming.",
+      "names": [
+        "deep learning",
+        "neural network",
+        "convolutional neural"
+      ]
+    },
+    {
+      "id": "W2756417922",
+      "doi": "10.1021/jacs.7b07139",
+      "title": "Single-Molecule Fluorescence Microscopy Reveals Local Diffusion Coefficients in the Pore Network of an Individual Catalyst Particle",
+      "publication_date": "2017-09-13",
+      "abstract": "We used single-molecule fluorescence microscopy to study self-diffusion of a feedstock-like probe molecule with nanometer accuracy in the macropores of a micrometer-sized, real-life fluid catalytic cracking (FCC) particle. Movies of single fluorescent molecules allowed their movement through the pore network to be reconstructed. The observed tracks were classified into three different states by machine learning and all found to be distributed homogeneously over the particle. Most probe molecules (88%) were immobile, with the molecule most likely being physisorbed or trapped; the remainder was either mobile (8%), with the molecule moving inside the macropores, or showed hybrid behavior (4%). Mobile tracks had an average diffusion coefficient of D = 8 × 10-14 ± 1 × 10-13 m2 s-1, with the standard deviation thought to be related to the large range of pore sizes found in FCC particles. The developed methodology can be used to evaluate, quantify and map heterogeneities in diffusional properties within complex hierarchically porous materials.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2770290347",
+      "doi": "10.1126/science.aai8830",
+      "title": "Structure-property relationships from universal signatures of plasticity in disordered solids",
+      "publication_date": "2017-11-23",
+      "abstract": "When deformed beyond their elastic limits, crystalline solids flow plastically via particle rearrangements localized around structural defects. Disordered solids also flow, but without obvious structural defects. We link structure to plasticity in disordered solids via a microscopic structural quantity, \"softness,\" designed by machine learning to be maximally predictive of rearrangements. Experimental results and computations enabled us to measure the spatial correlations and strain response of softness, as well as two measures of plasticity: the size of rearrangements and the yield strain. All four quantities maintained remarkable commonality in their values for disordered packings of objects ranging from atoms to grains, spanning seven orders of magnitude in diameter and 13 orders of magnitude in elastic modulus. These commonalities link the spatial correlations and strain response of softness to rearrangement size and yield strain, respectively.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2779991275",
+      "doi": "10.1021/acs.est.7b05795",
+      "title": "Effects of Mineral Compositions on Matrix Diffusion and Sorption of 75Se(IV) in Granite",
+      "publication_date": "2018-01-19",
+      "abstract": "Exploring the migration behaviors of selenium in granite is critical for the safe disposal of radioactive waste. The matrix diffusion and sorption of 75Se(IV) (analogue for 79Se) in granite were systematically studied to set reliable parameters in this work. Through-diffusion and batch sorption experiments were conduct with four types of Beishan granite. The magnitudes of the obtained apparent diffusion coefficient (Da) values are of the following order: monzogranite › granodiorite-2 › granodiorite-1, which is opposite to the sequence of the Kd values obtained from both the diffusion model and batch sorption experiments. The EPMA results of the granitic flakes showed that there was no obvious enrichment of Se(IV) on quartz, microcline and albite. Only biotite showed a weak affinity for Se(IV). Macroscopic sorption behaviors of Se(IV) on the four types of granite were identical with the sequence of the granitic biotite contents. Quantitative fitting results were also provided. XPS and XANES spectroscopy data revealed that bidentate inner-sphere complexes were formed between Se(IV) and Fe(III). Our results indicate that biotite can be representative of the Se(IV) sorption in complex mineral assemblages such as granite, and the biotite contents are critically important to evaluate Se(IV) transport in granite.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2785942661",
+      "doi": "10.1126/science.aar5169",
+      "title": "Predicting reaction performance in C–N cross-coupling using machine learning",
+      "publication_date": "2018-02-15",
+      "abstract": "Machine learning methods are becoming integral to scientific inquiry in numerous disciplines. We demonstrated that machine learning can be used to predict the performance of a synthetic reaction in multidimensional chemical space using data obtained via high-throughput experimentation. We created scripts to compute and extract atomic, molecular, and vibrational descriptors for the components of a palladium-catalyzed Buchwald-Hartwig cross-coupling of aryl halides with 4-methylaniline in the presence of various potentially inhibitory additives. Using these descriptors as inputs and reaction yield as output, we showed that a random forest algorithm provides significantly improved predictive performance over linear regression analysis. The random forest model was also successfully applied to sparse training sets and out-of-sample prediction, suggesting its value in facilitating adoption of synthetic methodology.",
+      "names": [
+        "machine learning",
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2793368664",
+      "doi": "10.1073/pnas.1807176115",
+      "title": "Machine learning determination of atomic dynamics at grain boundaries",
+      "publication_date": "2018-10-09",
+      "abstract": "In polycrystalline materials, grain boundaries are sites of enhanced atomic motion, but the complexity of the atomic structures within a grain boundary network makes it difficult to link the structure and atomic dynamics. Here, we use a machine learning technique to establish a connection between local structure and dynamics of these materials. Following previous work on bulk glassy materials, we define a purely structural quantity (softness) that captures the propensity of an atom to rearrange. This approach correctly identifies crystalline regions, stacking faults, and twin boundaries as having low likelihood of atomic rearrangements while finding a large variability within high-energy grain boundaries. As has been found in glasses, the probability that atoms of a given softness will rearrange is nearly Arrhenius. This indicates a well-defined energy barrier as well as a well-defined prefactor for the Arrhenius form for atoms of a given softness. The decrease in the prefactor for low-softness atoms indicates that variations in entropy exhibit a dominant influence on the atomic dynamics in grain boundaries.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2810731239",
+      "doi": "10.1073/pnas.1801181115",
+      "title": "Learning atoms for materials discovery",
+      "publication_date": "2018-06-26",
+      "abstract": "Exciting advances have been made in artificial intelligence (AI) during recent decades. Among them, applications of machine learning (ML) and deep learning techniques brought human-competitive performances in various tasks of fields, including image recognition, speech recognition, and natural language understanding. Even in Go, the ancient game of profound complexity, the AI player has already beat human world champions convincingly with and without learning from the human. In this work, we show that our unsupervised machines (Atom2Vec) can learn the basic properties of atoms by themselves from the extensive database of known compounds and materials. These learned properties are represented in terms of high-dimensional vectors, and clustering of atoms in vector space classifies them into meaningful groups consistent with human knowledge. We use the atom vectors as basic input units for neural networks and other ML models designed and trained to predict materials properties, which demonstrate significant accuracy.",
+      "names": [
+        "machine learning",
+        "deep learning",
+        "neural network",
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2886812206",
+      "doi": "10.1021/acs.est.8b02757",
+      "title": "Screening Priority Factors Determining and Predicting the Reproductive Toxicity of Various Nanoparticles",
+      "publication_date": "2018-07-30",
+      "abstract": "Due to the numerous factors (e.g., nanoparticle [NP] properties and experimental conditions) influencing nanotoxicity, it is difficult to identify the priority factors dominating nanotoxicity. Herein, by integrating data from the literature and a random forest model, the priority factors determining reproductive toxicity were successfully screened from highly heterogeneous data. Among 10 factors from more than 18 different NPs, the NP type and the exposure pathway were found to dominantly determine NP accumulation. The reproductive toxicity of various NPs primarily depended on the NP type and the toxicity indicators. Nanoparticles containing major elements (e.g., Zn and Fe) tended to accumulate in rats but induced lower toxicity than NPs containing noble elements. Compared with other exposure pathways, i.p. injection posed significantly higher risks for NP accumulation. By combining similarity network analysis and hierarchical clustering, the sources of highly heterogeneous data were identified, the factor-toxicity dependencies were extracted and visualized, and the prediction of nanotoxicity was then achieved based on the screened priority factors. The present work provides insights for the design of animal experiments and the illustration and prediction of nanotoxicity.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2886881512",
+      "doi": "10.1103/physrevlett.121.255304",
+      "title": "Accelerated Search and Design of Stretchable Graphene Kirigami Using Machine Learning",
+      "publication_date": "2018-12-20",
+      "abstract": "Making kirigami-inspired cuts into a sheet has been shown to be an effective way of designing stretchable materials with metamorphic properties where the 2D shape can transform into complex 3D shapes. However, finding the optimal solutions is not straightforward as the number of possible cutting patterns grows exponentially with system size. Here, we report on how machine learning (ML) can be used to approximate the target properties, such as yield stress and yield strain, as a function of cutting pattern. Our approach enables the rapid discovery of kirigami designs that yield extreme stretchability as verified by molecular dynamics (MD) simulations. We find that convolutional neural networks, commonly used for classification in vision tasks, can be applied for regression to achieve an accuracy close to the precision of the MD simulations. This approach can then be used to search for optimal designs that maximize elastic stretchability with only 1000 training samples in a large design space of ∼4×10^{6} candidate designs. This example demonstrates the power and potential of ML in finding optimal kirigami designs at a fraction of iterations that would be required of a purely MD or experiment-based approach, where no prior knowledge of the governing physics is known or available.",
+      "names": [
+        "machine learning",
+        "neural network",
+        "convolutional neural"
+      ]
+    },
+    {
+      "id": "W2894355378",
+      "doi": "10.1103/physrevlett.121.265701",
+      "title": "Silicon Liquid Structure and Crystal Nucleation from Ab Initio Deep Metadynamics",
+      "publication_date": "2018-12-26",
+      "abstract": "Studying the crystallization process of silicon is a challenging task since empirical potentials are not able to reproduce well the properties of both a semiconducting solid and metallic liquid. On the other hand, nucleation is a rare event that occurs in much longer timescales than those achievable by ab initio molecular dynamics. To address this problem, we train a deep neural network potential based on a set of data generated by metadynamics simulations using a classical potential. We show how this is an effective way to collect all the relevant data for the process of interest. In order to efficiently drive the crystallization process, we introduce a new collective variable based on the Debye structure factor. We are able to encode the long-range order information in a local variable which is better suited to describe the nucleation dynamics. The reference energies are then calculated using the strongly constrained and appropriately normed (SCAN) exchange-correlation functional, which is able to get a better description of the bonding complexity of the Si phase diagram. Finally, we recover the free energy surface with a density functional theory accuracy, and we compute the thermodynamics properties near the melting point, obtaining a good agreement with experimental data. In addition, we study the early stages of the crystallization process, unveiling features of the nucleation mechanism.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2901155091",
+      "doi": "10.1103/physrevlett.122.156001",
+      "title": "Low-Scaling Algorithm for Nudged Elastic Band Calculations Using a Surrogate Machine Learning Model",
+      "publication_date": "2019-04-15",
+      "abstract": "We present the incorporation of a surrogate Gaussian process regression (GPR) atomistic model to greatly accelerate the rate of convergence of classical nudged elastic band (NEB) calculations. In our surrogate model approach, the cost of converging the elastic band no longer scales with the number of moving images on the path. This provides a far more efficient and robust transition state search. In contrast to a conventional NEB calculation, the algorithm presented here eliminates any need for manipulating the number of images to obtain a converged result. This is achieved by inventing a new convergence criteria that exploits the probabilistic nature of the GPR to use uncertainty estimates of all images in combination with the force in the saddle point in the target model potential. Our method is an order of magnitude faster in terms of function evaluations than the conventional NEB method with no accuracy loss for the converged energy barrier values.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2908677458",
+      "doi": "10.1126/science.363.6424.241-m",
+      "title": "Predicting catalyst selectivity",
+      "publication_date": "2019-01-17",
+      "abstract": "Asymmetric Catalysis Asymmetric catalysis is widely used in chemical research and manufacturing to access just one of two possible mirror-image products. Nonetheless, the process of tuning catalyst structure to optimize selectivity is still largely empirical. Zahrt et al. present a framework for more efficient, predictive optimization. As a proof of principle, they focused on a known coupling reaction of imines and thiols catalyzed by chiral phosphoric acid compounds. By modeling multiple conformations of more than 800 prospective catalysts, and then training machine-learning algorithms on a subset of experimental results, they achieved highly accurate predictions of enantioselectivities. Science , this issue p. eaau5631 [1]: /lookup/doi/10.1126/science.aau5631",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2910222073",
+      "doi": "10.1126/science.aau5631",
+      "title": "Prediction of higher-selectivity catalysts by computer-driven workflow and machine learning",
+      "publication_date": "2019-01-17",
+      "abstract": "Catalyst design in asymmetric reaction development has traditionally been driven by empiricism, wherein experimentalists attempt to qualitatively recognize structural patterns to improve selectivity. Machine learning algorithms and chemoinformatics can potentially accelerate this process by recognizing otherwise inscrutable patterns in large datasets. Herein we report a computationally guided workflow for chiral catalyst selection using chemoinformatics at every stage of development. Robust molecular descriptors that are agnostic to the catalyst scaffold allow for selection of a universal training set on the basis of steric and electronic properties. This set can be used to train machine learning methods to make highly accurate predictive models over a broad range of selectivity space. Using support vector machines and deep feed-forward neural networks, we demonstrate accurate predictive modeling in the chiral phosphoric acid-catalyzed thiol addition to N-acylimines.",
+      "names": [
+        "machine learning",
+        "neural network",
+        "support vector machine"
+      ]
+    },
+    {
+      "id": "W2912168000",
+      "doi": "10.1021/jacs.8b13420",
+      "title": "Learning-in-Templates Enables Accelerated Discovery and Synthesis of New Stable Double Perovskites",
+      "publication_date": "2019-01-31",
+      "abstract": "In the past three years, machine learning (ML) in combination with density functional theory (DFT) has enabled computational screening of compounds with the goal of accelerated materials discovery. Unfortunately, DFT+ML has, until now, either relied on knowledge of the atomic positions at DFT energy minima, which are a priori unknown, or been limited to chemical spaces of modest size. Here we report a strategy that we term learning-in-templates (LiT), wherein we first define a series of space group and stoichiometry templates corresponding to hypothesized compounds and, orthogonally, we allow any list of atoms to take on any template. The LiT approach is deployed in combination with previously established position-dependent representations and performs best with the representations that rely least on the atomic positions. Since the positions of the atoms in templates are known and do not change, LiT enables us to infer the properties of interest directly; additionally, LiT allows working with increased chemical spaces, since the same elements can take on a large number of templates. Only by using LiT were we able to span 5 × 106 double-perovskite compounds and achieve an acceleration factor of 700 compared to brute-force DFT, allowing us to predict never-before-screened compounds. Our findings motivated us to synthesize a new BaCu yTa(1- y)S3 perovskite, which we show using an electron probe microanalyzer has a 5:3 molar ratio of Cu to Ta and, using powder X-ray diffraction (XRD) analysis combined with a DFT-based XRD simulation and fitting, indicate a new phase having an I4/ m space group.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2913902213",
+      "doi": "10.1073/pnas.1818763116",
+      "title": "Machine-learning approach to the design of OSDAs for zeolite beta",
+      "publication_date": "2019-02-07",
+      "abstract": "We report a machine-learning strategy for design of organic structure directing agents (OSDAs) for zeolite beta. We use machine learning to replace a computationally expensive molecular dynamics evaluation of the stabilization energy of the OSDA inside zeolite beta with a neural network prediction. We train the neural network on 4,781 candidate OSDAs, spanning a range of stabilization energies. We find that the stabilization energies predicted by the neural network are highly correlated with the molecular dynamics computations. We further find that the evolutionary design algorithm samples the space of chemically feasible OSDAs thoroughly. In total, we find 469 OSDAs with verified stabilization energies below -17 kJ/(mol Si), comparable to or better than known OSDAs for zeolite beta, and greatly expanding our previous list of 152 such predicted OSDAs. We expect that these OSDAs will lead to syntheses of zeolite beta.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2922733622",
+      "doi": "10.1103/physrevlett.122.225701",
+      "title": "Phase Transitions of Hybrid Perovskites Simulated by Machine-Learning Force Fields Trained on the Fly with Bayesian Inference",
+      "publication_date": "2019-06-07",
+      "abstract": "Realistic finite temperature simulations of matter are a formidable challenge for first principles methods. Long simulation times and large length scales are required, demanding years of computing time. Here we present an on-the-fly machine learning scheme that generates force fields automatically during molecular dynamics simulations. This opens up the required time and length scales, while retaining the distinctive chemical precision of first principles methods and minimizing the need for human intervention. The method is widely applicable to multielement complex systems. We demonstrate its predictive power on the entropy driven phase transitions of hybrid perovskites, which have never been accurately described in simulations. Using machine learned potentials, isothermal-isobaric simulations give direct insight into the underlying microscopic mechanisms. Finally, we relate the phase transition temperatures of different perovskites to the radii of the involved species, and we determine the order of the transitions in Landau theory.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2945780648",
+      "doi": "10.1021/jacs.9b03792",
+      "title": "Molecular Dynamics of Polyrotaxane in Solution Investigated by Quasi-Elastic Neutron Scattering and Molecular Dynamics Simulation: Sliding Motion of Rings on Polymer",
+      "publication_date": "2019-05-15",
+      "abstract": "In this study, we investigated the molecular dynamics of polyrotaxane (PR), composed of α-cyclodextrins (CDs) and a poly(ethylene glycol) (PEG) axial chain, in solution by means of quasi-elastic neutron scattering (QENS) measurements and full-atomistic molecular dynamics (MD) simulations. From QENS experiments, we estimated the diffusion coefficients of CD and PEG monomers in PR, which are in quantitative agreement with those obtained by MD simulations. By analyzing the simulation results, we succeeded, for the first time, in observing and quantifying the sliding motion of CD along a PEG chain. The diffusion coefficient for the sliding motion is almost 6 times lower than that of the translational diffusion of CD in PR at room temperature. The retardation of the sliding motion is caused by the energy barrier on PEG produced by molecular interactions between CD and PEG. We propose a simple equation to describe the diffusion coefficient of the sliding dynamics in PR by combining the Einstein-Stokes diffusion model and a one-dimensional jump diffusion model. This work provides a general strategy for the molecular designs to control the sliding motion in PR.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2968071222",
+      "doi": "10.1126/science.aax1566",
+      "title": "A robotic platform for flow synthesis of organic compounds informed by AI planning",
+      "publication_date": "2019-08-08",
+      "abstract": "The synthesis of complex organic molecules requires several stages, from ideation to execution, that require time and effort investment from expert chemists. Here, we report a step toward a paradigm of chemical synthesis that relieves chemists from routine tasks, combining artificial intelligence-driven synthesis planning and a robotically controlled experimental platform. Synthetic routes are proposed through generalization of millions of published chemical reactions and validated in silico to maximize their likelihood of success. Additional implementation details are determined by expert chemists and recorded in reusable recipe files, which are executed by a modular continuous-flow platform that is automatically reconfigured by a robotic arm to set up the required unit operations and carry out the reaction. This strategy for computer-augmented chemical synthesis is demonstrated for 15 drug or drug-like substances.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2987347482",
+      "doi": "10.1021/acs.est.9b04332",
+      "title": "Sulfidation of Ag and ZnO Nanomaterials Significantly Affects Protein Corona Composition: Implications for Human Exposure to Environmentally Aged Nanomaterials",
+      "publication_date": "2019-11-18",
+      "abstract": "The physicochemical properties of engineered nanomaterials can change drastically during aging in the environment. Understanding how these changes influence protein corona formation on nanomaterials is critical for accurately predicting the human exposure risks of aged nanomaterials. Here, we show that sulfidation, a prevalently occurring environmental aging process, of Ag and ZnO nanomaterials significantly affected the protein compositions of the hard corona formed in human saliva, sweat, and bronchoalveolar lavage fluid, corresponding to three most common exposure pathways, that is, ingestion, dermal contact, and inhalation. In particular, a diverse variety of proteins selectively associated with either sulfidized or pristine nanomaterials. Random forest classification of the proteomic data revealed that this selective protein adsorption process was mainly dictated by electrostatic interaction, hydrophobic interaction, and steric hindrance between proteins and nanomaterials, which were susceptible to the changes in surface charge, hydrophobicity, and aggregation status of nanomaterials induced by sulfidation. Furthermore, even for the proteins that do not exhibit distinct adsorption selectivity between sulfidized and pristine nanomaterials, sulfidation altered the extents of impact of nanomaterials on the conformation and likely functions of the adsorbed proteins. These findings unearth a previously neglected mechanism via which environmental sulfidation process mediates the biological effects of soft-metal-containing nanomaterials.",
+      "names": [
+        "random forest"
+      ]
+    },
+    {
+      "id": "W2988426845",
+      "doi": "10.1073/pnas.1909630116",
+      "title": "Proof of concept for identifying cystic fibrosis from perspiration samples",
+      "publication_date": "2019-11-18",
+      "abstract": "The gold standard for cystic fibrosis (CF) diagnosis is the determination of chloride concentration in sweat. Current testing methodology takes up to 3 h to complete and has recognized shortcomings on its diagnostic accuracy. We present an alternative method for the identification of CF by combining desorption electrospray ionization mass spectrometry and a machine-learning algorithm based on gradient boosted decision trees to analyze perspiration samples. This process takes as little as 2 min, and we determined its accuracy to be 98 ± 2% by cross-validation on analyzing 277 perspiration samples. With the introduction of statistical bootstrap, our method can provide a confidence estimate of our prediction, which helps diagnosis decision-making. We also identified important peaks by the feature selection algorithm and assigned the chemical structure of the metabolites by high-resolution and/or tandem mass spectrometry. We inspected the correlation between mild and severe CFTR gene mutation types and lipid profiles, suggesting a possible way to realize personalized medicine with this noninvasive, fast, and accurate method.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2992303292",
+      "doi": "10.1021/jacs.9b11535",
+      "title": "Glucose to 5-Hydroxymethylfurfural: Origin of Site-Selectivity Resolved by Machine Learning Based Reaction Sampling",
+      "publication_date": "2019-12-04",
+      "abstract": "Glucose pyrolysis, a model system in biomass utilization, is renowned for its great complexity, deep in reaction network hierarchy and rich in reaction patterns. The selectivity in glucose pyrolysis, e.g., the high yield of 5-hydroxymethylfurfural (HMF), a value-added platform product, remains an intriguing puzzle even after 60 years of experimental study. Here we resolve the whole reaction network of glucose pyrolysis using a global-to-global technique for reaction pathway sampling. This is achieved by establishing the first organic chemistry reaction database via stochastic surface walking (SSW) global optimization, building the global neural network (G-NN) potential via machine learning and extensively exploring the reaction network of glucose pyrolysis. In total, 6407 elementary reactions, screened out from more than 150 000 reaction pairs in glucose pyrolysis, are collected in our reaction database. The established reaction network from SSW-NN, further validated by first-principles calculations, reveals that for glucose to HMF, the lowest energy reaction pathway involves fructose and 3-deoxyglucos-2-ene (3-DGE) as key intermediates and a site-selective reaction type, retro-Michael-addition, for three consecutive dehydration steps. The overall barrier is determined to be 1.91 eV, being at least 0.19 eV lower than all previously proposed mechanisms, which assumes direct β-H elimination dehydration. The lowest pathways to the other two major products, furfural (FF) and hydroxyacetaldehyde (HAA), are also discovered with a similar barrier 1.95 eV, which exhibit a competing nature by sharing the same key intermediate, 3-ketohexose. Since chemical reactions occurring in fast glucose pyrolysis are generally present in biomass chemistry, containing essentially all reaction patterns of C-H-O elements, the methodology designed and the results presented would help to advance reaction design and mechanistic modeling in renewable fuels from biomass.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2996028791",
+      "doi": "10.1073/pnas.1911815116",
+      "title": "Deep learning predicts path-dependent plasticity",
+      "publication_date": "2019-12-16",
+      "abstract": "Plasticity theory aims at describing the yield loci and work hardening of a material under general deformation states. Most of its complexity arises from the nontrivial dependence of the yield loci on the complete strain history of a material and its microstructure. This motivated 3 ingenious simplifications that underpinned a century of developments in this field: 1) yield criteria describing yield loci location; 2) associative or nonassociative flow rules defining the direction of plastic flow; and 3) effective stress-strain laws consistent with the plastic work equivalence principle. However, 2 key complications arise from these simplifications. First, finding equations that describe these 3 assumptions for materials with complex microstructures is not trivial. Second, yield surface evolution needs to be traced iteratively, i.e., through a return mapping algorithm. Here, we show that these assumptions are not needed in the context of sequence learning when using recurrent neural networks, diverting the above-mentioned complications. This work offers an alternative to currently established plasticity formulations by providing the foundations for finding history- and microstructure-dependent constitutive models through deep learning.",
+      "names": [
+        "deep learning",
+        "neural network"
+      ]
+    }
+  ]
+}

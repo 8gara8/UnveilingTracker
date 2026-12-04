@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>SAMPLE title 1</title>
+	<atom:link href="https://www.sciencemediacentre.org/ut-sample/item-1" rel="self" type="application/rss+xml" />
+	<link>https://www.sciencemediacentre.org/ut-sample/item-2</link>
+	<description>SAMPLE text 8</description>
+	<lastBuildDate>Thu, 03 Dec 2026 12:57:17 +0000</lastBuildDate>
+	<language>en-GB</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>SAMPLE text 35</generator>
+	<item>
+		<title>SAMPLE title 2</title>
+		<link>https://www.sciencemediacentre.org/ut-sample/item-3</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Thu, 03 Dec 2026 16:10:00 +0000</pubDate>
+				<category>SAMPLE text 21</category>
+		<category>SAMPLE text 22</category>
+		<guid isPermaLink="false">https://www.sciencemediacentre.org/ut-sample/item-4</guid>
+
+					<description>SAMPLE text 9</description>
+										<content:encoded>SAMPLE text 15</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>SAMPLE title 3</title>
+		<link>https://www.sciencemediacentre.org/ut-sample/item-5</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Thu, 03 Dec 2026 12:56:17 +0000</pubDate>
+				<category>SAMPLE text 23</category>
+		<category>SAMPLE text 24</category>
+		<category>SAMPLE text 25</category>
+		<guid isPermaLink="false">https://www.sciencemediacentre.org/ut-sample/item-6</guid>
+
+					<description>SAMPLE text 10</description>
+										<content:encoded>SAMPLE text 16</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>SAMPLE title 4</title>
+		<link>https://www.sciencemediacentre.org/ut-sample/item-7</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Thu, 03 Dec 2026 10:06:55 +0000</pubDate>
+				<category>SAMPLE text 26</category>
+		<category>SAMPLE text 27 artificial intelligence</category>
+		<category>SAMPLE text 28</category>
+		<guid isPermaLink="false">https://www.sciencemediacentre.org/ut-sample/item-8</guid>
+
+					<description>SAMPLE text 11</description>
+										<content:encoded>SAMPLE text 17</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>SAMPLE title 5</title>
+		<link>https://www.sciencemediacentre.org/ut-sample/item-9</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Thu, 03 Dec 2026 00:10:00 +0000</pubDate>
+				<category>SAMPLE text 29</category>
+		<category>SAMPLE text 30</category>
+		<guid isPermaLink="false">https://www.sciencemediacentre.org/ut-sample/item-10</guid>
+
+					<description>SAMPLE text 12</description>
+										<content:encoded>SAMPLE text 18</content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>SAMPLE title 6</title>
+		<link>https://www.sciencemediacentre.org/ut-sample/item-11</link>
+					<comments>https://www.sciencemediacentre.org/ut-sample/item-11</comments>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Mon, 30 Nov 2026 22:10:00 +0000</pubDate>
+				<category>SAMPLE text 31</category>
+		<category>SAMPLE text 32</category>
+		<guid isPermaLink="false">https://www.sciencemediacentre.org/ut-sample/item-12</guid>
+
+					<description>SAMPLE text 13</description>
+										<content:encoded>SAMPLE text 19</content:encoded>
+					
+					<wfw:commentRss>https://www.sciencemediacentre.org/ut-sample/item-13</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>SAMPLE title 7</title>
+		<link>https://www.sciencemediacentre.org/ut-sample/item-14</link>
+		
+		<dc:creator>SAMPLE Author</dc:creator>
+		<pubDate>Mon, 30 Nov 2026 16:10:00 +0000</pubDate>
+				<category>SAMPLE text 33</category>
+		<category>SAMPLE text 34</category>
+		<guid isPermaLink="false">https://www.sciencemediacentre.org/ut-sample/item-15</guid>
+
+					<description>SAMPLE text 14</description>
+										<content:encoded>SAMPLE text 20</content:encoded>
+					
+		
+		
+			</item>
+		</channel>
+</rss>

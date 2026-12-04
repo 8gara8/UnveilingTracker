@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "bio-2021-0002",
+  "field": "biology",
+  "subfield": "infection-immunity",
+  "kind": "result",
+  "title": {
+    "en": "Second malaria vaccine, R21/Matrix-M, gains WHO prequalification after a trial in children",
+    "zh": "第二款瘧疾疫苗 R21/Matrix-M 在兒童試驗後獲 WHO 預認證"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "In Burkina Faso, children received the R21/Matrix-M malaria vaccine before the malaria season. The trial team reports it met WHO's efficacy goal of at least 75% over one year.",
+      "zh": "在布吉納法索，兒童在瘧疾季節前接種了 R21/Matrix-M 瘧疾疫苗。試驗團隊報告，這款疫苗在一年內達到世界衛生組織訂定的效力目標：至少 75%。"
+    },
+    "matters": {
+      "en": "WHO says nearly half a million children in the African Region die from malaria each year. It says UNICEF can buy the vaccine, and Gavi can fund its rollout, only after prequalification.",
+      "zh": "世界衛生組織指出，非洲區域每年有將近五十萬名兒童死於瘧疾。它表示，疫苗通過預認證之後，聯合國兒童基金會才能採購，Gavi 才能資助它的推行。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Applied. The World Health Organization says it added the vaccine to its list of prequalified vaccines. The Lancet published the trial, and employees of the vaccine's makers are among its authors. We read no count of children vaccinated.",
+      "zh": "已應用。世界衛生組織表示，它已把這款疫苗列入預認證疫苗名單。The Lancet 發表了這項試驗，作者中有疫苗製造商的員工。我們沒有讀到接種兒童的人數。"
+    },
+    "background": {
+      "en": "The vaccine is called R21. It is given with Matrix-M, an added ingredient that helps the body respond to a vaccine. Efficacy means how well a vaccine works in a trial.",
+      "zh": "這款疫苗稱為 R21。它與 Matrix-M 一起接種，Matrix-M 是一種添加成分，能幫助身體對疫苗產生反應。效力指疫苗在試驗中的效果好壞。"
+    },
+    "could_lead": {
+      "en": "WHO expects the two malaria vaccines to have a high public health impact if used widely with other malaria controls. That is an expectation, not a measured result.",
+      "zh": "世界衛生組織預期，若這兩款瘧疾疫苗搭配其他瘧疾防治措施廣泛使用，會對公共衛生有很大的影響。這是預期，並非實際測得的結果。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "applied",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2021-04-30",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "The Lancet published the trial paper.",
+        "zh": "The Lancet 發表了這篇試驗論文。"
+      }
+    },
+    {
+      "rung": "applied",
+      "date": "2023-12-21",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "WHO added the vaccine to its list of prequalified vaccines.",
+        "zh": "世界衛生組織把這款疫苗列入預認證疫苗名單。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Efficacy of a low-dose candidate malaria vaccine, R21 in adjuvant Matrix-M, with seasonal administration to children in Burkina Faso: a randomised controlled trial",
+      "publisher": "The Lancet",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8121760/",
+      "doi": "10.1016/s0140-6736(21)00943-0",
+      "published_at": "2021-04-30",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "statement",
+      "title": "WHO prequalifies a second malaria vaccine, a significant milestone in prevention of the disease",
+      "publisher": "World Health Organization",
+      "url": "https://www.who.int/news/item/21-12-2023-who-prequalifies-a-second-malaria-vaccine-a-significant-milestone-in-prevention-of-the-disease",
+      "doi": null,
+      "published_at": "2023-12-21",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1016/s0140-6736(21)00943-0"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Datoo and colleagues",
+      "ror": null
+    },
+    {
+      "name": "Serum Institute of India",
+      "ror": null
+    },
+    {
+      "name": "Novavax",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2021-04-30",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

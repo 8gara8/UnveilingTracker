@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "earth-2022-0002",
+  "field": "earth",
+  "subfield": "geology",
+  "kind": "result",
+  "title": {
+    "en": "Hunga Tonga's 2022 eruption sent waves through the air around Earth",
+    "zh": "東加的洪加火山 2022 年噴發，讓空氣中的波繞行地球"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "The 15 January 2022 eruption of Hunga volcano in Tonga sent waves through the air around the planet. One team tracked the most prominent wave for four passages around Earth, plus three through the point opposite the volcano, over 6 days.",
+      "zh": "2022 年 1 月 15 日，東加的洪加火山噴發，在空氣中激起的波傳遍整個地球。一個團隊追蹤最突出的那道波，在 6 天內繞行地球四次，另有三次經過火山正對面的那一點。"
+    },
+    "matters": {
+      "en": "The authors say it was an explosion in the atmosphere of a size not documented in the modern geophysical record. By that wave's strength, it was comparable to Krakatau in 1883.",
+      "zh": "作者說，這是一次發生在大氣中的爆炸，其規模在現代地球物理紀錄中未曾有過記載。以這道波的強度來看，這次爆炸與 1883 年喀拉喀托火山噴發相當。"
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Confirmed. Science published one team's paper. A second team reported in Nature that the waves went around the world multiple times. The two author lists share no names.",
+      "zh": "已證實。《科學》發表了一個團隊的論文。另一個團隊在《自然》報告，這些波繞行了地球多次。兩份作者名單沒有重複的姓名。"
+    },
+    "background": {
+      "en": "A Lamb wave is a wave in the air that hugs the ground as it travels. The most prominent wave seen after the eruption was of this kind.",
+      "zh": "蘭姆波（Lamb wave）是沿著地面傳播的空氣波。火山噴發後觀測到最突出的波就屬於這一種。"
+    },
+    "could_lead": {
+      "en": "The records could help scientists study how a large blast sends waves from the ground up to high in the atmosphere. Other eruptions might be compared with this one.",
+      "zh": "這些紀錄可能幫助科學家研究大型爆炸如何把波從地面送往大氣高層。未來也可能拿其他火山噴發與這次相比。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2022-05-12",
+      "recorded": "2026-11-28",
+      "source_id": "s1",
+      "by": "seed",
+      "note": {
+        "en": "Published in Science.",
+        "zh": "發表於《科學》。"
+      }
+    },
+    {
+      "rung": "confirmed",
+      "date": "2022-06-30",
+      "recorded": "2026-11-28",
+      "source_id": "s2",
+      "by": "seed",
+      "note": {
+        "en": "A separate team's Nature paper reports waves that travelled around the world several times.",
+        "zh": "另一個團隊在《自然》發表的論文，報告這些波繞行了地球好幾圈。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Atmospheric waves and global seismoacoustic observations of the January 2022 Hunga eruption, Tonga",
+      "publisher": "Science",
+      "url": "https://doi.org/10.1126/science.abo7063",
+      "doi": "10.1126/science.abo7063",
+      "published_at": "2022-05-12",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "Surface-to-space atmospheric waves from Hunga Tonga–Hunga Ha’apai eruption",
+      "publisher": "Nature",
+      "url": "https://www.nature.com/articles/s41586-022-05012-5",
+      "doi": "10.1038/s41586-022-05012-5",
+      "published_at": "2022-06-30",
+      "seen_as": "seed",
+      "added": "2026-11-28"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.abo7063"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Robin S. Matoza",
+      "ror": null
+    },
+    {
+      "name": "David Fee",
+      "ror": null
+    },
+    {
+      "name": "Jelle D. Assink",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2022-05-12",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-28"
+}

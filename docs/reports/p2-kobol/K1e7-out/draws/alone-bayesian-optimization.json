@@ -1,0 +1,72 @@
+{
+  "name": "alone-bayesian-optimization",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261255,
+    "include": [
+      "Bayesian optimization"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22Bayesian%20optimization%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261255&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W1678620623",
+      "doi": "10.1103/physrevlett.115.205901",
+      "title": "Prediction of Low-Thermal-Conductivity Compounds with First-Principles Anharmonic Lattice-Dynamics Calculations and Bayesian Optimization",
+      "publication_date": "2015-11-10",
+      "abstract": "Compounds of low lattice thermal conductivity (LTC) are essential for seeking thermoelectric materials with high conversion efficiency. Some strategies have been used to decrease LTC. However, such trials have yielded successes only within a limited exploration space. Here, we report the virtual screening of a library containing 54,779 compounds. Our strategy is to search the library through Bayesian optimization using for the initial data the LTC obtained from first-principles anharmonic lattice-dynamics calculations for a set of 101 compounds. We discovered 221 materials with very low LTC. Two of them even have an electronic band gap ‹1 eV, which makes them exceptional candidates for thermoelectric applications. In addition to those newly discovered thermoelectric materials, the present strategy is believed to be powerful for many other applications in which the chemistry of materials is required to be optimized.",
+      "names": [
+        "Bayesian optimization"
+      ]
+    },
+    {
+      "id": "W2530675557",
+      "doi": "10.1021/acs.est.6b03049",
+      "title": "Transformation and Sorption of Illicit Drug Biomarkers in Sewer Systems: Understanding the Role of Suspended Solids in Raw Wastewater",
+      "publication_date": "2016-11-21",
+      "abstract": "Sewer pipelines, although primarily designed for sewage transport, can also be considered as bioreactors. In-sewer processes may lead to significant variations of chemical loadings from source release points to the treatment plant influent. In this study, we assessed in-sewer utilization of growth substrates (primary metabolic processes) and transformation of illicit drug biomarkers (secondary metabolic processes) by suspended biomass. Sixteen drug biomarkers were targeted, including mephedrone, methadone, cocaine, heroin, codeine, and tetrahydrocannabinol (THC) and their major human metabolites. Batch experiments were performed under aerobic and anaerobic conditions using raw wastewater. Abiotic biomarker transformation and partitioning to suspended solids and reactor wall were separately investigated under both redox conditions. A process model was identified by combining and extending the Wastewater Aerobic/anaerobic Transformations in Sewers (WATS) model and Activated Sludge Model for Xenobiotics (ASM-X). Kinetic and stoichiometric model parameters were estimated using experimental data via the Bayesian optimization method DREAM(ZS). Results suggest that biomarker transformation significantly differs from aerobic to anaerobic conditions, and abiotic conversion is the dominant mechanism for many of the selected substances. Notably, an explicit description of biomass growth during batch experiments was crucial to avoid significant overestimation (up to 385%) of aerobic biotransformation rate constants. Predictions of in-sewer transformation provided here can reduce the uncertainty in the estimation of drug consumption as part of wastewater-based epidemiological studies.",
+      "names": [
+        "Bayesian optimization"
+      ]
+    },
+    {
+      "id": "W2543137490",
+      "doi": "10.1073/pnas.1603956113",
+      "title": "Reducing uncertainties in decadal variability of the global carbon budget with multiple datasets",
+      "publication_date": "2016-10-31",
+      "abstract": "Conventional calculations of the global carbon budget infer the land sink as a residual between emissions, atmospheric accumulation, and the ocean sink. Thus, the land sink accumulates the errors from the other flux terms and bears the largest uncertainty. Here, we present a Bayesian fusion approach that combines multiple observations in different carbon reservoirs to optimize the land (B) and ocean (O) carbon sinks, land use change emissions (L), and indirectly fossil fuel emissions (F) from 1980 to 2014. Compared with the conventional approach, Bayesian optimization decreases the uncertainties in B by 41% and in O by 46%. The L uncertainty decreases by 47%, whereas F uncertainty is marginally improved through the knowledge of natural fluxes. Both ocean and net land uptake (B + L) rates have positive trends of 29 ± 8 and 37 ± 17 Tg C⋅y-2 since 1980, respectively. Our Bayesian fusion of multiple observations reduces uncertainties, thereby allowing us to isolate important variability in global carbon cycle processes.",
+      "names": [
+        "Bayesian optimization"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "name": "humanities-baseline",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 30,
+    "seed": 20261220,
+    "fields": [
+      "humanities"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "reinforcement learning",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,primary_topic.field.id:12,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22reinforcement%20learning%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22&sample=30&seed=20261220&per-page=30&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W2282276114",
+      "doi": "10.1126/science.349.6255.1466-a",
+      "title": "Symposium briefs religion writers on science topics",
+      "publication_date": "2015-09-24",
+      "abstract": "The discovery of several thousand exoplanets over the last three decades has had profound implications for scientists and nonscientists alike, potentially rattling our understanding of humanity's place in the universe, according to Jennifer Wiseman, director of the AAAS Dialogue on Science, Ethics, and Religion (DoSER) program. “What does that mean for our sense of human identity that there are hundreds of billions of galaxies, each filled with billions of stars and potentially billions of planets?” Wiseman asked an audience of religion writers at a 27 August symposium at the 66th Religion Newswriters Association conference in Philadelphia. Crash courses in astrobiology, artificial intelligence, and gene editing were on the program at the DoSER-organized event, which was part of an initiative to strengthen communication between scientists and religious communities. “We wanted to create a safe space where [religion reporters] can hear about some of the more interesting developments in science and feel free to ask questions, so they'll feel more confident in writing about science for their audiences,” said Wiseman. The symposium was the first step of DoSER's new Science for Religion Reporters awards program, which will send up to 12 religion reporters to the 2016 AAAS Annual Meeting in Washington, DC. The symposium exposed religion writers to several cutting-edge science topics that raise modern ethical and philosophical questions about human identity, technological enhancements, and manipulations of life. The writers also learned how the scientific enterprise operates today, including the processes of funding, peer review, and publication. While Wiseman introduced the writers to the state-of-the-art methods astronomers use to find and study planets outside of the solar system, Robert T. Pennock, a professor at Michigan State University, presented on artificial intelligence and robotics. Each new technological advancement developed by science, from advanced prosthetic limbs to the drones of modern warfare, makes people consider what it means for them to be human, he said. “We can really shape ourselves,” Pennock said. “I think we're going to have to make choices not just about whether to use things as weapons, but what kind of people we will be.” Ethical and moral choices also abound in genetic engineering, another forefront science topic at the symposium. Gene-editing technology has the potential to stop many diseases at their source code before a person is born. But does it go too far if parents get to pick their children's eye color—or enhance their intellect? What happens if some people can afford those enhancements while others cannot? Due in part to these ethical questions, said MIT Professor Doug Lauffenburger, the National Institutes of Health does not currently fund gene-editing techniques on human embryos. “Technology always moves faster than one guesses,” said Lauffenburger, who provided an overview on genetic engineering technologies like CRISPR/Cas9. “This is not something that the scientific community is trying to sweep under the rug.”",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2339619249",
+      "doi": "10.1073/pnas.1522200113",
+      "title": "Algorithmic handwriting analysis of Judah’s military correspondence sheds light on composition of biblical texts",
+      "publication_date": "2016-04-11",
+      "abstract": "The relationship between the expansion of literacy in Judah and composition of biblical texts has attracted scholarly attention for over a century. Information on this issue can be deduced from Hebrew inscriptions from the final phase of the first Temple period. We report our investigation of 16 inscriptions from the Judahite desert fortress of Arad, dated ca 600 BCE-the eve of Nebuchadnezzar's destruction of Jerusalem. The inquiry is based on new methods for image processing and document analysis, as well as machine learning algorithms. These techniques enable identification of the minimal number of authors in a given group of inscriptions. Our algorithmic analysis, complemented by the textual information, reveals a minimum of six authors within the examined inscriptions. The results indicate that in this remote fort literacy had spread throughout the military hierarchy, down to the quartermaster and probably even below that rank. This implies that an educational infrastructure that could support the composition of literary texts in Judah already existed before the destruction of the first Temple. A similar level of literacy in this area is attested again only 400 y later, ca 200 BCE.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2568187431",
+      "doi": "10.1073/pnas.1606380114",
+      "title": "Content analysis of 150 years of British periodicals",
+      "publication_date": "2017-01-09",
+      "abstract": "Previous studies have shown that it is possible to detect macroscopic patterns of cultural change over periods of centuries by analyzing large textual time series, specifically digitized books. This method promises to empower scholars with a quantitative and data-driven tool to study culture and society, but its power has been limited by the use of data from books and simple analytics based essentially on word counts. This study addresses these problems by assembling a vast corpus of regional newspapers from the United Kingdom, incorporating very fine-grained geographical and temporal information that is not available for books. The corpus spans 150 years and is formed by millions of articles, representing 14% of all British regional outlets of the period. Simple content analysis of this corpus allowed us to detect specific events, like wars, epidemics, coronations, or conclaves, with high accuracy, whereas the use of more refined techniques from artificial intelligence enabled us to move beyond counting words by detecting references to named entities. These techniques allowed us to observe both a systematic underrepresentation and a steady increase of women in the news during the 20th century and the change of geographic focus for various concepts. We also estimate the dates when electricity overtook steam and trains overtook horses as a means of transportation, both around the year 1900, along with observing other cultural transitions. We believe that these data-driven approaches can complement the traditional method of close reading in detecting trends of continuity and change in historical corpora.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2605341992",
+      "doi": "10.1073/pnas.1611910114",
+      "title": "Quantitative criticism of literary relationships",
+      "publication_date": "2017-04-03",
+      "abstract": "Authors often convey meaning by referring to or imitating prior works of literature, a process that creates complex networks of literary relationships (\"intertextuality\") and contributes to cultural evolution. In this paper, we use techniques from stylometry and machine learning to address subjective literary critical questions about Latin literature, a corpus marked by an extraordinary concentration of intertextuality. Our work, which we term \"quantitative criticism,\" focuses on case studies involving two influential Roman authors, the playwright Seneca and the historian Livy. We find that four plays related to but distinct from Seneca's main writings are differentiated from the rest of the corpus by subtle but important stylistic features. We offer literary interpretations of the significance of these anomalies, providing quantitative data in support of hypotheses about the use of unusual formal features and the interplay between sound and meaning. The second part of the paper describes a machine-learning approach to the identification and analysis of citational material that Livy loosely appropriated from earlier sources. We extend our approach to map the stylistic topography of Latin prose, identifying the writings of Caesar and his near-contemporary Livy as an inflection point in the development of Latin prose style. In total, our results reflect the integration of computational and humanistic methods to investigate a diverse range of literary questions.",
+      "names": [
+        "machine learning"
+      ]
+    },
+    {
+      "id": "W2782922548",
+      "doi": "10.1126/science.aas9105",
+      "title": "The next generation's Frankenstein films",
+      "publication_date": "2018-01-12",
+      "abstract": "In Mary Shelley's Frankenstein, Victor Frankenstein's well-intentioned research goes awry, creating a monster. The novel was first adapted to film in 1910, and many movie remakes and variations followed. We asked young scientists to craft their own Frankenstein-inspired science fiction by pitching a movie plot answering this question: What modern research could serve as the basis for the next box office hit? According to the responses, the research discoveries most likely to play a part in this year's blockbuster are gene-editing technology, xenotransplantation, and artificial intelligence. Microbes and viruses also played a starring role. Several scripts were set in the future against a backdrop of extreme climate change. Read on for a selection of our scientific Oscar line-up.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2883330792",
+      "doi": "10.1073/pnas.1809390115",
+      "title": "Sentient architecture promises insight into our evolving relationship with AI",
+      "publication_date": "2018-07-24",
+      "abstract": "As the sun set on April 11, 2018, around 400 people gathered in Indiana University's Luddy Hall, anticipating a sort of birth. There, in the home of the School of Informatics, Computing, and Engineering, all eyes pointed to Amatria, a woven cloud of white Mylar and clear acrylic plastics, wire, glass, laser-cut stainless steel, and electronics hanging from the glass ceiling. This new work of \"sentient architecture\" by multidisciplinary researcher and artist Philip Beesley of the University of Waterloo and colleagues hung still. Then Beesley reached up. Sensing his movement, Amatria shuddered. Vibrations near Beesley's hand rippled outward accompanied by bursts of warm light and sounds ranging from otherworldly clinks and bellows to natural gurgles and hisses. Amatria, a new work of \"sentient architecture\" by Philip Beesley and others in LAS, is at once art installation, architectural prototype, and test bed for artificial intelligence.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2889007866",
+      "doi": "10.1126/science.361.6405.864",
+      "title": "Power couple: Science and technology",
+      "publication_date": "2018-08-30",
+      "abstract": "!Figure ILLUSTRATION: DAVIDE BONAZZI/@SALZMANART Every revolution in technology is followed by an explosion of new scientific knowledge. Biology is no exception. Van Leeuwenhoek's microscope jump-started microbiology, polymerase chain reaction revolutionized molecular biology (see Editorial in this issue), and single-cell imaging and sequencing approaches remarkably advanced immunology, cancer research, developmental biology, and beyond. Recent years have witnessed disruptive innovations in biotechnology. Researchers have never been equipped with more powerful tools to probe biology. Breakthroughs in electron microscopy allow biomolecular complexes to be visualized with high resolution, offering insight into the workings of these molecular machines. Ingenious methods to break the diffraction limit in microscopy enable single molecules to be observed and tracked in single cells. Not only do we see cells in ever-greater detail, but with CRISPR-mediated gene editing techniques, biologists can precisely and easily manipulate cellular genomes of diverse organisms. As we gain understanding of biological networks, tools including those based on CRISPR give us the ability to record biological events, to detect and treat disease, and to engineer plants with new traits and greater productivity. When biologists encounter problems that cannot be solved by currently available technologies, shared creativity between researchers drives the development of better and smarter tools. New technologies, in turn, push the frontier of biology. This synergy has been moving our society and humanity forward, and the advent of artificial intelligence is likely to speed up this cycle of discovery. [1]: pending:yes",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2905623858",
+      "doi": "10.1353/lan.2019.0009",
+      "title": "Generative Linguistics and Neural Networks at 60: Foundation, Friction, and Fusion",
+      "publication_date": "2019-03-01",
+      "abstract": "The birthdate of both generative linguistics and neural networks can be taken as 1957, the year of the publication of foundational work by both Noam Chomsky and Frank Rosenblatt. This article traces the development of these two approaches to cognitive science, from their largely autonomous early development in the first thirty years, through their collision in the 1980s around the past-tense debate (Rumelhart & McClelland 1986, Pinker & Prince 1988) and their integration in much subsequent work up to the present. Although this integration has produced a considerable body of results, the continued general gulf between these two lines of research is likely impeding progress in both: on learning in generative linguistics, and on the representation of language in neural modeling. The article concludes with a brief argument that generative linguistics is unlikely to fulfill its promise of accounting for language learning if it continues to maintain its distance from neural and statistical approaches to learning.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2911558871",
+      "doi": "10.1073/pnas.1813268116",
+      "title": "Radiocarbon dates and Bayesian modeling support maritime diffusion model for megaliths in Europe",
+      "publication_date": "2019-02-11",
+      "abstract": "There are two competing hypotheses for the origin of megaliths in Europe. The conventional view from the late 19th and early 20th centuries was of a single-source diffusion of megaliths in Europe from the Near East through the Mediterranean and along the Atlantic coast. Following early radiocarbon dating in the 1970s, an alternative hypothesis arose of regional independent developments in Europe. This model has dominated megalith research until today. We applied a Bayesian statistical approach to 2,410 currently available radiocarbon results from megalithic, partly premegalithic, and contemporaneous nonmegalithic contexts in Europe to resolve this long-standing debate. The radiocarbon results suggest that megalithic graves emerged within a brief time interval of 200 y to 300 y in the second half of the fifth millennium calibrated years BC in northwest France, the Mediterranean, and the Atlantic coast of Iberia. We found decisive support for the spread of megaliths along the sea route in three main phases. Thus, a maritime diffusion model is the most likely explanation of their expansion.",
+      "names": [
+        "diffusion model"
+      ]
+    },
+    {
+      "id": "W2915765757",
+      "doi": "10.1353/lan.2019.0019",
+      "title": "A Case for Deep Learning in Semantics: Response to Pater",
+      "publication_date": "2019-03-01",
+      "abstract": "Pater's (2019) target article builds a persuasive case for establishing stronger ties between theoretical linguistics and connectionism (deep learning). This commentary extends his arguments to semantics, focusing in particular on issues of learning, compositionality, and lexical meaning.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W2916237294",
+      "doi": "10.1353/lan.2019.0021",
+      "title": "No Free Lunch in Linguistics Or Machine Learning: Response to Pater",
+      "publication_date": "2019-03-01",
+      "abstract": "Pater's (2019) target article proposes that neural networks will provide theories of learning that generative grammar lacks. We argue that his enthusiasm is premature since the biases of neural networks are largely unknown, and he disregards decades of work on machine learning and learnability. Learning biases form a two-way street: all learners have biases, and those biases constrain the space of learnable grammars in mathematically measurable ways. Analytical methods from the related fields of computational learning theory and grammatical inference allow one to study language learning, neural networks, and linguistics at an appropriate level of abstraction. The only way to satisfy our hunger and to make progress on the science of language learning is to confront these core issues directly.",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2917136280",
+      "doi": "10.1353/lan.2019.0017",
+      "title": "Fusion is Great, and Interpretable Fusion could be Exciting for Theory Generation: Response to Pater",
+      "publication_date": "2019-03-01",
+      "abstract": "From my perspective, Pater's (2019) target article does a great service both to researchers who work in generative linguistics and to researchers who utilize neural networks—and especially to researchers who might find themselves wanting to do both by harnessing the insights of each tradition. The fusion of theories of linguistic representation and probabilistic learning techniques has certainly led to many interesting and valuable insights about the nature of both linguistic representation and the language acquisition process. However, I feel that the most exciting aspect of Pater's article is the increasing interpretability of neural network models, especially when combined with insights from the theoretical framework of generative linguistics. This allows for the possibility that neural networks could be used to actually generate new theories of representation. I describe how I think this theory-generation process might work with interpretable neural networks.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2917613320",
+      "doi": "10.1353/lan.2019.0013",
+      "title": "Generative Grammar, Neural Networks, and the Implementational Mapping Problem: Response to Pater",
+      "publication_date": "2019-03-01",
+      "abstract": "The target article (Pater 2019) proposes to use neural networks to model learning within existing grammatical frameworks. This is easier said than done. There is a fundamental gap to be bridged that does not receive attention in the article: how can we use neural networks to examine whether it is possible to learn some linguistic representation (a tree, for example) when, after learning is finished, we cannot even tell if this is the type of representation that has been learned (all we see is a sequence of numbers)? Drawing a correspondence between an abstract linguistic representational system and an opaque parameter vector that can (or perhaps cannot) be seen as an instance of such a representation is an implementational mapping problem. Rather than relying on existing frameworks that propose partial solutions to this problem, such as harmonic grammar, I suggest that fusional research of the kind proposed needs to directly address how to ‘find’ linguistic representations in neural network representations.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W2920859164",
+      "doi": "10.1073/pnas.1900883116",
+      "title": "Computers take art in new directions, challenging the meaning of “creativity”",
+      "publication_date": "2019-03-12",
+      "abstract": "In an experiment carried out in early 2017, researchers from Rutgers University, Facebook, and the College of Charleston in South Carolina asked 18 volunteers to look at hundreds of images and rate them on characteristics such as \"novelty,\" \"complexity,\" and \"structure.\" Some of the images showed paintings created by human artists. The rest had been generated by new artificial intelligence (AI) algorithms, trained on more than 80,000 paintings from the past few hundred years, that had been developed to generate new visuals in a variety of styles. The experiment's participants, recruited from Amazon's Mechanical Turk crowdsourced worker program, were also asked to decide if each artwork on the screen had been created by a human or a computer. That classification task suggests a sort of artistic Turing test for creativity. Namely, can an algorithm autonomously generate art that is indistinguishable from art made by people? And if so, does that mean the computer is \"creative\"-actually producing something new rather than merely emulating human artists? Digital artist Paul Brown's prints include Reconfigurable Painting (Left), a work that has been reconfigured on occasion by the artist and even visitors; Wrapping Paper (Center), an unfinished work that explores different color combinations by using a single tile; and Long Loop (Right), which shows precompiled graphic sprites that were played back like a multipage flip-book, under the control of the generative program.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2982731577",
+      "doi": "10.4102/hts.v75i4.5447",
+      "title": "Homo disruptus and the future church",
+      "publication_date": "2019-11-21",
+      "abstract": "The Fourth Industrial Revolution is a phrase that is frequently heard in the media. This study explores the major changes that this revolution has installed for us. The Fourth Industrial Revolution is an umbrella term for many aspects, and the study takes note of the concepts like the Internet of Things, artificial intelligence, artificial general intelligence, artificial superintelligence, transhumanism and Homo digitalis. The spin-off effect of this revolution may cause possible disruptive effects on Homo sapiens by creating greater numbers of Homo disruptus. The term Homo disruptus is not a frequently used term, although it can be used in conjunction with the disruption that will be part of our future. Disruption may occur because of emerging technology, robotics, unemployment, digital dictatorships and exploitation, the side effects of Homo digitalis and transhumanism. The church will be part and parcel of this world, although the church does not have to be a victim and can play a significant role in anchoring Homo disruptus with the timeless message of the gospel and finding innovative ways to deal with their disruptive world.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W2990301408",
+      "doi": "10.4102/hts.v75i1.5311",
+      "title": "Artificial intelligence and the question of being",
+      "publication_date": "2019-11-27",
+      "abstract": "Technology is part of all life forms. This does not mean that all technology is beneficial for life. Technological evolution in the human sphere holds promises to attain the status of singularity. This identifies the so-called Fourth Industrial Revolution. What is at stake includes the emergence of intelligent and conscious super computers and robots, conscious materialism, the possibility of human immortality and the emergence of the trans-human. In the ambit of a new artificial environment in which humans will live, the question of being must be addressed again. How will all of this affect the question of being human and new conceptions of ‘self’? To what extent will the possibility of techno-religion replace traditional religions with its promise of eradicating poverty, illness and death? This article focuses on these and related issues to identify possibilities of a new artificially envisaged lifestyle.",
+      "names": [
+        "artificial intelligence"
+      ]
+    },
+    {
+      "id": "W4245961824",
+      "doi": "10.1353/lan.2019.0004",
+      "title": "No free lunch in linguistics or machine learning: Response to Pater",
+      "publication_date": "2019-01-01",
+      "abstract": "Pater’s (2019) target article proposes that neural networks will provide theories of learning that generative grammar lacks. We argue that his enthusiasm is premature since the biases of neural networks are largely unknown, and he disregards decades of work on machine learning and learnability. Learning biases form a two-way street: all learners have biases, and those biases constrain the space of learnable grammars in mathematically measurable ways. Analytical methods from the related fields of computational learning theory and grammatical inference allow one to study language learning, neural networks, and linguistics at an appropriate level of abstraction. The only way to satisfy our hunger and to make progress on the science of language learning is to confront these core issues directly",
+      "names": [
+        "machine learning",
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4248394648",
+      "doi": "10.1353/lan.2019.0002",
+      "title": "Fusion is great, and interpretable fusion could be exciting for theory generation: Response to Pater",
+      "publication_date": "2019-01-01",
+      "abstract": "From my perspective, Pater’s (2019) target article does a great service both to researchers who work in generative linguistics and to researchers who utilize neural networks—and especially to researchers who might find themselves wanting to do both by harnessing the insights of each tradition. The fusion of theories of linguistic representation and probabilistic learning techniques has certainly led to many interesting and valuable insights about the nature of both linguistic representation and the language acquisition process. However, I feel that the most exciting aspect of Pater’s article is the increasing interpretability of neural network models, especially when combined with insightsfrom the theoretical framework of generative linguistics. This allowsfor the possibility that neural networks could be used to actually generate new theories of representation. I describe how I think this theory-generation process might work with interpretable neural networks.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4248439082",
+      "doi": "10.1353/lan.2019.0003",
+      "title": "A case for deep learning in semantics: Response to Pater",
+      "publication_date": "2019-01-01",
+      "abstract": "Pater’s (2019) target article builds a persuasive case for establishing stronger ties between theoretical linguistics and connectionism (deep learning). This commentary extends his arguments to semantics, focusing in particular on issues of learning, compositionality, and lexical meaning.",
+      "names": [
+        "deep learning"
+      ]
+    },
+    {
+      "id": "W4250867365",
+      "doi": "10.4102/hts.v72i4.3430",
+      "title": "The concept of revelation in terms of the evolution of consciousness",
+      "publication_date": "2016-05-31",
+      "abstract": "Following Paul’s injunction in 1 Corinthians 9:19–23 we have to ‘become scientists’ to a scientifically informed audience. While theology cannot agree with the naturalist denial of transcendence, it can adopt the experiential-realist approach typical for the sciences in its description of the Christian faith as an immanent part of cosmic evolution, albeit at a higher level of emergence. The article begins with my understanding of evolutionary theory (big bang cosmology, entropy, emergence, neural networks as infrastructure of consciousness, evolution and differentiation, sequences of past, present and future, contingency etc.) It then describes God consciousness as the intuition, perception or conceptualisation of the transcendent Source and Destiny of experienced reality and locates God consciousness in the evolutionary process. Biblical God consciousness displays two distinct characteristics: God’s creative power is experienced in reality, while God’s benevolent intentionality is proclaimed on the basis of a religious tradition. The evolutionary trajectory of biblical God consciousness, culminating in the Christ-event, is sketched and the God consciousness of Jesus is deduced from its religious embeddedness, its social-environmental relationships and its religious impact. Implications of an experiential-realist approach are (1) a dynamic, rather than ontological Christology and (2) the cosmic significance of the sacrifice of God in Christ. On this basis revelation is described first in experiential-realist and then in theological terms. The tension between the experience of God’s creative power and the proclamation of God’s benevolence leads to a dynamic, rather than ontological rendering of the Trinity. Finally, traditional eschatological assumptions are reconceptualised as God’s dynamic vision of comprehensive well-being operating like a horizon that moves on as we approach it and displays ever new vistas, challenges and opportunities.",
+      "names": [
+        "neural network"
+      ]
+    },
+    {
+      "id": "W4252588748",
+      "doi": "10.1353/lan.2019.0005",
+      "title": "Generative linguistics and neural networks at 60: Foundation, friction, and fusion",
+      "publication_date": "2019-01-01",
+      "abstract": "The birthdate of both generative linguistics and neural networks can be taken as 1957, the year of the publication of foundational work by both Noam Chomsky and Frank Rosenblatt. This article traces the development of these two approaches to cognitive science, from their largely autonomous early development in the first thirty years, through their collision in the 1980s around the past-tense debate (Rumelhart & McClelland 1986, Pinker & Prince 1988) and their integration in much subsequent work up to the present. Although this integration has produced a considerable body of results, the continued general gulf between these two lines of research is likely impeding progress in both: on learning in generative linguistics, and on the representation of language in neural modeling. The article concludes with a brief argument that generative linguistics is unlikely to fulfill its promise of accounting for language learning if it continues to maintain its distance from neural and statistical approaches to learning.",
+      "names": [
+        "neural network"
+      ]
+    }
+  ]
+}

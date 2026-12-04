@@ -1,0 +1,192 @@
+{
+  "name": "alone-reinforcement-learning-recent",
+  "spec": {
+    "from": "2025-10-06",
+    "to": "2026-10-04",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261234,
+    "include": [
+      "reinforcement learning"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "generative model",
+      "diffusion model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "active learning",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2025-10-06,to_publication_date:2026-10-04,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22reinforcement%20learning%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22neural%20network%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22generative%20model%22%20OR%20%22diffusion%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22active%20learning%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261234&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W4415965215",
+      "doi": "10.1073/pnas.2509072122",
+      "title": "Dynamic changes of dopamine neuron activity and plasticity at different stages of negative reinforcement learning",
+      "publication_date": "2025-11-06",
+      "abstract": "Research indicates that midbrain dopaminergic neurons encode reward prediction error (RPE) signals involved in positive reinforcement learning. However, studies on dopamine's role in negative reinforcement learning (NRL) are scarce. Learning to escape aversive stimuli is vital for survival and may differ significantly from positive reinforcement in behavior and neural mechanisms. This study employs footshocks as aversive stimuli to investigate neural activity, synaptic transmission, and intrinsic excitability in a NRL paradigm using fiber photometry and ex vivo electrophysiology. Results show that inescapable footshocks initially increase activity in substantia nigra pars compacta (SNc) dopaminergic neurons, which later shifts to reflect shock termination as exposure increases. Electrophysiological observations reveal increased intrinsic excitability and excitatory synaptic transmission in SNc neurons, with decreased inhibitory transmission. After mice learn to escape the shock by nose-poking, dopaminergic activity shifts from shock termination to shock onset. Furthermore, inhibitory input increases, while excitatory input decreases after learning, with intrinsic excitability returning to baseline levels. This indicates that SNc dopaminergic neurons exhibit RPE-like signals in response to aversive stimuli, with their intrinsic excitability adjusting according to expectations of shock termination. These findings enhance our understanding of RPE encoding in negative reinforcement learning and may inform therapeutic strategies for disorders caused by environmental factors such as aversive stimuli.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W4416590006",
+      "doi": "10.1073/pnas.2516827122",
+      "title": "How social learning enhances—or undermines—efficiency and flexibility in collective decision-making under uncertainty",
+      "publication_date": "2025-11-24",
+      "abstract": "Balancing efficiency and flexibility in collective decision-making is increasingly critical in modern societies characterized by rapid sociocultural and technological change. Recent research in cognitive neuroscience has proposed two contrasting computational algorithms for social learning: value shaping (VS) and decision biasing (DB). VS posits that others' choices serve as \"pseudo-rewards\" that directly shape an observer's valuations, leading them to prefer popular options even in the absence of outcome feedback. In contrast, DB confines the influence of social information to behavior-observers may imitate popular actions, but they update their valuations solely through personal experience. Although both algorithms facilitate individual adaptation under uncertainty, their interactive dynamics and group-level consequences remain largely unexplored. To address this gap, we developed computational models of VS and DB within a reinforcement learning framework and conducted agent-based simulations to examine collective performance in uncertain and dynamically changing environments. The results reveal a trade-off: VS enables rapid convergence and high efficiency in stable contexts, whereas DB promotes greater adaptability under environmental volatility. These differences are amplified in larger groups, particularly under strong majority influence. Importantly, evolutionary analyses indicate that both learning types can coexist stably, allowing their complementary strengths to enhance group performance. Together, our findings provide a computational and evolutionary account of how social learning can both enhance and impair collective intelligence-and suggest design principles for fostering resilient collective decision systems in human and AI societies facing rapid change.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W4416994249",
+      "doi": "10.1029/2025jd044319",
+      "title": "Solar Geoengineering Strategies Based on Reinforcement Learning",
+      "publication_date": "2025-12-04",
+      "abstract": "Solar geoengineering via stratospheric aerosol injection (SAI) poses an optimization problem. How exactly should aerosol be deployed to maximize its benefits while minimizing undesirable side‐effects, such as shifts in rainfall patterns? Previous work explored this problem using feedback control based on linear algorithms. Here, we investigate an alternative approach, which also naturally incorporates feedback. We let a reinforcement learning (RL) algorithm control the distribution of stratospheric aerosol concentration in an idealized global climate model (GCM). Within several dozen GCM simulations, RL learns to produce stable and plausible strategies. RL also learns that the optimal geoengineering strategy depends on the time when geoengineering is initiated, which we further explain using a simple energy‐balance model. Our results provide a first proof‐of‐concept that RL can identify promising SAI strategies.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W4417251385",
+      "doi": "10.1073/pnas.2515994122",
+      "title": "Reward-driven adaptation of movements requires strong recurrent basal ganglia–cortical loops",
+      "publication_date": "2025-12-11",
+      "abstract": "The basal ganglia (BG) are a collection of subcortical nuclei involved in motor control, sensorimotor integration, and procedural learning. They play a key role in the acquisition and adaptation of movements, a process driven by dopamine-dependent plasticity at cortico-striatal projections, which serve as BG input. However, BG output is not necessary for executing many well-learned movements. This raises a fundamental question: How can plasticity at BG input contribute to the acquisition and adaptation of movements which execution does not require BG output? Existing models of BG function often neglect the feedback dynamics within cortico-BG-thalamo-cortical circuitry and do not capture the interaction between the cortex and BG in movement generation and adaptation. In this work, we address the above question in a theoretical model of the BG-thalamo-cortical multiregional network, incorporating anatomical, physiological, and behavioral evidence. We examine how its dynamics influence the execution and reward-based adaptation of reaching movements. We demonstrate how the BG-thalamo-cortical network can shape cortical motor output through the combination of three mechanisms: i) the diverse dynamics emerging from its closed-loop architecture, ii) attractor dynamics driven by recurrent cortical connections, and iii) reinforcement learning via dopamine-dependent cortico-striatal plasticity. Our study highlights the role of the cortico-BG-thalamo-cortical feedback in efficient visuomotor adaptation. It also suggests a mechanism for early-stage acquisition of reaching movements through motor babbling. More generally, our model explains how the BG-cortical network refines motor output through its intricate closed-loop dynamics and dopamine-dependent plasticity at cortico-striatal synapses.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W4417431662",
+      "doi": "10.1021/acs.est.5c09990",
+      "title": "Leveraging Deep Reinforcement Learning within Optimal Renewable Energy Strategies for Sustainable AI Data Centers",
+      "publication_date": "2025-12-17",
+      "abstract": "AI computing's rapid expansion is steeply increasing data center electricity use, intensifying sustainability concerns. We develop the first framework that couples deep reinforcement learning (DRL) control with cost-effective optimization to boost efficiency and enable economically viable renewable integration in AI data centers. Using seven public, real-world AI workloads and up-to-date open-source grid and renewable-cost data sets, we assess energy, water, and carbon performance at ten globally representative sites, benchmarking against an ASHRAE standard-aligned baseline controller. DRL attains near-optimal free-cooling operation, delivering over 6% energy reduction and over 8% water savings. Sustaining higher server utilization could further cut auxiliary cooling by up to 60% per unit of server energy when wet-bulb temperatures exceed the free-cooling thresholds. We also evaluate price- and carbon-oriented demand response potentials combined with battery storage. The integrated strategy yields concurrent cost and emission reductions, lowering the total cost of a 50% emission cut by 9-28% and placing abatement costs at $107-$500 per ton for on-site renewable adoption across selected locations. These results show that intelligent controls, paired with renewable strategies, can deliver scalable, cost-effective decarbonization of AI infrastructure consistent with global efficiency and net-zero goals.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7127317602",
+      "doi": "10.1073/pnas.2534141123",
+      "title": "Genuine learning biases persist after accounting for temporally decreasing learning rates: Insight from fitting six datasets",
+      "publication_date": "2026-02-03",
+      "abstract": "Recent claims suggest that learning-rate asymmetries observed in human reinforcement learning may be artefactual, arising from a failure to account for temporally decreasing learning rates in Bayes-optimal agents. Here, we re-analyzed six datasets and found that models incorporating learning biases systematically outperformed both Bayes-derived and decay-based models, and that learning biases persisted even when temporal decay was explicitly included. These results demonstrate that temporally decreasing learning rates cannot account for learning asymmetries, which instead emerge as robust and reproducible features of human reinforcement learning.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7128702605",
+      "doi": "10.1073/pnas.2513853123",
+      "title": "Larval zebrafish minimize energy consumption during hunting via adaptive movement selection",
+      "publication_date": "2026-02-12",
+      "abstract": "Animals must balance behavioral goals with the energetic costs of movement. How such trade-offs are implemented algorithmically during natural behavior, and how they adapt to changing energetic constraints, remains poorly understood. Here we show that larval zebrafish adjust their motor strategies during prey hunting to minimize energy expenditure. Using high-speed video tracking and 3D computational fluid dynamics simulations, we quantified the energy costs (in Joules) of different movement types across three developmental stages. While the structure of discrete movement types (\"bouts\") remained stable with age, their selection probabilities changed depending on their energetic cost, such that more expensive bouts were always used less frequently. This relationship was conserved across development despite shifts in the relative costs of different bouts. A reinforcement learning model trained to catch prey while minimizing energy use reproduced this relationship, demonstrating that it is an energetically optimal strategy. Furthermore, when fish were reared in a high-viscosity environment that altered energetic costs, they readapted their movement probabilities to preserve the same energy-based control rule, demonstrating active optimization rather than a predetermined developmental program. These findings reveal how goal-directed animals can dynamically regulate movement selection to minimize energetic costs, even under changing environmental and biomechanical conditions. Our results provide a quantitative link between biomechanics, development, behavior, and computational control theory in a freely moving animal.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7134964410",
+      "doi": "10.1021/acs.est.5c15251",
+      "title": "Agent–Reactor Integration for Intelligent Wastewater Treatment: Experimental Validation and Interpretability of Reinforcement-Learning-Based Control",
+      "publication_date": "2026-03-10",
+      "abstract": "Intelligent control and optimization by reinforcement learning (RL) agents have emerged as a promising framework for biological nutrient removal (BNR) processes. However, most existing studies remain confined to simulation environments, limiting their credibility and engineering relevance. In addition, the black-box nature of RL agents hinders operator trust. This study establishes a reactor-agent integration that enables direct interaction between physical bioreactors and an RL-based agent, demonstrating that agent-based control outperforms conventional strategies in managing influent disturbances. Experimental results show that, under short-term perturbations, RL-based control achieved approximately 30% reduction in nitrogen species exceedance compared with knowledge-based control, while simultaneously realizing a 36.5% decrease in operational cost via coordinated adjustment of dissolved oxygen (DO) set points and internal mixed liquor recirculation. To enhance interpretability, this study proposes an analysis framework that bridges algorithmic intelligence with process engineering transparency. It combines controller-action visualization, surrogate decision trees, Sobol sensitivity analysis, and decision-trajectory analysis to elucidate the RL agent's decision logic and relate it to process kinetics and control principles. These insights transform the RL policy from a black box into an interpretable, process-consistent, and auditable control strategy. Overall, the results demonstrate the feasibility, robustness, and transparency of agent-based intelligent control under real-world conditions, paving the way for its reliable deployment in full-scale WWTPs.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7154604059",
+      "doi": "10.1073/pnas.2518776123",
+      "title": "Eye of the beholder: Pupillary response reflects how subjective prior beliefs shape reinforcement learning with fake news",
+      "publication_date": "2026-04-16",
+      "abstract": "Information selection plays a crucial role in how individuals navigate online content. While confirmation bias has been implicated in this phenomenon, its interaction with reinforcement learning dynamics and internal confidence signals remains poorly understood. Here, we examined how veracity judgments and confidence shape choices when probabilistic rewards are tied to different epistemic attributes of news headlines. Participants completed a three-phase paradigm that combined news classification, a probabilistic learning task with varying reward contingencies, and a final reevaluation phase. Using real and false headlines judged for veracity and confidence, we created personalized sets of stimulus categories that were later used in a two-armed bandit task. In different blocks of trials, reinforcement was probabilistically associated with either the perceived truthfulness or confidence of each item. Across all experimental phases, pupil dilation provided neurophysiological signatures of belief-related processing. At a behavioral level, participants showed higher accuracies and learning rates when rewards were contingent on their previous judgments of veracity, whereas performance was markedly reduced when reinforcement favored confidence, especially low-confidence options. Pupillometric data revealed predecisional modulations tied to subjective confidence, while computational modeling showed that participants relied on feature-based generalization when veracity predicted reward and shifted toward valence-sensitive updating when contingencies no longer matched their prior epistemic structure. Together, these results reveal how veracity and confidence jointly guide reinforcement-driven choices and modulate the flexibility of belief-related decisions. By integrating cognitive, computational, and physiological data, our study provides a mechanistic understanding of how prior beliefs shape learning in complex and misinformation-rich contexts.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7155535979",
+      "doi": "10.1073/pnas.2529176123",
+      "title": "Learning reinforces curiosity for related information",
+      "publication_date": "2026-04-24",
+      "abstract": "Human curiosity is dynamic, however the principles governing its fluctuations remain debated. Here, we test two competing hypotheses about how past learning shapes subsequent curiosity and memory. The first, based on the \"optimal arousal\" theory, proposes that satisfying curiosity reduces subsequent curiosity. The second, grounded in reinforcement learning, suggests that satisfying curiosity strengthens it. To distinguish between these accounts, we analyzed information-seeking decisions from 5,831 participants, who chose whether to wait for answers to a range of questions. We examined how engagement with questions and answers, as well as information prediction errors, influenced subsequent curiosity. Reading satisfying answers increased curiosity compared to reading dissatisfying ones. Critically, this depended on semantic similarity: prior learning enhances subsequent curiosity only when new information is related to previously learned content. These results suggest that curiosity operates as an information-seeking policy learned through reinforcement. Humans may therefore seek information not only to improve future instrumental decisions, but also to learn what to be curious about.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7162021421",
+      "doi": "10.1126/science.aeb0813",
+      "title": "Reward magnitude determines reinforcement learning efficiency",
+      "publication_date": "2026-05-21",
+      "abstract": "Standard animal learning studies minimize individual reward magnitudes to maximize the repetitions of reinforced behaviors. We investigated how reward magnitude influences initial learning across five behavioral paradigms in naïve mice. Especially large rewards could substantially improve learning efficiency through dissociable effects on within- and across-session learning and task engagement. The duration and magnitude of ventral striatal dopamine release scaled with reward sizes, and prolonged optogenetic enhancement of dopamine reward responses also reproduced much, but not all, of the benefits to learning produced by outsized rewards. These findings indicate that the reinforcement learning efficiency of animals has traditionally been underestimated and that dopamine signaling of rewards mediates task engagement in proportion to absolute reward magnitude.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7164998451",
+      "doi": "10.1073/pnas.2519999123",
+      "title": "State-switching navigation strategies in Caenorhabditis elegans are beneficial for chemotaxis",
+      "publication_date": "2026-06-17",
+      "abstract": "Animals employ different strategies for relating sensory input and behavioral output to navigate sensory environments, but what strategy to use, when to switch and why remain unclear. Caenorhabditis elegans navigate by combining \"steering\" (small heading changes) with \"turn\" (large reorientations). It is unknown whether transitions between these elements are driven solely by sensory input or also by persistent internal states. It is also unclear how worms sometimes appear to exit turns such that they are already oriented toward a goal, despite their presumed lack of spatial awareness during turns. We address these questions with measurements of sensory-guided navigation and a statistical model of state-dependent control. Worm navigation is well described by a sensory-driven, two-state-switching model whose states persist for seconds and produce distinct sensorimotor mixtures: one state is steer-enriched, the other turn-enriched. This hierarchical temporal organization challenges the view that gradient-climbing strategies are static and purely stimulus-locked. Instead, sensory input causally modulates transitions between persistent states, creating the appearance of \"directed turns\" when exiting the turn-enriched state. Measurements using genetically perturbed animals and modeling with data-constrained reinforcement-learning both show that state switching enhances gradient-climbing performance. Together, measurement, perturbation, and modeling reveal that state switching is functionally beneficial, organizing behavior across time-a principle that may generalize across species and contexts.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7166550851",
+      "doi": "10.1073/pnas.2602570123",
+      "title": "Linking compromise and responsibility attribution to risky decision-making in dyadic foraging",
+      "publication_date": "2026-06-29",
+      "abstract": "From hunting to financial planning, many decisions are made under risk and alongside social partners whose decisions and outcomes are coupled with our own. Joint decision-making can create challenges, such as navigating conflicting risk preferences, evaluating each other's actions, and deciding whether to compromise. Yet when and why people compromise, how they evaluate each other's responsibilities during joint decision-making, and the computational and psychological underpinnings of these processes remain unclear. We introduce a dyadic foraging paradigm designed to capture diverse risk preferences, where two participants jointly choose between locations that yield rewards but carry risks and evaluate each other's responsibility for shared outcomes. Across two studies (exploratory N = 250, confirmatory N = 514), people tended to compromise rather than counteract their partner, especially under diverging risk preferences and when compromise was reciprocated. Computationally, compromise was explained by a reinforcement learning model showing that individuals integrate their preferences with that of their partner. Responsibility attributions exhibited egocentric biases-with participants claiming more credit for wins than blame for losses-and these biases were associated with individual differences in compromise behavior. The interplay between individual differences in risk and responsibility attribution further shaped coordination patterns. Finally, we show that compromising improved performance for risk-averse individuals, increased desirability as a social partner, and led to more favorable responsibility attributions, suggesting multiple benefits of compromising. By linking decisions about risk-reward trade-offs to metacognitive judgments about responsibility, our study reveals the social and cognitive processes underlying compromise in risky foraging and, more broadly, in collaborative contexts with conflicting preferences.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7168174098",
+      "doi": "10.1073/pnas.2536535123",
+      "title": "Orbitofrontal noradrenaline supports adaptive learning-rate adjustment in probabilistic reversal learning",
+      "publication_date": "2026-07-13",
+      "abstract": "Adaptive decision-making in dynamic environments requires flexible adjustment of learning speed to balance stability and flexibility. When outcomes are highly stochastic, learners must avoid over-interpreting noise and update more slowly, whereas in volatile environments where contingencies change frequently, learning should accelerate to rapidly incorporate new evidence. Theories propose that internal estimates of uncertainty tune learning rates through neuromodulation-dependent mechanisms. Here, we investigated how noradrenergic inputs from the locus coeruleus (LC) to the orbitofrontal cortex (OFC) support adaptive learning under uncertainty. We show that, in a probabilistic reversal learning task performed across different levels of stochasticity, rats exhibited behavior best explained by an adaptive reinforcement-learning model in which learning rates dynamically adjusted according to model-estimated stochasticity and volatility, outperforming standard fixed-rate models. Noradrenaline release in the OFC closely tracked trial-by-trial, model-derived volatility estimates around contingency changes. Disrupting LC→OFC noradrenergic inputs reproduced the model-predicted impairment in adaptive learning-rate adjustment associated with model-estimated volatility. Together, these findings identify OFC noradrenergic signaling as a key circuit mechanism supporting learning-rate adjustment in response to internal estimates of volatility during adaptive decision-making under uncertainty.",
+      "names": [
+        "reinforcement learning"
+      ]
+    },
+    {
+      "id": "W7214187510",
+      "doi": "10.1021/acs.est.6c05822",
+      "title": "Reinforcement-Learning-Enabled Supervisory Control of a Full-Scale Anaerobic Digestion Facility Using a Calibrated Digital Twin",
+      "publication_date": "2026-09-24",
+      "abstract": "Anaerobic digestion (AD) is a cornerstone of energy recovery and decarbonization at wastewater resource recovery facilities (WRRFs), yet full-scale digesters are often operated conservatively due to delayed process feedback, nonlinear stability constraints, and limited observability. This study presents a novel reinforcement learning (RL)-enabled supervisory control framework for full-scale AD that integrates a calibrated mechanistic digital twin model (DTM) with offline policy learning and counterfactual uncertainty evaluation. Specifically, the DTM was calibrated to reproduce control-relevant digester behavior. Using 2.7 years of simulated operation, a batch-constrained Q (BCQ)-reinforcement learning policy was trained to maximize biogas production while penalizing instability associated with pH excursions and elevated volatile fatty acids (VFAs)/alkalinity (ALK) ratios. Counterfactual evaluation against historical, greedy, and heuristic controls used 1 year unseen DTM simulation and 1 year of full-scale operational data. The RL policy achieved comparable mean daily biogas production (+0.35%) in simulated testing. Under the 1 year operational data, it achieved plant-equivalent mean production of 9802 m3/day, corresponding to a modest potential cumulative improvement (+2.7%, 93 405 m3/year) subject to substantial uncertainty P(Δ › 0) = 0.524. These results indicate that offline-trained RL, combined with a mechanistic digital twin and counterfactual evaluation, provides a feasible and interpretable framework for developing and assessing supervisory AD control without live-plant experimentation while showing that the resulting benefit must be interpreted under explicit model-plant uncertainty.",
+      "names": [
+        "reinforcement learning"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+[
+  {
+    "name": "biology-baseline-resample",
+    "period": "baseline",
+    "fields": [
+      "biology"
+    ],
+    "terms": "any",
+    "n": 30,
+    "seed": 20261247
+  },
+  {
+    "name": "social-baseline-resample",
+    "period": "baseline",
+    "fields": [
+      "social"
+    ],
+    "terms": "any",
+    "n": 30,
+    "seed": 20261248
+  },
+  {
+    "name": "humanities-recent-resample",
+    "period": "recent",
+    "fields": [
+      "humanities"
+    ],
+    "terms": "any",
+    "n": 30,
+    "seed": 20261249
+  },
+  {
+    "name": "biology-baseline-proposed",
+    "period": "baseline",
+    "fields": [
+      "biology"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "autonomous laboratory",
+      "self-driving laboratory",
+      "artificial neural network",
+      "deep neural network",
+      "neural network potential",
+      "physics-informed neural network",
+      "deep reinforcement learning",
+      "generative adversarial network",
+      "denoising diffusion"
+    ],
+    "n": 30,
+    "seed": 20261250
+  },
+  {
+    "name": "social-baseline-proposed",
+    "period": "baseline",
+    "fields": [
+      "social"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "autonomous laboratory",
+      "self-driving laboratory",
+      "artificial neural network",
+      "deep neural network",
+      "neural network potential",
+      "physics-informed neural network",
+      "deep reinforcement learning",
+      "generative adversarial network",
+      "denoising diffusion"
+    ],
+    "n": 30,
+    "seed": 20261251
+  },
+  {
+    "name": "humanities-recent-proposed",
+    "period": "recent",
+    "fields": [
+      "humanities"
+    ],
+    "include": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "autonomous laboratory",
+      "self-driving laboratory",
+      "artificial neural network",
+      "deep neural network",
+      "neural network potential",
+      "physics-informed neural network",
+      "deep reinforcement learning",
+      "generative adversarial network",
+      "denoising diffusion"
+    ],
+    "n": 30,
+    "seed": 20261252
+  },
+  {
+    "name": "alone-language-model",
+    "period": "baseline",
+    "alone": "language model",
+    "n": 20,
+    "seed": 20261253
+  },
+  {
+    "name": "alone-language-model-recent",
+    "period": "recent",
+    "alone": "language model",
+    "n": 20,
+    "seed": 20261254
+  },
+  {
+    "name": "alone-bayesian-optimization",
+    "period": "baseline",
+    "alone": "Bayesian optimization",
+    "n": 20,
+    "seed": 20261255
+  }
+]

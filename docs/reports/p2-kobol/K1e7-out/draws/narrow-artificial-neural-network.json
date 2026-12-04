@@ -1,0 +1,258 @@
+{
+  "name": "narrow-artificial-neural-network",
+  "spec": {
+    "from": "2015-01-05",
+    "to": "2019-12-29",
+    "scope": "leading",
+    "n": 20,
+    "seed": 20261224,
+    "include": [
+      "artificial neural network"
+    ],
+    "exclude": [
+      "machine learning",
+      "deep learning",
+      "artificial intelligence",
+      "large language model",
+      "language model",
+      "transformer model",
+      "graph neural network",
+      "foundation model",
+      "AlphaFold",
+      "convolutional neural",
+      "random forest",
+      "support vector machine",
+      "Bayesian optimization",
+      "autonomous laboratory",
+      "self-driving laboratory"
+    ]
+  },
+  "method": "sample",
+  "matched": null,
+  "requests": 1,
+  "urls": [
+    "https://api.openalex.org/works?filter=from_publication_date:2015-01-05,to_publication_date:2019-12-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:(%22artificial%20neural%20network%22)%20NOT%20(%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22)&sample=20&seed=20261224&per-page=20&select=id,doi,title,publication_date,abstract_inverted_index"
+  ],
+  "works": [
+    {
+      "id": "W1907919993",
+      "doi": "10.1002/2015jd023437",
+      "title": "Comprehensive evaluation of multisatellite precipitation estimates over India using gridded rainfall data",
+      "publication_date": "2015-09-11",
+      "abstract": "This study presents a comprehensive evaluation of five widely used multisatellite precipitation estimates (MPEs) against 1° × 1° gridded rain gauge data set as ground truth over India. One decade observations are used to assess the performance of various MPEs (Climate Prediction Center (CPC)‐South Asia data set, CPC Morphing Technique (CMORPH), Precipitation Estimation From Remotely Sensed Information Using Artificial Neural Networks, Tropical Rainfall Measuring Mission's Multisatellite Precipitation Analysis (TMPA‐3B42), and Global Precipitation Climatology Project). All MPEs have high detection skills of rain with larger probability of detection (POD) and smaller “missing” values. However, the detection sensitivity differs from one product (and also one region) to the other. While the CMORPH has the lowest sensitivity of detecting rain, CPC shows highest sensitivity and often overdetects rain, as evidenced by large POD and false alarm ratio and small missing values. All MPEs show higher rain sensitivity over eastern India than western India. These differential sensitivities are found to alter the biases in rain amount differently. All MPEs show similar spatial patterns of seasonal rain bias and root‐mean‐square error, but their spatial variability across India is complex and pronounced. The MPEs overestimate the rainfall over the dry regions (northwest and southeast India) and severely underestimate over mountainous regions (west coast and northeast India), whereas the bias is relatively small over the core monsoon zone. Higher occurrence of virga rain due to subcloud evaporation and possible missing of small‐scale convective events by gauges over the dry regions are the main reasons for the observed overestimation of rain by MPEs. The decomposed components of total bias show that the major part of overestimation is due to false precipitation. The severe underestimation of rain along the west coast is attributed to the predominant occurrence of shallow rain and underestimation of moderate to heavy rain by MPEs. The decomposed components suggest that the missed precipitation and hit bias are the leading error sources for the total bias along the west coast. All evaluation metrics are found to be nearly equal in two contrasting monsoon seasons (southwest and northeast), indicating that the performance of MPEs does not change with the season, at least over southeast India. Among various MPEs, the performance of TMPA is found to be better than others, as it reproduced most of the spatial variability exhibited by the reference.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W1997011259",
+      "doi": "10.1073/pnas.1500973112",
+      "title": "TCR contact residue hydrophobicity is a hallmark of immunogenic CD8 + T cell epitopes",
+      "publication_date": "2015-03-23",
+      "abstract": "Despite the availability of major histocompatibility complex (MHC)-binding peptide prediction algorithms, the development of T-cell vaccines against pathogen and tumor antigens remains challenged by inefficient identification of immunogenic epitopes. CD8(+) T cells must distinguish immunogenic epitopes from nonimmunogenic self peptides to respond effectively against an antigen without endangering the viability of the host. Because this discrimination is fundamental to our understanding of immune recognition and critical for rational vaccine design, we interrogated the biochemical properties of 9,888 MHC class I peptides. We identified a strong bias toward hydrophobic amino acids at T-cell receptor contact residues within immunogenic epitopes of MHC allomorphs, which permitted us to develop and train a hydrophobicity-based artificial neural network (ANN-Hydro) to predict immunogenic epitopes. The immunogenicity model was validated in a blinded in vivo overlapping epitope discovery study of 364 peptides from three HIV-1 Gag protein variants. Applying the ANN-Hydro model on existing peptide-MHC algorithms consistently reduced the number of candidate peptides across multiple antigens and may provide a correlate with immunodominance. Hydrophobicity of TCR contact residues is a hallmark of immunogenic epitopes and marks a step toward eliminating the need for empirical epitope testing for vaccine development.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2159484213",
+      "doi": "10.1002/2015jd023192",
+      "title": "A hybrid wavelet analysis–cloud model data‐extending approach for meteorologic and hydrologic time series",
+      "publication_date": "2015-05-14",
+      "abstract": "For scientific and sustainable management of water resources, hydrologic and meteorologic data series need to be often extended. This paper proposes a hybrid approach, named WA‐CM (wavelet analysis–cloud model), for data series extension. Wavelet analysis has time‐frequency localization features, known as “mathematics microscope,” that can decompose and reconstruct hydrologic and meteorologic series by wavelet transform. The cloud model is a mathematical representation of fuzziness and randomness and has strong robustness for uncertain data. The WA‐CM approach first employs the wavelet transform to decompose the measured nonstationary series and then uses the cloud model to develop an extension model for each decomposition layer series. The final extension is obtained by summing the results of extension of each layer. Two kinds of meteorologic and hydrologic data sets with different characteristics and different influence of human activity from six (three pairs) representative stations are used to illustrate the WA‐CM approach. The approach is also compared with four other methods, which are conventional correlation extension method, Kendall‐Theil robust line method, artificial neural network method (back propagation, multilayer perceptron, and radial basis function), and single cloud model method. To evaluate the model performance completely and thoroughly, five measures are used, which are relative error, mean relative error, standard deviation of relative error, root mean square error, and Thiel inequality coefficient. Results show that the WA‐CM approach is effective, feasible, and accurate and is found to be better than other four methods compared. The theory employed and the approach developed here can be applied to extension of data in other areas as well.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2317526290",
+      "doi": "10.1002/2015jd024383",
+      "title": "Characteristics of the near‐surface atmosphere over the Ross Ice Shelf, Antarctica",
+      "publication_date": "2016-04-12",
+      "abstract": "Two years of data from a 30 m instrumented tower are used to characterize the near‐surface atmospheric state over the Ross Ice Shelf, Antarctica. Stable stratification dominates the surface layer at this site, occurring 83% of the time. The strongest inversions occur for wind speeds less than 4 m s−1 and the inversion strength decreases rapidly as wind speed increases above 4 m s−1. In summer unstable stratification occurs 50% of the time and unstable conditions are observed in every season. A novel aspect of this work is the use of an artificial neural network pattern identification technique, known as self‐organizing maps, to objectively identify characteristic potential temperature profiles that span the range of profiles present in the 2 year study period. The self‐organizing map clustering technique allows the more than 100,000 observed potential temperature profiles to be represented by just 30 patterns. The pattern‐averaged winds show distinct and physically consistent relationships with the potential temperature profiles. The strongest winds occur for the nearly well mixed but slightly stable patterns and the weakest winds occur for the strongest inversion patterns. The weakest wind shear over the depth of the tower occurs for slightly unstable profiles and the largest wind shear occurs for moderately strong inversions. Pattern‐averaged log wind profiles are consistent with theoretical expectations. The log wind profiles exhibit a kinked profile for the strongest inversion cases indicative of decoupling of the winds between the bottom and top of the tower.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2470051161",
+      "doi": "10.1021/acs.est.6b01407",
+      "title": "The First Attempt at Non-Linear in Silico Prediction of Sampling Rates for Polar Organic Chemical Integrative Samplers (POCIS)",
+      "publication_date": "2016-07-01",
+      "abstract": "Modeling and prediction of polar organic chemical integrative sampler (POCIS) sampling rates (Rs) for 73 compounds using artificial neural networks (ANNs) is presented for the first time. Two models were constructed: the first was developed ab initio using a genetic algorithm (GSD-model) to shortlist 24 descriptors covering constitutional, topological, geometrical and physicochemical properties and the second model was adapted for Rs prediction from a previous chromatographic retention model (RTD-model). Mechanistic evaluation of descriptors showed that models did not require comprehensive a priori information to predict Rs. Average predicted errors for the verification and blind test sets were 0.03 ± 0.02 L d(-1) (RTD-model) and 0.03 ± 0.03 L d(-1) (GSD-model) relative to experimentally determined Rs. Prediction variability in replicated models was the same or less than for measured Rs. Networks were externally validated using a measured Rs data set of six benzodiazepines. The RTD-model performed best in comparison to the GSD-model for these compounds (average absolute errors of 0.0145 ± 0.008 L d(-1) and 0.0437 ± 0.02 L d(-1), respectively). Improvements to generalizability of modeling approaches will be reliant on the need for standardized guidelines for Rs measurement. The use of in silico tools for Rs determination represents a more economical approach than laboratory calibrations.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2513550624",
+      "doi": "10.1002/2016jd025456",
+      "title": "Evaluation of multisatellite precipitation products by use of ground‐based data over China",
+      "publication_date": "2016-09-27",
+      "abstract": "Five satellite precipitation products, including Climate Prediction Center Morphing Technique (CMORPH), Precipitation Estimation From Remotely Sensed Information Using Artificial Neural Network (PERSIANN), Tropical Rainfall Measuring Missing (TRMM) Multisatellite Precipitation Analysis (TMPA) version 7 products 3B41RTV7, 3B42RTV7, and 3B42V7, are systematically evaluated by comparing to the daily precipitation data collected from ~2400 gauge stations over China during January 2000 to December 2014. Satellite estimates generally capture the overall spatial‐temporal variation of precipitation over China with relatively better ability in warm seasons than in cold seasons. Meanwhile, satellite precipitation estimates also tend to show better agreement with gauge observations over humid regions than over arid and alpine regions. Analysis of the systematic and random error components suggests that the uncertainties in both TRMM3B42RTV7 and TRMM3B42V7 precipitation estimates are significantly reduced over most parts of China compared to the other three satellite products. Among the five products, the research product TRMM3B42V7 with bias adjustments agrees the most with the gauge observation in terms of spatiotemporal variation, amplitude and pattern of variability, occurrence of rainy events, and probability distribution function of the precipitation amount for different rain rates over most parts of China; the near‐real‐time product TRMM3B42RTV7 with the application of improved retrieval algorithms and more satellite data performs the second best over most subregions of eastern China. The improvements of TRMM3B42RTV7 without bias adjustments over eastern China relative to CMORPH, PERSIANN, and TRMM3B41RTV7 are encouraging and favorable for the operational applications.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2517648041",
+      "doi": "10.1073/pnas.1608103113",
+      "title": "Unreasonable effectiveness of learning neural networks: From accessible states and robust ensembles to basic algorithmic schemes",
+      "publication_date": "2016-11-15",
+      "abstract": "In artificial neural networks, learning from data is a computationally demanding task in which a large number of connection weights are iteratively tuned through stochastic-gradient-based heuristic processes over a cost function. It is not well understood how learning occurs in these systems, in particular how they avoid getting trapped in configurations with poor computational performance. Here, we study the difficult case of networks with discrete weights, where the optimization landscape is very rough even for simple architectures, and provide theoretical and numerical evidence of the existence of rare-but extremely dense and accessible-regions of configurations in the network weight space. We define a measure, the robust ensemble (RE), which suppresses trapping by isolated configurations and amplifies the role of these dense regions. We analytically compute the RE in some exactly solvable models and also provide a general algorithmic scheme that is straightforward to implement: define a cost function given by a sum of a finite number of replicas of the original cost function, with a constraint centering the replicas around a driving assignment. To illustrate this, we derive several powerful algorithms, ranging from Markov Chains to message passing to gradient descent processes, where the algorithms target the robust dense states, resulting in substantial improvements in performance. The weak dependence on the number of precision bits of the weights leads us to conjecture that very similar reasoning applies to more conventional neural networks. Analogous algorithmic schemes can also be applied to other optimization problems.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2551949619",
+      "doi": "10.1021/acs.est.6b03063",
+      "title": "Marine Primary Productivity as a Potential Indirect Source of Selenium and Other Trace Elements in Atmospheric Deposition",
+      "publication_date": "2016-12-13",
+      "abstract": "Atmospheric processes play an important role in the supply of the trace element selenium (Se) as well as other essential trace elements to terrestrial environments, mainly via wet deposition. Here we investigate whether the marine biosphere can be identified as a source of Se and of other trace elements in precipitation samples. We used artificial neural network (ANN) modeling and other statistical methods to analyze relationships between a high-resolution atmospheric deposition chemistry time series (March 2007-January 2009) from Plynlimon (UK) and exposure of air masses to marine chlorophyll a and to other source proxies. Using ANN sensitivity analyses, we found that higher air mass exposure to marine productivity leads to higher concentrations of dissolved organic carbon (DOC) in rainfall. Furthermore, marine productivity was found to be an important but indirect factor in controlling Se as well as vanadium (V), cobalt (Co), nickel (Ni), zinc (Zn), and aluminum (Al) concentrations in atmospheric deposition, likely via scavenging by organic compounds derived from marine organisms. Marine organisms may thus play an indirect but important role in the delivery of trace elements to terrestrial environments and food chains.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2563923357",
+      "doi": "10.1002/2016jd025842",
+      "title": "Large uncertainties in observed daily precipitation extremes over land",
+      "publication_date": "2017-01-19",
+      "abstract": "We explore uncertainties in observed daily precipitation extremes over the terrestrial tropics and subtropics (50°S–50°N) based on five commonly used products: the Climate Hazards Group InfraRed Precipitation with Stations (CHIRPS) dataset, the Global Precipitation Climatology Centre‐Full Data Daily (GPCC‐FDD) dataset, the Tropical Rainfall Measuring Mission (TRMM) multi‐satellite research product (T3B42 v7), the Precipitation Estimation from Remotely Sensed Information using Artificial Neural Networks–Climate Data Record (PERSIANN‐CDR), and the Global Precipitation Climatology Project's One‐Degree Daily (GPCP‐1DD) dataset. We use the precipitation indices R10mm and Rx1day, developed by the Expert Team on Climate Change Detection and Indices, to explore the behavior of “moderate” and “extreme” extremes, respectively. In order to assess the sensitivity of extreme precipitation to different grid sizes we perform our calculations on four common spatial resolutions (0.25° × 0.25°, 1° × 1°, 2.5° × 2.5°, and 3.75° × 2.5°). The impact of the chosen “order of operation” in calculating these indices is also determined. Our results show that moderate extremes are relatively insensitive to product and resolution choice, while extreme extremes can be very sensitive. For example, at 0.25° × 0.25° quasi‐global mean Rx1day values vary from 37 mm in PERSIANN‐CDR to 62 mm in T3B42. We find that the interproduct spread becomes prominent at resolutions of 1° × 1° and finer, thus establishing a minimum effective resolution at which observational products agree. Without improvements in interproduct spread, these exceedingly large observational uncertainties at high spatial resolution may limit the usefulness of model evaluations. As has been found previously, resolution sensitivity can be largely eliminated by applying an order of operation where indices are calculated prior to regridding. However, this approach is not appropriate when true area averages are desired (e.g., for model evaluations).",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2603164470",
+      "doi": "10.1002/2016jd026037",
+      "title": "Bias adjustment of infrared‐based rainfall estimation using Passive Microwave satellite rainfall data",
+      "publication_date": "2017-04-12",
+      "abstract": "This study explores using Passive Microwave (PMW) rainfall estimation for spatial and temporal adjustment of Precipitation Estimation from Remotely Sensed Information using Artificial Neural Networks‐Cloud Classification System (PERSIANN‐CCS). The PERSIANN‐CCS algorithm collects information from infrared images to estimate rainfall. PERSIANN‐CCS is one of the algorithms used in the Integrated Multisatellite Retrievals for GPM (Global Precipitation Mission) estimation for the time period PMW rainfall estimations are limited or not available. Continued improvement of PERSIANN‐CCS will support Integrated Multisatellite Retrievals for GPM for current as well as retrospective estimations of global precipitation. This study takes advantage of the high spatial and temporal resolution of GEO‐based PERSIANN‐CCS estimation and the more effective, but lower sample frequency, PMW estimation. The Probability Matching Method (PMM) was used to adjust the rainfall distribution of GEO‐based PERSIANN‐CCS toward that of PMW rainfall estimation. The results show that a significant improvement of global PERSIANN‐CCS rainfall estimation is obtained.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2761329292",
+      "doi": "10.1103/physrevlett.119.150601",
+      "title": "Stochastic Neural Network Approach for Learning High-Dimensional Free Energy Surfaces",
+      "publication_date": "2017-10-11",
+      "abstract": "The generation of free energy landscapes corresponding to conformational equilibria in complex molecular systems remains a significant computational challenge. Adding to this challenge is the need to represent, store, and manipulate the often high-dimensional surfaces that result from rare-event sampling approaches employed to compute them. In this Letter, we propose the use of artificial neural networks as a solution to these issues. Using specific examples, we discuss network training using enhanced-sampling methods and the use of the networks in the calculation of ensemble averages.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2787295326",
+      "doi": "10.1073/pnas.1803839115",
+      "title": "Alleviating catastrophic forgetting using context-dependent gating and synaptic stabilization",
+      "publication_date": "2018-10-12",
+      "abstract": "Humans and most animals can learn new tasks without forgetting old ones. However, training artificial neural networks (ANNs) on new tasks typically causes them to forget previously learned tasks. This phenomenon is the result of \"catastrophic forgetting,\" in which training an ANN disrupts connection weights that were important for solving previous tasks, degrading task performance. Several recent studies have proposed methods to stabilize connection weights of ANNs that are deemed most important for solving a task, which helps alleviate catastrophic forgetting. Here, drawing inspiration from algorithms that are believed to be implemented in vivo, we propose a complementary method: adding a context-dependent gating signal, such that only sparse, mostly nonoverlapping patterns of units are active for any one task. This method is easy to implement, requires little computational overhead, and allows ANNs to maintain high performance across large numbers of sequentially presented tasks, particularly when combined with weight stabilization. We show that this method works for both feedforward and recurrent network architectures, trained using either supervised or reinforcement-based learning. This suggests that using multiple, complementary methods, akin to what is believed to occur in the brain, can be a highly effective strategy to support continual learning.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2802581730",
+      "doi": "10.1029/2017jd027559",
+      "title": "Investigating Satellite Precipitation Uncertainty Over Complex Terrain",
+      "publication_date": "2018-05-18",
+      "abstract": "The estimation of heavy precipitation events is a particularly difficult task, especially over high mountainous terrain typically associated with scant availability of in situ observations. Therefore, quantification of precipitation variability in such data‐limited regions relies on remote sensing estimates, due to their global coverage and near real‐time availability. However, strong underestimation of precipitation associated with low‐level orographic enhancement often limits the quantitative use of these data in applications. This study utilizes state‐of‐the‐art numerical weather prediction simulations, toward the reduction of quantitative errors in satellite precipitation estimates and an insight on the nature of detection limitations. Satellite precipitation products based on different retrieval algorithms (Climate Prediction Center morphing method, Precipitation Estimation from Remotely Sensed Information Using Artificial Neural Networks‐Cloud Classification System, and Global Satellite Mapping of Precipitation) are evaluated for their performance in a number of storm events over mountainous areas with distinct storm characteristics: Upper Blue Nile in Ethiopia and Alto Adige in NE Italy. High‐resolution (1 and 2 km) simulations from the Regional Atmospheric Modeling System/Integrated Community Limited Area Modeling System are used to derive adjustments to the magnitude of satellite estimates. Finally, a microphysical investigation is presented for occurrences of erroneous precipitation detection from the satellite instruments. Statistical indexes showcase improvement in numerical weather prediction‐adjusted satellite products and microphysical commodities among cases of no detection are discussed.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2806218200",
+      "doi": "10.1103/physrevlett.120.225502",
+      "title": "Neural Network Approach for Characterizing Structural Transformations by X-Ray Absorption Fine Structure Spectroscopy",
+      "publication_date": "2018-05-31",
+      "abstract": "The knowledge of the coordination environment around various atomic species in many functional materials provides a key for explaining their properties and working mechanisms. Many structural motifs and their transformations are difficult to detect and quantify in the process of work (operando conditions), due to their local nature, small changes, low dimensionality of the material, and/or extreme conditions. Here we use an artificial neural network approach to extract the information on the local structure and its in situ changes directly from the x-ray absorption fine structure spectra. We illustrate this capability by extracting the radial distribution function (RDF) of atoms in ferritic and austenitic phases of bulk iron across the temperature-induced transition. Integration of RDFs allows us to quantify the changes in the iron coordination and material density, and to observe the transition from a body-centered to a face-centered cubic arrangement of iron atoms. This method is attractive for a broad range of materials and experimental conditions.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2845055700",
+      "doi": "10.1103/physrevlett.121.167204",
+      "title": "Symmetries and Many-Body Excitations with Neural-Network Quantum States",
+      "publication_date": "2018-10-19",
+      "abstract": "Artificial neural networks have been recently introduced as a general ansatz to represent many-body wave functions. In conjunction with variational Monte Carlo calculations, this ansatz has been applied to find Hamiltonian ground states and their energies. Here, we provide extensions of this method to study excited states, a central task in several many-body quantum calculations. First, we give a prescription that allows us to target eigenstates of a (nonlocal) symmetry of the Hamiltonian. Second, we give an algorithm to compute low-lying excited states without symmetries. We demonstrate our approach with both restricted Boltzmann machines and feed-forward neural networks. Results are shown for the one-dimensional spin-1/2 Heisenberg model, and for the one-dimensional Bose-Hubbard model. When comparing to exact results, we obtain good agreement for a large range of excited-states energies. Interestingly, we find that deep networks typically outperform shallow architectures for high-energy states.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2895477987",
+      "doi": "10.1029/2018gl079282",
+      "title": "An Artificial Neural Network for Inferring Solar Wind Proxies at Mars",
+      "publication_date": "2018-10-23",
+      "abstract": "We present a novel method to determine solar wind proxies from sheath measurements at Mars. Specifically, we develop an artificial neural network (ANN) to simultaneously infer seven solar wind proxies: ion density, ion speed, ion temperature, and interplanetary magnetic field magnitude and its vector components, using spacecraft measurements of ion moments, magnetic field magnitude, magnetic field components in the sheath, and the solar extreme ultraviolet flux. The ANN was trained and tested using 3 years of data from the Mars Atmosphere and Volatile EvolutioN (MAVEN) spacecraft. When compared with MAVEN spacecraft's in situ measured values of the solar wind parameters, we find that the ANN proxies for the solar wind ion density, ion speed, ion temperature, and interplanetary magnetic field magnitude have percentage differences of 50% or less for 84.4%, 99.9%, 86.8%, and 79.8% of the instances, respectively. For the cone angle and clock angle proxies, 69.1% and 53.3% of instances, respectively, have angle differences of 30∘ or less.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2898929289",
+      "doi": "10.1126/science.aav9436",
+      "title": "Neural population control via deep image synthesis",
+      "publication_date": "2019-05-02",
+      "abstract": "Particular deep artificial neural networks (ANNs) are today's most accurate models of the primate brain's ventral visual stream. Using an ANN-driven image synthesis method, we found that luminous power patterns (i.e., images) can be applied to primate retinae to predictably push the spiking activity of targeted V4 neural sites beyond naturally occurring levels. This method, although not yet perfect, achieves unprecedented independent control of the activity state of entire populations of V4 neural sites, even those with overlapping receptive fields. These results show how the knowledge embedded in today's ANN models might be used to noninvasively set desired internal brain states at neuron-level resolution, and suggest that more accurate ANN models would produce even more accurate control.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2910618474",
+      "doi": "10.1029/2018jd028795",
+      "title": "Downscaling Satellite Precipitation Estimates With Multiple Linear Regression, Artificial Neural Networks, and Spline Interpolation Techniques",
+      "publication_date": "2019-01-27",
+      "abstract": "Satellite precipitation estimates (SPEs) have been widely used in various applications. However, when applied to small basins and regions, the spatial resolution of SPEs is too coarse. In this study, we present three downscaling algorithms based upon the relationships between SPEs and cloud optical and microphysical properties in northeast Austria. Different downscaling techniques, namely, multiple linear regression, artificial neural networks, and spline interpolation, were adopted for the downscaling of Integrated Multi‐satellitE Retrievals for GPM (IMERG) precipitation data. In this respect, linear and nonlinear relationship among IMERG data and different cloud variables, such as cloud effective radius, cloud optical thickness, and cloud water path, was evaluated. Downscaled SPEs, as well as the original IMERG product, were subsequently validated using 54 rain gauges at a daily timescale. According to the results, all downscaled products were more accurate than the original IMERG data. Furthermore, all downscaling techniques captured the spatial patterns of precipitation reasonably well with more detailed information when compared with the original IMERG precipitation. However, the spline interpolation slightly outperformed the other techniques, followed by multiple linear regression and artificial neural network, respectively. Moreover, the proposed methods, which consistently showed increased correlation (e.g., from 0.30 to 0.56 for spline interpolation) and reduced mean absolute error and root‐mean‐square error (e.g., from 10.14 to 6.55 mm and 13.5 to 8.76 mm, respectively) for average of all events, can more accurately produce downscaled precipitation data.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2942216650",
+      "doi": "10.1126/science.aaw5581",
+      "title": "Parallel programming of an ionic floating-gate memory array for scalable neuromorphic computing",
+      "publication_date": "2019-04-25",
+      "abstract": "Neuromorphic computers could overcome efficiency bottlenecks inherent to conventional computing through parallel programming and readout of artificial neural network weights in a crossbar memory array. However, selective and linear weight updates and ‹10-nanoampere read currents are required for learning that surpasses conventional computing efficiency. We introduce an ionic floating-gate memory array based on a polymer redox transistor connected to a conductive-bridge memory (CBM). Selective and linear programming of a redox transistor array is executed in parallel by overcoming the bridging threshold voltage of the CBMs. Synaptic weight readout with currents ‹10 nanoamperes is achieved by diluting the conductive polymer with an insulator to decrease the conductance. The redox transistors endure ›1 billion write-read operations and support ›1-megahertz write-read frequencies.",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    },
+    {
+      "id": "W2944574235",
+      "doi": "10.1126/science.364.6440.542-c",
+      "title": "Ionic floating-gate memories",
+      "publication_date": "2019-05-09",
+      "abstract": "Device Technology Digital implementations of artificial neural networks perform many tasks, such as image recognition and language processing, but are too energy intensive for many applications. Analog circuits that use large crossbar arrays of synaptic memory elements represent a low-power alternative, but most devices cannot update the synaptic weights uniformly or scale to large array sizes. Fuller et al. developed an integrated device, ionic floating-gate memory, that has the gate terminal of a redox transistor electrically connected to a diffusive memristor. This low-power device enabled linear and symmetric weight updates in parallel over an entire crossbar array at megahertz rates over 109 write-read cycles. Science , this issue p. 570 [1]: /lookup/doi/10.1126/science.aaw5581",
+      "names": [
+        "neural network",
+        "artificial neural network"
+      ]
+    }
+  ]
+}
