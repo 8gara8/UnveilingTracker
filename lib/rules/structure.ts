@@ -36,7 +36,7 @@ import type { Views } from "./views";
  * FIELD_CAP: the most findings of one field in story and items (SPEC §4.12). No config file holds it, and no rule reads the
  * context's `config.field_cap` (SPEC §4.15), which is a copy of this constant for the agent to read.
  */
-const FIELD_CAP = 2;
+export const FIELD_CAP = 2;
 /** FORMAT_SECTIONS: the most findings, story included, on a Monday or a Sunday besides the review or the deep dive (SPEC §4.5). */
 const LIGHT_EDITION_MAX = 2;
 /** COUNTS: the most ideas, Also noted lines, reactions on a finding and related findings (SPEC §4.12). */
