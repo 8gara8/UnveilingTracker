@@ -458,7 +458,7 @@ describe("A4: routine/agent-settings.json (SPEC §9.5)", () => {
   });
   it("A4: SPEC §9.5 says the same in words: the fixed part, then two entries per host, then the two suffixes", () => {
     const text = flat(SPEC.slice(SPEC.indexOf("### 9.5 Agent sandboxes"), SPEC.indexOf("`routine/agent-settings-zh.json` (Chinese):")));
-    expect(text).toContain("`routine/agent-settings.json` (English), Cyber's fixed part exactly (allow WebSearch, WebFetch, Read, Glob, Grep, `Write(drafts/**)`, `Edit(drafts/**)`; deny Bash, Agent, Task, NotebookEdit, reads of `.git`, `cache`, `logs`, `needs-review`, `content` and, added here, `seed`, writes and edits outside `drafts/`; `disableAllHooks`; `DISABLE_AUTOUPDATER`)");
+    expect(text).toContain("`routine/agent-settings.json` (English), Cyber's fixed part exactly (allow WebSearch, WebFetch, Read, Glob, Grep, `Write(drafts/**)`, `Edit(drafts/**)`; deny Bash, Agent, Task, NotebookEdit, reads of `.git`, `cache`, `logs`, `needs-review`, `content` and, added here, `seed`, and writes and edits in `content`, `config`, `routine`, `scripts`, `lib` and `packs`, every other write and edit being refused because `dontAsk` allows only what a rule names; `disableAllHooks`; `DISABLE_AUTOUPDATER`)");
     expect(text).toContain("then the WebFetch deny list built from `BLOCKED_HOSTS`, two entries per plain host entry (`domain:<host>`, `domain:*.<host>`;");
     expect(text).toContain("then `*.onion` and `*.i2p`");
     expect(text).toContain("Press hosts are not on the fetch deny list");

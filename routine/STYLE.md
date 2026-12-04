@@ -464,6 +464,8 @@ the chat edition's data lines. The writer never computes one.
   digits.
 - **Units.** Write a space between a number and its unit: "10 m", "5 mg", "3 x". A figure glued to its unit
   ("10m", "5mg") is not read as a number, so it is never checked against the source.
+- **A digit in a system's name.** A digit in an AI system's name written in prose, such as the 3 in "AlphaFold 3",
+  counts as a number: the cited sources must show it.
 - **The Pace sentence is never rewritten.** The script prints it, in both languages, as it composes it. Do not
   restate, soften or sharpen it, and do not describe a trend it does not state.
 - **No tallies.** No "the fifth AI result this month", no day counts and no "so far this year". The counts on

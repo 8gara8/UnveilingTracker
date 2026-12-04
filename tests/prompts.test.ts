@@ -461,7 +461,7 @@ const CLAUSES: Clause[] = [
   { item: 2, spec: "A degraded pack is thin, never a quiet day.", prompt: /If the context's `pack\.degraded` is true, the pack is thin: `pack\.failed_feeds` names the feeds that failed\..*never read a missing feed as a quiet day\./ },
   // 3. Window and budgets
   { item: 3, spec: "`{{WINDOW_START}}` to `{{WINDOW_END}}`", prompt: /from \{\{WINDOW_START\}\} to \{\{WINDOW_END\}\}, Taipei time/ },
-  { item: 3, spec: "the limits of the context's `budgets`", prompt: /The context's `budgets` give the candidates to read closely, the typical range of findings, the page's word target and cap and the reading grades/ },
+  { item: 3, spec: "what the context's `budgets` give (the candidates to read closely, the typical range of findings, the page's word target and cap and the reading grades; its `config.field_cap` copies a constant of the validator, §4.12, and gives the most findings from one field) and the counts and word budgets that `STYLE.md` gives (§2, §5, §6)", prompt: /The context's `budgets` give the candidates to read closely, the typical range of findings, the page's word target and cap and the reading grades/ },
   { item: 3, spec: "its `config.field_cap` copies a constant of the validator", prompt: /the reading grades, and `config\.field_cap` the most findings from one field\./ },
   { item: 3, spec: "the counts and word budgets that `STYLE.md` gives", prompt: /STYLE\.md §2, §5 and §6 give the other counts \(ideas, Also noted, reactions, related\) and the word budgets of each part/ },
   { item: 3, spec: "plus `{{FETCH_BUDGET}}` fetches", prompt: /You have \{\{FETCH_BUDGET\}\} WebFetch calls/ },
@@ -507,7 +507,7 @@ const CLAUSES: Clause[] = [
   { item: 7, spec: "news only as a pointer to the primary record", prompt: /News only points to the primary record, which you open and cite\./ },
   { item: 7, spec: "a lab's claim about its own system stays Claimed and names the lab", prompt: /A lab's claim about its own system stays Claimed and names the lab\./ },
   { item: 7, spec: "no dangerous detail (`STYLE.md` §9)", prompt: /\*\*No dangerous detail\*\* \(STYLE\.md §9\)\./ },
-  { item: 7, spec: "no invisible character (`STYLE.md` §8, §4.1)", prompt: /\*\*No invisible character\*\* \(STYLE\.md §8\): no zero-width space or joiner, soft hyphen, byte order mark, direction mark, other format character or control code\./ },
+  { item: 7, spec: "no invisible character (`STYLE.md` §8)", prompt: /\*\*No invisible character\*\* \(STYLE\.md §8\): no zero-width space or joiner, soft hyphen, byte order mark, direction mark, other format character or control code\./ },
   { item: 7, spec: "numbers only from the sources cited for that string", prompt: /\*\*Numbers\*\* come only from the sources cited for that string or from `quotable` values, exactly as given\./ },
   { item: 7, spec: "(for a brief-level line that names a finding, such as a Lead line, an update or the deep dive: the brief's sources and the finding's; for the big picture and the strongest evidence against: the brief's alone)", prompt: /For a brief-level line that names a finding, such as a Lead line, an update or the deep dive, those are the brief's sources and the finding's; for the big picture and the strongest evidence against, the brief's alone\./ },
   { item: 7, spec: "a number from one to ten written as a word needing none", prompt: /A number from one to ten written as a word needs no source\./ },
@@ -840,13 +840,13 @@ describe("PR8: every STYLE.md section the prompt cites exists by number and titl
     }
   });
 
-  it("PR8: the prompt names STYLE.md, never SPEC.md or a spec section, and §4.1 is no STYLE.md section (§11 item 7's `§8, §4.1` is read as §8)", () => {
+  it("PR8: the prompt names STYLE.md, never SPEC.md or a spec section, and cites the invisible-character rule as STYLE.md §8 as §11 item 7 does", () => {
     expect(PROMPT).not.toMatch(/SPEC/);
     expect(PROMPT).not.toMatch(/§\d+\.\d/);
-    expect(ITEMS.get(7)!.text).toContain("(`STYLE.md` §8, §4.1)");
+    expect(ITEMS.get(7)!.text).toContain("(`STYLE.md` §8)");
     expect(STYLE).not.toMatch(/^#+ 4\.1\b/m);
     expect(PROMPT).not.toContain("§4.1");
-    // Section 8 does carry the invisible-character rule that the spec's "§4.1" is about (§4.1 of the spec is the data contract's words section).
+    // Section 8 carries the invisible-character rule.
     expect(STYLE).toMatch(/\*\*Plain text only\.\*\*[\s\S]*No invisible characters: a zero-width space or joiner, a soft hyphen, a byte order mark/);
   });
 
@@ -864,11 +864,11 @@ describe("PR8: every STYLE.md section the prompt cites exists by number and titl
     expect(flatStyle).toContain("The check does not read which way a word rounds, so choose it yourself");
   });
 
-  it("PR8: the digit of an AI system's name is §4.12's rule and STYLE.md has no sentence for it, so the prompt states it and cites no section", () => {
-    // SPEC §11 item 7 asks for the sentence and §4.12 (What NUMBER_SOURCED reads as a number) gives the rule; STYLE.md §10 does not (a gap, in the report).
+  it("PR8: the digit of an AI system's name is §4.12's rule and STYLE.md §10 states it; the prompt states it too and cites no section", () => {
+    // SPEC §11 item 7 asks for the sentence and §4.12 (What NUMBER_SOURCED reads as a number) gives the rule; STYLE.md §10 carries it since the P3 build.
     expect(ITEMS.get(7)!.text).toContain("a digit in an AI system's name written in prose counting as a number");
     expect(SPEC).toContain("A digit in an AI system's name written in prose (\"AlphaFold 3\" in `ai_helped`) is a number that the cited sources must show");
-    expect(flat(STYLE)).not.toMatch(/digit in an AI system/);
+    expect(flat(STYLE)).toContain("A digit in an AI system's name written in prose, such as the 3 in \"AlphaFold 3\", counts as a number: the cited sources must show it.");
     expect(FLAT_PROMPT).toContain("A digit in an AI system's name written in prose counts as a number: the cited sources must show it.");
   });
 });
