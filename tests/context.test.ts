@@ -1551,3 +1551,560 @@ describe("buildContext(): P1's fixture editions", () => {
     }
   });
 });
+
+// ── scripts/build-context.ts: the command that writes drafts/context.json (SPEC §8.5) ────────────
+// F's block, added after the context package's own. Each test builds a small world in a temp folder (config/ as it is, the sample's
+// content/, one pack) and runs `main()` in this process with the clock and the root given; two tests start the real script with tsx
+// to see the exit codes and the files a person gets. What the file holds is compared with `buildContext()` run on inputs read here
+// straight from the files with the schemas, so a wrong folder, date, window or list in the command shows as a difference.
+
+import { spawnSync } from "node:child_process";
+import os from "node:os";
+import { afterEach, vi } from "vitest";
+import { at } from "../lib/dates";
+import { Brief } from "../lib/schema/brief";
+import { MetricsFile } from "../lib/schema/metrics";
+import { Pack } from "../lib/schema/pack";
+import { CorrectionsFile, ReportsFile } from "../lib/schema/misc";
+import { main as buildContextCli, readContextInput } from "../scripts/build-context";
+
+describe("scripts/build-context.ts (SPEC §8.5)", () => {
+  const REPO = path.resolve(__dirname, "..");
+  const D = "2026-10-18";   // the sample's Sunday
+  const USAGE = "Usage: tsx scripts/build-context.ts --date YYYY-MM-DD [--deadline HH:MM] [--out drafts/context.json]\n";
+  const ZH_REFUSED = "--zh builds the Chinese pass's context, which this version does not have: the Chinese pass is P6's (SPEC §8.5, §10 P6).\n";
+  const dirs: string[] = [];
+  afterEach(() => {
+    vi.restoreAllMocks();
+    for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true });
+  });
+
+  /** A run's folder: config/ as it is, the sample as content/, and the Sunday pack as packs/D.json. */
+  function world(): string {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "ut-context-cli-"));
+    dirs.push(root);
+    fs.cpSync(path.join(REPO, "config"), path.join(root, "config"), { recursive: true });
+    fs.cpSync(path.join(REPO, "fixtures", "site-content"), path.join(root, "content"), { recursive: true });
+    fs.mkdirSync(path.join(root, "packs"));
+    fs.copyFileSync(path.join(REPO, "fixtures", "packs", "sunday.json"), path.join(root, "packs", `${D}.json`));
+    return root;
+  }
+  const at$ = (root: string, ...rel: string[]): string => path.join(root, ...rel);
+  const json = (file: string): Json => JSON.parse(fs.readFileSync(file, "utf8")) as Json;
+  const put = (file: string, value: unknown): void => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
+  };
+
+  /** Runs `main()` with `argv` and the folder; the text written to each stream and the exit code. */
+  async function cli(root: string, argv: string[], now = at(D, "03:20") + 5_000): Promise<{ code: number; out: string; err: string }> {
+    const out: string[] = [];
+    const err: string[] = [];
+    vi.spyOn(process.stdout, "write").mockImplementation(((s: string | Uint8Array) => (out.push(String(s)), true)) as typeof process.stdout.write);
+    vi.spyOn(process.stderr, "write").mockImplementation(((s: string | Uint8Array) => (err.push(String(s)), true)) as typeof process.stderr.write);
+    try {
+      const code = await buildContextCli(argv, { now: () => now, root });
+      return { code, out: out.join(""), err: err.join("") };
+    } finally {
+      vi.restoreAllMocks();
+    }
+  }
+
+  /** The inputs of the context read from the folder's files with the schemas alone (no reader of lib/run-inputs.ts). */
+  function inputsOf(root: string, over: Partial<ContextInput> = {}): ContextInput {
+    const content = at$(root, "content");
+    const names = (dir: string): string[] => fs.readdirSync(at$(content, dir)).filter((n) => n.endsWith(".json")).sort();
+    const stored = fs.existsSync(at$(content, "metrics", `${D}.json`));
+    return {
+      date: D,
+      deadline: at(D, "03:45"),
+      pack: Pack.parse(json(at$(root, "packs", `${D}.json`))),
+      metrics: MetricsFile.parse(json(stored ? at$(content, "metrics", `${D}.json`) : at$(root, "cache", "staged", D, "metrics", `${D}.json`))),
+      config: loadConfig(at$(root, "config")),
+      findings: names("findings").map((n) => Finding.parse(json(at$(content, "findings", n)))).sort((a, b) => compareFindingIds(a.id, b.id)),
+      corrections: CorrectionsFile.parse(json(at$(content, "corrections.json"))).corrections,
+      briefs: names("briefs").map((n) => Brief.parse(json(at$(content, "briefs", n))))
+        .filter((b) => b.date < D && b.date >= addDays(D, -DEEP_DIVE_LOOKBACK_DAYS)).sort((a, b) => (a.date < b.date ? 1 : -1)),
+      reports: ReportsFile.parse(json(at$(content, "reports.json"))).reports,
+      recheck: null,
+      ...over,
+    };
+  }
+
+  const ledgerIds = (c: AgentContext): string[] => c.ledger_for_sunday.map((r) => r.id);
+  const openReport = (id: string, findingId: string, over: Json = {}): Report => Report.parse({
+    id, received: "2026-10-17T21:10:00+08:00", issue_number: 9, finding_id: findingId, kind: "fact", evidence_url: null,
+    status: "open", decided_by: null, resolved_on: null, reason: null, correction_id: null, ...over,
+  });
+  const PROPOSAL: RungProposal = {
+    finding_id: "bio-2026-0143", kind: "trial_change", to: null, date: "2026-10-16", url: "https://clinicaltrials.gov/study/NCT09999002",
+    note: "A change to this finding's trial was found on ClinicalTrials.gov. A rung change needs a paper or a statement. The script left the rung to you.",
+  };
+  const FLAGGED = { finding_id: "bio-2026-0143", edition_date: null, term_id: null, path: "explainer.background", code: "BLOCKED_HOST" } as const;
+  const recheckLog = (over: Json = {}): Json => ({ date: D, script: [], proposals: [], flagged: [], reports: null, rungs: null, intake: null, links: null, ...over });
+
+  it("writes drafts/context.json: the file parses with AgentContext and is the context of the files in the folder, byte for byte", async () => {
+    const root = world();
+    const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
+    expect(r).toEqual({ code: 0, out: expect.stringMatching(/^Wrote drafts\/context\.json \(\d+ bytes\)\.\n$/), err: "" });
+    const text = fs.readFileSync(at$(root, "drafts", "context.json"), "utf8");
+    expect(r.out).toBe(`Wrote drafts/context.json (${Buffer.byteLength(text)} bytes).\n`);
+    const parsed = AgentContext.parse(JSON.parse(text));
+    const expected = buildContext(inputsOf(root));
+    expect(text).toBe(expected.text);
+    expect(parsed).toEqual(expected.context);
+    // The parts that a wrong read would change.
+    expect(parsed.date).toBe(D);
+    expect(parsed.format).toBe("sunday_deep_dive");
+    expect(parsed.deadline).toBe("2026-10-18T03:45:00+08:00");
+    expect(parsed.pack.json).toBe(`packs/${D}.json`);
+    expect(parsed.pace.sentence).toBe(MetricsFile.parse(json(at$(root, "content", "metrics", `${D}.json`))).pace.sentence.en);
+    expect(ledgerIds(parsed)).toEqual(["bio-2026-0143", "phys-2026-0134", "soc-2026-0145", "math-2026-0131"]);
+    expect(parsed.recent_findings.length).toBeGreaterThan(0);
+    expect(parsed.week).toBeNull();
+    expect(parsed.rung_proposals).toEqual([]);
+    expect(parsed.corrections.flagged).toEqual([]);
+    expect(Object.keys(parsed.config).length).toBeGreaterThan(0);
+    // Nothing else is written: drafts/ holds the one file, and content/ is as it was.
+    expect(fs.readdirSync(at$(root, "drafts"))).toEqual(["context.json"]);
+    expect(fs.readdirSync(at$(root))).toEqual(["config", "content", "drafts", "packs"]);
+  });
+
+  it("--deadline is HH:MM Taipei on D; without it the deadline is the clock plus 30 minutes", async () => {
+    const root = world();
+    for (const [flag, want] of [["00:00", "2026-10-18T00:00:00+08:00"], ["03:45", "2026-10-18T03:45:00+08:00"], ["23:59", "2026-10-18T23:59:00+08:00"], ["09:05", "2026-10-18T09:05:00+08:00"]] as const) {
+      expect((await cli(root, ["--date", D, "--deadline", flag])).code, flag).toBe(0);
+      expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline, flag).toBe(want);
+    }
+    // No --deadline: the clock's time plus 30 minutes, with the seconds kept (03:20:05 + 30 min).
+    expect((await cli(root, ["--date", D], at(D, "03:20") + 5_000)).code).toBe(0);
+    expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline).toBe("2026-10-18T03:50:05+08:00");
+    expect((await cli(root, ["--date", D], at(D, "23:50")))).toMatchObject({ code: 0 });
+    expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline).toBe("2026-10-19T00:20:00+08:00");
+    // The clock is read once, by `main()`, and not used for anything else: another time of day, the same file but for the deadline.
+    const a = fs.readFileSync(at$(root, "drafts", "context.json"), "utf8");
+    expect((await cli(root, ["--date", D, "--deadline", "03:45"], at(D, "01:00"))).code).toBe(0);
+    const b = fs.readFileSync(at$(root, "drafts", "context.json"), "utf8");
+    expect(b.replace(/"deadline": "[^"]+"/, "")).toBe(a.replace(/"deadline": "[^"]+"/, ""));
+  });
+
+  it("--out names the file: relative to the folder, nested folders are made, an absolute path inside it is printed relative, and drafts/ is not made then", async () => {
+    const root = world();
+    const nested = await cli(root, ["--date", D, "--deadline", "03:45", "--out", "deep/er/ctx.json"]);
+    expect(nested.code).toBe(0);
+    expect(nested.out).toMatch(/^Wrote deep\/er\/ctx\.json \(\d+ bytes\)\.\n$/);
+    const text = fs.readFileSync(at$(root, "deep", "er", "ctx.json"), "utf8");
+    expect(text).toBe(buildContext(inputsOf(root)).text);
+    expect(fs.existsSync(at$(root, "drafts"))).toBe(false);
+    const abs = await cli(root, ["--date", D, "--deadline", "03:45", "--out", at$(root, "abs.json")]);
+    expect(abs.out).toBe(`Wrote abs.json (${Buffer.byteLength(text)} bytes).\n`);
+    expect(fs.readFileSync(at$(root, "abs.json"), "utf8")).toBe(text);
+    // An existing file is replaced.
+    fs.writeFileSync(at$(root, "abs.json"), "old");
+    expect((await cli(root, ["--date", D, "--deadline", "03:45", "--out", "abs.json"])).code).toBe(0);
+    expect(fs.readFileSync(at$(root, "abs.json"), "utf8")).toBe(text);
+    // The default is drafts/context.json.
+    expect((await cli(root, ["--date", D, "--deadline", "03:45"])).out).toMatch(/^Wrote drafts\/context\.json /);
+    expect(fs.readFileSync(at$(root, "drafts", "context.json"), "utf8")).toBe(text);
+  });
+
+  it("--zh is refused as a usage error that says the Chinese pass is P6's, before any date check and without writing", async () => {
+    const root = world();
+    for (const argv of [["--zh", "--date", D], ["--date", D, "--zh"], ["--zh"], ["--zh", "--date", "nope"], ["--date", D, "--deadline", "03:45", "--zh", "--out", "x.json"]]) {
+      const r = await cli(root, argv);
+      expect(r, argv.join(" ")).toEqual({ code: 2, out: "", err: `${ZH_REFUSED}${USAGE}` });
+    }
+    expect(r$(root)).toEqual(["config", "content", "packs"]);
+    expect(ZH_REFUSED).toContain("P6");
+    function r$(dir: string): string[] { return fs.readdirSync(dir).sort(); }
+  });
+
+  it("a usage error is exit 2 with the usage line on standard error, nothing on standard output and no file", async () => {
+    const root = world();
+    const bad: string[][] = [
+      [], ["--deadline", "03:45"], ["--date"], ["--date", "nope"], ["--date", "2026-02-30"], ["--date", "2026-13-01"], ["--date", "20261018"], ["--date", "2026-10-18T00:00"],
+      ["--date", D, "--bogus"], ["--date", D, "extra"], ["extra", "--date", D], ["--date", D, "--out"], ["--date", D, "--out", ""], ["--date", D, "--deadline"],
+      ["--date", D, "--deadline", "24:00"], ["--date", D, "--deadline", "03:60"], ["--date", D, "--deadline", "3:45"], ["--date", D, "--deadline", "0345"],
+      ["--date", D, "--deadline", "03:45:00"], ["--date", D, "--deadline", " 03:45"], ["--date", D, "--deadline", "03:45 "], ["--date", D, "--deadline", ""],
+      ["--date", D, "--deadline", "ab:cd"], ["--date", D, "--deadline", "-1:00"], ["-d", D], ["--date=" + "nope"],
+    ];
+    for (const argv of bad) {
+      const r = await cli(root, argv);
+      expect(r, JSON.stringify(argv)).toEqual({ code: 2, out: "", err: USAGE });
+    }
+    expect(fs.readdirSync(root).sort()).toEqual(["config", "content", "packs"]);
+    // The edges that are valid: the first and last minute of the day, and `--date=D` in one word.
+    for (const hhmm of ["00:00", "09:59", "10:00", "19:59", "20:00", "21:30", "22:15", "23:59"]) {
+      expect((await cli(root, ["--date", D, "--deadline", hhmm])).code, hhmm).toBe(0);
+    }
+    expect((await cli(root, [`--date=${D}`, "--deadline=03:45"])).code).toBe(0);
+  });
+
+  it("an input that is missing or unusable is exit 1 with `build-context: ` and the reason, nothing on standard output and no file", async () => {
+    const reasonOf = async (setup: (root: string) => void): Promise<string> => {
+      const root = world();
+      setup(root);
+      const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
+      expect(r.code).toBe(1);
+      expect(r.out).toBe("");
+      expect(fs.existsSync(at$(root, "drafts"))).toBe(false);
+      expect(r.err.endsWith("\n")).toBe(true);
+      expect(r.err.startsWith("build-context: ")).toBe(true);
+      return r.err.slice("build-context: ".length, -1);
+    };
+    expect(await reasonOf((root) => fs.rmSync(at$(root, "packs", `${D}.json`)))).toBe(`packs/${D}.json is missing: run npm run collect -- --date ${D} first.`);
+    expect(await reasonOf((root) => fs.writeFileSync(at$(root, "packs", `${D}.json`), "{ not json"))).toBe(`packs/${D}.json is not JSON.`);
+    expect(await reasonOf((root) => {
+      const pack = json(at$(root, "packs", `${D}.json`));
+      delete pack.candidates;
+      put(at$(root, "packs", `${D}.json`), pack);
+    })).toBe(`packs/${D}.json breaks its schema (1 problem, first at candidates).`);
+    expect(await reasonOf((root) => {
+      const pack = json(at$(root, "packs", `${D}.json`));
+      put(at$(root, "packs", `${D}.json`), { ...pack, schema_version: 99, date: 5 });
+    })).toMatch(/^packs\/2026-10-18\.json breaks its schema \(\d+ problems, first at [a-z_.]+\)\.$/);
+    // A problem deeper in the pack names its whole path, the parts joined by dots.
+    expect(await reasonOf((root) => {
+      const pack = json(at$(root, "packs", `${D}.json`));
+      delete (pack.candidates as Json[])[0]!.title;
+      put(at$(root, "packs", `${D}.json`), pack);
+    })).toBe(`packs/${D}.json breaks its schema (1 problem, first at candidates.0.title).`);
+    expect(await reasonOf((root) => fs.copyFileSync(at$(REPO, "fixtures", "packs", "weekday.json"), at$(root, "packs", `${D}.json`)))).toBe("The pack is for 2026-10-14, not 2026-10-18.");
+    // A pack that passes its own schema but makes a context that breaks the agent's (two candidates with one id) is summarised the same way.
+    expect(await reasonOf((root) => {
+      const pack = json(at$(root, "packs", `${D}.json`));
+      const list = pack.candidates as Json[];
+      list[1] = { ...clone(list[0]!) };
+      put(at$(root, "packs", `${D}.json`), pack);
+    })).toBe("the data breaks its schema (1 problem, first at candidates.1.id).");
+    expect(await reasonOf((root) => fs.rmSync(at$(root, "content", "metrics", `${D}.json`)))).toBe(`metrics/${D}.json is neither committed nor staged in cache/staged/${D}.`);
+    expect(await reasonOf((root) => fs.writeFileSync(at$(root, "content", "metrics", `${D}.json`), "{}"))).toBe(`metrics/${D}.json is neither committed nor staged in cache/staged/${D}.`);
+    // A metrics file for another date is not D's.
+    expect(await reasonOf((root) => {
+      const m = json(at$(root, "content", "metrics", `${D}.json`));
+      put(at$(root, "content", "metrics", `${D}.json`), { ...m, date: "2026-10-17" });
+    })).toBe(`metrics/${D}.json is neither committed nor staged in cache/staged/${D}.`);
+    // A config that does not load: the reason is one line and holds none of the file's text.
+    const cfg = await reasonOf((root) => fs.writeFileSync(at$(root, "config", "run.json"), "{ SECRET-LOOKING TEXT"));
+    expect(cfg).not.toContain("SECRET");
+    expect(cfg).not.toContain("\n");
+    expect(cfg.length).toBeLessThanOrEqual(300);
+    expect(cfg.length).toBeGreaterThan(0);
+    expect(await reasonOf((root) => fs.rmSync(at$(root, "config"), { recursive: true }))).not.toBe("");
+  });
+
+  it("the day's metrics are the committed file, else the one staged in cache/staged/D; the committed one wins when both exist", async () => {
+    const root = world();
+    const committed = at$(root, "content", "metrics", `${D}.json`);
+    const metrics = json(committed);
+    const staged = at$(root, "cache", "staged", D, "metrics", `${D}.json`);
+    // Only staged: the file moves from content/ to cache/staged/D/ and the context is the same.
+    const before = buildContext(inputsOf(root)).text;
+    fs.mkdirSync(path.dirname(staged), { recursive: true });
+    fs.renameSync(committed, staged);
+    expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
+    expect(fs.readFileSync(at$(root, "drafts", "context.json"), "utf8")).toBe(before);
+    // Both: a staged file with another Pace sentence loses to the committed one.
+    const other = clone(metrics) as Json & { pace: { sentence: { en: string } } };
+    other.pace.sentence.en = "A staged sentence that the committed file outranks.";
+    put(staged, other);
+    put(committed, metrics);
+    expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
+    const both = AgentContext.parse(json(at$(root, "drafts", "context.json")));
+    expect(both.pace.sentence).toBe(MetricsFile.parse(metrics).pace.sentence.en);
+    expect(both.pace.sentence).not.toContain("staged sentence");
+    // Only staged, with the other sentence: it is the staged one.
+    fs.rmSync(committed);
+    expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
+    expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).pace.sentence).toBe("A staged sentence that the committed file outranks.");
+  });
+
+  /** The sample Sunday's brief moved to another Sunday: the fields that name its date are changed with it. */
+  const sundayBriefOn = (sunday: Json, date: string, dived?: string): Json => ({
+    ...clone(sunday),
+    date,
+    pace: { ...(sunday.pace as Json), metrics_file: `metrics/${date}.json` },
+    provenance: { ...(sunday.provenance as Json), data_cutoff: addDays(date, -7) },
+    ...(dived === undefined ? {} : { deep_dive: { ...(sunday.deep_dive as Json), finding_id: dived } }),
+  });
+
+  it("the briefs read are those dated D - 182 to D - 1: a deep dive 182 days back keeps its finding off the candidates, and the edges show in the log", async () => {
+    const root = world();
+    const sunday = json(at$(root, "content", "briefs", `${D}.json`));
+    expect((sunday.deep_dive as Json).finding_id).toBe("bio-2026-0143");
+    const base = readContextInput({ root, date: D, deadline: at(D, "03:45") });
+    expect(base.briefs.map((b) => b.date)).toEqual(["2026-10-17", "2026-10-16", "2026-10-15", "2026-10-14", "2026-10-13", "2026-10-12"]);
+    // A deep dive on D - 182 (a Sunday: 26 weeks back) and one on D - 7 are inside the window of §4.15.
+    const first = addDays(D, -DEEP_DIVE_LOOKBACK_DAYS);
+    expect(first).toBe("2026-04-19");
+    put(at$(root, "content", "briefs", `${first}.json`), sundayBriefOn(sunday, first));
+    const log: string[] = [];
+    const wide = readContextInput({ root, date: D, deadline: at(D, "03:45"), log: (l) => log.push(l) });
+    expect(log).toEqual([]);
+    expect(wide.briefs).toHaveLength(7);
+    expect(wide.briefs.at(-1)!.date).toBe(first);
+    const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
+    expect(r).toMatchObject({ code: 0, err: "" });
+    const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
+    expect(ledgerIds(out)).toEqual(["phys-2026-0134", "soc-2026-0145", "math-2026-0131"]);
+    expect(out).toEqual(buildContext(inputsOf(root)).context);
+    const week = addDays(D, -7);
+    put(at$(root, "content", "briefs", `${week}.json`), sundayBriefOn(sunday, week, "phys-2026-0134"));
+    expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
+    expect(ledgerIds(AgentContext.parse(json(at$(root, "drafts", "context.json"))))).toEqual(["soc-2026-0145", "math-2026-0131"]);
+    // A brief that does not parse is left out and logged, on D - 182 and D - 1; one a day further back is never read.
+    fs.writeFileSync(at$(root, "content", "briefs", `${first}.json`), "{ broken");
+    const back = addDays(D, -(DEEP_DIVE_LOOKBACK_DAYS + 1));
+    fs.writeFileSync(at$(root, "content", "briefs", `${back}.json`), "{ broken");
+    fs.writeFileSync(at$(root, "content", "briefs", "2026-10-17.json"), "{ broken");
+    const lines: string[] = [];
+    const narrow = readContextInput({ root, date: D, deadline: at(D, "03:45"), log: (l) => lines.push(l) });
+    expect(lines).toEqual(["run-inputs: left out briefs/2026-10-17.json (not JSON)", `run-inputs: left out briefs/${first}.json (not JSON)`]);
+    expect(narrow.briefs.map((b) => b.date)).toEqual(["2026-10-16", "2026-10-15", "2026-10-14", "2026-10-13", "2026-10-12", week]);
+    // The command prints the same lines on standard error, and still writes the file.
+    const printed = await cli(root, ["--date", D, "--deadline", "03:45"]);
+    expect(printed.code).toBe(0);
+    expect(printed.err).toBe(`${lines.join("\n")}\n`);
+  });
+
+  it("a finding that cannot be read is left out and logged on standard error; the context is still written", async () => {
+    const root = world();
+    const all = readContextInput({ root, date: D, deadline: at(D, "03:45") }).findings.map((f) => f.id);
+    expect(all).toHaveLength(15);
+    fs.writeFileSync(at$(root, "content", "findings", "phys-2026-0134.json"), "{ broken");
+    const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
+    expect(r.code).toBe(0);
+    expect(r.err).toContain("run-inputs: left out findings/phys-2026-0134.json (not JSON)\n");
+    const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
+    expect(ledgerIds(out)).not.toContain("phys-2026-0134");
+    expect(ledgerIds(out)).toEqual(["bio-2026-0143", "soc-2026-0145", "math-2026-0131"]);
+  });
+
+  it("the stored corrections and reports are read; a missing corrections.json or reports.json is none", async () => {
+    const root = world();
+    const input = readContextInput({ root, date: D, deadline: at(D, "03:45") });
+    expect(input.corrections.map((c) => c.id)).toEqual(CorrectionsFile.parse(json(at$(root, "content", "corrections.json"))).corrections.map((c) => c.id));
+    expect(input.corrections.length).toBeGreaterThan(0);
+    expect(input.reports.map((x) => x.id)).toEqual(["R-0001", "R-0002"]);
+    expect(input.recheck).toBeNull();
+    // An open report on a stored finding reaches the context.
+    put(at$(root, "content", "reports.json"), { schema_version: 1, reports: [openReport("R-0003", "bio-2026-0143")] });
+    expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
+    const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
+    expect(out.reports.map((x) => [x.id, x.status, x.finding_id])).toEqual([["R-0003", "open", "bio-2026-0143"]]);
+    expect(out).toEqual(buildContext(inputsOf(root)).context);
+    fs.rmSync(at$(root, "content", "reports.json"));
+    fs.rmSync(at$(root, "content", "corrections.json"));
+    const none = readContextInput({ root, date: D, deadline: at(D, "03:45") });
+    expect(none.reports).toEqual([]);
+    expect(none.corrections).toEqual([]);
+    expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
+    expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).reports).toEqual([]);
+  });
+
+  it("logs/D.recheck.json: its proposals, flagged records and reports reach the context; its reports replace the stored ones only when it has them", async () => {
+    const root = world();
+    put(at$(root, "content", "reports.json"), { schema_version: 1, reports: [openReport("R-0003", "bio-2026-0143")] });
+    const logFile = at$(root, "logs", `${D}.recheck.json`);
+    const build = async () => {
+      const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
+      expect(r.code).toBe(0);
+      return { r, out: AgentContext.parse(json(at$(root, "drafts", "context.json"))) };
+    };
+    // No log: the stored reports, no proposals.
+    const none = await build();
+    expect(none.out.reports.map((x) => x.id)).toEqual(["R-0003"]);
+    expect(none.out.rung_proposals).toEqual([]);
+    // A log with proposals and flagged records and `reports` null: the stored reports stay.
+    put(logFile, recheckLog({ proposals: [PROPOSAL], flagged: [FLAGGED], reports: null }));
+    const kept = await build();
+    expect(kept.out.reports.map((x) => x.id)).toEqual(["R-0003"]);
+    expect(kept.out.rung_proposals).toEqual([PROPOSAL]);
+    expect(kept.out.corrections.flagged).toEqual([FLAGGED]);
+    expect(kept.r.err).toBe("");
+    expect(kept.out).toEqual(buildContext(inputsOf(root, { recheck: { proposals: [PROPOSAL], flagged: [FLAGGED] } })).context);
+    // `reports` given (the list after intake, which may be empty): it replaces the stored list.
+    put(logFile, recheckLog({ proposals: [PROPOSAL], flagged: [], reports: [openReport("R-0004", "phys-2026-0134")] }));
+    const replaced = await build();
+    expect(replaced.out.reports.map((x) => x.id)).toEqual(["R-0004"]);
+    expect(replaced.out.corrections.flagged).toEqual([]);
+    put(logFile, recheckLog({ reports: [] }));
+    const emptied = await build();
+    expect(emptied.out.reports).toEqual([]);
+    expect(emptied.out.rung_proposals).toEqual([]);
+    expect(readContextInput({ root, date: D, deadline: 0 }).recheck).toEqual({ proposals: [], flagged: [] });
+  });
+
+  it("a re-check log that is not usable (not JSON, breaks its schema, another date's) is ignored with one line on standard error", async () => {
+    const root = world();
+    put(at$(root, "content", "reports.json"), { schema_version: 1, reports: [openReport("R-0003", "bio-2026-0143")] });
+    const logFile = at$(root, "logs", `${D}.recheck.json`);
+    const line = `build-context: logs/${D}.recheck.json is not usable, so the context carries no re-check.\n`;
+    const cases: [string, () => void][] = [
+      ["not JSON", () => { fs.mkdirSync(path.dirname(logFile), { recursive: true }); fs.writeFileSync(logFile, "{ broken"); }],
+      ["a key too many", () => put(logFile, { ...recheckLog(), surprise: true })],
+      ["another date", () => put(logFile, recheckLog({ date: "2026-10-17", proposals: [PROPOSAL] }))],
+      ["a missing key", () => { const l = recheckLog(); delete l.flagged; put(logFile, l); }],
+    ];
+    for (const [name, make] of cases) {
+      make();
+      const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
+      expect(r.code, name).toBe(0);
+      expect(r.err, name).toBe(line);
+      const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
+      expect(out.rung_proposals, name).toEqual([]);
+      expect(out.reports.map((x) => x.id), name).toEqual(["R-0003"]);
+      const lines: string[] = [];
+      expect(readContextInput({ root, date: D, deadline: 0, log: (l) => lines.push(l) }).recheck, name).toBeNull();
+      expect(lines, name).toEqual([line.trimEnd()]);
+    }
+    // No log at all is not a problem and prints nothing.
+    fs.rmSync(logFile);
+    expect((await cli(root, ["--date", D, "--deadline", "03:45"])).err).toBe("");
+  });
+
+  it("readContextInput() carries the date and the deadline it is given, and reads the pack, config and findings of the folder", () => {
+    const root = world();
+    const deadline = at(D, "03:41");
+    const got = readContextInput({ root, date: D, deadline });
+    expect(got.date).toBe(D);
+    expect(got.deadline).toBe(deadline);
+    expect(got.pack).toEqual(Pack.parse(json(at$(root, "packs", `${D}.json`))));
+    expect(got.metrics).toEqual(MetricsFile.parse(json(at$(root, "content", "metrics", `${D}.json`))));
+    expect(got.config.run.repos.repo).toBe("8gara8/UnveilingTracker");
+    expect(got.findings.map((f) => f.id)).toEqual(inputsOf(root).findings.map((f) => f.id));
+    expect(got.briefs.map((b) => b.date)).toEqual(inputsOf(root).briefs.map((b) => b.date));
+    // The config is the folder's, not the repository's.
+    const run = json(at$(root, "config", "run.json"));
+    put(at$(root, "config", "run.json"), { ...run, task_name: "A task of this folder" });
+    expect(readContextInput({ root, date: D, deadline }).config.run.task_name).toBe("A task of this folder");
+    expect(buildContext(got).text).toBe(buildContext(inputsOf(root, { config: got.config, deadline })).text);
+  });
+
+  it("a live run holding logs/.lock keeps its context files: drafts/context.json and logs/D.context.json are not rewritten, another --out is, and a lock that is not a live run's stops nothing", async () => {
+    const root = world();
+    const lock = at$(root, "logs", ".lock");
+    const now = at(D, "03:20");
+    const mine = at$(root, "drafts", "context.json");
+    fs.mkdirSync(path.dirname(mine), { recursive: true });
+    fs.writeFileSync(mine, "the agent's file");
+    put(lock, { pid: process.pid, started: new Date(at(D, "03:10")).toISOString() });
+    const lockBytes = fs.readFileSync(lock, "utf8");
+    const refused = (what: string) => ({ code: 1, out: "", err: `build-context: a run holds logs/.lock (started 03:10) and ${what} is its input, so nothing was written; use --out for another file.\n` });
+    // The agent's file, however it is named.
+    for (const argv of [
+      ["--date", D, "--deadline", "03:45"], ["--date", D, "--out", "drafts/context.json"], ["--date", D, "--out", "./drafts/../drafts/context.json"],
+      ["--date", D, "--out", mine],
+    ]) expect(await cli(root, argv, now), argv.join(" ")).toEqual(refused("drafts/context.json"));
+    expect(fs.readFileSync(mine, "utf8")).toBe("the agent's file");
+    // The validator's copy for the date.
+    expect(await cli(root, ["--date", D, "--out", `logs/${D}.context.json`], now)).toEqual(refused(`logs/${D}.context.json`));
+    expect(fs.existsSync(at$(root, "logs", `${D}.context.json`))).toBe(false);
+    // The copy of another date is not that run's, and any other file is free.
+    expect((await cli(root, ["--date", D, "--out", "logs/2026-10-17.context.json"], now)).code).toBe(0);
+    expect((await cli(root, ["--date", D, "--deadline", "03:45", "--out", "mine.json"], now)).code).toBe(0);
+    expect(fs.readFileSync(at$(root, "mine.json"), "utf8")).toBe(buildContext(inputsOf(root)).text);
+    expect(fs.readFileSync(lock, "utf8")).toBe(lockBytes);
+    // A lock that is not a live run's does not stop it: a gone process, two hours old exactly or more, no pid or time, not JSON, no file.
+    const deadPid = Number(spawnSync(process.execPath, ["-e", "process.stdout.write(String(process.pid))"], { encoding: "utf8" }).stdout);
+    const iso = (ms: number): string => new Date(ms).toISOString();
+    const stale: [string, () => void][] = [
+      ["a gone process", () => put(lock, { pid: deadPid, started: iso(at(D, "03:10")) })],
+      ["two hours old", () => put(lock, { pid: process.pid, started: iso(now - 2 * 3_600_000) })],
+      ["older", () => put(lock, { pid: process.pid, started: iso(now - 3 * 3_600_000) })],
+      ["no pid", () => put(lock, { started: iso(at(D, "03:10")) })],
+      ["no time", () => put(lock, { pid: process.pid })],
+      ["a time that is no time", () => put(lock, { pid: process.pid, started: "not a time" })],
+      ["not JSON", () => fs.writeFileSync(lock, "{ broken")],
+      ["no file", () => fs.rmSync(lock)],
+    ];
+    for (const [name, make] of stale) {
+      make();
+      fs.rmSync(mine);
+      expect(await cli(root, ["--date", D, "--deadline", "03:45"], now), name).toMatchObject({ code: 0, err: "" });
+      expect(fs.readFileSync(mine, "utf8"), name).toBe(buildContext(inputsOf(root)).text);
+    }
+    // One millisecond inside the two hours it is held again.
+    put(lock, { pid: process.pid, started: iso(now - 2 * 3_600_000 + 1) });
+    expect((await cli(root, ["--date", D, "--deadline", "03:45"], now)).code).toBe(1);
+  });
+
+  it("a reason is one line of at most 300 characters, whatever the error quotes", async () => {
+    const root = world();
+    const deep = at$(root, ...["a", "b", "c", "d"].map((c) => c.repeat(100)));
+    fs.mkdirSync(deep, { recursive: true });
+    const r = await cli(root, ["--date", D, "--deadline", "03:45", "--out", deep]);
+    expect(r.code).toBe(1);
+    expect(r.out).toBe("");
+    expect(r.err).toMatch(/^build-context: EISDIR: illegal operation on a directory, open '\//);
+    expect(r.err.length).toBe("build-context: ".length + 300 + 1);
+  });
+
+  it("what the context left out because no finding of that id is stored is printed on standard error, and the file is still written", async () => {
+    const root = world();
+    put(at$(root, "content", "reports.json"), { schema_version: 1, reports: [openReport("R-0003", "bio-2026-9999")] });
+    const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
+    expect(r.code).toBe(0);
+    expect(r.err).toBe("CONTEXT_REPORT_UNKNOWN R-0003 is about bio-2026-9999, which is not stored: it is left out\n");
+    expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).reports).toEqual([]);
+  });
+
+  it("a process the user may not signal (EPERM) is still alive for the lock; a gone one (ESRCH) is not; the probe is signal 0", async () => {
+    const root = world();
+    const lock = at$(root, "logs", ".lock");
+    const now = at(D, "03:20");
+    put(lock, { pid: 424242, started: new Date(at(D, "03:10")).toISOString() });
+    const code = (errno: string) => {
+      const kill = vi.spyOn(process, "kill").mockImplementation(((pid: number) => {
+        if (pid === 424242) throw Object.assign(new Error(errno), { code: errno });
+        return true;
+      }) as typeof process.kill);
+      return cli(root, ["--date", D, "--deadline", "03:45"], now).then((r) => ({ r, calls: kill.mock.calls.filter((c) => c[0] === 424242) }));
+    };
+    const eperm = await code("EPERM");
+    expect(eperm.r.code).toBe(1);
+    expect(eperm.r.err).toContain("a run holds logs/.lock (started 03:10)");
+    expect(eperm.calls).toEqual([[424242, 0]]);
+    const esrch = await code("ESRCH");
+    expect(esrch.r).toMatchObject({ code: 0, err: "" });
+    expect(esrch.calls).toEqual([[424242, 0]]);
+  });
+
+  it("importing the module runs nothing: the command starts only when the file is the script", async () => {
+    vi.resetModules();
+    const err = vi.spyOn(process.stderr, "write").mockImplementation((() => true) as typeof process.stderr.write);
+    const exitCode = process.exitCode;
+    await import("../scripts/build-context");
+    expect(err).not.toHaveBeenCalled();
+    expect(process.exitCode).toBe(exitCode);
+  });
+
+  it("works as a script: the exit code, the file and the streams of a real run; a usage error and a refused --zh are exit 2", () => {
+    const root = world();
+    const tsx = path.join(REPO, "node_modules", "tsx", "dist", "cli.mjs");
+    const run = (args: string[]) => spawnSync(process.execPath, [tsx, path.join(REPO, "scripts", "build-context.ts"), ...args], { cwd: root, encoding: "utf8", timeout: 120_000 });
+    const ok = run(["--date", D, "--deadline", "03:45"]);
+    expect(ok.status).toBe(0);
+    expect(ok.stderr).toBe("");
+    const text = fs.readFileSync(at$(root, "drafts", "context.json"), "utf8");
+    expect(ok.stdout).toBe(`Wrote drafts/context.json (${Buffer.byteLength(text)} bytes).\n`);
+    expect(text).toBe(buildContext(inputsOf(root)).text);
+    const none = run([]);
+    expect(none.status).toBe(2);
+    expect(none.stdout).toBe("");
+    expect(none.stderr).toBe(USAGE);
+    const bad = run(["--date", "nope"]);
+    expect(bad.status).toBe(2);
+    expect(bad.stdout).toBe("");
+    expect(bad.stderr).toBe(USAGE);
+    const zh = run(["--zh", "--date", D]);
+    expect(zh.status).toBe(2);
+    expect(zh.stdout).toBe("");
+    expect(zh.stderr).toBe(`${ZH_REFUSED}${USAGE}`);
+    fs.rmSync(at$(root, "packs", `${D}.json`));
+    const missing = run(["--date", D, "--deadline", "03:45"]);
+    expect(missing.status).toBe(1);
+    expect(missing.stdout).toBe("");
+    expect(missing.stderr).toBe(`build-context: packs/${D}.json is missing: run npm run collect -- --date ${D} first.\n`);
+  }, 180_000);
+});
