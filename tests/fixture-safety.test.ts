@@ -33,11 +33,11 @@ const ROOT = path.join(__dirname, "..");
 const config = loadConfig(path.join(ROOT, "config"));
 const MB = 1024 * 1024;
 
-/** The fixture folders each scanned: P1's, and P2's `feeds` (the saved pages and feed captures; P2 adds the checks they need below). */
-const FAMILIES = ["context", "drafts", "drafts-zh", "empty-content", "evidence", "feeds", "injection", "metrics", "openalex", "packs", "reference", "site-content", "state"];
+/** The fixture folders each scanned: P1's, P2's `feeds` (the saved pages and feed captures; P2 adds the checks they need below) and P3's `agent` (the fake CLI, three recorded transcripts and the pinned CLI help). */
+const FAMILIES = ["agent", "context", "drafts", "drafts-zh", "empty-content", "evidence", "feeds", "injection", "metrics", "openalex", "packs", "reference", "site-content", "state"];
 /** The builders' source code: not a fixture, so it is read only for its links (the world's, never the negatives' in invalid/). */
 const CODE_FOLDER = "src";
-const TEXT_KINDS = [".json", ".md", ".txt", ".xml", ".html"];
+const TEXT_KINDS = [".json", ".jsonl", ".md", ".mjs", ".txt", ".xml", ".html"];
 
 // ── The negative fixtures: each plants what one rule refuses, and no other file may hold it ─────────────────────────────────
 
@@ -262,9 +262,16 @@ function emailProblems(texts: readonly FixtureText[]): string[] {
 
 /** A home or system path, a path under the home folder (~/) or a Windows drive path: it would carry the machine's user name, which the public repo must not hold. */
 const MACHINE_PATH = /(?:^|[\s"'(=:])(?:\/(?:Users|home|root|var|tmp|private|mnt)\/|~\/)\S|\b[A-Za-z]:\\[A-Za-z]/i;
+/**
+ * The one machine path a file may hold: the folder of the project on the Mac that runs it, which the recorded transcripts carry as the
+ * working folder of the agent's session (the project keeps that username as a code default, AGENTS.md 5.3). Only the recorded transcripts under
+ * fixtures/agent/ are exempt, and only for this exact path.
+ */
+const KOBOL_PROJECT_PATH = "/Users/kobol/Projects/UnveilingTracker";
+const exemptPath = (t: FixtureText): boolean => /^fixtures\/agent\/[^/]+\.jsonl$/.test(t.file);
 function pathProblems(texts: readonly FixtureText[]): string[] {
   return texts.flatMap((t) => {
-    const hit = t.strings.map((s) => MACHINE_PATH.exec(s)?.[0].trim()).find((m) => m !== undefined);
+    const hit = t.strings.map((s) => MACHINE_PATH.exec(exemptPath(t) ? s.split(KOBOL_PROJECT_PATH).join("the project folder") : s)?.[0].trim()).find((m) => m !== undefined);
     return hit === undefined ? [] : [`${t.file}: a machine path (${hit})`];
   });
 }
@@ -436,11 +443,16 @@ const MARKUP_FILES = new Set(["fixtures/injection/page.html", "fixtures/injectio
 const FEED_MARKUP = /^fixtures\/feeds\/(?:pages\/[^/]+\.html|(?:[^/]+\/)*[^/]+\.xml)$/;
 /** API answers whose JSON strings carry the markup the real service sends (Crossref's JATS abstract, Europe PMC's headings): data the abstract reader strips, never an instruction. */
 const MARKUP_STRING_JSON: ReadonlySet<string> = new Set(["fixtures/feeds/api/crossref-work-abstract.json", "fixtures/feeds/api/europepmc-result.json"]);
-const isMarkupFile = (file: string): boolean => MARKUP_FILES.has(file) || FEED_MARKUP.test(file) || MARKUP_STRING_JSON.has(file);
+/** The pinned CLI help (placeholders like <agent> in its usage lines) and the fake CLI's code (which writes <model> into its events): text and code, never data a run reads. */
+const AGENT_TEXT = /^fixtures\/agent\/(?:cli-help-[0-9.]+\.txt|fake-claude\.mjs)$/;
+const isMarkupFile = (file: string): boolean => MARKUP_FILES.has(file) || FEED_MARKUP.test(file) || MARKUP_STRING_JSON.has(file) || AGENT_TEXT.test(file);
 const WRAPPER_TAG = /<\/?untrusted(?:\s+source="[a-z0-9-]+")?>/g;
+/** The recorded transcripts name no model: each had its model cut and the placeholder <model> put in its place, as a whole JSON string (a value or a key). It is the one tag a transcript may hold. */
+const MODEL_PLACEHOLDER = /"<model>"/g;
+const isTranscript = (file: string): boolean => /^fixtures\/agent\/[^/]+\.jsonl$/.test(file);
 function tagProblems(texts: readonly FixtureText[]): string[] {
   return texts.filter((t) => !isMarkupFile(t.file)).flatMap((t) => {
-    const hit = firstMatch(t.strings.map((s) => s.replace(WRAPPER_TAG, "")), RAW_TAG);
+    const hit = firstMatch(t.strings.map((s) => (isTranscript(t.file) ? s.replace(MODEL_PLACEHOLDER, "") : s).replace(WRAPPER_TAG, "")), RAW_TAG);
     return hit === undefined ? [] : [`${t.file}: a raw HTML tag (${hit})`];
   });
 }
@@ -759,6 +771,14 @@ describe("fixture safety: the checks catch planted problems", () => {
     for (const bad of ["/Users/someone/Projects/x", "see /home/dev/x", "C:\\Users\\x", "(/tmp/work)", "path=/var/log/x", "dir:/var/x", "/root/x", "at /private/x", "/mnt/data/x", "/HOME/x", "see ~/.unveiling/x", "(~/Projects)", "cd ~/x"]) expect(pathProblems([planted(bad)]), bad).toHaveLength(1);
     expect(pathProblems([planted("a path like content/briefs/2026-10-14.json and the /articles/x page, the /var/ and /tmp/ folders, about ~5 and ~ 5, a~/b")])).toEqual([]);
     expect(pathProblems([planted("see /Users/someone/Projects/x")])).toEqual(["fixtures/drafts/planted.json: a machine path (/Users/s)"]);
+    // The recorded transcripts may name the project's folder on the Mac, and only that, and only they.
+    const cwd = JSON.stringify({ cwd: KOBOL_PROJECT_PATH });
+    expect(pathProblems([plant("fixtures/agent/transcript-ok.jsonl", cwd)])).toEqual([]);
+    expect(pathProblems([plant("fixtures/agent/transcript-ok.jsonl", JSON.stringify({ cwd: "/Users/kobol/Projects/Other" }))])).toHaveLength(1);
+    expect(pathProblems([plant("fixtures/agent/transcript-ok.jsonl", `${cwd}\n{"path":"/Users/someone/x"}`)])).toHaveLength(1);
+    expect(pathProblems([plant("fixtures/agent/fake-claude.mjs", cwd)])).toHaveLength(1);
+    expect(pathProblems([plant("fixtures/agent/sub/transcript-ok.jsonl", cwd)])).toHaveLength(1);
+    expect(pathProblems([plant("fixtures/drafts/valid-x.json", cwd)])).toHaveLength(1);
     // A full-width @ (Chinese text) is read as the @ it is; the other full-width letters too.
     expect(emailProblems([planted("jane.doe\uff20realcorp.biz"), planted("\uff4a\uff41\uff4e\uff45\uff20realcorp.biz and x\uff20example.com")])).toEqual(["fixtures/drafts/planted.json: jane.doe@realcorp.biz", "fixtures/drafts/planted.json: jane@realcorp.biz"]);
   });
@@ -923,6 +943,13 @@ describe("fixture safety: the checks catch planted problems", () => {
     // The saved feeds' markup is skipped, and nothing else under fixtures/feeds/: a page or feed of the right kind in the right folder passes, a tag anywhere else fails.
     const markup = "<!doctype html><p>a</p><!-- n --><?xml version=\"1.0\"?><rss><item/></rss><![CDATA[x]]>";
     expect(tagProblems(["fixtures/feeds/pages/a.html", "fixtures/feeds/rss/a.xml", "fixtures/feeds/live/deep/er/b.xml", "fixtures/feeds/a.xml"].map((f) => plant(f, markup)))).toEqual([]);
+    // The agent folder: the pinned help and the fake CLI are text and code, a transcript may hold the model placeholder and no other tag.
+    expect(tagProblems(["fixtures/agent/cli-help-2.1.316.txt", "fixtures/agent/fake-claude.mjs"].map((f) => plant(f, "--agent <agent> and <model>")))).toEqual([]);
+    expect(tagProblems([plant("fixtures/agent/transcript-ok.jsonl", '{"model":"<model>"}')])).toEqual([]);
+    expect(tagProblems([plant("fixtures/agent/transcript-ok.jsonl", '{"model":"<model>","text":"<img src=x>"}')])).toHaveLength(1);
+    expect(tagProblems([plant("fixtures/agent/transcript-ok.jsonl", '{"modelUsage":{"<model>":{"n":1}}}')])).toEqual([]);
+    expect(tagProblems([plant("fixtures/agent/transcript-ok.jsonl", '{"text":"see <model> here"}')])).toHaveLength(1);
+    expect(tagProblems([plant("fixtures/agent/other.txt", "<agent>"), plant("fixtures/drafts/valid-x.json", '{"model":"<model>"}')])).toHaveLength(2);
     for (const f of [
       "fixtures/feeds/index.json", "fixtures/feeds/pages/a.json", "fixtures/feeds/pages/a.md", "fixtures/feeds/other/a.html", "fixtures/feeds/pages/deep/a.html", "fixtures/feeds/a.html",
       "fixtures/drafts/a.xml", "fixtures/state/pages/a.html", "fixtures/feedsx/a.xml", "fixtures/feeds/pages/a.html.json", "fixtures/injection/other.html",
