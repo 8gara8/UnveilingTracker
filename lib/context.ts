@@ -11,8 +11,10 @@
 //   - `ledgerForSunday()` (Sundays): the deep dive candidates, their reasons (`news`, `anniversary`, `rotation`), the order and the
 //     first 10, each with its stored record in English (`storedFindingOf()`).
 //   - `weekOf()` (Mondays): the findings in the story or items of the seven editions D - 7 to D - 1, the rung entries recorded in
-//     those days on any stored finding, the week's setbacks and its `field_counts`. Publish reads the same function for the review's
-//     `field_counts` and `setbacks` (SPEC §8.7), so the two agree.
+//     those days on any stored finding, the week's setbacks and its `field_counts`. Publish writes the review's `field_counts`,
+//     `fell` and `setbacks` with its own reading of the same sentences (`weekReview()` in lib/apply.ts, which this file does not call:
+//     it needs no context), so the two agree only as long as both are changed together; `tests/context.test.ts` ("agrees with the
+//     Monday review publish writes") fails if only one moves.
 //   - `contextReports()`: every report JL upheld that has no correction yet, and at most `reports_max` open ones, `dangerous` first.
 //   - `contextConfig()`: the word lists, `field_cap`, the fields with their subfields, the source kinds and the allowlist summary.
 //
@@ -243,9 +245,11 @@ export function weekShownIds(briefs: WeekInput["briefs"], date: string): string[
 
 /**
  * The week `rung_changes` (SPEC §4.15): the rung entries recorded from D - 7 to D - 1 on any stored finding, a script's included,
- * whether or not the finding is in the week's story or items. An entry is a change when it has an entry before it to change from
- * and was not recorded in the edition that first showed the finding (that entry is the finding's first showing, not a change); the
- * seed's own entries (`by` "seed") are no change. A change's `date` is the entry's own date. In finding id order, then entry order.
+ * whether or not the finding is in the week's story or items. An entry is a change when it has an entry before it to change from,
+ * is not one the Ledger seed wrote (`by` "seed") and, for a finding a draft created (`history` false), was not recorded in the
+ * edition that first showed it (that entry is how the finding was first recorded, not a change). For a Ledger seed (`history` true)
+ * the seed's entry is the baseline, so an entry the script or the agent records on the day an edition first shows the finding is a
+ * change. A change's `date` is the entry's own date. In finding id order, then entry order.
  */
 function weekRungChanges(findings: readonly Finding[], date: string): RungChange[] {
   const from = addDays(date, -WEEK_DAYS);
@@ -254,7 +258,7 @@ function weekRungChanges(findings: readonly Finding[], date: string): RungChange
   for (const f of [...findings].sort((a, b) => compareFindingIds(a.id, b.id))) {
     f.rung_history.forEach((entry, k) => {
       const by = entry.by;
-      if (k === 0 || by === "seed" || entry.recorded < from || entry.recorded > to || entry.recorded === f.first_brief) return;
+      if (k === 0 || by === "seed" || entry.recorded < from || entry.recorded > to || (entry.recorded === f.first_brief && !f.history)) return;
       out.push({ finding_id: f.id, from: f.rung_history[k - 1]!.rung, to: entry.rung, date: entry.date, by });
     });
   }

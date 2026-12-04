@@ -1212,9 +1212,9 @@ describe("weekReview", () => {
     expect(r.fell).toEqual([]);
   });
 
-  it("lists a finding that fell in the week once, sorted: a later entry recorded in the week at disputed or retracted, never the first entry, a seed's, one recorded on the finding's first brief, or one outside the week", () => {
+  it("lists a finding that fell in the week once, sorted: a later entry recorded in the week at disputed or retracted, never the first entry, a seed's, one recorded on the first brief of a finding a draft created, or one outside the week", () => {
     const fell = fnd("math-2026-2001", { first_brief: "2026-10-01", rung_history: [entry("checked", "2026-10-01"), entry("disputed", "2026-10-15"), entry("retracted", "2026-10-16")] });
-    const fell2 = fnd("bio-2026-2000", { field: "biology", subfield: "drugs", first_brief: "2026-10-01", rung_history: [entry("checked", "2026-10-01"), entry("retracted", "2026-10-18")] });
+    const fell2 = fnd("bio-2026-2008", { field: "biology", subfield: "drugs", first_brief: "2026-10-01", rung_history: [entry("checked", "2026-10-01"), entry("retracted", "2026-10-18")] });
     const first = fnd("math-2026-2002", { first_brief: "2026-10-15", rung_history: [entry("retracted", "2026-10-15")] });
     const seed = fnd("math-2026-2003", { first_brief: "2026-10-01", rung_history: [entry("checked", "2026-10-01"), entry("disputed", "2026-10-15", "seed")] });
     const same = fnd("math-2026-2004", { first_brief: "2026-10-15", rung_history: [entry("claimed", "2026-10-15"), entry("disputed", "2026-10-15")] });
@@ -1222,7 +1222,107 @@ describe("weekReview", () => {
     const late = fnd("math-2026-2006", { first_brief: "2026-10-01", rung_history: [entry("checked", "2026-10-01"), entry("disputed", D)] });
     const climbed = fnd("math-2026-2007", { first_brief: "2026-10-01", rung_history: [entry("claimed", "2026-10-01"), entry("checked", "2026-10-15")] });
     const r = weekReview([fell, fell2, first, seed, same, early, late, climbed], [], D);
-    expect(r.fell).toEqual(["bio-2026-2000", "math-2026-2001"]);
+    // Finding id order: the counter before the field, so math-2026-2001 comes before bio-2026-2008 (code unit order would reverse them).
+    expect(r.fell).toEqual(["math-2026-2001", "bio-2026-2008"]);
+    expect(weekReview([fell2, fell], [], D).fell).toEqual(["math-2026-2001", "bio-2026-2008"]);
+  });
+
+  it("lists the setbacks in finding id order, the counter before the field", () => {
+    const setback = (id: string, over: Partial<Finding> = {}): Finding =>
+      fnd(id, { first_brief: "2026-10-15", briefs: ["2026-10-15"], kind: "setback", rung_history: [entry("checked", "2026-10-15")], ...over });
+    const list = [setback("soc-2026-1013", { field: "social", subfield: "economics" }), setback("bio-2026-1015", { field: "biology", subfield: "drugs" }), setback("math-2026-1011")];
+    expect(weekReview(list, [], D).setbacks).toEqual(["math-2026-1011", "soc-2026-1013", "bio-2026-1015"]);
+    expect(weekReview([...list].reverse(), [], D).setbacks).toEqual(["math-2026-1011", "soc-2026-1013", "bio-2026-1015"]);
+  });
+
+  it("counts a Ledger seed's retraction recorded on the day an edition first shows it as a fall (SPEC §4.5): the seed's own entry is the baseline, the exclusion is for a finding a draft created", () => {
+    const seedEntry = entry("checked", "2026-06-01", "seed");
+    const shown = "2026-10-15";
+    // The data-only edition has recorded the retraction and no edition has shown the finding yet (`first_brief` null); then the full
+    // edition of the same morning shows it and sets `first_brief`: the Monday review says the same either way.
+    for (const by of ["script", "agent"]) {
+      for (const firstBrief of [null, shown]) {
+        const seed = fnd("bio-2025-5001", {
+          field: "biology", subfield: "drugs", history: true, first_brief: firstBrief, briefs: firstBrief === null ? [] : [firstBrief],
+          rung_history: [seedEntry, entry("retracted", shown, by)],
+        });
+        expect(weekReview([seed], [], D).fell, `${by} ${firstBrief}`).toEqual(["bio-2025-5001"]);
+      }
+    }
+    // The twin that is not a seed: the same entries on a finding a draft created, recorded on its first brief, are no fall.
+    const created = fnd("bio-2026-5002", { field: "biology", subfield: "drugs", first_brief: shown, briefs: [shown], rung_history: [seedEntry, entry("retracted", shown, "script")] });
+    expect(weekReview([created], [], D).fell).toEqual([]);
+    // The seed's own entries are no fall, whatever their date, `first_brief` and `history` say.
+    const own = fnd("bio-2025-5003", { field: "biology", subfield: "drugs", history: true, first_brief: shown, briefs: [shown], rung_history: [seedEntry, entry("retracted", shown, "seed")] });
+    expect(weekReview([own], [], D).fell).toEqual([]);
+    // Its first entry is no fall, and neither is an entry outside the week or one at a rung that is not a fall.
+    const only = fnd("bio-2025-5004", { field: "biology", subfield: "drugs", history: true, first_brief: shown, briefs: [shown], rung_history: [entry("retracted", shown, "script")] });
+    const early = fnd("bio-2025-5005", { field: "biology", subfield: "drugs", history: true, first_brief: "2026-10-11", briefs: ["2026-10-11"], rung_history: [seedEntry, entry("retracted", "2026-10-11", "script")] });
+    const today = fnd("bio-2025-5006", { field: "biology", subfield: "drugs", history: true, first_brief: D, briefs: [D], rung_history: [seedEntry, entry("retracted", D, "script")] });
+    const climbed = fnd("bio-2025-5007", { field: "biology", subfield: "drugs", history: true, first_brief: shown, briefs: [shown], rung_history: [entry("preprint", "2026-06-01", "seed"), entry("checked", shown, "script")] });
+    expect(weekReview([only, early, today, climbed], [], D).fell).toEqual([]);
+  });
+
+  it("is read the same way by the sample builder's weekFacts() on a Ledger seed's first showing: the same fell, setbacks and field counts for each case", () => {
+    const seedEntry = entry("checked", "2026-06-01", "seed");
+    const shown = "2026-10-15";
+    const seedOf = (id: string, over: Partial<Finding>): Finding => fnd(id, { field: "biology", subfield: "drugs", history: true, first_brief: shown, briefs: [shown], ...over });
+    const cases: Record<string, Finding[]> = {
+      "the script's retraction on the seed's first brief": [seedOf("bio-2025-5201", { rung_history: [seedEntry, entry("retracted", shown, "script")] })],
+      "the data-only morning, no first brief yet": [seedOf("bio-2025-5202", { first_brief: null, briefs: [], rung_history: [seedEntry, entry("retracted", shown, "script")] })],
+      "the same entries on a finding a draft created": [fnd("bio-2026-5203", { field: "biology", subfield: "drugs", first_brief: shown, briefs: [shown], rung_history: [seedEntry, entry("retracted", shown, "script")] })],
+      "the seed's own entry on its first brief": [seedOf("bio-2025-5204", { rung_history: [seedEntry, entry("retracted", shown, "seed")] })],
+      "a setback seed first shown in the week": [seedOf("bio-2025-5205", { kind: "setback", rung_history: [seedEntry, entry("disputed", shown, "agent")] })],
+      "a retraction on another day than the first brief": [seedOf("bio-2025-5206", { rung_history: [seedEntry, entry("retracted", "2026-10-16", "agent")] })],
+      // The edition is the day the entry was recorded, not the date of its notice (`date`): a draft-created finding's entry recorded on its
+      // first brief is no fall whatever the notice's date, and one recorded the day after is a fall.
+      "a notice dated before the first brief of a draft-created finding, recorded in it": [
+        fnd("bio-2026-5207", { field: "biology", subfield: "drugs", first_brief: shown, briefs: [shown], rung_history: [entry("claimed", shown), { ...entry("retracted", shown, "script"), date: "2026-10-01" }] }),
+      ],
+      "a notice dated on the first brief, recorded the day after": [
+        fnd("bio-2026-5208", { field: "biology", subfield: "drugs", first_brief: shown, briefs: [shown], rung_history: [entry("claimed", shown), { ...entry("retracted", "2026-10-16", "script"), date: shown }] }),
+      ],
+      "a seed's retraction recorded on its first brief with an older notice date": [
+        seedOf("bio-2025-5209", { rung_history: [seedEntry, { ...entry("retracted", shown, "script"), date: "2026-10-01" }] }),
+      ],
+      // A first entry is never a change, whoever wrote it: a Ledger seed whose one entry is a script's retraction recorded in the week.
+      "a history finding whose only entry is a script's retraction in the week": [seedOf("bio-2025-5213", { rung_history: [entry("retracted", shown, "script")] })],
+      // Finding id order is the counter before the field: math-2026-5211 comes before bio-2026-5212, which code unit order would reverse.
+      "two falls, listed in the order the records come in": [
+        fnd("bio-2026-5212", { field: "biology", subfield: "drugs", first_brief: "2026-10-01", briefs: ["2026-10-01"], rung_history: [entry("checked", "2026-10-01"), entry("retracted", "2026-10-16", "agent")] }),
+        fnd("math-2026-5211", { first_brief: "2026-10-01", briefs: ["2026-10-01"], rung_history: [entry("checked", "2026-10-01"), entry("disputed", "2026-10-17", "script")] }),
+      ],
+    };
+    for (const [name, list] of Object.entries(cases)) {
+      const { findings: _count, ...facts } = weekFacts(list, [], D);
+      expect(facts, name).toEqual(weekReview(list, [], D));
+    }
+    expect(weekFacts(cases["the script's retraction on the seed's first brief"]!, [], D).fell).toEqual(["bio-2025-5201"]);
+    expect(weekFacts(cases["the data-only morning, no first brief yet"]!, [], D).fell).toEqual(["bio-2025-5202"]);
+    expect(weekFacts(cases["the same entries on a finding a draft created"]!, [], D).fell).toEqual([]);
+    expect(weekFacts(cases["the seed's own entry on its first brief"]!, [], D).fell).toEqual([]);
+    expect(weekFacts(cases["a setback seed first shown in the week"]!, [], D)).toMatchObject({ fell: ["bio-2025-5205"], setbacks: [] });
+    expect(weekFacts(cases["a notice dated before the first brief of a draft-created finding, recorded in it"]!, [], D).fell).toEqual([]);
+    expect(weekFacts(cases["a notice dated on the first brief, recorded the day after"]!, [], D).fell).toEqual(["bio-2026-5208"]);
+    expect(weekFacts(cases["a seed's retraction recorded on its first brief with an older notice date"]!, [], D).fell).toEqual(["bio-2025-5209"]);
+    expect(weekFacts(cases["a history finding whose only entry is a script's retraction in the week"]!, [], D).fell).toEqual([]);
+    expect(weekFacts(cases["two falls, listed in the order the records come in"]!, [], D).fell).toEqual(["math-2026-5211", "bio-2026-5212"]);
+    // `findings` counts the findings with a brief in the week: one shown before it and in it counts once, one shown only outside does not.
+    const spread = fnd("bio-2026-5210", { field: "biology", subfield: "drugs", first_brief: "2026-10-01", briefs: ["2026-10-01", shown], rung_history: [entry("checked", "2026-10-01")] });
+    const outside = fnd("bio-2026-5211", { field: "biology", subfield: "drugs", first_brief: "2026-10-01", briefs: ["2026-10-01"], rung_history: [entry("checked", "2026-10-01")] });
+    expect(weekFacts([spread, outside, ...cases["a setback seed first shown in the week"]!], [], D).findings).toBe(2);
+  });
+
+  it("still leaves a Ledger seed out of the week's setbacks and field counts when an edition of the week first shows it, though its retraction there is a fall", () => {
+    const shown = "2026-10-15";
+    const seed = fnd("bio-2025-5101", {
+      field: "biology", subfield: "drugs", history: true, kind: "setback", first_brief: shown, briefs: [shown],
+      rung_history: [entry("checked", "2026-06-01", "seed"), entry("retracted", shown, "script")],
+    });
+    const r = weekReview([seed], [], D);
+    expect(r.fell).toEqual(["bio-2025-5101"]);
+    expect(r.setbacks).toEqual([]);
+    expect(counts(r)).toEqual({});
   });
 
   it("reads each finding as corrections file it on D: a refiled field moves its counts and a refiled kind makes it a setback", () => {
@@ -1272,6 +1372,34 @@ describe("late, the Pace and the English-only edition", () => {
     const s = setup("weekday");
     s.input = { ...s.input, publishedAt: "2026-10-14T09:05:00+08:00" };
     expect(run(s).brief.late).toBe(true);
+  });
+
+  it("is read the same way by the sample builders, publishDraft() and publishDataOnly(): late only strictly after 08:00:00 Taipei on the edition's date, at the second, whatever offset the time is written in", () => {
+    const sample = buildSample();
+    const full = sample.days.find((d) => d.date === "2026-10-13")!;
+    const only = sample.days.find((d) => d.date === "2026-10-15")!;
+    const times = (d: string): [string, boolean][] => [
+      [`${d}T07:59:59+08:00`, false], [`${d}T08:00:00+08:00`, false], [`${d}T08:00:01+08:00`, true], [`${d}T09:05:00+08:00`, true],
+      [`${addDays(d, -1)}T23:59:59Z`, false], [`${d}T00:00:01Z`, true],
+    ];
+    for (const [t, late] of times(full.date)) {
+      const metrics = metricsFor(full.date, { findings: full.before.findings, corrections: full.before.corrections });
+      const o = publishDraft({
+        draft: sample.drafts[full.date]!, state: clone(full.before), zh: null, ids: full.ids, pace: { sentence: metrics.pace.sentence, status: metrics.status },
+        publishedAt: t, runId: full.brief.provenance.run_id,
+      });
+      expect([t, o.brief.late], `publishDraft ${t}`).toEqual([t, late]);
+      expect(lateOf(full.date, t, config), `lateOf ${t}`).toBe(late);
+    }
+    for (const [t, late] of times(only.date)) {
+      const metrics = metricsFor(only.date, { findings: only.before.findings, corrections: only.before.corrections });
+      const o = publishDataOnly({
+        date: only.date, state: clone(only.before), pace: { sentence: metrics.pace.sentence, status: metrics.status }, script: only.script,
+        publishedAt: t, runId: only.brief.provenance.run_id,
+      });
+      expect([t, o.brief.late], `publishDataOnly ${t}`).toEqual([t, late]);
+      expect(lateOf(only.date, t, config), `lateOf ${t}`).toBe(late);
+    }
   });
 
   it("takes the Pace from the metrics file and the date of its data from provenance, and states a missing Pace with the fixed sentence and the newest cutoff the date allows", () => {

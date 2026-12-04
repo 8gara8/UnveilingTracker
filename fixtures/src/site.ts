@@ -57,7 +57,7 @@
 // project's briefs, findings, glossary, corrections, reports, Pace and Chinese edition. `lib/apply.ts` of Cyber (`markCorrected`) is the
 // pattern of the correction step.
 
-import { addDays, dataCutoffFor, isoWeekStart, lastSunday, weekday } from "../../lib/dates";
+import { addDays, at, dataCutoffFor, isoWeekStart, lastSunday, weekday } from "../../lib/dates";
 import { byCodeUnit, compareFindingIds } from "../../lib/ids";
 import { filedAs, isCounted } from "../../lib/items";
 import { jsonText, sha256Hex } from "../../lib/json";
@@ -224,6 +224,13 @@ export const SAMPLE_WEEK = {
 
 // ── Small helpers ────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * `late` (SPEC §4.5) as the sample reads it from the date and the timestamp alone: published strictly after `schedule.stale_after` (08:00)
+ * Taipei on the edition's date, compared as instants, so 08:00:00 is on time. The sample's own clock stamps every edition before 04:00, so
+ * no fixture is late; `tests/data-only.test.ts` holds this to `lateOf()` (lib/apply.ts) at the edges.
+ */
+const lateOn = (date: string, publishedAt: string): boolean => Date.parse(publishedAt) > at(date, fixtureConfig().run.schedule.stale_after);
+
 const must = <T>(value: T | undefined | null, what: string): T => {
   if (value === undefined || value === null) throw new Error(`site.ts: ${what}`);
   return value;
@@ -363,7 +370,13 @@ function l10nAt(f: Finding, path: string): L10n {
   return r.data;
 }
 
-/** The week a Monday reviews, from stored records: the seven editions D - 7 to D - 1 (SPEC §4.5). Reads the findings as filed on `date`. */
+/**
+ * The week a Monday reviews, from stored records: the seven editions D - 7 to D - 1 (SPEC §4.5). Reads the findings as filed on `date`.
+ * `findings` counts the findings with a brief dated in the week as a finding's `briefs` lists it, which holds a deep dive's finding too, where
+ * the week of §4.5 and `week.findings` (§4.15) hold the findings of the story and items only. The two agree when no edition of the week is a
+ * deep dive on a finding that its story and items did not show that week, as for the world's two Mondays (no edition before either holds a
+ * deep dive); a Chinese context for a real Monday takes the count from `week.findings` (`zh-inputs.ts`).
+ */
 export function weekFacts(findings: readonly Finding[], corrections: readonly Correction[], date: string): { field_counts: { field: FieldId; reported: number; counted: number }[]; fell: string[]; setbacks: string[]; findings: number } {
   const from = addDays(date, -7);
   const inWeek = (d: string): boolean => d >= from && d < date;
@@ -372,7 +385,7 @@ export function weekFacts(findings: readonly Finding[], corrections: readonly Co
   const fell = new Set<string>();
   for (const f of findings) {
     f.rung_history.forEach((r, i) => {
-      if (i === 0 || r.by === "seed" || !inWeek(r.recorded) || r.recorded === f.first_brief) return;
+      if (i === 0 || r.by === "seed" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
       if (isFellRung(r.rung)) fell.add(f.id);
     });
   }
@@ -670,7 +683,7 @@ export function publishDraft(input: PublishInput): Published {
     format: formatForWeekday(weekday(date)),
     languages: { en: true, zh: !englishOnly },
     published_at: input.publishedAt,
-    late: false,
+    late: lateOn(date, input.publishedAt),
     pace: { sentence: input.pace.sentence, status: input.pace.status, metrics_file: `metrics/${date}.json` },
     lead,
     story,
@@ -712,7 +725,10 @@ export const storedBriefOfDraft = (input: PublishInput): BriefType => publishDra
 
 /**
  * The data-only edition the script composes (SPEC §8.2 stage 5): the Pace, the script's rung changes, the reports intake decided and the
- * data-only notice, with everything else empty. `languages.zh` is true unless a finding it names has a null `title.zh` (LANG_PARITY).
+ * data-only notice, with everything else empty. `languages.zh` is true unless the Pace sentence has a null `zh`, or a finding the edition
+ * names (through its rung changes or a report decided on D) has a null `title.zh` or a rung note recorded on D with a null `zh`: the strings
+ * LANG_PARITY holds such a brief to, as `composeDataOnly()` (lib/data-only.ts) reads them. A report is decided on D when its `resolved_on`
+ * is D, so `input.state.reports` is the list as the intake left it.
  */
 export function publishDataOnly(input: Omit<PublishInput, "draft" | "ids" | "zh"> & { readonly date: string }): Published {
   const { date } = input;
@@ -732,15 +748,17 @@ export function publishDataOnly(input: Omit<PublishInput, "draft" | "ids" | "zh"
     changes.push(scriptRungChange(s.change));
     touched.add(f.id);
   }
-  const named = changes.map((c) => must(findings.get(c.finding_id), c.finding_id));
-  const zhOk = named.every((f) => f.title.zh !== null);
+  const decided = state.reports.filter((r) => r.resolved_on === date).sort((a, b) => byCodeUnit(a.id, b.id));
+  const named = [...new Set([...changes.map((c) => c.finding_id), ...decided.map((r) => r.finding_id)])].map((id) => must(findings.get(id), id));
+  const zhOk = input.pace.sentence.zh !== null
+    && named.every((f) => f.title.zh !== null && f.rung_history.every((r) => r.recorded !== date || r.note === null || r.note.zh !== null));
   const brief = Brief.parse({
     schema_version: 1, date, edition: "data_only", format: formatForWeekday(weekday(date)), languages: { en: true, zh: zhOk },
-    published_at: input.publishedAt, late: false,
+    published_at: input.publishedAt, late: lateOn(date, input.publishedAt),
     pace: { sentence: input.pace.sentence, status: input.pace.status, metrics_file: `metrics/${date}.json` },
     lead: [], story: null, items: [], rung_changes: [...changes].sort((a, b) => byCodeUnit(b.date, a.date)), ideas: [], also: [], deep_dive: null, review: null,
     corrections: [],
-    reports: state.reports.filter((r) => r.resolved_on === date).sort((a, b) => byCodeUnit(a.id, b.id)).map((r) => ({ id: r.id, finding_id: r.finding_id, status: r.status })),
+    reports: decided.map((r) => ({ id: r.id, finding_id: r.finding_id, status: r.status })),
     sources: [], disclosure: [], status_note: statusNote({ edition: "data_only", englishOnly: false, feeds: [] }),
     computed: { word_count: 0, zh_chars: zhOk ? 0 : null, finding_count: 0, source_count: 0 },
     provenance: { run_id: input.runId, code_commit: SAMPLE_COMMIT, data_cutoff: lastSunday(dataCutoffFor(date)) },

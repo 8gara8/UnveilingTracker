@@ -665,8 +665,10 @@ export function briefComputed(brief: Brief, findingBy: ReadonlyMap<string, Findi
  * The S fields of a Monday review: the seven editions D - 7 to D - 1, each counted once, with every finding as corrections file it on
  * `date`. `field_counts` has a row for each field in `FIELDS` order: `reported` the findings (never a history entry) first briefed
  * in the week, `counted` those of them not filed as setbacks whose rung is now counted. `fell` is each finding with a rung entry
- * recorded in the week at disputed or retracted that is no first entry, no seed entry and no entry of its own first brief (the
- * lines the week's briefs list in `rung_changes`); `setbacks` the findings first briefed in the week and filed as setbacks.
+ * recorded in the week at disputed or retracted that is no first entry, no seed entry and, for a finding a draft created (`history`
+ * false), no entry of its own first brief (the lines the week's briefs list in `rung_changes`; a Ledger seed's entry recorded on the
+ * day an edition first shows it is a change); `setbacks` the findings first briefed in the week, history entries left out, and filed
+ * as setbacks.
  */
 export function weekReview(
   findings: readonly Finding[], corrections: readonly Correction[], date: IsoDate,
@@ -678,7 +680,7 @@ export function weekReview(
   const fell = new Set<string>();
   for (const f of findings) {
     f.rung_history.forEach((r, i) => {
-      if (i === 0 || r.by === "seed" || !inWeek(r.recorded) || r.recorded === f.first_brief) return;
+      if (i === 0 || r.by === "seed" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
       if (isFellRung(r.rung)) fell.add(f.id);
     });
   }

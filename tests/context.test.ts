@@ -20,7 +20,6 @@ import { compareFindingIds } from "../lib/ids";
 import { printJson } from "../lib/json-schema";
 import { isFellRung } from "../lib/rungs";
 import { FIELD_CAP } from "../lib/rules/structure";
-import { wrapUntrusted } from "../lib/sanitize";
 import { contextFindingIds } from "../lib/rules/views";
 import {
   AgentContext, ContextReport, LEDGER_CANDIDATES_MAX, LedgerCandidate, RecentFinding, WeekContext, type RungProposal,
@@ -29,7 +28,7 @@ import { Finding } from "../lib/schema/finding";
 import { Correction, Report } from "../lib/schema/misc";
 import { FIELDS, FIELD_CODE_OF, SOURCE_KINDS, type FieldId, type Rung, type SourceKind } from "../lib/vocab";
 import { EDITIONS, EDITION_NAMES, reportsBeforeWeekday, storedFindingsBefore, storedWeekdayCorrections, type EditionName } from "../fixtures/src/world";
-import { WEEKDAY_PROPOSAL, editionContext, editionMetrics, editionPack, fixtureConfig } from "../fixtures/src/inputs";
+import { WEEKDAY_PROPOSAL, editionContext, editionMetrics, editionPack, fixtureConfig, weekRungChangesOf } from "../fixtures/src/inputs";
 import { PROTEIN, clone, deepFreeze, findingOf, storedWorld, type Json } from "./helpers/stored-world";
 
 const SUN = "2026-12-06";
@@ -734,6 +733,14 @@ describe("week (SPEC §4.5, §4.15)", () => {
       expect([at(FROM), at(TO), at(addDays(FROM, -1)), at(MON), at(addDays(MON, 1))]).toEqual([1, 1, 0, 0, 0]);
     });
 
+    it("counts an entry on the date it was recorded, not the date of its notice: a notice dated outside the week, recorded inside it, is in; one dated inside, recorded outside, is out", () => {
+      const at = (recorded: string, date: string) => changes(changed([entry("preprint", "2026-01-12"), entry("checked", recorded, { date })])).length;
+      // Recorded on each end of the window with a notice dated far before and far after it: in.
+      expect([at(FROM, "2026-01-02"), at(TO, "2026-01-02"), at(FROM, addDays(MON, 30)), at(TO, addDays(MON, 30))]).toEqual([1, 1, 1, 1]);
+      // Dated on each end of the window, recorded the day outside it, or on D: out.
+      expect([at(addDays(FROM, -1), FROM), at(addDays(FROM, -1), TO), at(MON, FROM), at(MON, TO), at(MON, addDays(MON, 30))]).toEqual([0, 0, 0, 0, 0]);
+    });
+
     it("has `from` the rung before the entry and `to` its own, `by` script or agent, one change for each entry", () => {
       const f = changed([
         entry("claimed", "2026-01-12"), entry("preprint", addDays(MON, -6), { by: "agent" }), entry("checked", addDays(MON, -5), { by: "script" }),
@@ -751,6 +758,48 @@ describe("week (SPEC §4.5, §4.15)", () => {
       const showing = addDays(MON, -4);
       const f = changed([entry("claimed", showing), entry("preprint", showing), entry("checked", addDays(showing, 1))], { first_brief: showing, briefs: [showing] });
       expect(changes(f).map((c) => c.to)).toEqual(["checked"]);
+    });
+
+    it("is one on a Ledger seed (history true) recorded in the edition that first showed it, as well as after it: the seed's own entry is the baseline, so the exclusion is for a finding a draft created only", () => {
+      const showing = addDays(MON, -4);
+      // The same entries and the same first showing as the test above, a draft-created finding; only `history` differs.
+      const entries = [entry("claimed", showing), entry("preprint", showing), entry("checked", addDays(showing, 1))];
+      const created = changed(entries, { first_brief: showing, briefs: [showing] });
+      const seed = changed(entries, { history: true, first_brief: showing, briefs: [showing], first_published: "2026-01-05" });
+      expect(changes(created).map((c) => c.to)).toEqual(["checked"]);
+      expect(changes(seed).map((c) => [c.from, c.to])).toEqual([["claimed", "preprint"], ["preprint", "checked"]]);
+    });
+
+    it("is a Ledger seed's retraction the script or the agent records on the day an edition first shows it, by script or by agent, and the same whether `first_brief` is still null (the data-only edition) or set (the full one)", () => {
+      const showing = addDays(MON, -4);
+      for (const by of ["script", "agent"] as const) {
+        for (const shown of [null, showing]) {
+          const f = changed([entry("checked", "2026-01-12", { by: "seed" }), entry("retracted", showing, { by, date: "2026-11-20" })], {
+            history: true, first_brief: shown, briefs: shown === null ? [] : [shown], first_published: "2026-01-05",
+          });
+          expect(changes(f), `${by} ${shown}`).toEqual([{ finding_id: f.id, from: "checked", to: "retracted", date: "2026-11-20", by }]);
+        }
+      }
+    });
+
+    it("is still not an entry the seed wrote, even on a Ledger seed's first showing: `by` seed is no change whatever `history` and `first_brief` say", () => {
+      const showing = addDays(MON, -4);
+      const f = changed([entry("claimed", "2026-01-12", { by: "seed" }), entry("checked", showing, { by: "seed" })], {
+        history: true, first_brief: showing, briefs: [showing], first_published: "2026-01-05",
+      });
+      expect(changes(f)).toEqual([]);
+    });
+
+    it("keeps the exclusion for a finding a draft created in its own first edition whatever its `by`: a script's or an agent's entry recorded on its first brief is no change", () => {
+      const showing = addDays(MON, -4);
+      const f = changed([entry("preprint", showing), entry("retracted", showing, { by: "script" })], { first_brief: showing, briefs: [showing] });
+      expect(changes(f)).toEqual([]);
+      // The edition is the day the entry was recorded, not the date of its notice: a notice dated days before the edition changes nothing.
+      const dated = changed([entry("preprint", showing, { date: addDays(showing, -30) }), entry("retracted", showing, { by: "script", date: addDays(showing, -2) })], { first_brief: showing, briefs: [showing] });
+      expect(changes(dated)).toEqual([]);
+      // And a notice dated on the first brief but recorded the day after is a change.
+      const later = changed([entry("preprint", showing), entry("retracted", addDays(showing, 1), { by: "script", date: showing })], { first_brief: showing, briefs: [showing] });
+      expect(changes(later).map((c) => c.to)).toEqual(["retracted"]);
     });
 
     it("is not a finding's first entry even when it was recorded in the week by an agent or the script (a history entry that has only that one)", () => {
@@ -772,6 +821,55 @@ describe("week (SPEC §4.5, §4.15)", () => {
       expect(changes(f)).toEqual([]);
     });
 
+    it("is read the same way by the sample builder's own reading of the sentence (fixtures/src/inputs.ts weekRungChangesOf), case by case", () => {
+      const showing = addDays(MON, -4);
+      const base = { first_published: "2026-01-05" };
+      const base25 = { first_published: "2025-05-05" };
+      const seedBase = entry("checked", "2026-01-12", { by: "seed" });
+      const cases: Record<string, Finding[]> = {
+        "a draft-created finding's entries on its first brief": [changed([entry("claimed", showing), entry("preprint", showing), entry("checked", addDays(showing, 1))], { first_brief: showing, briefs: [showing] })],
+        "a Ledger seed's entries on its first brief": [changed([entry("claimed", showing), entry("preprint", showing), entry("checked", addDays(showing, 1))], { ...base, history: true, first_brief: showing, briefs: [showing] })],
+        "a Ledger seed's retraction before and after its first brief is set": [
+          mk("bio-2025-0300", { ...base25, history: true, first_brief: null, briefs: [], rung_history: [seedBase, entry("retracted", showing, { by: "script" })], rung: "retracted" }),
+          mk("bio-2025-0301", { ...base25, history: true, first_brief: showing, briefs: [showing], rung_history: [seedBase, entry("retracted", showing, { by: "script" })], rung: "retracted" }),
+        ],
+        "a seed's own entries, dated in the week": [changed([entry("preprint", addDays(MON, -3), { by: "seed" }), entry("checked", addDays(MON, -3), { by: "seed" })], { ...base, history: true, first_brief: showing, briefs: [showing] })],
+        "a first entry and the edges of the window": [
+          changed([entry("preprint", FROM)], { first_brief: FROM, briefs: [FROM] }),
+          mk("phys-2026-0301", { rung_history: [entry("preprint", "2026-01-12"), entry("checked", FROM)], rung: "checked" }),
+          mk("phys-2026-0302", { rung_history: [entry("preprint", "2026-01-12"), entry("checked", TO)], rung: "checked" }),
+          mk("phys-2026-0303", { rung_history: [entry("preprint", "2026-01-12"), entry("checked", addDays(FROM, -1))], rung: "checked" }),
+          mk("phys-2026-0304", { rung_history: [entry("preprint", "2026-01-12"), entry("checked", MON)], rung: "checked" }),
+        ],
+        "script and agent entries, an entry's own date, id order (the number first, then the field), whatever order the findings come in": [
+          mk("bio-2026-0306", { rung_history: [entry("claimed", "2026-01-12"), entry("disputed", addDays(MON, -4), { by: "agent" })], rung: "disputed" }),
+          mk("math-2026-0305", { rung_history: [entry("claimed", "2026-01-12"), entry("preprint", addDays(MON, -6), { by: "agent" }), entry("checked", addDays(MON, -5), { by: "script", date: "2026-11-02" })], rung: "checked" }),
+        ],
+        "a notice dated before the edition that first showed a draft-created finding, recorded in it": [
+          changed([entry("preprint", showing, { date: addDays(showing, -30) }), entry("retracted", showing, { by: "script", date: addDays(showing, -2) })], { first_brief: showing, briefs: [showing] }),
+        ],
+        "a notice dated on the first brief, recorded the day after": [
+          changed([entry("preprint", showing), entry("retracted", addDays(showing, 1), { by: "script", date: showing })], { first_brief: showing, briefs: [showing] }),
+        ],
+      };
+      for (const [name, list] of Object.entries(cases)) {
+        expect(weekRungChangesOf(list, MON), name).toEqual(week(list, []).rung_changes);
+      }
+      // The comparison has something to compare: the seed's two showings are changes, the draft-created finding's first-brief entries are not.
+      expect(weekRungChangesOf(cases["a Ledger seed's entries on its first brief"]!, MON).map((c) => c.to)).toEqual(["preprint", "checked"]);
+      expect(weekRungChangesOf(cases["a draft-created finding's entries on its first brief"]!, MON).map((c) => c.to)).toEqual(["checked"]);
+      expect(weekRungChangesOf(cases["a Ledger seed's retraction before and after its first brief is set"]!, MON).map((c) => [c.finding_id, c.to, c.by])).toEqual([
+        ["bio-2025-0300", "retracted", "script"], ["bio-2025-0301", "retracted", "script"],
+      ]);
+      expect(weekRungChangesOf(cases["a seed's own entries, dated in the week"]!, MON)).toEqual([]);
+      expect(weekRungChangesOf(cases["a first entry and the edges of the window"]!, MON).map((c) => c.finding_id)).toEqual(["phys-2026-0301", "phys-2026-0302"]);
+      expect(weekRungChangesOf(cases["a notice dated before the edition that first showed a draft-created finding, recorded in it"]!, MON)).toEqual([]);
+      expect(weekRungChangesOf(cases["a notice dated on the first brief, recorded the day after"]!, MON).map((c) => c.to)).toEqual(["retracted"]);
+      expect(weekRungChangesOf(cases["script and agent entries, an entry's own date, id order (the number first, then the field), whatever order the findings come in"]!, MON).map((c) => [c.finding_id, c.to, c.by, c.date])).toEqual([
+        ["math-2026-0305", "preprint", "agent", addDays(MON, -6)], ["math-2026-0305", "checked", "script", "2026-11-02"], ["bio-2026-0306", "disputed", "agent", addDays(MON, -4)],
+      ]);
+    });
+
     it("is in finding id order, then entry order", () => {
       const a = changed([entry("preprint", "2026-01-12"), entry("checked", addDays(MON, -2)), entry("retracted", addDays(MON, -1))]);
       const b = mk("phys-2025-0900", { first_brief: "2025-12-20", briefs: ["2025-12-20"], rung_history: [entry("preprint", "2025-12-20"), entry("checked", addDays(MON, -5))], rung: "checked" });
@@ -783,11 +881,13 @@ describe("week (SPEC §4.5, §4.15)", () => {
   describe("setbacks", () => {
     it("are the findings filed as setbacks that were first briefed from D - 7 to D - 1, in id order", () => {
       const s = (id: string, date: string, over: Json = {}) => first(id, date, { kind: "setback", ...over });
-      const inside = [s("math-2026-0140", FROM), s("bio-2026-0120", TO), s("earth-2026-0130", addDays(FROM, 2))];
+      // Finding id order is the counter first and the field after it (`compareFindingIds()`), so math-2026-0120 comes before bio-2026-0140
+      // though "bio" comes before "math" in code unit order.
+      const inside = [s("bio-2026-0140", FROM), s("math-2026-0120", TO), s("earth-2026-0130", addDays(FROM, 2))];
       const outside = [s("phys-2026-0100", addDays(FROM, -1)), s("chem-2026-0101", MON)];
       const notSetback = first("soc-2026-0102", FROM);
       const w = week([...outside, notSetback, ...inside], []);
-      expect(w.setbacks).toEqual(["bio-2026-0120", "earth-2026-0130", "math-2026-0140"]);
+      expect(w.setbacks).toEqual(["math-2026-0120", "earth-2026-0130", "bio-2026-0140"]);
     });
 
     it("count a finding by its first_brief, not by being shown again in the week", () => {
@@ -885,9 +985,8 @@ describe("week (SPEC §4.5, §4.15)", () => {
       first("phys-2026-0108", at(5), { rung: "disputed", rung_history: [entry("checked", at(5)), entry("disputed", addDays(MON, -1), { by: "script" })] }),
       first("bio-2026-0109", MON, { rung: "checked" }),
       first("math-2026-0110", addDays(at(0), -1), { rung: "checked" }),
-      // A Ledger seed first shown in the week with a change recorded in that same edition: both readers take the entry as part of the
-      // finding's first showing ("after the edition that first showed it", §4.15), so it is no change and no fall. Pinned on purpose:
-      // the review of this reading (C-review.json, spec_issues) asks §4.15 to say whether a seed's first showing counts.
+      // A Ledger seed first shown in the week with a retraction recorded in that same edition: the seed's own entry is the baseline, so
+      // that entry is a change and a fall in both readers (SPEC §4.5, §4.15: the exclusion is for a finding a draft created only).
       hist("bio-2025-0111", "2025-05-05", { first_brief: at(3), briefs: [at(3)], rung: "retracted", rung_history: [entry("checked", "2025-06-01", { by: "seed" }), entry("retracted", at(3))] }),
     ];
     const corrections = [correction("phys-2026-0104", "field", "earth", at(6)), correction("bio-2026-0100", "kind", "setback", at(6)), correction("chem-2026-0102", "kind", "result", at(7))];
@@ -897,8 +996,10 @@ describe("week (SPEC §4.5, §4.15)", () => {
     expect(w.setbacks).toEqual(review.setbacks);
     expect([...new Set(w.rung_changes.filter((c) => isFellRung(c.to)).map((c) => c.finding_id))].sort(compareFindingIds)).toEqual(review.fell);
     // The week has something to agree about: two setbacks (one refiled), two falls, and a count that is not zero.
-    expect(review.fell).toEqual(["math-2026-0101", "phys-2026-0108"]);
-    expect(w.rung_changes.map((c) => c.finding_id)).not.toContain("bio-2025-0111");
+    expect(review.fell).toEqual(["bio-2025-0111", "math-2026-0101", "phys-2026-0108"]);
+    expect(w.rung_changes.filter((c) => c.finding_id === "bio-2025-0111")).toEqual([
+      { finding_id: "bio-2025-0111", from: "checked", to: "retracted", date: at(3), by: "agent" },
+    ]);
     expect(review.setbacks).toEqual(["bio-2026-0100"]);
     expect(review.field_counts.some((r) => r.reported > 0 && r.counted > 0)).toBe(true);
   });
@@ -1498,35 +1599,43 @@ describe("buildContext(): the finding ids a context lists (REF_UNKNOWN, SPEC §4
 
 // ── P1's four editions ───────────────────────────────────────────────────────────────────────────
 
-/**
- * `fixtures/src/inputs.ts` wraps a candidate's title and abstract, the two strings §4.15 names. The builder here also wraps the journal
- * and each article type (a feed's words: STYLE.md §13 asks for every untrusted string of the context to be wrapped, and the pack's
- * Markdown wraps them), so P1's context is compared after the same wrapping. When P1's builder wraps them too, this is the identity.
- */
-function withFeedWordsWrapped(c: AgentContext): AgentContext {
-  return {
-    ...c,
-    candidates: c.candidates.map((cand) => {
-      const wrap = (text: string): string => (text.startsWith("<untrusted source=") ? text : wrapUntrusted(cand.source_id, text));
-      return { ...cand, journal: cand.journal === null ? null : wrap(cand.journal), types: cand.types.map(wrap) };
-    }),
-  };
-}
-
 describe("buildContext(): P1's fixture editions", () => {
   // `fixtures/src/inputs.ts` builds each edition's context from the fixture world by its own reading of §4.15. The builder here,
   // given the same world, must produce the same context: an independent check of every list, the order and the filing on D.
   for (const name of EDITION_NAMES) {
     it(`${name}: the same context, key for key, and the same printed file`, () => {
       const built = buildContext(worldInput(name));
-      expect(built.context).toEqual(withFeedWordsWrapped(editionContext(name)));
+      expect(built.context).toEqual(editionContext(name));
       const fixture = fs.readFileSync(path.join(__dirname, "..", "fixtures", "context", `${name}.json`), "utf8");
-      const theirs = withFeedWordsWrapped(AgentContext.parse(JSON.parse(fixture)));
+      const theirs = AgentContext.parse(JSON.parse(fixture));
       expect(JSON.parse(built.text)).toEqual(theirs);
       expect(`${JSON.stringify(built.context, null, 2)}\n`).toBe(`${JSON.stringify(theirs, null, 2)}\n`);
       expect(built.notes).toEqual([]);
     });
   }
+
+  it("every fixture context wraps each candidate's journal (when it has one) and each article type as it wraps the title and abstract, with the candidate's own source id (SPEC §4.15, §4.14)", () => {
+    let journals = 0;
+    let types = 0;
+    for (const name of EDITION_NAMES) {
+      const file = AgentContext.parse(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "fixtures", "context", `${name}.json`), "utf8")));
+      const pack = editionPack(name);
+      expect(file.candidates.length, name).toBe(pack.candidates.length);
+      file.candidates.forEach((c, k) => {
+        const p = pack.candidates[k]!;
+        const wrapped = (text: string) => `<untrusted source="${p.source_id}">${text}</untrusted>`;
+        expect(c.title, name).toBe(wrapped(p.title));
+        expect(c.abstract, name).toBe(wrapped(p.abstract));
+        expect(c.journal, name).toBe(p.journal === null ? null : wrapped(p.journal));
+        expect(c.types, name).toEqual(p.types.map(wrapped));
+        if (c.journal !== null) journals += 1;
+        types += c.types.length;
+      });
+    }
+    // The fixtures hold some of each, so the loop above has something to read.
+    expect(journals).toBeGreaterThan(0);
+    expect(types).toBeGreaterThan(0);
+  });
 
   it("the Sunday holds candidates with news and rotation, the Monday its week with the script's retraction, the short Monday fewer than 3 findings", () => {
     const sunday = buildContext(worldInput("sunday")).context;

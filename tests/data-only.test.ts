@@ -36,6 +36,8 @@ interface Case {
   readonly input: DataOnlyInput;
   /** The sample builder's own data-only edition over the same records and script. */
   readonly oracle: ReturnType<typeof publishDataOnly>;
+  /** What the oracle was given, so a test can change a record, the Pace or the script and ask both builders again. */
+  readonly oracleInput: Parameters<typeof publishDataOnly>[0];
 }
 
 /** How the oracle saw each address its edition cited that day: what the run's evidence would say. */
@@ -52,12 +54,14 @@ function thursday(): Case {
   const state = clone(day.before);
   const metrics = metricsFor(THURSDAY, { findings: state.findings, corrections: state.corrections });
   const common = { publishedAt: day.brief.published_at, runId: day.brief.provenance.run_id };
-  const oracle = publishDataOnly({ date: THURSDAY, state: clone(state), pace: { sentence: metrics.pace.sentence, status: metrics.status }, script: day.script, ...common });
+  const oracleInput = { date: THURSDAY, state: clone(state), pace: { sentence: metrics.pace.sentence, status: metrics.status }, script: day.script, ...common };
+  const oracle = publishDataOnly(clone(oracleInput));
   const seen = seenOf(oracle, THURSDAY);
   const script: ScriptInput[] = day.script.map((x) => ({ ...x, source: { ...x.source, seen_as: seen[normalizeUrl(x.source.url)]! } }));
   return {
     date: THURSDAY,
     oracle,
+    oracleInput,
     input: { date: THURSDAY, config, world: { ...state, archive: null }, pace: paceInputOf(metrics), script, intake: null, codeCommit: SAMPLE_COMMIT, ...common },
   };
 }
@@ -106,6 +110,133 @@ describe("agreement with the sample builder (fixtures/src/site.ts publishDataOnl
       expect(m.world.findings, name).toEqual(state.findings);
       expect(m.validation.ok, name).toBe(true);
     }
+  });
+
+  // `languages.zh` (SPEC §4.5, §4.12 LANG_PARITY): the two builders must give the same answer for the same input. Each case below changes
+  // one record, the Pace or the script and asks both, so a builder that tests less than the other (the sample builder once tested titles
+  // only) shows as a difference here and not only in the composer's own tests of `languages.zh`.
+  const bothWith = (c: Case, oracle: Partial<Case["oracleInput"]>, over: Partial<DataOnlyInput>) => ({
+    o: publishDataOnly({ ...clone(c.oracleInput), ...oracle }),
+    m: composeDataOnly(withInput(c, over)),
+  });
+  type Titled = { title: { en: string; zh: string | null } };
+
+  it("agrees on the order when two findings change: the findings written in finding id order (the counter before the field, whatever order the script lists them in), the brief's lines newest first", () => {
+    const c = thursday();
+    const first = c.oracleInput.script![0]!;
+    expect(first.change.finding_id).toBe("phys-2026-0134");
+    // The same notice, filed against a second finding with a later date: the sample's evidence knows no other address.
+    const change = { ...first.change, finding_id: "bio-2026-0143", date: "2026-10-09" };
+    const source = { ...first.source };
+    const seen = c.input.script[0]!.source.seen_as;
+    const o = publishDataOnly({ ...clone(c.oracleInput), script: [{ change, source }, first] });
+    const m = composeDataOnly(withInput(c, { script: [{ change, source: { ...source, seen_as: seen } }, c.input.script[0]!] }));
+    // The script lists bio-2026-0143 first; finding id order puts phys-2026-0134 (counter 0134) before it (0143), where code unit order would not.
+    expect(o.written.map((f) => f.id)).toEqual(["phys-2026-0134", "bio-2026-0143"]);
+    expect(o.brief.rung_changes.map((x) => [x.finding_id, x.date])).toEqual([["bio-2026-0143", "2026-10-09"], ["phys-2026-0134", "2026-10-08"]]);
+    expect(m.findings).toEqual(o.written);
+    expect(m.brief).toEqual(o.brief);
+    expect(m.validation.ok).toBe(true);
+  });
+
+  it("agrees on languages.zh false when the Pace sentence has no Chinese, whether or not the edition names a finding, and on true when it has", () => {
+    const c = thursday();
+    const sentence = { en: c.input.pace.sentence.en, zh: null };
+    const named = bothWith(c, { pace: { sentence, status: c.oracleInput.pace.status } }, { pace: { ...c.input.pace, sentence } });
+    expect(named.o.brief.languages).toEqual({ en: true, zh: false });
+    expect(named.o.brief.computed.zh_chars).toBeNull();
+    expect(named.m.brief).toEqual(named.o.brief);
+    const none = bothWith(c, { pace: { sentence, status: c.oracleInput.pace.status }, script: [] }, { pace: { ...c.input.pace, sentence }, script: [] });
+    expect(none.o.brief.languages).toEqual({ en: true, zh: false });
+    expect(none.o.brief.rung_changes).toEqual([]);
+    expect(none.m.brief).toEqual(none.o.brief);
+    // With the Chinese the sample's own sentence has, both say true.
+    expect(c.oracle.brief.languages).toEqual({ en: true, zh: true });
+    expect(composeDataOnly(c.input).brief).toEqual(c.oracle.brief);
+    const noneWithZh = bothWith(c, { script: [] }, { script: [] });
+    expect(noneWithZh.o.brief.languages.zh).toBe(true);
+    expect(noneWithZh.m.brief).toEqual(noneWithZh.o.brief);
+  });
+
+  it("agrees on languages.zh false when a rung note recorded on D has no Chinese, and the note is the one the finding holds", () => {
+    const c = thursday();
+    const s = c.input.script[0]!;
+    const note = { en: s.change.note.en, zh: null };
+    const { o, m } = bothWith(
+      c,
+      { script: c.oracleInput.script!.map((x) => ({ ...x, change: { ...x.change, note } })) },
+      { script: [{ ...s, change: { ...s.change, note } }] },
+    );
+    expect(o.written[0]!.rung_history.at(-1)!.recorded).toBe(THURSDAY);
+    expect(o.written[0]!.rung_history.at(-1)!.note).toEqual(note);
+    expect(o.brief.languages).toEqual({ en: true, zh: false });
+    expect(o.brief.computed.zh_chars).toBeNull();
+    expect(m.brief).toEqual(o.brief);
+    expect(m.findings).toEqual(o.written);
+  });
+
+  it("agrees that only the notes recorded on D count: an earlier note without Chinese on the named finding leaves languages.zh true in both", () => {
+    const c = thursday();
+    const state = clone(c.oracleInput.state);
+    const f = state.findings.find((x) => x.id === "phys-2026-0134")!;
+    const earlier = f.rung_history.find((r) => r.recorded !== THURSDAY)!;
+    (earlier as { note: { en: string; zh: string | null } | null }).note = { en: "An earlier note, recorded on another day.", zh: null };
+    const world = clone(c.input.world);
+    const g = world.findings.find((x) => x.id === "phys-2026-0134")!;
+    (g.rung_history.find((r) => r.recorded !== THURSDAY) as { note: { en: string; zh: string | null } | null }).note = { en: "An earlier note, recorded on another day.", zh: null };
+    const { o, m } = bothWith(c, { state }, { world });
+    expect(o.brief.languages.zh).toBe(true);
+    expect(m.brief).toEqual(o.brief);
+  });
+
+  it("agrees on languages.zh for the title of the named finding: false when it has no Chinese, true when only another finding lacks it", () => {
+    const c = thursday();
+    const titled = (id: string) => {
+      const state = clone(c.oracleInput.state);
+      const world = clone(c.input.world);
+      for (const x of [state.findings.find((f) => f.id === id)!, world.findings.find((f) => f.id === id)!]) (x as Titled).title = { en: x.title.en, zh: null };
+      return { state, world };
+    };
+    const named = titled("phys-2026-0134");
+    const a = bothWith(c, { state: named.state }, { world: named.world });
+    expect(a.o.brief.languages.zh).toBe(false);
+    expect(a.m.brief).toEqual(a.o.brief);
+    const other = titled("math-2026-0151");
+    const b = bothWith(c, { state: other.state }, { world: other.world });
+    expect(b.o.brief.languages.zh).toBe(true);
+    expect(b.m.brief).toEqual(b.o.brief);
+  });
+
+  it("agrees that a finding named only through a report decided on D counts for languages.zh: false when its title has no Chinese, true when it has or when the report was decided on another day", () => {
+    const c = thursday();
+    // R-0001 is about earth-2026-0141, which no rung change of Thursday names; it was decided on Tuesday, so Thursday's edition does not list it.
+    const REPORT = "R-0001";
+    const FINDING = "earth-2026-0141";
+    expect(c.input.script.map((x) => x.change.finding_id)).not.toContain(FINDING);
+    const decidedOnD = (noChinese: boolean, resolvedOn: string) => {
+      const state = clone(c.oracleInput.state);
+      const world = clone(c.input.world);
+      for (const x of [state, world]) {
+        (x.reports.find((r) => r.id === REPORT)! as { resolved_on: string }).resolved_on = resolvedOn;
+        const f = x.findings.find((y) => y.id === FINDING)! as Titled;
+        if (noChinese) f.title = { en: f.title.en, zh: null };
+      }
+      return bothWith(c, { state }, { world });
+    };
+    const missing = decidedOnD(true, THURSDAY);
+    expect(missing.o.brief.reports.map((r) => r.id)).toEqual([REPORT]);
+    expect(missing.o.brief.languages).toEqual({ en: true, zh: false });
+    expect(missing.o.brief.computed.zh_chars).toBeNull();
+    expect(missing.m.brief).toEqual(missing.o.brief);
+    const present = decidedOnD(false, THURSDAY);
+    expect(present.o.brief.reports.map((r) => r.id)).toEqual([REPORT]);
+    expect(present.o.brief.languages.zh).toBe(true);
+    expect(present.m.brief).toEqual(present.o.brief);
+    // The same title without Chinese, but the report decided on Tuesday: Thursday names no such finding, and both say true.
+    const other = decidedOnD(true, "2026-10-13");
+    expect(other.o.brief.reports).toEqual([]);
+    expect(other.o.brief.languages.zh).toBe(true);
+    expect(other.m.brief).toEqual(other.o.brief);
   });
 });
 
