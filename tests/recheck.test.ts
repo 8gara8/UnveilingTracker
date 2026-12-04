@@ -6,6 +6,7 @@
 // project's issue form; the 14-day flag cases are the rung watch's order, notice, climb and proposal cases and the safety flags; the
 // cases of holding back a disputed item are gone with it; every sentence of §8.9 has a case.
 
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
@@ -28,7 +29,7 @@ import { runPaths } from "../scripts/lib/paths";
 import { snapshotFile } from "../scripts/lib/snapshot";
 import { cachePaths } from "../lib/feeds/cache";
 import {
-  FORM_LABELS, INTAKE_LIMITS, NO_RESPONSE, PROPOSAL_NOTES, RUNGS_LIMITS, RecheckLog, intakeReports, intakeSince, intakeUrl, issueUrl, main, parseCrossrefRecord,
+  FORM_LABELS, INTAKE_LIMITS, LOCK_HELD_LINE, NO_RESPONSE, PROPOSAL_NOTES, RUNGS_LIMITS, RecheckLog, intakeReports, intakeSince, intakeUrl, issueUrl, main, parseCrossrefRecord,
   parseReportForm, readRecheckLog, readRungWatch, recheckFindings, recheckRecord, safetyFlags, withoutTerms, writeRecheckLog, writeRungWatch,
   type TermWorld,
 } from "../scripts/recheck";
@@ -1007,6 +1008,14 @@ describe("the rung watch: a claimed or preprint finding's journal version", () =
     expect(w2.calls.filter((u) => u.includes("biorxiv.org"))).toEqual([`${BIORXIV}10.1101/2026.09.02.990011`]);
   });
 
+  it("escapes a bioRxiv DOI's own query, fragment and percent characters in the lookup's path, as the Crossref lookup does, and keeps its slash and colon", async () => {
+    const r = rig();
+    patchFinding(r.copy, "soc-2026-0145", (f) => { f.artefacts.doi = ["10.1101/2026.09.02.99?001#1%2:3"]; });
+    const w = await watch(r, only([biorxivPubs("biorxiv", fx("biorxiv/pubs-unpublished.json")), biorxivPubs("medrxiv", fx("biorxiv/pubs-unpublished.json"))]));
+    expect(w.calls.filter((u) => u.includes("biorxiv.org"))).toEqual([`${BIORXIV}10.1101/2026.09.02.99%3F001%231%252:3`, `${MEDRXIV}10.1101/2026.09.02.99%3F001%231%252:3`]);
+    // A DOI with none of those characters is asked as it stands (the cases above), and a colon is kept like the slash.
+  });
+
   it("asks only the server the preprint source's host names", async () => {
     const r = rig();
     patchFinding(r.copy, "soc-2026-0145", (f) => {
@@ -1034,6 +1043,14 @@ describe("the rung watch: a claimed or preprint finding's journal version", () =
     const w = await watch(r, only([crossrefWork("10.2139/ssrn.9990001", fx("crossref/work-preprint.json")), crossrefWork("10.1007/ut-sample-0090", fx("crossref/work-journal-survey.json"))]));
     expect(w.calls.filter((u) => u.startsWith(`${CROSSREF}/`))).toEqual([`${CROSSREF}/10.2139/ssrn.9990001`, `${CROSSREF}/10.1007/ut-sample-0090`]);
     expect(w.script.filter((s) => s.change.finding_id === "soc-2026-0146").map((s) => [s.change.from, s.change.to, s.change.doi, s.change.date])).toEqual([["preprint", "checked", "10.1007/ut-sample-0090", "2026-10-15"]]);
+  });
+
+  it("escapes a DOI's own query, fragment and percent characters in a Crossref lookup's path, for the preprint DOI and for each journal version it names, and keeps the slash and colon", async () => {
+    const r = rig();
+    patchFinding(r.copy, "soc-2026-0146", (f) => { f.sources[0].doi = "10.2139/ssrn.99?9#1%2:3"; });
+    const preprint = JSON.stringify({ status: "ok", "message-type": "work", message: { DOI: "10.2139/ssrn.99?9#1%2:3", type: "posted-content", title: ["A preprint"], relation: { "is-preprint-of": [{ "id-type": "doi", id: "10.1007/ut-sample?7#8%9:0" }] } } });
+    const w = await watch(r, only([crossrefWork("10.2139/ssrn.99%3F9%231%252:3", preprint), crossrefWork("10.1007/ut-sample%3F7%238%259:0", fx("crossref/work-journal-survey.json"))]));
+    expect(w.calls.filter((u) => u.startsWith(`${CROSSREF}/`))).toEqual([`${CROSSREF}/10.2139/ssrn.99%3F9%231%252:3`, `${CROSSREF}/10.1007/ut-sample%3F7%238%259:0`]);
   });
 
   it("never looks up a preprint for a finding on a higher rung", async () => {
@@ -2343,6 +2360,74 @@ describe("the command line: scripts/recheck.ts", () => {
       expect(r.feed.calls).toEqual([]);
       expect(fs.existsSync(path.join(r.root, "logs"))).toBe(false);
     }
+  });
+
+  describe("a run holding logs/.lock (SPEC §8.9: the CLI never runs over a live morning)", () => {
+    /** A lock file as a run leaves it: its holder's pid and when it started, relative to the CLI's clock of 03:20 on TUESDAY. */
+    const lockWith = (holder: unknown) => (root: string): void => {
+      fs.mkdirSync(path.join(root, "logs"), { recursive: true });
+      fs.writeFileSync(path.join(root, "logs", ".lock"), typeof holder === "string" ? holder : JSON.stringify(holder));
+    };
+    const live = { pid: process.pid, started: `${TUESDAY}T03:15:00+08:00` };
+    const deadPid = (): number => {
+      const done = spawnSync(process.execPath, ["-e", "0"]);
+      expect(done.status).toBe(0);
+      return done.pid;
+    };
+    const untouched = (r: CliRun): void => {
+      expect(r.out).toBe("");
+      expect(r.gh.calls).toEqual([]);
+      expect(r.feed.calls).toEqual([]);
+      expect(fs.existsSync(logFile(r.root))).toBe(false);
+    };
+
+    it("L1 refuses with exit 2 and one line, in every mode, before any request or write; the lock is left exactly as it was", async () => {
+      expect(LOCK_HELD_LINE).toBe("A run holds logs/.lock; nothing written.");
+      for (const argv of [["--date", TUESDAY], ["--date", TUESDAY, "--rungs"], ["--date", TUESDAY, "--intake"], ["--date", TUESDAY, "--links"], ["--date", TUESDAY, "--json"]]) {
+        const r = await cli(argv, { setup: lockWith(live) });
+        expect([argv, r.code, r.err]).toEqual([argv, 2, `${LOCK_HELD_LINE}\n`]);
+        untouched(r);
+        expect(fs.readFileSync(path.join(r.root, "logs", ".lock"), "utf8")).toBe(JSON.stringify(live));
+        expect(fs.readdirSync(path.join(r.root, "logs"))).toEqual([".lock"]);
+      }
+    });
+
+    it("L2 --dry-run writes nothing and may run while a morning is in progress", async () => {
+      const r = await cli(["--date", TUESDAY, "--dry-run"], { setup: lockWith(live) });
+      expect(r.code).toBe(0);
+      expect(r.err).not.toContain(LOCK_HELD_LINE);
+      expect(r.out).toContain("Rungs:");
+      expect(r.gh.calls).toHaveLength(1);
+      expect(fs.existsSync(logFile(r.root))).toBe(false);
+      expect(fs.readdirSync(path.join(r.root, "logs"))).toEqual([".lock"]);
+    });
+
+    it("L3 a lock that is not held does not stop it: a dead holder, one over two hours old, a lock that is not JSON or holds no pid, and no lock at all; none is taken", async () => {
+      const cases: [string, unknown | null][] = [
+        ["a holder that is gone", { pid: deadPid(), started: `${TUESDAY}T03:15:00+08:00` }],
+        ["a lock over two hours old", { pid: process.pid, started: `${TUESDAY}T01:19:59+08:00` }],
+        ["a lock that is not JSON", "not json"],
+        ["a lock with no pid", { started: `${TUESDAY}T03:15:00+08:00` }],
+        ["a lock with no start", { pid: process.pid }],
+        ["no lock", null],
+      ];
+      for (const [why, holder] of cases) {
+        const r = await cli(["--date", TUESDAY, "--intake"], { setup: holder === null ? undefined : lockWith(holder) });
+        expect([why, r.code, r.err.includes(LOCK_HELD_LINE)]).toEqual([why, 0, false]);
+        expect(readRecheckLog(r.root, TUESDAY), why).not.toBeNull();
+        // The CLI reads the lock and takes none: it is as the run left it, or still absent.
+        const lock = path.join(r.root, "logs", ".lock");
+        if (holder === null) expect(fs.existsSync(lock)).toBe(false);
+        else expect(fs.readFileSync(lock, "utf8")).toBe(typeof holder === "string" ? holder : JSON.stringify(holder));
+      }
+    });
+
+    it("L4 a lock a minute short of two hours old still holds, and the boundary is the lock's own: 2 hours to the millisecond is stale", async () => {
+      const held = await cli(["--date", TUESDAY, "--intake"], { setup: lockWith({ pid: process.pid, started: `${TUESDAY}T01:20:01+08:00` }) });
+      expect(held.code).toBe(2);
+      const stale = await cli(["--date", TUESDAY, "--intake"], { setup: lockWith({ pid: process.pid, started: `${TUESDAY}T01:20:00+08:00` }) });
+      expect(stale.code).toBe(0);
+    });
   });
 
   it("the status file's record comes out of the log it writes", async () => {

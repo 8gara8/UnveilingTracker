@@ -477,6 +477,105 @@ describe("validateLoop: the checks and the rounds of repair (SPEC §8.2 stage 7)
   });
 });
 
+describe("validateLoop: a repair that began on a soft warning never costs the publish (SPEC §8.2 \"Repairs and soft gates\")", () => {
+  const soft = (): ValidationResult => direct(softOnly());
+
+  it("V20 a soft-only first check, then two repair rounds that return a hard-error draft: ok true, the original draft, its own check, repairs 2", async () => {
+    const f = fake(softOnly(), [dashBad(), dashBad()]);
+    const state = st();
+    const out = await validateLoop(1, inputsFor(), f.io, state);
+    const first = soft();
+    expect(first.errors).toEqual([]);
+    expect(softGatesOf(first).length).toBeGreaterThan(0);
+    expect(out.ok).toBe(true);
+    expect(out.draft).toEqual(softOnly());
+    expect(out.droppedRepair).toBe(true);
+    expect(out.repairs).toBe(2);
+    expect(state.repairsUsed).toBe(2);
+    expect(f.repairs.map((r) => r.round)).toEqual([1, 2]);
+    // Round 2 was started on the hard error round 1 left, and its issues name it.
+    expect(codes(f.repairs[1]!.issues)).toContain("NO_EM_DASH");
+    // The outcome is the first check's: no error, its warnings, its soft-gate counts and its issues.
+    expect(out.result).toEqual(first);
+    expect(out.issues).toEqual([...first.errors, ...first.warnings]);
+    const counts = Object.fromEntries([...new Set(codes(softGatesOf(first)))].map((c) => [c, softGatesOf(first).filter((w) => w.code === c).length]));
+    expect(out.softGates.by_code).toEqual(counts);
+    expect(Object.keys(counts).length).toBeGreaterThan(0);
+    const d = softOnly() as DraftBrief;
+    expect(out.softGates.checked).toBe((d.story === null ? 0 : 1) + d.items.length);
+    // The log and the validation file end on the draft that stands: the dropped-repair line, then that check again.
+    expect(f.lines.at(-2)).toBe(`Attempt 1: the repair did not leave a valid draft, so the draft before it stands.`);
+    expect(f.lines.at(-1)).toBe(line(1, first));
+    expect(f.validations.at(-1)).toEqual(first);
+    expect(f.validations).toHaveLength(4);
+  });
+
+  it("V20b the same when the second round cannot start (the budget is spent after round 1): the draft before the repair stands", async () => {
+    let asked = 0;
+    const f = fake(softOnly(), [dashBad(), valid()], { budgetMs: () => (asked++ === 0 ? P3_LIMITS.repairMaxMs : 0) });
+    const out = await validateLoop(1, inputsFor(), f.io, st());
+    expect(f.repairs).toHaveLength(1);
+    expect(out).toMatchObject({ ok: true, repairs: 1, droppedRepair: true });
+    expect(out.draft).toEqual(softOnly());
+    expect(out.result).toEqual(soft());
+  });
+
+  it("V20c the same when the repair leaves a file that is not JSON, and when the rounds run out", async () => {
+    const f = fake(softOnly(), [UNPARSABLE], { budgetMs: () => 0 });
+    // No budget at all: round 1 never starts, the first check stands and nothing was dropped.
+    const none = await validateLoop(1, inputsFor(), f.io, st());
+    expect(none).toMatchObject({ ok: true, repairs: 0, droppedRepair: false });
+    const g = fake(softOnly(), [UNPARSABLE, UNPARSABLE]);
+    const out = await validateLoop(1, inputsFor(), g.io, st());
+    expect(g.validations.at(-2)!.errors[0]).toMatchObject({ code: "SCHEMA", path: "(file)" });
+    expect(out).toMatchObject({ ok: true, repairs: 2, droppedRepair: true });
+    expect(out.draft).toEqual(softOnly());
+    // maxRepairs 1: round 1 breaks the draft and no round is left.
+    const h = fake(softOnly(), [dashBad()]);
+    const out2 = await validateLoop(1, inputsFor(), h.io, st(0, 1));
+    expect(out2).toMatchObject({ ok: true, repairs: 1, droppedRepair: true });
+    expect(out2.draft).toEqual(softOnly());
+  });
+
+  it("V20d a repair that breaks the draft and a second that mends it gives the mended draft, nothing dropped", async () => {
+    const f = fake(softOnly(), [dashBad(), valid()]);
+    const out = await validateLoop(1, inputsFor(), f.io, st());
+    expect(out).toMatchObject({ ok: true, repairs: 2, droppedRepair: false });
+    expect(out.draft).toEqual(valid());
+    expect(out.result).toEqual(direct(valid()));
+    expect(f.lines.some((l) => l.includes("the draft before it stands"))).toBe(false);
+  });
+
+  it("V20e a first check with a hard error has no draft to fall back on: ok false and nothing is dropped, whatever the rounds do", async () => {
+    for (const first of [schemaBad(), dashBad(), mixedBad(), UNPARSABLE]) {
+      const out = await validateLoop(1, inputsFor(), fake(first, [dashBad(), dashBad()]).io, st());
+      expect(out).toMatchObject({ ok: false, draft: null, repairs: 2, droppedRepair: false });
+    }
+    // A check with a hard error in the middle is no fallback either: round 1 mends the first error into a soft-only draft (the fallback), round 2 is not run.
+    const g = fake(schemaBad(), [softOnly(), dashBad()]);
+    const out = await validateLoop(1, inputsFor(), g.io, st());
+    expect(out).toMatchObject({ ok: true, repairs: 1, droppedRepair: false });
+    expect(out.draft).toEqual(softOnly());
+  });
+
+  it("V20f stored records that cannot be read at the check after a soft-warning repair also leave the draft before it standing", async () => {
+    const dir = path.join(tmp(), "content");
+    const f = fake(softOnly(), [valid()], { onRepair: () => fs.writeFileSync(dir, "x") });
+    const out = await validateLoop(1, inputsFor(dir), f.io, st());
+    expect(f.validations.at(-2)!.errors[0]).toMatchObject({ code: "RULE_ERROR", path: "(stored records)" });
+    expect(out).toMatchObject({ ok: true, repairs: 1, droppedRepair: true });
+    expect(out.draft).toEqual(softOnly());
+    expect(out.result.errors).toEqual([]);
+  });
+
+  it("V20g every other outcome says nothing was dropped: a clean pass, a repaired draft, a soft warning left, and an attempt that fails", async () => {
+    expect((await validateLoop(1, inputsFor(), fake(valid()).io, st())).droppedRepair).toBe(false);
+    expect((await validateLoop(1, inputsFor(), fake(schemaBad(), [valid()]).io, st())).droppedRepair).toBe(false);
+    expect((await validateLoop(1, inputsFor(), fake(softOnly(), []).io, st())).droppedRepair).toBe(false);
+    expect((await validateLoop(1, inputsFor(), fake(schemaBad(), [dashBad(), schemaBad()]).io, st())).droppedRepair).toBe(false);
+  });
+});
+
 describe("validateLoop: the snapshot round of each check (SPEC §4.11, §4.12)", () => {
   const firstUrl = (d: DraftBrief): string => d.sources[0]!.url;
   const without = (url: string): Evidence => {

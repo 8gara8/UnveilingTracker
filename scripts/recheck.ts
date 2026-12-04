@@ -48,7 +48,7 @@ import { contentDir as contentDirSetting } from "../lib/site";
 import {
   readArchiveIndex, readBrief, readCorrections, readFinding, readFindings, readGlossary, readReports, metricsFor,
 } from "../lib/run-inputs";
-import { blockedEntry, doiUrl, isHttpsUrl, normalizeDoi, normalizeUrl } from "../lib/urls";
+import { blockedEntry, doiUrl, isHttpsUrl, localTarget, normalizeDoi, normalizeUrl } from "../lib/urls";
 import { leavesOut } from "../lib/content";
 import { validateAll } from "../lib/validate-stored";
 import { REPORT_KINDS, REPORT_KIND_INFO, SOURCE_KINDS, type ReportKind } from "../lib/vocab";
@@ -59,6 +59,7 @@ import {
 } from "./lib/feeds";
 import { cachedRetractions } from "./lib/feed-cache";
 import { runPaths } from "./lib/paths";
+import { lockHeld } from "./agent-check";
 import { identifiersOf } from "./lib/abstracts";
 import { SNAPSHOT_HEADERS, SNAPSHOT_LIMITS, readSnapshot } from "./lib/snapshot";
 
@@ -611,7 +612,9 @@ const sourcePublisher = (container: string | null, publisher: string | null): st
   return t === "" ? null : t;
 };
 
-const crossrefRecordUrl = (base: string, doi: string): string => `${base}/${encodeURIComponent(doi).replaceAll("%2F", "/").replaceAll("%3A", ":")}`;
+/** A DOI as the tail of a lookup's path: escaped as a URL component, so that its own `?`, `#` and `%` stay in the path, with the DOI's slash and colon kept. */
+const doiPath = (doi: string): string => encodeURIComponent(doi).replaceAll("%2F", "/").replaceAll("%3A", ":");
+const crossrefRecordUrl = (base: string, doi: string): string => `${base}/${doiPath(doi)}`;
 
 function noticeRecord(kind: NoticeRecord["kind"], n: { doi: string; title: string | null; container: string | null; publisher: string | null; published: string | null }): NoticeRecord {
   return { kind, doi: n.doi, hasRecord: true, title: sourceTitle(n.title), publisher: sourcePublisher(n.container, n.publisher), date: n.published, url: doiUrl(n.doi) };
@@ -1035,7 +1038,7 @@ async function climbLookups(o: {
     let answeredOnce = false;
     for (const server of servers) {
       const base = (o.feedOf(server)?.url ?? `https://api.biorxiv.org/details/${server}`).replace("/details/", "/pubs/");
-      const r = await get(o.ctx, own, `${base}/${b.doi}`);
+      const r = await get(o.ctx, own, `${base}/${doiPath(b.doi)}`);
       if (!r.ok || r.body === null) continue;
       answeredOnce = true;
       let doi: string | null = null;
@@ -1345,8 +1348,9 @@ export async function checkLinks(o: {
       acceptLanguage: SNAPSHOT_HEADERS.acceptLanguage,
       userAgent: o.config.run.user_agent,
       deadline: realDeadline(o.now, stop),
-      // A redirect into a blocked host is not followed: the link is unknown, and the blocked page is never read.
-      refuseRedirect: (hop) => (blockedEntry(hop) !== null ? "the redirect leads to a blocked host" : null),
+      // A redirect into a blocked host, or to a local address (localhost, an IP literal, `.local`, `.internal`, a port other than the default), is
+      // not followed: the link is unknown, and that page is never read.
+      refuseRedirect: (hop) => (blockedEntry(hop) !== null ? "the redirect leads to a blocked host" : localTarget(hop) !== null ? "the redirect leads to a local address" : null),
     });
     if (r.error === "timeout" && o.now() >= stop) return; // cut by the stop: not reached
     let result: LinkResult["result"] = linkResultOf(r);
@@ -1470,11 +1474,14 @@ export function recheckRecord(log: RecheckLog | null): Recheck | null {
 
 const USAGE = "Usage: tsx scripts/recheck.ts --date YYYY-MM-DD [--rungs] [--intake] [--links] [--dry-run] [--json]";
 
+/** What the CLI says, and exits 2, when a run holds logs/.lock and it was not asked for `--dry-run` (§8.9). */
+export const LOCK_HELD_LINE = "A run holds logs/.lock; nothing written.";
+
 /**
  * `--rungs` (the rung watch and the safety flags), `--intake`, `--links`, `--dry-run`, `--json`. No mode flag runs `--rungs` then `--intake`.
  * Reads the repo in the working folder and the content folder (`UT_CONTENT_DIR`). It never writes `cache/rung-watch.json` (only a morning run
  * does), never publishes and never writes to GitHub; `--links` prints the results and edits no archive index. Without `--dry-run`,
- * logs/D.recheck.json is written (merged); with it, nothing. Exit 0 done, 1 intake unavailable or an error, 2 usage. `deps.fetch` replaces
+ * logs/D.recheck.json is written (merged); with it, nothing. Exit 0 done, 1 intake unavailable or an error, 2 usage or a run holding logs/.lock. `deps.fetch` replaces
  * `fetchFeed()` for the watch and the link check, `deps.fetchImpl` the fetch intake reads GitHub with.
  */
 export async function main(argv: string[] = process.argv.slice(2), deps: { now?: Clock; fetchImpl?: typeof fetch; fetch?: typeof fetchFeed } = {}): Promise<number> {
@@ -1502,6 +1509,12 @@ export async function main(argv: string[] = process.argv.slice(2), deps: { now?:
   const doLinks = values.links === true;
   const dryRun = values["dry-run"] === true;
   const root = process.cwd();
+  // The CLI merges into the file the morning's stages write (§8.9): it never runs over a live run. It only reads the lock (agent:check's own test,
+  // a lock held by a live process and under two hours old) and takes none, so it never stops a morning; a dry run writes nothing and may run.
+  if (!dryRun && lockHeld(runPaths(root, date).lock, now())) {
+    process.stderr.write(`${LOCK_HELD_LINE}\n`);
+    return 2;
+  }
   const lines: string[] = [];
   const log = (line: string): void => {
     if (!values.json) process.stderr.write(`${line}\n`);

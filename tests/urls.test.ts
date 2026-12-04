@@ -5,7 +5,7 @@
 // ending a URL where the next one begins are new.
 import { describe, expect, it } from "vitest";
 import {
-  blockedEntry, doiUrl, DOI_RE, extractUrls, hostMatches, hostOf, isHttpsUrl, matchPath, normalizeDoi, normalizeUrl, SAFE_HREF_MAX,
+  blockedEntry, doiUrl, DOI_RE, extractUrls, hostMatches, hostOf, isHttpsUrl, localTarget, matchPath, normalizeDoi, normalizeUrl, SAFE_HREF_MAX,
   safeHref, stripArchivePrefix,
 } from "@/lib/urls";
 import { BLOCKED_HOSTS, blockedForm, blockedHostEntries } from "@/lib/vocab";
@@ -342,6 +342,14 @@ describe("blockedEntry (SPEC §4.2, §9.5: host, host/path, suffix and label ent
     expect(blockedEntry("https://example.org./pastebin.com")).toBeNull();
   });
 
+  it("sees through any number of trailing dots: the URL parser keeps all but one of them, and a resolver may drop them all", () => {
+    expect(blockedEntry("https://pastebin.com../abc")?.reason).toBe("paste");
+    expect(blockedEntry("https://sci-hub.se.../x")?.pattern).toBe("sci-hub.se");
+    expect(blockedEntry("https://sci-hub.tw../x")?.reason).toBe("shadow_library");
+    expect(blockedEntry("http://abcdefghijklmnop.onion../x")?.reason).toBe("leak_site");
+    expect(blockedEntry("https://example.org../pastebin.com")).toBeNull();
+  });
+
   it("reads the host the way a browser does: the user information and the port are not part of it", () => {
     expect(blockedEntry("https://sci-hub.se@example.org/x")).toBeNull();
     expect(blockedEntry("https://example.org@sci-hub.se/x")?.reason).toBe("shadow_library");
@@ -460,5 +468,90 @@ describe("safeHref (SPEC §7: the one function that turns a content URL into a l
       const url = form === "suffix" ? `https://abcdefghijklmnop${p}/x` : form === "label" ? `https://www.${p}.example/x` : `https://www.${p}${form === "path" ? "" : "/x"}`;
       expect(safeHref(url), url).toBeNull();
     }
+  });
+});
+
+describe("localTarget (SPEC §4.11 the snapshot step: an address no cited source is, refused on every hop)", () => {
+  it("names localhost and every name under it, a trailing dot and any letter case included", () => {
+    for (const u of ["https://localhost/a", "https://LOCALHOST./a", "http://localhost:8080/a", "https://app.localhost/a", "https://a.b.localhost./x"]) {
+      expect(localTarget(u), u).toBe("localhost");
+    }
+  });
+
+  it("names every IPv4 literal in the forms the URL parser reads as one: dotted, decimal, hexadecimal, octal and short", () => {
+    for (const u of [
+      "https://127.0.0.1/a", "https://10.0.0.5/a", "https://192.168.1.1/a", "https://169.254.169.254/latest", "https://100.64.0.1/a", "https://8.8.8.8/a",
+      "https://2130706433/a", "https://0x7f000001/a", "https://0x7f.0.0.1/a", "https://0177.0.0.1/a", "https://127.1/a", "https://0/a", "https://1.1.1.1./a",
+    ]) {
+      expect(localTarget(u), u).toBe("an IP address");
+    }
+  });
+
+  it("names every IPv6 literal, loopback, mapped and public ranges alike", () => {
+    for (const u of ["https://[::1]/a", "http://[::1]:3000/a", "https://[fe80::1]/a", "https://[::ffff:127.0.0.1]/a", "https://[2001:db8::1]/a", "https://[0:0:0:0:0:0:0:1]/a"]) {
+      expect(localTarget(u), u).toBe("an IP address");
+    }
+  });
+
+  it("names a host in .local or .internal, and a name with no dot", () => {
+    for (const u of ["https://printer.local/a", "https://a.b.LOCAL/a", "https://metadata.internal/a", "https://svc.corp.internal./a"]) {
+      expect(localTarget(u), u).toBe("a local name");
+    }
+    for (const u of ["https://intranet/a", "https://router/", "https://nas./a"]) expect(localTarget(u), u).toBe("a local name");
+  });
+
+  it("reads the host without any of its trailing dots: the parser keeps all but one of them, and a resolver may drop them all", () => {
+    expect(new URL("https://localhost../").hostname).toBe("localhost..");
+    expect(localTarget("https://localhost../a")).toBe("localhost");
+    expect(localTarget("https://app.localhost.../a")).toBe("localhost");
+    expect(localTarget("https://127.0.0.1../a")).toBe("an IP address");
+    expect(localTarget("https://169.254.169.254.../latest")).toBe("an IP address");
+    expect(localTarget("https://printer.local../a")).toBe("a local name");
+    expect(localTarget("https://metadata.internal.../a")).toBe("a local name");
+    expect(localTarget("https://intranet../a")).toBe("a local name");
+    expect(localTarget("https://./a")).toBe("not an address");
+    expect(localTarget("https://www.nature.com../a")).toBeNull();
+  });
+
+  it("names a port other than the scheme's default: 443 on https and 80 on http are the default and no port", () => {
+    expect(localTarget("https://www.nature.com:8443/a")).toBe("a port other than the default");
+    expect(localTarget("https://www.nature.com:80/a")).toBe("a port other than the default");
+    expect(localTarget("http://www.nature.com:8080/a")).toBe("a port other than the default");
+    expect(localTarget("https://www.nature.com:443/a")).toBeNull();
+    expect(localTarget("http://www.nature.com:80/a")).toBeNull();
+  });
+
+  it("names a port before nothing else when the host is fine, and the host's reason first when both apply", () => {
+    expect(localTarget("https://127.0.0.1:8443/a")).toBe("an IP address");
+    expect(localTarget("https://localhost:3000/a")).toBe("localhost");
+  });
+
+  it("is null for an ordinary public name, however it is written: subdomains, www, a trailing dot, hyphens, digits and look-alikes", () => {
+    for (const u of [
+      "https://www.nature.com/articles/x", "https://doi.org/10.1038/x", "https://pubmed.ncbi.nlm.nih.gov/123/", "https://arxiv.org/abs/2901.99003",
+      "https://example.org/a", "https://EXAMPLE.org./a", "https://a-b.example.co.uk/a", "https://1password.example.com/a", "https://127.0.0.1.example.com/a",
+      "https://localhost.example.com/a", "https://mylocal.example.org/a", "https://internal.example.org/a", "https://local.example.org/a", "https://notlocalhost.org/a",
+      "https://user:pw@www.nature.com/a",
+      // A name that merely ends in the letters is no `.local` or `.internal` name.
+      "https://example.notlocal/a", "https://example.notinternal/a", "https://a.b.xlocal/a",
+    ]) {
+      expect(localTarget(u), u).toBeNull();
+    }
+  });
+
+  it("refuses text that is no address, so a caller that did not parse it first is never let through", () => {
+    for (const u of ["", "not a url", "https://", "//host/a", "https://foo.1/a", "https://[::1/a"]) {
+      expect(localTarget(u), JSON.stringify(u)).toBe("not an address");
+    }
+    // A URL the parser accepts with no host at all (a file, a mail or a data address) is no address either, not "a local name".
+    for (const u of ["file:///etc/passwd", "mailto:someone@example.org", "data:text/plain,x"]) {
+      expect(localTarget(u), u).toBe("not an address");
+    }
+  });
+
+  it("judges a redirect target the same way, whatever its scheme: the guard is on the host and the port, not the scheme", () => {
+    expect(localTarget("http://169.254.169.254/latest/meta-data")).toBe("an IP address");
+    expect(localTarget("ftp://localhost/a")).toBe("localhost");
+    expect(localTarget("http://www.nature.com/a")).toBeNull();
   });
 });

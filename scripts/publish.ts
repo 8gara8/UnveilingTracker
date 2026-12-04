@@ -60,7 +60,8 @@ import { P3_LIMITS, realDeadline, type Clock } from "./lib/clock";
 import { ensureIdentity, git, GitError, pathsOutside, porcelainPaths, SyncError, syncMain, type Git, type Layout as GitLayout } from "./lib/git";
 import { acquireLock, releaseLock } from "./lib/lock";
 import { runPaths } from "./lib/paths";
-import { readSnapshot, snapshotHashes, type Snapshot } from "./lib/snapshot";
+import { citedUrls, readSnapshot, snapshotHashes, type Snapshot } from "./lib/snapshot";
+import { readRecheckLog } from "./recheck";
 import { closeRecord, newRunRecord, runIdFor, setStage, statusFileText, zhNotRun } from "./lib/status";
 import { beforeEarlierRun } from "./lib/validate-loop";
 import { findingIdsIn, InputError, readStoredRecords } from "./validate";
@@ -330,9 +331,11 @@ interface Written {
   before: Buffer | null;
 }
 
-/** Step 5: writes (or deletes) the files, keeping what each path held before so a failed call can put it back. */
-function writeFiles(dir: string, files: Files): Written[] {
-  const out: Written[] = [];
+/**
+ * Step 5: writes (or deletes) the files, pushing what each path held before onto `out` ahead of the write, so a failed call can put
+ * it back. `out` is the caller's, so that a write that throws part-way still leaves the record of every file touched so far.
+ */
+function writeFiles(dir: string, files: Files, out: Written[]): void {
   for (const [rel, bytes] of files) {
     const file = path.join(dir, rel);
     out.push({ rel, before: fs.existsSync(file) ? fs.readFileSync(file) : null });
@@ -343,7 +346,6 @@ function writeFiles(dir: string, files: Files): Written[] {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, bytes);
   }
-  return out;
 }
 
 /** Puts back what writeFiles() replaced or deleted and removes what it added (the §8.7 step 6 restore). */
@@ -488,8 +490,9 @@ async function runPlan(ctx: Ctx, plan: Plan, deps: PublishDeps): Promise<string 
   for (const rel of plan.files.keys()) {
     if (!CONTENT_LAYOUT(`content/${rel}`)) throw new Error(`publish: content/${rel} is outside the content layout`);
   }
-  const written = writeFiles(ctx.dir, plan.files);
+  const written: Written[] = [];
   try {
+    writeFiles(ctx.dir, plan.files, written);
     check(ctx, plan.validate, deps);
   } catch (e) {
     restore(ctx.dir, written);
@@ -993,19 +996,22 @@ export async function main(argv: string[], deps: { arch?: string; now?: Clock; r
       return 0;
     }
 
+    // The report intake is what the morning's re-check left in logs/D.recheck.json (null when the file is missing or unreadable, or when the
+    // intake did not run or was unavailable), the same list the morning's stage 9 passes, so a report only that log holds lands with the edition.
+    const intake = readRecheckLog(root, D)?.reports ?? null;
     const codeCommit = await git(root)(["rev-parse", "HEAD"]);
     const trigger = a.dryRun ? "dry_run" : "manual";
     const startedAt = now();
     if (a.mode === "data_only") {
       const rec = cliRecord({ date: D, at: startedAt, trigger, codeCommit, outcome: a.dryRun ? "dry_run" : "published_data_only", stage: "data_only", config });
-      const r = await publishDataOnly({ ...base, deadline: until, records: [rec], script: [], intake: null });
+      const r = await publishDataOnly({ ...base, deadline: until, records: [rec], script: [], intake });
       out(r.sha ? `Data-only edition for ${D} published (${sha7(r.sha)}).` : `Dry run: the data-only edition for ${D} is in logs/dry-run/${D}.`);
       return 0;
     }
 
     // Full mode: drafts/D.json validated against the run's logs, the metrics and the stored records, with no new fetch.
     const checked = validateManualDraft(root, D, config);
-    const snaps = checked.draft.sources.map((s) => readSnapshot(root, s.url)).filter((s): s is Snapshot => s !== null);
+    const snaps = citedUrls(checked.draft).map((u) => readSnapshot(root, u)).filter((s): s is Snapshot => s !== null);
     const feeds = failedFeedsOf(P.content, D, config);
     const edition = feeds.length ? "partial" : "full";
     const rec = cliRecord({
@@ -1015,7 +1021,7 @@ export async function main(argv: string[], deps: { arch?: string; now?: Clock; r
     out(ENGLISH_ONLY_LINE);
     const r = await publishFull({
       ...base, deadline: until, records: [rec], force: a.force, edition, draft: checked.draft, context: checked.context, evidence: checked.evidence,
-      snapshots: snapshotHashes(snaps), script: [], intake: null, feeds,
+      snapshots: snapshotHashes(snaps), script: [], intake, feeds,
     });
     out(r.sha ? `${edition === "partial" ? "Partial" : "Full"} edition for ${D} published (${sha7(r.sha)}).` : `Dry run: the ${edition} edition for ${D} is in logs/dry-run/${D}.`);
     return 0;

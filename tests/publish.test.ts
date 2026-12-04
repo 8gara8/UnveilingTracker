@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { applyDraft, ApplyError } from "@/lib/apply";
 import { NEXT_STEP, withForce } from "@/lib/chat";
 import { at, taipeiTimestamp } from "@/lib/dates";
@@ -39,6 +39,7 @@ import { acquireLock, releaseLock } from "@/scripts/lib/lock";
 import { runPaths } from "@/scripts/lib/paths";
 import { isCandidateFeed } from "@/scripts/lib/feeds";
 import { snapshotFile } from "@/scripts/lib/snapshot";
+import { writeRecheckLog } from "@/scripts/recheck";
 import { LINES } from "@/scripts/lib/run-lines";
 import { statusFileText } from "@/scripts/lib/status";
 import {
@@ -834,6 +835,54 @@ describe("the full commit", () => {
     expect(cloneIsClean(w)).toBe(true);
     expect(w.h.remoteLog()).toHaveLength(1);
   }, T);
+
+  it("F9b a write that throws part-way puts back what the call had written (step 6's restore covers step 5): the tree is clean and a second call publishes", async () => {
+    const w = makePublishWorld();
+    // content/metrics/inputs/D.json is a folder: the staged inputs file is written second, after metrics/D.json, and its write throws.
+    const blocked = path.join(w.h.root, "content", "metrics", "inputs", `${D}.json`);
+    fs.mkdirSync(blocked, { recursive: true });
+    const before = treeOf(w);
+    const err = await rejects(dataOnly(w, { intake: w.before.reports }));
+    expect(err).toBeInstanceOf(Error);
+    expect(err).not.toBeInstanceOf(PublishError);
+    expect(fs.existsSync(path.join(w.h.root, "content", "metrics", `${D}.json`))).toBe(false);
+    expect(cloneIsClean(w)).toBe(true);
+    expect(treeOf(w)).toEqual(before);
+    expect(w.h.remoteLog()).toEqual([]);
+    fs.rmSync(blocked, { recursive: true });
+    const r = await dataOnly(w, { intake: w.before.reports });
+    expect(r.sha).not.toBeNull();
+    expect(w.h.remoteLog().map((c) => c.subject)).toEqual([`data-only: ${D}`]);
+  }, T);
+
+  it("F9c a write that fails after other files were replaced puts back the bytes they held (a tracked file replaced, a new file removed)", async () => {
+    const w = makePublishWorld();
+    await dataOnly(w, { intake: w.before.reports });
+    const before = treeOf(w);
+    const real = fs.writeFileSync;
+    let thrown = 0;
+    // The full edition writes status/D.json last; its write fails once (a full disk), and the restore's own write of it goes through.
+    const spy = vi.spyOn(fs, "writeFileSync").mockImplementation(((file: fs.PathOrFileDescriptor, data: string | NodeJS.ArrayBufferView, opts?: fs.WriteFileOptions) => {
+      if (thrown === 0 && String(file) === path.join(w.h.root, "content", "status", `${D}.json`)) {
+        thrown++;
+        throw Object.assign(new Error("ENOSPC: no space left on device"), { code: "ENOSPC" });
+      }
+      return real(file, data, opts);
+    }) as typeof fs.writeFileSync);
+    let err: unknown;
+    try {
+      err = await rejects(full(w, { force: true }));
+    } finally {
+      spy.mockRestore();
+    }
+    expect(thrown).toBe(1);
+    expect(err).toMatchObject({ code: "ENOSPC" });
+    expect(treeOf(w)).toEqual(before);
+    expect(cloneIsClean(w)).toBe(true);
+    expect(w.h.remoteLog()).toHaveLength(1);
+    expect((await full(w)).sha).not.toBeNull();
+    expect(w.h.remoteLog().map((c) => c.subject)).toEqual([`data-only: ${D}`, `edition: ${D} (full, English-only)`]);
+  }, T);
 });
 
 // ── A normal morning ─────────────────────────────────────────────────────────────────────────────
@@ -1264,6 +1313,87 @@ describe("the CLI's refusals and modes", () => {
     const run = parse<{ runs: RunRecord[] }>(w.remote("content/status/2026-10-14.json")).runs.at(-1)!;
     expect(run.validation).toEqual({ errors: 0, warnings: 1, codes: ["READING_LEVEL"] });
     expect(run.outcome).toBe("published_full");
+  }, T);
+
+  /** logs/<D>.snapshot of a page: the file the run's snapshot step leaves in cache/snapshots/, read (never taken) by the manual CLI. */
+  const putSnapshot = (w: PublishWorld, url: string, sha256: string, fetchedAt: string): void => {
+    fs.mkdirSync(path.dirname(snapshotFile(w.h.root, url)), { recursive: true });
+    fs.writeFileSync(snapshotFile(w.h.root, url), JSON.stringify({
+      url, final_url: url, status: 200, fetched_at: fetchedAt, content_type: "text/html", text_sha256: sha256, article_types: [], text: "The page.",
+    }));
+  };
+
+  it("C6f the hashes of every page the draft cites reach the archive index, not the brief's sources alone: the sources of each new finding too", async () => {
+    const w = makePublishWorld();
+    w.runFiles();
+    await dataOnly(w, { intake: w.before.reports });
+    const draft = w.fullArgs().draft;
+    const briefUrls = new Set(draft.sources.map((s) => normalizeUrl(s.url)));
+    const only = draft.new_findings.map((f) => f.sources.map((s) => s.url).find((u) => !briefUrls.has(normalizeUrl(u)))!);
+    expect(only.length).toBeGreaterThan(1);
+    expect(only.every((u) => typeof u === "string")).toBe(true);
+    only.forEach((u, k) => putSnapshot(w, u, String(k + 1).repeat(64), `2026-10-14T03:4${k}:00+08:00`));
+    const r = await cli(w, ["--date", D]);
+    expect(r.err).toEqual([]);
+    expect(r.code).toBe(0);
+    const urls = parse<{ urls: Record<string, { sha256: string | null; hashed_at: string | null; first_cited: string }> }>(w.remote("content/archive-index.json")).urls;
+    only.forEach((u, k) => {
+      expect(urls[normalizeUrl(u)]).toMatchObject({ sha256: String(k + 1).repeat(64), hashed_at: `2026-10-14T03:4${k}:00+08:00`, first_cited: D });
+    });
+  }, T);
+
+  it("C6g the report intake comes from logs/D.recheck.json, as the morning's stage 9 gets it: a draft that decides a report only the log holds publishes by hand", async () => {
+    const w = makePublishWorld();
+    w.runFiles();
+    expect(parse<{ reports: { id: string }[] }>(w.remote("content/reports.json")).reports.map((x) => x.id)).not.toContain(INTAKE_REPORT);
+    // With no log the report is unknown to the tree, and the draft's decision on it fails to compose.
+    const without = await cli(w, ["--date", D]);
+    expect(without.code).toBe(1);
+    expect(without.err.join("\n")).toContain("Nothing published: compose.");
+    expect(w.h.remoteLog()).toEqual([]);
+    writeRecheckLog(w.h.root, D, { reports: w.before.reports });
+    const r = await cli(w, ["--date", D]);
+    expect(r.err).toEqual([]);
+    expect(r.code).toBe(0);
+    const reports = parse<{ reports: { id: string; status: string }[] }>(w.remote("content/reports.json")).reports;
+    expect(reports.find((x) => x.id === INTAKE_REPORT)).toMatchObject({ status: "upheld" });
+    expect(w.h.remoteLog().map((c) => c.subject)).toEqual([`edition: ${D} (full, English-only)`]);
+  }, T);
+
+  it("C6h --data-only reads the intake from the log too (the list goes into reports.json); a missing log, one that is not JSON, another day's, or one with no list (the intake was unavailable) gives none", async () => {
+    const files = async (prep: (w: PublishWorld) => void): Promise<string[]> => {
+      const w = makePublishWorld();
+      prep(w);
+      const r = await cli(w, ["--date", D, "--data-only"]);
+      expect(r.code).toBe(0);
+      return remoteFilesOf(w, 0);
+    };
+    const withList = await files((w) => writeRecheckLog(w.h.root, D, { reports: w.before.reports }));
+    expect(withList).toContain("content/reports.json");
+    expect(await files(() => {})).not.toContain("content/reports.json");
+    expect(await files((w) => writeRecheckLog(w.h.root, D, { reports: null }))).not.toContain("content/reports.json");
+    expect(await files((w) => {
+      fs.mkdirSync(path.dirname(runPaths(w.h.root, D).recheck), { recursive: true });
+      fs.writeFileSync(runPaths(w.h.root, D).recheck, "not json");
+    })).not.toContain("content/reports.json");
+    expect(await files((w) => {
+      const log = writeRecheckLog(w.h.root, D, { reports: w.before.reports });
+      fs.writeFileSync(runPaths(w.h.root, D).recheck, JSON.stringify({ ...log, date: "2026-10-13" }));
+    })).not.toContain("content/reports.json");
+  }, T);
+
+  it("C6i a --force rerun by hand, with the log's list (the report still open there) over a tree where the agent decided it, publishes the same edition again", async () => {
+    const w = makePublishWorld();
+    w.runFiles();
+    writeRecheckLog(w.h.root, D, { reports: w.before.reports });
+    expect((await cli(w, ["--date", D])).code).toBe(0);
+    const reportsFile = w.remote("content/reports.json");
+    const correctionsFile = w.remote("content/corrections.json");
+    const r = await cli(w, ["--date", D, "--force"]);
+    expect(r.err).toEqual([]);
+    expect(r.code).toBe(0);
+    expect(w.remote("content/reports.json")).toBe(reportsFile);
+    expect(w.remote("content/corrections.json")).toBe(correctionsFile);
   }, T);
 
   it("C6c a pack dated for another day counts as no pack: the draft is judged as it would be with none, and not as with its own day's pack", async () => {

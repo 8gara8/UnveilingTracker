@@ -425,6 +425,10 @@ describe("the link check: checkLinks()", () => {
       const refusal = o.refuseRedirect?.(BLOCKED_URL);
       expect(typeof refusal).toBe("string");
       expect(o.refuseRedirect?.("https://example.org/ut-sample/fine")).toBeNull();
+      // F1-01: a hop to a local address is refused the same way, whatever list its host is on.
+      for (const hop of ["https://127.0.0.1/x", "https://localhost/x", "https://[::1]/x", "https://printer.local/x", "https://vault.internal/x", "https://www.nature.com:8443/x", "https://localhost../x", "https://127.0.0.1../x"]) {
+        expect(typeof o.refuseRedirect?.(hop), hop).toBe("string");
+      }
       return answer(null, { error: "redirects", status: 301, url });
     });
     const out = await check(r, f);

@@ -10,6 +10,10 @@
 // soft gates are recorded and never block publish). The first check's snapshot round covers every cited page; a later check's covers
 // only the cited pages still without text, types or a landing, that is, a page a repair newly cites or whose earlier snapshot failed.
 //
+// A repair that began only on a soft-gate warning must never cost the publish (§8.2 "Repairs and soft gates"): the loop keeps the last
+// check that had no hard error and a draft that parsed, and when the rounds end with a hard error that no round cleared, or none could
+// run, that earlier draft stands, with its own check, and the log says the repair was dropped.
+//
 // Cyber's scripts/lib/validate-loop.ts at the fork commit 3ced1fb, adapted: its soft pass (the drop of unverified items, the gated draft
 // and its schema, the dropped-items file), its record lookups of Cyber's domain and its write-back of a gated draft are not here, since
 // this spec has no step that drops a finding (`softGates.dropped` stays 0 and the status record keeps Cyber's shape, §4.8); the stored
@@ -80,12 +84,17 @@ export interface ValidateOutcome {
   ok: boolean;
   /** The draft as it parsed, what `publishFull()` gets: set exactly when `ok`. */
   draft: DraftBrief | null;
-  /** The last validation. */
+  /** The validation of that draft, else the last one. */
   result: ValidationResult;
   /** The last errors and then the last warnings (for needs-review and the chat). */
   issues: ValidationIssue[];
   /** This attempt's rounds. */
   repairs: number;
+  /**
+   * True when `draft` is the one a soft-warning repair started from, because a round broke it and no round put it right (or none could run).
+   * drafts/D.json then holds the broken repair, not the draft that goes on to publish.
+   */
+  droppedRepair: boolean;
   /** For `RunRecord.soft_gates` (§4.8): `checked` the findings (the story and the items) of the first draft that parsed, `dropped` always 0 (this spec has no drop step), `by_code` the soft-gate warnings the last check still carries, by code. */
   softGates: { checked: number; dropped: 0; by_code: Record<string, number> };
 }
@@ -126,6 +135,9 @@ interface Checked {
   unjudged: boolean;
 }
 
+/** The line that says a repair was dropped (§8.2): free text, so it is no `LINES` form and `parseRunLine()` reads none. */
+const repairDroppedLine = (attempt: number): string => `Attempt ${attempt}: the repair did not leave a valid draft, so the draft before it stands.`;
+
 /** The findings of a draft that parsed: the story and the items. */
 const findingsOf = (d: DraftBrief): number => (d.story === null ? 0 : 1) + d.items.length;
 
@@ -134,7 +146,8 @@ const findingsOf = (d: DraftBrief): number => (d.story === null ? 0 : 1) + d.ite
  * (`io.writeValidation`). `state` carries the repair rounds across the attempt's loops; a round runs only while
  * `state.repairsUsed < state.maxRepairs` and `io.repairBudgetMs() > 0`. A draft that is not JSON is judged by one SCHEMA issue at `(file)`
  * and may be repaired like any other. Stored records that cannot be read give one RULE_ERROR at `(stored records)` and end the loop
- * with `ok` false and no repair.
+ * with `ok` false and no repair. When the rounds end on a hard error but an earlier check had none and its draft parsed, that draft is the
+ * outcome (`droppedRepair`): `ok` true, its own check as `result` (the soft-gate counts are its own), the repairs as spent.
  */
 export async function validateLoop(
   attempt: number,
@@ -146,6 +159,8 @@ export async function validateLoop(
   const file = `drafts/${inputs.context.date}.json`;
   let repairs = 0;
   let checked: number | null = null;
+  /** The last check with no hard error and a draft that parsed: what stands when a later repair breaks the draft. */
+  let fallback: { draft: DraftBrief; result: ValidationResult } | null = null;
 
   const record = (r: ValidationResult) => {
     io.writeValidation(r);
@@ -181,6 +196,7 @@ export async function validateLoop(
     const result: ValidationResult = { ok: v.ok, errors: v.errors, warnings: v.warnings, issues: v.issues };
     record(result);
     if (v.draft !== null && checked === null) checked = findingsOf(v.draft);
+    if (v.draft !== null && result.errors.length === 0) fallback = { draft: v.draft, result };
     return { result, draft: v.draft, unjudged: false };
   };
 
@@ -206,16 +222,28 @@ export async function validateLoop(
     v = await check();
   }
 
-  const result = v.result;
-  const ok = !v.unjudged && result.errors.length === 0 && v.draft !== null;
+  let result = v.result;
+  let draft = v.draft;
+  let ok = !v.unjudged && result.errors.length === 0 && draft !== null;
+  // A repair that began on a soft warning alone broke the draft (a hard error no round cleared or none could run, or stored records the
+  // check after it could not read): the earlier draft stands, as its own check judged it. A first check with a hard error has no fallback.
+  const droppedRepair = !ok && fallback !== null;
+  if (droppedRepair) {
+    io.log(repairDroppedLine(attempt));
+    result = fallback!.result;
+    draft = fallback!.draft;
+    ok = true;
+    record(result);
+  }
   const byCode: Record<string, number> = {};
   for (const w of softGatesOf(result)) byCode[w.code] = (byCode[w.code] ?? 0) + 1;
   return {
     ok,
-    draft: ok ? v.draft : null,
+    draft: ok ? draft : null,
     result,
     issues: [...result.errors, ...result.warnings],
     repairs,
+    droppedRepair,
     softGates: { checked: checked ?? 0, dropped: 0, by_code: byCode },
   };
 }
