@@ -3,7 +3,7 @@
 > Internal AI working notes in a public repo: keep secrets, tokens, personal data and Kobol's security
 > details out. Never publish this file on the site.
 
-Last reviewed 2026-12-03 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
+Last reviewed 2026-12-04 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
 8gara8/UnveilingTracker · Claude project: Geo Tracker
 
 ## 1. Who and what
@@ -104,7 +104,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
     (SPEC §5.3), so the line stops 8 weeks before the data does. 
   - **Reversible defaults JL may overrule** are listed in the PR description (SPEC §0.4 gives the reason
     for each).
-- **P2 on `p2-feeds-ledger`, PR #3 (2026-11-28 to 2026-12-03):** the feed readers and cache, collect, rank and the
+- **P2 on `p2-feeds-ledger`, PR #3, merged by JL on 2026-12-04 at about 08:22 Taipei (00:22 UTC; `main` at `0bd1e36`; `package-lock.json` unchanged) after Codex round 3 (2026-11-28 to 2026-12-04):** the feed readers and cache, collect, rank and the
   pack renderer, the OpenAlex client, the Pace from 2015, the counters and the backfill, the Ledger seeder
   (`ledger-seed.ts`), the abstract fallback (`scripts/lib/abstracts.ts`) and the Landmark Ledger itself, built in
   the cloud container, with every live read run on Kobol in batches K1a to K1d and K2 to K2f (reports in
@@ -115,7 +115,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   science 5, earth 5, mathematics 2, humanities 1), well short of about 100; `docs/LEDGER.md` gives each entry's
   frame and basis. Kobol's K1e-1 to K1e-3 (2026-12-03) checked the 57 seeds against the live pages (48, then 51,
   then all 57 clean) and wrote `content/` (findings, glossary, archive index; a rerun is byte-identical). Spec
-  changes: §0.4 rows 297 to 354. Kobol's K1e-4 and K1e-5 (2026-12-03): `sources:check` 56 of 61 ok, `collect` 31 candidates, the Pace backfill (621 weeks, 13,662 credits, 42 minutes), a second run from the cache with an identical state hash, `metrics --recompute` reproduced, `validate:all` 0 errors; `content/state/` and `content/metrics/` are in the PR. The counter budget bug (review fix fda2d43) and `ctgov`'s `nextPageToken` on a full page (row 349) came from those runs; `ai_drugs` read 4 in K1e-6 (b44b092). Kobol's K1e-7 ran the precision and recall samples (row 350; 530 credits): the seeded phrases failed the 80% bar, JL chose on 2026-12-03 to apply the fix and rebuild (row 351, `ai-terms.json` version 2: five phrases off, seven narrower on, recall 0 misses of 50 each period), so the Pace state and metrics were rebuilt on Kobol (K1e-8, edition 2026-12-04, 12,438 credits, state hash identical twice, recompute reproduced; the new Pace line reads 4.3% against a baseline of 0.6%), and `fixtures/openalex/` (136 answers) and `fixtures/reference/pace-reference.json` came from it. The backfill's own counters read stale after a long build; fixed in row 352. Kobol's K1e-9 (2026-12-04) made the scrubbed live captures: 34 are in `fixtures/feeds/live/` (row 353), and the other feeds are refused by the scrubber, held for test changes or removed after reading, each with its reason in `docs/reports/p2-kobol/K1e9-captures.md`. Codex round 2 (on 1dfaa91) found three P2s and round 3 (on 24265de) one, all fixed in row 354 (the three rounds are used). Still to do: JL's merge.
+  changes: §0.4 rows 297 to 354. Kobol's K1e-4 and K1e-5 (2026-12-03): `sources:check` 56 of 61 ok, `collect` 31 candidates, the Pace backfill (621 weeks, 13,662 credits, 42 minutes), a second run from the cache with an identical state hash, `metrics --recompute` reproduced, `validate:all` 0 errors; `content/state/` and `content/metrics/` are in the PR. The counter budget bug (review fix fda2d43) and `ctgov`'s `nextPageToken` on a full page (row 349) came from those runs; `ai_drugs` read 4 in K1e-6 (b44b092). Kobol's K1e-7 ran the precision and recall samples (row 350; 530 credits): the seeded phrases failed the 80% bar, JL chose on 2026-12-03 to apply the fix and rebuild (row 351, `ai-terms.json` version 2: five phrases off, seven narrower on, recall 0 misses of 50 each period), so the Pace state and metrics were rebuilt on Kobol (K1e-8, edition 2026-12-04, 12,438 credits, state hash identical twice, recompute reproduced; the new Pace line reads 4.3% against a baseline of 0.6%), and `fixtures/openalex/` (136 answers) and `fixtures/reference/pace-reference.json` came from it. The backfill's own counters read stale after a long build; fixed in row 352. Kobol's K1e-9 (2026-12-04) made the scrubbed live captures: 34 are in `fixtures/feeds/live/` (row 353), and the other feeds are refused by the scrubber, held for test changes or removed after reading, each with its reason in `docs/reports/p2-kobol/K1e9-captures.md`. Codex round 2 (on 1dfaa91) found three P2s and round 3 (on 24265de) one, all fixed in row 354 (the three rounds are used). Kobol housekeeping after the merge: the main checkout fast-forwarded and the P2 worktree removed (rule 4). P3 starts when JL says go.
 - **Decisions by JL (do not reopen; design v0.4):**
   - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger. Morning only,
     everything ready before 08:00 Taipei. No alerts of any kind. No day count.
@@ -150,7 +150,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 |---|---|---|---|
 | Foundation: repo, fork, spec, scaffolding | `p0-setup` | #1 | Merged 2026-11-23, 13:05 Taipei (05:05 UTC) |
 | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Merged 2026-11-28 (`main` at `8b50b6d`) |
-| P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | #3 | Draft PR; ready for review when Kobol's backfill milestone passes |
+| P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | #3 | Merged 2026-12-04, about 08:22 Taipei (00:22 UTC; `main` at `0bd1e36`) |
 | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | | Not started |
 | P4 Site in English | `p4-site` | | Not started |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |
