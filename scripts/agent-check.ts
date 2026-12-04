@@ -37,6 +37,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { CYBER_RUN } from "../lib/chat";
 import { CONFIG_DIR, loadConfig } from "../lib/config";
 import { taipeiTime, taipeiTimestamp, taipeiToday } from "../lib/dates";
 import { jsonText } from "../lib/json";
@@ -78,9 +79,25 @@ export const USAGE = "Usage: tsx scripts/agent-check.ts [--sandbox] [--canary] [
 export const INTERRUPT_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 /** What the check says when a run may be in progress (SPEC §8.12); exit 2. */
 export const REFUSAL = "agent:check: a run may be in progress (03:00 to 04:30, or logs/.lock held); nothing done.";
-/** The morning's hours, Taipei, from the first to just before the second (SPEC §8.12): a check from 03:00 up to 04:30 refuses. */
-export const BUSY_FROM = "03:00";
-export const BUSY_UNTIL = "04:30";
+/**
+ * The morning's hours, Taipei, from `from` up to just before `until` (SPEC §8.12; 03:00 and 04:30 on the current config): `from` is the
+ * news window's end less the 15 minutes a run may wait for it (the Too early row, `windowWaitMs`) and `until` is the start of the sibling
+ * tracker's run (`CYBER_RUN`). The check types neither, so a changed schedule moves its refusal with the morning.
+ */
+export function busyHours(windowEnd: string): { from: string; until: string } {
+  const m = /^(\d{2}):(\d{2})$/.exec(windowEnd);
+  if (m === null) throw new Error(`busyHours: expected HH:MM, got ${windowEnd}`);
+  const day = 24 * 60;
+  const from = (((Number(m[1]) * 60 + Number(m[2]) - P3_LIMITS.windowWaitMs / MIN) % day) + day) % day;
+  const pad = (n: number): string => String(n).padStart(2, "0");
+  return { from: `${pad(Math.floor(from / 60))}:${pad(from % 60)}`, until: CYBER_RUN.start };
+}
+let ownWindowEnd: string | null = null;
+/** `pack.window_end` of the repo this script is in (the run's own config, read once). */
+function repoWindowEnd(): string {
+  ownWindowEnd ??= loadConfig(path.join(fileURLToPath(new URL("..", import.meta.url)), CONFIG_DIR)).run.pack.window_end;
+  return ownWindowEnd;
+}
 /** Each agent call's limit (§8.12), the canary's aside. */
 export const CALL_TIMEOUT_MS = 5 * MIN;
 /** The canary's research time: its context's deadline is now + this (§8.12). */
@@ -151,10 +168,11 @@ async function ask(c: Ctx, name: string, prompt: string, session: { sessionId?: 
 
 // ── A run in progress (SPEC §8.12, §0.4 row 63) ─────────────────────────────────────────────────────
 
-/** True from 03:00 up to just before 04:30 Taipei: the morning's hours (the run starts at 03:15 and is done by 04:25). */
-export function inMorningHours(nowMs: number): boolean {
+/** True from `busyHours(windowEnd).from` up to just before its `until`, Taipei: the morning's hours (03:00 to 04:30: the run starts at 03:15 and is done by 04:25). */
+export function inMorningHours(nowMs: number, windowEnd: string = repoWindowEnd()): boolean {
   const t = taipeiTime(new Date(nowMs));
-  return t >= BUSY_FROM && t < BUSY_UNTIL;
+  const { from, until } = busyHours(windowEnd);
+  return from <= until ? t >= from && t < until : t >= from || t < until;
 }
 
 function alive(pid: number): boolean {
@@ -183,8 +201,8 @@ export function lockHeld(file: string, nowMs: number): boolean {
 }
 
 /** True when a morning may be running: Taipei's morning hours, or logs/.lock held in `root`. */
-export function runMayBeInProgress(root: string, nowMs: number): boolean {
-  return inMorningHours(nowMs) || lockHeld(runPaths(root, taipeiToday(new Date(nowMs))).lock, nowMs);
+export function runMayBeInProgress(root: string, nowMs: number, windowEnd: string = repoWindowEnd()): boolean {
+  return inMorningHours(nowMs, windowEnd) || lockHeld(runPaths(root, taipeiToday(new Date(nowMs))).lock, nowMs);
 }
 
 // ── The negative-test rule and the rows built from transcripts ─────────────────────────────────────

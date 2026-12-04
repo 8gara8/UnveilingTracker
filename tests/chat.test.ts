@@ -1466,7 +1466,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     expect(whatHappened("E_NOT_A_CODE", facts)).toBe(WHAT_HAPPENED.E_INTERNAL(facts));
     expect(nextStepFor("constructor", "2026-10-21")).toBe(nextStepFor("E_INTERNAL", "2026-10-21"));
     expect(nextStepFor("E_METRICS", "2026-10-21")).toBe(`run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4)`);
-    expect(nextStepFor("E_CLOCK", "2026-10-21")).toBe("run this date after 03:15 Taipei on that day");
+    expect(nextStepFor("E_CLOCK", "2026-10-21")).toBe("run this date after 08:00 Taipei on the day before");
     expect(nextStepFor("E_TOO_LATE", "2026-10-21")).toBe("nothing: nothing is published after 11:00; the next morning's run will publish");
     expect(nextStepFor("E_SIMULATED", "2026-10-21")).toBe("nothing: this was a test of the failure path");
   });
@@ -1495,7 +1495,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     const next: Record<ErrorCode, string> = {
       E_ARCH: `${arch}, then ${rerun}`, E_NODE: `${arch}, then ${rerun}`, E_CONFIG: `config/ on main fails its checks; fix it in a PR, then ${rerun}`,
       E_NET: `Kobol had no network; ${rerun}`, E_GIT: `the checkout can't be synced with GitHub; see docs/RUNBOOK.md, then ${rerun}`,
-      E_CLOCK: "run this date after 03:15 Taipei on that day", E_CLI: `the agent CLI is missing; reinstall it (SPEC §9.4), then ${rerun}`,
+      E_CLOCK: "run this date after 08:00 Taipei on the day before", E_CLI: `the agent CLI is missing; reinstall it (SPEC §9.4), then ${rerun}`,
       E_AUTH: `the agent's sign-in token is missing or expired; JL renews it (SPEC §9.6), then ${rerun}`,
       E_PUSH: `the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6), then ${rerun}`,
       E_METRICS: `run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4)`,
@@ -1510,7 +1510,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     const dryFix: Record<ErrorCode, string | undefined> = {
       E_ARCH: `${arch} before the next run`, E_NODE: `${arch} before the next run`, E_CONFIG: "config/ fails its checks; fix it in a PR before the next run",
       E_NET: "Kobol had no network", E_GIT: "the checkout can't be synced with GitHub; see docs/RUNBOOK.md before the next run",
-      E_CLOCK: "the news window for this date closes at 03:15 Taipei on that day", E_CLI: "the agent CLI is missing; reinstall it (SPEC §9.4) before the next run",
+      E_CLOCK: "the data for this date is complete only after 08:00 Taipei on the day before", E_CLI: "the agent CLI is missing; reinstall it (SPEC §9.4) before the next run",
       E_AUTH: "the agent's sign-in token is missing or expired; JL renews it (SPEC §9.6) before the next run",
       E_PUSH: "the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6) before the next run",
       E_METRICS: "read logs/{date}.metrics.log; fix in a PR before the next run", E_DATA_ONLY: undefined, E_ZH: undefined, E_SANDBOX: NEXT_STEP.E_SANDBOX,
@@ -1522,7 +1522,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
       E_CONFIG: "The files in config/ failed their checks, so the run stopped in preflight.",
       E_NET: "GitHub did not answer within 10 seconds, so the run stopped in preflight.",
       E_GIT: "The checkout could not be synced with GitHub, so the run stopped in preflight.",
-      E_CLOCK: "The news window for 2026-10-21 has not closed yet, so nothing was computed.",
+      E_CLOCK: "The cutoff day for 2026-10-21 is not complete yet, so nothing was computed.",
       E_CLI: "The agent CLI was missing or did not start, so no editorial pass ran.",
       E_AUTH: "The agent's sign-in token was missing or expired, so no editorial pass ran.",
       E_PUSH: "The start record could not be pushed to GitHub, so nothing else was tried.",
@@ -1560,7 +1560,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     expect(WHAT_HAPPENED.E_TIMEOUT({ ...facts, agentMinutes: null })).toBe("The run had too little time left for an editorial pass before 04:25.");
     expect(WHAT_HAPPENED.E_TIMEOUT({ ...facts, agentMinutes: 0 })).toBe("The run had too little time left for an editorial pass before 04:25.");
     expect(WHAT_HAPPENED.E_TOO_LATE(facts)).toBe("The full edition was not published: nothing is published after 11:00.");
-    expect(WHAT_HAPPENED.E_CLOCK(facts)).toBe("The news window for 2026-10-21 has not closed yet, so nothing was computed.");
+    expect(WHAT_HAPPENED.E_CLOCK(facts)).toBe("The cutoff day for 2026-10-21 is not complete yet, so nothing was computed.");
     expect(WHAT_HAPPENED.E_ZH(facts)).toBe("The Chinese pass did not produce a valid edition; the English edition is published. Later runs translate its findings.");
     expect(NEXT_STEP.E_ZH).toBe("nothing: the English edition is published and later runs translate its findings");
     expect(WHAT_HAPPENED.E_NET(facts)).toBe("GitHub did not answer within 10 seconds, so the run stopped in preflight.");

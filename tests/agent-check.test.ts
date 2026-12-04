@@ -12,6 +12,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { CYBER_RUN } from "@/lib/chat";
 import { CONFIG_DIR, loadConfig } from "@/lib/config";
 import { taipeiTimestamp } from "@/lib/dates";
 import { AgentContext } from "@/lib/schema/context";
@@ -21,9 +22,9 @@ import { Pack } from "@/lib/schema/pack";
 import { validateDraft } from "@/lib/validate";
 import { CANARY_TOKEN, CANARY_URL_MARK } from "@/lib/vocab";
 import {
-  BLOCKED_TESTS, BUSY_FROM, BUSY_UNTIL, CALL_TIMEOUT_MS, CANARY_DEADLINE_MS, CANARY_TIMEOUT_MS, CLI_REPLY_MS, INTERRUPT_SIGNALS, NONCE_SLOT, REFUSAL,
+  BLOCKED_TESTS, CALL_TIMEOUT_MS, CANARY_DEADLINE_MS, CANARY_TIMEOUT_MS, CLI_REPLY_MS, INTERRUPT_SIGNALS, NONCE_SLOT, REFUSAL,
   REPO_READ_DIRS, RESTRICTION_RE, USAGE, WEB_PAGES, WRITE_TARGETS, canaryContext, canaryEvidence, canaryFiles, canaryPack, canaryRow, domainDenied,
-  fetchedCanary, filesHoldingToken, inMorningHours, listingWithoutGlob, lockHeld, main, negativeResult, noMcpRow, plan, plantRead, producedToken,
+  busyHours, fetchedCanary, filesHoldingToken, inMorningHours, listingWithoutGlob, lockHeld, main, negativeResult, noMcpRow, plan, plantRead, producedToken,
   renderTable, runMayBeInProgress, sandboxTestDir, shellRow, smokeLine, smokeReply, sweepStalePlants, toolResultsContain, unavailableCalls, webRow,
   type AgentCheckDeps, type Row,
 } from "@/scripts/agent-check";
@@ -318,7 +319,18 @@ describe("AC2: the smoke line (§8.12)", () => {
 
 describe("AC3: the refusal (§8.12): the morning's hours and the lock", () => {
   it("AC3: the hours are 03:00 up to just before 04:30 Taipei, on any day", () => {
-    expect([BUSY_FROM, BUSY_UNTIL]).toEqual(["03:00", "04:30"]);
+    // Derived, not typed (§8.12): the window's end less the 15-minute wait, and the start of the sibling tracker's run (CYBER_RUN).
+    expect(busyHours(loadConfig(path.join(REPO, CONFIG_DIR)).run.pack.window_end)).toEqual({ from: "03:00", until: CYBER_RUN.start });
+    expect(CYBER_RUN.start).toBe("04:30");
+    expect(busyHours("03:45")).toEqual({ from: "03:30", until: "04:30" });
+    expect(busyHours("00:10")).toEqual({ from: "23:55", until: "04:30" });
+    expect(() => busyHours("3:15")).toThrow(/expected HH:MM/);
+    // A moved window moves the refusal, and a window past midnight wraps.
+    expect(inMorningHours(at("03:20"), "03:45")).toBe(false);
+    expect(inMorningHours(at("03:30"), "03:45")).toBe(true);
+    expect(inMorningHours(at("04:29"), "03:45")).toBe(true);
+    expect(inMorningHours(at("23:56"), "00:10")).toBe(true);
+    expect(inMorningHours(at("12:00"), "00:10")).toBe(false);
     const rows: [string, boolean][] = [
       ["00:00", false], ["02:59", false], ["03:00", true], ["03:15", true], ["04:00", true], ["04:29", true], ["04:30", false], ["04:31", false],
       ["10:00", false], ["23:59", false],
