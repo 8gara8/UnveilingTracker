@@ -33,8 +33,8 @@ const ROOT = path.join(__dirname, "..");
 const config = loadConfig(path.join(ROOT, "config"));
 const MB = 1024 * 1024;
 
-/** The fixture folders each scanned: P1's, P2's `feeds` (the saved pages and feed captures; P2 adds the checks they need below) and P3's `agent` (the fake CLI, three recorded transcripts and the pinned CLI help). */
-const FAMILIES = ["agent", "context", "drafts", "drafts-zh", "empty-content", "evidence", "feeds", "injection", "metrics", "openalex", "packs", "reference", "site-content", "state"];
+/** The fixture folders each scanned: P1's, P3's `recheck` (the re-check's saved answers), P2's `feeds` (the saved pages and feed captures; P2 adds the checks they need below) and P3's `agent` (the fake CLI, three recorded transcripts and the pinned CLI help). */
+const FAMILIES = ["agent", "context", "drafts", "drafts-zh", "empty-content", "evidence", "feeds", "injection", "metrics", "openalex", "packs", "recheck", "reference", "site-content", "state"];
 /** The builders' source code: not a fixture, so it is read only for its links (the world's, never the negatives' in invalid/). */
 const CODE_FOLDER = "src";
 const TEXT_KINDS = [".json", ".jsonl", ".md", ".mjs", ".txt", ".xml", ".html"];
@@ -440,7 +440,7 @@ const RAW_TAG = /<\/?[A-Za-z][A-Za-z0-9:-]*(?:\s[^<>]*)?\/?>|<!--|<\?[A-Za-z]|<!
 /** Files that are markup on purpose: the planted page and item. The wrapper tag of untrusted text (SPEC §4.14) is the only tag any other file may hold. */
 const MARKUP_FILES = new Set(["fixtures/injection/page.html", "fixtures/injection/item.xml"]);
 /** The Ledger's saved pages (fixtures/feeds/pages/*.html) and the feed captures (fixtures/feeds/**\/*.xml): the formats a reader parses, with invented prose. Only the tag check skips them. */
-const FEED_MARKUP = /^fixtures\/feeds\/(?:pages\/[^/]+\.html|(?:[^/]+\/)*[^/]+\.xml)$/;
+const FEED_MARKUP = /^fixtures\/(?:feeds\/(?:pages\/[^/]+\.html|(?:[^/]+\/)*[^/]+\.xml)|recheck\/arxiv\/[^/]+\.xml)$/;
 /** API answers whose JSON strings carry the markup the real service sends (Crossref's JATS abstract, Europe PMC's headings): data the abstract reader strips, never an instruction. */
 const MARKUP_STRING_JSON: ReadonlySet<string> = new Set(["fixtures/feeds/api/crossref-work-abstract.json", "fixtures/feeds/api/europepmc-result.json"]);
 /** The pinned CLI help (placeholders like <agent> in its usage lines) and the fake CLI's code (which writes <model> into its events): text and code, never data a run reads. */

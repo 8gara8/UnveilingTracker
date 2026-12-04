@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.1007/ut-sample-0093",
+    "URL": "https://doi.org/10.1007/ut-sample-0093",
+    "type": "journal-article",
+    "title": ["Retraction notice: a sample preprint server paper"],
+    "container-title": ["Sample Journal of Biology"],
+    "publisher": "Placeholder Press",
+    "published": { "date-parts": [[2026, 10]] },
+    "issued": { "date-parts": [[2026, 10]] }
+  }
+}

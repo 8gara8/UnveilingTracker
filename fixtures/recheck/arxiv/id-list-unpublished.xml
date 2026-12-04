@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed>
+  <title>arXiv Query: id_list=2610.99001</title>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <entry>
+    <id>https://arxiv.org/abs/2610.99001v1</id>
+    <published>2026-10-13T08:00:00Z</published>
+    <title>A sample sumset bound, checked with a proof assistant</title>
+    <summary>An invented abstract that stands in for the saved answer.</summary>
+    <arxiv:primary_category term="math.CO"/>
+    <category term="math.CO"/>
+  </entry>
+</feed>

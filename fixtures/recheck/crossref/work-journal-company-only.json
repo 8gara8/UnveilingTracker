@@ -1,0 +1,13 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.1007/ut-sample-0092",
+    "URL": "https://doi.org/10.1007/ut-sample-0092",
+    "type": "journal-article",
+    "title": ["A sample structure paper, now peer reviewed"],
+    "publisher": "Placeholder Press Sample Group LLC",
+    "published": { "date-parts": [[2026, 10, 14]] },
+    "issued": { "date-parts": [[2026, 10, 14]] }
+  }
+}
