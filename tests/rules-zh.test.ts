@@ -805,6 +805,34 @@ describe("ZH_TERMS: wherever a fixed entry applies, the Chinese contains the ent
       expect(published(w, "ZH_TERMS")).toEqual([]);
     });
 
+    it("never reads a brief's status_note, the project's own fixed text: a lower-case fixed term in its English needs no Chinese term, and the same pair in any other string still fails (SPEC §4.2, §4.12)", () => {
+      const text = "Partial edition. Some feeds could not be read this morning (a preprint archive, the machine learning list, journal and retraction feeds), so findings from them may be missing.";
+      const noTerms = "不完整版。今天早上有些資料來源無法讀取，來自這些來源的發現可能有缺漏。";
+      const w = publishedZhWorld();
+      w.brief.status_note = lz(text, noTerms);
+      expect(published(w, "ZH_TERMS")).toEqual([]);
+      // every other rule still reads the note: the whole group passes this one, and a mainland term in it fails ZH_AVOID
+      expect(publishedRun(w)).toEqual([]);
+      w.brief.status_note = lz(text, `${noTerms}軟件`);
+      expect(published(w, "ZH_AVOID").map((i) => i.path)).toEqual(["briefs/2026-11-24.json: status_note.zh"]);
+      expect(published(w, "ZH_TERMS")).toEqual([]);
+      // the same pair anywhere else fails, once for each of the four terms, at that string's own path
+      const elsewhere: [string, (x: PublishedZhWorld) => void][] = [
+        ["briefs/2026-11-24.json: ideas[0].text.zh", (x) => { x.brief.ideas[0]!.text = lz(text, noTerms); }],
+        ["briefs/2026-11-24.json: pace.sentence.zh", (x) => { x.brief.pace.sentence = lz(text, noTerms); }],
+        ["briefs/2026-11-24.json: also[0].title.zh", (x) => { x.brief.also[0]!.title = lz(text, noTerms); }],
+        ["findings/bio-2026-0001.json: explainer.matters.zh", (x) => { x.findings[0]!.explainer.matters = lz(text, noTerms); }],
+      ];
+      for (const [where, put] of elsewhere) {
+        const x = publishedZhWorld();
+        x.brief.status_note = lz(text, noTerms);
+        put(x);
+        const issues = published(x, "ZH_TERMS");
+        expect(issues.map((i) => i.path), where).toEqual(Array(4).fill(where));
+        for (const zh of ["預印本", "機器學習", "期刊", "撤稿"]) expect(issues.map((i) => i.message).join(" "), `${where} ${zh}`).toContain(zh);
+      }
+    });
+
     it("does not read an archived record: the brief and findings that are not the ones being published", () => {
       const w = fixedStored();
       expect(published(w, "ZH_TERMS", null)).toEqual([]);

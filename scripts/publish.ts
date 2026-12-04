@@ -54,6 +54,7 @@ import { Pack } from "../lib/schema/pack";
 import { RUN_OUTCOMES, RunRecord, type RunOutcome } from "../lib/schema/status";
 import { contentDir } from "../lib/site";
 import { validateAll, validateDraft, type AllOptions, type AllResult } from "../lib/validate";
+import { feedLabel } from "../lib/vocab";
 import { isCandidateFeed } from "./lib/feeds";
 import { P3_LIMITS, realDeadline, type Clock } from "./lib/clock";
 import { ensureIdentity, git, GitError, pathsOutside, porcelainPaths, SyncError, syncMain, type Git, type Layout as GitLayout } from "./lib/git";
@@ -869,12 +870,15 @@ function cliRecord(o: { date: string; at: number; trigger: "manual" | "dry_run";
 }
 
 /**
- * The names of the feeds a run could not read: those of its feed rows that are candidate feeds with the status `failed`, in the
- * registry's order, as the partial edition's notice names them (SPEC §4.5). Stale feeds were read, so they are not named.
+ * The labels of the feeds a run could not read: the `feedLabel()` (the registry name's text before its first comma, parenthesis or
+ * colon) of each of its feed rows that is a candidate feed with the status `failed`, in the registry's order and once each (the
+ * eight arXiv feeds are one "arXiv API"), as the partial edition's notice names them (SPEC §4.2, §4.5). Stale feeds were read,
+ * so they are not named.
  */
 export function failedFeedNames(feeds: RunRecord["feeds"], config: Pick<LoadedConfig, "sources">): string[] {
   const failed = new Set(feeds.filter((f) => f.status === "failed").map((f) => f.id));
-  return config.sources.feeds.filter((f) => isCandidateFeed(f) && failed.has(f.id)).map((f) => f.name);
+  const labels = config.sources.feeds.filter((f) => isCandidateFeed(f) && failed.has(f.id)).map((f) => feedLabel(f.name));
+  return [...new Set(labels)];
 }
 
 /** The failed feeds' names from GitHub's newest status record that holds feeds (a start record holds none). */
@@ -940,6 +944,13 @@ export async function main(argv: string[], deps: { arch?: string; now?: Clock; r
     err(`${(e as Error).message}\n${USAGE}`);
     return 2;
   }
+  // A real publish reads and writes content/ only (SPEC §8.7, §9.7): the steps below read the stored records from contentDir(), and
+  // checkTarget() would only refuse a folder other than <root>/content after they had. An empty value is unset, as contentDir() reads it.
+  const elsewhere = process.env.UT_CONTENT_DIR;
+  if (elsewhere && !a.dryRun) {
+    err(`UT_CONTENT_DIR is set (${elsewhere}). A real publish reads and writes content/ only: unset it, or add --dry-run.`);
+    return 2;
+  }
   if ((deps.arch ?? process.arch) !== "arm64") {
     err(NOT_ARM64);
     return 1;
@@ -947,7 +958,14 @@ export async function main(argv: string[], deps: { arch?: string; now?: Clock; r
   const now = deps.now ?? Date.now;
   const root = path.resolve(process.cwd());
   const P = runPaths(root, a.date);
-  const got = acquireLock(P.lock, now());
+  let got: ReturnType<typeof acquireLock>;
+  try {
+    got = acquireLock(P.lock, now());
+  } catch (e) {
+    // A lock file that cannot be read (a folder in its place): a refusal with its reason, as the morning run's E_INTERNAL is (SPEC §8.2), not a stack trace.
+    err(`Nothing published: logs/.lock could not be taken (${(e as NodeJS.ErrnoException).code ?? (e instanceof Error ? e.name : "Error")}).`);
+    return 1;
+  }
   if (!got.acquired) {
     err(heldLockLine(a.date, got.holder.started));
     return 1;

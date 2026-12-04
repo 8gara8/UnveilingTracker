@@ -20,6 +20,7 @@ import { StatusFile, type RunRecord } from "@/lib/schema/status";
 import { CHAT_NOTES } from "@/lib/chat";
 import { emptyPack, packWindow } from "@/lib/collect";
 import { normalizeUrl } from "@/lib/urls";
+import { ENGLISH_ONLY_NOTICE, feedLabel, partialNotice } from "@/lib/vocab";
 import { siteUrl } from "@/lib/site";
 import { validateAll } from "@/lib/validate";
 import {
@@ -29,6 +30,7 @@ import { collect, CollectTimeout } from "@/scripts/collect";
 import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
 import { runAgent } from "@/scripts/lib/agent";
 import { waitForEdition } from "@/scripts/lib/deploy";
+import { isCandidateFeed } from "@/scripts/lib/feeds";
 import { runPaths } from "@/scripts/lib/paths";
 import { LINES, parseRunLine } from "@/scripts/lib/run-lines";
 import { snapshotUrls } from "@/scripts/lib/snapshot";
@@ -132,8 +134,11 @@ function drop(h: Harness): void {
 /** The fake agent writing the pipeline draft and reporting its fetches; `generatedAt` is the draft's own (it must fall in the news window's end to the context's deadline). */
 const okAgent = (h: Harness, generatedAt?: string) => h.fakeAgent({ mode: "ok", draft: pipelineDraft({ generatedAt }), fetches: pipelineUrls() });
 
-/** main() in the clone, with a restart that runs main again in-process as the child would (UT_REEXEC=1). */
-async function run(h: Harness, argv: string[], extra: Partial<Deps> = {}): Promise<number> {
+/**
+ * main() in the clone, with a restart that runs main again in-process as the child would (UT_REEXEC=1). `contentDir`, when given, is the
+ * run's UT_CONTENT_DIR (inRoot clears it, so a case sets it here and it is put back as it was after).
+ */
+async function run(h: Harness, argv: string[], extra: Partial<Deps> = {}, contentDir?: string): Promise<number> {
   const deps: Deps = { ...h.deps, ...extra };
   const reexec = async (args: string[]) => {
     process.env.UT_REEXEC = "1";
@@ -143,7 +148,10 @@ async function run(h: Harness, argv: string[], extra: Partial<Deps> = {}): Promi
       delete process.env.UT_REEXEC;
     }
   };
-  return inRoot(h, () => main(argv, { ...deps, restart: extra.restart ?? reexec }));
+  return inRoot(h, () => {
+    if (contentDir !== undefined) process.env.UT_CONTENT_DIR = contentDir;
+    return main(argv, { ...deps, restart: extra.restart ?? reexec });
+  });
 }
 
 const subjects = (h: Harness) => h.remoteLog().map((c) => c.subject);
@@ -151,7 +159,7 @@ const statusOn = (h: Harness): StatusFile | null => {
   const t = h.remoteFile(`content/status/${D}.json`);
   return t === null ? null : StatusFile.parse(JSON.parse(t));
 };
-interface BriefMeta { edition: string; published_at: string }
+interface BriefMeta { edition: string; published_at: string; status_note: { en: string; zh: string } | null }
 const briefOn = (h: Harness): BriefMeta | null => {
   const t = h.remoteFile(`content/briefs/${D}.json`);
   return t === null ? null : (JSON.parse(t) as BriefMeta);
@@ -176,16 +184,6 @@ function expectContentOnly(h: Harness, except: readonly string[] = []): void {
     if (except.includes(c.sha)) continue;
     for (const f of c.files) expect(f.startsWith("content/"), `${c.subject}: ${f}`).toBe(true);
   }
-}
-
-/**
- * Gives every feed in the clone's config/sources.yaml a short plain name ("Feed 1", ...): a partial edition names its failed feeds in its
- * notice, and the registry's own names (long descriptions) trip the Chinese term check there (tests/daily.test.ts D54, the report's spec issue).
- */
-function shortFeedNames(h: Harness): void {
-  const file = path.join(h.root, "config", "sources.yaml");
-  let n = 0;
-  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/^    name: .*$/gm, () => `    name: "Feed ${++n}"`));
 }
 
 const near = (actual: number, expected: number, within = 5_000): void => {
@@ -482,6 +480,52 @@ describe("daily.ts watchdog", () => {
 // ── Failures before a record exists ──────────────────────────────────────────────────────────────────
 
 describe("daily.ts failures before a record exists", () => {
+  it("E4 a real run refuses a set UT_CONTENT_DIR: exit 2 and the message with its value, before the lock, any file or any record (SPEC §9.7)", async () => {
+    const listing = (dir: string): string[] => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).map((e) => path.join(e.parentPath, e.name)).sort();
+    for (const value of ["logs/dry-run/tree", "content", "/tmp/elsewhere", "two words"]) {
+      for (const argv of [["--trigger", "schedule"], ["--trigger", "manual", "--force", "--no-deadline"], ["--data-only"]]) {
+        const h = harness();
+        okAgent(h);
+        const before = listing(h.root);
+        errSpy!.mockClear();
+        expect(await run(h, argv, {}, value), `${value} ${argv.join(" ")}`).toBe(2);
+        expect(errSpy!.mock.calls.flat().join("\n")).toBe(`UT_CONTENT_DIR is set (${value}). A real run reads and writes content/ only: unset it, or add --dry-run.`);
+        // nothing was written: no lock, no log, no summary, no runs.jsonl line, no commit, no call of any stage
+        expect(listing(h.root), `${value} ${argv.join(" ")}`).toEqual(before);
+        expect(fs.existsSync(path.join(h.root, "logs", ".lock"))).toBe(false);
+        expect(runsJsonl(h)).toEqual([]);
+        expect(h.remoteLog()).toEqual([]);
+        for (const fn of [collect, runMetrics, runAgent, publishStatus, publishDataOnly, publishFull]) expect(vi.mocked(fn)).not.toHaveBeenCalled();
+        drop(h);
+      }
+    }
+  }, TIMEOUT);
+
+  it("E4b the refusal comes after the argument checks and is no refusal when the value is empty or the run is a dry run", async () => {
+    // an argument error is still the argument error, with the usage line
+    const h = harness();
+    okAgent(h);
+    errSpy!.mockClear();
+    expect(await run(h, ["--nope"], {}, "logs/dry-run/tree")).toBe(2);
+    expect(errSpy!.mock.calls.flat().join("\n")).toContain("Usage: tsx scripts/daily.ts");
+    expect(errSpy!.mock.calls.flat().join("\n")).not.toContain("UT_CONTENT_DIR is set");
+    // an empty value is unset: the morning goes through and publishes into content/
+    errSpy!.mockClear();
+    expect(await run(h, ["--trigger", "schedule"], {}, "")).toBe(0);
+    expect(errSpy!.mock.calls.flat().join("\n")).not.toContain("UT_CONTENT_DIR");
+    expect(briefOn(h)!.edition).toBe("full");
+    drop(h);
+    // a dry run takes any value, content/ itself included, and writes into its own copy
+    const g = harness();
+    okAgent(g);
+    errSpy!.mockClear();
+    expect(await run(g, ["--dry-run", "--trigger", "schedule"], {}, "content")).toBe(0);
+    expect(errSpy!.mock.calls.flat().join("\n")).not.toContain("UT_CONTENT_DIR");
+    expect(runsJsonl(g)).toMatchObject([{ trigger: "dry_run", outcome: "dry_run", edition: "full" }]);
+    expect(fs.existsSync(path.join(g.root, "logs", "dry-run", D, "briefs", `${D}.json`))).toBe(true);
+    expect(g.remoteLog()).toEqual([]);
+  }, TIMEOUT);
+
   it("E1 an Intel build gives E_ARCH before the lock is taken: failed, exit 1, a summary and a runs.jsonl line, no commit; a stale reply file is removed", async () => {
     const h = harness();
     okAgent(h);
@@ -2030,7 +2074,7 @@ describe("daily.ts end to end", () => {
 
   it("D95 the run record's candidate counts are the collector's own, and a collector that failed after writing its index leaves every feed unread", async () => {
     const real = await vi.importActual<typeof import("../scripts/collect")>("../scripts/collect");
-    const h = harness({ seed: (x) => { seedBeforeD(x); shortFeedNames(x); } });
+    const h = harness({ seed: seedBeforeD });
     okAgent(h);
     // The fixture feeds rank nothing on this morning: the counts are the cut list's own, set here.
     vi.mocked(collect).mockImplementationOnce(async (o) => {
@@ -2047,7 +2091,7 @@ describe("daily.ts end to end", () => {
     drop(h);
 
     // The collector wrote everything, then timed out: its index is not read, whatever it says.
-    const g = harness({ seed: (x) => { seedBeforeD(x); shortFeedNames(x); } });
+    const g = harness({ seed: seedBeforeD });
     okAgent(g);
     vi.mocked(collect).mockImplementationOnce(async (o) => {
       await real.collect(o);
@@ -2123,26 +2167,35 @@ describe("daily.ts end to end", () => {
   }, TIMEOUT);
 
   it("D54 a collector that times out or throws is an empty, degraded pack: the stage fails with its note, the run goes on", async () => {
-    const h = harness({ seed: (x) => { seedBeforeD(x); shortFeedNames(x); } });
+    const h = harness({ seed: seedBeforeD });
     okAgent(h);
     vi.mocked(collect).mockRejectedValueOnce(new CollectTimeout("too slow"));
     expect(await run(h, ["--trigger", "schedule"])).toBe(0);
     let r = statusOn(h)!.runs[0]!;
     expect(stageOf(r, "collect")).toMatchObject({ status: "failed", note: NOTES.collectorFailed("timeout") });
     expect(r.candidates).toEqual({ ranked: 0, kept: 0, deep_read: 0 });
-    // Every candidate feed went unread, so the edition is a partial one, and it names the feeds in the notice.
+    // Every candidate feed went unread, so the edition is a partial one, and it names the feeds in the notice: by the registry's real names'
+    // short labels, once each, five of them and a count of the rest (SPEC §4.2). The Chinese rules judge that notice at publish, so the full
+    // edition's publishing at all proves the long registry names no longer reach it (the report's spec issue 1).
     expect(r).toMatchObject({ outcome: "published_partial", edition: "partial" });
     const full = vi.mocked(publishFull).mock.calls[0]![0];
     expect(full.edition).toBe("partial");
-    expect(full.feeds.length).toBeGreaterThan(0);
-    expect(full.feeds.every((x) => /^Feed \d+$/.test(x))).toBe(true);
+    const labels = [...new Set(config.sources.feeds.filter((f) => isCandidateFeed(f)).map((f) => feedLabel(f.name)))];
+    expect(labels.length).toBeGreaterThan(5);
+    expect(full.feeds).toEqual(labels);
+    expect(full.feeds.slice(0, 5)).toEqual(["arXiv API", "bioRxiv API", "medRxiv API", "PubMed E-utilities", "Crossref works"]);
+    const note = briefOn(h)!.status_note!;
+    expect(note.en).toBe(`${partialNotice(labels).en} ${ENGLISH_ONLY_NOTICE.en}`);
+    expect(note.en).toContain(`(arXiv API, bioRxiv API, medRxiv API, PubMed E-utilities, Crossref works and ${labels.length - 5} more)`);
+    expect(note.zh).toContain(`（arXiv API、bioRxiv API、medRxiv API、PubMed E-utilities、Crossref works 及另外 ${labels.length - 5} 個）`);
+    expect(note.en).not.toContain("stat.ML");
     expect(briefOn(h)!.edition).toBe("partial");
     expect(summary(h).split("\n")[0]).toMatch(/ · partial edition, English-only, published \d\d:\d\d\*\*$/);
     expect(dailyLog(h)).toContain(NOTES.collectorFailed("timeout"));
     expect(fs.readFileSync(path.join(h.root, "packs", `${D}.md`), "utf8").length).toBeGreaterThan(0);
     drop(h);
 
-    const g = harness({ seed: (x) => { seedBeforeD(x); shortFeedNames(x); } });
+    const g = harness({ seed: seedBeforeD });
     okAgent(g);
     vi.mocked(collect).mockRejectedValueOnce(new Error("collector broke"));
     expect(await run(g, ["--trigger", "schedule"])).toBe(0);
@@ -2154,7 +2207,7 @@ describe("daily.ts end to end", () => {
 
   it("D67 one failed candidate feed in a degraded pack: the collect stage is degraded and the partial edition names exactly that feed", async () => {
     const real = await vi.importActual<typeof import("../scripts/collect")>("../scripts/collect");
-    const h = harness({ seed: (x) => { seedBeforeD(x); shortFeedNames(x); } });
+    const h = harness({ seed: seedBeforeD });
     okAgent(h);
     vi.mocked(collect).mockImplementationOnce(async (o) => {
       const r = await real.collect(o);
@@ -2174,13 +2227,16 @@ describe("daily.ts end to end", () => {
     expect(stageOf(r, "collect").status).toBe("degraded");
     expect(r.feeds[0]!.status).toBe("failed");
     expect(r).toMatchObject({ outcome: "published_partial", edition: "partial" });
-    expect(vi.mocked(publishFull).mock.calls[0]![0].feeds).toEqual(["Feed 1"]);
+    // the failed feed is the registry's first, one of eight arXiv feeds: named by the one label they share, not by its long registry name
+    expect(vi.mocked(publishFull).mock.calls[0]![0].feeds).toEqual(["arXiv API"]);
     expect(vi.mocked(publishFull).mock.calls[0]![0].edition).toBe("partial");
+    expect(briefOn(h)!.status_note!.en).toContain("this morning (arXiv API), so findings");
+    expect(briefOn(h)!.status_note!.zh).toContain("（arXiv API）");
   }, TIMEOUT);
 
   it("D68 a pack dated for another day is not used: the collector counts as failed and the pack is the empty one", async () => {
     const real = await vi.importActual<typeof import("../scripts/collect")>("../scripts/collect");
-    const h = harness({ seed: (x) => { seedBeforeD(x); shortFeedNames(x); } });
+    const h = harness({ seed: seedBeforeD });
     okAgent(h);
     vi.mocked(collect).mockImplementationOnce(async (o) => {
       const r = await real.collect(o);

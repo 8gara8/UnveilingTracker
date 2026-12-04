@@ -368,6 +368,12 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     console.error("UT_FIXTURE_FEEDS needs --dry-run.");
     return 2;
   }
+  // A real run reads and writes content/ only (SPEC §9.7): a UT_CONTENT_DIR left in the shell by a dry run's procedure would otherwise make it
+  // read its stored records from that tree. An empty value is unset, as contentDir() reads it. Before the lock, so nothing is written.
+  if (env.UT_CONTENT_DIR && !a.dryRun) {
+    console.error(`UT_CONTENT_DIR is set (${env.UT_CONTENT_DIR}). A real run reads and writes content/ only: unset it, or add --dry-run.`);
+    return 2;
+  }
   const dryRun = a.dryRun;
   const noDeadline = a.noDeadline || (dryRun && D !== today);
   const trigger: RunTrigger = dryRun ? "dry_run" : (a.trigger ?? "manual");

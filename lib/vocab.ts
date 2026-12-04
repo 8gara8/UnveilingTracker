@@ -279,13 +279,28 @@ export const ENGLISH_ONLY_NOTICE: Bilingual = {
   zh: "僅英文版。今天早上中文內容尚未完成，因此本期簡報維持英文。其中的發現之後會補上中文。",
 };
 
+/** The most feeds the partial notice names; any others are counted ("and N more", SPEC §4.2). */
+export const PARTIAL_NAMED_MAX = 5;
+
 /**
- * The partial edition's notice (SPEC §4.5): it names the feeds that failed, as given (the registry's names), joined
- * by ", " in English and by 、 in Chinese. With none given it leaves the list out. The words are this project's.
+ * A registry feed's short label (SPEC §4.2): its name up to the first comma, opening parenthesis or colon, trimmed, so the eight
+ * arXiv feeds all read "arXiv API". The registry's full names are descriptions, which the partial notice never prints.
+ */
+export function feedLabel(name: string): string {
+  const cut = name.search(/[,(:]/);
+  return (cut === -1 ? name : name.slice(0, cut)).trim();
+}
+
+/**
+ * The partial edition's notice (SPEC §4.2, §4.5): it names the feeds that failed, as given (`failedFeedNames()` gives each one's
+ * `feedLabel()`), the first `PARTIAL_NAMED_MAX` of them, joined by ", " in English and by 、 in Chinese, then "and N more" in
+ * English and 「及另外 N 個」 in Chinese for the rest. With none given it leaves the list out. The words are this project's.
  */
 export function partialNotice(feeds: readonly string[]): Bilingual {
-  const en = feeds.length > 0 ? ` (${feeds.join(", ")})` : "";
-  const zh = feeds.length > 0 ? `（${feeds.join("、")}）` : "";
+  const named = feeds.slice(0, PARTIAL_NAMED_MAX);
+  const more = feeds.length - named.length;
+  const en = feeds.length > 0 ? ` (${named.join(", ")}${more > 0 ? ` and ${more} more` : ""})` : "";
+  const zh = feeds.length > 0 ? `（${named.join("、")}${more > 0 ? ` 及另外 ${more} 個` : ""}）` : "";
   return {
     en: `Partial edition. Some feeds could not be read this morning${en}, so findings from them may be missing.`,
     zh: `不完整版。今天早上有些資料來源無法讀取${zh}，來自這些來源的發現可能有缺漏。`,

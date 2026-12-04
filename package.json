@@ -20,7 +20,13 @@
     "backfill": "tsx scripts/backfill.ts",
     "samples": "tsx scripts/pace-samples.ts",
     "ledger:seed": "tsx scripts/ledger-seed.ts",
+    "context": "tsx scripts/build-context.ts",
+    "daily": "tsx scripts/daily.ts",
+    "publish": "tsx scripts/publish.ts",
+    "recheck": "tsx scripts/recheck.ts",
+    "links": "tsx scripts/recheck.ts --links",
     "chat": "tsx scripts/chat.ts",
+    "agent:check": "tsx scripts/agent-check.ts",
     "check": "npm run typecheck && npm test && npm run schema:check && npm run fixtures:check && npm run validate:sample && npm run validate:all"
   },
   "dependencies": {

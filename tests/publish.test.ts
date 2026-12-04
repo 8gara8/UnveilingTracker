@@ -23,7 +23,8 @@ import { GlossaryFile } from "@/lib/schema/glossary";
 import { ArchiveIndex, CorrectionsFile, ReportsFile } from "@/lib/schema/misc";
 import { Finding } from "@/lib/schema/finding";
 import { StatusFile, type RunRecord } from "@/lib/schema/status";
-import { REMOVED_TEXT } from "@/lib/vocab";
+import { loadConfig } from "@/lib/config";
+import { PARTIAL_NAMED_MAX, REMOVED_TEXT, feedLabel, partialNotice, statusNote } from "@/lib/vocab";
 import { normalizeUrl } from "@/lib/urls";
 import { editionContext, editionEvidence, editionPack } from "@/fixtures/src/inputs";
 import { contextFindingIds } from "@/lib/rules/views";
@@ -36,6 +37,7 @@ import { P3_LIMITS } from "@/scripts/lib/clock";
 import { git, GitError, SyncError } from "@/scripts/lib/git";
 import { acquireLock, releaseLock } from "@/scripts/lib/lock";
 import { runPaths } from "@/scripts/lib/paths";
+import { isCandidateFeed } from "@/scripts/lib/feeds";
 import { snapshotFile } from "@/scripts/lib/snapshot";
 import { LINES } from "@/scripts/lib/run-lines";
 import { statusFileText } from "@/scripts/lib/status";
@@ -46,6 +48,7 @@ import {
 } from "@/scripts/publish";
 import { D, INTAKE_REPORT, captureOutput, makePublishWorld, type PublishWorld } from "./helpers/publish-world";
 import { inRoot } from "./helpers/harness";
+import { publishedRun, publishedZhWorld } from "./helpers/zh-world";
 
 const T = 90_000;
 const EM_DASH = String.fromCharCode(0x2014);
@@ -982,10 +985,14 @@ describe("the clock (SPEC §8.7: nothing is published after 11:00)", () => {
 });
 
 describe("the CLI's refusals and modes", () => {
-  const cli = async (w: PublishWorld, argv: string[], deps: Parameters<typeof main>[1] = {}) => {
+  /** The CLI in the clone; `contentDir`, when given, is its UT_CONTENT_DIR (the clone's runner clears it, and it is put back as it was). */
+  const cli = async (w: PublishWorld, argv: string[], deps: Parameters<typeof main>[1] = {}, contentDir?: string) => {
     const cap = captureOutput();
     try {
-      const code = await w.run(() => main(argv, { arch: "arm64", now: w.h.clock, repo: w.h.remote, sleep: w.h.deps.sleep, ...deps }));
+      const code = await w.run(() => {
+        if (contentDir !== undefined) process.env.UT_CONTENT_DIR = contentDir;
+        return main(argv, { arch: "arm64", now: w.h.clock, repo: w.h.remote, sleep: w.h.deps.sleep, ...deps });
+      });
       return { code, out: [...cap.out], err: [...cap.err] };
     } finally {
       cap.restore();
@@ -1011,6 +1018,53 @@ describe("the CLI's refusals and modes", () => {
     expect(fs.existsSync(runPaths(w.h.root, D).lock)).toBe(false);
   }, T);
 
+  it("C2b a real publish refuses a set UT_CONTENT_DIR: exit 2 with its value in the message, before the architecture check, the lock and any git command (SPEC §8.7, §9.7)", async () => {
+    const w = makePublishWorld();
+    const lock = runPaths(w.h.root, D).lock;
+    const head = headOf(w);
+    for (const value of ["logs/dry-run/tree", "content", "/tmp/elsewhere", "two words"]) {
+      for (const argv of [["--date", D], ["--date", D, "--data-only"], ["--date", D, "--state"], ["--date", D, "--force"]]) {
+        for (const arch of ["arm64", "x64"]) {
+          const r = await cli(w, argv, { arch }, value);
+          expect(r, `${value} ${argv.join(" ")} ${arch}`).toEqual({ code: 2, out: [], err: [`UT_CONTENT_DIR is set (${value}). A real publish reads and writes content/ only: unset it, or add --dry-run.`] });
+          expect(fs.existsSync(lock)).toBe(false);
+        }
+      }
+    }
+    expect(headOf(w)).toBe(head);
+    expect(originMain(w)).toBe(head);
+    expect(w.h.remoteLog()).toEqual([]);
+    // a held lock is not touched, and its holder's line is not what is printed
+    const got = acquireLock(lock, w.h.clock());
+    expect(got.acquired).toBe(true);
+    try {
+      const r = await cli(w, ["--date", D], {}, "elsewhere");
+      expect(r.code).toBe(2);
+      expect(r.err.join("\n")).toContain("UT_CONTENT_DIR is set (elsewhere).");
+      expect(fs.existsSync(lock)).toBe(true);
+    } finally {
+      releaseLock(lock);
+    }
+    // an argument mistake comes first, with its usage line
+    const bad = await cli(w, ["--date", "soon"], {}, "elsewhere");
+    expect(bad.code).toBe(2);
+    expect(bad.err.join("\n")).toContain(USAGE);
+    expect(bad.err.join("\n")).not.toContain("UT_CONTENT_DIR");
+  }, T);
+
+  it("C2c --dry-run takes a set UT_CONTENT_DIR, and an empty one is unset", async () => {
+    const w = makePublishWorld();
+    const dry = await cli(w, ["--date", D, "--data-only", "--dry-run"], {}, "content");
+    expect(dry.code).toBe(0);
+    expect(dry.out.at(-1)).toBe(`Dry run: the data-only edition for ${D} is in logs/dry-run/${D}.`);
+    expect(dry.err).toEqual([]);
+    expect(w.h.remoteLog()).toEqual([]);
+    const empty = await cli(w, ["--date", D, "--data-only"], {}, "");
+    expect(empty.err).toEqual([]);
+    expect(empty.code).toBe(0);
+    expect(empty.out.at(-1)).toMatch(new RegExp(`^Data-only edition for ${D} published \\([0-9a-f]{7}\\)\\.$`));
+  }, T);
+
   it("C3 a held lock is exit 1 with the held-lock line, and the lock stays with its holder", async () => {
     const w = makePublishWorld();
     const lock = runPaths(w.h.root, D).lock;
@@ -1026,6 +1080,25 @@ describe("the CLI's refusals and modes", () => {
     } finally {
       releaseLock(lock);
     }
+  }, T);
+
+  it("C3b a lock file that cannot be read (a folder in its place) is exit 1 with a line that says so, no stack trace, nothing published, and the folder stays (as the morning run's E_INTERNAL does, SPEC §8.2)", async () => {
+    const w = makePublishWorld();
+    const lock = runPaths(w.h.root, D).lock;
+    fs.mkdirSync(lock, { recursive: true });
+    const head = headOf(w);
+    for (const argv of [["--date", D], ["--date", D, "--data-only"], ["--date", D, "--state"], ["--date", D, "--dry-run"]]) {
+      const r = await cli(w, argv);
+      expect(r.code, argv.join(" ")).toBe(1);
+      expect(r.out).toEqual([]);
+      expect(r.err, argv.join(" ")).toHaveLength(1);
+      expect(r.err[0], argv.join(" ")).toMatch(/^Nothing published: logs\/\.lock could not be taken \(EISDIR/);
+      expect(r.err[0]).not.toMatch(/\n|\bat \S+ \(/);
+    }
+    expect(fs.statSync(lock).isDirectory()).toBe(true);
+    expect(headOf(w)).toBe(head);
+    expect(originMain(w)).toBe(head);
+    expect(w.h.remoteLog()).toEqual([]);
   }, T);
 
   it("C4 after 11:00 an edition is exit 1 with the too-late line and the lock is released; --state is still allowed", async () => {
@@ -1421,6 +1494,12 @@ describe("the CLI's refusals and modes", () => {
     expect(r.out.at(-1)).toBe(`Partial edition for ${D} published (${originMain(w).slice(0, 7)}).`);
     expect(w.h.remoteLog().map((c) => c.subject)).toEqual([`data-only: ${D}`, `status: ${D} · run ${rec.run_id} started`, `edition: ${D} (partial, English-only)`]);
     expect(parse<{ runs: RunRecord[] }>(w.remote("content/status/2026-10-14.json")).runs.at(-1)).toMatchObject({ outcome: "published_partial", edition: "partial" });
+    // the hand-published brief names the failed feed by its short label (one of eight arXiv feeds), never by its long registry name
+    const note = (JSON.parse(w.remote("content/briefs/2026-10-14.json")!) as { status_note: { en: string; zh: string } }).status_note;
+    expect(note.en).toBe(statusNote({ edition: "partial", englishOnly: true, feeds: ["arXiv API"] })!.en);
+    expect(note.en).toContain("this morning (arXiv API), so findings");
+    expect(note.zh).toContain("（arXiv API）");
+    expect(note.en).not.toContain(w.config.sources.feeds.find((f) => f.id === id)!.name);
   }, T);
 
   it("C13c a newer record with no feed rows (a start record) does not hide an older attempt's failed feed", async () => {
@@ -1437,6 +1516,7 @@ describe("the CLI's refusals and modes", () => {
     const r = await cli(w, ["--date", D]);
     expect(r.code).toBe(0);
     expect(r.out.at(-1)).toBe(`Partial edition for ${D} published (${originMain(w).slice(0, 7)}).`);
+    expect((JSON.parse(w.remote("content/briefs/2026-10-14.json")!) as { status_note: { en: string } }).status_note.en).toContain("this morning (arXiv API), so findings");
   }, T);
 
   it("C13b the newest status record that holds feed rows decides, not an older attempt's: its failed feed was read this time, so the edition is full", async () => {
@@ -1459,18 +1539,121 @@ describe("the CLI's refusals and modes", () => {
 });
 
 describe("failedFeedNames()", () => {
-  it("R1 names the candidate feeds whose row is failed, in the registry's order, and no stale, ok, skipped or counter feed", () => {
+  const row = (id: string, status: "ok" | "stale" | "failed" | "skipped") => ({ id, status, newest: null, checked_at: `${D}T03:16:00+08:00`, stale_since: null, records: null, note: null });
+
+  it("R1 names the candidate feeds whose row is failed by their short labels, in the registry's order, and no stale, ok, skipped or counter feed", () => {
     const w = makePublishWorld();
     const feeds = w.config.sources.feeds;
     const candidates = feeds.filter((f) => f.parser === "atom" || f.parser === "rss");
     const [a, b, c] = [candidates[0]!, candidates[1]!, candidates[2]!];
     const none = feeds.find((f) => f.parser === "none")!;
-    const row = (id: string, status: "ok" | "stale" | "failed" | "skipped") => ({ id, status, newest: null, checked_at: `${D}T03:16:00+08:00`, stale_since: null, records: null, note: null });
     const rows = [row(c.id, "failed"), row(a.id, "failed"), row(b.id, "stale"), row(none.id, "failed"), row("unknown-feed", "failed")];
-    expect(failedFeedNames(rows, w.config)).toEqual([a.name, c.name]);
+    // the registry's first three atom feeds are arXiv's: one label for all of them, never the long name
+    expect([a.id, c.id]).toEqual(["arxiv-math", "arxiv-astro-ph"]);
+    expect(a.name.length).toBeGreaterThan(30);
+    expect(failedFeedNames(rows, w.config)).toEqual(["arXiv API"]);
     expect(failedFeedNames([], w.config)).toEqual([]);
     expect(failedFeedNames([row(a.id, "ok"), row(b.id, "skipped")], w.config)).toEqual([]);
+    const journal = feeds.find((f) => f.id === "journal-nature")!;
+    expect(failedFeedNames([row(journal.id, "failed"), row(a.id, "failed")], w.config)).toEqual(["arXiv API", "Nature"]);
   }, T);
+
+  it("R2 gives each label once, at its first feed's place in the registry, whatever order the rows come in", () => {
+    const cfg = loadConfig();
+    const byId = (id: string) => cfg.sources.feeds.find((f) => f.id === id)!;
+    // a registry in which a label's feeds are not next to each other
+    const interleaved = { sources: { ...cfg.sources, feeds: [byId("arxiv-math"), byId("journal-nature"), byId("arxiv-physics"), byId("biorxiv"), byId("arxiv-q-bio"), byId("journal-science")] } };
+    const all = interleaved.sources.feeds.map((f) => row(f.id, "failed"));
+    expect(failedFeedNames(all, interleaved)).toEqual(["arXiv API", "Nature", "bioRxiv API", "Science"]);
+    expect(failedFeedNames([...all].reverse(), interleaved)).toEqual(["arXiv API", "Nature", "bioRxiv API", "Science"]);
+    // a label whose first feed did not fail is placed by the first feed that did
+    expect(failedFeedNames([row("arxiv-q-bio", "failed"), row("journal-science", "failed"), row("journal-nature", "failed")], interleaved)).toEqual(["Nature", "arXiv API", "Science"]);
+  });
+
+  it("R3 gives, with every candidate feed of the real registry failed, the labels in the registry's order: arXiv, bioRxiv, medRxiv, PubMed and Crossref first", () => {
+    const cfg = loadConfig();
+    const candidates = cfg.sources.feeds.filter((f) => isCandidateFeed(f));
+    const names = failedFeedNames(candidates.map((f) => row(f.id, "failed")), cfg);
+    expect(names.slice(0, 7)).toEqual(["arXiv API", "bioRxiv API", "medRxiv API", "PubMed E-utilities", "Crossref works", "Nature", "Science"]);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names.length).toBeGreaterThan(PARTIAL_NAMED_MAX);
+    expect(names.length).toBeLessThan(candidates.length);
+    expect(names).toEqual([...new Set(candidates.map((f) => feedLabel(f.name)))]);
+    // the counters' sources are no candidate feeds: none of them is named, failed or not
+    const counters = cfg.sources.feeds.filter((f) => !isCandidateFeed(f));
+    expect(counters.length).toBeGreaterThan(0);
+    expect(failedFeedNames(counters.map((f) => row(f.id, "failed")), cfg)).toEqual([]);
+  });
+
+  it("R4 gives every feed of the registry a label that is not empty and holds no comma, parenthesis or colon, so ', ' and 、 join them unambiguously", () => {
+    const cfg = loadConfig();
+    for (const f of cfg.sources.feeds) {
+      const label = feedLabel(f.name);
+      expect(label, f.id).not.toBe("");
+      expect(label, f.id).not.toMatch(/[,(:]/);
+      expect(label, f.id).toBe(label.trim());
+      expect(label, f.id).not.toContain("、");
+      expect(f.name.startsWith(label), f.id).toBe(true);
+      // each feed the notice can name ends in an ASCII letter or digit, so the Chinese count's space before 及 is the one STYLE-ZH §4 asks for
+      if (isCandidateFeed(f)) expect(label, f.id).toMatch(/[A-Za-z0-9]$/);
+    }
+  });
+
+  it("R5 a partial edition's notice from every candidate feed failing at once, alone or with the English-only notice, passes the published-mode Chinese rules and the Brief schema (D's reviewer's case)", () => {
+    const cfg = loadConfig();
+    const candidates = cfg.sources.feeds.filter((f) => isCandidateFeed(f));
+    const everyone = failedFeedNames(candidates.map((f) => row(f.id, "failed")), cfg);
+    // every candidate feed alone, then all of them together
+    const sets: string[][] = [everyone, ...candidates.map((f) => failedFeedNames([row(f.id, "failed")], cfg))];
+    for (const feeds of sets) {
+      for (const englishOnly of [true, false]) {
+        const world = publishedZhWorld();
+        const note = statusNote({ edition: "partial", englishOnly, feeds });
+        expect(note, feeds.join("|")).not.toBeNull();
+        world.brief = { ...world.brief, edition: "partial", languages: { en: true, zh: !englishOnly }, status_note: note };
+        expect(Brief.safeParse(world.brief).success, feeds.join("|")).toBe(true);
+        expect(publishedRun(world), `${feeds.join("|")} ${englishOnly}`).toEqual([]);
+      }
+    }
+    // the defect: four feeds' long registry names hold a fixed term in lower case, so the notice that named them whole needed the Chinese term
+    const holding = candidates.filter((f) => /preprint|machine learning|journal|retraction/.test(f.name));
+    expect(holding.map((f) => f.id).sort()).toEqual(["arxiv-stat-ml", "biorxiv", "crossref-journals", "medrxiv"]);
+    expect(partialNotice(holding.map((f) => f.name)).en).toMatch(/machine learning|preprint|journal/);
+    // the labels hold none of those terms in lower case (two journals' names hold "Journal" with a capital)
+    expect(everyone.join(" ")).not.toMatch(/preprint|machine learning|journal|retraction/);
+  });
+
+  it("R6 the whole validator, the English rules and the folder's checks included, passes a stored partial edition whose notice names each candidate feed alone, and all of them, with or without the English-only notice", () => {
+    // R5 reads the Chinese rules and the schema; the full published-mode set also reads the note as text (a brand's name, a bare host such as erdosproblems.com, an apostrophe)
+    const cfg = loadConfig();
+    const candidates = cfg.sources.feeds.filter((f) => isCandidateFeed(f));
+    const labels = failedFeedNames(candidates.map((f) => row(f.id, "failed")), cfg);
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ut-partial-"));
+    try {
+      fs.cpSync(path.join(process.cwd(), "fixtures", "site-content"), tmp, { recursive: true });
+      const date = "2026-10-14";
+      const briefFile = path.join(tmp, "briefs", `${date}.json`);
+      const brief = JSON.parse(fs.readFileSync(briefFile, "utf8"));
+      const indexFile = path.join(tmp, "archive-index.json");
+      const index = JSON.parse(fs.readFileSync(indexFile, "utf8"));
+      index.editions.find((e: { date: string }) => e.date === date).edition = "partial";
+      fs.writeFileSync(indexFile, JSON.stringify(index, null, 2));
+      const put = (feeds: string[], englishOnly: boolean) => {
+        fs.writeFileSync(briefFile, JSON.stringify({ ...brief, edition: "partial", languages: { en: true, zh: !englishOnly }, status_note: statusNote({ edition: "partial", englishOnly, feeds }) }, null, 2));
+        return validateAll(tmp, { publishing: date });
+      };
+      expect(put([], false).errors, "a partial edition naming no feed").toEqual([]);
+      for (const feeds of [labels, ...labels.map((l) => [l])]) {
+        for (const englishOnly of [false, true]) {
+          const r = put(feeds, englishOnly);
+          expect(r.errors, `${feeds.join("|").slice(0, 80)} ${englishOnly}`).toEqual([]);
+          expect(r.warnings, `${feeds.join("|").slice(0, 80)} ${englishOnly}`).toEqual([]);
+        }
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }, 120_000);
 });
 
 // ── The push loop ────────────────────────────────────────────────────────────────────────────────
