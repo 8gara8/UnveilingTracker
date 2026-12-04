@@ -266,6 +266,14 @@ transcript shows the CLI signed out partway through (the log's "Attempt N" line,
 CLI and its token" below has the two commands. Prove the new token with `npm run agent:check`, never by
 reading the keychain item.
 
+**Before renewing, check the cause.** Preflight reads the token with one quiet keychain call and treats every
+failure alike: a token that is gone, a locked login keychain and an access dialog nobody answered within 10
+seconds all end as `E_AUTH`. From a Terminal on Kobol, `/usr/bin/security find-generic-password -s
+unveiling-claude-oauth` (without `-w` or `-g`, so it prints the item's attributes and never the token) tells
+them apart. If it prints the item, the token is stored: unlock the login keychain, or answer the dialog with
+"Always Allow" once, and rerun; renewing would change nothing. If it says the item could not be found, the
+token is missing and JL renews it as above.
+
 ### `E_PUSH`
 
 **What it means.** The start record could not be pushed to GitHub, so nothing else was tried.
@@ -609,7 +617,10 @@ HH:MM); nothing done.", writes that line to `logs/DATE.summary.md` only if the f
 exits 0 with no record. A lock whose process is gone, or older than 2 hours, is stale: the next run
 replaces it and notes "Replaced a stale lock from HH:MM." on its preflight stage. A lock file that is
 not readable text is replaced the same way. So a run that died never blocks the next morning, and a lock
-file never needs deleting by hand. `publish`, `backfill --push` and the agent check take or respect the
+file never needs deleting by hand. The one doubt is a reboot or power cut: a lock left by the run that was
+going then is stale, but if a live process now has the same pid it is held for up to 2 hours. A rerun refused
+as "another run is in progress" right after a restart, with nothing running (check as in step 2 below), means
+the lock file is a leftover: delete the file `logs/.lock` and rerun. `publish`, `backfill --push` and the agent check take or respect the
 same lock and refuse while a run holds it; the main checkout is never fast-forwarded while it is held.
 
 The one case that needs a hand is a **folder** at `logs/.lock` (or a `logs/` folder whose lock cannot be
@@ -624,7 +635,8 @@ and writes nothing. To clear it safely, check that no run is going first:
 1. `ls -ld logs/.lock` says whether it is a file or a folder.
 2. `pgrep -fl 'scripts/daily.ts'` prints nothing, and the task's **History** in the app shows no run in
    progress. If either shows a run, stop: wait for it.
-3. For a file: leave it, the next run replaces a stale one. For an empty folder: `rmdir logs/.lock`
+3. For a file: leave it, the next run replaces a stale one (the restart case above is the one exception).
+   For an empty folder: `rmdir logs/.lock`
    (never `rm -rf`). If the folder is not empty, look at what is in it before doing anything.
 4. Then rerun from 05:30 to 09:45 with
    `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --no-deadline`.

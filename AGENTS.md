@@ -3,7 +3,7 @@
 > Internal AI working notes in a public repo: keep secrets, tokens, personal data and Kobol's security
 > details out. Never publish this file on the site.
 
-Last reviewed 2026-12-04 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
+Last reviewed 2026-12-05 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
 8gara8/UnveilingTracker · Claude project: Geo Tracker
 
 ## 1. Who and what
@@ -116,6 +116,26 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   frame and basis. Kobol's K1e-1 to K1e-3 (2026-12-03) checked the 57 seeds against the live pages (48, then 51,
   then all 57 clean) and wrote `content/` (findings, glossary, archive index; a rerun is byte-identical). Spec
   changes: §0.4 rows 297 to 354. Kobol's K1e-4 and K1e-5 (2026-12-03): `sources:check` 56 of 61 ok, `collect` 31 candidates, the Pace backfill (621 weeks, 13,662 credits, 42 minutes), a second run from the cache with an identical state hash, `metrics --recompute` reproduced, `validate:all` 0 errors; `content/state/` and `content/metrics/` are in the PR. The counter budget bug (review fix fda2d43) and `ctgov`'s `nextPageToken` on a full page (row 349) came from those runs; `ai_drugs` read 4 in K1e-6 (b44b092). Kobol's K1e-7 ran the precision and recall samples (row 350; 530 credits): the seeded phrases failed the 80% bar, JL chose on 2026-12-03 to apply the fix and rebuild (row 351, `ai-terms.json` version 2: five phrases off, seven narrower on, recall 0 misses of 50 each period), so the Pace state and metrics were rebuilt on Kobol (K1e-8, edition 2026-12-04, 12,438 credits, state hash identical twice, recompute reproduced; the new Pace line reads 4.3% against a baseline of 0.6%), and `fixtures/openalex/` (136 answers) and `fixtures/reference/pace-reference.json` came from it. The backfill's own counters read stale after a long build; fixed in row 352. Kobol's K1e-9 (2026-12-04) made the scrubbed live captures: 34 are in `fixtures/feeds/live/` (row 353), and the other feeds are refused by the scrubber, held for test changes or removed after reading, each with its reason in `docs/reports/p2-kobol/K1e9-captures.md`. Codex round 2 (on 1dfaa91) found three P2s and round 3 (on 24265de) one, all fixed in row 354 (the three rounds are used). Kobol housekeeping after the merge: the main checkout fast-forwarded and the P2 worktree removed (rule 4). P3 starts when JL says go.
+- **P3 on `p3-pipeline`, PR #5 (opened ready for review; JL merges), built in the cloud container from
+  2026-12-04:** the English morning. `scripts/daily.sh` and `daily.ts` run the stages (preflight, collect and
+  rank, metrics, the data-only edition, the sandboxed English agent pass and its repairs, publish, re-check
+  and link check, the chat edition and the reply), with `preflight.ts`, `publish.ts`, `recheck.ts`,
+  `build-context.ts`, `agent-check.ts` and their helpers in `scripts/lib/` (agent, clock, lock, run, snapshot,
+  validate-loop and the rest), `routine/TASK.md`, `PROMPT.md`, `REPAIR.md` and `agent-settings.json`, the
+  fake CLI in `fixtures/agent/`, and `docs/RUNBOOK.md` (every error code, the lock, token renewal). Spec
+  changes: §0.4 rows 355 to 413. Method: every package had an author and an independent reviewer, then four
+  review lenses (the sandbox and the publish path, a real Mac's behaviour, the clock and the run against
+  SPEC §8.2, and SPEC §8.5 to §8.12 against the code) whose verified findings were fixed and re-reviewed
+  (rows 397 to 413): children are killed with the run, SIGTERM, SIGHUP
+  and SIGINT free the lock and exit 143, 129 or 130, the snapshot fetches only an https primary source and
+  refuses local and internal hosts at every hop, the OpenAlex key reaches the metrics stage, the recheck CLI
+  refuses while a run holds the lock, and `backfill --push` is wired to publish's state commit and refuses a
+  set `UT_CONTENT_DIR`. `languages.zh` stays false: the Chinese pass, `agent-settings-zh.json`,
+  `--simulate-zh-failure`, `build-context --zh` and `E_ZH` are P6. The one manual step for JL is storing the
+  agent token on Kobol with `/Users/kobol/.unveiling/store-token.zsh` (SPEC §9.6). The Kobol checks (the
+  agent check, the dry runs from 05:30 and by 01:40, the forced failure, the timed dry run) are in the PR as
+  they pass. Known and unfixed, both rare: a `--force` rerun's context leaves out the correction for an
+  upheld reader report, and the sample draft's `generated_at` is outside an early deadline (a test only).
 - **Decisions by JL (do not reopen; design v0.4):**
   - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger. Morning only,
     everything ready before 08:00 Taipei. No alerts of any kind. No day count.
@@ -151,7 +171,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | Foundation: repo, fork, spec, scaffolding | `p0-setup` | #1 | Merged 2026-11-23, 13:05 Taipei (05:05 UTC) |
 | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Merged 2026-11-28 (`main` at `8b50b6d`) |
 | P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | #3 | Merged 2026-12-04, about 08:22 Taipei (00:22 UTC; `main` at `0bd1e36`) |
-| P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | | Not started |
+| P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Ready for review; Kobol checks in the PR |
 | P4 Site in English | `p4-site` | | Not started |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |
 | P6 The Chinese pass and the `/zh/` pages, after go-live | `p6-chinese` | | Not started |
@@ -160,7 +180,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 - **Kobol workspace (2026-11-22):** the repo at `/Users/kobol/Projects/UnveilingTracker`; the Claude
   Code CLI 2.1.316 (arm64, the version CyberTracker pins) in `/Users/kobol/.unveiling/cli`; its config
   dir `/Users/kobol/.unveiling/claude` (mode 700); the token helper `/Users/kobol/.unveiling/store-token.zsh`
-  (SPEC §9.6). The keychain item `unveiling-claude-oauth` does not exist until JL creates it in P3.
+  (SPEC §9.6). The keychain item `unveiling-claude-oauth` does not exist until JL creates it in P3 with the helper; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored.
 - **Ids** (not secrets; kept here and in no code or config file): Vercel project `unveilingtracker`
   `prj_dRr7vgiehjobHBM3IhUuF1Uu0I2V`, team "8gara8's projects" `team_xxXFmwmVsAfTU86OFG8fcX3S` (the
   siblings' team). The fork base is 8gara8/CyberTracker at
@@ -187,12 +207,15 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   (`rules/`, one file for each group of codes), the validators (`validate.ts`, `validate-zh.ts`,
   `validate-stored.ts`), the primary-source check (`primary.ts`), the Chinese checks (`zh.ts`), the text and
   reading helpers (`text.ts`, `readability.ts`), the page text (`page-text.ts`), the content loader
-  (`content.ts`) and the chat renderer (`chat.ts`); metrics, collectors and the rest come in P2 and P3.
+  (`content.ts`) and the chat renderer (`chat.ts`); the metrics, the collectors and the URL tests (`urls.ts`) from P2 and P3.
   `app/`, `components/`: the static site in two languages (P4).
-- `routine/` (P1, P3): `TASK.md` (the scheduled task's prompt), the two passes' prompts and repairs, the
-  two style files and the two sandbox settings files.
+- `routine/` (P1, P3): `TASK.md` (the scheduled task's prompt), `PROMPT.md` and `REPAIR.md` (the English
+  pass; the Chinese pair is P6), the two style files and `agent-settings.json` (the English sandbox; the
+  Chinese file is P6).
 - `scripts/`: the run's helpers in `scripts/lib/`; `validate.ts`, `chat.ts` and `gen-json-schema.ts` from
-  P1; the morning pipeline and the other checks come in P2 to P4.
+  P1; the feeds, metrics and backfill from P2; from P3 the morning pipeline (`daily.sh`, `daily.ts`,
+  `preflight.ts`, `publish.ts`, `recheck.ts`, `build-context.ts`) and `agent-check.ts`. The site's checks
+  come in P4.
 - `fixtures/`, `tests/`: `fixtures/src/` builds every fixture (`npm run fixtures:gen`; never edit a
   generated file by hand), `fixtures/site-content/` is the sample site (marked as a sample), and
   `fixtures/empty-content/` is an empty content folder for runs that must see no stored record. Vitest
@@ -253,9 +276,10 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | Draft JSON Schema | `npm run schema:gen` writes `routine/schema/draft-brief.schema.json`; `npm run schema:check` compares it (from P1) |
 | Manual or test run | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --no-deadline` reruns a failed morning (start from 05:30, since a start after 03:15 and before 05:30 would run into CyberTracker's 04:30 to 05:30 run, and by 09:45); without `--no-deadline`, `--trigger manual` keeps the morning's clock and is over by 04:27. Add `--dry-run` to test, `--date D` for a past date (dry runs only), `--force` to replace today's full edition, `--data-only` to stop after the data-only edition, `--no-zh`, `--simulate-failure` to test the failure path. `--simulate-zh-failure` is refused with exit 2 until P6. A run that is not a dry run also refuses a set `UT_CONTENT_DIR` (exit 2). A `--dry-run --no-deadline` run holds `logs/.lock` for up to 77 minutes: start it from 05:30 and by 01:40. Never `npm run daily` for a real run: it is `tsx scripts/daily.ts`, kept for tests, and skips the fixed PATH, `TZ` and `caffeinate`. Exit 0 published, skipped or dry run, 1 failed, 2 usage, 3 data-only (SPEC §8.2, §9.3; from P3) |
 | Publish by hand | `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D` publishes a valid `drafts/D.json` as the full edition, validated against the run's logs, before 11:00 (`E_PUBLISH`'s next step); `--data-only` the data-only edition, `--state` the staged Pace state, `--force` replaces a full edition, `--dry-run` writes into `logs/dry-run/D/`. Refused while `logs/.lock` is held, off arm64 and, but for `--state` and `--dry-run`, after 11:00, and with a set `UT_CONTENT_DIR` unless `--dry-run`; exit 0 published, 1 refused or failed, 2 usage (SPEC §8.7; from P3) |
-| Re-check and links | `npm run recheck -- --date D` runs the rung watch then reader-report intake (`--rungs`, `--intake` or `--links` for one; `--json` prints the result) and writes `logs/D.recheck.json`; `--dry-run` writes nothing. `npm run links -- --date D` runs the post-publish link check and prints the results, editing no archive index. Exit 0 done, 1 an error or the report intake unavailable, 2 usage (SPEC §8.9, §8.11; from P3) |
+| Re-check and links | `npm run recheck -- --date D` runs the rung watch then reader-report intake (`--rungs`, `--intake` or `--links` for one; `--json` prints the result) and writes `logs/D.recheck.json`, refusing while a run holds `logs/.lock` (exit 2); `--dry-run` writes nothing and may run. `npm run links -- --date D` runs the post-publish link check and prints the results, editing no archive index. Exit 0 done, 1 an error or the report intake unavailable, 2 usage or a held lock (SPEC §8.9, §8.11; from P3) |
 | Agent context | `npm run context -- --date D` writes `drafts/context.json` as the morning builds it (`--deadline HH:MM`, default now + 30 min; `--out FILE`); `--zh` is refused until P6. Exit 0 written, 1 an input missing or a run holds the lock, 2 usage (SPEC §8.5; from P3) |
 | Agent sandbox | `npm run agent:check` runs the smoke tests; `-- --sandbox` adds the sandbox tests, `-- --canary` the planted-instruction test, `-- --all` all three, `-- --json` JSON instead of the table. Needs the keychain token; refused while a run may be in progress. Exit 0 every test passed, 1 a failure, 2 the CLI or token missing, a run in progress or a usage error (SPEC §8.12; from P3) |
+| Rebuild the Pace state | `npm run backfill -- --pace --refresh --push` in the main checkout, started before 02:00 or from 04:30, rebuilds the Pace state and commits `state: pace to <cutoff>` alone (it refuses a worktree, off `main`, a dirty checkout, a set `UT_CONTENT_DIR` and a held lock); `-- --pace` alone stages into `cache/staged/backfill/` and `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D --state` publishes it. `-- --save-reference DIR` writes the reference files from `content/` (SPEC §5.4, §8.4, §8.7; from P2, `--push` from P3) |
 
 Each phase adds its rows here as its scripts land (SPEC §8.1).
 
