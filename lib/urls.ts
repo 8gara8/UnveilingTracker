@@ -87,7 +87,17 @@ const URL_IN_TEXT_RE = /https?:\/\/(?:(?!https?:\/\/)[^\s"'<>\\)\]}])+/gi;
  */
 export function extractUrls(text: string): string[] {
   const found = text.match(URL_IN_TEXT_RE) ?? [];
-  return found.map((u) => u.replace(/[.,;:!?]+$/, ""));
+  return found.map(trimTrailingPunctuation);
+}
+
+/**
+ * `u` without its trailing run of `. , ; : ! ?`. A loop and no `/[.,;:!?]+$/`: that pattern retries from every position of a long
+ * run of those characters inside a URL (200,000 commas took 30 s), and a tool result of a transcript is text that no one vetted.
+ */
+function trimTrailingPunctuation(u: string): string {
+  let end = u.length;
+  while (end > 0 && ".,;:!?".includes(u[end - 1]!)) end -= 1;
+  return end === u.length ? u : u.slice(0, end);
 }
 
 // ── DOIs ─────────────────────────────────────────────────────────────────────────────────────────

@@ -142,6 +142,16 @@ describe("extractUrls", () => {
     );
   });
 
+  it("trims only a trailing run of . , ; : ! ?: a URL that ends in another character keeps it, and a long run of them is trimmed in linear time", () => {
+    expect(extractUrls("a https://a.example/x_(y b https://a.example/q- c https://a.example/r= d https://a.example/t/ e https://a.example/u_"))
+      .toEqual(["https://a.example/x_(y", "https://a.example/q-", "https://a.example/r=", "https://a.example/t/", "https://a.example/u_"]);
+    expect(extractUrls("https://a.example/a.,;:!?.,;:!?")).toEqual(["https://a.example/a"]);
+    expect(extractUrls("https://a.example/a.,;:!?.,;:!?x")).toEqual(["https://a.example/a.,;:!?.,;:!?x"]);
+    const t0 = Date.now();
+    expect(extractUrls(`https://a.example/a${",".repeat(200_000)}`)).toEqual(["https://a.example/a"]);
+    expect(Date.now() - t0).toBeLessThan(2_000);
+  });
+
   it("stops a URL at a closing bracket, an angle bracket, a quote or a space, so Markdown and HTML links read whole", () => {
     expect(extractUrls("[the paper](https://a.example/p) and <https://a.example/q> and [https://a.example/r] and {https://a.example/s}"))
       .toEqual(["https://a.example/p", "https://a.example/q", "https://a.example/r", "https://a.example/s"]);
