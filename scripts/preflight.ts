@@ -123,7 +123,7 @@ export interface Schedule {
  * +Infinity in a dry run; staleAfter at(D, stale_after). The watchdog fires at hardStop + 2 min, at publishUntil + 2 min for a run
  * started after hardStop, at start + 10 min for one started after publishUntil, and, for a dry run started after hardStop (no
  * --no-deadline), at start + 77 min, the --no-deadline length plus the grace (the hardStop + 2 min of a morning would already have
- * passed).
+ * passed). A start at 11:00:00.000 itself is too late for clockRule() but not "after" 11:00 here: its watchdog is publishUntil + 2 min.
  */
 export function scheduleFor(o: { date: string; start: number; config: LoadedConfig; noDeadline: boolean; dryRun: boolean }): Schedule {
   const sch = o.config.run.schedule;
@@ -153,10 +153,11 @@ export type ClockState = "normal" | "after_hard_stop" | "too_late" | "too_early"
  * Throws PreflightFail("E_CLOCK") when the cutoff day for D is incomplete: now before `${D − 1}T00:00:00Z` (08:00 Taipei the day
  * before, the Pace's data cutoff is D − 2, §4.1), for a dry run too. Then, for a run that is not a dry run (a dry run is always
  * `normal`): more than windowWaitMs (15 min) before the news window ends, so before 03:00: too_early, --no-deadline or not (the
- * draft's generated_at must fall after the window's end, so such a run could publish only the data-only edition); past
- * publishUntil: too_late; with --no-deadline, a start before Cyber's run ends (05:30) whose hard stop falls after it begins (04:30),
- * which is any start after 03:15: cyber_run (§8.2 "Cyber's run"); without --no-deadline and past hardStop: after_hard_stop. Else
- * normal; a normal start before the window's end waits for it (windowWait()).
+ * draft's generated_at must fall after the window's end, so such a run could publish only the data-only edition); at or past
+ * publishUntil (11:00:00.000 itself is too late, as publish.ts refuses an edition from that instant): too_late; with --no-deadline,
+ * a start before Cyber's run ends (05:30) whose hard stop falls after it begins (04:30), which is any start after 03:15: cyber_run
+ * (§8.2 "Cyber's run"); without --no-deadline and past hardStop: after_hard_stop. Else normal; a normal start before the window's
+ * end waits for it (windowWait()).
  */
 export function clockRule(o: { date: string; now: number; dryRun: boolean; noDeadline: boolean; schedule: Schedule }): ClockState {
   const complete = Date.parse(`${addDays(o.date, -1)}T00:00:00Z`);
@@ -165,7 +166,7 @@ export function clockRule(o: { date: string; now: number; dryRun: boolean; noDea
   }
   if (o.dryRun) return "normal";
   if (o.now < o.schedule.windowEnd - P3_LIMITS.windowWaitMs) return "too_early";
-  if (o.now > o.schedule.publishUntil) return "too_late";
+  if (o.now >= o.schedule.publishUntil) return "too_late";
   if (o.noDeadline && o.now < at(o.date, CYBER_RUN.end) && o.schedule.hardStop > at(o.date, CYBER_RUN.start)) return "cyber_run";
   if (!o.noDeadline && o.now > o.schedule.hardStop) return "after_hard_stop";
   return "normal";

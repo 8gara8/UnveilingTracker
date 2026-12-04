@@ -88,7 +88,7 @@ const RERUN = `rerun from ${RERUN_FROM} to ${RERUN_BEFORE}: ${RERUN_CMD}`;
  * which fills it and gives an unknown code E_INTERNAL's line.
  */
 export const NEXT_STEP: Readonly<Record<ErrorCode, string>> = {
-  E_ARCH: `the run isn't native arm64 Node 22 or newer; check scripts/daily.sh's PATH and /opt/homebrew/bin/node (SPEC Appendix C), then ${RERUN}`,
+  E_ARCH: `the run wasn't on native arm64 Node; it needs /opt/homebrew/bin/node (arm64), never an Intel build; check scripts/daily.sh's PATH (SPEC Appendix C, rule 2), then ${RERUN}`,
   E_NODE: `the run isn't native arm64 Node 22 or newer; check scripts/daily.sh's PATH and /opt/homebrew/bin/node (SPEC Appendix C), then ${RERUN}`,
   E_CONFIG: `config/ on main fails its checks; fix it in a PR, then ${RERUN}`,
   E_NET: `Kobol had no network; ${RERUN}`,
@@ -136,7 +136,7 @@ const dry = (fix?: string) => (fix ? `${fix}; ${DRY_RUN_FILES}` : DRY_RUN_FILES)
  * `{date}` as in NEXT_STEP: use `dryRunNextStepFor()`.
  */
 export const DRY_RUN_NEXT_STEP: Readonly<Record<ErrorCode, string>> = {
-  E_ARCH: dry("the run isn't native arm64 Node 22 or newer; check scripts/daily.sh's PATH and /opt/homebrew/bin/node (SPEC Appendix C) before the next run"),
+  E_ARCH: dry("the run wasn't on native arm64 Node; it needs /opt/homebrew/bin/node (arm64), never an Intel build; check scripts/daily.sh's PATH (SPEC Appendix C, rule 2) before the next run"),
   E_NODE: dry("the run isn't native arm64 Node 22 or newer; check scripts/daily.sh's PATH and /opt/homebrew/bin/node (SPEC Appendix C) before the next run"),
   E_CONFIG: dry("config/ fails its checks; fix it in a PR before the next run"),
   E_NET: dry("Kobol had no network"),

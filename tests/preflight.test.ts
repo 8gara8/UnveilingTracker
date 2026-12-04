@@ -284,16 +284,22 @@ describe("step 3: clockRule, the clock states", () => {
     expect(rule(t("02:59"), { dryRun: true, noDeadline: true })).toBe("normal");
   });
 
-  it("PF3 after the hard stop: 04:25 itself is normal, a millisecond later is after_hard_stop, 11:00 itself is still after_hard_stop, and --no-deadline has none", () => {
+  it("PF3 after the hard stop: 04:25 itself is normal, a millisecond later is after_hard_stop, 10:59:59.999 is still after_hard_stop, and --no-deadline has none", () => {
     expect(rule(t("04:25"))).toBe("normal");
     expect(rule(t("04:25") + 1)).toBe("after_hard_stop");
     expect(rule(t("04:40"))).toBe("after_hard_stop");
-    expect(rule(t("11:00"))).toBe("after_hard_stop");
+    expect(rule(t("11:00") - 1)).toBe("after_hard_stop");
     expect(rule(t("04:40"), { dryRun: true })).toBe("normal");
     expect(rule(t("08:30"), { noDeadline: true })).toBe("normal");
   });
 
-  it("PF3 Too late: past 11:00 a run skips, --no-deadline or not; a dry run is normal at any hour", () => {
+  it("PF3 Too late: from 11:00:00.000 itself a run skips (publish.ts refuses an edition from that instant, S1-07), --no-deadline or not; a dry run is normal at any hour", () => {
+    // The boundary instant: one millisecond before is not too late, the instant itself is, as the publish step's `now >= until`.
+    expect(rule(t("11:00") - 1)).toBe("after_hard_stop");
+    expect(rule(t("11:00") - 1, { noDeadline: true })).toBe("normal");
+    expect(rule(t("11:00"))).toBe("too_late");
+    expect(rule(t("11:00"), { noDeadline: true })).toBe("too_late");
+    expect(rule(t("11:00"), { dryRun: true })).toBe("normal");
     expect(rule(t("11:00") + 1)).toBe("too_late");
     expect(rule(t("11:05"), { noDeadline: true })).toBe("too_late");
     expect(rule(t("23:00"))).toBe("too_late");
@@ -341,7 +347,7 @@ describe("step 3: clockRule, the clock states", () => {
     const oracle = (minute: number, dryRun: boolean, noDeadline: boolean): ClockState => {
       if (dryRun) return "normal";
       if (minute < 3 * 60) return "too_early";
-      if (minute > 11 * 60) return "too_late";
+      if (minute >= 11 * 60) return "too_late"; // 11:00:00.000 itself: the publish step refuses from that instant
       if (noDeadline && minute > 3 * 60 + 15 && minute < 5 * 60 + 30) return "cyber_run";
       if (!noDeadline && minute > 4 * 60 + 25) return "after_hard_stop";
       return "normal";

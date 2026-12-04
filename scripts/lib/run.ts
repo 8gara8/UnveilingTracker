@@ -6,8 +6,9 @@ import { StringDecoder } from "node:string_decoder";
 // everything it started, and its output can stream straight to a file. The onLine hook serves the agent
 // harness's sandbox guard (SPEC §8.12, §9.4), and a per-call stdout limit cuts and flags output past it
 // (`stdoutCut`), so a caller that parses it can refuse it. Output is kept as bytes and decoded once, so a
-// character split across two reads stays whole. Cyber's scripts/lib/run.ts at the fork commit, copied;
-// only comments changed (docs/PROVENANCE.md).
+// character split across two reads stays whole. Every live child is also remembered, and killChildren() (run at the process's exit, however
+// it ends) kills each one's group, so a stopped or timed-out morning leaves no agent or git process behind (SPEC §8.2, "A run that is
+// stopped"). Cyber's scripts/lib/run.ts at the fork commit, adapted: the live-child set and the exit hook are new (docs/PROVENANCE.md).
 
 export interface RunResult {
   code: number | null;
@@ -40,6 +41,26 @@ export interface RunOptions {
 /** Bytes of stdout and stderr kept in memory unless a call asks for more. */
 export const KEEP_BYTES = 1_000_000;
 
+/** The process-group ids of the children that are still running: each is its own group leader (`detached`). */
+const live = new Set<number>();
+
+/**
+ * Kills the process group of every child that is still running, SIGKILL, and forgets them; never throws. Synchronous, so it runs inside an
+ * `exit` handler. A caller that is ending the process (the watchdog, a signal handler) calls it before it releases the run's lock.
+ */
+export function killChildren(): void {
+  for (const pid of live) {
+    try { process.kill(-pid, "SIGKILL"); } catch { /* already gone */ }
+  }
+  live.clear();
+}
+
+/** How many children are running now (tests). */
+export const liveChildCount = (): number => live.size;
+
+// Once, at module load: any way the process ends (a normal exit, process.exit, the watchdog's) kills what it started.
+process.on("exit", killChildren);
+
 /** Keeps the first `max` bytes of a stream, as chunks, and whether more came. */
 function keeper(max: number) {
   const chunks: Buffer[] = [];
@@ -68,6 +89,7 @@ export function run(cmd: string, args: string[], opts: RunOptions): Promise<RunR
   const started = Date.now();
   return new Promise((resolve) => {
     const child = spawn(cmd, args, { cwd: opts.cwd, env: opts.env as NodeJS.ProcessEnv | undefined, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    if (child.pid) live.add(child.pid);
     const out = opts.stdoutFile ? fs.createWriteStream(opts.stdoutFile, { flags: "a" }) : null;
     const err = opts.stderrFile ? fs.createWriteStream(opts.stderrFile, { flags: "a" }) : null;
     const stdout = keeper(opts.maxStdoutBytes ?? KEEP_BYTES);
@@ -106,6 +128,7 @@ export function run(cmd: string, args: string[], opts: RunOptions): Promise<RunR
     }, opts.timeoutMs);
     const finish = (code: number | null, signal: NodeJS.Signals | null) => {
       clearTimeout(timer);
+      if (child.pid) live.delete(child.pid);
       partial += lineDecoder.end();
       if (opts.onLine && partial && !stopped) opts.onLine(partial);
       // Resolve once the output files are flushed, so callers can read them straight away.

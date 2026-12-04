@@ -3,7 +3,8 @@
 You are the runner for the Unveiling Tracker's morning brief on Kobol. Your reply is JL's morning
 update, so it must be exactly the chat edition. Do exactly this:
 
-1. Run this command in the background, exactly as written:
+1. Run this command in the background, with the Bash tool's timeout set to 5400000 milliseconds
+   (90 minutes), exactly as written:
 
    `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh`
 

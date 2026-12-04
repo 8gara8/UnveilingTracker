@@ -6,7 +6,8 @@
 // (runs.jsonl, .lock, drafts/context.json, logs/dry-run/tree, the agent check's canary.jsonl) are never removed, and neither is anything
 // outside its folders. Ages are counted in whole days from `today`, never from file times, so a copied or touched file is pruned like any
 // other. Nothing in or around the content folder is touched, wherever UT_CONTENT_DIR points (the dry runs' tree lives under logs/).
-// `needs-review/D/` is never pruned: it stays until Claude clears it when JL asks.
+// `needs-review/D/` is never pruned: it stays until Claude clears it when JL asks. A run's own date (`ownDate`, the D a dry run was
+// started for) is never pruned either, however old: the operator reads what the run just wrote.
 //
 // pruneCache(): the cache's feed bodies and page snapshots, kept 60 days by modification time, since snapshots are named by a hash and
 // bodies by their feed. collect rewrites every body it reads, so only bodies no collect has written for 60 days go. The folders are
@@ -61,11 +62,11 @@ function touchesContent(content: string, target: string): boolean {
 
 /**
  * Removes every dated entry of pruneDirs() whose date is more than `keepDays` days before `today`
- * (today − 60 stays, today − 61 goes). A symlink is removed as a link, never followed. An entry that is, holds or lies
+ * (today − 60 stays, today − 61 goes), except the entries of `ownDate` (the run's own D, when it is older than that). A symlink is removed as a link, never followed. An entry that is, holds or lies
  * in the content folder stays. Never throws: an unreadable folder or an entry that cannot be removed is passed over,
  * and a malformed `today` removes nothing. `removed` counts the entries removed (a folder counts once).
  */
-export function pruneRunFiles(root: string, today: string, keepDays: number = KEEP_DAYS): { removed: number } {
+export function pruneRunFiles(root: string, today: string, keepDays: number = KEEP_DAYS, ownDate: string | null = null): { removed: number } {
   if (!isValidDate(today)) return { removed: 0 };
   const keep = Number.isFinite(keepDays) && keepDays >= 0 ? Math.floor(keepDays) : KEEP_DAYS;
   let removed = 0;
@@ -86,7 +87,7 @@ export function pruneRunFiles(root: string, today: string, keepDays: number = KE
     }
     for (const name of names) {
       const date = dateInName(name);
-      if (date === null || daysBetween(date, today) <= keep) continue;
+      if (date === null || date === ownDate || daysBetween(date, today) <= keep) continue;
       const full = path.join(dir, name);
       if (touchesContent(content, full)) continue;
       try {

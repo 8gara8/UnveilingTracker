@@ -19,7 +19,7 @@
 // pass (`buildZhContext()`, the agent, `validateZh()`, its repair and `zhRepairBudget(zhEnd, now)`), passes the `ZhJoin` to
 // publishFull() and sets `Schedule.zhStartBy` against the clock; `--simulate-zh-failure` is parsed here and refused until then.
 
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -54,8 +54,10 @@ import type { FeedIndexFile } from "./lib/feed-cache";
 import { readToken as keychainToken } from "./lib/keychain";
 import { releaseLock } from "./lib/lock";
 import { RunLog } from "./lib/log";
+import { readOpenAlexKey } from "./lib/openalex";
 import { agentTranscript, runPaths } from "./lib/paths";
-import { pruneCache, pruneRunFiles } from "./lib/prune";
+import { pruneCache, pruneRunFiles, KEEP_DAYS } from "./lib/prune";
+import { killChildren } from "./lib/run";
 import { LINES } from "./lib/run-lines";
 import { snapshotHashes, snapshotUrls, type Snapshot } from "./lib/snapshot";
 import {
@@ -135,6 +137,16 @@ export interface ZhSeamInput {
 /** P3's stage 8: no Chinese pass exists, so the edition is English-only (see the header). */
 export const zhSeamP3 = async (i: ZhSeamInput): Promise<ZhSeamResult> => ({ status: "skipped", zh: zhNotRun(i.validDraft ? "skipped_flag" : "not_run") });
 
+/**
+ * The OpenAlex key stage 3 passes to `runMetrics()` (a library call never reads the keychain itself, §5.1): `read` when a reader is given
+ * (the tests' seam), else none in a fixture run (`UT_FIXTURE_FEEDS` set, as collect decides the same for its DOI lookup) and the keychain's
+ * `readOpenAlexKey()` otherwise. The key goes to the client and no further: it is never logged or recorded.
+ */
+export function metricsKey(env: NodeJS.ProcessEnv, read?: () => string | null): string | null {
+  if (read) return read();
+  return env.UT_FIXTURE_FEEDS ? null : readOpenAlexKey();
+}
+
 export interface Deps {
   now?: () => number;
   /** The network probe, the report intake and the deploy check (never feeds). */
@@ -150,6 +162,11 @@ export interface Deps {
   sleep?: Sleep;
   /** Stage 8, the Chinese pass (a P6 seam); default `zhSeamP3`. */
   zhSeam?: (i: ZhSeamInput) => Promise<ZhSeamResult>;
+  /**
+   * The OpenAlex key stage 3 gives the metrics (§5.1; the keychain's `unveiling-openalex-key`). Default: none in a fixture run
+   * (`UT_FIXTURE_FEEDS` set, as collect decides) and `readOpenAlexKey()` otherwise. A reader passed here replaces that choice, a fixture run included.
+   */
+  readOpenAlexKey?: () => string | null;
 }
 
 /** The watchdog's error class: its name is all fallbackChat() shows. */
@@ -212,15 +229,47 @@ function parseCli(argv: string[]): Args {
 
 // ── Small helpers ────────────────────────────────────────────────────────────────────────────────────
 
-/** Re-executes this file once with the same argv and UT_REEXEC=1 (§8.2 "Code and files of one commit"); resolves with its exit code. */
-function spawnSelf(argv: string[]): Promise<number> {
+/** The restarted copies this process is waiting for (at most one): a stop signal reaches them through installEntryGuards(). */
+const restartChildren = new Set<Pick<ChildProcess, "kill">>();
+
+/**
+ * Re-executes this file once with the same argv and UT_REEXEC=1 (§8.2 "Code and files of one commit"); resolves with its exit code. The
+ * restarted copy runs the whole morning, so it is remembered while it runs: a SIGTERM to this process is passed on to it. `bin` and `script`
+ * are the tsx binary and this file's path (the tests start another program).
+ */
+export function spawnSelf(argv: string[], bin: string = path.join(process.cwd(), "node_modules", ".bin", "tsx"), script = "scripts/daily.ts"): Promise<number> {
   return new Promise((resolve) => {
-    const child = spawn(path.join(process.cwd(), "node_modules", ".bin", "tsx"), ["scripts/daily.ts", ...argv], {
-      cwd: process.cwd(), stdio: "inherit", env: { ...process.env, UT_REEXEC: "1" },
+    const child = spawn(bin, [script, ...argv], { cwd: process.cwd(), stdio: "inherit", env: { ...process.env, UT_REEXEC: "1" } });
+    restartChildren.add(child);
+    child.on("error", () => {
+      restartChildren.delete(child);
+      resolve(1);
     });
-    child.on("error", () => resolve(1));
-    child.on("exit", (code) => resolve(code ?? 1));
+    child.on("exit", (code) => {
+      restartChildren.delete(child);
+      resolve(code ?? 1);
+    });
   });
+}
+
+/** What stands where the sign-in token was in one of the agent's own files. */
+export const TOKEN_REMOVED = "[token removed]";
+
+/**
+ * The agent's own files of one call, its transcript and its stderr (scripts/lib/agent.ts writes both raw), keep nothing of the sign-in token the run
+ * gave it: a model that echoed its environment, or an error that quotes it, leaves TOKEN_REMOVED there, so no file under logs/ (and no copy in
+ * needs-review/) holds the token (§8.2 "Secrets"). A token shorter than 8 characters is not one, and a missing file is nothing to clean.
+ */
+export function scrubToken(transcriptFile: string, token: string | null): void {
+  if (token === null || token.length < 8) return;
+  for (const f of [transcriptFile, `${transcriptFile}.stderr`]) {
+    try {
+      const text = fs.readFileSync(f, "utf8");
+      if (text.includes(token)) fs.writeFileSync(f, text.split(token).join(TOKEN_REMOVED));
+    } catch {
+      // no such file
+    }
+  }
 }
 
 const errorText = (e: unknown) => (e instanceof Error ? (e.stack ?? `${e.name}: ${e.message}`) : String(e));
@@ -382,8 +431,17 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   const zhSeam = deps.zhSeam ?? zhSeamP3;
 
   const P = runPaths(root, D);
-  fs.mkdirSync(path.dirname(P.dailyLog), { recursive: true });
-  const log = new RunLog(P.dailyLog, true, now);
+  // The run's log is the first file it opens. A `logs/` that is a file, or cannot be written, leaves nowhere to put a record, a summary or a
+  // runs.jsonl line: one plain line on stderr and exit 1 (§8.2 step 2), never a stack trace.
+  let log: RunLog;
+  try {
+    fs.mkdirSync(path.dirname(P.dailyLog), { recursive: true });
+    fs.accessSync(path.dirname(P.dailyLog), fs.constants.W_OK);
+    log = new RunLog(P.dailyLog, true, now);
+  } catch (e) {
+    console.error(`The run cannot write its log: logs/ is not a usable folder (${(e as NodeJS.ErrnoException).code ?? "error"}). Nothing was run; make logs/ a folder this user can write to.`);
+    return 1;
+  }
   const line = (l: string) => log.line(l);
   /** The folder this run's editions land in: the dry-run copy, else content/. */
   const outDir = () => (dryRun ? P.dryRunCopy : P.content);
@@ -570,7 +628,10 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       addNote(cur(), "metrics", NOTES.reusedMetrics(D));
     } else {
       try {
-        const m = await runMetrics({ date: D, root, deadline: realDeadline(now, now() + P3_LIMITS.metricsMs), now: new Date(now()) });
+        // The Pace's requests carry the OpenAlex key when the keychain holds one (§5.1), so the morning draws on the key's daily budget, not the
+        // keyless one shared with whatever else runs on Kobol's address. A fixture run (UT_FIXTURE_FEEDS) is keyless and never reads the keychain.
+        const apiKey = metricsKey(env, deps.readOpenAlexKey);
+        const m = await runMetrics({ date: D, root, deadline: realDeadline(now, now() + P3_LIMITS.metricsMs), now: new Date(now()), apiKey });
         writeFile(P.metricsLog, m.lines.length ? `${m.lines.join("\n")}\n` : "");
       } catch (e) {
         line(errorText(e));
@@ -649,7 +710,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       state.dataOnly = true;
     } else if (idem.state === "replace") {
       setStage(cur(), "data_only", { status: "skipped" });
-    } else if (now() > sch.publishUntil) {
+    } else if (now() >= sch.publishUntil) {
       setStage(cur(), "data_only", { status: "skipped", note: NOTES.tooLate(cfg.run.schedule.publish_until) });
       // 11:00 passed during collect or metrics: whatever follows, nothing of D is published by this run.
       state.code ??= "E_TOO_LATE";
@@ -826,6 +887,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       const t0 = now();
       const ar: AgentRun = await runAgent(prompt, agentCfg, { timeoutMs: t, transcriptFile: agentTranscript(P, attempt), sessionId: randomUUID() });
       agentMs += now() - t0;
+      scrubToken(agentTranscript(P, attempt), cli.token);
       transcripts.push(ar.transcript);
       attemptTranscripts.push(ar.transcript);
       line(LINES.agent({
@@ -877,6 +939,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
             resume: ar.sessionId, timeoutMs: tr, transcriptFile: agentTranscript(P, attempt, k),
           });
           agentMs += now() - t1;
+          scrubToken(agentTranscript(P, attempt, k), cli.token);
           transcripts.push(r.transcript);
           attemptTranscripts.push(r.transcript);
           roundsRun = k;
@@ -939,7 +1002,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   const publishStage = async (x: AttemptInputs, draft: DraftBrief, context: AgentContext, evidence: Evidence, runSnapshots: readonly Snapshot[]) => {
     const { cfg, sch } = x;
     const t0 = now();
-    if (!dryRun && now() > sch.publishUntil) {
+    if (!dryRun && now() >= sch.publishUntil) {
       setStage(cur(), "publish", { status: "failed", started: t0 });
       return fail("E_TOO_LATE", "publish");
     }
@@ -988,6 +1051,8 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     const brief = readBrief(outDir(), D);
     closeZh(rec);
     closeRecord(rec, { outcome, errorCode, edition: brief?.edition ?? null, late: lateOf(brief), finishedAt: now() });
+    // The record is closed: from here the run only reports, and a watchdog that fired now would overwrite the summary of a finished run.
+    clearWatchdog();
 
     // The failure bundle whenever the run has an error code and is not a dry run.
     if (errorCode && !dryRun) {
@@ -1043,7 +1108,8 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       line(errorText(e));
     }
     writeReply();
-    pruneRunFiles(root, today);
+    // The run's own date stays, however old (a dry run for a past date keeps what it just wrote).
+    pruneRunFiles(root, today, KEEP_DAYS, D);
     // File times are on the real clock, whatever deps.now says.
     pruneCache(root, Date.now());
     clearWatchdog();
@@ -1061,16 +1127,25 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     config = loadRunConfig(root);
     s = scheduleFor({ date: D, start, config, noDeadline, dryRun });
     const sch = s;
-    watchdog = setTimeout(() => {
-      try {
-        writeFile(P.summary, fallbackChat(D, new WatchdogTimeout()));
-        line(LINES.watchdog(hhmm(sch.watchdogAt)));
-      } finally {
-        releaseLock(P.lock);
-        process.exit(1);
-      }
-    }, Math.max(0, sch.watchdogAt - now()));
-    watchdog.unref();
+    // The timer counts real time while every limit is on Deps.now, which a sleep or a clock step can move apart: a timer that fires with Deps.now
+    // short of the watchdog's time arms itself again for what is left and acts only once the time is reached.
+    const armWatchdog = (): void => {
+      watchdog = setTimeout(() => {
+        if (now() < sch.watchdogAt) return armWatchdog();
+        try {
+          writeFile(P.summary, fallbackChat(D, new WatchdogTimeout()));
+          line(LINES.watchdog(hhmm(sch.watchdogAt)));
+        } finally {
+          // Whatever the run still has going (the agent, a git push) dies with it, before the lock is freed: a push that finished after the
+          // lock went could race a hand publish (§8.2 "A run that is stopped").
+          killChildren();
+          releaseLock(P.lock);
+          process.exit(1);
+        }
+      }, Math.max(0, sch.watchdogAt - now()));
+      watchdog.unref();
+    };
+    armWatchdog();
     line(LINES.first({
       date: D, trigger: cliTrigger, dryRun, dataCutoff: lastSunday(dataCutoffFor(D)), hardStop: hhmm(sch.hardStop), retryCutoff: hhmm(sch.retryCutoff),
     }));
@@ -1154,6 +1229,45 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   }
 }
 
+// ── The entry ────────────────────────────────────────────────────────────────────────────────────────
+
+/** The signals that stop a run, with their numbers: a process ended by one exits with 128 plus the number. */
+export const STOP_SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGTERM: 15 } as const;
+
+/** The parts of `process` that installEntryGuards() touches (a stand-in in the tests). */
+export type GuardedProcess = Pick<NodeJS.Process, "on" | "off" | "exit"> & { stdout: NodeJS.EventEmitter; stderr: NodeJS.EventEmitter };
+
+/**
+ * What the entry sets up before main() runs (§8.2 "A run that is stopped"), returning a function that takes it down again (the tests).
+ * - SIGTERM, SIGHUP and SIGINT (the app stopping the command, a closed terminal, Ctrl-C) pass SIGTERM to a restarted copy of the run, kill
+ *   every child this one has going (the agent, a git call), release `lockFile` and exit with 128 plus the signal's number; the exit hook of scripts/lib/run.ts kills the children on
+ *   any other way out too. A run the app stops half way through its 65 minutes leaves nothing running into the sibling task at 04:30.
+ * - An error on stdout or stderr (the reader of the command's output went away: EPIPE) is dropped: the run goes on, and its log and
+ *   summary are files, so a log line must never be what kills a 65-minute run.
+ */
+export function installEntryGuards(lockFile: string, proc: GuardedProcess = process): () => void {
+  const undo: (() => void)[] = [];
+  for (const [name, n] of Object.entries(STOP_SIGNALS)) {
+    const stop = () => {
+      for (const c of restartChildren) c.kill("SIGTERM"); // the restarted copy runs its own stop handler: its agent, its lock
+      killChildren();
+      releaseLock(lockFile);
+      proc.exit(128 + n);
+    };
+    proc.on(name as NodeJS.Signals, stop);
+    undo.push(() => proc.off(name as NodeJS.Signals, stop));
+  }
+  const ignore = () => {};
+  for (const stream of [proc.stdout, proc.stderr]) {
+    stream.on("error", ignore);
+    undo.push(() => stream.off("error", ignore));
+  }
+  return () => {
+    for (const f of undo) f();
+  };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  installEntryGuards(runPaths(process.cwd(), taipeiToday(new Date())).lock);
   main().then((code) => process.exit(code));
 }

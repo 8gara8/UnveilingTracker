@@ -1456,6 +1456,21 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     expect(NEXT_STEP.E_INTERNAL).toBe(`read logs/{date}.daily.log, then ${rerun}`);
   });
 
+  it("E_ARCH has its own next step, naming the arm64 requirement and the Intel build, in both tables; E_NODE keeps the version text (S1-11)", () => {
+    expect(NEXT_STEP.E_ARCH).not.toBe(NEXT_STEP.E_NODE);
+    expect(DRY_RUN_NEXT_STEP.E_ARCH).not.toBe(DRY_RUN_NEXT_STEP.E_NODE);
+    for (const text of [NEXT_STEP.E_ARCH, DRY_RUN_NEXT_STEP.E_ARCH]) {
+      expect(text).toContain("native arm64 Node");
+      expect(text).toContain("/opt/homebrew/bin/node");
+      expect(text).toContain("never an Intel build");
+      expect(text).not.toContain("22");
+    }
+    for (const text of [NEXT_STEP.E_NODE, DRY_RUN_NEXT_STEP.E_NODE]) {
+      expect(text).toContain("Node 22 or newer");
+      expect(text).not.toContain("Intel");
+    }
+  });
+
   it("fills {date} everywhere and gives an unknown code E_INTERNAL's lines", () => {
     expect(nextStepFor("E_VALIDATION", "2026-10-21")).toContain("needs-review/2026-10-21/");
     expect(nextStepFor("E_DATA_ONLY", "2026-10-21")).toContain("logs/2026-10-21.daily.log");
@@ -1492,8 +1507,10 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
 
   it("pins every next step, dry-run step and What happened sentence word for word", () => {
     const arch = `the run isn't native arm64 Node 22 or newer; check scripts/daily.sh's PATH and /opt/homebrew/bin/node (SPEC Appendix C)`;
+    // E_ARCH names the arm64 requirement of AGENTS.md rule 2 (S1-11), where E_NODE names the version.
+    const archOnly = `the run wasn't on native arm64 Node; it needs /opt/homebrew/bin/node (arm64), never an Intel build; check scripts/daily.sh's PATH (SPEC Appendix C, rule 2)`;
     const next: Record<ErrorCode, string> = {
-      E_ARCH: `${arch}, then ${rerun}`, E_NODE: `${arch}, then ${rerun}`, E_CONFIG: `config/ on main fails its checks; fix it in a PR, then ${rerun}`,
+      E_ARCH: `${archOnly}, then ${rerun}`, E_NODE: `${arch}, then ${rerun}`, E_CONFIG: `config/ on main fails its checks; fix it in a PR, then ${rerun}`,
       E_NET: `Kobol had no network; ${rerun}`, E_GIT: `the checkout can't be synced with GitHub; see docs/RUNBOOK.md, then ${rerun}`,
       E_CLOCK: "run this date after 08:00 Taipei on the day before", E_CLI: `the agent CLI is missing; reinstall it (SPEC §9.4), then ${rerun}`,
       E_AUTH: `the agent's sign-in token is missing or expired; JL renews it (SPEC §9.6), then ${rerun}`,
@@ -1508,7 +1525,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
       E_INTERNAL: `read logs/{date}.daily.log, then ${rerun}`,
     };
     const dryFix: Record<ErrorCode, string | undefined> = {
-      E_ARCH: `${arch} before the next run`, E_NODE: `${arch} before the next run`, E_CONFIG: "config/ fails its checks; fix it in a PR before the next run",
+      E_ARCH: `${archOnly} before the next run`, E_NODE: `${arch} before the next run`, E_CONFIG: "config/ fails its checks; fix it in a PR before the next run",
       E_NET: "Kobol had no network", E_GIT: "the checkout can't be synced with GitHub; see docs/RUNBOOK.md before the next run",
       E_CLOCK: "the data for this date is complete only after 08:00 Taipei on the day before", E_CLI: "the agent CLI is missing; reinstall it (SPEC §9.4) before the next run",
       E_AUTH: "the agent's sign-in token is missing or expired; JL renews it (SPEC §9.6) before the next run",

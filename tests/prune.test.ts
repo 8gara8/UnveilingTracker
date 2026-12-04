@@ -112,6 +112,36 @@ describe("pruneRunFiles", () => {
     expect(fs.existsSync(p.dryRunTree)).toBe(true);
   });
 
+  it("keeps the run's own date whatever its age (S1-06): a dry run for a date past the cutoff keeps its own files, and only those", () => {
+    delete process.env.UT_CONTENT_DIR;
+    const other = addDays(OLD, -1);
+    const own = [
+      `logs/${OLD}.daily.log`, `logs/${OLD}.agent-1.jsonl`, `logs/${OLD}.summary.md`, `logs/dry-run/${OLD}/briefs/${OLD}.json`, `logs/recompute/${OLD}/x.json`,
+      `drafts/${OLD}.json`, `packs/${OLD}.md`, `logs/agent-check/${OLD}.sandbox.jsonl`,
+    ];
+    const root = tree([...own, `logs/${other}.daily.log`, `drafts/${other}.json`, `logs/dry-run/${other}/summary.md`]);
+    const r = pruneRunFiles(root, TODAY, KEEP_DAYS, OLD);
+    // Every entry of the other old date went (a folder counts once); every entry of the run's own date stayed.
+    expect(r.removed).toBe(3);
+    for (const rel of own) expect(exists(root, rel), rel).toBe(true);
+    for (const rel of [`logs/${other}.daily.log`, `drafts/${other}.json`, `logs/dry-run/${other}`]) expect(exists(root, rel), rel).toBe(false);
+    // With no own date (the default) the same entries are pruned, so the exemption is what kept them.
+    expect(pruneRunFiles(root, TODAY).removed).toBe(8); // each file, and the dry-run and recompute folders once each
+    expect(exists(root, `logs/${OLD}.daily.log`)).toBe(false);
+  });
+
+  it("an own date that is recent or null changes nothing, and a run's own date does not shelter another date", () => {
+    delete process.env.UT_CONTENT_DIR;
+    const root = tree([`logs/${OLD}.a.log`, `logs/${EDGE}.a.log`]);
+    expect(pruneRunFiles(root, TODAY, KEEP_DAYS, TODAY)).toEqual({ removed: 1 });
+    expect(pruneRunFiles(root, TODAY, KEEP_DAYS, null)).toEqual({ removed: 0 });
+    const again = tree([`logs/${OLD}.a.log`]);
+    expect(pruneRunFiles(again, TODAY, KEEP_DAYS, EDGE)).toEqual({ removed: 1 });
+    // A malformed own date shelters nothing.
+    const bad = tree([`logs/${OLD}.a.log`]);
+    expect(pruneRunFiles(bad, TODAY, KEEP_DAYS, "not-a-date")).toEqual({ removed: 1 });
+  });
+
   it("goes by the name, not the file's time, and removes a symlink without following it", () => {
     delete process.env.UT_CONTENT_DIR;
     const root = tree([`logs/${EDGE}.daily.log`, `logs/${OLD}.daily.log`, "outside/keep.txt"]);

@@ -127,6 +127,22 @@ describe("PR2: routine/TASK.md is §11's block, byte for byte", () => {
     expect(TASK.match(/zsh [^\s`]+/g)).toEqual([command]);
   });
 
+  it("PR2: step 1 has the task set the Bash tool's timeout to 5400000 ms (90 minutes), longer than the run's 77-minute worst case, and §9.3 says why", () => {
+    const step1 = between(TASK, "1. Run this command", "2. When it has finished");
+    const flat = step1.replace(/\s+/g, " ");
+    expect(flat).toContain("in the background, with the Bash tool's timeout set to 5400000 milliseconds (90 minutes), exactly as written:");
+    expect(5_400_000).toBe(90 * 60_000);
+    expect(5_400_000).toBeGreaterThan(77 * 60_000); // the --no-deadline length plus the watchdog's grace (§8.2)
+    expect(5_400_000).toBeLessThanOrEqual(7_200_000); // the Bash tool's maximum
+    // The timeout is no part of the command text, so JL's "Always allowed" approval of the command still holds.
+    expect(TASK.match(/zsh [^\s`]+/g)).toEqual(["zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh"]);
+    expect(SPEC_11).toContain("with the Bash tool's timeout set to 5400000 milliseconds");
+    const longWait = between(SPEC, "- **The long wait.**", "- **The main checkout**").replace(/\s+/g, " ");
+    expect(longWait).toContain("5400000 milliseconds (90 minutes)");
+    expect(longWait).toContain("P5 confirms the timeout on a full-length morning");
+    expect(longWait).toContain("the two-task split stays the fallback");
+  });
+
   it("PR2: it reads the summary, the daily log and the reply file under the project's logs, with the Read tool, and no other file", () => {
     const paths = [...TASK.matchAll(/`(\/Users\/[^`]+)`/g)].map((m) => m[1]!);
     expect(paths.sort()).toEqual([

@@ -184,6 +184,104 @@ describe("FA1: every mode yields the expected transcript", () => {
     child.kill("SIGTERM");
     expect(await closed).toEqual([null, "SIGTERM"]);
   }, 20_000);
+  it("FA1: hang: a clean init (no extra tool), nothing written, then it waits until a signal ends it", async () => {
+    const w = world({ mode: "hang", draft });
+    const child = spawn(process.execPath, [FAKE_CLAUDE, ...agentArgs(PROMPT, { sessionId: SID })], {
+      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
+    });
+    let out = "";
+    child.stdout!.setEncoding("utf8").on("data", (c: string) => (out += c));
+    const closed = new Promise<[number | null, NodeJS.Signals | null]>((resolve) => child.on("close", (code, signal) => resolve([code, signal])));
+    await new Promise((r) => setTimeout(r, 1_500));
+    expect(child.exitCode).toBeNull();
+    expect(child.signalCode).toBeNull();
+    child.kill("SIGTERM");
+    expect(await closed).toEqual([null, "SIGTERM"]);
+    const t = parseTranscript(out);
+    expect(t.tools).toEqual([...AGENT_TOOLS]);
+    expect(sandboxViolations(t)).toEqual([]);
+    expect(t.isError).toBeNull();
+    expect(t.toolUses).toEqual({});
+    expect(w.draft()).toBeUndefined();
+  }, 20_000);
+  it("FA1: hang as a repair round's mode (resumeMode), after an attempt that wrote its draft", async () => {
+    const w = world({ mode: "ok", resumeMode: "hang", draft });
+    const first = await callFake(agentArgs(PROMPT, { sessionId: SID }), w);
+    expect(first.code).toBe(0);
+    expect(w.draft()).toEqual(draft);
+    const child = spawn(process.execPath, [FAKE_CLAUDE, ...agentArgs(PROMPT, { resume: SID })], {
+      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
+    });
+    const closed = new Promise<[number | null, NodeJS.Signals | null]>((resolve) => child.on("close", (code, signal) => resolve([code, signal])));
+    await new Promise((r) => setTimeout(r, 1_000));
+    expect(child.exitCode).toBeNull();
+    child.kill("SIGTERM");
+    expect(await closed).toEqual([null, "SIGTERM"]);
+  }, 20_000);
+  it("FA1: crash: the fetches and the draft of ok, then exit 1 at once with no result event", async () => {
+    const w = world({ mode: "crash", draft, fetches: ["https://example.org/ut-sample/a"] });
+    const r = await callFake(agentArgs(PROMPT, { sessionId: SID }), w);
+    expect(r.code).toBe(1);
+    expect(r.signal).toBeNull();
+    const t = parseTranscript(r.stdout);
+    expect(t.toolUses).toEqual({ WebFetch: 1, Write: 1 });
+    expect(t.isError).toBeNull();
+    expect(t.resultText).toBeNull();
+    expect(r.stdout).not.toContain('"type":"result"');
+    expect(w.draft()).toEqual(draft);
+  });
+  it("FA1: crash with no draft in the config still exits 1 and writes nothing", async () => {
+    const w = world({ mode: "crash" });
+    const r = await callFake(agentArgs(PROMPT, { sessionId: SID }), w);
+    expect(r.code).toBe(1);
+    expect(w.draft()).toBeUndefined();
+  });
+  it("FA1: attemptModes can mix hang and crash with ok, one for each --session-id call", async () => {
+    const w = world({ mode: "ok", attemptModes: ["crash", "ok"], draft });
+    expect((await callFake(agentArgs(PROMPT, { sessionId: SID }), w)).code).toBe(1);
+    const second = await callFake(agentArgs(PROMPT, { sessionId: "bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee" }), w);
+    expect(second.code).toBe(0);
+    expect(parseTranscript(second.stdout).resultText).toBe("DONE");
+  });
+  it("FA1: pidFile gets the call's own pid and stderrText goes to standard error, on every mode", async () => {
+    for (const mode of ["ok", "nodraft", "auth", "limit", "crash"] as const) {
+      const w = world();
+      const pidFile = path.join(w.dir, "pid.txt");
+      fs.writeFileSync(path.join(w.configDir, "fake-agent.json"), JSON.stringify({ mode, draft, pidFile, stderrText: "marker-on-stderr" }));
+      const r = await callFake(agentArgs(PROMPT, { sessionId: SID }), w);
+      expect(r.stderr, mode).toBe("marker-on-stderr\n");
+      expect(fs.readFileSync(pidFile, "utf8"), mode).toMatch(/^[1-9]\d*\n$/);
+    }
+  });
+  it("FA1: pidFile names a live process while a hang waits, and the process is gone after the signal", async () => {
+    const w = world();
+    const pidFile = path.join(w.dir, "pid.txt");
+    fs.writeFileSync(path.join(w.configDir, "fake-agent.json"), JSON.stringify({ mode: "hang", pidFile }));
+    const child = spawn(process.execPath, [FAKE_CLAUDE, ...agentArgs(PROMPT, { sessionId: SID })], {
+      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
+    });
+    const closed = new Promise<void>((resolve) => child.on("close", () => resolve()));
+    await new Promise((r) => setTimeout(r, 1_000));
+    const pid = Number(fs.readFileSync(pidFile, "utf8").trim());
+    expect(pid).toBe(child.pid);
+    expect(() => process.kill(pid, 0)).not.toThrow();
+    child.kill("SIGTERM");
+    await closed;
+    expect(() => process.kill(pid, 0)).toThrow();
+  }, 20_000);
+  it("FA1: the zh block's own pidFile and stderrText apply to the Chinese pass only", async () => {
+    const w = world();
+    const enPid = path.join(w.dir, "en.pid");
+    const zhPid = path.join(w.dir, "zh.pid");
+    fs.writeFileSync(path.join(w.configDir, "fake-agent.json"), JSON.stringify({ mode: "ok", pidFile: enPid, zh: { mode: "ok", pidFile: zhPid, stderrText: "zh-only" } }));
+    const en = await callFake(agentArgs(PROMPT, { sessionId: SID }), w);
+    expect(en.stderr).toBe("");
+    expect(fs.existsSync(enPid)).toBe(true);
+    expect(fs.existsSync(zhPid)).toBe(false);
+    const zh = await callFake(agentArgs(ZH_PROMPT, { sessionId: SID }, ZH_PASS), w);
+    expect(zh.stderr).toBe("zh-only\n");
+    expect(fs.existsSync(zhPid)).toBe(true);
+  });
   it("FA1: delayMs holds the result back", async () => {
     const w = world({ mode: "nodraft", delayMs: 400 });
     const t0 = Date.now();

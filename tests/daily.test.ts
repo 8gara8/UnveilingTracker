@@ -8,11 +8,16 @@
 // Cyber's tests/daily.test.ts is the pattern (cases D1 to D53). Not here: its dispute and hold cases (D24, D31 to D33, D40 to D45,
 // D48 to D51: this project has neither). Added: the Chinese pass's seam, the attempt budgets, the limits each stage is given (the stage
 // modules are wrapped in pass-through spies), the watchdog and the usage errors.
+import { spawn, type ChildProcess } from "node:child_process";
+import { EventEmitter } from "node:events";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NEXT_STEP as CHAT_NEXT_STEP, renderReply } from "@/lib/chat";
 import { loadContent } from "@/lib/content";
+import { buildContext } from "@/lib/context";
 import { at } from "@/lib/dates";
 import { CONFIG_DIR, loadConfig } from "@/lib/config";
 import { Brief } from "@/lib/schema/brief";
@@ -24,14 +29,18 @@ import { ENGLISH_ONLY_NOTICE, feedLabel, partialNotice } from "@/lib/vocab";
 import { siteUrl } from "@/lib/site";
 import { validateAll } from "@/lib/validate";
 import {
-  attemptBudget, CONFIG, FIRST_ATTEMPT_SPARE_MS, main, NEXT_STEP, repairBudget, runEvidence, TIMEOUTS, WatchdogTimeout, zhSeamP3, type Deps, type ZhSeamInput, type ZhSeamResult,
+  attemptBudget, CONFIG, FIRST_ATTEMPT_SPARE_MS, installEntryGuards, main, metricsKey, NEXT_STEP, repairBudget, runEvidence, scrubToken, spawnSelf, STOP_SIGNALS,
+  TIMEOUTS, TOKEN_REMOVED, WatchdogTimeout, zhSeamP3, type Deps, type GuardedProcess, type ZhSeamInput, type ZhSeamResult,
 } from "@/scripts/daily";
 import { collect, CollectTimeout } from "@/scripts/collect";
 import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
 import { runAgent } from "@/scripts/lib/agent";
 import { waitForEdition } from "@/scripts/lib/deploy";
 import { isCandidateFeed } from "@/scripts/lib/feeds";
+import { releaseLock } from "@/scripts/lib/lock";
+import { readOpenAlexKey } from "@/scripts/lib/openalex";
 import { runPaths } from "@/scripts/lib/paths";
+import { killChildren, liveChildCount, run as runCommand } from "@/scripts/lib/run";
 import { LINES, parseRunLine } from "@/scripts/lib/run-lines";
 import { snapshotUrls } from "@/scripts/lib/snapshot";
 import type { Transcript } from "@/scripts/lib/transcript";
@@ -56,6 +65,18 @@ vi.mock("@/scripts/metrics", async (importOriginal) => {
 vi.mock("@/scripts/collect", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/collect")>();
   return { ...actual, collect: vi.fn(actual.collect) };
+});
+vi.mock("@/scripts/lib/lock", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/scripts/lib/lock")>();
+  return { ...actual, releaseLock: vi.fn(actual.releaseLock) };
+});
+vi.mock("@/lib/context", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/context")>();
+  return { ...actual, buildContext: vi.fn(actual.buildContext) };
+});
+vi.mock("@/scripts/lib/openalex", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/scripts/lib/openalex")>();
+  return { ...actual, readOpenAlexKey: vi.fn(actual.readOpenAlexKey) };
 });
 vi.mock("@/scripts/lib/agent", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/lib/agent")>();
@@ -108,7 +129,7 @@ let errSpy: ReturnType<typeof vi.spyOn> | null = null;
 beforeEach(() => {
   logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
   errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-  for (const fn of [runMetrics, collect, runAgent, snapshotUrls, waitForEdition, publishDataOnly, publishFull, publishStatus, recheckFindings, safetyFlags, intakeReports, checkLinks, writeRecheckLog]) {
+  for (const fn of [runMetrics, collect, runAgent, snapshotUrls, waitForEdition, publishDataOnly, publishFull, publishStatus, recheckFindings, safetyFlags, intakeReports, checkLinks, writeRecheckLog, releaseLock, buildContext, readOpenAlexKey]) {
     vi.mocked(fn).mockClear();
   }
 });
@@ -189,6 +210,42 @@ function expectContentOnly(h: Harness, except: readonly string[] = []): void {
 const near = (actual: number, expected: number, within = 5_000): void => {
   expect(Math.abs(actual - expected), `${actual} is not within ${within} of ${expected}`).toBeLessThanOrEqual(within);
 };
+
+/** Polls `cond` on the real clock for up to `ms`; true when it held. */
+async function until(cond: () => boolean, ms: number): Promise<boolean> {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (cond()) return true;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return cond();
+}
+const alive = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === "EPERM";
+  }
+};
+/** The pid a fake agent call wrote to its pidFile, or null before it did. */
+const readPid = (file: string): number | null => {
+  try {
+    const n = Number(fs.readFileSync(file, "utf8").trim());
+    return n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+};
+/** Every file under `dir`, absolute; [] for a folder that is not there. */
+function filesUnder(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.join(e.parentPath, e.name));
+}
+/** The files in the run's folders (logs, drafts, needs-review, cache, packs, content) that hold `needle`. */
+function holding(h: Harness, needle: string): string[] {
+  return ["logs", "drafts", "needs-review", "cache", "packs", "content"].flatMap((d) => filesUnder(path.join(h.root, d))).filter((f) => fs.readFileSync(f).includes(needle));
+}
 
 // ── The pure parts ───────────────────────────────────────────────────────────────────────────────────
 
@@ -373,7 +430,7 @@ describe("daily.ts usage errors", () => {
 
 describe("daily.ts watchdog", () => {
   /**
-   * The run's one watchdog timer, found by its callback (the only setTimeout whose body names WatchdogTimeout), is recorded with its
+   * The run's one watchdog timer, found by its callback (the only setTimeout whose body names the watchdog's time, `watchdogAt`), is recorded with its
    * real delay and re-armed to `shortMs`, so a test sees the delay main() chose without waiting for it. Every clearTimeout is recorded too.
    * restore() clears whatever is still armed, so no test leaves a timer that could end the worker.
    */
@@ -383,7 +440,7 @@ describe("daily.ts watchdog", () => {
     const armed: { ms: number; timer: NodeJS.Timeout }[] = [];
     const cleared: unknown[] = [];
     const set = vi.spyOn(globalThis, "setTimeout").mockImplementation(((fn: () => void, ms?: number, ...args: unknown[]) => {
-      if (typeof fn === "function" && String(fn).includes("WatchdogTimeout")) {
+      if (typeof fn === "function" && String(fn).includes("watchdogAt")) {
         const timer = realSet(fn, shortMs, ...args) as unknown as NodeJS.Timeout;
         armed.push({ ms: ms ?? 0, timer });
         return timer;
@@ -404,33 +461,67 @@ describe("daily.ts watchdog", () => {
     };
   }
 
-  it("W1 the watchdog is armed for hard stop + 2 minutes, never keeps the process alive, and on firing writes the fallback summary, frees the lock and exits 1", async () => {
+  it("W1 the watchdog is armed for hard stop + 2 minutes, never keeps the process alive, acts only when Deps.now reaches its time, and then kills what the run has going, frees the lock, writes the fallback summary and exits 1", async () => {
     const h = harness();
-    h.fakeAgent({ mode: "ok", draft: pipelineDraft(), fetches: pipelineUrls(), delayMs: 1_500 });
-    const w = watchWatchdog(400);
-    const exits: { code: number | undefined; summary: string | null; lock: boolean }[] = [];
+    const pidFile = path.join(h.base, "agent.pid");
+    h.fakeAgent({ mode: "hang", draft: pipelineDraft(), fetches: pipelineUrls(), pidFile });
+    const w = watchWatchdog(300);
+    const exits: { code: number | undefined; summary: string | null; lock: boolean; live: number }[] = [];
+    // What each releaseLock call saw of the run's children: the watchdog must kill them first.
+    const liveAtRelease: number[] = [];
+    const realRelease = vi.mocked(releaseLock).getMockImplementation()!;
+    vi.mocked(releaseLock).mockImplementation((file) => {
+      liveAtRelease.push(liveChildCount());
+      realRelease(file);
+    });
     const exit = vi.spyOn(process, "exit").mockImplementation(((code?: number) => {
       const file = path.join(h.root, "logs", `${D}.summary.md`);
-      exits.push({ code, summary: fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null, lock: fs.existsSync(path.join(h.root, "logs", ".lock")) });
+      exits.push({ code, summary: fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null, lock: fs.existsSync(path.join(h.root, "logs", ".lock")), live: liveChildCount() });
       return undefined as never;
     }) as typeof process.exit);
     const t0 = h.clock();
+    let pid = 0;
+    let armedBefore = 0;
     try {
-      await run(h, ["--trigger", "schedule"]);
+      const finished = run(h, ["--trigger", "schedule"]);
+      // The timer fires every 300 ms here, hours before 04:27 on the run's clock: each firing finds Deps.now short and arms again for what is left.
+      await until(() => readPid(pidFile) !== null || exits.length > 0, 120_000);
+      expect(exits, "the watchdog acted before its time").toEqual([]);
+      pid = readPid(pidFile) ?? 0;
+      expect(pid).toBeGreaterThan(0);
+      expect(alive(pid)).toBe(true);
+      armedBefore = w.armed.length;
+      h.clock.set(at(D, "04:27") + 1_000);
+      // Only the watchdog's kill ends the hung agent: a run that is still waiting 45 seconds on is one whose watchdog did not act.
+      const ended = await Promise.race([finished.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 45_000))]);
+      if (!ended) {
+        if (pid > 0) try { process.kill(-pid, "SIGKILL"); } catch { /* gone */ }
+        await finished;
+      }
+      expect(ended, "the run did not end after its watchdog time").toBe(true);
     } finally {
       exit.mockRestore();
+      vi.mocked(releaseLock).mockImplementation(realRelease);
       w.restore();
+      if (pid > 0) try { process.kill(-pid, "SIGKILL"); } catch { /* gone */ }
     }
-    expect(w.armed).toHaveLength(1);
+    expect(armedBefore).toBeGreaterThan(2);
     near(w.armed[0]!.ms, at(D, "04:27") - t0, 5_000);
-    expect(w.armed[0]!.timer.hasRef()).toBe(false);
+    expect(w.armed[1]!.ms).toBeLessThanOrEqual(w.armed[0]!.ms);
+    expect(w.armed[1]!.ms).toBeGreaterThan(60 * MIN);
+    expect(w.armed.every((x) => !x.timer.hasRef())).toBe(true);
     expect(exits).toHaveLength(1);
     expect(exits[0]!.code).toBe(1);
     expect(exits[0]!.lock).toBe(false);
+    expect(exits[0]!.live).toBe(0);
+    expect(liveAtRelease[0]).toBe(0);
     expect(exits[0]!.summary).not.toBeNull();
     expect(exits[0]!.summary).toContain("WatchdogTimeout");
     expect(dailyLog(h)).toContain(LINES.watchdog("04:27"));
     expect(parsedLog(h).find((l) => l.kind === "watchdog")).toEqual({ kind: "watchdog", time: "04:27" });
+    // The agent call that was hanging is gone (it never ends by itself: only the watchdog's kill can have ended it), and the run did not wait out its timeout.
+    expect(alive(pid)).toBe(false);
+    expect(liveChildCount()).toBe(0);
   }, TIMEOUT);
 
   it("W2 a run that ends before its watchdog clears it: the timer is cleared and nothing exits", async () => {
@@ -474,6 +565,27 @@ describe("daily.ts watchdog", () => {
       near(w.armed[0]!.ms, c.at(t0) - t0, 5_000);
       drop(h);
     }
+  }, TIMEOUT);
+
+  it("W4 finish() clears the watchdog as soon as the record is closed, before the finished status commit, so a watchdog firing then cannot overwrite a finished run's summary", async () => {
+    const real = await vi.importActual<typeof import("../scripts/publish")>("../scripts/publish");
+    const h = harness();
+    okAgent(h);
+    const w = watchWatchdog(60_000);
+    const exit = vi.spyOn(process, "exit").mockImplementation((() => undefined as never) as typeof process.exit);
+    let clearedAtFinished: boolean | null = null;
+    vi.mocked(publishStatus).mockImplementationOnce(real.publishStatus).mockImplementationOnce(async (o) => {
+      clearedAtFinished = w.armed.length === 1 && w.cleared.includes(w.armed[0]!.timer);
+      return real.publishStatus(o);
+    });
+    try {
+      expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    } finally {
+      exit.mockRestore();
+      w.restore();
+    }
+    expect(vi.mocked(publishStatus).mock.calls[1]![0].event).toEqual({ kind: "finished", outcome: "published_full" });
+    expect(clearedAtFinished).toBe(true);
   }, TIMEOUT);
 });
 
@@ -2518,5 +2630,688 @@ describe("daily.ts end to end", () => {
     expect(await run(h, ["--dry-run", "--trigger", "schedule"])).toBe(0);
     expect(summary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${D} · dry run (full edition, English-only)**`);
     expect(vi.mocked(collect).mock.calls[0]![0]).toMatchObject({ fixtureOk: true });
+  }, TIMEOUT);
+});
+
+// ── A run that is stopped ────────────────────────────────────────────────────────────────────────────
+
+describe("daily.ts: a run that is stopped (M1-02, M1-05)", () => {
+  /** A stand-in for `process`: it keeps the handlers it is given and records the exits instead of acting on them. */
+  function fakeProc() {
+    const handlers = new Map<string, ((...a: unknown[]) => void)[]>();
+    const exits: number[] = [];
+    const stdout = new EventEmitter();
+    const stderr = new EventEmitter();
+    const proc = {
+      on(name: string, fn: (...a: unknown[]) => void) {
+        handlers.set(name, [...(handlers.get(name) ?? []), fn]);
+        return proc;
+      },
+      off(name: string, fn: (...a: unknown[]) => void) {
+        handlers.set(name, (handlers.get(name) ?? []).filter((f) => f !== fn));
+        return proc;
+      },
+      exit(code?: number) {
+        exits.push(code ?? 0);
+        return undefined as never;
+      },
+      stdout,
+      stderr,
+    };
+    return { proc: proc as unknown as GuardedProcess, handlers, exits, stdout, stderr };
+  }
+  const tmpDirs: string[] = [];
+  const tmp = (): string => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), "ut-daily-stop-"));
+    tmpDirs.push(d);
+    return d;
+  };
+  const lockOf = (dir: string, pid: number): string => {
+    const file = path.join(dir, ".lock");
+    fs.writeFileSync(file, JSON.stringify({ pid, started: new Date().toISOString() }));
+    return file;
+  };
+  afterEach(() => {
+    while (tmpDirs.length) fs.rmSync(tmpDirs.pop()!, { recursive: true, force: true });
+    killChildren();
+  });
+
+  it("G1 SIGTERM, SIGHUP and SIGINT each kill the children the run has going, free this process's lock and exit 128 plus the signal's number", async () => {
+    expect(STOP_SIGNALS).toEqual({ SIGHUP: 1, SIGINT: 2, SIGTERM: 15 });
+    for (const [name, n] of Object.entries(STOP_SIGNALS)) {
+      const f = fakeProc();
+      const lock = lockOf(tmp(), process.pid);
+      installEntryGuards(lock, f.proc);
+      expect(f.handlers.get(name), name).toHaveLength(1);
+      const sleeper = runCommand("/bin/sh", ["-c", "exec sleep 600"], { timeoutMs: 600_000 });
+      expect(liveChildCount(), name).toBe(1);
+      f.handlers.get(name)![0]!();
+      expect(f.exits, name).toEqual([128 + n]);
+      expect(fs.existsSync(lock), name).toBe(false);
+      expect(liveChildCount(), name).toBe(0);
+      const r = await sleeper;
+      expect(r.signal, name).toBe("SIGKILL");
+    }
+  }, 30_000);
+
+  it("G2 a lock another process holds is not freed by a stop signal", () => {
+    const f = fakeProc();
+    const lock = lockOf(tmp(), process.pid + 1);
+    installEntryGuards(lock, f.proc);
+    f.handlers.get("SIGTERM")![0]!();
+    expect(f.exits).toEqual([143]);
+    expect(fs.existsSync(lock)).toBe(true);
+  });
+
+  it("G3 an error on stdout or stderr is dropped while the guards are in place, and the guards come off again when taken down", () => {
+    const f = fakeProc();
+    const epipe = Object.assign(new Error("write EPIPE"), { code: "EPIPE" });
+    // An EventEmitter with no error listener throws on an error event, as a stream with none does.
+    expect(() => f.stdout.emit("error", epipe)).toThrow("EPIPE");
+    expect(() => f.stderr.emit("error", epipe)).toThrow("EPIPE");
+    const off = installEntryGuards(path.join(tmp(), ".lock"), f.proc);
+    expect(() => f.stdout.emit("error", epipe)).not.toThrow();
+    expect(() => f.stderr.emit("error", epipe)).not.toThrow();
+    off();
+    expect(() => f.stdout.emit("error", epipe)).toThrow("EPIPE");
+    expect(() => f.stderr.emit("error", epipe)).toThrow("EPIPE");
+    for (const name of Object.keys(STOP_SIGNALS)) expect(f.handlers.get(name), name).toEqual([]);
+  });
+
+  /** A script that stands in for the restarted copy: it records what it was started with, then waits, and a SIGTERM ends it with 143. */
+  function childScript(dir: string): string {
+    const file = path.join(dir, "child.cjs");
+    fs.writeFileSync(file, [
+      'const fs = require("node:fs");',
+      "const [ready, ...rest] = process.argv.slice(2);",
+      // The handler comes first: the ready file is what the test waits for before it signals, so the signal can never meet a copy without one.
+      'process.on("SIGTERM", () => process.exit(143));',
+      'fs.writeFileSync(ready, JSON.stringify({ argv: rest, reexec: process.env.UT_REEXEC, cwd: process.cwd(), pid: process.pid }));',
+      'if (rest.includes("--exit7")) process.exit(7);',
+      'if (rest.includes("--selfkill")) process.kill(process.pid, "SIGKILL");',
+      "setInterval(() => {}, 1000);",
+      "",
+    ].join("\n"));
+    return file;
+  }
+
+  it("G4 spawnSelf starts the program with the arguments and UT_REEXEC=1 in this folder and returns its exit code; one that cannot start, or dies by a signal, is exit 1", async () => {
+    const dir = tmp();
+    const ready = path.join(dir, "ready.json");
+    expect(await spawnSelf([ready, "--trigger", "schedule", "--exit7"], process.execPath, childScript(dir))).toBe(7);
+    expect(JSON.parse(fs.readFileSync(ready, "utf8"))).toMatchObject({ argv: ["--trigger", "schedule", "--exit7"], reexec: "1", cwd: process.cwd() });
+    expect(await spawnSelf([], path.join(dir, "no-such-program"), "scripts/daily.ts")).toBe(1);
+    // A copy that was killed by a signal has no exit code: that is a failure, never a success.
+    expect(await spawnSelf([ready, "--selfkill"], process.execPath, childScript(dir))).toBe(1);
+  }, 30_000);
+
+  it("G5 a stop signal is passed on to the restarted copy, which the run waits for: its own exit code comes back", async () => {
+    const dir = tmp();
+    const ready = path.join(dir, "ready.json");
+    const f = fakeProc();
+    installEntryGuards(path.join(dir, ".lock"), f.proc);
+    const waiting = spawnSelf([ready], process.execPath, childScript(dir));
+    // The file counts once it parses: a reader can meet it between its creation and its content.
+    const readyPid = (): number | null => {
+      try {
+        return (JSON.parse(fs.readFileSync(ready, "utf8")) as { pid: number }).pid;
+      } catch {
+        return null;
+      }
+    };
+    expect(await until(() => readyPid() !== null, 30_000)).toBe(true);
+    const childPid = readyPid()!;
+    try {
+      f.handlers.get("SIGTERM")![0]!(); // the child's handler was in place before it wrote the file
+      // A copy that was never told to stop waits for ever: 20 seconds is the failure.
+      expect(await Promise.race([waiting, new Promise<number>((r) => setTimeout(() => r(-1), 20_000))])).toBe(143);
+      expect(f.exits).toEqual([143]);
+    } finally {
+      try { process.kill(childPid, "SIGKILL"); } catch { /* gone */ }
+    }
+  }, 60_000);
+
+  it("G6 the file's own entry installs the guards, on the run's own lock, before it starts main()", () => {
+    const src = fs.readFileSync(path.join(REPO, "scripts", "daily.ts"), "utf8");
+    const entry = src.slice(src.indexOf("if (process.argv[1] && import.meta.url"));
+    expect(entry).toMatch(/installEntryGuards\(runPaths\(process\.cwd\(\), taipeiToday\(new Date\(\)\)\)\.lock\);\s*main\(\)\.then\(\(code\) => process\.exit\(code\)\);/);
+  });
+
+  const TSX_LOADER = pathToFileURL(path.join(REPO, "node_modules", "tsx", "dist", "loader.mjs")).href;
+  const DAILY_URL = pathToFileURL(path.join(REPO, "scripts", "daily.ts")).href;
+  /**
+   * The entry's two steps (the guards, then main()) in a script of their own, run by tsx in the harness's clone with its stand-ins (a stub
+   * for the keychain and for GitHub's probe, the harness clock as an offset): the real entry reads the macOS keychain and the real network.
+   */
+  function standIn(h: Harness, argv: string[]): ChildProcess {
+    const script = path.join(h.base, "daily-stand-in.mts");
+    fs.writeFileSync(script, [
+      `import { installEntryGuards, main } from ${JSON.stringify(DAILY_URL)};`,
+      "const [lock, repo, offset, ...argv] = process.argv.slice(2);",
+      "installEntryGuards(lock);",
+      "const code = await main(argv, {",
+      "  now: () => Date.now() + Number(offset),",
+      '  arch: "arm64",',
+      "  repo,",
+      '  readToken: async () => "stand-in-token-0123456789",',
+      "  fetchImpl: (async () => new Response(null, { status: 200 })) as typeof fetch,",
+      "});",
+      "process.exit(code);",
+      "",
+    ].join("\n"));
+    return spawn(process.execPath, ["--import", TSX_LOADER, script, runPaths(h.root, D).lock, h.remote, String(h.clock() - Date.now()), ...argv], {
+      cwd: h.root, env: { ...process.env, ...h.env } as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
+    });
+  }
+  const closing = (c: ChildProcess) => new Promise<[number | null, NodeJS.Signals | null]>((resolve) => c.on("close", (code, signal) => resolve([code, signal])));
+
+  it("G7 a run whose stdout is closed still finishes: its log goes to the file, and its summary and its runs.jsonl line are written", async () => {
+    const h = harness();
+    okAgent(h);
+    const child = standIn(h, ["--dry-run", "--data-only", "--trigger", "schedule"]);
+    child.stdout!.destroy(); // the reader of the command's output goes away before the first line
+    let err = "";
+    child.stderr!.setEncoding("utf8").on("data", (c: string) => (err += c));
+    const closed = closing(child);
+    try {
+      expect(await closed).toEqual([0, null]);
+    } finally {
+      child.kill("SIGKILL");
+    }
+    expect(err).not.toContain("EPIPE");
+    expect(summary(h).split("\n")[0]).toMatch(/dry run/);
+    expect(dailyLog(h)).toContain(LINES.runEnded("dry_run"));
+    expect(runsJsonl(h)).toMatchObject([{ trigger: "dry_run", outcome: "dry_run" }]);
+  }, 150_000);
+
+  it("G8 a SIGTERM to a run that is waiting on the agent kills the agent, frees the lock and exits 143", async () => {
+    const h = harness();
+    const pidFile = path.join(h.base, "agent.pid");
+    h.fakeAgent({ mode: "hang", draft: pipelineDraft(), pidFile });
+    const child = standIn(h, ["--dry-run", "--trigger", "schedule"]);
+    child.stdout!.resume();
+    child.stderr!.resume();
+    const closed = closing(child);
+    let pid = 0;
+    try {
+      expect(await until(() => readPid(pidFile) !== null, 120_000)).toBe(true);
+      pid = readPid(pidFile)!;
+      expect(alive(pid)).toBe(true);
+      expect(fs.existsSync(runPaths(h.root, D).lock)).toBe(true);
+      child.kill("SIGTERM");
+      expect(await closed).toEqual([143, null]);
+      expect(await until(() => !alive(pid), 10_000)).toBe(true);
+      expect(fs.existsSync(runPaths(h.root, D).lock)).toBe(false);
+    } finally {
+      if (pid > 0) try { process.kill(-pid, "SIGKILL"); } catch { /* gone */ }
+      child.kill("SIGKILL");
+    }
+  }, 180_000);
+});
+
+// ── The OpenAlex key ─────────────────────────────────────────────────────────────────────────────────
+
+describe("daily.ts: the OpenAlex key reaches the metrics and nothing else (M1-03)", () => {
+  const KEY = "oa-key-SENTINEL-0123456789abcdef";
+
+  it("K1 metricsKey: a given reader decides, a fixture run has no key and never reads the keychain, any other run reads it", () => {
+    expect(metricsKey({}, () => KEY)).toBe(KEY);
+    expect(metricsKey({ UT_FIXTURE_FEEDS: "/feeds" }, () => KEY)).toBe(KEY);
+    expect(metricsKey({}, () => null)).toBeNull();
+    expect(vi.mocked(readOpenAlexKey)).not.toHaveBeenCalled();
+    expect(metricsKey({ UT_FIXTURE_FEEDS: "/feeds" })).toBeNull();
+    expect(vi.mocked(readOpenAlexKey)).not.toHaveBeenCalled();
+    vi.mocked(readOpenAlexKey).mockReturnValueOnce(KEY);
+    expect(metricsKey({})).toBe(KEY);
+    expect(vi.mocked(readOpenAlexKey)).toHaveBeenCalledTimes(1);
+  });
+
+  it("K2 stage 3 hands the key to runMetrics, and the key is in no log, no file, no record and no output of the run", async () => {
+    const h = harness();
+    okAgent(h);
+    const call = vi.mocked(runMetrics).getMockImplementation()!;
+    const seen: (string | null | undefined)[] = [];
+    // The metrics themselves run keyless here (the fixtures have no key to answer to): the case is what main() hands over.
+    vi.mocked(runMetrics).mockImplementationOnce(async (o) => {
+      seen.push(o.apiKey);
+      return call({ ...o, apiKey: null });
+    });
+    expect(await run(h, ["--trigger", "schedule"], { readOpenAlexKey: () => KEY })).toBe(0);
+    expect(seen).toEqual([KEY]);
+    expect(holding(h, KEY)).toEqual([]);
+    expect(JSON.stringify([logSpy!.mock.calls, errSpy!.mock.calls])).not.toContain(KEY);
+    expect(JSON.stringify(statusOn(h))).not.toContain(KEY);
+    expect(h.remoteLog().length).toBeGreaterThan(0);
+  }, TIMEOUT);
+
+  it("K3 a fixture run with no reader gives runMetrics no key and reads no keychain", async () => {
+    const h = harness();
+    okAgent(h);
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    expect(vi.mocked(runMetrics).mock.calls).toHaveLength(1);
+    expect(vi.mocked(runMetrics).mock.calls[0]![0].apiKey).toBeNull();
+    expect(vi.mocked(readOpenAlexKey)).not.toHaveBeenCalled();
+  }, TIMEOUT);
+});
+
+// ── An unusable logs/ ────────────────────────────────────────────────────────────────────────────────
+
+describe("daily.ts: a logs/ the run cannot write (S1-03)", () => {
+  const LINE_TEXT = (code: string) =>
+    `The run cannot write its log: logs/ is not a usable folder (${code}). Nothing was run; make logs/ a folder this user can write to.`;
+  const listing = (dir: string): string[] => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).map((e) => path.join(e.parentPath, e.name)).sort();
+
+  function expectRefused(h: Harness, before: string[], code: string): void {
+    const calls = errSpy!.mock.calls.flat().map(String);
+    expect(calls).toEqual([LINE_TEXT(code)]);
+    expect(calls[0]).not.toMatch(/\n\s+at /); // no stack trace
+    expect(listing(h.root)).toEqual(before); // no lock, no summary, no runs.jsonl, no folder
+    expect(h.remoteLog()).toEqual([]);
+    for (const fn of [collect, runMetrics, runAgent, publishStatus, publishDataOnly, publishFull]) expect(vi.mocked(fn)).not.toHaveBeenCalled();
+  }
+
+  it("L1 a file named logs gives one plain line on stderr and exit 1, with no stack, no record and nothing written", async () => {
+    const h = harness();
+    okAgent(h);
+    fs.writeFileSync(path.join(h.root, "logs"), "not a folder\n");
+    const before = listing(h.root);
+    expect(await run(h, ["--trigger", "schedule"])).toBe(1);
+    expectRefused(h, before, "EEXIST");
+    expect(fs.readFileSync(path.join(h.root, "logs"), "utf8")).toBe("not a folder\n");
+  }, TIMEOUT);
+
+  it("L3 a checkout with no logs/ folder yet is no refusal: the run makes it and goes on", async () => {
+    const h = harness();
+    okAgent(h);
+    expect(fs.existsSync(path.join(h.root, "logs"))).toBe(false);
+    expect(await run(h, ["--trigger", "schedule"], { arch: "x64" })).toBe(1); // stops at preflight step 1, with its summary
+    expect(summary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${D} · failed** (E_ARCH)`);
+    expect(errSpy!.mock.calls.flat().join("\n")).not.toContain("The run cannot write its log");
+  }, TIMEOUT);
+
+  it("L2 a logs/ the user cannot write to is refused the same way (the permission check is the one that sees it, whoever runs the test)", async () => {
+    const h = harness();
+    okAgent(h);
+    fs.mkdirSync(path.join(h.root, "logs"));
+    const before = listing(h.root);
+    const real = fs.accessSync;
+    const spy = vi.spyOn(fs, "accessSync").mockImplementation(((p: fs.PathLike, mode?: number) => {
+      if (String(p) === path.join(h.root, "logs")) throw Object.assign(new Error("EACCES: permission denied"), { code: "EACCES" });
+      return real(p, mode);
+    }) as typeof fs.accessSync);
+    try {
+      expect(await run(h, ["--trigger", "schedule"])).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
+    expectRefused(h, before, "EACCES");
+  }, TIMEOUT);
+});
+
+// ── A context that cannot be built ───────────────────────────────────────────────────────────────────
+
+describe("daily.ts: a failure inside the run that is not the agent's (S1-04)", () => {
+  it("I1 a context that cannot be built is E_INTERNAL at the draft stage: no agent call, the data-only edition stands, exit 3", async () => {
+    const h = harness();
+    okAgent(h);
+    vi.mocked(buildContext).mockImplementationOnce(() => {
+      throw new Error("the context could not be built");
+    });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    const r = statusOn(h)!.runs;
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ outcome: "published_data_only", error_code: "E_INTERNAL" });
+    expect(stageOf(r[0]!, "draft").status).toBe("failed");
+    expect(stageOf(r[0]!, "validate").status).not.toBe("ok");
+    expect(vi.mocked(runAgent)).not.toHaveBeenCalled();
+    expect(agentRuns(h)).toEqual([]);
+    expect(briefOn(h)!.edition).toBe("data_only");
+    expect(runsJsonl(h)).toMatchObject([{ outcome: "published_data_only", error_code: "E_INTERNAL" }]);
+    expect(summary(h).split("\n")[0]).toContain("(E_INTERNAL)");
+    expectContentOnly(h);
+  }, TIMEOUT);
+});
+
+// ── What the agent's files hold ──────────────────────────────────────────────────────────────────────
+
+describe("daily.ts: the sign-in token stays out of every file (S1-05)", () => {
+  const TOKEN = "sk-sentinel-oauth-0123456789-ABCDEFGHIJ";
+  const MARKER = "agent-stderr-marker-7731";
+  const STDERR = `trying with ${TOKEN} then ${TOKEN} again; ${MARKER}`;
+  const SCRUBBED = `trying with ${TOKEN_REMOVED} then ${TOKEN_REMOVED} again; ${MARKER}\n`;
+
+  it("S1 a token in the keychain reply and in the agent's stderr is found in no file of logs/, drafts/, needs-review/, cache/, packs/ or content/, nor in any output", async () => {
+    const h = harness();
+    h.token(TOKEN);
+    h.fakeAgent({ mode: "ok", draft: pipelineDraft(), fetches: pipelineUrls(), stderrText: STDERR });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    expect(holding(h, TOKEN)).toEqual([]);
+    expect(holding(h, MARKER)).toEqual([path.join(h.root, "logs", `${D}.agent-1.jsonl.stderr`)]);
+    expect(fs.readFileSync(path.join(h.root, "logs", `${D}.agent-1.jsonl.stderr`), "utf8")).toBe(SCRUBBED);
+    expect(JSON.stringify([logSpy!.mock.calls, errSpy!.mock.calls])).not.toContain(TOKEN);
+    expect(fs.readFileSync(path.join(h.root, "logs", `${D}.agent-1.jsonl`), "utf8")).not.toContain(TOKEN);
+    expect(h.agentCalls().every((c) => !JSON.stringify(c).includes(TOKEN))).toBe(true);
+    drop(h);
+
+    // A failing morning keeps copies of the day's files in needs-review/: they are as clean.
+    const g = harness();
+    g.token(TOKEN);
+    g.fakeAgent({ mode: "nodraft", stderrText: STDERR });
+    expect(await run(g, ["--trigger", "schedule"])).toBe(3);
+    const copies = path.join(g.root, "needs-review", D);
+    expect(fs.existsSync(path.join(copies, `${D}.agent-1.jsonl.stderr`))).toBe(true);
+    expect(holding(g, TOKEN)).toEqual([]);
+    expect(fs.readFileSync(path.join(copies, `${D}.agent-1.jsonl.stderr`), "utf8")).toBe(SCRUBBED);
+    expect(JSON.stringify([logSpy!.mock.calls, errSpy!.mock.calls])).not.toContain(TOKEN);
+  }, TIMEOUT);
+
+  it("S2 a repair round's files are scrubbed too", async () => {
+    const h = harness();
+    h.token(TOKEN);
+    h.fakeAgent({ mode: "repair", invalidDraft: pipelineInvalidDraft(), repair: pipelineDraft(), fetches: pipelineUrls(), stderrText: STDERR });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    expect(fs.existsSync(path.join(h.root, "logs", `${D}.agent-1-repair-1.jsonl.stderr`))).toBe(true);
+    expect(holding(h, TOKEN)).toEqual([]);
+  }, TIMEOUT);
+
+  it("S3 scrubToken: every occurrence in the transcript and in the stderr file goes, a missing file is nothing, and a short token is no token", () => {
+    expect(TOKEN_REMOVED).toBe("[token removed]"); // the text SPEC §8.2 names
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ut-scrub-"));
+    try {
+      const f = path.join(dir, "a.jsonl");
+      fs.writeFileSync(f, `{"x":"${TOKEN}"}\n${TOKEN}\n`);
+      fs.writeFileSync(`${f}.stderr`, `err ${TOKEN}`);
+      scrubToken(f, TOKEN);
+      expect(fs.readFileSync(f, "utf8")).toBe(`{"x":"${TOKEN_REMOVED}"}\n${TOKEN_REMOVED}\n`);
+      expect(fs.readFileSync(`${f}.stderr`, "utf8")).toBe(`err ${TOKEN_REMOVED}`);
+      expect(() => scrubToken(path.join(dir, "missing.jsonl"), TOKEN)).not.toThrow();
+      fs.writeFileSync(f, "a b c d\n");
+      scrubToken(f, "b");
+      scrubToken(f, "");
+      scrubToken(f, null);
+      expect(fs.readFileSync(f, "utf8")).toBe("a b c d\n");
+      // The line is at 8 characters: seven is no token and eight is one, so a short word that a transcript holds is never rewritten but the
+      // shortest real token still goes.
+      fs.writeFileSync(f, "x abcdefg y abcdefgh z\n");
+      scrubToken(f, "abcdefg");
+      expect(fs.readFileSync(f, "utf8"), "a 7-character value is no token").toBe("x abcdefg y abcdefgh z\n");
+      scrubToken(f, "abcdefgh");
+      expect(fs.readFileSync(f, "utf8"), "an 8-character token is scrubbed").toBe(`x abcdefg y ${TOKEN_REMOVED} z\n`);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+// ── Housekeeping ─────────────────────────────────────────────────────────────────────────────────────
+
+describe("daily.ts: the run's own files are never pruned (S1-06)", () => {
+  it("P1 a dry run for a date older than the keep window keeps its own files while another old date's go", async () => {
+    const h = harness();
+    okAgent(h);
+    const old = "2026-08-01"; // 74 days before 2026-10-14, 14 past the 60 kept
+    const other = path.join(h.root, "logs", "2026-07-31.daily.log");
+    fs.mkdirSync(path.dirname(other), { recursive: true });
+    fs.writeFileSync(other, "x\n");
+    expect(await run(h, ["--dry-run", "--date", old, "--trigger", "schedule"])).toBe(0);
+    expect(fs.existsSync(other)).toBe(false);
+    for (const n of [`${old}.daily.log`, `${old}.summary.md`]) expect(fs.existsSync(path.join(h.root, "logs", n)), n).toBe(true);
+    expect(fs.readFileSync(path.join(h.root, "logs", `${old}.summary.md`), "utf8")).toContain(`dry run`);
+  }, TIMEOUT);
+});
+
+// ── 11:00:00.000 ─────────────────────────────────────────────────────────────────────────────────────
+
+describe("daily.ts: 11:00:00.000 is too late, as publish.ts has it (S1-07)", () => {
+  it("T1 a run that starts at exactly 11:00:00.000 is skipped as too late: one status commit, no collect", async () => {
+    const h = harness({ start: "11:00" });
+    okAgent(h);
+    expect(await run(h, ["--trigger", "schedule"], { now: () => at(D, "11:00") })).toBe(0);
+    const r = statusOn(h)!.runs;
+    expect(r).toHaveLength(1);
+    expect(r[0]!.outcome).toBe("skipped");
+    expect(stageOf(r[0]!, "preflight").note).toBe(NOTES.tooLate("11:00"));
+    expect(subjects(h)).toHaveLength(1);
+    expect(vi.mocked(collect)).not.toHaveBeenCalled();
+    expect(h.agentCalls()).toEqual([]);
+    expect(briefOn(h)).toBeNull();
+  }, TIMEOUT);
+
+  it("T2 11:00:00.000 reached during collect: the data-only edition is not published (E_TOO_LATE), as one second after would", async () => {
+    const h = harness({ start: "10:50" });
+    okAgent(h);
+    const call = vi.mocked(collect).getMockImplementation()!;
+    let pinned = false;
+    vi.mocked(collect).mockImplementationOnce(async (o) => {
+      const r = await call(o);
+      pinned = true;
+      return r;
+    });
+    expect(await run(h, ["--trigger", "schedule"], { now: () => (pinned ? at(D, "11:00") : h.clock()) })).toBe(1);
+    const r = statusOn(h)!.runs[0]!;
+    expect(r).toMatchObject({ outcome: "failed", error_code: "E_TOO_LATE" });
+    expect(stageOf(r, "data_only")).toMatchObject({ status: "skipped", note: NOTES.tooLate("11:00") });
+    expect(vi.mocked(publishDataOnly)).not.toHaveBeenCalled();
+    expect(briefOn(h)).toBeNull();
+    expectContentOnly(h);
+  }, TIMEOUT);
+
+  it("T3 11:00:00.000 reached before the publish stage: E_TOO_LATE, publishFull is not called, the data-only edition stands", async () => {
+    const h = harness({ start: "10:15" });
+    okAgent(h, "2026-10-14T10:20:00+08:00");
+    let pinned = false;
+    const zhSeam = async (i: ZhSeamInput): Promise<ZhSeamResult> => {
+      pinned = true;
+      return zhSeamP3(i);
+    };
+    expect(await run(h, ["--trigger", "manual", "--no-deadline"], { zhSeam, now: () => (pinned ? at(D, "11:00") : h.clock()) })).toBe(3);
+    const r = statusOn(h)!.runs[0]!;
+    expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_TOO_LATE" });
+    expect(stageOf(r, "publish").status).toBe("failed");
+    expect(vi.mocked(publishFull)).not.toHaveBeenCalled();
+    expect(briefOn(h)!.edition).toBe("data_only");
+  }, TIMEOUT);
+});
+
+// ── The worst cases for time ─────────────────────────────────────────────────────────────────────────
+
+describe("daily.ts: an agent that uses all its time still leaves the morning done before 04:25 (S1-01)", () => {
+  /**
+   * Makes each agent call use its whole budget on the run's clock: the real call is cut to `realMs` (a hung fake is killed by that timeout),
+   * and the clock then moves to the call's start plus the budget it was given. `seen` records each call's start and budget.
+   */
+  function burnAgentTime(h: Harness, realMs = 1_500) {
+    const call = vi.mocked(runAgent).getMockImplementation()!;
+    const seen: { kind: "attempt" | "repair"; at: number; budget: number }[] = [];
+    vi.mocked(runAgent).mockImplementation(async (prompt, cfg, o) => {
+      const at0 = h.clock();
+      seen.push({ kind: o.resume ? "repair" : "attempt", at: at0, budget: o.timeoutMs! });
+      const r = await call(prompt, cfg, { ...o, timeoutMs: Math.min(o.timeoutMs!, realMs) });
+      h.clock.set(at0 + o.timeoutMs!);
+      return r;
+    });
+    return { seen, restore: () => vi.mocked(runAgent).mockImplementation(call) };
+  }
+  /** Each snapshot round takes its whole 3 minutes on the run's clock. */
+  function burnSnapshotTime(h: Harness) {
+    const call = vi.mocked(snapshotUrls).getMockImplementation()!;
+    vi.mocked(snapshotUrls).mockImplementation(async (o) => {
+      const at0 = h.clock();
+      const r = await call(o);
+      h.clock.set(at0 + P3_LIMITS.snapshotRoundMs);
+      return r;
+    });
+    return { restore: () => vi.mocked(snapshotUrls).mockImplementation(call) };
+  }
+  const HARD_STOP = at(D, "04:25");
+
+  for (const c of [
+    { start: "03:15", calls: 2 },
+    { start: "03:29", calls: 2 },
+    { start: "03:50", calls: 1 },
+  ]) {
+    it(`B1 a start at ${c.start} with an agent that hangs through every budget: it ends before 04:25 with E_TIMEOUT, the data-only edition intact, exit 3`, async () => {
+      const h = harness({ start: c.start });
+      h.fakeAgent({ mode: "hang", draft: pipelineDraft() });
+      const b = burnAgentTime(h);
+      try {
+        expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+      } finally {
+        b.restore();
+      }
+      // A 03:50 start may spend its first seconds before the budget check: with under 10 minutes left no call is made at all.
+      expect(b.seen.length, JSON.stringify(b.seen)).toBeLessThanOrEqual(c.calls);
+      if (c.start !== "03:50") expect(b.seen).toHaveLength(c.calls);
+      for (const call of b.seen) {
+        expect(call.kind).toBe("attempt");
+        expect(call.budget).toBeGreaterThanOrEqual(P3_LIMITS.agentMinMs);
+        expect(call.at + call.budget).toBeLessThan(HARD_STOP);
+      }
+      // Attempt 2 starts no later than the Chinese pass's start time, and its budget stops short of the hard stop less the pass's reserve.
+      if (b.seen[1]) {
+        expect(b.seen[1].at).toBeLessThanOrEqual(at(D, "04:05"));
+        expect(b.seen[1].at + b.seen[1].budget).toBeLessThanOrEqual(HARD_STOP - CONFIG.budgets.zh_reserve_minutes * MIN - P3_LIMITS.agentReserveMs + 60_000);
+      }
+      expect(h.clock()).toBeLessThan(HARD_STOP);
+      const runs = statusOn(h)!.runs;
+      expect(runs.map((r) => r.error_code)).toEqual(runs.map(() => "E_TIMEOUT"));
+      expect(runs.at(-1)).toMatchObject({ outcome: "published_data_only", error_code: "E_TIMEOUT" });
+      expect(briefOn(h)!.edition).toBe("data_only");
+      expect(subjects(h).some((s) => s.startsWith("edition:"))).toBe(false);
+      expect(runsJsonl(h)).toMatchObject([{ outcome: "published_data_only", error_code: "E_TIMEOUT" }]);
+      expect(fs.existsSync(path.join(h.root, "logs", ".lock"))).toBe(false);
+      expectContentOnly(h);
+    }, TIMEOUT);
+  }
+
+  it("B2 the full worst case, a 03:29 start (20 minutes of agent, 3 of snapshots, two repairs of 6): the draft never validates, and the end is before 04:25 with the data-only edition intact", async () => {
+    const h = harness({ start: "03:29" });
+    h.fakeAgent({ mode: "repair", invalidDraft: pipelineInvalidDraft(), repair: pipelineInvalidDraft(), fetches: pipelineUrls() });
+    const b = burnAgentTime(h);
+    const s = burnSnapshotTime(h);
+    try {
+      expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    } finally {
+      b.restore();
+      s.restore();
+    }
+    expect(b.seen.map((x) => x.kind)).toEqual(["attempt", "repair", "repair"]);
+    near(b.seen[0]!.budget, 20 * MIN, 30_000);
+    expect(b.seen[1]!.budget).toBe(6 * MIN);
+    expect(b.seen[2]!.budget).toBe(6 * MIN);
+    const end = h.clock();
+    expect(end).toBeGreaterThan(at(D, "04:00"));
+    expect(end).toBeLessThan(HARD_STOP);
+    const runs = statusOn(h)!.runs;
+    expect(runs).toHaveLength(1); // past the 03:50 retry cutoff: no second attempt
+    expect(runs[0]).toMatchObject({ outcome: "published_data_only", error_code: "E_VALIDATION" });
+    expect(dailyLog(h)).toContain(LINES.noRetry("cutoff", "03:50"));
+    expect(briefOn(h)!.edition).toBe("data_only");
+    expect(subjects(h).some((x) => x.startsWith("edition:"))).toBe(false);
+    expect(Date.parse(runs[0]!.finished_at!)).toBeLessThan(HARD_STOP);
+    expectContentOnly(h);
+  }, TIMEOUT);
+});
+
+// ── The agent's failure modes ────────────────────────────────────────────────────────────────────────
+
+describe("daily.ts: an agent that hangs, crashes or leaves a bad file (F1-05)", () => {
+  it("F1 a call that hangs ends at its timeout as E_TIMEOUT, and the clock decides the retry: attempt 2 runs and publishes the full edition", async () => {
+    const h = harness({ start: "03:20" });
+    h.fakeAgent({ mode: "ok", attemptModes: ["hang", "ok"], draft: pipelineDraft(), fetches: pipelineUrls() });
+    // The first call is cut to a second and a half of real time; the clock then moves by the whole budget the call was given.
+    const call = vi.mocked(runAgent).getMockImplementation()!;
+    vi.mocked(runAgent).mockImplementationOnce(async (prompt, cfg, o) => {
+      const at0 = h.clock();
+      const r = await call(prompt, cfg, { ...o, timeoutMs: 1_500 });
+      h.clock.set(at0 + o.timeoutMs!);
+      return r;
+    });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    const runs = statusOn(h)!.runs;
+    expect(runs.map((r) => [r.trigger, r.outcome, r.error_code])).toEqual([["schedule", "published_data_only", "E_TIMEOUT"], ["retry", "published_full", null]]);
+    const agent = parsedLog(h).filter((l) => l.kind === "agent");
+    expect(agent[0]).toMatchObject({ attempt: 1, exitCode: null, timedOutMin: expect.any(Number) });
+    expect(agent[1]).toMatchObject({ attempt: 2, exitCode: 0, timedOutMin: null });
+    expect(dailyLog(h)).toContain(LINES.noDraft(1));
+    expect(briefOn(h)!.edition).toBe("full");
+    expectContentOnly(h);
+  }, TIMEOUT);
+
+  it("F2 a call that dies after writing a valid draft, with no result event, is judged by the draft: it validates and publishes, exit 0", async () => {
+    const h = harness();
+    h.fakeAgent({ mode: "crash", draft: pipelineDraft(), fetches: pipelineUrls() });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    const runs = statusOn(h)!.runs;
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ outcome: "published_full", error_code: null, attempt: 1 });
+    expect(parsedLog(h).find((l) => l.kind === "agent")).toMatchObject({ attempt: 1, exitCode: 1, timedOutMin: null });
+    expect(agentRuns(h)).toHaveLength(1);
+    expect(briefOn(h)!.edition).toBe("full");
+    expectContentOnly(h);
+  }, TIMEOUT);
+
+  it("F3 a draft that validates after the hard stop but before 11:00 is not published: publishFull stops at its deadline, the run ends E_PUBLISH with the data-only edition standing, exit 3", async () => {
+    const h = harness();
+    okAgent(h);
+    // Stage 8 runs between the validation and the publish stage: the clock passes 04:25 there.
+    const zhSeam = async (i: ZhSeamInput): Promise<ZhSeamResult> => {
+      h.clock.set(at(D, "04:26"));
+      return zhSeamP3(i);
+    };
+    expect(await run(h, ["--trigger", "schedule"], { zhSeam })).toBe(3);
+    const r = statusOn(h)!.runs[0]!;
+    expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_PUBLISH" });
+    expect(stageOf(r, "validate").status).toBe("ok");
+    expect(stageOf(r, "publish").status).toBe("failed");
+    expect(vi.mocked(publishFull)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(publishFull).mock.calls[0]![0].deadline).toBe(at(D, "04:25") - P3_LIMITS.publishFullMarginMs);
+    expect(dailyLog(h)).toContain("the run's deadline has passed");
+    expect(briefOn(h)!.edition).toBe("data_only");
+    expect(summary(h).split("\n")[0]).toContain("(E_PUBLISH)");
+    expect(subjects(h).some((s) => s.startsWith("edition:"))).toBe(false);
+    expectContentOnly(h);
+  }, TIMEOUT);
+
+  const draftFile = (h: Harness) => path.join(h.root, "drafts", `${D}.json`);
+  function expectOnlySchemaIssues(h: Harness): void {
+    const runs = statusOn(h)!.runs;
+    expect(runs.map((r) => [r.outcome, r.error_code])).toEqual([["published_data_only", "E_VALIDATION"], ["published_data_only", "E_VALIDATION"]]);
+    for (const r of runs) expect(r.validation).toMatchObject({ errors: 1, codes: ["SCHEMA"] });
+    expect(briefOn(h)!.edition).toBe("data_only");
+    expect(subjects(h).some((s) => s.startsWith("edition:"))).toBe(false);
+    expect(summary(h).split("\n")[0]).toContain("(E_VALIDATION)");
+    const validation = JSON.parse(fs.readFileSync(path.join(h.root, "logs", `${D}.validation.json`), "utf8")) as { errors: { code: string }[] };
+    expect(validation.errors.map((e) => e.code)).toEqual(["SCHEMA"]);
+    expectContentOnly(h);
+  }
+
+  it("F4 an empty file where the draft belongs is one SCHEMA issue: the agent is asked to repair it, then retried, and the data-only edition stands", async () => {
+    const h = harness();
+    h.fakeAgent({ mode: "nodraft", touch: [draftFile(h)] });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    expect(fs.readFileSync(draftFile(h), "utf8")).toBe("");
+    expect(agentRuns(h)).toHaveLength(6); // two attempts, each with its two repair rounds
+    expectOnlySchemaIssues(h);
+  }, TIMEOUT);
+
+  it("F5 a folder where the draft belongs is the same one SCHEMA issue in every round, and each attempt clears the folder before the agent writes", async () => {
+    const h = harness();
+    h.fakeAgent({ mode: "nodraft" });
+    const call = vi.mocked(runAgent).getMockImplementation()!;
+    vi.mocked(runAgent).mockImplementation(async (...args) => {
+      const r = await call(...args);
+      fs.rmSync(draftFile(h), { recursive: true, force: true });
+      fs.mkdirSync(draftFile(h));
+      return r;
+    });
+    try {
+      expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    } finally {
+      vi.mocked(runAgent).mockImplementation(call);
+    }
+    expect(agentRuns(h)).toHaveLength(6);
+    expect(fs.statSync(draftFile(h)).isDirectory()).toBe(true);
+    expectOnlySchemaIssues(h);
   }, TIMEOUT);
 });

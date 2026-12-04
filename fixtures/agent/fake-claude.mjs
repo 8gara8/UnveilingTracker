@@ -8,7 +8,9 @@
 //
 // The agents' environment is minimal by design, so the config comes from $CLAUDE_CONFIG_DIR/fake-agent.json
 // (FakeAgentConfig in tests/helpers/harness.ts):
-//   mode        "ok" | "nodraft" | "auth" | "mcp" | "limit" | "repair" (default "ok")
+//   mode        "ok" | "nodraft" | "auth" | "mcp" | "limit" | "repair" | "hang" | "crash" (default "ok")
+//               hang: a clean init, then it waits until a signal ends it (the call's timeout kills it); crash: the
+//               fetches, searches and draft of "ok", then exit 1 at once, with no result event
 //   resumeMode  the mode of --resume calls (a repair round), default mode ("mcp", "auth" or "limit": a repair the run must stop on)
 //   attemptModes  the modes of the first, second, ... --session-id calls (an attempt each), default mode
 //   draft       the JSON value written as the draft (ok: on --session-id; on --resume when no repair)
@@ -22,6 +24,9 @@
 //   readStdin   wait for the end of standard input before the result event, as the CLI does (a stdin left open hangs it)
 //   version     what --version prints (default "2.1.316 (Claude Code)")
 //   touch       absolute paths created (empty) just before the draft step
+//   pidFile     an absolute path that gets this process's pid (digits and a newline) as the first thing it does, so a
+//               test can look for the process later (the sh wrapper execs node, so it is the call's own pid)
+//   stderrText  written to standard error, with a newline, as the first thing it does (the harness stores it raw)
 //   draftPath   the draft path, in place of the one found in the prompt
 //   zh          the same keys again (all but `version` and `zh`), read by a call whose prompt names a `drafts/....zh.json`
 //               file: the Chinese pass. Its calls are counted apart from the English pass's (attemptModes, repairs),
@@ -111,14 +116,16 @@ function draftValue() {
 }
 
 async function main() {
+  if (c.pidFile) fs.writeFileSync(c.pidFile, `${process.pid}\n`);
+  if (c.stderrText) process.stderr.write(`${c.stderrText}\n`);
   const tools = mode === "mcp" ? [...TOOLS, "mcp__probe__x"] : TOOLS;
   emit({
     type: "system", subtype: "init", cwd: process.cwd(), session_id: sessionId, tools, mcp_servers: [], model: "<model>",
     permissionMode: "dontAsk", claude_code_version: version, apiKeySource: "none",
   });
 
-  if (mode === "mcp") {
-    // The sandbox guard must stop this call: stay alive until a signal ends the process.
+  if (mode === "mcp" || mode === "hang") {
+    // mcp: the sandbox guard must stop this call. hang: the call's timeout must. Stay alive until a signal ends the process.
     setInterval(() => {}, 1_000);
     return;
   }
@@ -150,6 +157,8 @@ async function main() {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
   }
+
+  if (mode === "crash") process.exit(1); // the process dies after its draft is on disk, with no result event
 
   // agent-check's smoke prompts ("Reply with the single word OK.", "Reply OK.") get OK, every other prompt DONE.
   const reply = /^Reply (?:with the single word )?OK\.?$/.test(prompt.trim()) ? "OK" : "DONE";

@@ -44,7 +44,7 @@ export interface EditionMeta {
   published_at: string;
 }
 
-export type FakeMode = "ok" | "nodraft" | "auth" | "mcp" | "limit" | "repair";
+export type FakeMode = "ok" | "nodraft" | "auth" | "mcp" | "limit" | "repair" | "hang" | "crash";
 
 /** What the fake does on the calls of one pass (fixtures/agent/fake-claude.mjs documents each key). */
 export interface FakePassConfig {
@@ -53,7 +53,9 @@ export interface FakePassConfig {
    * not an error. auth: an assistant message with error "authentication_failed", then is_error true, exit
    * 0. mcp: init lists mcp__probe__x, then sleeps until killed. limit: a rate_limit_event with
    * rate_limit_info { status: "rejected", rateLimitType: "five_hour", utilization: 1 }, then is_error true.
-   * repair: writes `invalidDraft ?? draft` (invalid) first, `repair` on --resume. Default "ok".
+   * repair: writes `invalidDraft ?? draft` (invalid) first, `repair` on --resume. hang: a clean init, then
+   * waits until a signal ends it (the call's timeout does). crash: as ok up to the draft, then exits 1 with
+   * no result event. Default "ok".
    */
   mode?: FakeMode;
   /** The mode of --resume calls (a repair round); default `mode`. "mcp", "auth" or "limit": a repair the run must stop on. */
@@ -80,6 +82,10 @@ export interface FakePassConfig {
   touch?: string[];
   /** Overrides the draft path the fake takes from the prompt (the canary's own draft file). */
   draftPath?: string;
+  /** An absolute path that gets the call's pid at the start (a test checks the process is gone after a kill). */
+  pidFile?: string;
+  /** Written to standard error, with a newline, at the start of the call. */
+  stderrText?: string;
 }
 
 /**
