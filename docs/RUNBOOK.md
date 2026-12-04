@@ -293,19 +293,27 @@ a line of `logs/DATE.daily.log` when the stage threw, gives the reason.
 
 **Next step.** Run `npm run backfill -- --pace --refresh --push` in
 `/Users/kobol/Projects/UnveilingTracker`, started before 02:00 or from 04:30 (SPEC §5.4). The command
-refuses from 02:00 to 04:30, in a worktree, off `main` and with uncommitted changes. It takes the run lock
-and pushes only `content/state/`. The same result in two steps: stage the state with
-`npm run backfill -- --pace --refresh`, then publish it with
-`PATH=/opt/homebrew/bin:$PATH npm run publish -- --date DATE --state`. Use the two steps when `--push`
-stops at once with "--push needs publish's publishState() (scripts/publish.ts, P3), which is not wired
-here: nothing was done.": that build of `scripts/backfill.ts` has no `--push` yet, and `publish --state`
-is the same commit. A rebuild reads about 620 weeks from OpenAlex (about 13,600 credits, SPEC §5.4): under
-an hour, but a free key's budget is 10,000 credits a day, so it can stop when OpenAlex refuses a request.
-It then says so and is run again after the budget resets, without `--refresh`, which resumes from the
-cache. `publish --state` takes the run lock and is refused while a run holds it. Nothing more is needed
-for the next morning: its edition has its Pace again. DATE's own brief stays data-only unless the state
-is fixed first and the "Rerun a failed morning" row of "Manual runs and dry runs" is then used, which
-computes DATE's metrics and drafts the full edition.
+refuses from 02:00 to 04:30, in a worktree, off `main` and with uncommitted changes, and while `UT_CONTENT_DIR`
+is set (unset it: this command reads and writes `content/` only). It rebuilds the state,
+takes the run lock and pushes only `content/state/`: one commit, `state: pace to <data cutoff>`, made by
+`publish`'s own state commit. It ends with "Published 1 state files to main as <commit>." or, when
+`content/state/` already holds the state it built (a rerun of the same day), with "Nothing was published:
+content/state/ already holds this state." (both exit 0, and the run lock is released). After the build, any
+other ending is exit 1 and says that nothing was published and why: the lock is held or its file cannot be
+read (a folder at `logs/.lock`), the build ended from 03:00 to 04:30 (run it again from 04:30: today's answers
+are reused), or `publish` refused the tree (`validation`, `wrong repository`) or the push (`push`: the commit
+stays in the checkout, and the next morning's preflight tries it again, as the `E_PUSH` entry says). The state
+the build staged is kept in each case. A rebuild reads about 620 weeks from OpenAlex (about
+13,600 credits, SPEC §5.4): under an hour, but a free key's budget is 10,000 credits a day, so it can stop
+when OpenAlex refuses a request. It then says so: run it again after the budget resets, without
+`--refresh` (keep `--push`), and it resumes from the cache. The same result in two steps, for a state that
+is already staged in `cache/staged/backfill/` or was staged by a run that stopped before it published:
+stage the state with `npm run backfill -- --pace --refresh`, then publish it with
+`PATH=/opt/homebrew/bin:$PATH npm run publish -- --date DATE --state` (with the state staged, only the
+second step is left: it reads that folder and fetches nothing). `publish --state` takes the run lock and is
+refused while a run holds it. Nothing more is needed for the next morning: its edition has its Pace again.
+DATE's own brief stays data-only unless the state is fixed first and the "Rerun a failed morning" row of
+"Manual runs and dry runs" is then used, which computes DATE's metrics and drafts the full edition.
 
 ### `E_DATA_ONLY`
 
@@ -516,7 +524,7 @@ the line "UT_FIXTURE_FEEDS needs --dry-run.".
 | Print the chat edition | `npm run chat -- --date DATE`; `--reply` prints the scheduled task's reply |
 | Check every feed | `npm run sources:check` |
 | Collect, or metrics, alone | `npm run collect -- --date DATE`; `npm run metrics -- --date DATE` (stages into `cache/staged/DATE/`) |
-| Rebuild the Pace state | `npm run backfill -- --pace --refresh --push` (the `E_METRICS` fix: takes the run lock and pushes only `content/state/`), or in two steps `npm run backfill -- --pace --refresh` then `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date DATE --state`; the `E_METRICS` entry says which to use and when |
+| Rebuild the Pace state | `npm run backfill -- --pace --refresh --push` (the `E_METRICS` fix: rebuilds the state, takes the run lock and pushes only `content/state/`). For a state already staged in `cache/staged/backfill/`, which `--push` did not publish, the two steps `npm run backfill -- --pace --refresh` then `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date DATE --state` do the same (only the second is left); the `E_METRICS` entry has the hours, the lines it prints and when to use which |
 | Check the agent CLI and sandbox | `npm run agent:check` (smoke), `-- --sandbox`, `-- --canary`, `-- --all` |
 
 **When a dry run may start.** A dry run with `--no-deadline` may hold `logs/.lock` for up to 77 minutes
@@ -608,7 +616,8 @@ The one case that needs a hand is a **folder** at `logs/.lock` (or a `logs/` fol
 read): the run ends at preflight step 2 with `E_INTERNAL`, no run record (the failed summary and the
 `runs.jsonl` line are written), and leaves the folder alone. Its log ends with the error's own stack ("EISDIR:
 illegal operation on a directory, read" for a folder) just before "Run ended: failed."; `publish` by hand says
-"Nothing published: logs/.lock could not be taken (CODE)." and does the same to the folder. A `logs/` that is
+"Nothing published: logs/.lock could not be taken (CODE)." and `backfill --push`, after its build, "Nothing was
+published: logs/.lock could not be taken (CODE).", and each does the same to the folder. A `logs/` that is
 not a writable folder at all is a different case, described under `E_INTERNAL` above: the run prints one line
 and writes nothing. To clear it safely, check that no run is going first:
 

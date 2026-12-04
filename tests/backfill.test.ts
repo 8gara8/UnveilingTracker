@@ -1,26 +1,36 @@
 // scripts/backfill.ts (SPEC §8.4 `backfill.ts --pace`, §5.4 the backfill): each sentence of §8.4's second bullet is read as a test here. Every
 // answer OpenAlex gives, and every counter source, is served from a temporary fixture folder through `UT_FIXTURE_FEEDS`
 // (tests/helpers/openalex-world.ts), so no request leaves the machine; the script runs in-process against a temporary repository root that
-// holds the real `config/`, with `publishState()` a stub that records what it is asked (scripts/publish.ts is P3's). The runs over the real
+// holds the real `config/`, with `publishState()` a stub that records what it is asked; the last `--push` group runs `main()` against a bare
+// remote through publish's own `publishState()`, the function the command line wires in (SPEC §8.4, §8.7). The runs over the real
 // span start at 2015-01-05 and end at the Monday of 2026-10-12 (the edition of Thursday 2026-10-22, data cutoff Sunday 2026-10-18): 615 weeks,
 // 2,460 requests. The runs with `--to` use the earliest edition date, 2019-12-31 (data to 2019-12-29, 260 weeks), where a short build is enough.
 // New for this project; Cyber's tests/backfill.test.ts is the pattern (a temp repo, a fixed clock, a stub publishState, a bare remote).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadConfig } from "@/lib/config";
 import { addDays, daysBetween } from "@/lib/dates";
 import { InputsManifest, MetricsFile, PaceWeeklyFile } from "@/lib/schema/metrics";
 import { FIELDS } from "@/lib/vocab";
 import { sha256Hex } from "@/lib/json";
 import type { fetchFeed } from "@/lib/feeds/http";
-import { BUDGET_RESET, paceQuery } from "@/scripts/lib/openalex";
+import { BUDGET_RESET, paceQuery, readOpenAlexKey } from "@/scripts/lib/openalex";
 import {
   DEFAULT_OUT, USAGE, UsageError, main, parseBackfillArgs, runBackfill, type BackfillDeps, type PublishStateOptions,
 } from "@/scripts/backfill";
+import { git } from "@/scripts/lib/git";
 import { runMetrics } from "@/scripts/metrics";
+import { pushPending } from "@/scripts/publish";
+import { inRoot, makeHarness, type Harness } from "./helpers/harness";
 import { OpenAlexWorld, filesHolding, makeRoot, repoRoot, serveCounterSources, sh } from "./helpers/openalex-world";
+
+// The command line reads the OpenAlex key from the macOS keychain: no test of this file may reach it (a real item would be read, and could ask).
+vi.mock("@/scripts/lib/openalex", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/scripts/lib/openalex")>();
+  return { ...actual, readOpenAlexKey: vi.fn(() => null) };
+});
 
 const config = loadConfig(path.join(repoRoot(), "config"));
 const TODAY = "2026-10-22";
@@ -748,13 +758,21 @@ describe("--push (SPEC §8.4)", () => {
     expect(s.calls).toHaveLength(0);
   });
 
-  it("is refused before any work when publishState() is not wired (scripts/publish.ts is P3's)", async () => {
+  it("is refused before any work when a caller gives no publishState dependency (the command line always does: see the group below)", async () => {
     repo();
     world.serveWeeks(FIRST, LAST_MONDAY);
-    const r = await backfill(["--pace", "--push"]);
-    expect(r.code).toBe(1);
-    expect(r.lines.join("\n")).toContain("publishState() (scripts/publish.ts, P3), which is not wired here: nothing was done.");
-    expect(fs.existsSync(path.join(root, "cache"))).toBe(false);
+    for (const over of [{}, { publishState: null }]) {
+      const r = await backfill(["--pace", "--push"], over);
+      expect(r.code).toBe(1);
+      expect(r.lines).toContain("--push needs a publishState dependency: nothing was done.");
+      expect(r.lines.join("\n")).not.toMatch(/P3|not wired/);
+      expect(fs.existsSync(path.join(root, "cache"))).toBe(false);
+    }
+    // The guards come first: from 02:00 to 04:30 the clock's refusal is the one printed, whatever is wired.
+    const early = await backfill(["--pace", "--push"], { now: () => at(TODAY, "02:00") });
+    expect(early.code).toBe(1);
+    expect(early.lines.join("\n")).toContain("--push is refused from 02:00 to 04:30 Taipei (now 02:00)");
+    expect(early.lines.join("\n")).not.toContain("publishState dependency");
   });
 
   it("publishes nothing when the build ended from 03:00 to 04:30 (exit 1), keeps its answers, and a rerun from 04:30 publishes without fetching", async () => {
@@ -793,6 +811,300 @@ describe("--push (SPEC §8.4)", () => {
     expect(await code("03:00")).toBe(1);
     expect(s.calls).toHaveLength(2);
   });
+});
+
+// ── --push through publish's own publishState() ──────────────────────────────────────────────────
+
+describe("--push through publish's own publishState(), as main() wires it (SPEC §8.4, §8.7, AGENTS.md rule 3)", () => {
+  const STATE = "content/state/pace-weekly.json";
+  const made: Harness[] = [];
+  let h: Harness;
+
+  /** A clone on `main` with a bare origin and the seed content/state/, holding the answer cache of an earlier run of the day. */
+  function world_(seed?: (hh: Harness) => void): Harness {
+    const w = makeHarness({ date: TODAY, start: "05:10", ...(seed ? { seed } : {}) });
+    made.push(w);
+    warmCache(w.root);
+    return w;
+  }
+  beforeEach(() => {
+    vi.mocked(readOpenAlexKey).mockClear();
+    h = world_();
+  });
+  afterEach(() => {
+    for (const w of made.splice(0)) w.dispose();
+  });
+
+  /**
+   * The command line itself: `main(argv, deps, root)` in the clone, as `npm run backfill` runs it, with the bare remote as the repository
+   * `publishState()` accepts and no publishState dependency, so that what runs is the function `main()` wires. `env` is set inside the run.
+   */
+  async function cli(w: Harness, argv: string[], o: { over?: Partial<BackfillDeps>; repo?: boolean; env?: Record<string, string>; root?: string } = {}): Promise<Run> {
+    const lines: string[] = [];
+    const deps: Partial<BackfillDeps> = { now: () => NOW, apiKey: null, print: (l) => lines.push(l), ...(o.repo === false ? {} : { repo: w.remote }), ...o.over };
+    const code = await inRoot(w, async () => {
+      for (const [k, v] of Object.entries(o.env ?? {})) process.env[k] = v;
+      try {
+        return await main(argv, deps, o.root ?? w.root);
+      } finally {
+        for (const k of Object.keys(o.env ?? {})) delete process.env[k];
+      }
+    });
+    return { code, lines };
+  }
+  const stagedState = (w: Harness = h): string => path.join(w.root, DEFAULT_OUT, "state", "pace-weekly.json");
+  const lockFile = (w: Harness = h): string => path.join(w.root, "logs", ".lock");
+
+  it("commits the state the build staged as `state: pace to <cutoff>`, only content/state/pace-weekly.json, pushes it, and releases the lock", async () => {
+    const before = h.git("rev-parse", "HEAD");
+    const r = await cli(h, ["--pace", "--push"]);
+    expect(r.code, r.lines.join("\n")).toBe(0);
+    const log = h.remoteLog();
+    expect(log).toHaveLength(1);
+    expect(log[0]).toMatchObject({ subject: `state: pace to ${CUTOFF}`, files: [STATE] });
+    expect(r.lines).toContain(`Backfill wrote 1 state file to ${DEFAULT_OUT}.`);
+    expect(r.lines).toContain(`Published 1 state files to main as ${log[0]!.sha.slice(0, 7)}.`);
+    // The bytes on origin are the bytes the build staged, and they are a valid weekly state of today's edition.
+    const staged = read(stagedState());
+    expect(h.remoteFile(STATE)).toBe(staged);
+    expect(read(path.join(h.root, STATE))).toBe(staged);
+    expect(PaceWeeklyFile.parse(JSON.parse(staged))).toMatchObject({ updated: TODAY });
+    expect(stateAt(stagedState()).weeks.at(-1)!.week_start).toBe(LAST_MONDAY);
+    // One commit on top of where the clone stood, pushed (the clone and origin agree), the checkout clean, the lock gone.
+    expect(h.git("rev-parse", "HEAD~1")).toBe(before);
+    expect(h.git("rev-parse", "HEAD")).toBe(log[0]!.sha);
+    expect(h.git("diff", "--name-only", before, "HEAD")).toBe(STATE);
+    expect(h.git("status", "--porcelain")).toBe("");
+    expect(fs.existsSync(lockFile())).toBe(false);
+    // No metrics file anywhere: the push writes the state alone (SPEC §8.7's state form).
+    expect(Object.keys(tree(path.join(h.root, DEFAULT_OUT)))).toEqual(["state/pace-weekly.json"]);
+    expect(fs.existsSync(path.join(h.root, "content", "metrics"))).toBe(false);
+    expect(h.remoteFile(`content/metrics/${TODAY}.json`)).toBeNull();
+    // The commit is the run's own, with a subject COMMIT_RE accepts.
+    expect(log[0]!.subject).toMatch(/^state: pace to \d{4}-\d{2}-\d{2}$/);
+  }, 60_000);
+
+  it("finds the state already in place on a rerun of the day: it says so, exits 0 and makes no second commit (nothing is refused)", async () => {
+    expect((await cli(h, ["--pace", "--push"])).code).toBe(0);
+    const head = h.git("rev-parse", "HEAD");
+    const again = await cli(h, ["--pace", "--push"]);
+    expect(again.code, again.lines.join("\n")).toBe(0);
+    expect(again.lines).toContain("The staged state matches content/state/: nothing to publish.");
+    expect(again.lines).toContain("Nothing was published: content/state/ already holds this state.");
+    expect(again.lines.join("\n")).not.toContain("Published ");
+    expect(h.remoteLog()).toHaveLength(1);
+    expect(h.git("rev-parse", "HEAD")).toBe(head);
+    expect(fs.existsSync(lockFile())).toBe(false);
+  }, 60_000);
+
+  it("keeps every guard: the clock, a worktree, off main, a dirty checkout and a held lock stop it with nothing on origin and the checkout as it was", async () => {
+    const head = h.git("rev-parse", "HEAD");
+    const untouched = (): void => {
+      expect(h.remoteLog()).toEqual([]);
+      expect(h.git("rev-parse", "HEAD")).toBe(head);
+    };
+    // From 02:00 to 04:30 Taipei, before any work.
+    for (const hhmm of ["02:00", "03:30", "04:29"]) {
+      const r = await cli(h, ["--pace", "--push"], { over: { now: () => at(TODAY, hhmm) } });
+      expect(r.code, hhmm).toBe(1);
+      expect(r.lines.join("\n")).toContain(`--push is refused from 02:00 to 04:30 Taipei (now ${hhmm})`);
+      expect(fs.existsSync(path.join(h.root, "cache", "staged")), hhmm).toBe(false);
+    }
+    untouched();
+    // A dirty checkout (an untracked file counts), off main, and a worktree.
+    fs.writeFileSync(path.join(h.root, "notes.txt"), "x");
+    let r = await cli(h, ["--pace", "--push"]);
+    expect([r.code, r.lines]).toEqual([1, ["--push needs a clean checkout: commit or stash the changes first."]]);
+    fs.rmSync(path.join(h.root, "notes.txt"));
+    h.git("checkout", "-q", "-b", "other");
+    r = await cli(h, ["--pace", "--push"]);
+    expect([r.code, r.lines]).toEqual([1, ["--push runs on main (this checkout is on other)."]]);
+    h.git("checkout", "-q", "main");
+    const wt = path.join(h.base, "worktree");
+    h.git("worktree", "add", "-q", wt, "-b", "side");
+    warmCache(wt);
+    r = await cli(h, ["--pace", "--push"], { root: wt });
+    expect([r.code, r.lines]).toEqual([1, ["--push runs in the main checkout, not a worktree."]]);
+    expect(fs.existsSync(path.join(h.root, "cache", "staged"))).toBe(false);
+    expect(fs.existsSync(path.join(wt, "cache", "staged"))).toBe(false);
+    untouched();
+    // A held lock: the build runs, nothing is published and the holder's lock is not touched.
+    const held = JSON.stringify({ pid: process.pid, started: NOW.toISOString() });
+    fs.mkdirSync(path.dirname(lockFile()), { recursive: true });
+    fs.writeFileSync(lockFile(), held);
+    r = await cli(h, ["--pace", "--push"]);
+    expect(r.code).toBe(1);
+    expect(r.lines).toContain(`The run lock is held (pid ${process.pid} since ${NOW.toISOString()}): nothing was published.`);
+    expect(read(lockFile())).toBe(held);
+    fs.rmSync(lockFile());
+    untouched();
+    // A build that ends inside 03:00 to 04:30 publishes nothing (the clock reads 01:30 until the state is staged, 03:10 after).
+    fs.rmSync(path.join(h.root, "cache", "staged"), { recursive: true, force: true });
+    r = await cli(h, ["--pace", "--push"], { over: { now: () => (fs.existsSync(stagedState()) ? at(TODAY, "03:10") : at(TODAY, "01:30")) } });
+    expect(r.code).toBe(1);
+    expect(r.lines).toContain("The build ended at 03:10 Taipei, inside 03:00 to 04:30: nothing was published. Run the same command again from 04:30; today's answers are reused.");
+    expect(fs.existsSync(lockFile())).toBe(false);
+    untouched();
+    // Without those, the same checkout publishes: the refusals were the guards', not a broken fixture.
+    r = await cli(h, ["--pace", "--push"], { over: { now: () => at(TODAY, "04:30") } });
+    expect(r.code, r.lines.join("\n")).toBe(0);
+    expect(h.remoteLog().map((c) => c.subject)).toEqual([`state: pace to ${CUTOFF}`]);
+  }, 120_000);
+
+  it("leaves the checkout as it was, the lock released and nothing on origin when publishState() refuses the tree (exit 1, the code named)", async () => {
+    const bad = world_((w) => {
+      fs.mkdirSync(path.join(w.root, "content", "findings"), { recursive: true });
+      fs.writeFileSync(path.join(w.root, "content", "findings", "F-0001.json"), "{}\n");
+    });
+    const head = bad.git("rev-parse", "HEAD");
+    const state = read(path.join(bad.root, STATE));
+    const r = await cli(bad, ["--pace", "--push"]);
+    expect(r.code).toBe(1);
+    expect(r.lines).toContain("Nothing was published: validation.");
+    expect(r.lines.join("\n")).not.toContain("Published ");
+    expect(bad.remoteLog()).toEqual([]);
+    expect(bad.git("rev-parse", "HEAD")).toBe(head);
+    expect(read(path.join(bad.root, STATE))).toBe(state);
+    expect(bad.git("status", "--porcelain")).toBe("");
+    expect(fs.existsSync(lockFile(bad))).toBe(false);
+    // The staged state is kept for the two-step route (`publish --state` reads the same folder).
+    expect(fs.existsSync(stagedState(bad))).toBe(true);
+  }, 60_000);
+
+  it("keeps publish's own target check (an origin that is not the repository is refused after the build), and refuses a set UT_CONTENT_DIR before any work, an empty one counting as unset", async () => {
+    const head = h.git("rev-parse", "HEAD");
+    // No repository option: the bare remote is no GitHub origin of this project, as in a clone of anything else.
+    let r = await cli(h, ["--pace", "--push"], { repo: false });
+    expect([r.code, r.lines.at(-1)]).toEqual([1, "Nothing was published: wrong repository."]);
+    // Another content folder: publish reads and writes content/ only (SPEC §8.7, §9.7), so the command says so at once, where publishState() would say
+    // `wrong repository` after the hour of requests. Nothing is fetched, staged or locked.
+    fs.rmSync(path.join(h.root, "cache", "staged"), { recursive: true, force: true });
+    fs.rmSync(path.join(h.root, "logs"), { recursive: true, force: true });
+    r = await cli(h, ["--pace", "--push"], { env: { UT_CONTENT_DIR: "fixtures/site-content" } });
+    expect([r.code, r.lines]).toEqual([1, ["UT_CONTENT_DIR is set (fixtures/site-content). --push reads and writes content/ only: unset it."]]);
+    expect(fs.existsSync(path.join(h.root, "cache", "staged"))).toBe(false);
+    expect(fs.existsSync(path.join(h.root, "logs"))).toBe(false);
+    expect(h.remoteLog()).toEqual([]);
+    expect(h.git("rev-parse", "HEAD")).toBe(head);
+    expect(h.git("status", "--porcelain")).toBe("");
+    // The check is the first guard: at 03:30 it is the variable that is named, not the clock.
+    r = await cli(h, ["--pace", "--push"], { env: { UT_CONTENT_DIR: "x" }, over: { now: () => at(TODAY, "03:30") } });
+    expect(r.lines).toEqual(["UT_CONTENT_DIR is set (x). --push reads and writes content/ only: unset it."]);
+    // An empty value is unset, as everywhere else (§9.7): the same checkout publishes.
+    r = await cli(h, ["--pace", "--push"], { env: { UT_CONTENT_DIR: "" } });
+    expect(r.code, r.lines.join("\n")).toBe(0);
+    expect(h.remoteLog().map((c) => c.subject)).toEqual([`state: pace to ${CUTOFF}`]);
+    expect(fs.existsSync(lockFile())).toBe(false);
+  }, 60_000);
+
+  it("leaves the state commit in the checkout when the push is refused (exit 1, `push`), and the next morning's pushPending() puts it on origin, as the runbook says", async () => {
+    h.pushes("reject");
+    // publish's push waits 2, 4 and 8 seconds between its four tries (SPEC §8.7); the wait is a real timer here, so it is run at once.
+    const realTimeout = globalThis.setTimeout;
+    const spy = vi.spyOn(globalThis, "setTimeout").mockImplementation(((fn: () => void, ms?: number, ...rest: unknown[]) => (
+      realTimeout(fn, ms === 2_000 || ms === 4_000 || ms === 8_000 ? 0 : ms, ...rest)
+    )) as unknown as typeof setTimeout);
+    let r: Run;
+    try {
+      r = await cli(h, ["--pace", "--push"]);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(r.code).toBe(1);
+    expect(r.lines.at(-1)).toBe("Nothing was published: push.");
+    expect(h.remoteLog()).toEqual([]);
+    expect(fs.existsSync(lockFile())).toBe(false);
+    // The commit is in the checkout, alone on top of what origin has, with the subject and the one file.
+    expect(h.git("rev-list", "--count", "origin/main..HEAD")).toBe("1");
+    expect(h.git("log", "-1", "--format=%s")).toBe(`state: pace to ${CUTOFF}`);
+    expect(h.git("diff", "--name-only", "HEAD~1", "HEAD")).toBe(STATE);
+    expect(h.git("status", "--porcelain")).toBe("");
+    // The next morning's preflight calls pushPending() (SPEC §8.2 step 5); with pushes accepted again it lands the commit.
+    h.pushes("accept");
+    expect(await pushPending(git(h.root))).toEqual({ pushed: 1 });
+    expect(h.remoteLog().map((c) => c.subject)).toEqual([`state: pace to ${CUTOFF}`]);
+    expect(h.remoteFile(STATE)).toBe(read(stagedState()));
+  }, 60_000);
+
+  it("treats a dependency given as undefined as absent: the command's own publishState() still runs, where an explicit null refuses", async () => {
+    const r = await cli(h, ["--pace", "--push"], { over: { publishState: undefined } });
+    expect(r.code, r.lines.join("\n")).toBe(0);
+    expect(r.lines).not.toContain("--push needs a publishState dependency: nothing was done.");
+    expect(h.remoteLog().map((c) => c.subject)).toEqual([`state: pace to ${CUTOFF}`]);
+    expect(h.remoteFile(STATE)).toBe(read(stagedState()));
+  }, 60_000);
+
+  it("is refused, with the reason, when the lock file cannot be read (a folder at logs/.lock): exit 1, nothing published, the folder left alone, the staged state kept", async () => {
+    const head = h.git("rev-parse", "HEAD");
+    fs.mkdirSync(lockFile(), { recursive: true });
+    const calls: PublishStateOptions[] = [];
+    const r = await cli(h, ["--pace", "--push"], { over: { publishState: async (o) => { calls.push(o); return { sha: null, files: [] }; } } });
+    expect(r.code).toBe(1);
+    expect(r.lines.at(-1)).toBe("Nothing was published: logs/.lock could not be taken (EISDIR).");
+    expect(r.lines.join("\n")).not.toContain("illegal operation");
+    expect(calls).toHaveLength(0);
+    expect(h.remoteLog()).toEqual([]);
+    expect(h.git("rev-parse", "HEAD")).toBe(head);
+    expect(fs.statSync(lockFile()).isDirectory()).toBe(true);
+    // The build ran first and its state is kept for the two-step route.
+    expect(PaceWeeklyFile.parse(JSON.parse(read(stagedState()))).updated).toBe(TODAY);
+    // The reason is the system's own code when there is one, and the error's name when there is none: a lock that is a link to nowhere gives the second.
+    fs.rmSync(lockFile(), { recursive: true });
+    fs.symlinkSync(path.join(h.root, "logs", "nowhere"), lockFile());
+    const link = await cli(h, ["--pace", "--push"], { over: { publishState: async (o) => { calls.push(o); return { sha: null, files: [] }; } } });
+    expect([link.code, link.lines.at(-1)]).toEqual([1, "Nothing was published: logs/.lock could not be taken (Error)."]);
+    expect(calls).toHaveLength(0);
+    expect(fs.lstatSync(lockFile()).isSymbolicLink()).toBe(true);
+    expect(h.remoteLog()).toEqual([]);
+  }, 60_000);
+
+  it("takes the dependencies a caller gives over its own wiring, and reads the keychain's OpenAlex key only when none is given", async () => {
+    const calls: PublishStateOptions[] = [];
+    const fake = { publishState: async (o: PublishStateOptions) => { calls.push(o); return { sha: null, files: [] }; } };
+    const r = await cli(h, ["--pace", "--push"], { over: fake });
+    expect(r.code, r.lines.join("\n")).toBe(0);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ date: TODAY, stagedDir: path.join(h.root, DEFAULT_OUT), cutoff: CUTOFF, dryRun: false });
+    expect(h.remoteLog()).toEqual([]);
+    // An explicit null is the caller's too: the refusal, before any work.
+    fs.rmSync(path.join(h.root, "cache", "staged"), { recursive: true, force: true });
+    const none = await cli(h, ["--pace", "--push"], { over: { publishState: null } });
+    expect([none.code, none.lines]).toEqual([1, ["--push needs a publishState dependency: nothing was done."]]);
+    expect(fs.existsSync(path.join(h.root, "cache", "staged"))).toBe(false);
+    // The key: given (even null, keyless) it is used as it is; absent, the command line reads the keychain once, and only for --pace.
+    expect(vi.mocked(readOpenAlexKey)).not.toHaveBeenCalled();
+    const KEYLESS = "No OpenAlex key was found in the keychain, so the run is keyless: its budget is about 1,000 credits a day and the backfill needs about 13,600 (SPEC §5.1, §9.6).";
+    expect(r.lines).toContain(KEYLESS);
+    const refused = { now: () => at(TODAY, "02:00") };
+    await cli(h, ["--pace", "--push"], { over: { ...refused, apiKey: "a-key" } });
+    expect(vi.mocked(readOpenAlexKey)).not.toHaveBeenCalled();
+    const lines: string[] = [];
+    await inRoot(h, () => main(["--pace", "--push"], { ...refused, print: (l) => lines.push(l), repo: h.remote }, h.root));
+    expect(vi.mocked(readOpenAlexKey)).toHaveBeenCalledTimes(1);
+    expect(lines.join("\n")).toContain("--push is refused from 02:00 to 04:30 Taipei");
+    // The two-step route's first step, --pace alone, asks for the key too: a usage error after it (a --to that is not earlier than today) ends the run before any work.
+    const lone: string[] = [];
+    expect(await inRoot(h, () => main(["--pace", "--to", TODAY], { now: () => NOW, print: (l) => lone.push(l) }, h.root))).toBe(2);
+    expect(lone.join("\n")).toContain("--to names an earlier edition date than today");
+    expect(vi.mocked(readOpenAlexKey)).toHaveBeenCalledTimes(2);
+    // --save-reference builds and fetches nothing, so it never asks the keychain for a key.
+    expect(await inRoot(h, () => main(["--save-reference", "fx"], { print: () => {} }, h.root))).toBe(1);
+    expect(vi.mocked(readOpenAlexKey)).toHaveBeenCalledTimes(2);
+    // What the keychain gives reaches the run (the keyless note goes), and is printed nowhere; none from the keychain, and the note is there.
+    const SECRET = "oa-key-SENTINEL-0123456789abcdef";
+    const build = async (): Promise<string[]> => {
+      const out: string[] = [];
+      await inRoot(h, () => main(["--pace", "--push"], { now: () => NOW, print: (l) => out.push(l), repo: h.remote, ...fake }, h.root));
+      return out;
+    };
+    vi.mocked(readOpenAlexKey).mockReturnValueOnce(SECRET);
+    const keyed = await build();
+    expect(keyed.join("\n")).not.toContain("keyless");
+    expect(keyed.join("\n")).not.toContain(SECRET);
+    expect(filesHolding(h.root, SECRET)).toEqual([]);
+    expect(await build()).toContain(KEYLESS);
+    expect(vi.mocked(readOpenAlexKey)).toHaveBeenCalledTimes(4);
+  }, 60_000);
 });
 
 // ── --save-reference ─────────────────────────────────────────────────────────────────────────────

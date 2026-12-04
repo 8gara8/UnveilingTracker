@@ -5,6 +5,7 @@
 // made in both places fails here. Each describe says which spec sentence it reads and how; where the spec leaves a choice, the test
 // states the reading it holds to. Every word the repo scan bans (tests/no-cyber-strings.test.ts) is built from fragments, since that scan
 // reads this file's comments too. Nothing here touches the network, the keychain or the repo's own logs/ and content/ folders.
+import { execFileSync } from "node:child_process";
 import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
@@ -24,7 +25,7 @@ import { secretsIn } from "@/lib/rules/safety";
 import { SITE_NAME } from "@/lib/site";
 import { ApplyError } from "@/lib/apply";
 import { CASE_SKIPPED, REFUSAL, USAGE as AGENT_CHECK_USAGE, busyHours, inMorningHours, renderTable } from "@/scripts/agent-check";
-import { USAGE as BACKFILL_USAGE, runBackfill, type PublishStateFn } from "@/scripts/backfill";
+import { USAGE as BACKFILL_USAGE, main as backfillMain, runBackfill, type PublishStateFn } from "@/scripts/backfill";
 import {
   FIRST_ATTEMPT_SPARE_MS, STOP_SIGNALS, TIMEOUTS, WatchdogTimeout, attemptBudget, installEntryGuards, main as dailyMain, repairBudget, type GuardedProcess,
 } from "@/scripts/daily";
@@ -39,7 +40,7 @@ import { LINES, parseRunLine } from "@/scripts/lib/run-lines";
 import { SNAPSHOT_HEADERS, SNAPSHOT_LIMITS } from "@/scripts/lib/snapshot";
 import { NOTES, exitCodeFor } from "@/scripts/lib/status";
 import { MIN_NODE_MAJOR, PreflightFail, checkNetwork, checkPlatform, clockRule, scheduleFor, takeRunLock, windowWait, type ClockState } from "@/scripts/preflight";
-import { USAGE as PUBLISH_USAGE, PublishError, main as publishMain, publishState } from "@/scripts/publish";
+import { USAGE as PUBLISH_USAGE, PublishError, commitTitle, main as publishMain, publishState } from "@/scripts/publish";
 import { INTAKE_LIMITS, LINKS_LIMITS, LOCK_HELD_LINE, intakeUrl, main as recheckMain } from "@/scripts/recheck";
 import { MODEL_FLAG_SOURCE, MODEL_ID_SOURCE } from "./helpers/model-names";
 
@@ -248,7 +249,7 @@ describe("the P3 contract", () => {
     expect(hits).toEqual([]);
   });
 
-  it("PC6: publish's publishState() is the PublishStateFn that backfill's deps take (the seam P3 wires, SPEC §8.4)", () => {
+  it("PC6: publish's publishState() is the PublishStateFn that backfill's deps take (the seam main() wires, SPEC §8.4; RB13 pins the wiring)", () => {
     // Compile time: this line fails the typecheck when the two signatures drift apart.
     const asDep: PublishStateFn = publishState;
     expect(asDep).toBe(publishState);
@@ -973,13 +974,45 @@ describe("docs/RUNBOOK.md against the code", () => {
     expect(has(section, "The run never writes to GitHub")).toBe(true);
   });
 
-  it("RB9: the E_METRICS entry offers the two-step route, because backfill's --push needs publishState wired and publish --state is the same code", () => {
+  it("RB9: the E_METRICS entry gives --push as the fix, with the lines it ends with, and the two steps only for a state that is already staged", () => {
     const step = paragraphOf(entry("E_METRICS"), "Next step");
-    expect(has(step, "npm run backfill -- --pace --refresh --push")).toBe(true);
+    const text = flat(step);
+    const push = "npm run backfill -- --pace --refresh --push";
+    const two = "PATH=/opt/homebrew/bin:$PATH npm run publish -- --date DATE --state";
+    expect(has(step, push)).toBe(true);
     expect(has(step, "npm run backfill -- --pace --refresh")).toBe(true);
-    expect(has(step, "PATH=/opt/homebrew/bin:$PATH npm run publish -- --date DATE --state")).toBe(true);
+    expect(has(step, two)).toBe(true);
+    // The one command comes first and the two steps follow as the alternative.
+    expect(text.indexOf(push)).toBeGreaterThanOrEqual(0);
+    expect(text.indexOf(push)).toBeLessThan(text.indexOf(two));
     expect(has(step, "02:00")).toBe(true);
     expect(has(step, CYBER_RUN.start)).toBe(true);
+    for (const f of [
+      "It rebuilds the state, takes the run lock and pushes only content/state/",
+      "one commit, state: pace to <data cutoff>, made by publish's own state commit",
+      "Published 1 state files to main as <commit>.",
+      "Nothing was published: content/state/ already holds this state.",
+      "the build ended from 03:00 to 04:30 (run it again from 04:30: today's answers are reused)",
+      "for a state that is already staged in cache/staged/backfill/ or was staged by a run that stopped before it published",
+      "with the state staged, only the second step is left",
+      // The endings: what each exit is and what is kept, as tests/backfill.test.ts's real-publishState group has them.
+      "(both exit 0, and the run lock is released)",
+      "After the build, any other ending is exit 1 and says that nothing was published and why",
+      "the lock is held or its file cannot be read (a folder at logs/.lock)",
+      "or publish refused the tree (validation, wrong repository) or the push (push: the commit stays in the checkout, and the next morning's preflight tries it again, as the E_PUSH entry says)",
+      "The state the build staged is kept in each case",
+      "run it again after the budget resets, without --refresh (keep --push), and it resumes from the cache",
+    ]) expect(has(step, f), f).toBe(true);
+    // --push works, so the runbook says nothing of its being unwired, and never quotes the refusal an unwired build gave.
+    for (const gone of ["has no --push yet", "which is not wired here", "publishState() (scripts/publish.ts, P3)", "Use the two steps when --push stops at once"]) {
+      expect(has(RUNBOOK, gone), gone).toBe(false);
+    }
+    expect(has(sectionOf("## Manual runs and dry runs"), "`npm run backfill -- --pace --refresh --push` (the `E_METRICS` fix: rebuilds the state, takes the run lock and pushes only `content/state/`)")).toBe(true);
+    // The lines and the subject it quotes are the code's.
+    const backfill = read("scripts", "backfill.ts");
+    expect(backfill).toContain("`Published ${r.files.length} state files to main as ${r.sha.slice(0, 7)}.`");
+    expect(backfill).toContain('"Nothing was published: content/state/ already holds this state."');
+    expect(commitTitle("state", { cutoff: "2026-11-30" })).toBe("state: pace to 2026-11-30");
   });
 
   it("RB9: backfill --push is refused from 02:00 to 04:30 as the runbook says, and not by the clock at 01:59 or 04:30", async () => {
@@ -1000,7 +1033,10 @@ describe("docs/RUNBOOK.md against the code", () => {
     expect(lines.join("\n")).not.toContain("refused from 02:00 to 04:30");
     expect(await at2("04:30")).toBe(1);
     expect(lines.join("\n")).not.toContain("refused from 02:00 to 04:30");
-    for (const g of ["in a worktree", "off `main`", "uncommitted changes"]) expect(has(entry("E_METRICS"), g), g).toBe(true);
+    for (const g of ["in a worktree", "off `main`", "uncommitted changes", "and while `UT_CONTENT_DIR` is set (unset it: this command reads and writes `content/` only)"]) expect(has(entry("E_METRICS"), g), g).toBe(true);
+    // The variable's refusal is the command's: its line is quoted in the code and named in the spec.
+    expect(uncommented(read("scripts", "backfill.ts"))).toContain("UT_CONTENT_DIR is set (${elsewhere}). --push reads and writes content/ only: unset it.");
+    expect(has(read("SPEC.md"), "`backfill.ts --push` §8.4: exit 1, before any work")).toBe(true);
   });
 
   it("RB10: the dry-run chain is SPEC §10 P3 step 4's commands, with UT_CONTENT_DIR only as a prefix, and the Chinese failure left to P6", () => {
@@ -1295,7 +1331,10 @@ describe("docs/RUNBOOK.md against the code", () => {
     expect(pub.files).toEqual(["logs/", "logs/.lock/"]);
     expect(has(lock, "Nothing published: logs/.lock could not be taken (CODE).")).toBe(true);
     expect(has(RUNBOOK, "Nothing published: logs/.lock could not be taken", )).toBe(true);
-    expect(RUNBOOK.split("could not be taken").length - 1).toBe(1);
+    // `backfill --push` says its own line for the same folder (tests/backfill.test.ts runs it); the runbook quotes the two lines and no third.
+    expect(has(lock, "`backfill --push`, after its build, \"Nothing was published: logs/.lock could not be taken (CODE).\"")).toBe(true);
+    expect(uncommented(read("scripts", "backfill.ts"))).toContain("`Nothing was published: logs/.lock could not be taken (${");
+    expect(RUNBOOK.split("could not be taken").length - 1).toBe(2);
     // The row of the status file says which runs leave no record, and which write no runs line at all.
     expect(has(RUNBOOK, "A run that fails in preflight steps 1 to 5 (the platform, the lock, the config and clock, the network, git) leaves no run record here; it still writes its failed summary and its logs/runs.jsonl line")).toBe(true);
     expect(has(RUNBOOK, "A usage error, an unusable logs/ and a held lock write no runs.jsonl line at all (a held lock writes only its one-line summary, when none exists)")).toBe(true);
@@ -1339,7 +1378,12 @@ describe("docs/RUNBOOK.md against the code", () => {
     expect(has(read("scripts", "agent-check.ts"), "the check takes no lock, so it never stops a morning")).toBe(true);
     expect(has(read("scripts", "agent-check.ts"), "while logs/.lock is held")).toBe(true);
     expect(has(uncommented(read("scripts", "backfill.ts")), "takes the run lock (logs/.lock; refused while a run holds it)")).toBe(true);
-    expect(has(sectionOf("## Manual runs and dry runs") + RUNBOOK, "It takes the run lock and pushes only content/state/")).toBe(true);
+    expect(has(sectionOf("## Manual runs and dry runs") + RUNBOOK, "It rebuilds the state, takes the run lock and pushes only content/state/")).toBe(true);
+    // The sentence is true of the code: the lock is taken before the state is handed to publish's own state commit, and released after it, also on an error.
+    const backfillCode = read("scripts", "backfill.ts");
+    expect(backfillCode).toContain('import { publishState } from "./publish";');
+    expect(backfillCode).toMatch(/lock = acquireLock\(lockFile, d\.now\(\)\.getTime\(\)\);[\s\S]*?try \{\s+const r = await d\.publishState!\([\s\S]*?finally \{\s+releaseLock\(lockFile\);/);
+    expect(has(sectionOf("## The lock"), "publish, backfill --push and the agent check take or respect the same lock")).toBe(true);
     // A stop: each signal frees our lock, leaves logs/ empty (no summary, no runs line) and exits with 128 plus its number.
     const root = tmp();
     const lockFile = path.join(root, "logs", ".lock");
@@ -1439,10 +1483,9 @@ describe("docs/RUNBOOK.md against the code", () => {
     expect(has(RUNBOOK, "A real run (not a dry run) also refuses a set UT_CONTENT_DIR")).toBe(true);
     expect(has(RUNBOOK, "When a run that is not a dry run ends with an error code")).toBe(true);
     expect(has(RUNBOOK, `started from ${RERUN_FROM} and by ${RERUN_BEFORE} (earlier than ${RERUN_FROM} it is skipped for ${SIBLING}'s run)`)).toBe(true);
-    // The Pace rebuild: its command refuses from 02:00 to 04:30, in a worktree, off main and with uncommitted changes; --push stops at once.
+    // The Pace rebuild: its command refuses from 02:00 to 04:30, in a worktree, off main and with uncommitted changes, and takes the run lock.
     expect(has(RUNBOOK, "The command refuses from 02:00 to 04:30, in a worktree, off main and with uncommitted changes")).toBe(true);
     expect(has(uncommented(read("scripts", "backfill.ts")), "is refused, before any work, in a worktree, off `main`, with uncommitted changes or from 02:00 to 04:30 Taipei")).toBe(true);
-    expect(has(RUNBOOK, "Use the two steps when --push stops at once with")).toBe(true);
     expect(has(RUNBOOK, "publish --state takes the run lock and is refused while a run holds it")).toBe(true);
     // The watchdog leaves a published data-only edition standing: its handler removes nothing under content/.
     expect(has(sectionOf("## A run that is stopped or runs too long"), "The data-only edition, if it was published, stands")).toBe(true);
@@ -1487,20 +1530,71 @@ describe("docs/RUNBOOK.md against the code", () => {
     expect(CHAT_NOTES.paceStale("2026-11-30")).toMatch(/^Pace stale: /);
   });
 
-  it("RB13: backfill's refusal of --push is quoted as the code prints it, and the two steps are the same files: backfill stages where publish --state reads", () => {
-    const REFUSED = "--push needs publish's publishState() (scripts/publish.ts, P3), which is not wired here: nothing was done.";
+  it("RB13: the command line wires publish's own publishState() into --push, and the two routes are the same files: backfill stages where publish --state reads", async () => {
     const backfill = read("scripts", "backfill.ts");
-    expect(backfill).toContain(REFUSED);
-    expect(has(entry("E_METRICS"), `"${REFUSED}"`)).toBe(true);
+    // Wired: the import and the one call that hands it over, and the refusal an unwired build gave is gone from the code and the runbook.
+    expect(backfill).toContain('import { publishState } from "./publish";');
+    expect(backfill).toContain("return runBackfill(o, { ...deps, publishState: deps.publishState === undefined ? publishState : deps.publishState, apiKey });");
+    const OLD_REFUSAL = "--push needs publish's publishState() (scripts/publish.ts, P3), which is not wired here: nothing was done.";
+    expect(backfill).not.toContain(OLD_REFUSAL);
+    expect(has(RUNBOOK, OLD_REFUSAL)).toBe(false);
+    expect(has(RUNBOOK, "not wired")).toBe(false);
+    // The one refusal that is left is a caller's that gives no dependency, and it is not the command line's.
+    expect(backfill).toContain('throw new Refused("--push needs a publishState dependency: nothing was done.");');
+    expect(has(RUNBOOK, "needs a publishState dependency")).toBe(false);
+    // In action: main() with no dependency goes past that check into the build (a run that has no OpenAlex answer to read stops at its first
+    // week, here), where a caller with none is refused before any work. The checkout passes the guards: a clean main in a repository of its own.
+    const root = tmp();
+    fs.cpSync(path.join(ROOT, "config"), path.join(root, "config"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".gitignore"), "/cache/\n/logs/\n");
+    const g = (...args: string[]): string => execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false", ...args], {
+      cwd: root, encoding: "utf8", env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" },
+    });
+    g("init", "-q", "-b", "main");
+    g("add", "-A");
+    g("commit", "-q", "-m", "base");
+    const feeds = tmp();
+    fs.writeFileSync(path.join(feeds, "index.json"), "{}");
+    const saved = process.env.UT_FIXTURE_FEEDS;
+    process.env.UT_FIXTURE_FEEDS = feeds;
+    const wired: string[] = [];
+    const bare: string[] = [];
+    try {
+      const deps = { now: () => new Date(at(D, "05:10")), apiKey: null };
+      expect(await backfillMain(["--pace", "--push"], { ...deps, print: (l) => void wired.push(l) }, root)).toBe(1);
+      expect(await runBackfill({ root, pace: true, refresh: false, to: null, out: null, push: true, saveReference: null, edition: null }, { ...deps, print: (l) => void bare.push(l) })).toBe(1);
+    } finally {
+      if (saved === undefined) delete process.env.UT_FIXTURE_FEEDS;
+      else process.env.UT_FIXTURE_FEEDS = saved;
+    }
+    expect(bare).toEqual(["--push needs a publishState dependency: nothing was done."]);
+    expect(wired.some((l) => l.startsWith(`Backfill ${D}: `))).toBe(true);
+    expect(wired.some((l) => l.startsWith("Backfill stopped at the week of 2015-01-05"))).toBe(true);
+    expect(wired).not.toContain(bare[0]);
+    // The spec quotes the two lines of §8.4's `--push` that this build added, and the code prints both.
+    const spec = read("SPEC.md");
+    expect(has(spec, "and the command prints `Nothing was published: content/state/ already holds this state.` and exits 0")).toBe(true);
+    expect(has(spec, "exit 1 and `Nothing was published: logs/.lock could not be taken (EISDIR).`, the staged state kept")).toBe(true);
+    expect(backfill).toContain("`Nothing was published: logs/.lock could not be taken (${");
+    // The command line wires publishState() as the spec says, a dependency given as undefined counting as none given.
+    expect(has(spec, "a dependency given as `undefined` is absent, one given as `null` is none")).toBe(true);
+    // The guards §8.4 lists are the code's, the variable's among them (checked first, so before the clock).
+    expect(has(spec, "is refused, before any work, in a worktree, off `main`, with uncommitted changes, with a set `UT_CONTENT_DIR` (an empty one is unset;")).toBe(true);
+    expect(backfill.indexOf("if (elsewhere) throw new Refused(")).toBeGreaterThan(0);
+    expect(backfill.indexOf("if (elsewhere) throw new Refused(")).toBeLessThan(backfill.indexOf("if (t >= \"02:00\" && t < \"04:30\") throw new Refused("));
+    expect(backfill).toContain("publishState: deps.publishState === undefined ? publishState : deps.publishState");
+    // The two routes read and write one folder, and the entry's remaining sentences are the code's.
     expect(backfill).toContain('export const DEFAULT_OUT = cachePaths(".").stagedBackfill;');
     expect(read("scripts", "publish.ts")).toContain("const stagedDir = cachePaths(root).stagedBackfill;");
+    expect(backfill).toContain("const r = await d.publishState!({");
+    expect(backfill).toContain("root, date: today, stagedDir: out, cutoff,");
     expect(BACKFILL_USAGE).toContain("--refresh");
     // A refused request stops the build, and the run says to run it again without --refresh (SPEC §5.4): the entry says the same.
     expect(backfill).toContain("Run the same command again after the budget resets, without --refresh.");
-    for (const f of ["10,000 credits a day", "without `--refresh`", "13,600 credits"]) expect(has(entry("E_METRICS"), f), f).toBe(true);
+    for (const f of ["10,000 credits a day", "without `--refresh`", "(keep `--push`)", "13,600 credits"]) expect(has(entry("E_METRICS"), f), f).toBe(true);
     expect(textHas(read("SPEC.md"), /about 13,600 credits/), "SPEC.md holds the text the runbook relies on").toBe(true);
     expect(textHas(read("SPEC.md"), /a free key's budget is 10,000 credits a day/), "SPEC.md holds the text the runbook relies on").toBe(true);
-  });
+  }, 30_000);
 
   it("RB14: a stop and the watchdog are described as the code does them: the signals and exit numbers, the watchdog's summary and its log line", () => {
     const section = sectionOf("## A run that is stopped or runs too long");
