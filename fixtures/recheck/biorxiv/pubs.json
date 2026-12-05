@@ -1,0 +1,14 @@
+{
+  "messages": [{ "status": "ok", "interval": "1", "cursor": "0", "count": 1, "count_new_papers": "1", "total": 1 }],
+  "collection": [
+    {
+      "biorxiv_doi": "10.1101/2026.09.02.990011",
+      "published_doi": "10.1007/ut-sample-0092",
+      "preprint_title": "A sample structure paper",
+      "preprint_category": "biochemistry",
+      "preprint_date": "2026-09-02",
+      "published_date": "2026-10-14",
+      "published_citation_count": 0
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "id": "hum-2026-0001",
+  "field": "humanities",
+  "subfield": "ancient-texts",
+  "kind": "result",
+  "title": {
+    "en": "Two teams read first letters in both halves of a buried scroll",
+    "zh": null
+  },
+  "depth": "story",
+  "explainer": {
+    "found": {
+      "en": "Two teams independently found the first letters in both halves of a buried scroll, PHerc. 846. The halves are kept apart at the National Library in Naples. Vesuvius Challenge gave each team a $50K First Letters Prize.",
+      "zh": null
+    },
+    "matters": {
+      "en": "The scroll is about 6 cm across and 22 cm high. It lay under roughly 20 metres of volcanic material. Reading it from scans, without opening it, shows the method can work on another hard case.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Each team used trained computer models to spot faint ink in the scans. One team used reader-v3, made by Domenico Russo. The other combined three models, including HercUeNet, which Jeff and David Chen built themselves. People traced the scroll's layers, checked results and labelled letters by hand.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. Vesuvius Challenge, the prize's organiser, accepted both entries. It says 15 characters on the upper half are certainly readable, and some readings are tentative. No outside team has repeated them. The account of the AI's part comes from the contest and the tool makers, Domenico Russo and Jeff and David Chen.",
+      "zh": null
+    },
+    "background": {
+      "en": "Ink detection means training a computer model to see faint traces of ink in high-detail scans of a rolled scroll. People first trace the layers of the scroll, and then the model reads each layer.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "It could help the contest read more scrolls. The post says 17 scrolls remain eligible, and attention now turns to a Grand Prize, which aims to make nearly an entire scroll readable.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "reader-v3",
+        "maker": "Domenico Russo"
+      },
+      {
+        "name": "HercUeNet",
+        "maker": "Jeff and David Chen"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "needed only a good segment and reader-v3 to reveal itself",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-11-24",
+      "recorded": "2026-11-25",
+      "source_id": "s1",
+      "by": "agent",
+      "note": {
+        "en": "Vesuvius Challenge awarded two First Letters Prizes for text found in both halves.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "checker",
+      "title": "Both halves of PHerc. 846 give up their first letters",
+      "publisher": "Vesuvius Challenge",
+      "url": "https://scrollprize.substack.com/p/both-halves-of-pherc-846-give-up",
+      "doi": null,
+      "published_at": "2026-11-24T11:35:24+08:00",
+      "seen_as": "pack",
+      "added": "2026-11-25"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Brian Koenders",
+      "ror": null
+    },
+    {
+      "name": "Jeff Chen",
+      "ror": null
+    },
+    {
+      "name": "David Chen",
+      "ror": null
+    },
+    {
+      "name": "Vesuvius Challenge",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "ink-detection"
+  ],
+  "related": [],
+  "first_published": "2026-11-24",
+  "first_brief": "2026-11-25",
+  "briefs": [
+    "2026-11-25"
+  ],
+  "history": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-25"
+}

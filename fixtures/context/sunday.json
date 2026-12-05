@@ -30,7 +30,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-17T23:00:00+08:00",
-      "journal": "Nature",
+      "journal": "<untrusted source=\"journal-nature\">Nature</untrusted>",
       "fields": [
         "earth"
       ],
@@ -54,7 +54,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-17T12:00:00+08:00",
-      "journal": "Eastvale Polymer Letters",
+      "journal": "<untrusted source=\"crossref-journals\">Eastvale Polymer Letters</untrusted>",
       "fields": [
         "chemistry"
       ],
@@ -78,7 +78,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-17T10:00:00+08:00",
-      "journal": "Eastvale Law and Society Review",
+      "journal": "<untrusted source=\"crossref-journals\">Eastvale Law and Society Review</untrusted>",
       "fields": [
         "social"
       ],
@@ -103,7 +103,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-17",
-      "journal": "Eastvale Journal of Critical Care",
+      "journal": "<untrusted source=\"pubmed\">Eastvale Journal of Critical Care</untrusted>",
       "fields": [
         "biology"
       ],
@@ -112,7 +112,7 @@
       ],
       "journal_leading": false,
       "types": [
-        "Journal Article"
+        "<untrusted source=\"pubmed\">Journal Article</untrusted>"
       ],
       "stored_finding": null,
       "flags": [],

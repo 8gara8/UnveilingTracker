@@ -30,7 +30,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-11T22:00:00+08:00",
-      "journal": "Science",
+      "journal": "<untrusted source=\"journal-science\">Science</untrusted>",
       "fields": [
         "earth"
       ],
@@ -54,7 +54,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-11T09:00:00+08:00",
-      "journal": "Eastvale Dye Chemistry",
+      "journal": "<untrusted source=\"crossref-journals\">Eastvale Dye Chemistry</untrusted>",
       "fields": [
         "chemistry"
       ],
@@ -78,7 +78,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-11T08:00:00+08:00",
-      "journal": "Eastvale Survey Methods",
+      "journal": "<untrusted source=\"crossref-journals\">Eastvale Survey Methods</untrusted>",
       "fields": [
         "social"
       ],
@@ -102,7 +102,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-11T18:00:00+08:00",
-      "journal": "Fusion Science Reports",
+      "journal": "<untrusted source=\"crossref-journals\">Fusion Science Reports</untrusted>",
       "fields": [
         "physics"
       ],

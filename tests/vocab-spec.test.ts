@@ -169,6 +169,21 @@ describe("SPEC §4.2's fixed strings and lib/vocab", () => {
     expect(value).toEqual(fixed(name));
   });
 
+  it("words the partial notice and its five-name cap as the code does: the example, the short label and the Chinese count (SPEC §4.2)", () => {
+    const example = vocab.partialNotice(["Nature", "arXiv"]);
+    expect(flat).toContain(`\`partialNotice(feeds)\`: "${example.en}" · 「${example.zh}」`);
+    const six = vocab.partialNotice(["Nature", "Science", "Cell", "PNAS", "NEJM", "The Lancet"]);
+    expect(flat).toContain(`"(${/\(([^)]*)\)/.exec(six.en)![1]})" · 「（${/（([^）]*)）/.exec(six.zh)![1]}）」`);
+    expect(flat).toContain("At most 5 labels are named (`PARTIAL_NAMED_MAX`)");
+    expect(vocab.PARTIAL_NAMED_MAX).toBe(5);
+    expect(flat).toContain('" and N more" in English and " 及另外 N 個" in Chinese');
+    expect(six.en).toContain(" and 1 more)");
+    expect(six.zh).toContain(" 及另外 1 個）");
+    expect(flat).toContain("its registry name's text before the first comma, opening parenthesis or colon, trimmed");
+    expect(vocab.feedLabel("arXiv API, mathematics: math* (new)")).toBe("arXiv API");
+    expect(flat).toContain("published-mode ZH_TERMS does not read a brief's `status_note`");
+  });
+
   it("holds the fixed strings the spec leaves unworded as this project's own, in both languages", () => {
     for (const notice of [vocab.DATA_ONLY_NOTICE, vocab.ENGLISH_ONLY_NOTICE, vocab.partialNotice(["Example feed"])]) {
       expect(notice.en.length).toBeGreaterThan(20);

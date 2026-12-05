@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-27",
+  "edition": "partial",
+  "format": "daily",
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-12-05T11:48:41+08:00",
+  "late": true,
+  "pace": {
+    "sentence": {
+      "en": "The Pace: 4.4% of papers in leading journals named AI methods in the 13 weeks to 27 Sep. That is up from 0.6% in 2015 to 2019, and up from 3.8% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.",
+      "zh": "進度：截至 9 月 27 日的 13 週內，主要期刊有 4.4% 的論文提到 AI 方法，高於 2015 至 2019 年的 0.6%，也高於一年前的 3.8%。7 個領域中有 3 個明顯高於 AI 出現之前。有 4 個領域的案例太少，無法判斷。"
+    },
+    "status": "ok",
+    "metrics_file": "metrics/2026-11-27.json"
+  },
+  "lead": [
+    {
+      "text": {
+        "en": "A peer-reviewed paper reports AI-designed enzymes that worked in lab tests.",
+        "zh": null
+      },
+      "finding_ids": [
+        "bio-2026-0004"
+      ]
+    }
+  ],
+  "story": {
+    "finding_id": "bio-2026-0004",
+    "new": true,
+    "update": null
+  },
+  "items": [],
+  "rung_changes": [],
+  "ideas": [],
+  "also": [
+    {
+      "title": {
+        "en": "Review finds AI drug-safety tools are rarely tested on outside data",
+        "zh": null
+      },
+      "field": "biology",
+      "source_id": "b1"
+    },
+    {
+      "title": {
+        "en": "A machine learning emulator widens Antarctic sea level projections",
+        "zh": null
+      },
+      "field": "earth",
+      "source_id": "b2"
+    }
+  ],
+  "deep_dive": null,
+  "review": null,
+  "corrections": [],
+  "reports": [],
+  "sources": [
+    {
+      "id": "b1",
+      "kind": "paper",
+      "title": "Integrating artificial intelligence across the drug safety lifecycle: mapping the gaps.",
+      "publisher": "Drug Discovery Today",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43085688/",
+      "doi": "10.1016/j.drudis.2026.104860",
+      "published_at": "2026-11-26T08:00:00+08:00",
+      "seen_as": "pack",
+      "added": "2026-11-27"
+    },
+    {
+      "id": "b2",
+      "kind": "paper",
+      "title": "Emulator-Expanded Projections Reveal Structure in Antarctic Sea Level Uncertainty",
+      "publisher": "Geophysical Research Letters",
+      "url": "https://doi.org/10.1029/2026gl123774",
+      "doi": "10.1029/2026gl123774",
+      "published_at": "2026-11-25T08:00:00+08:00",
+      "seen_as": "pack",
+      "added": "2026-11-27"
+    }
+  ],
+  "disclosure": [],
+  "status_note": {
+    "en": "Partial edition. Some feeds could not be read this morning (Journal of the AMS), so findings from them may be missing. English-only edition. The Chinese text was not ready this morning, so this edition stays in English. Its findings will be translated later.",
+    "zh": "不完整版。今天早上有些資料來源無法讀取（Journal of the AMS），來自這些來源的發現可能有缺漏。僅英文版。今天早上中文內容尚未完成，因此本期簡報維持英文。其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 276,
+    "zh_chars": null,
+    "finding_count": 1,
+    "source_count": 4
+  },
+  "provenance": {
+    "run_id": "20261205-114508",
+    "code_commit": "75f0e3339abab2e23a1c24f720b02762fc0aecb9",
+    "data_cutoff": "2026-11-22"
+  }
+}

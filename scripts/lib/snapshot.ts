@@ -1,4 +1,4 @@
-// Page snapshots (SPEC §4.11 "Where the types come from", §4.12 opening paragraph and step 1, §8.13): one GET per URL whose page the run
+// Page snapshots (SPEC §4.11 "Where the types come from", §4.12 opening paragraph, §8.13): one GET per URL whose page the run
 // has not read, through fetchFeed(), HTML to text with lib/html-text.ts, results in cache/snapshots/<sha256 of the normalised URL>.json.
 // Snapshots stay on Kobol; content/ keeps only a URL and its text hash. Everything read from a page is data, never instructions.
 //
@@ -8,7 +8,9 @@
 // even when the landing answered an error); `snapshotUrls()` can run in rounds until every URL has been started (`roundMs`, §8.13: the
 // ledger seeder), a URL skipped as a blocked host or as not http(s) never being retried; `citedUnseen()` counts a cited URL whose text
 // is only the pack's as unseen until it has a snapshot (§4.12); `citedUntyped()` and `snapshotTargets()` are the other URLs the step
-// takes (a `doi.org` URL whose landing the evidence lacks, a typed publisher's or a record's whose types it lacks). The draft's cited
+// takes (a `doi.org` URL whose landing the evidence lacks, a typed publisher's or a record's whose types it lacks). P3 build (F1-01,
+// F1-06): `fetchRefusal()` lets a URL be requested only when it passes the URL test (lib/primary.ts) on an https first hop with no local
+// address, `localTarget()` (lib/urls.ts) refuses a local address on every redirect hop too, and `loggedUrl()` is how a log line names a URL. The draft's cited
 // URLs are the sources of the brief and of its new findings and the `source_url` of its corrections; Cyber's `draft.sources` alone
 // is gone. `snapshotHashes()` takes the type `SnapshotHashes` from here, since this project has no lib/apply.ts yet.
 
@@ -20,11 +22,11 @@ import { taipeiTimestamp } from "../../lib/dates";
 import { fetchFeed as realFetchFeed, pool } from "../../lib/feeds/http";
 import { htmlText, textSha256 } from "../../lib/html-text";
 import { jsonText, sha256Hex } from "../../lib/json";
-import { typeFieldFor, typePlanFor } from "../../lib/primary";
+import { primaryTest, typeFieldFor, typePlanFor, type PrimaryConfig } from "../../lib/primary";
 import { sanitizeChars } from "../../lib/sanitize";
 import { typeFieldKind } from "../../lib/schema/config";
 import type { Evidence } from "../../lib/schema/misc";
-import { blockedEntry, normalizeUrl } from "../../lib/urls";
+import { blockedEntry, localTarget, normalizeUrl } from "../../lib/urls";
 import { abstractByDoi, identifiersOf, pmcArticleType, pubmedRecord, recordText, ABSTRACT_VIA, type AbstractEnv, type AbstractVia, type Identifiers } from "./abstracts";
 import type { Clock } from "./clock";
 
@@ -212,12 +214,82 @@ function decode(body: Buffer, contentType: string | null): string {
   return new TextDecoder("utf-8").decode(body);
 }
 
+/** The longest address a snapshot log line carries, in characters, its cut mark included (F1-06). */
+export const LOGGED_URL_MAX = 120;
+const CUT_MARK = "...";
+
+/**
+ * How every snapshot log line names a URL (§4.11 "What the step requests"): its scheme, host and path only, so no user name, password, port, query or
+ * fragment (a query can hold a session token, and a log is read by people who must never find one), cut at 120 characters with a
+ * trailing "...". Text that is no URL is "(not a URL)", and a URL whose scheme is not http or https is its scheme alone, since the rest
+ * of such an address is anything. The one place a snapshot log line writes a URL.
+ */
+export function loggedUrl(url: string): string {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return "(not a URL)";
+  }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return `${u.protocol.slice(0, 20)} (address not logged)`;
+  const text = `${u.protocol}//${u.hostname}${u.pathname}`;
+  return text.length > LOGGED_URL_MAX ? `${text.slice(0, LOGGED_URL_MAX - CUT_MARK.length)}${CUT_MARK}` : text;
+}
+
+/** Why the snapshot step never requests a URL: `scheme` not http or https, `blocked` a BLOCKED_HOSTS host, `local` a local address, `http` a first hop that is not https, `not_primary` a URL that passes the URL test for no kind. */
+export type FetchRefusalCode = "scheme" | "blocked" | "local" | "http" | "not_primary";
+
+export interface FetchRefusal {
+  code: FetchRefusalCode;
+  /** The reason in words, with no part of the URL in it. */
+  why: string;
+}
+
+/**
+ * Whether the snapshot step may request `url` as the first hop (SPEC §4.11 "What the step requests", F1-01), else why not. The URL must parse and be http
+ * or https, its host must not be a BLOCKED_HOSTS host nor a local address (`localTarget()`: localhost, an IP literal, `.local`,
+ * `.internal`, a port other than the default), the first hop must be https, and the URL must pass the URL test of §4.11
+ * (`primaryTest()`) for some kind: a listed publisher, record, registry, lab, checker or statement page. A DOI or PubMed address is a
+ * resolver of source-tiers.json and passes that test like any other (a DOI whose prefix `deny_doi_prefixes` denies does not), and the
+ * abstract fallback reads its own API hosts through `lib/feeds/http.ts`, never through this test. Pure: no name is resolved.
+ */
+export function fetchRefusal(url: string, config: PrimaryConfig): FetchRefusal | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return { code: "scheme", why: "not a URL" };
+  }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return { code: "scheme", why: "not http or https" };
+  const blocked = blockedEntry(url);
+  if (blocked !== null) return { code: "blocked", why: blocked.reason };
+  const local = localTarget(url);
+  if (local !== null) return { code: "local", why: `a local address: ${local}` };
+  if (u.protocol !== "https:") return { code: "http", why: "the first hop is not https" };
+  const test = primaryTest(url, config);
+  return test.refusal === null ? null : { code: "not_primary", why: `not a primary source: ${test.refusal}` };
+}
+
+/** The log line for a URL `fetchRefusal()` refused: its scheme and host only (a blocked host's reason stands alone, as it always has). */
+function refusalLine(url: string, r: FetchRefusal): string {
+  if (r.code === "blocked") return `snapshot: skipped a blocked host (${r.why}).`;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return `snapshot: skipped text that is not a URL.`;
+  }
+  if (r.code === "scheme") return `snapshot: skipped an address with the scheme ${u.protocol.slice(0, 20)} (${r.why}).`;
+  const host = u.hostname.length > LOGGED_URL_MAX ? `${u.hostname.slice(0, LOGGED_URL_MAX - CUT_MARK.length)}${CUT_MARK}` : u.hostname;
+  return `snapshot: skipped an ${u.protocol.slice(0, -1)} URL on ${host} (${r.why}).`;
+}
+
 export interface SnapshotOptions {
   root: string;
   urls: readonly string[];
   /** Epoch ms on the `Date.now()` clock (pass `realDeadline()`): no request starts at or after it. */
   deadline: number;
-  config: Pick<LoadedConfig, "run" | "sourceTiers">;
+  config: Pick<LoadedConfig, "run"> & PrimaryConfig;
   fetch?: typeof realFetchFeed;
   log?: (line: string) => void;
   /** The run's clock, for `fetched_at` (Taipei time). Default `Date.now`. */
@@ -242,8 +314,9 @@ export interface SnapshotResult {
   /** The URLs whose GET was started and gave no snapshot: a fetch error, an error answer, or an answer that is not HTML (a PDF gets none, §4.12). */
   failed: string[];
   /**
-   * The URLs never requested: a blocked host, a URL that is not http(s), a repeat of a normalised URL already in the call, and, in
-   * the last round, one not started before the deadline. A blocked or non-http(s) URL is never retried.
+   * The URLs never requested: one `fetchRefusal()` refuses (a blocked host, a local address, a URL that is not https, one that passes the
+   * URL test for no kind, text that is not an http(s) URL), a repeat of a normalised URL already in the call, and, in the last round, one
+   * not started before the deadline. A refused URL is never retried.
    */
   skipped: string[];
   /** Normalised URL to the final URL of its GET, for every URL started (read or not) whose final URL differs from it (§4.11 `resolved`). */
@@ -317,7 +390,7 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
       // A PubMed record page answers a cookie and script check, so it is never requested: E-utilities give its types and abstract (§4.11).
       const record = await pubmedRecord(ids.pmid, env);
       if (record === null) {
-        log(`snapshot: ${url} not read (E-utilities gave no PubMed record).`);
+        log(`snapshot: ${loggedUrl(url)} not read (E-utilities gave no PubMed record).`);
         return { url, snap: null, started: true, final: null };
       }
       return { url, snap: keep(url, url, 200, "text/plain; charset=utf-8", recordText(record), record.types, "pubmed"), started: true, final: null };
@@ -332,15 +405,16 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
       // The call's own deadline cuts a request, never a round's end: a round only decides what starts, so a URL started late in a round is
       // given its 15 s (with `roundMs` the round's end would cut it short, and a started URL that gave no snapshot is never retried).
       deadline: o.deadline,
-      // A redirect into a blocked host ends the fetch before that hop (§4.12 step 1: BLOCKED_HOSTS are never fetched).
-      refuseRedirect: (hop) => blockedEntry(hop)?.reason ?? null,
+      // A redirect into a blocked host, or to a local address (localhost, an IP literal, `.local`, `.internal`, a port other than the default),
+      // ends the fetch before that hop (§4.11 "What the step requests": BLOCKED_HOSTS and local addresses are never fetched, on any hop).
+      refuseRedirect: (hop) => blockedEntry(hop)?.reason ?? localTarget(hop),
     });
     let r = await get();
     const gotBody = r.ok && r.body !== null && r.status !== null;
     const html = gotBody && (HTML_TYPE.test(r.contentType ?? "") || (!r.contentType && HTML_SNIFF.test(r.body!.subarray(0, 512).toString("latin1"))));
     if (!html) {
-      if (!gotBody) log(`snapshot: ${url} not read (${r.error ?? "network"}${r.status ? `, HTTP ${r.status}` : ""}).`);
-      else log(`snapshot: ${url} is not HTML (${(r.contentType ?? "no content type").slice(0, 80)}); no snapshot.`);
+      if (!gotBody) log(`snapshot: ${loggedUrl(url)} not read (${r.error ?? "network"}${r.status ? `, HTTP ${r.status}` : ""}).`);
+      else log(`snapshot: ${loggedUrl(url)} is not HTML (${(r.contentType ?? "no content type").slice(0, 80)}); no snapshot.`);
       // The journal refused the page, or answered a file where a page was: the paper's own abstract stands in, when the URL names a DOI.
       // A redirect chain that ends in a loop or a bad Location (not one into a blocked host) is a refusal too (K1e: SAGE's DOI).
       const loops = r.error === "redirects" && !(r.detail ?? "").startsWith("a redirect to a refused URL");
@@ -348,7 +422,7 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
       if (refused && ids.doi !== null) {
         const record = await abstractByDoi(ids.doi, env);
         if (record !== null) {
-          log(`snapshot: ${url} read as the abstract from ${record.via}.`);
+          log(`snapshot: ${loggedUrl(url)} read as the abstract from ${record.via}.`);
           const landing = landingFor(url, r.finalUrl);
           const snap = keep(url, landing, 200, "text/plain; charset=utf-8", recordText(record), record.types, record.via);
           return { url, snap, started: true, final: landing };
@@ -365,10 +439,10 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
         // A pause that would end at or past the deadline is not taken: the asks after it would fail at once, so the loop ends and the page is refused.
         const wait = o.challengeRetryMs ?? delay;
         if (Date.now() + wait >= o.deadline) {
-          log(`snapshot: ${url} answered a page with no text; the deadline leaves no time to ask again.`);
+          log(`snapshot: ${loggedUrl(url)} answered a page with no text; the deadline leaves no time to ask again.`);
           break;
         }
-        log(`snapshot: ${url} answered a page with no text; asking again.`);
+        log(`snapshot: ${loggedUrl(url)} answered a page with no text; asking again.`);
         await new Promise((done) => setTimeout(done, wait));
         r = await get();
         const again = r.ok && r.body !== null && r.status !== null && HTML_TYPE.test(r.contentType ?? "");
@@ -377,11 +451,11 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
         if (!isEmptyPage(text)) break;
       }
       if (isEmptyPage(text)) {
-        log(`snapshot: ${url} still answers a page with no text; no snapshot.`);
+        log(`snapshot: ${loggedUrl(url)} still answers a page with no text; no snapshot.`);
         if (ids.doi !== null) {
           const record = await abstractByDoi(ids.doi, env);
           if (record !== null) {
-            log(`snapshot: ${url} read as the abstract from ${record.via}.`);
+            log(`snapshot: ${loggedUrl(url)} read as the abstract from ${record.via}.`);
             const landing = landingFor(url, r.finalUrl);
             return { url, snap: keep(url, landing, 200, "text/plain; charset=utf-8", recordText(record), record.types, record.via), started: true, final: landing };
           }
@@ -412,7 +486,9 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
 
 /**
  * GETs `urls` through fetchFeed() (SNAPSHOT_HEADERS, run.json `user_agent`), HTML only, 6 at a time, no request started at or after
- * the round's deadline. A blocked host is skipped, and a redirect into one fails the URL with `redirects` before that hop is requested.
+ * the round's deadline. A URL `fetchRefusal()` refuses is skipped with a log line giving its scheme and host only (F1-01), and a redirect
+ * into a blocked host or a local address fails the URL with `redirects` before that hop is requested. Every log line names a URL through
+ * `loggedUrl()` (F1-06).
  * Each URL is requested exactly as the draft stores it; normalizeUrl() is used only for keys and file names. Writes each snapshot file
  * (atomically). Without `roundMs` this is one round (Cyber's), and a URL it did not start is `skipped`; with it, the rounds of
  * `SnapshotOptions.roundMs`, until every URL has been started or the deadline has passed.
@@ -425,24 +501,18 @@ export async function snapshotUrls(o: SnapshotOptions): Promise<SnapshotResult> 
   const keys = new Set<string>();
   for (const url of o.urls) {
     const key = normalizeUrl(url);
-    let ok: boolean;
-    try {
-      const u = new URL(url);
-      ok = u.protocol === "https:" || u.protocol === "http:";
-    } catch {
-      ok = false;
+    if (keys.has(key)) {
+      skipped.push(url);
+      continue;
     }
-    if (!ok || keys.has(key)) {
+    // F1-01: only a URL the URL test passes, on an https first hop and no local address, is ever requested; the rest is `skipped`.
+    const refusal = fetchRefusal(url, o.config);
+    if (refusal !== null) {
+      log(refusalLine(url, refusal));
       skipped.push(url);
       continue;
     }
     keys.add(key);
-    const blocked = blockedEntry(url);
-    if (blocked) {
-      log(`snapshot: skipped a blocked host (${blocked.reason}).`);
-      skipped.push(url);
-      continue;
-    }
     queue.push(url);
   }
 

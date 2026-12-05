@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.1007/ut-sample-0096",
+    "URL": "https://doi.org/10.1007/ut-sample-0096",
+    "type": "journal-article",
+    "title": ["A sample sumset bound, checked with a proof assistant"],
+    "container-title": ["Sample Journal of Mathematics"],
+    "publisher": "Placeholder Press",
+    "published": { "date-parts": [[2026, 10, 17]] },
+    "issued": { "date-parts": [[2026, 10, 17]] }
+  }
+}

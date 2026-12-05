@@ -680,7 +680,8 @@ const LEDGER_MAX = 10;
  * A Sunday's deep dive candidates (§4.15): the stored findings first briefed before D - 6 (or history entries) that a brief may
  * still carry, none with a deep dive in the last 26 Sundays (the world has none), each with its reasons: news when an entry was
  * recorded, a later fact dated or a source added in [D - 6, D]; rotation for every field, since no field has had a deep dive.
- * The world has no anniversary. Ranked news, then anniversary, then rotation, then significance, then the newest
+ * The world has no anniversary and no Ledger seed (every world finding has `history` false and no entry or source by "seed"), so §4.15's
+ * exception for the seed's own entries and sources never applies here; `lib/context.ts` `hasNews()` has it. Ranked news, then anniversary, then rotation, then significance, then the newest
  * `first_published`, then id; at most 10.
  */
 function ledgerForSunday(date: string): LedgerCandidate[] {
@@ -701,8 +702,30 @@ function ledgerForSunday(date: string): LedgerCandidate[] {
 }
 
 /**
+ * The week's `rung_changes` (§4.5, §4.15) from stored findings, as this builder reads the sentence on its own: the rung entries any of
+ * them recorded from D - 7 to D - 1, in finding id order and then entry order. An entry is a change when it is not the finding's first,
+ * not one the Ledger seed wrote (`by` "seed") and, for a finding a draft created (`history` false), not recorded in the edition that
+ * first showed it (that entry is how the finding was first recorded). For a Ledger seed (`history` true) the seed's own entry is the
+ * baseline, so an entry recorded on the day an edition first shows it is a change. A change's `date` is the entry's own date.
+ * `lib/context.ts` reads the same sentence; `tests/context.test.ts` holds the two to each other.
+ */
+export function weekRungChangesOf(findings: readonly Finding[], date: string): RungChange[] {
+  const from = addDays(date, -7);
+  const inWeek = (d: string): boolean => d >= from && d < date;
+  const out: RungChange[] = [];
+  for (const f of [...findings].sort((a, b) => compareFindingIds(a.id, b.id))) {
+    f.rung_history.forEach((r, i) => {
+      if (i === 0 || r.by === "seed" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
+      out.push({ finding_id: f.id, from: f.rung_history[i - 1]!.rung, to: r.rung, date: r.date, by: r.by });
+    });
+  }
+  return out;
+}
+
+/**
  * A Monday's week (§4.5, §4.15): the findings with a brief in [D - 7, D - 1] in world order, the rung entries any stored finding
- * had recorded in those days after its first brief (a finding that fell need not be in the story or items), the setbacks first briefed in them, and for each field the findings first briefed in them
+ * had recorded in those days (`weekRungChangesOf()`; a finding that fell need not be in the story or items), the setbacks first
+ * briefed in them, and for each field the findings first briefed in them
  * (`reported`) and those of them that are not setbacks and whose rung counts now (`counted`).
  */
 function weekOf(date: string): WeekContext {
@@ -712,19 +735,12 @@ function weekOf(date: string): WeekContext {
   const stored = keys.map((k) => ({ key: k, f: storedFinding(k, date) }));
   const filed = (f: Finding) => filedAs(f, correctionsBefore(date), date);
   const firstInWeek = stored.filter(({ key }) => inWeek(firstBrief(key)));
-  const rungChanges: RungChange[] = [];
-  for (const f of storedFindingsBefore(date)) {
-    f.rung_history.forEach((r, i) => {
-      if (i === 0 || !inWeek(r.recorded) || r.recorded === f.first_brief) return;
-      rungChanges.push({ finding_id: f.id, from: f.rung_history[i - 1]!.rung, to: r.rung, date: r.date, by: r.by === "script" ? "script" : "agent" });
-    });
-  }
   return {
     findings: stored.map(({ f }) => {
       const x = filed(f);
       return { id: f.id, title: f.title.en, field: x.field, kind: x.kind, significance: x.significance, rung: f.rung };
     }),
-    rung_changes: rungChanges,
+    rung_changes: weekRungChangesOf(storedFindingsBefore(date), date),
     setbacks: firstInWeek.filter(({ f }) => filed(f).kind === "setback").map(({ f }) => f.id),
     field_counts: FIELDS.map((field) => {
       const mine = firstInWeek.filter(({ f }) => filed(f).field === field);
@@ -797,9 +813,10 @@ function buildContext(name: EditionName): AgentContext {
       web_fetches: b.web_fetches, findings_max: b.findings_max, typical_findings: [...b.typical_findings], deep_read_max: b.deep_read_max,
       words_target: b.words_target, words_max: b.words_max, reading_grade_soft: b.reading_grade_soft, reading_grade_max: b.reading_grade_max,
     },
-    candidates: pack.candidates.map((cand) => ({
-      ...cand, title: wrapUntrusted(cand.source_id, cand.title), abstract: wrapUntrusted(cand.source_id, cand.abstract),
-    })),
+    candidates: pack.candidates.map((cand) => {
+      const wrap = (text: string): string => wrapUntrusted(cand.source_id, text);
+      return { ...cand, title: wrap(cand.title), abstract: wrap(cand.abstract), journal: cand.journal === null ? null : wrap(cand.journal), types: cand.types.map(wrap) };
+    }),
     pace: { sentence: metrics.pace.sentence.en, quotable: { ...metrics.pace.quotable } },
     recent_findings: recentFindings(e.date),
     ledger_for_sunday: e.format === "sunday_deep_dive" ? ledgerForSunday(e.date) : [],

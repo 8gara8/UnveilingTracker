@@ -1456,6 +1456,21 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     expect(NEXT_STEP.E_INTERNAL).toBe(`read logs/{date}.daily.log, then ${rerun}`);
   });
 
+  it("E_ARCH has its own next step, naming the arm64 requirement and the Intel build, in both tables; E_NODE keeps the version text (S1-11)", () => {
+    expect(NEXT_STEP.E_ARCH).not.toBe(NEXT_STEP.E_NODE);
+    expect(DRY_RUN_NEXT_STEP.E_ARCH).not.toBe(DRY_RUN_NEXT_STEP.E_NODE);
+    for (const text of [NEXT_STEP.E_ARCH, DRY_RUN_NEXT_STEP.E_ARCH]) {
+      expect(text).toContain("native arm64 Node");
+      expect(text).toContain("/opt/homebrew/bin/node");
+      expect(text).toContain("never an Intel build");
+      expect(text).not.toContain("22");
+    }
+    for (const text of [NEXT_STEP.E_NODE, DRY_RUN_NEXT_STEP.E_NODE]) {
+      expect(text).toContain("Node 22 or newer");
+      expect(text).not.toContain("Intel");
+    }
+  });
+
   it("fills {date} everywhere and gives an unknown code E_INTERNAL's lines", () => {
     expect(nextStepFor("E_VALIDATION", "2026-10-21")).toContain("needs-review/2026-10-21/");
     expect(nextStepFor("E_DATA_ONLY", "2026-10-21")).toContain("logs/2026-10-21.daily.log");
@@ -1466,7 +1481,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     expect(whatHappened("E_NOT_A_CODE", facts)).toBe(WHAT_HAPPENED.E_INTERNAL(facts));
     expect(nextStepFor("constructor", "2026-10-21")).toBe(nextStepFor("E_INTERNAL", "2026-10-21"));
     expect(nextStepFor("E_METRICS", "2026-10-21")).toBe(`run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4)`);
-    expect(nextStepFor("E_CLOCK", "2026-10-21")).toBe("run this date after 03:15 Taipei on that day");
+    expect(nextStepFor("E_CLOCK", "2026-10-21")).toBe("run this date after 08:00 Taipei on the day before");
     expect(nextStepFor("E_TOO_LATE", "2026-10-21")).toBe("nothing: nothing is published after 11:00; the next morning's run will publish");
     expect(nextStepFor("E_SIMULATED", "2026-10-21")).toBe("nothing: this was a test of the failure path");
   });
@@ -1492,10 +1507,12 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
 
   it("pins every next step, dry-run step and What happened sentence word for word", () => {
     const arch = `the run isn't native arm64 Node 22 or newer; check scripts/daily.sh's PATH and /opt/homebrew/bin/node (SPEC Appendix C)`;
+    // E_ARCH names the arm64 requirement of AGENTS.md rule 2 (S1-11), where E_NODE names the version.
+    const archOnly = `the run wasn't on native arm64 Node; it needs /opt/homebrew/bin/node (arm64), never an Intel build; check scripts/daily.sh's PATH (SPEC Appendix C, rule 2)`;
     const next: Record<ErrorCode, string> = {
-      E_ARCH: `${arch}, then ${rerun}`, E_NODE: `${arch}, then ${rerun}`, E_CONFIG: `config/ on main fails its checks; fix it in a PR, then ${rerun}`,
+      E_ARCH: `${archOnly}, then ${rerun}`, E_NODE: `${arch}, then ${rerun}`, E_CONFIG: `config/ on main fails its checks; fix it in a PR, then ${rerun}`,
       E_NET: `Kobol had no network; ${rerun}`, E_GIT: `the checkout can't be synced with GitHub; see docs/RUNBOOK.md, then ${rerun}`,
-      E_CLOCK: "run this date after 03:15 Taipei on that day", E_CLI: `the agent CLI is missing; reinstall it (SPEC §9.4), then ${rerun}`,
+      E_CLOCK: "run this date after 08:00 Taipei on the day before", E_CLI: `the agent CLI is missing; reinstall it (SPEC §9.4), then ${rerun}`,
       E_AUTH: `the agent's sign-in token is missing or expired; JL renews it (SPEC §9.6), then ${rerun}`,
       E_PUSH: `the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6), then ${rerun}`,
       E_METRICS: `run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4)`,
@@ -1508,9 +1525,9 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
       E_INTERNAL: `read logs/{date}.daily.log, then ${rerun}`,
     };
     const dryFix: Record<ErrorCode, string | undefined> = {
-      E_ARCH: `${arch} before the next run`, E_NODE: `${arch} before the next run`, E_CONFIG: "config/ fails its checks; fix it in a PR before the next run",
+      E_ARCH: `${archOnly} before the next run`, E_NODE: `${arch} before the next run`, E_CONFIG: "config/ fails its checks; fix it in a PR before the next run",
       E_NET: "Kobol had no network", E_GIT: "the checkout can't be synced with GitHub; see docs/RUNBOOK.md before the next run",
-      E_CLOCK: "the news window for this date closes at 03:15 Taipei on that day", E_CLI: "the agent CLI is missing; reinstall it (SPEC §9.4) before the next run",
+      E_CLOCK: "the data for this date is complete only after 08:00 Taipei on the day before", E_CLI: "the agent CLI is missing; reinstall it (SPEC §9.4) before the next run",
       E_AUTH: "the agent's sign-in token is missing or expired; JL renews it (SPEC §9.6) before the next run",
       E_PUSH: "the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6) before the next run",
       E_METRICS: "read logs/{date}.metrics.log; fix in a PR before the next run", E_DATA_ONLY: undefined, E_ZH: undefined, E_SANDBOX: NEXT_STEP.E_SANDBOX,
@@ -1522,7 +1539,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
       E_CONFIG: "The files in config/ failed their checks, so the run stopped in preflight.",
       E_NET: "GitHub did not answer within 10 seconds, so the run stopped in preflight.",
       E_GIT: "The checkout could not be synced with GitHub, so the run stopped in preflight.",
-      E_CLOCK: "The news window for 2026-10-21 has not closed yet, so nothing was computed.",
+      E_CLOCK: "The cutoff day for 2026-10-21 is not complete yet, so nothing was computed.",
       E_CLI: "The agent CLI was missing or did not start, so no editorial pass ran.",
       E_AUTH: "The agent's sign-in token was missing or expired, so no editorial pass ran.",
       E_PUSH: "The start record could not be pushed to GitHub, so nothing else was tried.",
@@ -1560,7 +1577,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     expect(WHAT_HAPPENED.E_TIMEOUT({ ...facts, agentMinutes: null })).toBe("The run had too little time left for an editorial pass before 04:25.");
     expect(WHAT_HAPPENED.E_TIMEOUT({ ...facts, agentMinutes: 0 })).toBe("The run had too little time left for an editorial pass before 04:25.");
     expect(WHAT_HAPPENED.E_TOO_LATE(facts)).toBe("The full edition was not published: nothing is published after 11:00.");
-    expect(WHAT_HAPPENED.E_CLOCK(facts)).toBe("The news window for 2026-10-21 has not closed yet, so nothing was computed.");
+    expect(WHAT_HAPPENED.E_CLOCK(facts)).toBe("The cutoff day for 2026-10-21 is not complete yet, so nothing was computed.");
     expect(WHAT_HAPPENED.E_ZH(facts)).toBe("The Chinese pass did not produce a valid edition; the English edition is published. Later runs translate its findings.");
     expect(NEXT_STEP.E_ZH).toBe("nothing: the English edition is published and later runs translate its findings");
     expect(WHAT_HAPPENED.E_NET(facts)).toBe("GitHub did not answer within 10 seconds, so the run stopped in preflight.");
@@ -1601,6 +1618,10 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     expect(STAGE_NOTES.depsChanged).toBe("Dependencies changed since the last npm ci.");
     expect(STAGE_NOTES.notValid).toBe("Not valid: the full edition failed whole-tree validation (see the Validation lines in the daily log).");
     expect(CHAT_NOTES.feedsStale(["a", "b"])).toBe("feeds stale: a, b");
+    // Five ids are named in full; a sixth and more are counted (a collect that fails outright lists every candidate feed).
+    expect(CHAT_NOTES.feedsStale(["a", "b", "c", "d", "e"])).toBe("feeds stale: a, b, c, d, e");
+    expect(CHAT_NOTES.feedsStale(["a", "b", "c", "d", "e", "f"])).toBe("feeds stale: a, b, c, d, e and 1 more");
+    expect(CHAT_NOTES.feedsStale(Array.from({ length: 54 }, (_, i) => `f${i}`))).toBe("feeds stale: f0, f1, f2, f3, f4 and 49 more");
     expect(CHAT_NOTES.paceStale("2026-10-04")).toBe("Pace stale: data to 4 Oct");
     expect(CHAT_NOTES.chineseNotReady).toBe("Chinese edition not ready (E_ZH)");
     expect(CHAT_NOTES.links(1, 2)).toBe("links: 1 broken, 2 changed");

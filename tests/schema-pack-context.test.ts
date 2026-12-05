@@ -579,6 +579,24 @@ describe("ContextCandidate", () => {
     expectValid(ContextCandidate, { ...wrappedCandidate(), abstract: "" });
   });
 
+  it("takes a wrapped journal and wrapped article types (SPEC §4.15: every string from a feed is wrapped), a null journal and no types", () => {
+    const wrapped = { ...wrappedCandidate(), journal: "<untrusted>Example Journal</untrusted>", types: ["<untrusted>research-article</untrusted>", "<untrusted>preprint</untrusted>"] };
+    expectValid(ContextCandidate, wrapped);
+    expectValid(ContextCandidate, { ...wrapped, journal: null, types: [] });
+    expect(ContextCandidate.shape.journal.description).toBe("Untrusted, wrapped");
+    expect(ContextCandidate.shape.title.description).toBe("Untrusted, wrapped");
+    expect(ContextCandidate.shape.abstract.description).toBe("Untrusted, wrapped");
+    expect(ContextCandidate.shape.types.element.description).toBe("Untrusted, wrapped");
+    // The pack's own journal and types are bare and still parse as a ContextCandidate: the schema does not demand the wrapper, the builder adds it.
+    expectValid(ContextCandidate, wrappedCandidate());
+  });
+
+  it("still refuses an empty journal and an empty article type, as the pack's candidate does", () => {
+    expectMutationFails(ContextCandidate, wrappedCandidate(), (c) => { c.journal = ""; }, "journal");
+    expectMutationFails(ContextCandidate, wrappedCandidate(), (c) => { c.types = [""]; }, "types.0");
+    expectMutationFails(ContextCandidate, wrappedCandidate(), (c) => { c.types = "research-article"; }, "types");
+  });
+
   it("keeps the pack candidate's keys in its order and its other constraints", () => {
     expect(Object.keys(ContextCandidate.shape)).toEqual(CANDIDATE_KEYS);
     expectMutationFails(ContextCandidate, wrappedCandidate(), (c) => { c.id = "cand-1"; }, "id");

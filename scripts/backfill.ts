@@ -14,16 +14,18 @@
 // resumed run never takes `--refresh`, which would refetch the first day's answers (§5.4).
 //
 // `--push` (after go-live; a usage error with `--out` or `--to`) is refused, before any work, in a worktree, off `main`, with uncommitted changes or
-// from 02:00 to 04:30 Taipei, and writes no metrics file. After the build it stages the state in `cache/staged/backfill/`, takes the run lock
+// from 02:00 to 04:30 Taipei, and also with a set `UT_CONTENT_DIR` (publish reads and writes `content/` only, §9.7), and writes no metrics file. After the build it stages the state in `cache/staged/backfill/`, takes the run lock
 // (`logs/.lock`; refused while a run holds it) and has publish's `publishState()` (§8.7) commit it, unless the build ended from 03:00 to 04:30:
-// then it publishes nothing (exit 1) and a rerun from 04:30 reuses that day's answers. `scripts/publish.ts` is P3's: `runBackfill()` takes
-// `publishState` as a dependency, and P3 wires the real one into `main()` (marked there); without it `--push` is refused before any work.
+// then it publishes nothing (exit 1) and a rerun from 04:30 reuses that day's answers. `runBackfill()` takes `publishState` as a dependency, so
+// that tests can give another; the command line, `main()`, wires scripts/publish.ts's own, and a caller that gives none has `--push` refused
+// before any work. A state that `content/state/` already holds is no commit and no refusal: it prints that and exits 0. A lock file that cannot be
+// read (a folder at `logs/.lock`) is a refusal too, with its reason, and the staged state is kept.
 //
 // `--save-reference DIR` (run once on Kobol after the backfill, no network) writes the reference files of Appendix D from `content/` and the answer
 // cache: `DIR/reference/pace-reference.json`, `DIR/openalex/index.json` and the 136 answers (`scripts/lib/reference.ts`); `DIR` is the fixtures folder.
 // The edition is `--edition D`, else the newest one whose manifest holds the baseline's first week (a backfill's, not a morning's).
 //
-// Left out, and named: `--catch-up` and `--credits` (P3 and P5; the spec's sentence in §8.4 is for `--pace` only).
+// Left out, and named: `--catch-up` and `--credits` are not built (SPEC §8.4's command block has neither; P5's catch-up is `--pace --out content`).
 //
 // Cyber's scripts/backfill.ts at the fork commit 3ced1fb, adapted: the shape of `runBackfill(options, deps)`, its exit codes (0 done, 1 failed or
 // refused, 2 usage), the staged folder emptied first, `--out content` deleting nothing, `--push`'s guards and its run lock, and the commit through
@@ -49,6 +51,7 @@ import type { FeedCtx } from "./lib/feeds";
 import { OpenAlexError, createOpenAlexClient, paceQuery, readOpenAlexKey, weekInputs } from "./lib/openalex";
 import { ReferenceBuildError, writeReference } from "./lib/reference";
 import { runMetrics } from "./metrics";
+import { publishState } from "./publish";
 
 /** The folder the build stages into unless `--out` names another (§8.4); `--push` commits from it. */
 export const DEFAULT_OUT = cachePaths(".").stagedBackfill;
@@ -75,7 +78,7 @@ export interface BackfillOptions {
   edition: IsoDate | null;
 }
 
-/** What `publishState()` is asked (SPEC §8.7; P3's scripts/publish.ts writes it): the staged state, the edition date and the cutoff it ends with. */
+/** What `publishState()` is asked (SPEC §8.7; scripts/publish.ts): the staged state, the edition date and the cutoff it ends with. */
 export interface PublishStateOptions {
   root: string;
   /** The run's Taipei date. */
@@ -100,7 +103,7 @@ export interface BackfillDeps {
   now: () => Date;
   /** The OpenAlex key (added on the wire only); null: keyless. The command line passes the keychain's. */
   apiKey: string | null;
-  /** publish's `publishState()`; null until P3 wires it, which refuses `--push`. */
+  /** publish's `publishState()` (`main()` wires scripts/publish.ts's); null, as a caller that gives none has it, refuses `--push` before any work. */
   publishState: PublishStateFn | null;
   /** An origin URL besides GitHub's that `publishState()` accepts (tests: a bare remote's path). */
   repo?: string;
@@ -169,8 +172,11 @@ function checkTo(to: IsoDate, today: IsoDate): void {
 
 // ── --push's guards (§8.4) ───────────────────────────────────────────────────────────────────────
 
-/** Refuses before any work: from 02:00 to 04:30 Taipei, in a worktree, off `main`, or with uncommitted changes. */
+/** Refuses before any work: a set `UT_CONTENT_DIR`, from 02:00 to 04:30 Taipei, in a worktree, off `main`, or with uncommitted changes. */
 async function pushGuards(root: string, now: Date): Promise<void> {
+  // `publishState()` reads and writes `<root>/content` only and would refuse another folder as `wrong repository`, but after the hour of requests (§8.7, §9.7).
+  const elsewhere = process.env.UT_CONTENT_DIR;
+  if (elsewhere) throw new Refused(`UT_CONTENT_DIR is set (${elsewhere}). --push reads and writes content/ only: unset it.`);
   const t = taipeiTime(now);
   if (t >= "02:00" && t < "04:30") throw new Refused(`--push is refused from 02:00 to 04:30 Taipei (now ${t}): its hour of requests and its push must stay clear of 03:00 to 04:30.`);
   const g = git(root);
@@ -266,7 +272,13 @@ async function buildPace(o: BackfillOptions, d: BackfillDeps): Promise<0 | 1> {
     return failed([`The build ended at ${t} Taipei, inside 03:00 to 04:30: nothing was published. Run the same command again from 04:30; today's answers are reused.`], d.print);
   }
   const lockFile = path.join(root, "logs", ".lock");
-  const lock = acquireLock(lockFile, d.now().getTime());
+  let lock: ReturnType<typeof acquireLock>;
+  try {
+    lock = acquireLock(lockFile, d.now().getTime());
+  } catch (e) {
+    // A lock file that cannot be read (a folder in its place) is a refusal with its reason, as publish's own command has it (§8.7), not a bare system error.
+    return failed([`Nothing was published: logs/.lock could not be taken (${(e as NodeJS.ErrnoException).code ?? "Error"}).`], d.print);
+  }
   if (!lock.acquired) {
     return failed([`The run lock is held (pid ${lock.holder.pid} since ${lock.holder.started}): nothing was published.`], d.print);
   }
@@ -344,7 +356,7 @@ export async function runBackfill(o: BackfillOptions, deps: Partial<BackfillDeps
     if (o.to !== null) checkTo(o.to, taipeiToday(d.now()));
     if (o.push) {
       await pushGuards(o.root, d.now());
-      if (d.publishState === null) throw new Refused("--push needs publish's publishState() (scripts/publish.ts, P3), which is not wired here: nothing was done.");
+      if (d.publishState === null) throw new Refused("--push needs a publishState dependency: nothing was done.");
     }
     return await buildPace(o, d);
   } catch (e) {
@@ -358,8 +370,9 @@ export async function runBackfill(o: BackfillOptions, deps: Partial<BackfillDeps
 }
 
 /**
- * The command line. The only place the keychain's OpenAlex key is read. P3 wires publish's `publishState()` into `deps` here (an import of
- * `./publish` and `publishState: publishState`); until then `--push` is refused before any work.
+ * The command line. The only place the keychain's OpenAlex key is read, and only for `--pace` when the caller gives no `apiKey`. It wires
+ * scripts/publish.ts's own `publishState()` into `deps` (§8.4, §8.7): `--push` commits the staged state through it, in the main checkout.
+ * Anything in `deps` replaces these defaults (the tests'), but for a value of `undefined`, which is no replacement.
  */
 export async function main(argv: string[] = process.argv.slice(2), deps: Partial<BackfillDeps> = {}, root: string = process.cwd()): Promise<number> {
   let o: BackfillOptions;
@@ -370,7 +383,9 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Partial
     process.stderr.write(`${e.message}\n${USAGE}\n`);
     return 2;
   }
-  return runBackfill(o, { apiKey: o.pace ? readOpenAlexKey() : null, ...deps });
+  const apiKey = deps.apiKey !== undefined ? deps.apiKey : o.pace ? readOpenAlexKey() : null;
+  // An absent dependency (also one given as `undefined`) is the command's own; an explicit `null` is the caller's, and refuses `--push`.
+  return runBackfill(o, { ...deps, publishState: deps.publishState === undefined ? publishState : deps.publishState, apiKey });
 }
 
 const isMain = process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

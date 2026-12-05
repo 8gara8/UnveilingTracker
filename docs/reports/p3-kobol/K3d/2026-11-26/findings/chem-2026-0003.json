@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "id": "chem-2026-0003",
+  "field": "chemistry",
+  "subfield": "materials",
+  "kind": "result",
+  "title": {
+    "en": "A machine learning model simulates how a free electron reacts in water",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A machine learning model simulated a free electron in water meeting a hydronium ion, a charged water molecule. It found how the proton and electron recombine.",
+      "zh": null
+    },
+    "matters": {
+      "en": "The simulated energy barrier, 3.2 kcal per mole, agrees well with experiment. That supports such cheaper simulations.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Princeton University and Berkeley Lab authors built an electron-aware machine learning force field, a set of rules for atomic forces, trained on quantum calculations.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. Physical Review Letters published the paper after peer review. The makers, Princeton University and Berkeley Lab authors, give the account of the AI role. No outside repeat yet.",
+      "zh": null
+    },
+    "background": {
+      "en": "A solvated electron is an electron free in water, not tied to one atom. It is hard to simulate because it needs quantum rules.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If it holds up, it could let researchers simulate other charged reactions in water at lower cost.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Electron-aware machine learning force field",
+        "maker": "Princeton University and Berkeley Lab"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "we develop an electron-aware machine learning force field",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-11-25",
+      "recorded": "2026-11-26",
+      "source_id": "s1",
+      "by": "agent",
+      "note": {
+        "en": "Physical Review Letters published the peer-reviewed paper.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Machine Learning Model for the Chemistry of a Solvated Electron",
+      "publisher": "Physical Review Letters",
+      "url": "https://journals.aps.org/prl/abstract/10.1103/4x4p-6dty",
+      "doi": "10.1103/4x4p-6dty",
+      "published_at": "2026-11-25",
+      "seen_as": "fetched",
+      "added": "2026-11-26"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1103/4x4p-6dty"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Ruiqi Gao",
+      "ror": null
+    },
+    {
+      "name": "Pinchen Xie",
+      "ror": null
+    },
+    {
+      "name": "Roberto Car",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "force-field"
+  ],
+  "related": [],
+  "first_published": "2026-11-25",
+  "first_brief": "2026-11-26",
+  "briefs": [
+    "2026-11-26"
+  ],
+  "history": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-26"
+}

@@ -88,12 +88,12 @@ const RERUN = `rerun from ${RERUN_FROM} to ${RERUN_BEFORE}: ${RERUN_CMD}`;
  * which fills it and gives an unknown code E_INTERNAL's line.
  */
 export const NEXT_STEP: Readonly<Record<ErrorCode, string>> = {
-  E_ARCH: `the run isn't native arm64 Node 22 or newer; check scripts/daily.sh's PATH and /opt/homebrew/bin/node (SPEC Appendix C), then ${RERUN}`,
+  E_ARCH: `the run wasn't on native arm64 Node; it needs /opt/homebrew/bin/node (arm64), never an Intel build; check scripts/daily.sh's PATH (SPEC Appendix C, rule 2), then ${RERUN}`,
   E_NODE: `the run isn't native arm64 Node 22 or newer; check scripts/daily.sh's PATH and /opt/homebrew/bin/node (SPEC Appendix C), then ${RERUN}`,
   E_CONFIG: `config/ on main fails its checks; fix it in a PR, then ${RERUN}`,
   E_NET: `Kobol had no network; ${RERUN}`,
   E_GIT: `the checkout can't be synced with GitHub; see docs/RUNBOOK.md, then ${RERUN}`,
-  E_CLOCK: `run this date after ${run.pack.window_end} Taipei on that day`,
+  E_CLOCK: "run this date after 08:00 Taipei on the day before",
   E_CLI: `the agent CLI is missing; reinstall it (SPEC §9.4), then ${RERUN}`,
   E_AUTH: `the agent's sign-in token is missing or expired; JL renews it (SPEC §9.6), then ${RERUN}`,
   E_PUSH: `the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6), then ${RERUN}`,
@@ -136,12 +136,12 @@ const dry = (fix?: string) => (fix ? `${fix}; ${DRY_RUN_FILES}` : DRY_RUN_FILES)
  * `{date}` as in NEXT_STEP: use `dryRunNextStepFor()`.
  */
 export const DRY_RUN_NEXT_STEP: Readonly<Record<ErrorCode, string>> = {
-  E_ARCH: dry("the run isn't native arm64 Node 22 or newer; check scripts/daily.sh's PATH and /opt/homebrew/bin/node (SPEC Appendix C) before the next run"),
+  E_ARCH: dry("the run wasn't on native arm64 Node; it needs /opt/homebrew/bin/node (arm64), never an Intel build; check scripts/daily.sh's PATH (SPEC Appendix C, rule 2) before the next run"),
   E_NODE: dry("the run isn't native arm64 Node 22 or newer; check scripts/daily.sh's PATH and /opt/homebrew/bin/node (SPEC Appendix C) before the next run"),
   E_CONFIG: dry("config/ fails its checks; fix it in a PR before the next run"),
   E_NET: dry("Kobol had no network"),
   E_GIT: dry("the checkout can't be synced with GitHub; see docs/RUNBOOK.md before the next run"),
-  E_CLOCK: dry(`the news window for this date closes at ${run.pack.window_end} Taipei on that day`),
+  E_CLOCK: dry("the data for this date is complete only after 08:00 Taipei on the day before"),
   E_CLI: dry("the agent CLI is missing; reinstall it (SPEC §9.4) before the next run"),
   E_AUTH: dry("the agent's sign-in token is missing or expired; JL renews it (SPEC §9.6) before the next run"),
   E_PUSH: dry("the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6) before the next run"),
@@ -223,7 +223,7 @@ export const WHAT_HAPPENED: Readonly<Record<ErrorCode, (f: WhatFacts) => string>
   E_CONFIG: () => "The files in config/ failed their checks, so the run stopped in preflight.",
   E_NET: () => "GitHub did not answer within 10 seconds, so the run stopped in preflight.",
   E_GIT: () => "The checkout could not be synced with GitHub, so the run stopped in preflight.",
-  E_CLOCK: (f) => `The news window for ${f.date} has not closed yet, so nothing was computed.`,
+  E_CLOCK: (f) => `The cutoff day for ${f.date} is not complete yet, so nothing was computed.`,
   E_CLI: () => "The agent CLI was missing or did not start, so no editorial pass ran.",
   E_AUTH: () => "The agent's sign-in token was missing or expired, so no editorial pass ran.",
   E_PUSH: () => "The start record could not be pushed to GitHub, so nothing else was tried.",
@@ -289,10 +289,16 @@ const NOTE_RES = {
 /** What a seed file's name may be in a Note (§3: `<first_published>-<nn>.json`): a plain file name, never a path or text. */
 const SEED_FILE_RE = /^[0-9A-Za-z._-]{1,80}$/;
 
+/** How many stale or failed feed ids the Notes line names before it counts the rest (§8.8); the partial notice names five too (§4.2). */
+export const FEEDS_STALE_NAMED = 5;
+
 /** The Notes line's entries (§8.8), each in the spec's words. */
 export const CHAT_NOTES = {
   dropped: (n: number) => `${count(n, "finding")} dropped (unverified)`,
-  feedsStale: (ids: readonly string[]) => `feeds stale: ${ids.join(", ")}`,
+  feedsStale: (ids: readonly string[]) =>
+    ids.length > FEEDS_STALE_NAMED
+      ? `feeds stale: ${ids.slice(0, FEEDS_STALE_NAMED).join(", ")} and ${ids.length - FEEDS_STALE_NAMED} more`
+      : `feeds stale: ${ids.join(", ")}`,
   paceStale: (cutoff: string) => `Pace stale: data to ${dayMonth(cutoff)}`,
   chineseNotReady: "Chinese edition not ready (E_ZH)",
   links: (broken: number, changed: number) => `links: ${broken} broken, ${changed} changed`,

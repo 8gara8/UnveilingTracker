@@ -101,7 +101,7 @@ export function porcelainPaths(status: string): string[] {
  * merge commit's own changes. A rename counts as a delete and an add; -z keeps names unquoted, and
  * --no-show-signature keeps a log.showSignature setting from adding lines.
  */
-async function pathsOutside(g: Git, layout: Layout): Promise<string[]> {
+export async function pathsOutside(g: Git, layout: Layout): Promise<string[]> {
   const names = async (args: string[]) => (await g(args)).split("\0").filter(Boolean);
   const touched = [
     ...(await names(["log", "--no-merges", "--no-renames", "--no-show-signature", "-z", "--format=", "--name-only", "origin/main..HEAD"])),
