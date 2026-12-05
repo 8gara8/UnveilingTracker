@@ -3,7 +3,7 @@
 > Internal AI working notes in a public repo: keep secrets, tokens, personal data and Kobol's security
 > details out. Never publish this file on the site.
 
-Last reviewed 2026-12-05 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
+Last reviewed 2026-12-06 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
 8gara8/UnveilingTracker · Claude project: Geo Tracker
 
 ## 1. Who and what
@@ -131,10 +131,15 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   refuses local and internal hosts at every hop, the OpenAlex key reaches the metrics stage, the recheck CLI
   refuses while a run holds the lock, and `backfill --push` is wired to publish's state commit and refuses a
   set `UT_CONTENT_DIR`. `languages.zh` stays false: the Chinese pass, `agent-settings-zh.json`,
-  `--simulate-zh-failure`, `build-context --zh` and `E_ZH` are P6. The one manual step for JL is storing the
-  agent token on Kobol with `/Users/kobol/.unveiling/store-token.zsh` (SPEC §9.6). The Kobol checks (the
-  agent check, the dry runs from 05:30 and by 01:40, the forced failure, the timed dry run) are in the PR as
-  they pass. Known and unfixed, both rare: a `--force` rerun's context leaves out the correction for an
+  `--simulate-zh-failure`, `build-context --zh` and `E_ZH` are P6. JL stored the agent token on Kobol on
+  2026-12-05 at 10:23 Taipei with `/Users/kobol/.unveiling/store-token.zsh` (SPEC §9.6). The Kobol checks (the
+  agent check, the dry runs, the forced failure, the stop tests, the timed dry run) ran on 2026-12-05 and 06
+  (reports in `docs/reports/p3-kobol/`, the table in the PR) and passed: `agent:check` 15 of 15, a week of
+  dry runs from 11-23 to 11-30 (the tree in `logs/dry-run/tree` on Kobol, kept for P4), stops with 143, 129
+  and 130, and the timed run in 3 min 16 s from 03:10. They found three things the cloud could not, fixed
+  in rows 414 to 416: the `read-repo-case` asks, a SIGHUP that left the run and its lock behind
+  (`daily.sh` now starts Node itself), and a 10 s test that was a fork race on macOS (`run()` repeats its
+  group SIGTERM after 200 ms). Codex rounds 1 and 2 found nothing. Known and unfixed, both rare: a `--force` rerun's context leaves out the correction for an
   upheld reader report, and the sample draft's `generated_at` is outside an early deadline (a test only).
 - **Decisions by JL (do not reopen; design v0.4):**
   - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger. Morning only,
@@ -171,7 +176,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | Foundation: repo, fork, spec, scaffolding | `p0-setup` | #1 | Merged 2026-11-23, 13:05 Taipei (05:05 UTC) |
 | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Merged 2026-11-28 (`main` at `8b50b6d`) |
 | P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | #3 | Merged 2026-12-04, about 08:22 Taipei (00:22 UTC; `main` at `0bd1e36`) |
-| P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Ready for review; Kobol checks in the PR |
+| P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Ready for review; Kobol checks passed 2026-12-06, Codex rounds 1 and 2 clean |
 | P4 Site in English | `p4-site` | | Not started |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |
 | P6 The Chinese pass and the `/zh/` pages, after go-live | `p6-chinese` | | Not started |
@@ -180,7 +185,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 - **Kobol workspace (2026-11-22):** the repo at `/Users/kobol/Projects/UnveilingTracker`; the Claude
   Code CLI 2.1.316 (arm64, the version CyberTracker pins) in `/Users/kobol/.unveiling/cli`; its config
   dir `/Users/kobol/.unveiling/claude` (mode 700); the token helper `/Users/kobol/.unveiling/store-token.zsh`
-  (SPEC §9.6). The keychain item `unveiling-claude-oauth` does not exist until JL creates it in P3 with the helper; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored.
+  (SPEC §9.6). JL created the keychain item `unveiling-claude-oauth` with the helper on 2026-12-05; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored. The P3 worktree is `/Users/kobol/Projects/UnveilingTracker-worktrees/p3-pipeline` until JL merges (rule 4).
 - **Ids** (not secrets; kept here and in no code or config file): Vercel project `unveilingtracker`
   `prj_dRr7vgiehjobHBM3IhUuF1Uu0I2V`, team "8gara8's projects" `team_xxXFmwmVsAfTU86OFG8fcX3S` (the
   siblings' team). The fork base is 8gara8/CyberTracker at
