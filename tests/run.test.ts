@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { git, GIT_STDOUT_MAX_BYTES, GitError, GitOutputCut } from "@/scripts/lib/git";
-import { KEEP_BYTES, killChildren, liveChildCount, run } from "@/scripts/lib/run";
+import { KEEP_BYTES, killChildren, liveChildCount, run, TERM_RETRY_MS } from "@/scripts/lib/run";
 
 const node = (code: string): [string, string[]] => [process.execPath, ["-e", code]];
 const MB = 1024 * 1024;
@@ -110,6 +110,67 @@ async function until(ok: () => boolean, ms = 15_000): Promise<boolean> {
   }
   return ok();
 }
+
+describe("run(): the second SIGTERM (SPEC §8.2 \"A run that is stopped\", §0.4 row 416)", () => {
+  /** A shell that needs two SIGTERMs to leave, as a child that missed the first one: it counts them and exits on the second. */
+  function twoTermsScript(): { file: string; dir: string } {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ut-run-twoterm-"));
+    const file = path.join(dir, "two.sh");
+    fs.writeFileSync(file, `#!/bin/sh\nn=0\ntrap 'n=$((n+1)); if [ $n -ge 2 ]; then exit 0; fi' TERM\nprintf 'go\\n'\nwhile :; do sleep 0.05; done\n`, { mode: 0o755 });
+    return { file, dir };
+  }
+
+  it("T1: a stop sends SIGTERM to the group again after TERM_RETRY_MS, so a child that missed the first one leaves long before the grace", async () => {
+    expect(TERM_RETRY_MS).toBe(200);
+    const { file, dir } = twoTermsScript();
+    try {
+      const r = await run(file, [], { timeoutMs: 60_000, killGraceMs: 8_000, onLine: (l) => (l === "go" ? "stop" : undefined) });
+      expect(r.stopped).toBe(true);
+      expect(r.timedOut).toBe(false);
+      expect(r.code).toBe(0);
+      expect(r.signal).toBeNull();
+      expect(r.durationMs).toBeGreaterThanOrEqual(TERM_RETRY_MS - 50);
+      expect(r.durationMs).toBeLessThan(4_000);
+    } finally {
+      killChildren();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("T2: the timeout does the same", async () => {
+    const { file, dir } = twoTermsScript();
+    try {
+      const r = await run(file, [], { timeoutMs: 400, killGraceMs: 8_000 });
+      expect(r.timedOut).toBe(true);
+      expect(r.stopped).toBe(false);
+      expect(r.code).toBe(0);
+      expect(r.durationMs).toBeLessThan(4_000);
+    } finally {
+      killChildren();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("T3: a child that ignores SIGTERM both times still ends by SIGKILL after the grace, and a child that ends on the first one is not signalled again", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ut-run-stubborn-"));
+    const stubborn = path.join(dir, "stubborn.sh");
+    fs.writeFileSync(stubborn, `#!/bin/sh\ntrap '' TERM\nprintf 'go\\n'\nwhile :; do sleep 0.05; done\n`, { mode: 0o755 });
+    try {
+      const r = await run(stubborn, [], { timeoutMs: 60_000, killGraceMs: 700, onLine: (l) => (l === "go" ? "stop" : undefined) });
+      expect(r.stopped).toBe(true);
+      expect(r.signal).toBe("SIGKILL");
+      expect(r.durationMs).toBeGreaterThanOrEqual(600);
+      expect(r.durationMs).toBeLessThan(5_000);
+      const quick = await run("/bin/sh", ["-c", "printf 'go\\n'; exec sleep 600"], { timeoutMs: 60_000, killGraceMs: 8_000, onLine: () => "stop" });
+      expect(quick.signal).toBe("SIGTERM");
+      expect(quick.durationMs).toBeLessThan(TERM_RETRY_MS + 3_000);
+      expect(liveChildCount()).toBe(0);
+    } finally {
+      killChildren();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+});
 
 describe("run(): the live children", () => {
   it("killChildren() kills every running child's process group at once and forgets them", async () => {

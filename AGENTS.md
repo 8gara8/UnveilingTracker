@@ -123,7 +123,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   `build-context.ts`, `agent-check.ts` and their helpers in `scripts/lib/` (agent, clock, lock, run, snapshot,
   validate-loop and the rest), `routine/TASK.md`, `PROMPT.md`, `REPAIR.md` and `agent-settings.json`, the
   fake CLI in `fixtures/agent/`, and `docs/RUNBOOK.md` (every error code, the lock, token renewal). Spec
-  changes: §0.4 rows 355 to 413. Method: every package had an author and an independent reviewer, then four
+  changes: §0.4 rows 355 to 416. Method: every package had an author and an independent reviewer, then four
   review lenses (the sandbox and the publish path, a real Mac's behaviour, the clock and the run against
   SPEC §8.2, and SPEC §8.5 to §8.12 against the code) whose verified findings were fixed and re-reviewed
   (rows 397 to 413): children are killed with the run, SIGTERM, SIGHUP

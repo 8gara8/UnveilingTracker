@@ -41,6 +41,9 @@ export interface RunOptions {
 /** Bytes of stdout and stderr kept in memory unless a call asks for more. */
 export const KEEP_BYTES = 1_000_000;
 
+/** How long after its first SIGTERM to a child's group `run()` sends a second (§8.2 "A run that is stopped"). */
+export const TERM_RETRY_MS = 200;
+
 /** The process-group ids of the children that are still running: each is its own group leader (`detached`). */
 const live = new Set<number>();
 
@@ -102,11 +105,19 @@ export function run(cmd: string, args: string[], opts: RunOptions): Promise<RunR
     const kill = (signal: NodeJS.Signals) => {
       try { if (child.pid) process.kill(-child.pid, signal); } catch { /* already gone */ }
     };
+    let termAgain: NodeJS.Timeout | undefined;
+    // SIGTERM to the group, once more after TERM_RETRY_MS, and SIGKILL after the grace. A child that forks at the instant the group is signalled can
+    // miss the first one (seen on macOS: the shell died, its fresh `sleep` lived on holding the pipes until the SIGKILL), so the second reaches it.
+    const terminate = () => {
+      kill("SIGTERM");
+      termAgain = setTimeout(() => kill("SIGTERM"), TERM_RETRY_MS);
+      termAgain.unref();
+      setTimeout(() => kill("SIGKILL"), opts.killGraceMs ?? 10_000).unref();
+    };
     const stop = () => {
       if (stopped) return;
       stopped = true;
-      kill("SIGTERM");
-      setTimeout(() => kill("SIGKILL"), opts.killGraceMs ?? 10_000).unref();
+      terminate();
     };
     child.stdout.on("data", (d: Buffer) => {
       out?.write(d);
@@ -123,11 +134,11 @@ export function run(cmd: string, args: string[], opts: RunOptions): Promise<RunR
     });
     const timer = setTimeout(() => {
       timedOut = true;
-      kill("SIGTERM");
-      setTimeout(() => kill("SIGKILL"), opts.killGraceMs ?? 10_000).unref();
+      terminate();
     }, opts.timeoutMs);
     const finish = (code: number | null, signal: NodeJS.Signals | null) => {
       clearTimeout(timer);
+      clearTimeout(termAgain);
       if (child.pid) live.delete(child.pid);
       partial += lineDecoder.end();
       if (opts.onLine && partial && !stopped) opts.onLine(partial);
