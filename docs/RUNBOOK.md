@@ -103,6 +103,11 @@ Two things end a run without its finish step. Both leave no `logs/runs.jsonl` li
   number). It writes no summary, so the task's reply is its fallback line ("Unveiling Tracker DATE: no chat
   edition" and the last 20 lines of the log). An edition that was already published stands. The next run
   restores `content/` and drops an unpushed edition commit by itself, and says so in its notes.
+  `daily.sh` starts Node itself, so these signals can be sent to the pid of the command: a `kill -HUP` of
+  the pid the app or Terminal started ends the run like the other two. If a run is ever found running
+  with no parent (`ps -o pid,ppid,command -p PID` shows a `ppid` of 1) after its command was stopped,
+  send it a SIGTERM by its pid and let it free the lock; delete the lock by hand only when no process of
+  ours holds it.
 - **The watchdog.** Two minutes after the run's own end limit: 04:27 on the morning's own clock, 77
   minutes after its start for a `--no-deadline` run. It writes a one-line failed summary, whose first line
   ends `(E_INTERNAL)` and whose second reads "The chat edition could not be rendered (WatchdogTimeout).",

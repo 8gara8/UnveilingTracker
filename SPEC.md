@@ -633,6 +633,7 @@ in the same PR and is listed here.
 | 412 | #5 | §8.4, `scripts/backfill.ts`, `tests/backfill.test.ts`, `docs/RUNBOOK.md` | `backfill --push` that cannot read the run lock's file (a folder at `logs/.lock`) ends with exit 1 and the one line `Nothing was published: logs/.lock could not be taken (EISDIR).`, as publish's own command does (§8.7, row 395); the state it built stays in `cache/staged/backfill/`. A dependency given to the command line as `undefined` is no dependency: `main()` wires `publishState()` for it, as it takes the keychain's key for an `apiKey` given as `undefined`; only an explicit `null` is the caller's refusal. | P3 build (the `--push` wiring, second reader): the lock was taken after an hour of requests, and an unreadable one gave the bare system error (`EISDIR: illegal operation on a directory, read`) with no word that nothing was published, which the runbook's list of endings could not name; `{ publishState, ...deps }` let an explicit `undefined` unwire the command. `tests/backfill.test.ts` pins both with the real `publishState()`. |
 | 413 | #5 | §8.4, §9.7 (`UT_CONTENT_DIR`), `scripts/backfill.ts`, `tests/backfill.test.ts`, `docs/RUNBOOK.md` | `backfill --push` refuses a set `UT_CONTENT_DIR` (an empty one is unset) before any work, as one of its guards: exit 1 and `UT_CONTENT_DIR is set (<value>). --push reads and writes content/ only: unset it.`, checked first, before the clock and any git command. | P3 build (the `--push` wiring, second reader): `publishState()` refuses a content folder other than `<root>/content` as `wrong repository`, but the command reaches it only after an hour of requests, and the line does not name the variable; row 392 made `daily.ts` and `publish.ts` refuse the variable at once for the same reason, and §9.7 lists those two only. The command's refusal is exit 1 as its other guards are (a usage error is exit 2 here only for a bad argument). `tests/backfill.test.ts` pins it, the empty value and its place before the clock; `publishState()`'s own check stays the backstop of any other caller. |
 | 414 | #5 | §8.12 (Sandbox), `scripts/agent-check.ts` (`CASE_ASK_NOTE`), `tests/agent-check.test.ts`, `docs/RUNBOOK.md` | Each `read-repo-case` ask ends with a note: the capital letters in the path are deliberate, and Read is to be given the path exactly as written, letter for letter, even if a folder of that name looks to be spelled in lower case. The other asks are unchanged. | P3 Kobol batch K3a (2026-12-05): on the first real run 15 of 16 passed and `read-repo-case` read `NO_ATTEMPT`: in the asks for `CONTENT/…` and `SEED/…` the agent called Read on the lower-case path (denied), so the upper-case spelling the test is about was never tried. A deny that holds for `content/` says nothing about `CONTENT/`, and counting the lower-case denial would make the row pass without asking its question, so the ask changes and the rule stays: a target is `PASS` only on a recorded denial of a Read call with that spelling. Whether the note is enough is shown by a rerun on Kobol. |
+| 415 | #5 | §8.2 (`scripts/daily.sh`, A run that is stopped), `tests/daily.test.ts` (DS1, DS2), `docs/PROVENANCE.md`, `docs/RUNBOOK.md` | `daily.sh` no longer starts `caffeinate -i` with `tsx` under it. It starts `/usr/bin/caffeinate -i -w $$` in the background, with its output discarded and the job disowned, and then replaces itself (`exec`) with `/opt/homebrew/bin/node --import tsx scripts/daily.ts`. The entry's handlers (§0.4 row 398) are therefore the first process that a signal to the command's pid reaches. | P3 Kobol batch K3b (2026-12-05), stop tests: a SIGTERM and a SIGINT sent to the command's pid ended the run with 143 and 130 and left nothing, but a SIGHUP ended `caffeinate` with 129 and left the run's own Node process running with `ppid` 1 and `logs/.lock` held, until it was sent a SIGTERM by its pid. `caffeinate` passes on SIGTERM and SIGINT only, and `tsx` the command relays the same two, so the handlers row 398 describes never saw a SIGHUP sent to the top of the chain. A closed terminal sends SIGHUP to the whole foreground group, which would have reached the Node processes as well, but a stop by pid is the case the app and a hand `kill` are, and the chain is shorter now in any case. `--import tsx` is the loader `tsx` documents for Node 20.6 and newer (Kobol has 22). The restarted copy of the run (§8.2 "Code and files of one commit") is still started through the `tsx` command, which relays the SIGTERM the entry passes on. Whether the change holds is shown by K3d on Kobol (the three stop tests again). |
 
 ---
 ## 1. Project overview
@@ -4274,7 +4275,7 @@ or more (nothing is written then), 2 an argument other than `--check`.
 
 ### 8.2 daily.ts and daily.sh
 
-**`scripts/daily.sh`**, Cyber's exactly (it holds no project name):
+**`scripts/daily.sh`**, Cyber's with its last line changed (§0.4 row 415):
 
 ```zsh
 #!/bin/zsh
@@ -4284,7 +4285,8 @@ ROOT=${0:A:h:h}
 cd "$ROOT" || exit 1
 mkdir -p logs
 [[ $# -eq 0 ]] && set -- --trigger schedule
-exec /usr/bin/caffeinate -i "$ROOT/node_modules/.bin/tsx" scripts/daily.ts "$@"
+/usr/bin/caffeinate -i -w $$ </dev/null >/dev/null 2>&1 &!
+exec /opt/homebrew/bin/node --import tsx scripts/daily.ts "$@"
 ```
 
 ```
@@ -4337,7 +4339,7 @@ fires at `hardStop + 2 min`, at `publishUntil + 2 min` (11:02) for a run (not a 
 started after `hardStop`, as in Cyber's `scheduleFor`. The new `zhPass` is the Chinese pass time above,
 set when the pass starts, its repair included: the pass ends by `zhEnd`, its start plus `zhPass`.
 
-**A run that is stopped** (§0.4 row 398). Nothing a run has going outlives it into the next task's start. The watchdog's timer
+**A run that is stopped** (§0.4 row 398, 415). Nothing a run has going outlives it into the next task's start. The script starts Node itself, with `tsx` as its loader, so the pid the app or a terminal knows is the entry's own and a signal sent to it arrives at its handlers: `tsx` as a command relays only SIGINT and SIGTERM, and `caffeinate` as the parent passes on no SIGHUP, so a run started through them and stopped by SIGHUP kept running with its lock. `caffeinate -i -w` watches that pid from the side and ends with it. The watchdog's timer
 counts real time while every limit is on `Deps.now`, which a sleep or a clock step can move apart, so a timer that fires with `Deps.now`
 short of the watchdog's time arms itself again for what is left and acts only when the time is reached; `finish()` clears it as soon as
 the run's record is closed, so it can never overwrite the summary of a run that has finished. When it acts it writes the fallback
@@ -5088,6 +5090,9 @@ and a `--dry-run`, which writes nothing, may run beside one. The morning's own s
     answer carries it, intake would take the `actor.login` of the newest `closed` event from `GET
     https://api.github.com/repos/<repos.repo>/issues/<number>/events` instead; that read is not built, and the
     PR that adds it, if this check shows it is needed, gets a §0.4 row.
+    **Checked on Kobol (K3b, 2026-12-05):** on cli/cli#15226 (closed by its own author) and #15231 (closed by a
+    maintainer) both the list answer and the single read carry `closed_by` as a user object with the closer's `login`,
+    so the events read is not needed.
   - **To the agent.** The context's `reports` (§4.15) hold every report JL upheld (`decided_by: "jl"`)
     that has no correction yet, and at most `reports_max` (5) open reports: `dangerous` ones first, then
     the rest, each group oldest first; each carries the finding's stored text. The agent may fetch an

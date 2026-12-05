@@ -364,6 +364,19 @@ describe("scripts/daily.sh", () => {
     expect(text).toContain("caffeinate -i");
     expect(text).toContain("set -- --trigger schedule");
   });
+
+  it("DS2 ends by replacing itself with Node, with the sleep guard beside it and not above it (§0.4 row 415)", () => {
+    // A stop sent to the command's pid must reach the entry's handlers: `tsx` as a command relays SIGINT and SIGTERM only, and a `caffeinate`
+    // parent passes on no SIGHUP (Kobol's K3b), so neither is in the chain. `-w $$` makes the guard end with the process that `exec` keeps.
+    const lines = fs.readFileSync(path.join(REPO, "scripts", "daily.sh"), "utf8").trimEnd().split("\n");
+    expect(lines.slice(-2)).toEqual([
+      "/usr/bin/caffeinate -i -w $$ </dev/null >/dev/null 2>&1 &!",
+      'exec /opt/homebrew/bin/node --import tsx scripts/daily.ts "$@"',
+    ]);
+    const text = lines.join("\n");
+    expect(text).not.toMatch(/exec\s+\/usr\/bin\/caffeinate/);
+    expect(text).not.toContain("node_modules/.bin/tsx");
+  });
 });
 
 // ── Usage ────────────────────────────────────────────────────────────────────────────────────────────

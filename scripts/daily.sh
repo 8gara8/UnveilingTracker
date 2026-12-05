@@ -5,4 +5,5 @@ ROOT=${0:A:h:h}
 cd "$ROOT" || exit 1
 mkdir -p logs
 [[ $# -eq 0 ]] && set -- --trigger schedule
-exec /usr/bin/caffeinate -i "$ROOT/node_modules/.bin/tsx" scripts/daily.ts "$@"
+/usr/bin/caffeinate -i -w $$ </dev/null >/dev/null 2>&1 &!
+exec /opt/homebrew/bin/node --import tsx scripts/daily.ts "$@"
