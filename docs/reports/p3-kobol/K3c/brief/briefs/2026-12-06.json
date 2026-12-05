@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-06",
+  "edition": "partial",
+  "format": "sunday_deep_dive",
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-12-06T03:13:48+08:00",
+  "late": false,
+  "pace": {
+    "sentence": {
+      "en": "The Pace: 4.3% of papers in leading journals named AI methods in the 13 weeks to 4 Oct. That is up from 0.6% in 2015 to 2019, and up from 3.6% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.",
+      "zh": "進度：截至 10 月 4 日的 13 週內，主要期刊有 4.3% 的論文提到 AI 方法，高於 2015 至 2019 年的 0.6%，也高於一年前的 3.6%。7 個領域中有 3 個明顯高於 AI 出現之前。有 4 個領域的案例太少，無法判斷。"
+    },
+    "status": "ok",
+    "metrics_file": "metrics/2026-12-06.json"
+  },
+  "lead": [
+    {
+      "text": {
+        "en": "No new finding cleared the bar in this window, so today carries none.",
+        "zh": null
+      },
+      "finding_ids": []
+    },
+    {
+      "text": {
+        "en": "The Sunday deep dive looks back at the approval of Casgevy, which came three years ago this week.",
+        "zh": null
+      },
+      "finding_ids": []
+    }
+  ],
+  "story": null,
+  "items": [],
+  "rung_changes": [],
+  "ideas": [],
+  "also": [
+    {
+      "title": {
+        "en": "A generative model for forecasts three to six weeks ahead is posted as a preprint",
+        "zh": null
+      },
+      "field": "earth",
+      "source_id": "b2"
+    },
+    {
+      "title": {
+        "en": "A physics-informed neural network for short-term wind forecasts is published",
+        "zh": null
+      },
+      "field": "earth",
+      "source_id": "b3"
+    }
+  ],
+  "deep_dive": {
+    "finding_id": "bio-2023-0007",
+    "text": {
+      "en": "On 8 December 2023, the US Food and Drug Administration approved Casgevy for sickle cell disease. The agency calls it one of the first cell-based gene therapies for the disease. No AI was part of this work. It is here because it changes its field.\n\nSickle cell disease is an inherited blood disorder. Its main danger is the vaso-occlusive crisis, a flare-up of the disease. Red blood cells carry oxygen, and in this disease they can sickle, which means they bend out of shape. Casgevy is for people aged 12 and older who keep having these crises.\n\nThe question was how to stop red cells from sickling. The FDA explains that higher levels of fetal haemoglobin, a form of the oxygen-carrying protein, prevent it. So the therapy aims to raise those levels rather than repair the faulty gene.\n\nThe therapy uses CRISPR/Cas9, a gene editing tool that cuts DNA at a chosen spot, to edit a patient's own blood stem cells. The edited cells are returned to the patient and settle in the bone marrow. Patients first receive high-dose chemotherapy.\n\nThe FDA reports results from a trial. Of 44 people treated, 31 could be evaluated. Of those, 29 went at least 12 months in a row without severe crises, during 24 months of follow-up. That is 93.5%. All treated patients engrafted, meaning the edited cells took hold, with no graft failure or rejection.\n\nThe side effects are real. They include low platelets and white blood cells, mouth sores, nausea, vomiting, febrile neutropenia, a fever with a low white cell count, and headache. Treatment also requires the chemotherapy first.\n\nThe FDA approved a second therapy the same day, called Lyfgenia. It reports that 28 of 32 patients, or 88%, had complete resolution of vaso-occlusive events between 6 and 18 months after infusion. Lyfgenia carries a boxed warning for blood cancer, so patients need lifelong monitoring.\n\nPeople did all of this work. The FDA record names no AI system, so we claim no AI role.\n\nHow sure are we? The rung is Applied, the ladder's rung for a treatment approved by a regulator for use outside the lab. The source is the FDA's own announcement. We read no trial paper, so the trial figures are the agency's summary. No outside group has checked them here.\n\nThe FDA called these approvals an important medical advance. Its officials said gene therapy holds the promise of more targeted and effective treatments. That is the agency's own view, not an outside check.\n\nMuch is still open. The follow-up covers 24 months, so it is not yet clear how long the benefit might last. Wider access is also an open question. Other treatments that use this type of gene editing could follow. That is a possibility, not a result.",
+      "zh": null
+    },
+    "source_ids": [
+      "b1"
+    ],
+    "why_today": "anniversary"
+  },
+  "review": null,
+  "corrections": [],
+  "reports": [],
+  "sources": [
+    {
+      "id": "b1",
+      "kind": "checker",
+      "title": "FDA Approves First Gene Therapies to Treat Patients with Sickle Cell Disease",
+      "publisher": "US Food and Drug Administration",
+      "url": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-gene-therapies-treat-patients-sickle-cell-disease",
+      "doi": null,
+      "published_at": "2023-12-08",
+      "seen_as": "fetched",
+      "added": "2026-12-06"
+    },
+    {
+      "id": "b2",
+      "kind": "preprint",
+      "title": "Enhancing global subseasonal forecasts with the multi-clock generative model Rescene-S2S",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2612.05767",
+      "doi": null,
+      "published_at": "2026-12-04",
+      "seen_as": "pack",
+      "added": "2026-12-06"
+    },
+    {
+      "id": "b3",
+      "kind": "paper",
+      "title": "UPhy-WaveNet: An Uncertainty-Aware Physics-Informed Wavelet-Decoupled Network for Multi-Scale Wind Field Prediction",
+      "publisher": "Journal of Geophysical Research: Atmospheres",
+      "url": "https://doi.org/10.1029/2026jd048095",
+      "doi": "10.1029/2026jd048095",
+      "published_at": "2026-12-05",
+      "seen_as": "pack",
+      "added": "2026-12-06"
+    }
+  ],
+  "disclosure": [],
+  "status_note": {
+    "en": "Partial edition. Some feeds could not be read this morning (Journal of the AMS, EurekAlert! news releases), so findings from them may be missing. English-only edition. The Chinese text was not ready this morning, so this edition stays in English. Its findings will be translated later.",
+    "zh": "不完整版。今天早上有些資料來源無法讀取（Journal of the AMS、EurekAlert! news releases），來自這些來源的發現可能有缺漏。僅英文版。今天早上中文內容尚未完成，因此本期簡報維持英文。其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 518,
+    "zh_chars": null,
+    "finding_count": 0,
+    "source_count": 3
+  },
+  "provenance": {
+    "run_id": "20261206-031033",
+    "code_commit": "d56fe362f7c5f39d456275a229d8f79d296fc074",
+    "data_cutoff": "2026-11-29"
+  }
+}
