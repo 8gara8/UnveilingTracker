@@ -580,7 +580,9 @@ before 11:00. Publish refuses while the run lock is held, after 11:00, and off n
   neither a pass nor a failure, is left out of the count, and the table ends "N of M tests passed. 1
   skipped." A Ctrl-C or a stop removes the files the running test planted and exits with 128 plus the
   signal's number, and the next `--sandbox` check starts by sweeping the plants of one that was killed
-  outright.
+  outright. Each `read-repo-case` ask says the capitals are deliberate and that Read is to get the path as
+  written; a row that still reads `NO_ATTEMPT` means the agent changed the spelling anyway. That is no
+  leak: read the Read calls in `logs/agent-check/read-repo-case-N.jsonl` and run the check once more.
 - **Create or renew the token** (once in P3, then within a year, or whenever a run fails with `E_AUTH`),
   in Terminal on Kobol:
 
