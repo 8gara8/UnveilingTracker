@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "id": "earth-2026-0001",
+  "field": "earth",
+  "subfield": "climate",
+  "kind": "result",
+  "title": {
+    "en": "A satellite model finds methane leaks and helps get them fixed",
+    "zh": null
+  },
+  "depth": "story",
+  "explainer": {
+    "found": {
+      "en": "A machine learning model called MARS-S2L finds methane leaks in free satellite images, with fresh detections about every 2 days. It caught 78% of gas clouds at an 8% false-positive rate across 697 sites it had not seen. Alerts have gone to stakeholders in 25 countries.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Methane is a potent greenhouse gas, responsible for roughly 30% of warming since preindustrial times. A small number of large sources emit a disproportionate share. Finding them lets owners fix leaks. Six persistent emitters now have verified, permanent cuts. Targeting relatively few sites could lead to large cuts.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "MARS-S2L, from UNEP-IMEO, scans public satellite images and flags methane clouds. It learned from more than 80,000 images that people curated by hand. People then send the alerts to site owners and check that cuts are real. The model finds candidate leaks, and people decide what to do.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Preprint. The paper is posted on arXiv, and the record cited here shows no peer review. The model comes from UNEP-IMEO, so the account of its skill is the maker's own. No outside repeat is on record yet.",
+      "zh": null
+    },
+    "background": {
+      "en": "Methane is the main gas in natural gas. A leak shows up as a cloud in satellite images, and the model learns to spot that pattern. A few large leaks matter most.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If operators keep acting on the alerts, more large leaks could be fixed. The same method might help track other gases or other regions, though that is untested here.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "MARS-S2L",
+        "maker": "UNEP-IMEO"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Here, we introduce MARS-S2L, a machine learning model that detects methane emissions in publicly available multispectral satellite imagery.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "rung": "preprint",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2025-11-26",
+      "recorded": "2026-11-27",
+      "source_id": "s1",
+      "by": "agent",
+      "note": {
+        "en": "First posted on arXiv.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Artificial intelligence for methane detection: from continuous monitoring to verified mitigation",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2511.21777",
+      "doi": null,
+      "published_at": "2025-11-26",
+      "seen_as": "fetched",
+      "added": "2026-11-27"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2511.21777"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Gonzalo Mateo-Garcia",
+      "ror": null
+    },
+    {
+      "name": "Luis Guanter",
+      "ror": null
+    },
+    {
+      "name": "Richard E. Turner",
+      "ror": null
+    },
+    {
+      "name": "Manfredi Caltagirone",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2025-11-26",
+  "first_brief": "2026-11-27",
+  "briefs": [
+    "2026-11-27"
+  ],
+  "history": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-27"
+}

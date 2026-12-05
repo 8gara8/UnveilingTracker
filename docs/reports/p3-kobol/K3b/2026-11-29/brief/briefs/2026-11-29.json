@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "edition": "partial",
+  "format": "sunday_deep_dive",
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-12-05T11:00:58+08:00",
+  "late": true,
+  "pace": {
+    "sentence": {
+      "en": "The Pace: 4.4% of papers in leading journals named AI methods in the 13 weeks to 27 Sep. That is up from 0.6% in 2015 to 2019, and up from 3.8% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.",
+      "zh": "進度：截至 9 月 27 日的 13 週內，主要期刊有 4.4% 的論文提到 AI 方法，高於 2015 至 2019 年的 0.6%，也高於一年前的 3.8%。7 個領域中有 3 個明顯高於 AI 出現之前。有 4 個領域的案例太少，無法判斷。"
+    },
+    "status": "ok",
+    "metrics_file": "metrics/2026-11-29.json"
+  },
+  "lead": [
+    {
+      "text": {
+        "en": "Nothing new cleared the bar in this window.",
+        "zh": null
+      },
+      "finding_ids": []
+    },
+    {
+      "text": {
+        "en": "Today's deep dive looks back at AlphaFold2 and what it did for protein shapes.",
+        "zh": null
+      },
+      "finding_ids": []
+    }
+  ],
+  "story": null,
+  "items": [],
+  "rung_changes": [],
+  "ideas": [],
+  "also": [],
+  "deep_dive": {
+    "finding_id": "bio-2020-0004",
+    "text": {
+      "en": "Proteins are the tiny machines inside living cells. Each one begins as a long chain of building blocks called amino acids. The chain folds into a three-dimensional shape, and that shape decides what the protein does. For about 50 years, biologists wanted to predict the shape from the chain alone. Lab methods could find shapes, but they were slow and hard.\n\nThe question was hard for two reasons. A chain can fold in a huge number of ways, and a prediction method must be tested fairly. So the field holds a blind contest called CASP. Groups predict shapes that experimenters have solved but not yet published. Judges then compare each prediction with the experimental answer. The 2020 round is known as CASP14.\n\nIn late November 2020, DeepMind said the CASP organisers recognised its system, AlphaFold, as a solution to the protein-folding problem. The post reports scores for all targets and for the hardest targets, and gives an average error in atom-sized units. The score on the hardest targets was lower than the score on all targets. DeepMind notes that a high enough score is informally seen as competitive with experimental methods. The score measures how close a predicted shape is to the experimental one.\n\nAlphaFold is a neural network, a program that learns patterns from examples. DeepMind describes it as attention-based, which means it learns which parts of the protein matter to each other. It was trained on about 170,000 structures from the Protein Data Bank, a public library of shapes found by experiment. People at DeepMind designed and trained the system. CASP judges and experimenters supplied the test and the answers.\n\nHow sure are we? The scores come from DeepMind's own post, so they are the maker's claim. A separate team has since checked part of the picture. Its paper in Proteins, a Wiley journal, compared CASP14 models with NMR data. NMR is a lab method that finds protein shapes in solution. The team says modern prediction methods now reach accuracies that rival NMR shapes. Its results were uneven. Accuracy ranged from very good for one target to poor for another.\n\nThe same paper shows the limits. For one target, NMR data revealed extensive internal motion, and a single predicted shape may not capture motion. A predicted shape is a picture, not a film. That is why the field still needs experiments next to predictions.\n\nWhat is still open? The NMR team used an AlphaFold2 model to help read its own data, which hints that predictions might guide experiments. DeepMind says it was still exploring how to share the system more broadly. If such predictions hold up on hard cases, they could help study proteins that lab methods struggle to solve. Other teams could test the same approach on other proteins and compare it with new experiments. That is a possibility, not a result these sources settle.",
+      "zh": null
+    },
+    "source_ids": [
+      "b1",
+      "b2"
+    ],
+    "why_today": "anniversary"
+  },
+  "review": null,
+  "corrections": [],
+  "reports": [],
+  "sources": [
+    {
+      "id": "b1",
+      "kind": "lab_post",
+      "title": "AlphaFold: a solution to a 50-year-old grand challenge in biology",
+      "publisher": "Google DeepMind",
+      "url": "https://deepmind.google/blog/alphafold-a-solution-to-a-50-year-old-grand-challenge-in-biology/",
+      "doi": null,
+      "published_at": "2020-11-30",
+      "seen_as": "fetched",
+      "added": "2026-11-29"
+    },
+    {
+      "id": "b2",
+      "kind": "paper",
+      "title": "Assessment of prediction methods for protein structures determined by NMR in CASP14: Impact of AlphaFold2",
+      "publisher": "Wiley",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8616817/",
+      "doi": "10.1002/prot.26246",
+      "published_at": "2021-10-19",
+      "seen_as": "fetched",
+      "added": "2026-11-29"
+    }
+  ],
+  "disclosure": [],
+  "status_note": {
+    "en": "Partial edition. Some feeds could not be read this morning (Journal of the AMS), so findings from them may be missing. English-only edition. The Chinese text was not ready this morning, so this edition stays in English. Its findings will be translated later.",
+    "zh": "不完整版。今天早上有些資料來源無法讀取（Journal of the AMS），來自這些來源的發現可能有缺漏。僅英文版。今天早上中文內容尚未完成，因此本期簡報維持英文。其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 500,
+    "zh_chars": null,
+    "finding_count": 0,
+    "source_count": 2
+  },
+  "provenance": {
+    "run_id": "20261205-105806",
+    "code_commit": "4b0094212942930c5b584433bdca53d6f9ad09f7",
+    "data_cutoff": "2026-11-22"
+  }
+}
