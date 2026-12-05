@@ -1,0 +1,11 @@
+**Unveiling Tracker 2026-11-23 · dry run (partial edition, English-only)**
+The Pace: 4.3% of papers in leading journals named AI methods in the 13 weeks to 20 Sep. That is up from 0.6% in 2015 to 2019, and up from 3.6% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.
+Nothing in the last day cleared the bar for a finding, so this edition has no story. The week in review below is short because the record for the week is still empty.
+No new findings today.
+**The week in review**
+The tracker's record holds no findings for the past week, so there is no change in our understanding to report. This is a gap in the record, not a claim that nothing happened in science. Most papers this morning were routine uses of machine learning, such as ranking drug candidates or forecasting drought. They were mostly computer predictions with no outside check yet. A quiet week is stated plainly here and never padded. The record is still short, so it is too early to read a trend from it.
+Strongest evidence against: None found this week.
+Charts: https://unveilingtracker.vercel.app/brief/2026-11-23#review
+Dry run: nothing was published; files in logs/dry-run/2026-11-23/
+Notes: feeds stale: journal-nature, journal-science, journal-prl, journal-nature-physics, journal-nature-chemistry and 14 more
+Run 11:34–11:36 · data-only 11:36 · 1 attempt · Chinese not run · 0 sources · Pace data to 15 Nov
