@@ -15,6 +15,16 @@ import {
 import { arxivApiUrl, isCandidateFeed } from "../scripts/lib/feeds";
 import { FEEDS_DIR, ROOT, answer, feedEntry, realConfig, removeTempDirs, retractionCsv, tempDir } from "./helpers/feed-bodies";
 
+/** An environment as a test writes it, typed as `process.env` is: once Next.js's types are loaded (the site, SPEC section 10 P4), `NodeJS.ProcessEnv` requires `NODE_ENV`, which these partial environments leave out on purpose. */
+const asEnv = (e: Record<string, string | undefined>): NodeJS.ProcessEnv => e as unknown as NodeJS.ProcessEnv;
+
+/** Sets or removes `NODE_ENV`, which Next.js's types declare read-only. */
+function setNodeEnv(value: string | undefined): void {
+  const env = process.env as Record<string, string | undefined>;
+  if (value === undefined) delete env.NODE_ENV;
+  else env.NODE_ENV = value;
+}
+
 afterAll(() => removeTempDirs());
 beforeEach(() => {
   delete process.env.UT_FIXTURE_FEEDS;
@@ -296,11 +306,11 @@ describe("sources:check for one entry", () => {
   it("refuses to run in a fixture folder outside a test run", async () => {
     process.env.UT_FIXTURE_FEEDS = FEEDS_DIR;
     const before = process.env.NODE_ENV;
-    process.env.NODE_ENV = "production";
+    setNodeEnv("production");
     try {
       await expect(checkFeeds({ root: root(), deps: { fetch: fetcher().fetch } })).rejects.toThrow(/UT_FIXTURE_FEEDS is set outside a test run/);
     } finally {
-      process.env.NODE_ENV = before;
+      setNodeEnv(before);
     }
   });
 });
@@ -400,7 +410,7 @@ describe("npm run sources:check (--check-feeds)", () => {
 
   it("exits 2 in a fixture folder outside a test run, before it reads anything", async () => {
     const t = io();
-    expect(await collectMain(["--check-feeds"], { io: t.io, env: { UT_FIXTURE_FEEDS: FEEDS_DIR }, root: root() })).toBe(2);
+    expect(await collectMain(["--check-feeds"], { io: t.io, env: asEnv({ UT_FIXTURE_FEEDS: FEEDS_DIR }), root: root() })).toBe(2);
     expect(t.err.join("\n")).toContain("UT_FIXTURE_FEEDS is set outside a test run");
   });
 });

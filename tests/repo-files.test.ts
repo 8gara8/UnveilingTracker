@@ -85,11 +85,12 @@ describe("files the spec shows", () => {
       if (name === "check") continue;
       expect(cmd, name).toBe(block[name]);
     }
-    // `check` grows by phase (§8.1); P1's is Foundation's typecheck and test, then the schema, fixture and content checks.
+    // `check` grows by phase (§8.1); P4's is the whole block's: Foundation's typecheck and test, P1's schema, fixture and content checks,
+    // then the colour check and the two site builds.
     expect(pkg.scripts.check).toBe(
-      "npm run typecheck && npm test && npm run schema:check && npm run fixtures:check && npm run validate:sample && npm run validate:all",
+      "npm run typecheck && npm test && npm run schema:check && npm run fixtures:check && npm run validate:sample && npm run validate:all && npm run color:check && npm run build:sample && npm run build:empty",
     );
-    expect(block.check.startsWith(pkg.scripts.check)).toBe(true);
+    expect(pkg.scripts.check).toBe(block.check);
     const lock = JSON.parse(read("package-lock.json"));
     expect([lock.name, lock.packages[""].name]).toEqual(["unveilingtracker", "unveilingtracker"]);
     expect({ ...lock.packages[""].dependencies, ...lock.packages[""].devDependencies }).toEqual(deps);
@@ -107,7 +108,8 @@ describe("files the spec shows", () => {
       expect(Object.hasOwn(scripts, name), `${name} runs ${file}, which ${exists ? "exists" : "does not exist yet"}`).toBe(exists);
     }
     expect(ran).toBeGreaterThanOrEqual(20);
-    expect(Object.hasOwn(scripts, "color:check")).toBe(false);
+    // P4's seven: the site's scripts and the colour check (`scripts/color-check.ts` exists from the Foundation of P4, as a stub until the tools lane)
+    for (const name of ["dev", "dev:sample", "build", "build:sample", "build:empty", "start", "color:check"]) expect(scripts[name], name).toBe(block[name]);
     for (const name of ["context", "daily", "publish", "recheck", "links", "agent:check"]) expect(scripts[name], name).toBe(block[name]);
     // the order of §8.1's block is kept among the scripts that are there
     const order = Object.keys(block).filter((n) => Object.hasOwn(scripts, n) && n !== "check");

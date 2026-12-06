@@ -105,6 +105,9 @@ const EARLIER = [
   "scripts/lib/abstracts.ts", "scripts/lib/feed-cache.ts", "scripts/lib/feeds.ts", "scripts/lib/openalex.ts", "scripts/lib/reference.ts",
 ] as const;
 
+/** The scripts that P4's foundation added (SPEC §8.1): the colour check's stub, which the tools lane replaces. They are not P3's and carry no P3 contract. */
+const P4_SCRIPTS = ["scripts/color-check.ts"] as const;
+
 const relOf = (m: string): string => `${m.replace("@/", "")}.ts`;
 const tsFilesIn = (dir: string): string[] => fs.readdirSync(path.join(ROOT, dir)).filter((n) => n.endsWith(".ts")).map((n) => `${dir}/${n}`);
 
@@ -126,10 +129,10 @@ describe("the P3 contract", () => {
 
   it("PC1: every script and script helper is a P3 module or an earlier phase's, so a new one must be listed here", () => {
     const found = [...tsFilesIn("scripts"), ...tsFilesIn("scripts/lib")].sort();
-    const listed = [...MODULES.filter((m) => m.startsWith("@/scripts/")).map(relOf), ...EARLIER].sort();
+    const listed = [...MODULES.filter((m) => m.startsWith("@/scripts/")).map(relOf), ...EARLIER, ...P4_SCRIPTS].sort();
     expect(found).toEqual(listed);
     for (const m of MODULES) expect(exists(relOf(m)), relOf(m)).toBe(true);
-    expect(new Set([...MODULES.map(relOf), ...EARLIER]).size).toBe(MODULES.length + EARLIER.length);
+    expect(new Set([...MODULES.map(relOf), ...EARLIER, ...P4_SCRIPTS]).size).toBe(MODULES.length + EARLIER.length + P4_SCRIPTS.length);
   });
 
   it("PC2: P3_LIMITS keeps §8.2's TIMEOUTS (every number), the 60 000 ms minute and the re-export", () => {
@@ -245,7 +248,9 @@ describe("the P3 contract", () => {
     const hits = ["lib", "scripts", "routine", path.join("fixtures", "src"), path.join("fixtures", "agent")]
       .flatMap((d) => filesUnder(path.join(ROOT, d)))
       .filter((f) => /\.(ts|tsx|mjs|sh|md|json)$/.test(f) && needles.some((n) => fs.readFileSync(f, "utf8").includes(n)))
-      .map((f) => path.relative(ROOT, f));
+      .map((f) => path.relative(ROOT, f))
+      // P4's foundation stub of the colour check (the run never loads it); the tools lane replaces it and the integration pass removes this exception.
+      .filter((f) => !P4_SCRIPTS.includes(f as (typeof P4_SCRIPTS)[number]));
     expect(hits).toEqual([]);
   });
 
@@ -1775,7 +1780,8 @@ describe("docs/PROVENANCE.md after P3", () => {
 
   it("PV2: no earlier phase's file is left 'later': a row that says later names no file the repo has, and no row says P2 or P3", () => {
     expect(text).not.toMatch(/later \(P[23]\)/);
-    for (const r of rows.filter((x) => x.verdict.startsWith("later"))) {
+    // A "later (P4)" row names a file P4's build is writing now, so it may name a file that exists; the integration pass rewrites those rows.
+    for (const r of rows.filter((x) => x.verdict.startsWith("later") && !/^later \(P[4-5]\)/.test(x.verdict))) {
       for (const p of r.paths.filter((x) => !/[*()]/.test(x))) expect(exists(p), `${r.verdict}: ${p} exists`).toBe(false);
     }
   });

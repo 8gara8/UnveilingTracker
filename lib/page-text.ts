@@ -16,6 +16,13 @@
 // Cyber's lib/page-text.ts at the fork commit 3ced1fb, adapted: Cyber's file builds the counted text of its pages and is English
 // only, so only the idea survives (a pure module of fixed strings and typed builders, read by the pages and by the tests); the keyed
 // table, the second language and every string are this project's (docs/PROVENANCE.md).
+//
+// P4 lane blocks (SPEC section 10 P4): the site's five lanes (finding, brief, charts, pages, tools) add their strings here without
+// touching each other's lines. Each lane owns three pairs of marker comments: `// P4 lane: <name> | imports start` and `| imports end`
+// just below the shared imports (its own `import` lines), `| rows start` and `| rows end` in the table (its keyed rows), and
+// `| builders start` and `| builders end` at the end of the file (its typed builders). A lane edits only between its own markers, and
+// tests/page-text.test.ts has the matching pairs for the pinned rows, the samples and the checks of the same lane. The integration
+// pass merges the imports and removes the markers.
 
 import { weekday } from "./dates";
 import { longDate, shortDate, taipeiTime, zhDate } from "./format";
@@ -28,6 +35,19 @@ import type { CorrectionType, ReportStatus } from "./schema/misc";
 import {
   EDITION_INFO, ENGLISH_ONLY_LABEL, FORMAT_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE_INFO, type Edition, type Rung, type Significance,
 } from "./vocab";
+
+// Each lane's own imports go between its pair below (a second `import ... from` of a module already imported above is valid; the
+// integration pass merges them and removes the markers).
+// P4 lane: finding | imports start
+// P4 lane: finding | imports end
+// P4 lane: brief | imports start
+// P4 lane: brief | imports end
+// P4 lane: charts | imports start
+// P4 lane: charts | imports end
+// P4 lane: pages | imports start
+// P4 lane: pages | imports end
+// P4 lane: tools | imports start
+// P4 lane: tools | imports end
 
 /** A fresh `{ en, zh }` of a vocabulary label (FORMAT_INFO's entries carry a weekday too). */
 const of = (label: Bilingual): Bilingual => ({ en: label.en, zh: label.zh });
@@ -226,6 +246,16 @@ export const PAGE_TEXT = {
   "report.open": { en: "Open", zh: "待查核" },
   "report.upheld": { en: "Upheld", zh: "成立" },
   "report.rejected": { en: "Rejected", zh: "不成立" },
+  // P4 lane: finding | rows start
+  // P4 lane: finding | rows end
+  // P4 lane: brief | rows start
+  // P4 lane: brief | rows end
+  // P4 lane: charts | rows start
+  // P4 lane: charts | rows end
+  // P4 lane: pages | rows start
+  // P4 lane: pages | rows end
+  // P4 lane: tools | rows start
+  // P4 lane: tools | rows end
 } as const satisfies Record<string, Bilingual>;
 
 export type PageTextKey = keyof typeof PAGE_TEXT;
@@ -605,3 +635,18 @@ export function holdSummary(hold: HoldTally, afterDays: number): Bilingual {
       + `${count(hold.open)} 項尚未定論。`,
   };
 }
+
+// P4 lane: finding | builders start
+// P4 lane: finding | builders end
+
+// P4 lane: brief | builders start
+// P4 lane: brief | builders end
+
+// P4 lane: charts | builders start
+// P4 lane: charts | builders end
+
+// P4 lane: pages | builders start
+// P4 lane: pages | builders end
+
+// P4 lane: tools | builders start
+// P4 lane: tools | builders end

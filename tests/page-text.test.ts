@@ -5,6 +5,12 @@
 // spacing and punctuation, the strings the spec quotes (read back from SPEC.md, so the spec and the code cannot drift apart,
 // AGENTS.md rule 6), and every function with example arguments in both languages. New for this project; Cyber's tests/page-text.test.ts
 // checks the counted text of its own pages, which this project's lib/page-text.ts does not hold (docs/PROVENANCE.md).
+//
+// P4 lane blocks (SPEC section 10 P4): each of the five lanes (finding, brief, charts, pages, tools) owns four pairs of marker comments
+// here: `// P4 lane: <name> | imports start` and `| imports end` just below the shared imports (its own `import` lines), `| pinned start`
+// and `| pinned end` inside PINNED (its table rows, pinned as the others are), `| samples start` and `| samples end` after the existing
+// samples (one `sample()` call for each of its builders) and `| tests start` and `| tests end` at the end of the file (its own checks).
+// It matches the pairs of lib/page-text.ts and edits only between its own. The integration pass removes the markers.
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, expectTypeOf, it } from "vitest";
@@ -23,6 +29,19 @@ import {
   AI_ROLE_INFO, ALL_RUNGS, EDITIONS, EDITION_INFO, ENGLISH_ONLY_LABEL, FIELD_INFO, FORMAT_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO,
 } from "@/lib/vocab";
 import { avoidHits, dashHits, fixedMissing, parityProblems, traditionalHits, urlsIn } from "@/lib/zh";
+
+// Each lane's own imports go between its pair below (a second `import ... from` of a module already imported above is valid; the
+// integration pass merges them and removes the markers).
+// P4 lane: finding | imports start
+// P4 lane: finding | imports end
+// P4 lane: brief | imports start
+// P4 lane: brief | imports end
+// P4 lane: charts | imports start
+// P4 lane: charts | imports end
+// P4 lane: pages | imports start
+// P4 lane: pages | imports end
+// P4 lane: tools | imports start
+// P4 lane: tools | imports end
 
 const ROOT = path.resolve(__dirname, "..");
 const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -179,6 +198,16 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "report.open": ["Open", "待查核"],
   "report.upheld": ["Upheld", "成立"],
   "report.rejected": ["Rejected", "不成立"],
+  // P4 lane: finding | pinned start
+  // P4 lane: finding | pinned end
+  // P4 lane: brief | pinned start
+  // P4 lane: brief | pinned end
+  // P4 lane: charts | pinned start
+  // P4 lane: charts | pinned end
+  // P4 lane: pages | pinned start
+  // P4 lane: pages | pinned end
+  // P4 lane: tools | pinned start
+  // P4 lane: tools | pinned end
 };
 
 /** The strings that are the same in both languages: names and identifiers, which the siblings' own sites also keep in Latin letters. */
@@ -235,6 +264,21 @@ sample("landmarkCompare none", landmarkCompare({ year: 2026, ai: 0, all: 0 }, { 
 sample("holdSummary", holdSummary({ cases: 23, held: 15, fell: 3, open: 5 }, 182));
 sample("holdSummary one", holdSummary({ cases: 1, held: 0, fell: 0, open: 1 }, 182));
 sample("holdSummary none", holdSummary({ cases: 0, held: 0, fell: 0, open: 0 }, 182));
+
+// P4 lane: finding | samples start
+// P4 lane: finding | samples end
+
+// P4 lane: brief | samples start
+// P4 lane: brief | samples end
+
+// P4 lane: charts | samples start
+// P4 lane: charts | samples end
+
+// P4 lane: pages | samples start
+// P4 lane: pages | samples end
+
+// P4 lane: tools | samples start
+// P4 lane: tools | samples end
 
 const TABLE: Sample[] = PAGE_TEXT_KEYS.map((key) => ({ name: key, text: PAGE_TEXT[key] }));
 const ALL: Sample[] = [...TABLE, ...SAMPLES];
@@ -921,3 +965,18 @@ describe("lib/page-text.ts and this test", () => {
     expect(SOURCE).not.toMatch(/https?:\/\//);
   });
 });
+
+// P4 lane: finding | tests start
+// P4 lane: finding | tests end
+
+// P4 lane: brief | tests start
+// P4 lane: brief | tests end
+
+// P4 lane: charts | tests start
+// P4 lane: charts | tests end
+
+// P4 lane: pages | tests start
+// P4 lane: pages | tests end
+
+// P4 lane: tools | tests start
+// P4 lane: tools | tests end

@@ -14,6 +14,9 @@ import { sha256Hex } from "@/lib/json";
 import { siteUrl } from "@/lib/site";
 import { FAKE_CLAUDE, PIPELINE_DATE, QUIET_PUSH_ARGS, REPO, inRoot, makeHarness, type Harness } from "./helpers/harness";
 
+/** An environment as a test writes it, typed as `process.env` is: once Next.js's types are loaded (the site, SPEC section 10 P4), `NodeJS.ProcessEnv` requires `NODE_ENV`, which these partial environments leave out on purpose. */
+const asEnv = (e: Record<string, string | undefined>): NodeJS.ProcessEnv => e as unknown as NodeJS.ProcessEnv;
+
 const T = 120_000;
 const made: Harness[] = [];
 const harness = (...a: Parameters<typeof makeHarness>) => {
@@ -185,9 +188,9 @@ describe("makeHarness: the remote, the clone and the seed", () => {
   it("HN3b: the wrapper starts the fake and passes its arguments through, quoting and all", () => {
     const h = harness();
     const bin = path.join(h.base, "bin", "claude");
-    const r = spawnSync(bin, ["--version"], { encoding: "utf8", env: { PATH: "/usr/bin:/bin", CLAUDE_CONFIG_DIR: h.claudeDir } });
+    const r = spawnSync(bin, ["--version"], { encoding: "utf8", env: asEnv({ PATH: "/usr/bin:/bin", CLAUDE_CONFIG_DIR: h.claudeDir }) });
     expect([r.status, r.stdout]).toEqual([0, "2.1.316 (Claude Code)\n"]);
-    const p = spawnSync(bin, ["-p", "a prompt with 'quotes' and \"doubles\" and $HOME", "--session-id", "s"], { encoding: "utf8", env: { PATH: "/usr/bin:/bin", CLAUDE_CONFIG_DIR: h.claudeDir }, cwd: h.root });
+    const p = spawnSync(bin, ["-p", "a prompt with 'quotes' and \"doubles\" and $HOME", "--session-id", "s"], { encoding: "utf8", env: asEnv({ PATH: "/usr/bin:/bin", CLAUDE_CONFIG_DIR: h.claudeDir }), cwd: h.root });
     expect(p.status).toBe(0);
     expect(h.agentCalls().at(-1)!.argv[1]).toBe("a prompt with 'quotes' and \"doubles\" and $HOME");
   }, T);
@@ -493,7 +496,7 @@ describe("the fake agent's files, inRoot and dispose", () => {
     h.fakeAgent({ mode: "ok", draft: { date: h.date }, fetches: ["https://example.org/ut-sample/a"] });
     const bin = path.join(h.base, "bin", "claude");
     const r = spawnSync(bin, ["-p", `Write ${h.root}/drafts/${h.date}.json now.`, "--session-id", "s1", "--tools", "WebFetch,Write"], {
-      cwd: h.root, encoding: "utf8", env: { PATH: "/usr/bin:/bin", CLAUDE_CONFIG_DIR: h.claudeDir },
+      cwd: h.root, encoding: "utf8", env: asEnv({ PATH: "/usr/bin:/bin", CLAUDE_CONFIG_DIR: h.claudeDir }),
     });
     expect(r.status).toBe(0);
     expect(JSON.parse(fs.readFileSync(path.join(h.root, "drafts", `${h.date}.json`), "utf8"))).toEqual({ date: h.date });

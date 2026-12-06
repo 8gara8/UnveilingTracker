@@ -1,0 +1,95 @@
+// The contract of the brief lane (SPEC §7 "BriefView and section order"): `BriefViewProps`, which `/` and `/brief/[date]` spread into
+// `<BriefView>`, and `briefPropsFor(content, date)`, which builds it. The brief lane writes `BriefView` and its sections against these
+// props (a sample brief, or a literal with `findings` resolved by hand); it renders `FindingBlock` and the chips from the finding
+// lane through `FindingView`, and `MondayCharts` from the charts lane through `ChartData`. Owner: P4 foundation; the lanes read this
+// file and none edits it (a change goes to the foundation as a request).
+//
+// Cyber's components/brief/props.ts at the fork commit 3ced1fb, adapted: `BriefViewProps` and `briefPropsFor()` are Cyber's pattern
+// (everything BriefView needs for one date, or null when no loaded brief has it); its gap and region fields give way to
+// this project's resolved findings, corrections, charts and stale banner.
+
+import type { Content } from "@/lib/content";
+import type { Lang } from "@/lib/i18n";
+import type { Brief } from "@/lib/schema/brief";
+import type { IsoDate } from "@/lib/schema/common";
+import type { Correction } from "@/lib/schema/misc";
+import { chartDataFor, type ChartData } from "@/components/charts/props";
+import { findingViewFor, type FindingView } from "@/components/finding/props";
+import { staleBannerPropsFor } from "@/components/layout/frame";
+import type { StaleBannerProps } from "@/components/layout/props";
+import { briefByDate, isNewestEdition, neighbours } from "@/lib/site-data";
+
+/**
+ * `BriefView` (SPEC §7) renders, in order, with these section ids: `#lead`, `#story`, `#more`, `#climbed-or-fell`, `#ideas`, `#also`,
+ * `#deep-dive` (Sunday), `#review` (Monday: big picture, remarkable, the charts, field counts, What didn't hold up this week,
+ * `StrongestAgainst`), `#corrections`, `#sources` (a collapsed `<details>`), then `END_LINE`. A section with nothing to show is left out,
+ * except the Lead. The edition's own notices (`status_note`, the data-only and English-only notices, a late or partial edition) and
+ * its masthead (the date, `editionLabel()`, `editionTime()`) come first.
+ */
+export interface BriefViewProps {
+  lang: Lang;
+  brief: Brief;
+  /**
+   * Every finding the brief names that the loader kept, by id, each resolved as `findingViewFor()` builds it: the story, the items,
+   * the deep dive's finding, the rung changes' findings, the Lead's citations, the review's remarkable, fell, setbacks and strongest
+   * against ids, and the findings its corrections name. A section leaves out an id that has no entry (SPEC §6: a page leaves out
+   * what it cannot find).
+   */
+  findings: Readonly<Record<string, FindingView>>;
+  /** The loaded corrections the brief lists (`brief.corrections` resolved by id, in the brief's order); a correction the loader left out is not here. */
+  corrections: readonly Correction[];
+  /** The dates of the loaded editions, newest first: the corrections list links only an edition the site has. */
+  editionDates: readonly IsoDate[];
+  /** The edition's charts for the Monday review (`brief.review` set and its metrics file loaded), else null. */
+  charts: ChartData | null;
+  /** True for the newest loaded brief: `BriefView` then shows `StaleBanner` (SPEC §6: on `/` and the newest `/brief/[date]`). */
+  isLatest: boolean;
+  /** The props of `StaleBanner` for the newest edition, set exactly when `isLatest` is true. */
+  stale: StaleBannerProps | null;
+  /** The loaded editions before and after this one, for the "Newer edition" and "Older edition" links. */
+  prevDate: IsoDate | null;
+  nextDate: IsoDate | null;
+}
+
+/** The ids of every finding a brief names (see `BriefViewProps.findings`), each once, in the order they are met. */
+export function findingIdsOf(brief: Brief): string[] {
+  const ids: string[] = [];
+  if (brief.story) ids.push(brief.story.finding_id);
+  for (const item of brief.items) ids.push(item.finding_id);
+  for (const line of brief.lead) ids.push(...line.finding_ids);
+  for (const change of brief.rung_changes) ids.push(change.finding_id);
+  if (brief.deep_dive) ids.push(brief.deep_dive.finding_id);
+  if (brief.review) {
+    const review = brief.review;
+    if (review.remarkable) ids.push(review.remarkable.finding_id);
+    ids.push(...review.fell, ...review.setbacks, ...review.strongest_against.finding_ids);
+  }
+  for (const c of brief.corrections) if (c.finding_id !== null) ids.push(c.finding_id);
+  return [...new Set(ids)];
+}
+
+/** Everything `BriefView` needs for one date, or null when no loaded brief has it (the route then renders the 404). */
+export function briefPropsFor(content: Content, date: IsoDate, lang: Lang = "en"): BriefViewProps | null {
+  const brief = briefByDate(content, date);
+  if (brief === undefined) return null;
+  const { prev, next } = neighbours(content, date);
+  const findings: Record<string, FindingView> = {};
+  for (const id of findingIdsOf(brief)) {
+    const view = findingViewFor(content, id);
+    if (view !== null) findings[id] = view;
+  }
+  const byId = new Map(content.corrections.map((c) => [c.id, c]));
+  const isLatest = isNewestEdition(content, date);
+  return {
+    lang,
+    brief,
+    findings,
+    corrections: brief.corrections.flatMap((c) => byId.get(c.id) ?? []),
+    editionDates: content.briefs.map((b) => b.date).reverse(),
+    charts: brief.review === null ? null : chartDataFor(content, date),
+    isLatest,
+    stale: isLatest ? staleBannerPropsFor(content) : null,
+    prevDate: prev,
+    nextDate: next,
+  };
+}
