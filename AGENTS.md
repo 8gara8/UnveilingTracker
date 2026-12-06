@@ -192,7 +192,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   skipped; `color:check` 190 lines, 0 failed, 20 exempt), and both accents built from `logs/dry-run/tree` with the same
   route summary (every route static, none dynamic). 177 prerendered routes answered 200 with the five headers, and
   `/findings/%zz`, `/brief/%FF`, `/ledger/field/%zz` and `/about%zz` answered 404 on a local `next start` (the Vercel
-  preview is still to check, below). No sideways scroll at 320 or 375 px on 107 HTML routes. At 375 px with the cache
+  preview is below). No sideways scroll at 320 or 375 px on 107 HTML routes. At 375 px with the cache
   off, `/` is 633 KB of HTML (87 KB gzipped), `/trends` 1.29 MB (162 KB gzipped) and the Monday brief 634 KB, with
   152 KB of script in 8 files; the smallest chart text is 11.8 px on `/trends` and 10.1 px on the Monday brief (9.9 and
   8.3 px at 320). Twenty screenshots are in `docs/screenshots/p4/gold/` and `blue/`; they differ only in the accent.
@@ -202,10 +202,14 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   no favicon (by design), the share link on a finding page breaks inside the address at 375 px (no overflow), and
   `/trends` and a Monday brief can show different per-field figures, because Trends draws the newest metrics file and a
   brief its own edition's (SPEC §0.4 row 495).
-  Still to do: the Codex rounds (at most 3, rule 3); the Vercel preview, where every route must answer 200 with the
-  sample banner and the five headers and `curl --path-as-is` on `/findings/%zz` and `/brief/%FF` must answer 404 (the
-  rewrite of an address holding a `%` works there; any other answer reopens row 483, and the same two requests on a
-  throwaway branch built without that rewrite decide whether it is needed at all); JL's looks at the Lead on `/`, at
+  The Vercel preview of `c8ff569` (2026-12-06, read through the Vercel connector's fetch tool, since the container's
+  proxy cannot reach `vercel.app`): 14 routes, 4 facet pages and the share previews answered 200 with the sample banner
+  and the five headers, `/no-such-page` the site's 404, and `/brief/%FF` and `/findings/%61` the site's 404 through the
+  rewrite (all five headers); the non-hex forms (`/findings/%zz`, `/ledger/field/%zz`, `/og/findings/%zz`, `/about%zz`)
+  answered a plain `400 Bad Request` with none of the site's headers, from a layer in front of the app (SPEC §0.4 row
+  483). Codex round 1 on `c8ff569` found nothing. Still to do: which layer sends that 400 (a `curl -sI --path-as-is` from
+  Kobol) and whether the rewrite is needed at all (a throwaway branch built without it, pushed and deleted, which waits
+  for JL's go); the rest of the Codex rounds if a push reopens them (at most 3, rule 3); JL's looks at the Lead on `/`, at
   the charts on iOS Safari and at the page weight of `/trends`; and JL's accent pick, after which a further commit
   deletes the other accent (SPEC Appendix A.2). After the merge: the first production deploy, where `site.url` is
   checked (SPEC §9.1), and Kobol's housekeeping (rule 4: fast-forward the main checkout, `/opt/homebrew/bin/npm ci`
