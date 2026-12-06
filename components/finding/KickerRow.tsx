@@ -19,9 +19,12 @@ export interface KickerRowProps {
   className?: string;
 }
 
+/** The row's own classes, whole tokens: Tailwind finds a class only when it stands alone in the source, never glued to a `${...}`. */
+const BASE = "flex flex-wrap items-center gap-x-2 gap-y-2";
+
 export function KickerRow({ finding, maker, lang, className }: KickerRowProps) {
   return (
-    <div className={`flex flex-wrap items-center gap-x-2 gap-y-2${className ? ` ${className}` : ""}`}>
+    <div className={className ? `${BASE} ${className}` : BASE}>
       <FieldCode field={finding.field} lang={lang} />
       <SignificancePips significance={finding.significance} lang={lang} />
       <AiChip role={finding.ai.role} confidence={finding.ai.confidence} maker={maker} lang={lang} />

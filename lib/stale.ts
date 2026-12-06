@@ -1,15 +1,15 @@
 // The stale-banner rule (SPEC §7 "Page frame", "StaleBanner"; Site tests "Stale"). Pure: the clock is a parameter and Taipei's
 // date and time come from Intl with an explicit time zone, never the device's, so the banner reads the same on a phone in New York
-// as on Kobol. components/layout/StaleBanner.tsx (a client component) calls `isStale()` and `staleText()` in the reader's browser,
-// since a static page cannot know today's date; tests/stale.test.ts covers every case. A client component imports this file, so it
-// holds no node-only import and reads no config: the stale hour is an argument (`STALE_AFTER` of lib/site.ts).
+// as on Kobol. components/layout/StaleBanner.tsx (a client component) calls `isStale()` in the reader's browser, since a static page
+// cannot know today's date; tests/stale.test.ts covers every case. A client component imports this file, so it holds no node-only
+// import, reads no config and carries no page text: the stale hour is an argument (`STALE_AFTER` of lib/site.ts), and the banner's
+// words are built on the server (`staleBannerPropsFor()` of components/layout/frame.ts, from `staleBanner()` of lib/page-text.ts) and
+// arrive as a prop, so the page text's two languages never reach the browser. The only import is ./dates.
 //
-// Cyber's lib/stale.ts at the fork commit 3ced1fb, adapted: `taipeiClock()` and `isStale()` are Cyber's; `staleText()` takes its
-// words from `staleBanner()` of lib/page-text.ts (zone named, in the page's language) instead of Cyber's vocabulary template.
+// Cyber's lib/stale.ts at the fork commit 3ced1fb, adapted: `taipeiClock()` and `isStale()` are Cyber's; Cyber's banner text is not
+// here (this site's words are `staleBanner()` of lib/page-text.ts, built by the server).
 
 import { addDays } from "./dates";
-import type { Lang } from "./i18n";
-import { staleBanner } from "./page-text";
 
 const TAIPEI_CLOCK = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Taipei",
@@ -35,9 +35,4 @@ export function taipeiClock(now: Date): { date: string; time: string } {
 export function isStale(now: Date, lastDate: string, staleAfter: string): boolean {
   const { date, time } = taipeiClock(now);
   return lastDate < date && (time >= staleAfter || lastDate < addDays(date, -1));
-}
-
-/** The banner's text, `staleBanner()` of lib/page-text.ts in `lang`: "Not updated today. Last edition: 7 Nov 2026, 05:12 Taipei". */
-export function staleText(lastDate: string, lastPublishedAt: string, lang: Lang = "en"): string {
-  return staleBanner(lastDate, lastPublishedAt)[lang];
 }

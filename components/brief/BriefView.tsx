@@ -2,12 +2,12 @@
 // masthead, then, with these ids and in this order, `#lead`, `#story`, `#more`, `#climbed-or-fell`, `#ideas`, `#also`, `#deep-dive` (a
 // Sunday's), `#review` (a Monday's), `#corrections` and `#sources` (a collapsed `<details>`), then `END_LINE` and the links to the
 // editions either side. A section with nothing to show is left out, except the Lead, which says so in one line. The story and the items
-// are `FindingBlock`s of the finding lane (the story at depth `story`, the others at `item`); the review's charts are `MondayCharts` of
-// the charts lane. A finding the loader did not keep (`findings` has no entry for it) is left out wherever it is named, never shown as a
-// bare id. Prose and the Monday chart panel sit in the 640 px `.column` (SPEC Appendix A.6: the panel is the full column width; the Trends
-// page's charts are the ones that use the 960 px `.wide`). Every fixed word comes from
+// are `FindingBlock`s (the story at depth `story`, the others at `item`); the review's charts are `MondayCharts`. A finding the loader
+// did not keep (`findings` has no entry for it) is left out wherever it is named, never shown as a bare id. Prose and the Monday chart
+// panel sit in the 640 px `.column` (SPEC Appendix A.6: the panel is the full column width; the Trends page's charts are the ones that
+// use the 960 px `.wide`). Every fixed word comes from
 // lib/page-text.ts and lib/vocab.ts in the page's language `lang` (P4 passes "en"); every model string goes through `PlainText` or
-// `Counted`, so the page's `data-words` spans hold exactly the strings `computed.word_count` counts, where this lane draws them.
+// `Counted`, so the page's `data-words` spans hold exactly the strings `computed.word_count` counts, where this page draws them.
 //
 // `editionCorrections` is one of the props of components/brief/props.ts, required so that a caller cannot leave it out: the loaded
 // corrections whose `edition_date` is this edition's date (`correctionsForEdition()` of lib/site-data.ts), which SPEC §4.10 and the site

@@ -1,8 +1,7 @@
-// The contract of the charts lane (SPEC §7 "Charts"): the typed plain-data props of `MondayCharts` (the one dark panel of the
+// The contract of the charts (SPEC §7 "Charts"): the typed plain-data props of `MondayCharts` (the one dark panel of the
 // Monday review) and `TrendsPage`, the `ChartData` both draw from, and `chartDataFor()`, which builds it from a loaded `Content`
-// and `config/`. The brief lane renders `MondayCharts` from the `charts` prop of `BriefView`; the charts lane writes the
-// components and tests them against `ChartData` literals or the sample's. Owner: P4 foundation; the lanes read this file and none
-// edits it (a change goes to the foundation as a request).
+// and `config/`. `BriefView` renders `MondayCharts` from its `charts` prop; the chart components are tested against `ChartData`
+// literals or the sample's.
 //
 // `ChartData` holds the stored records as they are (the metrics file of an edition, the weekly Pace state, the markers, the
 // counters' config): every number a chart draws and every text summary comes from them and from lib/page-text.ts, and no chart

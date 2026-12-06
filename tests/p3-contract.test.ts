@@ -1747,12 +1747,12 @@ describe("docs/PROVENANCE.md after P3", () => {
     return { line: l, first: cells[0]!, verdict: cells[1]!, paths: [...cells[0]!.matchAll(/`([^`]+)`/g)].flatMap((m) => expand(m[1]!)) };
   });
 
-  it("PV1: no row is left 'later (P3)'; every verdict is one of the file's own", () => {
-    expect(text).not.toMatch(/later \(P3\)/);
-    const allowed = new Set(["copied", "adapted", "replaced", "dropped", "new", "later (P2)", "later (P4)", "later (P5)", "later (P6)"]);
+  it("PV1: no row is left 'later (P3)' or 'later (P4)'; every verdict is one of the file's own", () => {
+    expect(text).not.toMatch(/later \(P[34]\)/);
+    const allowed = new Set(["copied", "adapted", "replaced", "dropped", "new", "later (P5)", "later (P6)"]);
     for (const r of rows) expect(allowed.has(r.verdict), `${r.first}: ${r.verdict}`).toBe(true);
     // A file that has no source says "none" and is new or later.
-    for (const r of rows.filter((x) => x.first === "none")) expect(["new", "later (P6)", "later (P4)", "later (P2)", "later (P5)"], r.first).toContain(r.verdict);
+    for (const r of rows.filter((x) => x.first === "none")) expect(["new", "later (P5)", "later (P6)"], r.first).toContain(r.verdict);
   });
 
   it("PV1: every module of this contract has a row that names it, and none of those rows is a later phase of P3 or before", () => {
@@ -1760,7 +1760,7 @@ describe("docs/PROVENANCE.md after P3", () => {
       const rel = relOf(m);
       const hit = rows.filter((r) => r.paths.includes(rel));
       expect(hit.length, rel).toBeGreaterThan(0);
-      for (const h of hit) expect(["copied", "adapted", "replaced", "new", "later (P2)"], `${rel}: ${h.verdict}`).toContain(h.verdict);
+      for (const h of hit) expect(["copied", "adapted", "replaced", "new"], `${rel}: ${h.verdict}`).toContain(h.verdict);
     }
   });
 
@@ -1776,10 +1776,10 @@ describe("docs/PROVENANCE.md after P3", () => {
     expect(exists("docs", "RUNBOOK.md")).toBe(true);
   });
 
-  it("PV2: no earlier phase's file is left 'later': a row that says later names no file the repo has, and no row says P2 or P3", () => {
-    expect(text).not.toMatch(/later \(P[23]\)/);
-    // A "later (P4)" row names a file P4's build is writing now, so it may name a file that exists; the integration pass rewrites those rows.
-    for (const r of rows.filter((x) => x.verdict.startsWith("later") && !/^later \(P[4-5]\)/.test(x.verdict))) {
+  it("PV2: no earlier phase's file is left 'later': a row that says later names no file the repo has, and no row says P2, P3 or P4", () => {
+    expect(text).not.toMatch(/later \(P[234]\)/);
+    // A "later (P5)" row names a file P5's build writes, so it may name a file that exists; a "later (P6)" row may not.
+    for (const r of rows.filter((x) => x.verdict.startsWith("later") && !/^later \(P5\)/.test(x.verdict))) {
       for (const p of r.paths.filter((x) => !/[*()]/.test(x))) expect(exists(p), `${r.verdict}: ${p} exists`).toBe(false);
     }
   });

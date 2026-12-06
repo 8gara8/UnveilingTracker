@@ -12,7 +12,7 @@
 // for this project.
 import type { Lang } from "@/lib/i18n";
 import { landmarkCompare, pageText, yearLabel } from "@/lib/page-text";
-import type { LandmarkYear } from "@/lib/schema/metrics";
+import { PACE_BASELINE, type LandmarkYear } from "@/lib/schema/metrics";
 import { landmarkRow, landmarkSummary, say } from "./labels";
 import { ChartFigure, ChartSvg, KeySwatch } from "./parts";
 import type { ChartData } from "./props";
@@ -25,8 +25,8 @@ export interface LandmarkBarsProps {
   title?: string | null;
 }
 
-/** The first year C draws (SPEC §5.5). */
-const FIRST_YEAR = 2015;
+/** The first year C draws (SPEC §5.5): the first year of the Pace baseline, 2015. */
+const FIRST_YEAR = Number(PACE_BASELINE.from.slice(0, 4));
 /** The height of a year's row, the bar's height inside it, and the space under the title row, in viewBox units. */
 const ROW = 20;
 const BAR = 12;

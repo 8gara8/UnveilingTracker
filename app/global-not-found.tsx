@@ -1,5 +1,5 @@
-// The 404 of a URL that matches no route (SPEC §6 "Two languages", "Verify in P4"). With a root layout only inside a route group and no
-// `app/layout.tsx`, Next.js 16.4 draws such a URL with its own bare page (no `lang`, no masthead, no styles); this file replaces it, and
+// The 404 of a URL that matches no route (SPEC §6 "Two languages" and "The 404"). With a root layout only inside a route group and no
+// `app/layout.tsx`, Next.js 16 draws such a URL with its own bare page (no `lang`, no masthead, no styles); this file replaces it, and
 // `experimental.globalNotFound` in next.config.ts turns it on. Next.js renders it without the layout, so it imports the styles itself and
 // draws the whole document through `PageFrame`, around the same 404 content as a `notFound()` call inside the group
 // (`app/(en)/not-found.tsx`, whose default export takes no props). P6's `/zh/` 404 is a question for that phase (the Chinese group has its

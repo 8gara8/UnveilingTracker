@@ -1,4 +1,4 @@
-// The finding lane's tests (SPEC §7 "Site tests (P4)", "FindingBlock", "Explainer", "LadderBar", "AiChip", "SignificancePips", "FigureBlock",
+// The finding components' tests (SPEC §7 "Site tests (P4)", "FindingBlock", "Explainer", "LadderBar", "AiChip", "SignificancePips", "FigureBlock",
 // "FindingPage"; §6 route `/findings/[id]`): every component of components/finding/ and components/pages/FindingPage.tsx rendered with
 // `renderToStaticMarkup` and read with cheerio (tests/helpers/site-render.ts), over the sample content and over copies of it that a case
 // edits (a returning finding, a claimed AI role, a `removed` correction, a figure on a blocked host). Vitest in the node environment; no
@@ -37,6 +37,7 @@ import { anchoredBefore, claimSourceAnchor } from "@/components/finding/source-a
 import { splitTermLinks } from "@/components/finding/term-links";
 import { dateIn, findingMetaText, goDeeperShown, isRemoved, isRemovedText, l10nOrRemoved, makerShown, textOrRemoved } from "@/components/finding/text";
 import { FindingPage } from "@/components/pages/FindingPage";
+import { loadConfig } from "@/lib/config";
 import { loadContent } from "@/lib/content";
 import type { L10n } from "@/lib/i18n";
 import {
@@ -48,7 +49,8 @@ import type { Correction, Report } from "@/lib/schema/misc";
 import { SITE_NAME, SITE_TAGLINE, findingPath, findingUrl, glossaryPath, issueFormUrl, sourceAnchor } from "@/lib/site";
 import { sourceLine } from "@/lib/sources";
 import * as urlsModule from "@/lib/urls";
-import { blockedEntry } from "@/lib/urls";
+import { blockedEntry, safeHref } from "@/lib/urls";
+import { contentSecurityPolicy, figureHosts } from "@/next.config";
 import {
   AI_ROLES, AI_ROLE_INFO, ALL_RUNGS, DISCLOSURE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FELL_RUNGS, FIELDS, FIELD_INFO, GO_DEEPER_LABEL, ITEM_PARTS,
   KIND_INFO, NO_AI_PART, REMOVED_TEXT, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO, blockedHostEntries, fieldGlyph,
@@ -287,15 +289,32 @@ describe("FieldCode and KickerRow", () => {
   it("FieldCode prints the field's mono code, with the field's name for a pointer", () => {
     const codes = FIELDS.map((field) => {
       const $ = dom(<FieldCode field={field} lang="en" />);
-      expect($("span.chip").text()).toBe(fieldGlyph(field, "en"));
+      expect($("span.chip").children("[aria-hidden=true]").text()).toBe(fieldGlyph(field, "en"));
       expect($("span.chip").attr("title")).toBe(FIELD_INFO[field].en);
-      return $("span.chip").text();
+      return $("span.chip").children("[aria-hidden=true]").text();
     });
     expect(codes).toEqual(["MATH", "PHYS", "CHEM", "BIO", "EARTH", "SOC", "HUM"]);
   });
 
-  it("FieldCode prints the field's name in a Chinese page", () => {
-    expect(dom(<FieldCode field="biology" lang="zh" />)("span.chip").text()).toBe(FIELD_INFO.biology.zh);
+  it("FieldCode gives a screen reader and a touch reader the field's full name, not the code: the code is hidden and the name is visually hidden text (a title reaches neither reliably)", () => {
+    for (const field of FIELDS) {
+      const chip = dom(<FieldCode field={field} lang="en" />)("span.chip");
+      // What is read: the chip's text outside every aria-hidden part.
+      const read = norm(chip.clone().find("[aria-hidden=true]").remove().end().text());
+      expect(read, field).toBe(FIELD_INFO[field].en);
+      expect(chip.children(".sr-only").text(), field).toBe(FIELD_INFO[field].en);
+      // The chip sets capitals, which must not reach the reader's text (the name is words, not an acronym).
+      expect(chip.children(".sr-only").attr("class"), field).toContain("normal-case");
+      // What is seen: the code alone (the visually hidden name is out of the flow, so the chip keeps its look).
+      expect(chip.children().not(".sr-only").text(), field).toBe(fieldGlyph(field, "en"));
+      expect(chip.attr("class"), field).toBe("chip chip-neutral");
+    }
+  });
+
+  it("FieldCode prints the field's name in a Chinese page, once", () => {
+    const chip = dom(<FieldCode field="biology" lang="zh" />)("span.chip");
+    expect(chip.text()).toBe(FIELD_INFO.biology.zh);
+    expect(chip.find(".sr-only, [aria-hidden]")).toHaveLength(0);
   });
 
   it("KickerRow puts the field code, the significance, the AI role and the ladder in that order", () => {
@@ -305,7 +324,7 @@ describe("FieldCode and KickerRow", () => {
     expect(row.children().toArray().map((el) => (el.attribs.class ?? "").split(" ").find((c) => /^chip-|^inline-flex$/.test(c)))).toEqual([
       "chip-neutral", "chip-landmark", "chip-ai", "inline-flex",
     ]);
-    expect(row.children().eq(0).text()).toBe("HUM");
+    expect(row.children().eq(0).children("[aria-hidden=true]").text()).toBe("HUM");
     expect(norm(row.children().eq(1).text())).toBe(significanceChip("landmark").en);
     expect(row.children().eq(2).text()).toBe(AI_ROLE_INFO.ai_tool.en);
     expect(row.children().eq(3).attr("aria-label")).toBe(ladderName("checked").en);
@@ -368,6 +387,35 @@ describe("FigureBlock", () => {
       expect(blockedEntry(image_url), host).not.toBeNull();
       expect(render({ ...FIGURE, image_url }), host).toBe("");
     }
+  });
+
+  it("shows nothing for an https address on a host that is not one of figure_hosts, the hosts the Content-Security-Policy's img-src lists: a look-alike, a subdomain, a port, a trailing dot", () => {
+    for (const image_url of [
+      "https://evil.example/pixel.png", "https://media.springernature.com.evil.example/p.png", "https://sub.arxiv.org/p.png", "https://notarxiv.org/p.png",
+      "https://arxiv.org:8443/p.png", "https://arxiv.org./p.png", "https://example.org/p.png", "https:evil.example/pixel.png", "https:/evil.example/pixel.png",
+    ]) {
+      expect(safeHref(image_url), `${image_url} is a safe link, so only the host test refuses it`).not.toBeNull();
+      expect(render({ ...FIGURE, image_url }), image_url).toBe("");
+    }
+  });
+
+  it("shows the figure of every host in figure_hosts, as next.config.ts reads the list for the policy, in any case and with the default port", () => {
+    const hosts = [...loadConfig().index.figureHosts];
+    expect(hosts.length).toBeGreaterThan(5);
+    expect(hosts.slice().sort()).toEqual(figureHosts().slice().sort());
+    for (const host of hosts) {
+      for (const image_url of [`https://${host}/ut-sample/f.png`, `https://${host.toUpperCase()}/ut-sample/f.png`, `https://${host}:443/ut-sample/f.png`]) {
+        const $ = dom(<FigureBlock figure={{ ...FIGURE, image_url }} removedPaths={[]} lang="en" />);
+        expect($("figure img").attr("src"), image_url).toBe(image_url);
+        expect(contentSecurityPolicy("production")).toContain(`https://${host}`);
+      }
+    }
+  });
+
+  it("takes the image source from safeHref(), so a form a browser reads as a path on this site is never the source", () => {
+    const image_url = `https:${new URL(FIGURE.image_url).host}${new URL(FIGURE.image_url).pathname}`;
+    expect(image_url).not.toBe(FIGURE.image_url);
+    expect(dom(<FigureBlock figure={{ ...FIGURE, image_url }} removedPaths={[]} lang="en" />)("figure img").attr("src")).toBe(FIGURE.image_url);
   });
 
   it("tests the blocked list itself, as the spec says, not only through safeHref(): with safeHref() let everything through, a blocked host still shows nothing", () => {
@@ -1204,7 +1252,7 @@ describe("FindingBlock", () => {
     const $ = block(view, "story");
     const kicker = $("article > div").first();
     expect(kicker.children().length).toBe(4);
-    expect(kicker.children().eq(0).text()).toBe("EARTH");
+    expect(kicker.children().eq(0).children("[aria-hidden=true]").text()).toBe("EARTH");
     expect(norm(kicker.children().eq(1).text())).toBe(significanceChip("major").en);
     expect(kicker.children().eq(2).text()).toBe(AI_ROLE_INFO.ai_solved.en);
     expect(kicker.children().eq(3).attr("aria-label")).toBe(ladderName("applied").en);
@@ -1920,7 +1968,7 @@ describe("the route /findings/[id]", () => {
   });
 });
 
-// ── The files of the lane ─────────────────────────────────────────────────────────────────────────
+// ── The finding files ─────────────────────────────────────────────────────────────────────────
 
 describe("the lane's files", () => {
   const FILES = [

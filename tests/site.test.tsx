@@ -1,22 +1,22 @@
-// The site tests that belong to no one lane (SPEC §7 "Site tests (P4)"): the frame, and the cases that cross lanes. Vitest in the node
+// The site tests that belong to no one part of the site (SPEC §7 "Site tests (P4)"): the frame, and the cases that cross parts. Vitest in the node
 // environment, pages and components rendered with `renderToStaticMarkup`, the markup read with cheerio (tests/helpers/site-render.ts).
 // One describe block for each part: the security headers, the plain-text rules scanned over `app/`, `components/` and `lib/`, the
-// English-only and static-only rules, "No stubs" (the foundation's placeholders are gone and the share previews are drawn for real), the
+// English-only and static-only rules, "No placeholders" (no stub header, no placeholder component or preview), the
 // root layout (sample and empty folder, accent, the `ut-edition` meta, the skip link, the landmarks, the tab rows), the frame's props,
 // `app/globals.css`, the route shapes (static params, `dynamicParams`, `force-static`, the feed and the two share-preview routes), the
-// cross-lane cases on copies of the sample (a term's and an edition's corrections, a correction of `ai.role`, a refiled finding, a
+// cross-cutting cases on copies of the sample (a term's and an edition's corrections, a correction of `ai.role`, a refiled finding, a
 // finding DUAL_USE hides, a removed figure, a disclosed finding, each read through the real routes and the real layout) and the 24 px
-// rule for the line of every link. A lane's own tests are in `tests/site-finding.test.tsx`, `tests/site-brief.test.tsx`,
+// rule for the line of every link. The tests of one part of the site are in `tests/site-finding.test.tsx`, `tests/site-brief.test.tsx`,
 // `tests/site-charts.test.tsx`, `tests/site-pages.test.tsx` and `tests/site-og.test.tsx`, the layout's in `tests/site-layout.test.tsx`
-// and the selectors' in `tests/site-data.test.ts`; where one of them proves a case exactly, the cross-lane block says so instead of
-// repeating it. The 404 an unmatched URL gets under a single route-group layout is a question for `next build` (see the report), so
-// no test here pretends to answer it. The sample is fixtures/site-content/ and the empty folder fixtures/empty-content/, never edited:
+// and the selectors' in `tests/site-data.test.ts`; where one of them proves a case exactly, the cross-cutting block says so instead of
+// repeating it. Whether Next.js answers an unmatched URL with `app/global-not-found.tsx` and the 404 status are questions for `next build`
+// and `next start` (SPEC §0.4 row 418); the 404 block here pins what the two 404 files draw. The sample is fixtures/site-content/ and the empty folder fixtures/empty-content/, never edited:
 // a case that needs another state copies the sample to a temporary folder.
 //
 // Cyber's tests/site.test.tsx at the fork commit 3ced1fb, adapted: its "Headers", "Plain text" (the greps and the importer rule) and
 // "Accessibility" (the skip link, the landmarks, the tab marks, one h1 for each page, the 24 px link line) blocks are the pattern, over
-// this project's routes; the figure hosts, the accent switch, the stub scan, the client-component import walk, the route shapes and the
-// cross-lane cases are new.
+// this project's routes; the figure hosts, the accent switch, the placeholder scan, the client-component import walk, the route shapes and the
+// cross-cutting cases are new.
 
 import fs from "node:fs";
 import os from "node:os";
@@ -50,7 +50,7 @@ import { FEED_SIZE } from "@/components/pages/feed";
 import { loadContent, type Content } from "@/lib/content";
 import { OG_LOCALE, t } from "@/lib/i18n";
 import {
-  MAIN_TABS, SIBLING_TABS, editionTime, lastUpdated, longDateText, pageText,
+  MAIN_TABS, SIBLING_TABS, editionTime, lastUpdated, longDateText, pageText, staleBanner,
 } from "@/lib/page-text";
 import {
   FEED_PATH, SITE_NAME, SITE_TAGLINE, STALE_AFTER, THEME_COLOR, contentDir, repoUrl, siblingLinks, siteUrl,
@@ -58,7 +58,7 @@ import {
 import type { Block, Inline } from "@/lib/markdown";
 import { findingYear, ledgerFacetParams, newestBrief } from "@/lib/site-data";
 import { EDITION_META_NAME, editionMarker } from "@/lib/site-meta";
-import nextConfig, { contentSecurityPolicy, figureHosts, securityHeaders } from "@/next.config";
+import nextConfig, { MALFORMED_ESCAPE_SOURCE, NO_SUCH_PAGE, contentSecurityPolicy, figureHosts, securityHeaders } from "@/next.config";
 import { parseEditionMeta } from "@/scripts/lib/deploy";
 import { AI_ROLE_INFO, DISCLOSURE, FIELD_INFO, REMOVED_TEXT, fieldGlyph } from "@/lib/vocab";
 import { offlineGuard } from "@/tests/setup/offline";
@@ -229,10 +229,36 @@ describe("Headers (SPEC §7 Security headers)", () => {
     expect(rules).toHaveLength(1);
     expect(rules[0]!.source).toBe("/:path*");
     expect(rules[0]!.headers.map((h) => h.key)).toEqual(FIVE);
-    // Besides the headers: no powered-by header, and the one experimental flag the 404 needs (see "The 404 of an unmatched URL").
-    expect(Object.keys(nextConfig).sort()).toEqual(["experimental", "headers", "poweredByHeader"]);
+    // Besides the headers: no powered-by header, the one experimental flag the 404 needs (see "The 404 of an unmatched URL"), the image
+    // optimizer left out (the site draws no next/image) and the one rewrite below.
+    expect(Object.keys(nextConfig).sort()).toEqual(["experimental", "headers", "images", "poweredByHeader", "rewrites"]);
     expect(nextConfig.poweredByHeader).toBe(false);
     expect(nextConfig.experimental).toEqual({ globalNotFound: true });
+  });
+
+  it("the image optimizer, /_next/image, is left out (images.unoptimized), and no file of the site imports next/image", () => {
+    expect(nextConfig.images).toEqual({ unoptimized: true });
+    const importers = codeFiles(["app", "components", "lib"]).filter(([, text]) => /from\s*["']next\/image["']|\bimport\s*\(\s*["']next\/image["']/.test(withoutComments(text)));
+    expect(importers.map(([f]) => f)).toEqual([]);
+  });
+
+  it("one rewrite answers an address that holds a % with the 404 of an unmatched address: after the files, before the dynamic routes, to a path that is no route", async () => {
+    // Next.js 16.5.0 answers `500 Internal Server Error` in plain text, with none of the five headers, to `/findings/%zz`: its router throws while it
+    // decodes a dynamic segment, before any page runs. The rule's source is read as Next.js reads it (path-to-regexp).
+    expect(await nextConfig.rewrites!()).toEqual({ beforeFiles: [], afterFiles: [{ source: MALFORMED_ESCAPE_SOURCE, destination: NO_SUCH_PAGE }], fallback: [] });
+    const { pathToRegexp } = (await import("next/dist/compiled/path-to-regexp")) as { pathToRegexp: (source: string) => RegExp };
+    const source = pathToRegexp(MALFORMED_ESCAPE_SOURCE);
+    for (const url of ["/findings/%zz", "/brief/%FF", "/ledger/field/%zz", "/ledger/%zz/x", "/og/findings/%zz", "/og/brief/%zz", "/about%zz", "/%zz", "/zz%"]) {
+      expect(source.test(url), url).toBe(true);
+    }
+    // None of the site's own addresses holds a %, so none is touched: every page, the feed, the share previews and Next.js's own files.
+    const routes = ["/", "/about", "/archive", "/didnt-hold-up", "/glossary", "/ledger", "/methodology", "/trends", "/feed.xml", "/brief/2026-10-18", "/findings/math-2026-0131",
+      "/ledger/field/mathematics", "/ledger/year/2026", "/og/brief/2026-10-18", "/og/findings/math-2026-0131", "/_next/static/chunks/0cz1d0mv5g_q7.js", "/_next/image"];
+    for (const url of routes) expect(source.test(url), url).toBe(false);
+    // The destination is no route of the site: not a page, not a handler, and it holds no %.
+    const files = codeFiles(["app"]).map(([f]) => f);
+    expect(files.filter((f) => f.includes(NO_SUCH_PAGE.slice(1)))).toEqual([]);
+    expect(NO_SUCH_PAGE).not.toContain("%");
   });
 
   it("the other four headers are fixed", () => {
@@ -357,7 +383,7 @@ describe("Plain text (SPEC §7 Plain text)", () => {
   });
 
   it("lib/markdown.ts is imported, as a value, by components/pages/MethodologyPage.tsx alone; components/Markdown.tsx may take its types", () => {
-    // The foundation's stub of the page imports nothing yet; the pages lane's page does. No other file may.
+    // Only the Methodology page imports it. No other file may.
     expect(importersOf("lib/markdown", true).filter((f) => f !== "components/pages/MethodologyPage.tsx")).toEqual([]);
     expect(importersOf("lib/markdown", false).filter((f) => f !== "components/pages/MethodologyPage.tsx" && f !== "components/Markdown.tsx")).toEqual([]);
     // components/Markdown.tsx is the markdown renderer: only the Methodology page uses it.
@@ -371,7 +397,7 @@ describe("Plain text (SPEC §7 Plain text)", () => {
 });
 
 describe("Colours only through the semantic tokens (SPEC Appendix A.1, A.5)", () => {
-  // The share previews are drawn by `next/og`, which cannot read a CSS variable, so the tools lane may name its colours there.
+  // The share previews are drawn by `next/og`, which cannot read a CSS variable, so the share-preview files may name their colours there.
   const files = codeFiles(["app", "components"]).filter(([f]) => !f.startsWith("app/og/"));
   const PALETTE = /\b(?:text|bg|border|fill|stroke|ring|from|to|via|divide|outline|decoration|accent|caret|shadow)-(?:slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)(?:-\d{2,3})?\b/;
 
@@ -423,7 +449,7 @@ describe("Static only (SPEC §6, §9.1)", () => {
   const pages = appFiles.filter(([f]) => /\/page\.tsx$/.test(f));
   const handlers = appFiles.filter(([f]) => /\/route\.tsx?$/.test(f));
 
-  it("lists every page and route handler of the foundation", () => {
+  it("lists every page and route handler of the site", () => {
     expect(pages.map(([f]) => f)).toEqual([
       "app/(en)/about/page.tsx", "app/(en)/archive/page.tsx", "app/(en)/brief/[date]/page.tsx", "app/(en)/didnt-hold-up/page.tsx",
       "app/(en)/findings/[id]/page.tsx", "app/(en)/glossary/page.tsx", "app/(en)/ledger/[facet]/[value]/page.tsx", "app/(en)/ledger/page.tsx",
@@ -444,15 +470,53 @@ describe("Static only (SPEC §6, §9.1)", () => {
   });
 
   it("every route handler is force-static", () => {
-    for (const [f, text] of handlers) expect(text, f).toMatch(/export\s+const\s+dynamic\s*=\s*["']force-static["']/);
+    for (const [f, text] of handlers) expect(withoutComments(text), f).toMatch(/export\s+const\s+dynamic\s*=\s*["']force-static["']/);
   });
 
-  it("every page under a dynamic segment has generateStaticParams, dynamicParams = false and awaits its params", () => {
-    for (const [f, text] of [...pages, ...handlers].filter(([file]) => file.includes("["))) {
-      expect(text, f).toMatch(/export\s+(?:async\s+)?function\s+generateStaticParams\b/);
-      expect(text, f).toMatch(/export\s+const\s+dynamicParams\s*=\s*false/);
-      expect(text, f).toMatch(/await\s+params\b/);
+  /** What a page or handler under a dynamic segment lacks (SPEC §6): the comment-free code must declare the static params and `dynamicParams = false`, and every exported function that takes `params` must await it. */
+  const dynamicSegmentProblems = (text: string): string[] => {
+    const code = withoutComments(text);
+    const problems: string[] = [];
+    if (!/export\s+(?:async\s+)?function\s+generateStaticParams\b/.test(code)) problems.push("generateStaticParams");
+    if (!/export\s+const\s+dynamicParams\s*=\s*false/.test(code)) problems.push("dynamicParams = false");
+    // One chunk for each export: Next 16 hands `params` to generateMetadata and to the page as a Promise, and each of them reads it.
+    for (const chunk of code.split(/^(?=export\s)/m)) {
+      const exported = /^export\s+(?:default\s+)?(?:async\s+)?function\s+(\w+)\s*\(([^)]*)\)/.exec(chunk);
+      if (exported !== null && /\bparams\b/.test(exported[2]!) && !/await\s+params\b/.test(chunk)) problems.push(`${exported[1]} does not await params`);
     }
+    return problems;
+  };
+
+  it("every page under a dynamic segment has generateStaticParams, dynamicParams = false and awaits its params, in each exported function that takes them", () => {
+    const dynamic = [...pages, ...handlers].filter(([file]) => file.includes("["));
+    expect(dynamic).toHaveLength(5);
+    for (const [f, text] of dynamic) expect(dynamicSegmentProblems(text), f).toEqual([]);
+  });
+
+  it("reads the code and not the comments, and counts the awaits of each function: a commented declaration or a second function's await does not count", () => {
+    const code = [
+      "export const dynamicParams = false;",
+      "export function generateStaticParams() { return []; }",
+      "export async function generateMetadata({ params }: Props) {",
+      "  const { id } = await params;",
+      "  return {};",
+      "}",
+      "export default async function Page({ params }: Props) {",
+      "  const { id } = await params;",
+      "  return null;",
+      "}",
+    ].join("\n");
+    expect(dynamicSegmentProblems(code)).toEqual([]);
+    expect(dynamicSegmentProblems(code.replace("export const dynamicParams = false;", "// export const dynamicParams = false;"))).toEqual(["dynamicParams = false"]);
+    expect(dynamicSegmentProblems(code.replace("export function generateStaticParams", "/* export function generateStaticParams */ function generateStaticParams"))).toEqual(["generateStaticParams"]);
+    // One await among two uses is not enough, whichever function loses it, and a commented await is none.
+    expect(dynamicSegmentProblems(code.replace("  const { id } = await params;\n  return null;", "  // const { id } = await params;\n  return null;"))).toEqual(["Page does not await params"]);
+    expect(dynamicSegmentProblems(code.replace("  const { id } = await params;\n  return {};", "  const { id } = params;\n  return {};"))).toEqual(["generateMetadata does not await params"]);
+    expect(dynamicSegmentProblems(code.replace(/await params/g, "params"))).toEqual(["generateMetadata does not await params", "Page does not await params"]);
+    // A route handler's GET takes `params` in its second argument.
+    const handler = (body: string) => `export const dynamicParams = false;\nexport function generateStaticParams() { return []; }\nexport async function GET(_r: Request, { params }: { params: Promise<{ id: string }> }) {\n${body}\n}`;
+    expect(dynamicSegmentProblems(handler("  const { id } = await params;\n  return new Response(id);"))).toEqual([]);
+    expect(dynamicSegmentProblems(handler("  return new Response(String(params));"))).toEqual(["GET does not await params"]);
   });
 
   it("every page sets its metadata through generateMetadata() (so the Open Graph block is the shared one) and none sets `other` or `alternates`", () => {
@@ -467,37 +531,99 @@ describe("Static only (SPEC §6, §9.1)", () => {
     expect(client).toEqual(["components/layout/StaleBanner.tsx", "components/layout/TabBar.tsx"]);
   });
 
-  it("a client component reaches no node module and none of lib/site.ts, lib/content.ts or lib/config.ts, through any chain of imports", () => {
-    const all = new Map(codeFiles().map(([f, text]) => [f.replace(/\.(tsx?|mjs)$/, ""), { file: f, text }]));
-    const SPEC = /^\s*(?:import|export)\b[^;]*?\bfrom\s*(["'])([^"']+)\1|\bimport\s*\(\s*(["'])([^"']+)\3/gm;
-    const BAD = [/^node:/, /^(?:fs|path|os|child_process|crypto)$/, /^@\/lib\/(?:site|content|config|site-data|site-meta)$/, /^\.\/(?:site|content|config|site-data|site-meta)$/];
+  // The import walk (SPEC §0.4 row 422): what a client file reaches through its imports, to any depth. `files` maps a module key ("lib/stale",
+  // no extension) to its path and text. `reached` holds the file itself and every site module below it, `packages` the bare specifiers
+  // (react, next/link), `problems` a node module, a server-only module of the site or an import that names no file, with the client it came from.
+  // Three spellings are read: a bare side-effect import (`import "./side";`, tried first so that a file without semicolons cannot hide it
+  // behind the next statement's `from`), an import or a re-export with a `from` clause (over any number of lines), and a dynamic
+  // `import("...")`. Capture groups 1 and 2 are the quote and the specifier of a static form, groups 3 and 4 those of the dynamic one.
+  const IMPORT = /^\s*(?:import\s*(?=["'])|(?:import|export)\b[^;]*?\bfrom\s*)(["'])([^"']+)\1|\bimport\s*\(\s*(["'])([^"']+)\3/gm;
+  const SERVER_ONLY = [/^node:/, /^(?:fs|path|os|child_process|crypto)$/, /^@\/lib\/(?:site|content|config|site-data|site-meta)$/, /^\.\/(?:site|content|config|site-data|site-meta)$/];
+  type Files = ReadonlyMap<string, { file: string; text: string }>;
+  const walkImports = (files: Files, client: string) => {
     const reached = new Set<string>();
+    const packages = new Set<string>();
     const problems: string[] = [];
-    const visit = (key: string, from: string) => {
+    const visit = (key: string) => {
       if (reached.has(key)) return;
       reached.add(key);
-      const entry = all.get(key);
-      if (entry === undefined) return;
-      for (const m of entry.text.matchAll(SPEC)) {
+      const entry = files.get(key);
+      for (const m of (entry?.text ?? "").matchAll(IMPORT)) {
         const spec = (m[2] ?? m[4])!;
-        if (BAD.some((re) => re.test(spec))) problems.push(`${from} -> ${entry.file} imports ${spec}`);
-        if (spec.startsWith("@/")) visit(spec.slice(2), from);
-        else if (spec.startsWith(".")) visit(path.posix.join(path.posix.dirname(key), spec), from);
+        if (SERVER_ONLY.some((re) => re.test(spec))) problems.push(`${client} -> ${entry!.file} imports ${spec}`);
+        if (spec.startsWith("@/") || spec.startsWith(".")) {
+          const target = spec.startsWith("@/") ? spec.slice(2) : path.posix.join(path.posix.dirname(key), spec);
+          const resolved = files.has(target) ? target : files.has(`${target}/index`) ? `${target}/index` : null;
+          if (resolved === null) problems.push(`${client} -> ${entry!.file} imports ${spec}, which names no file of the site`);
+          else visit(resolved);
+        } else packages.add(spec);
       }
     };
-    for (const client of ["components/layout/StaleBanner", "components/layout/TabBar"]) visit(client, client);
-    expect(problems).toEqual([]);
-    // The walk went through the props file and, for the banner, lib/stale and the page text.
-    expect([...reached]).toEqual(expect.arrayContaining(["components/layout/props", "lib/stale", "lib/page-text"].filter((k) => reached.has(k))));
+    visit(client);
+    return { reached: [...reached].sort(), packages: [...packages].sort(), problems };
+  };
+  const CLIENTS = ["components/layout/StaleBanner", "components/layout/TabBar"];
+
+  it("a client component reaches exactly the modules and packages of this list, through any chain of imports, and none is a node module or server code", () => {
+    const all: Files = new Map(codeFiles().map(([f, text]) => [f.replace(/\.(tsx?|mjs)$/, ""), { file: f, text }]));
+    const walks = Object.fromEntries(CLIENTS.map((client) => [client, walkImports(all, client)]));
+    expect(Object.fromEntries(CLIENTS.map((client) => [client, walks[client]!.problems]))).toEqual({ [CLIENTS[0]!]: [], [CLIENTS[1]!]: [] });
+    // The pinned allow-list (§0.4 rows 422 and 472): the banner reaches lib/stale and lib/dates behind it and no page text, no vocabulary and no
+    // schema; the tab row reaches the props file alone. A new import in either file, or below it, changes a list and must be added here on purpose.
+    expect(Object.fromEntries(CLIENTS.map((client) => [client, walks[client]!.reached]))).toEqual({
+      "components/layout/StaleBanner": ["components/layout/StaleBanner", "components/layout/props", "lib/dates", "lib/stale"],
+      "components/layout/TabBar": ["components/layout/TabBar", "components/layout/props"],
+    });
+    expect(Object.fromEntries(CLIENTS.map((client) => [client, walks[client]!.packages]))).toEqual({
+      "components/layout/StaleBanner": ["react"],
+      "components/layout/TabBar": ["next/link", "next/navigation", "react"],
+    });
+  });
+
+  it("the walk itself follows an import several hops down, by the @/ and the relative spelling, through a re-export and a bare side-effect import, and reports what it finds there", () => {
+    const planted: Files = new Map([
+      ["components/x/Client", { file: "components/x/Client.tsx", text: 'import { a } from "@/lib/one";\nimport zod from "zod";\nimport "polyfill-pkg";' }],
+      ["lib/one", { file: "lib/one.ts", text: 'import { b } from "./two";\nimport "./side";\nimport "./bare"\nimport { n } from "./plain"' }],
+      ["lib/two", { file: "lib/two.ts", text: 'import fs from "node:fs";\nimport { s } from "./site";\nimport { m } from "./missing";\nexport * from "../deep/three";' }],
+      ["deep/three", { file: "deep/three.ts", text: 'import { t } from "@/lib/page-text";\nconst lazy = () => import("@/lib/content");' }],
+      ["lib/page-text", { file: "lib/page-text.ts", text: "export const t = 1;" }],
+      ["lib/site", { file: "lib/site.ts", text: "export const s = 1;" }],
+      ["lib/content", { file: "lib/content.ts", text: "export const c = 1;" }],
+      // A bare side-effect import (`import "./side";`) is an import too: it runs the module, and a client bundle carries it. The two below
+      // lib/one are written without semicolons, one bare and one with a `from`, to show that the bare one is not swallowed by its neighbour.
+      ["lib/side", { file: "lib/side.ts", text: 'import "node:os";' }],
+      ["lib/bare", { file: "lib/bare.ts", text: "export const x = 1;" }],
+      ["lib/plain", { file: "lib/plain.ts", text: "export const n = 1;" }],
+    ]);
+    const walk = walkImports(planted, "components/x/Client");
+    expect(walk.reached).toEqual([
+      "components/x/Client",
+      "deep/three",
+      "lib/bare",
+      "lib/content",
+      "lib/one",
+      "lib/page-text",
+      "lib/plain",
+      "lib/side",
+      "lib/site",
+      "lib/two",
+    ]);
+    expect(walk.packages).toEqual(["node:fs", "node:os", "polyfill-pkg", "zod"]);
+    expect(walk.problems).toEqual([
+      "components/x/Client -> lib/two.ts imports node:fs",
+      "components/x/Client -> lib/two.ts imports ./site",
+      "components/x/Client -> lib/two.ts imports ./missing, which names no file of the site",
+      "components/x/Client -> deep/three.ts imports @/lib/content",
+      "components/x/Client -> lib/side.ts imports node:os",
+    ]);
   });
 });
 
-// ── No stubs ──────────────────────────────────────────────────────────────────────────────────────
+// ── No placeholders ──────────────────────────────────────────────────────────────────────────────────────
 
-describe("No stubs (the foundation's placeholders are all replaced)", () => {
-  // The foundation wrote a stub for every component, route and share preview, each with a "STUB (foundation)" header, and a `Todo`
-  // placeholder (`components/ui/Todo.tsx`) and a 1 x 1 PNG (`lib/og-stub.ts`) to draw. The lanes replaced every stub, and the integration
-  // pass deleted both helpers.
+describe("No placeholders (no stub header, no placeholder component or preview image)", () => {
+  // A placeholder file says "STUB (foundation)" in its header and draws a `Todo` label (`components/ui/Todo.tsx`) or a 1 x 1 PNG
+  // (`lib/og-stub.ts`). None of these exists: every component, route and share preview is real, and these checks keep it so.
   const files = codeFiles(["app", "components", "lib"]);
   const stubs = files.filter(([, text]) => text.includes("STUB (foundation)"));
 
@@ -631,7 +757,7 @@ describe("Root layout (SPEC §7 Page frame)", () => {
     ])("%s marks %s", (pathname, expected) => {
       expect(activeHref(pathname, items)).toBe(expected);
     });
-    it.each(["/findings/bio-2026-0001", "/no-such-page", "/ledgers", "/aboutus", "/brief", "/feed.xml", "/og/brief/2026-10-14", ""])("%j marks no tab", (pathname) => {
+    it.each(["/findings/bio-2026-0001", "/no-such-page", "/ledgers", "/aboutus", "/brief", "/brief/", "/feed.xml", "/og/brief/2026-10-14", ""])("%j marks no tab", (pathname) => {
       expect(activeHref(pathname, items)).toBeNull();
     });
     it("marks nothing when the row has no Today tab", () => {
@@ -656,11 +782,17 @@ describe("Root layout (SPEC §7 Page frame)", () => {
       setSiteEnv({ dir });
       const newest = newestBrief(loadContent(dir, quiet))!;
       expect([newest.date, newest.edition]).toEqual([date, "data_only"]);
-      const other = layoutMetadata().other as Record<string, string>;
-      expect(other).toEqual({ [EDITION_META_NAME]: `${date} data_only ${newest.published_at}` });
-      expect(parseEditionMeta(`<meta name="${EDITION_META_NAME}" content="${other[EDITION_META_NAME]}">`)).toEqual({
-        date, edition: "data_only", published_at: newest.published_at,
-      });
+      // The layout's own loader reads the copy with the default log, which would print the copy's XREF warnings.
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        const other = layoutMetadata().other as Record<string, string>;
+        expect(other).toEqual({ [EDITION_META_NAME]: `${date} data_only ${newest.published_at}` });
+        expect(parseEditionMeta(`<meta name="${EDITION_META_NAME}" content="${other[EDITION_META_NAME]}">`)).toEqual({
+          date, edition: "data_only", published_at: newest.published_at,
+        });
+      } finally {
+        warn.mockRestore();
+      }
     });
 
     it("is no tag at all with no brief", () => {
@@ -721,7 +853,7 @@ describe("Root layout (SPEC §7 Page frame)", () => {
 
 // ── The 404 of an unmatched URL ───────────────────────────────────────────────────────────────────
 
-describe("The 404 of an unmatched URL (SPEC §6 \"Verify in P4\")", () => {
+describe("The 404 of an unmatched URL (SPEC §6 \"The 404\")", () => {
   beforeEach(() => setSiteEnv({ dir: SITE_CONTENT_DIR }));
 
   it("app/global-not-found.tsx draws the whole document: <html lang=\"en\">, the frame and the 404 text, with one h1 and no tab marked", () => {
@@ -808,8 +940,8 @@ describe("Frame props (components/layout/frame.ts)", () => {
     expect(footerPropsFor(EMPTY).updatedText).toBeNull();
   });
 
-  it("staleBannerPropsFor(): the newest edition's date and published_at with run.json's hour; null with no brief", () => {
-    expect(staleBannerPropsFor(SAMPLE)).toEqual({ lastDate: NEWEST.date, lastPublishedAt: NEWEST.published_at, staleAfter: STALE_AFTER });
+  it("staleBannerPropsFor(): the newest edition's date and its words (staleBanner(), built here) with run.json's hour; null with no brief", () => {
+    expect(staleBannerPropsFor(SAMPLE)).toEqual({ lastDate: NEWEST.date, text: staleBanner(NEWEST.date, NEWEST.published_at).en, staleAfter: STALE_AFTER });
     expect(STALE_AFTER).toBe("08:00");
     expect(staleBannerPropsFor(EMPTY)).toBeNull();
   });
@@ -1036,7 +1168,7 @@ describe("Routes (SPEC §6 route table)", () => {
       expect(body.startsWith("<?xml")).toBe(true);
       expect(body).toContain('<rss version="2.0"');
       expect(body).toContain(`<title>${SITE_NAME}</title>`);
-      // The pages lane writes the items (at most FEED_SIZE, one for each loaded brief); the foundation's stub is a channel with none.
+      // The items are at most FEED_SIZE, one for each loaded brief.
       expect(body.split("<item>").length - 1).toBeLessThanOrEqual(Math.min(SAMPLE.briefs.length, FEED_SIZE));
       expect(body).not.toMatch(/<(?:script|iframe)/i);
     });
@@ -1108,9 +1240,9 @@ describe("Routes (SPEC §6 route table)", () => {
   });
 });
 
-// ── Cross-lane cases ──────────────────────────────────────────────────────────────────────────────
-// What no lane can prove alone, because each lane's own tests stand in for its neighbours: a state built on a copy of the sample, then
-// read through the real routes, the real components and the real root layout. The cases the lanes already prove exactly are not repeated
+// ── Cross-cutting cases ──────────────────────────────────────────────────────────────────────────────
+// What no one part's tests prove alone, because each file's tests stand in for its neighbours: a state built on a copy of the sample,
+// then read through the real routes, the real components and the real root layout. The cases the other test files already prove exactly are not repeated
 // (SPEC §7 "Site tests (P4)"): the breakdown labels of the sample's counters (tests/site-charts.test.tsx), `/about`'s credits
 // (tests/site-pages.test.tsx), what each share-preview route passes to `ImageResponse` (tests/site-og.test.tsx), `DISCLOSURE` under an Also
 // noted line (tests/site-brief.test.tsx) and under a finding block (tests/site-finding.test.tsx), a late edition's label
@@ -1118,7 +1250,7 @@ describe("Routes (SPEC §6 route table)", () => {
 // stale and missing Pace (tests/site-charts.test.tsx), and a hidden glossary term's id on every page (tests/site-pages.test.tsx,
 // tests/site-brief.test.tsx).
 
-describe("Cross-lane cases on copies of the sample (SPEC §7 Site tests (P4))", () => {
+describe("Cross-cutting cases on copies of the sample (SPEC §7 Site tests (P4))", () => {
   beforeEach(() => {
     // A copy of the sample that a rule flags loads with a warning (XREF, DUAL_USE): the loader's log is not what these cases read.
     vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -1200,7 +1332,8 @@ describe("Cross-lane cases on copies of the sample (SPEC §7 Site tests (P4))", 
     for (const [route, scope] of [[href, "main"], ["/brief/2026-10-12", `#${ID}`]] as const) {
       const chip = code(await pageAt(route), scope);
       expect(chip.attr("title"), route).toBe(FIELD_INFO.chemistry.en);
-      expect(chip.text(), route).toBe(fieldGlyph("chemistry", "en"));
+      expect(chip.children("[aria-hidden=true]").text(), route).toBe(fieldGlyph("chemistry", "en"));
+      expect(chip.children(".sr-only").text(), route).toBe(FIELD_INFO.chemistry.en);
     }
     setSiteEnv({ dir: SITE_CONTENT_DIR });
     expect(code(await pageAt(href), "main").attr("title")).toBe(FIELD_INFO.physics.en);
@@ -1233,6 +1366,40 @@ describe("Cross-lane cases on copies of the sample (SPEC §7 Site tests (P4))", 
     expect(feed).not.toContain(ID);
     expect(feed).not.toContain(SEQUENCE);
     await expect(Promise.resolve().then(() => FindingRoute(params({ id: ID })))).rejects.toThrow();
+  });
+
+  // A bidi override, a zero-width space and joiner-like marks, the word joiner, the byte order mark, a soft hyphen and the isolates: written as escapes, so no file holds one.
+  const PLANTED = ["\u202e", "\u200b", "\u2060", "\ufeff", "\u00ad", "\u2066", "\u2069"] as const;
+  const PLANTED_TEXT = `a${PLANTED.join("b")}c`;
+
+  it("the sample's own routes and feed hold none of the planted invisible characters, so a hit in the cases below is the planted one", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    for (const route of sampleRoutes()) for (const ch of PLANTED) expect((await pageAt(route)).html(), `${route} ${JSON.stringify(ch)}`).not.toContain(ch);
+    for (const ch of PLANTED) expect(await feedRoute.GET().text(), JSON.stringify(ch)).not.toContain(ch);
+  });
+
+  it.each([
+    ["a finding's title", "findings/math-2026-0131.json", "findings/math-2026-0131.json", (r: Record<string, any>) => { r.title.en = `A ${PLANTED_TEXT} title`; }],
+    ["a finding's explainer", "findings/chem-2026-0150.json", "findings/chem-2026-0150.json", (r: Record<string, any>) => { r.explainer.found.en = `${r.explainer.found.en} ${PLANTED_TEXT}`; }],
+    ["an edition's Lead", "briefs/2026-10-14.json", "briefs/2026-10-14.json", (r: Record<string, any>) => { r.lead[0].text.en = `${r.lead[0].text.en} ${PLANTED_TEXT}`; }],
+    ["a glossary definition", "glossary.json", "glossary.json", (r: Record<string, any>) => { r.terms[0].en.definition = `${r.terms[0].en.definition} ${PLANTED_TEXT}`; }],
+  ])("a stored file with an invisible character in %s is left out whole (SCHEMA), and no page, no feed item and no static param prints the character", async (_what, file, skippedFile, edit) => {
+    const dir = copyContent();
+    patchJson(dir, file, edit as (record: Record<string, unknown>) => void);
+    // The validator does not read for it, so the loader's own scan is what leaves the file out.
+    const kept = loadContent(dir, quiet);
+    expect(kept.skipped).toContainEqual({ file: skippedFile, codes: ["SCHEMA"] });
+    expect(JSON.stringify(kept)).not.toContain(PLANTED_TEXT);
+    setSiteEnv({ dir });
+    for (const route of routesOf(kept)) {
+      const markup = (await pageAt(route)).html();
+      for (const ch of PLANTED) expect(markup, `${route} ${JSON.stringify(ch)}`).not.toContain(ch);
+    }
+    const feed = await feedRoute.GET().text();
+    for (const ch of PLANTED) expect(feed, JSON.stringify(ch)).not.toContain(ch);
+    // Only the file that holds the character goes: the rest of the sample still loads.
+    expect(kept.briefs.length + kept.findings.length).toBeGreaterThan(10);
+    if (file.startsWith("findings/")) expect(findingRoute.generateStaticParams()).not.toContainEqual({ id: file.slice("findings/".length, -".json".length) });
   });
 
   it.each(["figure.image_url", "figure.credit"])("a removed %s shows no figure, no credit and no image address on the finding's page or the edition's", async (path) => {
@@ -1406,6 +1573,9 @@ describe("Link lines (SPEC §7 Accessibility: an inline link's line is at least 
     const calc = /^calc\(([\d.]+) \/ ([\d.]+)\)$/.exec(m[3]!);
     NAMED[m[1]!] = { size: Number(m[2]) * 16, ratio: calc ? Number(calc[1]) / Number(calc[2]) : Number(m[3]) };
   }
+  /** Tailwind's named leadings (`leading-snug`...) as unitless ratios: the theme's five, and `leading-none`, which the theme does not list (it is 1). */
+  const LEADINGS: Record<string, string> = { none: "1" };
+  for (const m of read("node_modules/tailwindcss/theme.css").matchAll(/--leading-([a-z]+): ([\d.]+);/g)) LEADINGS[m[1]!] = m[2]!;
   const BLOCK_TAGS = new Set([
     "p", "li", "dd", "dt", "div", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "figcaption", "section", "article", "aside",
     "header", "footer", "main", "ol", "ul", "dl", "details", "form", "body",
@@ -1431,11 +1601,18 @@ describe("Link lines (SPEC §7 Accessibility: an inline link's line is at least 
         if (/^text-\[\d+px\]$/.test(c)) ownSize = Number(c.slice(6, -3));
         if (/^leading-\[[\d.]+(px)?\]$/.test(c)) ownLeading = c.slice(9, -1);
         if (/^leading-\d+$/.test(c)) ownLeading = `${Number(c.slice(8)) * 4}px`; // Tailwind's spacing scale: leading-6 is 24px
+        if (c.startsWith("leading-") && Object.hasOwn(LEADINGS, c.slice(8))) ownLeading = LEADINGS[c.slice(8)]!;
         const name = /^text-([a-z0-9]+)$/.exec(c)?.[1];
         if (name !== undefined && Object.hasOwn(NAMED, name)) named = NAMED[name]!;
         if (c === "prose-serif") component = { size: PROSE.size, leading: PROSE.leading };
         if (c === "kicker") component = { size: KICKER_SIZE, leading: null };
       }
+      // An inline style beats every class on its element.
+      const style = $(el).attr("style") ?? "";
+      const styleSize = /(?:^|;)\s*font-size:\s*([\d.]+)px/.exec(style)?.[1];
+      const styleLeading = /(?:^|;)\s*line-height:\s*([\d.]+)(px)?\s*(?:;|$)/.exec(style);
+      if (styleSize !== undefined) ownSize = Number(styleSize);
+      if (styleLeading !== null) ownLeading = `${styleLeading[1]}${styleLeading[2] ?? ""}`;
       size ??= ownSize ?? named?.size ?? component?.size ?? null;
       leading ??= ownLeading ?? (named === null ? null : String(named.ratio)) ?? component?.leading ?? null;
     }
@@ -1478,6 +1655,28 @@ describe("Link lines (SPEC §7 Accessibility: an inline link's line is at least 
     expect(px('<div class="text-sm"><p class="text-[15px]"><a href="/x">x</a></p></div>')).toBeCloseTo(15 * NAMED.sm!.ratio, 5);
     expect(px('<p><a href="/x">x</a></p>')).toBeCloseTo(BODY.size * BODY.leading, 5);
     expect(px('<p class="text-fg"><a href="/x">x</a></p>')).toBeCloseTo(BODY.size * BODY.leading, 5); // a colour is not a size
+  });
+
+  it("reads Tailwind's named leadings and an inline style, so a short line cannot hide behind either", () => {
+    expect(Object.keys(LEADINGS).sort()).toEqual(["loose", "none", "normal", "relaxed", "snug", "tight"]);
+    const px = (markup: string): number | null => {
+      const $ = cheerioLoad(`<body>${markup}</body>`);
+      return linkLine($, $("a")[0]!)?.px ?? null;
+    };
+    expect(px('<p class="text-[15px] leading-none"><a href="/x">x</a></p>')).toBe(15);
+    expect(px('<p class="text-[15px] leading-tight"><a href="/x">x</a></p>')).toBeCloseTo(15 * 1.25, 5);
+    expect(px('<p class="text-[15px] leading-snug"><a href="/x">x</a></p>')).toBeCloseTo(15 * 1.375, 5);
+    expect(px('<p class="text-[15px] leading-normal"><a href="/x">x</a></p>')).toBeCloseTo(15 * 1.5, 5);
+    expect(px('<p class="text-[15px] leading-relaxed"><a href="/x">x</a></p>')).toBeCloseTo(15 * 1.625, 5);
+    expect(px('<p class="text-[20px] leading-loose"><a href="/x">x</a></p>')).toBe(40);
+    // A leading on a nearer element wins over a named one further out, and a numeric leading is still read as before.
+    expect(px('<div class="leading-loose"><p class="text-[15px] leading-none"><a href="/x">x</a></p></div>')).toBe(15);
+    expect(px('<p class="text-[15px] leading-6"><a href="/x">x</a></p>')).toBe(24);
+    // An inline style beats the element's classes, and a style that sets neither changes nothing.
+    expect(px('<p class="text-[15px]" style="line-height:16px"><a href="/x">x</a></p>')).toBe(16);
+    expect(px('<p class="text-[15px] leading-[24px]" style="line-height: 20.6px;"><a href="/x">x</a></p>')).toBeCloseTo(20.6, 5);
+    expect(px('<p class="leading-[24px]" style="font-size:10px;line-height:1.5"><a href="/x">x</a></p>')).toBeCloseTo(15, 5);
+    expect(px('<p class="text-[15px] leading-[24px]" style="color:red"><a href="/x">x</a></p>')).toBe(24);
   });
 
   it("holds for a link in Markdown's paragraph, list item, nested list and table cell (STYLE.md has no link today; a section that gains one must not fall short)", () => {

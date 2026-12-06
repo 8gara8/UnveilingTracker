@@ -1,8 +1,8 @@
 // The contract of the page frame (SPEC §7 "Page frame"): the typed plain-data props of `Masthead`, `Footer`, `TabBar`,
 // `StaleBanner` and `SampleBanner`, and `activeHref()`, the main tab row's rule for marking the current page. The two client
 // components (`TabBar`, `StaleBanner`) import this file, so it holds only types and one pure function: no node import and no
-// config (lib/site.ts is server code). The server-side builders of these props are in components/layout/frame.ts. The pages lane
-// writes the components against these props. Owner: P4 foundation; the lanes read this file and none edits it.
+// config (lib/site.ts is server code). The server-side builders of these props are in components/layout/frame.ts, and the components
+// are written against these props.
 //
 // Cyber's components/layout/TabBar.tsx at the fork commit 3ced1fb, adapted: its tab list and `activeMainTab()` become data the
 // server passes in, since the labels are `pageText()` strings and a client component should not carry the page text.
@@ -14,6 +14,11 @@ export interface TabItem {
   label: string;
   /** True for the current sibling tab (this site's own, `aria-current="true"`); not read in the main row, where `activeHref()` decides. */
   current?: boolean;
+  /**
+   * `false` for a tab whose page is heavy: its link is not prefetched when it comes into view, so a tap fetches the page then. Absent: the
+   * framework's default (the page is fetched in the background, so a tap is instant). `TabBar` also never prefetches the page it is on.
+   */
+  prefetch?: false;
 }
 
 /**
@@ -75,14 +80,17 @@ export interface FooterProps {
 /**
  * `StaleBanner` (a client component): nothing renders on the server or on the first render; then `isStale(new Date(), lastDate,
  * staleAfter)` of lib/stale.ts (Taipei's clock, never the device's) runs at once, every 60 seconds and on `visibilitychange`.
- * Stale: a full-width `<div role="status">`, inverted, with `staleText(lastDate, lastPublishedAt)`. `BriefView` shows it on `/`
- * and on the newest `/brief/[date]` only (SPEC §6).
+ * Stale: a full-width `<div role="status">`, inverted, with `text`. `BriefView` shows it on `/` and on the newest `/brief/[date]` only
+ * (SPEC §6).
  */
 export interface StaleBannerProps {
   /** The newest valid brief's date. */
   lastDate: string;
-  /** Its `published_at`. */
-  lastPublishedAt: string;
+  /**
+   * The banner's words in the page's language, built on the server by `staleBannerPropsFor()` from `staleBanner(date, published_at)`
+   * of lib/page-text.ts ("Not updated today. Last edition: 7 Nov 2026, 05:12 Taipei"), so the browser gets no page text.
+   */
+  text: string;
   /** `STALE_AFTER` of lib/site.ts: run.json `schedule.stale_after` ("08:00"). */
   staleAfter: string;
 }

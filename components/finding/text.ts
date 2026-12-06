@@ -8,8 +8,8 @@
 //
 // New for this project; Cyber has no counterpart.
 
-import type { Lang, L10n } from "@/lib/i18n";
-import { shortDateText } from "@/lib/page-text";
+import { t, type Lang, type L10n } from "@/lib/i18n";
+import { pageText, shortDateText } from "@/lib/page-text";
 import type { FindingSource } from "@/lib/schema/common";
 import { REMOVED_TEXT } from "@/lib/vocab";
 import type { FindingView } from "./props";
@@ -35,6 +35,25 @@ export function isRemovedText(text: string): boolean {
 /** `value`, or `REMOVED_TEXT` in both languages when a `removed` correction names `path`: for a string a model wrote in both languages. */
 export function l10nOrRemoved(value: L10n, path: string, removedPaths: readonly string[]): L10n {
   return isRemoved(path, removedPaths) ? { en: REMOVED_TEXT.en, zh: REMOVED_TEXT.zh } : value;
+}
+
+/**
+ * The name a link gives its finding: the finding's title as a page prints it (`REMOVED_TEXT` when a `removed` correction names `title`), with
+ * its white space collapsed, or the finding's id when nothing is left, so that one odd record never leaves a link unnamed.
+ */
+export function findingLinkName(view: Pick<FindingView, "finding" | "removedPaths">, lang: Lang): string {
+  const title = t(l10nOrRemoved(view.finding.title, "title", view.removedPaths), lang).replace(/\s+/g, " ").trim();
+  return title === "" ? view.finding.id : title;
+}
+
+/**
+ * The accessible name of a link whose visible words are the same in every block of a page, "Read the full explainer" and "Report an error",
+ * so that a list of a page's links tells them apart: the words, then the finding's name, "Read the full explainer: <name>" and
+ * 「閱讀完整解說：<name>」. It starts with the visible words, so a reader who says them to a voice control still reaches the link (WCAG 2.5.3).
+ * `name` is `findingLinkName()`'s, stored text used as an attribute's text and never as markup.
+ */
+export function namedLink(key: "finding.readFull" | "finding.report", name: string, lang: Lang): string {
+  return `${pageText(key, lang)}${lang === "zh" ? "：" : ": "}${name}`;
 }
 
 /** `value`, or `REMOVED_TEXT` in `lang` when a `removed` correction names `path`: for a plain string (a quote, a name, a credit). */

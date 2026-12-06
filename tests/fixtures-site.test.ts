@@ -1152,9 +1152,13 @@ describe("every reader-visible name and title is marked SAMPLE", () => {
     }
   });
 
-  it("lives where the loader reads a sample: a folder under fixtures/, never content/", () => {
+  it("lives where the loader reads a sample: a folder under fixtures/, and none of its briefs or status files is copied into content/", () => {
     expect(SITE.startsWith("fixtures/")).toBe(true);
-    expect(fs.existsSync(path.join(REPO_ROOT, "content/briefs"))).toBe(false);
+    // content/briefs/ and content/status/ fill up from the first real morning on, so what is held to is the sample's own file names (its dates are all before go-live), never the absence of the folders.
+    for (const dir of ["briefs", "status"]) {
+      const stored = fs.existsSync(path.join(REPO_ROOT, "content", dir)) ? fs.readdirSync(path.join(REPO_ROOT, "content", dir)) : [];
+      for (const name of fs.readdirSync(path.join(REPO_ROOT, SITE, dir))) expect(stored, `content/${dir}/${name}`).not.toContain(name);
+    }
   });
 });
 

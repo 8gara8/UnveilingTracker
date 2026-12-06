@@ -1,4 +1,4 @@
-// The pages lane's tests (SPEC §7 "Site tests (P4)"): /ledger, /ledger/[facet]/[value], /glossary, /didnt-hold-up, /archive, /methodology and
+// The tests of the page components (SPEC §7 "Site tests (P4)"): /ledger, /ledger/[facet]/[value], /glossary, /didnt-hold-up, /archive, /methodology and
 // /about, each rendered with `renderToStaticMarkup` for the sample, the empty folder and the copies the spec names (a term's and an edition's
 // correction, a finding refiled to another field, a term hidden for its own name, open and rejected reports, a status run of more than 14
 // days), the markup read with cheerio. The rules these pages keep: the loaded content alone is read (never `archive-index.json`), the

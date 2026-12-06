@@ -19,7 +19,6 @@ import { ExternalLink } from "@/components/ui/ExternalLink";
 import { t, type Lang } from "@/lib/i18n";
 import type { IsoDate } from "@/lib/schema/common";
 import type { Marker } from "@/lib/schema/config";
-import { say } from "./labels";
 import { M, PLOT_BOTTOM, PLOT_H, PLOT_RIGHT, W, dayIndex, fmtShareTick, letter, r2, runs, type TimeAxis } from "./scale";
 
 const AXIS_FONT = 11;

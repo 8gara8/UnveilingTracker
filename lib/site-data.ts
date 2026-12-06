@@ -1,8 +1,8 @@
-// The loaders and selectors that two or more lanes of the site share (SPEC §6 "Content loading", "Route table"; §7): the content
-// folder as the pages read it, the newest edition, an edition's neighbours, the findings as the newest edition files them, the
-// facets of `/ledger/[facet]/[value]` and their static params, a finding's terms, related findings, editions, corrections and
-// reports, and a correction's text as a page prints it. Every function is pure over a loaded `Content` (or the pieces of one), so a
-// lane tests it on the sample, the empty folder or a copy without a request, a clock or a file. Server code only: lib/content.ts
+// The loaders and selectors that two or more pages of the site share (SPEC §6 "Content loading", "Route table"; §7): the newest
+// edition, an edition's neighbours, the findings as the newest edition files them, the facets of `/ledger/[facet]/[value]` and
+// their static params, a finding's terms, related findings, editions, corrections and reports, and a correction's text as a page
+// prints it. Every function is pure over a loaded `Content` (or the pieces of one), so a test runs it on the sample, the empty
+// folder or a copy without a request, a clock or a file. Server code only: lib/content.ts
 // reads the content folder with node:fs, so a client component takes plain props.
 //
 // Cyber's lib/site-data.ts at the fork commit 3ced1fb, adapted: `indexBy()` and `neighbours()` are Cyber's; its item pages, item
@@ -10,8 +10,8 @@
 // and the correction text are this project's (SPEC §6: every page reads a finding as `filedFinding()` files it).
 
 import type { Content } from "./content";
-import { filedFinding, filedFindings, loadContent, newestDate } from "./content";
-import type { Bilingual, L10n, Lang } from "./i18n";
+import { filedFinding, filedFindings, newestDate } from "./content";
+import { t, type Bilingual, type L10n, type Lang } from "./i18n";
 import { byCodeUnit } from "./ids";
 import { yearLabel, type Facet } from "./page-text";
 import type { Brief } from "./schema/brief";
@@ -20,11 +20,6 @@ import type { IsoDate } from "./schema/common";
 import type { Correction, Report } from "./schema/misc";
 import type { Term } from "./schema/glossary";
 import { ALL_RUNGS, AI_ROLES, AI_ROLE_INFO, FIELDS, FIELD_INFO, ID_PATHS, RUNG_INFO, idLabel, type IdPath } from "./vocab";
-
-/** The content folder as the pages read it (`UT_CONTENT_DIR`, else run.json's folder): cached per folder by `loadContent()`. */
-export function siteContent(): Content {
-  return loadContent();
-}
 
 /** id → record. */
 export function indexBy<T extends { id: string }>(items: readonly T[]): Record<string, T> {
@@ -167,7 +162,7 @@ export function correctionText(correction: Pick<Correction, "path" | "before" | 
   const value = correction[side];
   const label = isIdPath(correction.path) ? idLabel(correction.path, value.en) : null;
   if (label !== null) return label[lang];
-  return lang === "zh" && value.zh !== null ? value.zh : value.en;
+  return t(value, lang);
 }
 
 // ── The facets of /ledger/[facet]/[value] (SPEC §6) ─────────────────────────────────────────────

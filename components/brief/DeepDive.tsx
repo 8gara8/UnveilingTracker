@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { Disclosure } from "@/components/finding/parts";
 import type { FindingView } from "@/components/finding/props";
+import { findingLinkName, namedLink } from "@/components/finding/text";
 import { Counted } from "@/components/ui/Counted";
 import { t, type Lang } from "@/lib/i18n";
 import { pageText, whyToday } from "@/lib/page-text";
@@ -48,7 +49,7 @@ export function DeepDive({ dive, view, index, disclosure, lang }: DeepDiveProps)
       <div className="mt-6">
         <FindingCard view={view} lang={lang}>
           <p className="mt-3 text-[14px] leading-[24px]">
-            <Link href={findingPath(view.finding.id)}>{pageText("finding.readFull", lang)}</Link>
+            <Link href={findingPath(view.finding.id)} aria-label={namedLink("finding.readFull", findingLinkName(view, lang), lang)}>{pageText("finding.readFull", lang)}</Link>
           </p>
         </FindingCard>
       </div>

@@ -1,10 +1,10 @@
 // A counted string on a brief page (SPEC §4.5 `computed.word_count`): a `<span data-words>` whose text content is exactly the counted
 // string (a model field in the total, or a lib/page-text.ts output), so a test can sum `countWords()` over every `[data-words]`
 // element and compare the brief's `computed.word_count`. Never nest one inside another, never put hidden words, pips or labels
-// inside one, and never mark anything in components/charts/. Owner: P4 foundation; every lane uses it and none edits it.
+// inside one, and never mark anything in components/charts/. Every component that prints a counted string uses it.
 //
 // Cyber's components/ui/Counted.tsx at the fork commit 3ced1fb, adapted: the same component; this project's spec has no
-// page-level word-count test in P4, so a lane marks a string only where the word count includes it.
+// page-level word-count test in P4, so a component marks a string only where the word count includes it.
 import { PlainText } from "./PlainText";
 
 /** The attribute itself, for elements that are not a <span>: `<p {...COUNTED}>`. */

@@ -67,14 +67,31 @@ export function securityHeaders(
   ];
 }
 
+/** The rewrite's `source`: any address with a `%` in it (path-to-regexp, as Next.js reads a rewrite's source). */
+export const MALFORMED_ESCAPE_SOURCE = "/:path(.*%.*)";
+/** The rewrite's `destination`: an address that is no route of the site, so that it is answered with the site's 404. */
+export const NO_SUCH_PAGE = "/no-such-page";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The site's only root layout is inside the `(en)` route group, so an unmatched URL has no layout to draw its 404 in: Next.js 16.4
-  // would answer with its own bare page. `app/global-not-found.tsx` draws it instead (SPEC §6 "Verify in P4"), and Next.js documents the
+  // The site's only root layout is inside the `(en)` route group, so an unmatched URL has no layout to draw its 404 in: Next.js 16
+  // would answer with its own bare page. `app/global-not-found.tsx` draws it instead (SPEC §6 "The 404"), and Next.js documents the
   // file as experimental behind this flag.
   experimental: { globalNotFound: true },
+  // The site draws no `next/image` (a figure is a plain `<img>`, §7), so the built-in image optimizer, `/_next/image`, would be an unused
+  // endpoint that resizes any local PNG per request. `unoptimized` leaves it out: the address answers the site's own 404.
+  images: { unoptimized: true },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders() }];
+  },
+  // An address with a malformed escape in a dynamic segment (`/findings/%zz`, `/brief/%FF`) makes the router of Next.js 16.5.0 throw while it
+  // decodes the segment, before any page runs, and answer `500 Internal Server Error` in plain text with none of the five headers. No
+  // page, `notFound()` or `dynamicParams = false` can change that, and middleware is out (§6). An address that holds a `%` names no page of
+  // this site (ids, dates and facet values are ASCII, and no link carries an escape), so a rule of the config answers it with the 404 the
+  // other unmatched addresses get: it runs after the files (so no built asset is touched) and before the dynamic routes (where the throw is),
+  // and its destination is no route of the site. A valid escape (`/findings/%61`) is a 404 too.
+  async rewrites() {
+    return { beforeFiles: [], afterFiles: [{ source: MALFORMED_ESCAPE_SOURCE, destination: NO_SUCH_PAGE }], fallback: [] };
   },
 };
 

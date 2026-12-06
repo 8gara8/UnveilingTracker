@@ -1,4 +1,4 @@
-// The layout lane's tests (SPEC §7 "Page frame" and "Site tests (P4)", §6 `/feed.xml` and the 404): `Masthead`, `Footer`, `TabBar`,
+// The layout's tests (SPEC §7 "Page frame" and "Site tests (P4)", §6 `/feed.xml` and the 404): `Masthead`, `Footer`, `TabBar`,
 // `StaleBanner`, `SampleBanner`, the 404 body, the `Markdown` renderer and the RSS feed. Vitest in the node environment, components
 // rendered with `renderToStaticMarkup` and read with cheerio (tests/helpers/site-render.ts), the feed also read as XML (cheerio in XML mode
 // and `rss-parser`, which reads well-formed XML but also accepts characters XML 1.0 forbids, so the feed's own character check below is
@@ -30,7 +30,7 @@ import { footerPropsFor, mainTabs, mastheadPropsFor, sampleBannerProps, staleBan
 import type { TabBarProps } from "@/components/layout/props";
 import { Markdown } from "@/components/Markdown";
 import { editionMetadata } from "@/components/pages/edition-meta";
-import { FEED_SIZE, escapeXml, feedXml, rfc822 } from "@/components/pages/feed";
+import { FEED_SIZE, escapeXml, feedXml, htmlText, rfc822 } from "@/components/pages/feed";
 import { loadContent } from "@/lib/content";
 import { addDays } from "@/lib/dates";
 import { feedItemTitle, lastUpdated, longDateText, MAIN_TABS, pageText, staleBanner } from "@/lib/page-text";
@@ -77,10 +77,12 @@ vi.mock("react", async (importOriginal) => {
 });
 
 // `next/link` as it is, plus a `data-client-link` attribute on its anchor: the only way to tell a client route link from a plain `<a>` in markup.
+// A `prefetch` prop is shown as `data-prefetch` (Link draws no attribute for it): the only way to read it back from markup.
 vi.mock("next/link", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next/link")>();
   const { createElement: h } = await import("react");
-  const Link = (props: Record<string, unknown>) => h(actual.default as never, { ...props, "data-client-link": "" });
+  const Link = (props: Record<string, unknown>) =>
+    h(actual.default as never, { ...props, "data-client-link": "", "data-prefetch": props.prefetch === undefined ? undefined : String(props.prefetch) });
   return { ...actual, default: Link };
 });
 
@@ -94,6 +96,29 @@ const NEWEST = newestBrief(SAMPLE)!;
 afterEach(restoreSiteEnv);
 
 const read = (file: string): string => fs.readFileSync(repoPath(file), "utf8");
+// The specifier of every static import of a file, in its order: `import x from "a";`, an import over several lines, and a bare side-effect
+// import (`import "a";`, which runs the module and puts it in a client bundle as surely as a named one). The bare form is tried first so
+// that it is not swallowed by the `from` of the statement after it. (tests/site.test.tsx walks the imports to any depth; this reads one file.)
+const importSpecs = (text: string): string[] => [...text.matchAll(/^(?:import\s*(?=")|import\b[^;]*?\bfrom\s*)"([^"]+)";?/gm)].map((m) => m[1]!);
+
+describe("importSpecs (the import reader of this file's client-file tests)", () => {
+  it("reads a named import, one over several lines, a type import and a bare side-effect import, with or without a semicolon, in order", () => {
+    const text = [
+      'import { a } from "./a";',
+      "import {",
+      "  b,",
+      "  c,",
+      '} from "@/lib/b";',
+      'import type { D } from "./d";',
+      'import "@/lib/page-text";',
+      'import "./bare-no-semicolon"',
+      'import e from "./e"',
+      "export const x = 1;",
+    ].join("\n");
+    expect(importSpecs(text)).toEqual(["./a", "@/lib/b", "./d", "@/lib/page-text", "./bare-no-semicolon", "./e"]);
+  });
+});
+
 const EM = String.fromCodePoint(0x2014);
 const EN = String.fromCodePoint(0x2013);
 
@@ -225,6 +250,101 @@ describe("TabBar (SPEC §7 Page frame)", () => {
     expect($('a[aria-current="page"]').hasClass("text-bg")).toBe(true);
   });
 
+  describe("prefetch (a phone should not fetch the heaviest page in the background of every page)", () => {
+    /** The `prefetch` prop each main tab's `Link` got, by label: `undefined` is the framework's default. */
+    const prefetchAt = (pathname: string): Record<string, string | undefined> => {
+      const $ = dom(<TabBar {...main} pathname={pathname} />);
+      return Object.fromEntries($("a").toArray().map((a) => [$(a).text(), $(a).attr("data-prefetch")]));
+    };
+
+    it("the server marks the Trends tab alone as heavy (prefetch: false); the other seven tabs carry no setting", () => {
+      expect(main.items.filter((item) => item.prefetch === false).map((item) => item.href)).toEqual(["/trends"]);
+      expect(main.items.filter((item) => item.prefetch !== undefined && item.prefetch !== false)).toEqual([]);
+      expect(trackers.items.filter((item) => item.prefetch !== undefined)).toEqual([]);
+    });
+
+    it("a heavy tab is not prefetched, and neither is the tab of the page the reader is on; every other tab keeps the default", () => {
+      expect(prefetchAt("/about")).toEqual({
+        Today: undefined, Ledger: undefined, Trends: "false", Glossary: undefined, "What didn't hold up": undefined, Archive: undefined, Methodology: undefined, About: "false",
+      });
+      expect(prefetchAt("/trends")).toEqual({
+        Today: undefined, Ledger: undefined, Trends: "false", Glossary: undefined, "What didn't hold up": undefined, Archive: undefined, Methodology: undefined, About: undefined,
+      });
+      expect(prefetchAt("/ledger/field/biology").Ledger).toBe("false");
+      expect(prefetchAt("/brief/2026-10-18").Today).toBe("false");
+      expect(Object.values(prefetchAt("/findings/bio-2026-0001")).filter((v) => v === "false")).toHaveLength(1); // no tab is current: Trends alone
+    });
+
+    it("in the sibling row only this site's own tab is a Link, and it is not prefetched (it is the page the reader is on); a sibling is a plain anchor", () => {
+      const $ = dom(<TabBar {...trackers} pathname="/" />);
+      const links = $("a[data-client-link]").toArray();
+      expect(links.map((a) => $(a).text())).toEqual(["Unveiling"]);
+      expect($(links[0]).attr("data-prefetch")).toBe("false");
+      expect($("a:not([data-client-link])[data-prefetch]")).toHaveLength(0);
+    });
+  });
+
+  describe("keyboard focus brings a partly hidden tab wholly into view (the row scrolls sideways)", () => {
+    interface Box { left: number; right: number }
+    /** The `onFocus` the real `TabBar` puts on its nav: the component runs inside a render (its hooks need one) and the element it returns is read. */
+    const navOnFocus = (props: TabBarProps): ((event: unknown) => void) => {
+      let nav: { props: { onFocus?: (event: unknown) => void } } | undefined;
+      const Probe = () => {
+        nav = TabBar({ ...props, pathname: "/" }) as unknown as typeof nav;
+        return null;
+      };
+      html(<Probe />);
+      expect(typeof nav!.props.onFocus).toBe("function");
+      return nav!.props.onFocus!;
+    };
+    /** A stand-in row (the screen's 16 px margin, 343 px wide) and a tab at `box`, with `:focus-visible` matching or not; no scrollIntoView, so a call throws. */
+    const focus = (box: Box, scrollLeft: number, visible = true, props: TabBarProps = main) => {
+      const nav = { scrollLeft, getBoundingClientRect: (): Box => ({ left: 16, right: 359 }) };
+      const asked: string[] = [];
+      const tab = { matches: (selector: string) => (asked.push(selector), selector === ":focus-visible" && visible), getBoundingClientRect: (): Box => box };
+      navOnFocus(props)({ currentTarget: nav, target: tab });
+      return { scrollLeft: nav.scrollLeft, asked };
+    };
+
+    it("a tab cut by the row's right edge is scrolled in by exactly the part that was hidden", () => {
+      expect(focus({ left: 300, right: 389 }, 120).scrollLeft).toBe(120 + 30);
+      expect(focus({ left: 300, right: 389 }, 0).scrollLeft).toBe(30);
+    });
+
+    it("rounds up a fractional overhang, so that no sliver of the tab or of its focus ring stays hidden", () => {
+      expect(focus({ left: 300, right: 359.2 }, 10).scrollLeft).toBe(11);
+      expect(focus({ left: 270.5, right: 359.01 }, 10).scrollLeft).toBe(11);
+    });
+
+    it("a tab cut by the row's left edge is scrolled in by the part that was hidden (Shift+Tab)", () => {
+      expect(focus({ left: 4, right: 190 }, 100).scrollLeft).toBe(100 - 12);
+      expect(focus({ left: -147, right: 37 }, 472).scrollLeft).toBe(472 - 163);
+    });
+
+    it("a tab that is wholly in view, or flush with an edge, leaves the row where it is", () => {
+      expect(focus({ left: 16, right: 100 }, 50).scrollLeft).toBe(50);
+      expect(focus({ left: 120, right: 200 }, 50).scrollLeft).toBe(50);
+      expect(focus({ left: 275, right: 359 }, 50).scrollLeft).toBe(50);
+    });
+
+    it("moves the row for the keyboard only: a mouse press or a tap (not :focus-visible) leaves it, and it asks for :focus-visible alone", () => {
+      const pressed = focus({ left: 300, right: 389 }, 120, false);
+      expect(pressed.scrollLeft).toBe(120);
+      expect(pressed.asked).toEqual([":focus-visible"]);
+      expect(focus({ left: 300, right: 389 }, 120, true).asked).toEqual([":focus-visible"]);
+    });
+
+    it("both rows have the handler, on the nav (React's onFocus bubbles from the links), and a link has none of its own", () => {
+      for (const props of [main, trackers]) {
+        expect(typeof navOnFocus(props)).toBe("function");
+        expect(focus({ left: 300, right: 389 }, 0, true, props).scrollLeft, props.variant).toBe(30);
+      }
+      const code = read("components/layout/TabBar.tsx").split("\n").filter((line) => !line.trimStart().startsWith("//")).join("\n");
+      expect(code.match(/\bonFocus=/g)).toEqual(["onFocus="]);
+      expect(code).toMatch(/<nav\b[^>]*\bonFocus=\{nudgeFocusedTab\}/);
+    });
+  });
+
   it("draws every label as text, whatever it holds", () => {
     const hostile: TabBarProps = { variant: "main", label: '<b>"Main"</b>', items: [{ href: "/", label: "<script>1</script>" }, { href: "/about", label: "&amp;" }] };
     const $ = dom(<TabBar {...hostile} pathname="/about" />);
@@ -335,15 +455,15 @@ describe("TabBar (SPEC §7 Page frame)", () => {
   it("is a client component whose imports are next/link, next/navigation, react and ./props alone", () => {
     const text = read("components/layout/TabBar.tsx");
     expect(text.trimStart().startsWith('"use client";')).toBe(true);
-    expect([...text.matchAll(/^import\b[^;]*?from\s*"([^"]+)";/gms)].map((m) => m[1]).sort()).toEqual(["./props", "next/link", "next/navigation", "react"]);
+    expect(importSpecs(text).sort()).toEqual(["./props", "next/link", "next/navigation", "react"]);
   });
 });
 
 // ── StaleBanner ───────────────────────────────────────────────────────────────────────────────────
 
 describe("StaleBanner (SPEC §7 Page frame, the stale rule schedule.stale_after)", () => {
-  const props = { lastDate: "2026-10-18", lastPublishedAt: "2026-10-18T03:55:26+08:00", staleAfter: "08:00" };
   const TEXT = "Not updated today. Last edition: 18 Oct 2026, 03:55 Taipei";
+  const props = { lastDate: "2026-10-18", text: TEXT, staleAfter: "08:00" };
   const handlers = new Map<string, Set<() => void>>();
   const stand = {
     addEventListener: vi.fn((type: string, fn: () => void) => {
@@ -385,7 +505,7 @@ describe("StaleBanner (SPEC §7 Page frame, the stale rule schedule.stale_after)
     expect(hooks.effects).toHaveLength(1);
     expect(hooks.effects[0]!.deps).toEqual(["2026-10-18", "08:00"]);
     expect(hooks.sets).toEqual([]);
-    expect(html(<StaleBanner {...props} lastDate="2026-10-01" lastPublishedAt="2026-10-01T05:10:00+08:00" />)).toBe("");
+    expect(html(<StaleBanner {...props} lastDate="2026-10-01" />)).toBe("");
   });
 
   it("reads the reader's clock at once, and when the newest edition is from before today and 08:00 Taipei has come, draws the inverted status banner", () => {
@@ -394,7 +514,6 @@ describe("StaleBanner (SPEC §7 Page frame, the stale rule schedule.stale_after)
     const $ = drawn();
     expect($('div[role="status"]')).toHaveLength(1);
     expect($('[role="status"]').text()).toBe(TEXT);
-    expect($('[role="status"]').text()).toBe(staleBanner(props.lastDate, props.lastPublishedAt).en);
     const classes = $('[role="status"]').attr("class")!.split(/\s+/);
     for (const cls of ["w-full", "bg-fg", "text-bg", "font-mono", "uppercase"]) expect(classes, cls).toContain(cls);
     expect($("body").children()).toHaveLength(1);
@@ -407,19 +526,19 @@ describe("StaleBanner (SPEC §7 Page frame, the stale rule schedule.stale_after)
   });
 
   it("an edition of today, or of a later day, is never stale", () => {
-    mount("2026-10-19T00:30:00Z", { lastDate: "2026-10-19", lastPublishedAt: "2026-10-19T03:55:26+08:00" });
+    mount("2026-10-19T00:30:00Z", { lastDate: "2026-10-19" });
     expect(hooks.state).toBe(false);
     hooks.effects.length = 0;
-    mount("2026-10-19T00:30:00Z", { lastDate: "2026-10-20", lastPublishedAt: "2026-10-20T03:55:26+08:00" });
+    mount("2026-10-19T00:30:00Z", { lastDate: "2026-10-20" });
     expect(hooks.state).toBe(false);
   });
 
   it("an edition older than yesterday is stale from midnight Taipei, before the hour", () => {
-    mount("2026-10-19T00:30:00Z", { lastDate: "2026-10-16", lastPublishedAt: "2026-10-16T03:55:26+08:00" });
+    mount("2026-10-19T00:30:00Z", { lastDate: "2026-10-16" });
     expect(hooks.state).toBe(true);
     hooks.state = undefined;
     hooks.effects.length = 0;
-    mount("2026-10-18T16:30:00Z", { lastDate: "2026-10-16", lastPublishedAt: "2026-10-16T03:55:26+08:00" }); // 00:30 Taipei on the 19th
+    mount("2026-10-18T16:30:00Z", { lastDate: "2026-10-16" }); // 00:30 Taipei on the 19th
     expect(hooks.state).toBe(true);
   });
 
@@ -480,12 +599,24 @@ describe("StaleBanner (SPEC §7 Page frame, the stale rule schedule.stale_after)
   it("is a client component whose imports are react, lib/stale and ./props alone", () => {
     const text = read("components/layout/StaleBanner.tsx");
     expect(text.trimStart().startsWith('"use client";')).toBe(true);
-    expect([...text.matchAll(/^import\b[^;]*?from\s*"([^"]+)";/gms)].map((m) => m[1]).sort()).toEqual(["./props", "@/lib/stale", "react"]);
+    expect(importSpecs(text).sort()).toEqual(["./props", "@/lib/stale", "react"]);
   });
 
-  it("is given the newest edition's date, published_at and run.json's hour by the server-side builder", () => {
-    expect(staleBannerPropsFor(SAMPLE)).toEqual({ lastDate: NEWEST.date, lastPublishedAt: NEWEST.published_at, staleAfter: STALE_AFTER });
+  it("is given the newest edition's date, its words and run.json's hour by the server-side builder, which builds the words from staleBanner()", () => {
+    const words = staleBanner(NEWEST.date, NEWEST.published_at);
+    expect(staleBannerPropsFor(SAMPLE)).toEqual({ lastDate: NEWEST.date, text: words.en, staleAfter: STALE_AFTER });
+    expect(staleBannerPropsFor(SAMPLE, "en")).toEqual(staleBannerPropsFor(SAMPLE));
+    expect(staleBannerPropsFor(SAMPLE, "zh")).toEqual({ lastDate: NEWEST.date, text: words.zh, staleAfter: STALE_AFTER });
     expect(staleBannerPropsFor(EMPTY)).toBeNull();
+    expect(staleBannerPropsFor(EMPTY, "zh")).toBeNull();
+  });
+
+  it("carries no page text to the browser: neither client file imports lib/page-text, lib/i18n or lib/vocab, and the props hold no published_at", () => {
+    for (const file of ["components/layout/StaleBanner.tsx", "lib/stale.ts"]) {
+      const text = read(file);
+      expect(importSpecs(text).filter((spec) => /page-text|i18n|vocab/.test(spec)), file).toEqual([]);
+    }
+    expect(Object.keys(staleBannerPropsFor(SAMPLE)!).sort()).toEqual(["lastDate", "staleAfter", "text"]);
   });
 });
 
@@ -587,7 +718,7 @@ describe("Masthead (SPEC §7 Page frame)", () => {
   it("is a server component that imports TabBar and nothing from lib/site or lib/content", () => {
     const text = read("components/layout/Masthead.tsx");
     expect(text).not.toMatch(/^"use client"/);
-    expect([...text.matchAll(/^import\b[^;]*?from\s*"([^"]+)";/gms)].map((m) => m[1]).sort()).toEqual(["./TabBar", "./props", "next/link"]);
+    expect(importSpecs(text).sort()).toEqual(["./TabBar", "./props", "next/link"]);
   });
 
   it("draws the same rows the frame builders give it, for the sample's newest edition", () => {
@@ -696,7 +827,7 @@ describe("SampleBanner (SPEC §7 Page frame, §6 sample mode)", () => {
 
 // ── The 404 body ──────────────────────────────────────────────────────────────────────────────────
 
-describe("The 404 body (SPEC §6 and Verify in P4)", () => {
+describe("The 404 body (SPEC §6 \"The 404\")", () => {
   it("is a default export that takes no props, so app/global-not-found.tsx can draw it inside the frame", () => {
     expect(NotFound.length).toBe(0);
     expect(typeof NotFound).toBe("function");
@@ -737,10 +868,10 @@ describe("The 404 body (SPEC §6 and Verify in P4)", () => {
     expect(notFoundMetadata.title).not.toBe(`${SITE_NAME}: ${SITE_TAGLINE.en}`);
   });
 
-  // KNOWN LIMIT, a decision outside this lane (the lane's `requests`): `TabBar` reads the browser's path (`usePathname()`), and a 404 drawn
+  // KNOWN LIMIT (SPEC §0.4 row 420): `TabBar` reads the browser's path (`usePathname()`), and a 404 drawn
   // for an address under a tab's own path (an unknown `/brief/<date>`, `/ledger/<facet>/<value>`, or anything under `/about`) has that path
-  // while it is a 404, so the tab of the path is marked. SPEC §7 says the 404 marks none. A fix needs the list of real pages, which the frozen
-  // components/layout/frame.ts would have to pass in, or SPEC §7 stating the limit; when one is chosen this test is flipped or removed.
+  // while it is a 404, so the tab of the path is marked. A fix would need the list of real pages passed in by
+  // components/layout/frame.ts; SPEC §7 states the limit instead, and this test pins it.
   it("known limit: a 404 under a tab's own path marks that tab, because the frame reads the browser's path, and an unmatched path marks none", () => {
     const marked = (route: string) => {
       setSiteEnv({ dir: SITE_CONTENT_DIR });
@@ -1013,20 +1144,39 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
     expect(feed.description).toBe(description);
   });
 
-  it("escapes an item's description: a Lead with &, < and quotes survives as text, never as markup", async () => {
-    const text = `Mice <b>& rats</b> said "yes" & 'no' <![CDATA[x]]>\u0001\ufffe`;
+  it("escapes an item's description for HTML and then for XML: a Lead with &, <, > and quotes reaches a reader that renders the description as HTML as characters, never as elements", async () => {
+    const text = `Mice <b>& rats</b> said "yes" & 'no' <![CDATA[x]]> <script>window.__pwn=1</script><img src=x onerror=alert(1)> <a href="https://evil.example/login">Read</a>\u0001\ufffe`;
     const brief = briefOn("2026-09-01");
     brief.lead = [{ text: { en: text, zh: "中文" }, finding_ids: [] }];
     const xml = xmlOf([brief]);
-    const clean = `Mice <b>& rats</b> said "yes" & 'no' <![CDATA[x]]>`;
-    expect($of(xml)("item > description").text()).toBe(clean);
+    const clean = text.replace(/[\u0001\ufffe]/g, "");
+    // What an RSS reader that treats `description` as entity-encoded HTML shows: the XML text node, read as HTML.
+    const node = $of(xml)("item > description").text();
+    const shown = $of(`<d>${node}</d>`)("d");
+    expect(shown.text()).toBe(clean);
+    expect(shown.children()).toHaveLength(0);
+    expect(load(`<div>${node}</div>`)("div *")).toHaveLength(0);
+    expect(load(`<div>${node}</div>`)("div").text()).toBe(clean);
+    // The XML text node itself holds no angle bracket, so no reader that parses it as HTML finds a tag.
+    expect(node).not.toMatch(/[<>]/);
+    expect(node).toBe(clean.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+    // The raw XML is the HTML text with its own `&` written for XML.
     expect(xml).not.toContain("<b>");
+    expect(xml).not.toContain("<script");
     expect(xml).not.toContain("<![CDATA[");
-    expect(xml).toContain("Mice &lt;b&gt;&amp; rats&lt;/b&gt; said &quot;yes&quot; &amp; &apos;no&apos;");
+    expect(xml).toContain("Mice &amp;lt;b&amp;gt;&amp;amp; rats&amp;lt;/b&amp;gt; said &quot;yes&quot; &amp;amp; &apos;no&apos;");
     expect(xml).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/);
     expect(xml).not.toContain("中文");
     const feed = await new Parser().parseString(xml);
-    expect(feed.items[0]!.content).toBe(clean);
+    expect(feed.items[0]!.content).toBe(node);
+    expect(load(`<div>${feed.items[0]!.content}</div>`)("div *")).toHaveLength(0);
+  });
+
+  it("htmlText() writes only & < and > as entities, and leaves every other character as it is", () => {
+    expect(htmlText("Plain sentence, 5% of papers, p = 0.05.")).toBe("Plain sentence, 5% of papers, p = 0.05.");
+    expect(htmlText(`R&D <b> & 'x' "y"`)).toBe(`R&amp;D &lt;b&gt; &amp; 'x' "y"`);
+    expect(htmlText("&lt;")).toBe("&amp;lt;");
+    expect(htmlText("")).toBe("");
   });
 
   it("writes only characters that XML 1.0 allows, whatever the text it is given holds (rss-parser would accept others, so the Char production is checked here)", () => {
@@ -1089,7 +1239,8 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
   it("says in its header that a data-only edition's item differs from its page's metadata, and the claim of sameness is limited to editions with a Lead", () => {
     const head = read("components/pages/feed.ts").split("\n").filter((line) => line.startsWith("//")).map((line) => line.replace(/^\/\/\s?/, "")).join(" ").replace(/\s+/g, " ");
     expect(head).toMatch(/the feed differs from the page's metadata/);
-    expect(head).toMatch(/the same sentence the page puts in its metadata for an edition with a Lead/);
+    expect(head).toMatch(/For an edition with a Lead that is the same sentence the page puts in its metadata\./);
+    expect(head).not.toMatch(/metadata for an edition with a Lead/);
     expect(head).not.toMatch(/else the tagline\), the same sentence an edition's page puts in its metadata\./);
   });
 
@@ -1142,7 +1293,14 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
     it("lists a copy of the sample's newest edition as data-only with its kind in the title, and the tagline when it has no Lead and no notice", async () => {
       const { dir, date } = copyContentDataOnlyNewest();
       setSiteEnv({ dir });
-      const xml = await feedRoute.GET().text();
+      // The feed's own loader reads the copy with the default log, which would print the copy's XREF warnings.
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      let xml: string;
+      try {
+        xml = await feedRoute.GET().text();
+      } finally {
+        warn.mockRestore();
+      }
       const first = $of(xml)("item").first();
       expect(first.find("> link").text()).toBe(`${siteUrl()}/brief/${date}`);
       expect(first.find("> title").text()).toBe("Sunday 18 October 2026 · Data-only");

@@ -1,6 +1,6 @@
 // The only renderer of a content URL (SPEC §7 "Untrusted text"): `safeHref()` of lib/urls.ts decides, and an unsafe or unparseable
 // URL renders its children as plain text, never a link. A link opens in the same tab, never `target="_blank"`, with
-// `rel="noopener noreferrer"`. Owner: P4 foundation; every lane uses it and none edits it.
+// `rel="noopener noreferrer"`. Every component that links to a content URL uses it.
 //
 // Cyber's components/ui/ExternalLink.tsx at the fork commit 3ced1fb, adapted: unchanged in behaviour. `safeHref()` is this
 // project's (SPEC §7: no github.com path check, https only, no credentials, at most 2,000 characters, not on `BLOCKED_HOSTS`).

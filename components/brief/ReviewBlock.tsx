@@ -1,12 +1,12 @@
 // The Monday review (SPEC §7 "BriefView and section order", `#review`), in order: the big picture (each paragraph a counted span), the
 // most remarkable finding (its card and its note, left out when `remarkable` is null, §4.5), the charts (`MondayCharts`, the one dark
-// panel, at the full 960 px width the prose column does not have), the field counts (`<n> reported, <m> counted` for each field, then
+// panel, drawn in the same 640 px `.column` as the prose, SPEC Appendix A.6), the field counts (`<n> reported, <m> counted` for each field, then
 // the note that says what the two mean), What didn't hold up this week (a link to each finding that fell, or `NONE_FOUND`), and
-// `StrongestAgainst`; `DISCLOSURE` closes the section when the brief's `disclosure` lists `review`. The prose parts sit in the
-// 640 px `.column`; the section's own box is the page frame's width, so the panel can use all of it. The heading is `Section`'s of
+// `StrongestAgainst`; `DISCLOSURE` closes the section when the brief's `disclosure` lists `review`. Each part sits in a 640 px
+// `.column` (the panel is a `.column` itself), inside the section's box, which is the page frame's width. The heading is `Section`'s of
 // components/layout/chrome.tsx in the same classes (a test pins that), written here only because `Section` puts its children in one box.
 //
-// New for this project; Cyber has no counterpart (its Gap panel is the pattern for what the charts lane draws).
+// New for this project; Cyber has no counterpart (its Gap panel is the pattern for the dark panel of the charts).
 import type { ReactNode } from "react";
 import { MondayCharts } from "@/components/charts/MondayCharts";
 import type { ChartData } from "@/components/charts/props";

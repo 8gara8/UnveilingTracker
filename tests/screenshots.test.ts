@@ -201,6 +201,11 @@ describe("arguments", () => {
     expect(mod.parseArgs(["--out", "x", "--help"]).help).toBe(true);
   });
 
+  it("accepts an https origin as --base as well as an http one", () => {
+    const p = mod.parseArgs(["--base", "https://localhost:3000", "--out", "x"]);
+    expect([p.base!.origin, p.base!.protocol]).toEqual(["https://localhost:3000", "https:"]);
+  });
+
   it("refuses a missing, malformed or non-origin --base, a missing --out, a bad --finding and unknown arguments", () => {
     const ok = ["--base", "http://localhost:3000", "--out", "x"];
     const bad: [string[], RegExp][] = [
@@ -446,7 +451,9 @@ describe("a run on a fake playwright-core", () => {
 
   it("a page taller than the capture limit is shot at 1x (scale css), and says so; a page just under it keeps 2x", async () => {
     reset();
-    const tall = Math.floor(mod.MAX_DEVICE_HEIGHT / mod.SCALE) + 1;
+    // SPEC §0.4 row 457: a page that would pass 30,000 device pixels is shot at 1x, so at 2x a page over 15,000 css px (Chrome refuses a capture of about 32,000).
+    expect([mod.MAX_DEVICE_HEIGHT, mod.SCALE]).toEqual([30_000, 2]);
+    const tall = 15_001;
     const pkg = fakePlaywright("tall");
     const r = await cli(["--base", base, "--out", path.join(TMP, "shots", "tall"), "--playwright", pkg, "--finding", "bio-2026-0143"], { FAKE_HEIGHT: String(tall) });
     expect(r.code).toBe(0);

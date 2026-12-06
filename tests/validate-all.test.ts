@@ -637,6 +637,110 @@ describe("validateAll(): a file that cannot be read", () => {
   });
 });
 
+// ── Invisible characters in a stored string ──────────────────────────────────────────────────────
+
+describe("validateAll(): a string that holds an invisible character (SPEC §4.1, as a draft's strings are read at the door)", () => {
+  /** A string of each kind of file that holds free text, with the path of the string inside its file. */
+  const STRINGS: readonly (readonly [file: string, at: string, edit: (record: Json, text: string) => void])[] = [
+    [`briefs/${BILINGUAL}.json`, "lead[0].text.en", (r, t) => { r.lead[0].text.en = t; }],
+    [`findings/${PROTEIN}.json`, "title.en", (r, t) => { r.title.en = t; }],
+    ["glossary.json", "terms[0].en.definition", (r, t) => { r.terms[0].en.definition = t; }],
+    ["corrections.json", "corrections[0].reason.en", (r, t) => { r.corrections[0].reason.en = t; }],
+    ["reports.json", "reports[0].reason.en", (r, t) => { r.reports[0].reason.en = t; }],
+  ];
+  const CHARACTERS: readonly (readonly [string, string])[] = [
+    ["\u200b", "200B"], ["\u202e", "202E"], ["\u2060", "2060"], ["\ufeff", "FEFF"], ["\u00ad", "00AD"], ["\u2066", "2066"], ["\u0001", "0001"], ["\u2800", "2800"],
+  ];
+  const HINT = "Delete the character and use plain spaces and ordinary punctuation. Invisible characters hide words from the word counts and the word lists.";
+
+  it.each(CHARACTERS)("reports a string with the character U+%j as one SCHEMA issue at its path, in each kind of file that holds text", (character, code) => {
+    for (const [file, at, edit] of STRINGS) {
+      const dir = worldDir(storedWorld());
+      writeJson(dir, file, (() => { const value = readJson(dir, file); edit(value, `Some ${character}text.`); return value; })());
+      const result = check(dir);
+      expect(triples(result.issues), file).toEqual([["SCHEMA", `${file}: ${at}`, `Has an invisible character, U+${code}, at character 6 (counting from 1).`]]);
+      expect(result.issues[0]!.severity, file).toBe("error");
+      expect(result.issues[0]!.hint, file).toBe(HINT);
+      expect(result.ok, file).toBe(false);
+    }
+  });
+
+  it("fails publish's tree check on it, and the whole registry reports nothing else about the file", () => {
+    for (const [file, , edit] of STRINGS) {
+      const dir = worldDir(storedWorld());
+      const value = readJson(dir, file);
+      edit(value, "Some \u200btext.");
+      writeJson(dir, file, value);
+      expect(check(dir, { publishing: BILINGUAL }).ok, file).toBe(false);
+      const issues = validateAll(dir, { config: cfg, publishing: BILINGUAL }).issues.filter((i) => i.path.startsWith(`${file}: `));
+      expect(issues.map((i) => [i.code, i.severity]), file).toEqual([["SCHEMA", "error"]]);
+    }
+  });
+
+  it("leaves a file that holds one out of the runs, as a file that fails its schema is, so what reads it is not reported as missing", () => {
+    const dir = worldDir(storedWorld());
+    const value = readJson(dir, `findings/${LIGHT}.json`);
+    value.title.en = "A \u202etitle";
+    writeJson(dir, `findings/${LIGHT}.json`, value);
+    const { rule, seen } = probe("DUAL_USE");
+    check(dir, { rules: [rule] });
+    expect(seen[seen.length - 1]!.published.findings.map((f) => f.id)).toEqual([PROTEIN, PROOF]);
+    expect(check(dir).issues.map((i) => [i.code, i.path])).toEqual([["SCHEMA", `findings/${LIGHT}.json: title.en`]]);
+  });
+
+  it("files the issue under its file, with the file taken off the path in that file's own results, and every other file passes", () => {
+    const dir = worldDir(storedWorld());
+    const value = readJson(dir, "glossary.json");
+    value.terms[1].en.definition = "A \u2060definition.";
+    writeJson(dir, "glossary.json", value);
+    const result = check(dir, { perFile: true });
+    expect(result.files.filter((f) => !f.ok).map((f) => f.file)).toEqual(["glossary.json"]);
+    expect(triples(result.files.find((f) => f.file === "glossary.json")!.issues)).toEqual([["SCHEMA", "terms[1].en.definition", "Has an invisible character, U+2060, at character 3 (counting from 1)."]]);
+  });
+
+  it("reports it together with the schema's own issues, in the engine's order, when the file fails both ways", () => {
+    const dir = worldDir(storedWorld());
+    const value = readJson(dir, `findings/${LIGHT}.json`);
+    value.title.en = "A \u200btitle";
+    value.significance = "huge";
+    writeJson(dir, `findings/${LIGHT}.json`, value);
+    expect(check(dir).issues.map((i) => [i.code, i.path])).toEqual([
+      ["SCHEMA", `findings/${LIGHT}.json: significance`],
+      ["SCHEMA", `findings/${LIGHT}.json: title.en`],
+    ]);
+  });
+
+  it("lists at most 50 strings of a file and counts the rest in one more issue at the file's root", () => {
+    const dir = worldDir(storedWorld());
+    const value = readJson(dir, "glossary.json");
+    value.terms = Array.from({ length: 53 }, (_, i) => ({ ...value.terms[0], id: `term-${i}`, en: { ...value.terms[0].en, definition: "A \u200bdefinition." } }));
+    writeJson(dir, "glossary.json", value);
+    const issues = check(dir).issues.filter((i) => i.path.startsWith("glossary.json: ") && i.message.includes("invisible character"));
+    expect(issues.filter((i) => i.path !== "glossary.json: (root)")).toHaveLength(50);
+    const summary = issues.find((i) => i.path === "glossary.json: (root)")!;
+    expect(summary.message).toBe("3 more strings hold an invisible character; only the first 50 strings are listed.");
+    expect(summary.code).toBe("SCHEMA");
+  });
+
+  it("reads as text the characters a draft's strings may hold: tab, line feed, carriage return, the no-break space, curly quotes and an en dash", () => {
+    const dir = worldDir(storedWorld());
+    const value = readJson(dir, `findings/${PROTEIN}.json`);
+    value.title.en = "A\ttitle\u00a0with a\nbreak,\r \u201cquotes\u201d and a \u2013 dash";
+    writeJson(dir, `findings/${PROTEIN}.json`, value);
+    expect(check(dir).issues.filter((i) => i.code === "SCHEMA")).toEqual([]);
+  });
+
+  it("reads the strings of the folder as they are stored: nothing is stripped, and the file is left as it was", () => {
+    const dir = worldDir(storedWorld());
+    const value = readJson(dir, "glossary.json");
+    value.terms[0].en.definition = "A \u200bdefinition.";
+    writeJson(dir, "glossary.json", value);
+    const before = snapshot(dir);
+    check(dir, { perFile: true, publishing: BILINGUAL });
+    expect(snapshot(dir)).toEqual(before);
+  });
+});
+
 // ── Dates and schemas ────────────────────────────────────────────────────────────────────────────
 
 describe("jsonFromBytes(): the one reader of a file's bytes as JSON, shared by validateAll() and the command line (F-53)", () => {

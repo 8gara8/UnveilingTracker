@@ -11,12 +11,10 @@ import { Counted } from "@/components/ui/Counted";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { PlainText } from "@/components/ui/PlainText";
 import { t, type Lang } from "@/lib/i18n";
+import { ALSO_MAX } from "@/lib/rules/structure";
 import type { Brief } from "@/lib/schema/brief";
 import type { BriefSource } from "@/lib/schema/common";
 import { SourceRefs, type SourceIndex } from "./brief-parts";
-
-/** SPEC §4.5: at most five lines. */
-export const ALSO_MAX = 5;
 
 export interface AlsoNotedProps {
   also: Brief["also"];

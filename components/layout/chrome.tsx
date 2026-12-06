@@ -1,10 +1,13 @@
 // The page chrome every page shares (SPEC §7 "Page frame"): the kicker line (`Dateline`), a page's header with its one `h1`
 // (`PageHeader`), a ruled section with its `h2` (`Section`) and the empty state (`Empty`). Colours only through the tokens, ink for
 // rules and labels, since gold means AI and nothing else (A.1). It takes its words as props: the caller reads them from
-// lib/page-text.ts, lib/vocab.ts or an `L10n` value, so none is written here. Owner: P4 foundation; the lanes use it and none edits it.
+// lib/page-text.ts, lib/vocab.ts or an `L10n` value, so none is written here.
 //
 // Cyber's components/layout/chrome.tsx at the fork commit 3ced1fb, adapted: `Dateline`, `PageHeader`, `Section` and `Empty` are
-// Cyber's without its section numbers; `Stamp` (the rubber-stamp label of the masthead) is dropped, since this masthead has none.
+// Cyber's without its section numbers; `Stamp` (the rubber-stamp label of the masthead) is dropped, since this masthead has none; and
+// there are two small changes in behaviour: the `Dateline` text is 11 px where Cyber's is 10 px (the size of this project's other
+// labels, `Tag` and `Section`), and the line under a `PageHeader` title has a 24 px line height (`leading-[24px]`, so that a link in
+// it meets SPEC §7's 24 px line).
 import type { ReactNode } from "react";
 import { SITE_NAME } from "@/lib/site";
 
@@ -36,7 +39,7 @@ export function Section({ id, title, children, note, right, className }: {
   id?: string; title: string; children: ReactNode; note?: ReactNode; right?: ReactNode; className?: string;
 }) {
   return (
-    <section id={id} className={`mt-9${className ? ` ${className}` : ""}`}>
+    <section id={id} className={className ? `mt-9 ${className}` : "mt-9"}>
       <h2 className="mb-4 flex items-baseline gap-3 border-t border-rule pt-2">
         <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-fg">{title}</span>
         {right ? <span className="kicker ml-auto text-right">{right}</span> : null}

@@ -4,11 +4,15 @@
 // ones included: `title` the edition's long date (`feedItemTitle()` of lib/page-text.ts, with the kind after it when it is not a full one),
 // `link` and `guid` the edition's address `<site>/brief/YYYY-MM-DD` (the guid is a permalink, and a full edition that replaces a data-only
 // one keeps it), `pubDate` the brief's `published_at` as an RFC 822 date, `description` the Lead's first sentence (else the edition's own
-// notice, else the tagline). For an edition with a Lead that is the same sentence the page puts in its metadata for an edition with a Lead.
+// notice, else the tagline). For an edition with a Lead that is the same sentence the page puts in its metadata.
 // For one with none (a data-only edition) the feed differs from the page's metadata, which gives the tagline: the item reads the edition's
 // whole notice (`status_note`, a few short sentences), since the tagline repeated on every such item would tell a feed reader nothing, and
 // SPEC §6 is silent on a feed item's description. With no brief it is a valid channel with no items.
 // Every value is escaped by `escapeXml()`: model text is never written into the XML as markup, and a character XML 1.0 forbids is dropped.
+// An item's description is escaped twice, first as HTML text (`htmlText()`) and then for XML, because RSS readers take a description to be
+// entity-encoded HTML: the XML text node a reader gets then holds `&lt;` and `&amp;`, which as HTML show the characters `<` and `&` and
+// build no element, so a `<script>` or an `<a href>` in a Lead's first sentence reaches a reader as text. "The same sentence" above is
+// what a reader shows, not the XML text node, which differs from the page's metadata when the sentence holds `&`, `<` or `>`.
 //
 // Cyber's components/pages/feed.ts at the fork commit 3ced1fb, adapted: the shape (the escape, FEED_SIZE, the channel and the items, the
 // newest 30 first) is Cyber's; the item's title, link and description are this project's (the long date and kind, `editionPath()`, the
@@ -34,6 +38,11 @@ export function escapeXml(text: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+}
+
+/** `text` as HTML text (`&`, `<` and `>` as entities): a reader that renders a description as HTML shows its characters, never markup. */
+export function htmlText(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 /**
@@ -72,7 +81,7 @@ export function feedXml(briefs: readonly Brief[], siteUrl: string, title: string
         `      <link>${link}</link>`,
         `      <guid isPermaLink="true">${link}</guid>`,
         `      <pubDate>${escapeXml(rfc822(brief.published_at))}</pubDate>`,
-        `      <description>${escapeXml(itemDescription(brief, description))}</description>`,
+        `      <description>${escapeXml(htmlText(itemDescription(brief, description)))}</description>`,
         "    </item>",
       ].join("\n");
     });

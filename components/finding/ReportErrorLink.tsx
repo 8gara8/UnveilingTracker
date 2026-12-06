@@ -8,10 +8,16 @@
 import { pageText } from "@/lib/page-text";
 import { issueFormUrl } from "@/lib/site";
 import type { ReportErrorLinkProps } from "./props";
+import { namedLink } from "./text";
 
-export function ReportErrorLink({ findingId, lang }: ReportErrorLinkProps) {
+export function ReportErrorLink({ findingId, name, lang }: ReportErrorLinkProps) {
   return (
-    <a href={issueFormUrl(findingId)} rel="noopener noreferrer" className="tap inline-flex items-center text-[13px] leading-[1.4] text-soft">
+    <a
+      href={issueFormUrl(findingId)}
+      rel="noopener noreferrer"
+      aria-label={name === undefined ? undefined : namedLink("finding.report", name, lang)}
+      className="tap inline-flex items-center text-[13px] leading-[1.4] text-soft"
+    >
       {pageText("finding.report", lang)}
     </a>
   );

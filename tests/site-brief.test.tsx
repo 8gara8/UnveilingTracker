@@ -1,8 +1,8 @@
-// The brief lane's tests (SPEC §7 "BriefView and section order", "Site tests (P4)", §6 `/` and `/brief/[date]`): `BriefView` and its sections
+// The brief page's tests (SPEC §7 "BriefView and section order", "Site tests (P4)", §6 `/` and `/brief/[date]`): `BriefView` and its sections
 // (`EditionMasthead`, `Lead`, `ClimbedOrFell`, `IdeasAndDebate`, `AlsoNoted`, `DeepDive`, `ReviewBlock` with `StrongestAgainst`,
-// `CorrectionsList`, `SourcesList`), the two routes that render it, and the edition metadata. The components of the other lanes
+// `CorrectionsList`, `SourcesList`), the two routes that render it, and the edition metadata. The components of other parts of the site
 // (`FindingBlock`, the chips, `CorrectionBanner`, `MondayCharts`, `StaleBanner`) are replaced by stubs that record the props they
-// were given, so that every assertion here is about this lane's own structure: which section, in which order, with which links and
+// were given, so that every assertion here is about the brief's own structure: which section, in which order, with which links and
 // which counted strings; the group "the page with the real finding and chart components" turns the stubs off and reads the markup the
 // build writes (anchors, heading levels, ids). The sample is `fixtures/site-content/`, never edited; the states it lacks (every section at once, a late
 // or partial edition, a disclosed line, a correction of an edition, a data-only newest edition) are copies made in memory or in a
@@ -21,7 +21,7 @@ import { BriefView } from "@/components/brief/BriefView";
 import {
   BriefSourceLine, FindingCard, FindingLinkList, ReadLink, SourceRefs, findingTitle, paragraphsOf, sourceIndex,
 } from "@/components/brief/brief-parts";
-import { ClimbedOrFell, entryOfChange, indexOfChange } from "@/components/brief/ClimbedOrFell";
+import { ClimbedOrFell, indexOfChange } from "@/components/brief/ClimbedOrFell";
 import { correctionLines } from "@/components/brief/CorrectionsList";
 import { IdeasAndDebate } from "@/components/brief/IdeasAndDebate";
 import { EditionMasthead, editionNotice } from "@/components/brief/EditionMasthead";
@@ -34,7 +34,7 @@ import { editionMetadata } from "@/components/pages/edition-meta";
 import { loadContent } from "@/lib/content";
 import { t } from "@/lib/i18n";
 import {
-  editionLabel, editionTarget, editionTime, fieldCount, longDateText, noEditionYet, pageText, readTitle, sourceNumber, sourcesSummary,
+  editionLabel, editionTarget, editionTime, fieldCount, longDateText, noEditionYet, pageText, readTitle, sourceNumber, sourcesSummary, staleBanner,
 } from "@/lib/page-text";
 import type { Brief } from "@/lib/schema/brief";
 import type { Correction } from "@/lib/schema/misc";
@@ -49,7 +49,7 @@ import {
   setSiteEnv, sourceFiles,
 } from "@/tests/helpers/site-render";
 
-// The lanes of the finding, charts and pages work are stubs here: each renders one element that records the props this lane gave it.
+// The finding, chart and banner components are test doubles here: each renders one element that records the props the brief gave it.
 // The one case group that renders the page whole ("the page with the real finding and chart components") sets `real.on`, and then the
 // same mocks hand the real component back, so that its anchors and heading levels are read in the markup the build writes.
 const real = vi.hoisted(() => ({ on: false }));
@@ -82,7 +82,7 @@ vi.mock("@/components/finding/CorrectionBanner", async (importOriginal) => {
 });
 vi.mock("@/components/layout/StaleBanner", async () => {
   const { createElement: h } = await import("react");
-  return { StaleBanner: (p: { lastDate: string; lastPublishedAt: string; staleAfter: string }) => h("div", { "data-stub": "StaleBanner", "data-last": p.lastDate, "data-at": p.lastPublishedAt, "data-after": p.staleAfter }) };
+  return { StaleBanner: (p: { lastDate: string; text: string; staleAfter: string }) => h("div", { "data-stub": "StaleBanner", "data-last": p.lastDate, "data-text": p.text, "data-after": p.staleAfter }) };
 });
 vi.mock("@/components/finding/FieldCode", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/components/finding/FieldCode")>();
@@ -357,16 +357,23 @@ describe("EditionMasthead and the notices", () => {
 });
 
 describe("StaleBanner", () => {
-  it("shows on the newest edition only, with the newest edition's date and time", () => {
+  it("shows on the newest edition only, with the newest edition's date and its words (staleBanner() in the page's language)", () => {
     const newest = propsOf("2026-10-18");
     const $ = render(newest);
     expect(attrs($, "[data-stub=StaleBanner]", "data-last")).toEqual(["2026-10-18"]);
-    expect(attrs($, "[data-stub=StaleBanner]", "data-at")).toEqual([newest.brief.published_at]);
+    expect(attrs($, "[data-stub=StaleBanner]", "data-text")).toEqual([staleBanner(newest.brief.date, newest.brief.published_at).en]);
     expect(attrs($, "[data-stub=StaleBanner]", "data-after")).toEqual([STALE_AFTER]);
     for (const date of DATES.filter((d) => d !== "2026-10-18")) {
       expect(propsOf(date).isLatest, date).toBe(false);
       expect(render(propsOf(date))("[data-stub=StaleBanner]"), date).toHaveLength(0);
     }
+  });
+
+  it("is given the words in the page's language: briefPropsFor() passes its `lang` on, so a second language needs no change to the client file", () => {
+    const newest = propsOf("2026-10-18").brief;
+    expect(briefPropsFor(content, "2026-10-18", "zh")!.stale!.text).toBe(staleBanner(newest.date, newest.published_at).zh);
+    expect(briefPropsFor(content, "2026-10-18", "zh")!.stale!.text).not.toBe(propsOf("2026-10-18").stale!.text);
+    expect(briefPropsFor(content, "2026-10-16", "zh")!.stale).toBeNull();
   });
 
   it("is left out when the page is marked newest but has no banner props", () => {
@@ -433,10 +440,11 @@ describe("ClimbedOrFell", () => {
 
   it("leaves out a change whose finding the loader did not keep, and picks the note of the rung entry of that change", () => {
     const history = clone(ALL_FINDINGS["bio-2026-0143"]!.finding.rung_history);
-    expect(entryOfChange(history, { to: "confirmed", date: "2026-10-15" })?.note?.en).toMatch(/second lab/);
-    expect(entryOfChange(history, { to: "confirmed", date: "2030-01-01" })?.rung).toBe("confirmed");
-    expect(entryOfChange(history, { to: "applied", date: "2026-10-15" })).toBeUndefined();
-    expect(entryOfChange(history, { to: "checked", date: "2026-10-07" })?.note).toBeNull();
+    const entryOfChange = (to: Parameters<typeof indexOfChange>[1]["to"], date: string) => history[indexOfChange(history, { to, date })];
+    expect(entryOfChange("confirmed", "2026-10-15")?.note?.en).toMatch(/second lab/);
+    expect(entryOfChange("confirmed", "2030-01-01")?.rung).toBe("confirmed");
+    expect(entryOfChange("applied", "2026-10-15")).toBeUndefined();
+    expect(entryOfChange("checked", "2026-10-07")?.note).toBeNull();
     expect(render(sink())("#climbed-or-fell li")).toHaveLength(2);
   });
 
@@ -554,8 +562,8 @@ describe("DeepDive", () => {
 
   it("points to the brief sources it rests on, each once, and to none that the brief does not have", () => {
     const $ = render(sink());
-    expect(attrs($, "#deep-dive a[aria-label]", "href")).toEqual(["#src-b1", "#src-b4"]);
-    expect(attrs($, "#deep-dive a[aria-label]", "aria-label")).toEqual(["Source 1", "Source 4"]);
+    expect(attrs($, "#deep-dive a[href^='#src-']", "href")).toEqual(["#src-b1", "#src-b4"]);
+    expect(attrs($, "#deep-dive a[href^='#src-']", "aria-label")).toEqual(["Source 1", "Source 4"]);
   });
 
   it("is left out whole when its finding is not one the loader kept", () => {
@@ -860,10 +868,16 @@ describe("route /", () => {
   it("shows a data-only newest edition with its notice and its Lead line", () => {
     const { dir, date } = copyContentDataOnlyNewest();
     setSiteEnv({ dir });
-    const $ = dom(TodayRoute());
-    expect(text($, "h1")).toBe(longDateText(date).en);
-    expect(text($, "[role=note]")).toMatch(/^Data-only edition\./);
-    expect(text($, "#lead")).toContain(pageText("brief.leadNone", "en"));
+    // The route's own loader reads the copy with the default log, which would print the copy's XREF warnings.
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const $ = dom(TodayRoute());
+      expect(text($, "h1")).toBe(longDateText(date).en);
+      expect(text($, "[role=note]")).toMatch(/^Data-only edition\./);
+      expect(text($, "#lead")).toContain(pageText("brief.leadNone", "en"));
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("sets the edition's title, description and share image, and no alternates or other tags", async () => {
@@ -929,7 +943,7 @@ describe("route /brief/[date]", () => {
   });
 });
 
-// ── The props this lane relies on ────────────────────────────────────────────────────────────────
+// ── The props the brief page relies on ────────────────────────────────────────────────────────────────
 
 describe("briefPropsFor, as BriefView reads it", () => {
   it("resolves every finding the sample's editions name and gives the Monday its charts", () => {
@@ -1024,9 +1038,15 @@ describe("a glossary term that the loader did not keep", () => {
     expect(loaded.terms.map((x) => x.id)).not.toContain(HIDDEN);
     expect(loaded.hiddenTerms).toHaveLength(1);
     setSiteEnv({ dir });
-    const page = html(await BriefRoute(params({ date: "2026-10-14" })));
-    expect(page.toLowerCase()).not.toMatch(/pm-hidden|pm hidden/);
-    expect(page).toContain("C-0001");
+    // The route's own loader skips the term and warns with the default log, which would print those lines.
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const page = html(await BriefRoute(params({ date: "2026-10-14" })));
+      expect(page.toLowerCase()).not.toMatch(/pm-hidden|pm hidden/);
+      expect(page).toContain("C-0001");
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
 
@@ -1255,7 +1275,7 @@ describe("an id that names a property every object has", () => {
     expect(sectionIds($)).toEqual(["lead", "ideas", "also", "deep-dive", "review", "corrections", "sources"]);
     expect($("a[href*='constructor'], a[href*='toString'], a[href*='valueOf'], a[href*='hasOwnProperty']")).toHaveLength(0);
     expect($("#lead a")).toHaveLength(0);
-    expect($("#ideas li:first-child a, #also li:first-child a, #deep-dive a[aria-label], #strongest-against a[aria-label]")).toHaveLength(0);
+    expect($("#ideas li:first-child a, #also li:first-child a, #deep-dive a[href^='#src-'], #strongest-against a[aria-label]")).toHaveLength(0);
     expect($("#deep-dive .kicker")).toHaveLength(0);
     expect($("#strongest-against li")).toHaveLength(0);
     expect($("#strongest-against").children().map((_, e) => e.tagName).get()).toEqual(["h3", "p"]);

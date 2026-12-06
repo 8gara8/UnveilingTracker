@@ -1,7 +1,7 @@
 // The three fonts of the site (SPEC Appendix A.4), loaded once through `next/font/google`: Newsreader (the wordmark, headings and
 // prose), IBM Plex Sans (labels and the interface) and IBM Plex Mono (chips, ids and numbers). Both the root layout and the global 404
 // page put `fontClassNames` on `<html>`; the CSS variables they name are the ones `app/globals.css` reads. Server code (the font loader
-// runs in Next's compiler). Owner: P4 foundation; the lanes use it and none edits it.
+// runs in Next's compiler).
 //
 // Cyber's app/layout.tsx at the fork commit 3ced1fb, adapted: its font calls moved to one module, since this project has two files that
 // must render `<html>` (the layout and `app/global-not-found.tsx`), and the families are this project's.

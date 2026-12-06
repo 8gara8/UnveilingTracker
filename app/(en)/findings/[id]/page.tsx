@@ -1,7 +1,7 @@
 // SPEC §6 route table, `/findings/[id]`: one finding in full (`FindingPage`). Static params: each valid finding's id; `dynamicParams`
 // false, so any other id renders the 404. Next.js 16 passes `params` as a Promise. Title: the finding's English title; description:
 // its "What was found" first sentence (each `REMOVED_TEXT`, or none, once a `removed` correction names it, via `findingMetaText()`);
-// Open Graph image `/og/findings/<id>`. Owner: lane finding.
+// Open Graph image `/og/findings/<id>`.
 //
 // Cyber's app/items/[id]/page.tsx at the fork commit 3ced1fb, adapted: every loaded finding has a page, as Cyber's items that
 // qualify do; the view is `findingViewFor()`.

@@ -5,7 +5,7 @@
 // network, no clock; every folder is read, never edited.
 //
 // Cyber's tests/site.test.tsx at the fork commit 3ced1fb, adapted: its inline helpers (`html`, `params`, `inLayout`, the font mock,
-// the saved variable) are moved here so that each lane's test file takes the same ones.
+// the saved variable) are moved here so that every site test file takes the same ones.
 
 import fs from "node:fs";
 import os from "node:os";

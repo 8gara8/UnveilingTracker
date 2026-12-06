@@ -13,10 +13,10 @@ import { dateIn, l10nOrRemoved } from "@/components/finding/text";
 import { PlainText } from "@/components/ui/PlainText";
 import { t, type Lang } from "@/lib/i18n";
 import { pageText, rungChange } from "@/lib/page-text";
+import { isFellRung } from "@/lib/rungs";
 import type { Brief, RungChange } from "@/lib/schema/brief";
 import type { RungEntry } from "@/lib/schema/common";
 import { findingPath } from "@/lib/site";
-import { FELL_RUNGS } from "@/lib/vocab";
 import { findingTitle, viewOf } from "./brief-parts";
 
 export interface ClimbedOrFellProps {
@@ -31,11 +31,6 @@ export function indexOfChange(history: readonly RungEntry[], change: Pick<RungCh
   return at >= 0 ? at : history.findLastIndex((e) => e.rung === change.to);
 }
 
-/** The finding's rung entry that a change records: the entry of the same rung on the same date, else the newest entry of that rung. */
-export function entryOfChange(history: readonly RungEntry[], change: Pick<RungChange, "to" | "date">): RungEntry | undefined {
-  return history[indexOfChange(history, change)];
-}
-
 export function ClimbedOrFell({ changes, findings, lang }: ClimbedOrFellProps) {
   return (
     <ul className="flex flex-col">
@@ -45,7 +40,7 @@ export function ClimbedOrFell({ changes, findings, lang }: ClimbedOrFellProps) {
         const at = indexOfChange(view.finding.rung_history, change);
         const entry = view.finding.rung_history[at];
         const note = entry?.note == null ? null : l10nOrRemoved(entry.note, `rung_history.${at}.note`, view.removedPaths);
-        const fell = (FELL_RUNGS as readonly string[]).includes(change.to);
+        const fell = isFellRung(change.to);
         return (
           <li key={`${change.finding_id}-${change.date}-${i}`} className="border-b border-dotted border-line py-3 text-[15px] leading-[1.6]">
             <Link href={findingPath(change.finding_id)} className="font-display text-[17px] font-semibold">

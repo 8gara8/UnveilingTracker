@@ -7,6 +7,11 @@
 //   - A file with a `SCHEMA`, `FILE_LAYOUT` or `DATE_MISMATCH` issue is left out whole, a stray or linked path too (it is never
 //     read). So is a brief or a finding that carries a `CANARY`, `SECRET_LIKE`, `DUAL_USE` or `BLOCKED_HOST` issue, at either
 //     severity (on a stored record `DUAL_USE` and `BLOCKED_HOST` are warnings, SPEC §4.12).
+//   - A file with a string that holds an invisible character is left out whole as `SCHEMA`, since a bidi override can reorder a heading
+//     and a zero-width character hides a word from the word lists, and every printer of stored text (a title, a description, the feed, a
+//     preview, the chat edition) reads this loader. `validateAll()` reads for it (`invisibleIssues()` of lib/validate.ts, the draft door's
+//     own reading), so `validate:all`, CI and publish's tree check say so too; `readFile()` reads each file once more for it, as the
+//     backstop for a file edited between the validator's read and this one. Only a hand edit of `content/` is known to put one there.
 //   - In `glossary.json`, `corrections.json` and `reports.json` a record with one of those four codes is left out alone, found by
 //     the index at the front of the issue's path (`terms[2].en.definition`), and the rest of the file loads. A file-level code or
 //     a safety code that names no record leaves the whole file out. A record is named in `skipped` by that index (`glossary.json
@@ -59,7 +64,7 @@ import { MetricsFile, PaceWeeklyFile } from "./schema/metrics";
 import { ArchiveIndex, CorrectionsFile, ReportsFile, type Correction, type Report } from "./schema/misc";
 import { StatusFile } from "./schema/status";
 import { contentDir } from "./site";
-import { validateAll, type AllResult } from "./validate";
+import { invisibleIssues, validateAll, type AllResult } from "./validate";
 
 export { contentDir };
 
@@ -283,7 +288,8 @@ const SCHEMAS: Readonly<Partial<Record<ContentKind, ZodType>>> = {
 /**
  * The file parsed with its schema: null when nothing is there (the archive index the validator asks for when it is missing), else
  * the data, or the code that leaves the file out. A link or special file is never read (the validator names it FILE_LAYOUT); a read
- * or parse that fails after the validator passed the file, a change in between, is `SCHEMA`.
+ * or parse that fails after the validator passed the file, a change in between, is `SCHEMA`, and so is a string that holds an
+ * invisible character, which the validator reads for too (see the file's header): this read is for a change in between.
  */
 function readFile(root: string, file: string, schema: ZodType): { data: unknown } | { skip: string } | null {
   const full = path.join(root, file);
@@ -295,7 +301,10 @@ function readFile(root: string, file: string, schema: ZodType): { data: unknown 
   }
   if (!info.isFile()) return { skip: "FILE_LAYOUT" };
   try {
-    const parsed = schema.safeParse(JSON.parse(fs.readFileSync(full, "utf8")));
+    const raw: unknown = JSON.parse(fs.readFileSync(full, "utf8"));
+    const invisible = invisibleIssues(raw);
+    if (invisible.listed.length > 0 || invisible.summary !== null) return { skip: "SCHEMA" };
+    const parsed = schema.safeParse(raw);
     return parsed.success ? { data: parsed.data } : { skip: "SCHEMA" };
   } catch {
     return { skip: "SCHEMA" };

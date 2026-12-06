@@ -5,10 +5,10 @@
 // New for this project; Cyber has no counterpart.
 import type { Content } from "@/lib/content";
 import { byCodeUnit } from "@/lib/ids";
+import { isFellRung } from "@/lib/rungs";
 import type { FindingSource, RungEntry } from "@/lib/schema/common";
 import type { Finding } from "@/lib/schema/finding";
 import { compareNewestFirst, filedFindingsNewestFirst } from "@/lib/site-data";
-import { FELL_RUNGS } from "@/lib/vocab";
 
 /** A finding that fell, the entry of its history that says so and the source that entry cites (null when the finding lacks it). */
 export interface FellCase {
@@ -20,7 +20,7 @@ export interface FellCase {
 
 /** True when `finding` is now Disputed or Retracted. */
 export function hasFallen(finding: Pick<Finding, "rung">): boolean {
-  return (FELL_RUNGS as readonly string[]).includes(finding.rung);
+  return isFellRung(finding.rung);
 }
 
 /** The entry that put `finding` on its rung: the newest entry holding that rung, else the last entry. */

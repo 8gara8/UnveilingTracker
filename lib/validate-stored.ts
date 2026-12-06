@@ -15,6 +15,12 @@
 // date with no brief in the folder is one XREF issue at `(publishing)`: nothing would be published, and every safety error of the
 // folder would pass as a warning.
 //
+// The strings of each file are read for an invisible character, as a draft's are at the door (`invisibleIssues()` of lib/validate.ts,
+// SPEC §4.1): a bidi override reorders a heading and a zero-width character hides a word from the word counts and the word lists, and
+// the site prints a stored string as it is. A string that holds one is a SCHEMA issue at its path in the file, whether or not the
+// schema passed, and the file is read no further (no rule runs on it), as for a schema failure. Only a hand edit of `content/` is known
+// to put one there, since publish writes records that passed the door. Nothing is stripped.
+//
 // An issue belongs to the file that holds the record it points at, by the file in its path (`briefs/2026-11-24.json: story.finding_id`);
 // inside `glossary.json`, `corrections.json` and `reports.json` the path begins with the record's index (`terms[3].zh`,
 // `corrections[1].after.zh`, `reports[0].finding_id`), so that `loadContent()` can skip one record. With `perFile` the result
@@ -46,7 +52,7 @@ import { GlossaryFile, type Term } from "./schema/glossary";
 import { InputsManifest, MetricsFile, PaceWeeklyFile } from "./schema/metrics";
 import { ArchiveIndex, CorrectionsFile, ReportsFile, type Correction, type Report } from "./schema/misc";
 import { StatusFile } from "./schema/status";
-import { schemaIssues, toResult, type ValidationResult } from "./validate";
+import { doorIssues, invisibleIssues, schemaIssues, toResult, type ValidationResult } from "./validate";
 
 // ── One stored brief ─────────────────────────────────────────────────────────────────────────────
 
@@ -329,8 +335,11 @@ export function validateAll(dir: string, opts: AllOptions = {}): AllResult {
       continue;
     }
     const parsed = SCHEMAS[kind.kind].safeParse(read.raw);
-    if (!parsed.success) {
-      issues.push(...schemaIssues(parsed.error, read.raw).map((i) => ({ ...i, path: `${file}: ${i.path}` })));
+    const invisible = invisibleIssues(read.raw);
+    if (!parsed.success || invisible.listed.length > 0) {
+      // The schema's issues and the strings that hold an invisible character, together and in the engine's order, as the draft door gives them.
+      const found = doorIssues(parsed.success ? [] : schemaIssues(parsed.error, read.raw), invisible);
+      issues.push(...found.map((i) => ({ ...i, path: `${file}: ${i.path}` })));
       stored.push({ path: file, regular: true, parsed: false, id: null });
       continue;
     }

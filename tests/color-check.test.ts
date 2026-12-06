@@ -1,7 +1,7 @@
 // scripts/color-check.ts, `npm run color:check` (SPEC Appendix A.5, A.2, A.3; section 8.1; section 10 P4): the colour maths against published
 // values, the CSS reading and the var() resolution per scope (the blue block merging into the page element, the panel inheriting from it),
 // the check on app/globals.css (every A.5 figure reproduced and pinned to the spec's own table, in both accents and on the Monday panel,
-// the three panel redefinitions of the foundation), the colour-vision check (--ai against the text colours under three simulations: the
+// the three panel redefinitions), the colour-vision check (--ai against the text colours under three simulations: the
 // CIEDE2000 and Machado maths against published values, the 36 lines on the real stylesheet, the smallest difference pinned), and failing
 // stylesheets (a mutation test: a copy of the CSS with one colour changed, passed by --css FILE, exits 1 and names the pair).
 //
@@ -14,7 +14,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   BLOCKS, BLUE, DEFICIENCIES, EXEMPT, MACHADO, MINIMUM, PAGE, PAIRS, PANEL, UNPAIRED, VISION_MIN_DE, VISION_TOKENS, ciede2000, contrastRatio, formatLine,
-  headerLine, luminance, main, parseBlocks, parseHex, resolveScope, runColorCheck, scopesOf, simulate, summaryLine, toHex, toLab, toLinear,
+  fromLinear, headerLine, luminance, main, parseBlocks, parseHex, resolveScope, runColorCheck, scopesOf, simulate, summaryLine, toHex, toLab, toLinear,
   type CheckLine, type Lab,
 } from "@/scripts/color-check";
 
@@ -90,6 +90,11 @@ describe("colour maths", () => {
     expect(luminance(hex("#0000ff"))).toBeCloseTo(0.0722, 4);
     expect(toLinear(10)).toBeCloseTo(10 / 255 / 12.92, 10); // the linear piece, up to 0.04045
     expect(toLinear(128)).toBeCloseTo(0.2158605, 6); // the power piece
+    // The curve the other way, which the colour-vision simulation ends with, unrounded: its linear piece is 12.92 x l (up to 0.0031308), its power piece is 1.055 x l^(1/2.4) - 0.055.
+    expect(fromLinear(0.001)).toBeCloseTo(255 * 12.92 * 0.001, 10);
+    expect(fromLinear(0.5)).toBeCloseTo(187.516, 2);
+    expect(fromLinear(0)).toBe(0);
+    expect(fromLinear(1)).toBeCloseTo(255, 10);
   });
 
   it("parses #rgb and #rrggbb, and nothing else", () => {
@@ -243,6 +248,19 @@ describe("app/globals.css", () => {
     expect(proc.stdout.trimEnd().split("\n").at(-1)).toBe(summaryLine(result));
   });
 
+  it("leaves the forced-colours at-rule below the panel's block alone: its system colours are not token values the check could resolve", () => {
+    expect(CSS).toMatch(/@media \(forced-colors: active\) \{\s*\.night \{/);
+    const night = parseBlocks(CSS, BLOCKS).get(PANEL)!;
+    expect(night.get("--bg")).toBe("var(--night)");
+    expect(night.get("--ink")).toBe("var(--night-ink)");
+    expect(night.has("--ai")).toBe(false); // the at-rule's `--ai: LinkText` is not read as the panel's own
+    expect([...night.values()].filter((v) => /^(?:Canvas|CanvasText|LinkText|GrayText|Highlight)$/.test(v))).toEqual([]);
+    // Nothing in the page's own blocks is a system colour either, so every pair the check reads is a pair of hex values.
+    for (const [selector, tokens] of parseBlocks(CSS, BLOCKS)) {
+      expect([...tokens.values()].filter((v) => /^[A-Z][A-Za-z]+$/.test(v)), selector).toEqual([]);
+    }
+  });
+
   it("reads the four scopes of the three blocks, and the coverage check finds nothing to report", () => {
     expect(new Set(result.lines.map((l) => l.scope))).toEqual(new Set([GOLD_PAGE, GOLD_PANEL, BLUE_PAGE, BLUE_PANEL]));
     expect(result.lines.filter((l) => l.check === "blocks")).toEqual([]);
@@ -270,7 +288,7 @@ describe("app/globals.css", () => {
     [BLUE_PANEL, "--ai", "--night", "3.19"],
   ];
 
-  it("reproduces A.5's table and the foundation's panel figures (to 2 decimals)", () => {
+  it("reproduces A.5's table and the night panel's figures (to 2 decimals)", () => {
     for (const [scope, fg, bg, want] of FIGURES) expect(ratio(scope, fg, bg), `${scope} ${fg} on ${bg}`).toBe(want);
   });
 

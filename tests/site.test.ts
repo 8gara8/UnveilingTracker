@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  FEED_PATH, HOLD_AFTER_DAYS, SIBLING_IDS, SITE_NAME, SITE_REPO, SITE_TAGLINE, STALE_AFTER, THEME_COLOR, absoluteUrl, briefSourceAnchor, contentDir, editionPath,
+  FEED_PATH, SIBLING_IDS, SITE_NAME, SITE_TAGLINE, STALE_AFTER, THEME_COLOR, absoluteUrl, briefSourceAnchor, contentDir, editionPath,
   editionUrl, findingAnchor, findingPath, findingUrl, glossaryPath, isSampleData, issueFormUrl, ledgerFacetPath, ogPath, repoFileUrl, repoUrl, siblingLinks,
   siteAccent, siteUrl, sourceAnchor,
 } from "@/lib/site";
@@ -232,17 +232,13 @@ describe("siteAccent()", () => {
 describe("settings the pages read", () => {
   const FULL = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "config", "run.json"), "utf8")) as {
     schedule: { stale_after: string };
-    pace: { hold_after_days: number };
     repos: { repo: string; branch: string };
     siblings: { me: string; europe: string; cyber: string };
   };
 
-  it("STALE_AFTER, HOLD_AFTER_DAYS and SITE_REPO are run.json's values", () => {
+  it("STALE_AFTER is run.json's value", () => {
     expect(STALE_AFTER).toBe(FULL.schedule.stale_after);
     expect(STALE_AFTER).toBe("08:00");
-    expect(HOLD_AFTER_DAYS).toBe(FULL.pace.hold_after_days);
-    expect(HOLD_AFTER_DAYS).toBe(182);
-    expect(SITE_REPO).toBe(FULL.repos.repo);
   });
 
   it("repoUrl() is the repository's GitHub address, with no trailing slash", () => {

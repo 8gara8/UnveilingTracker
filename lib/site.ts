@@ -14,6 +14,7 @@ import path from "node:path";
 import run from "../config/run.json";
 import type { Bilingual } from "./i18n";
 import type { Facet } from "./page-text";
+import { ID_PATTERNS } from "./schema/common";
 
 /** run.json `site.name`. */
 export const SITE_NAME: string = run.site.name;
@@ -65,12 +66,6 @@ export const THEME_COLOR = "#f3eee3";
 /** run.json `schedule.stale_after` ("08:00", Taipei): the hour after which the newest edition's date being before today is stale (§7). */
 export const STALE_AFTER: string = run.schedule.stale_after;
 
-/** run.json `pace.hold_after_days`: how old an AI claim is when D (the Hold rate) judges it (§5.6); `holdSummary()` prints it. */
-export const HOLD_AFTER_DAYS: number = run.pace.hold_after_days;
-
-/** run.json `repos.repo`, "owner/name": the error-report form, the footer and the About page's repository link. */
-export const SITE_REPO: string = run.repos.repo;
-
 const GITHUB = "https://github.com";
 
 /** The repository's address: `https://github.com/<repos.repo>`. */
@@ -114,9 +109,9 @@ export function siblingLinks(): SiblingLink[] {
 // ── Addresses (SPEC §6 "Link formats") ───────────────────────────────────────────────────────────
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const FINDING_ID = /^[a-z]+-\d{4}-\d{4}$/;
-const SOURCE_ID = /^[sb][1-9][0-9]*$/;
-const TERM_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const FINDING_ID = ID_PATTERNS.finding;
+const SOURCE_ID = ID_PATTERNS.source;
+const TERM_ID = ID_PATTERNS.term;
 
 function need(re: RegExp, value: string, what: string): string {
   if (!re.test(value)) throw new Error(`Not ${what}: ${JSON.stringify(value)}`);
@@ -155,7 +150,7 @@ export function sourceAnchor(findingId: string, sourceId: string): string {
 
 /** The anchor of a brief's own source, `#src-<b id>` (`b1`, `b2`, ...), which no finding's anchor can equal. */
 export function briefSourceAnchor(sourceId: string): string {
-  return `#src-${need(/^b[1-9][0-9]*$/, sourceId, "a brief source id")}`;
+  return `#src-${need(ID_PATTERNS.briefSource, sourceId, "a brief source id")}`;
 }
 
 /** A share preview's path (SPEC §7 "Share previews"): `/og/findings/<id>` or `/og/brief/<date>`. */

@@ -1,8 +1,7 @@
-// The contract of the brief lane (SPEC §7 "BriefView and section order"): `BriefViewProps`, which `/` and `/brief/[date]` spread into
-// `<BriefView>`, and `briefPropsFor(content, date)`, which builds it. The brief lane writes `BriefView` and its sections against these
-// props (a sample brief, or a literal with `findings` resolved by hand); it renders `FindingBlock` and the chips from the finding
-// lane through `FindingView`, and `MondayCharts` from the charts lane through `ChartData`. Owner: P4 foundation, opened at integration:
-// `editionCorrections` and the hidden-term filter of `corrections`, which the brief lane had put in a wrapper (`view-props.ts`), are
+// The contract of the brief page (SPEC §7 "BriefView and section order"): `BriefViewProps`, which `/` and `/brief/[date]` spread into
+// `<BriefView>`, and `briefPropsFor(content, date)`, which builds it. `BriefView` and its sections are written against these
+// props (a sample brief, or a literal with `findings` resolved by hand); they render `FindingBlock` and the chips through
+// `FindingView`, and `MondayCharts` through `ChartData`. `editionCorrections` and the hidden-term filter of `corrections` are built
 // here, so that both routes and every test build the props one way.
 //
 // Cyber's components/brief/props.ts at the fork commit 3ced1fb, adapted: `BriefViewProps` and `briefPropsFor()` are Cyber's pattern
@@ -114,7 +113,7 @@ export function briefPropsFor(content: Content, date: IsoDate, lang: Lang = "en"
     editionDates: content.briefs.map((b) => b.date).reverse(),
     charts: brief.review === null ? null : chartDataFor(content, date),
     isLatest,
-    stale: isLatest ? staleBannerPropsFor(content) : null,
+    stale: isLatest ? staleBannerPropsFor(content, lang) : null,
     prevDate: prev,
     nextDate: next,
   };

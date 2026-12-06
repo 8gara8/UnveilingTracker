@@ -1,5 +1,5 @@
-// What didn't hold up (SPEC §6 `/didnt-hold-up`): the findings now Disputed or Retracted, newest change first, each with its kicker row (the finding
-// lane's `KickerRow`, as the finding's own page draws it, with the maker `chipMakers()` leaves it; the ladder bar shows the brick chip for the fall),
+// What didn't hold up (SPEC §6 `/didnt-hold-up`): the findings now Disputed or Retracted, newest change first, each with its kicker row (the
+// finding page's `KickerRow`, as the finding's own page draws it, with the maker `chipMakers()` leaves it; the ladder bar shows the brick chip for the fall),
 // what happened (the note of the entry that put it there and the source it cites, as a link to the primary record) and its rung history in full
 // (`RungHistory`). Everything a `removed` correction took shows `REMOVED_TEXT`, as on the finding's own page: the title, the note, the source's
 // words and address, and what the history prints (the finding's `removedPaths` go to `RungHistory` as `FindingPage` passes them). "Now" is the

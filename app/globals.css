@@ -86,6 +86,22 @@ html[data-accent="blue"] { --ai: #1d6fa3; --ai-ink: #1d6fa3; --ai-on: #fbf8f0; }
   --fell: #d9634e; --rung-4: #3d9a6b;
 }
 
+/* Forced colours (Windows high contrast, SPEC 7 Accessibility): the browser repaints the panel's background and text in the reader's
+   own palette but leaves an SVG's fill and stroke as written, so the night values would sit on a light canvas (the B line is ink on
+   night, 1.2:1 on white). Inside the panel the tokens the charts draw with become system colours, so every line, fill, gridline and
+   label is drawn in the palette the reader chose: A in the link colour, B and the axis text in the text colour, the gridlines and
+   rules in the grey text colour (never words: the grey is the palette's "disabled" colour), the Hold bar's held and fell parts in
+   the highlight and link colours and its open part in the canvas colour. The key names every series, so no meaning rests on a hue.
+   It is a rule inside an at-rule, so scripts/color-check.ts, which reads top-level blocks, leaves it alone. */
+@media (forced-colors: active) {
+  .night {
+    --bg: Canvas; --bg-deep: Canvas; --card: Canvas; --panel: Canvas;
+    --ink: CanvasText; --ink-soft: CanvasText; --ink-mute: CanvasText; --fg: CanvasText; --muted: CanvasText;
+    --rule: CanvasText; --focus: CanvasText; --rule-soft: GrayText; --border: GrayText;
+    --ai: LinkText; --rung-4: Highlight; --fell: LinkText;
+  }
+}
+
 /* Element defaults sit in the base layer and our classes in the components layer, so Tailwind's utilities
    (text-fg, no-underline, ...) can override them. */
 @layer base {
@@ -101,6 +117,10 @@ html[data-accent="blue"] { --ai: #1d6fa3; --ai-ink: #1d6fa3; --ai-on: #fbf8f0; }
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.6; /* 24px: a link in body text meets the 24px line of SPEC 7 */
+    /* A word with no break in it (a long chemical or protein name) breaks at the edge of its box wherever a stored title is printed: a link,
+       a list item, a definition. `break-word`, not `anywhere`, on the body: `anywhere` also shrinks an element's minimum width, which narrows
+       the columns of a table, so the headings and prose below take `anywhere` by their own classes. */
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -170,11 +190,12 @@ html[data-accent="blue"] { --ai: #1d6fa3; --ai-ink: #1d6fa3; --ai-on: #fbf8f0; }
     color: var(--ink-mute);
   }
 
-  /* Display headings in Newsreader. */
+  /* Display headings in Newsreader. A word with no break in it (a long chemical or protein name) breaks anywhere, so no title widens a 320 px page. */
   .display {
     font-family: var(--font-display);
     font-weight: 600;
     letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
   }
 
   .brief-h1 {
@@ -184,6 +205,7 @@ html[data-accent="blue"] { --ai: #1d6fa3; --ai-ink: #1d6fa3; --ai-on: #fbf8f0; }
     line-height: 1.08;
     letter-spacing: -0.02em;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   /* Running prose: Newsreader at 17 px, 18 px from md, line height 1.55, at most 72ch (A.4). */
@@ -193,6 +215,7 @@ html[data-accent="blue"] { --ai: #1d6fa3; --ai-ink: #1d6fa3; --ai-on: #fbf8f0; }
     line-height: 1.55;
     color: var(--ink);
     max-width: 72ch;
+    overflow-wrap: anywhere;
   }
 
   @media (min-width: 48rem) {
@@ -258,11 +281,6 @@ html[data-accent="blue"] { --ai: #1d6fa3; --ai-ink: #1d6fa3; --ai-on: #fbf8f0; }
     border: 1px solid var(--rule-soft);
   }
 
-  /* Provisional weeks (SPEC 7 Charts): a diagonal hatch in the current colour, for HTML boxes; the SVG charts draw their own pattern. */
-  .hatch {
-    background-image: repeating-linear-gradient(45deg, currentColor 0, currentColor 1px, transparent 1px, transparent 5px);
-  }
-
   /* Pips, U+25CF and U+25CB (A.3); always aria-hidden beside a word. */
   .pips {
     letter-spacing: 0.02em;
@@ -286,6 +304,25 @@ details > summary {
 
 details > summary::-webkit-details-marker {
   display: none;
+}
+
+/* The marker the native one would be: a plus on a closed disclosure and a minus on an open one, in the summary's own colour, so a sighted
+   reader sees that a label such as "Sources (4)" opens. The second `content` gives the glyph an empty alternative, so a screen reader's
+   name for the summary stays its words (the open or closed state is announced already); a browser without it keeps the first. The
+   fixed width keeps the label from moving when the glyph changes. */
+details > summary::before {
+  content: "+";
+  content: "+" / "";
+  display: inline-block;
+  flex: none;
+  width: 1.1em;
+  margin-right: 0.5em;
+  text-align: center;
+}
+
+details[open] > summary::before {
+  content: "\2212";
+  content: "\2212" / "";
 }
 
 /* Chinese text inside an English page picks Traditional Chinese glyphs from the system fonts (A.4); the Noto web fonts load only in the Chinese layout. */

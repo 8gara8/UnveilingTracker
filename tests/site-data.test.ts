@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import { figureAllowed, findingViewFor, removedPathsByFinding, removedPathsForFinding, removedPathsOf, termRefs } from "@/components/finding/props";
+import { changeEntry, fellCases } from "@/components/pages/fell-data";
 import { loadContent, newestDate } from "@/lib/content";
 import type { Correction } from "@/lib/schema/misc";
 import {
@@ -198,6 +199,10 @@ describe("Editions (lib/site-data.ts)", () => {
     expect(neighbours(EMPTY, "2026-10-12")).toEqual({ prev: null, next: null });
   });
 
+  it("neighbours() gives each edition in the middle of the list both of its neighbours, the second one included", () => {
+    for (let i = 1; i < dates.length - 1; i++) expect(neighbours(SAMPLE, dates[i]!), dates[i]).toEqual({ prev: dates[i - 1], next: dates[i + 1] });
+  });
+
   it("the newest edition is the newest even when it is a data-only one, and still the one `findingFiledOn()` and the facets file on", () => {
     const { dir, date } = copyContentDataOnlyNewest();
     const copy = loadContent(dir, quiet);
@@ -268,6 +273,34 @@ describe("Findings as the newest edition files them (lib/site-data.ts)", () => {
     expect(editionsOfFinding(SAMPLE, { briefs: [] })).toEqual([]);
   });
 
+  it("editionsOfFinding() lists the editions that reported a finding newest first, whatever order the finding lists them in", () => {
+    const days = SAMPLE.briefs.map((b) => b.date);
+    expect(days.length).toBeGreaterThan(4);
+    for (const listed of [[days[1]!, days[4]!], [days[4]!, days[1]!]]) {
+      expect(editionsOfFinding(SAMPLE, { briefs: listed }).map((b) => b.date), listed.join(" ")).toEqual([days[4], days[1]]);
+    }
+    expect(editionsOfFinding(SAMPLE, { briefs: [days[0]!, days[2]!, days[6]!] }).map((b) => b.date)).toEqual([days[6], days[2], days[0]]);
+  });
+
+  it("changeEntry() takes the newest entry of the finding's history that holds its rung, the last one when none does", () => {
+    const base = SAMPLE.findings.find((f) => f.id === "math-2026-0131")!;
+    const pre = base.rung_history[0]!;
+    const disputed = base.rung_history.at(-1)!;
+    const entry = (rung: typeof pre.rung, date: string, recorded: string) => ({ ...clone(disputed), rung, date, recorded });
+    // Disputed, reinstated and disputed again: the second Disputed entry is the one that put it where it is now.
+    const history = [pre, entry("disputed", "2026-09-29", "2026-10-06"), entry("checked", "2026-10-01", "2026-10-06"), entry("disputed", "2026-10-05", "2026-10-06")];
+    const again = { ...clone(base), rung: "disputed" as const, rung_history: history };
+    expect(changeEntry(again)).toBe(history[3]);
+    expect(changeEntry({ rung: "checked", rung_history: history })).toBe(history[2]);
+    expect(changeEntry({ rung: "preprint", rung_history: history })).toBe(history[0]);
+    expect(changeEntry({ rung: "retracted", rung_history: history }), "no entry holds the rung: the last one").toBe(history[3]);
+    // The page of what fell reads the same entry: its date is the second dispute's, not the first.
+    const content = { briefs: SAMPLE.briefs, corrections: SAMPLE.corrections, findings: SAMPLE.findings.map((f) => (f.id === base.id ? again : f)) };
+    const found = fellCases(content).find((c) => c.finding.id === base.id)!;
+    expect(found.entry.date).toBe("2026-10-05");
+    expect(fellCases(SAMPLE).find((c) => c.finding.id === base.id)!.entry.date, "the sample's own history disputes once").toBe(disputed.date);
+  });
+
   it("claimedMaker() names the maker of a claimed role and nothing for a confirmed one or none", () => {
     const claimed = SAMPLE.findings.find((f) => f.ai.confidence === "claimed" && f.ai.systems.length > 0)!;
     expect(claimedMaker(claimed)).toBe(claimed.ai.systems[0]!.maker);
@@ -320,6 +353,17 @@ describe("The facets of /ledger/[facet]/[value] (lib/site-data.ts)", () => {
     for (const facet of FACETS) {
       const total = values[facet].reduce((n, v) => n + findingsForFacet(SAMPLE, facet, v).length, 0);
       expect(total, facet).toBe(filed.length);
+    }
+  });
+
+  it("lists several years newest first, whatever order the findings come in", () => {
+    const base = SAMPLE.findings.find((f) => f.id === "math-2026-0140")!;
+    const newer = { ...clone(base), id: "math-2024-0001", first_published: "2024-03-01" };
+    const older = { ...clone(base), id: "math-2019-0002", first_published: "2019-05-01" };
+    for (const findings of [[older, ...SAMPLE.findings, newer], [newer, ...SAMPLE.findings, older], [...SAMPLE.findings, older, newer]]) {
+      const content = { briefs: SAMPLE.briefs, corrections: SAMPLE.corrections, findings };
+      expect(ledgerFacetValues(content).year).toEqual(["2026", "2024", "2019"]);
+      expect(ledgerFacetParams(content).filter((p) => p.facet === "year").map((p) => p.value)).toEqual(["2026", "2024", "2019"]);
     }
   });
 

@@ -3,9 +3,10 @@
 // compare them.
 //
 // Cyber's tests/helpers/stale-cases.ts at the fork commit 3ced1fb, adapted: the cases are Cyber's (the rule and its stale hour are the same);
-// the banner's text is `staleBanner()` of lib/page-text.ts, with Taipei named.
+// the banner's text is `staleBanner()` of lib/page-text.ts, with Taipei named, built here as the server builds it (lib/stale.ts holds no text).
 
-import { isStale, staleText, taipeiClock } from "@/lib/stale";
+import { staleBanner } from "@/lib/page-text";
+import { isStale, taipeiClock } from "@/lib/stale";
 
 export const STALE_AFTER = "08:00";
 
@@ -48,7 +49,7 @@ export function runStaleCases(): StaleRun {
     tz: process.env.TZ ?? "",
     offset: new Date("2026-11-08T00:00:00Z").getTimezoneOffset(),
     results: STALE_CASES.map((c) => ({ name: c.name, stale: isStale(new Date(c.now), c.lastDate, STALE_AFTER), clock: taipeiClock(new Date(c.now)) })),
-    text: staleText("2026-11-07", "2026-11-07T05:12:00+08:00"),
+    text: staleBanner("2026-11-07", "2026-11-07T05:12:00+08:00").en,
   };
 }
 

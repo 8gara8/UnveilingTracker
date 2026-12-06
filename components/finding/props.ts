@@ -1,9 +1,9 @@
-// The contract of the finding lane (SPEC §7 "FindingBlock", "Explainer", "LadderBar", "AiChip", "SignificancePips", "FigureBlock",
+// The contract of the finding components (SPEC §7 "FindingBlock", "Explainer", "LadderBar", "AiChip", "SignificancePips", "FigureBlock",
 // "FindingPage"): the typed plain-data props of every finding component, and the pure selectors that build them from a loaded
-// `Content`. The brief lane renders `FindingBlock` from a `FindingView`; the finding lane renders it and writes `FindingPage`. Each
-// side is written and tested against these props alone (a finding of the sample, or a literal). Owner: P4 foundation, opened at
-// integration: the four optional props the finding lane added (`findingId` and `afterParts` of `Explainer`, `findingId`,
-// `anchoredElsewhere` and `removedPaths` of `RungHistory`) are here, so that this file says what the components take.
+// `Content`. The brief page renders `FindingBlock` from a `FindingView`, and `FindingPage` renders it too. Each side is written and
+// tested against these props alone (a finding of the sample, or a literal). The optional props `Explainer` takes (`findingId` and
+// `afterParts`) and `RungHistory` takes (`findingId`, `anchoredElsewhere` and `removedPaths`) are here, so that this file says what
+// the components take.
 //
 // Every component takes `lang: Lang` so that P6 can render the Chinese pages with the same components; P4 passes "en", and a
 // component reads its fixed words from lib/page-text.ts, lib/vocab.ts or an `L10n` value through `t()`, never from a string
@@ -76,6 +76,11 @@ export interface FigureBlockProps {
 /** `ReportErrorLink`: the "Report an error" link to `issueFormUrl(findingId)`, with the words of `finding.report` saying it opens GitHub. */
 export interface ReportErrorLinkProps {
   findingId: string;
+  /**
+   * The finding's name (`findingLinkName()`): with it the link's accessible name ends with it, so that the links of a brief's blocks differ. A
+   * page that holds one such link, under the finding's own `h1`, leaves it out.
+   */
+  name?: string;
   lang: Lang;
 }
 

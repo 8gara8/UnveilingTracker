@@ -6,7 +6,7 @@
 // the card names as hex are compared with Appendix A.1's tokens in app/globals.css, the two fonts are read from assets/og/ and checked to be
 // the static weights the spec names (the README's hashes, command line, wordmark size and the name records it describes are checked against
 // the files, and assets/og/setnames.py run on the committed instance gives the same bytes where python3 and fontTools exist), and every file
-// of the tools lane is scanned for the dash rule.
+// of the share-preview code is scanned for the dash rule.
 //
 // New for this project; Cyber has no counterpart.
 
@@ -89,6 +89,12 @@ async function drawn(route: "finding" | "brief", value: string): Promise<{ eleme
 }
 
 const attr = (elements: El[], name: string): string[] => elements.filter((e) => name in e.props).map((e) => String(e.props[name]));
+
+/** What each pip of a card is painted with, in order: a filled pip is an ink disc, an empty one an ink ring on nothing (A.3), so the paint is read as well as `data-pip`. */
+const pipPaints = (elements: El[]) =>
+  elements.filter((e) => "data-pip" in e.props).map((e) => ({ pip: String(e.props["data-pip"]), background: e.props.style?.background, border: String(e.props.style?.border ?? "").split(" ").at(-1) }));
+/** The paints a row of pips (`data-pip` values) must have. */
+const paintsOf = (pips: string[]) => pips.map((pip) => ({ pip, background: pip === "filled" ? OG_COLOURS.ink : "transparent", border: OG_COLOURS.ink }));
 
 // ── The colours ──────────────────────────────────────────────────────────────────────────────────
 
@@ -391,6 +397,7 @@ describe("a finding's card holds only the wordmark, the field code, the pips, th
       expect(pips, f.id).toHaveLength(4);
       expect(pips.filter((p) => p === "filled"), f.id).toHaveLength(SIGNIFICANCE_INFO[filed.significance].rank);
       expect([...SIGNIFICANCE_INFO[filed.significance].pips].map((c) => (c === "●" ? "filled" : "empty")), f.id).toEqual(pips);
+      expect(pipPaints(elements), `${f.id}: a filled pip is an ink disc and an empty one a ring`).toEqual(paintsOf(pips));
     }
     // The sample holds every significance, so the loop above saw each count.
     expect(new Set(SAMPLE.findings.map((f) => f.significance))).toEqual(new Set(["landmark", "major", "notable", "watch"]));
@@ -501,6 +508,7 @@ describe("an edition's card holds only the wordmark, the date and the lead findi
       const pips = attr(elements, "data-pip");
       expect(pips, brief.date).toHaveLength(lead === null ? 0 : 4);
       if (lead !== null) expect(pips.filter((p) => p === "filled"), brief.date).toHaveLength(SIGNIFICANCE_INFO[lead.significance].rank);
+      expect(pipPaints(elements), `${brief.date}: a filled pip is an ink disc and an empty one a ring`).toEqual(paintsOf(pips));
       expect(new Set(elements.map((e) => e.type)), brief.date).toEqual(new Set(["div"]));
       for (const forbidden of ["src", "alt", "title", "href", "aria-label", "role"]) expect(attr(elements, forbidden), `${brief.date}: ${forbidden}`).toEqual([]);
     }

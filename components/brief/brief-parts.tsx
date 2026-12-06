@@ -1,13 +1,13 @@
 // The small pieces the sections of a brief page share (SPEC §7 "BriefView and section order"): a text's paragraphs, the "↓" and "→"
 // links to a finding, the numbered links to the brief's own sources, a source as the line that names its title, publisher and kind,
-// and the compact finding card that the deep dive and the review's remarkable finding use. The disclosure line is the finding lane's
+// and the compact finding card that the deep dive and the review's remarkable finding use. The disclosure line is
 // `Disclosure` (components/finding/parts.tsx), which the sections print with `className="mt-2"`. Every
 // piece of model text goes through `PlainText` or `Counted`, every link to a source through `ExternalLink`, and every fixed
 // word comes from lib/page-text.ts or lib/vocab.ts, so the page reads the same in the language `lang` names. Colours only through
 // the tokens of app/globals.css.
 //
 // A finding's title is read through `findingTitle()`, and the maker its chip names through `makerShown()`, so a page that is given a path
-// that a `removed` correction names (SPEC §4.10) prints `REMOVED_TEXT`, never the stored words, as the finding lane's components do. A
+// that a `removed` correction names (SPEC §4.10) prints `REMOVED_TEXT`, never the stored words, as the finding components do. A
 // date goes through `dateIn()`, so it is written in the page's language.
 //
 // Cyber's components/brief/brief-parts.tsx at the fork commit 3ced1fb, adapted: `ReadLink` (the "↓" link named for its headline)
@@ -22,9 +22,10 @@ import { ExternalLink } from "@/components/ui/ExternalLink";
 import { PlainText } from "@/components/ui/PlainText";
 import { t, type Lang } from "@/lib/i18n";
 import { readTitle, sourceNumber } from "@/lib/page-text";
+import { isFellRung } from "@/lib/rungs";
 import type { BriefSource } from "@/lib/schema/common";
 import { briefSourceAnchor, findingAnchor, findingPath } from "@/lib/site";
-import { FELL_RUNGS, RUNG_INFO, SOURCE_KIND_INFO } from "@/lib/vocab";
+import { RUNG_INFO, SOURCE_KIND_INFO } from "@/lib/vocab";
 
 /** A model text's paragraphs: it breaks at each blank line (SPEC §7 DeepDive), and a paragraph's text has no white space around it. */
 export function paragraphsOf(text: string): string[] {
@@ -50,7 +51,8 @@ export function findingTitle(view: Pick<FindingView, "finding" | "removedPaths">
  * space in it (`readTitle()` throws on one) names the link by the finding's id instead, so one odd record never fails the build.
  */
 export function ReadLink({ id, title, onPage, lang }: { id: string; title: string; onPage: boolean; lang: Lang }) {
-  const className = "ml-1 inline-block px-1 font-mono text-[13px] leading-[24px] no-underline hover:underline";
+  // At least 24 by 24 px (WCAG 2.5.8): `min-w-6` widens the glyph's box, and the 24 px line gives its height. Two arrows side by side are 28 px apart.
+  const className = "ml-1 inline-block min-w-6 px-1 text-center font-mono text-[13px] leading-[24px] no-underline hover:underline";
   const label = readTitle(title.trim() === "" ? id : title)[lang];
   return onPage
     ? <a href={findingAnchor(id)} aria-label={label} className={className}>↓</a>
@@ -67,7 +69,8 @@ export function sourceIndex(sources: readonly Pick<BriefSource, "id">[]): Source
 
 /**
  * Bracketed links to the numbered source list, `[1][4]`, each to `#src-b<k>` (the anchor of `SourcesList`), named "Source 1". An id that
- * is not in the list is left out, and an id given twice shows once.
+ * is not in the list is left out, and an id given twice shows once. The padding makes each marker's box at least 24 by 24 px for a finger
+ * (WCAG 2.5.8): a vertical padding on an inline link leaves the line's height alone, and the side padding keeps two markers 24 px apart.
  */
 export function SourceRefs({ ids, index, lang }: { ids: readonly string[]; index: SourceIndex; lang: Lang }) {
   const known = [...new Set(ids)].filter((id) => Object.hasOwn(index, id));
@@ -75,7 +78,7 @@ export function SourceRefs({ ids, index, lang }: { ids: readonly string[]; index
   return (
     <span className="whitespace-nowrap font-mono text-[11px]">
       {known.map((id) => (
-        <a key={id} href={briefSourceAnchor(id)} aria-label={sourceNumber(index[id]!)[lang]} className="ml-1 px-0.5 align-super text-fg no-underline hover:underline">
+        <a key={id} href={briefSourceAnchor(id)} aria-label={sourceNumber(index[id]!)[lang]} className="ml-1 px-[3px] py-[5px] align-super text-fg no-underline hover:underline">
           [{index[id]}]
         </a>
       ))}
@@ -128,7 +131,7 @@ export function FindingLinkList({ ids, findings, lang }: { ids: readonly string[
         <li key={view.finding.id} className="border-b border-dotted border-line py-2 text-[15px] leading-[24px]">
           <Link href={findingPath(view.finding.id)} className="font-display text-[17px] font-semibold"><PlainText text={findingTitle(view, lang)} /></Link>
           {" "}
-          <span className={`ml-1 font-mono text-[12px] uppercase tracking-[0.08em] ${(FELL_RUNGS as readonly string[]).includes(view.finding.rung) ? "text-fell" : "text-muted"}`}>
+          <span className={`ml-1 font-mono text-[12px] uppercase tracking-[0.08em] ${isFellRung(view.finding.rung) ? "text-fell" : "text-muted"}`}>
             {RUNG_INFO[view.finding.rung][lang]}
           </span>
         </li>

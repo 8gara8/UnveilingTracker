@@ -168,12 +168,15 @@ export function paceState(cutoff: string, date: string): PaceWeeklyFile {
 
 // ── Metrics (§4.7) ───────────────────────────────────────────────────────────────────────────────
 
-/** A counter read on Mondays (SPEC §5.7): its value and breakdown on the Monday `monday`, from the weeks since 2026-01-05. */
-function mondayReading(id: string, monday: string): { value: number; breakdown: { key: string; value: number }[] } {
+/**
+ * A counter read on Mondays (SPEC §5.7): its value and breakdown on the Monday `monday`, from the weeks since 2026-01-05.
+ * `configured` is the counter's own figure in config/counters.json, which `erdos_ai` starts from: a reading is never below it.
+ */
+function mondayReading(id: string, monday: string, configured: number | null): { value: number; breakdown: { key: string; value: number }[] } {
   const w = daysBetween("2026-01-05", monday) / 7;
   switch (id) {
     case "erdos_ai":
-      return { value: 40 + Math.floor(w / 3), breakdown: [] };
+      return { value: (configured ?? 0) + Math.floor(w / 3), breakdown: [] };
     case "mathlib_theorems":
       return { value: 102_000 + 180 * w, breakdown: [] };
     case "ai_drugs": {
@@ -209,7 +212,7 @@ function counters(date: string, findings: readonly Finding[], corrections: reado
         f.field === "humanities" && f.subfield === "ancient-texts" && f.kind === "result" && f.ai.role !== "none" && isCountedRung(f.rung)).length;
       return { ...base, value, as_of: asOf, breakdown: [], status: "ok" };
     }
-    const r = mondayReading(c.id, monday);
+    const r = mondayReading(c.id, monday, c.value);
     return { ...base, value: r.value, as_of: monday, breakdown: r.breakdown, status: "ok" };
   });
 }

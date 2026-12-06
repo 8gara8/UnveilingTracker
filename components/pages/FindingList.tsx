@@ -1,7 +1,7 @@
 // A list of findings as the Ledger, a facet page and the page of what fell print them (SPEC §6 `/ledger`, `/ledger/[facet]/[value]`): each
 // row is the finding's title as a link to its page, its first-published date and the kicker row of chips (field code, significance, AI role,
 // ladder rung), always with words (SPEC §7 Accessibility). A finding is passed as `filedFinding()` files it, so every chip shows the filed
-// field, significance, kind, role and confidence. The chip row is the finding lane's `KickerRow`, the one `FindingBlock` and `FindingPage` draw,
+// field, significance, kind, role and confidence. The chip row is `KickerRow`, the one `FindingBlock` and `FindingPage` draw,
 // with the maker `chipMakers()` leaves it (none once a `removed` correction took the maker's name), so a row reads as the finding's own page does.
 // The title goes through `PlainText` (`REMOVED_TEXT` once a `removed` correction took it, as on the finding's own page), the date through `dateIn()`;
 // the link is `findingPath()`.

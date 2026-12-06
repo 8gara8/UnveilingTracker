@@ -1,9 +1,9 @@
-// The charts lane's tests (SPEC §7 "Charts", "Site tests (P4)"): the geometry, the series and the labels of components/charts/, the Pace
+// The charts' tests (SPEC §7 "Charts", "Site tests (P4)"): the geometry, the series and the labels of components/charts/, the Pace
 // panels, C, D, the counters, the Monday panel and the Trends page, rendered with `renderToStaticMarkup` and read with cheerio over the
 // sample, the empty folder and copies of the sample for the states it lacks (a stale or missing Pace, a month with no papers, a stale
 // or unlabelled counter, a hold rate that is not `too_few`, a year C's file lacks). The real `content/` folder, which the morning run
 // rewrites every day, gets one smoke test whose assertions hold for any state it can be in, and no figure is pinned to it. Plus source
-// scans of the lane's files: no client script, no raw colour, no dash, nothing counted, nothing computed that the scripts did not, no
+// scans of the chart files: no client script, no raw colour, no dash, nothing counted, nothing computed that the scripts did not, no
 // English prose outside lib/page-text.ts but the Pace's own summaries (found with the TypeScript parser). The Chinese builders of
 // components/charts/labels.ts are held to the checks of lib/zh.ts, as lib/page-text.ts's strings are (tests/page-text.test.ts).
 //
@@ -902,6 +902,54 @@ describe("PaceSmallMultiples, what the drawing is made of", () => {
     expect(Number(a.attr("height"))).toBeGreaterThan(2);
   });
 
+  it("lets either band's upper bound set the panel's top, so that a band is never clipped above the plot", () => {
+    for (const [series, other] of [["all", "leading"], ["leading", "all"]] as const) {
+      const d = copyData((x) => {
+        x.metrics.pace[series].by_field.mathematics!.baseline.ci80 = [0.2, 0.6];
+        x.metrics.pace[other].by_field.mathematics!.baseline.ci80 = [0.0001, 0.0002];
+      });
+      const band = panelOf(d, 0).find(`rect[fill='${series === "all" ? "var(--ink)" : "var(--ai)"}'][fill-opacity='0.16']`);
+      const y = yScale(niceMax(0.6));
+      expect(Number(band.attr("y")), `${series}'s band top`).toBeCloseTo(y(0.6), 1);
+      expect(Number(band.attr("y")), `${series}'s band stays in the plot`).toBeGreaterThanOrEqual(M.t);
+    }
+  });
+
+  it("draws the band of a baseline of one paper, which is a wide interval and not nothing", () => {
+    const d = copyData((x) => {
+      x.metrics.pace.leading.by_field.chemistry!.baseline = { k: 0, n: 1, share: 0, ci80: [0, 0.6216] };
+      x.metrics.pace.all.by_field.chemistry!.baseline = { k: 1, n: 1, share: 1, ci80: [0.3784, 1] };
+    });
+    const svg = panelOf(d, 2);
+    expect(svg.find("rect[fill='var(--ai)'][fill-opacity='0.16']")).toHaveLength(1);
+    expect(svg.find("rect[fill='var(--ink)'][fill-opacity='0.16']")).toHaveLength(1);
+    // A baseline of no paper has no band, as before.
+    const none = copyData((x) => {
+      x.metrics.pace.leading.by_field.chemistry!.baseline = { k: 0, n: 0, share: 0, ci80: [0, 1] };
+      x.metrics.pace.all.by_field.chemistry!.baseline = { k: 0, n: 0, share: 0, ci80: [0, 1] };
+    });
+    const bare = panelOf(none, 2);
+    expect(bare.find("rect[fill='var(--ai)'][fill-opacity='0.16']")).toHaveLength(0);
+    expect(bare.find("rect[fill='var(--ink)'][fill-opacity='0.16']")).toHaveLength(0);
+  });
+
+  it("leaves the two letters at their points when those are exactly one gap apart (12 units), and pushes them apart only below that", () => {
+    // At a top of 0.5 a share of 1/19 stands exactly 12 units above a share of nothing: the smallest gap that needs no push.
+    const y = yScale(0.5);
+    expect(y(0) - y(1 / 19)).toBe(12);
+    const d = copyData((x) => {
+      const used = usedWeeks(x);
+      for (const w of x.weeks!.weeks) { w.leading.physics = [0, 0]; w.all.physics = [0, 0]; }
+      used.at(-4)!.leading.physics = [0, 19]; // the newest 4-week block: A at nothing, B at 1 of 19 ...
+      used.at(-4)!.all.physics = [1, 19];
+      used.at(-8)!.all.physics = [4, 10]; // ... and an earlier block of B that sets the panel's top at 0.5
+    });
+    const svg = panelOf(d, 1, "blocks");
+    const yOf = (text: string) => Number(svg.find("text").filter((_, el) => dom(<p />)(el).text() === text).attr("y"));
+    expect(yOf("A"), "A stays at its own point").toBe(r2(y(0) + 4));
+    expect(yOf("B"), "B stays at its own point").toBe(r2(y(1 / 19) + 4));
+  });
+
   it("keeps the two series' letters apart when the series end together, and inside the plot", () => {
     const together = copyData((x) => { for (const w of x.weeks!.weeks) w.all.physics = [...w.leading.physics!] as [number, number]; });
     const svg = panelOf(together, 1);
@@ -1226,12 +1274,16 @@ describe("CounterRows", () => {
     expect(line.text()).toBe("Erdős problems solved with AI credit: 69 problems, as of 2026-06-30; its source is no longer updated · Source");
     expect(line.find("a").attr("href")).toBe("https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems");
     expect($("li[data-counter]")).toHaveLength(6);
-    expect($.text()).not.toContain("53");
+    // The sample's own reading of it (a Monday's, never below the config's 69) is not shown while the config holds a figure.
+    const reading = data.metrics.counters.find((c) => c.id === "erdos_ai")!;
+    expect(reading.value).not.toBe(69);
+    expect($.text()).not.toContain(`${reading.value} problems`);
   });
 
   it("falls back to the reading for the frozen line when the config holds no figure, and says so when neither does", () => {
     const fallback = copyData((d) => { const c = d.counters.find((x) => x.id === "erdos_ai")!; (c as { value: number | null }).value = null; (c as { as_of: string | null }).as_of = null; });
-    expect(dom(<CounterRows data={fallback} lang="en" frozen="line" />)("p[data-counter='erdos_ai']").text()).toContain("53 problems, as of 2026-10-12; its source is no longer updated");
+    const reading = data.metrics.counters.find((c) => c.id === "erdos_ai")!;
+    expect(dom(<CounterRows data={fallback} lang="en" frozen="line" />)("p[data-counter='erdos_ai']").text()).toContain(`${reading.value} problems, as of ${reading.as_of}; its source is no longer updated`);
     const neither = copyData((d) => {
       const c = d.counters.find((x) => x.id === "erdos_ai")! as { value: number | null; as_of: string | null };
       c.value = null;
@@ -1518,7 +1570,7 @@ describe("the /trends route", () => {
   });
 });
 
-// ── The lane's source files ───────────────────────────────────────────────────────────────────────
+// ── The chart source files ───────────────────────────────────────────────────────────────────────
 
 const LANE = [
   ...sourceFiles("components/charts"),

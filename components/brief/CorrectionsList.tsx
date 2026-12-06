@@ -1,5 +1,5 @@
 // Corrections (SPEC §4.10, §7 "BriefView and section order", `#corrections`): first the banner of each correction of this edition's own
-// text (`edition_date` is this edition's date: `CorrectionBanner` of the finding lane, newest first), then one line for each other
+// text (`edition_date` is this edition's date: `CorrectionBanner`, newest first), then one line for each other
 // correction the brief lists, `<id> · <type word> · <target> · <reason>`, where the target is the finding's title linked to its page, the
 // glossary term linked to its entry, or an edition (`editionTarget()`), linked only when the site has it, since a link to a skipped
 // edition would be a 404. A correction is shown once: one that corrects this edition shows as its banner and not as a line. A line whose

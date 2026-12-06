@@ -436,6 +436,55 @@ describe("safeHref (SPEC §7: the one function that turns a content URL into a l
     for (const notText of [undefined, null, 42, {}]) expect(safeHref(notText as unknown as string)).toBeNull();
   });
 
+  it("never returns a string a browser would read as a path on the page's own site: https:example.org/a and https:/example.org/a come back as absolute addresses", () => {
+    const page = "https://unveilingtracker.vercel.app/findings/bio-2026-0143";
+    const forms: [string, string][] = [
+      ["https:example.org/a", "https://example.org/a"],
+      ["https:/example.org/a", "https://example.org/a"],
+      ["HTTPS:example.org/a?b=c#d", "https://example.org/a?b=c#d"],
+      ["https:\\example.org/a", "https://example.org/a"],
+      ["https:\\\\example.org/a", "https://example.org/a"],
+      ["https:/\\example.org/a", "https://example.org/a"],
+      [" https://example.org/a", "https://example.org/a"],
+      ["https:\u00e9.org/%41", "https://xn--9ca.org/%41"],
+    ];
+    // The control: the relative reading is what a browser gives the raw string, so these forms really were a hazard.
+    expect(new URL("https:example.org/a", page).host).toBe("unveilingtracker.vercel.app");
+    expect(new URL("https:/example.org/a", page).host).toBe("unveilingtracker.vercel.app");
+    for (const [given, linked] of forms) {
+      const out = safeHref(given);
+      expect(out, JSON.stringify(given)).toBe(linked);
+      expect(new URL(out!, page).host, JSON.stringify(given)).toBe(new URL(linked).host);
+    }
+    // Every address it returns resolves to itself against a page: an absolute https address with a host.
+    for (const given of ["https://example.org/a", "HTTPS://Example.ORG/Path", "https://example.org:8443/a", ...forms.map(([g]) => g)]) {
+      const out = safeHref(given)!;
+      expect(new URL(out, page).href, JSON.stringify(given)).toBe(new URL(out).href);
+      expect(out, JSON.stringify(given)).toMatch(/^https:\/\/[^/]/i);
+    }
+  });
+
+  it("judges the form it links: a blocked host or a user name in a form without // is refused, and a parsed form over 2,000 characters is refused", () => {
+    for (const bad of ["https:sci-hub.se/10.1234/abc", "https:/sci-hub.se/10.1234/abc", "https:\\pastebin.com/abc", "https:user@example.org/a", "https:/user:pw@example.org/a", "https:/user@example.org/a"]) {
+      expect(safeHref(bad), bad).toBeNull();
+    }
+    // 500 letters with an accent are 500 characters as given and 3,000 once their percent-escapes are written.
+    const long = "https:example.org/" + "\u00e9".repeat(500);
+    expect(long.length).toBeLessThan(SAFE_HREF_MAX);
+    expect(new URL(long).href.length).toBeGreaterThan(SAFE_HREF_MAX);
+    expect(safeHref(long)).toBeNull();
+    const fits = "https:example.org/" + "\u00e9".repeat(100);
+    expect(safeHref(fits)).toBe(new URL(fits).href);
+  });
+
+  it("links through ExternalLink only an address a browser reads as absolute: https:example.org/a is an absolute link, never the raw string", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createElement } = await import("react");
+    const { ExternalLink } = await import("@/components/ui/ExternalLink");
+    const html = renderToStaticMarkup(createElement(ExternalLink, { href: "https:example.org/a", children: "Paper" }));
+    expect(html).toBe('<a href="https://example.org/a" rel="noopener noreferrer">Paper</a>');
+  });
+
   it("rejects a user name or a password", () => {
     for (const bad of ["https://user@example.org/", "https://user:pw@example.org/", "https://:pw@example.org/", "https://example.org@evil.example/"]) {
       expect(safeHref(bad), bad).toBeNull();

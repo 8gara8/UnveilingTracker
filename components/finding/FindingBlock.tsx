@@ -19,7 +19,7 @@ import { KickerRow } from "./KickerRow";
 import { ReportErrorLink } from "./ReportErrorLink";
 import { Disclosure, L10nText } from "./parts";
 import { termRefs, type FindingBlockProps } from "./props";
-import { goDeeperShown, l10nOrRemoved, makerShown } from "./text";
+import { findingLinkName, goDeeperShown, l10nOrRemoved, makerShown, namedLink } from "./text";
 
 /** The title's size: the story's is larger than an item's. */
 const TITLE_CLASS = {
@@ -33,6 +33,8 @@ export function FindingBlock({ view, depth, update, lang }: FindingBlockProps) {
   const returning = update !== null;
   // Only an item or a returning story has a longer record to point to: a story that is new shows everything its page does.
   const linked = returning || depth === "item";
+  // The two links below say the same words in every block of a brief, so each is named for its finding as well.
+  const name = findingLinkName(view, lang);
   return (
     <article id={finding.id} className="border-t border-line pt-5 pb-6 first:border-t-0 first:pt-0">
       <KickerRow finding={finding} maker={makerShown(view)} lang={lang} />
@@ -59,12 +61,12 @@ export function FindingBlock({ view, depth, update, lang }: FindingBlockProps) {
       {finding.disclosure ? <Disclosure lang={lang} /> : null}
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
         {linked ? (
-          <Link href={findingPath(finding.id)} className="tap inline-flex items-center text-[14px] font-semibold text-fg">
+          <Link href={findingPath(finding.id)} aria-label={namedLink("finding.readFull", name, lang)} className="tap inline-flex items-center text-[14px] font-semibold text-fg">
             {pageText("finding.readFull", lang)}
             <span aria-hidden="true">{" →"}</span>
           </Link>
         ) : null}
-        <ReportErrorLink findingId={finding.id} lang={lang} />
+        <ReportErrorLink findingId={finding.id} name={name} lang={lang} />
       </div>
     </article>
   );

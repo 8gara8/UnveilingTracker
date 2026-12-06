@@ -2,8 +2,7 @@
 // `data-accent` from `siteAccent()` (blue only; gold is A.1's default and sets none), a skip link to `#main`, the sample banner in
 // sample mode, a 960 px wrapper holding the masthead, `<main id="main">` and the footer. A page puts its prose in `.column` (640 px) and a
 // chart section in `.wide` (960 px), Appendix A.6. The root layout wraps every route in it, and `app/global-not-found.tsx` wraps the 404
-// of an unmatched URL in it, since Next.js renders that page without the layout. Server component. Owner: P4 foundation; the lanes use it
-// and none edits it.
+// of an unmatched URL in it, since Next.js renders that page without the layout. Server component.
 //
 // Cyber's app/layout.tsx at the fork commit 3ced1fb, adapted: the frame (skip link, banner, masthead, main, footer) is Cyber's; the
 // accent, the props the frame components take and the move out of the layout (so that two files can use it) are this project's.

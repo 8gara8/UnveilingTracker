@@ -1,13 +1,13 @@
 // The server-side builders of the page frame's props (SPEC §7 "Page frame"): what the layout, the brief page and the footer hand to
 // `Masthead`, `Footer`, `TabBar`, `StaleBanner` and `SampleBanner`. Pure over a loaded `Content` and lib/site.ts's settings, so the
-// pages lane tests each component on literal props and the foundation tests these on the sample and the empty folder. Server code:
-// lib/site.ts imports node:path. Owner: P4 foundation; the lanes read this file and none edits it.
+// components are tested on literal props and these builders on the sample and the empty folder. Server code: lib/site.ts imports
+// node:path.
 //
 // New for this project; Cyber's Masthead and Footer read lib/site.ts themselves, which leaves nothing for a test to hand them.
 
 import type { Content } from "@/lib/content";
 import type { Lang } from "@/lib/i18n";
-import { MAIN_TABS, SIBLING_TABS, editionTime, lastUpdated, longDateText, pageText } from "@/lib/page-text";
+import { MAIN_TABS, SIBLING_TABS, editionTime, lastUpdated, longDateText, pageText, staleBanner } from "@/lib/page-text";
 import {
   SITE_NAME, SITE_TAGLINE, STALE_AFTER, contentDir, repoUrl, siblingLinks,
 } from "@/lib/site";
@@ -28,12 +28,23 @@ export function trackersTabs(lang: Lang): TabBarProps {
   };
 }
 
+/**
+ * The main tabs whose link is not prefetched when it comes into view: the Trends page holds the charts, and its page data was 81 KB in the
+ * sample build against 5 to 8 KB for each other tab's, so it would be the biggest download of every page's first minute on a phone. A tap on
+ * it fetches the page then; the other tabs keep the framework's default, so a tap on them is instant.
+ */
+const HEAVY_TABS: readonly string[] = ["/trends"];
+
 /** The main row: Today, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About. */
 export function mainTabs(lang: Lang): TabBarProps {
   return {
     variant: "main",
     label: pageText("nav.main", lang),
-    items: MAIN_TABS.map((tab) => ({ href: tab.path, label: pageText(tab.key, lang) })),
+    items: MAIN_TABS.map((tab) => ({
+      href: tab.path,
+      label: pageText(tab.key, lang),
+      ...(HEAVY_TABS.includes(tab.path) ? { prefetch: false as const } : {}),
+    })),
   };
 }
 
@@ -63,10 +74,13 @@ export function footerPropsFor(content: Pick<Content, "briefs">, lang: Lang = "e
   };
 }
 
-/** What `StaleBanner` needs: the newest loaded edition's date and `published_at`, or null with no edition (nothing to be stale about). */
-export function staleBannerPropsFor(content: Pick<Content, "briefs">): StaleBannerProps | null {
+/**
+ * What `StaleBanner` needs: the newest loaded edition's date and the banner's words in `lang` (`staleBanner()` of lib/page-text.ts from the
+ * edition's date and `published_at`, built here so the client file carries no page text), or null with no edition (nothing to be stale about).
+ */
+export function staleBannerPropsFor(content: Pick<Content, "briefs">, lang: Lang = "en"): StaleBannerProps | null {
   const brief = newestBrief(content);
-  return brief === null ? null : { lastDate: brief.date, lastPublishedAt: brief.published_at, staleAfter: STALE_AFTER };
+  return brief === null ? null : { lastDate: brief.date, text: staleBanner(brief.date, brief.published_at)[lang], staleAfter: STALE_AFTER };
 }
 
 /** What `SampleBanner` shows: the folder as given and the banner's words. */
