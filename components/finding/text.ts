@@ -1,0 +1,72 @@
+// Small pure helpers the finding components share (SPEC §4.10 "The one rewrite: removed", §7 "FindingBlock", "FindingPage"): the date as
+// a page writes it in a language, the text a `removed` correction takes the place of (a string, a pair of strings, the Go deeper sources), and the finding's own title
+// and description as the route's metadata reads them. No JSX, no React, no file and no clock. Server code: it imports lib/vocab.ts and lib/format.ts only.
+//
+// A `removed` correction makes publish rewrite the stored text at its path to `REMOVED_TEXT` (§4.10), and XREF checks that the stored
+// text holds it. These helpers are the second line: a page given a removed path shows `REMOVED_TEXT` whatever the stored text holds,
+// so a finding the loader read before its rewrite landed, or a copy that was edited by hand, still never prints what was taken out.
+//
+// New for this project; Cyber has no counterpart.
+
+import { shortDate, zhDate } from "@/lib/format";
+import type { Lang, L10n } from "@/lib/i18n";
+import type { FindingSource } from "@/lib/schema/common";
+import { REMOVED_TEXT } from "@/lib/vocab";
+import type { FindingView } from "./props";
+
+/** A date as a page writes it: "14 Oct 2026" and 「2026 年 10 月 14 日」. Throws on a date that does not exist. */
+export function dateIn(date: string, lang: Lang): string {
+  return lang === "zh" ? zhDate(date) : shortDate(date);
+}
+
+/** True when a `removed` correction names `path`. */
+export function isRemoved(path: string, removedPaths: readonly string[]): boolean {
+  return removedPaths.includes(path);
+}
+
+/** True for the text a `removed` correction leaves in place, in either language. */
+export function isRemovedText(text: string): boolean {
+  return text === REMOVED_TEXT.en || text === REMOVED_TEXT.zh;
+}
+
+/** `value`, or `REMOVED_TEXT` in both languages when a `removed` correction names `path`: for a string a model wrote in both languages. */
+export function l10nOrRemoved(value: L10n, path: string, removedPaths: readonly string[]): L10n {
+  return isRemoved(path, removedPaths) ? { en: REMOVED_TEXT.en, zh: REMOVED_TEXT.zh } : value;
+}
+
+/** `value`, or `REMOVED_TEXT` in `lang` when a `removed` correction names `path`: for a plain string (a quote, a name, a credit). */
+export function textOrRemoved(value: string, path: string, removedPaths: readonly string[], lang: Lang): string {
+  return isRemoved(path, removedPaths) ? REMOVED_TEXT[lang] : value;
+}
+
+/**
+ * The finding's Go deeper sources as the page prints them: a source whose `url`, `title` or `publisher` a `removed` correction names
+ * (`sources.<i>.url`, `i` being its place in `finding.sources`) has `REMOVED_TEXT` in that field, so its address is no link (`safeHref()`
+ * refuses text that is no address) and its words are not printed. A source in no `finding.sources` is left as it is.
+ */
+export function goDeeperShown(view: Pick<FindingView, "finding" | "goDeeper" | "removedPaths">, lang: Lang): FindingSource[] {
+  return view.goDeeper.map((source) => {
+    const at = view.finding.sources.findIndex((s) => s.id === source.id);
+    if (at < 0) return source;
+    const shown = (field: "url" | "title" | "publisher"): string => textOrRemoved(source[field], `sources.${at}.${field}`, view.removedPaths, lang);
+    return { ...source, url: shown("url"), title: shown("title"), publisher: shown("publisher") };
+  });
+}
+
+/**
+ * The maker a claimed AI role names, as the chip prints it: `view.maker` unless a `removed` correction took out the first system's
+ * name or maker, then null (the chip then has no "claimed by" part).
+ */
+export function makerShown(view: Pick<FindingView, "maker" | "removedPaths">): string | null {
+  if (isRemoved("ai.systems.0.maker", view.removedPaths) || isRemoved("ai.systems.0.name", view.removedPaths)) return null;
+  return view.maker;
+}
+
+/** The page title and the description of a finding's route (SPEC §6 "Metadata"): its English title and its "What was found" text, each `REMOVED_TEXT` or none once removed. */
+export function findingMetaText(view: Pick<FindingView, "finding" | "removedPaths">): { page: string; first: string | null } {
+  const { finding, removedPaths } = view;
+  return {
+    page: isRemoved("title", removedPaths) ? REMOVED_TEXT.en : finding.title.en,
+    first: isRemoved("explainer.found", removedPaths) ? null : finding.explainer.found.en,
+  };
+}

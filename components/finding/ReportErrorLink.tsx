@@ -1,9 +1,18 @@
-// STUB (foundation): lane finding replaces this file. The "Report an error" link to the issue form, saying that it opens GitHub (SPEC §6 "Report an error"). Props: components/finding/props.ts.
+// The "Report an error" link (SPEC §6 "Report an error", §7 "FindingBlock"): it opens the repository's error-report form with the finding's
+// id filled in (`issueFormUrl()` of lib/site.ts, §9.2), and its words say that it opens GitHub and needs a free GitHub account
+// (`finding.report` of lib/page-text.ts). It is a link of the site's own to a fixed address, not a content URL, so it does not go through
+// `safeHref()`. Props: components/finding/props.ts.
 //
-// New for this project; Cyber has no counterpart.
-import { Todo } from "@/components/ui/Todo";
+// Cyber's components/brief/item-parts.tsx at the fork commit 3ced1fb (`CardLinks`), adapted: the same plain link to the repository's issue
+// form, with this project's form, a finding's id and its words in both languages.
+import { pageText } from "@/lib/page-text";
+import { issueFormUrl } from "@/lib/site";
 import type { ReportErrorLinkProps } from "./props";
 
-export function ReportErrorLink({ findingId }: ReportErrorLinkProps) {
-  return <Todo lane="finding" what={`ReportErrorLink ${findingId}`} />;
+export function ReportErrorLink({ findingId, lang }: ReportErrorLinkProps) {
+  return (
+    <a href={issueFormUrl(findingId)} rel="noopener noreferrer" className="tap inline-flex items-center text-[13px] leading-[1.4] text-soft">
+      {pageText("finding.report", lang)}
+    </a>
+  );
 }
