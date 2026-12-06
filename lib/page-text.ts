@@ -17,7 +17,7 @@
 // only, so only the idea survives (a pure module of fixed strings and typed builders, read by the pages and by the tests); the keyed
 // table, the second language and every string are this project's (docs/PROVENANCE.md).
 //
-// P4 lane blocks (SPEC section 10 P4): the site's five lanes (finding, brief, charts, pages, tools) add their strings here without
+// P4 lane blocks (SPEC section 10 P4): the site's six lanes (finding, brief, charts, layout, pages, tools) add their strings here without
 // touching each other's lines. Each lane owns three pairs of marker comments: `// P4 lane: <name> | imports start` and `| imports end`
 // just below the shared imports (its own `import` lines), `| rows start` and `| rows end` in the table (its keyed rows), and
 // `| builders start` and `| builders end` at the end of the file (its typed builders). A lane edits only between its own markers, and
@@ -46,6 +46,8 @@ import {
 // P4 lane: charts | imports end
 // P4 lane: pages | imports start
 // P4 lane: pages | imports end
+// P4 lane: layout | imports start
+// P4 lane: layout | imports end
 // P4 lane: tools | imports start
 // P4 lane: tools | imports end
 
@@ -254,6 +256,8 @@ export const PAGE_TEXT = {
   // P4 lane: charts | rows end
   // P4 lane: pages | rows start
   // P4 lane: pages | rows end
+  // P4 lane: layout | rows start
+  // P4 lane: layout | rows end
   // P4 lane: tools | rows start
   // P4 lane: tools | rows end
 } as const satisfies Record<string, Bilingual>;
@@ -647,6 +651,9 @@ export function holdSummary(hold: HoldTally, afterDays: number): Bilingual {
 
 // P4 lane: pages | builders start
 // P4 lane: pages | builders end
+
+// P4 lane: layout | builders start
+// P4 lane: layout | builders end
 
 // P4 lane: tools | builders start
 // P4 lane: tools | builders end

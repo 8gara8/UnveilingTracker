@@ -6,7 +6,7 @@
 // AGENTS.md rule 6), and every function with example arguments in both languages. New for this project; Cyber's tests/page-text.test.ts
 // checks the counted text of its own pages, which this project's lib/page-text.ts does not hold (docs/PROVENANCE.md).
 //
-// P4 lane blocks (SPEC section 10 P4): each of the five lanes (finding, brief, charts, pages, tools) owns four pairs of marker comments
+// P4 lane blocks (SPEC section 10 P4): each of the six lanes (finding, brief, charts, layout, pages, tools) owns four pairs of marker comments
 // here: `// P4 lane: <name> | imports start` and `| imports end` just below the shared imports (its own `import` lines), `| pinned start`
 // and `| pinned end` inside PINNED (its table rows, pinned as the others are), `| samples start` and `| samples end` after the existing
 // samples (one `sample()` call for each of its builders) and `| tests start` and `| tests end` at the end of the file (its own checks).
@@ -40,6 +40,8 @@ import { avoidHits, dashHits, fixedMissing, parityProblems, traditionalHits, url
 // P4 lane: charts | imports end
 // P4 lane: pages | imports start
 // P4 lane: pages | imports end
+// P4 lane: layout | imports start
+// P4 lane: layout | imports end
 // P4 lane: tools | imports start
 // P4 lane: tools | imports end
 
@@ -206,6 +208,8 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   // P4 lane: charts | pinned end
   // P4 lane: pages | pinned start
   // P4 lane: pages | pinned end
+  // P4 lane: layout | pinned start
+  // P4 lane: layout | pinned end
   // P4 lane: tools | pinned start
   // P4 lane: tools | pinned end
 };
@@ -276,6 +280,9 @@ sample("holdSummary none", holdSummary({ cases: 0, held: 0, fell: 0, open: 0 }, 
 
 // P4 lane: pages | samples start
 // P4 lane: pages | samples end
+
+// P4 lane: layout | samples start
+// P4 lane: layout | samples end
 
 // P4 lane: tools | samples start
 // P4 lane: tools | samples end
@@ -977,6 +984,9 @@ describe("lib/page-text.ts and this test", () => {
 
 // P4 lane: pages | tests start
 // P4 lane: pages | tests end
+
+// P4 lane: layout | tests start
+// P4 lane: layout | tests end
 
 // P4 lane: tools | tests start
 // P4 lane: tools | tests end

@@ -76,7 +76,7 @@ describe("files the spec shows", () => {
     expect([pkg.name, pkg.private, pkg.type, pkg.engines]).toEqual(["unveilingtracker", true, "module", { node: ">=22" }]);
     const deps = { ...pkg.dependencies, ...pkg.devDependencies } as Record<string, string>;
     expect(deps).toEqual({
-      next: "16.4.3", react: "19.3.1", "react-dom": "19.3.1", zod: "4.6.7", "@tailwindcss/postcss": "4.3.3", tailwindcss: "4.3.3",
+      next: "16.5.0", react: "19.3.1", "react-dom": "19.3.1", zod: "4.6.7", "@tailwindcss/postcss": "4.3.3", tailwindcss: "4.3.3",
       "@types/node": "24.19.2", "@types/react": "19.3.0", "@types/react-dom": "19.3.0", cheerio: "1.2.0", "rss-parser": "3.13.0",
       tsx: "4.23.15", typescript: "5.9.3", vitest: "5.0.5", yaml: "2.9.1",
     });
