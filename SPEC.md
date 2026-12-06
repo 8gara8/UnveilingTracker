@@ -45,10 +45,10 @@ sure we are. Measurement is secondary: one Pace line a day and charts on Mondays
    - P3: §4.3 (a term's id), §4.4 to §4.10, §4.12, §4.15, §5.8, §6 (Content loading), §8, §9.3 to §9.9,
      §11.
    - P4: §4.3 to §4.10, §5.2 to §5.7 (display), §6, §7, §8.1, §9.1, §9.7 (`UT_ACCENT`), §9.9, §11
-     (`STYLE-METHOD-ZH.md`), Appendix A.
+     (`STYLE.md`), Appendix A.
    - P5: §8.2, §8.8, §9.3, §9.9, §10, §11.
    - P6: §4.6, §4.12 (the Chinese rules), §6, §7, §8.2 (stage 8), §8.5, §8.6, §9.5, §10 P6, §11 (the Chinese prompts and
-     style files).
+     style files, `STYLE-METHOD-ZH.md` among them), Appendix A.4.
    - Calibration: §4.12 (writing rules), §5, §9.3, §10.
 2. Build the phases of §10 in order, one branch and one PR each (P5 adds fix PRs and a report PR). **English
    first (JL, 2026-12-03; §0.4 row 345):** P3 to P5 build and launch the English run and site; the Chinese
@@ -636,6 +636,60 @@ in the same PR and is listed here.
 | 415 | #5 | §8.2 (`scripts/daily.sh`, A run that is stopped), `tests/daily.test.ts` (DS1, DS2), `docs/PROVENANCE.md`, `docs/RUNBOOK.md` | `daily.sh` no longer starts `caffeinate -i` with `tsx` under it. It starts `/usr/bin/caffeinate -i -w $$` in the background, with its output discarded and the job disowned, and then replaces itself (`exec`) with `/opt/homebrew/bin/node --import tsx scripts/daily.ts`. The entry's handlers (§0.4 row 398) are therefore the first process that a signal to the command's pid reaches. | P3 Kobol batch K3b (2026-12-05), stop tests: a SIGTERM and a SIGINT sent to the command's pid ended the run with 143 and 130 and left nothing, but a SIGHUP ended `caffeinate` with 129 and left the run's own Node process running with `ppid` 1 and `logs/.lock` held, until it was sent a SIGTERM by its pid. `caffeinate` passes on SIGTERM and SIGINT only, and `tsx` the command relays the same two, so the handlers row 398 describes never saw a SIGHUP sent to the top of the chain. A closed terminal sends SIGHUP to the whole foreground group, which would have reached the Node processes as well, but a stop by pid is the case the app and a hand `kill` are, and the chain is shorter now in any case. `--import tsx` is the loader `tsx` documents for Node 20.6 and newer (Kobol has 22). The restarted copy of the run (§8.2 "Code and files of one commit") is still started through the `tsx` command, which relays the SIGTERM the entry passes on. Whether the change holds is shown by K3d on Kobol (the three stop tests again). |
 | 416 | #5 | §8.2 (A run that is stopped), `scripts/lib/run.ts` (`TERM_RETRY_MS`), `tests/run.test.ts` (T1 to T3) | `run()` sends a child's process group a second SIGTERM 200 ms after the first, on a stop (`onLine` returning `stop`) and on its timeout alike, and drops that second signal as soon as the child's pipes have closed. The SIGKILL after the grace (10 s) is unchanged. | P3 Kobol batch K3e (2026-12-05): `tests/agent.test.ts` A6 "the first init is the one judged" took 10.05 s on Kobol in 5 of 7 whole-file runs (8 s limit) and never alone: the group SIGTERM killed the fake CLI's `/bin/sh`, but its `sleep 20` survived with its parent gone, still in the group, holding the pipes until the SIGKILL. The orphan does not ignore SIGTERM (sent one by hand, it left at once). The signal comes the instant the line is read, which is when the shell forks the `sleep`; on macOS a child that is mid-fork can miss a group signal (a plain Node test: 0 survivors in 200 runs under `sh`, 1 under `bash`, 2 under `zsh`; Linux restarts the fork, so the cloud never saw it). A real agent that forks at the wrong moment would hold the run for 10 s the same way, so the fix is in `run()` and not in the test. T1 and T2 use a shell that needs two SIGTERMs to leave and fail without the second signal; T3 keeps the grace and the SIGKILL for a child that ignores both. |
 | 417 | #6 | §9.1 (Key dependencies), `package.json`, `package-lock.json`, `tests/repo-files.test.ts` (F3) | `next` is 16.5.0, not Cyber's 16.4.3. Nothing else in `package.json` changes, and the lock file moves only `next`'s own binaries (`@next/swc-*`, `@next/safe-image-optimization*`, `@img/sharp-*`, `@img/sharp-libvips-*`). | P4 foundation review: `npm audit --omit=dev` reported 16.4.3 as affected by seven advisories (`use cache`, the Edge runtime, image optimization and self-hosted response forwarding; fixed in 16.5.0, a minor release), and Next 16.4.3 stops the first `next build` of every five minutes with `SecurityFatalError` when it detects an agent (this cloud container, and Remote Control sessions on Kobol), which made `npm run check` fail on `build:sample` at its first attempt. The site uses none of the advisories' features (static pages, no `use cache`, Edge runtime or `next/image`), so the risk was small, but a public site should not ship a known-vulnerable framework and the stop would have hit every build in a build session. With 16.5.0 `npm audit` finds nothing, the sample and empty builds pass on the first attempt under an agent, and every route stays static. The siblings stay on 16.4.3. Kobol runs `npm ci` in the P4 worktree. |
+| 418 | #6 | §6 (the 404, was "Verify in P4"), §7 (Page frame), §10 P4 item 4, Appendix A.2, `app/global-not-found.tsx`, `app/(en)/not-found.tsx`, `next.config.ts` (`experimental.globalNotFound`), `tests/site.test.tsx`, `tests/site-layout.test.tsx` | A URL that matches no route is answered by `app/global-not-found.tsx`, switched on by `experimental: { globalNotFound: true }`. The file imports `app/globals.css` itself and draws the whole document through `PageFrame` (`<html lang="en">`, the fonts, the skip link, the sample banner, the masthead and the footer) around the default export of `app/(en)/not-found.tsx`, which takes no props: one `h1` ("Not found"), one line saying there is no page here, and links to `/archive` and `/`. A `notFound()` inside the group (an unknown `/brief/[date]`, `/findings/[id]` or `/ledger/[facet]/[value]`, since `dynamicParams` is false) draws the same body inside the English layout. Both files export the title `Not found · Unveiling Tracker` and the tagline as the description, and `global-not-found.tsx` the paper's theme colour; Next.js adds `noindex`. §6's open question (how Next.js 16 renders a 404 with two root layouts) is settled for P4's one root layout. A.2 now names `PageFrame`, not the layouts, as what sets `data-accent`, since two files draw the document. | The English layout is the only root layout and sits inside the `(en)` route group, with no `app/layout.tsx`, so Next.js has no layout to draw an unmatched URL in and would answer with its own page (no `lang`, no masthead, no styles). Next.js documents `global-not-found.tsx` as the file for this and marks it experimental behind the flag. The body is one component with no props so that the two ways in cannot differ. `next build` lists `/_not-found` as static, and `next start` answered an unknown path with 404 and the five headers. |
+| 419 | #6 | §6 (the 404), §10 P6 item 2 | `app/global-not-found.tsx` is English only, and the `/zh/` 404 is P6's to decide. P6 adds `app/(zh)/zh/` with its own layout and its own `not-found.tsx` for a `notFound()` inside that group; until P6 decides how an unmatched `/zh/...` URL is answered, it gets the English 404. | Next.js draws the global 404 without any layout, so it cannot take its language from a route group, and P4 has no Chinese layout to test a choice against (§10 intro: English first). It is left open on purpose, so that P6 does not inherit a half-made answer. |
+| 420 | #6 | §6 (the 404), §7 (Page frame), `components/layout/props.ts` (`activeHref()`), `components/layout/TabBar.tsx`, `tests/site-layout.test.tsx` | A known limit: the main tab row marks the tab of the browser's path, and a 404 is drawn at the address that was asked for, so a 404 under a tab's own path marks that tab (an unknown `/brief/<date>` marks Today, an unknown `/ledger/<facet>/<value>` Ledger, `/about/x` About). An address that is under no tab (`/ledgers`, `/aboutus`, `/brief`, `/no-such-page`) marks none, as does a finding page. `TabBar` marks no tab when neither its `pathname` prop nor `usePathname()` gives a path (the foundation's stub marked Today). §7 said that the 404 marks none; it now says what holds. | Layout lane review: reproduced in the test harness. The frame cannot tell a 404 from a page at the same address, and a fix would have to tell the frame that it is drawing a 404 (a prop or a second frame), which is more machinery than a wrong mark on a page that says "Not found" is worth. `tests/site-layout.test.tsx` ("known limit") pins it. A path that cannot be read marks none, since a wrong "Today" is worse than no mark. |
+| 421 | #6 | §6 (route table: `/ledger` and `/ledger/[facet]/[value]`), `components/pages/LedgerPage.tsx`, `FacetPage.tsx`, `FacetNav.tsx`, `ledger-data.ts`, `lib/site-data.ts` (`findingYear()`, `compareNewestFirst()`, `ledgerFacetValues()`) | The Ledger groups its findings under a heading for the year in their ids (`bio-2026-0001` is 2026), newest year first and each year's findings newest first (`compareNewestFirst()`: the id's year, then `first_published`, then the id, each descending), and opens with a "Browse by" section of up to four lists of links (Field, Rung, AI role and Year), each link with its count of findings. Fields, rungs and AI roles run in their vocabulary's order, years newest first, and a value that no finding has is not listed (nor a list with no value). A facet page `/ledger/<facet>/<value>` lists the findings whose filed value for that facet is the value (so a finding that a correction refiled is on its new field's page only), with a "Browse by" section holding that one facet's list, the current value marked `aria-current="page"`, and a link back to every finding. The year facet is the Ledger's own year, so `/ledger/year/<yyyy>` is one of the Ledger's year sections on a page of its own. The headings run `h1`, `h2` ("Browse by") and `h3` (the facet's name). | The route table named the year facet and "the facet links" without saying what a year is or how the lists are laid out. The id's year is the one value every finding has and no correction changes, and it is what the Ledger's own order already puts first. Cyber has no Ledger (its Items page filters on the client), so each facet value is a static page: a link can be shared and no script runs. The heading levels are the frame test's (a page's headings may not skip a level). |
+| 422 | #6 | §7 (the opening paragraph), `components/layout/TabBar.tsx`, `components/layout/StaleBanner.tsx`, `tests/site.test.tsx` ("Static only") | P4 has exactly two client components, `TabBar` (`usePathname()`) and `StaleBanner` (the reader's clock). `LanguageSwitch`, the third of §7's list, is P6's, since P4 has no second language. No other file under `app/`, `components/` or `lib/` starts with `"use client"`, and neither client file reaches a node module, `lib/site.ts`, `lib/content.ts`, `lib/config.ts`, `lib/site-data.ts` or `lib/site-meta.ts` through any chain of imports: the server builds their props (`components/layout/frame.ts`) and they read plain data from `components/layout/props.ts`. | §7 listed three client components and the build can have two, since the switch needs the Chinese routes (§10 intro). A client file that imported server code would carry the content folder or the config into the browser's bundle, so the test walks the import graph. Cyber's `TabBar` read its tab list from a module; here the labels are `pageText()` strings and the sibling addresses come from `run.json`, so the server passes both in as data. |
+| 423 | #6 | §6 (route table: `/`, `/brief/[date]`), §7 (Page frame, BriefView and section order), `components/brief/BriefView.tsx`, `components/brief/props.ts`, `components/layout/frame.ts` (`staleBannerPropsFor()`) | `BriefView` renders `StaleBanner`, not the layout: at the top of the page, inside `.column` and above the edition's masthead, when `isLatest` is true (`/` and the newest `/brief/[date]`), with the props `briefPropsFor()` builds (`stale`, set exactly when `isLatest`); an older edition shows none. The banner draws nothing on the server and on the first render, then checks `isStale()` of `lib/stale.ts` at once, every 60 seconds and when the tab becomes visible again, on Taipei's clock and `schedule.stale_after`, never the device's. §7's Page frame list now says that `StaleBanner` is `BriefView`'s and not the frame's; `SampleBanner` stays in `PageFrame`. | The banner belongs to the newest edition's pages only (§6), the frame cannot tell those from the others, and `BriefView` already knows `isLatest`. Drawing nothing first keeps the static HTML and the hydrated page the same. `tests/site-layout.test.tsx` runs the component's own effect with fake timers (the 60 second timer, `visibilitychange`, the cleanup). |
+| 424 | #6 | §7 (Page frame), `components/layout/TabBar.tsx`, `tests/site-layout.test.tsx` | The tab rows scroll sideways with a hidden scrollbar, and `TabBar` brings its marked tab (`aria-current`) into view on mount and whenever the mark changes: an effect centres the tab by setting `scrollLeft` from `getBoundingClientRect()` when it is not wholly in view, and does nothing when it is or when no tab is marked. | Layout lane: the main row's eight tabs are wider than a phone, so on a page whose tab lies past the right edge nothing would show the reader where they are. The effect sets `scrollLeft` alone and not `scrollIntoView()`, which can scroll the page as well. |
+| 425 | #6 | §7 (the opening paragraph), `components/Markdown.tsx`, `tests/site-layout.test.tsx` | A Markdown table is drawn in a scroll box (`overflow-x-auto`) with `tabIndex={0}`, so a keyboard reader can scroll a table wider than the screen with the arrow keys. Its text is 14 px on a 24 px line, set by value (`text-[14px] leading-[24px]`) and not by Tailwind's `text-sm` (14 px on 20 px), so that a link in a cell meets the 24 px line (row 460). | Layout lane: a scrollable region that cannot take focus cannot be scrolled from the keyboard, and Methodology draws STYLE.md's tables. Cyber's renderer had neither. |
+| 426 | #6 | §7 (the opening paragraph), `components/Markdown.tsx`, `tests/site-layout.test.tsx` | A link in the Markdown that Methodology renders is a site path only when it is one slash followed by neither a second slash nor a backslash (`/ledger`, never `//host` or `/\host`), as `hrefFor()` of `lib/i18n.ts` reads a path; every other address goes through `safeHref()` and is plain text when that refuses it. | Layout lane: Cyber's renderer took any address that starts with `/` for a site path, which lets a protocol-relative `//host` through as a link off the site without `safeHref()` ever seeing it. STYLE.md is repository text, but §7's rule is that nothing unchecked becomes a link. |
+| 427 | #6 | §6 (Metadata), §3, `lib/site-meta.ts` (`pageMetadata()`, `editionMarker()`, `EDITION_META_NAME`), `app/(en)/layout.tsx`, `tests/site.test.tsx` | Every page builds its metadata through `generateMetadata()` and `pageMetadata()` (`lib/site-meta.ts`), which gives the title (`<page> · Unveiling Tracker`), the description (the page's first sentence, else the tagline) and the whole Open Graph block (`title`, `description`, `url`, `locale`, `siteName`, `type`, `images`). No page writes `openGraph` by hand and none sets `other` or `alternates`. The layout holds the base address, the fallback title and description, the RSS link (`alternates.types`), `robots` noindex in sample mode (always together with the sample banner) and the one `ut-edition` meta. There are no `alternates.languages` before P6. | Next.js replaces a layout's `openGraph` wholly with a page's, so a block written by hand would drop `siteName` or the image from some pages, and a page's own `other` would replace the layout's `ut-edition` meta, which the deploy check reads (§8.2 stage 10). One builder, and a test that scans the pages, keep the block and the marker the same everywhere. |
+| 428 | #6 | §6 (route table: `/feed.xml`), §7 (Page frame, Footer), `app/feed.xml/route.ts`, `components/pages/feed.ts`, `lib/page-text.ts` (`feedItemTitle()`), `components/layout/Footer.tsx`, `tests/site-layout.test.tsx` | `/feed.xml` is RSS 2.0, built once at build time (`force-static`, `application/rss+xml; charset=utf-8`), with the site's name, address and tagline, language `en` and an `atom:link rel="self"`, and one item for each of the last 30 editions, newest first, every edition kind included. An item's title is the edition's long date with its kind after it when it is not a full edition (`feedItemTitle()`); its link and `guid` (a permalink) are `<site>/brief/YYYY-MM-DD`; its `pubDate` is `published_at` as an RFC 822 date in GMT; its description is the Lead's first sentence and, for an edition with no Lead (a data-only one), its `status_note`, else the tagline. With no brief the feed is a valid channel with no items. Every text goes through `escapeXml()`, which also drops what XML 1.0 forbids (the C0 controls but tab, line feed and carriage return, DEL, U+FFFE, U+FFFF and an unpaired surrogate). The footer links the feed as a plain `<a>`, since the file is no page. The Chinese feed is P6's. | The route table said "RSS 2.0 of the last 30 valid briefs" and nothing of an item's words. A data-only edition has no Lead, and the tagline repeated on every such item tells a feed reader nothing where its `status_note` says what happened, so the feed differs from the edition page's metadata there (a test pins both halves). The Atom self link is the usual way a channel names its own address, and one stray control character or lone surrogate in a model's text would make the whole feed invalid XML. `rfc822()` lives in `components/pages/feed.ts` because this project's `lib/format.ts` has none, and it throws on a bad timestamp so that "Invalid Date" never reaches a feed. |
+| 429 | #6 | §7 (BriefView and section order), `components/brief/props.ts`, `components/brief/CorrectionsList.tsx`, `tests/site-brief.test.tsx`, `tests/site.test.tsx` | `briefPropsFor(content, date)` in `components/brief/props.ts` is the one builder of `BriefViewProps`, used by `/`, by `/brief/[date]` and by every test; `components/brief/view-props.ts` no longer exists. `BriefViewProps` carries `corrections` (the loaded corrections the brief lists, without any that names a glossary term the loader hid), `termNames` (the names of the terms those corrections name, by term id) and `editionCorrections` (the corrections whose `edition_date` is the edition's; required, so that a caller who leaves it out fails the typecheck). `correctionLines(corrections, editionCorrections, findings, termNames)` takes four arguments, and a term is named only through `termNames`. | The brief lane had put the hidden-term filter and the edition's corrections in a wrapper that not every caller used, so a page could print a hidden term's id, which holds the name that failed `DUAL_USE` or `BLOCKED_HOST` (§8.9). One builder and a required prop make the safe path the only one. |
+| 430 | #6 | §7 (BriefView and section order), §4.10, `components/brief/CorrectionsList.tsx`, `lib/chat.ts` (`shownCorrections()`) | `#corrections` shows first a `CorrectionBanner` for each correction whose `edition_date` is this edition's (newest first), then one line for each other correction the brief lists, `<id> · <type word> · <target> · <reason>`, the target being the finding's title (linked), the glossary term's name (linked) or an edition (linked only when the site has it). A correction shows once, as a banner or as a line. A line whose finding or term the loader did not keep is left out, and so is a correction of a term the loader hid, as the chat edition leaves it out; the section is left out when it holds neither. The brief's `reports` (reader reports) have no section: they reach the site as the corrections they lead to and in About's list. | §7 did not say where an edition-level correction goes, since it has no finding to attach to, nor what a correction line holds. A link to an edition the site skipped would be a 404. Reader reports are read only through their form fields (§4.10) and About lists them with their status. |
+| 431 | #6 | §7 (BriefView and section order), §8.8, `components/brief/BriefView.tsx` | `#story` is drawn on every edition format whenever the brief has a story whose finding the loader kept, a Sunday's too: the site follows the data and not the format, while the chat edition (§8.8) still prints a Sunday's story among its More lines. | Brief lane: §7 did not say. A Sunday edition's cap counts the story among its findings besides the deep dive (§4.5), and the page should not hide a finding that the validator accepted. The chat edition is the short form, so the two differ on purpose. |
+| 432 | #6 | §7 (`FindingBlock`), §4.4, `components/finding/FindingBlock.tsx`, `tests/site-finding.test.tsx` | A returning finding's block (one whose brief entry has an `update`) shows the kicker row, the title, "Back with new facts", the `update` and the link to the finding's page, then `DISCLOSURE` when it applies and "Report an error", and nothing of the explainer: no parts, no figure and no Go deeper. | Finding lane: §7 said what a returning block shows but not whether it also repeats the explainer. STYLE.md ("is not explained again") and §4.4 say a returning finding is not, and the full explainer is one click away. If the four item parts are wanted under a returning story, it is a one-line change in `FindingBlock`. |
+| 433 | #6 | §7 (`ClimbedOrFell`), `components/brief/ClimbedOrFell.tsx` | A `rung_changes` entry of a brief has no note, so a `ClimbedOrFell` row takes its note from the finding's own `rung_history` entry of the same rung and date (else the newest entry of that rung), and prints none when no entry has that rung or the entry has no note. A title or note that a `removed` correction names prints `REMOVED_TEXT`, and a change whose finding the loader did not keep is left out. | §7 said a row shows "the note" and §4.5's entry has no such field. The history entry is the stored note of that very change, so it is stored text and counts toward no brief's word count. |
+| 434 | #6 | §7 (BriefView and section order), `components/brief/EditionMasthead.tsx` | An edition's masthead holds, in order: the dateline (the edition format's label, `FORMAT_INFO[format]`: Daily brief, Week in review, Sunday deep dive), the page's one `h1` (the long Taipei date), the line `<kind> · <time>` (`editionLabel()` and `editionTime()`: "Full · Published 03:56 Taipei", with "(late)" and "English-only" where they apply), the edition's own Pace sentence when the page is not the newest edition's (the site masthead shows the newest's), and the edition's notice as a `role="note"`: its `status_note`, else the template its kind and languages call for. | Brief lane: §7 named the notices and gave no wording or order for the head of an edition. A stored brief whose note is missing still says that it is data-only, partial or English-only. It has no `<header>`, since the site masthead is the page's one banner landmark. |
+| 435 | #6 | §7 (BriefView and section order), `components/brief/Lead.tsx`, `lib/page-text.ts` (`brief.leadNone`) | The Lead is the one section never left out, so an edition whose Lead has no line shows the fixed line "No new findings today." (`brief.leadNone`) in its place. | Brief lane: §7 said that a section with nothing to show is left out "except the Lead" and gave no words for an empty one. `tests/page-text.test.ts` pins the key. |
+| 436 | #6 | §7 (Page frame, `Masthead`), `components/layout/Masthead.tsx` | The site masthead's wordmark ("Unveiling" in italic, "Tracker" upright, Newsreader 600) is a link to `/` inside a paragraph, not a heading, so each page's own title is its one `h1`. Under it the masthead shows the tagline, the newest edition's Taipei date and publish time and its stored Pace sentence, left out with no edition; there is no language switch before P6 and no day count. | Layout lane: Cyber's accessibility rule is one `h1` for each page, and a wordmark heading would be a second. |
+| 437 | #6 | §7 (`FindingBlock`, `FindingPage`), `components/finding/KickerRow.tsx`, `components/pages/FindingPage.tsx` | One `KickerRow` draws a finding's kicker for the block and the page alike: the field code, the significance pips, the AI chip and the ladder bar, in that order, from the finding as `filedFinding()` files it (§6), so a correction of the field, the significance or the AI role shows there; the chip's maker comes through `makerShown()`. A finding's page opens with a dateline holding its kind, then the `h1` (the title), then the kicker row. | §7 described the kicker for the block and for the page separately. One component keeps the two from drifting, and reading the filed finding is §6's rule for every page. |
+| 438 | #6 | §7 (`FindingPage`, How sure we are, in full), `components/finding/RungHistory.tsx`, `components/pages/DidntHoldUpPage.tsx` | The ladder history is an ordered list, oldest first, with one entry for each time the rung was recorded: its date, the rung in words, who recorded it and when (`rungRecorded()`), the note when there is one and the source that shows it (`sourceLine()`, through `ExternalLink` and `safeHref()`). A fall to Disputed or Retracted is written in the brick colour with its word. The same component draws the history on What didn't hold up. | §7 said "the ladder history as a dated list with each source". A reader can then see when a rung changed and who found it, not only the current rung, and one list on both pages keeps them alike. |
+| 439 | #6 | §6 (Link formats), §7 (`FindingBlock`, `FindingPage`, the brief's sources list), `components/finding/source-anchors.ts`, `components/brief/SourcesList.tsx`, `lib/site.ts` (`sourceAnchor()`, `briefSourceAnchor()`) | A finding's source address `#src-<finding id>-<source id>` names one element, and an `id` is unique on a page, so each source that a finding's page cites in any list has exactly one such element, at the first list that prints it in the page's order: Go deeper, the ladder history, the AI evidence, the reactions, Since then (`anchoredBefore()` and `claimSourceAnchor()`). A source that no list prints has none, since the page has no list of all sources. In a brief, a story's Go deeper sources carry the same anchors, and the brief's own sources (the numbered list in `#sources`) are `#src-b<n>` (`briefSourceAnchor()`), which the `[n]` links point to; no finding's anchor can equal one. | §6 gave one anchor form and no rule for where it sits, and a source can show in up to five lists of one page. A reader who follows a link wants to land at the first mention. A list of all sources was not added to the finding page, since its lists already print every source they cite. |
+| 440 | #6 | §4.10 (the `removed` rewrite), §7 (`FindingBlock`, `FindingPage`, Go deeper), `components/finding/props.ts` (`removedPathsOf()`, `removedPathsByFinding()`, `removedPathsForFinding()`, `figureAllowed()`), `components/finding/text.ts`, every page that prints a finding's words, `tests/site.test.tsx` | The site is a second line of defence for §4.10's `removed` rewrite: it reads the stored `removed` corrections itself and prints `REMOVED_TEXT` at each removed path, whatever a stored file still holds. This reaches every place a finding's title or text is printed: the block and the page (title, explainer parts, the rung history's notes and sources, the AI evidence, the reactions, Since then), the related findings' titles (`findingViewFor()`), the list titles on the Ledger and its facet pages, the Archive, About and What didn't hold up (title, note, source and history), the Glossary's first-used title and the Methodology log. A removed `figure.image_url` or `figure.credit` shows no figure and no address; a removed first system's name or maker takes the "claimed by" part off the chip (`makerShown()`); a removed source `url`, `title` or `publisher` prints `REMOVED_TEXT`, and a removed address is no link (`goDeeperShown()`). A removed title makes the page's title `REMOVED_TEXT`, and a removed "What was found" makes its description the tagline and never the stored first sentence (`findingMetaText()`). `removedPathsByFinding()` maps a finding's id to its removed paths (a finding with no correction has no entry, one with only other types an empty list) and `removedPathsForFinding()` reads one finding's. | Each lane applied the rule to the places it drew, and the whole-site read found titles printed from the stored file on the pages that list findings and in the Glossary, so a corrected title still showed there. One pair of helpers and the cross-lane tests on copies of the sample (a removed `image_url` or credit, a refiled finding, a made-up sequence that `DUAL_USE` fails) keep the defence in step. A removed first sentence must not reach the description either, since a page's metadata is what search and share previews read. |
+| 441 | #6 | §6 (Content loading: `hiddenTerms`), §7 (BriefView, Glossary), §8.9, `components/pages/GlossaryPage.tsx`, `AboutPage.tsx`, `methodology-data.ts`, `components/brief/props.ts` | A glossary term that the loader left out for its own name (`hiddenTerms`: `DUAL_USE` or `BLOCKED_HOST`) is named on no page and its id is printed nowhere: the Glossary leaves it out, a brief's Corrections section leaves out a correction of it, and the Methodology log and About's list show such a correction as a Glossary term with no name, no id and no link. | A term's id is the term in kebab case (§4.3), so printing the id would print the very name that the rule hid (§8.9). The brief lane printed one on a correction line, and `tests/site-pages.test.tsx` and `tests/site-brief.test.tsx` now check every page for the id. |
+| 442 | #6 | §7 (Page text, FindingPage, BriefView), `components/finding/text.ts` (`dateIn()`), `lib/site-data.ts` (`termName()`, `correctionsNewestFirst()`) | There is one place for each of three things that the lanes had written more than once: `dateIn(date, lang)` writes a date in words ("14 Oct 2026"), `termName(term)` names a glossary term (its English form until P6) and `correctionsNewestFirst()` orders corrections (date, then id, both descending). The charts lane's own `markerDate` and the pages lane's own `correctionsNewestFirst` are deleted. | Whole-site review: two lanes each had their own date writer or their own ordering of corrections, which would drift apart, and P6 changes each once for Chinese. |
+| 443 | #6 | §7 (Page text), `lib/page-text.ts`, `tests/page-text.test.ts` | The lanes added keys and typed builders to `lib/page-text.ts`, each with its pinned row in `tests/page-text.test.ts` as §7 requires: the Pace charts' titles, captions, key words and notes, the figures tables' labels, `weeksText(n)` ("13 weeks"; now exported), `frozenCounterLine()` (a frozen counter's dated line), `feedItemTitle()`, `facetHeading()`, `yearLabel()`, `findingCount()`, `ledgerLine()`, `brief.leadNone` and `notFound.home`. The foundation's key `charts.weekly` ("Weekly, newest 52 weeks") is deleted, since the Pace shows 13 blocks of 4 weeks and never single weeks (row 346). The text summaries and alt text of charts A and B stay in `components/charts/labels.ts`, as §7 says. | The foundation wrote the file for the strings it knew; a page that adds a key needs its pinned row (§7), and `charts.weekly` contradicted row 346. `frozenCounterLine()` moved from the charts lane's file to this one because its line has a varying part (§7: a string with a part that varies is a typed builder here). |
+| 444 | #6 | §7 (Charts), `components/charts/series.ts`, `tests/site-charts.test.tsx` | The Pace charts draw only sums of the stored weekly counts. A week is filed under the month its Monday falls in, so each week is counted once and a month holds 4 or 5 weeks; the blocks are the newest 52 weeks of the weekly state in 13 blocks of 4 weeks, oldest first (a state shorter than 52 weeks gives as many whole blocks as it holds), never single weeks. A share is k of n over the weeks of a bucket, and a bucket with no papers has no point and no band, so the line breaks there and its figure reads "no papers". A week is provisional when the weekly state flags it or it starts on or after the metrics file's `provisional_from`, and a bucket that holds one is drawn as provisional. | §7 said "monthly shares from the weekly counts" without naming the month of a week that spans two. The Monday filing counts every week once. The metrics file is the edition's own record, so an older edition shown after a later morning keeps its own provisional weeks. |
+| 445 | #6 | §7 (Charts), §4.7, §5.3, `components/charts/PaceSmallMultiples.tsx`, `components/pages/TrendsPage.tsx`, `tests/site-charts.test.tsx` | A `stale` Pace (the metrics file's `status`, §4.7) is drawn from the reused weekly state up to the file's own `data_cutoff`, with a visible `role="note"` line (`charts.paceStale`) and the data's own date in the data line under the panels (`paceDataLine()`); the Monday panel prints it under its title and the Trends page once above both views. Only a `missing` Pace, no weekly state, or a state with no week up to the cutoff shows the empty state ("The Pace history is not available yet.") in place of A and B; C, D and the counters, which come from their own records, still show. | §7 did not say what a stale Pace shows. The reused state is still the newest honest data, and §4.7 dates the stale Pace sentence by the same `data_cutoff`, so the chart agrees with the sentence instead of going blank on the days OpenAlex is down. |
+| 446 | #6 | §7 (Charts), `components/charts/ticks.ts`, `components/charts/scale.ts` | On the Pace panels' x axis the monthly view marks each 1 January and labels every second year from the first, and the blocks view (the newest 52 weeks) marks each 1st of a month and labels every third; a month label carries its year in January and at the first label ("Oct 2025", "Jan 2026", "Apr"), and in the blocks view one that would start less than 26 units right of the plot's left edge is not drawn. Each panel has its own y scale, topping at the next 1, 2 or 5 times a power of ten at or above its highest point, and the caption says so. | §7 said "one time axis from 2015 to the cutoff" and nothing of ticks. At 375 px a label for every year would touch its neighbour, and one y scale for seven fields would be set by the largest of them and flatten the others. |
+| 447 | #6 | §7 (Charts), `components/charts/PaceSmallMultiples.tsx`, `components/charts/labels.ts` | A is the line in `--ai` (the accent, whichever is picked) and B the line in ink, and no text names a colour: §7's "the gold line" is gone, and each panel's key names the series ("A · AI in leading journals", "B · All papers: adoption, not discovery"). The baseline is a dashed band, the provisional weeks are hatched, and the markers are thin rules with a letter and a key under the panels. | §7 and A.2 disagreed: A.2 lets the accent be blue, and `--ai` is never text. A key that names the series works in either accent and for a reader who cannot tell the colours apart (A.5's colour-vision check, row 454). |
+| 448 | #6 | §7 (Charts), `components/charts/labels.ts`, `components/charts/PaceSmallMultiples.tsx`, `tests/site-charts.test.tsx` | Each chart's `svg` is `role="img"` with a text summary built from the same numbers: a Pace panel's names its latest figures and the months or blocks that have no papers, and C's and D's come from `landmarkCompare()` and `holdSummary()`. A month's or block's figure is a hover title on the plot, which touch, keyboard and screen-reader users cannot reach, so the Trends page gives each panel a closed `<details>` holding a table of every bucket's figures, newest first; the Monday panel, a glance, leaves it off. The summaries and hover titles are the builders of `components/charts/labels.ts` (both languages), and a test scans that folder's string literals for any prose that is not a page-text key. | §7 required a text summary "from the same numbers", but a bucket's figure and §5.3's "no papers" were reachable by pointer only. The scan keeps the charts' prose in the one file that §7 gives it. |
+| 449 | #6 | §7 (Charts: `LandmarkBars`), §5.5, `components/charts/LandmarkBars.tsx` | C draws a row for every calendar year from 2015 to the edition's year, oldest first: the year's Landmarks with an AI role as a filled bar within all the year's Landmarks as the whole length, the counts printed beside it ("5 of 9"). A year with no Landmark reads "0 of 0" with no bar, and a year that the stored file lacks is drawn as such a year. All the bars share one scale (the busiest year's count), the caption (`landmarkCompare()`) gives this year's count against the 2015 to 2019 total as two counts and never as a verdict, and filled against outlined tells the parts apart without colour. | §7 said "a bar for every year" with counts. The shared scale lets two years be compared by eye, and the page prints only counts that `metrics.landmarks` holds (§5.5). |
+| 450 | #6 | §7 (Charts: `HoldBar`), §5.6, `components/charts/HoldBar.tsx` | D is one stacked bar of three parts, held (solid green), fell (solid brick) and still open (an outlined strip), each named in the key under the bar with its count, their lengths the counts' shares of the cases. It prints no percentage, since the metrics file holds none. While the cases are fewer than `min_cases` it says "too few to judge yet" beside its counts and judges nothing, and with no case the bar is an empty outline. | §7 said "held, fell and open, with counts". Fill and outline as well as colour keep the parts apart in either accent, and the page prints no figure that a script did not compute (§5.2). |
+| 451 | #6 | §7 (Charts: counters), §5.7, `components/pages/TrendsPage.tsx`, `components/charts/CounterRows.tsx`, `lib/page-text.ts` (`frozenCounterLine()`) | The frozen counter `erdos_ai` shows on the Trends page as one dated line built from `config/counters.json` ("69 problems, as of 2026-06-30; its source is no longer updated"), and from the metrics file's reading only when the config holds none; the Monday panel's counter rows leave it out. | The sample's metrics files hold a reading of 53 as of 2026-10-12 for it, which is not the config's figure (`config/counters.json` version 2, §5.7), and §7 quotes the literal line, so the page follows the config and the sample's reading is never shown. |
+| 452 | #6 | §7 (Page frame, Charts), Appendix A.6, `components/charts/MondayCharts.tsx`, `components/brief/BriefView.tsx`, `app/globals.css`, `tests/site-charts.test.tsx` | The Monday panel is `night night-panel column`: the 640 px reading column with 24 px padding, so it is the full column width as A.6 says, and the Trends page's charts, on paper, are the sections that use the 960 px `.wide`. A.6 now says which is which. | A.6 said both "the Monday panel full column width" and "charts up to 960 px" without saying which chart is which, and the charts lane first drew the panel at 960 px against the `props.ts` contract. If JL wants the panel wider, `column` becomes `wide` in `MondayCharts.tsx`, A.6 is reworded and the test titled "is the one dark panel" follows. |
+| 453 | #6 | Appendix A.1 (`--night` family), A.5, A.6, `app/globals.css` (`.night`), `scripts/color-check.ts`, `tests/color-check.test.ts` | The Monday panel (`.night`) redefines two of the paper's tokens besides the aliases it takes from the three night values: `--fell` is `#d9634e` and `--rung-4` is `#3d9a6b` inside it. A.5 gains three rows for the panel (brick `#d9634e` on night 4.8, deep green `#3d9a6b` on night 5.0 and `--rung-3` `#5f8f73` on night 4.7), and the panel is a scope of its own for `color:check` (`:root .night` and `html[data-accent="blue"] .night`) that checks only the pairs the panel draws: the paper-only pairs are not checked on it and the panel-only pairs not on paper. | The paper's brick `#a23b2a` and deep green `#2f6f4f` give 2.64 and 2.90 on night, under 3:1, so a fell chip's word, the HoldBar's fell part and the ladder's top step would not read inside the panel; the panel's own values are paler and pass (4.83 and 4.99). `--rung-3` passes as it is (4.68), and `--rung-0` to `--rung-2` stay exempt as decorative steps. `tests/color-check.test.ts` accepts added rows in A.5's table, so the table can list them. |
+| 454 | #6 | Appendix A.5, `scripts/color-check.ts` (`VISION_TOKENS`, `VISION_MIN_DE`), `tests/color-check.test.ts` | `color:check` also checks colour vision, as Cyber's script does: the accent `--ai` against `--ink`, `--ink-soft` and `--muted`, each as protanopia, deuteranopia and tritanopia show them (the Machado, Oliveira and Fernandes simulation at severity 1.0), must differ by a CIEDE2000 delta E of at least 10 in each of the four scopes (the paper and the Monday panel, in gold and in blue): 36 lines. On the CSS of P4 the smallest is 21.0 (gold against the panel's muted text, deuteranopia), and the run's last line prints it. A.5 says so in one sentence. | A.5 said that the script is "Cyber's with these pairs", and Cyber's script has this check, which the tools lane's first version dropped without a word; the spec had to say it is kept or that it is not. The accent never carries text on paper (A.1), and this check fails if a later change to a token makes the accent and the text colours close under a colour-vision deficiency. Cyber's other checks (its `--sev-*` blue-neutral check, its Tag exception and its alpha pairs) are not carried over: this palette has no such tokens. |
+| 455 | #6 | §7 (Share previews), §3, `app/og/card.tsx`, `app/og/findings/[id]/route.tsx`, `app/og/brief/[date]/route.tsx`, `assets/og/`, `tests/site-og.test.tsx` | The two route files are thin: the shared card, its colours, its fonts and the choice of an edition's lead finding are in `app/og/card.tsx`, which is no route. `assets/og/` holds `Newsreader-SemiBold.ttf` (weight 600 at optical size 48, a static instance cut from Google Fonts' variable file with fontTools and renamed by `setnames.py`), `IBMPlexMono-Medium.ttf` (weight 500, as Google Fonts ships it), the two SIL Open Font License 1.1 texts, and a README that gives the source commit, the file hashes and the commands that rebuild the Newsreader file byte for byte. Both fonts are read with `readFile` once, so the build fetches nothing for them. | A Next.js route file may export only the route's own fields, so the shared card cannot live in it. Google Fonts has no static Newsreader, and the renderer behind `next/og` may not take a variable font, so the instance is cut and the README keeps it reproducible. §7 named the fonts and "their OFL licence" and nothing more. |
+| 456 | #6 | §7 (Share previews), Appendix A.1 and A.3, `app/og/card.tsx`, `tests/site-og.test.tsx` | A card draws each significance pip as a shape (a filled disc or a ring), not as the characters U+25CF and U+25CB; its wordmark is Newsreader 600 upright, not italic in "Unveiling" as the masthead has it; and every colour is a literal hex value equal to a token of Appendix A.1's `:root` (`--bg`, `--ink`, `--ink-mute`, `--rule-soft`, `--rung-0` to `--rung-4` and `--fell`), mapped in `OG_TOKEN` and compared with `app/globals.css` by a test, so a change to A.1 fails a test until the card follows. The accent is left out, since a card shows no AI role. A finding's card holds the wordmark, the field code, the pips, the ladder bar without its word and the finding's `first_published` in digits. An edition's card holds the wordmark, the date in digits and its lead finding's field code and pips (the story's finding, else the first finding the Lead cites, else the first item, as the newest edition files it), with no ladder bar, and the wordmark and date alone when it has no lead finding. | IBM Plex Mono 500 has no glyph for U+25CF or U+25CB, `next/og` cannot read CSS variables, and only the upright 600 is committed under `assets/og/` (an italic would need a second instance file). §7 did not say what an edition's card holds; the page's Open Graph title and description carry the words in each language, so the image stays language-neutral. |
+| 457 | #6 | §3, §10 P4 item 2 and its milestone, §10 P6 item 2, `scripts/screenshots.mjs`, `tests/screenshots.test.ts` | The screenshots are English only: the script writes `<out>/<page>-<width>.png`, with no `<lang>` level (P6 adds it), for `today`, `finding`, `ledger`, `trends` and `glossary` at 375 and 1280 px, full page at twice the pixel density (a page that would pass 30,000 device pixels is shot at 1x, since Chrome refuses a capture of about 32,000 pixels or more), so that P4's files are `docs/screenshots/p4/gold/<page>-<width>.png` and `docs/screenshots/p4/blue/<page>-<width>.png`. `--finding <id>` names the finding (default: the first that the Ledger links to), and the browser can reach nothing but `--base`. Its setup error names §9.9 item 3 and the tools package `/Users/kobol/.unveiling/tools/package.json`. | P4 builds no `/zh/` route, so a `<lang>` level would hold one folder. Cyber's §9.9 item 6 (playwright-core in the tools folder) is item 3 in this spec. The 1x fallback is for a page too tall for a 2x capture. |
+| 458 | #6 | §0.1 (item 1), §3, §10 P4 (items 1 and 4, the milestone) and P6, §11 (the file table and the `STYLE-METHOD-ZH.md` paragraph) | `routine/STYLE-METHOD-ZH.md`, the Chinese fonts, the `/zh/` screenshots and the check of the Chinese fonts' page weight on a phone move from P4 to P6: P4's items no longer list them and its milestone has no `/zh/` step. The 400 KB bar of that check applies to the Chinese fonts alone, in P6; no spec bar applies to the English pages (row 459). | §10's "English first" paragraph already said the Chinese site is P6's, but P4's item 1 still listed `STYLE-METHOD-ZH.md` and item 4 the Chinese fonts' weight, and a build with no Chinese layout can do neither; `/zh/methodology` is the file's only reader. |
+| 459 | #6 | §10 P4 (Verify), the P4 report | Page weights are recorded, not budgeted. Measured on 2026-12-06 on a build of the sample (`next build` with `UT_CONTENT_DIR=fixtures/site-content`, HTML before and after gzip): `/` 57 KB (10 KB), the Monday brief of 2026-10-12 629 KB (74 KB), `/ledger` 82 KB (10 KB), `/methodology` 203 KB (33 KB) and `/trends` 1.28 MB (143 KB), of which about 840 KB is the framework's inline script payload (231 scripts) that repeats the page's 29 SVGs and 14 hidden tables. Every page also loads about 670 KB of script and style (200 KB gzipped). No spec bar applies: the 400 KB of §10 P4's check is the Chinese fonts' and P6's, and §9.1 sets none for HTML. Kobol's 375 px check judges whether `/trends` is usable on a phone; if it is not, the options are fewer or smaller tables on Trends, or splitting the panels, and that is JL's decision. | The integration pass measured the build and asked who decides. A bar made up after the fact would be arbitrary, and the pages are static and cacheable. The Trends page is heavy because each of its 14 panels' tables and 29 SVGs reaches the browser twice, as markup and in the framework's payload. |
+| 460 | #6 | §7 (Accessibility), Appendix A.4, `app/globals.css`, `tests/site.test.tsx` ("Link lines"), Cyber's §0.4 row 162 | Cyber's 24 px rule is this spec's: body text is 15 px at line height 1.6 (24 px), `.prose-serif` is 17 px at 1.55 and 18 px from 48 rem, and every block that holds a link sets `leading-[24px]` or inherits a line of at least 24 px. The tab rows draw their focus ring inset (`focus-visible:-outline-offset-4`), and the filled tab's ring is the page colour, since a sideways-scrolling row clips anything outside a tab. A link with its own 44 px box (`.tap`, `min-h-*`), the tab rows (`nav`), a `summary` and the chart `svg`s are outside the rule. A page-wide test renders every route of the sample, reads the links in `main` and `footer`, and fails on any whose line is shorter at 375 px, reading Tailwind's `leading-N` as N times 4 px and a named size such as `text-sm` as the theme gives it (14 px on 20 px). P4's brief blocks, finding blocks and pages, the frame's chrome, the Glossary and What didn't hold up set `leading-[24px]` where they hold a link. | §7 said only "44 px tap targets" and "Cyber's §7 rules hold", so the rule lived in a row of Cyber's that this repository does not carry (its row 162: before the rule, 106 link lines on Cyber's pages failed the new test). A link on a line under 24 px is hard to hit on a phone. The Kobol 375 px screenshots should look at the blocks that gained the line, since a taller line can move spacing. |
+| 461 | #6 | §8.1, §9.2, `tests/p3-contract.test.ts` (PC1, PV2), `tests/repo-files.test.ts` (F3), `tests/harness.test.ts`, `tests/collect.test.ts`, `tests/daily.test.ts`, `tests/fake-agent.test.ts`, `tests/sources-check.test.ts` | P3's repository tests change where P4's files meet them. PC1 lists `scripts/color-check.ts` as P4's (`P4_SCRIPTS`), so a new script still has to be listed somewhere. F3 pins `check` to the whole §8.1 block (the colour check and the two site builds) and the seven site scripts (`dev`, `dev:sample`, `build`, `build:sample`, `build:empty`, `start`, `color:check`). PV2 lets a `later (P4)` or `later (P5)` row of `docs/PROVENANCE.md` name a file that exists, since P4 writes those files. Tests that gave a function a partial environment cast it (`asEnv()`), since once Next.js's types are loaded `NodeJS.ProcessEnv` requires `NODE_ENV`. | The tests were written for P3's tree: PC1 failed on the new script, F3 asserted that `color:check` did not exist, and `tsc` failed on partial environments once the `next` types came in. The casts change no test's meaning. |
+| 462 | #6 | §7 (Site tests (P4)), `tests/site-<lane>.test.tsx`, `tests/site.test.tsx`, `tests/site-data.test.ts`, `tests/helpers/site-render.ts`, `tests/helpers/stale-cases.ts` | P4's site tests are split by lane: `tests/site-finding.test.tsx`, `site-brief.test.tsx`, `site-charts.test.tsx`, `site-layout.test.tsx`, `site-pages.test.tsx` and `site-og.test.tsx` hold each lane's own cases, `tests/site-data.test.ts` the shared selectors, `tests/color-check.test.ts` and `tests/screenshots.test.ts` the tools, and `tests/site.test.tsx` the cases that cross lanes. `tests/helpers/site-render.ts` renders a route inside the real layout, and `tests/helpers/stale-cases.ts` shares the stale banner's cases with `tests/stale.test.ts`. The network guard is as P1 left it: `tests/setup/offline.ts` is unchanged, no test runs `next build` or reads `.next` (the two builds are the `build:sample` and `build:empty` steps of `check`), and the foundation's stubs (`components/ui/Todo.tsx`, `lib/og-stub.ts` and the lanes' extra props) are deleted, with the tests that pinned them replaced by the "No stubs" cases of `tests/site.test.tsx`. The two tests that run the real share-preview renderer (the share-preview case of `tests/site.test.tsx` and the real-renderer block of `tests/site-og.test.tsx`) wrap `fetch` for their own length: the renderer's layout engine starts its wasm with a `fetch` of a `data:` URL, which the guard records as a blocked call and so fails the file in `afterAll`; that one read goes to the guard's `realFetch`, any other URL goes on to the guard (a font or an image fetched over https still fails), `fetch` is restored in a `finally`, and the test asserts that nothing but `data:` was asked. | §7 described Cyber's one `tests/site.test.tsx`. Six lanes wrote in parallel, and a file each kept their edits apart, with the cases that need the whole site in the one file the foundation made. The `data:` read has no host, so exempting it keeps the guard's rule (no test reaches the network) whole, where editing `offline.ts` or faking `next/og` in these two tests would have left the real 1200 x 630 PNG undrawn; the rest of `tests/site-og.test.tsx` fakes `ImageResponse` to read what each route passes it. |
+| 463 | #6 | §7 (Site tests (P4)), §10 P4 | The site tests render the English routes only. The cases that need a Chinese route (every route in both languages, the language switch's pairs, a Chinese page's `<span lang="en">` fallback and its English-only notice, `/zh/methodology`'s prose from `STYLE-METHOD-ZH.md`, `/zh/about`'s credits) are P6's. The dry-run tree (`logs/dry-run/tree`) exists only on Kobol, so the tests run on the sample, the empty folder and copies of the sample, and the tree is Kobol's milestone step (every route static for it, §10 P4). The cross-lane cases are in `tests/site.test.tsx` and each lane proves the rest. | §7's paragraph still asked for both languages and the dry-run tree, which no checkout of this repository holds, and no `/zh/` route exists to test. A case that a lane proves exactly (breakdown labels, `/about` credits, what each share-preview route passes to `ImageResponse`, `DISCLOSURE`, a late edition's label, a report's status, `HoldBar`, the stale or missing Pace, a hidden term's id on every page) is not repeated. |
+| 464 | #6 | §6 (route table: `/glossary`), §0.4 row 345, `components/pages/GlossaryPage.tsx` | `/glossary` shows English only in P4: every term the loader kept, in the file's order (by id), each with its plain definition, its fields, the finding that first used it (linked, with its date and its title as the finding is filed) and the banners of the corrections on it, newest first, under the anchor `#<term id>` that an explainer's Background links to. It reads no `zh` field of any record (a test marks every `zh` value and checks that none reaches an English page); "both languages on each page" is P6's. | Row 345 made P4 English only, and the route table still said "both languages". |
+| 465 | #6 | §6 (route table: `/didnt-hold-up`), `components/pages/fell-data.ts`, `components/pages/DidntHoldUpPage.tsx` | "Newest change first" is defined: the change is the newest entry of the finding's `rung_history` that holds its current rung (as `filedFinding()` files the finding, so a finding that climbed back is not listed), and the cases sort by that entry's date, then by the date it was recorded, then by the Ledger's order, each descending. Each case shows the kicker row (the brick chip for the fall), the note of that entry and its source as a link to the primary record, and the rung history in full. | The route table gave neither a definition of the change nor a tie-break, and a day with two falls needs one. |
+| 466 | #6 | §6 (route table: `/archive`), `components/pages/ArchivePage.tsx`, `components/pages/archive-text.ts` | `/archive` opens with "N editions, newest first." and lists each loaded edition as its long date (linked), its kind (Full, Partial or Data-only), its finding count, "Corrected" when a stored correction names the edition, the time it was published and the title of its story of the day. | The route table said "edition kind and finding count" only, and a reader scanning the list wants to know which editions were corrected and what each led with. |
+| 467 | #6 | §6 (route table: `/methodology`), `components/pages/MethodologyPage.tsx`, `components/pages/methodology-data.ts`, `lib/page-text.ts` (`journalsCounted()`) | `/methodology` draws STYLE.md's sections 2 and 9 first ("What counts" and "Dangerous detail", under "How the brief is written"), then the Pace method with its config versions, the journals and AI phrases it counts, the ladder and the AI role (STYLE.md sections 3 and 4), the primary-source rule (section 7) with a summary of the allowlist, the feed status of the last 14 days and the corrections log. Its reason for the 14 journals that A leaves out reads: Nature, Cell, The Lancet and others lack abstracts in OpenAlex before 2021, which A needs for 2015 to 2019, or have too few papers with abstracts in some years. STYLE.md is read at build time and drawn by this page alone. The sentence about the journals is `journalsCounted(counted, left)` of `lib/page-text.ts`: it agrees in number ("1 leading journal"), says nothing of left-out journals when none is left out, and names Nature, Cell and The Lancet as literals, which are true while those three are `in_pace` false in `config/journals.json` (they are, as of 2026-12-06), so a calibration that changes `in_pace` reads the sentence again (§10 Calibration). | `config/journals.json` marks the left-out journals only `in_pace` false, and §4.11's rule fails a journal for more than one cause (no abstracts before 2021, too few in some year, or a journal that began later), so one reason named for all 14 would be wrong for some. If the config should carry a reason for each, the page should print it. |
+| 468 | #6 | §6 (route table: `/about`), `components/pages/AboutPage.tsx`, `components/pages/about-data.ts`, `lib/page-text.ts` (`about.how3`) | `/about` is the same every day except its reports: who writes the brief, how it is made, the data credits (each distinct `Credit:` line of `docs/SOURCES.md` once, in the file's order, in the section `#credits`), how to report an error (the issue form's link with its fields and its five kinds of error) and every stored report with its id, the GitHub issue, the finding, the kind, the status, its dates and its reason when it has one, newest first, never the evidence link or what the reader typed, with "No reports yet." when there are none. The sentence about the agent's sandbox (`about.how3`) says that it can read the morning's sources and search and open web pages but cannot run programs or change the site. | `docs/SOURCES.md` has 64 `Credit:` lines but 43 distinct ones, since one publisher's credit stands under several feeds. The table's "Always the same" was wrong for the report list that the same row asks for. The P3 wording of `about.how3` ("can read only that morning's sources") contradicted §9.4's tools (WebSearch, WebFetch, Read, Glob, Grep, Write, Edit) and `routine/agent-settings.json`. |
+| 469 | #6 | Appendix A.4, §6 (`/about`, `/methodology`), `components/pages/ZhRuns.tsx`, `tests/site.test.tsx` | A.4's rule that Chinese on an English page sits inside an element with `lang="zh-Hant-TW"` also covers the names that carry Han characters on the About and Methodology pages: the term database's name in its credit line and in the feed table. `ZhRuns` wraps each run of Han characters in such a span, and a test fails any Han character outside one on every route of the sample and of the layout. No `zh` field of any record reaches an English page in P4 (the Glossary's other language and the language switch are P6's; a test marks every `zh` value of the sample and checks that none is printed). Stored English text is another matter: it is printed as it is, so a Han character inside a finding's title, a source's name or a note, in an English field, would reach the page outside any `lang` element, since `PlainText` wraps a whole string in one `lang` and cannot tell a Chinese run from the English around it, and no validator rule rejects Han characters in an English field. The sample holds none, so the test that scans every route passes on the sample's content and is no guarantee that the site keeps stored text clean; whether to cover stored text is open (the pages lane's report). | A.4 named only the Glossary's other language and the switch, but the credit for the term database and the feed's name are text of `docs/SOURCES.md` and `config/sources.yaml` that holds Han characters whatever the page's language, and the test that scans for them found them. |
+| 470 | #6 | §7 (BriefView and section order), `components/brief/BriefView.tsx`, `lib/page-text.ts` (`brief.otherEditions`, `brief.older`, `brief.newer`) | After `END_LINE` an edition page draws a `nav` labelled `brief.otherEditions` with a link to the older loaded edition (left) and one to the newer (right), each with its long date, and neither where there is none. | §7 said only "then `END_LINE`", and without these links a reader of an edition has no way to the next one but the Archive. Cyber's brief page ends with the same pair of links. |
+| 471 | #6 | §10 P4 (Verify, item 5; Done when), §5.4, §10 Calibration, §0.4 row 467 | §10 P4 gains item 5, the looks that the lane reports hand to Kobol and JL (the 375 px look at `/trends` and the Monday, the blocks that gained a 24 px line, the tab row on About, Methodology and the Archive, and iOS Safari for the charts and the `[n]` links into the closed `#sources`), and its "Done when" names them. §5.4 says what "missing from the state" means: a week after the state's newest week, never a hole inside it, with the stale Pace that follows when the cap leaves some of them unfetched. §10 Calibration rereads Methodology's sentence about the journals when `in_pace` changes (row 467). Two lane items are not in the list because they are settled: `CounterRows` links only an address `safeHref()` accepts and prints no host from a refused one (`tests/site-charts.test.tsx` pins `javascript:`, `data:`, `http:`, user info and an over-long address), and the tests' network guard is unchanged (row 462). | The lane reports raised these as checks for Kobol or JL, and no step of §10 P4 named them, so a reader of §10 could not tell what remained to be looked at. §4.7 says the weekly state has every week from 2015-01-05 to `data_cutoff` with none missing, and §5.4 spoke of weeks "missing from the state"; both are true, since `weeksToFetch()` counts the weeks after the state's end and `metrics.ts` reuses the last good state while some stay uncovered, but the two sentences read as if they disagreed. |
 
 ---
 ## 1. Project overview
@@ -726,7 +780,7 @@ CyberTracker's stack, unchanged except where the table says so. Its reasons hold
 | Validation | Zod 4 | One schema drives the validator, the site's loaders and both agents' JSON Schemas |
 | Styling | Tailwind CSS 4 (CSS-first) plus CSS variables | Tokens in Appendix A |
 | Charts | Hand-written, server-rendered SVG | As Cyber; no chart library, no client JavaScript |
-| Two languages | Route groups with two root layouts: `app/(en)/` (`<html lang="en">`) and `app/(zh)/zh/` (`<html lang="zh-Hant-TW">`); strings from `lib/page-text.ts` and `lib/vocab.ts` in both languages | Static, no i18n library, no middleware, correct `lang` on every page |
+| Two languages | Route groups with two root layouts: `app/(en)/` (`<html lang="en">`) and `app/(zh)/zh/` (`<html lang="zh-Hant-TW">`; P6 builds this one, and `app/global-not-found.tsx` answers a URL that matches no route, §6); strings from `lib/page-text.ts` and `lib/vocab.ts` in both languages | Static, no i18n library, no middleware, correct `lang` on every page |
 | Share previews | `next/og` `ImageResponse`, generated at build time for each finding and edition | Built into Next.js; no new package |
 | Content store | JSON under `content/` | Git is the audit trail; no database |
 | Config | JSON and one YAML registry in `config/`, changed only by PR | The run never writes them |
@@ -785,16 +839,18 @@ UnveilingTracker/
 │   ├── reports/                   # Dated reports: P1 seed checks (the values P2 verifies), P2 backfill and Ledger,
 │   │                              # P3 dry runs, P5 go-live, calibration; p2-kobol/ holds Kobol's P2 batches (K1a to
 │   │                              # K1d: the live checks of OpenAlex, the feeds, the allowlists and the counters)
-│   └── screenshots/<phase>/       # P4, P5: <lang>/<page>-<width>.png, P4's in gold/ and blue/ above <lang>/ (§10 P4)
+│   └── screenshots/<phase>/       # P4, P5: <page>-<width>.png (P6 adds <lang>/), P4's in gold/ and blue/ (§10 P4)
 ├── app/
-│   ├── (en)/                      # English: layout.tsx (<html lang="en">), page.tsx (Today), brief/[date],
-│   │                              # findings/[id], ledger, ledger/[facet]/[value], trends, glossary, didnt-hold-up, archive,
-│   │                              # methodology, about, not-found.tsx
-│   ├── (zh)/zh/                   # The same routes in Traditional Chinese (layout.tsx, <html lang="zh-Hant-TW">)
-│   ├── feed.xml/, zh/feed.xml/    # RSS of the last 30 valid briefs, per language (route handlers, force-static)
-│   ├── og/                        # Share-preview images: findings/[id]/route.tsx, brief/[date]/route.tsx (§7)
+│   ├── (en)/                      # English: layout.tsx (the one root layout, which draws PageFrame: <html lang="en">), page.tsx
+│   │                              # (Today), brief/[date], findings/[id], ledger, ledger/[facet]/[value], trends, glossary,
+│   │                              # didnt-hold-up, archive, methodology, about, not-found.tsx (the 404's body, no props)
+│   ├── global-not-found.tsx       # The 404 for a URL that matches no route: PageFrame around (en)/not-found.tsx (§6)
+│   ├── (zh)/zh/                   # P6: the same routes in Traditional Chinese (layout.tsx, <html lang="zh-Hant-TW">)
+│   ├── feed.xml/, zh/feed.xml/    # RSS of the last 30 valid briefs, per language (route handlers, force-static; zh/ is P6)
+│   ├── og/                        # Share-preview images: card.tsx (the shared card; no route), findings/[id]/route.tsx,
+│   │                              # brief/[date]/route.tsx (§7)
 │   └── globals.css                # Appendix A
-├── components/                    # (§7) layout/, brief/, finding/, charts/, pages/, ui/
+├── components/                    # (§7) Markdown.tsx; layout/, brief/, finding/, charts/, pages/, ui/
 ├── lib/
 │   ├── vocab.ts                   # Every vocabulary, label (both languages), fixed string and safety list (§4.2)
 │   ├── i18n.ts                    # Lang = "en" | "zh"; L10n; t(value, lang); hrefFor(lang, path); the language switch's pairs
@@ -848,7 +904,8 @@ UnveilingTracker/
 │   │                              # pages' long prose; a string with a part that varies is a typed builder in the same file (§7)
 │   ├── json-schema.ts             # printJson(), renderDraftSchema(), schemaFileStats(): the two agent schema files from Zod, with
 │   │                              # the 1,000-character line limit; scripts/gen-json-schema.ts drives it (§4.1, §8.1)
-│   └── site.ts, site-data.ts, stale.ts, markdown.ts  # Cyber's, adapted (§6, §7); P1 builds site.ts as far as the chat
+│   └── site.ts, site-data.ts, site-meta.ts, stale.ts, markdown.ts  # Cyber's, adapted (§6, §7), but site-meta.ts, which is new in P4:
+│                                  # pageMetadata(), the one builder of a page's metadata (§6); P1 builds site.ts as far as the chat
 │                                  # edition needs it: SITE_NAME, SITE_TAGLINE, siteUrl(), contentDir(), isSampleData() (§10 P1 step 6)
 ├── config/                        # Changed only by PR; schemas in §4.11; seeds in Appendix B
 │   ├── run.json                   # Site, repo, siblings, schedule, budgets, pack, Pace settings, paths, user agent, task name
@@ -879,7 +936,7 @@ UnveilingTracker/
 ├── routine/                       # (§11)
 │   ├── TASK.md, PROMPT.md, REPAIR.md, PROMPT-ZH.md, REPAIR-ZH.md
 │   ├── STYLE.md, STYLE-ZH.md      # Editorial rules, binding on the agents; prose for Methodology
-│   ├── STYLE-METHOD-ZH.md         # P4: Methodology's Chinese prose (/zh/methodology); binding on no agent
+│   ├── STYLE-METHOD-ZH.md         # P6: Methodology's Chinese prose (/zh/methodology); binding on no agent
 │   ├── agent-settings.json, agent-settings-zh.json  # The two sandboxes (§9.5)
 │   └── schema/draft-brief.schema.json, draft-zh.schema.json  # Generated from Zod; CI checks they are current
 ├── scripts/                       # (§8)
@@ -917,14 +974,16 @@ UnveilingTracker/
 ├── tests/                         # Vitest: a file for each module or rule group (rules-<group>.test.ts, schema-<file>.test.ts,
 │                                  # fixtures-<part>.test.ts, validate-<entry point>.test.ts); helpers/ (the worlds and folders the
 │                                  # tests build: rule-world, stored-world, chat-world, zh-world, content-folder, draft-facts,
-│                                  # sample-copy, english-reference, zh-reference, zod-issues; model-names is Cyber's); setup/offline.ts
+│                                  # sample-copy, english-reference, zh-reference, zod-issues, and from P4 site-render (a route
+│                                  # inside the real layout) and stale-cases (shared with stale.test.ts); model-names is Cyber's);
+│                                  # the site's tests are site-<lane>.test.tsx (§7); setup/offline.ts
 │                                  # (fetch to localhost only, git to file:// only)
 ├── .github/
 │   ├── workflows/ci.yml           # npm run check on PRs and pushes to main; content-only pushes skip it (§9.2)
 │   ├── ISSUE_TEMPLATE/            # error-report.yml (finding id, what is wrong, evidence link; no free text);
 │   │                              # config.yml (blank issues off)
 │   └── pull_request_template.md   # §10
-├── assets/og/                     # Newsreader 600 and IBM Plex Mono 500 TTFs for the share previews, with their OFL licence (§7)
+├── assets/og/                     # Newsreader 600 and IBM Plex Mono 500 TTFs for the share previews, with their OFL licences, a README and the rename step (§7)
 ├── .gitignore, .gitattributes     # .gitignore: the list below; .gitattributes (P1): generated fixtures and schemas,
 │                                  # collapsed in GitHub diffs
 └── package.json, package-lock.json, tsconfig.json, next.config.ts, postcss.config.mjs, vitest.config.ts
@@ -932,7 +991,8 @@ UnveilingTracker/
 
 `tsconfig.json`, `vitest.config.ts`, `postcss.config.mjs` and `next.config.ts` are Cyber's
 (`poweredByHeader: false`, the content security policy and headers from P4; `img-src` adds the hosts of
-the figures the site shows, from `config/source-tiers.json` `figure_hosts`, §7).
+the figures the site shows, from `config/source-tiers.json` `figure_hosts`, §7). `next.config.ts` also sets
+`experimental: { globalNotFound: true }`, which turns on `app/global-not-found.tsx` (§6).
 
 **`AGENTS.md`** follows Cyber's shape (who and what, session start, status and ids, map, rules,
 workflows), rewritten for this project. It names the siblings and says never to touch them, lists JL's
@@ -3627,7 +3687,10 @@ fetch. A week's last morning, the last that refetches it as the newest firm week
 Sunday (7 × `provisional_weeks` + 8). An older firm week fetched before its last morning (by a backfill
 while it was newer, or before missed mornings), or missing from the state (after nine weeks or more
 without a run), is fetched too, newest first, at most `window_weeks`
-(13) a morning. **The backfill** (`npm run backfill -- --pace`, P2, on Kobol) fetches every week from
+(13) a morning. A week missing from the state is one after the state's newest week, since the file never holds a hole
+(§4.7: its schema fails one), and while the missing weeks beyond that cap are not fetched the morning cannot write a whole state:
+it reuses the last good one, the Pace is `stale` (§4.7), and the backfill catches up (§0.4 row 471).
+**The backfill** (`npm run backfill -- --pace`, P2, on Kobol) fetches every week from
 2015-01-05 to `data_cutoff`: about 620 weeks, 2,480 requests and about 13,600 credits (§5.1). At one
 request a second that is under an hour, but a free key's budget is 10,000 credits a day, so the backfill
 runs over two budget days: it stops when OpenAlex refuses a request and is run again after 08:00 Taipei,
@@ -3954,10 +4017,23 @@ switch in the masthead links to it. Each page sets `alternates.languages` (`en`,
 Chinese page, a string whose `zh` is null shows its English text inside `<span lang="en">`; an
 English-only edition's Chinese page also shows the English-only notice once. An English-only edition's
 own text stays English, since a published edition is not translated later, and so do the corrections and
-reports it wrote; the backlog translates its findings and terms later (§4.6).
-**Verify in P4:** how Next.js 16
-renders a 404 with two root layouts (`app/global-not-found.tsx` if it needs one); each group has its own
-`not-found.tsx`.
+reports it wrote; the backlog translates its findings and terms later (§4.6). English first (§10): P4 builds
+`app/(en)/` alone, so until P6 there is no `/zh/` route, no language switch, no `alternates.languages`, no fallback
+span and no English-only notice on a Chinese page.
+
+**The 404 (was "Verify in P4"; §0.4 rows 418 to 420).** A URL that matches no route has no layout to be drawn in,
+since the only root layout is inside the `(en)` group and there is no `app/layout.tsx`. `app/global-not-found.tsx`
+draws it, switched on by `experimental: { globalNotFound: true }` in `next.config.ts`. Next.js renders that file without
+any layout, so it imports `app/globals.css` itself and draws `PageFrame` (the `<html lang="en">` document, the
+fonts, the skip link, the sample banner, the masthead and the footer; §7) around the default export of
+`app/(en)/not-found.tsx`. That component takes no props, so a `notFound()` inside the group (an unknown `/brief/[date]`,
+`/findings/[id]` or `/ledger/[facet]/[value]`, since `dynamicParams` is false) draws the same body: one `h1`
+("Not found"), one line saying there is no page here, and links to `/archive` and `/`. Both files export the title
+`Not found · Unveiling Tracker` and the tagline as the description, and the global file the theme colour; Next.js adds
+`noindex`. The tab row marks the tab of the address that was asked for, so a 404 under a tab's own path marks that tab
+and one under none marks none (§7 Page frame). The global 404 is English only: when P6 builds `app/(zh)/zh/` with its
+own layout and `not-found.tsx`, how an unmatched `/zh/...` URL is answered is P6's to settle (until then it gets this
+English page).
 
 **Content loading** (`lib/content.ts`, Cyber's, adapted): `loadContent(dir)` reads and re-checks
 `briefs/`, `findings/`, `metrics/` (the manifests in `metrics/inputs/` are checked and reported, never
@@ -3999,32 +4075,38 @@ Vercel Preview sets `UT_CONTENT_DIR=fixtures/site-content` (§9.1).
 
 ### Route table
 
-Every route exists under `/` and `/zh/`.
+Every route exists under `/` and, from P6, under `/zh/`. P4 builds the English routes alone.
 
 | Route | Static params | Shows | Empty state |
 |---|---|---|---|
-| `/` | none | The newest valid brief (`BriefView`), `StaleBanner` | "No edition yet. Each morning's brief is ready before 08:00 Taipei." (`noEditionYet()`: the hour is `schedule.stale_after`) |
-| `/brief/[date]` | each valid brief | That edition; `StaleBanner` only on the newest | 404 |
+| `/` | none | The newest valid brief (`BriefView`, which draws `StaleBanner` above the edition's masthead) | "No edition yet. Each morning's brief is ready before 08:00 Taipei." (`noEditionYet()`: the hour is `schedule.stale_after`) |
+| `/brief/[date]` | each valid brief | That edition; `BriefView` draws `StaleBanner` only on the newest | 404 |
 | `/findings/[id]` | each valid finding | The finding in full (§7 `FindingPage`) | 404 |
-| `/ledger` | none | Every finding, newest first, grouped by year, with the facet links | "No findings yet." |
-| `/ledger/[facet]/[value]` | `field/<id>`, `rung/<id>`, `role/<id>`, `year/<yyyy>` for each value with at least one finding | The Ledger filtered by one facet; a static page each, so links can be shared and no script runs | 404 |
+| `/ledger` | none | Every finding, grouped by the year in its id (newest year first, each year newest first), under a "Browse by" section of up to four lists of links with counts (Field, Rung, AI role, Year; a value with no finding is not listed) | "No findings yet." |
+| `/ledger/[facet]/[value]` | `field/<id>`, `rung/<id>`, `role/<id>`, `year/<yyyy>` for each value with at least one finding | The Ledger filtered by one facet, in the same order: the findings whose filed value (§6 Content loading) is the value, or whose id's year is `<yyyy>`, with that facet's "Browse by" list (the current value marked); a static page each, so links can be shared and no script runs | 404 |
 | `/trends` | none | `TrendsPage` (§7 Charts): A and B per field, C, D, the counters, markers | "The Pace history is not available yet." |
-| `/glossary` | none | Every term, both languages on each page (the page's language first), with its first finding and the banners of the corrections on it (§4.10) | "No terms yet." |
-| `/didnt-hold-up` | none | Findings now Disputed or Retracted, newest change first, each with its rung history and what happened | "Nothing has fallen yet." |
-| `/archive` | none | Every edition, newest first, with its edition kind and finding count | "No editions yet." |
-| `/methodology` | none | STYLE.md sections by number (`STYLE_SECTIONS`; `/zh/methodology` renders the same numbers from `routine/STYLE-METHOD-ZH.md`, §11), the Pace method with its config versions, the journals and phrases it counts (`in_pace` true), named plainly ("16 leading journals", with the 14 left out and why: Nature, Cell, The Lancet and others lack abstracts in OpenAlex before 2021, which A needs for 2015 to 2019; §4.11) and how it treats a week's uneven counts (§5.4), the ladder and AI roles, the primary-source rule and allowlist summary, feed status (14 days), the corrections log | Renders from vocab and config |
-| `/about` | none | Who writes it, how, data credits (each `Credit:` line of `docs/SOURCES.md`; on `/zh/about` the `Credit (zh):` line that follows it, §10 P2), how to report an error, and every report with its status | Always the same |
-| `/feed.xml`, `/zh/feed.xml` | n/a | RSS 2.0 of the last 30 valid briefs, in that language | A valid channel with no items |
+| `/glossary` | none | Every term the loader kept, in the file's order, in English (the other language is P6's), each under the anchor `#<term id>` with its definition, its fields, its first finding and the banners of the corrections on it (§4.10) | "No terms yet." |
+| `/didnt-hold-up` | none | Findings now Disputed or Retracted, newest change first (the date of the rung history's newest entry that holds the current rung, then the date it was recorded, then the Ledger's order, each descending), each with the note and source of that change and its rung history | "Nothing has fallen yet." |
+| `/archive` | none | Every edition, newest first: its date (linked), kind, finding count, "Corrected" when a correction names it, publish time and the title of its story | "No editions yet." |
+| `/methodology` | none | STYLE.md sections by number (`STYLE_SECTIONS`: 2 and 9 under "How the brief is written", then 3, 4 and 7 as the ladder, the AI roles and the primary-source rule; P6's `/zh/methodology` renders the same numbers from `routine/STYLE-METHOD-ZH.md`, §11), the Pace method with its config versions, the journals and phrases it counts (`in_pace` true), named plainly ("16 leading journals", with the 14 left out and why: Nature, Cell, The Lancet and others lack abstracts in OpenAlex before 2021, which A needs for 2015 to 2019, or have too few papers with abstracts in some years; §4.11) and how it treats a week's uneven counts (§5.4), the allowlist summary, feed status (14 days), the corrections log | Renders from vocab and config |
+| `/about` | none | Who writes it, how, data credits (each distinct `Credit:` line of `docs/SOURCES.md` once, in the file's order, under `#credits`; on `/zh/about`, from P6, the `Credit (zh):` line that follows it, §10 P2), how to report an error, and every report with its status (id, issue, finding, kind, status, dates and reason, never the evidence link) | The same every day, but for the report list, which reads "No reports yet." when it is empty |
+| `/feed.xml`, `/zh/feed.xml` | n/a | RSS 2.0 of the last 30 valid briefs, in that language (`/zh/feed.xml` is P6's): one item for each edition, its title the long date and, when it is not a full edition, its kind, its link and `guid` the edition's address, its `pubDate` the `published_at` time and its description the Lead's first sentence, else the edition's `status_note`, else the tagline; the channel has an `atom:link rel="self"` | A valid channel with no items |
 | `/og/findings/[id]`, `/og/brief/[date]` | as their pages | 1200 × 630 PNG share previews (§7) | n/a |
 
 **Link formats:** an edition is `${siteUrl()}/brief/YYYY-MM-DD` (`/zh/brief/…` in Chinese); a finding is
 `${siteUrl()}/findings/<id>`; inside a brief a finding's block has the anchor `#<id>`; sources are
-`#src-<finding id>-<source id>`. The chat edition, RSS and share previews use these forms.
+`#src-<finding id>-<source id>` (one element for each source a page cites, at the first list that prints it, §7), and a
+brief's own numbered sources `#src-b<n>`. The chat edition, RSS and share previews use these forms.
 
 **Metadata.** Each page sets `title` (`<page> · Unveiling Tracker`), `description` (a finding: its
-"What was found" first sentence; an edition: its Lead's first sentence; else the tagline), and Open Graph
+"What was found" first sentence, or the tagline when that sentence is among a `removed` correction's paths, §4.10; an
+edition: its Lead's first sentence; else the tagline), and Open Graph
 `title`, `description`, `url`, `locale` (`en_US`, `zh_TW`), `images` (its `/og/` image; other pages the
-newest edition's). No favicon, robots, sitemap, manifest, `loading.tsx` or `error.tsx` (as Cyber). The English root layout
+newest edition's), all through `pageMetadata()` of `lib/site-meta.ts`, so that no page writes `openGraph` by hand and
+none replaces the layout's `other` or `alternates` (Next.js replaces a layout's block wholly with a page's). The layout holds the
+base address, the fallback title and description, the RSS link, `robots` noindex in sample mode and the one `ut-edition` meta
+below. No favicon, sitemap, manifest, `loading.tsx` or `error.tsx` (as Cyber); `robots` is set only in sample mode
+(`noindex`, with the sample banner). The English root layout
 also writes, on every page, one `<meta name="ut-edition" content="DATE EDITION PUBLISHED_AT">`: three words
 separated by single spaces, the newest loaded brief's `date`, `edition` (`full`, `partial` or `data_only`) and
 `published_at` (§4.5), and no tag when no brief is loaded. The deploy check reads the first such tag of
@@ -4038,15 +4120,20 @@ the form (§9.2). The link says, in both languages, that it opens GitHub and nee
 
 Cyber's §7 rules hold: untrusted text through `PlainText` only (never `dangerouslySetInnerHTML` with
 model or feed text); `ExternalLink` with `rel="noopener noreferrer"` and `safeHref()`; server components
-except three client components, Cyber's `TabBar` (`usePathname()`), Cyber's `StaleBanner` (the reader's
-clock: a static page cannot know today's date, so design v0.4 §5's banner is checked in the browser)
-and `LanguageSwitch` (`usePathname()`: the layout that renders the masthead cannot know the page's
-path), with no other client JavaScript; Cyber's `lib/markdown.ts` and `components/Markdown.tsx` render
-only `routine/STYLE.md` and `routine/STYLE-METHOD-ZH.md` and are imported only by
-`components/pages/MethodologyPage.tsx`, which both `methodology/page.tsx` files render; the content
-security policy and headers of Cyber's `next.config.ts`, with
-`img-src 'self' data: <figure_hosts>`; accessibility (Cyber's §7: landmarks, one `h1`, visible focus,
-44 px tap targets, chips with words not only pips).
+except the client components, Cyber's `TabBar` (`usePathname()`) and Cyber's `StaleBanner` (the reader's
+clock: a static page cannot know today's date, so design v0.4 §5's banner is checked in the browser),
+and, from P6, `LanguageSwitch` (`usePathname()`: the layout that renders the masthead cannot know the page's
+path), with no other client JavaScript. P4 has exactly the first two (§0.4 row 422): no other file under
+`app/`, `components/` or `lib/` starts with `"use client"`, and neither client file reaches the content folder,
+the config or a node module through any chain of imports, since the server builds their props
+(`components/layout/frame.ts`) and they read plain data from `components/layout/props.ts`. Cyber's
+`lib/markdown.ts` and `components/Markdown.tsx` render only `routine/STYLE.md` (and, from P6,
+`routine/STYLE-METHOD-ZH.md`) and are imported only by `components/pages/MethodologyPage.tsx`, which
+`methodology/page.tsx` renders (P6 adds the `/zh` one). A Markdown table is drawn in a scroll box that a
+keyboard can focus (`tabIndex={0}`), and a link is a site path only when it is one `/` and neither a second `/`
+nor a backslash follows (`//host` is not), else it goes through `safeHref()` like any address (§0.4 rows 425
+and 426). The content security policy and headers are those of Cyber's `next.config.ts`, with
+`img-src 'self' data: <figure_hosts>`.
 
 `safeHref()` (`lib/urls.ts`) is Cyber's without its github.com path check, which reads
 `github.tier1_paths` from `config/source-tiers.json`: this project's file has no `github` key, and
@@ -4055,38 +4142,101 @@ security policy and headers of Cyber's `next.config.ts`, with
 Cyber's (https only, no user name or password, at most 2,000 characters, not on `BLOCKED_HOSTS`, else
 plain text).
 
+**Accessibility** (Cyber's §7, with its row 162's 24 px rule; §0.4 rows 424 and 460): one banner (the
+masthead), one `main`, one footer and a labelled `nav` for each of the two tab rows; a skip link; one `h1` for
+each page, so the wordmark is a link and not a heading, and no heading skips a level; visible focus (the tab rows
+draw the ring inset, since a sideways-scrolling row clips anything outside a tab, and the filled tab's ring is the
+page colour); 44 px tap targets; chips with words and not only pips or colours; and a line of at least 24 px
+under every link. Body text is 15 px at line height 1.6 (24 px), `.prose-serif` is 17 px at 1.55 and 18 px from
+48 rem, and every block that holds a link sets `leading-[24px]` or inherits a line that tall. A link with its own 44 px box (`.tap`,
+`min-h-*`), the tab rows, a `summary` and the chart `svg`s are outside the rule. `tests/site.test.tsx` renders every route of the sample and
+fails on any link in `main` or `footer` whose line is shorter at 375 px, reading Tailwind's `leading-N` as N times 4 px
+and a named size such as `text-sm` as the theme gives it (14 px on 20 px).
+
+**Corrected words.** §4.10's `removed` rewrite is the pipeline's job, and the site is a second line of defence (§0.4
+row 440): it reads the stored `removed` corrections itself (`removedPathsByFinding()` and `removedPathsForFinding()`
+of `components/finding/props.ts`) and prints `REMOVED_TEXT` at each removed path, whatever a stored file still holds,
+in every place that prints a finding's words: the block and the page (the title, the explainer parts, the rung history's notes and
+sources, the AI evidence, the reactions, Since then), the related findings, the lists on the Ledger and its facet
+pages, the Archive, About and What didn't hold up, the Glossary's first-used title and the Methodology log. A removed
+`figure.image_url` or `figure.credit` shows no figure and no address; a removed first system's name or maker
+takes the "claimed by" part off the `AiChip` (`makerShown()`); a removed source `url`, `title` or `publisher` prints
+`REMOVED_TEXT`, and a removed address is no link (`goDeeperShown()`). A removed title makes the page's title
+`REMOVED_TEXT`, and a removed "What was found" makes its description the tagline and never the stored first sentence
+(`findingMetaText()`). A glossary term that the loader hid for its own name (`hiddenTerms`, §6) is named on no page and its id is
+printed nowhere (§0.4 row 441). A date in words (`dateIn()`), a term's name (`termName()`) and the order of corrections
+(`correctionsNewestFirst()`) each have one implementation (§0.4 row 442).
+
 ### Page frame
 
-- **`Masthead`:** the wordmark "Unveiling Tracker" (Newsreader 600, first word italic), the tagline in
-  the page's language, the Taipei date and edition time, the Pace sentence (`PaceLine`), the sibling
+`PageFrame` (`components/layout/PageFrame.tsx`) is the whole document: `<html lang="en">` with the three font
+variables and `data-accent` (blue only; gold is A.1's default and sets none), the skip link, `SampleBanner` in sample
+mode, a 960 px wrapper holding the masthead, `<main id="main">` and the footer. `app/(en)/layout.tsx` draws it for
+every route and `app/global-not-found.tsx` for the 404 of an unmatched URL (§6). `components/layout/frame.ts` builds
+its props from the content and the config on the server, and `components/layout/props.ts` holds their types and
+`activeHref()`.
+
+- **`Masthead`:** the wordmark "Unveiling Tracker" (Newsreader 600, first word italic), a link to `/` inside a
+  paragraph and not a heading (§0.4 row 436), the tagline in
+  the page's language, the newest edition's Taipei date and edition time and its stored Pace sentence
+  (`PaceLine`; none of the three with no edition), the sibling
   `TabBar` (ME · Europe · Cyber · Unveiling, the current one marked; links from `run.json` `siblings`),
-  `LanguageSwitch` ("English · 中文", the current one marked, the other linking to `hrefFor()` of the
-  current path), and the main `TabBar` row (`variant="main"`, Cyber's): Today, Ledger, Trends, Glossary,
+  and the main `TabBar` row (`variant="main"`, Cyber's): Today, Ledger, Trends, Glossary,
   What didn't hold up, Archive, Methodology, About, labelled from `lib/page-text.ts` in the page's
-  language, each linking `hrefFor(lang, path)`, the current tab marked by path in both languages (Today
-  on `/`, `/brief/*`, `/zh` and `/zh/brief/*`; every other tab on its route and the pages under it, so
-  Ledger on the facet pages; a finding page and the 404 mark none, as Cyber's item pages do). No day count.
+  language, each linking `hrefFor(lang, path)` (the English path until P6), the current tab marked by the browser's path
+  (`activeHref()`): Today on `/` and `/brief/*`; every other tab on its route and the pages under it, so
+  Ledger on the facet pages; a finding page and any address under no tab mark none, as Cyber's item pages do. A 404 is
+  drawn at the address that was asked for, so one under a tab's own path (an unknown `/brief/<date>` or
+  `/ledger/<facet>/<value>`) marks that tab (§0.4 row 420). The tab rows scroll sideways, and `TabBar` brings the marked tab into view
+  (§0.4 row 424). `LanguageSwitch` ("English · 中文", the current one marked, the other linking to `hrefFor()` of the
+  current path) and the `/zh` marks are P6's. No day count.
 - **`Footer`:** "Written each morning by Claude, Anthropic's AI, without human review. Numbers are
-  computed by scripts." (both languages), the data credits link, the repo link, the last-updated time.
+  computed by scripts." (both languages), the data credits link (`/about#credits`), the repo link, the feed link
+  (`/feed.xml`, a plain `<a>`, since the file is no page) and the last-updated time.
 - **`StaleBanner`, `SampleBanner`:** Cyber's, except that the stale text is `staleBanner()` (Page text,
-  below); the stale rule reads `schedule.stale_after`.
+  below); the stale rule reads `schedule.stale_after`. `SampleBanner` is the frame's. `BriefView` draws
+  `StaleBanner`, not the frame, at the top of the newest edition's pages (`/` and the newest `/brief/[date]`), inside the column and above the
+  edition's masthead; it draws nothing on the server and on the first render, then checks `isStale()` at once, every 60 seconds and
+  when the tab is shown again, on Taipei's clock (§0.4 row 423).
 
 ### BriefView and section order
 
-`BriefView` renders, in order, with these section ids: `#lead`, `#story`, `#more`, `#climbed-or-fell`,
+`briefPropsFor(content, date)` (`components/brief/props.ts`) is the one builder of `BriefViewProps`, used by `/`,
+by `/brief/[date]` and by the tests (§0.4 row 429). `BriefView` renders the stale banner (the newest edition only)
+and the edition's masthead, then, in order, with these section ids: `#lead`, `#story`, `#more`, `#climbed-or-fell`,
 `#ideas`, `#also`, `#deep-dive` (Sunday), `#review` (Monday: big picture, remarkable, the charts,
 field counts (each field's `<n> reported, <m> counted`, `報導 <n> 項，計入 <m> 項`, §4.5), What didn't
 hold up this week, `StrongestAgainst`), `#corrections`, `#sources` (collapsed
-`<details>`), then `END_LINE`. A section with nothing to show is left out, except the Lead.
+`<details>`), then `END_LINE` and the links to the older and newer editions. A section with nothing to show is
+left out, except the Lead, which reads "No new findings today." (`brief.leadNone`) when it has no line (§0.4 row
+435). `#story` is drawn on every edition format whenever the brief has a story whose finding the loader kept, a
+Sunday's too (§0.4 row 431); a finding the loader did not keep is left out wherever it is named, and never
+shown as a bare id.
 In `#review`, the remarkable card is left out when `remarkable` is null (§4.5), and `StrongestAgainst`
 shows its text (or `NONE_FOUND`), then a link to each finding in `review.setbacks` and `review.fell`,
-then to its other `finding_ids`, each finding once, then its sources. `tests/site.test.tsx` renders both
+then to its other `finding_ids`, each finding once, then its sources. `tests/site-brief.test.tsx` renders both
 forms: the sample's Monday and a copy of it with `remarkable` set.
 
-- **`FindingBlock`** (story and items): the kicker row (field glyph, `SignificancePips`, `AiChip`,
-  `LadderBar`), the title as `h2` (story) or `h3`, then `Explainer`. The story shows all six parts and
+- **Edition masthead** (`EditionMasthead`, §0.4 row 434): the dateline (the edition format's label: Daily brief,
+  Week in review, Sunday deep dive), the page's one `h1` (the long Taipei date), the line `<kind> · <time>` ("Full
+  · Published 03:56 Taipei", with ", English-only" after the kind and " (late)" after the time where they apply),
+  the edition's own Pace sentence when the page is not the newest edition's (the site masthead shows the newest's),
+  and the edition's notice as a `role="note"`: its `status_note`, else the template that its kind and languages call
+  for. It has no `<header>` element, since the site masthead is the page's one banner.
+- **`#corrections`** (`CorrectionsList`, §0.4 row 430): first a `CorrectionBanner` for each correction whose
+  `edition_date` is this edition's (newest first), then one line for each other correction the brief lists,
+  `<id> · <type word> · <target> · <reason>`, the target being the finding's title (linked), the glossary term's name
+  (linked) or an edition (linked only when the site has it). A correction shows once, as a banner or as a line. A
+  line whose finding or term the loader did not keep is left out, and so is a correction of a term the loader hid
+  (§6), as the chat edition leaves it out; the section is left out when it holds neither. The brief's `reports`
+  (reader reports) have no section: they reach the site as the corrections they lead to, and About lists them.
+
+- **`FindingBlock`** (story and items): the kicker row (`KickerRow`: field code, `SignificancePips`, `AiChip`,
+  `LadderBar`, drawn from the finding as `filedFinding()` files it, §0.4 row 437), the title as `h2` (story) or `h3`, then
+  `Explainer`. The story shows all six parts and
   `FigureBlock`; an item shows the first four and a "Read the full explainer" link to its page. A
-  returning finding shows "Back with new facts", its `update`, and the link. `DISCLOSURE` when
+  returning finding (a brief entry with an `update`) shows the kicker row, the title, "Back with new facts", its
+  `update` and the link to its page, and no explainer part, figure or Go deeper (§0.4 row 432). `DISCLOSURE` when
   `disclosure` is true. "Report an error" at the foot.
 - **`Explainer`:** the six parts as small labelled rows (label in Plex Sans 600 uppercase 11 px, text in
   Newsreader 17 to 18 px), so a reader can skim the labels and stop anywhere; `ai_helped` null shows
@@ -4107,7 +4257,8 @@ forms: the sample's Monday and a copy of it with `remarkable` set.
   (§4.12; `Content` marks no such figure, so `FigureBlock` tests the address itself with `blockedEntry()`,
   `lib/urls.ts`).
 - **`ClimbedOrFell`:** one row per rung change: the title (linked), `from → to` in words, the note, the
-  date, "(script)" when `by` is script.
+  date, "(script)" when `by` is script. A change has no note of its own, so the note is the one that the finding's
+  `rung_history` records for that change (§0.4 row 433).
 - **`IdeasAndDebate`:** each line, who said it, and its link; the label "Unscored: arguments, not
   findings".
 - **`AlsoNoted`:** up to five one-line links with their field glyph.
@@ -4119,31 +4270,64 @@ forms: the sample's Monday and a copy of it with `remarkable` set.
 
 ### FindingPage
 
-The title (`h1`), kicker row, all six parts, `FigureBlock`, Go deeper, then: **How sure we are, in
-full** (the ladder history as a dated list with each source; the AI evidence quotes; the reactions with
-who and where); **Since then** (the dated notes); **Corrections** (banners, newest first); **Reports**
-(status, and the reason when it has one: an open report and one that JL closed have none; no evidence
-link); terms; related findings; who did the work (names only, no country labels); the briefs that
-reported it; "Report an error"; the share URL as text.
-`DISCLOSURE` follows Go deeper when `disclosure` is true.
+A dateline holding the finding's kind, the title (`h1`), the kicker row (`KickerRow`, drawn as the block draws it,
+from the finding as `filedFinding()` files it; §0.4 row 437), all six parts, `FigureBlock`, Go deeper, then:
+**How sure we are, in full** (`#how-sure`: the ladder history, `RungHistory`, an ordered list oldest first with one
+entry for each time the rung was recorded: its date, the rung in words, who recorded it and when (`rungRecorded()`),
+its note when it has one and the source that shows it (`sourceLine()`), a fall to Disputed or Retracted being
+written in the brick colour with its word, and the same list on What didn't hold up (§0.4 row 438); the AI evidence
+quotes; the reactions with who and where); **Since then** (`#since-then`: the dated notes); **Corrections**
+(`#corrections`: banners, newest first); **Reports** (`#reports`: status, and the reason when it has one: an open
+report and one that JL closed have none; no evidence link); terms (`#terms`); related findings (`#related`); who
+did the work (`#who`: names only, no country labels); the briefs that reported it (`#editions`); "Report an
+error"; the share URL as text. A section with nothing to show is left out.
+`DISCLOSURE` follows Go deeper when `disclosure` is true. A source address `#src-<finding id>-<source id>` names
+one element, so each source that the page cites in any list has exactly one such element, at the first list that
+prints it, in this order: Go deeper, the ladder history, the AI evidence, the reactions, Since then
+(`anchoredBefore()` and `claimSourceAnchor()` of `components/finding/source-anchors.ts`; §0.4 row 439). A source
+that no list prints has none, since the page has no list of all sources. A brief's own sources, the numbered
+list in `#sources`, are `#src-b<n>`, which the `[n]` links point to; a story's Go deeper sources in a brief carry
+the finding page's anchors, and no finding's anchor can equal a `#src-b<n>`.
 
 ### Charts
 
 Cyber's hand-written server SVG parts (`components/charts/parts.tsx`, `scale.ts`) on one time axis from
-2015 to the cutoff:
+2015 to the cutoff. The Pace charts draw only sums of the stored weekly counts (`components/charts/series.ts`,
+§0.4 row 444): a week is filed under the month its Monday falls in, so each week is counted once and a month holds
+4 or 5 weeks, and a share is k of n over the weeks of a month or block. A week is provisional when the weekly state
+flags it or it starts on or after the metrics file's `provisional_from`, so an older edition keeps its own
+provisional weeks.
 
-- **`PaceSmallMultiples`:** seven small panels, one per field, each with A (the gold line, monthly
-  shares from the weekly counts) and B (an ink line, labelled "All papers: adoption, not discovery"),
-  the 2015 to 2019 baseline as a dashed band, the provisional weeks hatched, the `markers.json` markers
-  as thin rules with labels. Monthly by default; the Trends page also shows the newest 52 weeks, in 13
-  blocks of 4 weeks, not weekly: OpenAlex dates a paper that has a month and no day to the 1st, so a week
+- **`PaceSmallMultiples`:** seven small panels, one per field, each with A (the line in `--ai`, the accent,
+  monthly shares from the weekly counts) and B (an ink line, labelled "All papers: adoption, not discovery"), the
+  2015 to 2019 baseline as a dashed band, the provisional weeks hatched, the `markers.json` markers
+  as thin rules with a letter and a key under the panels. No text names a colour: each panel's key names the series
+  ("A · AI in leading journals", "B · All papers: adoption, not discovery"), so the chart reads in either accent
+  and to a reader who cannot tell the colours apart (§0.4 row 447). Monthly by default; the Trends page also shows
+  the newest 52 weeks, in 13
+  blocks of 4 weeks (a state shorter than 52 weeks gives as many whole blocks as it holds), not weekly: OpenAlex
+  dates a paper that has a month and no day to the 1st, so a week
   that holds a 1st of the month counts 1.7 to 2.1 times the weeks around it, and a four-week block holds
-  that spike once in every block (§0.4 row 346). Never daily counts. A month or week with no papers has no point or band, and its figure reads "no
-  papers" (§5.3).
-- **`LandmarkBars` (C):** a bar for every year from 2015 to the edition's year, oldest first (a year with
-  no Landmark reads 0 of 0), Landmarks with and without an AI role, with counts printed.
-- **`HoldBar` (D):** one stacked bar, held, fell and open, with counts and "too few to judge yet" while
-  cases < 30 (D's `too_few`: fewer cases than `pace.min_cases`).
+  that spike once in every block (§0.4 row 346). Never daily counts. A month or block with no papers has no point or band, and its figure reads "no
+  papers" (§5.3). On the x axis the monthly view marks each 1 January and labels every second year from the
+  first, and the blocks view marks each 1st of a month and labels every third (a month label carries its year in
+  January and at the first label, and one that would start less than 26 units right of the plot's left edge is not
+  drawn); each panel has its own y scale, topping at the next 1, 2 or 5 times a power of ten at or above its
+  highest point, and the caption says so (§0.4 row 446). A `stale` Pace (the metrics file's `status`, §4.7) is drawn from
+  the reused weekly state up to the file's own `data_cutoff`, with a visible `role="note"` line (`charts.paceStale`)
+  and the data's own date in the data line under the panels; only a `missing` Pace, no weekly state or a state with
+  no week up to the cutoff shows the empty state ("The Pace history is not available yet.") in place of A and B,
+  while C, D and the counters, which come from their own records, still show (§0.4 row 445).
+- **`LandmarkBars` (C):** a row for every calendar year from 2015 to the edition's year, oldest first: the
+  year's Landmarks with an AI role as a filled bar within all the year's Landmarks as the whole length, with the
+  counts printed ("5 of 9"; a year with no Landmark reads "0 of 0" with no bar, and a year that the stored file
+  lacks is drawn as such a year). All the bars share one scale, and filled against outlined tells the parts apart
+  without colour (§0.4 row 449).
+- **`HoldBar` (D):** one stacked bar of three parts, held (solid green), fell (solid brick) and open (an outlined
+  strip), each named in the key under the bar with its count, their lengths the counts' shares of the cases; no
+  percentage, since the metrics file holds none. Beside its counts it says "too few to judge yet" while
+  cases < 30 (D's `too_few`: fewer cases than `pace.min_cases`), and with no case the bar is an empty outline (§0.4
+  row 450).
 - **`CounterRows`:** each counter's value, unit, date and source link; the drug counter as a row of
   phases and approvals, the structure counter with last year's count beside this year's, and the Bible
   counter with the total its figure gives (§5.7). The `breakdown` keys `1`, `2`, `3`, `approved` and
@@ -4154,55 +4338,87 @@ Cyber's hand-written server SVG parts (`components/charts/parts.tsx`, `scale.ts`
 The Monday review shows `PaceSmallMultiples` (monthly) inside the one dark panel (Appendix A), with C and
 D beneath, then `CounterRows` (without `erdos_ai`, which is a frozen historical figure and not a Monday
 counter); the Trends page shows all of them on paper, `erdos_ai` as a dated line ("69 problems, as of
-2026-06-30; its source is no longer updated"). Each chart has a text summary
-for screen readers from the same numbers.
+2026-06-30; its source is no longer updated"), built from `config/counters.json` and from the metrics file's reading
+only when the config holds none (§0.4 row 451). The Monday panel is `night night-panel column`, the 640 px reading
+column with 24 px padding, and the Trends page's charts are the sections on paper that use the 960 px `.wide`
+(Appendix A.6; §0.4 row 452). Each chart's `svg` is `role="img"` with a text summary
+for screen readers built from the same numbers (the builders of `components/charts/labels.ts`, in both languages;
+a test scans that folder's string literals for prose that is not a page-text key). A month's or block's figure is
+also a hover title on the plot, which a touch, keyboard or screen-reader user cannot reach, so the Trends page gives
+each panel a closed `<details>` holding a table of every bucket's figures, newest first; the Monday panel, a
+glance, leaves it off (§0.4 row 448).
 
 ### Share previews
 
 `app/og/findings/[id]/route.tsx` and `app/og/brief/[date]/route.tsx` return `next/og` `ImageResponse`s,
-`force-static` with `generateStaticParams()`, so they are built once. Language-neutral, since a page and
-its Chinese counterpart share one image: the wordmark, the field code (MATH, BIO, ...), the significance
-pips, the ladder bar as the page draws it (A.3) but without its word, and the date in digits
+`force-static` with `generateStaticParams()`, so they are built once. The two route files are thin: the shared
+card, its colours, its fonts and the choice of an edition's lead finding are in `app/og/card.tsx`, which is no
+route, since a route file may export only the route's own fields (§0.4 row 455). Language-neutral, since a page and
+its Chinese counterpart share one image: the wordmark (Newsreader 600, upright), the field code (MATH, BIO, ...), the
+significance pips, the ladder bar as the page draws it (A.3) but without its word, and the date in digits
 (`YYYY-MM-DD`); no label, title or other words (the page's Open Graph title and description carry the
-words in each language).
-Fonts: Newsreader 600 and IBM Plex Mono 500 as TTF files committed under `assets/og/` with their OFL
-licence (loaded with `readFile`), so the build fetches nothing for them. **Verify in P4:** the route
-summary marks them static, and a preview renders in LINE, iMessage and X (JL's spot check is optional).
+words in each language). A finding's card holds the wordmark, the field code, the pips, the ladder bar and the finding's
+`first_published`, as `filedFinding()` files the finding. An edition's card holds the wordmark, the date and its lead
+finding's field code and pips, with no ladder bar: the lead finding is the story's, else the first the Lead cites,
+else the first item, as the newest edition files it; with no lead finding the card holds the wordmark and date
+alone. Each pip is a shape (a filled disc or a ring), not the character U+25CF or U+25CB, which IBM Plex Mono lacks,
+and every colour is a literal hex value equal to a token of Appendix A.1's `:root` (`--bg`, `--ink`, `--ink-mute`,
+`--rule-soft`, `--rung-0` to `--rung-4`, `--fell`), mapped in `OG_TOKEN` and compared with `app/globals.css` by a
+test, since `next/og` cannot read CSS variables; the accent is left out, since a card shows no AI role (§0.4 row 456).
+Fonts: Newsreader 600 (a static instance cut from Google Fonts' variable file at weight 600 and optical size 48) and
+IBM Plex Mono 500 as TTF files committed under `assets/og/` with their OFL licences, a README that gives the source
+commit, the file hashes and the commands that rebuild the Newsreader file byte for byte, and the rename step
+`setnames.py` (loaded with `readFile`), so the build fetches nothing for them. **Checked in P4:** `next build`'s
+route summary lists both routes as static (SSG); a preview rendered in LINE, iMessage and X is JL's optional spot
+check.
 
 ### Page text (`lib/page-text.ts`, P1)
 
 Every fixed string of §6 and §7 in both languages, keyed, with `pageText(key, lang)` (`lib/i18n.ts` keeps
 `t(value, lang)` for an `L10n` value); `tests/page-text.test.ts` checks that every key has both
 languages, that each string passes its language's dash rule (NO_EM_DASH, ZH_NO_DASH), and that each
-Chinese string passes ZH_TRADITIONAL's and ZH_AVOID's checks (`lib/zh.ts`, §4.12), as
+Chinese string passes ZH_TRADITIONAL's and ZH_AVOID's checks (`lib/zh.ts`, §4.12), as P6's
 `routine/STYLE-METHOD-ZH.md` must (§11). The Chinese strings follow STYLE-ZH.md. The wording that §6 and
 §7 do not quote is a seed that JL may change in a PR, as with §4.2's labels, and the test pins every
 string. A string with a part that varies is a typed builder in the same file: `noEditionYet()`;
 `staleBanner()` ("Not updated today. Last edition: 7 Nov 2026, 05:12 Taipei") and `lastUpdated()`, which
 name the zone because the reader's own may differ; `longDateText()` ("Sunday 8 November 2026",
 「2026 年 11 月 8 日（週日）」); `editionTime()` ("Published 04:12 Taipei", with " (late)" for a late edition);
-`breakdownLabel()`; `landmarkCompare()` (C's caption); `holdSummary()` (D's text summary); and others.
+`breakdownLabel()`; `landmarkCompare()` (C's caption); `holdSummary()` (D's text summary); `weeksText(n)`
+("13 weeks"); `frozenCounterLine()` (a frozen counter's dated line); `feedItemTitle()` (a feed item's title);
+`facetHeading()`, `yearLabel()`, `findingCount()` and `ledgerLine()` (the Ledger's headings and counts); and others
+(§0.4 row 443). The Pace shows 13 blocks of 4 weeks and never single weeks (row 346), so there is no key for a weekly view.
 Long prose is the pages' own and is not in the file, which holds only its headings and the shared labels:
 the About and Methodology paragraphs, and the text summaries and alt text of charts A and B. A key that a
 page adds needs its pinned row in `tests/page-text.test.ts`.
 
 ### Site tests (P4)
 
-Cyber's pattern (`tests/site.test.tsx`, a new file beside P1's `tests/site.test.ts`, which holds the `lib/site.ts` cases): every route renders for the sample, the empty folder and the
-dry-run tree, in both languages; `lang` attributes (every Chinese string on an English page inside
-`lang="zh-Hant-TW"`, A.4); the language switch pairs; the main tab row's links resolve to routes in the
-page's language and mark the page's tab (none on a finding page or the 404); no model or feed text
-through `dangerouslySetInnerHTML`; a finding page shows corrections, reports and the rung history; an
-English-only edition's Chinese page shows the notice once; on a Chinese brief or finding page, each
-null-`zh` string shows in English inside `<span lang="en">`; the sample's figure renders with its credit;
-every `breakdown` key of the sample's counters has a label (`breakdownLabel()` is not null);
-`/ledger/[facet]/[value]` params match the content; share-preview routes are static. They also check that
-`/zh/methodology` prints each section's Chinese title and prose from `STYLE-METHOD-ZH.md`, that `/about`
-and `/zh/about` list every `docs/SOURCES.md` credit in their language, and that what each share-preview
-route passes to `ImageResponse` holds no text but the wordmark, the field code, the pips and the date. On
-a copy of the sample, they check that a term's and an edition's corrections show their banners on
-`/glossary` and on that edition's page, that a finding's correction of `ai.role` to `ai_solved` reads
-AI-solved (AI 解出 in Chinese), not the id, and its `AiChip` reads AI-solved too, that a finding whose
+Cyber's pattern, split by lane (§0.4 rows 461 to 463): `tests/site-finding.test.tsx`, `site-brief.test.tsx`,
+`site-charts.test.tsx`, `site-layout.test.tsx`, `site-pages.test.tsx` and `site-og.test.tsx` hold each lane's own
+cases, `tests/site-data.test.ts` the shared selectors, `tests/color-check.test.ts` and `tests/screenshots.test.ts` the
+tools, and `tests/site.test.tsx`, a new file beside P1's `tests/site.test.ts` (which holds the `lib/site.ts` cases), the
+cases that cross lanes. `tests/helpers/site-render.ts` renders a route inside the real layout, and
+`tests/helpers/stale-cases.ts` shares the stale banner's cases with `tests/stale.test.ts`. P4's tests render the
+English routes only, and the cases that need a Chinese route are P6's: every route in both languages, the language
+switch's pairs, a Chinese page's `<span lang="en">` fallback and its English-only notice, `/zh/methodology`'s prose from
+`STYLE-METHOD-ZH.md` and `/zh/about`'s credits. The dry-run tree (`logs/dry-run/tree`) exists only on Kobol, so the
+tests run on the sample, the empty folder and copies of the sample, and that every route is static for the tree is
+Kobol's milestone step (§10 P4). No test reaches the network (§8.1): the real share-preview renderer's one `data:` read is
+let through to the guard's own `fetch` and any other address still fails the file (§0.4 row 462).
+
+What they check: every route renders for the sample and the empty folder; `lang` attributes (every Han run on any
+route of the sample inside `lang="zh-Hant-TW"`, A.4, which includes the term database's name on About and Methodology;
+the sample's stored text holds none, so stored English text is not covered, §0.4 row 469); the main tab row's links resolve to routes and mark the page's tab (none on a finding page or under no tab;
+the 404's limit is pinned, §0.4 row 420); no model or feed text through `dangerouslySetInnerHTML`; a finding page shows
+corrections, reports and the rung history; the sample's figure renders with its credit; every `breakdown` key of the
+sample's counters has a label (`breakdownLabel()` is not null); `/ledger/[facet]/[value]` params match the content;
+share-preview routes are static; neither client component reaches server code (§0.4 row 422); no page prints a hidden
+term's id (§0.4 row 441); and every link line is at least 24 px (Accessibility, above). They also check that `/about`
+lists every `docs/SOURCES.md` credit once, and that what each share-preview route passes to `ImageResponse` holds no text
+but the wordmark, the field code, the pips and the date. On a copy of the sample, they check that a term's and an
+edition's corrections show their banners on `/glossary` and on that edition's page, that a finding's correction of
+`ai.role` to `ai_solved` reads AI-solved, not the id, and its `AiChip` reads AI-solved too, that a finding whose
 `field` and `subfield` a correction changes is listed on `/ledger/field/<new id>` and not on its old
 field's page, that `DISCLOSURE` shows under a disclosed Also noted line, that a finding with a made-up
 sequence that `DUAL_USE` fails appears on no page, and that a removed `image_url` or credit shows no
@@ -4210,7 +4426,7 @@ figure. The sample holds no finding with `disclosure` true, no partial or late e
 missing Pace, no stale counter, no open or rejected report, and a hold rate that is `too_few` on every
 day, so the tests that render those states (`DISCLOSURE` under a finding block, `editionLabel()` and
 `editionTime()`'s " (late)", the Pace line, `counters.stale`, a report's status, `HoldBar` with its
-cases counted) build them on copies of it.
+cases counted, the stale or missing Pace) build them on copies of it.
 
 ---
 ## 8. Scripts
@@ -6105,8 +6321,8 @@ timings; the agent:check table.
 
 ### P4: Site in English
 
-**Branch:** `p4-site`. **Goal:** every route of §6 in English, the charts, the share
-previews and the colour check.
+**Branch:** `p4-site`. **Goal:** every route of §6 in English, the 404, the feed, the charts, the share
+previews, the colour check and the screenshot script.
 
 **English first (§10 intro):** this phase builds the English routes only. The `/zh/` routes, the
 `app/(zh)/zh/` root layout, the language switch, `routine/STYLE-METHOD-ZH.md`, the Chinese fonts and the
@@ -6114,25 +6330,32 @@ previews and the colour check.
 built so P6 adds the second layout without touching them: every fixed string comes from `pageText(key, lang)`,
 and the site reads a record's `zh` fields nowhere yet.
 
-1. `app/` (§6), `components/` (§7), `lib/site.ts` (P1's part, plus what only the pages read), `lib/site-data.ts`,
-   `lib/stale.ts` (its text is `staleBanner()`, §7), the fonts, `next.config.ts`'s CSP
-   with `figure_hosts`, `postcss.config.mjs` (Cyber's, for Tailwind), `scripts/color-check.ts` (both accents until the pick, A.5), the `UT_ACCENT`
-   switch (§9.7, A.2), `routine/STYLE-METHOD-ZH.md` (§11), and the long prose that `lib/page-text.ts`
+1. `app/` (§6, with `app/global-not-found.tsx`), `components/` (§7), `lib/site.ts` (P1's part, plus what only the
+   pages read), `lib/site-data.ts`, `lib/site-meta.ts` (§6 Metadata),
+   `lib/stale.ts` (its text is `staleBanner()`, §7), the fonts, `assets/og/` (§7), `next.config.ts`'s CSP
+   with `figure_hosts` and `experimental.globalNotFound`, `postcss.config.mjs` (Cyber's, for Tailwind),
+   `scripts/color-check.ts` (both accents until the pick, A.5), the `UT_ACCENT`
+   switch (§9.7, A.2), and the long prose that `lib/page-text.ts`
    leaves to the pages (the About and Methodology paragraphs, the text summaries and alt text of charts
    A and B, §7), each key a page adds to it with its pinned row in `tests/page-text.test.ts`.
 2. Screenshots on Kobol (`scripts/screenshots.mjs`, Cyber's with its `PAGES` changed: `today` `/`,
-   `finding` `/findings/<id>` (a new `--finding <id>` option names one of the tree's findings), `ledger`,
-   `trends` and `glossary`, each under `/` and `/zh/`, into `<out>/<lang>/<page>-<width>.png`) at 375 and
-   1280 px, from `logs/dry-run/tree`, in both accents: dawn gold and A.2's morning blue
-   (`UT_ACCENT=blue`), into `docs/screenshots/p4/gold/` and `docs/screenshots/p4/blue/` (an accent
-   level between §3's `<phase>/` and `<lang>/`). `today` shows the tree's newest brief, P3's Monday, so
+   `finding` `/findings/<id>` (a new `--finding <id>` option names one of the tree's findings, else the
+   first the Ledger links to), `ledger`, `trends` and `glossary`, English only, into
+   `<out>/<page>-<width>.png` (P6 adds a `<lang>/` level) at 375 and
+   1280 px, full page at twice the pixel density (a page that would pass 30,000 device pixels is shot at 1x, since
+   Chrome refuses a capture of about 32,000 pixels or more), from `logs/dry-run/tree`, in both accents: dawn gold and
+   A.2's morning blue (`UT_ACCENT=blue`), into `docs/screenshots/p4/gold/` and `docs/screenshots/p4/blue/` (an
+   accent level under §3's `<phase>/`). `today` shows the tree's newest brief, P3's Monday, so
    JL sees a full Monday review before go-live. **JL picks the accent** from the side-by-side PR
-   screenshots; a further commit on the PR then deletes the other as A.2 says.
+   screenshots; a further commit on the PR then deletes the other as A.2 says. The script needs `playwright-core` in
+   `/Users/kobol/.unveiling/tools` (§9.9 item 3) and lets the browser reach nothing but `--base` (§0.4 row 457).
 3. The Vercel preview checked (every route 200 with the sample banner and Cyber's five headers); the
    first production deploy after the merge checks `site.url` (§9.1).
 4. **Verify:** every route static in the route summary (sample, empty, dry-run tree, the repo's
-   `content/`); the 404 with two root layouts; the Chinese fonts' page weight on a phone (if a page's
-   fonts pass 400 KB, fall back to the system stacks of Appendix A and add a §0.4 row); that in zsh on
+   `content/`); the 404 of an unmatched URL (§6: `next build` lists `/_not-found` as static and
+   `next start` answers an unknown path with 404 and the five headers; Kobol repeats it on the tree's
+   build); the English pages' weight, recorded and not budgeted (§0.4 row
+   459; the Chinese fonts' 400 KB bar is P6's, §0.4 row 458); that in zsh on
    Kobol the milestone's `kill $srv; wait $srv` leaves port 3000 free before the next accent
    (`lsof -nP -iTCP:3000 -sTCP:LISTEN` prints nothing), and if a server outlives it, the loop kills the
    port's listener (`kill $(lsof -t -iTCP:3000 -sTCP:LISTEN)`) instead, with a §0.4 row.
@@ -6148,8 +6371,25 @@ done
 npm run color:check                                         # 0 failed
 ```
 
+5. **Looks.** The lanes could check only headless Chrome on Linux, so Kobol reads the 375 px screenshots in
+   `docs/screenshots/p4/<accent>/` and opens a few pages they do not show, and JL looks on a phone. No bar applies: each
+   look ends in a fix commit with a §0.4 row, or in a line of the PR saying it is fine.
+   - `trends` and `today` (the Monday): whether `/trends` is usable on a phone at its weight (§0.4 row 459), and how the
+     charts draw at 375 px: the container-query grids, the SVG text size, the hatch pattern, and no sideways scroll of the
+     page.
+   - The blocks that gained a 24 px line (§0.4 row 460): the finding page's lists, a correction banner's lines, the
+     Glossary's lines, What didn't hold up's lines and the `↓` and `→` links (`ReadLink` is an inline block that sets its own
+     24 px line inside a prose line, which can change that line's height). `finding`, `glossary` and `today` show most of
+     them; What didn't hold up and a page with a correction banner are not among the five screenshots, so Kobol opens
+     them in the served build.
+   - The tab row on `/about`, `/methodology` and `/archive`, also not screenshotted: that `TabBar` brings the marked tab into
+     view and that the hidden scroll bar still leaves a clipped tab at the edge as a cue (§0.4 row 424).
+   - iOS Safari, JL's optional look: that the charts draw as in Chrome, and that an `[n]` link in a brief opens the closed
+     `#sources` `<details>` and lands on its source, since no script opens it (only `StaleBanner` and `TabBar` are client
+     components, §7).
+
 **Done when:** the site tests pass (§7); every colour pair passes Appendix A.5 (in both accents until the
-pick); JL has picked the accent and the other is gone (A.2); JL merges.
+pick); the looks of item 5 are read; JL has picked the accent and the other is gone (A.2); JL merges.
 
 ### P5: Supervised go-live (English)
 
@@ -6184,14 +6424,18 @@ worktree, never `content/` by hand).
 1. The Chinese pass: `buildZhContext()` (§4.6), `scripts/lib/zh-pass.ts`, stage 8 of §8.2 (and the
    `--simulate-zh-failure` flag), `routine/agent-settings-zh.json` (§9.5), `PROMPT-ZH.md`, `REPAIR-ZH.md`
    (§11), `STYLE-METHOD-ZH.md`, and the P3 tests and fixtures that only the Chinese pass needs.
-2. The site: the `app/(zh)/zh/` root layout and every route under `/zh/`, the language switch, the Chinese
-   fonts, the Chinese share previews and charts, and the `/zh/` screenshots.
+2. The site: the `app/(zh)/zh/` root layout and every route under `/zh/` (with its own `not-found.tsx`, and
+   the decision how an unmatched `/zh/...` URL is answered, since P4's `app/global-not-found.tsx` is English only,
+   §6), `/zh/feed.xml`, the language switch, `alternates.languages`, the Chinese
+   fonts, the Chinese share previews and charts, and the `/zh/` screenshots (a `<lang>/` level in
+   `scripts/screenshots.mjs`).
 3. The backlog: every finding and term published English-only since go-live gets its Chinese, in capped
    batches (§4.6) over several mornings after the pass is proven; the first batches run as supervised
    mornings.
 4. **Verify:** the P3 Verify items that the Chinese pass left out (樂詞網's served HTML, the pass's time on
    the largest backlog, the `zhStartBy` fit, and §9.4's check that the Chinese pass's `WebFetch` allow rule and file rules refuse
-   every other host and file) and the Chinese fonts' page weight on a phone.
+   every other host and file) and the Chinese fonts' page weight on a phone (if a page's fonts pass 400 KB, fall
+   back to the system stacks of Appendix A and add a §0.4 row).
 
 **Done when:** three supervised mornings published full editions in both languages by 04:25, the `/zh/`
 site passes the same checks as the English one, and JL merges. The task's finish time moves with it:
@@ -6208,7 +6452,7 @@ site passes the same checks as the English one, and JL merges. The task's finish
   and the stored firm weeks against `npm run backfill -- --pace --refresh --out cache/calibration`, to
   see whether firm weeks still grow),
   so `provisional_weeks` can change; `min_ratio`; the journals list, rerunning §5.1's yearly counts
-  through the newest full year (a changed `in_pace` is a new version, §5.4); the AI terms' precision.
+  through the newest full year (a changed `in_pace` is a new version, §5.4, and Methodology's sentence that names Nature, Cell and The Lancet is read again, §0.4 row 467); the AI terms' precision.
 - **Budgets:** words, findings per day, the Chinese factor, the zh time, from four weeks of runs.
 - **The Ledger:** Landmarks added since go-live, and any history entry that a reader report or a recheck
   showed was wrong.
@@ -6227,7 +6471,7 @@ secret.
 | `routine/TASK.md` | The scheduled task's prompt (below) | P3, live in P5 |
 | `routine/STYLE.md` | English editorial rules, binding on the English pass; Methodology's prose | P1 |
 | `routine/STYLE-ZH.md` | Chinese editorial rules, binding on the Chinese pass | P1 |
-| `routine/STYLE-METHOD-ZH.md` | STYLE.md's sections 2, 3, 4, 7 and 9 in Traditional Chinese, for `/zh/methodology` only; binding on no agent | P4 |
+| `routine/STYLE-METHOD-ZH.md` | STYLE.md's sections 2, 3, 4, 7 and 9 in Traditional Chinese, for `/zh/methodology` only; binding on no agent | P6 |
 | `routine/PROMPT.md`, `routine/REPAIR.md` | The English draft and repair prompts | P3 |
 | `routine/PROMPT-ZH.md`, `routine/REPAIR-ZH.md` | The Chinese pass and repair prompts | P3 |
 
@@ -6396,7 +6640,7 @@ the Pace sentence's Chinese that §5.2's table leaves to it (part 1, part 3 with
 pooled too-few sentence, the stale and missing lines), worded as §5.2's example and agreeing with that
 table.
 
-**`routine/STYLE-METHOD-ZH.md`** (P4): STYLE.md's sections 2, 3, 4, 7 and 9, translated following
+**`routine/STYLE-METHOD-ZH.md`** (P6): STYLE.md's sections 2, 3, 4, 7 and 9, translated following
 STYLE-ZH.md, under the same `## N. <title>` headings with Chinese titles, so `section(md, n)` and
 `STYLE_SECTIONS` serve both languages. Before its first heading, outside every section (so no page shows
 them), one comment line per section, `<!-- en N sha256:<hex> -->`, records the SHA-256 of the English
@@ -6433,12 +6677,18 @@ ladder's greens, and one dark panel for the Monday charts. Values from design v0
 ```
 
 Gold means AI; nothing else uses it. Components use semantic utilities, never a raw hex value (Cyber's
-rule).
+rule); the one exception is the share-preview card (`app/og/`), which `next/og` draws without CSS variables, so its
+literal hex values equal these tokens and a test compares them with `app/globals.css` (§7).
+
+Inside the Monday panel (`<section class="night">`) the three night values stand in for the paper tokens (`--bg`,
+`--card` and `--bg-deep` are `--night`, `--ink` and `--ink-soft` are `--night-ink`, `--ink-mute`, `--muted` and `--border`
+are `--night-mute`, and so on), and two tokens are redefined: `--fell: #d9634e` and `--rung-4: #3d9a6b`. The paper's
+brick and deep green give only 2.6 and 2.9 on night, under the 3:1 bar, so the panel's are paler (A.5; §0.4 row 453).
 
 ### A.2 The alternative accent (P4 only)
 
 For JL's pick, P4 also builds the site in morning blue: with `UT_ACCENT=blue` (§9.7), `siteAccent()`
-(`lib/site.ts`) makes both root layouts set `data-accent="blue"` on `<html>`, and
+(`lib/site.ts`) makes `PageFrame` (§7), and so every root layout and the 404, set `data-accent="blue"` on `<html>`, and
 `html[data-accent="blue"] { --ai: #1d6fa3; --ai-ink: #1d6fa3; --ai-on: #fbf8f0; }` in
 `app/globals.css` overrides A.1's three gold tokens. Its pairs, by A.5's rows: blue on paper 4.7, so it
 serves for text and outlines too; card `#fbf8f0` on blue 5.1 (text on a blue chip); blue on night 3.2,
@@ -6466,7 +6716,7 @@ words, never only colour or pips:
 | Ladder | Five 10 px steps in `--rung-0` to `--rung-4`, filled up to the current rung, the word beside it; fell: a `--fell` chip with the word |
 | Field | The field code in mono caps (MATH, PHYS, CHEM, BIO, EARTH, SOC, HUM); on Chinese pages its zh label |
 
-Pips are U+25CF and U+25CB; no emoji anywhere; ` · ` separator; `→` in rung changes.
+Pips are U+25CF and U+25CB (the share-preview cards draw them as shapes, §7); no emoji anywhere; ` · ` separator; `→` in rung changes.
 
 ### A.4 Type
 
@@ -6477,10 +6727,14 @@ Pips are U+25CF and U+25CB; no emoji anywhere; ` · ` separator; `→` in rung c
   height 1.8, at most 36 characters a line), Noto Sans TC 400 and 600 for labels; fallbacks "Songti TC",
   "PingFang TC", "Noto Sans TC", serif or sans-serif. Loaded with `next/font/google`, `preload: false`,
   only in the Chinese layout.
-- **Chinese on English pages** (the Glossary's other language, the switch's 中文): each such string sits
+- **Chinese on English pages** (the Han names that About and Methodology print from `docs/SOURCES.md` and
+  `config/sources.yaml`, each run of Han characters wrapped by `ZhRuns` and checked on every route by a test, §0.4 row
+  469; from P6 also the Glossary's other language and the switch's 中文): each such string sits
   inside an element with `lang="zh-Hant-TW"`, so the browser picks Traditional Chinese glyph forms, and
   there `:lang(zh)` uses the fallbacks above alone, since the Noto web fonts load only in the Chinese
-  layout.
+  layout. Stored English text is not wrapped: a Han character in an English field of a record would print as it is, in the page's `lang` (§0.4 row 469).
+- **Body text:** 15 px at line height 1.6 (24 px), and `.prose-serif` 17 px at 1.55, 18 px from 48 rem, so a line
+  that holds a link is at least 24 px tall (§7 Accessibility; §0.4 row 460).
 - **Explainer labels:** Plex Sans 600, uppercase, 11 px, `tracking-[0.18em]`, in `--ink-mute`; Chinese
   labels Noto Sans TC 600, 13 px, no letter-spacing.
 
@@ -6500,17 +6754,28 @@ pair from `app/globals.css`):
 | brick `#a23b2a` on paper | 5.7 | Fell chips |
 | paper on night `#1c1a17` | 15.0 | Text on the Monday panel |
 | gold on night | 4.8 | Non-text on the Monday panel (the A series' line, fills) |
+| brick `#d9634e` on night | 4.8 | Fell chips and the HoldBar's fell part on the Monday panel (the paper's brick gives 2.6 there) |
+| deep green `#3d9a6b` on night | 5.0 | The ladder's top step on the Monday panel (the paper's deep green gives 2.9 there) |
+| ladder step `#5f8f73` on night | 4.7 | The ladder's fourth step on the Monday panel |
 
-`scripts/color-check.ts` is Cyber's with these pairs; until JL's pick in P4 its `BLOCKS` also hold
-`html[data-accent="blue"]` (A.2), a page scope as Cyber's look pick had, so every check runs in both
-accents, and the pick deletes that entry; exit 1 on any failed pair.
+`scripts/color-check.ts` is Cyber's with these pairs; its `BLOCKS` are the paper (`:root`), the Monday panel
+(`.night`, a scope of its own inside each page, which checks the pairs that the panel draws and not the paper-only
+ones) and, until JL's pick in P4, `html[data-accent="blue"]` (A.2), a page scope as Cyber's look pick had, so every
+check runs in both accents, and the pick deletes that entry; exit 1 on any failed pair. It keeps Cyber's colour-vision
+check too: `--ai` against `--ink`, `--ink-soft` and `--muted`, each as protanopia, deuteranopia and tritanopia show
+them (the Machado, Oliveira and Fernandes simulation at severity 1.0), must differ by a CIEDE2000 delta E of at least
+10 in each of the four scopes (36 lines; on P4's CSS the smallest is 21.0, which the run's last line prints), so the
+accent never turns into the text colour for a reader who cannot tell them apart. Cyber's `--sev-*` blue-neutral
+check, its Tag exception and its alpha pairs are not carried over, since this palette has no such tokens (§0.4 row
+454).
 The ladder's three lightest steps are exempt, as Cyber's decorative pairs are: the rung's word beside
 the bar carries the meaning.
 
 ### A.6 Spacing and layout
 
-8 px base; cards 16 px padding; a 640 px reading column; charts up to 960 px; the Monday panel full
-column width with 24 px padding. The explainer's six labelled rows stack with 12 px between them.
+8 px base; cards 16 px padding; a 640 px reading column (`.column`); charts up to 960 px (`.wide`), which the
+Trends page's charts, on paper, use; the Monday panel (`night night-panel column`) the full column width, 640 px, with
+24 px padding (§0.4 row 452). The explainer's six labelled rows stack with 12 px between them.
 
 ## Appendix B. Seed configs
 

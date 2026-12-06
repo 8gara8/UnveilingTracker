@@ -21,7 +21,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   at 04:30), EuropeTracker (`~/Projects/EuropeTracker`, task at 05:30) and ME Tracker
   (`~/Projects/MEtracker`, task at 07:00; its old folder `~/Documents/MEwar`).
 - **Good output:**
-  - the data-only edition by about 03:35 and the full edition, both languages, by about 04:15, always
+  - the data-only edition by about 03:35 and the full edition (English until P6, then both languages) by about 04:15, always
     done by 04:25, before CyberTracker's 04:30 start
   - nothing published after 11:00
   - plain words, every claim with who says so, and a brief that says plainly when a result is only
@@ -115,9 +115,10 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   science 5, earth 5, mathematics 2, humanities 1), well short of about 100; `docs/LEDGER.md` gives each entry's
   frame and basis. Kobol's K1e-1 to K1e-3 (2026-12-03) checked the 57 seeds against the live pages (48, then 51,
   then all 57 clean) and wrote `content/` (findings, glossary, archive index; a rerun is byte-identical). Spec
-  changes: §0.4 rows 297 to 354. Kobol's K1e-4 and K1e-5 (2026-12-03): `sources:check` 56 of 61 ok, `collect` 31 candidates, the Pace backfill (621 weeks, 13,662 credits, 42 minutes), a second run from the cache with an identical state hash, `metrics --recompute` reproduced, `validate:all` 0 errors; `content/state/` and `content/metrics/` are in the PR. The counter budget bug (review fix fda2d43) and `ctgov`'s `nextPageToken` on a full page (row 349) came from those runs; `ai_drugs` read 4 in K1e-6 (b44b092). Kobol's K1e-7 ran the precision and recall samples (row 350; 530 credits): the seeded phrases failed the 80% bar, JL chose on 2026-12-03 to apply the fix and rebuild (row 351, `ai-terms.json` version 2: five phrases off, seven narrower on, recall 0 misses of 50 each period), so the Pace state and metrics were rebuilt on Kobol (K1e-8, edition 2026-12-04, 12,438 credits, state hash identical twice, recompute reproduced; the new Pace line reads 4.3% against a baseline of 0.6%), and `fixtures/openalex/` (136 answers) and `fixtures/reference/pace-reference.json` came from it. The backfill's own counters read stale after a long build; fixed in row 352. Kobol's K1e-9 (2026-12-04) made the scrubbed live captures: 34 are in `fixtures/feeds/live/` (row 353), and the other feeds are refused by the scrubber, held for test changes or removed after reading, each with its reason in `docs/reports/p2-kobol/K1e9-captures.md`. Codex round 2 (on 1dfaa91) found three P2s and round 3 (on 24265de) one, all fixed in row 354 (the three rounds are used). Kobol housekeeping after the merge: the main checkout fast-forwarded and the P2 worktree removed (rule 4). P3 starts when JL says go.
-- **P3 on `p3-pipeline`, PR #5 (opened ready for review; JL merges), built in the cloud container from
-  2026-12-04:** the English morning. `scripts/daily.sh` and `daily.ts` run the stages (preflight, collect and
+  changes: §0.4 rows 297 to 354. Kobol's K1e-4 and K1e-5 (2026-12-03): `sources:check` 56 of 61 ok, `collect` 31 candidates, the Pace backfill (621 weeks, 13,662 credits, 42 minutes), a second run from the cache with an identical state hash, `metrics --recompute` reproduced, `validate:all` 0 errors; `content/state/` and `content/metrics/` are in the PR. The counter budget bug (review fix fda2d43) and `ctgov`'s `nextPageToken` on a full page (row 349) came from those runs; `ai_drugs` read 4 in K1e-6 (b44b092). Kobol's K1e-7 ran the precision and recall samples (row 350; 530 credits): the seeded phrases failed the 80% bar, JL chose on 2026-12-03 to apply the fix and rebuild (row 351, `ai-terms.json` version 2: five phrases off, seven narrower on, recall 0 misses of 50 each period), so the Pace state and metrics were rebuilt on Kobol (K1e-8, edition 2026-12-04, 12,438 credits, state hash identical twice, recompute reproduced; the new Pace line reads 4.3% against a baseline of 0.6%), and `fixtures/openalex/` (136 answers) and `fixtures/reference/pace-reference.json` came from it. The backfill's own counters read stale after a long build; fixed in row 352. Kobol's K1e-9 (2026-12-04) made the scrubbed live captures: 34 are in `fixtures/feeds/live/` (row 353), and the other feeds are refused by the scrubber, held for test changes or removed after reading, each with its reason in `docs/reports/p2-kobol/K1e9-captures.md`. Codex round 2 (on 1dfaa91) found three P2s and round 3 (on 24265de) one, all fixed in row 354 (the three rounds are used). Kobol housekeeping after the merge: the main checkout was fast-forwarded to `0bd1e36` (rule 4; the P3 session found it clean on `main` there on 2026-12-05), but the P2 worktree stayed standing until 2026-12-06, when P3's housekeeping removed it (below). P3 started when JL said go.
+- **P3 on `p3-pipeline`, PR #5, merged by JL on 2026-12-06 at 09:10 Taipei (01:10 UTC; `main` at `aa0c92f`;
+  `package-lock.json` unchanged) after Codex rounds 1 and 2 found nothing:** the English morning, built in the cloud
+  container from 2026-12-04. `scripts/daily.sh` and `daily.ts` run the stages (preflight, collect and
   rank, metrics, the data-only edition, the sandboxed English agent pass and its repairs, publish, re-check
   and link check, the chat edition and the reply), with `preflight.ts`, `publish.ts`, `recheck.ts`,
   `build-context.ts`, `agent-check.ts` and their helpers in `scripts/lib/` (agent, clock, lock, run, snapshot,
@@ -135,12 +136,52 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   2026-12-05 at 10:23 Taipei with `/Users/kobol/.unveiling/store-token.zsh` (SPEC §9.6). The Kobol checks (the
   agent check, the dry runs, the forced failure, the stop tests, the timed dry run) ran on 2026-12-05 and 06
   (reports in `docs/reports/p3-kobol/`, the table in the PR) and passed: `agent:check` 15 of 15, a week of
-  dry runs from 11-23 to 11-30 (the tree in `logs/dry-run/tree` on Kobol, kept for P4), stops with 143, 129
+  dry runs from 11-23 to 11-30 (the tree in `logs/dry-run/tree`, kept for P4: the housekeeping below copied it into the main checkout), stops with 143, 129
   and 130, and the timed run in 3 min 16 s from 03:10. They found three things the cloud could not, fixed
   in rows 414 to 416: the `read-repo-case` asks, a SIGHUP that left the run and its lock behind
   (`daily.sh` now starts Node itself), and a 10 s test that was a fork race on macOS (`run()` repeats its
   group SIGTERM after 200 ms). Codex rounds 1 and 2 found nothing. Known and unfixed, both rare: a `--force` rerun's context leaves out the correction for an
-  upheld reader report, and the sample draft's `generated_at` is outside an early deadline (a test only).
+  upheld reader report, and the sample draft's `generated_at` is outside an early deadline (a test only). Kobol
+  housekeeping after the merge (rule 4) ran on 2026-12-06 at 09:14 Taipei (01:14 UTC), on JL's typed words: it
+  fast-forwarded the main checkout to `aa0c92f`, copied the dry-run tree to `logs/dry-run/tree` in the main checkout
+  (`logs/` is gitignored, so the P4 worktree has none), and removed the worktrees `p3-pipeline` and `p2-feeds-ledger`
+  (the P2 one, which the P2 merge had left standing).
+- **P4 on `p4-site`, PR #6 (to be opened as a draft, and marked ready for review once Kobol's steps have passed; JL
+  merges), built in the cloud container from 2026-12-06 (JL's "Go" came at 09:31 Taipei, 01:31 UTC):** the English
+  site, every route of SPEC §6 and none under `/zh/`. `app/` holds the one root layout, `app/(en)/layout.tsx`, in a
+  route group, `app/global-not-found.tsx` for a URL no route matches, the pages (Today, a brief by date, a finding, the
+  Ledger and its facet pages, Trends, the Glossary, What didn't hold up, the Archive, Methodology and About), the RSS
+  feed and the two share-preview routes (`app/og/`: 1200 x 630 PNGs drawn with `next/og` in the two fonts of
+  `assets/og/`). `components/` holds the page frame, the finding parts, the brief's sections, the charts (the Pace
+  by field, the Landmark bars, the Hold bar, the counters and the Monday panel) and the page bodies. The helpers
+  are `lib/site-data.ts`, `lib/site-meta.ts`, `lib/stale.ts` and `lib/markdown.ts`, with new keys in
+  `lib/page-text.ts`; the tools are `scripts/color-check.ts` and `scripts/screenshots.mjs`. `next` moved to 16.5.0
+  because `npm audit --omit=dev` reported 16.4.3 as affected by seven advisories fixed in 16.5.0, and 16.4.3 stops the
+  first `next build` of every five minutes with `SecurityFatalError` when it detects an agent (SPEC §0.4 row 417), so
+  `package-lock.json` changed (59 entries, 12 added) and the post-merge fast-forward needs `/opt/homebrew/bin/npm ci`.
+  Only `StaleBanner` and `TabBar` are client components. A stored text reaches a page only through `PlainText` and
+  an outside address only through `ExternalLink`, and a `removed` correction's words are kept off every page, not
+  only the finding's. `UT_ACCENT` builds dawn gold (the default) or A.2's blue until JL picks. Method: a foundation
+  commit (the page frame, the shared contracts and a stub for each lane), then six lanes (finding, brief, charts, layout,
+  pages and tools) built in parallel, each with an independent review and its fixes, then an integration pass (the
+  stubs gone, `components/brief/props.ts` as the one props builder (`briefPropsFor()`) for both brief routes, the 24 px
+  link line, cross-lane tests). Spec changes: §0.4 rows 417 to 470. Checked in the container on `c07876a`: `npm run
+  check` passed (145 test files, 11 of them new, 15,354 tests; `color:check` 190 lines, 0 failed and 20 exempt; both
+  site builds); `next build` gave 76 static pages from the sample, 11 from the empty folder and 153 from `content/`,
+  every route static and none dynamic; a `next start` of the sample and of `content/` served every route fetched with
+  the five security headers. Page weights are recorded, not budgeted (SPEC §0.4 row 459): `/trends` is about 1.3 MB of
+  HTML (143 KB gzipped) on the sample build, about 840 KB of it the framework's script payload, and whether that is too
+  heavy on a phone is JL's call after the 375 px look below.
+  Not done yet, and nothing of it has run on Kobol or on Vercel: a review of the whole site and its fixes; the Codex
+  rounds (at most 3, rule 3); then SPEC §10 P4's Kobol steps: the `p4-site` worktree with `/opt/homebrew/bin/npm ci`
+  (the lockfile changed); the main checkout's `logs/dry-run/tree` copied into the worktree's `logs/dry-run/tree`;
+  `playwright-core` in `/Users/kobol/.unveiling/tools`; both accents built from the tree and 20 screenshots in
+  `docs/screenshots/p4/gold/` and `blue/`; the route summary of each build; the Vercel preview; and a look at the 375 px
+  screenshots, at the blocks that gained a 24 px line (finding lists, correction banners, the Glossary, What didn't
+  hold up, the "↓" and "→" links), at `/trends` and a Monday brief, and at the tab row on About, Methodology and the
+  Archive, with the charts also on iOS Safari. Then JL's accent pick, after which a further commit deletes the other
+  accent (SPEC Appendix A.2); and, after the merge, the first production deploy, where `site.url` is checked
+  (SPEC §9.1).
 - **Decisions by JL (do not reopen; design v0.4):**
   - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger. Morning only,
     everything ready before 08:00 Taipei. No alerts of any kind. No day count.
@@ -176,8 +217,8 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | Foundation: repo, fork, spec, scaffolding | `p0-setup` | #1 | Merged 2026-11-23, 13:05 Taipei (05:05 UTC) |
 | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Merged 2026-11-28 (`main` at `8b50b6d`) |
 | P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | #3 | Merged 2026-12-04, about 08:22 Taipei (00:22 UTC; `main` at `0bd1e36`) |
-| P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Ready for review; Kobol checks passed 2026-12-06, Codex rounds 1 and 2 clean |
-| P4 Site in English | `p4-site` | | Not started |
+| P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Merged 2026-12-06, 09:10 Taipei (01:10 UTC; `main` at `aa0c92f`) |
+| P4 Site in English | `p4-site` | #6 | In progress: built and checked in the cloud container; PR to be opened as a draft; Kobol steps, the Vercel preview and JL's accent pick to come |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |
 | P6 The Chinese pass and the `/zh/` pages, after go-live | `p6-chinese` | | Not started |
 | Calibration, about four weeks after go-live | `calibration` | | Not started |
@@ -185,7 +226,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 - **Kobol workspace (2026-11-22):** the repo at `/Users/kobol/Projects/UnveilingTracker`; the Claude
   Code CLI 2.1.316 (arm64, the version CyberTracker pins) in `/Users/kobol/.unveiling/cli`; its config
   dir `/Users/kobol/.unveiling/claude` (mode 700); the token helper `/Users/kobol/.unveiling/store-token.zsh`
-  (SPEC §9.6). JL created the keychain item `unveiling-claude-oauth` with the helper on 2026-12-05; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored. The P3 worktree is `/Users/kobol/Projects/UnveilingTracker-worktrees/p3-pipeline` until JL merges (rule 4).
+  (SPEC §9.6). JL created the keychain item `unveiling-claude-oauth` with the helper on 2026-12-05; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored. The main checkout was fast-forwarded to `aa0c92f` on 2026-12-06 and holds the P3 dry-run tree in `logs/dry-run/tree`. P4's Kobol steps work in a worktree, `/Users/kobol/Projects/UnveilingTracker-worktrees/p4-site` (rule 4), which needs its own copy of that tree, and install `playwright-core` in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3).
 - **Ids** (not secrets; kept here and in no code or config file): Vercel project `unveilingtracker`
   `prj_dRr7vgiehjobHBM3IhUuF1Uu0I2V`, team "8gara8's projects" `team_xxXFmwmVsAfTU86OFG8fcX3S` (the
   siblings' team). The fork base is 8gara8/CyberTracker at
@@ -203,24 +244,31 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 
 - `SPEC.md`: the build spec, and the start-here file for any build work. `docs/DESIGN.md`: the settled
   design v0.4, frozen. `docs/PROVENANCE.md`: what came from CyberTracker and what each phase still copies.
-- `config/`: `run.json` (site, schedule, budgets, paths), `sources.yaml` (drafted; P2 finalises it) and the
+- `config/`: `run.json` (site, schedule, budgets, paths), `sources.yaml` (the feed registry) and the
   other configs of SPEC §4.11 (fields, journals, glossary seeds, primary-source hosts, Chinese usage lists,
-  hype words); P2 checks the seed values listed in `docs/reports/2026-11-23-p1-seed-verify.md`.
+  hype words); P2 checked the seed values listed in `docs/reports/2026-11-23-p1-seed-verify.md`.
 - `content/`: published data (briefs, findings, metrics, status, glossary, corrections, reports, the
   archive index). Only `scripts/publish.ts` pushes here directly (rule 3).
 - `lib/`: dates and JSON, and from P1 the vocabularies (`vocab.ts`), the schemas (`schema/`), the rules
   (`rules/`, one file for each group of codes), the validators (`validate.ts`, `validate-zh.ts`,
   `validate-stored.ts`), the primary-source check (`primary.ts`), the Chinese checks (`zh.ts`), the text and
   reading helpers (`text.ts`, `readability.ts`), the page text (`page-text.ts`), the content loader
-  (`content.ts`) and the chat renderer (`chat.ts`); the metrics, the collectors and the URL tests (`urls.ts`) from P2 and P3.
-  `app/`, `components/`: the static site in two languages (P4).
+  (`content.ts`) and the chat renderer (`chat.ts`); the metrics, the collectors and the URL tests (`urls.ts`) from P2 and P3;
+  from P4 the site's settings and address builders (`site.ts`), its selectors (`site-data.ts`), the page metadata
+  builder (`site-meta.ts`), the stale-banner rule (`stale.ts`) and the Markdown reader of the Methodology page
+  (`markdown.ts`).
+- `app/`, `components/`, `assets/og/` (P4): the static English site, every route static. `app/(en)/` holds the
+  pages under the one root layout, `app/og/` the share previews and `app/feed.xml/` the feed; `components/` is
+  grouped by `layout/` (the page frame), `finding/`, `brief/`, `charts/`, `pages/` (the page bodies) and `ui/`;
+  `assets/og/` holds the share previews' two fonts and their licences. The `/zh/` routes and the second root layout
+  are P6.
 - `routine/` (P1, P3): `TASK.md` (the scheduled task's prompt), `PROMPT.md` and `REPAIR.md` (the English
   pass; the Chinese pair is P6), the two style files and `agent-settings.json` (the English sandbox; the
   Chinese file is P6).
 - `scripts/`: the run's helpers in `scripts/lib/`; `validate.ts`, `chat.ts` and `gen-json-schema.ts` from
   P1; the feeds, metrics and backfill from P2; from P3 the morning pipeline (`daily.sh`, `daily.ts`,
-  `preflight.ts`, `publish.ts`, `recheck.ts`, `build-context.ts`) and `agent-check.ts`. The site's checks
-  come in P4.
+  `preflight.ts`, `publish.ts`, `recheck.ts`, `build-context.ts`) and `agent-check.ts`; from P4 `color-check.ts`
+  and `screenshots.mjs`.
 - `fixtures/`, `tests/`: `fixtures/src/` builds every fixture (`npm run fixtures:gen`; never edit a
   generated file by hand), `fixtures/site-content/` is the sample site (marked as a sample), and
   `fixtures/empty-content/` is an empty content folder for runs that must see no stored record. Vitest
@@ -271,7 +319,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 
 | Job | How |
 |---|---|
-| Checks before a push | `npm run check` (exactly what CI runs: `typecheck`, `test`, `schema:check`, `fixtures:check`, `validate:sample` and `validate:all`) |
+| Checks before a push | `npm run check` (exactly what CI runs: `typecheck`, `test`, `schema:check`, `fixtures:check`, `validate:sample`, `validate:all`, `color:check`, `build:sample` and `build:empty`) |
 | Install | `/opt/homebrew/bin/npm ci` on Kobol; `npm ci` elsewhere |
 | One test file | `npx vitest run tests/<file>.test.ts` |
 | Validate a draft | `npm run validate -- drafts/D.json` (English; the flags are in SPEC §8.6); `-- drafts/D.zh.json --zh drafts/D.json` for the Chinese draft; exit 0 valid, 1 invalid, 2 usage or an unreadable input. In fixture runs set `UT_CONTENT_DIR=fixtures/empty-content` (from P1) |
@@ -284,6 +332,10 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | Re-check and links | `npm run recheck -- --date D` runs the rung watch then reader-report intake (`--rungs`, `--intake` or `--links` for one; `--json` prints the result) and writes `logs/D.recheck.json`, refusing while a run holds `logs/.lock` (exit 2); `--dry-run` writes nothing and may run. `npm run links -- --date D` runs the post-publish link check and prints the results, editing no archive index. Exit 0 done, 1 an error or the report intake unavailable, 2 usage or a held lock (SPEC §8.9, §8.11; from P3) |
 | Agent context | `npm run context -- --date D` writes `drafts/context.json` as the morning builds it (`--deadline HH:MM`, default now + 30 min; `--out FILE`); `--zh` is refused until P6. Exit 0 written, 1 an input missing or a run holds the lock, 2 usage (SPEC §8.5; from P3) |
 | Agent sandbox | `npm run agent:check` runs the smoke tests; `-- --sandbox` adds the sandbox tests, `-- --canary` the planted-instruction test, `-- --all` all three, `-- --json` JSON instead of the table. Needs the keychain token; refused while a run may be in progress. Exit 0 every test passed, 1 a failure, 2 the CLI or token missing, a run in progress or a usage error (SPEC §8.12; from P3) |
+| Preview the site | `npm run dev:sample` (the sample content), or `npm run dev` (`content/`, or the folder `UT_CONTENT_DIR` names); Vercel builds a preview of every pushed branch with the sample data (`UT_CONTENT_DIR=fixtures/site-content`, the Toolbar off; SPEC §9.1; from P4) |
+| Build the site | `npm run build:sample` and `npm run build:empty` build it from `fixtures/site-content/` and `fixtures/empty-content/` (both are steps of `check`); `npm run build` reads `content/` or `UT_CONTENT_DIR`, then `npm run start` serves it; `UT_ACCENT=blue` builds A.2's blue accent in place of dawn gold, until JL's pick deletes one (SPEC §6, §9.7, Appendix A.2; from P4) |
+| Colour check | `npm run color:check` checks every colour pair of `app/globals.css` against Appendix A.5 in the paper page, the blue accent and the Monday panel, and the accent against the text colours under three colour-vision simulations (`-- --css FILE` for another file); exit 0 passed, 1 a failed pair or an unreadable stylesheet, 2 usage; a step of `check` (from P4) |
+| Screenshots | On Kobol, with the site built for one accent (`UT_ACCENT=gold` or `blue`) and served by pid (`/opt/homebrew/bin/node node_modules/.bin/next start -p 3000 & srv=$!`, rule 2; Next retitles its process, so stop it by pid, never by name, and not through `npm run start`, whose `$!` is npm: `kill $srv; wait $srv`, then check that `lsof -nP -iTCP:3000 -sTCP:LISTEN` prints nothing before the next accent): `/opt/homebrew/bin/node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/p4/gold --finding <id>` writes `<page>-<width>.png` for five pages (`today`, `finding`, `ledger`, `trends`, `glossary`) at 375 and 1280 px, English only; `--finding` is optional (else the first finding the Ledger links to), `--wait S`, `--playwright FILE`, `--channel NAME`; exit 0 written, 1 setup missing or a page failing (not 200, or an uncaught page error), 2 usage. Needs `playwright-core` in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3, §10 P4 item 2; from P4) |
 | Rebuild the Pace state | `npm run backfill -- --pace --refresh --push` in the main checkout, started before 02:00 or from 04:30, rebuilds the Pace state and commits `state: pace to <cutoff>` alone (it refuses a worktree, off `main`, a dirty checkout, a set `UT_CONTENT_DIR` and a held lock); `-- --pace` alone stages into `cache/staged/backfill/` and `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D --state` publishes it. `-- --save-reference DIR` writes the reference files from `content/` (SPEC §5.4, §8.4, §8.7; from P2, `--push` from P3) |
 
 Each phase adds its rows here as its scripts land (SPEC §8.1).
