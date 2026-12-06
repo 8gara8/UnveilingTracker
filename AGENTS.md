@@ -158,30 +158,46 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   `lib/page-text.ts`; the tools are `scripts/color-check.ts` and `scripts/screenshots.mjs`. `next` moved to 16.5.0
   because `npm audit --omit=dev` reported 16.4.3 as affected by seven advisories fixed in 16.5.0, and 16.4.3 stops the
   first `next build` of every five minutes with `SecurityFatalError` when it detects an agent (SPEC §0.4 row 417), so
-  `package-lock.json` changed (59 entries, 12 added) and the post-merge fast-forward needs `/opt/homebrew/bin/npm ci`.
-  Only `StaleBanner` and `TabBar` are client components. A stored text reaches a page only through `PlainText` and
-  an outside address only through `ExternalLink`, and a `removed` correction's words are kept off every page, not
-  only the finding's. `UT_ACCENT` builds dawn gold (the default) or A.2's blue until JL picks. Method: a foundation
-  commit (the page frame, the shared contracts and a stub for each lane), then six lanes (finding, brief, charts, layout,
-  pages and tools) built in parallel, each with an independent review and its fixes, then an integration pass (the
-  stubs gone, `components/brief/props.ts` as the one props builder (`briefPropsFor()`) for both brief routes, the 24 px
-  link line, cross-lane tests). Spec changes: §0.4 rows 417 to 470. Checked in the container on `c07876a`: `npm run
-  check` passed (145 test files, 11 of them new, 15,354 tests; `color:check` 190 lines, 0 failed and 20 exempt; both
-  site builds); `next build` gave 76 static pages from the sample, 11 from the empty folder and 153 from `content/`,
-  every route static and none dynamic; a `next start` of the sample and of `content/` served every route fetched with
-  the five security headers. Page weights are recorded, not budgeted (SPEC §0.4 row 459): `/trends` is about 1.3 MB of
-  HTML (143 KB gzipped) on the sample build, about 840 KB of it the framework's script payload, and whether that is too
-  heavy on a phone is JL's call after the 375 px look below.
-  Not done yet, and nothing of it has run on Kobol or on Vercel: a review of the whole site and its fixes; the Codex
-  rounds (at most 3, rule 3); then SPEC §10 P4's Kobol steps: the `p4-site` worktree with `/opt/homebrew/bin/npm ci`
-  (the lockfile changed); the main checkout's `logs/dry-run/tree` copied into the worktree's `logs/dry-run/tree`;
-  `playwright-core` in `/Users/kobol/.unveiling/tools`; both accents built from the tree and 20 screenshots in
-  `docs/screenshots/p4/gold/` and `blue/`; the route summary of each build; the Vercel preview; and a look at the 375 px
-  screenshots, at the blocks that gained a 24 px line (finding lists, correction banners, the Glossary, What didn't
-  hold up, the "↓" and "→" links), at `/trends` and a Monday brief, and at the tab row on About, Methodology and the
-  Archive, with the charts also on iOS Safari. Then JL's accent pick, after which a further commit deletes the other
-  accent (SPEC Appendix A.2); and, after the merge, the first production deploy, where `site.url` is checked
-  (SPEC §9.1).
+  `package-lock.json` changed (59 entries changed and 12 added, none removed) and the post-merge fast-forward needs
+  `/opt/homebrew/bin/npm ci`. Only `StaleBanner` and `TabBar` are client components, and a test pins the exact files
+  each reaches (row 479). A stored text reaches a page only through `PlainText` and an outside address only through
+  `ExternalLink`, which links an address in its parsed form (rows 473 and 477). A `removed` correction's words are replaced
+  by `REMOVED_TEXT` as a second line of defence wherever a finding's words are printed (SPEC §7 Corrected words, row
+  440); an edition's own text and a term's definition are rewritten by publish (§4.10) and checked by XREF and
+  `validate:all`, and the site prints them as stored (row 478), so the site is no backstop for dangerous detail there.
+  A rewrite pass in `loadContent()` would cover them but breaks the loader's rule that nothing is rewritten, so it is
+  JL's to ask for.
+  A stored file that holds an invisible character now fails `validate:all`, CI and publish's tree check, so a hand
+  edit of `content/` that puts one there makes the morning's publish refuse until a PR removes it (row 475).
+  `UT_ACCENT` builds dawn gold (the default) or A.2's blue until JL picks. Method: a foundation commit (the page
+  frame, the shared contracts and a stub for each part), the site's six parts (finding, brief, charts, layout, pages
+  and tools) built in parallel with a check of each, an integration pass (the stubs gone, `components/brief/props.ts`
+  as the one props builder (`briefPropsFor()`) for both brief routes, the 24 px link line, cross-part tests), then a
+  check of the whole site and a fix pass in five areas: safety (links, the feed, invisible characters, the figure
+  host, the speed of `PlainText`), client code and configuration (the stale banner's text built on the server, the
+  Trends tab's prefetch, keyboard focus in the tab rows, the image optimizer, malformed percent escapes), accessibility
+  and phone layout (forced colours, text that cannot break, the disclosure marker, target sizes, link names, class
+  tokens), test quality (cases proved by a mutation) and tidy-up (each shared rule read from its one home, dead code,
+  comment wording, the sample's counter). Spec changes: §0.4 rows 417 to 494. Checked in the container: `npm run
+  check` passed (COUNTS_TBD test files, COUNTS_TBD tests; `color:check` 190 lines, 0 failed and 20 exempt; both site
+  builds); `next build` of the sample gave 76 static pages, every route static and none dynamic, and a `next start` of
+  the sample served every route fetched with the five security headers. Page weights are recorded, not budgeted
+  (SPEC §0.4 row 459): `/trends` is about 1.3 MB of HTML (143 KB gzipped) on the sample build, about 840 KB of it the
+  framework's script payload, and whether that is too heavy on a phone is JL's call after the 375 px look below, as
+  is a minimum size for the smallest chart label (8.3 px at 320 px wide and 10.1 px at 375 px, row 490).
+  Not done yet, and nothing of it has run on Kobol or on Vercel: the Codex rounds (at most 3, rule 3); then SPEC §10
+  P4's Kobol steps: the `p4-site` worktree with `/opt/homebrew/bin/npm ci` (the lockfile changed); the main checkout's
+  `logs/dry-run/tree` copied into the worktree's `logs/dry-run/tree` (`logs/` is gitignored, so the worktree has
+  none); `playwright-core` in `/Users/kobol/.unveiling/tools`; both accents built from the tree and 20 screenshots in
+  `docs/screenshots/p4/gold/` and `blue/`; the route summary of each build; the Vercel preview, where `curl --path-as-is`
+  on `/findings/%zz` and `/brief/%FF` must answer 404 (the rewrite of an address holding a `%` works there; any other
+  answer reopens row 483), and the same two requests on a throwaway branch built without that rewrite decide whether it
+  is needed at all (row 483);
+  and a look at the 375 px screenshots, at the blocks that gained a 24 px line (finding lists, correction banners, the
+  Glossary, What didn't hold up, the "↓" and "→" links), at the Lead on `/` (the wider arrow links re-wrap it, row
+  488), at `/trends` and a Monday brief, and at the tab row on About, Methodology and the Archive, with the charts also
+  on iOS Safari. Then JL's accent pick, after which a further commit deletes the other accent (SPEC Appendix A.2);
+  and, after the merge, the first production deploy, where `site.url` is checked (SPEC §9.1).
 - **Decisions by JL (do not reopen; design v0.4):**
   - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger. Morning only,
     everything ready before 08:00 Taipei. No alerts of any kind. No day count.
@@ -333,7 +349,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | Agent context | `npm run context -- --date D` writes `drafts/context.json` as the morning builds it (`--deadline HH:MM`, default now + 30 min; `--out FILE`); `--zh` is refused until P6. Exit 0 written, 1 an input missing or a run holds the lock, 2 usage (SPEC §8.5; from P3) |
 | Agent sandbox | `npm run agent:check` runs the smoke tests; `-- --sandbox` adds the sandbox tests, `-- --canary` the planted-instruction test, `-- --all` all three, `-- --json` JSON instead of the table. Needs the keychain token; refused while a run may be in progress. Exit 0 every test passed, 1 a failure, 2 the CLI or token missing, a run in progress or a usage error (SPEC §8.12; from P3) |
 | Preview the site | `npm run dev:sample` (the sample content), or `npm run dev` (`content/`, or the folder `UT_CONTENT_DIR` names); Vercel builds a preview of every pushed branch with the sample data (`UT_CONTENT_DIR=fixtures/site-content`, the Toolbar off; SPEC §9.1; from P4) |
-| Build the site | `npm run build:sample` and `npm run build:empty` build it from `fixtures/site-content/` and `fixtures/empty-content/` (both are steps of `check`); `npm run build` reads `content/` or `UT_CONTENT_DIR`, then `npm run start` serves it; `UT_ACCENT=blue` builds A.2's blue accent in place of dawn gold, until JL's pick deletes one (SPEC §6, §9.7, Appendix A.2; from P4) |
+| Build the site | `npm run build:sample` and `npm run build:empty` build it from `fixtures/site-content/` and `fixtures/empty-content/` (both are steps of `check`); `npm run build` reads `content/` or `UT_CONTENT_DIR`, then `npm run start` serves it; `UT_ACCENT=blue` builds A.2's blue accent in place of dawn gold, until JL's pick deletes one; `next build` type-checks `tests/` too, so run `npx tsc --noEmit -p .` before a build of a changed tree (SPEC §6, §9.7, §10 P4, Appendix A.2; from P4) |
 | Colour check | `npm run color:check` checks every colour pair of `app/globals.css` against Appendix A.5 in the paper page, the blue accent and the Monday panel, and the accent against the text colours under three colour-vision simulations (`-- --css FILE` for another file); exit 0 passed, 1 a failed pair or an unreadable stylesheet, 2 usage; a step of `check` (from P4) |
 | Screenshots | On Kobol, with the site built for one accent (`UT_ACCENT=gold` or `blue`) and served by pid (`/opt/homebrew/bin/node node_modules/.bin/next start -p 3000 & srv=$!`, rule 2; Next retitles its process, so stop it by pid, never by name, and not through `npm run start`, whose `$!` is npm: `kill $srv; wait $srv`, then check that `lsof -nP -iTCP:3000 -sTCP:LISTEN` prints nothing before the next accent): `/opt/homebrew/bin/node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/p4/gold --finding <id>` writes `<page>-<width>.png` for five pages (`today`, `finding`, `ledger`, `trends`, `glossary`) at 375 and 1280 px, English only; `--finding` is optional (else the first finding the Ledger links to), `--wait S`, `--playwright FILE`, `--channel NAME`; exit 0 written, 1 setup missing or a page failing (not 200, or an uncaught page error), 2 usage. Needs `playwright-core` in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3, §10 P4 item 2; from P4) |
 | Rebuild the Pace state | `npm run backfill -- --pace --refresh --push` in the main checkout, started before 02:00 or from 04:30, rebuilds the Pace state and commits `state: pace to <cutoff>` alone (it refuses a worktree, off `main`, a dirty checkout, a set `UT_CONTENT_DIR` and a held lock); `-- --pace` alone stages into `cache/staged/backfill/` and `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D --state` publishes it. `-- --save-reference DIR` writes the reference files from `content/` (SPEC §5.4, §8.4, §8.7; from P2, `--push` from P3) |
