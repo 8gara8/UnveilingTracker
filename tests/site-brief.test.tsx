@@ -812,7 +812,7 @@ describe("model text", () => {
     for (const date of DATES) expect(html(createElement(BriefView, propsOf(date))), date).not.toMatch(/\p{Script=Han}/u);
   });
 
-  it("passes the language to every lane component it renders", () => {
+  it("passes the language to every component it renders that takes one (the finding block, the correction banner, the Monday charts and the field code)", () => {
     const $ = render(sink());
     for (const selector of ["[data-stub=FindingBlock]", "[data-stub=CorrectionBanner]", "[data-stub=MondayCharts]", "[data-stub=FieldCode]"]) {
       const all = attrs($, selector, "data-lang");
@@ -1370,7 +1370,7 @@ describe("branches of the sections", () => {
     expect(disclosed("p").filter((_, e) => flat(disclosed(e).text()) === DISCLOSURE.en).first().attr("class")).toContain("italic");
   });
 
-  it("prints the disclosure line with the finding lane's own Disclosure (one element for both pages), 8 px under its section, and has no second helper for it", () => {
+  it("prints the disclosure line with the finding components' own Disclosure (one element for both pages), 8 px under its section, and has no second helper for it", () => {
     const disclosed = render(sink());
     const lines = disclosed("p").filter((_, e) => flat(disclosed(e).text()) === DISCLOSURE.en);
     expect(lines.length).toBeGreaterThan(0);
@@ -1452,7 +1452,7 @@ describe("the page with the real finding and chart components", () => {
 
 // ── The source files ─────────────────────────────────────────────────────────────────────────────
 
-describe("the brief lane's files", () => {
+describe("the brief's source files", () => {
   const files = [
     ...sourceFiles("components/brief", /\.tsx?$/).filter(([f]) => !f.endsWith("/props.ts")),
     ...sourceFiles("app/(en)/brief", /\.tsx?$/), ...sourceFiles("components/pages", /^edition-meta\.ts$/),
@@ -1462,7 +1462,7 @@ describe("the brief lane's files", () => {
   it("are no stubs, hold no client component and use no raw colour, no dangerouslySetInnerHTML and no model name", () => {
     expect(files.length).toBeGreaterThanOrEqual(14);
     for (const [file, source] of files) {
-      expect(source, file).not.toMatch(/STUB \(foundation\)|\bTodo\b|use client|dangerouslySetInnerHTML/);
+      expect(source, file).not.toMatch(/\bTodo\b|use client|dangerouslySetInnerHTML/);
       expect(source, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\b(?:bg|text|border)-(?:red|green|blue|gray|slate|amber|yellow|orange)-\d/);
     }
   });

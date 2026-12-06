@@ -318,7 +318,10 @@ describe("loadContent(): a file that fails its schema, FILE_LAYOUT or DATE_MISMA
   });
 
   /** One string in each of four files, with the characters the draft door turns back put into it. */
-  const INVISIBLE_CHARACTERS = ["\u202e", "\u200b", "\u2060", "\ufeff", "\u00ad", "\u2066", "\u2069", "\u0001", "\u2800"];
+  const INVISIBLE_CHARACTERS: [label: string, character: string][] = ["\u202e", "\u200b", "\u2060", "\ufeff", "\u00ad", "\u2066", "\u2069", "\u0001", "\u2800"].map(
+    // The title names the code point in hex: the character itself would put an invisible or bidi character into the test's name.
+    (character) => [`U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`, character],
+  );
   const INVISIBLE_EDITS = [
     [FINDING, "title.en", (record: Record<string, any>, c: string) => { record.title.en = `A ${c} title`; }, "findings"],
     [BRIEF, "lead[0].text.en", (record: Record<string, any>, c: string) => { record.lead[0].text.en = `A lead ${c} sentence.`; }, "briefs"],
@@ -327,7 +330,7 @@ describe("loadContent(): a file that fails its schema, FILE_LAYOUT or DATE_MISMA
   ] as const;
 
   it.each(INVISIBLE_CHARACTERS)(
-    "leaves a file out with SCHEMA when a string in it holds the invisible character U+%j, which the validator reports at its path too, and every other file loads", (character) => {
+    "leaves a file out with SCHEMA when a string in it holds the invisible character %s, which the validator reports at its path too, and every other file loads", (_label, character) => {
       for (const [file, at, edit, list] of INVISIBLE_EDITS) {
         const dir = folder();
         patchJson(dir, file, (record) => edit(record, character));
@@ -354,10 +357,10 @@ describe("loadContent(): a file that fails its schema, FILE_LAYOUT or DATE_MISMA
 
   it("reads the characters the draft door lets through as text: tab, line feed, carriage return, the no-break space and ordinary punctuation load", () => {
     const dir = folder();
-    patchJson(dir, FINDING, (record) => { record.title.en = "A\ttitle\u00a0with a\nbreak, \u201cquotes\u201d and an em\u2013dash look-alike"; });
+    patchJson(dir, FINDING, (record) => { record.title.en = "A\ttitle\u00a0with a\nbreak\rand a carriage return, \u201cquotes\u201d and an em\u2013dash look-alike"; });
     const content = load(dir);
     expect(content.skipped).toEqual([]);
-    expect(findingById(content, PROOF)!.title.en).toBe("A\ttitle\u00a0with a\nbreak, \u201cquotes\u201d and an em\u2013dash look-alike");
+    expect(findingById(content, PROOF)!.title.en).toBe("A\ttitle\u00a0with a\nbreak\rand a carriage return, \u201cquotes\u201d and an em\u2013dash look-alike");
   });
 
   it("leaves a stray file out with FILE_LAYOUT wherever it lies, and never reads it", () => {

@@ -1,18 +1,24 @@
-// The accessibility and phone-layout fixes of the P4 review, group G3 (SPEC §7 "Accessibility", "Charts", "FindingBlock"; Appendix A.2, A.6):
-//   a11y-1  a Tailwind class glued to a template placeholder is never generated (`gap-y-2${...}`), so no component builds a class that way;
-//   a11y-2  in forced-colours mode the Monday panel's chart colours are system colours, not night values on a light canvas;
-//   a11y-4  a word that has no break in it breaks wherever a stored title is printed (the headings and prose by their classes, every other
-//           element through the body's `break-word`), so a long name never widens a 320 px page;
-//   a11y-5  a closed `<details>` shows a plus and an open one a minus, and the summary's accessible name is still its words;
-//   a11y-6  the Lead's "↓" and "→" links and the `[n]` source markers have a box of at least 24 by 24 px;
-//   a11y-7  links whose words repeat on a page ("Read the full explainer", "Report an error") are named for their finding;
-//   a11y-9  (the field code's full name for a screen reader, in tests/site-finding.test.tsx beside the other FieldCode cases).
-// a11y-8 (chart text 8.3 px at 320 wide) was declined: SPEC §10 P4 step 5 leaves "the SVG text size" to the 375 px look on Kobol, and a larger
-// label would move the 26 unit rule of §7 "Charts" and clip a five-character tick.
+// What the stylesheet and the markup guarantee to a reader on a phone, at a keyboard, with a screen reader or in a forced palette (SPEC §7
+// "Accessibility", "Charts", "FindingBlock"; Appendix A.2, A.6; §0.4 rows 484 to 489):
+//   Tailwind class tokens  a utility is never written against a template placeholder (`gap-y-2${...}`), so no component builds a class that
+//                          way and each class reaches the stylesheet (row 484);
+//   forced colours         in forced-colours mode the Monday panel's chart colours are system colours, not night values on a light canvas
+//                          (row 485);
+//   overflow-wrap          a word that has no break in it breaks wherever a stored title is printed (the headings and prose by their classes,
+//                          every other element through the body's `break-word`), so a long name never widens a 320 px page (row 486);
+//   the disclosure marker  a closed `<details>` shows a plus and an open one a minus, and the summary's accessible name is still its words
+//                          (row 487);
+//   target sizes           the Lead's down-arrow and right-arrow links and the `[n]` source markers have a box of at least 24 by 24 px (row 488);
+//   link names             links whose words repeat on a page ("Read the full explainer", "Report an error") are named for their finding
+//                          (row 489);
+//   field codes            the field code's full name for a screen reader (row 489), in tests/site-finding.test.tsx beside the other
+//                          FieldCode cases.
+// The size of the chart text at a phone's width (8.3 px at 320 wide) is left to the 375 px look on Kobol (row 490): SPEC §10 P4 step 5 leaves
+// "the SVG text size" to that look, and a larger label would move the 26 unit rule of §7 "Charts" and clip a five-character tick.
 //
 // What the markup cannot show is shown by the stylesheet's own text (jsdom has no layout engine): a case reads `app/globals.css` and pins
-// the declaration that does the work. The built page was measured in Chromium on the sample (320, 375 and 1280 px; forced colours light
-// and dark): the numbers are in the review's fix report. Vitest in the node environment; no network, no clock, no file written.
+// the declaration that does the work. The built page was also measured in Chromium on the sample (320, 375 and 1280 px; forced colours light
+// and dark). Vitest in the node environment; no network, no clock, no file written.
 //
 // New for this project; Cyber's tests/site.test.tsx at the fork commit 3ced1fb has no counterpart.
 
@@ -72,7 +78,7 @@ function declarations(selector: string, indent = ""): [string, string][] {
   });
 }
 
-// ── a11y-1: a class is a whole token in the source ────────────────────────────────────────────────
+// ── A class is a whole token in the source ───────────────────────────────────────────────────────
 
 /**
  * The places where a Tailwind utility is written straight against a template placeholder (`gap-y-2${...}`, `mt-9${...}`). Tailwind finds a
@@ -89,7 +95,7 @@ const GLUED = new RegExp(
 );
 const gluedIn = (source: string): string[] => [...source.matchAll(GLUED)].map((m) => m[0]);
 
-describe("a11y-1: no Tailwind class is glued to an interpolation", () => {
+describe("No Tailwind class is glued to an interpolation", () => {
   const files = [...sourceFiles("components", /\.(?:ts|tsx)$/), ...sourceFiles("app", /\.(?:ts|tsx)$/)];
 
   it("scans the components and the app", () => {
@@ -104,14 +110,14 @@ describe("a11y-1: no Tailwind class is glued to an interpolation", () => {
     expect(files.flatMap(([f, text]) => gluedIn(text).map((hit) => `${f}: ${hit}`))).toEqual([]);
   });
 
-  it("catches the fault that was there and passes the forms that fix it", () => {
-    // The original line of KickerRow.tsx, and its twin in chrome.tsx.
+  it("finds a utility glued to an interpolation and passes the forms that are not", () => {
+    // The class lists of KickerRow.tsx and chrome.tsx written with the caller's class glued on, and three more shapes of the same kind.
     expect(gluedIn("className={`flex flex-wrap items-center gap-x-2 gap-y-2${className ? ` ${className}` : \"\"}`}")).toEqual(["gap-y-2${"]);
     expect(gluedIn("className={`mt-9${className ? ` ${className}` : \"\"}`}")).toEqual(["mt-9${"]);
     expect(gluedIn("className={`md:gap-y-2${x}`}")).toEqual(["md:gap-y-2${"]);
     expect(gluedIn("className={`text-[13px]${x}`}")).toEqual(["text-[13px]${"]);
     expect(gluedIn("className={`flex${x}`}")).toEqual(["flex${"]);
-    // The fixes, and the ids, paths and values that are not classes.
+    // The forms that keep the class a whole token, and the ids, paths and values that are not classes.
     expect(gluedIn("className={className ? `${BASE} ${className}` : BASE}")).toEqual([]);
     expect(gluedIn("className={className ? `mt-9 ${className}` : \"mt-9\"}")).toEqual([]);
     expect(gluedIn("id={`pace-${view}`} href={`#src-${id}`} key={`${a}-${b}`} at={`ai.evidence.${i}.quote`} t={`Read: ${name}`}")).toEqual([]);
@@ -128,9 +134,9 @@ describe("a11y-1: no Tailwind class is glued to an interpolation", () => {
   });
 });
 
-// ── a11y-2: forced colours ────────────────────────────────────────────────────────────────────────
+// ── Forced colours ───────────────────────────────────────────────────────────────────────────────
 
-describe("a11y-2: the Monday panel in forced-colours mode", () => {
+describe("The Monday panel in forced-colours mode", () => {
   const forced = /@media \(forced-colors: active\) \{\s*\.night \{([^}]*)\}\s*\}/.exec(css);
   const tokens: Record<string, string> = Object.fromEntries(
     (forced?.[1] ?? "").replace(/\/\*[\s\S]*?\*\//g, "").split(";").map((d) => d.trim()).filter(Boolean).map((d) => {
@@ -179,9 +185,9 @@ describe("a11y-2: the Monday panel in forced-colours mode", () => {
   });
 });
 
-// ── a11y-4: a word with no break in it ────────────────────────────────────────────────────────────
+// ── A word with no break in it ───────────────────────────────────────────────────────────────────
 
-describe("a11y-4: a word with no break in it breaks wherever a stored title is printed", () => {
+describe("A word with no break in it breaks wherever a stored title is printed", () => {
   const wraps = (selector: string, indent: string): string[] => declarations(selector, indent).filter(([name]) => name === "overflow-wrap").map(([, value]) => value);
 
   afterEach(restoreSiteEnv);
@@ -292,9 +298,9 @@ describe("a11y-4: a word with no break in it breaks wherever a stored title is p
   });
 });
 
-// ── a11y-5: the marker of a disclosure ────────────────────────────────────────────────────────────
+// ── The marker of a disclosure ───────────────────────────────────────────────────────────────────
 
-describe("a11y-5: a closed details shows that it opens", () => {
+describe("A closed details shows that it opens", () => {
   it("draws a plus on a closed summary and a minus on an open one, without the glyph in the accessible name", () => {
     const closed = declarations("details > summary::before");
     const contents = closed.filter(([name]) => name === "content").map(([, value]) => value);
@@ -322,9 +328,9 @@ describe("a11y-5: a closed details shows that it opens", () => {
   });
 });
 
-// ── a11y-6: a target of at least 24 by 24 px ──────────────────────────────────────────────────────
+// ── A target of at least 24 by 24 px ─────────────────────────────────────────────────────────────
 
-describe("a11y-6: the Lead's arrows and the source markers", () => {
+describe("The Lead's arrows and the source markers have a target of at least 24 by 24 px", () => {
   /** A Tailwind spacing class of one axis, `px-[3px]` or `px-1` (4 px steps), in px. */
   const spacing = (classes: string, prefix: "px" | "py"): number => {
     const arbitrary = new RegExp(`(?:^| )${prefix}-\\[(\\d+(?:\\.\\d+)?)px\\](?: |$)`).exec(classes);
@@ -364,7 +370,7 @@ describe("a11y-6: the Lead's arrows and the source markers", () => {
   });
 });
 
-// ── a11y-7: a link's name says which finding it is for ────────────────────────────────────────────
+// ── A link's name says which finding it is for ───────────────────────────────────────────────────
 
 /** A link's accessible name as a screen reader's list of links reads it: its `aria-label`, else its text. */
 const nameOf = ($: CheerioAPI, a: Parameters<CheerioAPI>[0]): string => flat($(a).attr("aria-label") ?? $(a).text());
@@ -379,7 +385,7 @@ function sameNameDifferentHref($: CheerioAPI): string[] {
   return [...byName.entries()].filter(([, hrefs]) => hrefs.size > 1).map(([name, hrefs]) => `${name} x${hrefs.size}`);
 }
 
-describe("a11y-7: links with the same words are named for their finding", () => {
+describe("Links with the same words are named for their finding", () => {
   it("names the 'Read the full explainer' and 'Report an error' links of a block for its title, starting with the words the eye reads", () => {
     const view = viewOf("bio-2026-0143");
     const title = t(view.finding.title, "en");

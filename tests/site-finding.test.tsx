@@ -1970,20 +1970,18 @@ describe("the route /findings/[id]", () => {
 
 // ── The finding files ─────────────────────────────────────────────────────────────────────────
 
-describe("the lane's files", () => {
+describe("the finding files", () => {
   const FILES = [
     ...fs.readdirSync(repoPath("components/finding")).map((f) => `components/finding/${f}`),
     "components/pages/FindingPage.tsx",
     "app/(en)/findings/[id]/page.tsx",
   ];
 
-  it("has no stub left: no Todo component and no 'STUB (foundation)' wording", () => {
+  it("has no placeholder left: no Todo component", () => {
     expect(FILES.length).toBeGreaterThan(15);
     for (const file of FILES) {
       const source = fs.readFileSync(repoPath(file), "utf8");
-      expect(source, file).not.toMatch(/STUB \(foundation\)/);
       expect(source, file).not.toMatch(/\bTodo\b/);
-      expect(source, file).not.toMatch(/foundation stub/i);
     }
   });
 
@@ -2002,7 +2000,7 @@ describe("the lane's files", () => {
     }
   });
 
-  it("is where the spec puts it: the components are exported by the names the brief lane and the routes import", () => {
+  it("is where the spec puts it: the components are exported by the names the brief components and the routes import", () => {
     for (const [file, name] of [
       ["components/finding/FindingBlock.tsx", "FindingBlock"], ["components/finding/Explainer.tsx", "Explainer"], ["components/finding/LadderBar.tsx", "LadderBar"],
       ["components/finding/AiChip.tsx", "AiChip"], ["components/finding/SignificancePips.tsx", "SignificancePips"],

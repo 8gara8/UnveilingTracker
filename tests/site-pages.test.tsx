@@ -152,7 +152,7 @@ function hanOutsideLang(element: ReactElement): string[] {
   return outside;
 }
 
-/** Every page of the lane for `content`, as `[route, element]`, in English. */
+/** Every page of the Ledger, the Glossary, What didn't hold up, the Archive, Methodology and About for `content`, as `[route, element]`, in English. */
 function everyPage(content: Content): [string, ReactElement][] {
   return [
     ["/ledger", <LedgerPage key="a" content={content} lang="en" />],
@@ -167,7 +167,7 @@ function everyPage(content: Content): [string, ReactElement][] {
 
 // ── Every page ────────────────────────────────────────────────────────────────────────────────────
 
-describe("Every page of the lane", () => {
+describe("Every page of the Ledger, the Glossary, What didn't hold up, the Archive, Methodology and About", () => {
   it.each([["the sample", SAMPLE], ["the empty folder", EMPTY]] as const)("renders with %s: one h1 that is its own label, no placeholder, no raw markup of stored text", (_name, content) => {
     for (const [route, element] of everyPage(content)) {
       const $ = dom(element);
@@ -324,7 +324,7 @@ describe("Ledger (SPEC §6 /ledger)", () => {
     expect(page('a[href*="evil"]')).toHaveLength(0);
   });
 
-  it("draws every row's chip row as the finding's own page does (the finding lane's KickerRow, with the same spacing) and each title link as a 44 px target", () => {
+  it("draws every row's chip row as the finding's own page does (the finding page's KickerRow, with the same spacing) and each title link as a 44 px target", () => {
     const makers = chipMakers(filed, SAMPLE.corrections);
     const list = $("section[id^=year-] ol > li");
     expect(list).toHaveLength(15);
@@ -589,7 +589,7 @@ describe("Glossary (SPEC §6 /glossary)", () => {
     expect($("body").text()).not.toContain(stored.title.en);
   });
 
-  it("leaves out a term hidden for its own name, and prints neither its name nor its id on any page of the lane", () => {
+  it("leaves out a term hidden for its own name, and prints neither its name nor its id on any of these pages", () => {
     const dir = copyContent();
     patchJson(dir, "glossary.json", (record) => {
       record.terms[4].id = "pm-hidden-marker";
@@ -1245,7 +1245,7 @@ describe("Untrusted text on every page (SPEC §7 \"Untrusted text\")", () => {
     expectInert(<MethodologyPage content={HOSTILE} lang="en" />, ["logTitle", "aboutTitle", "logReason"], "/methodology", "#corrections");
   });
 
-  it("makes no element, event handler or script address of a stored record's text on any page of the lane", () => {
+  it("makes no element, event handler or script address of a stored record's text on any of these pages", () => {
     for (const [route, element] of everyPage(HOSTILE)) {
       const $ = dom(element);
       expect($("script, style, iframe, object, img"), route).toHaveLength(0);
@@ -1262,7 +1262,7 @@ describe("Untrusted text on every page (SPEC §7 \"Untrusted text\")", () => {
 
 // ── Chinese on English pages ──────────────────────────────────────────────────────────────────────
 
-describe("Chinese on the English pages of the lane (SPEC Appendix A.4)", () => {
+describe("Chinese on these English pages (SPEC Appendix A.4)", () => {
   const NAER = "樂詞網";
 
   it("every Han character on every page, for the sample and for the empty folder, sits in an element with lang=\"zh-Hant-TW\"", () => {
@@ -1327,7 +1327,7 @@ describe("Chinese on the English pages of the lane (SPEC Appendix A.4)", () => {
 
 // ── The routes ────────────────────────────────────────────────────────────────────────────────────
 
-describe("The lane's routes (SPEC §6 route table)", () => {
+describe("The routes of these pages (SPEC §6 route table)", () => {
   const ROUTES = [
     ["/ledger", ledgerRoute, () => LedgerRoute(), "nav.ledger"],
     ["/glossary", glossaryRoute, () => GlossaryRoute(), "nav.glossary"],
@@ -1361,37 +1361,37 @@ describe("The lane's routes (SPEC §6 route table)", () => {
   });
 });
 
-// ── What the lane's files may do ──────────────────────────────────────────────────────────────────
+// ── What the page files may do ──────────────────────────────────────────────────────────────────
 
-describe("The lane's source files (SPEC §7 \"Untrusted text\", §0.1)", () => {
-  const LANE = sourceFiles("components/pages").filter(([f]) => !/\/(FindingPage|TrendsPage|edition-meta|feed)\./.test(f));
+describe("The source files of these pages (SPEC §7 \"Untrusted text\", §0.1)", () => {
+  const PAGE_SOURCES = sourceFiles("components/pages").filter(([f]) => !/\/(FindingPage|TrendsPage|edition-meta|feed)\./.test(f));
   const ROUTE_FILES = ["ledger/page.tsx", "ledger/[facet]/[value]/page.tsx", "glossary/page.tsx", "didnt-hold-up/page.tsx", "archive/page.tsx", "methodology/page.tsx", "about/page.tsx"]
     .map((f): [string, string] => [`app/(en)/${f}`, fs.readFileSync(repoPath("app", "(en)", ...f.split("/")), "utf8")]);
-  const OWNED = [
+  const LISTED = [
     "FacetNav.tsx", "FacetPage.tsx", "FindingList.tsx", "LedgerPage.tsx", "GlossaryPage.tsx", "DidntHoldUpPage.tsx", "ArchivePage.tsx", "MethodologyPage.tsx",
     "AboutPage.tsx", "ZhRuns.tsx", "ledger-data.ts", "fell-data.ts", "archive-text.ts", "methodology-data.ts", "about-data.ts",
   ].map((n) => `components/pages/${n}`);
   const files = (names: readonly string[]): [string, string][] => names.map((n): [string, string] => [n, fs.readFileSync(repoPath(n), "utf8")]);
 
-  it("every file it owns exists, carries a header comment naming Cyber's file or saying it is new, and is no stub", () => {
-    for (const [f, text] of [...files(OWNED), ...ROUTE_FILES]) {
+  it("every listed file exists, carries a header comment naming Cyber's file or saying it is new, and is no placeholder", () => {
+    for (const [f, text] of [...files(LISTED), ...ROUTE_FILES]) {
       expect(text.startsWith("//"), f).toBe(true);
       expect(text, f).toMatch(/Cyber's [^\n]*at the fork commit 3ced1fb, adapted|New for this project; Cyber/);
-      expect(text, f).not.toMatch(/STUB \(foundation\)|Todo|foundation stub|which the pages lane adapts/);
+      expect(text, f).not.toMatch(/Todo/);
     }
   });
 
   it("puts no text through dangerouslySetInnerHTML", () => {
-    for (const [f, text] of [...files(OWNED), ...ROUTE_FILES]) expect(text, f).not.toContain("dangerouslySetInnerHTML");
+    for (const [f, text] of [...files(LISTED), ...ROUTE_FILES]) expect(text, f).not.toContain("dangerouslySetInnerHTML");
   });
 
   it("imports lib/markdown.ts from MethodologyPage alone, and as a value there only", () => {
-    const importers = LANE.concat(ROUTE_FILES).filter(([, text]) => /from "@\/lib\/markdown"/.test(text)).map(([f]) => f);
+    const importers = PAGE_SOURCES.concat(ROUTE_FILES).filter(([, text]) => /from "@\/lib\/markdown"/.test(text)).map(([f]) => f);
     expect(importers).toEqual(["components/pages/MethodologyPage.tsx"]);
   });
 
   it("reads no stored record's Chinese: no .zh property of a record and no zh value, only the `languages.zh` flag and a null zh", () => {
-    for (const [f, text] of files(OWNED)) {
+    for (const [f, text] of files(LISTED)) {
       const code = text.split("\n").filter((l) => !l.trimStart().startsWith("//") && !l.trimStart().startsWith("*") && !l.trimStart().startsWith("/*")).join("\n");
       // `HTML_LANG.zh` is the language tag "zh-Hant-TW" that marks Chinese text (lib/i18n.ts), not a record's Chinese.
       expect(code.replace(/brief\.languages\.zh|HTML_LANG\.zh/g, ""), f).not.toMatch(/\.zh\b|\bzh\s*:(?!\s*null\b)|\["zh"\]/);
@@ -1399,7 +1399,7 @@ describe("The lane's source files (SPEC §7 \"Untrusted text\", §0.1)", () => {
   });
 
   it("uses no colour but the tokens, no em or en dash and no model identifier", () => {
-    for (const [f, text] of [...files(OWNED), ...ROUTE_FILES, ["tests/site-pages.test.tsx", fs.readFileSync(repoPath("tests", "site-pages.test.tsx"), "utf8")]]) {
+    for (const [f, text] of [...files(LISTED), ...ROUTE_FILES, ["tests/site-pages.test.tsx", fs.readFileSync(repoPath("tests", "site-pages.test.tsx"), "utf8")]]) {
       expect(text, f).not.toMatch(/#[0-9a-fA-F]{3,8}\b(?![\w-])/);
       expect(text, f).not.toMatch(/\b(?:bg|text|border|fill|stroke|ring|divide)-(?:red|blue|green|gray|slate|zinc|neutral|stone|amber|yellow|orange|purple|violet|pink|rose|indigo|sky|teal|emerald|cyan|lime|fuchsia|white|black)\b/);
       expect(text, f).not.toMatch(new RegExp(`${String.fromCharCode(0x2014)}|${String.fromCharCode(0x2013)}(?!\\d)|(?<!\\d)${String.fromCharCode(0x2013)}`));
@@ -1408,7 +1408,7 @@ describe("The lane's source files (SPEC §7 \"Untrusted text\", §0.1)", () => {
   });
 
   it("reads files at build time only with a path built from process.cwd() and turbopackIgnore, and only for STYLE.md and SOURCES.md", () => {
-    const readers = files(OWNED).filter(([, text]) => /from "node:fs"/.test(text)).map(([f]) => f).sort();
+    const readers = files(LISTED).filter(([, text]) => /from "node:fs"/.test(text)).map(([f]) => f).sort();
     expect(readers).toEqual(["components/pages/MethodologyPage.tsx", "components/pages/about-data.ts"]);
     for (const f of readers) expect(fs.readFileSync(repoPath(f), "utf8")).toMatch(/process\.cwd\(\)/);
     expect(fs.readFileSync(repoPath("components/pages/MethodologyPage.tsx"), "utf8")).toContain('"routine", "STYLE.md"');
@@ -1416,7 +1416,7 @@ describe("The lane's source files (SPEC §7 \"Untrusted text\", §0.1)", () => {
   });
 
   it("is made of server components: no client directive, no hook and no event handler", () => {
-    for (const [f, text] of [...files(OWNED), ...ROUTE_FILES]) {
+    for (const [f, text] of [...files(LISTED), ...ROUTE_FILES]) {
       expect(text, f).not.toMatch(/["']use client["']/);
       expect(text, f).not.toMatch(/\buse(?:State|Effect|Ref|Memo|Callback|Context|Router|Pathname)\b|\bon(?:Click|Change|Submit)=/);
     }

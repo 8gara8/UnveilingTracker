@@ -311,9 +311,12 @@ describe("TabBar (SPEC §7 Page frame)", () => {
       expect(focus({ left: 300, right: 389 }, 0).scrollLeft).toBe(30);
     });
 
-    it("rounds up a fractional overhang, so that no sliver of the tab or of its focus ring stays hidden", () => {
+    it("rounds up a fractional overhang on either edge, so that no sliver of the tab or of its focus ring stays hidden", () => {
       expect(focus({ left: 300, right: 359.2 }, 10).scrollLeft).toBe(11);
       expect(focus({ left: 270.5, right: 359.01 }, 10).scrollLeft).toBe(11);
+      // The row starts at 16: a tab at 15.5 hides half a pixel on the left, and a step of 0 (what Math.floor(0.5) gives) would leave that sliver hidden.
+      expect(focus({ left: 15.5, right: 100 }, 50).scrollLeft).toBe(49);
+      expect(focus({ left: -3.2, right: 80 }, 40).scrollLeft).toBe(40 - 20);
     });
 
     it("a tab cut by the row's left edge is scrolled in by the part that was hidden (Shift+Tab)", () => {
@@ -1311,8 +1314,8 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
 
 // ── The files themselves ──────────────────────────────────────────────────────────────────────────
 
-describe("The layout lane's files", () => {
-  /** Each file this lane owns, with the file of Cyber's it adapts (null: new for this project). */
+describe("The layout files", () => {
+  /** Each file of the layout, the pages' Markdown reader and the feed, with the file of Cyber's it adapts (null: new for this project). */
   const FILES: [file: string, cyber: string | null][] = [
     ["components/layout/Masthead.tsx", "components/layout/Masthead.tsx"],
     ["components/layout/Footer.tsx", "components/layout/Footer.tsx"],
@@ -1326,10 +1329,9 @@ describe("The layout lane's files", () => {
     ["tests/site-layout.test.tsx", "tests/site.test.tsx"],
   ];
 
-  it("are no longer stubs: no STUB header, no Todo placeholder and no data-todo attribute", () => {
+  it("are no placeholders: no Todo component and no data-todo attribute", () => {
     for (const [file] of FILES.filter(([f]) => !f.startsWith("tests/"))) {
       const text = read(file);
-      expect(text, file).not.toMatch(/STUB \(foundation\)/);
       expect(text.replace(/^\s*\/\/.*$/gm, ""), file).not.toMatch(/\bTodo\b|data-todo|TODO\(/);
     }
   });

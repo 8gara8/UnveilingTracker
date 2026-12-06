@@ -2,9 +2,10 @@
 // no component uses (the checks run over the code, so a leftover fails them); each shared rule has one home that the site reads
 // (the fell rungs of `lib/rungs.ts`, the first year of C from the Pace baseline, the Also noted cap of the structure rule, the id
 // patterns of `lib/schema/common.ts` and the language lookup `t()`), proved by replacing the home with a different value and reading
-// what the site then does; no comment of the site code names the way the site was built, and no text of the site code or of its tests
-// names a Next.js version other than the one package.json pins; the sample's frozen counter reads from the config's figure; and the
-// provenance header of `components/layout/chrome.tsx` agrees with its row in docs/PROVENANCE.md.
+// what the site then does; no comment of the site code names the way the site was built, nor does any comment, title or name of the site's
+// tests, of tests/page-text.test.ts or of tests/helpers/model-names.ts; no text of the site code or of its tests names a Next.js version
+// other than the one package.json pins; the sample's frozen counter reads from the config's figure; and the provenance header of
+// `components/layout/chrome.tsx` agrees with its row in docs/PROVENANCE.md.
 // Vitest in the node environment, no network and no clock; the sample is `fixtures/site-content/`, never edited.
 //
 // New for this project; Cyber has no counterpart.
@@ -33,6 +34,20 @@ const siteFiles = (): [string, string][] => [
 
 /** The site's own test files and their render helper, which carry comments and titles of the same kind. This file is left out: it names the words. */
 const siteTestFiles = (): [string, string][] => sourceFiles("tests", /^(?:site[^/]*|helpers\/site-render)\.tsx?$/).filter(([f]) => f !== "tests/site-hygiene.test.tsx");
+
+/** The words of the way the site was built, which no comment, title or name may hold (SPEC §0.4 row 472): the part of the work, the pass, the helper file that is gone. */
+const BUILD_WORDS = /\blanes?\b|\bfoundation\b|\bintegration pass\b|\bintegrator\b|\bview-props\b|\bog-stub\b|\bfoundation stub\b|\bOwner: /i;
+/** The comment text of a file: its block comments and the lines that are only a `//` comment. */
+const commentsOf = (text: string): string => [...text.matchAll(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm)].map((m) => m[0]).join("\n");
+/** The words a scan stops on in a text, one entry for each file that holds any (the first one it finds). */
+const buildWordsIn = (files: readonly (readonly [string, string])[], read: (text: string) => string): string[] =>
+  files.flatMap(([f, text]) => { const hit = BUILD_WORDS.exec(read(text)); return hit ? [`${f}: ${hit[0]}`] : []; });
+/**
+ * The scans of tests/site.test.tsx for what the build once left behind (a `STUB (foundation)` header, a `TODO(<lane>)` label, the preview
+ * placeholder `og-stub`) have to name it, so these three tokens are the only words a test may hold that the scan above looks for.
+ */
+const PLACEHOLDER_TOKENS = ["STUB (foundation)", "TODO(<lane>)", "og-stub"] as const;
+const withoutPlaceholderTokens = (text: string): string => PLACEHOLDER_TOKENS.reduce((t, token) => t.replaceAll(token, ""), text);
 
 // ── Imports nothing reads ─────────────────────────────────────────────────────────────────────────
 
@@ -239,14 +254,11 @@ function staleNextVersions(text: string, pin: string): string[] {
 
 describe("Comments in the site code", () => {
   const files = siteFiles();
-  /** The comment text of a file: its block comments and the lines that are only a `//` comment. */
-  const comments = (text: string): string => [...text.matchAll(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm)].map((m) => m[0]).join("\n");
   /** The version of `next` that package.json pins, written exactly, so that a version in a comment can be compared with it. */
   const pin = (JSON.parse(read("package.json")) as { dependencies: { next: string } }).dependencies.next;
 
-  it("name no build lane, no foundation or integration pass, no stub and no file that is gone", () => {
-    const WORDS = /\blanes?\b|\bfoundation\b|\bintegration pass\b|\bintegrator\b|\bview-props\b|\bog-stub\b|\bfoundation stub\b|\bOwner: /i;
-    expect(files.flatMap(([f, text]) => (WORDS.exec(comments(text)) ? [`${f}: ${WORDS.exec(comments(text))![0]}`] : []))).toEqual([]);
+  it("name no build lane, no foundation or integration pass, no stub and no file that is gone (the site code and lib/page-text.ts)", () => {
+    expect(buildWordsIn([...files, ["lib/page-text.ts", read("lib", "page-text.ts")]], commentsOf)).toEqual([]);
   });
 
   it("name no Next.js version but the pinned one (a bare 'Next.js 16' is fine), in the code and in the site's tests", () => {
@@ -278,23 +290,24 @@ describe("Comments in the site code", () => {
     expect(layout).not.toMatch(/a decision outside this lane|the lane's `requests`/);
   });
 
-  it("leave no more build wording in the site's tests than the pass over their titles has still to remove (the count of lines for each file may only go down)", () => {
-    // Lines that say `lane` or `foundation` in a comment, a title or a name, in each of the site's test files, as the files stood when
-    // the comments of the site code were cleaned (80 before). Some are right: the scans for a `STUB (foundation)` header must name it.
-    // The comment-and-title pass over the tests, which waits for the other fixes to be merged, lowers these figures; when it has
-    // run, this check becomes the same scan as the one above, with the stub scans as its only exceptions.
-    const MOST: Record<string, number> = {
-      "tests/site-charts.test.tsx": 16,
-      "tests/site-pages.test.tsx": 12,
-      "tests/site-finding.test.tsx": 5,
-      "tests/site.test.tsx": 5,
-      "tests/site-brief.test.tsx": 4,
-      "tests/site-og.test.tsx": 4,
-      "tests/site-layout.test.tsx": 3,
-    };
-    const counted = siteTestFiles().map(([f, text]) => [f, text.split("\n").filter((l) => /\blanes?\b|\bfoundation\b/i.test(l)).length] as const);
-    expect(counted.length).toBeGreaterThan(8);
-    expect(counted.filter(([f, n]) => n > (MOST[f] ?? 0)).map(([f, n]) => `${f}: ${n} lines, at most ${MOST[f] ?? 0}`)).toEqual([]);
+  it("find a build word in a comment, and in a test's title or name, so that the scans can fail", () => {
+    expect(buildWordsIn([["a.ts", "// the charts lane's builders\nconst x = 1;"]], commentsOf)).toEqual(["a.ts: lane"]);
+    expect(buildWordsIn([["a.ts", "/** Notes: from Foundation. */"]], commentsOf)).toEqual(["a.ts: Foundation"]);
+    expect(buildWordsIn([["a.ts", "const laneOfTheCode = 1; // a plain comment"]], commentsOf)).toEqual([]); // code outside a comment is not read here
+    expect(buildWordsIn([["t.ts", 'describe("the pages lane\'s strings", () => {});']], (text) => text)).toEqual(["t.ts: lane"]);
+    expect(buildWordsIn([["t.ts", "const LANE = [];"]], (text) => text)).toEqual(["t.ts: LANE"]);
+    expect(buildWordsIn([["t.ts", 'expect(x).not.toMatch(/STUB \\(foundation\\)/);']], (text) => text)).toEqual(["t.ts: foundation"]);
+    expect(buildWordsIn([["t.ts", "// a stub of a plain test double"]], (text) => text)).toEqual([]);
+  });
+
+  it("are not found in the site's tests, tests/page-text.test.ts and tests/helpers/model-names.ts, in a comment, a title or a name (but in the scans for a leftover placeholder)", () => {
+    const tests: (readonly [string, string])[] = [...siteTestFiles(), ["tests/page-text.test.ts", read("tests", "page-text.test.ts")], ["tests/helpers/model-names.ts", read("tests", "helpers", "model-names.ts")]];
+    expect(tests.length).toBeGreaterThan(10);
+    // Only tests/site.test.tsx names the placeholder tokens: they stay out of every other file, which the scan then reads whole.
+    expect(tests.filter(([f, text]) => f !== "tests/site.test.tsx" && PLACEHOLDER_TOKENS.some((token) => text.includes(token))).map(([f]) => f)).toEqual([]);
+    const site = tests.find(([f]) => f === "tests/site.test.tsx")![1];
+    for (const token of PLACEHOLDER_TOKENS) expect(site, token).toContain(token);
+    expect(buildWordsIn(tests.map(([f, text]) => [f, withoutPlaceholderTokens(text)] as const), (text) => text)).toEqual([]);
   });
 
   it("say that the Monday panel is drawn in the 640 px column, as SPEC Appendix A.6 does, and not at 960 px", () => {

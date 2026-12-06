@@ -11,12 +11,11 @@
 // tab changes, an effect scrolls the row until the marked tab is wholly in view, centred; a row that already shows it is left where the
 // reader put it. Keyboard focus does the same for the tab it lands on: a tab that is only partly in view (the browser's own focus scroll
 // leaves a partly visible target where it is, so Tab and Shift+Tab could stop on a tab with a sliver showing) is brought wholly in, by the
-// nearest edge; a mouse press or a tap does not move the row. Both set the
-// row's `scrollLeft` and never call `scrollIntoView`, which would also move the page up or down. A tab whose item says `prefetch: false`
-// (the Trends tab: its page data is about ten times another page's) is not fetched when it comes into view, nor is the tab of the page the
-// reader is on; every other tab keeps the framework's default, so a tap on it is instant. The graph of imports holds react, no node
-// module, no config and no lib/site (tests/site.test.tsx pins the exact set it reaches): the labels and links arrive as props from
-// components/layout/frame.ts.
+// nearest edge; a mouse press or a tap does not move the row. Both set the row's `scrollLeft` and never call `scrollIntoView`, which would
+// also move the page up or down. A tab whose item says `prefetch: false` (the Trends tab: its page data is about ten times another page's)
+// is not fetched when it comes into view, nor is the tab of the page the reader is on; every other tab keeps the framework's default, so a
+// tap on it is instant. The graph of imports holds react, no node module, no config and no lib/site (tests/site.test.tsx pins the exact set
+// it reaches): the labels and links arrive as props from components/layout/frame.ts.
 //
 // Cyber's components/layout/TabBar.tsx at the fork commit 3ced1fb, adapted: the tab list and its match rule are data the server passes in
 // (`TabBarProps`, `activeHref()` of ./props), since the labels are `pageText()` strings and a client component carries no page text; four

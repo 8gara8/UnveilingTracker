@@ -602,14 +602,14 @@ describe("the real ImageResponse draws each card as a 1200 x 630 PNG, offline", 
 
 // ── The files ────────────────────────────────────────────────────────────────────────────────────
 
-describe("the tools lane's files", () => {
+describe("the share-preview and tool files", () => {
   const OWN = ["scripts/color-check.ts", "scripts/screenshots.mjs", "assets/og/README.md", "assets/og/setnames.py", "tests/color-check.test.ts", "tests/screenshots.test.ts", "tests/site-og.test.tsx"];
   const og = sourceFiles("app/og", /\.tsx?$/);
 
-  it("the share-preview files are the card and the two routes, none a stub, none importing the placeholder", () => {
+  it("the share-preview files are the card and the two routes, none a placeholder", () => {
     expect(og.map(([f]) => f)).toEqual(["app/og/brief/[date]/route.tsx", "app/og/card.tsx", "app/og/findings/[id]/route.tsx"]);
     for (const [f, text] of og) {
-      expect(text, f).not.toMatch(/STUB \(foundation\)|og-stub|components\/ui\/Todo|\bTodo\b/);
+      expect(text, f).not.toMatch(/components\/ui\/Todo|\bTodo\b/);
       expect(text.split("\n").slice(0, 25).join("\n"), f).toContain("New for this project; Cyber has no counterpart.");
     }
     const card = og.find(([f]) => f === "app/og/card.tsx")![1];
@@ -620,13 +620,13 @@ describe("the tools lane's files", () => {
     }
   });
 
-  it("every file this lane wrote says what it is, and none holds an em-dash or an en-dash", () => {
+  it("every one of these files says what it is, and none holds an em-dash or an en-dash", () => {
     const files = [...OWN, ...og.map(([f]) => f)];
     for (const file of files) {
       const text = fs.readFileSync(repoPath(file), "utf8");
       expect(/[\u2013\u2014]/.test(text), `${file}: a dash character`).toBe(false);
       expect(text.length, file).toBeGreaterThan(200);
-      expect(text, file).not.toMatch(/STUB \(foundation\)|TODO\(tools\)/);
+      expect(text, file).not.toMatch(/TODO\(/);
     }
     for (const file of OWN.filter((f) => /\.(?:ts|mjs|tsx)$/.test(f))) {
       expect(fs.readFileSync(repoPath(file), "utf8").split("\n")[0], file).toMatch(/^\/\/ \S/);

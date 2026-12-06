@@ -7,7 +7,7 @@
 // checks the counted text of its own pages, which this project's lib/page-text.ts does not hold (docs/PROVENANCE.md).
 //
 // P4's keys and builders (SPEC section 10 P4) are pinned in PINNED below, one `sample()` call for each builder follows the older samples,
-// and each lane's own checks are the describe blocks at the end of the file.
+// and the checks of each group of components are the describe blocks at the end of the file.
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, expectTypeOf, it } from "vitest";
@@ -1028,7 +1028,7 @@ describe("lib/page-text.ts and this test", () => {
   });
 });
 
-describe("the finding lane's builders", () => {
+describe("the finding components' builders", () => {
   it("rungRecorded names the date and who recorded the rung, in both languages, one wording for each source", () => {
     expect(rungRecorded("agent", "2026-10-09")).toEqual({ en: "Recorded 9 Oct 2026 by Claude", zh: "2026 年 10 月 9 日由 Claude 記錄" });
     expect(rungRecorded("script", "2026-10-09")).toEqual({ en: "Recorded 9 Oct 2026 by script", zh: "2026 年 10 月 9 日由程式記錄" });
@@ -1042,7 +1042,7 @@ describe("the finding lane's builders", () => {
   });
 });
 
-describe("the brief lane's builders", () => {
+describe("the brief components' builders", () => {
   it("readTitle names the title it leads to, in both languages, and refuses a blank one", () => {
     expect(readTitle("A tiling result")).toEqual({ en: "Read: A tiling result", zh: "閱讀：A tiling result" });
     expect(readTitle("  A tiling result  ").en).toBe("Read: A tiling result");
@@ -1063,7 +1063,7 @@ describe("the brief lane's builders", () => {
   });
 });
 
-describe("the charts lane's builders and shared words", () => {
+describe("the charts' builders and shared words", () => {
   it("weeksText is a length in whole weeks, one word for each language, shared by the Methodology prose and the charts' summaries", () => {
     expect(weeksText(13)).toEqual({ en: "13 weeks", zh: "13 週" });
     expect(weeksText(1)).toEqual({ en: "1 week", zh: "1 週" });
@@ -1095,7 +1095,7 @@ describe("the charts lane's builders and shared words", () => {
   });
 });
 
-describe("the pages lane's strings (the Glossary, what fell, Methodology and About)", () => {
+describe("the strings of the Glossary, what fell, Methodology and About", () => {
   const RUN_PACE = CONFIG.run.pace;
 
   it("shortDateText: a date as a list prints it, in each language, and refuses one that does not exist", () => {
@@ -1236,7 +1236,7 @@ describe("the pages lane's strings (the Glossary, what fell, Methodology and Abo
   });
 });
 
-describe("the layout lane's strings (the 404's second link and the feed's item title)", () => {
+describe("the layout's strings (the 404's second link and the feed's item title)", () => {
   it("notFound.home is the front-page link that sits beside the archive link, in both languages", () => {
     expect(pageText("notFound.home", "en")).toBe("Back to the home page");
     expect(pageText("notFound.home", "zh")).toBe("回到首頁");

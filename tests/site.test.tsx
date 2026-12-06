@@ -479,10 +479,19 @@ describe("Static only (SPEC §6, §9.1)", () => {
     const problems: string[] = [];
     if (!/export\s+(?:async\s+)?function\s+generateStaticParams\b/.test(code)) problems.push("generateStaticParams");
     if (!/export\s+const\s+dynamicParams\s*=\s*false/.test(code)) problems.push("dynamicParams = false");
-    // One chunk for each export: Next 16 hands `params` to generateMetadata and to the page as a Promise, and each of them reads it.
+    // One chunk for each export: Next 16 hands `params` to generateMetadata and to the page as a Promise, and each of them reads it. A function
+    // takes `params` as a destructured argument or as a property of its one argument (`props.params`), and awaits it in either spelling.
     for (const chunk of code.split(/^(?=export\s)/m)) {
+      if (!chunk.startsWith("export")) continue; // what comes before the first export: the imports and the local types
       const exported = /^export\s+(?:default\s+)?(?:async\s+)?function\s+(\w+)\s*\(([^)]*)\)/.exec(chunk);
-      if (exported !== null && /\bparams\b/.test(exported[2]!) && !/await\s+params\b/.test(chunk)) problems.push(`${exported[1]} does not await params`);
+      if (exported === null) {
+        // The route's own settings and its types need no awaiting. Any other export (an arrow function, a re-export) is a shape this check
+        // cannot read, so it is named and fails, never skipped.
+        if (!/^export\s+(?:const\s+(?:dynamicParams|dynamic)\b|type\b|interface\b)/.test(chunk)) problems.push(`${chunk.split("\n")[0]!.trim()}: an export this check cannot read`);
+        continue;
+      }
+      const takesParams = /\bparams\b/.test(exported[2]!) || /\.params\b/.test(chunk);
+      if (takesParams && !/await\s+(?:\w+\.)?params\b/.test(chunk)) problems.push(`${exported[1]} does not await params`);
     }
     return problems;
   };
@@ -517,6 +526,14 @@ describe("Static only (SPEC §6, §9.1)", () => {
     const handler = (body: string) => `export const dynamicParams = false;\nexport function generateStaticParams() { return []; }\nexport async function GET(_r: Request, { params }: { params: Promise<{ id: string }> }) {\n${body}\n}`;
     expect(dynamicSegmentProblems(handler("  const { id } = await params;\n  return new Response(id);"))).toEqual([]);
     expect(dynamicSegmentProblems(handler("  return new Response(String(params));"))).toEqual(["GET does not await params"]);
+    // `params` read as a property of one argument is followed in both spellings, and an export of another shape is named, never skipped.
+    const withProps = (body: string) => `export const dynamicParams = false;\nexport function generateStaticParams() { return []; }\nexport default async function Page(props: Props) {\n${body}\n}`;
+    expect(dynamicSegmentProblems(withProps("  const { id } = await props.params;\n  return null;"))).toEqual([]);
+    expect(dynamicSegmentProblems(withProps("  const { id } = props.params;\n  return null;"))).toEqual(["Page does not await params"]);
+    const arrow = "export const GET = async (_r: Request, { params }: Ctx) => new Response(String(params));";
+    expect(dynamicSegmentProblems(`${handler("  return new Response(String((await params).id));")}\n${arrow}`)).toEqual([`${arrow}: an export this check cannot read`]);
+    expect(dynamicSegmentProblems(`${handler("  return new Response(String((await params).id));")}\nexport { generateStaticParams as again };`)).toEqual(["export { generateStaticParams as again };: an export this check cannot read"]);
+    expect(dynamicSegmentProblems(`import type { Metadata } from "next";\ntype Props = { params: Promise<{ id: string }> };\nexport type Again = Props;\n${handler("  return new Response(String((await params).id));")}`)).toEqual([]);
   });
 
   it("every page sets its metadata through generateMetadata() (so the Open Graph block is the shared one) and none sets `other` or `alternates`", () => {
@@ -568,7 +585,7 @@ describe("Static only (SPEC §6, §9.1)", () => {
     const all: Files = new Map(codeFiles().map(([f, text]) => [f.replace(/\.(tsx?|mjs)$/, ""), { file: f, text }]));
     const walks = Object.fromEntries(CLIENTS.map((client) => [client, walkImports(all, client)]));
     expect(Object.fromEntries(CLIENTS.map((client) => [client, walks[client]!.problems]))).toEqual({ [CLIENTS[0]!]: [], [CLIENTS[1]!]: [] });
-    // The pinned allow-list (§0.4 rows 422 and 472): the banner reaches lib/stale and lib/dates behind it and no page text, no vocabulary and no
+    // The pinned allow-list (§0.4 rows 422 and 479): the banner reaches lib/stale and lib/dates behind it and no page text, no vocabulary and no
     // schema; the tab row reaches the props file alone. A new import in either file, or below it, changes a list and must be added here on purpose.
     expect(Object.fromEntries(CLIENTS.map((client) => [client, walks[client]!.reached]))).toEqual({
       "components/layout/StaleBanner": ["components/layout/StaleBanner", "components/layout/props", "lib/dates", "lib/stale"],
@@ -1559,9 +1576,12 @@ type Element = ReturnType<CheerioAPI>[number] extends infer T ? Extract<T, { tag
 describe("Link lines (SPEC §7 Accessibility: an inline link's line is at least 24 px)", () => {
   // A link's line box is at least its block container's strut, so the check reads the nearest block (or the link itself when it is a
   // block): its font size and line height from the first class that sets them (text-[Npx], a named size such as text-sm, leading-[X],
-  // leading-N, .prose-serif, .kicker), else the body's (`leading-N` is N x 4 px; a named size brings its own unitless leading, as Tailwind's
-  // theme gives it, and a unitless leading is inherited as a ratio). Mobile only: md: and sm: variants are ignored. A link with its own 44 px
-  // box (`.tap`, min-h-*), the tab rows, summaries and the chart svgs are outside it. Cyber's page-wide test of the same rule is the pattern.
+  // leading-N, .prose-serif, .kicker), else the body's (`leading-N` is N x 4 px; a named size brings its own unitless leading, as
+  // Tailwind's theme gives it, and a unitless leading is inherited as a ratio). A size or leading in a unit it cannot read (rem, em, %, vw,
+  // or a calc(), clamp(), min(), max() or var() value, or a `length:` hint) throws, naming the element (SPEC §0.4 row 492); a colour such
+  // as `text-[color:var(--x)]` is not a size and is left alone. It reads every ancestor up to the root, even one that a nearer element
+  // overrides, so it can refuse more than it needs to. Mobile only: md: and sm: variants are ignored. A link with its own 44 px box
+  // (`.tap`, min-h-*), the tab rows, summaries and the chart svgs are outside it. Cyber's page-wide test of the same rule is the pattern.
   const css = read("app/globals.css");
   const cssBlock = (selector: string): string => new RegExp(`\\n {2}${selector} \\{([^}]*)\\}`).exec(css)![1]!;
   const BODY = { size: Number(/font-size:\s*(\d+)px/.exec(cssBlock("body"))![1]), leading: Number(/line-height:\s*([\d.]+)/.exec(cssBlock("body"))![1]) };
@@ -1589,6 +1609,12 @@ describe("Link lines (SPEC §7 Accessibility: an inline link's line is at least 
     const classes = (el: (typeof chain)[number]) => ($(el).attr("class") ?? "").split(/\s+/).filter(Boolean);
     if (chain.some((el) => ["nav", "summary", "svg"].includes(el.tagName) || classes(el).some((c) => OWN_BOX.test(c) || c === "sr-only"))) return null;
     const at = chain.findIndex((el) => BLOCK_TAGS.has(el.tagName) || classes(el).some((c) => BLOCK_CLASSES.test(c)));
+    // A size or a leading in a unit this helper cannot read (rem, em, %, vw, calc(), clamp(), min(), max(), a variable, a `length:` hint) would
+    // be dropped without a word, and the line judged by the body's text instead. It stops the test and names the element: write the size in px
+    // and the leading in px or as a number.
+    const unreadable = (el: (typeof chain)[number], what: string): never => {
+      throw new Error(`linkLine cannot read ${what} on <${el.tagName} class="${$(el).attr("class") ?? ""}" style="${$(el).attr("style") ?? ""}">: write the size in px and the leading in px or as a unitless number`);
+    };
     let size: number | null = null;
     let leading: string | null = null;
     for (const el of chain.slice(at)) {
@@ -1598,7 +1624,10 @@ describe("Link lines (SPEC §7 Accessibility: an inline link's line is at least 
       let named: { size: number; ratio: number } | null = null;
       let component: { size: number; leading: string | null } | null = null;
       for (const c of classes(el)) {
-        if (/^text-\[\d+px\]$/.test(c)) ownSize = Number(c.slice(6, -3));
+        if (/^text-(?:\[(?:[\d.]|(?:calc|clamp|min|max|var)\(|length:)|\(length:)/.test(c) && !/^text-\[\d+(?:\.\d+)?px\]$/.test(c)) unreadable(el, c);
+        if (/^leading-[[(]/.test(c) && !/^leading-\[[\d.]+(px)?\]$/.test(c)) unreadable(el, c);
+        if (/^text-([a-z0-9]+)\/./.test(c) && Object.hasOwn(NAMED, /^text-([a-z0-9]+)\//.exec(c)![1]!)) unreadable(el, c); // text-sm/6 sets a size and a leading together
+        if (/^text-\[\d+(?:\.\d+)?px\]$/.test(c)) ownSize = Number(c.slice(6, -3));
         if (/^leading-\[[\d.]+(px)?\]$/.test(c)) ownLeading = c.slice(9, -1);
         if (/^leading-\d+$/.test(c)) ownLeading = `${Number(c.slice(8)) * 4}px`; // Tailwind's spacing scale: leading-6 is 24px
         if (c.startsWith("leading-") && Object.hasOwn(LEADINGS, c.slice(8))) ownLeading = LEADINGS[c.slice(8)]!;
@@ -1609,6 +1638,9 @@ describe("Link lines (SPEC §7 Accessibility: an inline link's line is at least 
       }
       // An inline style beats every class on its element.
       const style = $(el).attr("style") ?? "";
+      for (const [, property, value] of style.matchAll(/(?:^|;)\s*(font-size|line-height)\s*:\s*([^;]*)/g)) {
+        if (!(property === "font-size" ? /^[\d.]+px$/ : /^[\d.]+(?:px)?$/).test(value!.trim())) unreadable(el, `${property}: ${value!.trim()}`);
+      }
       const styleSize = /(?:^|;)\s*font-size:\s*([\d.]+)px/.exec(style)?.[1];
       const styleLeading = /(?:^|;)\s*line-height:\s*([\d.]+)(px)?\s*(?:;|$)/.exec(style);
       if (styleSize !== undefined) ownSize = Number(styleSize);
@@ -1677,6 +1709,42 @@ describe("Link lines (SPEC §7 Accessibility: an inline link's line is at least 
     expect(px('<p class="text-[15px] leading-[24px]" style="line-height: 20.6px;"><a href="/x">x</a></p>')).toBeCloseTo(20.6, 5);
     expect(px('<p class="leading-[24px]" style="font-size:10px;line-height:1.5"><a href="/x">x</a></p>')).toBeCloseTo(15, 5);
     expect(px('<p class="text-[15px] leading-[24px]" style="color:red"><a href="/x">x</a></p>')).toBe(24);
+  });
+
+  it("fails closed on a size or a leading in a unit it cannot read, and names the element, instead of judging the line by the body's text", () => {
+    const px = (markup: string): number | null => {
+      const $ = cheerioLoad(`<body>${markup}</body>`);
+      return linkLine($, $("a")[0]!)?.px ?? null;
+    };
+    const a = '<a href="/x">x</a>';
+    for (const [markup, named] of [
+      [`<p class="text-[1.2rem]">${a}</p>`, 'class="text-[1.2rem]"'],
+      [`<p class="text-[0.9em]">${a}</p>`, "text-[0.9em]"],
+      [`<p class="text-[2vw] leading-[24px]">${a}</p>`, "text-[2vw]"],
+      [`<p class="text-[calc(1rem+2px)]">${a}</p>`, "text-[calc(1rem+2px)]"],
+      [`<p class="text-[clamp(1rem,2vw,2rem)] leading-[24px]">${a}</p>`, "text-[clamp(1rem,2vw,2rem)]"],
+      [`<p class="text-[var(--s)]">${a}</p>`, "text-[var(--s)]"],
+      [`<p class="text-[length:var(--s)]">${a}</p>`, "text-[length:var(--s)]"],
+      [`<p class="text-(length:--s)">${a}</p>`, "text-(length:--s)"],
+      [`<p class="text-[15px] leading-[1.5rem]">${a}</p>`, "leading-[1.5rem]"],
+      [`<p class="text-[15px] leading-[150%]">${a}</p>`, "leading-[150%]"],
+      [`<p class="text-[15px] leading-[calc(1rem+4px)]">${a}</p>`, "leading-[calc(1rem+4px)]"],
+      [`<p class="text-[15px] leading-(--tall)">${a}</p>`, "leading-(--tall)"],
+      [`<p class="text-sm/6">${a}</p>`, "text-sm/6"],
+      [`<p style="font-size:1rem">${a}</p>`, "font-size: 1rem"],
+      [`<p style="line-height: 1.5rem;">${a}</p>`, "line-height: 1.5rem"],
+      [`<p style="line-height:120%">${a}</p>`, "line-height: 120%"],
+      [`<div class="leading-[1.5em]"><p>${a}</p></div>`, "leading-[1.5em]"], // an ancestor whose leading the link inherits
+    ] as const) {
+      expect(() => px(markup), markup).toThrow(named);
+      expect(() => px(markup), markup).toThrow(/linkLine cannot read .* on <(?:p|div) class=/);
+    }
+    // What it reads is unchanged: px, a unitless number, a decimal px size, and a unit on an element that is not the link's block or an ancestor.
+    expect(px(`<p class="text-[15.5px] leading-none">${a}</p>`)).toBe(15.5);
+    expect(px(`<p class="text-[color:var(--c)]">${a}</p>`)).toBeCloseTo(BODY.size * BODY.leading, 5); // a colour is not a size
+    expect(px(`<p class="text-[15px]" style="line-height:1.4">${a}</p>`)).toBeCloseTo(21, 5);
+    expect(px(`<div><p class="text-[1.2rem]">x</p><p class="text-[15px] leading-[24px]">${a}</p></div>`)).toBe(24); // a sibling's unit is not the link's business
+    expect(px(`<p class="text-[15px] leading-[24px] md:text-[1.2rem] md:leading-[1.5rem]">${a}</p>`)).toBe(24); // a variant is for wider screens
   });
 
   it("holds for a link in Markdown's paragraph, list item, nested list and table cell (STYLE.md has no link today; a section that gains one must not fall short)", () => {

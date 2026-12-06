@@ -936,7 +936,7 @@ describe("PaceSmallMultiples, what the drawing is made of", () => {
   it("leaves the two letters at their points when those are exactly one gap apart (12 units), and pushes them apart only below that", () => {
     // At a top of 0.5 a share of 1/19 stands exactly 12 units above a share of nothing: the smallest gap that needs no push.
     const y = yScale(0.5);
-    expect(y(0) - y(1 / 19)).toBe(12);
+    expect(y(0) - y(1 / 19), "the plot is 114 units tall, so 1/19 of a top of 0.5 stands 114 x (1/19) / 0.5 = 12 units above nothing").toBe(12);
     const d = copyData((x) => {
       const used = usedWeeks(x);
       for (const w of x.weeks!.weeks) { w.leading.physics = [0, 0]; w.all.physics = [0, 0]; }
@@ -1572,7 +1572,7 @@ describe("the /trends route", () => {
 
 // ── The chart source files ───────────────────────────────────────────────────────────────────────
 
-const LANE = [
+const CHART_FILES = [
   ...sourceFiles("components/charts"),
   ["components/pages/TrendsPage.tsx", fs.readFileSync(repoPath("components/pages/TrendsPage.tsx"), "utf8")] as [string, string],
   ["app/(en)/trends/page.tsx", fs.readFileSync(repoPath("app/(en)/trends/page.tsx"), "utf8")] as [string, string],
@@ -1618,15 +1618,15 @@ function stringLiterals(file: string, text: string): { text: string; fn: string 
 const proseLiterals = (file: string, text: string): { text: string; fn: string }[] =>
   stringLiterals(file, text).filter((l) => /[A-Za-z]{2,}(?: [A-Za-z']+){2,}/.test(l.text));
 
-/** Every string of lib/page-text.ts's table, in either language, from 3 characters up: a lane file that repeats one has copied a key. */
+/** Every string of lib/page-text.ts's table, in either language, from 3 characters up: a chart file that repeats one has copied a key. */
 const TABLE_STRINGS: ReadonlySet<string> = new Set(PAGE_TEXT_KEYS.flatMap((key) => [pageText(key, "en"), pageText(key, "zh")]).filter((t) => t.length >= 3));
 
 /** The literals that are, whole, a string of the page-text table. */
 const tableCopies = (file: string, text: string): { text: string; fn: string }[] => stringLiterals(file, text).filter((l) => TABLE_STRINGS.has(l.text.trim()));
 
-describe("the charts lane's files", () => {
-  it("holds the lane's files", () => {
-    expect(LANE.map(([f]) => f).sort()).toEqual([
+describe("the chart files", () => {
+  it("lists the chart files", () => {
+    expect(CHART_FILES.map(([f]) => f).sort()).toEqual([
       "app/(en)/trends/page.tsx",
       "components/charts/CounterRows.tsx", "components/charts/HoldBar.tsx", "components/charts/LandmarkBars.tsx", "components/charts/MondayCharts.tsx",
       "components/charts/PaceSmallMultiples.tsx", "components/charts/labels.ts", "components/charts/parts.tsx", "components/charts/scale.ts",
@@ -1635,7 +1635,7 @@ describe("the charts lane's files", () => {
   });
 
   it("opens each with a header comment that says what it is, which spec sections, and where it came from", () => {
-    for (const [file, text] of LANE) {
+    for (const [file, text] of CHART_FILES) {
       const head = text.split("\n").filter((l) => l.startsWith("//")).join("\n");
       expect(head.length, file).toBeGreaterThan(200);
       expect(head, file).toMatch(/SPEC §|\(SPEC/);
@@ -1644,8 +1644,8 @@ describe("the charts lane's files", () => {
     }
   });
 
-  it("has no client script: no directive, no hook, no event handler, no foundation stub", () => {
-    for (const [file, text] of LANE) {
+  it("has no client script: no directive, no hook, no event handler, no placeholder component", () => {
+    for (const [file, text] of CHART_FILES) {
       expect(text, file).not.toMatch(/["']use client["']/);
       expect(code(text), file).not.toMatch(/\b(?:useState|useEffect|useRef|useMemo|useCallback|useReducer)\b|\bon[A-Z]\w*=\{/);
       expect(code(text), file).not.toMatch(/Todo\b|@\/components\/ui\/Todo/);
@@ -1653,7 +1653,7 @@ describe("the charts lane's files", () => {
   });
 
   it("names no raw colour and no palette utility: only the semantic tokens", () => {
-    for (const [file, text] of LANE) {
+    for (const [file, text] of CHART_FILES) {
       const c = code(text);
       expect(c, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
       expect(c, file).not.toMatch(/\b(?:rgb|rgba|hsl|hsla|oklch|color)\(/);
@@ -1662,11 +1662,11 @@ describe("the charts lane's files", () => {
   });
 
   it("writes no em dash or en dash, in code or comments", () => {
-    for (const [file, text] of LANE) expect(text, file).not.toMatch(new RegExp(`[${EM}${EN}]`));
+    for (const [file, text] of CHART_FILES) expect(text, file).not.toMatch(new RegExp(`[${EM}${EN}]`));
   });
 
   it("marks nothing as counted, injects no HTML and uses no rounded corner", () => {
-    for (const [file, text] of LANE) {
+    for (const [file, text] of CHART_FILES) {
       expect(code(text), file).not.toContain("data-words");
       expect(code(text), file).not.toMatch(/dangerouslySetInnerHTML|COUNTED|\bCounted\b/);
       expect(code(text), file).not.toMatch(/\brx=|\brounded\b/);
@@ -1674,7 +1674,7 @@ describe("the charts lane's files", () => {
   });
 
   it("reads its data only from `ChartData` and computes no statistic: the only metrics import is the display helpers", () => {
-    for (const [file, text] of LANE) {
+    for (const [file, text] of CHART_FILES) {
       for (const m of text.matchAll(/from "@\/lib\/metrics\/([\w-]+)"/g)) expect(m[1], file).toBe("stats");
       const names = [...text.matchAll(/import \{([^}]*)\} from "@\/lib\/metrics\/stats"/g)].flatMap((m) => m[1]!.split(",").map((s) => s.trim()).filter(Boolean));
       for (const name of names) expect(["fmtInt", "fmtPct1"], `${file} ${name}`).toContain(name);
@@ -1684,7 +1684,7 @@ describe("the charts lane's files", () => {
   });
 
   it("holds no fixed wording that belongs to lib/page-text.ts: the only English prose in a string, template or JSX text is the Pace's own summaries", () => {
-    const found = LANE.flatMap(([file, text]) => proseLiterals(file, text).map((p) => `${file} ${p.fn}`));
+    const found = CHART_FILES.flatMap(([file, text]) => proseLiterals(file, text).map((p) => `${file} ${p.fn}`));
     // SPEC §7 "Page text" leaves the text summaries and alt text of charts A and B, and their data line, to the charts.
     const allowed = new Set(["components/charts/labels.ts seriesClause", "components/charts/labels.ts paceSummary", "components/charts/labels.ts paceDataLine"]);
     expect(found.filter((f) => !allowed.has(f))).toEqual([]);
@@ -1693,10 +1693,10 @@ describe("the charts lane's files", () => {
 
   it("repeats no string of the page-text table, in either language, as a literal: a shared word is read with pageText()", () => {
     expect(TABLE_STRINGS.size).toBeGreaterThan(100);
-    expect(LANE.flatMap(([file, text]) => tableCopies(file, text).map((l) => `${file} ${l.fn} ${JSON.stringify(l.text)}`))).toEqual([]);
+    expect(CHART_FILES.flatMap(([file, text]) => tableCopies(file, text).map((l) => `${file} ${l.fn} ${JSON.stringify(l.text)}`))).toEqual([]);
   });
 
-  it("finds a sentence put in a template, a plain string or JSX text in any lane file, so the scan above can fail", () => {
+  it("finds a sentence put in a template, a plain string or JSX text in any chart file, so the scan above can fail", () => {
     const prose = (file: string, text: string) => proseLiterals(file, text).map((p) => p.fn);
     expect(prose("x.ts", "export function frozen() { return `${n} problems, as of ${d}; its source is no longer updated`; }")).toEqual(["frozen"]);
     expect(prose("x.ts", "export const lead = 'Landmarks with an AI role among all Landmarks';")).toEqual(["lead"]);
@@ -1723,7 +1723,7 @@ describe("the charts lane's files", () => {
     }
   });
 
-  it("keeps the foundation's frozen files as they were: props.ts exports only the contract", () => {
+  it("exports only the contract from props.ts", () => {
     const props = fs.readFileSync(repoPath("components/charts/props.ts"), "utf8");
     expect([...props.matchAll(/^export (?:interface|function|type|const) (\w+)/gm)].map((m) => m[1]).sort()).toEqual([
       "ChartData", "ChartSettings", "MondayChartsProps", "TrendsPageProps", "chartDataFor",
