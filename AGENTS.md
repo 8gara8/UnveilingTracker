@@ -179,7 +179,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   and phone layout (forced colours, text that cannot break, the disclosure marker, target sizes, link names, class
   tokens), test quality (cases proved by a mutation) and tidy-up (each shared rule read from its one home, dead code,
   comment wording, the sample's counter). Spec changes: §0.4 rows 417 to 494. Checked in the container: `npm run
-  check` passed (COUNTS_TBD test files, COUNTS_TBD tests; `color:check` 190 lines, 0 failed and 20 exempt; both site
+  check` passed (148 test files, 15,498 tests; `color:check` 190 lines, 0 failed and 20 exempt; both site
   builds); `next build` of the sample gave 76 static pages, every route static and none dynamic, and a `next start` of
   the sample served every route fetched with the five security headers. Page weights are recorded, not budgeted
   (SPEC §0.4 row 459): `/trends` is about 1.3 MB of HTML (143 KB gzipped) on the sample build, about 840 KB of it the
