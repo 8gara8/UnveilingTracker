@@ -53,10 +53,15 @@ export const ContextBudgets = z.strictObject({
   reading_grade_max: z.number().min(0),
 });
 
-/** A pack candidate as the agent sees it: its title and abstract carry the `<untrusted>` wrapper, so the pack's character cap does not apply. */
+/**
+ * A pack candidate as the agent sees it: its title, abstract, journal (when it has one) and each article type carry the `<untrusted>`
+ * wrapper, so the pack's character cap does not apply (SPEC §4.15, §4.14).
+ */
 export const ContextCandidate = Candidate.extend({
   title: Text.describe("Untrusted, wrapped"),
   abstract: z.string().describe("Untrusted, wrapped"),
+  journal: z.string().min(1).nullable().describe("Untrusted, wrapped"),
+  types: z.array(z.string().min(1).describe("Untrusted, wrapped")).describe("The article types its feed gives (§4.11), each wrapped; [] for a feed that gives none"),
 });
 
 /** The Pace line and the figures prose may quote, from the day's metrics (§5.2). */

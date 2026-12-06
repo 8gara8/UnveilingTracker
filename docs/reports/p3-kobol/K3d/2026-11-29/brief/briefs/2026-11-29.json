@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "edition": "partial",
+  "format": "sunday_deep_dive",
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-12-05T11:53:05+08:00",
+  "late": true,
+  "pace": {
+    "sentence": {
+      "en": "The Pace: 4.4% of papers in leading journals named AI methods in the 13 weeks to 27 Sep. That is up from 0.6% in 2015 to 2019, and up from 3.8% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.",
+      "zh": "進度：截至 9 月 27 日的 13 週內，主要期刊有 4.4% 的論文提到 AI 方法，高於 2015 至 2019 年的 0.6%，也高於一年前的 3.8%。7 個領域中有 3 個明顯高於 AI 出現之前。有 4 個領域的案例太少，無法判斷。"
+    },
+    "status": "ok",
+    "metrics_file": "metrics/2026-11-29.json"
+  },
+  "lead": [
+    {
+      "text": {
+        "en": "No new finding cleared the bar in this window, so today's brief carries none.",
+        "zh": null
+      },
+      "finding_ids": []
+    },
+    {
+      "text": {
+        "en": "The deep dive looks back at AlphaFold2 and the protein contest where it first stood out.",
+        "zh": null
+      },
+      "finding_ids": []
+    }
+  ],
+  "story": null,
+  "items": [],
+  "rung_changes": [],
+  "ideas": [],
+  "also": [],
+  "deep_dive": {
+    "finding_id": "bio-2020-0004",
+    "text": {
+      "en": "Every living cell depends on proteins. A protein starts as a chain of building blocks called amino acids. The chain folds into a 3D shape, and the shape decides what the protein does.\n\nFor decades, working out that shape from the chain alone was an open problem. Labs could measure shapes by experiment, but each one took slow, careful work. A fast and reliable prediction would save time and open new questions.\n\nA contest called CASP tests the problem. It runs every two years. Teams predict the shapes of proteins that experts have solved but not yet published. Judges then compare each prediction with the experimental answer.\n\nThis week marks the anniversary of DeepMind's announcement from the 14th round of the contest. The company's system, AlphaFold2, was built by Google DeepMind. In its own post, DeepMind said its latest AlphaFold system scored far higher than other entries across all targets.\n\nA higher score means a predicted shape sits closer to the experimental one. DeepMind also reported strong scores on the hardest group of targets. DeepMind also said the CASP organisers recognised the result as a solution to a grand challenge that had stood for 50 years.\n\nJohn Moult, a CASP co-founder and its chair, was quoted in the post. Moult said the field had been stuck on how proteins fold for nearly 50 years.\n\nAlphaFold2 is a computer model that learns from examples. DeepMind trained it on about 170,000 protein structures from public data. Given a chain of amino acids, it predicts the 3D shape. People at DeepMind designed, trained and tested the system. The structures it learned from had been solved earlier by experiment.\n\nHow sure are we? DeepMind's team published the method and the CASP14 results in Nature in 2021. That paper is by the same team, so it is the lab's own account. The paper says the accuracy was competitive with experimental structures in a majority of cases.\n\nA separate team checked part of the claim. It assessed CASP14 models of proteins solved by NMR, a lab method that reads atoms through their magnetic behaviour. These authors wrote: \"These results demonstrate the remarkable accuracy of some CASP14 prediction models, particularly AlphaFold2\". That check covers only the NMR proteins, so it is narrower than the whole contest.\n\nThe result has since been recognised more widely. The Nobel Prize in Chemistry 2024 went in part to Demis Hassabis and John Jumper, who developed AlphaFold2, for protein structure prediction.\n\nWhat is still open? A predicted shape is a model, not a measurement. DeepMind says the method may help study proteins that are very hard to solve by experiment. It says the work could also help drug development. Whether that happens depends on how well the predictions hold up on proteins that labs have not yet solved.",
+      "zh": null
+    },
+    "source_ids": [
+      "b1",
+      "b2",
+      "b3",
+      "b4"
+    ],
+    "why_today": "anniversary"
+  },
+  "review": null,
+  "corrections": [],
+  "reports": [],
+  "sources": [
+    {
+      "id": "b1",
+      "kind": "lab_post",
+      "title": "AlphaFold: a solution to a 50-year-old grand challenge in biology",
+      "publisher": "Google DeepMind",
+      "url": "https://deepmind.google/blog/alphafold-a-solution-to-a-50-year-old-grand-challenge-in-biology/",
+      "doi": null,
+      "published_at": "2020-11-30",
+      "seen_as": "fetched",
+      "added": "2026-11-29"
+    },
+    {
+      "id": "b2",
+      "kind": "paper",
+      "title": "Highly accurate protein structure prediction with AlphaFold",
+      "publisher": "Nature",
+      "url": "https://doi.org/10.1038/s41586-021-03819-2",
+      "doi": "10.1038/s41586-021-03819-2",
+      "published_at": "2021-07-15",
+      "seen_as": "fetched",
+      "added": "2026-11-29"
+    },
+    {
+      "id": "b3",
+      "kind": "paper",
+      "title": "Assessment of prediction methods for protein structures determined by NMR in CASP14: Impact of AlphaFold2",
+      "publisher": "Wiley",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8616817/",
+      "doi": "10.1002/prot.26246",
+      "published_at": "2021-10-19",
+      "seen_as": "fetched",
+      "added": "2026-11-29"
+    },
+    {
+      "id": "b4",
+      "kind": "statement",
+      "title": "Nobel Prize in Chemistry 2024",
+      "publisher": "NobelPrize.org",
+      "url": "https://www.nobelprize.org/prizes/chemistry/2024/press-release/",
+      "doi": null,
+      "published_at": null,
+      "seen_as": "fetched",
+      "added": "2026-11-29"
+    }
+  ],
+  "disclosure": [],
+  "status_note": {
+    "en": "Partial edition. Some feeds could not be read this morning (Journal of the AMS), so findings from them may be missing. English-only edition. The Chinese text was not ready this morning, so this edition stays in English. Its findings will be translated later.",
+    "zh": "不完整版。今天早上有些資料來源無法讀取（Journal of the AMS），來自這些來源的發現可能有缺漏。僅英文版。今天早上中文內容尚未完成，因此本期簡報維持英文。其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 496,
+    "zh_chars": null,
+    "finding_count": 0,
+    "source_count": 4
+  },
+  "provenance": {
+    "run_id": "20261205-115032",
+    "code_commit": "75f0e3339abab2e23a1c24f720b02762fc0aecb9",
+    "data_cutoff": "2026-11-22"
+  }
+}

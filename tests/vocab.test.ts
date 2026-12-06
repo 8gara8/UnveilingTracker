@@ -9,6 +9,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
 import { weekday } from "@/lib/dates";
+import { parityProblems } from "@/lib/zh";
 import type { Bilingual, L10n } from "@/lib/i18n";
 import {
   ABBREVIATIONS, AI_CONFIDENCE, AI_CONFIDENCE_INFO, AI_ROLES, AI_ROLE_INFO, ALL_RUNGS, ANTHROPIC_PHRASES, BLOCKED_HOSTS, BLOCK_REASONS,
@@ -16,7 +17,8 @@ import {
   END_LINE, ENGLISH_ONLY_LABEL, ENGLISH_ONLY_NOTICE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FELL_RUNGS, FIELDS, FIELD_CODES, FIELD_CODE_OF,
   FIELD_INFO, FIELD_OF_CODE, FINDING_KINDS, FORMATS, FORMAT_INFO, GO_DEEPER_LABEL, ID_PATHS, ITEM_PARTS, KINDS, KIND_INFO, NONE_FOUND, NO_AI_PART,
   REMOVED_BEFORE, REMOVED_TEXT, REPORT_FORM_OPTIONS, REPORT_KINDS, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO,
-  SOURCE_KINDS, SOURCE_KIND_INFO, blockedForm, blockedHostEntries, fieldGlyph, formatForWeekday, idLabel, partialNotice, reportFormOption, statusNote,
+  PARTIAL_NAMED_MAX, SOURCE_KINDS, SOURCE_KIND_INFO, blockedForm, blockedHostEntries, feedLabel, fieldGlyph, formatForWeekday, idLabel, partialNotice,
+  reportFormOption, statusNote,
   type AiConfidence, type AiRole, type BlockReason, type BlockedForm, type BlockedHost, type CountedRung, type Edition, type ExplainerPart,
   type FellRung, type FieldCode, type FieldId, type FindingKind, type Format, type IdPath, type Kind, type LadderRung, type ReportKind, type Rung,
   type Significance, type SourceKind,
@@ -108,6 +110,8 @@ const SINGLES: Strings = {
   "partialNotice([])": partialNotice([]),
   "partialNotice(one feed)": partialNotice(["Nature"]),
   "partialNotice(three feeds)": partialNotice(["Nature", "arXiv", "OpenAlex"]),
+  "partialNotice(five feeds)": partialNotice(["Nature", "Science", "Cell", "PNAS", "NEJM"]),
+  "partialNotice(six feeds)": partialNotice(["Nature", "Science", "Cell", "PNAS", "NEJM", "The Lancet"]),
 };
 /** Every label and fixed string, named as `RECORD.id` or by its own name. */
 const ALL: { name: string; text: Bilingual }[] = [
@@ -126,10 +130,10 @@ describe("the spec's §4.2", () => {
 });
 
 describe("every label and fixed string", () => {
-  it("is covered: eleven records, ten constants and three partial notices make 73 in all", () => {
+  it("is covered: eleven records, ten constants and five partial notices make 75 in all", () => {
     expect(Object.keys(RECORDS)).toHaveLength(11);
-    expect(Object.keys(SINGLES)).toHaveLength(13);
-    expect(ALL).toHaveLength(60 + 13);
+    expect(Object.keys(SINGLES)).toHaveLength(15);
+    expect(ALL).toHaveLength(60 + 15);
     expect(new Set(ALL.map((a) => a.name)).size).toBe(ALL.length);
   });
 
@@ -559,6 +563,87 @@ describe("the notices", () => {
     expect(partialNotice(["Nature"]).zh.startsWith(`${EDITION_INFO.partial.zh}。`)).toBe(true);
   });
 
+  it("name at most five feeds and count the rest, in English as 'and N more' and in Chinese as 「及另外 N 個」 (SPEC §4.2)", () => {
+    expect(PARTIAL_NAMED_MAX).toBe(5);
+    const five = ["Nature", "Science", "Cell", "PNAS", "NEJM"];
+    // five names fill the list and add nothing
+    expect(partialNotice(five)).toEqual({
+      en: "Partial edition. Some feeds could not be read this morning (Nature, Science, Cell, PNAS, NEJM), so findings from them may be missing.",
+      zh: "不完整版。今天早上有些資料來源無法讀取（Nature、Science、Cell、PNAS、NEJM），來自這些來源的發現可能有缺漏。",
+    });
+    // a count of 6 names 5 and says "and 1 more"
+    expect(partialNotice([...five, "The Lancet"])).toEqual({
+      en: "Partial edition. Some feeds could not be read this morning (Nature, Science, Cell, PNAS, NEJM and 1 more), so findings from them may be missing.",
+      zh: "不完整版。今天早上有些資料來源無法讀取（Nature、Science、Cell、PNAS、NEJM 及另外 1 個），來自這些來源的發現可能有缺漏。",
+    });
+    // the count is the number left over, not the number given
+    const nine = [...five, "The Lancet", "Antiquity", "Language", "Cell Reports"];
+    expect(partialNotice(nine).en).toContain("(Nature, Science, Cell, PNAS, NEJM and 4 more)");
+    expect(partialNotice(nine).zh).toContain("（Nature、Science、Cell、PNAS、NEJM 及另外 4 個）");
+    const forty = Array.from({ length: 40 }, (_, i) => `Feed ${i}`);
+    expect(partialNotice(forty).en).toContain("(Feed 0, Feed 1, Feed 2, Feed 3, Feed 4 and 35 more)");
+    expect(partialNotice(forty).zh).toContain("（Feed 0、Feed 1、Feed 2、Feed 3、Feed 4 及另外 35 個）");
+    // the first five in the order given, never a later one
+    expect(partialNotice(nine).en).not.toContain("The Lancet");
+    expect(partialNotice(nine).zh).not.toContain("Antiquity");
+  });
+
+  it("writes the Chinese count with a space beside each Latin or digit run (STYLE-ZH §4) and the same number as the English (ZH_PARITY's reading)", () => {
+    const six = partialNotice(["Nature", "Science", "Cell", "PNAS", "NEJM", "The Lancet"]);
+    expect(six.zh).toMatch(/NEJM 及另外 1 個）/);
+    expect(six.zh).not.toMatch(/[A-Za-z0-9][\p{Script=Han}]|[\p{Script=Han}][A-Za-z0-9]/u);
+    const forty = partialNotice(Array.from({ length: 40 }, (_, i) => `Feed ${i}`));
+    expect(forty.zh).not.toMatch(/[A-Za-z0-9][\p{Script=Han}]|[\p{Script=Han}][A-Za-z0-9]/u);
+    for (const n of [six, forty]) {
+      const p = parityProblems([n.en], [n.zh]);
+      expect(p.latin, "no Latin word the English lacks").toEqual([]);
+      expect(p.urls).toEqual([]);
+      expect(p, "the same numbers in both languages").toMatchObject({ missing: [], extra: [] });
+    }
+  });
+
+  it("holds the notice to five names whatever the feeds are: with one, five, six and 100 given, the English and Chinese name counts agree", () => {
+    for (const given of [1, 5, 6, 100]) {
+      const n = partialNotice(Array.from({ length: given }, (_, i) => `F${i}`));
+      const named = Math.min(given, 5);
+      expect((/\(([^)]*)\)/.exec(n.en)![1]!.split(", ").filter((x) => /^F\d+/.test(x))).length, `en ${given}`).toBe(named);
+      expect((/（([^）]*)）/.exec(n.zh)![1]!.split("、").filter((x) => /^F\d+/.test(x))).length, `zh ${given}`).toBe(named);
+      expect(n.en.includes(" more)"), `en ${given}`).toBe(given > 5);
+      expect(n.zh.includes("及另外"), `zh ${given}`).toBe(given > 5);
+    }
+  });
+
+  it("make a feed's short label from its registry name: the text before the first comma, opening parenthesis or colon, trimmed (SPEC §4.2)", () => {
+    // the registry's own shapes
+    expect(feedLabel("arXiv API, mathematics: math*, cs.IT and math-ph (each announcement's new submissions)")).toBe("arXiv API");
+    expect(feedLabel("arXiv API, statistics and machine learning papers cross-listed to a science category: stat.ML")).toBe("arXiv API");
+    expect(feedLabel("bioRxiv API, new preprints in the window (30 a page; DOIs 10.1101 and 10.64898)")).toBe("bioRxiv API");
+    expect(feedLabel("PubMed E-utilities (esearch, then esummary titles and efetch abstracts, 200 PMIDs a request) on the AI terms")).toBe("PubMed E-utilities");
+    expect(feedLabel("Journal of Geophysical Research: Atmospheres, most recent")).toBe("Journal of Geophysical Research");
+    expect(feedLabel("Nature, latest research")).toBe("Nature");
+    expect(feedLabel("Google DeepMind's own blog")).toBe("Google DeepMind's own blog");
+    // each of the three marks cuts alone, and the earliest one wins whichever it is
+    expect(feedLabel("A, b (c): d")).toBe("A");
+    expect(feedLabel("A (b), c: d")).toBe("A");
+    expect(feedLabel("A: b, c (d)")).toBe("A");
+    expect(feedLabel("A:b")).toBe("A");
+    expect(feedLabel("A(b")).toBe("A");
+    expect(feedLabel("A,b")).toBe("A");
+    // trimmed on both sides, with nothing else removed
+    expect(feedLabel("  Nature Medicine  , latest research")).toBe("Nature Medicine");
+    expect(feedLabel("  Antiquity  ")).toBe("Antiquity");
+    expect(feedLabel("Cell")).toBe("Cell");
+    // only these three ASCII marks cut: a full-width comma or colon, a dash, a slash and a semicolon do not
+    expect(feedLabel("Nature，latest")).toBe("Nature，latest");
+    expect(feedLabel("Nature：latest")).toBe("Nature：latest");
+    expect(feedLabel("HTS Teologiese Studies / Theological Studies; recent")).toBe("HTS Teologiese Studies / Theological Studies; recent");
+    expect(feedLabel("EurekAlert! news releases, the browse page")).toBe("EurekAlert! news releases");
+    // a name that opens with a mark has no label
+    expect(feedLabel(", Nature")).toBe("");
+    expect(feedLabel("(Nature)")).toBe("");
+    expect(feedLabel("")).toBe("");
+  });
+
   it("leave the list out of a partial notice when no feed is named", () => {
     expect(partialNotice([])).toEqual({
       en: "Partial edition. Some feeds could not be read this morning, so findings from them may be missing.",
@@ -578,6 +663,9 @@ describe("the notices", () => {
 
   it("make the partial template naming the feeds for a partial edition", () => {
     expect(statusNote({ edition: "partial", englishOnly: false, feeds: ["Nature", "arXiv"] })).toEqual(partialNotice(["Nature", "arXiv"]));
+    const six = ["Nature", "Science", "Cell", "PNAS", "NEJM", "The Lancet"];
+    expect(statusNote({ edition: "partial", englishOnly: false, feeds: six })).toEqual(partialNotice(six));
+    expect(statusNote({ edition: "partial", englishOnly: true, feeds: six })!.en).toContain("NEJM and 1 more), so findings");
   });
 
   it("put the English-only template after the partial one when the edition is both (SPEC §4.5)", () => {

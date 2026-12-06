@@ -298,7 +298,9 @@ function fieldOf(input: RuleInput, e: StringEntry): FieldId | null {
  * outside its `except` phrases and outside a name kept in English), the Chinese contains the entry's `zh`: each string where
  * its English has the entry, and each term's `zh` and `definition` together where its English term or definition has it. In zh mode
  * the context's `fixed` says where each entry applies by field (`buildZhContext()`, SPEC §4.6) and the rule re-reads `except` and the
- * names; in published mode it reads the config's entries against each stored string and the field of its finding.
+ * names; in published mode it reads the config's entries against each stored string and the field of its finding. It never reads a
+ * brief's `status_note` (the one path it skips): that is the project's own fixed text (SPEC §4.2's notices), not the Chinese pass's
+ * writing, and the partial notice names feeds in English, which a fixed term may sit in. Every other rule still reads it.
  */
 const zhTerms = defineRule({
   code: "ZH_TERMS",
@@ -342,6 +344,7 @@ function termsInPublished(input: PublishedInput): ValidationIssue[] {
   const glossary = new Map<string, { en: StringEntry[]; zh: StringEntry[] }>();
   for (const { en, zh } of pairsOf(input.inventory)) {
     if (!zh.publishing) continue;
+    if (zh.field === "status_note") continue;
     if (zh.record.type === "term") {
       const unit = glossary.get(zh.record.id ?? "") ?? { en: [], zh: [] };
       unit.en.push(en);

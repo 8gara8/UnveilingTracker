@@ -1,0 +1,486 @@
+// The English agent's context (SPEC §4.15, §8.5): `buildContext()` builds `drafts/context.json` in memory for each attempt from the
+// pack, the day's metrics, the config and the stored records, parses it with `AgentContext` and prints it with `printJson()`.
+// The validator uses only this in-memory copy (or the one the stage keeps in `logs/`), never the file the agent can write.
+// Pure: every input is passed in, nothing is read or written here (`lib/run-inputs.ts` and `scripts/build-context.ts` read).
+// Everything that came from a feed is data, already sanitised by collect and wrapped here (`wrapUntrusted()`): a candidate's title and
+// abstract (SPEC §4.15) and also its journal and article types, which are a feed's words too (STYLE.md §13: "in the source pack and
+// the context, every untrusted string is wrapped", as `lib/pack-md.ts` wraps them in the Markdown).
+//
+// The parts, each with the sentence of §4.15 it implements:
+//   - `recentFindings()`: the findings whose `briefs` hold a date from D - 30 to D - 1, in id order, each as `filedAs()` files it on D.
+//   - `ledgerForSunday()` (Sundays): the deep dive candidates, their reasons (`news`, `anniversary`, `rotation`), the order and the
+//     first 10, each with its stored record in English (`storedFindingOf()`).
+//   - `weekOf()` (Mondays): the findings in the story or items of the seven editions D - 7 to D - 1, the rung entries recorded in
+//     those days on any stored finding, the week's setbacks and its `field_counts`. Publish writes the review's `field_counts`,
+//     `fell` and `setbacks` with its own reading of the same sentences (`weekReview()` in lib/apply.ts, which this file does not call:
+//     it needs no context), so the two agree only as long as both are changed together; `tests/context.test.ts` ("agrees with the
+//     Monday review publish writes") fails if only one moves.
+//   - `contextReports()`: every report JL upheld that has no correction yet, and at most `reports_max` open ones, `dangerous` first.
+//   - `contextConfig()`: the word lists, `field_cap`, the fields with their subfields, the source kinds and the allowlist summary.
+//
+// A stored finding the context lists but cannot find (a report, a brief's story or a deep dive names it, and no readable file holds
+// it) is left out and reported as a note (`BuiltContext.notes`, also passed to `log`), never invented. §4.15 sets no size limit on the
+// context, so none is enforced here.
+//
+// P6 adds `buildZhContext()` (SPEC §4.6, the Chinese pass's context) to this file; P3 builds the English context only. The seams it
+// plugs into are `storedFindingOf()` (the Chinese context's backlog reads the same stored records) and `recentFindings()`.
+//
+// Cyber's lib/context.ts at the fork commit 3ced1fb, adapted: `buildContext(i, log?)` returning `{ context, text }`, the pure
+// `assemble()` and the final `AgentContext.parse()` and `printJson()` are Cyber's, and so is the `ContextInput` that carries every
+// input; its three trims, its size limit and its line limit are not kept (§4.15 has none), and its domain parts (its metrics
+// quotable rows, regions preview, watch windows, recent items, yesterday, claims and tier config) give way to this project's Pace
+// values, recent findings, Sunday candidates, week, reports and config.
+
+import type { LoadedConfig } from "./config";
+import { addDays, isMonday, taipeiTimestamp, weekday } from "./dates";
+import { byCodeUnit, compareFindingIds } from "./ids";
+import { compareSignificance, filedAs, isBriefable, type FilingCorrection } from "./items";
+import { printJson } from "./json-schema";
+import { isCountedRung } from "./rungs";
+import { FIELD_CAP } from "./rules/structure";
+import { wrapUntrusted } from "./sanitize";
+import type { Brief, RungChange, WhyToday } from "./schema/brief";
+import type { Finding } from "./schema/finding";
+import type { MetricsFile } from "./schema/metrics";
+import type { Correction, FlaggedRecord, Report } from "./schema/misc";
+import type { Pack } from "./schema/pack";
+import {
+  AgentContext, LEDGER_CANDIDATES_MAX, type ContextConfig, type ContextPublisher, type ContextReport, type LedgerCandidate,
+  type RecentFinding, type RungProposal, type StoredFinding, type WeekContext, type WeekFinding,
+} from "./schema/context";
+import { normalizeUrl } from "./urls";
+import { FIELDS, SOURCE_KIND_INFO, formatForWeekday, type FieldId, type SourceKind } from "./vocab";
+
+// ── The windows (SPEC §4.15) ─────────────────────────────────────────────────────────────────────
+
+/** `recent_findings`: the briefs dated D - 30 to D - 1. */
+export const RECENT_DAYS = 30;
+/** `week`: the seven editions D - 7 to D - 1. */
+export const WEEK_DAYS = 7;
+/** A candidate's `first_brief` is before D - 6, and `news` is a change dated D - 6 to D. */
+export const NEWS_DAYS = 6;
+/** `anniversary`: `first_published` falls on the month and day of a date D - 3 to D + 3. */
+export const ANNIVERSARY_DAYS = 3;
+/** A deep dive on a finding in a brief dated D - 182 to D - 7 (the 26 Sundays before D) takes it out of the candidates. */
+export const DEEP_DIVE_LOOKBACK_DAYS = 182;
+/** `rotation`: no brief dated D - 42 to D - 7 (the 6 Sundays before D) has a deep dive on a finding of the candidate's field. */
+export const ROTATION_DAYS = 42;
+/** The last day of both deep dive windows: D - 7, the Sunday before D. */
+const PREVIOUS_SUNDAY_DAYS = 7;
+
+/** Where a helper says that it left something out; `buildContext()` collects these as its notes. */
+export type NoteSink = (line: string) => void;
+
+// ── A stored finding in English ──────────────────────────────────────────────────────────────────
+
+/**
+ * A stored finding as the context carries it (SPEC §4.15): its English record with the field, kind and significance that `filedAs()`
+ * gives on `date`, and with no `subfield`, `artefacts`, reactions or figure. `ai` is the filed one (its role and confidence as the
+ * corrections leave them).
+ */
+export function storedFindingOf(f: Finding, corrections: readonly FilingCorrection[], date: string): StoredFinding {
+  const filed = filedAs(f, corrections, date);
+  const e = f.explainer;
+  return {
+    id: f.id,
+    title: f.title.en,
+    field: filed.field,
+    kind: filed.kind,
+    significance: filed.significance,
+    explainer: {
+      found: e.found.en,
+      matters: e.matters.en,
+      ai_helped: e.ai_helped === null ? null : e.ai_helped.en,
+      how_sure: e.how_sure.en,
+      background: e.background.en,
+      could_lead: e.could_lead.en,
+    },
+    ai: structuredClone(filed.ai),
+    rung_history: f.rung_history.map((r) => ({ ...r, note: r.note === null ? null : r.note.en })),
+    since_then: f.since_then.map((s) => ({ date: s.date, text: s.text.en, source_ids: [...s.source_ids] })),
+    sources: structuredClone(f.sources),
+    first_published: f.first_published,
+  };
+}
+
+// ── recent_findings ──────────────────────────────────────────────────────────────────────────────
+
+/**
+ * `recent_findings` (SPEC §4.15): the findings whose `briefs` hold a date from D - 30 to D - 1, in id order (`compareFindingIds()`):
+ * id, English title, field and significance as `filedAs()` files them on D, the stored rung and the artefacts.
+ */
+export function recentFindings(findings: readonly Finding[], corrections: readonly FilingCorrection[], date: string): RecentFinding[] {
+  const from = addDays(date, -RECENT_DAYS);
+  const to = addDays(date, -1);
+  return findings
+    .filter((f) => f.briefs.some((b) => b >= from && b <= to))
+    .sort((a, b) => compareFindingIds(a.id, b.id))
+    .map((f) => {
+      const filed = filedAs(f, corrections, date);
+      return { id: f.id, title: f.title.en, field: filed.field, rung: f.rung, significance: filed.significance, artefacts: structuredClone(f.artefacts) };
+    });
+}
+
+// ── ledger_for_sunday ────────────────────────────────────────────────────────────────────────────
+
+/** What the lists read of a stored brief: its date, what it shows (story and items) and its deep dive. A stored `Brief` fits. */
+export type ContextBrief = Pick<Brief, "date" | "story" | "items" | "deep_dive">;
+
+/** What `ledgerForSunday()` reads: the day, every stored finding, every stored correction and the briefs of the last 182 days. */
+export interface LedgerInput {
+  date: string;
+  findings: readonly Finding[];
+  corrections: readonly FilingCorrection[];
+  /** Briefs of any dates: only those dated D - 182 to D - 7 are read (the deep dives of the 26 Sundays before D). */
+  briefs: readonly Pick<ContextBrief, "date" | "deep_dive">[];
+}
+
+/**
+ * The fields a deep dive covered in the briefs dated D - 42 to D - 7 (SPEC §4.15 `rotation`), each as `filedAs()` files the deep
+ * dived finding on D. A brief that names a finding no readable file holds covers nothing and is reported to `note`.
+ */
+function fieldsCovered(i: LedgerInput, byId: ReadonlyMap<string, Finding>, note?: NoteSink): Set<FieldId> {
+  const from = addDays(i.date, -ROTATION_DAYS);
+  const to = addDays(i.date, -PREVIOUS_SUNDAY_DAYS);
+  const covered = new Set<FieldId>();
+  for (const b of i.briefs) {
+    if (b.date < from || b.date > to || b.deep_dive === null) continue;
+    const dived = byId.get(b.deep_dive.finding_id);
+    if (dived === undefined) {
+      note?.(`CONTEXT_ROTATION_UNKNOWN the deep dive of ${b.date} is on ${b.deep_dive.finding_id}, which is not stored: its field counts as not covered`);
+    } else {
+      covered.add(filedAs(dived, i.corrections, i.date).field);
+    }
+  }
+  return covered;
+}
+
+/** True when a recorded change, a dated later fact or an added source falls from D - 6 to D, the seed's own not counted (SPEC §4.15 `news`). */
+function hasNews(f: Finding, date: string): boolean {
+  const from = addDays(date, -NEWS_DAYS);
+  const within = (d: string): boolean => d >= from && d <= date;
+  return f.rung_history.some((r) => r.by !== "seed" && within(r.recorded))
+    || f.since_then.some((s) => within(s.date))
+    || f.sources.some((s) => s.seen_as !== "seed" && within(s.added));
+}
+
+/** True when `first_published` falls on the month and day of one of the dates D - 3 to D + 3, in an earlier year than that date (SPEC §4.15 `anniversary`). */
+function isAnniversary(f: Finding, date: string): boolean {
+  const monthDay = f.first_published.slice(5);
+  const year = f.first_published.slice(0, 4);
+  for (let k = -ANNIVERSARY_DAYS; k <= ANNIVERSARY_DAYS; k++) {
+    const day = addDays(date, k);
+    if (day.slice(5) === monthDay && day.slice(0, 4) > year) return true;
+  }
+  return false;
+}
+
+/**
+ * `ledger_for_sunday` (SPEC §4.15, for a Sunday `date`): up to 10 candidates for the deep dive, ranked.
+ *
+ * A candidate is a stored finding that is a history entry or whose `first_brief` is before D - 6, unless a brief dated D - 182 to
+ * D - 7 had a deep dive on it, or `filedAs()` files it on D with no AI role below Landmark or as a setback with no AI role or
+ * below Major (`isBriefable()`). Its reasons, in this order: `news`, `anniversary`, `rotation`. One with no reason is left out; the
+ * rest are ranked by news, then anniversary, then rotation (in each, those with the reason first), then the significance as filed
+ * on D (Landmark first), then the newest `first_published`, then id, and the first 10 are kept.
+ */
+export function ledgerForSunday(i: LedgerInput, note?: NoteSink): LedgerCandidate[] {
+  const byId = new Map(i.findings.map((f) => [f.id, f] as const));
+  const shownFrom = addDays(i.date, -DEEP_DIVE_LOOKBACK_DAYS);
+  const shownTo = addDays(i.date, -PREVIOUS_SUNDAY_DAYS);
+  const dived = new Set(
+    i.briefs.flatMap((b) => (b.date >= shownFrom && b.date <= shownTo && b.deep_dive !== null ? [b.deep_dive.finding_id] : [])),
+  );
+  const youngest = addDays(i.date, -NEWS_DAYS);
+  const covered = fieldsCovered(i, byId, note);
+
+  const rows: LedgerCandidate[] = [];
+  for (const f of i.findings) {
+    if (!f.history && !(f.first_brief !== null && f.first_brief < youngest)) continue;
+    if (dived.has(f.id)) continue;
+    const filed = filedAs(f, i.corrections, i.date);
+    if (!isBriefable(filed)) continue;
+    const reasons: WhyToday[] = [];
+    if (hasNews(f, i.date)) reasons.push("news");
+    if (isAnniversary(f, i.date)) reasons.push("anniversary");
+    if (!covered.has(filed.field)) reasons.push("rotation");
+    if (reasons.length === 0) continue;
+    rows.push({ ...storedFindingOf(f, i.corrections, i.date), reasons });
+  }
+  const first = (r: LedgerCandidate, why: WhyToday): number => (r.reasons.includes(why) ? 0 : 1);
+  rows.sort((a, b) =>
+    first(a, "news") - first(b, "news")
+    || first(a, "anniversary") - first(b, "anniversary")
+    || first(a, "rotation") - first(b, "rotation")
+    || compareSignificance(a.significance, b.significance)
+    || byCodeUnit(b.first_published, a.first_published)
+    || compareFindingIds(a.id, b.id));
+  return rows.slice(0, LEDGER_CANDIDATES_MAX);
+}
+
+// ── week ─────────────────────────────────────────────────────────────────────────────────────────
+
+/** What `weekOf()` reads: the Monday, every stored finding and correction, and the briefs of the seven editions before it. */
+export interface WeekInput {
+  date: string;
+  findings: readonly Finding[];
+  /** The stored corrections, and for publish a draft's own as `draftFilings()` makes them (SPEC §4.10). */
+  corrections: readonly FilingCorrection[];
+  /** Briefs of any dates: only those dated D - 7 to D - 1 are read. */
+  briefs: readonly Pick<ContextBrief, "date" | "story" | "items">[];
+}
+
+/** The ids in the `story` and `items` of the briefs dated D - 7 to D - 1, each once, in id order (SPEC §4.5: the week's findings). */
+export function weekShownIds(briefs: WeekInput["briefs"], date: string): string[] {
+  const from = addDays(date, -WEEK_DAYS);
+  const to = addDays(date, -1);
+  const ids = new Set<string>();
+  for (const b of briefs) {
+    if (b.date < from || b.date > to) continue;
+    if (b.story !== null) ids.add(b.story.finding_id);
+    for (const item of b.items) ids.add(item.finding_id);
+  }
+  return [...ids].sort(compareFindingIds);
+}
+
+/**
+ * The week `rung_changes` (SPEC §4.15): the rung entries recorded from D - 7 to D - 1 on any stored finding, a script's included,
+ * whether or not the finding is in the week's story or items. An entry is a change when it has an entry before it to change from,
+ * is not one the Ledger seed wrote (`by` "seed") and, for a finding a draft created (`history` false), was not recorded in the
+ * edition that first showed it (that entry is how the finding was first recorded, not a change). For a Ledger seed (`history` true)
+ * the seed's entry is the baseline, so an entry the script or the agent records on the day an edition first shows the finding is a
+ * change. A change's `date` is the entry's own date. In finding id order, then entry order.
+ */
+function weekRungChanges(findings: readonly Finding[], date: string): RungChange[] {
+  const from = addDays(date, -WEEK_DAYS);
+  const to = addDays(date, -1);
+  const out: RungChange[] = [];
+  for (const f of [...findings].sort((a, b) => compareFindingIds(a.id, b.id))) {
+    f.rung_history.forEach((entry, k) => {
+      const by = entry.by;
+      if (k === 0 || by === "seed" || entry.recorded < from || entry.recorded > to || (entry.recorded === f.first_brief && !f.history)) return;
+      out.push({ finding_id: f.id, from: f.rung_history[k - 1]!.rung, to: entry.rung, date: entry.date, by });
+    });
+  }
+  return out;
+}
+
+/**
+ * `week` (SPEC §4.5, §4.15, for a Monday `date`), everything as `filedAs()` files it on D:
+ *  - `findings`: those in the story or items of the briefs dated D - 7 to D - 1, each once, in id order, with the stored rung;
+ *  - `rung_changes`: see `weekRungChanges()`;
+ *  - `setbacks`: the findings filed as setbacks that were first briefed (`first_brief`) in those seven days, a history entry not
+ *    counted, as in `field_counts`, in id order;
+ *  - `field_counts`: for each field in `FIELDS` order, `reported`, the findings (not history entries) first briefed in those days
+ *    and filed under the field, and `counted`, those of them not filed as setbacks whose rung is now counted.
+ * A finding the briefs show that no readable file holds is left out of `findings` and reported to `note`.
+ */
+export function weekOf(i: WeekInput, note?: NoteSink): WeekContext {
+  const from = addDays(i.date, -WEEK_DAYS);
+  const to = addDays(i.date, -1);
+  const byId = new Map(i.findings.map((f) => [f.id, f] as const));
+  const filed = (f: Finding) => filedAs(f, i.corrections, i.date);
+
+  const shown: WeekFinding[] = [];
+  for (const id of weekShownIds(i.briefs, i.date)) {
+    const f = byId.get(id);
+    if (f === undefined) {
+      note?.(`CONTEXT_WEEK_UNKNOWN an edition of the week shows ${id}, which is not stored: it is not in the week's findings`);
+      continue;
+    }
+    const x = filed(f);
+    shown.push({ id: f.id, title: f.title.en, field: x.field, kind: x.kind, significance: x.significance, rung: f.rung });
+  }
+
+  const first = i.findings.filter((f) => !f.history && f.first_brief !== null && f.first_brief >= from && f.first_brief <= to);
+  return {
+    findings: shown,
+    rung_changes: weekRungChanges(i.findings, i.date),
+    setbacks: first.filter((f) => filed(f).kind === "setback").map((f) => f.id).sort(compareFindingIds),
+    field_counts: FIELDS.map((field) => {
+      const mine = first.filter((f) => filed(f).field === field);
+      return { field, reported: mine.length, counted: mine.filter((f) => filed(f).kind !== "setback" && isCountedRung(f.rung)).length };
+    }),
+  };
+}
+
+// ── reports ──────────────────────────────────────────────────────────────────────────────────────
+
+/** What `contextReports()` reads: every stored report and finding, the corrections, and the cap on open reports. */
+export interface ReportsInput {
+  date: string;
+  reports: readonly Report[];
+  findings: readonly Finding[];
+  corrections: readonly FilingCorrection[];
+  /** `budgets.reports_max`: the most open reports the context holds. */
+  max: number;
+}
+
+/** Oldest first: by the time received, then by id. */
+const oldestFirst = (a: Report, b: Report): number => Date.parse(a.received) - Date.parse(b.received) || byCodeUnit(a.id, b.id);
+
+/**
+ * `reports` (SPEC §4.15, §8.9): every report JL upheld (`decided_by` "jl") that has no correction yet, then at most `max` open
+ * reports, `dangerous` ones first and then the rest, each group oldest first; each carries its finding's stored record as filed on
+ * D, and its evidence link normalised (`normalizeUrl()`, which intake already applied). A report whose finding no readable file holds is
+ * left out and reported to `note`. A report the agent decided, one that is
+ * rejected and one already answered by a correction are not for the agent.
+ */
+export function contextReports(i: ReportsInput, note?: NoteSink): ContextReport[] {
+  const upheld = i.reports.filter((r) => r.status === "upheld" && r.decided_by === "jl" && r.correction_id === null).sort(oldestFirst);
+  const open = i.reports.filter((r) => r.status === "open");
+  const dangerous = open.filter((r) => r.kind === "dangerous").sort(oldestFirst);
+  const others = open.filter((r) => r.kind !== "dangerous").sort(oldestFirst);
+  const chosen = [...upheld, ...[...dangerous, ...others].slice(0, Math.max(0, i.max))];
+  const byId = new Map(i.findings.map((f) => [f.id, f] as const));
+  const out: ContextReport[] = [];
+  for (const r of chosen) {
+    const f = byId.get(r.finding_id);
+    if (f === undefined || (r.status !== "open" && r.status !== "upheld")) {
+      note?.(`CONTEXT_REPORT_UNKNOWN ${r.id} is about ${r.finding_id}, which is not stored: it is left out`);
+      continue;
+    }
+    out.push({
+      id: r.id,
+      status: r.status,
+      finding_id: r.finding_id,
+      kind: r.kind,
+      evidence_url: r.evidence_url === null ? null : normalizeUrl(r.evidence_url),
+      finding: storedFindingOf(f, i.corrections, i.date),
+    });
+  }
+  return out;
+}
+
+// ── config ───────────────────────────────────────────────────────────────────────────────────────
+
+const publisher = (id: string, name: string, hosts: readonly string[], kinds: readonly SourceKind[]): ContextPublisher =>
+  ({ id, name, hosts: [...hosts], kinds: [...kinds] });
+
+/**
+ * The allowlist summary (SPEC §4.15, §4.11): where a source of each kind may be, as one entry for each publisher, resolver,
+ * registry, reaction source, lab and checker, then one for the institutions the statement suffixes name. A publisher with
+ * `reaction_paths` also gives `reaction`. The paths and the type lists stay with `isPrimary()`; the summary is for the agent.
+ */
+export function allowlistSummary(config: Pick<LoadedConfig, "sourceTiers" | "labs" | "checkers">): ContextPublisher[] {
+  const t = config.sourceTiers;
+  return [
+    ...t.publishers.map((p) => publisher(p.id, p.name, p.hosts, p.reaction_paths.length > 0 && !p.kinds.includes("reaction") ? [...p.kinds, "reaction"] : p.kinds)),
+    ...t.resolvers.map((r) => publisher(r.id, r.name, r.hosts, r.kinds)),
+    ...t.registries.map((r) => publisher(r.id, r.name, r.hosts, r.kinds)),
+    ...t.reaction_sources.map((r) => publisher(r.id, r.name, r.hosts, ["reaction"])),
+    ...config.labs.labs.map((l) => publisher(l.id, l.name, l.hosts, ["lab_post"])),
+    ...config.checkers.checkers.map((c) => publisher(c.id, c.name, c.hosts, ["checker"])),
+    publisher("institutions", "Universities, government bodies, institutes and publishers' press offices", t.statement_suffixes, ["statement"]),
+  ];
+}
+
+/**
+ * The config the rules read and the agent follows (SPEC §4.15): the English hype words and jargon, `field_cap` (the constant
+ * `FIELD_CAP`, which no config file holds), each field's subfield ids and names from `fields.json`, the source kinds and the
+ * allowlist summary. It carries no `dual-use.json` list: the validator reads it (§4.11).
+ */
+export function contextConfig(config: LoadedConfig): ContextConfig {
+  return {
+    hype_words: [...config.hypeWords.en],
+    jargon: config.jargon.words.map((w) => w.en),
+    field_cap: FIELD_CAP,
+    fields: FIELDS.map((id) => ({ id, subfields: config.index.subfields[id].map((s) => ({ id: s.id, name: s.en })) })),
+    source_kinds: (Object.keys(SOURCE_KIND_INFO) as SourceKind[]).map((id) => ({ id, label: SOURCE_KIND_INFO[id].en, means: SOURCE_KIND_INFO[id].means })),
+    allowlist: allowlistSummary(config),
+  };
+}
+
+// ── The context ──────────────────────────────────────────────────────────────────────────────────
+
+/** Everything `buildContext()` reads for one attempt. */
+export interface ContextInput {
+  date: string;
+  /** Epoch ms on the run's clock: the context's `deadline`, written with the +08:00 offset. */
+  deadline: number;
+  /** packs/D.json: its `date` is D. */
+  pack: Pack;
+  /** The day's metrics (`metricsFor()` in lib/run-inputs.ts): its `date` is D. */
+  metrics: MetricsFile;
+  config: LoadedConfig;
+  /** Every stored finding (`readFindings()`): the lists read each finding they need, the Sunday candidates all of them. */
+  findings: readonly Finding[];
+  /** Every stored correction (`readCorrections()`); `[]` when there is none. */
+  corrections: readonly Correction[];
+  /** The briefs dated D - 182 to D - 1 (`readHistory(content, D, 182)`): the week's story and items and the deep dives of the Sundays. */
+  briefs: readonly ContextBrief[];
+  /** Every stored report (`readReports()`, after the morning's intake); the context holds those SPEC §8.9 sends. */
+  reports: readonly Report[];
+  /** What the rung watch (§5.8) and the safety check (§8.9) left for the agent (`logs/D.recheck.json`); null when the re-check did not run. */
+  recheck: { proposals: readonly RungProposal[]; flagged: readonly FlaggedRecord[] } | null;
+}
+
+export interface BuiltContext {
+  /** AgentContext.parse()d */
+  context: AgentContext;
+  /** printJson() from lib/json-schema.ts plus "\n". */
+  text: string;
+  /** What the lists left out because no readable file held a finding they name, one line each (also passed to `log`). */
+  notes: string[];
+}
+
+/**
+ * The context before it is parsed. It shares its arrays and objects with the inputs where it can: `buildContext()`'s
+ * `AgentContext.parse()` builds the result's own, which a test holds (nothing in the context is an input's node).
+ */
+function assemble(i: ContextInput, note: NoteSink): AgentContext {
+  const b = i.config.run.budgets;
+  const format = formatForWeekday(weekday(i.date));
+  return {
+    date: i.date,
+    format,
+    window: { start: i.pack.window.start, end: i.pack.window.end },
+    deadline: taipeiTimestamp(new Date(i.deadline)),
+    budgets: {
+      web_fetches: b.web_fetches,
+      findings_max: b.findings_max,
+      typical_findings: [b.typical_findings[0], b.typical_findings[1]],
+      deep_read_max: b.deep_read_max,
+      words_target: b.words_target,
+      words_max: b.words_max,
+      reading_grade_soft: b.reading_grade_soft,
+      reading_grade_max: b.reading_grade_max,
+    },
+    candidates: i.pack.candidates.map((c) => {
+      const wrap = (text: string): string => wrapUntrusted(c.source_id, text);
+      return { ...c, title: wrap(c.title), abstract: wrap(c.abstract), journal: c.journal === null ? null : wrap(c.journal), types: c.types.map(wrap) };
+    }),
+    pace: { sentence: i.metrics.pace.sentence.en, quotable: i.metrics.pace.quotable },
+    recent_findings: recentFindings(i.findings, i.corrections, i.date),
+    ledger_for_sunday: format === "sunday_deep_dive" ? ledgerForSunday(i, note) : [],
+    week: isMonday(i.date) ? weekOf(i, note) : null,
+    rung_proposals: (i.recheck?.proposals ?? []).map((p) => ({ ...p })),
+    corrections: { flagged: (i.recheck?.flagged ?? []).map((f) => ({ ...f })) },
+    reports: contextReports({ date: i.date, reports: i.reports, findings: i.findings, corrections: i.corrections, max: b.reports_max }, note),
+    standing_stories: i.config.standingStories.stories.map((s) => ({ id: s.id, finding_ids: s.finding_ids, rule: s.rule })),
+    pack: {
+      md: `${i.config.run.paths.packs}/${i.date}.md`,
+      json: `${i.config.run.paths.packs}/${i.date}.json`,
+      degraded: i.pack.degraded,
+      failed_feeds: i.pack.feeds.filter((f) => !f.ok).map((f) => f.id),
+    },
+    config: contextConfig(i.config),
+  };
+}
+
+/**
+ * Builds the English agent's context for one attempt (SPEC §4.15, §8.5): assembled from the inputs, `AgentContext.parse()`d and
+ * printed with `printJson()` plus a newline. Throws an Error when the pack or the metrics are not D's, and a ZodError when the
+ * result breaks the schema (a format that is not D's weekday's cannot happen: it is derived from D here).
+ */
+export function buildContext(i: ContextInput, log?: (line: string) => void): BuiltContext {
+  if (i.pack.date !== i.date) throw new Error(`The pack is for ${i.pack.date}, not ${i.date}.`);
+  if (i.metrics.date !== i.date) throw new Error(`The metrics are for ${i.metrics.date}, not ${i.date}.`);
+  const notes: string[] = [];
+  const note: NoteSink = (line) => {
+    notes.push(line);
+    log?.(line);
+  };
+  const context = AgentContext.parse(assemble(i, note));
+  return { context, text: `${printJson(context)}\n`, notes };
+}

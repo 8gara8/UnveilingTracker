@@ -1,0 +1,46 @@
+{
+  "status": "ok",
+  "message-type": "work-list",
+  "message": {
+    "total-results": 3,
+    "items-per-page": 1000,
+    "items": [
+      {
+        "DOI": "10.1007/ut-sample-0099",
+        "URL": "https://doi.org/10.1007/ut-sample-0099",
+        "type": "journal-article",
+        "title": ["Retraction notice: a sample plasma-controller paper"],
+        "container-title": ["Sample Journal of Physics"],
+        "publisher": "Placeholder Press",
+        "published": { "date-parts": [[2026, 10, 17]] },
+        "update-to": [
+          { "DOI": "10.1007/ut-sample-0020", "type": "retraction", "label": "Retraction", "source": "publisher", "updated": { "date-parts": [[2026, 10, 17]], "date-time": "2026-10-17T00:00:00Z" } }
+        ]
+      },
+      {
+        "DOI": "10.1007/ut-sample-0098",
+        "URL": "https://doi.org/10.1007/ut-sample-0098",
+        "type": "journal-article",
+        "title": ["Expression of concern: a sample sumset paper"],
+        "container-title": ["Sample Journal of Mathematics"],
+        "publisher": "Placeholder Press",
+        "published": { "date-parts": [[2026, 10, 16]] },
+        "update-to": [
+          { "DOI": "10.1017/ut-sample-0013", "type": "expression_of_concern", "label": "Expression of concern", "source": "publisher", "updated": { "date-parts": [[2026, 10, 16]], "date-time": "2026-10-16T00:00:00Z" } }
+        ]
+      },
+      {
+        "DOI": "10.1007/ut-sample-0097",
+        "URL": "https://doi.org/10.1007/ut-sample-0097",
+        "type": "journal-article",
+        "title": ["Erratum: a sample antibiotic paper"],
+        "container-title": ["Sample Journal of Medicine"],
+        "publisher": "Placeholder Press",
+        "published": { "date-parts": [[2026, 10, 18]] },
+        "update-to": [
+          { "DOI": "10.1016/ut-sample-0014", "type": "erratum", "label": "Erratum", "source": "publisher", "updated": { "date-parts": [[2026, 10, 18]], "date-time": "2026-10-18T00:00:00Z" } }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "id": "chem-2026-0002",
+  "field": "chemistry",
+  "subfield": "materials",
+  "kind": "result",
+  "title": {
+    "en": "A learned model follows how an electron recombines in water",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A machine learning model simulated an extra electron in water meeting an acid ion. It found they recombine by proton transfer. The activation energy, 3.2 kcal per mole, agrees with experiment.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Earlier machine learning force fields struggled with electrons. This one treats the electron quantum mechanically.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "The electron-aware machine learning force field, built by Gao, Xie and Car, learned to copy a density functional theory calculation. The authors ran the simulations and compared them with experiment.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. Physical Review Letters published it after peer review. Gao, Xie and Car built the model, and no outside repeat is on record.",
+      "zh": null
+    },
+    "background": {
+      "en": "A force field is a set of rules a computer uses to work out how atoms push and pull on each other. Machine learning can learn those rules from detailed calculations.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If the method holds up, it might be used for other reactions that involve electrons in liquids.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Electron-aware machine learning force field",
+        "maker": "Gao, Xie and Car"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "we develop an electron-aware machine learning force field",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "watch",
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-11-25",
+      "recorded": "2026-11-27",
+      "source_id": "s1",
+      "by": "agent",
+      "note": {
+        "en": "Published after peer review in Physical Review Letters.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Machine Learning Model for the Chemistry of a Solvated Electron",
+      "publisher": "Physical Review Letters",
+      "url": "https://doi.org/10.1103/4x4p-6dty",
+      "doi": "10.1103/4x4p-6dty",
+      "published_at": "2026-11-25",
+      "seen_as": "pack",
+      "added": "2026-11-27"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1103/4x4p-6dty"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Ruiqi Gao",
+      "ror": null
+    },
+    {
+      "name": "Pinchen Xie",
+      "ror": null
+    },
+    {
+      "name": "Roberto Car",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "force-field",
+    "activation-energy",
+    "density-functional-theory"
+  ],
+  "related": [],
+  "first_published": "2026-11-25",
+  "first_brief": "2026-11-27",
+  "briefs": [
+    "2026-11-27"
+  ],
+  "history": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-27"
+}

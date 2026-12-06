@@ -1,0 +1,8 @@
+**Unveiling Tracker 2026-11-26 · dry run (data-only edition)** (E_SIMULATED)
+The Pace: 4.4% of papers in leading journals named AI methods in the 13 weeks to 27 Sep. That is up from 0.6% in 2015 to 2019, and up from 3.8% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.
+Climbed or fell: none since the last edition.
+What happened: A simulated failure (--simulate-failure) stopped the run after a valid draft.
+Next step: nothing: this was a test of the failure path
+Dry run: nothing was published; files in logs/dry-run/2026-11-26/
+Notes: feeds stale: journal-nature, journal-science, journal-nature-physics, journal-nature-materials, journal-nature-medicine and 8 more
+Run 11:03–11:09 · data-only 11:05 · 1 attempt, 2 repairs · Pace data to 22 Nov

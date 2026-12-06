@@ -1,4 +1,4 @@
-// Page snapshots (SPEC §4.11 "Where the types come from", §4.12 opening paragraph and step 1, §8.13): scripts/lib/snapshot.ts.
+// Page snapshots (SPEC §4.11 "Where the types come from", §4.12 opening paragraph, §8.13): scripts/lib/snapshot.ts.
 // What each row of the spec says is one test: the cache file and its key, what a draft cites and what of it is unseen or untyped,
 // the article types read out of the HTML, the GET (its options, HTML only, a PDF and an error answer give no snapshot, a blocked host
 // is never requested, a redirect into one fails the URL, the final URL is kept), rounds until every URL has been started, and the
@@ -18,8 +18,8 @@ import { sha256Hex } from "@/lib/json";
 import type { Evidence } from "@/lib/schema/misc";
 import { normalizeUrl } from "@/lib/urls";
 import {
-  ARTICLE_TYPE_MAX, ARTICLE_TYPES_MAX, SNAPSHOT_HEADERS, SNAPSHOT_LIMITS, articleTypesOf, citedUntyped, citedUnseen, citedUrls,
-  readSnapshot, snapshotFile, snapshotHashes, snapshotTargets, snapshotUrls, type Snapshot,
+  ARTICLE_TYPE_MAX, ARTICLE_TYPES_MAX, LOGGED_URL_MAX, SNAPSHOT_HEADERS, SNAPSHOT_LIMITS, articleTypesOf, citedUntyped, citedUnseen, citedUrls,
+  fetchRefusal, loggedUrl, readSnapshot, snapshotFile, snapshotHashes, snapshotTargets, snapshotUrls, type Snapshot,
 } from "@/scripts/lib/snapshot";
 import { landingFor } from "@/scripts/lib/snapshot";
 import { crossrefWorkUrl, europePmcUrl, pmcFetchUrl } from "@/scripts/lib/abstracts";
@@ -367,6 +367,11 @@ describe("snapshotUrls", () => {
     expect(o.refuseRedirect!("https://web.archive.org/web/2026/https://example.org/x")).toEqual(expect.any(String));
     expect(o.refuseRedirect!("https://sample.onion/x")).toEqual(expect.any(String));
     expect(o.refuseRedirect!("https://example.org/ut-sample/fine")).toBeNull();
+    // F1-01: a local address is refused on every hop too: localhost, an IP literal, `.local`, `.internal`, a name with no dot, a port other than the default.
+    for (const hop of ["https://127.0.0.1/x", "https://localhost/x", "https://[::1]/x", "https://printer.local/x", "https://vault.internal/x", "https://intranet/x", "https://www.nature.com:8443/x"]) {
+      expect(o.refuseRedirect!(hop), hop).toEqual(expect.any(String));
+    }
+    expect(o.refuseRedirect!("https://cdn.publisher.example.com/ut-sample/landing")).toBeNull();
   });
 
   it("S2 turns HTML into text (script, style, nav, header and footer dropped), stores every field, and returns it", async () => {
@@ -417,8 +422,8 @@ describe("snapshotUrls", () => {
   });
 
   it("S6 takes HTML and XHTML, and sniffs a body with no Content-Type; any other type, or an unsniffable body, is no snapshot", async () => {
-    const urls = ["https://example.org/ut-sample/html", "https://example.org/ut-sample/xhtml", "https://example.org/ut-sample/sniffed", "https://example.org/ut-sample/sniffed-tag",
-      "https://example.org/ut-sample/plain", "https://example.org/ut-sample/pdf", "https://example.org/ut-sample/json", "https://example.org/ut-sample/unsniffable"];
+    const urls = ["https://example.gov/ut-sample/html", "https://example.gov/ut-sample/xhtml", "https://example.gov/ut-sample/sniffed", "https://example.gov/ut-sample/sniffed-tag",
+      "https://example.gov/ut-sample/plain", "https://example.gov/ut-sample/pdf", "https://example.gov/ut-sample/json", "https://example.gov/ut-sample/unsniffable"];
     const f = fakeFetch({
       [urls[0]!]: { contentType: "TEXT/HTML" },
       [urls[1]!]: { contentType: "application/xhtml+xml; charset=utf-8" },
@@ -440,15 +445,15 @@ describe("snapshotUrls", () => {
   });
 
   it("S6c a body sniffed as HTML under an empty Content-Type header is stored as text/html, the same as one with no header", async () => {
-    const empty = "https://example.org/ut-sample/sniff-empty-type";
+    const empty = "https://example.gov/ut-sample/sniff-empty-type";
     const f = fakeFetch({ [empty]: { contentType: "", html: "<!doctype html><p>empty header</p>" } });
     const r = await snapshotUrls({ root: tmpRoot(), urls: [empty], deadline: soon(), config, fetch: f.fn });
     expect(r.taken.map((s) => [s.url, s.content_type])).toEqual([[empty, "text/html"]]);
   });
 
   it("S6b the sniff reads the first 512 bytes only: a tag that ends at byte 512 counts, one that needs byte 513 does not", async () => {
-    const inside = "https://example.org/ut-sample/sniff-inside";
-    const outside = "https://example.org/ut-sample/sniff-outside";
+    const inside = "https://example.gov/ut-sample/sniff-inside";
+    const outside = "https://example.gov/ut-sample/sniff-outside";
     const f = fakeFetch({
       [inside]: { contentType: null, html: `${" ".repeat(506)}<html>Sample sniff text` }, // "<html>" fills bytes 507 to 512
       [outside]: { contentType: null, html: `${" ".repeat(507)}<html>Sample sniff text` }, // its ">" is byte 513
@@ -467,7 +472,7 @@ describe("snapshotUrls", () => {
   });
 
   it("S8 an error answer, a fetch error and a result with no body or no status each fail the URL and write nothing", async () => {
-    const urls = Array.from({ length: 5 }, (_, i) => `https://example.org/ut-sample/bad-${i}`);
+    const urls = Array.from({ length: 5 }, (_, i) => `https://example.gov/ut-sample/bad-${i}`);
     const f = fakeFetch({
       [urls[0]!]: { ok: false, status: 404, error: "http_404" },
       [urls[1]!]: { ok: false, status: null, body: null, error: "dns" },
@@ -487,25 +492,25 @@ describe("snapshotUrls", () => {
   });
 
   it("S9 `resolved` holds the final URL of every URL started whose final URL differs, read or not (a doi.org landing that answered an error counts)", async () => {
-    const same = "https://example.org/ut-sample/same";
-    const moved = "https://example.org/ut-sample/moved";
-    const THIRD = "https://example.org/ut-sample/third";
+    const same = "https://example.gov/ut-sample/same";
+    const moved = "https://example.gov/ut-sample/moved";
+    const THIRD = "https://example.gov/ut-sample/third";
     const f = fakeFetch({
       [NATURE_DOI]: { finalUrl: NATURE },
       [same]: { finalUrl: `${same}?utm_source=x#frag` },
-      [moved]: { finalUrl: "https://www.example.org/ut-sample/landing-gone", ok: false, status: 404, error: "http_404" },
+      [moved]: { finalUrl: "https://www.example.gov/ut-sample/landing-gone", ok: false, status: 404, error: "http_404" },
       [THIRD]: { finalUrl: THIRD },
     });
     const r = await snapshotUrls({ root: tmpRoot(), urls: [NATURE_DOI, same, moved, THIRD], deadline: soon(), config, fetch: f.fn });
     expect(r.taken.map((s) => s.url)).toEqual([NATURE_DOI, same, THIRD]);
     expect(r.failed).toEqual([moved]);
-    expect(r.resolved).toEqual({ [normalizeUrl(NATURE_DOI)]: NATURE, [normalizeUrl(moved)]: "https://www.example.org/ut-sample/landing-gone" });
+    expect(r.resolved).toEqual({ [normalizeUrl(NATURE_DOI)]: NATURE, [normalizeUrl(moved)]: "https://www.example.gov/ut-sample/landing-gone" });
   });
 
   it("S10 a charset the Content-Type names is used, and an unknown one reads as UTF-8", async () => {
     const latin = Buffer.from("<html><body><p>café SAMPLE</p></body></html>", "latin1");
-    const u1 = "https://example.org/ut-sample/latin";
-    const u2 = "https://example.org/ut-sample/unknown-charset";
+    const u1 = "https://example.gov/ut-sample/latin";
+    const u2 = "https://example.gov/ut-sample/unknown-charset";
     const f = fakeFetch({
       [u1]: { html: latin as unknown as string, contentType: "text/html; charset=iso-8859-1" },
       [u2]: { html: "<html><body><p>café SAMPLE</p></body></html>", contentType: "text/html; charset=no-such-charset" },
@@ -517,8 +522,8 @@ describe("snapshotUrls", () => {
   it("S11 never requests a blocked host or a URL that is not http(s), a repeat of a normalised URL, or one that does not parse; each is skipped as given", async () => {
     const blocked = ["https://pastebin.com/ut-sample", "https://www.gist.github.com/ut-sample", "https://web.archive.org/web/2026/https://example.org/x", "https://sample.onion/x"];
     const odd = ["ftp://example.org/ut-sample/file", "mailto:a@example.org", "not a url", "javascript:alert(1)"];
-    const ok = "https://example.org/ut-sample/page";
-    const repeat = "https://www.example.org/ut-sample/page?utm_source=x#frag";
+    const ok = "https://example.gov/ut-sample/page";
+    const repeat = "https://www.example.gov/ut-sample/page?utm_source=x#frag";
     const f = fakeFetch();
     const lines: string[] = [];
     const r = await snapshotUrls({ root: tmpRoot(), urls: [...blocked, ...odd, ok, repeat], deadline: soon(), config, fetch: f.fn, log: (l) => lines.push(l) });
@@ -529,6 +534,14 @@ describe("snapshotUrls", () => {
     expect(lines.filter((l) => l.startsWith("snapshot: skipped a blocked host")).length).toBe(blocked.length);
     // A blocked host's address is never written to the log.
     expect(lines.every((l) => !/pastebin|gist|archive\.org|onion/.test(l))).toBe(true);
+    // Each skipped URL that is no http(s) address says so without writing any of it (F1-01).
+    expect(lines).toHaveLength(blocked.length + odd.length);
+    expect(lines.filter((l) => !l.startsWith("snapshot: skipped a blocked host"))).toEqual([
+      "snapshot: skipped an address with the scheme ftp: (not http or https).",
+      "snapshot: skipped an address with the scheme mailto: (not http or https).",
+      "snapshot: skipped text that is not a URL.",
+      "snapshot: skipped an address with the scheme javascript: (not http or https).",
+    ]);
   });
 
   it("S12 a blocked or non-http(s) URL is never retried, even when rounds run until every URL has been started", async () => {
@@ -559,7 +572,7 @@ describe("snapshotUrls", () => {
       inFlight--;
       return answer(url, PAGE);
     }) as typeof fetchFeed;
-    const urls = Array.from({ length: 15 }, (_, k) => `https://example.org/ut-sample/slow-${k}`);
+    const urls = Array.from({ length: 15 }, (_, k) => `https://example.gov/ut-sample/slow-${k}`);
     const r = await snapshotUrls({ root: tmpRoot(), urls, deadline: soon(), config, fetch: fn });
     expect(r.taken).toHaveLength(15);
     expect(max).toBe(SNAPSHOT_LIMITS.concurrency);
@@ -573,7 +586,7 @@ describe("snapshotUrls", () => {
       t += 100;
       return answer(url, PAGE);
     }) as typeof fetchFeed;
-    const urls = Array.from({ length: 8 }, (_, k) => `https://example.org/ut-sample/n-${k}`);
+    const urls = Array.from({ length: 8 }, (_, k) => `https://example.gov/ut-sample/n-${k}`);
     const lines: string[] = [];
     const r = await snapshotUrls({ root: tmpRoot(), urls, deadline: 1_000_250, config, fetch: fn, log: (l) => lines.push(l) });
     expect(r.taken.map((s) => s.url)).toEqual(urls.slice(0, 3));
@@ -591,7 +604,7 @@ describe("snapshotUrls", () => {
       t += 100;
       return answer(url, PAGE);
     }) as typeof fetchFeed;
-    const urls = Array.from({ length: 10 }, (_, k) => `https://example.org/ut-sample/round-${k}`);
+    const urls = Array.from({ length: 10 }, (_, k) => `https://example.gov/ut-sample/round-${k}`);
     const lines: string[] = [];
     const r = await snapshotUrls({ root: tmpRoot(), urls, deadline: Number.POSITIVE_INFINITY, roundMs: 350, config, fetch: fn, log: (l) => lines.push(l) });
     expect(r.taken.map((s) => s.url).sort()).toEqual([...urls].sort());
@@ -614,7 +627,7 @@ describe("snapshotUrls", () => {
       t += 100;
       return f.fn(url, options);
     }) as typeof fetchFeed;
-    const urls = Array.from({ length: 6 }, (_, k) => `https://example.org/ut-sample/late-${k}`);
+    const urls = Array.from({ length: 6 }, (_, k) => `https://example.gov/ut-sample/late-${k}`);
     const r = await snapshotUrls({ root: tmpRoot(), urls, deadline: 7_100_000, roundMs: 250, config, fetch: fn });
     expect(r.taken).toHaveLength(6);
     expect(f.calls.map((c) => c.options.deadline)).toEqual(urls.map(() => 7_100_000));
@@ -627,7 +640,7 @@ describe("snapshotUrls", () => {
       t += 100;
       return answer(url, PAGE);
     }) as typeof fetchFeed;
-    const urls = Array.from({ length: 10 }, (_, k) => `https://example.org/ut-sample/end-${k}`);
+    const urls = Array.from({ length: 10 }, (_, k) => `https://example.gov/ut-sample/end-${k}`);
     const r = await snapshotUrls({ root: tmpRoot(), urls, deadline: 9_000_700, roundMs: 350, config, fetch: fn });
     expect(r.taken).toHaveLength(7);
     expect(r.skipped).toHaveLength(3);
@@ -658,7 +671,7 @@ describe("snapshotUrls", () => {
       t += 100;
       return url.endsWith("-1") ? answer(url, null, { ok: false, status: 500, error: "http_500", body: null }) : answer(url, PAGE);
     }) as typeof fetchFeed;
-    const urls = Array.from({ length: 6 }, (_, k) => `https://example.org/ut-sample/f-${k}`);
+    const urls = Array.from({ length: 6 }, (_, k) => `https://example.gov/ut-sample/f-${k}`);
     const r = await snapshotUrls({ root: tmpRoot(), urls, deadline: Number.POSITIVE_INFINITY, roundMs: 250, config, fetch: fn });
     expect(calls.sort()).toEqual([...urls].sort());
     expect(r.failed).toEqual([urls[1]]);
@@ -710,6 +723,16 @@ describe("snapshotUrls in fixture mode (fixtures/feeds/)", () => {
 describe("snapshotUrls through the real fetchFeed()", () => {
   let server: http.Server;
   let base = "";
+  const realFetch = globalThis.fetch;
+  /** Cited as a draft cites it: on a listed host (a `.gov` statement page), since the snapshot step requests no other URL (F1-01). */
+  const CITED = "https://example.gov";
+  /** Sends every request to the loopback server at the same path, so the real fetchFeed() and the real network stack run on a loopback socket. */
+  const toLoopback = (): void => {
+    vi.stubGlobal("fetch", (url: string | URL, init?: RequestInit) => {
+      const u = new URL(String(url));
+      return realFetch(`${base}${u.pathname}${u.search}`, init);
+    });
+  };
   let inFlight = 0;
   let maxInFlight = 0;
   const seen: { url: string; headers: http.IncomingHttpHeaders }[] = [];
@@ -771,7 +794,8 @@ describe("snapshotUrls through the real fetchFeed()", () => {
 
   it("H1 sends the browser-like Accept and Accept-Language and the honest user agent, and the text is the page's", async () => {
     delete process.env.UT_FIXTURE_FEEDS;
-    const r = await snapshotUrls({ root: tmpRoot(), urls: [`${base}/page`], deadline: soon(), config });
+    toLoopback();
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [`${CITED}/page`], deadline: soon(), config });
     expect(r.failed).toEqual([]);
     expect(r.taken.map((s) => s.text)).toEqual([PAGE_TEXT]);
     expect(seen).toHaveLength(1);
@@ -780,15 +804,17 @@ describe("snapshotUrls through the real fetchFeed()", () => {
 
   it("H2 reads no byte past 3 MB, and still takes the snapshot of a longer page", async () => {
     delete process.env.UT_FIXTURE_FEEDS;
-    const r = await snapshotUrls({ root: tmpRoot(), urls: [`${base}/cut`], deadline: soon(), config });
+    toLoopback();
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [`${CITED}/cut`], deadline: soon(), config });
     expect(r.failed).toEqual([]);
     expect(r.taken.map((s) => s.text)).toEqual(["SAMPLE start of the page"]);
   });
 
   it("H3 a PDF and an error answer give no snapshot", async () => {
     delete process.env.UT_FIXTURE_FEEDS;
+    toLoopback();
     const root = tmpRoot();
-    const urls = [`${base}/pdf`, `${base}/missing`];
+    const urls = [`${CITED}/pdf`, `${CITED}/missing`];
     const r = await snapshotUrls({ root, urls, deadline: soon(), config });
     expect(r).toEqual({ taken: [], failed: urls, skipped: [], resolved: {} });
     for (const u of urls) expect(fs.existsSync(snapshotFile(root, u))).toBe(false);
@@ -796,7 +822,8 @@ describe("snapshotUrls through the real fetchFeed()", () => {
 
   it("H4 runs at most 6 requests at a time", async () => {
     delete process.env.UT_FIXTURE_FEEDS;
-    const urls = Array.from({ length: 15 }, (_, k) => `${base}/slow?k=${k}`);
+    toLoopback();
+    const urls = Array.from({ length: 15 }, (_, k) => `${CITED}/slow?k=${k}`);
     const r = await snapshotUrls({ root: tmpRoot(), urls, deadline: soon(), config });
     expect(r.taken).toHaveLength(15);
     expect(maxInFlight).toBe(SNAPSHOT_LIMITS.concurrency);
@@ -808,10 +835,10 @@ describe("snapshotUrls through the real fetchFeed()", () => {
     vi.stubGlobal("fetch", async (url: string) => {
       calls++;
       const n = Number(new URL(url).searchParams.get("n") ?? "0");
-      return new Response(null, { status: 301, headers: { location: `https://example.org/ut-sample/hop?n=${n + 1}` } });
+      return new Response(null, { status: 301, headers: { location: `https://example.gov/ut-sample/hop?n=${n + 1}` } });
     });
     const root = tmpRoot();
-    const url = "https://example.org/ut-sample/hop?n=0";
+    const url = "https://example.gov/ut-sample/hop?n=0";
     const r = await snapshotUrls({ root, urls: [url], deadline: soon(), config });
     expect(r.taken).toEqual([]);
     expect(r.failed).toEqual([url]);
@@ -824,12 +851,12 @@ describe("snapshotUrls through the real fetchFeed()", () => {
     vi.stubGlobal("fetch", async (url: string) => {
       const n = Number(new URL(url).searchParams.get("n") ?? "0");
       if (n === 5) return new Response("<p>arrived</p>", { status: 200, headers: { "content-type": "text/html" } });
-      return new Response(null, { status: 302, headers: { location: `https://example.org/ut-sample/hop?n=${n + 1}` } });
+      return new Response(null, { status: 302, headers: { location: `https://example.gov/ut-sample/hop?n=${n + 1}` } });
     });
-    const url = "https://example.org/ut-sample/hop?n=0";
+    const url = "https://example.gov/ut-sample/hop?n=0";
     const r = await snapshotUrls({ root: tmpRoot(), urls: [url], deadline: soon(), config });
-    expect(r.taken.map((s) => [s.final_url, s.text])).toEqual([["https://example.org/ut-sample/hop?n=5", "arrived"]]);
-    expect(r.resolved).toEqual({ [normalizeUrl(url)]: "https://example.org/ut-sample/hop?n=5" });
+    expect(r.taken.map((s) => [s.final_url, s.text])).toEqual([["https://example.gov/ut-sample/hop?n=5", "arrived"]]);
+    expect(r.resolved).toEqual({ [normalizeUrl(url)]: "https://example.gov/ut-sample/hop?n=5" });
   });
 
   it("H7 follows no redirect into a blocked host: the hop is never requested and the URL fails", async () => {
@@ -842,7 +869,7 @@ describe("snapshotUrls through the real fetchFeed()", () => {
       return new Response("<p>blocked page text</p>", { status: 200, headers: { "content-type": "text/html" } });
     });
     const root = tmpRoot();
-    const urls = ["https://example.org/ut-sample/hop", "https://example.org/ut-sample/hop-sub"];
+    const urls = ["https://example.gov/ut-sample/hop", "https://example.gov/ut-sample/hop-sub"];
     const lines: string[] = [];
     const r = await snapshotUrls({ root, urls, deadline: soon(), config, log: (l) => lines.push(l) });
     expect(asked).toEqual(urls);
@@ -851,6 +878,275 @@ describe("snapshotUrls through the real fetchFeed()", () => {
     for (const u of urls) expect(fs.existsSync(snapshotFile(root, u))).toBe(false);
     expect(lines.every((l) => !l.includes("archive.org") && !l.includes("onion"))).toBe(true);
     expect(lines.filter((l) => l.includes("not read (redirects, HTTP 30"))).toHaveLength(2);
+  });
+});
+
+describe("snapshotUrls: the first hop and every redirect hop (SPEC §4.11 \"What the step requests\", F1-01)", () => {
+  let server: http.Server;
+  let base = "";
+  let port = 0;
+  const realFetch = globalThis.fetch;
+  /** Every request the loopback server received: its path and query. */
+  const hits: string[] = [];
+  /** Every URL fetchFeed() handed to `fetch`, in the order it did. */
+  const asked: string[] = [];
+
+  beforeAll(async () => {
+    server = http.createServer((req, res) => {
+      const url = req.url ?? "/";
+      hits.push(url);
+      const to = new URL(url, "http://loopback.invalid").searchParams.get("to");
+      if (to !== null) {
+        res.writeHead(302, { location: to });
+        res.end();
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "text/html" });
+      res.end("<p>served by the loopback server</p>");
+    });
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
+    port = (server.address() as AddressInfo).port;
+    base = `http://127.0.0.1:${port}`;
+  });
+  afterAll(async () => {
+    server.closeAllConnections();
+    await new Promise<void>((r) => server.close(() => r()));
+  });
+  afterEach(() => {
+    hits.length = 0;
+    asked.length = 0;
+  });
+
+  /**
+   * Notes every URL fetchFeed() asks of `fetch`. An address on the loopback server is requested as it is, and any other by its path on that
+   * server, so a request the step must never make shows up as a hit: the server answers `?to=` with a redirect to it and anything else with a page.
+   */
+  const watch = (): void => {
+    delete process.env.UT_FIXTURE_FEEDS;
+    vi.stubGlobal("fetch", (url: string | URL, init?: RequestInit) => {
+      const text = String(url);
+      asked.push(text);
+      const u = new URL(text);
+      return realFetch(u.origin === base ? text : `${base}${u.pathname}${u.search}`, init);
+    });
+  };
+  const run = (urls: string[], log?: (line: string) => void) => snapshotUrls({ root: tmpRoot(), urls, deadline: soon(), config, ...(log ? { log } : {}) });
+  const pathOf = (url: string): string => {
+    const u = new URL(url);
+    return `${u.pathname}${u.search}`;
+  };
+
+  it("F1a the loopback server sees no request for an http or https address that is this machine, a bare IP, a local name or a port: each is skipped", async () => {
+    watch();
+    const urls = [
+      `${base}/ut-sample/page`, `http://localhost:${port}/ut-sample/page`, `https://127.0.0.1:${port}/ut-sample/page`, "https://127.0.0.1/ut-sample/page",
+      `https://[::1]:${port}/ut-sample/page`, "https://0x7f.1/ut-sample/page", "https://2130706433/ut-sample/page", "https://169.254.169.254/latest/meta-data",
+      "https://printer.local/ut-sample/page", "https://vault.internal/ut-sample/page", "https://intranet/ut-sample/page", "https://localhost/ut-sample/page",
+      `https://example.gov:${port}/ut-sample/page`, `https://www.nature.com:8443/articles/s41586-019-ut-sample-0001`,
+    ];
+    const lines: string[] = [];
+    const r = await run(urls, (l) => lines.push(l));
+    expect(hits).toEqual([]);
+    expect(asked).toEqual([]);
+    expect(r).toEqual({ taken: [], failed: [], skipped: urls, resolved: {} });
+    expect(lines).toHaveLength(urls.length);
+    // The log names the scheme and the host and nothing else: no path, no port.
+    expect(lines.every((l) => /^snapshot: skipped an https? URL on \S+ \(a local address: [^)]+\)\.$/.test(l))).toBe(true);
+    expect(lines.some((l) => /ut-sample|latest|meta-data|\d{4,}/.test(l.replace(/169\.254\.169\.254|127\.0\.0\.1|2130706433/g, "")))).toBe(false);
+  });
+
+  it("F1b the loopback server sees no request for an https URL on a host that is no primary source: no list names it, or it is a press host", async () => {
+    watch();
+    const urls = [
+      "https://example.org/ut-sample/page?token=abc#top", "https://news.example.com/ut-sample/story", "https://www.nytimes.com/2026/11/20/science/ut-sample.html",
+      "https://medium.com/@ut-sample/post", "https://www.science.org/doi/pdf/10.1126/ut-sample-ab-0001",
+    ];
+    const lines: string[] = [];
+    const r = await run(urls, (l) => lines.push(l));
+    expect(hits).toEqual([]);
+    expect(asked).toEqual([]);
+    expect(r).toEqual({ taken: [], failed: [], skipped: urls, resolved: {} });
+    expect(lines).toEqual([
+      "snapshot: skipped an https URL on example.org (not a primary source: unlisted).",
+      "snapshot: skipped an https URL on news.example.com (not a primary source: unlisted).",
+      "snapshot: skipped an https URL on www.nytimes.com (not a primary source: press_host).",
+      "snapshot: skipped an https URL on medium.com (not a primary source: press_host).",
+      "snapshot: skipped an https URL on www.science.org (not a primary source: unlisted).",
+    ]);
+  });
+
+  it("F1c the first hop must be https: an http address on a listed host is skipped, and its https twin (the same normalised URL) is still read, in either order", async () => {
+    const plain = "http://www.nature.com/articles/s41586-019-ut-sample-0001";
+    for (const urls of [[plain, NATURE], [NATURE, plain]]) {
+      const f = fakeFetch();
+      const lines: string[] = [];
+      const r = await snapshotUrls({ root: tmpRoot(), urls, deadline: soon(), config, fetch: f.fn, log: (l) => lines.push(l) });
+      expect(f.calls.map((c) => c.url)).toEqual([NATURE]);
+      expect(r.taken.map((x) => x.url)).toEqual([NATURE]);
+      expect(r.skipped).toEqual([plain]);
+      expect(lines.filter((l) => l.startsWith("snapshot: skipped"))).toEqual(urls[0] === plain ? ["snapshot: skipped an http URL on www.nature.com (the first hop is not https)."] : []);
+    }
+  });
+
+  it("F1d a redirect from a listed host to a local address, a bare IP, a local name or a port is never requested: the loopback server sees the first hops only", async () => {
+    watch();
+    const targets = [
+      `https://127.0.0.1:${port}/ut-sample/secret`, "https://127.0.0.1/ut-sample/secret", `https://localhost:${port}/ut-sample/secret`, "https://localhost/ut-sample/secret",
+      `https://[::1]:${port}/ut-sample/secret`, "https://169.254.169.254/ut-sample/secret", "https://printer.local/ut-sample/secret", "https://vault.internal/ut-sample/secret",
+      "https://www.nature.com:8443/ut-sample/secret", "https://intranet/ut-sample/secret",
+      // The URL parser keeps every trailing dot but one, so these name the same machines as the forms above to a resolver that drops them all.
+      "https://localhost../ut-sample/secret", "https://127.0.0.1../ut-sample/secret", "https://printer.local../ut-sample/secret", "https://intranet../ut-sample/secret",
+    ];
+    const urls = targets.map((t, i) => `https://example.gov/ut-sample/redir-${i}?to=${encodeURIComponent(t)}`);
+    const lines: string[] = [];
+    const root = tmpRoot();
+    const r = await snapshotUrls({ root, urls, deadline: soon(), config, log: (l) => lines.push(l) });
+    expect([...asked].sort()).toEqual([...urls].sort());
+    expect([...hits].sort()).toEqual(urls.map(pathOf).sort());
+    expect(hits.some((h) => h.includes("secret") && !h.includes("?to="))).toBe(false);
+    expect(r.taken).toEqual([]);
+    expect([...r.failed].sort()).toEqual([...urls].sort());
+    expect(r.skipped).toEqual([]);
+    for (const u of urls) expect(fs.existsSync(snapshotFile(root, u))).toBe(false);
+    expect(lines.filter((l) => l.includes("not read (redirects, HTTP 302)"))).toHaveLength(urls.length);
+  });
+
+  it("F1e a redirect to a public host that no list names (a publisher's CDN) is still followed: only a blocked or local hop is refused", async () => {
+    watch();
+    const landing = "https://cdn.publisher.example.com/ut-sample/landing";
+    const url = `https://example.gov/ut-sample/redir-cdn?to=${encodeURIComponent(landing)}`;
+    const r = await run([url]);
+    expect(asked).toEqual([url, landing]);
+    expect(r.taken.map((x) => [x.url, x.final_url, x.text])).toEqual([[url, landing, "served by the loopback server"]]);
+    expect(r.resolved).toEqual({ [normalizeUrl(url)]: landing });
+  });
+
+  it("F1f fetchRefusal: a listed https URL, a DOI, a PubMed or PMC address pass; the rest is refused with its code, local before https before the URL test", () => {
+    const code = (u: string): string | null => fetchRefusal(u, config)?.code ?? null;
+    for (const ok of [NATURE, NATURE_DOI, PUBMED, ARXIV, APS, "https://pmc.ncbi.nlm.nih.gov/articles/PMC9990001/", "https://example.gov/ut-sample/page", "https://cdn.example.gov/ut-sample/a?x=1#y"]) {
+      expect(fetchRefusal(ok, config), ok).toBeNull();
+    }
+    expect(code("http://www.nature.com/articles/x")).toBe("http");
+    expect(code("http://127.0.0.1/x")).toBe("local");
+    expect(code("https://localhost/x")).toBe("local");
+    expect(code("https://www.nature.com:8443/articles/x")).toBe("local");
+    expect(code("https://pastebin.com/ut-sample")).toBe("blocked");
+    expect(fetchRefusal("https://pastebin.com/ut-sample", config)).toEqual({ code: "blocked", why: "paste" });
+    expect(fetchRefusal("https://127.0.0.1/x", config)).toEqual({ code: "local", why: "a local address: an IP address" });
+    expect(fetchRefusal("http://www.nature.com/articles/x", config)).toEqual({ code: "http", why: "the first hop is not https" });
+    // A host that is both on the blocked list and a local name is a blocked host: that test comes first.
+    expect(code("https://sci-hub.local/x")).toBe("blocked");
+    // A local address on an http first hop is a local address, not an http one.
+    expect(code("http://localhost/x")).toBe("local");
+    expect(code("https://example.org/ut-sample/page")).toBe("not_primary");
+    expect(code("https://user:pw@www.nature.com/articles/s41586-019-ut-sample-0001")).toBe("not_primary");
+    // A DOI whose prefix source-tiers.json denies is the one DOI form the URL test refuses.
+    expect(fetchRefusal("https://doi.org/10.1038/scientificamerican0101-ut", config)).toEqual({ code: "not_primary", why: "not a primary source: denied_doi_prefix" });
+    for (const odd of ["ftp://example.gov/x", "mailto:a@example.org", "javascript:alert(1)", "not a url", ""]) expect(code(odd), odd).toBe("scheme");
+  });
+
+  it("F1g a DOI whose prefix is denied is skipped with no request, and a DOI and a PubMed address are requested through the abstract path as before", async () => {
+    const denied = "https://doi.org/10.1038/scientificamerican0101-ut";
+    const f = fakeFetch();
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [denied, NATURE_DOI], deadline: soon(), config, fetch: f.fn });
+    expect(f.calls.map((c) => c.url)).toEqual([NATURE_DOI]);
+    expect(r.skipped).toEqual([denied]);
+    expect(r.taken.map((x) => x.url)).toEqual([NATURE_DOI]);
+  });
+
+  it("F1h the log line of a skipped URL names its scheme and host only: no path, query, fragment, user name or port", async () => {
+    const urls = [
+      "https://user:hunter2@example.org:8443/ut-sample/secret-path?token=SECRETQUERY#FRAGSECRET", "http://127.0.0.1:9/ut-sample/secret-path?token=SECRETQUERY",
+      "ftp://files.example.org/ut-sample/secret-path?token=SECRETQUERY", "not a url ?token=SECRETQUERY", `https://${"a".repeat(300)}.example.org/x`,
+    ];
+    const lines: string[] = [];
+    await snapshotUrls({ root: tmpRoot(), urls, deadline: soon(), config, fetch: fakeFetch().fn, log: (l) => lines.push(l) });
+    expect(lines).toHaveLength(urls.length);
+    expect(lines.every((l) => !/SECRETQUERY|FRAGSECRET|hunter2|secret-path|8443|:9\b|ut-sample/.test(l))).toBe(true);
+    expect(lines[0]).toBe("snapshot: skipped an https URL on example.org (a local address: a port other than the default).");
+    expect(lines[1]).toBe("snapshot: skipped an http URL on 127.0.0.1 (a local address: an IP address).");
+    expect(lines[2]).toBe("snapshot: skipped an address with the scheme ftp: (not http or https).");
+    expect(lines[3]).toBe("snapshot: skipped text that is not a URL.");
+    expect(lines[4]!.length).toBeLessThan(LOGGED_URL_MAX + 120);
+    expect(lines[4]).toMatch(/^snapshot: skipped an https URL on a{10,}\.\.\. \(/);
+    // The host is cut exactly as a URL is: a host of 120 characters stands, one of 121 is cut to 117 and the mark.
+    const host120 = `${"a".repeat(116)}.com`;
+    const more: string[] = [];
+    await snapshotUrls({ root: tmpRoot(), urls: [`https://${host120}/x`, `https://${host120}m/x`], deadline: soon(), config, fetch: fakeFetch().fn, log: (l) => more.push(l) });
+    expect(host120).toHaveLength(120);
+    expect(more).toEqual([
+      `snapshot: skipped an https URL on ${host120} (not a primary source: unlisted).`,
+      `snapshot: skipped an https URL on ${host120.slice(0, 117)}... (not a primary source: unlisted).`,
+    ]);
+    // A scheme that is no http address is named by its first 20 characters.
+    const odd: string[] = [];
+    await snapshotUrls({ root: tmpRoot(), urls: [`${"s".repeat(40)}://example.org/x`], deadline: soon(), config, fetch: fakeFetch().fn, log: (l) => odd.push(l) });
+    expect(odd).toEqual([`snapshot: skipped an address with the scheme ${"s".repeat(20)} (not http or https).`]);
+  });
+});
+
+describe("snapshotUrls: a log line names a URL by its scheme, host and path only (F1-06)", () => {
+  it("F6a loggedUrl drops the user name, password, port, query and fragment, and cuts at 120 characters, its mark included", () => {
+    expect(loggedUrl("https://www.nature.com/articles/s41586-019-ut-sample-0001")).toBe("https://www.nature.com/articles/s41586-019-ut-sample-0001");
+    expect(loggedUrl("https://user:hunter2@Example.ORG:8443/a/b?token=SECRETQUERY&x=1#FRAGSECRET")).toBe("https://example.org/a/b");
+    expect(loggedUrl("http://example.org")).toBe("http://example.org/");
+    expect(loggedUrl("https://example.org/?")).toBe("https://example.org/");
+    expect(LOGGED_URL_MAX).toBe(120);
+    const head = "https://example.org/";
+    const exact = `${head}${"p".repeat(120 - head.length)}`;
+    expect(exact).toHaveLength(120);
+    expect(loggedUrl(exact)).toBe(exact);
+    expect(loggedUrl(`${exact}p`)).toBe(`${exact.slice(0, 117)}...`);
+    expect(loggedUrl(`${exact}p`)).toHaveLength(120);
+    expect(loggedUrl(`${head}${"p".repeat(5_000)}?q=${"z".repeat(5_000)}`)).toHaveLength(120);
+    // Anything that is no http(s) address is not written: a mailto or ftp address can hold anything.
+    expect(loggedUrl("ftp://files.example.org/secret?token=SECRETQUERY")).toBe("ftp: (address not logged)");
+    expect(loggedUrl("mailto:someone@example.org")).toBe("mailto: (address not logged)");
+    // A scheme can be any length: only its first 20 characters are written, colon included.
+    expect(loggedUrl(`${"s".repeat(40)}://example.org/secret`)).toBe(`${"s".repeat(20)} (address not logged)`);
+    expect(loggedUrl("not a url ?token=SECRETQUERY")).toBe("(not a URL)");
+    expect(loggedUrl("")).toBe("(not a URL)");
+  });
+
+  it("F6b every log line of a run, through each path that names a URL, carries no query, fragment, user name or port, and the long path is cut", async () => {
+    const DOI = "10.1126/ut-sample-ab-0001";
+    const crossref = JSON.stringify({ message: { DOI, title: ["A sample report on invented glacier data"], abstract: "<jats:p>SAMPLE abstract. Invented glaciers lost 3 percent of their ice.</jats:p>" } });
+    const tail = "?token=SECRETQUERY#FRAGSECRET";
+    const notRead = `${NATURE}${tail}`;
+    const pdf = `https://www.cell.com/cell/pdf/ut-sample-b.pdf?token=SECRETQUERY`;
+    const blank = `https://www.cell.com/cell/abstract/ut-sample-blank${tail}`;
+    const science = `https://www.science.org/doi/${DOI}?token=SECRETQUERY`;
+    const scienceBlank = `https://www.science.org/doi/full/${DOI}?token=SECRETQUERY`;
+    const pm = "https://pubmed.ncbi.nlm.nih.gov/9990009/?token=SECRETQUERY";
+    const long = `https://www.nature.com/articles/s41586-019-${"a".repeat(200)}${tail}`;
+    const replies = {
+      [notRead]: { ok: false, status: 404, error: "http_404", body: null },
+      [long]: { ok: false, status: 404, error: "http_404", body: null },
+      [pdf]: { html: "%PDF-1.7 ...", contentType: "application/pdf" },
+      [blank]: { html: "<html><body></body></html>" },
+      [science]: { ok: false, status: 403, error: "http_403", finalUrl: science, body: null },
+      [scienceBlank]: { html: "<html><body></body></html>" },
+      [crossrefWorkUrl(DOI)]: { html: crossref, contentType: "application/json; charset=utf-8" },
+    } as never;
+    const lines: string[] = [];
+    const log = (l: string): void => void lines.push(l);
+    const f = fakeFetch(replies);
+    await snapshotUrls({ root: tmpRoot(), urls: [notRead, long, pdf, blank, science, scienceBlank, pm], deadline: soon(), config, fetch: f.fn, log, challengeRetryMs: 0 });
+    // The deadline line: a pause that would end past the deadline is not taken.
+    await snapshotUrls({ root: tmpRoot(), urls: [blank], deadline: soon(), config, fetch: fakeFetch(replies).fn, log, challengeRetryMs: 60_000 });
+    expect(lines.some((l) => l.includes("not read (http_404"))).toBe(true);
+    expect(lines.some((l) => l.includes("is not HTML"))).toBe(true);
+    expect(lines.some((l) => l.includes("asking again"))).toBe(true);
+    expect(lines.some((l) => l.includes("still answers a page with no text"))).toBe(true);
+    // The abstract stands in twice: for a page that refused, and for one that stayed empty.
+    expect(lines.filter((l) => l.includes("read as the abstract from crossref"))).toHaveLength(2);
+    expect(lines.some((l) => l.includes("E-utilities gave no PubMed record"))).toBe(true);
+    expect(lines.some((l) => l.includes("the deadline leaves no time to ask again"))).toBe(true);
+    expect(lines.filter((l) => /SECRETQUERY|FRAGSECRET|token=|\?|#/.test(l))).toEqual([]);
+    expect(lines).toContain(`snapshot: ${NATURE} not read (http_404, HTTP 404).`);
+    expect(lines).toContain(`snapshot: ${loggedUrl(long)} not read (http_404, HTTP 404).`);
+    expect(loggedUrl(long)).toHaveLength(120);
+    expect(lines.every((l) => !l.includes("a".repeat(120)))).toBe(true);
   });
 });
 
@@ -936,7 +1232,8 @@ describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.1
   });
 
   it("B6 a 2xx that is no HTML (a PDF of a paper with a DOI) falls back too, and one with no DOI in its URL gives no snapshot as before", async () => {
-    const pdf = `https://www.science.org/doi/pdf/${DOI}`;
+    // Not `/doi/pdf/`: the allowlist lists no such path, so the first hop would be skipped (F1-01); a listed address that answers a file is the same case.
+    const pdf = `https://www.science.org/doi/abs/${DOI}`;
     const f = fakeFetch({ [pdf]: { html: "%PDF-1.7 ...", contentType: "application/pdf" }, [CROSSREF]: api(crossref) });
     const r = await snapshotUrls({ root: tmpRoot(), urls: [pdf], deadline: soon(), config, fetch: f.fn });
     expect(r.taken.map((x) => [x.url, x.via])).toEqual([[pdf, "crossref"]]);
@@ -977,7 +1274,7 @@ describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.1
   });
 
   it("B10 a started URL that gave no snapshot is not started again in a later round, abstract tries included", async () => {
-    const urls = [SCIENCE, "https://example.org/ut-sample/a", "https://example.org/ut-sample/b"];
+    const urls = [SCIENCE, "https://example.gov/ut-sample/a", "https://example.gov/ut-sample/b"];
     const f = fakeFetch({ [SCIENCE]: refusal(SCIENCE), [CROSSREF]: refusal(CROSSREF, 404), [EPMC]: refusal(EPMC, 404) });
     const r = await snapshotUrls({ root: tmpRoot(), urls, deadline: soon(), roundMs: 1, config, fetch: f.fn });
     expect(r.failed).toEqual([SCIENCE]);

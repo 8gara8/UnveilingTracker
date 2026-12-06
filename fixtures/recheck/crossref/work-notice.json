@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.1007/ut-sample-0095",
+    "URL": "https://doi.org/10.1007/ut-sample-0095",
+    "type": "journal-article",
+    "title": ["Retraction notice: a sample plasma-controller paper"],
+    "container-title": ["Sample Journal of Physics"],
+    "publisher": "Placeholder Press",
+    "published": { "date-parts": [[2026, 10, 16]] },
+    "issued": { "date-parts": [[2026, 10, 16]] },
+    "update-to": [
+      { "DOI": "10.1007/ut-sample-0020", "type": "retraction", "label": "Retraction", "source": "retraction-watch" }
+    ]
+  }
+}

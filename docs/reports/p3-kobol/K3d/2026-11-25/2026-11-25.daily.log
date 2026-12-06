@@ -1,0 +1,18 @@
+11:38:41 Unveiling Tracker daily run for 2026-11-25 (manual) (dry run); Pace data to 2026-11-22; hard stop 12:53; retry cutoff 12:18.
+11:38:42 Dry run: the branch and uncommitted files were left as they were.
+11:38:42 Agent CLI 2.1.316 (Claude Code).
+11:38:42 Dry run: status: 2026-11-25 · run 20261205-113841 started (1 files in logs/dry-run/2026-11-25).
+11:39:34 rung watch: 57 of 57 findings checked, 0 script changes, 3 proposals.
+11:39:34 Dry run: data-only: 2026-11-25 (6 files in logs/dry-run/2026-11-25).
+11:41:04 Attempt 1: agent exited 0 · 15 turns · tools {"Read":6,"WebFetch":5,"WebSearch":2,"Write":1} · fetches 5/40.
+11:41:04 snapshot: https://doi.org/10.1073/pnas.2628011123 not read (http_403, HTTP 403).
+11:41:04 snapshot: https://doi.org/10.1021/jacs.6c19432 not read (http_403, HTTP 403).
+11:41:05 snapshot: https://doi.org/10.1021/jacs.6c19432 read as the abstract from crossref.
+11:41:11 snapshot: https://doi.org/10.1073/pnas.2628011123 read as the abstract from europepmc.
+11:41:12 Attempt 1: 2 errors, 0 warnings (0 snapshot).
+11:41:12 Attempt 1: repair 1 for 2 errors and 0 snapshot warnings (WHO_SAYS, PRIMARY_ONLY).
+11:41:21 Attempt 1: 0 errors, 0 warnings (0 snapshot).
+11:41:21 Dry run complete: drafts/2026-11-25.json is valid.
+11:41:21 Dry run: edition: 2026-11-25 (partial, English-only) (5 files in logs/dry-run/2026-11-25).
+11:41:21 Dry run: status: 2026-11-25 · run 20261205-113841 finished (dry_run) (1 files in logs/dry-run/2026-11-25).
+11:41:21 Run ended: dry_run.

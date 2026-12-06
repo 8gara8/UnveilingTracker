@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.2139/ssrn.9990001",
+    "URL": "https://doi.org/10.2139/ssrn.9990001",
+    "type": "posted-content",
+    "title": ["A sample survey of weather forecasts, preprint"],
+    "publisher": "Placeholder Preprint Server",
+    "published": { "date-parts": [[2026, 10, 5]] },
+    "relation": {
+      "is-preprint-of": [
+        { "id-type": "doi", "id": "10.1007/ut-sample-0090", "asserted-by": "subject" }
+      ]
+    }
+  }
+}

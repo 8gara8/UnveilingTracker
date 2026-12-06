@@ -1,0 +1,17 @@
+**Unveiling Tracker 2026-11-27 · dry run (partial edition, English-only)**
+The Pace: 4.4% of papers in leading journals named AI methods in the 13 weeks to 27 Sep. That is up from 0.6% in 2015 to 2019, and up from 3.8% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.
+A machine learning model that spots methane leaks in satellite images has led to six verified, permanent cuts. A second model simulated how an extra electron recombines with a proton in water.
+**Story of the day: A satellite model finds methane leaks and helps get them fixed**
+●●○○ NOTABLE · Earth and climate · AI-tool (claimed by UNEP-IMEO) · Preprint
+**What was found.** A machine learning model called MARS-S2L finds methane leaks in free satellite images, with fresh detections about every 2 days. It caught 78% of gas clouds at an 8% false-positive rate across 697 sites it had not seen. Alerts have gone to stakeholders in 25 countries.
+**Why it matters.** Methane is a potent greenhouse gas, responsible for roughly 30% of warming since preindustrial times. A small number of large sources emit a disproportionate share. Finding them lets owners fix leaks. Six persistent emitters now have verified, permanent cuts. Targeting relatively few sites could lead to large cuts.
+**How AI helped.** MARS-S2L, from UNEP-IMEO, scans public satellite images and flags methane clouds. It learned from more than 80,000 images that people curated by hand. People then send the alerts to site owners and check that cuts are real. The model finds candidate leaks, and people decide what to do.
+**How sure we are.** Preprint. The paper is posted on arXiv, and the record cited here shows no peer review. The model comes from UNEP-IMEO, so the account of its skill is the maker's own. No outside repeat is on record yet.
+**Background.** Methane is the main gas in natural gas. A leak shows up as a cloud in satellite images, and the model learns to spot that pattern. A few large leaks matter most.
+**What it could lead to.** If operators keep acting on the alerts, more large leaks could be fixed. The same method might help track other gases or other regions, though that is untested here.
+Read it: https://unveilingtracker.vercel.app/findings/earth-2026-0001
+**More:**
+1. A learned model follows how an electron recombines in water · ●○○○ WATCH · Chemistry and materials · Checked · A machine learning model simulated an extra electron in water meeting an acid ion. https://unveilingtracker.vercel.app/findings/chem-2026-0002
+Dry run: nothing was published; files in logs/dry-run/2026-11-27/
+Notes: feeds stale: journal-nature, journal-science, journal-nature-physics, journal-nature-materials, journal-nature-medicine and 7 more
+Run 10:52–10:57 · data-only 10:54 · 1 attempt, 2 repairs · Chinese not run · 2 sources · Pace data to 22 Nov

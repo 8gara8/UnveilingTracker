@@ -1,0 +1,20 @@
+**Unveiling Tracker 2026-11-30 · dry run (partial edition, English-only)**
+The Pace: 4.4% of papers in leading journals named AI methods in the 13 weeks to 27 Sep. That is up from 0.6% in 2015 to 2019, and up from 3.8% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.
+Nothing this Monday cleared the bar for a full finding. Two new papers are listed under Also noted, each with its journal record.
+No new findings today.
+**The week in review**
+Four findings made the record this week, one each in the humanities, earth science, chemistry and biology. They show AI doing quite different jobs. They also show how unevenly the evidence has matured.
+In the humanities, two teams read first letters in both halves of a buried scroll. That finding sits at Checked. Two teams reaching a result is the kind of cross-check the ladder values most, because one group's mistake is harder to miss.
+In chemistry, a machine learning model simulated how a free electron reacts in water. That finding is also Checked. Here the model works as a simulation tool, which is a quieter role than proposing new ideas.
+In biology, AI designed working proteins that speed up chemical reactions, starting from goals set at the level of atoms. That finding is Checked too.
+In earth science, a satellite AI tool was reported to help stop methane leaks at six sites. That one is only a preprint, a paper not yet peer reviewed, so it stays Notable at most and is not counted.
+Checked rests on peer review, which is a real check but not an outside repeat. None of these findings has reached Confirmed, where a different team reproduces the work. The week therefore adds results more than it adds certainty.
+The week held no setback and no finding that fell, so the evidence against the hope of faster discovery is thin here. That is not proof that the hope is met. Four findings are a small sample, and a single week cannot show a trend.
+Watch next for the methane preprint to pass peer review, and for other labs to test the designed proteins. Either step would move a finding up the ladder. Until then, treat this week's results as checked once, not yet repeated.
+Most remarkable: Two teams read first letters in both halves of a buried scroll · Two teams each read first letters from a buried scroll. An independent cross-check this early is rare, and it is what the ladder rewards. https://unveilingtracker.vercel.app/findings/hum-2026-0001
+Strongest evidence against: None found this week.
+Charts: https://unveilingtracker.vercel.app/brief/2026-11-30#review
+Ideas and debate (0) · Also noted (2): https://unveilingtracker.vercel.app/brief/2026-11-30
+Dry run: nothing was published; files in logs/dry-run/2026-11-30/
+Notes: feeds stale: journal-nature, journal-science, journal-prl, journal-nature-physics, journal-nature-materials and 8 more
+Run 11:53–11:56 · data-only 11:54 · 1 attempt, 1 repair · Chinese not run · 2 sources · Pace data to 22 Nov

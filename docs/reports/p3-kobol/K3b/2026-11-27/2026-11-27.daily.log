@@ -1,0 +1,19 @@
+10:52:35 Unveiling Tracker daily run for 2026-11-27 (manual) (dry run); Pace data to 2026-11-22; hard stop 12:07; retry cutoff 11:32.
+10:52:35 Dry run: the branch and uncommitted files were left as they were.
+10:52:36 Agent CLI 2.1.316 (Claude Code).
+10:52:36 Dry run: status: 2026-11-27 · run 20261205-105234 started (1 files in logs/dry-run/2026-11-27).
+10:54:44 fetch failed: https://api.crossref.org/works?filter=updates:10.1515/pac-2015-0501,updates:10.1515/pac-2015-0502&rows=1000 (http_429, HTTP 429)
+10:54:45 rung watch: 56 of 57 findings checked, 0 script changes, 3 proposals, 1 not reached.
+10:54:45 Dry run: data-only: 2026-11-27 (6 files in logs/dry-run/2026-11-27).
+10:56:55 Attempt 1: agent exited 0 · 17 turns · tools {"Read":6,"Grep":2,"WebFetch":6,"WebSearch":1,"Write":1} · fetches 6/40.
+10:56:55 snapshot: https://doi.org/10.1021/acs.est.6c06060 not read (http_403, HTTP 403).
+10:56:56 snapshot: https://doi.org/10.1021/acs.est.6c06060 read as the abstract from crossref.
+10:56:58 Attempt 1: 3 errors, 0 warnings (0 snapshot).
+10:56:58 Attempt 1: repair 1 for 3 errors and 0 snapshot warnings (PRIMARY_ONLY, AI_SYSTEM_NAMED, WHO_SAYS).
+10:57:22 Attempt 1: 1 error, 0 warnings (0 snapshot).
+10:57:22 Attempt 1: repair 2 for 1 error and 0 snapshot warnings (WORDS).
+10:57:28 Attempt 1: 0 errors, 0 warnings (0 snapshot).
+10:57:28 Dry run complete: drafts/2026-11-27.json is valid.
+10:57:28 Dry run: edition: 2026-11-27 (partial, English-only) (6 files in logs/dry-run/2026-11-27).
+10:57:28 Dry run: status: 2026-11-27 · run 20261205-105234 finished (dry_run) (1 files in logs/dry-run/2026-11-27).
+10:57:28 Run ended: dry_run.

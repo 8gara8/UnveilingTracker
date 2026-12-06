@@ -94,6 +94,25 @@ describe("files the spec shows", () => {
     expect([lock.name, lock.packages[""].name]).toEqual(["unveilingtracker", "unveilingtracker"]);
     expect({ ...lock.packages[""].dependencies, ...lock.packages[""].devDependencies }).toEqual(deps);
   });
+
+  it("F3b: a script of §8.1's block is in package.json exactly when the file it runs exists, so `npm run` never names a missing file, and P3's six are all there", () => {
+    const scripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
+    const block = JSON.parse(specBlock("### 8.1 package.json scripts", "json")).scripts as Record<string, string>;
+    let ran = 0;
+    for (const [name, cmd] of Object.entries(block)) {
+      const file = /(?:^|\s)tsx\s+(\S+\.ts)(?:\s|$)/.exec(cmd)?.[1];
+      if (file === undefined) continue;
+      ran++;
+      const exists = fs.existsSync(path.join(root, file));
+      expect(Object.hasOwn(scripts, name), `${name} runs ${file}, which ${exists ? "exists" : "does not exist yet"}`).toBe(exists);
+    }
+    expect(ran).toBeGreaterThanOrEqual(20);
+    expect(Object.hasOwn(scripts, "color:check")).toBe(false);
+    for (const name of ["context", "daily", "publish", "recheck", "links", "agent:check"]) expect(scripts[name], name).toBe(block[name]);
+    // the order of §8.1's block is kept among the scripts that are there
+    const order = Object.keys(block).filter((n) => Object.hasOwn(scripts, n) && n !== "check");
+    expect(Object.keys(scripts).filter((n) => n !== "check" && order.includes(n))).toEqual(order);
+  });
 });
 
 describe("config/sources.yaml (SPEC §4.13)", () => {
@@ -251,5 +270,59 @@ describe("the PR template (SPEC §10)", () => {
   it("P1: has the spec's sections in order", () => {
     const headings = read(".github/pull_request_template.md").split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3));
     expect(headings).toEqual(["What this delivers", "For JL", "Milestone", "Verify results", "Spec changes", "Screenshots", "Review"]);
+  });
+});
+
+describe("AGENTS.md section 6, the workflow rows P3's scripts add (SPEC §8.1)", () => {
+  const agents = read("AGENTS.md");
+  const table = agents.slice(agents.indexOf("## 6. Workflows"), agents.indexOf("## 7. Memory"));
+  const rowOf = (job: string) => table.split("\n").find((l) => l.startsWith(`| ${job} |`)) ?? "";
+  /** Each P3 row, the script it describes and where that script is written. */
+  const P3_ROWS: [job: string, file: string][] = [
+    ["Manual or test run", "scripts/daily.ts"], ["Publish by hand", "scripts/publish.ts"], ["Re-check and links", "scripts/recheck.ts"],
+    ["Agent context", "scripts/build-context.ts"], ["Agent sandbox", "scripts/agent-check.ts"],
+  ];
+
+  it("A1: has a row for each of P3's scripts, marked 'from P3', in the table's two columns", () => {
+    for (const [job] of P3_ROWS) {
+      const row = rowOf(job);
+      expect(row, job).not.toBe("");
+      expect(row.endsWith("; from P3) |"), job).toBe(true);
+      expect(row.split(" | ").length, job).toBe(2);
+    }
+  });
+
+  it("A2: names, in each row, only flags its script knows (its usage line or its error text writes each)", () => {
+    for (const [job, file] of P3_ROWS) {
+      const source = read(file);
+      const flags = [...new Set([...rowOf(job).matchAll(/(?<![\w-])--[a-z][a-z-]*/g)].map((m) => m[0]))];
+      expect(flags.length, job).toBeGreaterThan(2);
+      for (const flag of flags) expect(source, `${job}: ${flag} in ${file}`).toContain(flag);
+    }
+  });
+
+  it("A3: every `npm run` command a row of the table names is a script of package.json", () => {
+    const scripts = Object.keys(JSON.parse(read("package.json")).scripts as Record<string, string>);
+    const named = [...table.matchAll(/npm run ([a-z][a-z:-]*)/g)].map((m) => m[1]!);
+    expect(named.length).toBeGreaterThan(10);
+    for (const name of named) expect(scripts, name).toContain(name);
+    // the P3 rows' own scripts are among those named
+    for (const name of ["context", "publish", "recheck", "links", "agent:check", "daily"]) expect(named, name).toContain(name);
+  });
+
+  it("A4: says what the rows share with SPEC: the hours of a rerun, the 11:00 end, the lock and the two refusals", () => {
+    const run = rowOf("Manual or test run");
+    expect(run).toContain("start from 05:30");
+    expect(run).toContain("by 09:45");
+    expect(run).toContain("01:40");
+    expect(run).toContain("77 minutes");
+    expect(run).toMatch(/refuses a set `UT_CONTENT_DIR` \(exit 2\)/);
+    expect(run).toContain("`--simulate-zh-failure` is refused with exit 2 until P6");
+    const hand = rowOf("Publish by hand");
+    expect(hand).toContain("logs/.lock");
+    expect(hand).toContain("11:00");
+    expect(hand).toContain("arm64");
+    expect(hand).toMatch(/set `UT_CONTENT_DIR` unless `--dry-run`/);
+    expect(hand).toContain("exit 0 published, 1 refused or failed, 2 usage");
   });
 });

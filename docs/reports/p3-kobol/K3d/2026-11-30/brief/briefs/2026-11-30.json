@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "edition": "partial",
+  "format": "monday_review",
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-12-05T11:56:05+08:00",
+  "late": true,
+  "pace": {
+    "sentence": {
+      "en": "The Pace: 4.4% of papers in leading journals named AI methods in the 13 weeks to 27 Sep. That is up from 0.6% in 2015 to 2019, and up from 3.8% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.",
+      "zh": "進度：截至 9 月 27 日的 13 週內，主要期刊有 4.4% 的論文提到 AI 方法，高於 2015 至 2019 年的 0.6%，也高於一年前的 3.8%。7 個領域中有 3 個明顯高於 AI 出現之前。有 4 個領域的案例太少，無法判斷。"
+    },
+    "status": "ok",
+    "metrics_file": "metrics/2026-11-30.json"
+  },
+  "lead": [
+    {
+      "text": {
+        "en": "Nothing this Monday cleared the bar for a full finding.",
+        "zh": null
+      },
+      "finding_ids": []
+    },
+    {
+      "text": {
+        "en": "Two new papers are listed under Also noted, each with its journal record.",
+        "zh": null
+      },
+      "finding_ids": []
+    }
+  ],
+  "story": null,
+  "items": [],
+  "rung_changes": [],
+  "ideas": [],
+  "also": [
+    {
+      "title": {
+        "en": "A machine-learning aftershock catalogue tests whether a reservoir triggered a New Jersey earthquake",
+        "zh": null
+      },
+      "field": "earth",
+      "source_id": "b1"
+    },
+    {
+      "title": {
+        "en": "A neural network that keeps global sea level balance exact improves sea level forecasts",
+        "zh": null
+      },
+      "field": "earth",
+      "source_id": "b2"
+    }
+  ],
+  "deep_dive": null,
+  "review": {
+    "big_picture": {
+      "en": "Four findings made the record this week, one each in the humanities, earth science, chemistry and biology. They show AI doing quite different jobs. They also show how unevenly the evidence has matured.\n\nIn the humanities, two teams read first letters in both halves of a buried scroll. That finding sits at Checked. Two teams reaching a result is the kind of cross-check the ladder values most, because one group's mistake is harder to miss.\n\nIn chemistry, a machine learning model simulated how a free electron reacts in water. That finding is also Checked. Here the model works as a simulation tool, which is a quieter role than proposing new ideas.\n\nIn biology, AI designed working proteins that speed up chemical reactions, starting from goals set at the level of atoms. That finding is Checked too.\n\nIn earth science, a satellite AI tool was reported to help stop methane leaks at six sites. That one is only a preprint, a paper not yet peer reviewed, so it stays Notable at most and is not counted.\n\nChecked rests on peer review, which is a real check but not an outside repeat. None of these findings has reached Confirmed, where a different team reproduces the work. The week therefore adds results more than it adds certainty.\n\nThe week held no setback and no finding that fell, so the evidence against the hope of faster discovery is thin here. That is not proof that the hope is met. Four findings are a small sample, and a single week cannot show a trend.\n\nWatch next for the methane preprint to pass peer review, and for other labs to test the designed proteins. Either step would move a finding up the ladder. Until then, treat this week's results as checked once, not yet repeated.",
+      "zh": null
+    },
+    "remarkable": {
+      "finding_id": "hum-2026-0001",
+      "note": {
+        "en": "Two teams each read first letters from a buried scroll. An independent cross-check this early is rare, and it is what the ladder rewards.",
+        "zh": null
+      }
+    },
+    "strongest_against": {
+      "text": {
+        "en": "None found this week.",
+        "zh": "本週沒有發現。"
+      },
+      "finding_ids": [],
+      "source_ids": []
+    },
+    "field_counts": [
+      {
+        "field": "mathematics",
+        "reported": 0,
+        "counted": 0
+      },
+      {
+        "field": "physics",
+        "reported": 0,
+        "counted": 0
+      },
+      {
+        "field": "chemistry",
+        "reported": 1,
+        "counted": 1
+      },
+      {
+        "field": "biology",
+        "reported": 1,
+        "counted": 1
+      },
+      {
+        "field": "earth",
+        "reported": 1,
+        "counted": 0
+      },
+      {
+        "field": "social",
+        "reported": 0,
+        "counted": 0
+      },
+      {
+        "field": "humanities",
+        "reported": 1,
+        "counted": 1
+      }
+    ],
+    "fell": [],
+    "setbacks": []
+  },
+  "corrections": [],
+  "reports": [],
+  "sources": [
+    {
+      "id": "b1",
+      "kind": "paper",
+      "title": "Multi‐Patch Faulting of the 2024 M W 4.8 Tewksbury, New Jersey, Earthquake and a Test of Reservoir‐Load Triggering",
+      "publisher": "Geophysical Research Letters",
+      "url": "https://doi.org/10.1029/2026gl122978",
+      "doi": "10.1029/2026gl122978",
+      "published_at": "2026-11-29",
+      "seen_as": "pack",
+      "added": "2026-11-30"
+    },
+    {
+      "id": "b2",
+      "kind": "paper",
+      "title": "Improving Global Sea Level Prediction With Hard Physical Constraints in Neural Networks",
+      "publisher": "Geophysical Research Letters",
+      "url": "https://doi.org/10.1029/2026gl126118",
+      "doi": "10.1029/2026gl126118",
+      "published_at": "2026-11-29",
+      "seen_as": "pack",
+      "added": "2026-11-30"
+    }
+  ],
+  "disclosure": [],
+  "status_note": {
+    "en": "Partial edition. Some feeds could not be read this morning (Journal of the AMS), so findings from them may be missing. English-only edition. The Chinese text was not ready this morning, so this edition stays in English. Its findings will be translated later.",
+    "zh": "不完整版。今天早上有些資料來源無法讀取（Journal of the AMS），來自這些來源的發現可能有缺漏。僅英文版。今天早上中文內容尚未完成，因此本期簡報維持英文。其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 377,
+    "zh_chars": null,
+    "finding_count": 0,
+    "source_count": 2
+  },
+  "provenance": {
+    "run_id": "20261205-115310",
+    "code_commit": "75f0e3339abab2e23a1c24f720b02762fc0aecb9",
+    "data_cutoff": "2026-11-22"
+  }
+}

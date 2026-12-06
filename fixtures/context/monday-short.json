@@ -30,7 +30,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-11-01T05:00:00+08:00",
-      "journal": "Proceedings of the National Academy of Sciences",
+      "journal": "<untrusted source=\"journal-pnas\">Proceedings of the National Academy of Sciences</untrusted>",
       "fields": [
         "earth"
       ],
@@ -54,7 +54,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-11-01T10:00:00+08:00",
-      "journal": "Eastvale Census History Review",
+      "journal": "<untrusted source=\"crossref-journals\">Eastvale Census History Review</untrusted>",
       "fields": [
         "social"
       ],

@@ -30,7 +30,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-13T23:00:00+08:00",
-      "journal": "Nature",
+      "journal": "<untrusted source=\"journal-nature\">Nature</untrusted>",
       "fields": [
         "humanities"
       ],
@@ -54,7 +54,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-14T02:00:00+08:00",
-      "journal": "Science",
+      "journal": "<untrusted source=\"journal-science\">Science</untrusted>",
       "fields": [
         "earth"
       ],
@@ -78,7 +78,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-13T05:00:00+08:00",
-      "journal": "Proceedings of the National Academy of Sciences",
+      "journal": "<untrusted source=\"journal-pnas\">Proceedings of the National Academy of Sciences</untrusted>",
       "fields": [
         "biology"
       ],
@@ -150,7 +150,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-13T15:00:00+08:00",
-      "journal": "Eastvale Household Economics Review",
+      "journal": "<untrusted source=\"crossref-journals\">Eastvale Household Economics Review</untrusted>",
       "fields": [
         "social"
       ],
@@ -174,7 +174,7 @@
       "arxiv": null,
       "trial": [],
       "published_at": "2026-10-13T12:00:00+08:00",
-      "journal": "Applied Catalysis Letters",
+      "journal": "<untrusted source=\"crossref-journals\">Applied Catalysis Letters</untrusted>",
       "fields": [
         "chemistry"
       ],

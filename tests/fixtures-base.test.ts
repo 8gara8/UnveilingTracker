@@ -1343,9 +1343,12 @@ describe("the evidence of the editions", () => {
 describe("the contexts of the editions", () => {
   it.each(EDITION_NAMES.map((n) => [n]))("%s: copies the pack, the Pace, the budgets and the config", (name) => {
     const { context, metrics, pack } = filesOf(name);
-    expect(context.candidates).toEqual(pack.candidates.map((x) => ({
-      ...x, title: wrapUntrusted(x.source_id, x.title), abstract: wrapUntrusted(x.source_id, x.abstract),
-    })));
+    // Every string a feed gave is wrapped as `buildContext()` wraps it (SPEC §4.15): the title, the abstract, the journal when there is one
+    // and each article type.
+    expect(context.candidates).toEqual(pack.candidates.map((x) => {
+      const wrap = (text: string): string => wrapUntrusted(x.source_id, text);
+      return { ...x, title: wrap(x.title), abstract: wrap(x.abstract), journal: x.journal === null ? null : wrap(x.journal), types: x.types.map(wrap) };
+    }));
     expect(context.pace).toEqual({ sentence: metrics.pace.sentence.en, quotable: metrics.pace.quotable });
     for (const [k, v] of Object.entries(context.budgets)) expect(v, k).toEqual(run.budgets[k]);
     expect(context.pack).toEqual({ md: `packs/${EDITIONS[name].date}.md`, json: `packs/${EDITIONS[name].date}.json`, degraded: false, failed_feeds: [] });
