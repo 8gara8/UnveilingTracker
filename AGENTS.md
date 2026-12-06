@@ -146,7 +146,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   fast-forwarded the main checkout to `aa0c92f`, copied the dry-run tree to `logs/dry-run/tree` in the main checkout
   (`logs/` is gitignored, so the P4 worktree has none), and removed the worktrees `p3-pipeline` and `p2-feeds-ledger`
   (the P2 one, which the P2 merge had left standing).
-- **P4 on `p4-site`, PR #6 (to be opened as a draft, and marked ready for review once Kobol's steps have passed; JL
+- **P4 on `p4-site`, PR #6 (opened once Kobol's steps had passed, and marked ready for review; Codex reviews, JL
   merges), built in the cloud container from 2026-12-06 (JL's "Go" came at 09:31 Taipei, 01:31 UTC):** the English
   site, every route of SPEC §6 and none under `/zh/`. `app/` holds the one root layout, `app/(en)/layout.tsx`, in a
   route group, `app/global-not-found.tsx` for a URL no route matches, the pages (Today, a brief by date, a finding, the
@@ -178,26 +178,38 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   Trends tab's prefetch, keyboard focus in the tab rows, the image optimizer, malformed percent escapes), accessibility
   and phone layout (forced colours, text that cannot break, the disclosure marker, target sizes, link names, class
   tokens), test quality (cases proved by a mutation) and tidy-up (each shared rule read from its one home, dead code,
-  comment wording, the sample's counter). Spec changes: §0.4 rows 417 to 494. Checked in the container: `npm run
+  comment wording, the sample's counter). Spec changes: §0.4 rows 417 to 495. Checked in the container: `npm run
   check` passed (148 test files, 15,498 tests; `color:check` 190 lines, 0 failed and 20 exempt; both site
   builds); `next build` of the sample gave 76 static pages, every route static and none dynamic, and a `next start` of
   the sample served every route fetched with the five security headers. Page weights are recorded, not budgeted
   (SPEC §0.4 row 459): `/trends` is about 1.3 MB of HTML (143 KB gzipped) on the sample build, about 840 KB of it the
   framework's script payload, and whether that is too heavy on a phone is JL's call after the 375 px look below, as
   is a minimum size for the smallest chart label (8.3 px at 320 px wide and 10.1 px at 375 px, row 490).
-  Not done yet, and nothing of it has run on Kobol or on Vercel: the Codex rounds (at most 3, rule 3); then SPEC §10
-  P4's Kobol steps: the `p4-site` worktree with `/opt/homebrew/bin/npm ci` (the lockfile changed); the main checkout's
-  `logs/dry-run/tree` copied into the worktree's `logs/dry-run/tree` (`logs/` is gitignored, so the worktree has
-  none); `playwright-core` in `/Users/kobol/.unveiling/tools`; both accents built from the tree and 20 screenshots in
-  `docs/screenshots/p4/gold/` and `blue/`; the route summary of each build; the Vercel preview, where `curl --path-as-is`
-  on `/findings/%zz` and `/brief/%FF` must answer 404 (the rewrite of an address holding a `%` works there; any other
-  answer reopens row 483), and the same two requests on a throwaway branch built without that rewrite decide whether it
-  is needed at all (row 483);
-  and a look at the 375 px screenshots, at the blocks that gained a 24 px line (finding lists, correction banners, the
-  Glossary, What didn't hold up, the "↓" and "→" links), at the Lead on `/` (the wider arrow links re-wrap it, row
-  488), at `/trends` and a Monday brief, and at the tab row on About, Methodology and the Archive, with the charts also
-  on iOS Safari. Then JL's accent pick, after which a further commit deletes the other accent (SPEC Appendix A.2);
-  and, after the merge, the first production deploy, where `site.url` is checked (SPEC §9.1).
+  Kobol's steps ran on 2026-12-06 (commit `87d5aa3`, report `docs/reports/p4-kobol/K4-site-checks.md`) in the worktree
+  `/Users/kobol/Projects/UnveilingTracker-worktrees/p4-site`, which stays until the merge: `npm ci` passed (it warned
+  that the esbuild and fsevents install scripts are not covered by `allowScripts`; nothing failed), `playwright-core`
+  1.65.0 is in `/Users/kobol/.unveiling/tools`, `npm run check` passed (148 test files, 15,494 tests passed and 4
+  skipped; `color:check` 190 lines, 0 failed, 20 exempt), and both accents built from `logs/dry-run/tree` with the same
+  route summary (every route static, none dynamic). 177 prerendered routes answered 200 with the five headers, and
+  `/findings/%zz`, `/brief/%FF`, `/ledger/field/%zz` and `/about%zz` answered 404 on a local `next start` (the Vercel
+  preview is still to check, below). No sideways scroll at 320 or 375 px on 107 HTML routes. At 375 px with the cache
+  off, `/` is 633 KB of HTML (87 KB gzipped), `/trends` 1.29 MB (162 KB gzipped) and the Monday brief 634 KB, with
+  152 KB of script in 8 files; the smallest chart text is 11.8 px on `/trends` and 10.1 px on the Monday brief (9.9 and
+  8.3 px at 320). Twenty screenshots are in `docs/screenshots/p4/gold/` and `blue/`; they differ only in the accent.
+  `/trends`, the Monday brief, What didn't hold up, the Glossary and a finding page read well, and the tab rows keep
+  the marked tab in view with a clipped neighbour as the cue. Not judged, because the dry-run tree has no story, no
+  correction and no figure: the Lead's re-wrap on `/`, a correction banner and a finding's figure. Seen and left alone:
+  no favicon (by design), the share link on a finding page breaks inside the address at 375 px (no overflow), and
+  `/trends` and a Monday brief can show different per-field figures, because Trends draws the newest metrics file and a
+  brief its own edition's (SPEC §0.4 row 495).
+  Still to do: the Codex rounds (at most 3, rule 3); the Vercel preview, where every route must answer 200 with the
+  sample banner and the five headers and `curl --path-as-is` on `/findings/%zz` and `/brief/%FF` must answer 404 (the
+  rewrite of an address holding a `%` works there; any other answer reopens row 483, and the same two requests on a
+  throwaway branch built without that rewrite decide whether it is needed at all); JL's looks at the Lead on `/`, at
+  the charts on iOS Safari and at the page weight of `/trends`; and JL's accent pick, after which a further commit
+  deletes the other accent (SPEC Appendix A.2). After the merge: the first production deploy, where `site.url` is
+  checked (SPEC §9.1), and Kobol's housekeeping (rule 4: fast-forward the main checkout, `/opt/homebrew/bin/npm ci`
+  because the lockfile changed, remove the `p4-site` worktree).
 - **Decisions by JL (do not reopen; design v0.4):**
   - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger. Morning only,
     everything ready before 08:00 Taipei. No alerts of any kind. No day count.
@@ -234,7 +246,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Merged 2026-11-28 (`main` at `8b50b6d`) |
 | P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | #3 | Merged 2026-12-04, about 08:22 Taipei (00:22 UTC; `main` at `0bd1e36`) |
 | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Merged 2026-12-06, 09:10 Taipei (01:10 UTC; `main` at `aa0c92f`) |
-| P4 Site in English | `p4-site` | #6 | In progress: built and checked in the cloud container; PR to be opened as a draft; Kobol steps, the Vercel preview and JL's accent pick to come |
+| P4 Site in English | `p4-site` | #6 | Open for review: built and checked in the cloud container, Kobol's steps passed on 2026-12-06; Codex rounds, the Vercel preview and JL's accent pick to come |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |
 | P6 The Chinese pass and the `/zh/` pages, after go-live | `p6-chinese` | | Not started |
 | Calibration, about four weeks after go-live | `calibration` | | Not started |
