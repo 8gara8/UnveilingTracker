@@ -17,12 +17,8 @@
 // only, so only the idea survives (a pure module of fixed strings and typed builders, read by the pages and by the tests); the keyed
 // table, the second language and every string are this project's (docs/PROVENANCE.md).
 //
-// P4 lane blocks (SPEC section 10 P4): the site's six lanes (finding, brief, charts, layout, pages, tools) add their strings here without
-// touching each other's lines. Each lane owns three pairs of marker comments: `// P4 lane: <name> | imports start` and `| imports end`
-// just below the shared imports (its own `import` lines), `| rows start` and `| rows end` in the table (its keyed rows), and
-// `| builders start` and `| builders end` at the end of the file (its typed builders). A lane edits only between its own markers, and
-// tests/page-text.test.ts has the matching pairs for the pinned rows, the samples and the checks of the same lane. The integration
-// pass merges the imports and removes the markers.
+// P4 added the keys and builders of the finding, brief, charts, layout and pages components (SPEC section 10 P4); each is in the section
+// its comment names, and tests/page-text.test.ts pins every row and checks every builder.
 
 import { weekday } from "./dates";
 import { longDate, shortDate, taipeiTime, zhDate } from "./format";
@@ -30,28 +26,12 @@ import type { Bilingual, Lang } from "./i18n";
 import { fmtInt } from "./metrics/stats";
 import { ladderIndex } from "./rungs";
 import type { WhyToday } from "./schema/brief";
-import type { FigureLicence } from "./schema/common";
+import type { FigureLicence, RungEntry } from "./schema/common";
 import type { CorrectionType, ReportStatus } from "./schema/misc";
+import type { FeedStatus } from "./schema/status";
 import {
   EDITION_INFO, ENGLISH_ONLY_LABEL, FORMAT_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE_INFO, type Edition, type Rung, type Significance,
 } from "./vocab";
-
-// Each lane's own imports go between its pair below (a second `import ... from` of a module already imported above is valid; the
-// integration pass merges them and removes the markers).
-// P4 lane: finding | imports start
-import type { RungEntry } from "./schema/common";
-// P4 lane: finding | imports end
-// P4 lane: brief | imports start
-// P4 lane: brief | imports end
-// P4 lane: charts | imports start
-// P4 lane: charts | imports end
-// P4 lane: pages | imports start
-import type { FeedStatus } from "./schema/status";
-// P4 lane: pages | imports end
-// P4 lane: layout | imports start
-// P4 lane: layout | imports end
-// P4 lane: tools | imports start
-// P4 lane: tools | imports end
 
 /** A fresh `{ en, zh }` of a vocabulary label (FORMAT_INFO's entries carry a weekday too). */
 const of = (label: Bilingual): Bilingual => ({ en: label.en, zh: label.zh });
@@ -198,7 +178,6 @@ export const PAGE_TEXT = {
     zh: "暫定週：OpenAlex 仍在補入這幾週的論文。",
   },
   "charts.monthly": { en: "Monthly", zh: "按月" },
-  "charts.weekly": { en: "Weekly, newest 52 weeks", zh: "按週，最近 52 週" },
   "charts.noPapers": { en: "no papers", zh: "沒有論文" },
   "charts.tooFew": { en: "too few to judge yet", zh: "案例太少，尚無法判斷" },
   "charts.withAi": { en: "With an AI role", zh: "有 AI 角色" },
@@ -250,13 +229,8 @@ export const PAGE_TEXT = {
   "report.open": { en: "Open", zh: "待查核" },
   "report.upheld": { en: "Upheld", zh: "成立" },
   "report.rejected": { en: "Rejected", zh: "不成立" },
-  // P4 lane: finding | rows start
-  // P4 lane: finding | rows end
-  // P4 lane: brief | rows start
   // The Lead's line when an edition has no sentence to give: a data-only edition, or a day with nothing to report (§7 BriefView: the Lead is never left out).
   "brief.leadNone": { en: "No new findings today.", zh: "今天沒有新的發現。" },
-  // P4 lane: brief | rows end
-  // P4 lane: charts | rows start
   // The Pace panels' title, captions and notes (§7 Charts, §5.3, §5.4). The wording of A and B never names a colour (the accent may be
   // blue, A.2); the key beside each panel names the series. The blocks' caption says why single weeks are not drawn (§0.4 row 346).
   "charts.paceTitle": { en: "The Pace by field", zh: "各領域的進度" },
@@ -291,8 +265,6 @@ export const PAGE_TEXT = {
   "charts.figuresMonthly": { en: "Figures for each month, newest first", zh: "每月的數字，最新的排在最前面" },
   "charts.figuresBlocks": { en: "Figures for each block of 4 weeks, newest first", zh: "每組 4 週的數字，最新的排在最前面" },
   "charts.period": { en: "Period", zh: "期間" },
-  // P4 lane: charts | rows end
-  // P4 lane: pages | rows start
   // The Glossary, the page of what fell, the feed table, the corrections log, Methodology and About (§6): the pages' own sentences, long prose
   // included, so that P6 adds the Chinese pages without touching a page. A number that config holds comes in through a builder below.
   "glossary.intro": {
@@ -395,13 +367,8 @@ export const PAGE_TEXT = {
   },
   "about.reportKinds": { en: "The form asks which of these is wrong:", zh: "表單會請你選擇下列哪一種錯誤：" },
   "about.noReports": { en: "No reports yet.", zh: "目前還沒有任何回報。" },
-  // P4 lane: pages | rows end
-  // P4 lane: layout | rows start
   // The 404's second link (§6): the front page, beside the archive link `notFound.link`.
   "notFound.home": { en: "Back to the home page", zh: "回到首頁" },
-  // P4 lane: layout | rows end
-  // P4 lane: tools | rows start
-  // P4 lane: tools | rows end
 } as const satisfies Record<string, Bilingual>;
 
 export type PageTextKey = keyof typeof PAGE_TEXT;
@@ -782,7 +749,8 @@ export function holdSummary(hold: HoldTally, afterDays: number): Bilingual {
   };
 }
 
-// P4 lane: finding | builders start
+// ── The finding page (§7 FindingPage) ──────────────────────────────────────────────────────────────
+
 /**
  * Who recorded a rung history entry and on which edition's date (§7 FindingPage, How sure we are in full): "Recorded 9 Oct 2026 by Claude"
  * for the writing agent, "Recorded 9 Oct 2026 by script" for a change a script found (§5.8) and "Recorded 9 Oct 2026 in the Ledger" for
@@ -799,9 +767,9 @@ export function rungRecorded(by: RungEntry["by"], recorded: string): Bilingual {
     default: throw new RangeError(`Unknown rung entry source: ${String(by)}`);
   }
 }
-// P4 lane: finding | builders end
 
-// P4 lane: brief | builders start
+// ── The edition page (§7 BriefView) ────────────────────────────────────────────────────────────────
+
 /**
  * A link's accessible name that names where it goes (§7 BriefView, the Lead's "↓" and "→" links): "Read: <title>" and 「閱讀：<title>」. The
  * title stays as written. Throws on a blank title.
@@ -824,9 +792,9 @@ export function editionTarget(date: string): Bilingual {
   const day = longDateText(date);
   return { en: `${day.en} edition`, zh: `${day.zh}簡報` };
 }
-// P4 lane: brief | builders end
 
-// P4 lane: charts | builders start
+// ── The frozen counter's line (§7 Charts) ──────────────────────────────────────────────────────────
+
 /**
  * The frozen counter's dated line (§7 Charts, §5.7): "69 problems, as of 2026-06-30; its source is no longer updated" and
  * 「69 個問題，截至 2026-06-30；其資料來源已不再更新」. `value` is a stored count, `unit` the counter's own unit (config/counters.json)
@@ -841,9 +809,7 @@ export function frozenCounterLine(value: number, unit: Bilingual, asOf: string):
     zh: `${n} ${needText(unit.zh, "A unit")}，截至 ${date}；其資料來源已不再更新`,
   };
 }
-// P4 lane: charts | builders end
 
-// P4 lane: pages | builders start
 // ── The Glossary, what fell, Methodology and About (§6) ──────────────────────────────────────────
 
 /** A date as a row or a list prints it: "7 Nov 2026" and 「2026 年 11 月 7 日」. Throws on a date that does not exist. */
@@ -856,8 +822,11 @@ export function fellSince(date: string): Bilingual {
   return { en: `since ${shortDate(date)}`, zh: `自 ${zhDate(date)}起` };
 }
 
-/** "13 weeks", "1 week": a length in whole weeks, as the Methodology prose writes one. */
-function weeks(n: number): Bilingual {
+/**
+ * "13 weeks", "1 week" and 「13 週」: a length in whole weeks, as the Methodology prose and the charts' summaries write one. Throws on a number that
+ * is not a whole number of 0 or more.
+ */
+export function weeksText(n: number): Bilingual {
   return { en: `${count(n)} ${n === 1 ? "week" : "weeks"}`, zh: `${count(n)} 週` };
 }
 
@@ -866,8 +835,8 @@ function weeks(n: number): Bilingual {
  * a year earlier, and the newest `provisionalWeeks` weeks charted but never used. Both lengths are `config/run.json` `pace`'s.
  */
 export function paceWindows(windowWeeks: number, provisionalWeeks: number): Bilingual {
-  const window = weeks(windowWeeks);
-  const provisional = weeks(provisionalWeeks);
+  const window = weeksText(windowWeeks);
+  const provisional = weeksText(provisionalWeeks);
   return {
     en: `The Pace sentence compares the latest ${window.en} with 2015 to 2019, before AI methods were widely used in research, and with the same ${window.en} a year earlier. `
       + `The newest ${provisional.en} ${provisionalWeeks === 1 ? "is" : "are"} provisional because OpenAlex is still adding papers to ${provisionalWeeks === 1 ? "it" : "them"}: ${provisionalWeeks === 1 ? "it is" : "they are"} charted and marked, and never used in the sentence.`,
@@ -983,9 +952,9 @@ export function reportDates(received: string, resolvedOn: string | null): Biling
   if (resolvedOn === null) return { en: `Received ${shortDate(received)}`, zh: `${zhDate(received)}收到` };
   return { en: `Received ${shortDate(received)}, decided ${shortDate(resolvedOn)}`, zh: `${zhDate(received)}收到，${zhDate(resolvedOn)}處理` };
 }
-// P4 lane: pages | builders end
 
-// P4 lane: layout | builders start
+// ── The feed (§6 `/feed.xml`) ──────────────────────────────────────────────────────────────────────
+
 /**
  * An edition's title in the RSS feed (§6 `/feed.xml`): its long date, and for an edition that is not a full one the kind after it:
  * "Sunday 18 October 2026", "Thursday 15 October 2026 · Data-only" (「2026 年 10 月 15 日（週四），僅數據版」). An edition's own page is titled by
@@ -997,7 +966,3 @@ export function feedItemTitle(date: string, edition: Edition): Bilingual {
   const kind = EDITION_INFO[edition];
   return { en: `${day.en} · ${kind.en}`, zh: `${day.zh}，${kind.zh}` };
 }
-// P4 lane: layout | builders end
-
-// P4 lane: tools | builders start
-// P4 lane: tools | builders end

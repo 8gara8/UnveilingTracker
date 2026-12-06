@@ -33,7 +33,7 @@ export function CorrectionBanner({ correction, lang }: CorrectionBannerProps) {
         {" · "}
         <span className="font-mono text-[12px] [overflow-wrap:anywhere]"><PlainText text={correction.path} /></span>
       </p>
-      <p className="mt-0.5">
+      <p className="mt-0.5 leading-[24px]">
         {correction.type === "removed" ? (
           <PlainText text={after} />
         ) : isIdPath(correction.path) ? (
@@ -42,7 +42,7 @@ export function CorrectionBanner({ correction, lang }: CorrectionBannerProps) {
           <>{pageText("correction.now", lang)} <q><PlainText text={after} /></q></>
         )}
       </p>
-      <p className="mt-0.5">
+      <p className="mt-0.5 leading-[24px]">
         <L10nText value={correction.reason} lang={lang} />
         {correction.source_url === null ? null : <>{" "}<ExternalLink href={correction.source_url}>{pageText("correction.source", lang)}</ExternalLink></>}
       </p>

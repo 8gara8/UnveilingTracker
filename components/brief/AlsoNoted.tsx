@@ -6,13 +6,14 @@
 // Cyber's components/brief/Elsewhere.tsx at the fork commit 3ced1fb, adapted: the list of one-line links, the title as the link and the
 // publisher after it are Cyber's; the cap is five lines (SPEC §4.5), each line begins with its field's code, and the title is counted.
 import { FieldCode } from "@/components/finding/FieldCode";
+import { Disclosure } from "@/components/finding/parts";
 import { Counted } from "@/components/ui/Counted";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { PlainText } from "@/components/ui/PlainText";
 import { t, type Lang } from "@/lib/i18n";
 import type { Brief } from "@/lib/schema/brief";
 import type { BriefSource } from "@/lib/schema/common";
-import { DisclosureLine, SourceRefs, type SourceIndex } from "./brief-parts";
+import { SourceRefs, type SourceIndex } from "./brief-parts";
 
 /** SPEC §4.5: at most five lines. */
 export const ALSO_MAX = 5;
@@ -38,7 +39,7 @@ export function AlsoNoted({ also, sourcesById, index, disclosure, lang }: AlsoNo
             {source === undefined ? title : <ExternalLink href={source.url}>{title}</ExternalLink>}
             {source === undefined ? null : <span className="text-[13px] text-muted">{" · "}<PlainText text={source.publisher} /></span>}
             <SourceRefs ids={[line.source_id]} index={index} lang={lang} />
-            {disclosure.includes(`also.${i}`) ? <DisclosureLine lang={lang} /> : null}
+            {disclosure.includes(`also.${i}`) ? <Disclosure lang={lang} className="mt-2" /> : null}
           </li>
         );
       })}

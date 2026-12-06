@@ -4,14 +4,14 @@
 // editions either side. A section with nothing to show is left out, except the Lead, which says so in one line. The story and the items
 // are `FindingBlock`s of the finding lane (the story at depth `story`, the others at `item`); the review's charts are `MondayCharts` of
 // the charts lane. A finding the loader did not keep (`findings` has no entry for it) is left out wherever it is named, never shown as a
-// bare id. Prose sits in the 640 px `.column`; only the review's chart panel uses the 960 px width. Every fixed word comes from
+// bare id. Prose and the Monday chart panel sit in the 640 px `.column` (SPEC Appendix A.6: the panel is the full column width; the Trends
+// page's charts are the ones that use the 960 px `.wide`). Every fixed word comes from
 // lib/page-text.ts and lib/vocab.ts in the page's language `lang` (P4 passes "en"); every model string goes through `PlainText` or
 // `Counted`, so the page's `data-words` spans hold exactly the strings `computed.word_count` counts, where this lane draws them.
 //
-// `editionCorrections` is an addition to the props of components/brief/props.ts, required so that a caller cannot leave it out: the loaded
+// `editionCorrections` is one of the props of components/brief/props.ts, required so that a caller cannot leave it out: the loaded
 // corrections whose `edition_date` is this edition's date (`correctionsForEdition()` of lib/site-data.ts), which SPEC §4.10 and the site
-// tests require to show as banners on that edition's page. `briefViewPropsFor()` of ./view-props.ts builds both it and the rest, and
-// both routes use it.
+// tests require to show as banners on that edition's page. `briefPropsFor()` builds it and the rest, and both routes use it.
 //
 // Cyber's components/brief/BriefView.tsx at the fork commit 3ced1fb, adapted: the article of sections in a fixed order, `StaleBanner` and the
 // masthead first, the foot blocks, the closing line and the previous and next links are Cyber's; the sections, the section ids, the
@@ -21,7 +21,6 @@ import { FindingBlock } from "@/components/finding/FindingBlock";
 import { Section } from "@/components/layout/chrome";
 import { StaleBanner } from "@/components/layout/StaleBanner";
 import { longDateText, pageText } from "@/lib/page-text";
-import type { Correction } from "@/lib/schema/misc";
 import { editionPath } from "@/lib/site";
 import { indexBy } from "@/lib/site-data";
 import { END_LINE } from "@/lib/vocab";
@@ -39,12 +38,9 @@ import { SourcesList } from "./SourcesList";
 
 export type { BriefViewProps } from "./props";
 
-/** The props of components/brief/props.ts and the edition's own corrections (see the header). */
-export type BriefViewComponentProps = BriefViewProps & { editionCorrections: readonly Correction[] };
-
 export function BriefView({
-  lang, brief, findings, corrections, editionDates, charts, isLatest, stale, prevDate, nextDate, editionCorrections,
-}: BriefViewComponentProps) {
+  lang, brief, findings, corrections, termNames, editionDates, charts, isLatest, stale, prevDate, nextDate, editionCorrections,
+}: BriefViewProps) {
   const has = (id: string): boolean => Object.hasOwn(findings, id);
   const index = sourceIndex(brief.sources);
   const sourcesById = indexBy(brief.sources);
@@ -53,7 +49,7 @@ export function BriefView({
   const shown = new Set([...(story === null ? [] : [story.finding_id]), ...items.map((item) => item.finding_id)]);
   const changes = brief.rung_changes.filter((change) => has(change.finding_id));
   const dive = brief.deep_dive !== null && has(brief.deep_dive.finding_id) ? brief.deep_dive : null;
-  const showCorrections = editionCorrections.length > 0 || correctionLines(corrections, editionCorrections, findings).length > 0;
+  const showCorrections = editionCorrections.length > 0 || correctionLines(corrections, editionCorrections, findings, termNames).length > 0;
   const label = (key: Parameters<typeof pageText>[0]): string => pageText(key, lang);
 
   return (
@@ -113,7 +109,9 @@ export function BriefView({
 
       {showCorrections ? (
         <Section id="corrections" title={label("brief.corrections")} className="column">
-          <CorrectionsList corrections={corrections} editionCorrections={editionCorrections} findings={findings} editionDates={editionDates} lang={lang} />
+          <CorrectionsList
+            corrections={corrections} editionCorrections={editionCorrections} findings={findings} termNames={termNames} editionDates={editionDates} lang={lang}
+          />
         </Section>
       ) : null}
 

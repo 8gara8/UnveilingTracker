@@ -14,11 +14,12 @@
 // key links each event's own primary source, the band is dashed (the 2015 to 2019 baseline), and the data tables are left out
 // (the text summary of each chart carries its numbers).
 import type { ReactNode } from "react";
+import { dateIn } from "@/components/finding/text";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { t, type Lang } from "@/lib/i18n";
 import type { IsoDate } from "@/lib/schema/common";
 import type { Marker } from "@/lib/schema/config";
-import { say, markerDate } from "./labels";
+import { say } from "./labels";
 import { M, PLOT_BOTTOM, PLOT_H, PLOT_RIGHT, W, dayIndex, fmtShareTick, letter, r2, runs, type TimeAxis } from "./scale";
 
 const AXIS_FONT = 11;
@@ -209,7 +210,7 @@ export function MarkerKey({ placed, lang }: { placed: readonly PlacedMarker[]; l
     <ul className="mt-3 font-mono text-[11px] leading-6 text-muted">
       {placed.map((m) => (
         <li key={m.key}>
-          {m.key} · {say(markerDate(m.marker.date), lang)} · <ExternalLink href={m.marker.source_url}>{t(m.marker.label, lang)}</ExternalLink>
+          {m.key} · {dateIn(m.marker.date, lang)} · <ExternalLink href={m.marker.source_url}>{t(m.marker.label, lang)}</ExternalLink>
         </li>
       ))}
     </ul>

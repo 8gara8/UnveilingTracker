@@ -8,9 +8,10 @@
 // New for this project; Cyber's components/pages/ItemPage.tsx at the fork commit 3ced1fb (its dated lists) is the pattern.
 import Link from "next/link";
 import { PlainText } from "@/components/ui/PlainText";
-import type { Lang } from "@/lib/i18n";
+import { t, type Lang } from "@/lib/i18n";
 import { editionLabel, longDateText, pageText, reactionLine, reportStatus } from "@/lib/page-text";
 import { editionPath, findingPath, glossaryPath } from "@/lib/site";
+import { termName } from "@/lib/site-data";
 import { REPORT_KIND_INFO } from "@/lib/vocab";
 import { L10nText, SourceRef } from "./parts";
 import type { FindingView } from "./props";
@@ -34,7 +35,7 @@ export function AiEvidence({ finding, removedPaths, lang, anchoredElsewhere }: V
   return (
     <ul className="space-y-3">
       {finding.ai.evidence.map((e, i) => (
-        <li key={i} className="text-[15px] leading-[1.5]">
+        <li key={i} className="text-[15px] leading-[24px]">
           <blockquote className="prose-serif text-soft"><q><PlainText text={textOrRemoved(e.quote, `ai.evidence.${i}.quote`, removedPaths, lang)} /></q></blockquote>
           <p id={claimSourceAnchor(claimed, finding.id, finding.sources, e.source_id)} className="mt-0.5 [overflow-wrap:anywhere]">
             <SourceRef sources={finding.sources} sourceId={e.source_id} removedPaths={removedPaths} lang={lang} />
@@ -52,7 +53,7 @@ export function Reactions({ finding, removedPaths, lang, anchoredElsewhere }: Vi
   return (
     <ul className="space-y-3">
       {finding.reactions.map((r, i) => (
-        <li key={i} className="text-[15px] leading-[1.5]">
+        <li key={i} className="text-[15px] leading-[24px]">
           <p className="font-semibold text-fg">
             <PlainText text={reactionLine(
               textOrRemoved(r.who, `reactions.${i}.who`, removedPaths, lang),
@@ -75,7 +76,7 @@ export function SinceThen({ finding, removedPaths, lang, anchoredElsewhere }: Vi
   return (
     <ol className="space-y-4">
       {finding.since_then.map((note, i) => (
-        <li key={i} className="text-[15px] leading-[1.5]">
+        <li key={i} className="text-[15px] leading-[24px]">
           <p><time dateTime={note.date} className="font-mono text-[12px] tracking-[0.04em] text-muted">{dateIn(note.date, lang)}</time></p>
           <p className="mt-0.5 text-soft"><L10nText value={l10nOrRemoved(note.text, `since_then.${i}.text`, removedPaths)} lang={lang} /></p>
           {note.source_ids.length === 0 ? null : (
@@ -101,7 +102,7 @@ export function ReportsList({ reports, lang }: Pick<FindingView, "reports"> & { 
   return (
     <ul className="space-y-3">
       {reports.map((r) => (
-        <li key={r.id} className="text-[15px] leading-[1.5]">
+        <li key={r.id} className="text-[15px] leading-[24px]">
           <p>
             <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-fg">{reportStatus(r.status)[lang]}</span>
             {" · "}
@@ -118,13 +119,14 @@ export function ReportsList({ reports, lang }: Pick<FindingView, "reports"> & { 
 }
 
 /** The glossary terms the finding defines: each term linked to its place on the Glossary, with its definition. */
-export function TermsList({ terms }: Pick<FindingView, "terms">) {
-  // P4 builds the English site and reads no `zh` field (SPEC §0.4 row 345): the term and its definition are the English ones, as `termRefs()` gives them.
+export function TermsList({ terms, lang }: Pick<FindingView, "terms"> & { lang: Lang }) {
+  // P4 builds the English site and reads no `zh` field (SPEC §0.4 row 345): a term is named through `termName()`, as `termRefs()` and the
+  // glossary name it, and its definition is the English one.
   return (
-    <dl className="space-y-3 text-[15px] leading-[1.5]">
+    <dl className="space-y-3 text-[15px] leading-[24px]">
       {terms.map((term) => (
         <div key={term.id}>
-          <dt className="font-semibold text-fg"><Link href={glossaryPath(term.id)}><PlainText text={term.en.term} /></Link></dt>
+          <dt className="font-semibold text-fg"><Link href={glossaryPath(term.id)}><PlainText text={t(termName(term), lang)} /></Link></dt>
           <dd className="m-0 text-soft"><PlainText text={term.en.definition} /></dd>
         </div>
       ))}
@@ -135,7 +137,7 @@ export function TermsList({ terms }: Pick<FindingView, "terms">) {
 /** The related findings, each as a link to its page with its title. */
 export function RelatedList({ related, lang }: Pick<FindingView, "related"> & { lang: Lang }) {
   return (
-    <ul className="space-y-1.5 text-[15px] leading-[1.5]">
+    <ul className="space-y-1.5 text-[15px] leading-[24px]">
       {related.map((f) => (
         <li key={f.id}><Link href={findingPath(f.id)}><L10nText value={f.title} lang={lang} /></Link></li>
       ))}
@@ -146,7 +148,7 @@ export function RelatedList({ related, lang }: Pick<FindingView, "related"> & { 
 /** Who did the work: the names, nothing else (no country, no institution id; SPEC §7 "FindingPage"). */
 export function WhoList({ finding, removedPaths, lang }: View & { lang: Lang }) {
   return (
-    <ul className="space-y-1 text-[15px] leading-[1.5]">
+    <ul className="space-y-1 text-[15px] leading-[24px]">
       {finding.who.map((w, i) => (
         <li key={i}><PlainText text={textOrRemoved(w.name, `who.${i}.name`, removedPaths, lang)} /></li>
       ))}
@@ -157,7 +159,7 @@ export function WhoList({ finding, removedPaths, lang }: View & { lang: Lang }) 
 /** The editions that reported the finding, newest first, each linked, with its kind in words. */
 export function EditionsList({ editions, lang }: Pick<FindingView, "editions"> & { lang: Lang }) {
   return (
-    <ul className="space-y-1.5 text-[15px] leading-[1.5]">
+    <ul className="space-y-1.5 text-[15px] leading-[24px]">
       {editions.map((e) => (
         <li key={e.date}>
           <Link href={editionPath(e.date)}>{longDateText(e.date)[lang]}</Link>

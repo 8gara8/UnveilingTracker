@@ -1,8 +1,9 @@
 // The contract of the finding lane (SPEC §7 "FindingBlock", "Explainer", "LadderBar", "AiChip", "SignificancePips", "FigureBlock",
 // "FindingPage"): the typed plain-data props of every finding component, and the pure selectors that build them from a loaded
 // `Content`. The brief lane renders `FindingBlock` from a `FindingView`; the finding lane renders it and writes `FindingPage`. Each
-// side is written and tested against these props alone (a finding of the sample, or a literal). Owner: P4 foundation; the lanes
-// read this file and none edits it (a change goes to the foundation as a request).
+// side is written and tested against these props alone (a finding of the sample, or a literal). Owner: P4 foundation, opened at
+// integration: the four optional props the finding lane added (`findingId` and `afterParts` of `Explainer`, `findingId`,
+// `anchoredElsewhere` and `removedPaths` of `RungHistory`) are here, so that this file says what the components take.
 //
 // Every component takes `lang: Lang` so that P6 can render the Chinese pages with the same components; P4 passes "en", and a
 // component reads its fixed words from lib/page-text.ts, lib/vocab.ts or an `L10n` value through `t()`, never from a string
@@ -11,6 +12,7 @@
 //
 // New for this project; Cyber's components/brief/props.ts (`briefPropsFor()`) is the pattern for a props file with its selector.
 
+import type { ReactNode } from "react";
 import type { Content } from "@/lib/content";
 import type { Lang } from "@/lib/i18n";
 import type { AiConfidence, AiRole, Edition, FieldId, Figure, FindingSource, IsoDate, L10n, Rung, Significance } from "@/lib/schema/common";
@@ -18,8 +20,9 @@ import type { Finding } from "@/lib/schema/finding";
 import type { Term } from "@/lib/schema/glossary";
 import type { Correction, Report } from "@/lib/schema/misc";
 import type { ExplainerPart } from "@/lib/vocab";
+import { l10nOrRemoved } from "./text";
 import {
-  claimedMaker, correctionsForFinding, editionsOfFinding, filedFindingById, relatedFindings, reportsForFinding, termsOfFinding,
+  claimedMaker, correctionsForFinding, editionsOfFinding, filedFindingById, relatedFindings, reportsForFinding, termName, termsOfFinding,
 } from "@/lib/site-data";
 
 // ── The small components ─────────────────────────────────────────────────────────────────────────
@@ -86,6 +89,18 @@ export interface CorrectionBannerProps {
 export interface RungHistoryProps {
   finding: Pick<Finding, "rung_history" | "sources">;
   lang: Lang;
+  /**
+   * The finding's id: with it each source this list is the first on the page to print gets its anchor `sourceAnchor(id, sourceId)` (SPEC §6
+   * "Link formats"; `claimSourceAnchor()` of ./source-anchors.ts decides, since an id is unique on a page). Without it no anchor is set.
+   */
+  findingId?: string;
+  /** The source ids that the lists above this one on the page already anchor (Go deeper: `anchoredBefore()` of ./source-anchors.ts). */
+  anchoredElsewhere?: ReadonlySet<string>;
+  /**
+   * The paths of the finding's `removed` corrections (`FindingView.removedPaths`): a note, or a source's address, title or publisher, that
+   * one names shows `REMOVED_TEXT` (a removed address leaves the source as plain text). Default none.
+   */
+  removedPaths?: readonly string[];
 }
 
 // ── The explainer and the finding block ──────────────────────────────────────────────────────────
@@ -111,6 +126,10 @@ export interface ExplainerProps {
   terms: readonly TermRef[];
   removedPaths: readonly string[];
   lang: Lang;
+  /** The finding's id: with it each Go deeper source gets its anchor `sourceAnchor(id, sourceId)` (a source listed twice has it once). Without it none is set. */
+  findingId?: string;
+  /** What goes between the parts and Go deeper: the figure (SPEC §7 "FindingPage": six parts, figure, Go deeper). */
+  afterParts?: ReactNode;
 }
 
 /**
@@ -133,7 +152,7 @@ export interface FindingView {
   removedPaths: readonly string[];
   /** `claimedMaker(finding)`. */
   maker: string | null;
-  /** The related findings the loader kept, each as `{ id, title }`, in the finding's order. */
+  /** The related findings the loader kept, each as `{ id, title }` (the title is `REMOVED_TEXT` when a `removed` correction of that finding names `title`), in the finding's order. */
   related: readonly { id: string; title: L10n }[];
   /** The loaded editions that reported the finding, newest first. */
   editions: readonly { date: IsoDate; edition: Edition }[];
@@ -177,6 +196,20 @@ export function removedPathsOf(corrections: readonly Pick<Correction, "type" | "
   return corrections.filter((c) => c.type === "removed").map((c) => c.path);
 }
 
+/** The `removed` paths of each finding's corrections, by finding id (a finding with no correction at all has no entry, one with only other types has an empty list): what a list of findings reads for each row. */
+export function removedPathsByFinding(corrections: readonly Pick<Correction, "type" | "path" | "finding_id">[]): Map<string, string[]> {
+  const byFinding = new Map<string, Pick<Correction, "type" | "path" | "finding_id">[]>();
+  for (const c of corrections) {
+    if (c.finding_id !== null) byFinding.set(c.finding_id, [...(byFinding.get(c.finding_id) ?? []), c]);
+  }
+  return new Map([...byFinding].map(([id, list]) => [id, removedPathsOf(list)]));
+}
+
+/** The `removed` paths of finding `id`'s loaded corrections: what `FindingView.removedPaths` holds, for a page that builds no view. */
+export function removedPathsForFinding(content: Pick<Content, "corrections">, id: string): string[] {
+  return removedPathsOf(correctionsForFinding(content, id));
+}
+
 /** True when `figure` may be shown: there is one and no `removed` correction rewrote its address or credit (SPEC §4.10). The address test is the component's. */
 export function figureAllowed(figure: Figure | null, removedPaths: readonly string[]): figure is Figure {
   return figure !== null && !removedPaths.includes("figure.image_url") && !removedPaths.includes("figure.credit");
@@ -187,7 +220,7 @@ export function figureAllowed(figure: Figure | null, removedPaths: readonly stri
  * English site and reads no stored record's `zh` field (SPEC §0.4 row 345); P6 fills it from `t.zh?.term` when the Chinese pages land.
  */
 export function termRefs(terms: readonly Term[]): TermRef[] {
-  return terms.map((t) => ({ id: t.id, term: { en: t.en.term, zh: null } }));
+  return terms.map((t) => ({ id: t.id, term: termName(t) }));
 }
 
 /** The finding `id` as every finding component reads it, or null when the loader left it out or there is none (the route then renders the 404). */
@@ -204,7 +237,7 @@ export function findingViewFor(content: Content, id: string): FindingView | null
     reports: reportsForFinding(content, id),
     removedPaths: removedPathsOf(corrections),
     maker: claimedMaker(finding),
-    related: relatedFindings(content, finding).map((f) => ({ id: f.id, title: f.title })),
+    related: relatedFindings(content, finding).map((f) => ({ id: f.id, title: l10nOrRemoved(f.title, "title", removedPathsForFinding(content, f.id)) })),
     editions: editionsOfFinding(content, finding).map((b) => ({ date: b.date, edition: b.edition })),
   };
 }

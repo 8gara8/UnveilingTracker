@@ -23,7 +23,7 @@ export function PageHeader({ title, kicker, children }: { title: string; kicker?
     <div className="mb-6">
       <Dateline>{kicker ?? SITE_NAME}</Dateline>
       <h1 className="brief-h1 mt-2 max-w-[24ch]">{title}</h1>
-      {children ? <div className="mt-3 max-w-[72ch] text-[14px] text-soft">{children}</div> : null}
+      {children ? <div className="mt-3 max-w-[72ch] text-[14px] leading-[24px] text-soft">{children}</div> : null}
     </div>
   );
 }

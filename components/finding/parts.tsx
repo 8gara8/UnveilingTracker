@@ -21,9 +21,13 @@ export function L10nText({ value, lang }: { value: L10n; lang: Lang }) {
   return <PlainText text={t(value, lang)} lang={shown === lang ? undefined : HTML_LANG[shown]} />;
 }
 
-/** `DISCLOSURE` (SPEC §4.2, §4.4): "This tracker is written by Claude, made by Anthropic.", under a finding that mentions Anthropic or Claude. */
-export function Disclosure({ lang }: { lang: Lang }) {
-  return <p className="mt-3 text-[13px] italic leading-[1.5] text-muted">{DISCLOSURE[lang]}</p>;
+/**
+ * `DISCLOSURE` (SPEC §4.2, §4.4): "This tracker is written by Claude, made by Anthropic.", under a finding that mentions Anthropic or Claude,
+ * and under a line or section of a brief whose path the brief's `disclosure` lists (the brief page passes `className="mt-2"`). The one
+ * element, so that the line is the same wherever it is printed; `className` is the margin above it.
+ */
+export function Disclosure({ lang, className = "mt-3" }: { lang: Lang; className?: string }) {
+  return <p className={`${className} text-[13px] italic leading-[1.5] text-muted`}>{DISCLOSURE[lang]}</p>;
 }
 
 /** The `id` of a source's anchor, `src-<finding id>-<source id>` (SPEC §6 "Link formats"), without the `#` of its address. */

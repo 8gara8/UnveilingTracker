@@ -9,7 +9,9 @@
 //
 // Cyber's components/Markdown.tsx at the fork commit 3ced1fb, adapted: the renderer is Cyber's; a site path is read with this
 // project's rule for site paths (no protocol-relative `//host` and no `/\host`, as `hrefFor()` of lib/i18n.ts reads them), and a table's
-// scroll box takes the keyboard focus so that a phone's reader can scroll a wide table with the arrow keys.
+// scroll box takes the keyboard focus so that a phone's reader can scroll a wide table with the arrow keys. Its text is 14 px on a 24 px
+// line, set by value and not by Tailwind's `text-sm` (14 px on a 20 px line), because a link in a paragraph, a list item or a table cell
+// must sit on a line of at least 24 px (SPEC §7 Accessibility); tests/site.test.tsx "Link lines" holds it.
 import type { Block, Inline } from "@/lib/markdown";
 import { safeHref } from "@/lib/urls";
 
@@ -54,7 +56,7 @@ function BlockView({ block }: { block: Block }) {
   }
   return (
     <div className="mt-2 overflow-x-auto" tabIndex={0}>
-      <table className="w-full text-sm">
+      <table className="w-full text-[14px] leading-[24px]">
         <thead><tr>{block.head.map((h, i) => <th key={i} className="border-b border-line py-1 pr-3 text-left font-semibold"><Inlines content={h} /></th>)}</tr></thead>
         <tbody>
           {block.rows.map((r, i) => (
@@ -69,7 +71,7 @@ function BlockView({ block }: { block: Block }) {
 /** `blocks` of `parseBlocks()` as elements; `skipTables` leaves the tables out (the page draws its own from the config). */
 export function Markdown({ blocks, skipTables = false }: { blocks: Block[]; skipTables?: boolean }) {
   return (
-    <div className="text-sm">
+    <div className="text-[14px] leading-[24px]">
       {blocks.filter((b) => !(skipTables && b.kind === "table")).map((b, i) => <BlockView key={i} block={b} />)}
     </div>
   );

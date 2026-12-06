@@ -24,19 +24,20 @@ import { PaceSmallMultiples, PaceStaleNote } from "@/components/charts/PaceSmall
 import { BaselineBand, HoverColumns } from "@/components/charts/parts";
 import { chartDataFor, type ChartData } from "@/components/charts/props";
 import {
-  bucketHover, bucketLabel, figureOf, figureParts, holdAlt, landmarkRow, landmarkSummary, markerDate, paceDataLine, paceSummary, say,
+  bucketHover, bucketLabel, figureOf, figureParts, holdAlt, landmarkRow, landmarkSummary, paceDataLine, paceSummary, say,
   FROZEN_COUNTERS, type PanelFacts,
 } from "@/components/charts/labels";
 import { PLOT_BOTTOM, PLOT_RIGHT, PLOT_W, M, dayIndex, fmtShareTick, letter, niceMax, r2, runs, ticks, timeAxis, yScale } from "@/components/charts/scale";
 import { BLOCK_COUNT, BLOCK_WEEKS, midOffset, paceAvailable, paceSeries, shareOf, usedWeeks } from "@/components/charts/series";
 import { axisTicks } from "@/components/charts/ticks";
+import { dateIn } from "@/components/finding/text";
 import { TrendsPage } from "@/components/pages/TrendsPage";
 import { loadConfig } from "@/lib/config";
 import { loadContent } from "@/lib/content";
 import { addDays } from "@/lib/dates";
 import type { Bilingual } from "@/lib/i18n";
 import { fmtInt, fmtPct1 } from "@/lib/metrics/stats";
-import { PAGE_TEXT_KEYS, breakdownLabel, frozenCounterLine, holdSummary, landmarkCompare, pageText } from "@/lib/page-text";
+import { PAGE_TEXT_KEYS, breakdownLabel, frozenCounterLine, holdSummary, landmarkCompare, pageText, shortDateText } from "@/lib/page-text";
 import type { PaceCell } from "@/lib/schema/metrics";
 import { FIELDS, FIELD_INFO, type FieldId } from "@/lib/vocab";
 import { avoidHits, dashHits, fixedMissing, parityProblems, traditionalHits } from "@/lib/zh";
@@ -296,7 +297,7 @@ function allLabels(): { name: string; text: Bilingual }[] {
   add("hold too few", holdAlt({ cases: 12, held: 7, fell: 1, open: 4, too_few: true }, 182));
   add("hold judged", holdAlt({ cases: 23, held: 15, fell: 3, open: 5, too_few: false }, 182));
   add("hold none", holdAlt({ cases: 0, held: 0, fell: 0, open: 0, too_few: true }, 182));
-  add("marker date", markerDate("2020-11-30"));
+  add("marker date", shortDateText("2020-11-30"));
   for (const [name, text] of Object.entries(gapSummaries())) add(name, text);
   add("figure parts", figureParts({ k: 123, n: 1500 }).counts!);
   return out;
@@ -431,9 +432,10 @@ describe("components/charts/labels.ts", () => {
     expect(holdAlt({ cases: 0, held: 0, fell: 0, open: 0, too_few: true }, 182).en).toContain("No AI claims to judge yet.");
   });
 
-  it("names the frozen counter as the one the Monday panel leaves out, and dates a marker in both languages", () => {
+  it("names the frozen counter as the one the Monday panel leaves out, and dates a marker through the one date helper in both languages", () => {
     expect(FROZEN_COUNTERS).toEqual(["erdos_ai"]);
-    expect(markerDate("2020-11-30")).toEqual({ en: "30 Nov 2020", zh: "2020 年 11 月 30 日" });
+    expect(dateIn("2020-11-30", "en")).toBe("30 Nov 2020");
+    expect(dateIn("2020-11-30", "zh")).toBe("2020 年 11 月 30 日");
   });
 
   it("splits a figure into its share and its counts, once, for the hover title and the figures table alike", () => {

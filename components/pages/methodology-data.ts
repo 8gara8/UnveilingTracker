@@ -13,10 +13,10 @@ import type { AllowlistGroup } from "@/lib/page-text";
 import type { Correction } from "@/lib/schema/misc";
 import type { FeedRecord, StatusFile } from "@/lib/schema/status";
 import type { JournalEntry } from "@/lib/schema/config";
-import { removedPathsOf } from "@/components/finding/props";
-import { byCodeUnit } from "@/lib/ids";
+import { removedPathsForFinding } from "@/components/finding/props";
+import { isRemoved } from "@/components/finding/text";
 import { editionPath, findingPath, glossaryPath } from "@/lib/site";
-import { briefByDate, correctionsForFinding, filedFindingById, termById } from "@/lib/site-data";
+import { briefByDate, filedFindingById, termById, termName } from "@/lib/site-data";
 
 /**
  * The routine/STYLE.md section numbers (§11) that Methodology renders through `section(md, n)`: "What counts" and "Dangerous detail" under
@@ -110,11 +110,6 @@ export function allowlistRows(config: Pick<LoadedConfig, "sourceTiers">): Allowl
   ];
 }
 
-/** Every correction, newest first (date, then id, both descending). */
-export function correctionsNewestFirst(corrections: readonly Correction[]): Correction[] {
-  return [...corrections].sort((a, b) => byCodeUnit(b.date, a.date) || byCodeUnit(b.id, a.id));
-}
-
 /**
  * What one correction of the log names: a finding, an edition or a glossary term, with the words to print for it and where it links.
  * `label` is null for a record the site does not show (a finding or a term the loader left out, or whose title a `removed` correction took),
@@ -135,7 +130,7 @@ export function logTarget(content: Pick<Content, "briefs" | "corrections" | "fin
   if (c.finding_id !== null) {
     const finding = filedFindingById(content, c.finding_id);
     if (finding === undefined) return { kind: "finding", label: null, date: null, href: null };
-    const titleRemoved = removedPathsOf(correctionsForFinding(content, finding.id)).includes("title");
+    const titleRemoved = isRemoved("title", removedPathsForFinding(content, finding.id));
     return { kind: "finding", label: titleRemoved ? null : finding.title, date: null, href: findingPath(finding.id) };
   }
   if (c.edition_date !== null) {
@@ -144,5 +139,5 @@ export function logTarget(content: Pick<Content, "briefs" | "corrections" | "fin
   }
   const term = c.term_id === null ? undefined : termById(content, c.term_id);
   if (term === undefined) return { kind: "term", label: null, date: null, href: null };
-  return { kind: "term", label: { en: term.en.term, zh: null }, date: null, href: glossaryPath(term.id) };
+  return { kind: "term", label: termName(term), date: null, href: glossaryPath(term.id) };
 }

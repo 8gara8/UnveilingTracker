@@ -1,6 +1,6 @@
 // Small pure helpers the finding components share (SPEC §4.10 "The one rewrite: removed", §7 "FindingBlock", "FindingPage"): the date as
 // a page writes it in a language, the text a `removed` correction takes the place of (a string, a pair of strings, the Go deeper sources), and the finding's own title
-// and description as the route's metadata reads them. No JSX, no React, no file and no clock. Server code: it imports lib/vocab.ts and lib/format.ts only.
+// and description as the route's metadata reads them. No JSX, no React, no file and no clock. Server code: it imports lib/vocab.ts and lib/page-text.ts only.
 //
 // A `removed` correction makes publish rewrite the stored text at its path to `REMOVED_TEXT` (§4.10), and XREF checks that the stored
 // text holds it. These helpers are the second line: a page given a removed path shows `REMOVED_TEXT` whatever the stored text holds,
@@ -8,15 +8,18 @@
 //
 // New for this project; Cyber has no counterpart.
 
-import { shortDate, zhDate } from "@/lib/format";
 import type { Lang, L10n } from "@/lib/i18n";
+import { shortDateText } from "@/lib/page-text";
 import type { FindingSource } from "@/lib/schema/common";
 import { REMOVED_TEXT } from "@/lib/vocab";
 import type { FindingView } from "./props";
 
-/** A date as a page writes it: "14 Oct 2026" and 「2026 年 10 月 14 日」. Throws on a date that does not exist. */
+/**
+ * A date as a page writes it: "14 Oct 2026" and 「2026 年 10 月 14 日」. Throws on a date that does not exist. The one place a page turns a
+ * date into words in one language; `shortDateText()` of lib/page-text.ts, which it reads, is the same date in both.
+ */
 export function dateIn(date: string, lang: Lang): string {
-  return lang === "zh" ? zhDate(date) : shortDate(date);
+  return shortDateText(date)[lang];
 }
 
 /** True when a `removed` correction names `path`. */

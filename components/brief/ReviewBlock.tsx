@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import { MondayCharts } from "@/components/charts/MondayCharts";
 import type { ChartData } from "@/components/charts/props";
+import { Disclosure } from "@/components/finding/parts";
 import type { FindingView } from "@/components/finding/props";
 import { Counted } from "@/components/ui/Counted";
 import { t, type Lang } from "@/lib/i18n";
@@ -17,7 +18,7 @@ import { fieldCount, pageText } from "@/lib/page-text";
 import type { WeekReview } from "@/lib/schema/brief";
 import type { BriefSource } from "@/lib/schema/common";
 import { FIELD_INFO, NONE_FOUND } from "@/lib/vocab";
-import { DisclosureLine, FindingCard, FindingLinkList, paragraphsOf, viewOf, type SourceIndex } from "./brief-parts";
+import { FindingCard, FindingLinkList, paragraphsOf, viewOf, type SourceIndex } from "./brief-parts";
 import { StrongestAgainst } from "./StrongestAgainst";
 
 export interface ReviewBlockProps {
@@ -99,7 +100,7 @@ export function ReviewBlock({ review, findings, charts, sourcesById, index, disc
         <div className="mt-8">
           <StrongestAgainst review={review} findings={findings} sourcesById={sourcesById} index={index} lang={lang} />
         </div>
-        {disclosure.includes("review") ? <DisclosureLine lang={lang} /> : null}
+        {disclosure.includes("review") ? <Disclosure lang={lang} className="mt-2" /> : null}
       </div>
     </section>
   );

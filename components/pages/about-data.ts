@@ -12,9 +12,10 @@ import { taipeiDateOf } from "@/lib/dates";
 import type { L10n } from "@/lib/i18n";
 import { byCodeUnit } from "@/lib/ids";
 import type { Report, ReportStatus } from "@/lib/schema/misc";
-import { correctionsForFinding, filedFindingById } from "@/lib/site-data";
+import { filedFindingById } from "@/lib/site-data";
 import type { ReportKind } from "@/lib/vocab";
-import { removedPathsOf } from "@/components/finding/props";
+import { removedPathsForFinding } from "@/components/finding/props";
+import { isRemoved } from "@/components/finding/text";
 
 /** A line of docs/SOURCES.md that starts a credit: `Credit:` and the text after it (the Chinese `Credit (zh):` line is not one). */
 const CREDIT_LINE = /^Credit: ?(.*\S)\s*$/;
@@ -70,7 +71,7 @@ export function reportRows(content: Pick<Content, "reports" | "briefs" | "findin
     .sort((a: Report, b: Report) => Date.parse(b.received) - Date.parse(a.received) || byCodeUnit(b.id, a.id))
     .map((r) => {
       const finding = filedFindingById(content, r.finding_id);
-      const titleRemoved = finding !== undefined && removedPathsOf(correctionsForFinding(content, finding.id)).includes("title");
+      const titleRemoved = finding !== undefined && isRemoved("title", removedPathsForFinding(content, finding.id));
       return {
         id: r.id,
         issueNumber: r.issue_number,

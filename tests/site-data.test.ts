@@ -7,14 +7,14 @@
 // New for this project (Cyber's tests/site.test.tsx has no counterpart: its pages read the content folder directly).
 
 import { describe, expect, it } from "vitest";
-import { figureAllowed, findingViewFor, removedPathsOf, termRefs } from "@/components/finding/props";
+import { figureAllowed, findingViewFor, removedPathsByFinding, removedPathsForFinding, removedPathsOf, termRefs } from "@/components/finding/props";
 import { loadContent, newestDate } from "@/lib/content";
 import type { Correction } from "@/lib/schema/misc";
 import {
-  FACETS, claimedMaker, compareNewestFirst, correctionText, correctionsForEdition, correctionsForFinding, correctionsForTerm, editionsOfFinding,
+  FACETS, claimedMaker, compareNewestFirst, correctionText, correctionsForEdition, correctionsNewestFirst, correctionsForFinding, correctionsForTerm, editionsOfFinding,
   facetLabel, facetValueOf, filedFindingById, filedFindingsNewestFirst, findingFiledOn, findingYear, findingsForFacet, indexBy, isFacet,
   isIdPath, isNewestEdition, ledgerFacetParams, ledgerFacetValues, neighbours, newestBrief, relatedFindings, reportsForFinding, termById,
-  termsOfFinding,
+  termName, termsOfFinding,
 } from "@/lib/site-data";
 import {
   AI_ROLES, AI_ROLE_INFO, ALL_RUNGS, FIELDS, FIELD_INFO, ID_PATHS, REMOVED_BEFORE, REMOVED_TEXT, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO,
@@ -117,6 +117,54 @@ describe("Corrections and reports of a finding, an edition and a term (lib/site-
     expect(correctionsForTerm(content, "other-term")).toEqual([]);
     expect(correctionsForEdition(EMPTY, "2026-10-13")).toEqual([]);
     expect(correctionsForTerm(EMPTY, "ut-sample-term")).toEqual([]);
+  });
+
+  it("correctionsNewestFirst() sorts by date and then by id, both newest first, and never changes the list it is given", () => {
+    const mk = (id: string, date: string) => correction({ id, date });
+    const list = [mk("C-0003", "2026-10-14"), mk("C-0005", "2026-10-16"), mk("C-0004", "2026-10-14"), mk("C-0001", "2026-10-17")];
+    const before = clone(list);
+    expect(correctionsNewestFirst(list).map((c) => c.id)).toEqual(["C-0001", "C-0005", "C-0004", "C-0003"]);
+    expect(list).toEqual(before);
+    expect(correctionsNewestFirst([])).toEqual([]);
+    expect(correctionsNewestFirst(SAMPLE.corrections).map((c) => c.id)).toEqual(["C-0002", "C-0001"]);
+  });
+
+  it("termName() gives a term's English form and no Chinese one in P4, so no page reads a stored `zh`", () => {
+    expect(SAMPLE.terms.length).toBeGreaterThan(0);
+    for (const term of SAMPLE.terms) expect(termName(term)).toEqual({ en: term.en.term, zh: null });
+    expect(termRefs(SAMPLE.terms).map((r) => r.term)).toEqual(SAMPLE.terms.map((t) => termName(t)));
+  });
+
+  it("removedPathsByFinding() groups the removed paths of each finding, leaves out every other type and a correction of no finding, and gives a finding with none no entry", () => {
+    const removed = (finding_id: string | null, path: string) => ({ type: "removed" as const, path, finding_id });
+    const list = [
+      removed("math-2026-0140", "title"), { type: "correction" as const, path: "rung", finding_id: "math-2026-0140" }, removed("bio-2026-0143", "figure.credit"),
+      removed("math-2026-0140", "explainer.found"), removed(null, "definition"), { type: "clarification" as const, path: "title", finding_id: "soc-2026-0144" },
+    ];
+    const byFinding = removedPathsByFinding(list);
+    expect([...byFinding]).toEqual([["math-2026-0140", ["title", "explainer.found"]], ["bio-2026-0143", ["figure.credit"]], ["soc-2026-0144", []]]);
+    expect(byFinding.has("phys-2026-0147")).toBe(false);
+    expect(removedPathsByFinding([]).size).toBe(0);
+  });
+
+  it("removedPathsForFinding() reads the removed corrections of one finding and no other's", () => {
+    const content = { corrections: [...SAMPLE.corrections, correction({ id: "C-0020", finding_id: "bio-2026-0143", type: "removed", path: "title" }), correction({ id: "C-0021", finding_id: "bio-2026-0149", type: "removed", path: "figure.credit" })] };
+    expect(removedPathsForFinding(content, "bio-2026-0143")).toEqual(["title"]);
+    expect(removedPathsForFinding(content, "bio-2026-0149")).toEqual(["figure.credit"]);
+    expect(removedPathsForFinding(content, "math-2026-0140")).toEqual([]);
+    expect(removedPathsForFinding(SAMPLE, "bio-2026-0143")).toEqual([]);
+    expect(removedPathsForFinding(EMPTY, "bio-2026-0143")).toEqual([]);
+  });
+
+  it("findingViewFor() names a related finding by its title, and by REMOVED_TEXT once a removed correction names that title", () => {
+    const plain = findingViewFor(SAMPLE, "bio-2026-0149")!;
+    expect(plain.related).toEqual([{ id: "bio-2026-0143", title: SAMPLE.findings.find((f) => f.id === "bio-2026-0143")!.title }]);
+    const content = { ...SAMPLE, corrections: [...SAMPLE.corrections, correction({ id: "C-0020", finding_id: "bio-2026-0143", type: "removed", path: "title" })] };
+    const view = findingViewFor(content, "bio-2026-0149")!;
+    expect(view.related).toEqual([{ id: "bio-2026-0143", title: { en: REMOVED_TEXT.en, zh: REMOVED_TEXT.zh } }]);
+    // A removed correction on another path or another finding leaves the title as published.
+    const other = { ...SAMPLE, corrections: [...SAMPLE.corrections, correction({ id: "C-0020", finding_id: "bio-2026-0143", type: "removed", path: "figure.credit" }), correction({ id: "C-0021", finding_id: "bio-2026-0149", type: "removed", path: "title" })] };
+    expect(findingViewFor(other, "bio-2026-0149")!.related).toEqual(plain.related);
   });
 
   it("reportsForFinding() lists a finding's reader reports in the file's order", () => {

@@ -1,22 +1,27 @@
-// The frame tests of the English site (SPEC §7 "Site tests (P4)"): what the foundation built and every lane builds on. Vitest in the node
+// The site tests that belong to no one lane (SPEC §7 "Site tests (P4)"): the frame, and the cases that cross lanes. Vitest in the node
 // environment, pages and components rendered with `renderToStaticMarkup`, the markup read with cheerio (tests/helpers/site-render.ts).
-// One describe block for each part of the frame: the security headers, the plain-text rules scanned over `app/`, `components/` and `lib/`,
-// the English-only and static-only rules, the stubs, the root layout (sample and empty folder, accent, the `ut-edition` meta, the skip
-// link, the landmarks, the tab rows), the frame's props, `app/globals.css`, and the route shapes (static params, `dynamicParams`,
-// `force-static`, the feed and the two share-preview stubs). A lane's own tests are in `tests/site-finding.test.tsx`,
-// `tests/site-brief.test.tsx`, `tests/site-charts.test.tsx`, `tests/site-pages.test.tsx` and `tests/site-og.test.tsx`; the integration pass adds the
-// cross-lane cases here. The 404 an unmatched URL gets under a single route-group layout is a question for `next build` (see the report), so
+// One describe block for each part: the security headers, the plain-text rules scanned over `app/`, `components/` and `lib/`, the
+// English-only and static-only rules, "No stubs" (the foundation's placeholders are gone and the share previews are drawn for real), the
+// root layout (sample and empty folder, accent, the `ut-edition` meta, the skip link, the landmarks, the tab rows), the frame's props,
+// `app/globals.css`, the route shapes (static params, `dynamicParams`, `force-static`, the feed and the two share-preview routes), the
+// cross-lane cases on copies of the sample (a term's and an edition's corrections, a correction of `ai.role`, a refiled finding, a
+// finding DUAL_USE hides, a removed figure, a disclosed finding, each read through the real routes and the real layout) and the 24 px
+// rule for the line of every link. A lane's own tests are in `tests/site-finding.test.tsx`, `tests/site-brief.test.tsx`,
+// `tests/site-charts.test.tsx`, `tests/site-pages.test.tsx` and `tests/site-og.test.tsx`, the layout's in `tests/site-layout.test.tsx`
+// and the selectors' in `tests/site-data.test.ts`; where one of them proves a case exactly, the cross-lane block says so instead of
+// repeating it. The 404 an unmatched URL gets under a single route-group layout is a question for `next build` (see the report), so
 // no test here pretends to answer it. The sample is fixtures/site-content/ and the empty folder fixtures/empty-content/, never edited:
 // a case that needs another state copies the sample to a temporary folder.
 //
 // Cyber's tests/site.test.tsx at the fork commit 3ced1fb, adapted: its "Headers", "Plain text" (the greps and the importer rule) and
-// "Accessibility" (the skip link, the landmarks, the tab marks, one h1 for each page) blocks are the pattern, over this project's routes; the
-// figure hosts, the accent switch, the stub scan, the client-component import walk and the route shapes are new.
+// "Accessibility" (the skip link, the landmarks, the tab marks, one h1 for each page, the 24 px link line) blocks are the pattern, over
+// this project's routes; the figure hosts, the accent switch, the stub scan, the client-component import walk, the route shapes and the
+// cross-lane cases are new.
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { CheerioAPI } from "cheerio";
+import { load as cheerioLoad, type CheerioAPI } from "cheerio";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import RootLayout, { generateMetadata as layoutMetadata, viewport } from "@/app/(en)/layout";
@@ -40,20 +45,24 @@ import {
   footerPropsFor, mainTabs, mastheadPropsFor, sampleBannerProps, staleBannerPropsFor, trackersTabs,
 } from "@/components/layout/frame";
 import { activeHref } from "@/components/layout/props";
+import { Markdown } from "@/components/Markdown";
 import { FEED_SIZE } from "@/components/pages/feed";
-import { loadContent } from "@/lib/content";
+import { loadContent, type Content } from "@/lib/content";
 import { OG_LOCALE, t } from "@/lib/i18n";
 import {
   MAIN_TABS, SIBLING_TABS, editionTime, lastUpdated, longDateText, pageText,
 } from "@/lib/page-text";
-import { PLACEHOLDER_PNG } from "@/lib/og-stub";
 import {
   FEED_PATH, SITE_NAME, SITE_TAGLINE, STALE_AFTER, THEME_COLOR, contentDir, repoUrl, siblingLinks, siteUrl,
 } from "@/lib/site";
+import type { Block, Inline } from "@/lib/markdown";
 import { findingYear, ledgerFacetParams, newestBrief } from "@/lib/site-data";
 import { EDITION_META_NAME, editionMarker } from "@/lib/site-meta";
 import nextConfig, { contentSecurityPolicy, figureHosts, securityHeaders } from "@/next.config";
 import { parseEditionMeta } from "@/scripts/lib/deploy";
+import { AI_ROLE_INFO, DISCLOSURE, FIELD_INFO, REMOVED_TEXT, fieldGlyph } from "@/lib/vocab";
+import { offlineGuard } from "@/tests/setup/offline";
+import { SEQUENCE, patchJson } from "@/tests/helpers/content-folder";
 import {
   EMPTY_CONTENT_DIR, SITE_CONTENT_DIR, clone, copyContent, copyContentDataOnlyNewest, dom, html, inLayout, params, repoPath, restoreSiteEnv,
   setSiteEnv, sourceFiles,
@@ -71,16 +80,19 @@ const NEWEST = newestBrief(SAMPLE)!;
 
 afterEach(restoreSiteEnv);
 
-/** Every route this foundation makes with the sample: the static pages, each edition, each finding, each facet page and the 404. */
-function sampleRoutes(): string[] {
+/** Every route the site makes for `content`: the static pages, each edition, each finding, each facet page and the 404. */
+function routesOf(content: Content): string[] {
   return [
     "/", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about",
-    ...SAMPLE.briefs.map((b) => `/brief/${b.date}`),
-    ...ledgerFacetParams(SAMPLE).map((p) => `/ledger/${p.facet}/${p.value}`),
-    ...SAMPLE.findings.map((f) => `/findings/${f.id}`),
+    ...content.briefs.map((b) => `/brief/${b.date}`),
+    ...ledgerFacetParams(content).map((p) => `/ledger/${p.facet}/${p.value}`),
+    ...content.findings.map((f) => `/findings/${f.id}`),
     "/no-such-page",
   ];
 }
+
+/** Every route of the sample. */
+const sampleRoutes = (): string[] => routesOf(SAMPLE);
 
 /** The element a route renders, as the build renders it (an async page awaited). */
 async function routeElement(route: string): Promise<ReactElement> {
@@ -107,6 +119,98 @@ async function routeElement(route: string): Promise<ReactElement> {
 /** A route's page inside the real root layout, with `usePathname()` reading the route. */
 async function pageAt(route: string): Promise<CheerioAPI> {
   return inLayout(RootLayout, route, await routeElement(route));
+}
+
+/** Each route of `routes` inside the real layout, rendered once, in order. */
+async function pagesAt(routes: readonly string[]): Promise<Map<string, CheerioAPI>> {
+  const pages = new Map<string, CheerioAPI>();
+  for (const route of routes) pages.set(route, await pageAt(route));
+  return pages;
+}
+
+/** The text a made-up value would leave on a page when a builder forgot to fill it: it must not appear in any text or address. */
+const STRAY = /\b(?:undefined|NaN)\b|\[object Object\]/;
+
+/**
+ * What every page of the site has (SPEC §7 Page frame, Accessibility, App. A.4): `<html lang="en">`, one h1, one header, one `main#main`
+ * and one footer, headings that start at h1 and never skip a level, element ids that are unique on the page, and no `undefined`, `NaN` or
+ * `[object Object]` in a text, an attribute or an address.
+ */
+function expectFrame($: CheerioAPI, route: string): void {
+  expect($("html").attr("lang"), route).toBe("en");
+  expect($("h1").length, `${route}: h1`).toBe(1);
+  expect($("header").length, `${route}: header`).toBe(1);
+  expect($("main#main").length, `${route}: main`).toBe(1);
+  expect($("footer").length, `${route}: footer`).toBe(1);
+  const levels = $("h1, h2, h3, h4, h5, h6").toArray().map((el) => Number(el.tagName.slice(1)));
+  expect(levels[0], route).toBe(1);
+  levels.forEach((level, i) => {
+    if (i > 0) expect(level, `${route}: heading ${i + 1} (h${level}) after h${levels[i - 1]}`).toBeLessThanOrEqual(levels[i - 1]! + 1);
+  });
+  const ids = $("[id]").toArray().map((el) => el.attribs.id!);
+  expect(ids.filter((id, i) => ids.indexOf(id) !== i), `${route}: ids used twice`).toEqual([]);
+  // Each text node on its own: the text of two blocks that touch ("undefined" and "Data credits") has no word boundary between them.
+  const texts = $("*").contents().toArray().flatMap((node) => (node.type === "text" && STRAY.test(node.data) ? [node.data.trim().slice(0, 60)] : []));
+  expect(texts, `${route}: stray text`).toEqual([]);
+  const attributes = $("*").toArray().flatMap((el) => Object.entries(el.attribs).map(([name, value]) => `${name}=${value}`));
+  expect(attributes.filter((a) => STRAY.test(a)), `${route}: stray attribute`).toEqual([]);
+}
+
+/** One Han character (SPEC Appendix A.4). */
+const HAN = /\p{Script=Han}/u;
+
+/**
+ * Every text, and every `aria-label`, `title` and `alt`, of a page that holds a Han character and whose nearest `lang` is not
+ * `zh-Hant-TW` (SPEC Appendix A.4: Chinese on an English page sits in its own `lang` element, so that the browser picks Taiwan's glyph forms).
+ */
+function hanOutsideLang($: CheerioAPI): string[] {
+  const outside: string[] = [];
+  $("*").contents().each((_, node) => {
+    if (node.type === "text" && HAN.test(node.data) && $(node.parent!).closest("[lang]").attr("lang") !== "zh-Hant-TW") outside.push(node.data.trim().slice(0, 40));
+  });
+  for (const el of $("[aria-label], [title], [alt]").toArray()) {
+    for (const name of ["aria-label", "title", "alt"]) {
+      const value = el.attribs[name];
+      if (value !== undefined && HAN.test(value) && $(el).closest("[lang]").attr("lang") !== "zh-Hant-TW") outside.push(`${name}=${value.slice(0, 40)}`);
+    }
+  }
+  return outside;
+}
+
+/**
+ * Every internal link of `pages` that does not resolve (SPEC §7 Page frame: a link resolves to a route; A.3: an anchor to an element). An
+ * internal link is a path (`/...`, never `//host`) or a bare `#fragment`; its path must be in `built`, and its fragment must be the id of an
+ * element of the page it names (the same page for a bare one). `links` and `fragments` count what was checked, so that a case can tell it is not vacuous.
+ */
+function brokenLinks(pages: ReadonlyMap<string, CheerioAPI>, built: ReadonlySet<string>): { broken: string[]; links: number; fragments: number } {
+  const idsOf = new Map<string, Set<string>>();
+  const ids = (route: string): Set<string> => {
+    if (!idsOf.has(route)) idsOf.set(route, new Set(pages.get(route)?.("[id]").toArray().map((el) => el.attribs.id!)));
+    return idsOf.get(route)!;
+  };
+  const broken: string[] = [];
+  let links = 0;
+  let fragments = 0;
+  for (const [route, $] of pages) {
+    for (const a of $("a[href]").toArray()) {
+      const href = a.attribs.href!;
+      if (!/^\/(?!\/)|^#/.test(href)) continue;
+      links += 1;
+      const hash = href.indexOf("#");
+      const path = hash === -1 ? href : href.slice(0, hash);
+      const fragment = hash === -1 ? "" : decodeURIComponent(href.slice(hash + 1));
+      const target = path === "" ? route : path;
+      if (path !== "" && !built.has(path)) {
+        broken.push(`${route}: ${href} is no route`);
+        continue;
+      }
+      if (fragment === "") continue;
+      fragments += 1;
+      if (!pages.has(target)) broken.push(`${route}: ${href} names a fragment of a route this check did not render`);
+      else if (!ids(target).has(fragment)) broken.push(`${route}: ${href} has no element with id "${fragment}" on ${target}`);
+    }
+  }
+  return { broken, links, fragments };
 }
 
 const read = (file: string): string => fs.readFileSync(repoPath(file), "utf8");
@@ -388,35 +492,35 @@ describe("Static only (SPEC §6, §9.1)", () => {
   });
 });
 
-// ── Stubs ─────────────────────────────────────────────────────────────────────────────────────────
+// ── No stubs ──────────────────────────────────────────────────────────────────────────────────────
 
-describe("Stubs (the foundation's placeholders)", () => {
-  const LANES = ["finding", "brief", "charts", "pages", "tools"] as const;
-  // `components/ui/Todo.tsx` is the placeholder itself: foundation-owned, no lane replaces it, and the integration pass deletes it with the last stub.
-  const stubs = codeFiles(["app", "components", "lib"]).filter(([f, text]) => f !== "components/ui/Todo.tsx" && text.includes("STUB (foundation)"));
+describe("No stubs (the foundation's placeholders are all replaced)", () => {
+  // The foundation wrote a stub for every component, route and share preview, each with a "STUB (foundation)" header, and a `Todo`
+  // placeholder (`components/ui/Todo.tsx`) and a 1 x 1 PNG (`lib/og-stub.ts`) to draw. The lanes replaced every stub, and the integration
+  // pass deleted both helpers.
+  const files = codeFiles(["app", "components", "lib"]);
+  const stubs = files.filter(([, text]) => text.includes("STUB (foundation)"));
 
-  it("lists the stubs and gives each a lane that replaces it", () => {
-    expect(stubs.length).toBeGreaterThan(20);
-    for (const [f, text] of stubs) {
-      expect(text.split("\n").slice(0, 2).join("\n"), f).toMatch(new RegExp(`STUB \\(foundation\\): lane (?:${LANES.join("|")}) replaces`));
+  it("no file holds a STUB (foundation) header", () => {
+    expect(files.length).toBeGreaterThan(100);
+    expect(stubs.map(([f]) => f)).toEqual([]);
+  });
+
+  it("no file imports the placeholder component or the placeholder PNG, or draws a TODO(<lane>) label, and neither helper exists", () => {
+    expect(fs.existsSync(repoPath("components", "ui", "Todo.tsx"))).toBe(false);
+    expect(fs.existsSync(repoPath("lib", "og-stub.ts"))).toBe(false);
+    const hits = files.filter(([, text]) => /components\/ui\/Todo|\/og-stub["']|\bPLACEHOLDER_PNG\b|\bplaceholderResponse\b|data-todo|TODO\(/.test(text)).map(([f]) => f);
+    expect(hits).toEqual([]);
+  });
+
+  it("no page of the sample or the empty folder shows a TODO(<lane>) label", async () => {
+    for (const dir of [SITE_CONTENT_DIR, EMPTY_CONTENT_DIR]) {
+      setSiteEnv({ dir });
+      for (const route of ["/", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about", "/no-such-page"]) {
+        expect((await pageAt(route)).html(), `${dir}${route}`).not.toMatch(/TODO\(|data-todo|STUB/);
+      }
     }
   });
-
-  it("a stub's placeholder names the lane its header names", () => {
-    for (const [f, text] of stubs) {
-      const lane = new RegExp(`lane (${LANES.join("|")}) replaces`).exec(text)![1]!;
-      for (const m of text.matchAll(/<Todo\s+lane="(\w+)"/g)) expect(m[1], `${f}: Todo lane`).toBe(lane);
-      for (const m of text.matchAll(/data-todo="(\w+)"/g)) expect(m[1], `${f}: data-todo`).toBe(lane);
-    }
-  });
-
-  it("a placeholder reads TODO(<lane>) in the markup, text only", () => {
-    const $ = dom(<span data-todo="pages" className="kicker">TODO(pages): Footer</span>);
-    expect($("[data-todo]").text()).toBe("TODO(pages): Footer");
-  });
-
-  // The integration pass replaces this case with `expect(stubs).toEqual([])`: after it, no file may hold a header or a placeholder.
-  it.todo("no file holds a STUB (foundation) header (the integration pass)");
 });
 
 // ── The root layout ───────────────────────────────────────────────────────────────────────────────
@@ -916,23 +1020,11 @@ describe("Routes (SPEC §6 route table)", () => {
       await expect(Promise.resolve().then(() => FacetRoute(params({ facet: "field", value: "nonsense" })))).rejects.toThrow();
     });
 
-    it("every page of the sample renders inside the layout with <html lang=\"en\">, exactly one h1 and the landmarks", async () => {
+    it("every page of the sample renders inside the layout with <html lang=\"en\">, exactly one h1, the landmarks, headings in order, unique ids and no stray value", async () => {
       setSiteEnv({ dir: SITE_CONTENT_DIR });
       const routes = sampleRoutes();
       expect(routes.length).toBeGreaterThan(40);
-      for (const route of routes) {
-        const $ = await pageAt(route);
-        expect($("html").attr("lang"), route).toBe("en");
-        expect($("h1").length, `${route}: h1`).toBe(1);
-        expect($("header").length, `${route}: header`).toBe(1);
-        expect($("main#main").length, `${route}: main`).toBe(1);
-        expect($("footer").length, `${route}: footer`).toBe(1);
-        const levels = $("h1, h2, h3, h4, h5, h6").toArray().map((el) => Number(el.tagName.slice(1)));
-        expect(levels[0], route).toBe(1);
-        levels.forEach((level, i) => {
-          if (i > 0) expect(level, `${route}: heading ${i + 1} (h${level}) after h${levels[i - 1]}`).toBeLessThanOrEqual(levels[i - 1]! + 1);
-        });
-      }
+      for (const route of routes) expectFrame(await pageAt(route), route);
     });
 
     it("the feed is RSS 2.0 of the loaded briefs, answered as application/rss+xml", async () => {
@@ -949,20 +1041,38 @@ describe("Routes (SPEC §6 route table)", () => {
       expect(body).not.toMatch(/<(?:script|iframe)/i);
     });
 
-    it("each share-preview stub answers a PNG for each edition and finding", async () => {
+    it("each share-preview route answers a 1200 x 630 PNG for each edition and finding, offline", async () => {
       setSiteEnv({ dir: SITE_CONTENT_DIR });
+      // The renderer starts its layout engine's wasm from a data: URL through fetch, which tests/setup/offline.ts counts as a blocked call
+      // (it rejects, the engine falls back, and the file would fail in afterAll). That one local read is answered with the real fetch, as
+      // the last case of tests/site-og.test.tsx does; any other URL goes on to the guard, so a font or an image fetched over https still fails.
+      const guarded = globalThis.fetch;
+      const asked: string[] = [];
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : String(input);
+        asked.push(url.startsWith("data:") ? "data:" : url);
+        return url.startsWith("data:") ? offlineGuard.realFetch(input, init) : guarded(input, init);
+      }) as typeof fetch;
       const request = new Request("https://made-up.example/og");
-      const checks: Response[] = [];
-      for (const p of ogBriefRoute.generateStaticParams()) checks.push(await ogBriefRoute.GET(request, params(p)));
-      for (const p of ogFindingRoute.generateStaticParams()) checks.push(await ogFindingRoute.GET(request, params(p)));
-      expect(checks.length).toBeGreaterThan(20);
-      for (const res of checks) {
-        expect(res.status).toBe(200);
-        expect(res.headers.get("Content-Type")).toBe("image/png");
-        const bytes = new Uint8Array(await res.arrayBuffer());
-        expect([...bytes.slice(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-        expect(bytes.length).toBe(PLACEHOLDER_PNG.length);
+      const checks: { what: string; res: Response }[] = [];
+      try {
+        for (const p of ogBriefRoute.generateStaticParams()) checks.push({ what: `brief ${p.date}`, res: await ogBriefRoute.GET(request, params(p)) });
+        for (const p of ogFindingRoute.generateStaticParams()) checks.push({ what: `finding ${p.id}`, res: await ogFindingRoute.GET(request, params(p)) });
+        expect(checks).toHaveLength(SAMPLE.briefs.length + SAMPLE.findings.length);
+        for (const { what, res } of checks) {
+          expect(res.status, what).toBe(200);
+          expect(res.headers.get("Content-Type"), what).toBe("image/png");
+          const bytes = new Uint8Array(await res.arrayBuffer());
+          expect([...bytes.slice(0, 8)], what).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+          // The IHDR chunk: bytes 16 to 23 are the width and the height, two big-endian 32-bit integers.
+          const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+          expect([view.getUint32(16), view.getUint32(20)], what).toEqual([1200, 630]);
+        }
+      } finally {
+        globalThis.fetch = guarded;
       }
+      expect(globalThis.fetch).toBe(guarded);
+      expect(asked.filter((u) => u !== "data:")).toEqual([]); // nothing was asked of the network
     });
   });
 
@@ -995,5 +1105,398 @@ describe("Routes (SPEC §6 route table)", () => {
         expect(og.images).toBeUndefined();
       }
     });
+  });
+});
+
+// ── Cross-lane cases ──────────────────────────────────────────────────────────────────────────────
+// What no lane can prove alone, because each lane's own tests stand in for its neighbours: a state built on a copy of the sample, then
+// read through the real routes, the real components and the real root layout. The cases the lanes already prove exactly are not repeated
+// (SPEC §7 "Site tests (P4)"): the breakdown labels of the sample's counters (tests/site-charts.test.tsx), `/about`'s credits
+// (tests/site-pages.test.tsx), what each share-preview route passes to `ImageResponse` (tests/site-og.test.tsx), `DISCLOSURE` under an Also
+// noted line (tests/site-brief.test.tsx) and under a finding block (tests/site-finding.test.tsx), a late edition's label
+// (tests/site-brief.test.tsx, tests/site-layout.test.tsx), a report's status (tests/site-finding.test.tsx), `HoldBar`'s cases and the
+// stale and missing Pace (tests/site-charts.test.tsx), and a hidden glossary term's id on every page (tests/site-pages.test.tsx,
+// tests/site-brief.test.tsx).
+
+describe("Cross-lane cases on copies of the sample (SPEC §7 Site tests (P4))", () => {
+  beforeEach(() => {
+    // A copy of the sample that a rule flags loads with a warning (XREF, DUAL_USE): the loader's log is not what these cases read.
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "info").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  /** A made-up stored correction; `over` sets what a case needs. */
+  const correctionRecord = (over: Record<string, unknown>) => ({
+    date: "2026-10-17", finding_id: null, edition_date: null, term_id: null, type: "correction", path: "",
+    before: { en: "Before.", zh: null }, after: { en: "After.", zh: null }, reason: { en: "A made-up reason.", zh: null },
+    source_url: null, trigger: "editor", report_id: null, ...over,
+  });
+
+  /** A copy of the sample with more corrections, the routes pointed at it. */
+  function withCorrections(...records: Record<string, unknown>[]): string {
+    const dir = copyContent();
+    patchJson(dir, "corrections.json", (record) => {
+      for (const correction of records) (record.corrections as unknown[]).push(correction);
+    });
+    setSiteEnv({ dir });
+    return dir;
+  }
+
+  /** The ids of the correction banners inside `scope` of a page. */
+  const bannerIds = ($: CheerioAPI, scope: string): string[] => $(`${scope} div[role=note]`).toArray().map((el) => el.attribs.id ?? "");
+
+  it("a term's correction shows its banner on /glossary and in the log, an edition's on that edition's page and on no other", async () => {
+    withCorrections(
+      correctionRecord({ id: "C-0003", term_id: "plasma", type: "clarification", path: "definition" }),
+      correctionRecord({ id: "C-0004", edition_date: "2026-10-13", path: "lead.0.text" }),
+    );
+    const glossary = await pageAt("/glossary");
+    expect(bannerIds(glossary, "article#plasma")).toEqual(["C-0003"]);
+    expect(bannerIds(glossary, "article#papyrus")).toEqual([]);
+    expect(bannerIds(glossary, "article")).toEqual(["C-0003"]);
+    expect(bannerIds(await pageAt("/brief/2026-10-13"), "#corrections")).toContain("C-0004");
+    for (const date of ["2026-10-12", "2026-10-14", "2026-10-18"]) expect(bannerIds(await pageAt(`/brief/${date}`), "main"), date).not.toContain("C-0004");
+    expect(bannerIds(await pageAt("/"), "main")).not.toContain("C-0004");
+    // The log lists both, once each.
+    const log = await pageAt("/methodology");
+    for (const id of ["C-0003", "C-0004"]) expect(log("#corrections li").filter((_, li) => log(li).text().includes(id)), id).toHaveLength(1);
+  });
+
+  it("a correction of ai.role to ai_solved reads AI-solved on the finding's page, the edition's page and the ledger, never the id", async () => {
+    const ID = "chem-2026-0150";
+    withCorrections(correctionRecord({ id: "C-0003", finding_id: ID, path: "ai.role", before: { en: "ai_tool", zh: null }, after: { en: "ai_solved", zh: null } }));
+    const label = AI_ROLE_INFO.ai_solved.en;
+    const finding = await pageAt(`/findings/${ID}`);
+    expect(finding(".chip-ai").first().text()).toBe(label);
+    expect(finding("h1").next().text()).toContain(label);
+    const edition = await pageAt("/brief/2026-10-14");
+    expect(edition(`#${ID} .chip-ai`).first().text()).toBe(label);
+    // No page of the copy prints the id as text, wherever the role is named.
+    const content = loadContent(process.env.UT_CONTENT_DIR!, { fresh: true, log: () => {} });
+    for (const route of routesOf(content)) {
+      const text = (await pageAt(route))("body").text();
+      expect(text, route).not.toMatch(/ai_(?:solved|tool|ran|checked|proposed)/);
+    }
+    // The ledger files it under its new role and no longer under the old one.
+    const href = `/findings/${ID}`;
+    const listed = async (role: string) => (await pageAt(`/ledger/role/${role}`))(`a[href="${href}"]`).length;
+    expect(await listed("ai_solved")).toBeGreaterThan(0);
+    expect(await listed("ai_tool")).toBe(0);
+  });
+
+  it("a finding refiled to another field and subfield is on the new field's ledger page, not the old one's, and wears the new field everywhere", async () => {
+    const ID = "phys-2026-0147";
+    withCorrections(
+      correctionRecord({ id: "C-0003", finding_id: ID, path: "field", before: { en: "physics", zh: null }, after: { en: "chemistry", zh: null } }),
+      correctionRecord({ id: "C-0004", finding_id: ID, path: "subfield", before: { en: "plasma-fusion", zh: null }, after: { en: "energy-materials", zh: null } }),
+    );
+    const href = `/findings/${ID}`;
+    expect((await pageAt("/ledger/field/chemistry"))(`a[href="${href}"]`).length).toBeGreaterThan(0);
+    expect((await pageAt("/ledger/field/physics"))(`a[href="${href}"]`)).toHaveLength(0);
+    expect(facetRoute.generateStaticParams()).toContainEqual({ facet: "field", value: "chemistry" });
+    // The finding's own page and the edition that carries it wear the field as filed now: its code, titled with its name.
+    const code = (page: CheerioAPI, scope: string) => page(`${scope} .chip-neutral[title]`).first();
+    for (const [route, scope] of [[href, "main"], ["/brief/2026-10-12", `#${ID}`]] as const) {
+      const chip = code(await pageAt(route), scope);
+      expect(chip.attr("title"), route).toBe(FIELD_INFO.chemistry.en);
+      expect(chip.text(), route).toBe(fieldGlyph("chemistry", "en"));
+    }
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    expect(code(await pageAt(href), "main").attr("title")).toBe(FIELD_INFO.physics.en);
+  });
+
+  it("a finding with a made-up sequence that DUAL_USE fails appears on no page, no param and no feed item", async () => {
+    const ID = "chem-2026-0150";
+    const dir = copyContent();
+    patchJson(dir, `findings/${ID}.json`, (record) => {
+      const explainer = record.explainer as { found: { en: string } };
+      explainer.found.en = `${explainer.found.en} ${SEQUENCE}`;
+    });
+    setSiteEnv({ dir });
+    const kept = loadContent(dir, { fresh: true, log: () => {} });
+    expect(kept.findings.map((f) => f.id)).not.toContain(ID);
+    expect(kept.findings.length).toBe(SAMPLE.findings.length - 1);
+    expect(findingRoute.generateStaticParams()).not.toContainEqual({ id: ID });
+    expect(ogFindingRoute.generateStaticParams()).not.toContainEqual({ id: ID });
+    const title = SAMPLE.findings.find((f) => f.id === ID)!.title.en;
+    const pages = routesOf(kept);
+    expect(pages).not.toContain(`/findings/${ID}`);
+    expect(pages).toContain("/brief/2026-10-14"); // the edition that named it is still there, with the finding left out
+    for (const route of pages) {
+      const markup = (await pageAt(route)).html();
+      expect(markup, route).not.toContain(ID);
+      expect(markup, route).not.toContain(title);
+      expect(markup, route).not.toContain(SEQUENCE);
+    }
+    const feed = await feedRoute.GET().text();
+    expect(feed).not.toContain(ID);
+    expect(feed).not.toContain(SEQUENCE);
+    await expect(Promise.resolve().then(() => FindingRoute(params({ id: ID })))).rejects.toThrow();
+  });
+
+  it.each(["figure.image_url", "figure.credit"])("a removed %s shows no figure, no credit and no image address on the finding's page or the edition's", async (path) => {
+    const ID = "hum-2026-0148";
+    const figure = SAMPLE.findings.find((f) => f.id === ID)!.figure!;
+    // The sample as it is: the figure renders with its credit on both pages.
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    for (const route of [`/findings/${ID}`, "/brief/2026-10-14"]) {
+      const $ = await pageAt(route);
+      expect($(`img[src="${figure.image_url}"]`).length, route).toBe(1);
+      expect($("figure").text(), route).toContain(figure.credit);
+    }
+    withCorrections(correctionRecord({
+      id: "C-0003", finding_id: ID, type: "removed", path, before: { en: "[removed text]", zh: "〔已移除的文字〕" }, after: { en: REMOVED_TEXT.en, zh: REMOVED_TEXT.zh },
+    }));
+    for (const route of [`/findings/${ID}`, "/brief/2026-10-14"]) {
+      const $ = await pageAt(route);
+      expect($("figure img"), route).toHaveLength(0);
+      expect($.html(), route).not.toContain(figure.image_url);
+      expect($("body").text(), route).not.toContain(figure.credit);
+    }
+  });
+
+  it("a finding's disclosure shows under its block on the edition's page and on its own page, once each, and on no finding without it", async () => {
+    const ID = "bio-2026-0149";
+    const dir = copyContent();
+    patchJson(dir, `findings/${ID}.json`, (record) => { record.disclosure = true; });
+    setSiteEnv({ dir });
+    const count = ($: CheerioAPI) => $("main").text().split(DISCLOSURE.en).length - 1;
+    expect(count(await pageAt(`/findings/${ID}`))).toBe(1);
+    expect(count(await pageAt("/brief/2026-10-14"))).toBe(1);
+    expect(count(await pageAt("/findings/chem-2026-0150"))).toBe(0);
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    expect(count(await pageAt(`/findings/${ID}`))).toBe(0);
+  });
+});
+
+describe("Every route in the layout: links, frames and Chinese marking (SPEC §7 Page frame and Site tests (P4), App. A.3 and A.4)", () => {
+  beforeEach(() => {
+    // A copy of the sample that a rule flags loads with a warning: the loader's log is not what these cases read.
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "info").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  /** The addresses a link may name: every route but the 404's own address, and the feed. */
+  const builtRoutes = (routes: readonly string[]): Set<string> => new Set([...routes.filter((r) => r !== "/no-such-page"), FEED_PATH]);
+
+  it("every tab of the main row is a route the site builds", () => {
+    const built = builtRoutes(sampleRoutes());
+    expect(MAIN_TABS.length).toBe(8);
+    for (const tab of MAIN_TABS) expect(built.has(tab.path), tab.path).toBe(true);
+    expect(new Set(MAIN_TABS.map((tab) => tab.path)).size).toBe(MAIN_TABS.length);
+  });
+
+  it("every internal link of every route of the sample resolves: a path to a built route, a #fragment to an id on the page it names", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    const routes = sampleRoutes();
+    const pages = await pagesAt(routes);
+    const { broken, links, fragments } = brokenLinks(pages, builtRoutes(routes));
+    expect(broken).toEqual([]);
+    // Not vacuous: the sample's 52 routes hold over a thousand internal links, some of them to an anchor.
+    expect(routes.length).toBeGreaterThan(40);
+    expect(links).toBeGreaterThan(500);
+    expect(fragments).toBeGreaterThan(20);
+  });
+
+  it("finds a link to no route and an anchor with no element, so that the check above is not blind", () => {
+    const page = (markup: string) => cheerioLoad(`<body>${markup}</body>`);
+    const pages = new Map([
+      ["/a", page('<h1 id="top">A</h1><a href="/b">b</a><a href="/c">c</a><a href="/b#here">b here</a><a href="/b#gone">b gone</a><a href="#top">self</a><a href="#nowhere">self gone</a><a href="//evil.example/x">x</a><a href="https://example.org/">y</a><a href="/zh/about">zh</a>')],
+      ["/b", page('<p id="here">B</p>')],
+    ]);
+    const { broken, links } = brokenLinks(pages, new Set(["/a", "/b"]));
+    expect(broken).toEqual([
+      "/a: /c is no route",
+      '/a: /b#gone has no element with id "gone" on /b',
+      '/a: #nowhere has no element with id "nowhere" on /a',
+      "/a: /zh/about is no route",
+    ]);
+    expect(links).toBe(7);
+  });
+
+  it("no Han character on any route of the sample, in the layout, sits outside an element with lang=\"zh-Hant-TW\"", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    const pages = await pagesAt(sampleRoutes());
+    let marked = 0;
+    for (const [route, $] of pages) {
+      expect(hanOutsideLang($), route).toEqual([]);
+      marked += $("[lang=zh-Hant-TW]").length;
+    }
+    expect(marked, "some page of the sample holds Chinese in a lang element, so the walk reads something").toBeGreaterThan(0);
+    // The walk finds a Han character with the page's own lang, in a text and in an attribute.
+    const bare = dom(<main lang="en"><p>樂詞網</p><a aria-label="樂詞網" href="/">x</a><p lang="zh-Hant-TW">樂詞網<span title="樂詞網">y</span></p></main>);
+    expect(hanOutsideLang(bare)).toEqual(["樂詞網", "aria-label=樂詞網"]);
+  });
+
+  describe("on a copy that holds the states the sample lacks", () => {
+    const ID = "bio-2026-0149";
+
+    /** The sample with a disclosed finding, a late edition, a stale Pace and counter, a judged hold rate, and an open and a rejected report. */
+    function withStates(): string {
+      const dir = copyContent();
+      patchJson(dir, `findings/${ID}.json`, (record) => { record.disclosure = true; });
+      patchJson(dir, "briefs/2026-10-16.json", (record) => { record.late = true; });
+      for (const brief of SAMPLE.briefs) {
+        patchJson(dir, `metrics/${brief.date}.json`, (record) => {
+          record.status = "stale";
+          record.counters[2].status = "stale";
+          record.hold = { cases: 23, held: 15, fell: 3, open: 5, too_few: false };
+        });
+      }
+      patchJson(dir, "reports.json", (record) => {
+        record.reports.push(
+          { id: "R-0003", received: "2026-10-17T09:00:00+08:00", issue_number: 11, finding_id: ID, kind: "fact", evidence_url: null, status: "open", decided_by: null, resolved_on: null, reason: null, correction_id: null },
+          { id: "R-0004", received: "2026-10-16T08:00:00+08:00", issue_number: 12, finding_id: "chem-2026-0150", kind: "link", evidence_url: null, status: "rejected", decided_by: "claude", resolved_on: "2026-10-17", reason: { en: "The link works.", zh: null }, correction_id: null },
+        );
+      });
+      setSiteEnv({ dir });
+      return dir;
+    }
+
+    it("shows each of those states on its page, so that the copy is not the sample again", async () => {
+      withStates();
+      const edition = await pageAt("/brief/2026-10-16");
+      expect(edition("h1 + p").text()).toContain(editionTime(SAMPLE.briefs.find((b) => b.date === "2026-10-16")!.published_at, true).en);
+      expect((await pageAt("/brief/2026-10-14"))("main").text()).toContain(DISCLOSURE.en);
+      const finding = await pageAt(`/findings/${ID}`);
+      expect(finding("main").text()).toContain(DISCLOSURE.en);
+      const about = await pageAt("/about");
+      expect(about("#reports li#R-0003").length + about("#reports li#R-0004").length).toBe(2);
+      const trends = await pageAt("/trends");
+      expect(trends("main").text()).toContain(pageText("counters.stale", "en"));
+      expect(trends("main").text()).not.toContain(pageText("charts.tooFew", "en"));
+    });
+
+    it("renders every route in the layout with the frame of every page, and no link broken and no Han outside its lang", async () => {
+      const dir = withStates();
+      const content = loadContent(dir, quiet);
+      const routes = routesOf(content);
+      expect(routes.length).toBe(sampleRoutes().length);
+      const pages = await pagesAt(routes);
+      for (const [route, $] of pages) {
+        expectFrame($, route);
+        expect(hanOutsideLang($), route).toEqual([]);
+      }
+      const { broken, links } = brokenLinks(pages, builtRoutes(routes));
+      expect(broken).toEqual([]);
+      expect(links).toBeGreaterThan(500);
+    });
+  });
+});
+
+/** An element of a cheerio page (what `.toArray()` of a selection gives). */
+type Element = ReturnType<CheerioAPI>[number] extends infer T ? Extract<T, { tagName: string }> : never;
+
+describe("Link lines (SPEC §7 Accessibility: an inline link's line is at least 24 px)", () => {
+  // A link's line box is at least its block container's strut, so the check reads the nearest block (or the link itself when it is a
+  // block): its font size and line height from the first class that sets them (text-[Npx], a named size such as text-sm, leading-[X],
+  // leading-N, .prose-serif, .kicker), else the body's (`leading-N` is N x 4 px; a named size brings its own unitless leading, as Tailwind's
+  // theme gives it, and a unitless leading is inherited as a ratio). Mobile only: md: and sm: variants are ignored. A link with its own 44 px
+  // box (`.tap`, min-h-*), the tab rows, summaries and the chart svgs are outside it. Cyber's page-wide test of the same rule is the pattern.
+  const css = read("app/globals.css");
+  const cssBlock = (selector: string): string => new RegExp(`\\n {2}${selector} \\{([^}]*)\\}`).exec(css)![1]!;
+  const BODY = { size: Number(/font-size:\s*(\d+)px/.exec(cssBlock("body"))![1]), leading: Number(/line-height:\s*([\d.]+)/.exec(cssBlock("body"))![1]) };
+  const KICKER_SIZE = Number(/font-size:\s*(\d+)px/.exec(cssBlock("\\.kicker"))![1]);
+  const PROSE = { size: Number(/font-size:\s*(\d+)px/.exec(cssBlock("\\.prose-serif"))![1]), leading: /line-height:\s*([\d.]+)/.exec(cssBlock("\\.prose-serif"))![1]! };
+  /** Tailwind's named text sizes (`text-sm`...) as its theme gives them: the size in px and the unitless line height. */
+  const NAMED: Record<string, { size: number; ratio: number }> = {};
+  for (const m of read("node_modules/tailwindcss/theme.css").matchAll(/--text-([a-z0-9]+): ([\d.]+)rem;\s*--text-\1--line-height: ([^;]+);/g)) {
+    const calc = /^calc\(([\d.]+) \/ ([\d.]+)\)$/.exec(m[3]!);
+    NAMED[m[1]!] = { size: Number(m[2]) * 16, ratio: calc ? Number(calc[1]) / Number(calc[2]) : Number(m[3]) };
+  }
+  const BLOCK_TAGS = new Set([
+    "p", "li", "dd", "dt", "div", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "figcaption", "section", "article", "aside",
+    "header", "footer", "main", "ol", "ul", "dl", "details", "form", "body",
+  ]);
+  const BLOCK_CLASSES = /^(block|flex|grid|inline-block|inline-flex)$/;
+  const OWN_BOX = /^(tap|min-h-(10|11|12|\[(2[4-9]|[3-9]\d)px\]))$/;
+
+  /** The line of the block that holds link `a` in px, with the block's tag and classes; null for a link the rule leaves out. */
+  function linkLine($: CheerioAPI, a: Element): { px: number; block: string } | null {
+    const chain = [a, ...$(a).parents().toArray()];
+    const classes = (el: (typeof chain)[number]) => ($(el).attr("class") ?? "").split(/\s+/).filter(Boolean);
+    if (chain.some((el) => ["nav", "summary", "svg"].includes(el.tagName) || classes(el).some((c) => OWN_BOX.test(c) || c === "sr-only"))) return null;
+    const at = chain.findIndex((el) => BLOCK_TAGS.has(el.tagName) || classes(el).some((c) => BLOCK_CLASSES.test(c)));
+    let size: number | null = null;
+    let leading: string | null = null;
+    for (const el of chain.slice(at)) {
+      // On one element a utility beats a named size, which beats the component classes.
+      let ownSize: number | null = null;
+      let ownLeading: string | null = null;
+      let named: { size: number; ratio: number } | null = null;
+      let component: { size: number; leading: string | null } | null = null;
+      for (const c of classes(el)) {
+        if (/^text-\[\d+px\]$/.test(c)) ownSize = Number(c.slice(6, -3));
+        if (/^leading-\[[\d.]+(px)?\]$/.test(c)) ownLeading = c.slice(9, -1);
+        if (/^leading-\d+$/.test(c)) ownLeading = `${Number(c.slice(8)) * 4}px`; // Tailwind's spacing scale: leading-6 is 24px
+        const name = /^text-([a-z0-9]+)$/.exec(c)?.[1];
+        if (name !== undefined && Object.hasOwn(NAMED, name)) named = NAMED[name]!;
+        if (c === "prose-serif") component = { size: PROSE.size, leading: PROSE.leading };
+        if (c === "kicker") component = { size: KICKER_SIZE, leading: null };
+      }
+      size ??= ownSize ?? named?.size ?? component?.size ?? null;
+      leading ??= ownLeading ?? (named === null ? null : String(named.ratio)) ?? component?.leading ?? null;
+    }
+    const fontPx = size ?? BODY.size;
+    const px = leading === null ? fontPx * BODY.leading : leading.endsWith("px") ? Number(leading.slice(0, -2)) : Number(leading) * fontPx;
+    return { px, block: `<${chain[at]!.tagName} class="${$(chain[at]).attr("class") ?? ""}">` };
+  }
+
+  it("every line that holds a link in the sample's pages is at least 24 px tall at 375 px: the block's own size and leading, body text at 15 px x 1.6", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    expect(BODY.size * BODY.leading).toBeGreaterThanOrEqual(24);
+    let checked = 0;
+    const short: string[] = [];
+    for (const route of sampleRoutes()) {
+      const $ = await pageAt(route);
+      for (const a of $("main a[href], footer a[href]").toArray()) {
+        const line = linkLine($, a);
+        if (line === null) continue;
+        checked += 1;
+        if (line.px < 24) short.push(`${line.px.toFixed(2)}px ${line.block} ${$(a).text().slice(0, 40)}`);
+      }
+    }
+    expect(checked).toBeGreaterThan(150);
+    expect([...new Set(short)]).toEqual([]);
+  });
+
+  it("reads Tailwind's named sizes from its theme: text-sm is 14 px on a 20 px line, and a leading on the block or a nearer one wins", () => {
+    expect(NAMED.sm!.size).toBe(14);
+    expect(NAMED.sm!.size * NAMED.sm!.ratio).toBeCloseTo(20, 5);
+    expect(NAMED.base!.size * NAMED.base!.ratio).toBeCloseTo(24, 5);
+    const px = (markup: string): number | null => {
+      const $ = cheerioLoad(`<body>${markup}</body>`);
+      return linkLine($, $("a")[0]!)?.px ?? null;
+    };
+    expect(px('<div class="text-sm"><p><a href="/x">x</a></p></div>')).toBeCloseTo(20, 5);
+    expect(px('<div class="text-sm leading-[24px]"><p><a href="/x">x</a></p></div>')).toBe(24);
+    expect(px('<div class="leading-[24px] text-sm"><p><a href="/x">x</a></p></div>')).toBe(24);
+    expect(px('<div class="text-sm"><p class="leading-6"><a href="/x">x</a></p></div>')).toBe(24);
+    expect(px('<div class="text-[14px] leading-[24px]"><p><a href="/x">x</a></p></div>')).toBe(24);
+    expect(px('<div class="text-sm"><p class="text-[15px]"><a href="/x">x</a></p></div>')).toBeCloseTo(15 * NAMED.sm!.ratio, 5);
+    expect(px('<p><a href="/x">x</a></p>')).toBeCloseTo(BODY.size * BODY.leading, 5);
+    expect(px('<p class="text-fg"><a href="/x">x</a></p>')).toBeCloseTo(BODY.size * BODY.leading, 5); // a colour is not a size
+  });
+
+  it("holds for a link in Markdown's paragraph, list item, nested list and table cell (STYLE.md has no link today; a section that gains one must not fall short)", () => {
+    const link = (text: string): Inline => ({ kind: "link", text, href: "/glossary#plasma" });
+    const blocks: Block[] = [
+      { kind: "paragraph", content: [{ kind: "text", text: "See " }, link("the glossary"), { kind: "text", text: "." }] },
+      { kind: "list", ordered: false, items: [
+        { content: [link("first")], children: { kind: "list", ordered: true, items: [{ content: [link("nested")], children: null }] } },
+        { content: [{ kind: "bold", text: "bold " }, link("second")], children: null },
+      ] },
+      { kind: "table", head: [[link("head")], [{ kind: "text", text: "B" }]], rows: [[[link("cell")], [{ kind: "text", text: "2" }]]] },
+    ];
+    const $ = dom(<Markdown blocks={blocks} />);
+    const anchors = $("a[href]").toArray();
+    expect(anchors).toHaveLength(6);
+    for (const a of anchors) {
+      const line = linkLine($, a);
+      expect(line, $(a).text()).not.toBeNull();
+      expect(line!.px, `${$(a).text()} in ${line!.block}`).toBeGreaterThanOrEqual(24);
+    }
   });
 });

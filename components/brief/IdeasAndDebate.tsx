@@ -7,6 +7,7 @@
 //
 // New for this project; Cyber has no counterpart.
 import type { ReactNode } from "react";
+import { Disclosure } from "@/components/finding/parts";
 import { Counted } from "@/components/ui/Counted";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { PlainText } from "@/components/ui/PlainText";
@@ -14,7 +15,7 @@ import { t, type Lang } from "@/lib/i18n";
 import { argumentBy } from "@/lib/page-text";
 import type { Brief } from "@/lib/schema/brief";
 import type { BriefSource } from "@/lib/schema/common";
-import { DisclosureLine, SourceRefs, type SourceIndex } from "./brief-parts";
+import { SourceRefs, type SourceIndex } from "./brief-parts";
 
 export interface IdeasAndDebateProps {
   ideas: Brief["ideas"];
@@ -46,7 +47,7 @@ export function IdeasAndDebate({ ideas, sourcesById, index, disclosure, lang }: 
               )}
               <SourceRefs ids={[idea.source_id]} index={index} lang={lang} />
             </p>
-            {disclosure.includes(`ideas.${i}`) ? <DisclosureLine lang={lang} /> : null}
+            {disclosure.includes(`ideas.${i}`) ? <Disclosure lang={lang} className="mt-2" /> : null}
           </li>
         );
       })}

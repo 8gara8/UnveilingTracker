@@ -11,7 +11,7 @@
 
 import type { Content } from "./content";
 import { filedFinding, filedFindings, loadContent, newestDate } from "./content";
-import type { Bilingual, Lang } from "./i18n";
+import type { Bilingual, L10n, Lang } from "./i18n";
 import { byCodeUnit } from "./ids";
 import { yearLabel, type Facet } from "./page-text";
 import type { Brief } from "./schema/brief";
@@ -102,6 +102,15 @@ export function termById(content: Pick<Content, "terms">, id: string): Term | un
   return content.terms.find((t) => t.id === id);
 }
 
+/**
+ * A term's name as a page prints it: its English term, and no Chinese one yet, since P4 builds the English site and reads no stored record's
+ * `zh` field (SPEC §0.4 row 345; P6 fills it from `term.zh?.term`). `termRefs()` (the Explainer's links), the brief's corrections list and the
+ * corrections log all name a term through it.
+ */
+export function termName(term: Pick<Term, "en">): L10n {
+  return { en: term.en.term, zh: null };
+}
+
 /** The loaded editions that reported `finding` (its `briefs`, which the loader may hold more of than it kept), newest first. */
 export function editionsOfFinding(content: Pick<Content, "briefs">, finding: Pick<Finding, "briefs">): Brief[] {
   const reported = new Set<string>(finding.briefs);
@@ -116,6 +125,11 @@ export function claimedMaker(finding: Pick<Finding, "ai">): string | null {
 // ── Corrections and reports ──────────────────────────────────────────────────────────────────────
 
 const newestCorrectionFirst = (a: Correction, b: Correction) => byCodeUnit(b.date, a.date) || byCodeUnit(b.id, a.id);
+
+/** Every correction of `corrections`, newest first (date, then id, both descending), as a copy: the corrections log of Methodology and every list below. */
+export function correctionsNewestFirst(corrections: readonly Correction[]): Correction[] {
+  return [...corrections].sort(newestCorrectionFirst);
+}
 
 /** The loaded corrections of finding `id`, newest first (date, then id): the banners of FindingPage (SPEC §7). */
 export function correctionsForFinding(content: Pick<Content, "corrections">, id: string): Correction[] {

@@ -1,6 +1,6 @@
 // The charts' own words that carry a value or run long (SPEC §7 "Charts", "Page text"): each Pace panel's text summary and alt text
 // for a screen reader, a month's or block's hover title and its row of the figures table, the data line under the Pace panels, C's and
-// D's summaries and a marker's date. Each builder returns both languages (a `Bilingual`), so a page picks one with `say()` and the
+// D's summaries. Each builder returns both languages (a `Bilingual`), so a page picks one with `say()` and the
 // Chinese pages of P6 need no change here. SPEC §7 "Page text" leaves "the text summaries and alt text of charts A and B" to the
 // charts, so the Pace's summary, hover and data-line prose lives in this file, and nothing else does: every fixed word a summary
 // shares with a page (the two series' names, C's lead-in) is a key of lib/page-text.ts, C's caption and D's summary come from its
@@ -16,7 +16,7 @@
 import type { Bilingual, Lang } from "@/lib/i18n";
 import { dayMonth, monthShort, shortDate, zhDate, zhDayMonth } from "@/lib/format";
 import { fmtInt, fmtPct1 } from "@/lib/metrics/stats";
-import { holdSummary, landmarkCompare, pageText, yearLabel, type HoldTally } from "@/lib/page-text";
+import { holdSummary, landmarkCompare, pageText, weeksText, yearLabel, type HoldTally } from "@/lib/page-text";
 import type { LandmarkYear } from "@/lib/schema/metrics";
 import type { PaceCell, Share } from "@/lib/schema/metrics";
 import type { IsoDate } from "@/lib/schema/common";
@@ -25,9 +25,6 @@ import type { Bucket, Counts, PaceSeries, PaceView } from "./series";
 
 /** The text of a two-language string in `lang`. */
 export const say = (text: Bilingual, lang: Lang): string => text[lang];
-
-/** "1 week", "13 weeks". */
-const weeks = (n: number): Bilingual => ({ en: `${fmtInt(n)} ${n === 1 ? "week" : "weeks"}`, zh: `${fmtInt(n)} 週` });
 
 /** The first letter in capitals: a clause that starts a sentence. */
 const cap = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
@@ -105,7 +102,7 @@ const EMPTY_SHARE: Share = { k: 0, n: 0, share: 0, ci80: [0, 1] };
 function seriesClause(label: Bilingual, cell: PaceCell | undefined, to: IsoDate, windowWeeks: number): Bilingual {
   const window = cell?.window ?? EMPTY_SHARE;
   const baseline = cell?.baseline ?? EMPTY_SHARE;
-  const span = weeks(windowWeeks);
+  const span = weeksText(windowWeeks);
   if (window.n === 0) {
     return { en: `${label.en}: no papers in the ${span.en} to ${dayMonth(to)}.`, zh: `${label.zh}：截至 ${zhDayMonth(to)}的 ${span.zh}內沒有論文。` };
   }
@@ -208,7 +205,7 @@ export function paceSummary(facts: PanelFacts, series: Pick<PaceSeries, "view" |
   const last = shortDate(lastDay(series));
   const lastZh = zhDate(lastDay(series));
   const field = FIELD_INFO[facts.field];
-  const provisional = weeks(facts.provisionalWeeks);
+  const provisional = weeksText(facts.provisionalWeeks);
   const shape = series.view === "monthly"
     ? { en: `The line shows each month from ${first} to ${last}`, zh: `線條逐月顯示 ${zhDate(series.from)}至 ${lastZh}的變化` }
     : {
@@ -232,7 +229,7 @@ function lastDay(series: Pick<PaceSeries, "buckets">): IsoDate {
  * the Sunday that ends the window (`pace.window.to`) and the data cutoff (`data_cutoff`), each as "<d Mon>" (SPEC §5.2).
  */
 export function paceDataLine(windowTo: IsoDate, windowWeeks: number, cutoff: IsoDate): Bilingual {
-  const span = weeks(windowWeeks);
+  const span = weeksText(windowWeeks);
   return {
     en: `Figures at the top of each panel: the ${span.en} to ${dayMonth(windowTo)}. Pace data to ${dayMonth(cutoff)}.`,
     zh: `各圖上方的數字：截至 ${zhDayMonth(windowTo)}的 ${span.zh}。進度資料到 ${zhDayMonth(cutoff)}為止。`,
@@ -275,10 +272,3 @@ export function holdAlt(hold: HoldTally & { too_few: boolean }, afterDays: numbe
 
 /** The counters whose source is frozen, shown as a dated line (`frozenCounterLine()` of lib/page-text.ts) and left out of the Monday panel (SPEC §5.7, §7). */
 export const FROZEN_COUNTERS: readonly string[] = ["erdos_ai"];
-
-// ── Markers ──────────────────────────────────────────────────────────────────────────────────────
-
-/** A marker's date in the key under the Pace panels: "30 Nov 2020" and 「2020 年 11 月 30 日」. */
-export function markerDate(date: IsoDate): Bilingual {
-  return { en: shortDate(date), zh: zhDate(date) };
-}

@@ -15,9 +15,10 @@ import path from "node:path";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Markdown } from "@/components/Markdown";
+import { dateIn } from "@/components/finding/text";
 import { PageHeader, Section } from "@/components/layout/chrome";
 import {
-  allowlistRows, configVersionRows, correctionsNewestFirst, FEED_DAYS, feedRows, journalSplit, lastStatusDays, logTarget, STYLE_SECTIONS,
+  allowlistRows, configVersionRows, FEED_DAYS, feedRows, journalSplit, lastStatusDays, logTarget, STYLE_SECTIONS,
 } from "@/components/pages/methodology-data";
 import { ZhRuns } from "@/components/pages/ZhRuns";
 import { PlainText } from "@/components/ui/PlainText";
@@ -27,8 +28,9 @@ import { t, type Lang } from "@/lib/i18n";
 import { parseBlocks, section } from "@/lib/markdown";
 import {
   allowlistGroup, correctionWord, feedDaysOk, feedsNote, feedStatusLabel, fewerStatusDays, journalsCounted, longDateText, paceVerdicts,
-  paceWindows, pageText, shortDateText,
+  paceWindows, pageText,
 } from "@/lib/page-text";
+import { correctionsNewestFirst } from "@/lib/site-data";
 
 export interface MethodologyPageProps {
   content: Content;
@@ -164,7 +166,7 @@ export function MethodologyPage({ content, lang, config = loadConfig(), style = 
                       <td className={td}><ZhRuns text={row.name} /></td>
                       <td className={`${td} font-mono text-[12px] uppercase`}>{feedStatusLabel(row.latest?.status ?? "not_run")[lang]}</td>
                       <td className={`${td} tabular whitespace-nowrap text-[12px]`}>{feedDaysOk(row.okDays, row.days)[lang]}</td>
-                      <td className={`${td} tabular whitespace-nowrap text-[12px]`}>{row.latest?.stale_since ? shortDateText(row.latest.stale_since)[lang] : ""}</td>
+                      <td className={`${td} tabular whitespace-nowrap text-[12px]`}>{row.latest?.stale_since ? dateIn(row.latest.stale_since, lang) : ""}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -187,7 +189,7 @@ export function MethodologyPage({ content, lang, config = loadConfig(), style = 
               const shown = name === null ? kind : <PlainText text={name} />;
               return (
                 <li key={correction.id}>
-                  <time dateTime={correction.date} className="tabular text-[13px] text-muted">{shortDateText(correction.date)[lang]}</time>
+                  <time dateTime={correction.date} className="tabular text-[13px] text-muted">{dateIn(correction.date, lang)}</time>
                   {" · "}
                   <span className="font-mono text-[12px]">{correction.id}</span>
                   {" · "}

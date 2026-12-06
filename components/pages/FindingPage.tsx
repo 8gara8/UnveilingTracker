@@ -95,7 +95,7 @@ export function FindingPage({ view, shareUrl, lang }: FindingPageProps) {
 
       {view.terms.length === 0 ? null : (
         <Section id="terms" title={pageText("finding.terms", lang)}>
-          <TermsList terms={view.terms} />
+          <TermsList terms={view.terms} lang={lang} />
         </Section>
       )}
 

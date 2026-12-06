@@ -6,53 +6,29 @@
 // AGENTS.md rule 6), and every function with example arguments in both languages. New for this project; Cyber's tests/page-text.test.ts
 // checks the counted text of its own pages, which this project's lib/page-text.ts does not hold (docs/PROVENANCE.md).
 //
-// P4 lane blocks (SPEC section 10 P4): each of the six lanes (finding, brief, charts, layout, pages, tools) owns four pairs of marker comments
-// here: `// P4 lane: <name> | imports start` and `| imports end` just below the shared imports (its own `import` lines), `| pinned start`
-// and `| pinned end` inside PINNED (its table rows, pinned as the others are), `| samples start` and `| samples end` after the existing
-// samples (one `sample()` call for each of its builders) and `| tests start` and `| tests end` at the end of the file (its own checks).
-// It matches the pairs of lib/page-text.ts and edits only between its own. The integration pass removes the markers.
+// P4's keys and builders (SPEC section 10 P4) are pinned in PINNED below, one `sample()` call for each builder follows the older samples,
+// and each lane's own checks are the describe blocks at the end of the file.
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { loadConfig, type LoadedConfig } from "@/lib/config";
 import { hrefFor, LANGS, type Bilingual, type L10n } from "@/lib/i18n";
 import {
-  argumentBy, breakdownLabel, claimedBy, correctionWord, counterAsOf, editionLabel, editionTime, editionsLine, facetHeading, fieldCount,
-  figureCaption, findingCount, holdSummary, ladderName, landmarkCompare, lastUpdated, ledgerLine, longDateText, MAIN_TABS, metaDescription,
-  noEditionYet, PAGE_TEXT, PAGE_TEXT_KEYS, pageText, pageTitle, reactionLine, reportStatus, rungChange, SIBLING_TABS, significanceChip,
-  sourcesSummary, staleBanner, whyToday, yearLabel, type Facet, type PageTextKey,
+  allowlistGroup, argumentBy, breakdownLabel, claimedBy, correctionWord, counterAsOf, editionLabel, editionTarget, editionTime, editionsLine,
+  facetHeading, feedDaysOk, feedItemTitle, feedsNote, feedStatusLabel, fellSince, fewerStatusDays, fieldCount, figureCaption, findingCount,
+  frozenCounterLine, holdSummary, journalsCounted, ladderName, landmarkCompare, lastUpdated, ledgerLine, longDateText, MAIN_TABS, metaDescription,
+  noEditionYet, PAGE_TEXT, PAGE_TEXT_KEYS, pageText, pageTitle, paceVerdicts, paceWindows, reactionLine, readTitle, reportDates, reportStatus,
+  rungChange, rungRecorded, shortDateText, SIBLING_TABS, significanceChip, sourceNumber, sourcesSummary, staleBanner, whyToday, yearLabel,
+  type AllowlistGroup, type Facet, type PageTextKey, weeksText,
 } from "@/lib/page-text";
 import { WHY_TODAY } from "@/lib/schema/brief";
 import { FIGURE_LICENCES } from "@/lib/schema/common";
 import { CORRECTION_TYPES, REPORT_STATUS } from "@/lib/schema/misc";
+import { FEED_STATUS } from "@/lib/schema/status";
 import {
   AI_ROLE_INFO, ALL_RUNGS, EDITIONS, EDITION_INFO, ENGLISH_ONLY_LABEL, FIELD_INFO, FORMAT_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO,
 } from "@/lib/vocab";
 import { avoidHits, dashHits, fixedMissing, parityProblems, traditionalHits, urlsIn } from "@/lib/zh";
-
-// Each lane's own imports go between its pair below (a second `import ... from` of a module already imported above is valid; the
-// integration pass merges them and removes the markers).
-// P4 lane: finding | imports start
-import { rungRecorded } from "@/lib/page-text";
-// P4 lane: finding | imports end
-// P4 lane: brief | imports start
-import { editionTarget, readTitle, sourceNumber } from "@/lib/page-text";
-// P4 lane: brief | imports end
-// P4 lane: charts | imports start
-import { frozenCounterLine } from "@/lib/page-text";
-// P4 lane: charts | imports end
-// P4 lane: pages | imports start
-import {
-  allowlistGroup, feedDaysOk, feedsNote, feedStatusLabel, fellSince, fewerStatusDays, journalsCounted, paceVerdicts, paceWindows, reportDates,
-  shortDateText, type AllowlistGroup,
-} from "@/lib/page-text";
-import { FEED_STATUS } from "@/lib/schema/status";
-// P4 lane: pages | imports end
-// P4 lane: layout | imports start
-import { feedItemTitle } from "@/lib/page-text";
-// P4 lane: layout | imports end
-// P4 lane: tools | imports start
-// P4 lane: tools | imports end
 
 const ROOT = path.resolve(__dirname, "..");
 const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -166,7 +142,6 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "charts.provisional": ["provisional", "暫定"],
   "charts.provisionalNote": ["Provisional weeks: OpenAlex is still adding papers to them.", "暫定週：OpenAlex 仍在補入這幾週的論文。"],
   "charts.monthly": ["Monthly", "按月"],
-  "charts.weekly": ["Weekly, newest 52 weeks", "按週，最近 52 週"],
   "charts.noPapers": ["no papers", "沒有論文"],
   "charts.tooFew": ["too few to judge yet", "案例太少，尚無法判斷"],
   "charts.withAi": ["With an AI role", "有 AI 角色"],
@@ -209,12 +184,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "report.open": ["Open", "待查核"],
   "report.upheld": ["Upheld", "成立"],
   "report.rejected": ["Rejected", "不成立"],
-  // P4 lane: finding | pinned start
-  // P4 lane: finding | pinned end
-  // P4 lane: brief | pinned start
   "brief.leadNone": ["No new findings today.", "今天沒有新的發現。"],
-  // P4 lane: brief | pinned end
-  // P4 lane: charts | pinned start
   "charts.paceTitle": ["The Pace by field", "各領域的進度"],
   "charts.blocks": ["Newest 52 weeks, in blocks of 4 weeks", "最近 52 週，每 4 週一組"],
   "charts.paceCaption": [
@@ -246,8 +216,6 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "charts.figuresMonthly": ["Figures for each month, newest first", "每月的數字，最新的排在最前面"],
   "charts.figuresBlocks": ["Figures for each block of 4 weeks, newest first", "每組 4 週的數字，最新的排在最前面"],
   "charts.period": ["Period", "期間"],
-  // P4 lane: charts | pinned end
-  // P4 lane: pages | pinned start
   "glossary.intro": ["Plain definitions of the terms the findings use. Each term links to the finding that first used it.", "各項發現所用名詞的白話定義。每個名詞都連到首次使用它的發現。"],
   "fell.source": ["Source", "來源"],
   "log.finding": ["Finding", "發現"],
@@ -288,12 +256,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "about.reportText": ["Every finding has a Report an error link that opens a form on GitHub. The form reads three things only: the finding's id, what is wrong, and one evidence link. Anything else written in a report is ignored. Reports are read each morning, and the outcome appears below and on the finding's page.", "每項發現都有「回報錯誤」連結，會開啟 GitHub 上的表單。表單只讀取三項內容：發現的編號、哪裡有誤，以及一個佐證連結。回報中寫的其他內容一律忽略。回報每天早上讀取，結果會顯示在下方和該項發現的頁面。"],
   "about.reportKinds": ["The form asks which of these is wrong:", "表單會請你選擇下列哪一種錯誤："],
   "about.noReports": ["No reports yet.", "目前還沒有任何回報。"],
-  // P4 lane: pages | pinned end
-  // P4 lane: layout | pinned start
   "notFound.home": ["Back to the home page", "回到首頁"],
-  // P4 lane: layout | pinned end
-  // P4 lane: tools | pinned start
-  // P4 lane: tools | pinned end
 };
 
 /** The strings that are the same in both languages: names and identifiers, which the siblings' own sites also keep in Latin letters. */
@@ -351,22 +314,16 @@ sample("holdSummary", holdSummary({ cases: 23, held: 15, fell: 3, open: 5 }, 182
 sample("holdSummary one", holdSummary({ cases: 1, held: 0, fell: 0, open: 1 }, 182));
 sample("holdSummary none", holdSummary({ cases: 0, held: 0, fell: 0, open: 0 }, 182));
 
-// P4 lane: finding | samples start
 for (const by of ["agent", "script", "seed"] as const) sample(`rungRecorded ${by}`, rungRecorded(by, "2026-10-09"));
-// P4 lane: finding | samples end
 
-// P4 lane: brief | samples start
 sample("readTitle", readTitle("A tiling result"));
 for (const n of [1, 2, 12, 1284]) sample(`sourceNumber ${n}`, sourceNumber(n));
 for (const date of ["2026-10-12", "2026-10-18", "2026-11-08"]) sample(`editionTarget ${date}`, editionTarget(date));
-// P4 lane: brief | samples end
 
-// P4 lane: charts | samples start
+for (const n of [0, 1, 13, 52, 1200]) sample(`weeksText ${n}`, weeksText(n));
 sample("frozenCounterLine", frozenCounterLine(69, { en: "problems", zh: "個問題" }, "2026-06-30"));
 sample("frozenCounterLine thousands", frozenCounterLine(1200, { en: "problems", zh: "個問題" }, "2026-06-30"));
-// P4 lane: charts | samples end
 
-// P4 lane: pages | samples start
 sample("shortDateText", shortDateText("2026-11-07"));
 sample("fellSince", fellSince("2026-11-07"));
 sample("paceWindows", paceWindows(13, 8));
@@ -382,14 +339,8 @@ sample("fewerStatusDays", fewerStatusDays(14));
 for (const status of [...FEED_STATUS, "not_run"] as const) sample(`feedStatusLabel ${status}`, feedStatusLabel(status));
 sample("reportDates open", reportDates("2026-11-06", null));
 sample("reportDates decided", reportDates("2026-11-06", "2026-11-07"));
-// P4 lane: pages | samples end
 
-// P4 lane: layout | samples start
 for (const edition of EDITIONS) sample(`feedItemTitle ${edition}`, feedItemTitle("2026-10-15", edition));
-// P4 lane: layout | samples end
-
-// P4 lane: tools | samples start
-// P4 lane: tools | samples end
 
 const TABLE: Sample[] = PAGE_TEXT_KEYS.map((key) => ({ name: key, text: PAGE_TEXT[key] }));
 const ALL: Sample[] = [...TABLE, ...SAMPLES];
@@ -1077,7 +1028,6 @@ describe("lib/page-text.ts and this test", () => {
   });
 });
 
-// P4 lane: finding | tests start
 describe("the finding lane's builders", () => {
   it("rungRecorded names the date and who recorded the rung, in both languages, one wording for each source", () => {
     expect(rungRecorded("agent", "2026-10-09")).toEqual({ en: "Recorded 9 Oct 2026 by Claude", zh: "2026 年 10 月 9 日由 Claude 記錄" });
@@ -1091,9 +1041,7 @@ describe("the finding lane's builders", () => {
     expect(() => rungRecorded("human" as never, "2026-10-09")).toThrow(RangeError);
   });
 });
-// P4 lane: finding | tests end
 
-// P4 lane: brief | tests start
 describe("the brief lane's builders", () => {
   it("readTitle names the title it leads to, in both languages, and refuses a blank one", () => {
     expect(readTitle("A tiling result")).toEqual({ en: "Read: A tiling result", zh: "閱讀：A tiling result" });
@@ -1114,10 +1062,16 @@ describe("the brief lane's builders", () => {
     expect(() => editionTarget("not a date")).toThrow();
   });
 });
-// P4 lane: brief | tests end
 
-// P4 lane: charts | tests start
 describe("the charts lane's builders and shared words", () => {
+  it("weeksText is a length in whole weeks, one word for each language, shared by the Methodology prose and the charts' summaries", () => {
+    expect(weeksText(13)).toEqual({ en: "13 weeks", zh: "13 週" });
+    expect(weeksText(1)).toEqual({ en: "1 week", zh: "1 週" });
+    expect(weeksText(0)).toEqual({ en: "0 weeks", zh: "0 週" });
+    expect(weeksText(1200).en).toBe("1,200 weeks");
+    for (const bad of [-1, 1.5, Number.NaN]) expect(() => weeksText(bad), String(bad)).toThrow(RangeError);
+  });
+
   it("frozenCounterLine is the line the spec quotes, with the counter's own unit, in both languages", () => {
     const line = frozenCounterLine(69, { en: "problems", zh: "個問題" }, "2026-06-30");
     expect(line).toEqual({ en: "69 problems, as of 2026-06-30; its source is no longer updated", zh: "69 個問題，截至 2026-06-30；其資料來源已不再更新" });
@@ -1140,9 +1094,7 @@ describe("the charts lane's builders and shared words", () => {
     expect(PAGE_TEXT["charts.b"].en.startsWith(PAGE_TEXT["charts.allPapers"].en)).toBe(true);
   });
 });
-// P4 lane: charts | tests end
 
-// P4 lane: pages | tests start
 describe("the pages lane's strings (the Glossary, what fell, Methodology and About)", () => {
   const RUN_PACE = CONFIG.run.pace;
 
@@ -1283,9 +1235,7 @@ describe("the pages lane's strings (the Glossary, what fell, Methodology and Abo
     expect(zh).not.toContain("只能");
   });
 });
-// P4 lane: pages | tests end
 
-// P4 lane: layout | tests start
 describe("the layout lane's strings (the 404's second link and the feed's item title)", () => {
   it("notFound.home is the front-page link that sits beside the archive link, in both languages", () => {
     expect(pageText("notFound.home", "en")).toBe("Back to the home page");
@@ -1314,7 +1264,3 @@ describe("the layout lane's strings (the 404's second link and the feed's item t
     expect(() => feedItemTitle("tomorrow", "data_only")).toThrow();
   });
 });
-// P4 lane: layout | tests end
-
-// P4 lane: tools | tests start
-// P4 lane: tools | tests end

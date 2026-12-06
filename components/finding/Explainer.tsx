@@ -5,11 +5,10 @@
 // `removed` correction names shows `REMOVED_TEXT` in its place (SPEC §4.10). Then, when `goDeeper` is not empty, Go deeper: the sources
 // as links, "Paper, Nature", through `sourceLine()` of lib/sources.ts and `safeHref()`, each `<li>` carrying its anchor `src-<finding
 // id>-<source id>` when the caller names the finding (a source listed twice has it once; ./source-anchors.ts). `afterParts` is where the figure goes, between the parts and Go deeper (SPEC §7
-// "FindingPage": six parts, figure, Go deeper). Every piece of text goes through `PlainText`. Props: components/finding/props.ts, and
-// two optional ones that the frozen props lack: `findingId`, for the anchors, and `afterParts`.
+// "FindingPage": six parts, figure, Go deeper). Every piece of text goes through `PlainText`. Props: components/finding/props.ts (with the
+// optional `findingId`, for the anchors, and `afterParts`).
 //
 // New for this project; Cyber has no counterpart.
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { PlainText } from "@/components/ui/PlainText";
 import { HTML_LANG, shownLang, t, type L10n, type Lang } from "@/lib/i18n";
@@ -20,13 +19,6 @@ import type { ExplainerProps, TermRef } from "./props";
 import { claimSourceAnchor } from "./source-anchors";
 import { splitTermLinks } from "./term-links";
 import { isRemoved } from "./text";
-
-export interface ExplainerExtraProps {
-  /** The finding's id: with it each Go deeper source gets its anchor. */
-  findingId?: string;
-  /** What goes between the parts and Go deeper: the figure. */
-  afterParts?: ReactNode;
-}
 
 /**
  * A string with each defined term linked at its first occurrence to its place on the Glossary. It is read in the language it is actually in
@@ -49,7 +41,7 @@ function PartText({ part, explainer, terms, removedPaths, lang }: Pick<Explainer
   return <L10nText value={value} lang={lang} />;
 }
 
-export function Explainer({ explainer, parts, goDeeper, terms, removedPaths, lang, findingId, afterParts }: ExplainerProps & ExplainerExtraProps) {
+export function Explainer({ explainer, parts, goDeeper, terms, removedPaths, lang, findingId, afterParts }: ExplainerProps) {
   // Go deeper is the first list of the page to print a source, so it claims each anchor first (a source listed twice gets its id once).
   const claimed = new Set<string>();
   return (
@@ -70,7 +62,7 @@ export function Explainer({ explainer, parts, goDeeper, terms, removedPaths, lan
           <div data-part="go-deeper">
             <dt className="explainer-label">{GO_DEEPER_LABEL[lang]}</dt>
             <dd className="m-0 mt-1">
-              <ul className="space-y-1.5 text-[15px] leading-[1.5]">
+              <ul className="space-y-1.5 text-[15px] leading-[24px]">
                 {goDeeper.map((source, i) => (
                   <li key={`${i}-${source.id}`} id={claimSourceAnchor(claimed, findingId, goDeeper, source.id)} className="[overflow-wrap:anywhere]">
                     <SourceLink source={source} lang={lang} />

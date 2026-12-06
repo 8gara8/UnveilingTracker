@@ -108,7 +108,7 @@ describe("files the spec shows", () => {
       expect(Object.hasOwn(scripts, name), `${name} runs ${file}, which ${exists ? "exists" : "does not exist yet"}`).toBe(exists);
     }
     expect(ran).toBeGreaterThanOrEqual(20);
-    // P4's seven: the site's scripts and the colour check (`scripts/color-check.ts` exists from the Foundation of P4, as a stub until the tools lane)
+    // P4's seven: the site's scripts and the colour check (`scripts/color-check.ts` is the tools lane's)
     for (const name of ["dev", "dev:sample", "build", "build:sample", "build:empty", "start", "color:check"]) expect(scripts[name], name).toBe(block[name]);
     for (const name of ["context", "daily", "publish", "recheck", "links", "agent:check"]) expect(scripts[name], name).toBe(block[name]);
     // the order of §8.1's block is kept among the scripts that are there

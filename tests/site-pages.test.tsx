@@ -32,7 +32,7 @@ import { fellCases } from "@/components/pages/fell-data";
 import { chipMakers, facetGroups, groupByYear } from "@/components/pages/ledger-data";
 import { ZhRuns, zhRuns } from "@/components/pages/ZhRuns";
 import {
-  FEED_DAYS, STYLE_NUMBERS, STYLE_SECTIONS, allowlistRows, configVersionRows, correctionsNewestFirst, feedRows, journalSplit, lastStatusDays, logTarget,
+  FEED_DAYS, STYLE_NUMBERS, STYLE_SECTIONS, allowlistRows, configVersionRows, feedRows, journalSplit, lastStatusDays, logTarget,
 } from "@/components/pages/methodology-data";
 import { loadConfig } from "@/lib/config";
 import { loadContent, type Content } from "@/lib/content";
@@ -48,7 +48,7 @@ import type { Correction, Report } from "@/lib/schema/misc";
 import type { StatusFile } from "@/lib/schema/status";
 import { editionPath, findingPath, glossaryPath, issueFormUrl, ledgerFacetPath, repoFileUrl, repoUrl } from "@/lib/site";
 import {
-  facetLabel, filedFindingById, filedFindingsNewestFirst, findingsForFacet, ledgerFacetParams,
+  correctionsNewestFirst, facetLabel, filedFindingById, filedFindingsNewestFirst, findingsForFacet, ledgerFacetParams,
 } from "@/lib/site-data";
 import { FIELD_INFO, REMOVED_TEXT, REPORT_KINDS, REPORT_KIND_INFO, fieldGlyph } from "@/lib/vocab";
 import { load, patchJson, plant } from "@/tests/helpers/content-folder";
@@ -454,6 +454,20 @@ describe("Facet pages (SPEC §6 /ledger/[facet]/[value])", () => {
     expect(hrefs(year, 'li > a[href^="/findings/"]')).toHaveLength(15);
   });
 
+  it("lists a finding whose title a removed correction named as REMOVED_TEXT, never its stored words, and leaves the other rows' titles as they were", () => {
+    const content = withRecords(SAMPLE, { corrections: [correction({ id: "C-0003", finding_id: "bio-2026-0143", type: "removed", path: "title", before: { en: "Removed.", zh: null }, after: REMOVED_TEXT })] });
+    const stored = SAMPLE.findings.find((f) => f.id === "bio-2026-0143")!;
+    const other = SAMPLE.findings.find((f) => f.id === "bio-2026-0149")!;
+    for (const [facet, value] of [["field", "biology"], ["year", "2026"]] as const) {
+      const $ = dom(<FacetPage content={content} facet={facet} value={value} lang="en" />);
+      expect(squash($(`li a[href="/findings/${stored.id}"]`).first().text()), `${facet} ${value}`).toContain(REMOVED_TEXT.en);
+      expect($("body").text(), `${facet} ${value}`).not.toContain(stored.title.en);
+      expect($("body").text(), `${facet} ${value}`).toContain(other.title.en);
+    }
+    const ledger = dom(<LedgerPage content={content} lang="en" />);
+    expect(ledger("body").text()).not.toContain(stored.title.en);
+  });
+
   it("a value that no finding has prints the empty state under the raw text as plain text", () => {
     const $ = dom(<FacetPage content={SAMPLE} facet={"field" as Facet} value="<b>zz</b>" lang="en" />);
     expect($("h1").text()).toBe("<b>zz</b>");
@@ -565,6 +579,16 @@ describe("Glossary (SPEC §6 /glossary)", () => {
     expect(dom(<GlossaryPage content={hostile} lang="en" />)("article:first-of-type code").text()).toContain("hxxps://bad[.]example");
   });
 
+  it("names the finding that first used a term by REMOVED_TEXT once a removed correction named its title, with the link kept and the stored words gone", () => {
+    const content = withRecords(SAMPLE, { corrections: [correction({ id: "C-0003", finding_id: "bio-2026-0143", type: "removed", path: "title", before: { en: "Removed.", zh: null }, after: REMOVED_TEXT })] });
+    const stored = SAMPLE.findings.find((f) => f.id === "bio-2026-0143")!;
+    const $ = dom(<GlossaryPage content={content} lang="en" />);
+    const link = $('article#antimicrobial-resistance a[href="/findings/bio-2026-0143"]');
+    expect(link).toHaveLength(1);
+    expect(squash(link.text())).toBe(REMOVED_TEXT.en);
+    expect($("body").text()).not.toContain(stored.title.en);
+  });
+
   it("leaves out a term hidden for its own name, and prints neither its name nor its id on any page of the lane", () => {
     const dir = copyContent();
     patchJson(dir, "glossary.json", (record) => {
@@ -630,6 +654,28 @@ describe("What didn't hold up (SPEC §6 /didnt-hold-up)", () => {
     expect(retracted!.entry.recorded > "2026-10-12" && retracted!.entry.date < "2026-10-12").toBe(true);
     expect(fellCases(content).map((c) => c.finding.id)).toEqual(["math-2026-0131", "phys-2026-0134"]);
     expect(fellCases(SAMPLE).map((c) => c.finding.id)).toEqual([retracted!.finding.id, disputed!.finding.id]);
+  });
+
+  it("prints REMOVED_TEXT for the title, the note and the source a removed correction names, and none of the stored words, on that case only", () => {
+    const [first, second] = fellCases(SAMPLE);
+    const { finding, entry, source } = first!;
+    expect(entry.note).not.toBeNull();
+    expect(source).not.toBeNull();
+    const at = finding.sources.findIndex((s) => s.id === source!.id);
+    const paths = ["title", `rung_history.${finding.rung_history.indexOf(entry)}.note`, `sources.${at}.title`, `sources.${at}.url`];
+    const removed = paths.map((path, i) => correction({ id: `C-00${i + 3}`, finding_id: finding.id, type: "removed", path, before: { en: "Removed.", zh: null }, after: REMOVED_TEXT }));
+    const $ = dom(<DidntHoldUpPage content={withRecords(SAMPLE, { corrections: removed })} lang="en" />);
+    const li = $(`li#${finding.id}`);
+    expect(squash(li.find("h2").text())).toBe(REMOVED_TEXT.en);
+    expect(squash(li.find("h3").first().next().text())).toBe(REMOVED_TEXT.en);
+    expect(li.text()).not.toContain(finding.title.en);
+    expect(li.text()).not.toContain(entry.note!.en);
+    expect(li.text()).not.toContain(source!.title);
+    expect(li.find(`a[href="${source!.url}"]`)).toHaveLength(0);
+    // The other case, and the page's own header, keep what was published.
+    const kept = $(`li#${second!.finding.id}`);
+    expect(squash(kept.find("h2").text())).toBe(second!.finding.title.en);
+    expect(kept.text()).toContain(second!.entry.note!.en);
   });
 
   it("makes the title link itself the 44 px target, as the Ledger's rows do, and not its heading", () => {

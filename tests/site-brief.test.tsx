@@ -11,12 +11,13 @@
 // Cyber's tests/site.test.tsx at the fork commit 3ced1fb, adapted: its pattern (render with `renderToStaticMarkup`, read with cheerio,
 // count `data-words`) is Cyber's; the sections, the stubs and every case are this project's.
 import { load as cheerio, type CheerioAPI } from "cheerio";
+import fs from "node:fs";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BriefRoute, * as briefRoute from "@/app/(en)/brief/[date]/page";
 import TodayRoute, * as todayRoute from "@/app/(en)/page";
 import { AlsoNoted } from "@/components/brief/AlsoNoted";
-import { BriefView, type BriefViewComponentProps } from "@/components/brief/BriefView";
+import { BriefView } from "@/components/brief/BriefView";
 import {
   BriefSourceLine, FindingCard, FindingLinkList, ReadLink, SourceRefs, findingTitle, paragraphsOf, sourceIndex,
 } from "@/components/brief/brief-parts";
@@ -24,8 +25,8 @@ import { ClimbedOrFell, entryOfChange, indexOfChange } from "@/components/brief/
 import { correctionLines } from "@/components/brief/CorrectionsList";
 import { IdeasAndDebate } from "@/components/brief/IdeasAndDebate";
 import { EditionMasthead, editionNotice } from "@/components/brief/EditionMasthead";
-import { briefPropsFor, findingIdsOf } from "@/components/brief/props";
-import { briefViewPropsFor } from "@/components/brief/view-props";
+import { briefPropsFor, findingIdsOf, type BriefViewProps } from "@/components/brief/props";
+import { Disclosure } from "@/components/finding/parts";
 import { findingViewFor } from "@/components/finding/props";
 import { againstIds } from "@/components/brief/StrongestAgainst";
 import type { ChartData } from "@/components/charts/props";
@@ -38,7 +39,7 @@ import {
 import type { Brief } from "@/lib/schema/brief";
 import type { Correction } from "@/lib/schema/misc";
 import { STALE_AFTER } from "@/lib/site";
-import { correctionsForEdition } from "@/lib/site-data";
+import { briefByDate, correctionsForEdition, termById, termName } from "@/lib/site-data";
 import { briefImage } from "@/lib/site-meta";
 import { countWords } from "@/lib/text";
 import { DISCLOSURE, END_LINE, FIELDS, FIELD_INFO, NONE_FOUND, REMOVED_TEXT, RUNG_INFO } from "@/lib/vocab";
@@ -117,8 +118,8 @@ afterEach(() => {
 
 const content = loadContent(repoPath(SITE_CONTENT_DIR), { fresh: true, log: () => {} });
 const DATES = content.briefs.map((b) => b.date);
-const propsOf = (date: string): BriefViewComponentProps => briefViewPropsFor(content, date)!;
-const render = (props: BriefViewComponentProps): CheerioAPI => dom(createElement(BriefView, props));
+const propsOf = (date: string): BriefViewProps => briefPropsFor(content, date)!;
+const render = (props: BriefViewProps): CheerioAPI => dom(createElement(BriefView, props));
 const flat = (s: string): string => s.replace(/\s+/g, " ").trim();
 const text = ($: CheerioAPI, selector: string): string => flat($(selector).text());
 const attrs = ($: CheerioAPI, selector: string, name: string): string[] => $(selector).map((_, e) => $(e).attr(name) ?? "").get();
@@ -128,7 +129,7 @@ const SECTION_IDS = ["lead", "story", "more", "climbed-or-fell", "ideas", "also"
 const sectionIds = ($: CheerioAPI): string[] => attrs($, "article section[id], article details[id]", "id").filter((id) => (SECTION_IDS as readonly string[]).includes(id));
 
 /** Every finding of the sample, resolved as the loader keeps them (`findingViewFor()`). */
-const ALL_FINDINGS: BriefViewComponentProps["findings"] = Object.fromEntries(content.findings.map((f) => [f.id, findingViewFor(content, f.id)!]));
+const ALL_FINDINGS: BriefViewProps["findings"] = Object.fromEntries(content.findings.map((f) => [f.id, findingViewFor(content, f.id)!]));
 
 /** A model string with a Chinese text that no English page may show. */
 const ZH = "ZH-MARKER 中文標記";
@@ -147,7 +148,7 @@ const correctionOf = (id: string, target: Partial<Pick<Correction, "finding_id" 
  * the deep dive, a review whose remarkable finding is set, corrections of every target, and its sources. Every model string carries a
  * Chinese text, which an English page must not show.
  */
-function sink(): BriefViewComponentProps {
+function sink(): BriefViewProps {
   const base = propsOf("2026-10-18");
   const brief = clone(base.brief) as Brief;
   const review = clone(propsOf("2026-10-12").brief.review!);
@@ -189,13 +190,14 @@ function sink(): BriefViewComponentProps {
   const corrections = [
     correctionOf("C-0001", { finding_id: "math-2026-0140" }),
     correctionOf("C-0002", { finding_id: "gone-2026-0005" }),
-    correctionOf("C-0003", { term_id: "papyrus" }),
+    correctionOf("C-0003", { term_id: "antimicrobial-resistance" }),
     correctionOf("C-0004", { edition_date: "2026-10-12" }),
     correctionOf("C-0006", { edition_date: "2026-09-01" }),
     dayCorrection,
   ];
   return {
-    ...base, brief, findings: ALL_FINDINGS, corrections, editionCorrections: [dayCorrection], charts: CHARTS,
+    ...base, brief, findings: ALL_FINDINGS, corrections, termNames: { "antimicrobial-resistance": termName(termById(content, "antimicrobial-resistance")!) },
+    editionCorrections: [dayCorrection], charts: CHARTS,
     editionDates: [...DATES].reverse(),
   };
 }
@@ -677,7 +679,7 @@ describe("CorrectionsList", () => {
     const lines = $("#corrections li").map((_, e) => flat($(e).text())).get();
     expect(lines).toEqual([
       `C-0001 · Clarified · ${t(ALL_FINDINGS["math-2026-0140"]!.finding.title, "en")} · Reason of C-0001.`,
-      "C-0003 · Clarified · papyrus · Reason of C-0003.",
+      "C-0003 · Clarified · antimicrobial resistance · Reason of C-0003.",
       `C-0004 · Clarified · ${editionTarget("2026-10-12").en} · Reason of C-0004.`,
       `C-0006 · Clarified · ${editionTarget("2026-09-01").en} · Reason of C-0006.`,
     ]);
@@ -691,14 +693,16 @@ describe("CorrectionsList", () => {
 
   it("links a finding to its page, a term to its glossary entry, and an edition only when the site has it", () => {
     const $ = render(sink());
-    expect($("#corrections li a").map((_, e) => $(e).attr("href")).get()).toEqual(["/findings/math-2026-0140", "/glossary#papyrus", "/brief/2026-10-12"]);
+    expect($("#corrections li a").map((_, e) => $(e).attr("href")).get()).toEqual(["/findings/math-2026-0140", "/glossary#antimicrobial-resistance", "/brief/2026-10-12"]);
     expect($("#corrections li").eq(3).find("a")).toHaveLength(0);
   });
 
   it("leaves out a line whose finding the loader did not keep", () => {
     const base = sink();
-    expect(correctionLines(base.corrections, base.editionCorrections, base.findings).map((c) => c.id)).toEqual(["C-0001", "C-0003", "C-0004", "C-0006"]);
-    expect(correctionLines(base.corrections, [], {}).map((c) => c.id)).toEqual(["C-0003", "C-0004", "C-0006", "C-0005"]);
+    expect(correctionLines(base.corrections, base.editionCorrections, base.findings, base.termNames).map((c) => c.id)).toEqual(["C-0001", "C-0003", "C-0004", "C-0006"]);
+    expect(correctionLines(base.corrections, [], {}, base.termNames).map((c) => c.id)).toEqual(["C-0003", "C-0004", "C-0006", "C-0005"]);
+    // A term the page was not given a name for is left out too: nothing prints its id.
+    expect(correctionLines(base.corrections, base.editionCorrections, base.findings, {}).map((c) => c.id)).toEqual(["C-0001", "C-0004", "C-0006"]);
   });
 
   it("is left out when the brief lists none and the edition has none, and shows with only a banner or only lines", () => {
@@ -707,7 +711,9 @@ describe("CorrectionsList", () => {
     const banner = correctionOf("C-0007", { edition_date: "2026-10-12" });
     expect(sectionIds(render({ ...base, editionCorrections: [banner] }))).toContain("corrections");
     expect(render({ ...base, editionCorrections: [banner] })("#corrections li")).toHaveLength(0);
-    expect(sectionIds(render({ ...base, corrections: [correctionOf("C-0008", { term_id: "papyrus" })] }))).toContain("corrections");
+    expect(sectionIds(render({ ...base, corrections: [correctionOf("C-0008", { term_id: "papyrus" })], termNames: { papyrus: { en: "papyrus", zh: null } } }))).toContain("corrections");
+    // With no name for the term, there is no line and so no section.
+    expect(sectionIds(render({ ...base, corrections: [correctionOf("C-0008", { term_id: "papyrus" })], termNames: {} }))).not.toContain("corrections");
   });
 });
 
@@ -980,10 +986,16 @@ describe("a glossary term that the loader did not keep", () => {
     expect(hidden.terms.map((x) => x.id)).not.toContain(HIDDEN);
     expect(hidden.corrections.map((c) => c.id)).toContain("C-0003");
     // A term the loader kept is named and linked, as the control.
-    const shown = dom(createElement(BriefView, briefViewPropsFor(kept, "2026-10-14")!));
+    const shown = dom(createElement(BriefView, briefPropsFor(kept, "2026-10-14")!));
     expect(shown("#corrections li a").map((_, e) => shown(e).attr("href")).get()).toContain(`/glossary#${HIDDEN}`);
+    // ... by its name and never by its id: the text of the link is what `briefPropsFor()` puts in `termNames` (`termName()`).
+    const termLink = shown(`#corrections li a[href='/glossary#${HIDDEN}']`);
+    expect(termLink).toHaveLength(1);
+    expect(flat(termLink.text())).toBe("Pm hidden marker");
+    expect(shown("#corrections").text()).not.toContain(HIDDEN);
+    expect(briefPropsFor(kept, "2026-10-14")!.termNames).toEqual({ [HIDDEN]: termName(kept.terms.find((x) => x.id === HIDDEN)!) });
     // One it did not keep is in no line, no link and no attribute of the page.
-    const props = briefViewPropsFor(hidden, "2026-10-14")!;
+    const props = briefPropsFor(hidden, "2026-10-14")!;
     expect(props.corrections.map((c) => c.id)).toEqual(["C-0001", "C-0002"]);
     const page = html(createElement(BriefView, props));
     expect(page).not.toContain(HIDDEN);
@@ -999,7 +1011,7 @@ describe("a glossary term that the loader did not keep", () => {
       record.corrections = record.corrections.filter((c: { id: string }) => c.id === "C-0003");
     });
     const hidden = load(dir, { rules: [plant(["BLOCKED_HOST", "glossary.json: terms[4].en.term", "warning"])] });
-    const props = briefViewPropsFor(hidden, "2026-10-14")!;
+    const props = briefPropsFor(hidden, "2026-10-14")!;
     expect(props.corrections).toEqual([]);
     const $ = render(props);
     expect(sectionIds($)).not.toContain("corrections");
@@ -1023,7 +1035,7 @@ describe("a name or a title with nothing in it", () => {
     const base = sink();
     const brief = clone(base.brief) as Brief;
     brief.ideas[0]!.who = " \n\t ";
-    const findings = clone(base.findings) as BriefViewComponentProps["findings"];
+    const findings = clone(base.findings) as BriefViewProps["findings"];
     for (const id of ["earth-2026-0141", "phys-2026-0134", "bio-2026-0143"]) findings[id]!.finding.title = l("   ");
     const build = (): CheerioAPI => render({ ...base, brief, findings });
     expect(build).not.toThrow();
@@ -1061,7 +1073,7 @@ describe("a text that a removed correction took out (SPEC §4.10)", () => {
   /** The finding with the paths a `removed` correction names, its stored text still in place (a copy the loader read before the rewrite landed). */
   const removed = (id: string, ...paths: string[]) => ({ ...clone(ALL_FINDINGS[id]!), removedPaths: paths });
 
-  function stale(): { props: BriefViewComponentProps; at: number; phys: number } {
+  function stale(): { props: BriefViewProps; at: number; phys: number } {
     const base = sink();
     const bio = removed("bio-2026-0143", "title", "ai.systems.0.maker");
     const at = indexOfChange(bio.finding.rung_history, { to: "confirmed", date: "2026-10-15" });
@@ -1129,7 +1141,7 @@ describe("hostile text in every model string", () => {
     `note-bio-2026-0143-${bioNote}`, `note-phys-2026-0134-${physNote}`, "reason-C-0001", "reason-C-0003", "reason-C-0004", "reason-C-0006",
   ];
 
-  function hostile(): BriefViewComponentProps {
+  function hostile(): BriefViewProps {
     const base = sink();
     const brief = clone(base.brief) as Brief;
     brief.lead[0]!.text = m("lead");
@@ -1142,7 +1154,7 @@ describe("hostile text in every model string", () => {
     brief.review!.big_picture = m("picture");
     brief.review!.remarkable!.note = m("remarkable");
     brief.review!.strongest_against.text = m("against");
-    const findings = clone(base.findings) as BriefViewComponentProps["findings"];
+    const findings = clone(base.findings) as BriefViewProps["findings"];
     for (const [id, view] of Object.entries(findings)) {
       view.finding.title = m(`title-${id}`);
       for (const [i, entry] of view.finding.rung_history.entries()) if (entry.note !== null) entry.note = m(`note-${id}-${i}`);
@@ -1337,31 +1349,43 @@ describe("branches of the sections", () => {
     const disclosed = render(sink());
     expect(disclosed("p").filter((_, e) => flat(disclosed(e).text()) === DISCLOSURE.en).first().attr("class")).toContain("italic");
   });
+
+  it("prints the disclosure line with the finding lane's own Disclosure (one element for both pages), 8 px under its section, and has no second helper for it", () => {
+    const disclosed = render(sink());
+    const lines = disclosed("p").filter((_, e) => flat(disclosed(e).text()) === DISCLOSURE.en);
+    expect(lines.length).toBeGreaterThan(0);
+    const expected = html(createElement(Disclosure, { lang: "en", className: "mt-2" }));
+    lines.each((_, e) => expect(disclosed.html(e)).toBe(expected));
+    expect(expected).toContain('class="mt-2 text-[13px] italic leading-[1.5] text-muted"');
+    // The finding page's line is the same element with the margin it had before: 12 px.
+    expect(html(createElement(Disclosure, { lang: "en" }))).toBe(expected.replace('class="mt-2 ', 'class="mt-3 '));
+    expect(fs.readFileSync(new URL("../components/brief/brief-parts.tsx", import.meta.url), "utf8")).not.toMatch(/DisclosureLine|DISCLOSURE\[/);
+  });
 });
 
-describe("briefViewPropsFor", () => {
-  it("is what BriefView takes: the edition's corrections are required, so a caller of briefPropsFor() alone fails to type-check (tsc runs over the tests)", () => {
-    // @ts-expect-error `briefPropsFor()` does not supply `editionCorrections`, which `BriefViewComponentProps` requires.
-    const missing: BriefViewComponentProps = briefPropsFor(content, "2026-10-18")!;
-    expect(missing.editionCorrections).toBeUndefined();
-    expect(propsOf("2026-10-18").editionCorrections).toEqual([]);
+describe("briefPropsFor", () => {
+  it("supplies the edition's own corrections and the hidden-term filter itself, so what a route spreads into BriefView is what BriefView takes (tsc runs over the tests)", () => {
+    const props: BriefViewProps = briefPropsFor(content, "2026-10-18")!;
+    expect(props.editionCorrections).toEqual([]);
+    expect(propsOf("2026-10-18")).toEqual(props);
   });
 
-  it("is briefPropsFor with the edition's own corrections, and nothing else changed on a sample that names no hidden term", () => {
+  it("gives each edition the loaded corrections of its own date, in the file's order, and the brief's listed corrections in the brief's order", () => {
     for (const date of DATES) {
-      const wrapped = briefViewPropsFor(content, date)!;
-      const { editionCorrections, ...rest } = wrapped;
-      expect(rest, date).toEqual(briefPropsFor(content, date));
-      expect(editionCorrections.map((c) => c.id), date).toEqual(correctionsForEdition(content, date).map((c) => c.id));
+      const props = briefPropsFor(content, date)!;
+      expect(props.editionCorrections.map((c) => c.id), date).toEqual(correctionsForEdition(content, date).map((c) => c.id));
+      expect(props.corrections.map((c) => c.id), date).toEqual(
+        briefByDate(content, date)!.corrections.map((c) => c.id).filter((id) => content.corrections.some((c) => c.id === id)),
+      );
     }
-    expect(briefViewPropsFor(content, "2026-10-20")).toBeNull();
-    expect(briefViewPropsFor(content, "not-a-date")).toBeNull();
+    expect(briefPropsFor(content, "2026-10-20")).toBeNull();
+    expect(briefPropsFor(content, "not-a-date")).toBeNull();
   });
 });
 
 describe("the page with the real finding and chart components", () => {
   beforeEach(() => { real.on = true; });
-  const whole = (): BriefViewComponentProps => ({ ...sink(), charts: propsOf("2026-10-12").charts });
+  const whole = (): BriefViewProps => ({ ...sink(), charts: propsOf("2026-10-12").charts });
   const levels = ($: CheerioAPI): number[] => $("h1, h2, h3, h4, h5, h6").map((_, e) => Number(e.tagName.slice(1))).get();
 
   it("renders them: the stubs are off", () => {
@@ -1426,7 +1450,7 @@ describe("the brief lane's files", () => {
   it("read no Chinese text field and no fixed English: the words come from lib/page-text.ts, lib/vocab.ts or t(value, lang)", () => {
     for (const [file, source] of files) {
       expect(source.replace(/languages\.zh/g, ""), file).not.toMatch(/\.zh\b|\bzh:/);
-      expect(source, file).not.toMatch(/—|–/);
+      expect(source, file).not.toMatch(/\u2014|\u2013/);
     }
   });
 

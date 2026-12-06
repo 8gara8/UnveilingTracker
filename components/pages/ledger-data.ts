@@ -4,7 +4,7 @@
 // newest edition's date (SPEC §6), through `lib/site-data.ts`.
 //
 // New for this project; Cyber has no counterpart.
-import { removedPathsOf } from "@/components/finding/props";
+import { removedPathsByFinding } from "@/components/finding/props";
 import { makerShown } from "@/components/finding/text";
 import type { Content } from "@/lib/content";
 import type { Bilingual } from "@/lib/i18n";
@@ -74,9 +74,6 @@ export function facetGroups(content: FilingContent): FacetGroup[] {
  * "claimed by" part. A finding with no named maker is null too.
  */
 export function chipMakers(findings: readonly Finding[], corrections: readonly Pick<Correction, "type" | "path" | "finding_id">[]): Map<string, string | null> {
-  const byFinding = new Map<string, Pick<Correction, "type" | "path" | "finding_id">[]>();
-  for (const c of corrections) {
-    if (c.finding_id !== null) byFinding.set(c.finding_id, [...(byFinding.get(c.finding_id) ?? []), c]);
-  }
-  return new Map(findings.map((f) => [f.id, makerShown({ maker: claimedMaker(f), removedPaths: removedPathsOf(byFinding.get(f.id) ?? []) })]));
+  const removed = removedPathsByFinding(corrections);
+  return new Map(findings.map((f) => [f.id, makerShown({ maker: claimedMaker(f), removedPaths: removed.get(f.id) ?? [] })]));
 }

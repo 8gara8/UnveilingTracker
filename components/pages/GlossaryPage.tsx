@@ -7,15 +7,17 @@
 // New for this project; Cyber has no glossary.
 import Link from "next/link";
 import { CorrectionBanner } from "@/components/finding/CorrectionBanner";
+import { removedPathsForFinding } from "@/components/finding/props";
+import { dateIn, l10nOrRemoved } from "@/components/finding/text";
 import { Empty, PageHeader } from "@/components/layout/chrome";
 import { PlainText } from "@/components/ui/PlainText";
 import { Tag } from "@/components/ui/Tag";
 import type { Content } from "@/lib/content";
 import { t, type Lang } from "@/lib/i18n";
-import { pageText, shortDateText } from "@/lib/page-text";
+import { pageText } from "@/lib/page-text";
 import type { Term } from "@/lib/schema/glossary";
 import { findingPath } from "@/lib/site";
-import { correctionsForTerm, filedFindingById } from "@/lib/site-data";
+import { correctionsForTerm, filedFindingById, termName } from "@/lib/site-data";
 import { FIELD_INFO } from "@/lib/vocab";
 
 export interface GlossaryPageProps {
@@ -29,20 +31,20 @@ function TermEntry({ content, term, lang }: { content: Content; term: Term; lang
   const corrections = correctionsForTerm(content, term.id);
   return (
     <article id={term.id} className="border-t border-line py-4">
-      <h2 className="display text-[22px] leading-snug"><PlainText text={term.en.term} /></h2>
+      <h2 className="display text-[22px] leading-snug"><PlainText text={t(termName(term), lang)} /></h2>
       <p className="prose-serif mt-1"><PlainText text={term.en.definition} /></p>
       <ul className="mt-2 flex flex-wrap gap-2" aria-label={pageText("facet.field", lang)}>
         {term.fields.map((field) => <li key={field}><Tag>{FIELD_INFO[field][lang]}</Tag></li>)}
       </ul>
-      <p className="mt-2 text-[14px] text-soft">
+      <p className="mt-2 text-[14px] leading-[24px] text-soft">
         {pageText("glossary.firstUsed", lang)}{" "}
         {first === undefined ? null : (
           <>
-            <Link href={findingPath(first.id)}><PlainText text={t(first.title, lang)} /></Link>
+            <Link href={findingPath(first.id)}><PlainText text={t(l10nOrRemoved(first.title, "title", removedPathsForFinding(content, first.id)), lang)} /></Link>
             {", "}
           </>
         )}
-        <time dateTime={term.first_date}>{shortDateText(term.first_date)[lang]}</time>
+        <time dateTime={term.first_date}>{dateIn(term.first_date, lang)}</time>
       </p>
       {corrections.length === 0 ? null : (
         <div className="mt-3 space-y-3">

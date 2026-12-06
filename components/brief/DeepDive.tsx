@@ -7,13 +7,14 @@
 //
 // New for this project; Cyber has no counterpart.
 import Link from "next/link";
+import { Disclosure } from "@/components/finding/parts";
 import type { FindingView } from "@/components/finding/props";
 import { Counted } from "@/components/ui/Counted";
 import { t, type Lang } from "@/lib/i18n";
 import { pageText, whyToday } from "@/lib/page-text";
 import type { Brief } from "@/lib/schema/brief";
 import { findingPath } from "@/lib/site";
-import { DisclosureLine, FindingCard, paragraphsOf, SourceRefs, type SourceIndex } from "./brief-parts";
+import { FindingCard, paragraphsOf, SourceRefs, type SourceIndex } from "./brief-parts";
 
 export interface DeepDiveProps {
   dive: NonNullable<Brief["deep_dive"]>;
@@ -51,7 +52,7 @@ export function DeepDive({ dive, view, index, disclosure, lang }: DeepDiveProps)
           </p>
         </FindingCard>
       </div>
-      {disclosure.includes("deep_dive") ? <DisclosureLine lang={lang} /> : null}
+      {disclosure.includes("deep_dive") ? <Disclosure lang={lang} className="mt-2" /> : null}
     </div>
   );
 }

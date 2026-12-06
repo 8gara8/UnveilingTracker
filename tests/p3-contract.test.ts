@@ -105,7 +105,7 @@ const EARLIER = [
   "scripts/lib/abstracts.ts", "scripts/lib/feed-cache.ts", "scripts/lib/feeds.ts", "scripts/lib/openalex.ts", "scripts/lib/reference.ts",
 ] as const;
 
-/** The scripts that P4's foundation added (SPEC §8.1): the colour check's stub, which the tools lane replaces. They are not P3's and carry no P3 contract. */
+/** The scripts that P4 added (SPEC §8.1): the colour check. They are not P3's and carry no P3 contract. */
 const P4_SCRIPTS = ["scripts/color-check.ts"] as const;
 
 const relOf = (m: string): string => `${m.replace("@/", "")}.ts`;
@@ -248,9 +248,7 @@ describe("the P3 contract", () => {
     const hits = ["lib", "scripts", "routine", path.join("fixtures", "src"), path.join("fixtures", "agent")]
       .flatMap((d) => filesUnder(path.join(ROOT, d)))
       .filter((f) => /\.(ts|tsx|mjs|sh|md|json)$/.test(f) && needles.some((n) => fs.readFileSync(f, "utf8").includes(n)))
-      .map((f) => path.relative(ROOT, f))
-      // P4's foundation stub of the colour check (the run never loads it); the tools lane replaces it and the integration pass removes this exception.
-      .filter((f) => !P4_SCRIPTS.includes(f as (typeof P4_SCRIPTS)[number]));
+      .map((f) => path.relative(ROOT, f));
     expect(hits).toEqual([]);
   });
 

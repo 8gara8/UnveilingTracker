@@ -4,10 +4,10 @@
 // the edition's (`editionMetadata()`); the layout writes the `ut-edition` meta tag itself.
 //
 // Cyber's app/page.tsx at the fork commit 3ced1fb, adapted: the empty state reads `noEditionYet()` of lib/page-text.ts, the metadata is
-// `editionMetadata()`, and the page's props are `briefViewPropsFor()`'s, which add the edition's own corrections to `BriefView`'s.
+// `editionMetadata()`, and the page's props are `briefPropsFor()`'s, which add the edition's own corrections to `BriefView`'s.
 import type { Metadata } from "next";
 import { BriefView } from "@/components/brief/BriefView";
-import { briefViewPropsFor } from "@/components/brief/view-props";
+import { briefPropsFor } from "@/components/brief/props";
 import { Empty, PageHeader } from "@/components/layout/chrome";
 import { editionMetadata } from "@/components/pages/edition-meta";
 import { loadContent } from "@/lib/content";
@@ -32,5 +32,5 @@ export default function TodayPage() {
       </div>
     );
   }
-  return <BriefView {...briefViewPropsFor(content, brief.date)!} />;
+  return <BriefView {...briefPropsFor(content, brief.date)!} />;
 }
