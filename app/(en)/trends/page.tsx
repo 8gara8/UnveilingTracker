@@ -1,4 +1,5 @@
-// SPEC §6 route table, `/trends`: `TrendsPage` over the newest loaded metrics file; empty state `empty.trends`. Owner: lane charts (a foundation stub of the shape).
+// SPEC §6 route table, `/trends`: `TrendsPage` over the newest loaded metrics file (`chartDataFor(content, null)`); with none loaded,
+// the empty state `empty.trends`. A static page, built once from the content folder.
 //
 // New for this project; Cyber has no counterpart.
 import type { Metadata } from "next";
