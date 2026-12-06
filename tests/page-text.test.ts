@@ -33,14 +33,23 @@ import { avoidHits, dashHits, fixedMissing, parityProblems, traditionalHits, url
 // Each lane's own imports go between its pair below (a second `import ... from` of a module already imported above is valid; the
 // integration pass merges them and removes the markers).
 // P4 lane: finding | imports start
+import { rungRecorded } from "@/lib/page-text";
 // P4 lane: finding | imports end
 // P4 lane: brief | imports start
+import { editionTarget, readTitle, sourceNumber } from "@/lib/page-text";
 // P4 lane: brief | imports end
 // P4 lane: charts | imports start
+import { frozenCounterLine } from "@/lib/page-text";
 // P4 lane: charts | imports end
 // P4 lane: pages | imports start
+import {
+  allowlistGroup, feedDaysOk, feedsNote, feedStatusLabel, fellSince, fewerStatusDays, journalsCounted, paceVerdicts, paceWindows, reportDates,
+  shortDateText, type AllowlistGroup,
+} from "@/lib/page-text";
+import { FEED_STATUS } from "@/lib/schema/status";
 // P4 lane: pages | imports end
 // P4 lane: layout | imports start
+import { feedItemTitle } from "@/lib/page-text";
 // P4 lane: layout | imports end
 // P4 lane: tools | imports start
 // P4 lane: tools | imports end
@@ -203,12 +212,85 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   // P4 lane: finding | pinned start
   // P4 lane: finding | pinned end
   // P4 lane: brief | pinned start
+  "brief.leadNone": ["No new findings today.", "今天沒有新的發現。"],
   // P4 lane: brief | pinned end
   // P4 lane: charts | pinned start
+  "charts.paceTitle": ["The Pace by field", "各領域的進度"],
+  "charts.blocks": ["Newest 52 weeks, in blocks of 4 weeks", "最近 52 週，每 4 週一組"],
+  "charts.paceCaption": [
+    "Share of papers that name AI methods in their title or abstract, month by month, one panel for each field. A is papers in leading journals. B is all papers in the field. The dashed bands are the 2015 to 2019 level. Each panel has its own scale.",
+    "標題或摘要提到 AI 方法的論文比例，按月計算，每個領域各一張圖。A 是主要期刊的論文，B 是該領域的所有論文。虛線帶是 2015 至 2019 年的水準。每張圖的刻度各自獨立。",
+  ],
+  "charts.blocksCaption": [
+    "The same shares for the newest 52 weeks, in 13 blocks of 4 weeks. Single weeks are not shown: OpenAlex dates a paper that has a month and no day to the 1st, so some weeks look busier than they are.",
+    "最近 52 週的同樣比例，每 4 週合為一組，共 13 組。不顯示單一週：OpenAlex 會把只有月份、沒有日期的論文記在當月 1 日，所以有些週看起來比實際更忙碌。",
+  ],
+  "charts.paceStale": [
+    "Today's Pace figures are not available. These are the latest ones we have.",
+    "今日無法取得進度數字，以下是我們手上最新的數字。",
+  ],
+  "charts.landmarksCaption": [
+    "Landmarks by year of first publication, setbacks left out. These are counts of our own picks, not a verdict.",
+    "依首次發表年份統計的里程碑發現，不含挫折。這些是我們自己挑選的發現的數量，不是結論。",
+  ],
+  "charts.holdCaption": [
+    "AI claims that were only claimed or a preprint when first briefed: how many have held up, fell or are still open.",
+    "首次報導時還只是自稱或預印本的 AI 說法：多少經得起檢驗，多少經不起檢驗，多少尚未定論。",
+  ],
+  "charts.leadingJournals": ["Leading journals", "主要期刊"],
+  "charts.allPapers": ["All papers", "所有論文"],
+  "charts.landmarksSummary": [
+    "Landmarks with an AI role among all Landmarks, by year, oldest first.",
+    "各年份有 AI 角色的里程碑發現，由舊到新。",
+  ],
+  "charts.figuresMonthly": ["Figures for each month, newest first", "每月的數字，最新的排在最前面"],
+  "charts.figuresBlocks": ["Figures for each block of 4 weeks, newest first", "每組 4 週的數字，最新的排在最前面"],
+  "charts.period": ["Period", "期間"],
   // P4 lane: charts | pinned end
   // P4 lane: pages | pinned start
+  "glossary.intro": ["Plain definitions of the terms the findings use. Each term links to the finding that first used it.", "各項發現所用名詞的白話定義。每個名詞都連到首次使用它的發現。"],
+  "fell.source": ["Source", "來源"],
+  "log.finding": ["Finding", "發現"],
+  "log.edition": ["Edition", "簡報"],
+  "log.term": ["Glossary term", "名詞"],
+  "feeds.ok": ["OK", "正常"],
+  "feeds.stale": ["Stale", "過時"],
+  "feeds.failed": ["Failed", "失敗"],
+  "feeds.skipped": ["Skipped", "略過"],
+  "feeds.notRun": ["Not run", "未執行"],
+  "methodology.colFeed": ["Feed", "資料來源"],
+  "methodology.colLatest": ["Latest", "最新狀態"],
+  "methodology.colDaysOk": ["Days ok", "正常天數"],
+  "methodology.colStale": ["Stale since", "過時起始日"],
+  "methodology.noStatus": ["No status files yet.", "目前還沒有任何狀態檔。"],
+  "methodology.intro": ["How this site chooses, explains, checks and counts each morning's findings. The rules below come from the same vocabularies and config files that the validator enforces on every edition.", "本站如何挑選、解說、查證與計算每天早上的發現。下列規則出自驗證程式每一期都會執行的同一批詞彙表與設定檔。"],
+  "methodology.paceA": ["A, the headline, is the weekly share of papers in the leading journals counted below whose title or abstract names an AI method, for each field and for all seven together. The counts come from OpenAlex.", "A 是主要指標：下列納入計算的主要期刊中，標題或摘要提到 AI 方法的論文，每週所占的比例，每個領域各算一次，七個領域合計也算一次。數字來自 OpenAlex。"],
+  "methodology.paceB": ["B is the same share across all papers in the same fields. It shows how widely AI methods are being adopted, not whether they help discover anything.", "B 是同一批領域中所有論文的同一種比例。它顯示的是 AI 方法被採用的程度，不是它們是否幫助人類有所發現。"],
+  "methodology.paceCD": ["C counts, year by year, how many of the Ledger's Landmarks had an AI role. D is the Hold rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict.", "C 逐年計算發現紀錄中的里程碑發現，有多少具有 AI 角色。D 是經得起檢驗的比率：有多少 AI 說法在放了夠久、可以判斷之後仍然成立。兩者都以件數呈現，不下定論。"],
+  "methodology.paceUneven": ["A week's paper counts are not even. OpenAlex dates a paper that has only a month, or only a year, to the first day of that month or of that year, so a week that holds the first day of a month counts 1.7 to 2.1 times as many papers as the weeks around it. A and B are ratios of two counts, so most of the spikes cancel, and the charts keep the weeks as they come. The year-ago window has the same pattern. For that reason the charts are monthly, and the weekly chart adds up 4 weeks at a time.", "每週的論文數量並不平均。OpenAlex 把只有月份或只有年份的論文，記在該月第一天或該年第一天，所以包含某月第一天的那一週，論文數會是前後各週的 1.7 至 2.1 倍。A 和 B 都是兩個數量的比值，大多數尖峰會互相抵銷，圖表也照原樣保留各週的數字。一年前的比較區間有相同的規律。因此圖表以月為單位，按週的圖則每次合計 4 週。"],
+  "methodology.versionsNote": ["A change to any of these files is a new version. The Pace is then rebuilt for every week from 2015, so that one set of journals and phrases is compared across all the years.", "這些檔案只要有任何更動，就算新的版本。進度會因此從 2015 年起逐週重算，確保各年比較的是同一組期刊與用語。"],
+  "methodology.counted": ["Counted", "納入計算"],
+  "methodology.leftOut": ["Left out", "未納入"],
+  "methodology.phrasesNote": ["A counts a paper when its title or abstract holds one of these phrases, matched by OpenAlex's own search. The tracker matches more phrases when it looks for candidates, but only these count in the Pace.", "只要論文的標題或摘要含有下列任一用語，A 就會計入；比對由 OpenAlex 自己的搜尋完成。本站在挑選候選發現時會比對更多用語，但只有下列這些會計入進度。"],
+  "methodology.allowlistNote": ["A link counts as primary only when its address is on the allowlist for the kind of source it is: a publisher's own page, a registry's record, a resolver that lands on one, an institution's own statement, a lab's own post or a named scientist's own published reaction. The lists below are the allowlist in the current version of the config.", "連結要列在其來源類型的許可清單上，才算原始來源：出版機構自己的頁面、登錄平台的紀錄、會連到這類頁面的解析服務、機構自己的聲明、實驗室自己的文章，或具名科學家自己發表的評論。下列清單是目前設定檔版本中的許可清單。"],
+  "methodology.blocked": ["Never cited or linked: paste sites, messaging links, link shorteners, redirects, web archives, leak sites, scanner queries and shadow libraries. Press, magazines and blogs are never a source or a link, even when they report a primary record.", "絕不引用或連結：貼文分享網站、通訊軟體連結、短網址、轉址、網頁存檔、洩漏網站、掃描器查詢頁與影子圖書館。新聞媒體、雜誌與部落格，即使報導了原始來源，也絕不當作來源或連結。"],
+  "methodology.correctionsNote": ["Every correction, newest first. Corrections are listed openly and never made silently.", "所有更正，由新到舊。更正一律公開列出，絕不悄悄修改。"],
+  "methodology.noCorrections": ["No corrections so far.", "到目前為止還沒有任何更正。"],
+  "about.intro": ["This site is a daily brief on what AI is helping people discover in the natural sciences, mathematics, the social sciences, theology and the humanities. Each finding is explained for a curious reader, linked only to primary records, and marked with how sure we are.", "本站是每日簡報，介紹 AI 正在幫助人類在自然科學、數學、社會科學、神學與人文領域有哪些發現。每項發現都以好奇的讀者看得懂的方式解說，只連到原始來源，並標示我們有多確定。"],
+  "about.writer": ["Claude, Anthropic's AI, writes each morning's brief, and no person edits it before it is published. People chose the sources and the rules, and every number is computed by scripts, never by the AI.", "每天早上的簡報由 Anthropic 的 AI Claude 撰寫，發布前沒有人工編輯。來源與規則由人訂定，所有數字都由程式計算，不是由 AI 計算。"],
+  "about.how1": ["Scripts read the primary sources each morning: journals, preprint archives, trial and structure registries, and labs' own posts. They rank what is new.", "程式每天早上讀取原始來源：期刊、預印本平台、試驗與結構登錄平台，以及各實驗室自己的文章，並替新的內容排序。"],
+  "about.how2": ["Scripts compute every number: the Pace from OpenAlex counts, the Landmark and Hold figures from the Ledger, and the counters from their own records.", "所有數字都由程式計算：進度來自 OpenAlex 的統計，里程碑與經得起檢驗的比率來自發現紀錄，累計數字則來自各自的原始紀錄。"],
+  "about.how3": ["Claude drafts the brief in a sandbox where it can read the morning's sources and search and open web pages, but cannot run programs or change the site, and it must cite a primary record for every claim.", "Claude 在沙盒中撰寫簡報，可以讀取當天的來源，也能搜尋並開啟網頁，但不能執行程式或更動網站，而且每一項說法都必須附上原始來源。"],
+  "about.how4": ["A validator checks the draft against hard rules: primary sources only, word limits, no dangerous detail, and numbers that match the scripts'. A draft that fails is repaired or not published.", "驗證程式依硬性規則檢查草稿：只引用原始來源、字數上限、不含危險細節，數字必須與程式算出的一致。不合格的草稿會先修正，否則不發布。"],
+  "about.how5": ["After publishing, scripts re-check how sure each finding is, read reader reports and check the links. Every change is shown as a dated correction, never as a silent edit.", "發布之後，程式會重新確認每項發現的確定程度、讀取讀者回報並檢查連結。每一項更動都以標明日期的更正呈現，絕不悄悄修改。"],
+  "about.creditsNote": ["Data and text come from these sources, each under its own terms.", "資料與文字來自下列來源，各依其自身的使用條款。"],
+  "about.creditsTerms": ["Each source's terms and limits", "各來源的使用條款與限制"],
+  "about.reportText": ["Every finding has a Report an error link that opens a form on GitHub. The form reads three things only: the finding's id, what is wrong, and one evidence link. Anything else written in a report is ignored. Reports are read each morning, and the outcome appears below and on the finding's page.", "每項發現都有「回報錯誤」連結，會開啟 GitHub 上的表單。表單只讀取三項內容：發現的編號、哪裡有誤，以及一個佐證連結。回報中寫的其他內容一律忽略。回報每天早上讀取，結果會顯示在下方和該項發現的頁面。"],
+  "about.reportKinds": ["The form asks which of these is wrong:", "表單會請你選擇下列哪一種錯誤："],
+  "about.noReports": ["No reports yet.", "目前還沒有任何回報。"],
   // P4 lane: pages | pinned end
   // P4 lane: layout | pinned start
+  "notFound.home": ["Back to the home page", "回到首頁"],
   // P4 lane: layout | pinned end
   // P4 lane: tools | pinned start
   // P4 lane: tools | pinned end
@@ -270,18 +352,40 @@ sample("holdSummary one", holdSummary({ cases: 1, held: 0, fell: 0, open: 1 }, 1
 sample("holdSummary none", holdSummary({ cases: 0, held: 0, fell: 0, open: 0 }, 182));
 
 // P4 lane: finding | samples start
+for (const by of ["agent", "script", "seed"] as const) sample(`rungRecorded ${by}`, rungRecorded(by, "2026-10-09"));
 // P4 lane: finding | samples end
 
 // P4 lane: brief | samples start
+sample("readTitle", readTitle("A tiling result"));
+for (const n of [1, 2, 12, 1284]) sample(`sourceNumber ${n}`, sourceNumber(n));
+for (const date of ["2026-10-12", "2026-10-18", "2026-11-08"]) sample(`editionTarget ${date}`, editionTarget(date));
 // P4 lane: brief | samples end
 
 // P4 lane: charts | samples start
+sample("frozenCounterLine", frozenCounterLine(69, { en: "problems", zh: "個問題" }, "2026-06-30"));
+sample("frozenCounterLine thousands", frozenCounterLine(1200, { en: "problems", zh: "個問題" }, "2026-06-30"));
 // P4 lane: charts | samples end
 
 // P4 lane: pages | samples start
+sample("shortDateText", shortDateText("2026-11-07"));
+sample("fellSince", fellSince("2026-11-07"));
+sample("paceWindows", paceWindows(13, 8));
+sample("paceWindows one week", paceWindows(1, 1));
+sample("paceVerdicts", paceVerdicts(30, 1.25));
+sample("journalsCounted", journalsCounted(16, 14));
+sample("journalsCounted one left", journalsCounted(29, 1));
+sample("journalsCounted none left", journalsCounted(1, 0));
+for (const group of ["publishers", "registries", "resolvers", "reactions"] as const satisfies readonly AllowlistGroup[]) sample(`allowlistGroup ${group}`, allowlistGroup(group, 36));
+sample("feedsNote", feedsNote(14, "2026-10-05", "2026-10-18"));
+sample("feedDaysOk", feedDaysOk(11, 14));
+sample("fewerStatusDays", fewerStatusDays(14));
+for (const status of [...FEED_STATUS, "not_run"] as const) sample(`feedStatusLabel ${status}`, feedStatusLabel(status));
+sample("reportDates open", reportDates("2026-11-06", null));
+sample("reportDates decided", reportDates("2026-11-06", "2026-11-07"));
 // P4 lane: pages | samples end
 
 // P4 lane: layout | samples start
+for (const edition of EDITIONS) sample(`feedItemTitle ${edition}`, feedItemTitle("2026-10-15", edition));
 // P4 lane: layout | samples end
 
 // P4 lane: tools | samples start
@@ -974,18 +1078,242 @@ describe("lib/page-text.ts and this test", () => {
 });
 
 // P4 lane: finding | tests start
+describe("the finding lane's builders", () => {
+  it("rungRecorded names the date and who recorded the rung, in both languages, one wording for each source", () => {
+    expect(rungRecorded("agent", "2026-10-09")).toEqual({ en: "Recorded 9 Oct 2026 by Claude", zh: "2026 年 10 月 9 日由 Claude 記錄" });
+    expect(rungRecorded("script", "2026-10-09")).toEqual({ en: "Recorded 9 Oct 2026 by script", zh: "2026 年 10 月 9 日由程式記錄" });
+    expect(rungRecorded("seed", "2026-10-09")).toEqual({ en: "Recorded 9 Oct 2026 in the Ledger", zh: "2026 年 10 月 9 日記錄於發現紀錄" });
+  });
+
+  it("rungRecorded refuses a date that does not exist and a source that is none of the three", () => {
+    expect(() => rungRecorded("agent", "2026-02-30")).toThrow();
+    expect(() => rungRecorded("agent", "not a date")).toThrow();
+    expect(() => rungRecorded("human" as never, "2026-10-09")).toThrow(RangeError);
+  });
+});
 // P4 lane: finding | tests end
 
 // P4 lane: brief | tests start
+describe("the brief lane's builders", () => {
+  it("readTitle names the title it leads to, in both languages, and refuses a blank one", () => {
+    expect(readTitle("A tiling result")).toEqual({ en: "Read: A tiling result", zh: "閱讀：A tiling result" });
+    expect(readTitle("  A tiling result  ").en).toBe("Read: A tiling result");
+    for (const blank of ["", "   ", "\n"]) expect(() => readTitle(blank), JSON.stringify(blank)).toThrow(RangeError);
+  });
+
+  it("sourceNumber counts from the number it is given and refuses what is not a count", () => {
+    expect(sourceNumber(3)).toEqual({ en: "Source 3", zh: "來源 3" });
+    expect(sourceNumber(1284).en).toBe("Source 1,284");
+    for (const bad of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) expect(() => sourceNumber(bad), String(bad)).toThrow(RangeError);
+  });
+
+  it("editionTarget writes the edition's long date and the word for an edition, and refuses a date that does not exist", () => {
+    expect(editionTarget("2026-10-18")).toEqual({ en: "Sunday 18 October 2026 edition", zh: "2026 年 10 月 18 日（週日）簡報" });
+    expect(editionTarget("2026-10-12").en).toBe("Monday 12 October 2026 edition");
+    expect(() => editionTarget("2026-02-30")).toThrow();
+    expect(() => editionTarget("not a date")).toThrow();
+  });
+});
 // P4 lane: brief | tests end
 
 // P4 lane: charts | tests start
+describe("the charts lane's builders and shared words", () => {
+  it("frozenCounterLine is the line the spec quotes, with the counter's own unit, in both languages", () => {
+    const line = frozenCounterLine(69, { en: "problems", zh: "個問題" }, "2026-06-30");
+    expect(line).toEqual({ en: "69 problems, as of 2026-06-30; its source is no longer updated", zh: "69 個問題，截至 2026-06-30；其資料來源已不再更新" });
+    expect(SPEC).toContain('("69 problems, as of 2026-06-30; its source is no longer updated")');
+    expect(frozenCounterLine(1200, { en: "problems", zh: "個問題" }, "2026-06-30").en).toBe("1,200 problems, as of 2026-06-30; its source is no longer updated");
+  });
+
+  it("frozenCounterLine throws on a count that is not a whole number of 0 or more, and on a blank unit or date", () => {
+    const unit = { en: "problems", zh: "個問題" };
+    for (const bad of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) expect(() => frozenCounterLine(bad, unit, "2026-06-30"), String(bad)).toThrow(RangeError);
+    expect(() => frozenCounterLine(1, { en: " ", zh: "個問題" }, "2026-06-30")).toThrow(/unit/i);
+    expect(() => frozenCounterLine(1, { en: "problems", zh: " " }, "2026-06-30")).toThrow(/unit/i);
+    expect(() => frozenCounterLine(1, unit, " ")).toThrow(/date/i);
+  });
+
+  it("the summaries' shared words are table strings, so they cannot drift from the table", () => {
+    expect(pageText("charts.leadingJournals", "en")).toBe("Leading journals");
+    expect(pageText("charts.allPapers", "zh")).toBe("所有論文");
+    expect(pageText("charts.landmarksSummary", "en")).toBe("Landmarks with an AI role among all Landmarks, by year, oldest first.");
+    expect(PAGE_TEXT["charts.b"].en.startsWith(PAGE_TEXT["charts.allPapers"].en)).toBe(true);
+  });
+});
 // P4 lane: charts | tests end
 
 // P4 lane: pages | tests start
+describe("the pages lane's strings (the Glossary, what fell, Methodology and About)", () => {
+  const RUN_PACE = CONFIG.run.pace;
+
+  it("shortDateText: a date as a list prints it, in each language, and refuses one that does not exist", () => {
+    expect(shortDateText("2026-11-07")).toEqual({ en: "7 Nov 2026", zh: "2026 年 11 月 7 日" });
+    expect(shortDateText("2026-01-01").en).toBe("1 Jan 2026");
+    expect(() => shortDateText("2026-02-30")).toThrow();
+    expect(() => shortDateText("yesterday")).toThrow();
+  });
+
+  it("fellSince: the date the finding fell, after the word since (自 and 起 in Chinese)", () => {
+    expect(fellSince("2026-11-07")).toEqual({ en: "since 7 Nov 2026", zh: "自 2026 年 11 月 7 日起" });
+    expect(() => fellSince("2026-13-01")).toThrow();
+  });
+
+  it("paceWindows: the window and the provisional weeks come from the arguments, in both languages, and run.json's are 13 and 8", () => {
+    expect(RUN_PACE.window_weeks).toBe(13);
+    expect(RUN_PACE.provisional_weeks).toBe(8);
+    const text = paceWindows(RUN_PACE.window_weeks, RUN_PACE.provisional_weeks);
+    expect(text.en).toContain("the latest 13 weeks with 2015 to 2019");
+    expect(text.en).toContain("the same 13 weeks a year earlier");
+    expect(text.en).toContain("The newest 8 weeks are provisional");
+    expect(text.zh).toContain("最近 13 週與 2015 至 2019 年");
+    expect(text.zh).toContain("最新的 8 週屬於暫定");
+    expect(paceWindows(4, 2).en).toContain("latest 4 weeks");
+    expect(paceWindows(1, 1).en).toContain("latest 1 week with");
+    expect(paceWindows(1, 1).en).toContain("The newest 1 week is provisional because OpenAlex is still adding papers to it: it is charted");
+  });
+
+  it("paceVerdicts: the 80% interval, the minimum ratio both ways and the minimum cases, from the arguments (run.json's are 30 and 1.25)", () => {
+    expect(RUN_PACE.min_cases).toBe(30);
+    expect(RUN_PACE.min_ratio).toBe(1.25);
+    const text = paceVerdicts(RUN_PACE.min_cases, RUN_PACE.min_ratio);
+    expect(text.en).toContain("80% interval");
+    expect(text.en).toContain("at least 1.25 times the baseline's");
+    expect(text.en).toContain("divided by 1.25");
+    expect(text.en).toContain("fewer than 30 papers");
+    expect(text.zh).toContain("80% 區間");
+    expect(text.zh).toContain("至少是基準的 1.25 倍");
+    expect(text.zh).toContain("少於 30 篇");
+    expect(paceVerdicts(50, 1.5).en).toContain("fewer than 50 papers");
+    expect(() => paceVerdicts(30, 1)).toThrow();
+    expect(() => paceVerdicts(30, Number.NaN)).toThrow();
+  });
+
+  it("journalsCounted: says '16 leading journals' with the 14 left out and why, as the spec's route table does", () => {
+    const text = journalsCounted(16, 14);
+    expect(text.en).toContain("A compares 16 leading journals");
+    expect(text.en).toContain("The other 14");
+    expect(text.en).toContain("Nature, Cell, The Lancet");
+    expect(text.en).toContain("lack abstracts in OpenAlex before 2021");
+    expect(text.zh).toContain("A 比較 16 種主要期刊");
+    expect(text.zh).toContain("另外 14 種期刊");
+    expect(SPEC).toContain("16 leading journals");
+    expect(SPEC).toContain("Nature, Cell, The Lancet and others lack abstracts in OpenAlex before 2021");
+    expect(() => journalsCounted(-1, 0)).toThrow();
+    expect(() => journalsCounted(1.5, 0)).toThrow();
+  });
+
+  it("journalsCounted: agrees in number and says nothing of journals left out when none is", () => {
+    expect(journalsCounted(1, 0)).toEqual({ en: "A compares 1 leading journal.", zh: "A 比較 1 種主要期刊。" });
+    expect(journalsCounted(30, 0).en).toBe("A compares 30 leading journals.");
+    expect(journalsCounted(30, 0).en).not.toContain("left out");
+    const one = journalsCounted(29, 1);
+    expect(one.en).toContain("A compares 29 leading journals.");
+    expect(one.en).toContain("The other journal that the tracker follows is left out of A: it lacks abstracts in OpenAlex before 2021");
+    expect(one.en).not.toContain("Nature, Cell");
+    expect(one.zh).toContain("另外一種期刊不納入 A：它在 OpenAlex 中");
+    expect(one.zh).not.toContain("Nature");
+    expect(journalsCounted(16, 14).en).toContain("The other 14 that the tracker follows are left out of A: Nature, Cell, The Lancet and others lack abstracts in OpenAlex before 2021");
+  });
+
+  it("allowlistGroup: each group's label with its size, in both languages", () => {
+    expect(allowlistGroup("publishers", 36)).toEqual({ en: "Publishers (36)", zh: "出版機構（36）" });
+    expect(allowlistGroup("registries", 7)).toEqual({ en: "Registries (7)", zh: "登錄平台（7）" });
+    expect(allowlistGroup("resolvers", 4).en).toBe("Identifier resolvers (4)");
+    expect(allowlistGroup("reactions", 1284).en).toBe("Expert-reaction sources (1,284)");
+    expect(() => allowlistGroup("publishers", 1.5)).toThrow();
+  });
+
+  it("feedsNote, feedDaysOk and fewerStatusDays: the days, the dates and the counts, in both languages", () => {
+    expect(feedsNote(14, "2026-10-05", "2026-10-18")).toEqual({
+      en: "Each feed the tracker reads, from its last check on each of the 14 most recent days with a status file (5 Oct 2026 to 18 Oct 2026).",
+      zh: "本站讀取的每個資料來源，取自最近 14 天中有狀態檔的每一天的最後一次檢查（2026 年 10 月 5 日至 2026 年 10 月 18 日）。",
+    });
+    expect(() => feedsNote(14, "2026-10-05", "2026-02-30")).toThrow();
+    expect(feedDaysOk(11, 14)).toEqual({ en: "11 of 14 days ok", zh: "14 天中有 11 天正常" });
+    expect(feedDaysOk(0, 0).en).toBe("0 of 0 days ok");
+    expect(fewerStatusDays(14)).toEqual({ en: "Fewer than 14 days of status so far.", zh: "目前不到 14 天的狀態紀錄。" });
+    expect(() => feedDaysOk(-1, 3)).toThrow();
+  });
+
+  it("feedStatusLabel: one label for each feed status of the status schema, and for a day that listed no feed, as fresh copies", () => {
+    const labels = [...FEED_STATUS, "not_run"].map((status) => feedStatusLabel(status as "ok"));
+    expect(labels.map((l) => l.en)).toEqual(["OK", "Stale", "Failed", "Skipped", "Not run"]);
+    expect(new Set(labels.map((l) => l.zh)).size).toBe(5);
+    expect(feedStatusLabel("ok")).toEqual({ en: PAGE_TEXT["feeds.ok"].en, zh: PAGE_TEXT["feeds.ok"].zh });
+    expect(feedStatusLabel("ok")).not.toBe(PAGE_TEXT["feeds.ok"]);
+  });
+
+  it("reportDates: received while a report is open, and decided once it has a date", () => {
+    expect(reportDates("2026-11-06", null)).toEqual({ en: "Received 6 Nov 2026", zh: "2026 年 11 月 6 日收到" });
+    expect(reportDates("2026-11-06", "2026-11-07")).toEqual({ en: "Received 6 Nov 2026, decided 7 Nov 2026", zh: "2026 年 11 月 6 日收到，2026 年 11 月 7 日處理" });
+    expect(() => reportDates("2026-11-31", null)).toThrow();
+  });
+
+  it("holds the spec's own figures where the prose quotes them: the uneven weeks of section 5.4 and the three fields of the report form", () => {
+    expect(PAGE_TEXT["methodology.paceUneven"].en).toContain("1.7 to 2.1 times");
+    expect(SPEC).toContain("1.7 to 2.1 times as many");
+    expect(PAGE_TEXT["methodology.paceUneven"].en).toContain("4 weeks at a time");
+    expect(PAGE_TEXT["about.reportText"].en).toContain("three things only");
+    expect(PAGE_TEXT["about.reportText"].zh).toContain("三項");
+    expect(PAGE_TEXT["about.how1"].en).toContain("preprint");
+    expect(PAGE_TEXT["about.writer"].en).toContain("no person edits it");
+  });
+
+  it("keeps the About prose to the spec's own rule that the brief is written without human review, as the footer says", () => {
+    expect(PAGE_TEXT["footer.written"].en).toContain("without human review");
+    expect(PAGE_TEXT["about.writer"].en).toContain("Claude, Anthropic's AI");
+    expect(PAGE_TEXT["about.writer"].zh).toContain("Anthropic 的 AI Claude");
+  });
+
+  it("about.how3 says what the drafting sandbox can do as routine/agent-settings.json and SPEC §9.4 grant it: it reads, searches and opens pages, runs no program and writes only its draft", () => {
+    const settings = JSON.parse(read("routine/agent-settings.json")) as { permissions: { allow: string[]; deny: string[] } };
+    const { allow, deny } = settings.permissions;
+    // The claim is true only while the settings allow a search and a page fetch, and refuse a shell and a write outside the draft.
+    expect(allow).toEqual(expect.arrayContaining(["WebSearch", "WebFetch", "Read"]));
+    expect(deny).toContain("Bash");
+    expect(allow.filter((rule) => /^(?:Write|Edit)\(/.test(rule))).toEqual(["Write(drafts/**)", "Edit(drafts/**)"]);
+    expect(SPEC).toContain("--tools WebSearch,WebFetch,Read,Glob,Grep,Write,Edit");
+    const { en, zh } = PAGE_TEXT["about.how3"];
+    expect(en).toContain("search and open web pages");
+    expect(en).toContain("cannot run programs or change the site");
+    expect(en).toContain("primary record for every claim");
+    expect(en).not.toMatch(/\bonly\b/);
+    expect(zh).toContain("搜尋並開啟網頁");
+    expect(zh).toContain("不能執行程式或更動網站");
+    expect(zh).not.toContain("只能");
+  });
+});
 // P4 lane: pages | tests end
 
 // P4 lane: layout | tests start
+describe("the layout lane's strings (the 404's second link and the feed's item title)", () => {
+  it("notFound.home is the front-page link that sits beside the archive link, in both languages", () => {
+    expect(pageText("notFound.home", "en")).toBe("Back to the home page");
+    expect(pageText("notFound.home", "zh")).toBe("回到首頁");
+    expect(pageText("notFound.home", "en")).not.toBe(pageText("notFound.link", "en"));
+  });
+
+  it("feedItemTitle: the long date alone for a full edition, and the kind after it for any other", () => {
+    expect(feedItemTitle("2026-10-18", "full")).toEqual({ en: "Sunday 18 October 2026", zh: "2026 年 10 月 18 日（週日）" });
+    expect(feedItemTitle("2026-10-15", "data_only")).toEqual({ en: "Thursday 15 October 2026 · Data-only", zh: "2026 年 10 月 15 日（週四），僅數據版" });
+    expect(feedItemTitle("2026-10-16", "partial")).toEqual({ en: "Friday 16 October 2026 · Partial", zh: "2026 年 10 月 16 日（週五），不完整版" });
+  });
+
+  it("feedItemTitle: a full edition's title is its page's title text (longDateText), and the kind is the vocabulary's label", () => {
+    for (const date of ["2026-10-12", "2026-10-18", "2026-12-31"]) {
+      expect(feedItemTitle(date, "full")).toEqual({ en: longDateText(date).en, zh: longDateText(date).zh });
+      for (const edition of ["partial", "data_only"] as const) {
+        expect(feedItemTitle(date, edition).en).toBe(`${longDateText(date).en} · ${EDITION_INFO[edition].en}`);
+        expect(feedItemTitle(date, edition).zh).toBe(`${longDateText(date).zh}，${EDITION_INFO[edition].zh}`);
+      }
+    }
+  });
+
+  it("feedItemTitle: throws on a date that does not exist, so a bad edition never reaches the feed", () => {
+    expect(() => feedItemTitle("2026-02-30", "full")).toThrow();
+    expect(() => feedItemTitle("tomorrow", "data_only")).toThrow();
+  });
+});
 // P4 lane: layout | tests end
 
 // P4 lane: tools | tests start
