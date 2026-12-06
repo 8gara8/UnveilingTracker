@@ -1,6 +1,7 @@
-// SPEC §6 route table, `/methodology`: STYLE.md sections by number, the Pace method, the ladder and AI roles, the primary-source rule, feed status and the corrections log. Owner: lane pages (a foundation stub of the shape).
+// SPEC §6 route table, `/methodology`: STYLE.md sections by number, the Pace method, the ladder and AI roles, the primary-source rule, feed status and the corrections log. The page is `MethodologyPage` (components/pages/), the only importer of lib/markdown.ts.
 //
-// Pattern: Cyber's app/methodology/page.tsx at the fork commit 3ced1fb, which the pages lane adapts when it writes this file.
+// Cyber's app/methodology/page.tsx at the fork commit 3ced1fb, adapted: the route only loads the content and names the page in English; the sections
+// are this project's and live in components/pages/.
 import type { Metadata } from "next";
 import { MethodologyPage } from "@/components/pages/MethodologyPage";
 import { loadContent } from "@/lib/content";

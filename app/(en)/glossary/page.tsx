@@ -1,4 +1,4 @@
-// SPEC §6 route table, `/glossary`: every term with its first finding and the banners of the corrections on it; empty state `empty.glossary`. Owner: lane pages (a foundation stub of the shape).
+// SPEC §6 route table, `/glossary`: every term with its first finding and the banners of the corrections on it; empty state `empty.glossary`. The page is `GlossaryPage` (components/pages/).
 //
 // New for this project; Cyber has no counterpart.
 import type { Metadata } from "next";

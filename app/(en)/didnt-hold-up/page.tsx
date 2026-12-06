@@ -1,4 +1,4 @@
-// SPEC §6 route table, `/didnt-hold-up`: findings now Disputed or Retracted, newest change first; empty state `empty.didntHoldUp`. Owner: lane pages (a foundation stub of the shape).
+// SPEC §6 route table, `/didnt-hold-up`: findings now Disputed or Retracted, newest change first; empty state `empty.didntHoldUp`. The page is `DidntHoldUpPage` (components/pages/).
 //
 // New for this project; Cyber has no counterpart.
 import type { Metadata } from "next";

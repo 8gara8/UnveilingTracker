@@ -1,6 +1,7 @@
-// SPEC §6 route table, `/about`: who writes it, how, the data credits, how to report an error and every report with its status. Owner: lane pages (a foundation stub of the shape).
+// SPEC §6 route table, `/about`: who writes it, how, the data credits, how to report an error and every report with its status. The page is `AboutPage` (components/pages/).
 //
-// Pattern: Cyber's app/about/page.tsx at the fork commit 3ced1fb, which the pages lane adapts when it writes this file.
+// Cyber's app/about/page.tsx at the fork commit 3ced1fb, adapted: the route only loads the content and names the page in English; the sections, the
+// credits and the reports are this project's and live in components/pages/.
 import type { Metadata } from "next";
 import { AboutPage } from "@/components/pages/AboutPage";
 import { loadContent } from "@/lib/content";

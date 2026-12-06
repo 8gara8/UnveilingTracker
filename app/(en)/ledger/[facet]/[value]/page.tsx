@@ -1,7 +1,7 @@
 // SPEC §6 route table, `/ledger/[facet]/[value]`: the Ledger filtered by one facet. Static params: `field/<id>`, `rung/<id>`, `role/<id>` and
 // `year/<yyyy>` for each value with at least one finding, as the newest edition files the findings (`ledgerFacetParams()`); `dynamicParams`
 // false, so any other pair renders the 404. Next.js 16 passes `params` as a Promise. Title: `facetHeading()` ("Field: Biology and
-// medicine"). Owner: lane pages (a foundation stub of the shape).
+// medicine"). The page is `FacetPage` (components/pages/).
 //
 // New for this project; Cyber has no counterpart.
 import type { Metadata } from "next";

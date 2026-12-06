@@ -1,6 +1,7 @@
-// SPEC §6 route table, `/archive`: every edition, newest first, with its edition kind and finding count; empty state `empty.archive`. Owner: lane pages (a foundation stub of the shape).
+// SPEC §6 route table, `/archive`: every edition, newest first, with its edition kind and finding count; empty state `empty.archive`. The page is `ArchivePage` (components/pages/).
 //
-// Pattern: Cyber's app/archive/page.tsx at the fork commit 3ced1fb, which the pages lane adapts when it writes this file.
+// Cyber's app/archive/page.tsx at the fork commit 3ced1fb, adapted: the route only loads the content and names the page in English; the rows are
+// this project's (an edition's kind and finding count) and live in components/pages/.
 import type { Metadata } from "next";
 import { ArchivePage } from "@/components/pages/ArchivePage";
 import { loadContent } from "@/lib/content";

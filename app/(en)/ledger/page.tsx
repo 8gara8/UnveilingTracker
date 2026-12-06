@@ -1,5 +1,5 @@
 // SPEC §6 route table, `/ledger`: every finding, newest first, grouped by year, with the facet links; empty state `empty.ledger`.
-// Owner: lane pages (a foundation stub of the shape).
+// The page is `LedgerPage` (components/pages/), which reads the content `loadContent()` gives and the English words.
 //
 // New for this project; Cyber has no counterpart.
 import type { Metadata } from "next";
