@@ -1,10 +1,12 @@
-// STUB (foundation): lane tools replaces this file. SPEC §7 "Share previews": a 1200 x 630 PNG for each edition made with `next/og`,
-// `force-static` with `generateStaticParams()` (each valid brief), language-neutral (the wordmark, the date in digits and the
-// edition's story as its field code, pips and ladder bar; no other words). The stub answers each edition's path with a placeholder PNG.
+// The share preview of an edition (SPEC section 6 route table, section 7 "Share previews"): a 1200 x 630 PNG made with `next/og`, `force-static`
+// with `generateStaticParams()` over every valid brief, so each is built once with the site. Language-neutral: the wordmark, the date in digits
+// and the edition's lead finding's field code and significance pips (app/og/card.tsx draws it and holds the colours and fonts); an edition with
+// no lead finding shows the wordmark and the date alone. The lead finding is the story's, else the first the Lead cites, else the first item.
 //
 // New for this project; Cyber has no counterpart.
 import { loadContent } from "@/lib/content";
-import { placeholderResponse } from "@/lib/og-stub";
+import { briefByDate } from "@/lib/site-data";
+import { briefCard, briefPreview, cardResponse } from "@/app/og/card";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -14,6 +16,9 @@ export function generateStaticParams(): { date: string }[] {
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ date: string }> }): Promise<Response> {
-  await params;
-  return placeholderResponse();
+  const { date } = await params;
+  const content = loadContent();
+  const brief = briefByDate(content, date);
+  if (brief === undefined) return new Response("Not found", { status: 404 });
+  return cardResponse(briefCard(briefPreview(content, brief)));
 }
