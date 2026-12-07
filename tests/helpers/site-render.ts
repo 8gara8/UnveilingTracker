@@ -1,7 +1,7 @@
 // What the site tests share (SPEC §7 "Site tests"): a page or an element rendered to markup (`renderToStaticMarkup`) and read with
 // cheerio, a page inside the real root layout with `usePathname()` reading its route as it does at build time, the `next/font/google`
-// mock (its functions exist only under Next's compiler), a setter of the content folder that restores `UT_CONTENT_DIR` and the
-// accent variable afterwards, the two sample folders, and a temporary copy of a content folder for a state the sample lacks. No
+// mock (its functions exist only under Next's compiler), a setter of the content folder that restores `UT_CONTENT_DIR`
+// afterwards, the two sample folders, and a temporary copy of a content folder for a state the sample lacks. No
 // network, no clock; every folder is read, never edited.
 //
 // Cyber's tests/site.test.tsx at the fork commit 3ced1fb, adapted: its inline helpers (`html`, `params`, `inLayout`, the font mock,
@@ -54,13 +54,12 @@ export function inLayout(Layout: (props: { children: ReactNode }) => ReactElemen
 }
 
 /** The environment variables the site reads, as they were when this file loaded. */
-const SITE_VARIABLES = ["UT_CONTENT_DIR", "UT_ACCENT"] as const;
+const SITE_VARIABLES = ["UT_CONTENT_DIR"] as const;
 const saved: Record<string, string | undefined> = Object.fromEntries(SITE_VARIABLES.map((name) => [name, process.env[name]]));
 
-/** Puts `UT_CONTENT_DIR` (and `UT_ACCENT` when given) where a case needs it; `undefined` removes a variable. Call `restoreSiteEnv()` after. */
-export function setSiteEnv(env: { dir?: string | undefined; accent?: string | undefined }): void {
+/** Puts `UT_CONTENT_DIR` where a case needs it; `undefined` removes the variable. Call `restoreSiteEnv()` after. */
+export function setSiteEnv(env: { dir?: string | undefined }): void {
   if ("dir" in env) setVariable("UT_CONTENT_DIR", env.dir);
-  if ("accent" in env) setVariable("UT_ACCENT", env.accent);
 }
 
 function setVariable(name: string, value: string | undefined): void {
@@ -68,7 +67,7 @@ function setVariable(name: string, value: string | undefined): void {
   else process.env[name] = value;
 }
 
-/** The two variables as they were when the file loaded. */
+/** The variable as it was when the file loaded. */
 export function restoreSiteEnv(): void {
   for (const name of SITE_VARIABLES) setVariable(name, saved[name]);
 }

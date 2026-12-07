@@ -1,15 +1,15 @@
-// The document every page of the English site is drawn in (SPEC §7 "Page frame"): `<html lang="en">` with the three font variables and
-// `data-accent` from `siteAccent()` (blue only; gold is A.1's default and sets none), a skip link to `#main`, the sample banner in
-// sample mode, a 960 px wrapper holding the masthead, `<main id="main">` and the footer. A page puts its prose in `.column` (640 px) and a
+// The document every page of the English site is drawn in (SPEC §7 "Page frame"): `<html lang="en">` with the three font variables
+// (and no `data-accent`: the accent is A.1's dawn gold, set by `:root`), a skip link to `#main`, the sample banner in sample mode,
+// a 960 px wrapper holding the masthead, `<main id="main">` and the footer. A page puts its prose in `.column` (640 px) and a
 // chart section in `.wide` (960 px), Appendix A.6. The root layout wraps every route in it, and `app/global-not-found.tsx` wraps the 404
 // of an unmatched URL in it, since Next.js renders that page without the layout. Server component.
 //
 // Cyber's app/layout.tsx at the fork commit 3ced1fb, adapted: the frame (skip link, banner, masthead, main, footer) is Cyber's; the
-// accent, the props the frame components take and the move out of the layout (so that two files can use it) are this project's.
+// props the frame components take and the move out of the layout (so that two files can use it) are this project's.
 import type { ReactNode } from "react";
 import { pageText } from "@/lib/page-text";
 import { loadContent } from "@/lib/content";
-import { isSampleData, siteAccent } from "@/lib/site";
+import { isSampleData } from "@/lib/site";
 import { fontClassNames } from "./fonts";
 import { Footer } from "./Footer";
 import { Masthead } from "./Masthead";
@@ -18,9 +18,8 @@ import { footerPropsFor, mastheadPropsFor, sampleBannerProps } from "./frame";
 
 export function PageFrame({ children }: { children: ReactNode }) {
   const content = loadContent();
-  const accent = siteAccent();
   return (
-    <html lang="en" data-accent={accent === "blue" ? "blue" : undefined} className={fontClassNames}>
+    <html lang="en" className={fontClassNames}>
       <body>
         <a
           href="#main"

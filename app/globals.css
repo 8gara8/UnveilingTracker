@@ -7,14 +7,14 @@
    square corners, Newsreader for the wordmark, headings and prose, IBM Plex Sans for labels and the interface,
    IBM Plex Mono for chips, ids and numbers. Gold means AI and nothing else. The ladder's greens, the brick of a
    fall and one dark panel for the Monday charts complete the palette. The fonts come from next/font in
-   app/(en)/layout.tsx. The order of this file is A.6's. scripts/color-check.ts reads exactly three top-level
-   blocks, `:root`, `.night` and `html[data-accent="blue"]`, as plain lists of custom properties, so none of them
-   holds a nested rule, and no component names a raw colour: it uses the utilities mapped below.
+   app/(en)/layout.tsx. The order of this file is A.6's. scripts/color-check.ts reads exactly two top-level
+   blocks, `:root` and `.night`, as plain lists of custom properties, so neither holds a nested rule, and no
+   component names a raw colour: it uses the utilities mapped below.
 
    Cyber's app/globals.css at the fork commit 3ced1fb, adapted: the structure (theme, tokens, night panel, base and
-   component layers, square corners, anchor offsets) is Cyber's; the tokens are A.1's, the blue block is A.2's, the
-   chip and explainer classes are A.3 and A.4's, and the reading column is A.6's. Tailwind reads only app/,
-   components/ and lib/ for class names, so no page of text in the repository is scanned. */
+   component layers, square corners, anchor offsets) is Cyber's; the tokens are A.1's, the chip and
+   explainer classes are A.3 and A.4's, and the reading column is A.6's. Tailwind reads only app/, components/ and
+   lib/ for class names, so no page of text in the repository is scanned. */
 
 @theme {
   --font-display: var(--font-newsreader), "Source Serif Pro", Georgia, serif;
@@ -66,13 +66,10 @@
   --focus: #1f1b16;
 }
 
-/* The alternative accent (SPEC A.2, UT_ACCENT=blue, deleted with JL's pick in P4): morning blue replaces A.1's three gold tokens. */
-html[data-accent="blue"] { --ai: #1d6fa3; --ai-ink: #1d6fa3; --ai-on: #fbf8f0; }
-
 /* The Monday panel, <section class="night">: the one dark surface on a paper page. The tokens the paper uses are
    redefined from the three night values, so a chart written with bg-bg, text-fg, text-muted and border-line is right
    in both places. --ai stays as it is (gold, 4.8:1 on night, non-text only): the panel draws lines and fills with it,
-   never text, so --ai-ink is the panel's ink here (A.2). The two paper values that fall below 3:1 on night, the brick
+   never text, so --ai-ink is the panel's ink here (A.5). The two paper values that fall below 3:1 on night, the brick
    --fell (2.6) and the deep-green --rung-4 (2.9), are paler here (4.8 and 5.0), so a fell chip's outline and word, the
    HoldBar's fell part and the ladder's top step read on the panel; --rung-3 (4.7) stays as it is, and --rung-0 to
    --rung-2 are exempt decorative steps (A.5). */

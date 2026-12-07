@@ -382,7 +382,7 @@ describe("a run on a fake playwright-core", () => {
   it("--finding names the finding and the Ledger is not read", async () => {
     reset();
     const pkg = fakePlaywright("named");
-    const out = path.join(TMP, "shots", "blue");
+    const out = path.join(TMP, "shots", "named");
     const r = await cli(["--base", base, "--out", out, "--playwright", pkg, "--finding", "math-2026-0140"]);
     expect(r.code).toBe(0);
     expect(r.stdout).toContain("screenshots: the finding is math-2026-0140\n");

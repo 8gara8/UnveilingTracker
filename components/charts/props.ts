@@ -40,7 +40,7 @@ export interface ChartData {
 /**
  * `MondayCharts` (SPEC §7): the one dark panel (`.night`, full column width, 24 px padding) with A and B monthly in
  * `PaceSmallMultiples`, then C (`LandmarkBars`) and D (`HoldBar`), then `CounterRows` without `erdos_ai`. Each chart has a text
- * summary for screen readers from the same numbers. On this panel `--ai` draws lines and fills only, never text (A.2).
+ * summary for screen readers from the same numbers. On this panel `--ai` draws lines and fills only, never text (A.5).
  */
 export interface MondayChartsProps {
   data: ChartData;

@@ -231,8 +231,8 @@ export const PAGE_TEXT = {
   "report.rejected": { en: "Rejected", zh: "不成立" },
   // The Lead's line when an edition has no sentence to give: a data-only edition, or a day with nothing to report (§7 BriefView: the Lead is never left out).
   "brief.leadNone": { en: "No new findings today.", zh: "今天沒有新的發現。" },
-  // The Pace panels' title, captions and notes (§7 Charts, §5.3, §5.4). The wording of A and B never names a colour (the accent may be
-  // blue, A.2); the key beside each panel names the series. The blocks' caption says why single weeks are not drawn (§0.4 row 346).
+  // The Pace panels' title, captions and notes (§7 Charts, §5.3, §5.4). The wording of A and B never names a colour (the accent is
+  // gold, A.1, and gold means AI alone); the key beside each panel names the series. The blocks' caption says why single weeks are not drawn (§0.4 row 346).
   "charts.paceTitle": { en: "The Pace by field", zh: "各領域的進度" },
   "charts.blocks": { en: "Newest 52 weeks, in blocks of 4 weeks", zh: "最近 52 週，每 4 週一組" },
   "charts.paceCaption": {

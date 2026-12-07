@@ -1,19 +1,20 @@
-// scripts/color-check.ts, `npm run color:check` (SPEC Appendix A.5, A.2, A.3; section 8.1; section 10 P4): the colour maths against published
-// values, the CSS reading and the var() resolution per scope (the blue block merging into the page element, the panel inheriting from it),
-// the check on app/globals.css (every A.5 figure reproduced and pinned to the spec's own table, in both accents and on the Monday panel,
-// the three panel redefinitions), the colour-vision check (--ai against the text colours under three simulations: the
-// CIEDE2000 and Machado maths against published values, the 36 lines on the real stylesheet, the smallest difference pinned), and failing
-// stylesheets (a mutation test: a copy of the CSS with one colour changed, passed by --css FILE, exits 1 and names the pair).
+// scripts/color-check.ts, `npm run color:check` (SPEC Appendix A.5, A.3; section 8.1; section 10 P4): the colour maths against published
+// values, the CSS reading and the var() resolution per scope (the panel inheriting from the page), the check on app/globals.css (every
+// A.5 figure reproduced and pinned to the spec's own table, on the paper page and on the Monday panel, the three panel redefinitions),
+// the colour-vision check (--ai against the text colours under three simulations: the CIEDE2000 and Machado maths against published
+// values, the 18 lines on the real stylesheet, the smallest difference pinned), and failing stylesheets (a mutation test: a copy of the
+// CSS with one colour changed, passed by --css FILE, exits 1 and names the pair).
 //
 // Cyber's tests/color-check.test.ts at the fork commit 3ced1fb, adapted: the maths, reading, colour-vision and failing-stylesheet cases
 // follow Cyber's with this project's tokens; its no-blue cases, and its Tag and alpha cases, go with the checks this palette has no use for.
+// The cases for the blue alternative (A.2) went with its block when JL picked gold (SPEC §0.4 row 496).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
-  BLOCKS, BLUE, DEFICIENCIES, EXEMPT, MACHADO, MINIMUM, PAGE, PAIRS, PANEL, UNPAIRED, VISION_MIN_DE, VISION_TOKENS, ciede2000, contrastRatio, formatLine,
+  BLOCKS, DEFICIENCIES, EXEMPT, MACHADO, MINIMUM, PAGE, PAIRS, PANEL, UNPAIRED, VISION_MIN_DE, VISION_TOKENS, ciede2000, contrastRatio, formatLine,
   fromLinear, headerLine, luminance, main, parseBlocks, parseHex, resolveScope, runColorCheck, scopesOf, simulate, summaryLine, toHex, toLab, toLinear,
   type CheckLine, type Lab,
 } from "@/scripts/color-check";
@@ -69,8 +70,6 @@ const fails = (lines: CheckLine[]) => lines.filter((l) => l.verdict === "FAIL");
 
 const GOLD_PAGE = PAGE;
 const GOLD_PANEL = `${PAGE} ${PANEL}`;
-const BLUE_PAGE = BLUE;
-const BLUE_PANEL = `${BLUE} ${PANEL}`;
 
 describe("colour maths", () => {
   it("WCAG 2 contrast: black on white is 21, a colour on itself 1, either order the same", () => {
@@ -188,9 +187,10 @@ html.other .night { border: 1px solid #333; }
     expect(() => parseBlocks(":root { --a: #000; } }", [":root"])).toThrow(/unbalanced/);
   });
 
-  it("reads a selector's quotes as the stylesheet writes them", () => {
-    const blocks = parseBlocks(`html[data-accent='blue']  {   --ai: #1d6fa3; }`, [BLUE]);
-    expect(blocks.get(BLUE)!.get("--ai")).toBe("#1d6fa3");
+  it("reads a selector with any white space around and inside it as the stylesheet writes it", () => {
+    const blocks = parseBlocks(`  :root   {   --ai: #b7791f; }\nhtml   .night\n{ --ai: #123456; }`, [" :root ", "html .night"]);
+    expect(blocks.get(":root")!.get("--ai")).toBe("#b7791f");
+    expect(blocks.get("html .night")!.get("--ai")).toBe("#123456");
   });
 
   it("resolves var() where it is declared: a child inherits the parent's resolved alias, a redeclared alias follows the child", () => {
@@ -198,35 +198,25 @@ html.other .night { border: 1px solid #333; }
 .night { --ink: #ffffff; }
 .alias { --ink: #ffffff; --fg: var(--ink); }`;
     const blocks = parseBlocks(css, [":root", ".night", ".alias"]);
-    const night = resolveScope(blocks, [[":root"], [".night"]]);
+    const night = resolveScope(blocks, [":root", ".night"]);
     expect(night.get("--ink")).toBe("#ffffff");
     expect(night.get("--fg")).toBe("#000000"); // inherited resolved, not re-resolved against .night's --ink
-    expect(resolveScope(blocks, [[":root"], [".alias"]]).get("--fg")).toBe("#ffffff");
+    expect(resolveScope(blocks, [":root", ".alias"]).get("--fg")).toBe("#ffffff");
     expect(night.get("--soft")).toBe("#123456");
     expect(night.has("--x")).toBe(false); // a cycle is invalid
   });
 
-  it("two selectors of one level match the same element, so their declarations merge before var() resolves", () => {
-    const css = `:root { --ink: #000000; --fg: var(--ink); }
-html.look { --ink: #222222; }`;
-    const blocks = parseBlocks(css, [":root", "html.look"]);
-    // Merged: --fg follows the override. Nested (a wrong reading) would leave it at #000000.
-    expect(resolveScope(blocks, [[":root", "html.look"]]).get("--fg")).toBe("#222222");
-    expect(resolveScope(blocks, [[":root"], ["html.look"]]).get("--fg")).toBe("#000000");
-  });
-
-  it("the scopes: each page look and the Monday panel inside it; the blue block is a look merged into :root", () => {
-    expect(BLOCKS).toEqual([":root", ".night", 'html[data-accent="blue"]']);
+  it("the scopes: the paper page, and the Monday panel nested inside it, which inherits what it does not redefine", () => {
+    expect(BLOCKS).toEqual([":root", ".night"]);
     expect(scopesOf(BLOCKS).map((s) => [s.name, s.kind, s.levels])).toEqual([
-      [":root", "page", [[":root"]]],
-      [":root .night", "panel", [[":root"], [".night"]]],
-      ['html[data-accent="blue"]', "page", [[":root", 'html[data-accent="blue"]']]],
-      ['html[data-accent="blue"] .night', "panel", [[":root", 'html[data-accent="blue"]'], [".night"]]],
+      [":root", "page", [":root"]],
+      [":root .night", "panel", [":root", ".night"]],
     ]);
-    // After JL's pick the blue entry goes and two scopes remain; with no panel entry only the pages are read.
-    expect(scopesOf([":root", ".night"]).map((s) => s.name)).toEqual([":root", ":root .night"]);
-    expect(scopesOf([":root", BLUE]).map((s) => s.name)).toEqual([":root", BLUE]);
+    // With no panel entry only the page is read, and BLOCKS must start with the page.
+    expect(scopesOf([":root"]).map((s) => s.name)).toEqual([":root"]);
     expect(() => scopesOf([".night", ":root"])).toThrow(/must start with :root/);
+    // There is no third scope: a block that is neither the page nor the panel is refused, not read as a look to merge into the page.
+    expect(() => scopesOf([":root", ".night", "html.other"])).toThrow(/holds :root and \.night only, not html\.other/);
   });
 });
 
@@ -261,12 +251,12 @@ describe("app/globals.css", () => {
     }
   });
 
-  it("reads the four scopes of the three blocks, and the coverage check finds nothing to report", () => {
-    expect(new Set(result.lines.map((l) => l.scope))).toEqual(new Set([GOLD_PAGE, GOLD_PANEL, BLUE_PAGE, BLUE_PANEL]));
+  it("reads the two scopes of the two blocks, and the coverage check finds nothing to report", () => {
+    expect(new Set(result.lines.map((l) => l.scope))).toEqual(new Set([GOLD_PAGE, GOLD_PANEL]));
     expect(result.lines.filter((l) => l.check === "blocks")).toEqual([]);
   });
 
-  // Every figure of A.5's table and A.2's blue sentence: [scope, fg, bg, the ratio to 2 decimals].
+  // Every figure of A.5's table and the night panel's own: [scope, fg, bg, the ratio to 2 decimals].
   const FIGURES: [string, string, string, string][] = [
     [GOLD_PAGE, "--ink", "--bg", "14.80"],
     [GOLD_PAGE, "--ink-mute", "--bg", "6.54"],
@@ -277,15 +267,10 @@ describe("app/globals.css", () => {
     [GOLD_PAGE, "--fell", "--bg", "5.68"],
     [GOLD_PAGE, "--night-ink", "--night", "15.01"],
     [GOLD_PAGE, "--ai", "--night", "4.77"],
-    [BLUE_PAGE, "--ai", "--bg", "4.71"],
-    [BLUE_PAGE, "--ai-ink", "--bg", "4.71"],
-    [BLUE_PAGE, "--ai-on", "--ai", "5.13"],
-    [BLUE_PAGE, "--ai", "--night", "3.19"],
     [GOLD_PANEL, "--fell", "--night", "4.83"],
     [GOLD_PANEL, "--rung-3", "--night", "4.68"],
     [GOLD_PANEL, "--rung-4", "--night", "4.99"],
     [GOLD_PANEL, "--ai", "--night", "4.77"],
-    [BLUE_PANEL, "--ai", "--night", "3.19"],
   ];
 
   it("reproduces A.5's table and the night panel's figures (to 2 decimals)", () => {
@@ -346,16 +331,29 @@ describe("app/globals.css", () => {
     expect(() => checkA5Rows([...rows, ["brick on night", "2.6"]])).toThrow();
   });
 
-  it("A.2's blue sentence: blue on paper 4.7, the card on blue 5.1, blue on night 3.2 (non-text only on the panel)", () => {
-    const a2 = SPEC.slice(SPEC.indexOf("### A.2"), SPEC.indexOf("### A.3"));
-    expect(a2).toContain("blue on paper 4.7");
-    expect(a2).toContain("card `#fbf8f0` on blue 5.1");
-    expect(a2).toContain("blue on night 3.2");
-    expect(line(BLUE_PAGE, "--ai", "--bg").ratio!.toFixed(1)).toBe("4.7");
-    expect(line(BLUE_PAGE, "--ai-on", "--ai").ratio!.toFixed(1)).toBe("5.1");
-    expect(line(BLUE_PANEL, "--ai", "--night").ratio!.toFixed(1)).toBe("3.2");
-    // 3.19 passes as non-text and would not pass as text: no pair asks text of --ai on the panel.
-    expect(line(BLUE_PANEL, "--ai", "--night").need).toBe("non-text");
+  it("the spec gives what the run prints (A.5), and A.2 is a record of the deleted blue alternative, with no switch left in §9.7 or §10 P4", () => {
+    const flat = (text: string) => text.replace(/\s+/g, " ");
+    const exempt = result.lines.filter((l) => l.verdict === "exempt" && l.check === "contrast").length;
+    const visionLines = result.lines.filter((l) => l.check === "vision").length;
+    expect(flat(a5)).toContain(
+      `in each of the two scopes (${visionLines} lines; on P4's CSS the whole run prints ${result.lines.length} lines, ${result.failures} failed and ${exempt} exempt, and the smallest difference is ${result.smallestVision!.de.toFixed(1)},`,
+    );
+    expect(flat(a5)).not.toMatch(/both accents|four scopes|36 lines|html\[data-accent/);
+    const a2 = flat(SPEC.slice(SPEC.indexOf("### A.2"), SPEC.indexOf("### A.3")));
+    expect(a2.startsWith("### A.2 The alternative accent (deleted after JL's pick)")).toBe(true);
+    expect(a2).toContain("JL picked dawn gold, A.1's, on 2026-12-07 at 07:46 Taipei");
+    expect(a2).toContain("(§0.4 row 496)");
+    expect(a2).toContain("`docs/screenshots/p4/gold/` and `docs/screenshots/p4/blue/` stay as the record of the comparison");
+    // The deleted switch is named by A.2's record, the §0.4 history and §0.3's note, and nowhere that tells a builder to use it.
+    const section = (from: string, to: string) => SPEC.slice(SPEC.indexOf(from), SPEC.indexOf(to));
+    expect(section("### 9.7", "### 9.8")).not.toContain("UT_ACCENT");
+    expect(section("### P4: Site in English", "### P5:")).not.toMatch(/UT_ACCENT|for a in gold blue|both accents|<accent>/);
+    expect(section("## 7. Components", "## 8. Scripts")).not.toMatch(/UT_ACCENT|siteAccent|blue only/);
+  });
+
+  it("--ai is non-text on the panel: gold on night is 4.77 only as a line or a fill, so no pair asks text of --ai", () => {
+    expect(line(GOLD_PANEL, "--ai", "--night").need).toBe("non-text");
+    expect(line(GOLD_PAGE, "--ai", "--bg").need).toBe("non-text");
     expect(PAIRS.filter((p) => p.fg === "--ai" && p.need !== "non-text")).toEqual([]);
   });
 
@@ -374,16 +372,6 @@ describe("app/globals.css", () => {
     expect(l.ratio!).toBeGreaterThanOrEqual(MINIMUM["non-text"]);
   });
 
-  it("the blue block overrides exactly A.2's three tokens, and nothing else differs between the two accents", () => {
-    const blocks = parseBlocks(CSS, BLOCKS);
-    expect([...blocks.get(BLUE)!.keys()].sort()).toEqual(["--ai", "--ai-ink", "--ai-on"]);
-    const gold = resolveScope(blocks, scopesOf(BLOCKS).find((s) => s.name === GOLD_PAGE)!.levels);
-    const blue = resolveScope(blocks, scopesOf(BLOCKS).find((s) => s.name === BLUE_PAGE)!.levels);
-    const changed = [...gold.keys()].filter((k) => gold.get(k) !== blue.get(k)).sort();
-    expect(changed).toEqual(["--ai", "--ai-ink", "--ai-on"]);
-    expect([blue.get("--ai"), blue.get("--ai-ink"), blue.get("--ai-on")]).toEqual(["#1d6fa3", "#1d6fa3", "#fbf8f0"]);
-  });
-
   it("the Monday panel redefines the brick and the deep green (the paper values give 2.64 and 2.90 on night) and passes with the new ones", () => {
     const blocks = parseBlocks(CSS, BLOCKS);
     expect(blocks.get(PANEL)!.get("--fell")).toBe("#d9634e");
@@ -391,10 +379,8 @@ describe("app/globals.css", () => {
     // The paper's own values on night, as the colour maths gives them: the reason for the redefinitions.
     expect(contrastRatio(hex("#a23b2a"), hex("#1c1a17"))).toBeCloseTo(2.64, 2);
     expect(contrastRatio(hex("#2f6f4f"), hex("#1c1a17"))).toBeCloseTo(2.9, 2);
-    for (const scope of [GOLD_PANEL, BLUE_PANEL]) {
-      expect(line(scope, "--fell", "--night")).toMatchObject({ need: "text", limit: 4.5, verdict: "ok" });
-      for (const token of ["--rung-3", "--rung-4", "--ai"]) expect(line(scope, token, "--night"), `${scope} ${token}`).toMatchObject({ need: "non-text", limit: 3, verdict: "ok" });
-    }
+    expect(line(GOLD_PANEL, "--fell", "--night")).toMatchObject({ need: "text", limit: 4.5, verdict: "ok" });
+    for (const token of ["--rung-3", "--rung-4", "--ai"]) expect(line(GOLD_PANEL, token, "--night"), token).toMatchObject({ need: "non-text", limit: 3, verdict: "ok" });
   });
 
   it("the panel's alias redefinitions are checked: --ink, --fg and --muted read the night values inside it", () => {
@@ -420,12 +406,12 @@ describe("app/globals.css", () => {
   /** The colour-vision lines of one scope. */
   const vision = (scope: string) => result.lines.filter((l) => l.check === "vision" && l.scope === scope);
 
-  it("colour vision: --ai against --ink, --ink-soft and --muted under three simulations in each of the four scopes, 36 lines, every one at least 10", () => {
+  it("colour vision: --ai against --ink, --ink-soft and --muted under three simulations in each of the two scopes, 18 lines, every one at least 10", () => {
     expect(VISION_TOKENS).toEqual(["--ink", "--ink-soft", "--muted"]);
     expect(VISION_MIN_DE).toBe(10);
     const all = result.lines.filter((l) => l.check === "vision");
-    expect(all).toHaveLength(4 * 3 * 3);
-    for (const scope of [GOLD_PAGE, GOLD_PANEL, BLUE_PAGE, BLUE_PANEL]) {
+    expect(all).toHaveLength(2 * 3 * 3);
+    for (const scope of [GOLD_PAGE, GOLD_PANEL]) {
       expect(vision(scope).map((l) => l.pair), scope).toEqual(VISION_TOKENS.flatMap((token) => DEFICIENCIES.map((kind) => `--ai against ${token}, ${kind}`)));
     }
     for (const l of all) {
@@ -442,8 +428,6 @@ describe("app/globals.css", () => {
     expect([de(GOLD_PAGE, "--muted", "protanopia"), de(GOLD_PAGE, "--muted", "deuteranopia"), de(GOLD_PAGE, "--muted", "tritanopia")]).toEqual(["25.5", "28.9", "26.5"]);
     // On the panel --ink and --muted are the night values (redefined in .night), so the pairs are the paper text on the dark ground.
     expect([de(GOLD_PANEL, "--ink", "protanopia"), de(GOLD_PANEL, "--muted", "deuteranopia")]).toEqual(["37.3", "21.0"]);
-    // Morning blue clears it everywhere by more than gold does on the same pair.
-    expect([de(BLUE_PAGE, "--muted", "protanopia"), de(BLUE_PANEL, "--ink", "deuteranopia")]).toEqual(["29.0", "49.3"]);
     // The line says what each colour is and how it is seen.
     const one = vision(GOLD_PANEL).find((l) => l.pair === "--ai against --muted, deuteranopia")!;
     expect(one.note).toBe("--ai #B7791F is seen as #9D8C22 and --muted #B8AE9C as #B5B09C: delta E 21.0, needs 10");
@@ -465,7 +449,7 @@ describe("app/globals.css", () => {
       expect(l.note.length).toBeGreaterThan(10);
     }
     expect(EXEMPT.filter((e) => e.fg.startsWith("--rung-")).map((e) => e.fg)).toEqual(["--rung-0", "--rung-0", "--rung-1", "--rung-1", "--rung-2", "--rung-2"]);
-    expect(exempt.length).toBe(EXEMPT.length * 2); // each exemption is read on the paper page of both accents
+    expect(exempt.length).toBe(EXEMPT.length); // each exemption is read once, on the paper page
     expect(summaryLine(result)).toBe(
       `color:check: ${result.lines.length} lines, 0 failed, ${exempt.length} exempt; smallest colour-vision delta E 21.0 (${GOLD_PANEL}, --ai against --muted, deuteranopia)`,
     );
@@ -483,7 +467,7 @@ describe("app/globals.css", () => {
     expect(Object.keys(UNPAIRED)).toEqual([]);
   });
 
-  it("every colour token of the three blocks is named by a pair or an exemption (the coverage check)", () => {
+  it("every colour token of the two blocks is named by a pair or an exemption (the coverage check)", () => {
     const declared = new Set<string>();
     for (const decls of parseBlocks(CSS, BLOCKS).values()) for (const name of decls.keys()) declared.add(name);
     const named = new Set([...PAIRS, ...EXEMPT].flatMap((p) => [p.fg, p.bg]));
@@ -497,27 +481,27 @@ describe("app/globals.css", () => {
     expect(out.length).toBe(result.lines.length + 2);
     expect(out.at(-1)).toMatch(/^color:check: \d+ lines, 0 failed, \d+ exempt; smallest colour-vision delta E 21\.0 \(/);
     expect(out.some((l) => /^ok +:root +--ink on --bg +#1F1B16 on #F3EEE3 +14\.80 +4\.5 +text /.test(l))).toBe(true);
-    expect(out.some((l) => /^ok +html\[data-accent="blue"\] \.night +--ai on --night +#1D6FA3 on #1C1A17 +3\.19 +3\.0 +non-text /.test(l))).toBe(true);
+    expect(out.some((l) => /^ok +:root \.night +--ai on --night +#B7791F on #1C1A17 +4\.77 +3\.0 +non-text /.test(l))).toBe(true);
     expect(out.some((l) => /^exempt +:root +--rung-0 on --bg +#D8D2C4 on #F3EEE3 +1\.30 +exempt /.test(l))).toBe(true);
     for (const l of out) expect(/[\u2013\u2014]/.test(l), l).toBe(false);
     for (const l of result.lines) expect(formatLine(l).startsWith(l.verdict), formatLine(l)).toBe(true);
   });
 
-  it("the stylesheet has no look but the paper page, the blue block and the panel (A.6): no data-look, no dark scheme", () => {
+  it("the stylesheet has no look but the paper page and the panel (A.6): no data-look, no data-accent, no dark scheme", () => {
     expect(CSS).not.toContain("data-look");
+    expect(CSS).not.toContain("data-accent");
     expect(CSS).not.toMatch(/prefers-color-scheme/);
-    // The three blocks are top-level rules, each with custom properties; the check reads no other rule.
+    // The two blocks are top-level rules, each with custom properties; the check reads no other rule.
     expect([...parseBlocks(CSS, BLOCKS).keys()].sort()).toEqual([...BLOCKS].sort());
   });
 });
 
 describe("failing stylesheets (a copy of the CSS with one colour changed, passed by --css FILE)", () => {
-  it("a muted text too light for 4.5:1 fails in both accents and on the panel's page, and the CLI exits 1", () => {
+  it("a muted text too light for 4.5:1 fails on the paper page, and the CLI exits 1", () => {
     const file = writeCss("light-mute.css", withToken(CSS, ":root", "--ink-mute", "#8a8478"));
     const { code, out } = runMain(["--css", file]);
     expect(code).toBe(1);
     expect(out.some((l) => /^FAIL +:root +--ink-mute on --bg +#8A8478 on #F3EEE3 +3\.\d\d +4\.5 +text /.test(l))).toBe(true);
-    expect(out.some((l) => /^FAIL +html\[data-accent="blue"\] +--ink-mute on --bg /.test(l))).toBe(true);
     expect(out.at(-1)).toMatch(/^color:check: \d+ lines, [1-9]\d* failed/);
     // The real process too: tsx runs the script and its exit code is 1.
     const proc = runProcess(["--css", file]);
@@ -528,34 +512,27 @@ describe("failing stylesheets (a copy of the CSS with one colour changed, passed
   it("the panel's brick put back to the paper value fails --fell against --night at 4.5, and only on the panel", () => {
     const r = runColorCheck(withToken(CSS, ".night", "--fell", "#a23b2a"));
     const bad = fails(r.lines);
-    expect(bad.map((l) => `${l.scope} | ${l.pair} | ${l.ratio!.toFixed(2)} | ${l.limit}`)).toEqual([
-      `${GOLD_PANEL} | --fell on --night | 2.64 | 4.5`,
-      `${BLUE_PANEL} | --fell on --night | 2.64 | 4.5`,
-    ]);
+    expect(bad.map((l) => `${l.scope} | ${l.pair} | ${l.ratio!.toFixed(2)} | ${l.limit}`)).toEqual([`${GOLD_PANEL} | --fell on --night | 2.64 | 4.5`]);
   });
 
   it("the panel's deep green put back to the paper value fails --rung-4 against --night at 3:1", () => {
     const r = runColorCheck(withToken(CSS, ".night", "--rung-4", "#2f6f4f"));
-    expect(fails(r.lines).map((l) => `${l.scope} | ${l.pair} | ${l.ratio!.toFixed(2)}`)).toEqual([
-      `${GOLD_PANEL} | --rung-4 on --night | 2.90`,
-      `${BLUE_PANEL} | --rung-4 on --night | 2.90`,
-    ]);
+    expect(fails(r.lines).map((l) => `${l.scope} | ${l.pair} | ${l.ratio!.toFixed(2)}`)).toEqual([`${GOLD_PANEL} | --rung-4 on --night | 2.90`]);
     // The page keeps the paper's green, which passes as text there.
     expect(r.lines.find((l) => l.scope === GOLD_PAGE && l.pair === "--rung-4 on --bg")?.verdict).toBe("ok");
   });
 
-  it("a gold too light to show as a line on paper fails the non-text pair, and only in the gold accent", () => {
+  it("a gold too light to show as a line on paper fails the non-text pair", () => {
     const r = runColorCheck(withToken(CSS, ":root", "--ai", "#d99a3a"));
     const bad = fails(r.lines);
     // Ink on #d99a3a is well over 4.5, but gold on paper falls under 3:1 as a line.
     expect(bad.some((l) => l.scope === GOLD_PAGE && l.pair === "--ai on --bg" && l.ratio! < 3)).toBe(true);
-    expect(bad.every((l) => !l.scope.startsWith("html[data-accent"))).toBe(true); // blue replaces --ai whole, so it is untouched
   });
 
-  it("the blue accent is checked on its own: blue text on a blue fill that is too dark for the ink fails only in the blue scopes", () => {
-    const r = runColorCheck(withToken(CSS, BLUE, "--ai-on", "#1f1b16"));
+  it("the filled AI chip's text is checked on its own: --ai-on too light for 4.5:1 on the gold fails on the page and on the panel, and nothing else", () => {
+    const r = runColorCheck(withToken(CSS, ":root", "--ai-on", "#5b5348"));
     const bad = fails(r.lines);
-    expect(bad.map((l) => `${l.scope} | ${l.pair}`)).toEqual([`${BLUE_PAGE} | --ai-on on --ai`, `${BLUE_PANEL} | --ai-on on --ai`]);
+    expect(bad.map((l) => `${l.scope} | ${l.pair}`)).toEqual([`${GOLD_PAGE} | --ai-on on --ai`, `${GOLD_PANEL} | --ai-on on --ai`]);
     expect(bad[0]!.ratio!).toBeLessThan(4.5);
   });
 
@@ -593,7 +570,7 @@ describe("failing stylesheets (a copy of the CSS with one colour changed, passed
   it("a token the colour-vision check needs and the scope lacks fails, naming it", () => {
     const r = runColorCheck(CSS, { vision: ["--nope"] });
     const bad = fails(r.lines);
-    expect(bad).toHaveLength(4); // once in each scope
+    expect(bad).toHaveLength(2); // once in each scope
     expect(bad.every((l) => l.check === "vision" && l.pair === "--ai against --nope" && l.note === "--nope is not declared in this scope")).toBe(true);
   });
 
@@ -602,12 +579,10 @@ describe("failing stylesheets (a copy of the CSS with one colour changed, passed
     expect(fails(r.lines).some((l) => l.scope === GOLD_PANEL && l.pair === "--focus on --night")).toBe(true);
   });
 
-  it("a deep green too pale for text on paper fails, in both accents", () => {
+  it("a deep green too pale for text on paper fails on the paper page", () => {
     const r = runColorCheck(withToken(CSS, ":root", "--rung-4", "#5f8f73"));
     // The panel keeps its own --rung-4, so it is not among them.
-    expect(fails(r.lines).map((l) => `${l.scope} | ${l.pair}`).sort()).toEqual(
-      [`${BLUE_PAGE} | --rung-4 on --bg`, `${BLUE_PAGE} | --rung-4 on --card`, `${GOLD_PAGE} | --rung-4 on --bg`, `${GOLD_PAGE} | --rung-4 on --card`].sort(),
-    );
+    expect(fails(r.lines).map((l) => `${l.scope} | ${l.pair}`).sort()).toEqual([`${GOLD_PAGE} | --rung-4 on --bg`, `${GOLD_PAGE} | --rung-4 on --card`].sort());
   });
 
   it("large text needs 3:1, text 4.5:1: the same pair passes as one and fails as the other", () => {
@@ -640,14 +615,14 @@ describe("failing stylesheets (a copy of the CSS with one colour changed, passed
     expect(fails(keyword.lines).some((l) => l.check === "contrast" && l.note.includes("not a #hex colour"))).toBe(true);
   });
 
-  it("a missing block or an undeclared token fails; with the blue entry deleted from BLOCKS (JL's pick) the stylesheet needs no blue block", () => {
+  it("a missing block or an undeclared token fails; with no panel entry in BLOCKS the stylesheet needs no panel block", () => {
     const noNight = runColorCheck(CSS.replace("\n.night {", "\n.night-x {"));
-    expect(fails(noNight.lines).some((l) => l.check === "blocks" && l.scope === ".night")).toBe(true);
-    const noBlue = runColorCheck(CSS.replace('\nhtml[data-accent="blue"] {', "\nhtml[data-x] {"));
-    expect(fails(noBlue.lines).filter((l) => l.check === "blocks").map((l) => l.scope)).toEqual([BLUE]);
-    const picked = runColorCheck(CSS.replace('\nhtml[data-accent="blue"] {', "\nhtml[data-x] {"), { blocks: [PAGE, PANEL] });
-    expect(fails(picked.lines).filter((l) => l.check === "blocks")).toEqual([]);
-    expect(new Set(picked.lines.map((l) => l.scope))).toEqual(new Set([GOLD_PAGE, GOLD_PANEL]));
+    expect(fails(noNight.lines).filter((l) => l.check === "blocks").map((l) => l.scope)).toEqual([PANEL]);
+    const noRoot = runColorCheck(CSS.replace("\n:root {", "\n:root-x {"));
+    expect(fails(noRoot.lines).some((l) => l.check === "blocks" && l.scope === PAGE)).toBe(true);
+    const pageOnly = runColorCheck(CSS.replace("\n.night {", "\n.night-x {"), { blocks: [PAGE] });
+    expect(fails(pageOnly.lines).filter((l) => l.check === "blocks")).toEqual([]);
+    expect(new Set(pageOnly.lines.map((l) => l.scope))).toEqual(new Set([GOLD_PAGE]));
     const r = runColorCheck(CSS, { pairs: [{ fg: "--nope", bg: "--bg", need: "text", use: "a test pair" }] });
     expect(fails(r.lines).some((l) => l.pair === "--nope on --bg" && l.note === "--nope is not declared in this scope")).toBe(true);
   });

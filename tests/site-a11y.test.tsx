@@ -1,5 +1,5 @@
 // What the stylesheet and the markup guarantee to a reader on a phone, at a keyboard, with a screen reader or in a forced palette (SPEC §7
-// "Accessibility", "Charts", "FindingBlock"; Appendix A.2, A.6; §0.4 rows 484 to 489):
+// "Accessibility", "Charts", "FindingBlock"; Appendix A.5, A.6; §0.4 rows 484 to 489):
 //   Tailwind class tokens  a utility is never written against a template placeholder (`gap-y-2${...}`), so no component builds a class that
 //                          way and each class reaches the stylesheet (row 484);
 //   forced colours         in forced-colours mode the Monday panel's chart colours are system colours, not night values on a light canvas

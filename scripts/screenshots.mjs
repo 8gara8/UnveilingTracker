@@ -1,9 +1,9 @@
-// SPEC section 9.9 item 3 and section 10 P4 item 2: full-page screenshots of a running build of the site, for the PR's side-by-side look pick
-// (dawn gold against A.2's morning blue). playwright-core lives outside the repo, in /Users/kobol/.unveiling/tools (nothing is added to the
-// project's dependencies), and drives Kobol's installed Google Chrome. Node's ES module resolver ignores NODE_PATH, so the package is loaded
-// with createRequire. Waits until --base answers 200, finds the finding to shoot (--finding, else the first finding the Ledger links to),
-// then shoots each page of PAGES at each width of WIDTHS, full page at deviceScaleFactor 2, into <out>/<page>-<width>.png (English only in
-// P4; the accent level, gold/ or blue/, is the caller's --out). The browser reaches nothing but --base: every other request is aborted.
+// SPEC section 9.9 item 3 and section 10 P4 item 2: full-page screenshots of a running build of the site, for the PR's looks (P4 shot it
+// in dawn gold and, for JL's pick, in the blue alternative since deleted; JL picked gold). playwright-core lives outside the repo, in
+// /Users/kobol/.unveiling/tools (nothing is added to the project's dependencies), and drives Kobol's installed Google Chrome. Node's ES
+// module resolver ignores NODE_PATH, so the package is loaded with createRequire. Waits until --base answers 200, finds the finding to
+// shoot (--finding, else the first finding the Ledger links to), then shoots each page of PAGES at each width of WIDTHS, full page at
+// deviceScaleFactor 2, into <out>/<page>-<width>.png (English only in P4; the folder is the caller's --out). The browser reaches nothing but --base: every other request is aborted.
 //
 //   node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/p4/gold --finding bio-2026-0143
 //
@@ -48,8 +48,8 @@ export const USAGE = `Usage: node scripts/screenshots.mjs --base URL --out DIR [
 
   --base URL           the running site, an http or https origin such as http://localhost:3000;
                        the script waits until it answers 200 and lets the browser reach nothing else
-  --out DIR            where <page>-<width>.png go (created if missing); the accent level is the
-                       caller's, as docs/screenshots/p4/gold or docs/screenshots/p4/blue
+  --out DIR            where <page>-<width>.png go (created if missing); the folder is the
+                       caller's, as docs/screenshots/p4/gold
   --finding ID         the finding to shoot, one of the build's findings, such as bio-2026-0143
                        (default: the first finding the site's /ledger page links to)
   --wait SECONDS       how long to wait for --base to answer 200 (default ${DEFAULT_WAIT_SECONDS})

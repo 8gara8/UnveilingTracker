@@ -3,7 +3,7 @@
 // the provisional weeks, the markers as thin rules with a letter and their key, one transparent hover rect per bucket with its
 // title, and the key swatches. No library and no client JavaScript. Every colour is a semantic token (`var(--ai)`, `var(--ink)`,
 // `var(--muted)`, `var(--border)`, `var(--bg)`), so the same parts draw on paper and, inside `.night`, on the Monday panel, where
-// `--ai` draws only lines and fills, never text (Appendix A.2). No rx anywhere (square corners), and nothing here is marked as
+// `--ai` draws only lines and fills, never text (Appendix A.5). No rx anywhere (square corners), and nothing here is marked as
 // counted (it is not part of a brief's word count).
 //
 // One accessibility pattern for every chart: the svg is `role="img"` and its `aria-label` is the text summary built from the same
@@ -229,7 +229,7 @@ export function HoverColumns({ columns }: { columns: readonly { x1: number; x2: 
   );
 }
 
-/** A series' letter at the right end of its line, ink, mono, bold, with a halo. It is never gold text (A.2): the legend names the series. */
+/** A series' letter at the right end of its line, ink, mono, bold, with a halo. It is never gold text (A.5): the legend names the series. */
 export function SeriesLetter({ y, text }: { y: number; text: string }) {
   return (
     <text x={PLOT_RIGHT + 5} y={r2(y + 4)} textAnchor="start" fontSize={LABEL_FONT} fontWeight={600} fontFamily={MONO} fill="var(--ink)" {...HALO}>{text}</text>

@@ -1,5 +1,5 @@
 // The root layout of the English site, the only one in P4 (SPEC §6 "Two languages", §7 "Page frame"): the document is `PageFrame`
-// (`<html lang="en">`, the three fonts, `data-accent`, the skip link, the sample banner, the masthead, the main landmark and the footer);
+// (`<html lang="en">`, the three fonts, the skip link, the sample banner, the masthead, the main landmark and the footer);
 // this file adds the metadata every page inherits (the base address, the title and description, the RSS link, noindex in sample mode),
 // the one `<meta name="ut-edition" content="DATE EDITION PUBLISHED_AT">` the deploy check reads (no tag when no brief is loaded) and the
 // viewport's theme colour. P6 adds `app/(zh)/zh/layout.tsx` beside this one (a second root layout, with no `app/layout.tsx`). The stale

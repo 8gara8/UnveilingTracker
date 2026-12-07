@@ -1,21 +1,19 @@
-// SPEC Appendix A.5 and A.3, `npm run color:check` (a step of `npm run check` from P4; SPEC section 8.1, section 10 P4). Reads the three
-// top-level token blocks of app/globals.css (BLOCKS: `:root`, `.night` and `html[data-accent="blue"]`), resolves var() per scope as a
-// browser does, and runs two checks in every scope:
+// SPEC Appendix A.5 and A.3, `npm run color:check` (a step of `npm run check` from P4; SPEC section 8.1, section 10 P4). Reads the two
+// top-level token blocks of app/globals.css (BLOCKS: `:root` and `.night`), resolves var() per scope as a browser does, and runs two
+// checks in every scope:
 // (1) contrast: the WCAG 2 ratio of every pair in PAIRS (text 4.5:1, large text and non-text 3:1) in every scope the pair applies to. The
 //     decorative pairs in EXEMPT are printed with their ratio and reason and counted, never failed, and every colour token a block declares
 //     must be named by a pair, an exemption or UNPAIRED, so a new token cannot slip through unchecked;
-// (2) colour vision: --ai (the accent, gold or A.2's blue) against --ink, --ink-soft and --muted, simulated for protanopia, deuteranopia and
+// (2) colour vision: --ai (the accent, A.1's dawn gold) against --ink, --ink-soft and --muted, simulated for protanopia, deuteranopia and
 //     tritanopia (Machado, Oliveira and Fernandes 2009, severity 1.0, in linear RGB, the simulated colour rounded to 8-bit sRGB as a
 //     simulator shows it), CIEDE2000 at least VISION_MIN_DE (10), so the accent never turns into the text colour for a reader with a colour
 //     vision deficiency.
 // One line for each pair, scope and simulation, then a summary; exit 0 passed, 1 a failed check or an unreadable stylesheet, 2 a usage
 // error. The colour maths is written here (no dependency) and tested against published values in tests/color-check.test.ts.
 //
-// The scopes (SPEC A.1, A.2, A.6):
+// The scopes (SPEC A.1, A.6):
 //   - `:root`, the paper page (A.1);
-//   - `html[data-accent="blue"]`, the same page with A.2's three accent tokens replaced: both selectors match the one `<html>` element,
-//     so their declarations merge (the blue block winning) before any var() is resolved; the pick deletes this entry (A.2);
-//   - the Monday panel, `<section class="night">`, inside each page: its own declarations over what it inherits, so a token it does not
+//   - the Monday panel, `<section class="night">`, inside the page: its own declarations over what it inherits, so a token it does not
 //     redefine (--ai, --night, --rung-0 to --rung-3) keeps the page's resolved value. Pairs marked `where: "panel"` apply only there
 //     (the brick and the deep green are paler on the panel, and --fell against --night is checked at 4.5:1 and --rung-3, --rung-4 and
 //     --ai at 3:1), pairs marked `where: "page"` only on the pages (the panel draws no sample banner and no neutral badge).
@@ -23,9 +21,8 @@
 // Cyber's scripts/color-check.ts at the fork commit 3ced1fb, adapted: the colour maths (WCAG ratio, hex parsing, the Machado simulation,
 // CIELAB and CIEDE2000), the CSS block reader, the var() resolver (with its per-level semantics), the coverage check, the colour-vision
 // check, the table and the CLI are Cyber's. The pairs are A.5's and A.3's (gold, the ladder's greens, the brick, the night panel); the
-// scope chain merges the blue block into the page element instead of nesting it; the "large text" need is new. Cyber's no-blue check on
-// `--sev-*` tokens, its Tag exception of 4.3:1 and its alpha pairs have no counterpart in A.5 (this palette has no severity tokens, and no
-// pair is a token at an alpha) and are left out.
+// "large text" need is new. Cyber's no-blue check on `--sev-*` tokens, its Tag exception of 4.3:1 and its alpha pairs have no
+// counterpart in A.5 (this palette has no severity tokens, and no pair is a token at an alpha) and are left out.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -36,14 +33,11 @@ import { fileURLToPath } from "node:url";
 /** The page's own block: A.1's paper tokens. */
 export const PAGE = ":root";
 
-/** A.2's morning blue, a second page look over `:root` until JL's pick deletes it (and this entry with it). */
-export const BLUE = 'html[data-accent="blue"]';
-
-/** The Monday panel's scope: nested inside each page look, never a look of its own. */
+/** The Monday panel's scope: nested inside the page, never a look of its own. */
 export const PANEL = ".night";
 
-/** The three top-level blocks read, as app/globals.css has them: plain custom-property lists, outermost first. */
-export const BLOCKS: readonly string[] = [PAGE, PANEL, BLUE];
+/** The two top-level blocks read, as app/globals.css has them: plain custom-property lists, outermost first. */
+export const BLOCKS: readonly string[] = [PAGE, PANEL];
 
 export type ScopeKind = "page" | "panel";
 
@@ -51,22 +45,17 @@ export interface Scope {
   /** The selectors as they nest, e.g. `:root .night`. */
   name: string;
   kind: ScopeKind;
-  /**
-   * The elements from the outermost in, each the selectors that match it: `:root` and the blue block match the one `<html>` element and
-   * merge (the later winning), the panel is a descendant that inherits what it does not redefine.
-   */
-  levels: string[][];
+  /** The selectors from the outermost element in: the page, then (for the panel) the panel, a descendant that inherits what it does not redefine. */
+  levels: string[];
 }
 
-/** Every page look (`:root`, plus each other non-panel block merged into it) and, when PANEL is read, the panel inside each. */
+/** The page (`:root`) and, when PANEL is read, the Monday panel inside it. */
 export function scopesOf(blocks: readonly string[] = BLOCKS): Scope[] {
   if (blocks[0] !== PAGE) throw new Error(`color:check: BLOCKS must start with ${PAGE}, not ${blocks[0] ?? "nothing"}`);
-  const out: Scope[] = [];
-  for (const look of blocks.filter((b) => b !== PANEL)) {
-    const page = look === PAGE ? [PAGE] : [PAGE, look];
-    out.push({ name: look, kind: "page", levels: [page] });
-    if (blocks.includes(PANEL)) out.push({ name: `${look} ${PANEL}`, kind: "panel", levels: [page, [PANEL]] });
-  }
+  const other = blocks.filter((b) => b !== PAGE && b !== PANEL);
+  if (other.length > 0) throw new Error(`color:check: BLOCKS holds ${PAGE} and ${PANEL} only, not ${other.join(", ")}`);
+  const out: Scope[] = [{ name: PAGE, kind: "page", levels: [PAGE] }];
+  if (blocks.includes(PANEL)) out.push({ name: `${PAGE} ${PANEL}`, kind: "panel", levels: [PAGE, PANEL] });
   return out;
 }
 
@@ -98,7 +87,7 @@ const pairs = (fg: string, bgs: string[], need: Need, use: string, where?: Scope
 
 /** A.5's pairs and every chip, rule and ring colour on its background (A.3), in each scope where it applies. */
 export const PAIRS: readonly Pair[] = [
-  // Text and ink (A.5 rows 1, 2 and 8), in every scope: the paper page, the blue page and the Monday panel, where --bg, --card, --ink and
+  // Text and ink (A.5 rows 1, 2 and 8), in both scopes: the paper page and the Monday panel, where --bg, --card, --ink and
   // the aliases are redefined from the three night values, so these rows check the redefinitions too.
   ...pairs("--ink", ["--bg", "--card", "--bg-deep"], "text", "text-fg on the page, on cards (bg-panel) and on bg-deep"),
   ...pairs("--fg", ["--panel"], "text", "the --fg and --panel aliases"),
@@ -113,8 +102,8 @@ export const PAIRS: readonly Pair[] = [
   ...pairs("--ink", ["--rule-soft"], "text", "the MAJOR chip: ink text on the tinted fill", "page"),
   ...pairs("--ink-mute", ["--badge-neutral"], "text", "the neutral label chip (a tag)", "page"),
   ...pairs("--sample-fg", ["--sample-bg"], "text", "SampleBanner", "page"),
-  // The accent (A.1, A.2, A.5 rows 3 to 5): --ai is non-text only (a line, a fill, a border), --ai-ink serves for text on paper, and the
-  // filled AI chip's text is --ai-on. On the panel --ai-ink is the panel's ink, and --ai against --night is non-text (A.2: 3.2 in blue).
+  // The accent (A.1, A.5 rows 3 to 5): --ai is non-text only (a line, a fill, a border), --ai-ink serves for text on paper, and the
+  // filled AI chip's text is --ai-on. On the panel --ai-ink is the panel's ink, and --ai against --night is non-text (A.5: 4.8 in gold).
   ...pairs("--ai", ["--bg", "--card"], "non-text", "A.5: gold on paper: the A series' line, fills and borders, never text", "page"),
   ...pairs("--ai", ["--night"], "non-text", "A.5: gold on night: the A series' line and fills on the Monday panel, never text"),
   ...pairs("--ai-on", ["--ai"], "text", "A.5: the confirmed AI chip's text on its fill"),
@@ -306,7 +295,7 @@ export function ciede2000(lab1: Lab, lab2: Lab): number {
 
 // ── CSS ──────────────────────────────────────────────────────────────────────────────────────────────
 
-const norm = (selector: string) => selector.replace(/\s+/g, " ").replace(/'/g, '"').trim();
+const norm = (selector: string) => selector.replace(/\s+/g, " ").trim();
 
 /**
  * The custom properties declared in each top-level rule whose selector is one of `selectors` (comments
@@ -353,16 +342,15 @@ export function parseBlocks(css: string, selectors: readonly string[]): Map<stri
 const VAR_RE = /^var\(\s*(--[\w-]+)\s*(?:,\s*([\s\S]+))?\)$/;
 
 /**
- * The computed custom properties of a scope, as CSS resolves them: the selectors of one level match the same element, so their
- * declarations merge (later selectors win) and each var() resolves against that element's own declarations first and then against what it
- * inherits from the level above. A child level that does not redeclare an alias inherits the parent's resolved value (A.1: `--panel`
- * stays the card colour inside the panel unless the panel redeclares it, which it does).
+ * The computed custom properties of a scope, as CSS resolves them: each element's selector is read in turn from the outermost, and each
+ * var() resolves against that element's own declarations first and then against what it inherits from the element above. A child that
+ * does not redeclare an alias inherits the parent's resolved value (A.1: `--panel` stays the card colour inside the panel unless the
+ * panel redeclares it, which it does).
  */
-export function resolveScope(blocks: Map<string, Map<string, string>>, levels: readonly (readonly string[])[]): Map<string, string> {
+export function resolveScope(blocks: Map<string, Map<string, string>>, levels: readonly string[]): Map<string, string> {
   let computed = new Map<string, string>();
-  for (const selectors of levels) {
-    const declared = new Map<string, string>();
-    for (const selector of selectors) for (const [name, value] of blocks.get(norm(selector)) ?? []) declared.set(name, value);
+  for (const selector of levels) {
+    const declared = new Map<string, string>(blocks.get(norm(selector)) ?? []);
     const parent = computed;
     const done = new Map<string, string | null>();
     const resolve = (name: string, seen: Set<string>): string | null => {

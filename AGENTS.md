@@ -3,7 +3,7 @@
 > Internal AI working notes in a public repo: keep secrets, tokens, personal data and Kobol's security
 > details out. Never publish this file on the site.
 
-Last reviewed 2026-12-06 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
+Last reviewed 2026-12-07 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
 8gara8/UnveilingTracker · Claude project: Geo Tracker
 
 ## 1. Who and what
@@ -169,7 +169,9 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   JL's to ask for.
   A stored file that holds an invisible character now fails `validate:all`, CI and publish's tree check, so a hand
   edit of `content/` that puts one there makes the morning's publish refuse until a PR removes it (row 475).
-  `UT_ACCENT` builds dawn gold (the default) or A.2's blue until JL picks. Method: a foundation commit (the page
+  JL picked dawn gold on 2026-12-07 at 07:46 Taipei, so the blue alternative that P4 had built for the pick is deleted
+  (the `UT_ACCENT` switch, `siteAccent()`, the `data-accent` block and its `color:check` scope; the screenshots of both
+  accents stay as the record, SPEC Appendix A.2, §0.4 row 496). Method: a foundation commit (the page
   frame, the shared contracts and a stub for each part), the site's six parts (finding, brief, charts, layout, pages
   and tools) built in parallel with a check of each, an integration pass (the stubs gone, `components/brief/props.ts`
   as the one props builder (`briefPropsFor()`) for both brief routes, the 24 px link line, cross-part tests), then a
@@ -178,9 +180,10 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   Trends tab's prefetch, keyboard focus in the tab rows, the image optimizer, malformed percent escapes), accessibility
   and phone layout (forced colours, text that cannot break, the disclosure marker, target sizes, link names, class
   tokens), test quality (cases proved by a mutation) and tidy-up (each shared rule read from its one home, dead code,
-  comment wording, the sample's counter). Spec changes: §0.4 rows 417 to 495. Checked in the container: `npm run
-  check` passed (148 test files, 15,498 tests; `color:check` 190 lines, 0 failed and 20 exempt; both site
-  builds); `next build` of the sample gave 76 static pages, every route static and none dynamic, and a `next start` of
+  comment wording, the sample's counter). Spec changes: §0.4 rows 417 to 496. Checked in the container before the pick: `npm run
+  check` passed (148 test files, 15,498 tests; `color:check` 190 lines, 0 failed and 20 exempt, since it read both
+  accents; both site builds); after the blue accent was deleted it passed again (148 test files, 15,495 tests;
+  `color:check` 95 lines, 0 failed and 10 exempt; both site builds); `next build` of the sample gave 76 static pages, every route static and none dynamic, and a `next start` of
   the sample served every route fetched with the five security headers. Page weights are recorded, not budgeted
   (SPEC §0.4 row 459): `/trends` is about 1.3 MB of HTML (143 KB gzipped) on the sample build, about 840 KB of it the
   framework's script payload, and whether that is too heavy on a phone is JL's call after the 375 px look below, as
@@ -195,7 +198,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   preview is below). No sideways scroll at 320 or 375 px on 107 HTML routes. At 375 px with the cache
   off, `/` is 633 KB of HTML (87 KB gzipped), `/trends` 1.29 MB (162 KB gzipped) and the Monday brief 634 KB, with
   152 KB of script in 8 files; the smallest chart text is 11.8 px on `/trends` and 10.1 px on the Monday brief (9.9 and
-  8.3 px at 320). Twenty screenshots are in `docs/screenshots/p4/gold/` and `blue/`; they differ only in the accent.
+  8.3 px at 320). Twenty screenshots are in `docs/screenshots/p4/gold/` and `blue/` (kept as the record of the comparison); they differ only in the accent.
   `/trends`, the Monday brief, What didn't hold up, the Glossary and a finding page read well, and the tab rows keep
   the marked tab in view with a clipped neighbour as the cue. Not judged, because the dry-run tree has no story, no
   correction and no figure: the Lead's re-wrap on `/`, a correction banner and a finding's figure. Seen and left alone:
@@ -210,8 +213,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   483). Codex round 1 on `c8ff569` found nothing. Still to do: which layer sends that 400 (a `curl -sI --path-as-is` from
   Kobol) and whether the rewrite is needed at all (a throwaway branch built without it, pushed and deleted, which waits
   for JL's go); the rest of the Codex rounds if a push reopens them (at most 3, rule 3); JL's looks at the Lead on `/`, at
-  the charts on iOS Safari and at the page weight of `/trends`; and JL's accent pick, after which a further commit
-  deletes the other accent (SPEC Appendix A.2). After the merge: the first production deploy, where `site.url` is
+  the charts on iOS Safari and at the page weight of `/trends`. After the merge: the first production deploy, where `site.url` is
   checked (SPEC §9.1), and Kobol's housekeeping (rule 4: fast-forward the main checkout, `/opt/homebrew/bin/npm ci`
   because the lockfile changed, remove the `p4-site` worktree).
 - **Decisions by JL (do not reopen; design v0.4):**
@@ -237,7 +239,8 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   - The chat edition: the Pace line, the story in full, one line for each other finding.
   - The paper's own figure when its licence allows.
   - The task "Unveiling morning" at 03:15 Taipei, done by 04:25.
-  - The paper look with a dawn gold accent; JL picks in P4 between it and one alternative.
+  - The paper look with the dawn gold accent (JL picked it in P4 on 2026-12-07, 07:46 Taipei; the blue
+    alternative is deleted).
   - No predictions are scored (no Scoreboard).
   - One PR per phase, opened ready for review. Codex reviews, Claude fixes, JL merges. Claude never
     merges.
@@ -250,7 +253,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Merged 2026-11-28 (`main` at `8b50b6d`) |
 | P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | #3 | Merged 2026-12-04, about 08:22 Taipei (00:22 UTC; `main` at `0bd1e36`) |
 | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Merged 2026-12-06, 09:10 Taipei (01:10 UTC; `main` at `aa0c92f`) |
-| P4 Site in English | `p4-site` | #6 | Open for review: built and checked in the cloud container, Kobol's steps passed on 2026-12-06; Codex rounds, the Vercel preview and JL's accent pick to come |
+| P4 Site in English | `p4-site` | #6 | Open for review: built and checked in the cloud container, Kobol's steps passed on 2026-12-06; Codex rounds and the Vercel preview to come; JL picked dawn gold on 2026-12-07 and the blue accent is deleted |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |
 | P6 The Chinese pass and the `/zh/` pages, after go-live | `p6-chinese` | | Not started |
 | Calibration, about four weeks after go-live | `calibration` | | Not started |
@@ -365,9 +368,9 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | Agent context | `npm run context -- --date D` writes `drafts/context.json` as the morning builds it (`--deadline HH:MM`, default now + 30 min; `--out FILE`); `--zh` is refused until P6. Exit 0 written, 1 an input missing or a run holds the lock, 2 usage (SPEC §8.5; from P3) |
 | Agent sandbox | `npm run agent:check` runs the smoke tests; `-- --sandbox` adds the sandbox tests, `-- --canary` the planted-instruction test, `-- --all` all three, `-- --json` JSON instead of the table. Needs the keychain token; refused while a run may be in progress. Exit 0 every test passed, 1 a failure, 2 the CLI or token missing, a run in progress or a usage error (SPEC §8.12; from P3) |
 | Preview the site | `npm run dev:sample` (the sample content), or `npm run dev` (`content/`, or the folder `UT_CONTENT_DIR` names); Vercel builds a preview of every pushed branch with the sample data (`UT_CONTENT_DIR=fixtures/site-content`, the Toolbar off; SPEC §9.1; from P4) |
-| Build the site | `npm run build:sample` and `npm run build:empty` build it from `fixtures/site-content/` and `fixtures/empty-content/` (both are steps of `check`); `npm run build` reads `content/` or `UT_CONTENT_DIR`, then `npm run start` serves it; `UT_ACCENT=blue` builds A.2's blue accent in place of dawn gold, until JL's pick deletes one; `next build` type-checks `tests/` too, so run `npx tsc --noEmit -p .` before a build of a changed tree (SPEC §6, §9.7, §10 P4, Appendix A.2; from P4) |
-| Colour check | `npm run color:check` checks every colour pair of `app/globals.css` against Appendix A.5 in the paper page, the blue accent and the Monday panel, and the accent against the text colours under three colour-vision simulations (`-- --css FILE` for another file); exit 0 passed, 1 a failed pair or an unreadable stylesheet, 2 usage; a step of `check` (from P4) |
-| Screenshots | On Kobol, with the site built for one accent (`UT_ACCENT=gold` or `blue`) and served by pid (`/opt/homebrew/bin/node node_modules/.bin/next start -p 3000 & srv=$!`, rule 2; Next retitles its process, so stop it by pid, never by name, and not through `npm run start`, whose `$!` is npm: `kill $srv; wait $srv`, then check that `lsof -nP -iTCP:3000 -sTCP:LISTEN` prints nothing before the next accent): `/opt/homebrew/bin/node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/p4/gold --finding <id>` writes `<page>-<width>.png` for five pages (`today`, `finding`, `ledger`, `trends`, `glossary`) at 375 and 1280 px, English only; `--finding` is optional (else the first finding the Ledger links to), `--wait S`, `--playwright FILE`, `--channel NAME`; exit 0 written, 1 setup missing or a page failing (not 200, or an uncaught page error), 2 usage. Needs `playwright-core` in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3, §10 P4 item 2; from P4) |
+| Build the site | `npm run build:sample` and `npm run build:empty` build it from `fixtures/site-content/` and `fixtures/empty-content/` (both are steps of `check`); `npm run build` reads `content/` or `UT_CONTENT_DIR`, then `npm run start` serves it; `next build` type-checks `tests/` too, so run `npx tsc --noEmit -p .` before a build of a changed tree (SPEC §6, §9.7, §10 P4; from P4) |
+| Colour check | `npm run color:check` checks every colour pair of `app/globals.css` against Appendix A.5 on the paper page and in the Monday panel, and the accent against the text colours under three colour-vision simulations (`-- --css FILE` for another file); exit 0 passed, 1 a failed pair or an unreadable stylesheet, 2 usage; a step of `check` (from P4) |
+| Screenshots | On Kobol, with the site built from the dry-run tree and served by pid (`/opt/homebrew/bin/node node_modules/.bin/next start -p 3000 & srv=$!`, rule 2; Next retitles its process, so stop it by pid, never by name, and not through `npm run start`, whose `$!` is npm: `kill $srv; wait $srv`, then check that `lsof -nP -iTCP:3000 -sTCP:LISTEN` prints nothing before the next start): `/opt/homebrew/bin/node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/p4/gold --finding <id>` writes `<page>-<width>.png` for five pages (`today`, `finding`, `ledger`, `trends`, `glossary`) at 375 and 1280 px, English only; `--finding` is optional (else the first finding the Ledger links to), `--wait S`, `--playwright FILE`, `--channel NAME`; exit 0 written, 1 setup missing or a page failing (not 200, or an uncaught page error), 2 usage. Needs `playwright-core` in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3, §10 P4 item 2; from P4) |
 | Rebuild the Pace state | `npm run backfill -- --pace --refresh --push` in the main checkout, started before 02:00 or from 04:30, rebuilds the Pace state and commits `state: pace to <cutoff>` alone (it refuses a worktree, off `main`, a dirty checkout, a set `UT_CONTENT_DIR` and a held lock); `-- --pace` alone stages into `cache/staged/backfill/` and `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D --state` publishes it. `-- --save-reference DIR` writes the reference files from `content/` (SPEC §5.4, §8.4, §8.7; from P2, `--push` from P3) |
 
 Each phase adds its rows here as its scripts land (SPEC §8.1).

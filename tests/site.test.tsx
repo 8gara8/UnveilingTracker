@@ -2,7 +2,7 @@
 // environment, pages and components rendered with `renderToStaticMarkup`, the markup read with cheerio (tests/helpers/site-render.ts).
 // One describe block for each part: the security headers, the plain-text rules scanned over `app/`, `components/` and `lib/`, the
 // English-only and static-only rules, "No placeholders" (no stub header, no placeholder component or preview), the
-// root layout (sample and empty folder, accent, the `ut-edition` meta, the skip link, the landmarks, the tab rows), the frame's props,
+// root layout (sample and empty folder, no `data-accent`, the `ut-edition` meta, the skip link, the landmarks, the tab rows), the frame's props,
 // `app/globals.css`, the route shapes (static params, `dynamicParams`, `force-static`, the feed and the two share-preview routes), the
 // cross-cutting cases on copies of the sample (a term's and an edition's corrections, a correction of `ai.role`, a refiled finding, a
 // finding DUAL_USE hides, a removed figure, a disclosed finding, each read through the real routes and the real layout) and the 24 px
@@ -15,7 +15,7 @@
 //
 // Cyber's tests/site.test.tsx at the fork commit 3ced1fb, adapted: its "Headers", "Plain text" (the greps and the importer rule) and
 // "Accessibility" (the skip link, the landmarks, the tab marks, one h1 for each page, the 24 px link line) blocks are the pattern, over
-// this project's routes; the figure hosts, the accent switch, the placeholder scan, the client-component import walk, the route shapes and the
+// this project's routes; the figure hosts, the check that no accent switch is left, the placeholder scan, the client-component import walk, the route shapes and the
 // cross-cutting cases are new.
 
 import fs from "node:fs";
@@ -676,7 +676,6 @@ describe("Root layout (SPEC §7 Page frame)", () => {
     const render = (route = "/") => inLayout(RootLayout, route, <h1>Child</h1>);
 
     it("is <html lang=\"en\"> in the paper look: no data-look, no data-accent, the three font variables on <html>", () => {
-      setSiteEnv({ dir: SITE_CONTENT_DIR, accent: undefined });
       const $ = render();
       expect($("html").attr("lang")).toBe("en");
       expect($("html").attr("data-look")).toBeUndefined();
@@ -684,18 +683,19 @@ describe("Root layout (SPEC §7 Page frame)", () => {
       expect($("html").attr("class")).toBe("font-newsreader-var font-plex-sans-var font-plex-mono-var");
     });
 
-    it("sets data-accent=\"blue\" for UT_ACCENT=blue, none for gold, unset or blank, and throws for anything else", () => {
-      for (const accent of ["blue", "BLUE", " blue "]) {
-        setSiteEnv({ dir: SITE_CONTENT_DIR, accent });
-        expect(render().root().find("html").attr("data-accent"), accent).toBe("blue");
-      }
-      for (const accent of [undefined, "", "gold", "Gold", "  "]) {
-        setSiteEnv({ dir: SITE_CONTENT_DIR, accent });
-        expect(render().root().find("html").attr("data-accent"), String(accent)).toBeUndefined();
-      }
-      for (const accent of ["green", "dawn", "1"]) {
-        setSiteEnv({ dir: SITE_CONTENT_DIR, accent });
-        expect(() => render(), accent).toThrow(/UT_ACCENT is gold or blue/);
+    it("carries no data-accent whatever UT_ACCENT holds: the blue alternative is deleted (A.2), so a left-over variable does nothing", () => {
+      const before = process.env.UT_ACCENT;
+      try {
+        for (const value of [undefined, "", "gold", "blue", "BLUE", " blue ", "green"]) {
+          if (value === undefined) delete process.env.UT_ACCENT;
+          else process.env.UT_ACCENT = value;
+          const $ = render();
+          expect($("html").attr("data-accent"), String(value)).toBeUndefined();
+          expect($("html").attr("class"), String(value)).toBe("font-newsreader-var font-plex-sans-var font-plex-mono-var");
+        }
+      } finally {
+        if (before === undefined) delete process.env.UT_ACCENT;
+        else process.env.UT_ACCENT = before;
       }
     });
 
@@ -876,6 +876,7 @@ describe("The 404 of an unmatched URL (SPEC §6 \"The 404\")", () => {
   it("app/global-not-found.tsx draws the whole document: <html lang=\"en\">, the frame and the 404 text, with one h1 and no tab marked", () => {
     const $ = inLayout(GlobalNotFound, "/no-such-page", null);
     expect($("html").attr("lang")).toBe("en");
+    expect($("html").attr("data-accent")).toBeUndefined(); // gold is :root's, in the 404 as on every page (A.1)
     expect($("html").attr("class")).toBe("font-newsreader-var font-plex-sans-var font-plex-mono-var");
     expect($("h1").length).toBe(1);
     expect($("h1").text()).toBe(pageText("notFound.title", "en"));
@@ -982,7 +983,7 @@ describe("Frame props (components/layout/frame.ts)", () => {
 
 // ── app/globals.css ───────────────────────────────────────────────────────────────────────────────
 
-describe("app/globals.css (SPEC Appendix A.1, A.2, A.6)", () => {
+describe("app/globals.css (SPEC Appendix A.1, A.6)", () => {
   const css = read("app/globals.css");
   /** The declarations of one top-level block, `selector { ... }`, which holds no nested rule. */
   function block(selector: string): Record<string, string> {
@@ -998,13 +999,20 @@ describe("app/globals.css (SPEC Appendix A.1, A.2, A.6)", () => {
     }));
   }
 
-  it("reads only three top-level token blocks as plain lists: :root, .night and html[data-accent=\"blue\"]", () => {
+  it("reads only two top-level token blocks as plain lists: :root and .night", () => {
     const root = block(":root");
     const night = block(".night");
-    const blue = block('html[data-accent="blue"]');
     expect(Object.keys(root).length).toBeGreaterThan(20);
-    expect(Object.keys(blue).sort()).toEqual(["--ai", "--ai-ink", "--ai-on"]);
     expect(night["--bg"]).toBe("var(--night)");
+    // No third block: the accent is :root's (A.1), and the blue alternative's `html[data-accent="blue"]` block is deleted (A.2).
+    const topLevel = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/^([^\s@}][^{\n]*?)\s*\{/gm)].map((m) => m[1]!);
+    expect(topLevel.filter((selector) => selector.startsWith("html["))).toEqual([]);
+  });
+
+  it("selects on no data-accent attribute, and sets no accent variable but A.1's three tokens in :root", () => {
+    expect(css).not.toMatch(/data-accent|UT_ACCENT/);
+    expect(css).not.toContain("#1d6fa3");
+    expect(Object.keys(block(":root")).filter((name) => /^--ai/.test(name)).sort()).toEqual(["--ai", "--ai-ink", "--ai-on"]);
   });
 
   it("holds A.1's paper tokens and the gold accent", () => {
@@ -1017,7 +1025,6 @@ describe("app/globals.css (SPEC Appendix A.1, A.2, A.6)", () => {
       "--rung-0": "#d8d2c4", "--rung-1": "#b9c4b5", "--rung-2": "#8fae99", "--rung-3": "#5f8f73", "--rung-4": "#2f6f4f",
       "--fell": "#a23b2a", "--night": "#1c1a17", "--night-ink": "#f3eee3", "--night-mute": "#b8ae9c", "--focus": "#1f1b16",
     });
-    expect(block('html[data-accent="blue"]')).toEqual({ "--ai": "#1d6fa3", "--ai-ink": "#1d6fa3", "--ai-on": "#fbf8f0" });
   });
 
   it("every colour the theme map names is defined in :root, and every utility is mapped to a token", () => {

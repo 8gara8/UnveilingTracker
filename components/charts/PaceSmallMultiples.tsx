@@ -46,7 +46,7 @@ export interface PaceSmallMultiplesProps {
   figures?: boolean;
 }
 
-/** The two series' strokes: A the accent (a line and fill only, never text, A.2), B ink. */
+/** The two series' strokes: A the accent (a line and fill only, never text, A.5), B ink. */
 const A_STROKE = "var(--ai)";
 const B_STROKE = "var(--ink)";
 

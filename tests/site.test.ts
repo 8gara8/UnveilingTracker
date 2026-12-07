@@ -4,8 +4,8 @@
 // `isSampleData()` is given a root so that no case depends on where the tests run.
 //
 // Cyber's tests/site.test.tsx at the fork commit 3ced1fb, adapted: its cases for `siteUrl()`, `contentDir()` and `isSampleData()`
-// are the pattern, with this project's variable and its tagline in both languages. The cases for the accent switch, the settings the
-// pages read, the repository and sibling links and the address builders of SPEC §6 "Link formats" are new (P4).
+// are the pattern, with this project's variable and its tagline in both languages. The cases for the settings the pages read, the
+// repository and sibling links and the address builders of SPEC §6 "Link formats" are new (P4).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -13,8 +13,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   FEED_PATH, SIBLING_IDS, SITE_NAME, SITE_TAGLINE, STALE_AFTER, THEME_COLOR, absoluteUrl, briefSourceAnchor, contentDir, editionPath,
   editionUrl, findingAnchor, findingPath, findingUrl, glossaryPath, isSampleData, issueFormUrl, ledgerFacetPath, ogPath, repoFileUrl, repoUrl, siblingLinks,
-  siteAccent, siteUrl, sourceAnchor,
+  siteUrl, sourceAnchor,
 } from "@/lib/site";
+import * as siteModule from "@/lib/site";
 
 const RUN = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "config", "run.json"), "utf8")) as {
   site: { name: string; tagline: { en: string; zh: string }; url: string };
@@ -190,40 +191,18 @@ describe("isSampleData()", () => {
   });
 });
 
-// ── The accent (SPEC §9.7, Appendix A.2) ──────────────────────────────────────────────────────────
+// ── The accent (SPEC Appendix A.1, A.2) ───────────────────────────────────────────────────────────
 
-describe("siteAccent()", () => {
-  it("is gold when UT_ACCENT is unset, empty or blank, and for gold in any case", () => {
-    for (const value of [undefined, "", " ", "\t", "gold", "Gold", "GOLD", " gold "]) expect(siteAccent({ UT_ACCENT: value }), JSON.stringify(value)).toBe("gold");
-    expect(siteAccent({})).toBe("gold");
-  });
-
-  it("is blue for blue in any case, with white space around it", () => {
-    for (const value of ["blue", "Blue", "BLUE", " blue ", "\tblue\n"]) expect(siteAccent({ UT_ACCENT: value }), JSON.stringify(value)).toBe("blue");
-  });
-
-  it("throws on any other value, so a mistyped accent never builds a site that looks right in the wrong accent", () => {
-    for (const value of ["green", "bluee", "gold blue", "1", "true", "dawn", "morning"]) {
-      expect(() => siteAccent({ UT_ACCENT: value }), value).toThrow(RangeError);
-      expect(() => siteAccent({ UT_ACCENT: value }), value).toThrow(/UT_ACCENT is gold or blue/);
-    }
-  });
-
-  it("reads process.env by default, at each call", () => {
-    const before = process.env.UT_ACCENT;
-    try {
-      delete process.env.UT_ACCENT;
-      expect(siteAccent()).toBe("gold");
-      process.env.UT_ACCENT = "blue";
-      expect(siteAccent()).toBe("blue");
-    } finally {
-      if (before === undefined) delete process.env.UT_ACCENT;
-      else process.env.UT_ACCENT = before;
-    }
-  });
-
+describe("the accent", () => {
   it("THEME_COLOR is the paper's --bg", () => {
     expect(THEME_COLOR).toBe("#f3eee3");
+  });
+
+  it("is dawn gold alone (A.1): lib/site.ts has no accent switch, no siteAccent() and no UT_ACCENT (A.2, deleted with JL's pick)", () => {
+    expect("siteAccent" in siteModule).toBe(false);
+    const source = fs.readFileSync(path.join(__dirname, "..", "lib", "site.ts"), "utf8");
+    expect(source).not.toMatch(/UT_ACCENT|siteAccent|data-accent/);
+    expect(source).not.toMatch(/\bAccent\b/);
   });
 });
 

@@ -1,14 +1,14 @@
 // Site-wide settings (SPEC §6 "Content loading", §9.7): the site's name and tagline, its address and the content folder, and what
-// only the pages read: the accent switch, the theme colour, the stale-banner hour, the repository and sibling links and the address
-// builders of the routes (§6 "Link formats"). Names and addresses come from config/run.json, which is imported as a module so that
-// the site bundles it (lib/config.ts parses the same file with its schema). The variables read are `UT_CONTENT_DIR` and `UT_ACCENT`,
-// never a secret; no variable overrides the address. Reading the process environment and working folder is all this file does: no
-// clock, no network and no file. Server code only: it imports `node:path`, so a client component takes what it needs as props.
+// only the pages read: the theme colour, the stale-banner hour, the repository and sibling links and the address builders of the
+// routes (§6 "Link formats"). Names and addresses come from config/run.json, which is imported as a module so that the site bundles
+// it (lib/config.ts parses the same file with its schema). The one variable read is `UT_CONTENT_DIR`, never a secret; no variable
+// overrides the address. Reading the process environment and working folder is all this file does: no clock, no network and no file.
+// Server code only: it imports `node:path`, so a client component takes what it needs as props.
 //
 // Cyber's lib/site.ts at the fork commit 3ced1fb, adapted: `siteUrl()`, `contentDir()`, `isSampleData()`, `THEME_COLOR` and the
 // issue-form builder are Cyber's, with this project's variables, a tagline in both languages (run.json holds an `en` and a `zh`
-// one), a form that names a finding, and the sibling list of four. `siteAccent()` with `UT_ACCENT` (§9.7, Appendix A.2) and the
-// address builders are new; P6 adds the Chinese forms of the builders beside them (`hrefFor()` of lib/i18n.ts maps a path).
+// one), a form that names a finding, and the sibling list of four. The address builders are new; P6 adds the Chinese forms of the
+// builders beside them (`hrefFor()` of lib/i18n.ts maps a path).
 
 import path from "node:path";
 import run from "../config/run.json";
@@ -40,22 +40,6 @@ export function contentDir(): string {
 export function isSampleData(dir: string = contentDir(), root: string = process.cwd()): boolean {
   const rel = path.relative(path.resolve(root, "fixtures"), path.resolve(root, dir));
   return rel !== "" && rel.split(path.sep)[0] !== "..";
-}
-
-// ── The accent (SPEC §9.7, Appendix A.2) ─────────────────────────────────────────────────────────
-
-/** The two accents P4 builds for JL's pick: dawn gold (A.1) and morning blue (A.2). Deleted with the pick. */
-export type Accent = "gold" | "blue";
-
-/**
- * The accent the site is built in: `UT_ACCENT` is `gold` (the default, also when it is unset or blank) or `blue`. Any other value
- * throws, so a mistyped accent never builds a site that looks right in the wrong accent. `env` is for tests.
- */
-export function siteAccent(env: Readonly<Record<string, string | undefined>> = process.env): Accent {
-  const value = (env.UT_ACCENT ?? "").trim().toLowerCase();
-  if (value === "" || value === "gold") return "gold";
-  if (value === "blue") return "blue";
-  throw new RangeError(`UT_ACCENT is gold or blue, not ${JSON.stringify(env.UT_ACCENT)}`);
 }
 
 /** The layout's `themeColor` (SPEC §7 "Page frame", Appendix A.1): the paper's `--bg`. */

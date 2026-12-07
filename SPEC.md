@@ -44,7 +44,7 @@ sure we are. Measurement is secondary: one Pace line a day and charts on Mondays
    - P2: §3, §4.3 to §4.5, §4.7, §4.9 to §4.14, §5, §8.1, §8.3, §8.4, §8.10, §8.13, Appendix B, Appendix D.
    - P3: §4.3 (a term's id), §4.4 to §4.10, §4.12, §4.15, §5.8, §6 (Content loading), §8, §9.3 to §9.9,
      §11.
-   - P4: §4.3 to §4.10, §5.2 to §5.7 (display), §6, §7, §8.1, §9.1, §9.7 (`UT_ACCENT`), §9.9, §11
+   - P4: §4.3 to §4.10, §5.2 to §5.7 (display), §6, §7, §8.1, §9.1, §9.7 (`UT_CONTENT_DIR`), §9.9, §11
      (`STYLE.md`), Appendix A.
    - P5: §8.2, §8.8, §9.3, §9.9, §10, §11.
    - P6: §4.6, §4.12 (the Chinese rules), §6, §7, §8.2 (stage 8), §8.5, §8.6, §9.5, §10 P6, §11 (the Chinese prompts and
@@ -200,7 +200,8 @@ This is the whole list. Claude does everything else and puts only these in a PR'
   daily budget, but the backfill and the precision and recall samples do not (§5.1, §5.4).
 - **P3, once, about two minutes:** create the agent's token in Terminal on Kobol and store it in the
   keychain with the helper (§9.6).
-- **P4:** pick the AI accent (dawn gold or one alternative) from the PR's side-by-side screenshots.
+- **P4:** pick the AI accent (dawn gold or one alternative) from the PR's side-by-side screenshots. Done: JL
+  picked dawn gold on 2026-12-07 at 07:46 Taipei, and the alternative is deleted (§0.4 row 496).
 - **P5:** set the task's folder and permission mode in its Edit form and check that it reads 03:15; be
   present for its first Run now and approve
   `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh` as "Always allowed"; read the supervised
@@ -714,6 +715,7 @@ in the same PR and is listed here.
 | 493 | #6 | §7 (Site tests (P4)), `tests/site-data.test.ts`, `tests/site-charts.test.tsx`, `tests/site-og.test.tsx`, `tests/color-check.test.ts`, `tests/screenshots.test.ts`, `tests/site.test.tsx`, `tests/site-layout.test.tsx`, `tests/site-brief.test.tsx`, `tests/metrics-script.test.ts` | Test hardening, each case proved by a mutation (the source line changed, the old test passed, the new one failed). `tests/site-data.test.ts` pins the order of years (newest first, whatever order the findings come in), `neighbours()` for an edition in the middle of the list, `editionsOfFinding()` (newest first, whatever order a finding lists them in) and `changeEntry()` (the newest history entry that holds the rung, else the last). `tests/site-charts.test.tsx` pins that either band's upper bound sets the panel's top, the band of a baseline of one paper, and the gap of 12 units between the end letters of the two series. `tests/site-og.test.tsx` pins the pip colours of the finding card and the edition card, `tests/color-check.test.ts` the sRGB constant 12.92 of the linearisation, and `tests/screenshots.test.ts` an https origin as `--base` and the height limit (a page of 15,000 css px is still shot at twice the pixel density, one of 15,001 at once). `tests/site.test.tsx` pins the trailing-slash strip of `activeHref()` and reads the static-only files per function, comments stripped, so that an `await` missing from `generateMetadata` and a commented `dynamicParams` or `force-static` fail. The four cases that printed the loader's warnings (the feed, a data-only brief, a hidden glossary term and `ut-edition`) silence `console.warn` with a spy that a `finally` restores. The recompute case of `tests/metrics-script.test.ts` watches only the temporary folders its own call makes (a spy on `fs.mkdtempSync`), never the shared temporary folder. | A test that no mutation of its subject fails guards nothing. The old recompute case could not see a leak of its own and failed `npm run check` whenever a stray or concurrent `ut-config-*` folder sat in the temporary folder, until a person deleted it. |
 | 494 | #6 | §5.7 (`erdos_ai`), §0.4 row 451, `fixtures/src/inputs.ts`, `fixtures/site-content/metrics/`, `tests/site-hygiene.test.tsx` | The sample's reading of the frozen counter `erdos_ai` is the config's 69 (`config/counters.json` version 2, as of 2026-06-30) plus one for every three weeks since 2026-01-05, so it reads 82 on 2026-10-12 (row 451 said 53), rises with the weeks and is never below the config's figure. It is a fixture value that is never shown: the Trends page prints the config's own line (row 451) and the Monday panel leaves the counter out, so it does not contradict §5.7's frozen counter. No state hash and no reference file moved. `tests/site-hygiene.test.tsx` pins it in the sample, the weekday shapes and the injection fixture, and that each later Monday reads higher and one Monday reads one figure. | `fixtures/src/inputs.ts` read 40 plus one for every three weeks, which is below the config's 69, so the sample showed a counter that stood lower than its own frozen figure. A fixture that a reader of the tests takes for the counter's behaviour should not contradict the config. |
 | 495 | #6 | §6 (route table, `/trends`), §7 Charts, `components/charts/props.ts` (`chartDataFor`) | `/trends` draws the newest loaded metrics file, and a brief's charts (the Monday panel and the A and B lines) draw that edition's own file, so an older Monday keeps the figures it was published with while Trends moves on. After a rebuild of the Pace state (for example `ai-terms.json` version 2) the two can show different per-field figures for the same field, each labelled with its own window and its own "Pace data to" date. No code changed; the route table now says which file `/trends` reads. | Kobol's 375 px check on the dry-run tree found Mathematics at 2.3% on the 30 November Monday and 5.3% on `/trends` (the tree holds a later metrics file, written after the rebuild). It is the intended behaviour: an edition is a record of what was published that day (§4.7), and Trends is the live view. The spec said so only for the brief, so a reader took the difference for a fault. |
+| 496 | #6 | §0.1 (item 1, the P4 reading list), §0.3 (P4), §3, §7 (Page frame, Charts), §9.7, §10 P4 (items 1, 2, 4 and 5, the milestone, Done when), Appendix A (intro), A.2, A.5, `app/globals.css`, `lib/site.ts`, `lib/page-text.ts`, `components/layout/PageFrame.tsx`, `components/charts/` (`MondayCharts.tsx`, `PaceSmallMultiples.tsx`, `parts.tsx`, `props.ts`: comments only), `app/(en)/layout.tsx`, `scripts/color-check.ts`, `scripts/screenshots.mjs`, `tests/color-check.test.ts`, `tests/site.test.ts`, `tests/site.test.tsx`, `tests/site-a11y.test.tsx` (a comment only), `tests/helpers/site-render.ts`, `tests/screenshots.test.ts`, `docs/PROVENANCE.md`, `AGENTS.md` | JL picked dawn gold (A.1) on 2026-12-07 at 07:46 Taipei, in the project thread, and the blue alternative of A.2 is deleted as A.2 said it would be: the `html[data-accent="blue"]` block of `app/globals.css`, the `data-accent` attribute that `PageFrame` set, `siteAccent()` and its `Accent` type, `UT_ACCENT` with its §9.7 row, and the block's entry in `color:check`'s `BLOCKS`. The code that existed only for that entry went with it: `BLUE`, the merge of two selectors into one element (a scope's `levels` are now one selector for each element and `resolveScope()` reads them in turn), `scopesOf()` building a page scope for every other block (it returns the page and the panel and refuses any other block) and the reader's quote normalizing. A.1 needed no token change. A.2 stays as a short record of the pick, and `docs/screenshots/p4/gold/` and `blue/` stay as the record of the comparison, as does `docs/reports/p4-kobol/K4-site-checks.md`, a dated report. §10 P4's milestone is now one build and one screenshot run into `docs/screenshots/p4/gold/` (no loop and no `UT_ACCENT`), §7's Page frame says `<html>` carries no `data-accent`, §0.3's P4 step is marked done, and A.5 says that `BLOCKS` are two and that the colour-vision check runs in two scopes (18 lines). The run on P4's CSS now prints 95 lines, 0 failed, 10 exempt and a smallest colour-vision delta E of 21.0 (`:root .night`, `--ai` against `--muted`, deuteranopia); it printed 190, 0, 20 and the same 21.0 before, since each page pair was read in both accents. The three pairs that blue had (blue on paper 4.7, card on blue 5.1, blue on night 3.2) are no longer checked. `npm run check` passes with 148 test files and 15,495 tests (15,498 in the container before the pick). Tests: the `siteAccent()` cases, the blue cases of `tests/color-check.test.ts` and the case that set `data-accent` for `UT_ACCENT=blue` are gone; the cases that also proved gold or the Monday panel were rewritten against the two scopes (the scope chain, the figures, the colour-vision counts, the failing-stylesheet cases) and the one that only blue proved of the filled chip's text now proves it for gold; new cases check that `<html>` carries no `data-accent` in the root layout, whatever `UT_ACCENT` holds, and in the 404, that `lib/site.ts` exports no `siteAccent` and `app/globals.css` holds no `data-accent` selector and no third block, that A.5 gives the run's real counts, and that A.2 is the record and §7, §9.7 and §10 P4 name no switch to use. Comments that cited A.2 for the Monday panel's rule that `--ai` draws only lines and fills now cite A.5 (`components/charts/`, `lib/page-text.ts`, `app/globals.css`, `tests/site-a11y.test.tsx`). Rows 1 to 495 are history and are left as written. | JL's pick (§0.3, P4). The alternative was built only for the pick and A.2 said to delete it after the pick. A switch nobody should use is dead code and a risk, since a variable that is still read changes the document if it is set (`UT_ACCENT=blue` in Vercel's settings would have built the site in the colour JL passed on), and a spec that still describes it sends the next builder to a colour that is gone. The deletion leaves the spec, the code, the tests and the notes saying the same thing: one accent, gold. |
 
 ---
 ## 1. Project overview
@@ -863,7 +865,7 @@ UnveilingTracker/
 │   ├── reports/                   # Dated reports: P1 seed checks (the values P2 verifies), P2 backfill and Ledger,
 │   │                              # P3 dry runs, P5 go-live, calibration; p2-kobol/ holds Kobol's P2 batches (K1a to
 │   │                              # K1d: the live checks of OpenAlex, the feeds, the allowlists and the counters)
-│   └── screenshots/<phase>/       # P4, P5: <page>-<width>.png (P6 adds <lang>/), P4's in gold/ and blue/ (§10 P4)
+│   └── screenshots/<phase>/       # P4, P5: <page>-<width>.png (P6 adds <lang>/), P4's in gold/ and, as the record of JL's pick, blue/ (§10 P4, A.2)
 ├── app/
 │   ├── (en)/                      # English: layout.tsx (the one root layout, which draws PageFrame: <html lang="en">), page.tsx
 │   │                              # (Today), brief/[date], findings/[id], ledger, ledger/[facet]/[value], trends, glossary,
@@ -4196,7 +4198,7 @@ printed nowhere (§0.4 row 441). A date in words (`dateIn()`), a term's name (`t
 ### Page frame
 
 `PageFrame` (`components/layout/PageFrame.tsx`) is the whole document: `<html lang="en">` with the three font
-variables and `data-accent` (blue only; gold is A.1's default and sets none), the skip link, `SampleBanner` in sample
+variables and no `data-accent` (the accent is A.1's dawn gold, set by `:root`; A.2), the skip link, `SampleBanner` in sample
 mode, a 960 px wrapper holding the masthead, `<main id="main">` and the footer. `app/(en)/layout.tsx` draws it for
 every route and `app/global-not-found.tsx` for the 404 of an unmatched URL (§6). `components/layout/frame.ts` builds
 its props from the content and the config on the server, and `components/layout/props.ts` holds their types and
@@ -4328,8 +4330,8 @@ provisional weeks.
   monthly shares from the weekly counts) and B (an ink line, labelled "All papers: adoption, not discovery"), the
   2015 to 2019 baseline as a dashed band, the provisional weeks hatched, the `markers.json` markers
   as thin rules with a letter and a key under the panels. No text names a colour: each panel's key names the series
-  ("A · AI in leading journals", "B · All papers: adoption, not discovery"), so the chart reads in either accent
-  and to a reader who cannot tell the colours apart (§0.4 row 447). Monthly by default; the Trends page also shows
+  ("A · AI in leading journals", "B · All papers: adoption, not discovery"), so the chart reads
+  to a reader who cannot tell the colours apart (§0.4 row 447). Monthly by default; the Trends page also shows
   the newest 52 weeks, in 13
   blocks of 4 weeks (a state shorter than 52 weeks gives as many whole blocks as it holds), not weekly: OpenAlex
   dates a paper that has a month and no day to the 1st, so a week
@@ -5913,7 +5915,6 @@ None is secret; each only overrides a default.
 | `UT_DEPLOY_WAIT_MS` | `deploy_wait_minutes` in ms | The deploy check; tests set `0` |
 | `UT_FIXTURE_FEEDS` | unset | `lib/feeds/http.ts` answers from saved responses (tests and dry runs only) |
 | `UT_REEXEC` | unset | Set only by preflight's restart |
-| `UT_ACCENT` | `gold` | `siteAccent()` in `lib/site.ts`, P4 only: `blue` builds the site in A.2's accent (`data-accent="blue"` on `<html>`); deleted after JL's pick (A.2) |
 
 No model variable; no variable moves the clock rules.
 
@@ -6360,8 +6361,7 @@ and the site reads a record's `zh` fields nowhere yet.
    pages read), `lib/site-data.ts`, `lib/site-meta.ts` (§6 Metadata),
    `lib/stale.ts` (the clock and the stale rule; its text, `staleBanner()`, is built on the server, §7, §0.4 row 479), the fonts, `assets/og/` (§7), `next.config.ts`'s CSP
    with `figure_hosts`, `experimental.globalNotFound`, `images.unoptimized` and the one rewrite of an address that holds a `%` (§0.4 rows 482 and 483), `postcss.config.mjs` (Cyber's, for Tailwind),
-   `scripts/color-check.ts` (both accents until the pick, A.5), the `UT_ACCENT`
-   switch (§9.7, A.2), and the long prose that `lib/page-text.ts`
+   `scripts/color-check.ts` (A.5), and the long prose that `lib/page-text.ts`
    leaves to the pages (the About and Methodology paragraphs, the text summaries and alt text of charts
    A and B, §7), each key a page adds to it with its pinned row in `tests/page-text.test.ts`.
 2. Screenshots on Kobol (`scripts/screenshots.mjs`, Cyber's with its `PAGES` changed: `today` `/`,
@@ -6369,11 +6369,12 @@ and the site reads a record's `zh` fields nowhere yet.
    first the Ledger links to), `ledger`, `trends` and `glossary`, English only, into
    `<out>/<page>-<width>.png` (P6 adds a `<lang>/` level) at 375 and
    1280 px, full page at twice the pixel density (a page that would pass 30,000 device pixels is shot at 1x, since
-   Chrome refuses a capture of about 32,000 pixels or more), from `logs/dry-run/tree`, in both accents: dawn gold and
-   A.2's morning blue (`UT_ACCENT=blue`), into `docs/screenshots/p4/gold/` and `docs/screenshots/p4/blue/` (an
-   accent level under §3's `<phase>/`). `today` shows the tree's newest brief, P3's Monday, so
-   JL sees a full Monday review before go-live. **JL picks the accent** from the side-by-side PR
-   screenshots; a further commit on the PR then deletes the other as A.2 says. The script needs `playwright-core` in
+   Chrome refuses a capture of about 32,000 pixels or more), from `logs/dry-run/tree`, into `docs/screenshots/p4/gold/`
+   (a `gold/` level under §3's `<phase>/`). For JL's pick P4 shot the tree in both dawn gold and A.2's morning blue,
+   the blue into `docs/screenshots/p4/blue/`; JL picked dawn gold from those side-by-side screenshots on 2026-12-07
+   and a further commit on the PR deleted the blue alternative (A.2, §0.4 row 496), so only the gold run remains in
+   the milestone, and both folders stay as the record of the comparison. `today` shows the tree's newest brief, P3's
+   Monday, so JL sees a full Monday review before go-live. The script needs `playwright-core` in
    `/Users/kobol/.unveiling/tools` (§9.9 item 3) and lets the browser reach nothing but `--base` (§0.4 row 457).
 3. The Vercel preview checked (every route 200 with the sample banner and Cyber's five headers; and `curl -s -o /dev/null -w '%{http_code}' --path-as-is https://<preview>/findings/%zz` and the same on `/brief/%FF` answer 404, which shows the `%` rewrite works there; on 2026-12-06 `%FF` answered 404 and the non-hex `%zz` a platform 400 before the site, §0.4 row 483; whether the rewrite is needed at all is asked of a throwaway branch built without it, and row 483 says what each answer means); the
    first production deploy after the merge checks `site.url` (§9.1).
@@ -6382,8 +6383,8 @@ and the site reads a record's `zh` fields nowhere yet.
    `next start` answers an unknown path with 404 and the five headers; Kobol repeats it on the tree's
    build); the English pages' weight, recorded and not budgeted (§0.4 row
    459; the Chinese fonts' 400 KB bar is P6's, §0.4 row 458); that in zsh on
-   Kobol the milestone's `kill $srv; wait $srv` leaves port 3000 free before the next accent
-   (`lsof -nP -iTCP:3000 -sTCP:LISTEN` prints nothing), and if a server outlives it, the loop kills the
+   Kobol the milestone's `kill $srv; wait $srv` leaves port 3000 free before the next start
+   (`lsof -nP -iTCP:3000 -sTCP:LISTEN` prints nothing), and if a server outlives it, the milestone kills the
    port's listener (`kill $(lsof -t -iTCP:3000 -sTCP:LISTEN)`) instead, with a §0.4 row.
 
 The milestone runs in the `p4-site` worktree (§9.3), after `/opt/homebrew/bin/npm ci` there, since the lock file changed (§0.4 row 417). `logs/` is gitignored, so that worktree has no `logs/dry-run/tree`: copy P3's from the main checkout before the builds, with `mkdir -p logs/dry-run && cp -R /Users/kobol/Projects/UnveilingTracker/logs/dry-run/tree logs/dry-run/tree`.
@@ -6392,17 +6393,15 @@ The milestone runs in the `p4-site` worktree (§9.3), after `/opt/homebrew/bin/n
 
 ```
 npm run check
-for a in gold blue; do                                      # both accents, for JL's pick (§9.7, A.2)
-  UT_ACCENT=$a UT_CONTENT_DIR=logs/dry-run/tree npm run build  # every route ○ or ●, none ƒ
-  /opt/homebrew/bin/node node_modules/.bin/next start -p 3000 & srv=$!   # next retitles its process, so stop it by pid
-  /opt/homebrew/bin/node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/p4/$a --finding <id>
-  kill $srv; wait $srv                                       # port 3000 free before the next accent
-done
+UT_CONTENT_DIR=logs/dry-run/tree npm run build              # every route ○ or ●, none ƒ
+/opt/homebrew/bin/node node_modules/.bin/next start -p 3000 & srv=$!   # next retitles its process, so stop it by pid
+/opt/homebrew/bin/node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/p4/gold --finding <id>
+kill $srv; wait $srv                                        # port 3000 free again
 npm run color:check                                         # 0 failed
 ```
 
 5. **Looks.** The container could check only headless Chrome on Linux, so Kobol reads the 375 px screenshots in
-   `docs/screenshots/p4/<accent>/` and opens a few pages they do not show, and JL looks on a phone. No bar applies: each
+   `docs/screenshots/p4/gold/` and opens a few pages they do not show, and JL looks on a phone. No bar applies: each
    look ends in a fix commit with a §0.4 row, or in a line of the PR saying it is fine.
    - `trends` and `today` (the Monday): whether `/trends` is usable on a phone at its weight (§0.4 row 459), and how the
      charts draw at 375 px: the container-query grids, the SVG text size (the smallest chart label renders at 8.3 px at 320 px and 10.1 px at 375 px, and whether a minimum is set is JL's call here, §0.4 row 490), the hatch pattern, and no sideways scroll of the
@@ -6419,8 +6418,8 @@ npm run color:check                                         # 0 failed
      `#sources` `<details>` and lands on its source, since no script opens it (only `StaleBanner` and `TabBar` are client
      components, §7).
 
-**Done when:** the site tests pass (§7); every colour pair passes Appendix A.5 (in both accents until the
-pick); the looks of item 5 are read; JL has picked the accent and the other is gone (A.2); JL merges.
+**Done when:** the site tests pass (§7); every colour pair passes Appendix A.5; the looks of
+item 5 are read; JL has picked the accent (dawn gold, 2026-12-07) and the other is gone (A.2, §0.4 row 496); JL merges.
 
 ### P5: Supervised go-live (English)
 
@@ -6685,7 +6684,8 @@ so the page keeps to Taiwan usage as every Chinese draft must.
 ## Appendix A. Design tokens
 
 The family paper look (Cyber's Appendix A, paper only), with dawn gold as the single accent for AI, the
-ladder's greens, and one dark panel for the Monday charts. Values from design v0.4 §8.
+ladder's greens, and one dark panel for the Monday charts. Values from design v0.4 §8. JL picked dawn gold on
+2026-12-07; the blue alternative that P4 built for the pick is deleted (A.2).
 
 ### A.1 Tokens on paper
 
@@ -6716,21 +6716,15 @@ Inside the Monday panel (`<section class="night">`) the three night values stand
 are `--night-mute`, and so on), and two tokens are redefined: `--fell: #d9634e` and `--rung-4: #3d9a6b`. The paper's
 brick and deep green give only 2.6 and 2.9 on night, under the 3:1 bar, so the panel's are paler (A.5; §0.4 row 453).
 
-### A.2 The alternative accent (P4 only)
+### A.2 The alternative accent (deleted after JL's pick)
 
-For JL's pick, P4 also builds the site in morning blue: with `UT_ACCENT=blue` (§9.7), `siteAccent()`
-(`lib/site.ts`) makes `PageFrame` (§7), and so every root layout and the 404, set `data-accent="blue"` on `<html>`, and
-`html[data-accent="blue"] { --ai: #1d6fa3; --ai-ink: #1d6fa3; --ai-on: #fbf8f0; }` in
-`app/globals.css` overrides A.1's three gold tokens. Its pairs, by A.5's rows: blue on paper 4.7, so it
-serves for text and outlines too; card `#fbf8f0` on blue 5.1 (text on a blue chip); blue on night 3.2,
-which passes only as non-text, so on the Monday panel `--ai` draws only lines and fills, never text.
-
-**After JL's pick** (§10 P4), a further commit on the P4 PR deletes the block, the attribute,
-`siteAccent()`, `UT_ACCENT` with its §9.7 row, and the block's entry in `color:check`'s `BLOCKS` (A.5),
-and trims §10 P4's milestone to the picked accent, so a rerun cannot overwrite the other's screenshots; a
-site test checks that `<html>` carries no `data-accent`. If blue wins, A.1's three tokens first take its
-values and A.5's gold rows the ratios above, every other mention of gold in this spec (Appendix A, §7)
-names blue instead, and a §0.4 row records it.
+P4 built the site a second time in morning blue (`#1d6fa3`) so that JL could pick the accent from side-by-side
+screenshots. JL picked dawn gold, A.1's, on 2026-12-07 at 07:46 Taipei, in the project thread, and the alternative
+was deleted (§0.4 row 496): the `html[data-accent="blue"]` block in `app/globals.css`, the `data-accent` attribute
+that `PageFrame` set, `siteAccent()` and its `Accent` type in `lib/site.ts`, the `UT_ACCENT` variable with its §9.7
+row, and the block's entry in `color:check`'s `BLOCKS` (with the scope merge that read it). A.1 needed no change: the
+accent is gold alone, set by `:root`, and a site test checks that `<html>` carries no `data-accent`. The three
+pairs that blue had (blue on paper 4.7, card `#fbf8f0` on blue 5.1 and blue on night 3.2) are no longer checked.
 `docs/screenshots/p4/gold/` and `docs/screenshots/p4/blue/` stay as the record of the comparison.
 
 ### A.3 Chips and glyphs
@@ -6789,13 +6783,14 @@ pair from `app/globals.css`):
 | deep green `#3d9a6b` on night | 5.0 | The ladder's top step on the Monday panel (the paper's deep green gives 2.9 there) |
 | ladder step `#5f8f73` on night | 4.7 | The ladder's fourth step on the Monday panel |
 
-`scripts/color-check.ts` is Cyber's with these pairs; its `BLOCKS` are the paper (`:root`), the Monday panel
-(`.night`, a scope of its own inside each page, which checks the pairs that the panel draws and not the paper-only
-ones) and, until JL's pick in P4, `html[data-accent="blue"]` (A.2), a page scope as Cyber's look pick had, so every
-check runs in both accents, and the pick deletes that entry; exit 1 on any failed pair. It keeps Cyber's colour-vision
+`scripts/color-check.ts` is Cyber's with these pairs; its `BLOCKS` are the paper (`:root`) and the Monday panel
+(`.night`, a scope of its own inside the page, which checks the pairs that the panel draws and not the paper-only
+ones); exit 1 on any failed pair. (The blue alternative of A.2 had a third entry, a page scope as Cyber's look pick
+had, until JL's pick; §0.4 row 496.) It keeps Cyber's colour-vision
 check too: `--ai` against `--ink`, `--ink-soft` and `--muted`, each as protanopia, deuteranopia and tritanopia show
 them (the Machado, Oliveira and Fernandes simulation at severity 1.0), must differ by a CIEDE2000 delta E of at least
-10 in each of the four scopes (36 lines; on P4's CSS the smallest is 21.0, which the run's last line prints), so the
+10 in each of the two scopes (18 lines; on P4's CSS the whole run prints 95 lines, 0 failed and 10 exempt, and the
+smallest difference is 21.0, which the run's last line prints), so the
 accent never turns into the text colour for a reader who cannot tell them apart. Cyber's `--sev-*` blue-neutral
 check, its Tag exception and its alpha pairs are not carried over, since this palette has no such tokens (§0.4 row
 454).
