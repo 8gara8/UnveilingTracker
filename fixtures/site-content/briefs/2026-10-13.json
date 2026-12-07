@@ -84,8 +84,8 @@
   "sources": [],
   "disclosure": [],
   "status_note": {
-    "en": "English-only edition. The Chinese text was not ready this morning, so this edition stays in English. Its findings will be translated later.",
-    "zh": "僅英文版。今天早上中文內容尚未完成，因此本期簡報維持英文。其中的發現之後會補上中文。"
+    "en": "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
   },
   "computed": {
     "word_count": 568,

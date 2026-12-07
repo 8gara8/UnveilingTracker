@@ -545,8 +545,8 @@ describe("the notices", () => {
 
   it("say, in both languages, that an English-only edition stays in English", () => {
     expect(ENGLISH_ONLY_NOTICE).toEqual({
-      en: "English-only edition. The Chinese text was not ready this morning, so this edition stays in English. Its findings will be translated later.",
-      zh: "僅英文版。今天早上中文內容尚未完成，因此本期簡報維持英文。其中的發現之後會補上中文。",
+      en: "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+      zh: "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。",
     });
     expect(ENGLISH_ONLY_NOTICE.en.startsWith(`${ENGLISH_ONLY_LABEL.en} edition.`)).toBe(true);
     expect(ENGLISH_ONLY_NOTICE.zh.startsWith(`${ENGLISH_ONLY_LABEL.zh}。`)).toBe(true);
