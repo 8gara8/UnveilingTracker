@@ -146,8 +146,8 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   fast-forwarded the main checkout to `aa0c92f`, copied the dry-run tree to `logs/dry-run/tree` in the main checkout
   (`logs/` is gitignored, so the P4 worktree has none), and removed the worktrees `p3-pipeline` and `p2-feeds-ledger`
   (the P2 one, which the P2 merge had left standing).
-- **P4 on `p4-site`, PR #6 (opened once Kobol's steps had passed, and marked ready for review; Codex reviews, JL
-  merges), built in the cloud container from 2026-12-06 (JL's "Go" came at 09:31 Taipei, 01:31 UTC):** the English
+- **P4 on `p4-site`, PR #6, merged by JL on 2026-12-07 at 09:26 Taipei (01:26 UTC; `main` at `ec64033`) after
+  Codex rounds 1 and 2 found nothing, built in the cloud container from 2026-12-06 (JL's "Go" came at 09:31 Taipei, 01:31 UTC):** the English
   site, every route of SPEC §6 and none under `/zh/`. `app/` holds the one root layout, `app/(en)/layout.tsx`, in a
   route group, `app/global-not-found.tsx` for a URL no route matches, the pages (Today, a brief by date, a finding, the
   Ledger and its facet pages, Trends, the Glossary, What didn't hold up, the Archive, Methodology and About), the RSS
@@ -210,12 +210,13 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   and the five headers, `/no-such-page` the site's 404, and `/brief/%FF` and `/findings/%61` the site's 404 through the
   rewrite (all five headers); the non-hex forms (`/findings/%zz`, `/ledger/field/%zz`, `/og/findings/%zz`, `/about%zz`)
   answered a plain `400 Bad Request` with none of the site's headers, from a layer in front of the app (SPEC §0.4 row
-  483). Codex round 1 on `c8ff569` found nothing, and round 2 on `d91fa10`, the commit that deleted the blue accent, found nothing either (the two rounds of at most 3). Still to do: which layer sends that 400 (a `curl -sI --path-as-is` from
+  483). Codex round 1 on `c8ff569` found nothing, and round 2 on `d91fa10`, the commit that deleted the blue accent, found nothing either (the two rounds of at most 3). Still open, none blocking: which layer sends that 400 (a `curl -sI --path-as-is` from
   Kobol) and whether the rewrite is needed at all (a throwaway branch built without it, pushed and deleted, which waits
-  for JL's go); a third Codex round only if a later push changes code (rule 3); JL's looks at the Lead on `/`, at
-  the charts on iOS Safari and at the page weight of `/trends`. After the merge: the first production deploy, where `site.url` is
-  checked (SPEC §9.1), and Kobol's housekeeping (rule 4: fast-forward the main checkout, `/opt/homebrew/bin/npm ci`
-  because the lockfile changed, remove the `p4-site` worktree).
+  for JL's go); JL's looks at the Lead on `/`, at the charts on iOS Safari and at the page weight of `/trends`. After
+  the merge (2026-12-07): the first production deploy of `ec64033` was READY at `unveilingtracker.vercel.app`, the
+  project's own domain, so `site.url` holds (`/` and `/feed.xml` answer 200 with the five headers; `/` shows "No edition
+  yet" and no sample banner), and Kobol's housekeeping ran at 09:36 Taipei on JL's typed "go": the main checkout is at
+  `ec64033`, `/opt/homebrew/bin/npm ci` passed (Next 16.5.0) and the `p4-site` worktree is removed.
 - **Decisions by JL (do not reopen; design v0.4):**
   - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger. Morning only,
     everything ready before 08:00 Taipei. No alerts of any kind. No day count.
@@ -253,7 +254,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Merged 2026-11-28 (`main` at `8b50b6d`) |
 | P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | #3 | Merged 2026-12-04, about 08:22 Taipei (00:22 UTC; `main` at `0bd1e36`) |
 | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Merged 2026-12-06, 09:10 Taipei (01:10 UTC; `main` at `aa0c92f`) |
-| P4 Site in English | `p4-site` | #6 | Open for review: built and checked in the cloud container, Kobol's steps passed on 2026-12-06, the Vercel preview checked, Codex rounds 1 and 2 found nothing; JL picked dawn gold on 2026-12-07 and the blue accent is deleted; JL merges |
+| P4 Site in English | `p4-site` | #6 | Merged 2026-12-07, 09:26 Taipei (01:26 UTC; `main` at `ec64033`) |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |
 | P6 The Chinese pass and the `/zh/` pages, after go-live | `p6-chinese` | | Not started |
 | Calibration, about four weeks after go-live | `calibration` | | Not started |

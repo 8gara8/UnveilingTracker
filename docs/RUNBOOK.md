@@ -79,8 +79,10 @@ app is open), or the run is waiting on a permission prompt (below).
 
 ## What can stop a morning
 
-The stale banner on the site after 08:00 covers every case below. Each has its entry elsewhere in this
-runbook; this table is the short list.
+The stale banner on the site after 08:00 covers a morning that published no edition at all. A data-only
+edition counts as that day's brief, so after `E_AUTH` or `E_LIMIT` the banner stays off and the edition's own
+notice says that it has no new findings. Each cause below has its entry elsewhere in this runbook; this table
+is the short list.
 
 | Cause | What happens | Remedy |
 |---|---|---|
