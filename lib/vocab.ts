@@ -271,12 +271,13 @@ export const DATA_ONLY_NOTICE: Bilingual = {
   zh: "僅數據版。今天沒有新的發現，這一版顯示進度，以及層級有變動的先前發現。",
 };
 /**
- * The English-only edition's notice (SPEC §4.5, §6): the Chinese pass did not finish, so the edition's own text
- * stays English, and a later run's backlog translates its findings (SPEC §4.6). The words are this project's.
+ * The English-only edition's notice (SPEC §4.5, §6): the edition's own text stays English, because no Chinese pass has run
+ * for it (before P6 none exists, and after P6 one may have failed), and a later run's backlog translates its findings
+ * (SPEC §4.6). The words are this project's, and they say what is true in both cases, so they do not read as a failure.
  */
 export const ENGLISH_ONLY_NOTICE: Bilingual = {
-  en: "English-only edition. The Chinese text was not ready this morning, so this edition stays in English. Its findings will be translated later.",
-  zh: "僅英文版。今天早上中文內容尚未完成，因此本期簡報維持英文。其中的發現之後會補上中文。",
+  en: "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+  zh: "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。",
 };
 
 /** The most feeds the partial notice names; any others are counted ("and N more", SPEC §4.2). */
