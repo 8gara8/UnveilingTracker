@@ -163,18 +163,18 @@ describe("config/sources.yaml (SPEC §4.13)", () => {
     expect(reg.feeds.find((f) => f.id === "naer-terms")).toMatchObject({ parser: "none", budget: 0 });
   });
 
-  it("S3: the families have the counts §4.13's table gives, and every journal has its feed but the four with none", () => {
+  it("S3: the families have the counts §4.13's table gives, and every journal has its feed but the five with none", () => {
     const ids = reg.feeds.map((f) => String(f.id));
-    expect(reg.feeds).toHaveLength(62);
+    expect(reg.feeds).toHaveLength(61);
     expect(ids.filter((i) => i.startsWith("arxiv-"))).toHaveLength(8);
-    expect(ids.filter((i) => i.startsWith("journal-"))).toHaveLength(26);
+    expect(ids.filter((i) => i.startsWith("journal-"))).toHaveLength(25);
     expect(ids.filter((i) => i.startsWith("lab-"))).toHaveLength(12);
-    expect(spec).toContain("| `journal-<id>` (26 feeds) |");
+    expect(spec).toContain("| `journal-<id>` (25 feeds) |");
     expect(spec).toContain("| `lab-<id>` (12 feeds) |");
-    // §4.13: a journal's feed is `journal-` and its id, but for two shortened ids; four journals have no feed
-    // (JACS and Environmental Science & Technology answer a browser check, Acta and the JBL publish none).
+    // §4.13: a journal's feed is `journal-` and its id, but for two shortened ids; five journals have no feed
+    // (JACS, Environmental Science & Technology and the Journal of the AMS answer a browser check, Acta and the JBL publish none).
     const SHORT: Record<string, string> = { "geophysical-research-letters": "grl", "hts-theological-studies": "hts" };
-    const NONE = ["jacs", "environmental-science-and-technology", "acta-mathematica", "journal-of-biblical-literature"];
+    const NONE = ["jacs", "environmental-science-and-technology", "jams", "acta-mathematica", "journal-of-biblical-literature"];
     const journals = (JSON.parse(read("config/journals.json")) as { journals: { id: string; in_pace: boolean }[] }).journals;
     const expected = journals.filter((j) => !NONE.includes(j.id)).map((j) => `journal-${SHORT[j.id] ?? j.id}`);
     expect(NONE.every((n) => journals.some((j) => j.id === n))).toBe(true);
@@ -185,6 +185,28 @@ describe("config/sources.yaml (SPEC §4.13)", () => {
       const feed = reg.feeds.find((f) => f.id === `journal-${SHORT[j.id] ?? j.id}`);
       expect(feed, j.id).toMatchObject({ kind: "rss", parser: "rss", fields: [], must_match: true, priority: j.id === "nature" || j.id === "science" ? 1 : j.in_pace ? 2 : 3 });
     }
+  });
+
+  it("S3b: the Journal of the AMS has no feed of its own because ams.org blocks automated clients at Cloudflare, and Crossref reads it by its ISSN (SPEC §0.4 row 499)", () => {
+    const journals = (JSON.parse(read("config/journals.json")) as { journals: { id: string; issn: string; in_pace: boolean }[] }).journals;
+    // The journal stays in journals.json, which crossref-journals reads one request for each (its budget covers them all), by its ISSN.
+    expect(journals.filter((j) => j.id === "jams")).toEqual([expect.objectContaining({ issn: "0894-0347", in_pace: true })]);
+    const crossref = reg.feeds.find((f) => f.id === "crossref-journals");
+    expect(crossref).toMatchObject({ kind: "api", parser: "json", url: "https://api.crossref.org/works" });
+    expect(crossref!.budget as number).toBeGreaterThanOrEqual(journals.length);
+    // No registry entry brings the blocked feed back: not by its old id, not by any id naming jams, and not by an address on ams.org
+    // (the RSS feed and the journal's page both answered the project's agent with a Cloudflare 403 on 2026-12-07; no workaround is tried).
+    const ids = reg.feeds.map((f) => String(f.id));
+    expect(ids).not.toContain("journal-jams");
+    expect(ids.filter((i) => /jams/.test(i))).toEqual([]);
+    for (const f of reg.feeds) {
+      for (const address of [f.url, f.fallback_url]) {
+        if (address !== null) expect(new URL(String(address)).hostname, `${f.id}: ${address}`).not.toMatch(/(^|\.)ams\.org$/);
+      }
+    }
+    // The spec's row 499 and the registry's header say why.
+    expect(spec).toMatch(/^\| 499 \| #7 \|[^\n]*`journal-jams`[^\n]*Cloudflare/m);
+    expect(read("config/sources.yaml")).toMatch(/Journal of the AMS[\s\S]*Cloudflare challenge/);
   });
 
   it("S4: arxiv_skipped holds the 19 dates K1c found, each in the spec's text, and the arXiv feeds follow §4.13", () => {

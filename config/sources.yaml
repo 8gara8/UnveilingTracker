@@ -29,8 +29,10 @@
 #   budget        the most requests the feed may make in one morning
 #
 # Journals without a feed here: JACS and Environmental Science & Technology (pubs.acs.org answers every plain GET
-# with a Cloudflare challenge; no workaround is tried), Acta Mathematica and the Journal of Biblical Literature
-# (they publish no feed). `crossref-journals` carries all four with the rest of config/journals.json.
+# with a Cloudflare challenge), the Journal of the AMS (www.ams.org answered its RSS feed with a Cloudflare challenge,
+# a 403 "Verifying your connection" page, from 2026-12-07: K5b and K5c; SPEC §0.4 row 499), all three with no
+# workaround tried, Acta Mathematica and the Journal of Biblical Literature (they publish no feed).
+# `crossref-journals` carries all five with the rest of config/journals.json.
 #
 # Not settled yet: the Sunday and Monday arXiv announcements against arxiv.org/list/<cat>/new (a P3 dry run on a
 # Tuesday and a Wednesday), `arxiv-physics`'s `hep*`, `nucl*` and `gr-qc` and `arxiv-stat-ml`'s queries (K1c read
@@ -442,18 +444,7 @@ feeds:
     fields: []
     parser: rss
     budget: 1
-  - id: journal-jams
-    name: Journal of the AMS, current issue
-    kind: rss
-    url: https://www.ams.org/rss/jams.rss
-    fallback_url: null
-    priority: 2
-    fresh_days: 100
-    must_match: true
-    date_zone: null
-    fields: []
-    parser: rss
-    budget: 1
+  # No `journal-jams`: `crossref-journals` reads the Journal of the AMS, and ams.org blocks automated clients (row 499).
   - id: journal-grl
     name: Geophysical Research Letters, most recent
     kind: rss

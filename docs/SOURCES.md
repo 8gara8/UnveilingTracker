@@ -321,16 +321,6 @@ Credit (zh): 論文標題與連結取自 Springer Nature 的 RSS 訂閱；各篇
 Credit: Article titles and links from the RSS feed of Springer; each article belongs to its publisher.
 Credit (zh): 論文標題與連結取自 Springer 的 RSS 訂閱；各篇論文權利屬其出版者。
 
-### `journal-jams`
-
-- **What:** Journal of the AMS, current issue.
-- **Read at:** `https://www.ams.org/rss/jams.rss`.
-- **Limits:** No limit stated; one request a morning.
-- **Terms:** The site's terms keep copyright with the publisher. The tracker prints titles and links only.
-
-Credit: Article titles and links from the RSS feed of the American Mathematical Society; each article belongs to its publisher.
-Credit (zh): 論文標題與連結取自美國數學學會的 RSS 訂閱；各篇論文權利屬其出版者。
-
 ### `journal-grl`
 
 - **What:** Geophysical Research Letters, most recent.
@@ -633,9 +623,11 @@ Credit (zh): 詞彙取自國家教育研究院樂詞網。
 
 ## Journals with no feed
 
-JACS and Environmental Science & Technology (their publisher's site answers every plain GET with a Cloudflare browser check, which no workaround is tried for), Acta Mathematica and the
-Journal of Biblical Literature (they publish no feed) have no `journal-` feed, so they have no credit line here. Their new articles come only through `crossref-journals`, whose
-credit line above covers them. The note is checked by `tests/sources-doc.test.ts`: this section holds no `Credit:` line.
+JACS and Environmental Science & Technology (their publisher's site answers every plain GET with a Cloudflare browser check, which no workaround is tried for), the Journal of the AMS
+(the American Mathematical Society's site answered its RSS feed with the same kind of check, a 403 "Verifying your connection" page, from 2026-12-07, K5b and K5c, so `journal-jams` was
+dropped and no workaround is tried; SPEC §0.4 row 499), Acta Mathematica and the Journal of Biblical Literature (they publish no feed) have no `journal-` feed, so they have no credit
+line here. Their new articles come only through `crossref-journals`, whose credit line above covers them (the Journal of the AMS by its ISSN 0894-0347 in `config/journals.json`, current
+to 2026-12-04 when K5c read it). The note is checked by `tests/sources-doc.test.ts`: this section holds no `Credit:` line.
 
 ## Hosts that are not feeds
 
