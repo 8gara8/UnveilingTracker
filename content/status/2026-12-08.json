@@ -9,12 +9,12 @@
       "started_at": "2026-12-08T03:22:39+08:00",
       "finished_at": null,
       "outcome": null,
-      "edition": "data_only",
+      "edition": "full",
       "error_code": null,
       "code_commit": "c789788586a21196bb53cb242a9227df493aa31e",
       "pace_status": "ok",
       "data_only_published_at": "2026-12-08T03:24:18+08:00",
-      "full_published_at": null,
+      "full_published_at": "2026-12-08T03:25:07+08:00",
       "late": false,
       "stages": [
         {
@@ -49,21 +49,21 @@
           "id": "data_only",
           "status": "ok",
           "started_at": "2026-12-08T03:24:18+08:00",
-          "ended_at": null,
+          "ended_at": "2026-12-08T03:24:21+08:00",
           "note": null
         },
         {
           "id": "draft",
-          "status": "skipped",
-          "started_at": null,
-          "ended_at": null,
+          "status": "ok",
+          "started_at": "2026-12-08T03:24:21+08:00",
+          "ended_at": "2026-12-08T03:25:06+08:00",
           "note": null
         },
         {
           "id": "validate",
-          "status": "skipped",
-          "started_at": null,
-          "ended_at": null,
+          "status": "ok",
+          "started_at": "2026-12-08T03:25:06+08:00",
+          "ended_at": "2026-12-08T03:25:06+08:00",
           "note": null
         },
         {
@@ -75,8 +75,8 @@
         },
         {
           "id": "publish",
-          "status": "skipped",
-          "started_at": null,
+          "status": "ok",
+          "started_at": "2026-12-08T03:25:06+08:00",
           "ended_at": null,
           "note": null
         },
@@ -647,14 +647,17 @@
         }
       ],
       "budgets": {
-        "agent_seconds": 0,
+        "agent_seconds": 44,
         "zh_agent_seconds": 0,
-        "web_fetches": 0,
-        "web_searches": 0,
+        "web_fetches": 3,
+        "web_searches": 1,
         "repair_rounds": 0,
-        "tokens_in": null,
-        "tokens_out": null,
-        "usage": null,
+        "tokens_in": 540119,
+        "tokens_out": 3449,
+        "usage": {
+          "window": "seven_day",
+          "utilization": 0.43
+        },
         "safety_stops": 0
       },
       "candidates": {
@@ -662,9 +665,23 @@
         "kept": 31,
         "deep_read": 11
       },
-      "validation": null,
-      "soft_gates": null,
-      "zh": null,
+      "validation": {
+        "errors": 0,
+        "warnings": 0,
+        "codes": []
+      },
+      "soft_gates": {
+        "checked": 0,
+        "dropped": 0,
+        "by_code": {}
+      },
+      "zh": {
+        "attempted": false,
+        "repair_rounds": 0,
+        "strings": 0,
+        "backlog": 0,
+        "outcome": "skipped_flag"
+      },
       "deploy": {
         "triggered": false,
         "ready_at": null,

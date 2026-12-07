@@ -3,8 +3,8 @@
   "editions": [
     {
       "date": "2026-12-08",
-      "edition": "data_only",
-      "published_at": "2026-12-08T03:24:18+08:00",
+      "edition": "full",
+      "published_at": "2026-12-08T03:25:07+08:00",
       "finding_count": 0,
       "corrected": false
     }
@@ -350,6 +350,15 @@
       ],
       "sha256": "3094d8853f13ca659a98de15ace70832820ab25eaad9d594248c8c0e736c8a35",
       "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2612.06740": {
+      "first_cited": "2026-12-08",
+      "refs": [
+        "2026-12-08/brief"
+      ],
+      "sha256": "49e0553c00591ae775a074772a1053432bb56f31e686440493f8dd266358766a",
+      "hashed_at": "2026-12-08T03:25:06+08:00",
       "last_check": null
     },
     "https://biorxiv.org/content/10.1101/013433v1": {
@@ -1628,6 +1637,15 @@
       ],
       "sha256": "a3efbf5ec978699feba64b6b3ba9036d231b80a058959d7f74bd7726be26bc93",
       "hashed_at": "2026-12-03T15:03:14+08:00",
+      "last_check": null
+    },
+    "https://scrollprize.substack.com/p/ink-in-3d-a-150k-prize-for-the-holiday": {
+      "first_cited": "2026-12-08",
+      "refs": [
+        "2026-12-08/brief"
+      ],
+      "sha256": "059704662f2bfafe4deacfa085d140a9e31e7cadea9d0aa083d79f679abba601",
+      "hashed_at": "2026-12-08T03:25:06+08:00",
       "last_check": null
     },
     "https://weather.gov/news/261102-AI-Hurricane-Forecasting": {
