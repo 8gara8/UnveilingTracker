@@ -146,8 +146,8 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   fast-forwarded the main checkout to `aa0c92f`, copied the dry-run tree to `logs/dry-run/tree` in the main checkout
   (`logs/` is gitignored, so the P4 worktree has none), and removed the worktrees `p3-pipeline` and `p2-feeds-ledger`
   (the P2 one, which the P2 merge had left standing).
-- **P4 on `p4-site`, PR #6 (opened once Kobol's steps had passed, and marked ready for review; Codex reviews, JL
-  merges), built in the cloud container from 2026-12-06 (JL's "Go" came at 09:31 Taipei, 01:31 UTC):** the English
+- **P4 on `p4-site`, PR #6, merged by JL on 2026-12-07 at 09:26 Taipei (01:26 UTC; `main` at `ec64033`) after
+  Codex rounds 1 and 2 found nothing, built in the cloud container from 2026-12-06 (JL's "Go" came at 09:31 Taipei, 01:31 UTC):** the English
   site, every route of SPEC §6 and none under `/zh/`. `app/` holds the one root layout, `app/(en)/layout.tsx`, in a
   route group, `app/global-not-found.tsx` for a URL no route matches, the pages (Today, a brief by date, a finding, the
   Ledger and its facet pages, Trends, the Glossary, What didn't hold up, the Archive, Methodology and About), the RSS
@@ -210,12 +210,33 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   and the five headers, `/no-such-page` the site's 404, and `/brief/%FF` and `/findings/%61` the site's 404 through the
   rewrite (all five headers); the non-hex forms (`/findings/%zz`, `/ledger/field/%zz`, `/og/findings/%zz`, `/about%zz`)
   answered a plain `400 Bad Request` with none of the site's headers, from a layer in front of the app (SPEC §0.4 row
-  483). Codex round 1 on `c8ff569` found nothing, and round 2 on `d91fa10`, the commit that deleted the blue accent, found nothing either (the two rounds of at most 3). Still to do: which layer sends that 400 (a `curl -sI --path-as-is` from
+  483). Codex round 1 on `c8ff569` found nothing, and round 2 on `d91fa10`, the commit that deleted the blue accent, found nothing either (the two rounds of at most 3). Still open, none blocking: which layer sends that 400 (a `curl -sI --path-as-is` from
   Kobol) and whether the rewrite is needed at all (a throwaway branch built without it, pushed and deleted, which waits
-  for JL's go); a third Codex round only if a later push changes code (rule 3); JL's looks at the Lead on `/`, at
-  the charts on iOS Safari and at the page weight of `/trends`. After the merge: the first production deploy, where `site.url` is
-  checked (SPEC §9.1), and Kobol's housekeeping (rule 4: fast-forward the main checkout, `/opt/homebrew/bin/npm ci`
-  because the lockfile changed, remove the `p4-site` worktree).
+  for JL's go); JL's looks at the Lead on `/`, at the charts on iOS Safari and at the page weight of `/trends`. After
+  the merge (2026-12-07): the first production deploy of `ec64033` was READY at `unveilingtracker.vercel.app`, the
+  project's own domain, so `site.url` holds (`/` and `/feed.xml` answer 200 with the five headers; `/` shows "No edition
+  yet" and no sample banner), and Kobol's housekeeping ran at 09:36 Taipei on JL's typed "go": the main checkout is at
+  `ec64033`, `/opt/homebrew/bin/npm ci` passed (Next 16.5.0) and the `p4-site` worktree is removed.
+- **P5 on `p5-golive`, PR #7 (JL said "P5 go" on 2026-12-07 at 09:37 Taipei, 01:37 UTC):** the go-live checks, built and
+  run the same morning; the task, Run now and the supervised mornings follow the merge (SPEC §10 P5 items 2 to 4). Kobol's
+  steps ran on 2026-12-07 in the worktree `/Users/kobol/Projects/UnveilingTracker-worktrees/p5-golive` (reports in
+  `docs/reports/p5-kobol/`): the catch-up (K5a: 2,484 requests, 13,662 credits, 42 minutes, no refusal; the cutoff is
+  still 2026-11-29, no week was added, the Pace sentence is the 2026-12-04 edition's, and the counts moved only by
+  OpenAlex's drift, so the PR commits no state, SPEC row 497); `npm run check` (148 test files, 15,491 tests passed and 4
+  skipped on Kobol before the feed change below; 148 files and 15,494 tests in a clean container worktree on the
+  final tree); `agent:check -- --all` 16 of 16 and the canary safe (K5b); and a rehearsal dry
+  run on that day's real feeds (K5b: exit 0 in 3 min 34 s, the agent in 127 s with one repair, a Monday edition of 2
+  findings, a 14-line chat edition of 274 words, explainers at grades 5.3 and 6.2). It found that `journal-jams`
+  is blocked by AMS's Cloudflare (HTTP 403, K5c) and would have made every edition partial, so the feed is dropped
+  and Crossref carries the journal (row 499). A pre-mortem review of the first real morning (the real-run paths and
+  the task's side, 18 agents) found no blocker: a real morning from empty `content/` makes the three commits in
+  order, and Run now before 03:00 skips. The first brief ever is the Tuesday 2026-12-08 morning. To watch on the
+  supervised mornings: that the app wakes the task and a reply is answered from `logs/D.reply.md` (SPEC §8.8, §9.3);
+  `arxiv-math`'s window list against `arxiv.org/list/math/new` on a Tuesday and a Wednesday (P3's unsettled Verify,
+  SPEC §4.13); that a bare domain is not auto-linked in the app's renderer (§8.8); whether AMS article pages still
+  read for a snapshot (K5c saw only the feed and the journal page blocked); the rung watch's three erratum proposals
+  (`soc-2018-0004`, `earth-2022-0004`, `bio-2023-0004`), which come back each morning until a correction cites the
+  notice; and the English-only notice, which prints on every edition until P6.
 - **Decisions by JL (do not reopen; design v0.4):**
   - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger. Morning only,
     everything ready before 08:00 Taipei. No alerts of any kind. No day count.
@@ -253,15 +274,15 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | P1 Data contract, seed configs, validator, chat edition, sample content | `p1-contract` | #2 | Merged 2026-11-28 (`main` at `8b50b6d`) |
 | P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | #3 | Merged 2026-12-04, about 08:22 Taipei (00:22 UTC; `main` at `0bd1e36`) |
 | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Merged 2026-12-06, 09:10 Taipei (01:10 UTC; `main` at `aa0c92f`) |
-| P4 Site in English | `p4-site` | #6 | Open for review: built and checked in the cloud container, Kobol's steps passed on 2026-12-06, the Vercel preview checked, Codex rounds 1 and 2 found nothing; JL picked dawn gold on 2026-12-07 and the blue accent is deleted; JL merges |
-| P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | | Not started |
+| P4 Site in English | `p4-site` | #6 | Merged 2026-12-07, 09:26 Taipei (01:26 UTC; `main` at `ec64033`) |
+| P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | #7 | `p5-golive` open for review; the task, Run now and the supervised mornings follow the merge |
 | P6 The Chinese pass and the `/zh/` pages, after go-live | `p6-chinese` | | Not started |
 | Calibration, about four weeks after go-live | `calibration` | | Not started |
 
 - **Kobol workspace (2026-11-22):** the repo at `/Users/kobol/Projects/UnveilingTracker`; the Claude
   Code CLI 2.1.316 (arm64, the version CyberTracker pins) in `/Users/kobol/.unveiling/cli`; its config
   dir `/Users/kobol/.unveiling/claude` (mode 700); the token helper `/Users/kobol/.unveiling/store-token.zsh`
-  (SPEC §9.6). JL created the keychain item `unveiling-claude-oauth` with the helper on 2026-12-05; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored. The main checkout was fast-forwarded to `aa0c92f` on 2026-12-06 and holds the P3 dry-run tree in `logs/dry-run/tree`. P4's Kobol steps work in a worktree, `/Users/kobol/Projects/UnveilingTracker-worktrees/p4-site` (rule 4), which needs its own copy of that tree, and install `playwright-core` in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3).
+  (SPEC §9.6). JL created the keychain item `unveiling-claude-oauth` with the helper on 2026-12-05; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored. The main checkout was fast-forwarded to `aa0c92f` on 2026-12-06 and holds the P3 dry-run tree in `logs/dry-run/tree`. The main checkout is at `ec64033` after the P4 housekeeping of 2026-12-07 (09:36 Taipei; `npm ci` passed, Next 16.5.0, the `p4-site` worktree is removed). `playwright-core` is in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3). P5's Kobol steps work in the worktree `/Users/kobol/Projects/UnveilingTracker-worktrees/p5-golive` (rule 4), which stays until the merge.
 - **Ids** (not secrets; kept here and in no code or config file): Vercel project `unveilingtracker`
   `prj_dRr7vgiehjobHBM3IhUuF1Uu0I2V`, team "8gara8's projects" `team_xxXFmwmVsAfTU86OFG8fcX3S` (the
   siblings' team). The fork base is 8gara8/CyberTracker at

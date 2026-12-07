@@ -63,7 +63,7 @@ function textOf(v: unknown): string | undefined {
 const NAMED_ZONES: Readonly<Record<string, string>> = {
   CET: "+0100", CEST: "+0200", MEZ: "+0100", MESZ: "+0200", EET: "+0200", EEST: "+0300", WET: "+0000", WEST: "+0100",
   BST: "+0100", JST: "+0900", KST: "+0900", HKT: "+0800", SGT: "+0800",
-  // The US zones, as Date.parse reads them too (the AMS feed writes "12:53 EDT"): without them zoneOf() would call a
+  // The US zones, as Date.parse reads them too (the AMS feed, dropped in P5, wrote "12:53 EDT"): without them zoneOf() would call a
   // channel date in EST "Z" and read its zone-less items in UTC.
   EST: "-0500", EDT: "-0400", CST: "-0600", CDT: "-0500", MST: "-0700", MDT: "-0600", PST: "-0800", PDT: "-0700",
 };

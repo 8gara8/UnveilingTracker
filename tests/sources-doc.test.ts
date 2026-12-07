@@ -115,10 +115,10 @@ describe("docs/SOURCES.md", () => {
     for (const s of noted) expect(creditLines(s.lines), s.heading).toEqual([]);
     const journals = noted.find((s) => s.heading === "Journals with no feed")!;
     const text = journals.lines.join(" ");
-    for (const name of ["JACS", "Environmental Science & Technology", "Acta Mathematica", "Journal of Biblical Literature"]) expect(text, name).toContain(name);
+    for (const name of ["JACS", "Environmental Science & Technology", "Journal of the AMS", "Acta Mathematica", "Journal of Biblical Literature"]) expect(text, name).toContain(name);
     expect(text).toContain("crossref-journals");
-    // those four journals have no feed in the registry
-    expect(registry.feeds.map((f) => f.id).filter((id) => /jacs|es-and-t|environmental|acta|jbl|biblical/.test(id))).toEqual([]);
+    // those five journals have no feed in the registry
+    expect(registry.feeds.map((f) => f.id).filter((id) => /jacs|es-and-t|environmental|jams|acta|jbl|biblical/.test(id))).toEqual([]);
   });
 
   it("has a section for Wycliffe, whose figures the full_bibles counter holds, with its two credit lines", () => {
