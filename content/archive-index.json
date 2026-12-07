@@ -359,7 +359,11 @@
       ],
       "sha256": "49e0553c00591ae775a074772a1053432bb56f31e686440493f8dd266358766a",
       "hashed_at": "2026-12-08T03:25:06+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-08",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://biorxiv.org/content/10.1101/013433v1": {
       "first_cited": "2026-11-28",
@@ -1646,7 +1650,11 @@
       ],
       "sha256": "059704662f2bfafe4deacfa085d140a9e31e7cadea9d0aa083d79f679abba601",
       "hashed_at": "2026-12-08T03:25:06+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-08",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://weather.gov/news/261102-AI-Hurricane-Forecasting": {
       "first_cited": "2026-11-28",
