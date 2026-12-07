@@ -317,6 +317,52 @@ describe("loadContent(): a file that fails its schema, FILE_LAYOUT or DATE_MISMA
     }
   });
 
+  /** One string in each of four files, with the characters the draft door turns back put into it. */
+  const INVISIBLE_CHARACTERS: [label: string, character: string][] = ["\u202e", "\u200b", "\u2060", "\ufeff", "\u00ad", "\u2066", "\u2069", "\u0001", "\u2800"].map(
+    // The title names the code point in hex: the character itself would put an invisible or bidi character into the test's name.
+    (character) => [`U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`, character],
+  );
+  const INVISIBLE_EDITS = [
+    [FINDING, "title.en", (record: Record<string, any>, c: string) => { record.title.en = `A ${c} title`; }, "findings"],
+    [BRIEF, "lead[0].text.en", (record: Record<string, any>, c: string) => { record.lead[0].text.en = `A lead ${c} sentence.`; }, "briefs"],
+    ["glossary.json", "terms[0].en.definition", (record: Record<string, any>, c: string) => { record.terms[0].en.definition = `A ${c} definition.`; }, "terms"],
+    ["corrections.json", "corrections[0].reason.en", (record: Record<string, any>, c: string) => { record.corrections[0].reason.en = `A ${c} reason.`; }, "corrections"],
+  ] as const;
+
+  it.each(INVISIBLE_CHARACTERS)(
+    "leaves a file out with SCHEMA when a string in it holds the invisible character %s, which the validator reports at its path too, and every other file loads", (_label, character) => {
+      for (const [file, at, edit, list] of INVISIBLE_EDITS) {
+        const dir = folder();
+        patchJson(dir, file, (record) => edit(record, character));
+        // The validator reads stored strings at the draft door's rule (SPEC §4.1), so the file is left out on its verdict, not on the loader's own read.
+        const found = validateAll(dir, { perFile: true, config: CONFIG, rules: publishedRules });
+        expect(found.issues.map((i) => [i.code, i.path]), file).toEqual([["SCHEMA", `${file}: ${at}`]]);
+        const content = load(dir);
+        expect(content.skipped, file).toEqual([{ file, codes: ["SCHEMA"] }]);
+        expect(JSON.stringify(content), file).not.toContain(character);
+        expectSameExcept(content, clean, list);
+      }
+    });
+
+  it("reads a file again for an invisible character, as the backstop for one that was clean when the validator passed it", () => {
+    for (const [file, , edit, list] of INVISIBLE_EDITS) {
+      const dir = folder();
+      changeAfterValidator(() => patchJson(dir, file, (record) => edit(record, "\u202e")));
+      const content = load(dir);
+      expect(content.skipped, file).toEqual([{ file, codes: ["SCHEMA"] }]);
+      expect(JSON.stringify(content), file).not.toContain("\u202e");
+      expectSameExcept(content, clean, list);
+    }
+  });
+
+  it("reads the characters the draft door lets through as text: tab, line feed, carriage return, the no-break space and ordinary punctuation load", () => {
+    const dir = folder();
+    patchJson(dir, FINDING, (record) => { record.title.en = "A\ttitle\u00a0with a\nbreak\rand a carriage return, \u201cquotes\u201d and an em\u2013dash look-alike"; });
+    const content = load(dir);
+    expect(content.skipped).toEqual([]);
+    expect(findingById(content, PROOF)!.title.en).toBe("A\ttitle\u00a0with a\nbreak\rand a carriage return, \u201cquotes\u201d and an em\u2013dash look-alike");
+  });
+
   it("leaves a stray file out with FILE_LAYOUT wherever it lies, and never reads it", () => {
     const dir = folder();
     writeRaw(dir, "notes.txt", "not content");

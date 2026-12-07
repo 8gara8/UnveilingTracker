@@ -1,5 +1,5 @@
 // The model identifiers no committed file may hold (SPEC §0.2, AGENTS.md), shared by every scan that guards
-// the rule (tests/no-cyber-strings.test.ts from Foundation; P1 to P3 add the fixture and prompt scans). Built
+// the rule (tests/no-cyber-strings.test.ts; the fixture and prompt scans came with P1 to P3). Built
 // from fragments, so this file never matches those scans. The pinned CLI's own --help names three of the
 // families as aliases for the latest model; the generic form catches a family not listed yet. Cyber's
 // tests/helpers/model-names.ts at the fork commit, copied; only comments changed (docs/PROVENANCE.md).

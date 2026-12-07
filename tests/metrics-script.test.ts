@@ -748,10 +748,24 @@ describe("--recompute (SPEC §8.4: rebuilds D's file from inputs and the cache, 
     sh(root, "add", "-A");
     sh(root, "commit", "-q", "-m", "ai terms version up");
     world.refuseAll(500);
-    const r = await recompute();
+    // The replay's config folder is the one temporary folder the script makes: the case watches the folders that call makes (the shared temp folder holds other tests' and other runs' `ut-config-*` folders, which it must never read).
+    const made: string[] = [];
+    const real = fs.mkdtempSync;
+    const spy = vi.spyOn(fs, "mkdtempSync").mockImplementation(((prefix: string, options?: never) => {
+      const dir = real(prefix, options);
+      if (prefix === path.join(os.tmpdir(), "ut-config-")) made.push(dir);
+      return dir;
+    }) as typeof fs.mkdtempSync);
+    let r: Awaited<ReturnType<typeof recompute>>;
+    try {
+      r = await recompute();
+    } finally {
+      spy.mockRestore();
+    }
     expect(r.lines.join("\n")).not.toMatch(/version/i);
     expect(r.firstLine).toBe("Reproduced.");
-    expect(fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith("ut-config-") && fs.existsSync(path.join(os.tmpdir(), f, "ai-terms.json")) && JSON.parse(read(path.join(os.tmpdir(), f, "ai-terms.json"))).version === doc.version + 1)).toEqual([]);
+    expect(made, "the edition's config was written to one temporary folder").toHaveLength(1);
+    expect(fs.existsSync(made[0]!), "and the folder is removed once the replay is done").toBe(false);
   });
 
   it("reproduces without git too, from the working tree's state (the files are written by --out content and not committed yet)", async () => {

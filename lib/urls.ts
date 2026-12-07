@@ -235,11 +235,13 @@ export function localTarget(url: string): LocalTargetReason | null {
 export const SAFE_HREF_MAX = 2_000;
 
 /**
- * safeHref(url) (§7): the URL as given when `new URL()` parses it, the protocol is `https:`, there is no user
- * name or password, it is at most 2,000 characters and it is not on BLOCKED_HOSTS (`blockedEntry()`, §4.2);
- * else null, and the caller renders plain text. `ExternalLink` (components/ui/) is the only renderer of a
- * content URL and the only caller on the site. Unlike Cyber's it has no github.com path check: this
- * project's `PRIMARY_ONLY` limits github.com sources to two kinds instead (§4.12).
+ * safeHref(url) (§7): the URL as given when it opens with `https://` and `new URL()` parses it, the protocol is `https:`, there
+ * is no user name or password, it is at most 2,000 characters and it is not on BLOCKED_HOSTS (`blockedEntry()`, §4.2); else null, and
+ * the caller renders plain text. An address that parses but does not open with `https://` (`https:example.org/a`, `https:/example.org/a`,
+ * a backslash form, leading white space) is returned in its parsed form (`URL.href`), since a browser reads the string as a path on
+ * the page's own site (the page is https too) and `new URL()` and the checks read it as the host: what is linked is what the checks
+ * read. `ExternalLink` (components/ui/) is the only renderer of a content URL and the only caller on the site. Unlike Cyber's it has no
+ * github.com path check: this project's `PRIMARY_ONLY` limits github.com sources to two kinds instead (§4.12).
  */
 export function safeHref(url: string): string | null {
   if (typeof url !== "string" || url.length === 0 || url.length > SAFE_HREF_MAX) return null;
@@ -251,5 +253,7 @@ export function safeHref(url: string): string | null {
   }
   if (u.protocol !== "https:" || u.username !== "" || u.password !== "") return null;
   if (blockedEntry(url) !== null) return null;
-  return url;
+  if (/^https:\/\//i.test(url)) return url;
+  // The parsed form can be longer than the input (percent-escapes, punycode), so the cap is read again.
+  return u.href.length <= SAFE_HREF_MAX ? u.href : null;
 }

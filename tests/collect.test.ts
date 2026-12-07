@@ -29,6 +29,9 @@ import { FeedIndexFile, readFeedIndex } from "../scripts/lib/feed-cache";
 import { paceQuery } from "../scripts/lib/openalex";
 import { FEEDS_DIR, FIXTURE_DATE, ROOT, feedEntry, realConfig, removeTempDirs, tempDir, writeFixtureDir } from "./helpers/feed-bodies";
 
+/** An environment as a test writes it, typed as `process.env` is: once Next.js's types are loaded (the site, SPEC section 10 P4), `NodeJS.ProcessEnv` requires `NODE_ENV`, which these partial environments leave out on purpose. */
+const asEnv = (e: Record<string, string | undefined>): NodeJS.ProcessEnv => e as unknown as NodeJS.ProcessEnv;
+
 afterAll(() => removeTempDirs());
 beforeEach(() => {
   delete process.env.UT_FIXTURE_FEEDS;
@@ -640,13 +643,13 @@ describe("collect and the deadline", () => {
 
 describe("collect and the fixture guard", () => {
   it("refuses UT_FIXTURE_FEEDS outside a test run unless the caller allows it", () => {
-    expect(() => fixtureGuard({ UT_FIXTURE_FEEDS: "/x" }, false)).toThrow(FixtureGuardError);
+    expect(() => fixtureGuard(asEnv({ UT_FIXTURE_FEEDS: "/x" }), false)).toThrow(FixtureGuardError);
     expect(() => fixtureGuard({ UT_FIXTURE_FEEDS: "/x", NODE_ENV: "production" }, false)).toThrow(/UT_FIXTURE_FEEDS is set outside a test run/);
     expect(() => fixtureGuard({ UT_FIXTURE_FEEDS: "/x", NODE_ENV: "test" }, false)).not.toThrow();
-    expect(() => fixtureGuard({ UT_FIXTURE_FEEDS: "/x" })).toThrow(FixtureGuardError);
-    expect(() => fixtureGuard({ UT_FIXTURE_FEEDS: "/x" }, true)).not.toThrow();
-    expect(() => fixtureGuard({}, false)).not.toThrow();
-    expect(() => fixtureGuard({ UT_FIXTURE_FEEDS: "" }, false)).not.toThrow();
+    expect(() => fixtureGuard(asEnv({ UT_FIXTURE_FEEDS: "/x" }))).toThrow(FixtureGuardError);
+    expect(() => fixtureGuard(asEnv({ UT_FIXTURE_FEEDS: "/x" }), true)).not.toThrow();
+    expect(() => fixtureGuard(asEnv({}), false)).not.toThrow();
+    expect(() => fixtureGuard(asEnv({ UT_FIXTURE_FEEDS: "" }), false)).not.toThrow();
   });
 });
 
@@ -935,7 +938,7 @@ describe("the command line", () => {
   it("exits 2 with the usage for an unknown argument, a bad date, or flags that do not go together", async () => {
     for (const argv of [["--wat"], ["--date", "tomorrow"], ["--date"], ["--check-feeds", "--date", "2026-10-22"], ["--id", "x"], ["--json"], ["--check-feeds", "--id"]]) {
       const t = io();
-      expect(await collectMain(argv, { io: t.io, env: {} }), argv.join(" ")).toBe(2);
+      expect(await collectMain(argv, { io: t.io, env: asEnv({}) }), argv.join(" ")).toBe(2);
       expect(t.err.join("\n"), argv.join(" ")).toContain("Usage:");
     }
   });
@@ -950,7 +953,7 @@ describe("the command line", () => {
   it("exits 2 when UT_FIXTURE_FEEDS is set outside a test run, before it reads or writes anything", async () => {
     const t = io();
     const root = world();
-    expect(await collectMain(["--date", FIXTURE_DATE], { io: t.io, env: { UT_FIXTURE_FEEDS: FEEDS_DIR }, root })).toBe(2);
+    expect(await collectMain(["--date", FIXTURE_DATE], { io: t.io, env: asEnv({ UT_FIXTURE_FEEDS: FEEDS_DIR }), root })).toBe(2);
     expect(t.err.join("\n")).toContain("UT_FIXTURE_FEEDS is set outside a test run");
     expect(fs.existsSync(path.join(root, "packs"))).toBe(false);
   });
@@ -967,7 +970,7 @@ describe("the command line", () => {
 
   it("exits 1 and says why when the pack cannot be written (a config that is not there)", async () => {
     const t = io();
-    expect(await collectMain(["--date", FIXTURE_DATE], { io: t.io, env: {}, root: path.join(tempDir("ut-collect-"), "nothing") })).toBe(1);
+    expect(await collectMain(["--date", FIXTURE_DATE], { io: t.io, env: asEnv({}), root: path.join(tempDir("ut-collect-"), "nothing") })).toBe(1);
     expect(t.err.join("\n")).toContain("collect:");
   });
 });

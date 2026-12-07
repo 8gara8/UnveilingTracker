@@ -1,0 +1,480 @@
+// scripts/screenshots.mjs (SPEC section 9.9 item 3, section 10 P4 item 2): the argument parsing (--finding included), the choice of the
+// finding from the Ledger, the setup messages when playwright-core or Chrome is missing, and runs against a fake playwright-core written
+// into a temporary folder (no browser in tests). The script runs as a child process with NODE_PATH and HOME cleared, so only the package
+// given resolves; its one network use is a request to a local test server.
+//
+// Cyber's tests/screenshots.test.ts at the fork commit 3ced1fb, adapted: the fake browser, the setup and failure cases are Cyber's; the
+// pages, the tools folder and step, the --finding option, the Ledger lookup and the tall-page rule are this project's.
+import { execFile } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const REPO = path.join(__dirname, "..");
+const SCRIPT = path.join(REPO, "scripts", "screenshots.mjs");
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "ut-shots-"));
+afterAll(() => fs.rmSync(TMP, { recursive: true, force: true }));
+
+interface Parsed {
+  help: boolean;
+  base?: URL;
+  out?: string;
+  finding?: string | null;
+  wait?: number;
+  playwright?: string;
+  channel?: string | null;
+}
+interface ScreenshotsModule {
+  TOOLS_PACKAGE: string;
+  SETUP_STEP: string;
+  PAGES: { name: string; path: string }[];
+  WIDTHS: number[];
+  SCALE: number;
+  HEIGHTS: Record<number, number>;
+  MAX_DEVICE_HEIGHT: number;
+  DEFAULT_WAIT_SECONDS: number;
+  PAGE_TIMEOUT_MS: number;
+  USAGE: string;
+  parseArgs(argv: readonly string[]): Parsed;
+  pagesFor(id: string): { name: string; path: string }[];
+  firstFindingId(html: string): string | null;
+  setupHint(pkg?: string): string;
+}
+
+let mod: ScreenshotsModule;
+beforeAll(async () => {
+  // A computed specifier: the .mjs has no type declarations, so the interface above types it.
+  mod = (await import(pathToFileURL(SCRIPT).href)) as ScreenshotsModule;
+});
+
+const run = promisify(execFile);
+async function cli(args: string[], extra: Record<string, string> = {}): Promise<{ code: number; stdout: string; stderr: string }> {
+  const env = { ...process.env, NODE_PATH: "", HOME: TMP, ...extra };
+  try {
+    const { stdout, stderr } = await run(process.execPath, [SCRIPT, ...args], { cwd: TMP, env, timeout: 30_000 });
+    return { code: 0, stdout, stderr };
+  } catch (e) {
+    const x = e as { code: number; stdout: string; stderr: string };
+    return { code: x.code, stdout: x.stdout, stderr: x.stderr };
+  }
+}
+
+/**
+ * A fake playwright-core under <dir>/node_modules that logs every call to <dir>/calls.json: the launch options, each context's full options,
+ * each route, each page's goto with its options, every evaluate with the source it was given, and each screenshot's options. FAKE_PAGEERROR,
+ * FAKE_404 and FAKE_HEIGHT in the script's environment make a page raise an uncaught error, answer 404 or report a document height.
+ */
+function fakePlaywright(name: string, opts: { launchError?: string } = {}): string {
+  const dir = path.join(TMP, name);
+  const pkgDir = path.join(dir, "node_modules", "playwright-core");
+  fs.mkdirSync(pkgDir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "tools", private: true }));
+  fs.writeFileSync(path.join(pkgDir, "package.json"), JSON.stringify({ name: "playwright-core", version: "0.0.0-fake", main: "index.js" }));
+  const log = path.join(dir, "calls.json");
+  fs.writeFileSync(
+    path.join(pkgDir, "index.js"),
+    `const fs = require("node:fs");
+const LOG = ${JSON.stringify(log)};
+const calls = [];
+const save = (c) => { calls.push(c); fs.writeFileSync(LOG, JSON.stringify(calls)); };
+const LAUNCH_ERROR = ${JSON.stringify(opts.launchError ?? null)};
+exports.chromium = {
+  async launch(o) {
+    save({ launch: o });
+    if (LAUNCH_ERROR) throw new Error(LAUNCH_ERROR);
+    return {
+      async newContext(c) {
+        save({ context: c });
+        let handler = null;
+        return {
+          async route(pattern, h) { handler = h; save({ route: pattern }); },
+          async newPage() {
+            let pageError = null;
+            return {
+              on(event, h) { if (event === "pageerror") pageError = h; },
+              async goto(url, options) {
+                for (const u of [url, "https://fonts.example.net/a.woff2"]) {
+                  await handler({ request: () => ({ url: () => u }), continue: async () => save({ allowed: u }), abort: async () => save({ aborted: u }) });
+                }
+                save({ goto: url, options });
+                if (process.env.FAKE_PAGEERROR && url.endsWith(process.env.FAKE_PAGEERROR) && pageError) {
+                  pageError(new Error("x is undefined\\n    at StaleBanner"));
+                }
+                return { status: () => (process.env.FAKE_404 && url.endsWith(process.env.FAKE_404) ? 404 : 200) };
+              },
+              async evaluate(fn) { save({ evaluate: String(fn) }); return String(fn).includes("scrollHeight") ? Number(process.env.FAKE_HEIGHT || 1000) : true; },
+              async screenshot(s) { save({ shot: s }); fs.writeFileSync(s.path, "png"); },
+            };
+          },
+          async close() {},
+        };
+      },
+      async close() { save({ closed: true }); },
+    };
+  },
+};
+`,
+  );
+  return path.join(dir, "package.json");
+}
+
+const calls = (pkg: string) => JSON.parse(fs.readFileSync(path.join(path.dirname(pkg), "calls.json"), "utf8")) as Record<string, unknown>[];
+
+/** What the test server answers for /ledger: a status and a body. */
+let ledger: { status: number; body: string; location?: string } = { status: 200, body: "" };
+const LEDGER_WITH_FINDINGS = `<main><h1>Ledger</h1>
+<a href="/findings">all</a> <a href="/ledger/field/biology">Biology</a> <a href="/findings/BAD-2026-0001">bad</a>
+<a href="/findings/bio-2026-0143">First</a> <a href="/findings/math-2026-0140">Second</a></main>`;
+let requested: string[] = [];
+let server: http.Server;
+let base = "";
+beforeAll(async () => {
+  server = http.createServer((req, res) => {
+    requested.push(req.url ?? "");
+    if (req.url === "/ledger") {
+      res.writeHead(ledger.status, { "content-type": "text/html", ...(ledger.location ? { location: ledger.location } : {}) });
+      res.end(ledger.body);
+    } else if (req.url === "/ledger-moved") {
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end(LEDGER_WITH_FINDINGS);
+    } else {
+      res.writeHead(200, { "content-type": "text/plain" });
+      res.end("ok");
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
+
+const reset = (l: { status: number; body: string; location?: string } = { status: 200, body: LEDGER_WITH_FINDINGS }) => {
+  ledger = l;
+  requested = [];
+};
+
+describe("arguments", () => {
+  it("the pages, widths and scale of section 10 P4 item 2 and the tools package of section 9.9 item 3", () => {
+    expect(mod.PAGES).toEqual([
+      { name: "today", path: "/" },
+      { name: "finding", path: "/findings/{id}" },
+      { name: "ledger", path: "/ledger" },
+      { name: "trends", path: "/trends" },
+      { name: "glossary", path: "/glossary" },
+    ]);
+    expect(mod.WIDTHS).toEqual([375, 1280]);
+    expect(mod.HEIGHTS).toEqual({ 375: 812, 1280: 800 });
+    expect(mod.SCALE).toBe(2);
+    expect(mod.DEFAULT_WAIT_SECONDS).toBe(60);
+    expect(mod.PAGE_TIMEOUT_MS).toBe(60_000);
+    expect(mod.USAGE).toContain("(default 60)");
+    expect(mod.TOOLS_PACKAGE).toBe("/Users/kobol/.unveiling/tools/package.json");
+    expect(mod.SETUP_STEP).toBe("SPEC §9.9 item 3");
+    expect(mod.USAGE).not.toMatch(/\/zh\b/); // English only until P6
+  });
+
+  it("pagesFor() puts the finding's id in the finding page's path and changes no other", () => {
+    expect(mod.pagesFor("bio-2026-0143")).toEqual([
+      { name: "today", path: "/" },
+      { name: "finding", path: "/findings/bio-2026-0143" },
+      { name: "ledger", path: "/ledger" },
+      { name: "trends", path: "/trends" },
+      { name: "glossary", path: "/glossary" },
+    ]);
+  });
+
+  it("parses --base, --out, --finding and the defaults", () => {
+    const p = mod.parseArgs(["--base", "http://localhost:3000", "--out", "docs/screenshots/p4/gold"]);
+    expect(p.help).toBe(false);
+    expect(p.base!.origin).toBe("http://localhost:3000");
+    expect(p.out).toBe(path.resolve("docs/screenshots/p4/gold"));
+    expect(p.finding).toBeNull();
+    expect(p.wait).toBe(mod.DEFAULT_WAIT_SECONDS);
+    expect(p.playwright).toBe(mod.TOOLS_PACKAGE);
+    expect(p.channel).toBe("chrome");
+    const q = mod.parseArgs(["--base=http://127.0.0.1:3000/", "--out=x", "--finding=math-2026-0140", "--wait", "5", "--playwright", "/opt/tools/package.json", "--channel", "none"]);
+    expect([q.base!.href, q.finding, q.wait, q.playwright, q.channel]).toEqual(["http://127.0.0.1:3000/", "math-2026-0140", 5, "/opt/tools/package.json", null]);
+    expect(mod.parseArgs(["--out", "x", "--help"]).help).toBe(true);
+  });
+
+  it("accepts an https origin as --base as well as an http one", () => {
+    const p = mod.parseArgs(["--base", "https://localhost:3000", "--out", "x"]);
+    expect([p.base!.origin, p.base!.protocol]).toEqual(["https://localhost:3000", "https:"]);
+  });
+
+  it("refuses a missing, malformed or non-origin --base, a missing --out, a bad --finding and unknown arguments", () => {
+    const ok = ["--base", "http://localhost:3000", "--out", "x"];
+    const bad: [string[], RegExp][] = [
+      [["--out", "x"], /--base is required/],
+      [["--base", "http://localhost:3000"], /--out is required/],
+      [["--base", "localhost:3000", "--out", "x"], /must be http or https/],
+      [["--base", "not a url", "--out", "x"], /is not a URL/],
+      [["--base", "file:///tmp", "--out", "x"], /must be http or https/],
+      [["--base", "http://localhost:3000/brief", "--out", "x"], /must be an origin/],
+      [["--base", "http://user:pw@localhost:3000", "--out", "x"], /must be an origin/],
+      [["--base", "http://localhost:3000/?a=1", "--out", "x"], /must be an origin/],
+      [["--base", "--out", "x"], /--base needs a value/],
+      [[...ok, "--wait", "0"], /--wait must be/],
+      [[...ok, "--base", "http://localhost:3001"], /given twice/],
+      [[...ok, "--look", "night"], /unknown argument --look/],
+      [[...ok, "--lang", "zh"], /unknown argument --lang/],
+      [[...ok, "--finding"], /--finding needs a value/],
+      [[...ok, "--finding", "bio-2026"], /--finding must be a finding id such as bio-2026-0143, not bio-2026/],
+      [[...ok, "--finding", "BIO-2026-0143"], /--finding must be a finding id/],
+      [[...ok, "--finding", "bio-2026-0143/../x"], /--finding must be a finding id/],
+      [[...ok, "--finding", "bio-2026-0143", "--finding", "bio-2026-0149"], /--finding given twice/],
+    ];
+    for (const [argv, re] of bad) expect(() => mod.parseArgs(argv), argv.join(" ")).toThrow(re);
+  });
+
+  it("the CLI prints the usage for --help (exit 0) and for a usage error (exit 2)", async () => {
+    const help = await cli(["--help"]);
+    expect(help.code).toBe(0);
+    expect(help.stdout).toContain("Usage: node scripts/screenshots.mjs --base URL --out DIR");
+    expect(help.stdout).toContain("--finding ID");
+    const bad = await cli(["--out", "x"]);
+    expect(bad.code).toBe(2);
+    expect(bad.stderr).toMatch(/^screenshots: --base is required\n/);
+    expect((await cli(["--base", base, "--out", "x", "--finding", "nope"])).code).toBe(2);
+  });
+});
+
+describe("the first finding the Ledger links to", () => {
+  it("reads the first well-formed /findings/<id> link and ignores every other", () => {
+    expect(mod.firstFindingId(LEDGER_WITH_FINDINGS)).toBe("bio-2026-0143");
+    expect(mod.firstFindingId('<a href="/findings/math-2026-0140#src-math-2026-0140-s1">x</a>')).toBeNull(); // a fragment is not an id
+    expect(mod.firstFindingId('<a href="/findings">x</a><a href="/ledger/year/2026">y</a><a href="https://example.org/findings/bio-2026-0143">z</a>')).toBeNull();
+    expect(mod.firstFindingId("")).toBeNull();
+  });
+});
+
+describe("setup messages", () => {
+  it("no tools folder: exit 1 naming playwright-core and the setup step", async () => {
+    // A folder that never exists, never the default: on Kobol the section 9.9 item 3 install puts playwright-core there.
+    const dir = path.join(TMP, "no-tools");
+    const r = await cli(["--base", base, "--out", path.join(TMP, "none"), "--playwright", path.join(dir, "package.json")]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain(`playwright-core is not installed: there is no ${dir}.`);
+    expect(r.stderr).toContain(`One-time setup, SPEC §9.9 item 3: /opt/homebrew/bin/npm install --prefix ${dir} playwright-core`);
+    // The default path's wording, checked without touching the machine's real tools folder.
+    expect(mod.setupHint()).toContain("One-time setup, SPEC §9.9 item 3: /opt/homebrew/bin/npm install --prefix /Users/kobol/.unveiling/tools playwright-core");
+    expect(fs.existsSync(path.join(TMP, "none"))).toBe(false);
+  });
+
+  it("a tools folder without the package: exit 1 naming the folder and the step", async () => {
+    const dir = path.join(TMP, "empty-tools");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "package.json"), "{}");
+    const r = await cli(["--base", base, "--out", path.join(TMP, "none"), "--playwright", path.join(dir, "package.json")]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain(`cannot load playwright-core from ${dir} (not found).`);
+    expect(r.stderr).toContain(`SPEC §9.9 item 3: /opt/homebrew/bin/npm install --prefix ${dir} playwright-core`);
+  });
+
+  it("Chrome missing: exit 1 naming Google Chrome and the step", async () => {
+    reset();
+    const pkg = fakePlaywright("no-chrome", { launchError: "browserType.launch: Chromium distribution 'chrome' is not found at /Applications/Google Chrome.app\nRun \"npx playwright install chrome\"" });
+    const r = await cli(["--base", base, "--out", path.join(TMP, "none"), "--playwright", pkg]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain(`playwright-core could not start Google Chrome (channel "chrome"): browserType.launch: Chromium distribution 'chrome' is not found`);
+    expect(r.stderr).toContain("One-time setup, SPEC §9.9 item 3");
+    expect(r.stderr).not.toContain("npx playwright install");
+    expect(calls(pkg)).toEqual([{ launch: { channel: "chrome", headless: true } }]);
+  });
+});
+
+describe("a run on a fake playwright-core", () => {
+  it("waits for --base, takes the Ledger's first finding, then writes <page>-<width>.png at both widths, 2x, reaching only --base", async () => {
+    reset();
+    const pkg = fakePlaywright("ok");
+    const out = path.join(TMP, "shots", "gold");
+    const r = await cli(["--base", base, "--out", out, "--playwright", pkg]);
+    expect(r.stderr).toBe("");
+    expect(r.code).toBe(0);
+    const names = mod.WIDTHS.flatMap((w) => mod.PAGES.map((p) => `${p.name}-${w}.png`));
+    expect(names).toHaveLength(10);
+    expect(fs.readdirSync(out).sort()).toEqual([...names].sort());
+    expect(r.stdout).toContain("screenshots: the finding is bio-2026-0143 (the first the Ledger links to)");
+    expect(r.stdout).toContain(`screenshots: 10 screenshots in ${out}`);
+    expect(r.stdout).toContain(`screenshots: blocked requests to https://fonts.example.net (only ${base} is allowed)`);
+    expect(requested).toEqual(["/", "/ledger"]); // the wait, then the one read of the Ledger
+    const log = calls(pkg);
+    expect(log[0]).toEqual({ launch: { channel: "chrome", headless: true } });
+    const contexts = log.filter((c) => "context" in c).map((c) => c.context as { viewport: { width: number }; deviceScaleFactor: number; isMobile: boolean; timezoneId: string });
+    expect(contexts.map((c) => [c.viewport.width, c.deviceScaleFactor, c.isMobile])).toEqual([[375, 2, true], [1280, 2, false]]);
+    expect(contexts.every((c) => c.timezoneId === "Asia/Taipei")).toBe(true);
+    const wanted = mod.pagesFor("bio-2026-0143");
+    expect(log.filter((c) => "goto" in c).map((c) => c.goto)).toEqual(mod.WIDTHS.flatMap(() => wanted.map((p) => new URL(p.path, base).href)));
+    expect(log.filter((c) => "goto" in c).map((c) => c.goto)).toContain(`${base}/findings/bio-2026-0143`);
+    expect(log.filter((c) => "aborted" in c).every((c) => c.aborted === "https://fonts.example.net/a.woff2")).toBe(true);
+    expect(log.filter((c) => "allowed" in c).every((c) => String(c.allowed).startsWith(`${base}/`))).toBe(true);
+    for (const c of log.filter((x) => "shot" in x)) {
+      expect(c.shot).toMatchObject({ fullPage: true });
+      expect(c.shot).not.toHaveProperty("scale"); // an ordinary page keeps the 2x device scale
+    }
+    expect(log.at(-1)).toEqual({ closed: true });
+  });
+
+  it("the browser context is a phone and a desktop as the look pick needs: viewport, scale, touch, reduced motion, no service worker, locale, zone", async () => {
+    reset();
+    const pkg = fakePlaywright("context");
+    const r = await cli(["--base", base, "--out", path.join(TMP, "shots", "context"), "--playwright", pkg, "--finding", "bio-2026-0143"]);
+    expect(r.code).toBe(0);
+    const common = { deviceScaleFactor: 2, reducedMotion: "reduce", serviceWorkers: "block", locale: "en-US", timezoneId: "Asia/Taipei" };
+    expect(calls(pkg).filter((c) => "context" in c).map((c) => c.context)).toEqual([
+      { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, ...common },
+      { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, ...common },
+    ]);
+    expect(calls(pkg).filter((c) => "route" in c).map((c) => c.route)).toEqual(["**/*", "**/*"]); // every request goes through the one filter
+  });
+
+  it("each page is loaded until the network is idle, then waits for the fonts, then is shot full page with animations off and no caret", async () => {
+    reset();
+    const pkg = fakePlaywright("sequence");
+    const out = path.join(TMP, "shots", "sequence");
+    const r = await cli(["--base", base, "--out", out, "--playwright", pkg, "--finding", "bio-2026-0143"]);
+    expect(r.code).toBe(0);
+    const log = calls(pkg);
+    const gotos = log.map((c, i) => ("goto" in c ? i : -1)).filter((i) => i >= 0);
+    const shots = log.map((c, i) => ("shot" in c ? i : -1)).filter((i) => i >= 0);
+    expect(gotos).toHaveLength(10);
+    expect(shots).toHaveLength(10);
+    const wanted = mod.WIDTHS.flatMap((w) => mod.pagesFor("bio-2026-0143").map((p) => `${p.name}-${w}.png`));
+    gotos.forEach((at, n) => {
+      expect(log[at]!.options, `goto ${n}`).toEqual({ waitUntil: "networkidle", timeout: mod.PAGE_TIMEOUT_MS });
+      // Between the load and the shot, in this order: the fonts are ready, then the page's height is read; nothing else is evaluated.
+      const between = log.slice(at + 1, shots[n]!);
+      expect(between.map((c) => Object.keys(c)[0]), `page ${n}`).toEqual(["evaluate", "evaluate"]);
+      expect(String(between[0]!.evaluate), `page ${n}`).toContain("document.fonts.ready");
+      expect(String(between[1]!.evaluate), `page ${n}`).toContain("scrollHeight");
+      expect(log[shots[n]!]!.shot, `shot ${n}`).toEqual({ path: path.join(out, wanted[n]!), fullPage: true, animations: "disabled", caret: "hide" });
+    });
+  });
+
+  it("a redirect is not an answer: a --base that redirects is never up, and a Ledger that redirects names no finding", async () => {
+    reset({ status: 302, body: "", location: "/ledger-moved" });
+    const pkg = fakePlaywright("redirect");
+    const r = await cli(["--base", base, "--out", path.join(TMP, "shots", "redirect"), "--playwright", pkg]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain(`${base}/ledger answered 302, so no finding could be chosen: pass --finding <id>`);
+    expect(requested).toEqual(["/", "/ledger"]); // the redirect was not followed to /ledger-moved
+    expect(fs.existsSync(path.join(path.dirname(pkg), "calls.json"))).toBe(false);
+    // The wait: a site root that redirects never answers 200, whatever it redirects to.
+    const moved = http.createServer((req, res) => {
+      res.writeHead(req.url === "/" ? 302 : 200, req.url === "/" ? { location: "/elsewhere" } : {});
+      res.end("ok");
+    });
+    await new Promise<void>((resolve) => moved.listen(0, "127.0.0.1", resolve));
+    const origin = `http://127.0.0.1:${(moved.address() as AddressInfo).port}`;
+    try {
+      const w = await cli(["--base", origin, "--out", path.join(TMP, "shots", "redirect-wait"), "--playwright", pkg, "--wait", "1", "--finding", "bio-2026-0143"]);
+      expect(w.code).toBe(1);
+      expect(w.stderr).toContain(`${origin}/ did not answer 200 within 1 s (last: HTTP 302)`);
+    } finally {
+      await new Promise<void>((resolve) => moved.close(() => resolve()));
+    }
+  });
+
+  it("--finding names the finding and the Ledger is not read", async () => {
+    reset();
+    const pkg = fakePlaywright("named");
+    const out = path.join(TMP, "shots", "named");
+    const r = await cli(["--base", base, "--out", out, "--playwright", pkg, "--finding", "math-2026-0140"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("screenshots: the finding is math-2026-0140\n");
+    expect(r.stdout).not.toContain("the first the Ledger links to");
+    expect(requested).toEqual(["/"]);
+    expect(calls(pkg).filter((c) => "goto" in c).map((c) => c.goto)).toContain(`${base}/findings/math-2026-0140`);
+    expect(calls(pkg).filter((c) => "goto" in c).map((c) => c.goto)).not.toContain(`${base}/findings/bio-2026-0143`);
+    expect(fs.readdirSync(out)).toHaveLength(10);
+  });
+
+  it("a Ledger with no finding link fails (exit 1) before the browser starts, naming --finding", async () => {
+    reset({ status: 200, body: "<main><h1>Ledger</h1><p>No findings yet.</p></main>" });
+    const pkg = fakePlaywright("empty-ledger");
+    const r = await cli(["--base", base, "--out", path.join(TMP, "shots", "empty"), "--playwright", pkg]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain(`${base}/ledger links to no finding, so none could be chosen: pass --finding <id>`);
+    expect(fs.existsSync(path.join(path.dirname(pkg), "calls.json"))).toBe(false);
+    expect(fs.existsSync(path.join(TMP, "shots", "empty"))).toBe(false);
+  });
+
+  it("a Ledger that answers 404 fails the same way", async () => {
+    reset({ status: 404, body: LEDGER_WITH_FINDINGS });
+    const pkg = fakePlaywright("ledger-404");
+    const r = await cli(["--base", base, "--out", path.join(TMP, "shots", "ledger-404"), "--playwright", pkg]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain(`${base}/ledger answered 404, so no finding could be chosen: pass --finding <id>`);
+    expect(fs.existsSync(path.join(path.dirname(pkg), "calls.json"))).toBe(false);
+  });
+
+  it("--channel none launches without a channel", async () => {
+    reset();
+    const pkg = fakePlaywright("bundled");
+    const r = await cli(["--base", base, "--out", path.join(TMP, "shots", "bundled"), "--playwright", pkg, "--channel", "none", "--finding", "bio-2026-0143"]);
+    expect(r.code).toBe(0);
+    expect(calls(pkg)[0]).toEqual({ launch: { headless: true } });
+  });
+
+  it("a page that does not answer 200 fails the run (exit 1), the finding's page included", async () => {
+    reset();
+    const pkg = fakePlaywright("404");
+    const out = path.join(TMP, "shots", "404");
+    const r = await cli(["--base", base, "--out", out, "--playwright", pkg, "--finding", "bio-2026-0143"], { FAKE_404: "/glossary" });
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("screenshots: /glossary answered 404 at 375 px, not 200");
+    expect(calls(pkg).at(-1)).toEqual({ closed: true });
+    const gone = await cli(["--base", base, "--out", out, "--playwright", pkg, "--finding", "bio-2026-0999"], { FAKE_404: "/findings/bio-2026-0999" });
+    expect(gone.code).toBe(1);
+    expect(gone.stderr).toContain("screenshots: /findings/bio-2026-0999 answered 404 at 375 px, not 200");
+  });
+
+  it("an uncaught page error fails the run (exit 1) after every image is written, naming the page and width", async () => {
+    reset();
+    const pkg = fakePlaywright("pageerror");
+    const out = path.join(TMP, "shots", "pageerror");
+    const r = await cli(["--base", base, "--out", out, "--playwright", pkg, "--finding", "bio-2026-0143"], { FAKE_PAGEERROR: "/trends" });
+    expect(r.code).toBe(1);
+    expect(mod.PAGES.map((p) => p.path)).toContain("/trends");
+    expect(fs.readdirSync(out)).toHaveLength(mod.WIDTHS.length * mod.PAGES.length);
+    expect(r.stderr).toBe(
+      "screenshots: 2 uncaught page errors, so the run fails (the 10 images were written):\n" +
+        "  /trends at 375 px: x is undefined\n" +
+        "  /trends at 1280 px: x is undefined\n",
+    );
+    expect(calls(pkg).at(-1)).toEqual({ closed: true });
+  });
+
+  it("a page taller than the capture limit is shot at 1x (scale css), and says so; a page just under it keeps 2x", async () => {
+    reset();
+    // SPEC §0.4 row 457: a page that would pass 30,000 device pixels is shot at 1x, so at 2x a page over 15,000 css px (Chrome refuses a capture of about 32,000).
+    expect([mod.MAX_DEVICE_HEIGHT, mod.SCALE]).toEqual([30_000, 2]);
+    const tall = 15_001;
+    const pkg = fakePlaywright("tall");
+    const r = await cli(["--base", base, "--out", path.join(TMP, "shots", "tall"), "--playwright", pkg, "--finding", "bio-2026-0143"], { FAKE_HEIGHT: String(tall) });
+    expect(r.code).toBe(0);
+    for (const c of calls(pkg).filter((x) => "shot" in x)) expect(c.shot).toMatchObject({ fullPage: true, scale: "css" });
+    expect(r.stdout).toContain(`today-375.png (at 1x: the page is ${tall} px tall)`);
+    const pkg2 = fakePlaywright("not-tall");
+    const r2 = await cli(["--base", base, "--out", path.join(TMP, "shots", "not-tall"), "--playwright", pkg2, "--finding", "bio-2026-0143"], { FAKE_HEIGHT: String(tall - 1) });
+    expect(r2.code).toBe(0);
+    for (const c of calls(pkg2).filter((x) => "shot" in x)) expect(c.shot).not.toHaveProperty("scale");
+    expect(r2.stdout).not.toContain("at 1x");
+  });
+
+  it("a --base that never answers 200 fails after --wait (exit 1), before the browser starts", async () => {
+    const pkg = fakePlaywright("down");
+    const closed = http.createServer();
+    await new Promise<void>((resolve) => closed.listen(0, "127.0.0.1", resolve));
+    const port = (closed.address() as AddressInfo).port;
+    await new Promise<void>((resolve) => closed.close(() => resolve()));
+    const r = await cli(["--base", `http://127.0.0.1:${port}`, "--out", path.join(TMP, "shots", "down"), "--playwright", pkg, "--wait", "1"]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toMatch(new RegExp(`http://127\\.0\\.0\\.1:${port}/ did not answer 200 within 1 s \\(last: ECONNREFUSED\\)`));
+    expect(fs.existsSync(path.join(path.dirname(pkg), "calls.json"))).toBe(false);
+  });
+});

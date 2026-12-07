@@ -41,7 +41,7 @@ export const FIELD_CAP = 2;
 const LIGHT_EDITION_MAX = 2;
 /** COUNTS: the most ideas, Also noted lines, reactions on a finding and related findings (SPEC §4.12). */
 const IDEAS_MAX = 2;
-const ALSO_MAX = 5;
+export const ALSO_MAX = 5;
 const REACTIONS_MAX = 4;
 const RELATED_MAX = 5;
 

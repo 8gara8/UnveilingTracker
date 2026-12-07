@@ -56,6 +56,9 @@ import {
 import { stagedFilesForD } from "./helpers/publish-world";
 import { findingId } from "@/fixtures/src/world";
 
+/** An environment as a test writes it, typed as `process.env` is: once Next.js's types are loaded (the site, SPEC section 10 P4), `NodeJS.ProcessEnv` requires `NODE_ENV`, which these partial environments leave out on purpose. */
+const asEnv = (e: Record<string, string | undefined>): NodeJS.ProcessEnv => e as unknown as NodeJS.ProcessEnv;
+
 // Each stage module the run calls is wrapped in a pass-through spy: the cases read the limits and inputs it was given, and a few make one
 // call fail once.
 vi.mock("@/scripts/metrics", async (importOriginal) => {
@@ -2868,14 +2871,14 @@ describe("daily.ts: the OpenAlex key reaches the metrics and nothing else (M1-03
   const KEY = "oa-key-SENTINEL-0123456789abcdef";
 
   it("K1 metricsKey: a given reader decides, a fixture run has no key and never reads the keychain, any other run reads it", () => {
-    expect(metricsKey({}, () => KEY)).toBe(KEY);
-    expect(metricsKey({ UT_FIXTURE_FEEDS: "/feeds" }, () => KEY)).toBe(KEY);
-    expect(metricsKey({}, () => null)).toBeNull();
+    expect(metricsKey(asEnv({}), () => KEY)).toBe(KEY);
+    expect(metricsKey(asEnv({ UT_FIXTURE_FEEDS: "/feeds" }), () => KEY)).toBe(KEY);
+    expect(metricsKey(asEnv({}), () => null)).toBeNull();
     expect(vi.mocked(readOpenAlexKey)).not.toHaveBeenCalled();
-    expect(metricsKey({ UT_FIXTURE_FEEDS: "/feeds" })).toBeNull();
+    expect(metricsKey(asEnv({ UT_FIXTURE_FEEDS: "/feeds" }))).toBeNull();
     expect(vi.mocked(readOpenAlexKey)).not.toHaveBeenCalled();
     vi.mocked(readOpenAlexKey).mockReturnValueOnce(KEY);
-    expect(metricsKey({})).toBe(KEY);
+    expect(metricsKey(asEnv({}))).toBe(KEY);
     expect(vi.mocked(readOpenAlexKey)).toHaveBeenCalledTimes(1);
   });
 

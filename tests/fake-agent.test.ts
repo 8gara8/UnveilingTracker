@@ -171,7 +171,7 @@ describe("FA1: every mode yields the expected transcript", () => {
   it("FA1: mcp mode stays alive on its own (the guard under test is what ends it), and only a signal ends it", async () => {
     const w = world({ mode: "mcp", draft });
     const child = spawn(process.execPath, [FAKE_CLAUDE, ...agentArgs(PROMPT, { sessionId: SID })], {
-      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
+      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as unknown as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
     child.stdout!.setEncoding("utf8").on("data", (c: string) => (out += c));
@@ -187,7 +187,7 @@ describe("FA1: every mode yields the expected transcript", () => {
   it("FA1: hang: a clean init (no extra tool), nothing written, then it waits until a signal ends it", async () => {
     const w = world({ mode: "hang", draft });
     const child = spawn(process.execPath, [FAKE_CLAUDE, ...agentArgs(PROMPT, { sessionId: SID })], {
-      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
+      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as unknown as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
     child.stdout!.setEncoding("utf8").on("data", (c: string) => (out += c));
@@ -210,7 +210,7 @@ describe("FA1: every mode yields the expected transcript", () => {
     expect(first.code).toBe(0);
     expect(w.draft()).toEqual(draft);
     const child = spawn(process.execPath, [FAKE_CLAUDE, ...agentArgs(PROMPT, { resume: SID })], {
-      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
+      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as unknown as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
     });
     const closed = new Promise<[number | null, NodeJS.Signals | null]>((resolve) => child.on("close", (code, signal) => resolve([code, signal])));
     await new Promise((r) => setTimeout(r, 1_000));
@@ -258,7 +258,7 @@ describe("FA1: every mode yields the expected transcript", () => {
     const pidFile = path.join(w.dir, "pid.txt");
     fs.writeFileSync(path.join(w.configDir, "fake-agent.json"), JSON.stringify({ mode: "hang", pidFile }));
     const child = spawn(process.execPath, [FAKE_CLAUDE, ...agentArgs(PROMPT, { sessionId: SID })], {
-      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
+      cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as unknown as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"],
     });
     const closed = new Promise<void>((resolve) => child.on("close", () => resolve()));
     await new Promise((r) => setTimeout(r, 1_000));
@@ -629,7 +629,7 @@ describe("FA7: the Chinese pass: a call whose prompt names a drafts/....zh.json 
 
 describe("FA8: readStdin: the fake waits for the end of standard input, as the real CLI does", () => {
   const spawnFake = (w: { configDir: string; repo: string }, stdin: "ignore" | "pipe") => spawn(process.execPath, [FAKE_CLAUDE, "-p", "x", "--session-id", SID], {
-    cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as NodeJS.ProcessEnv, stdio: [stdin, "pipe", "pipe"],
+    cwd: w.repo, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", CLAUDE_CONFIG_DIR: w.configDir } as unknown as NodeJS.ProcessEnv, stdio: [stdin, "pipe", "pipe"],
   });
 
   it("FA8: standard input ignored (/dev/null) ends at once, so the call finishes", async () => {
