@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "edition": "partial",
+  "format": "monday_review",
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-12-07T10:43:10+08:00",
+  "late": true,
+  "pace": {
+    "sentence": {
+      "en": "The Pace: 4.3% of papers in leading journals named AI methods in the 13 weeks to 4 Oct. That is up from 0.6% in 2015 to 2019, and up from 3.6% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.",
+      "zh": "進度：截至 10 月 4 日的 13 週內，主要期刊有 4.3% 的論文提到 AI 方法，高於 2015 至 2019 年的 0.6%，也高於一年前的 3.6%。7 個領域中有 3 個明顯高於 AI 出現之前。有 4 個領域的案例太少，無法判斷。"
+    },
+    "status": "ok",
+    "metrics_file": "metrics/2026-12-07.json"
+  },
+  "lead": [
+    {
+      "text": {
+        "en": "Two preprints cleared the bar today, and neither is peer reviewed.",
+        "zh": null
+      },
+      "finding_ids": [
+        "earth-2026-0001",
+        "phys-2026-0002"
+      ]
+    },
+    {
+      "text": {
+        "en": "One AI model beat a European long-range forecast in tests on 2022.",
+        "zh": null
+      },
+      "finding_ids": [
+        "earth-2026-0001"
+      ]
+    },
+    {
+      "text": {
+        "en": "Another study counted 3,173 dense blobs in Parker Solar Probe images.",
+        "zh": null
+      },
+      "finding_ids": [
+        "phys-2026-0002"
+      ]
+    }
+  ],
+  "story": null,
+  "items": [
+    {
+      "finding_id": "earth-2026-0001",
+      "new": true,
+      "update": null
+    },
+    {
+      "finding_id": "phys-2026-0002",
+      "new": true,
+      "update": null
+    }
+  ],
+  "rung_changes": [],
+  "ideas": [
+    {
+      "text": {
+        "en": "Olivier Collin argues in a preprint that AI in mathematics moves the basis of mathematical truth toward the methods of natural science. He proposes a graded vocabulary for how well a result is corroborated.",
+        "zh": null
+      },
+      "who": "Olivier Collin",
+      "source_id": "b2"
+    }
+  ],
+  "also": [
+    {
+      "title": {
+        "en": "Vesuvius Challenge offers $150,000 for models that find ink directly in 3D scans of ancient scrolls",
+        "zh": null
+      },
+      "field": "humanities",
+      "source_id": "b1"
+    }
+  ],
+  "deep_dive": null,
+  "review": {
+    "big_picture": {
+      "en": "The week before today holds no finding in the tracker's record, so there is no change in understanding to report. The record is still short, and this review is not padded. Nothing in it rose or fell on the ladder of evidence.",
+      "zh": null
+    },
+    "remarkable": null,
+    "strongest_against": {
+      "text": {
+        "en": "None found this week.",
+        "zh": "本週沒有發現。"
+      },
+      "finding_ids": [],
+      "source_ids": []
+    },
+    "field_counts": [
+      {
+        "field": "mathematics",
+        "reported": 0,
+        "counted": 0
+      },
+      {
+        "field": "physics",
+        "reported": 0,
+        "counted": 0
+      },
+      {
+        "field": "chemistry",
+        "reported": 0,
+        "counted": 0
+      },
+      {
+        "field": "biology",
+        "reported": 0,
+        "counted": 0
+      },
+      {
+        "field": "earth",
+        "reported": 0,
+        "counted": 0
+      },
+      {
+        "field": "social",
+        "reported": 0,
+        "counted": 0
+      },
+      {
+        "field": "humanities",
+        "reported": 0,
+        "counted": 0
+      }
+    ],
+    "fell": [],
+    "setbacks": []
+  },
+  "corrections": [],
+  "reports": [],
+  "sources": [
+    {
+      "id": "b1",
+      "kind": "statement",
+      "title": "Ink in 3D: a $150K prize for the holiday season",
+      "publisher": "Vesuvius Challenge",
+      "url": "https://scrollprize.substack.com/p/ink-in-3d-a-150k-prize-for-the-holiday",
+      "doi": null,
+      "published_at": "2026-12-06T10:07:38+08:00",
+      "seen_as": "pack",
+      "added": "2026-12-07"
+    },
+    {
+      "id": "b2",
+      "kind": "preprint",
+      "title": "Ideal Objects, Empirical Truths? Mathematical Truth following Artificial Intelligence",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2612.04718",
+      "doi": null,
+      "published_at": "2026-12-02",
+      "seen_as": "pack",
+      "added": "2026-12-07"
+    }
+  ],
+  "disclosure": [],
+  "status_note": {
+    "en": "Partial edition. Some feeds could not be read this morning (Journal of the AMS), so findings from them may be missing. English-only edition. The Chinese text was not ready this morning, so this edition stays in English. Its findings will be translated later.",
+    "zh": "不完整版。今天早上有些資料來源無法讀取（Journal of the AMS），來自這些來源的發現可能有缺漏。僅英文版。今天早上中文內容尚未完成，因此本期簡報維持英文。其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 341,
+    "zh_chars": null,
+    "finding_count": 2,
+    "source_count": 4
+  },
+  "provenance": {
+    "run_id": "20261207-103936",
+    "code_commit": "1d7132d44b5fa7f50b45e8c67f12c23c4216493f",
+    "data_cutoff": "2026-11-29"
+  }
+}
