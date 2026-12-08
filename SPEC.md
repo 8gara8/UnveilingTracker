@@ -896,7 +896,7 @@ in the same PR and is listed here.
 | 622 | #10 | §4.3 (ids) | A rung entry's `source_id` and each `checks` `source_id` take an `s` or a `b` id, never an `l` id, and a draft's new finding takes `s` ids only. The `Source` id pattern is `^[sbl][1-9][0-9]*$` and `ID_PATTERNS.findingOrBriefSource` (`^[sb]...`) is the one a returning entry's `source_ids` and a rung entry use. `tests/json-schema.test.ts` expected `[sbl]` there and now expects `findingOrBriefSource`. | The narrower pattern keeps any rung entry from citing a Learn piece's source (an `l` id); the test's `[sbl]` was the old general pattern. |
 | 623 | #10 | §4.4, §5.5 (`legacyRoute()`, `meetsOldLandmarkBar()`) | `meetsOldLandmarkBar(finding, corrections, date, checkers)` has a fourth parameter, `checkers` (default `[]`), because a `curator` entry is old only on a checker in `V04_CHECKER_IDS` and the lookup needs the entries; `corrections` is in the signature and is not read, since a finding is already filed and an entry's route is its own key. C passes `config/checkers.json`'s entries and reads entries recorded on or before D - 1, so a Landmark whose only counted entry was recorded on D is not counted in D's C. §4.4 names the four-argument form and leaves the rule to §5.5. `legacyRoute()` row 5 reads "any other entry that lists the URL": a checker URL that no entry lists (what `deny_paths` make of a thread, an issue or a pull request) gets neither row 4 nor row 5 and so null. | The bar needs the checker's id, so the lookup needs the entries. C is computed on D - 1's view, as C and D always are. A checker URL that no entry lists cannot be told from a curator's record, so it gets no route, as §12.2's note said and its table did not. |
 | 624 | #10 | §4.4 (`legacyRoute()` tally) | The tally of `legacyRoute()` rows is not printed in the table. On 2026-12-08 `content/findings/` (57 findings, 122 entries, none with a stored route) gave: row 1 25 (5 claimed, 20 preprint), row 2 41 (1 on the setback `bio-2020-0002`), rows 3 to 6 0, row 7 1 (`bio-2025-0002`), row 8 40 (`math-2025-0001` and `phys-2023-0006` by a statement), row 9 15 (14 applied, 1 disputed), row 10 0; the sample gave row 1 6 (2 claimed, 4 preprint), row 2 7, row 6 2, row 7 2, row 8 1, row 9 3 (1 applied, 1 disputed, 1 retracted). `seed/ledger/` has the same tally as `content/findings/`. The spec states the total the site shows (40 "Confirmed · another team", 1 "Confirmed · trial result", 1 "Checked · peer review", 15 with the rung alone). | §12.2 asked R1 to count again on its last commit and state the tally in its row. A per-row count in the table would go stale with the first morning that writes an entry. |
-| 625 | #10 | §4.4, §4.5 (a rung change and the catch-up) | §4.5's definition of "a change" (a rung entry the Ledger seed wrote is no change) excepts `seed` only. §12.3 says every reader that excepts the seed's entries also excepts `by: "catch_up"`. The context does (`weekRungChanges()`, the `news` reason; §4.4's catch-up bullet says so), but `weekReview()` in `lib/apply.ts` (the Monday review's `fell`) excepts `seed` only. A one-line change (`r.by === "seed" \|\| r.by === "catch_up"`) closes the gap; it is not made here. | A catch-up finding's entries all carry `recorded` = the special issue's date, so one could count as a fall in a Monday review whose week holds that date. The Monday review ends with R3 and the catch-up publishes once, so the gap is recorded and left to the catch-up PR or a fix. |
+| 625 | #10 | §4.4, §4.5 (a rung change and the catch-up) | §4.5's definition of "a change" excepts a rung entry the Ledger seed wrote (`by` `seed`) and one the catch-up wrote (`by` `catch_up`, §4.16). §12.3 says every reader that excepts the seed's entries also excepts `by: "catch_up"`. The context does (`weekRungChanges()`, the `news` reason; §4.4's catch-up bullet says so), and so do `weekReview()` in `lib/apply.ts` (the Monday review's `fell`) and the sample builder's `weekFacts()`, which the R1 fix pass changed to match. | A catch-up finding's entries all carry `recorded` = the special issue's date, so one could count as a fall in a Monday review whose week holds that date. First recorded as a gap left to the catch-up PR; closed in R1's fix pass by the one-line change, with a test in `tests/apply.test.ts`. |
 | 626 | #10 | §4.5 (`dayNote()`) | `dayNote()` has a singular for a candidate as well as for a finding ("Filed 1 finding; 1 candidate screened."), and a `screened` of null drops the clause in both languages. §12.3 gave the singular only for "finding". | `tests/vocab.test.ts` pins "Filed 1 finding; 1 candidate screened.", and the spec's template had "candidates" only. |
 | 627 | #10 | §4.5, §4.10, §4.12 (`breaking`, `big_if_holds`) | The rule for what a day file may name in `breaking` is written once, in §4.5's day file bullet, and §4.12's BREAKING row points to it. A draft finding, a draft rung entry and a returning entry gain `big_if_holds`, `route` with `checks`, and `released`; a draft correction has five target keys (`finding_id`, `edition_date`, `term_id`, `issue_id`, `learn_id`), exactly one set. A correction on a null `big_if_holds` is refused by publish with `NO_VALUE`, and §4.5 says a correction never sets a null `big_if_holds` (§4.4). | One place for each fact: §12.3 put the definition in the day file's section, and the rule row needs only the pointer. |
 | 628 | #10 | §3, §4.16 (new), §4.10 | A new §4.16, "Issues, Learn pieces and the catch-up mark", holds the stored `Issue`, `Development`, `IssueRungMove` and `LearnPiece` blocks at column 0, the sections of an issue, the special issue, "frozen at publish", a Learn piece's sources, terms and use, the catch-up mark and its duplicate reads, the three content paths and `classifyPath()`, the rule of no rewrite, and the record-level facts XREF asks. The draft forms (`DraftDay`, `DraftIssue`, `DraftLearn`) stay in §12.3 for R3. The codes themselves (ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS, BREAKING) are §4.12's. | The spec tests compare every column-0 type block of the spec with `lib/schema`, so the blocks had to leave §12's indented fences when the schemas were built. One section for the three new record kinds keeps §4.4 (finding) and §4.5 (brief) from carrying records that are neither. |
@@ -930,7 +930,7 @@ in the same PR and is listed here.
 | 656 | #10 | §4.12 (Disputed by posts) | Disputed by posts needs two outside posts of different persons and affiliations, each quoted in `checks`; the alternatives that R0 named (today's kinds only, or one outside post) are not built. | R0's default, for JL to confirm or overrule in R1's PR. One post alone would make a stored Major or Landmark a Breaking fall on one person's word (§12.6). |
 | 657 | #10 | §4.15 (`config.routes`) | `config.routes` is one row `{ rung, route, kinds, needs }` for each rung, route and set of needs, built by `contextRoutes()` from `RUNG_EVIDENCE` (16 rows: Applied and Disputed have two each), with `needs` in plain words from `NEED_WORDS` (`lib/context.ts`). | §12.2 gave the table's cells (`checker`; `statement`) in one row for Applied and Disputed. One row for each set of needs says each need to the rung it belongs to, and building it from `RUNG_EVIDENCE` means the agent's table cannot differ from the validator's. The wording of each need is the builder's, since §12.2 said only "needs in words". |
 | 658 | #10 | §4.15 (`allowlist`, `recent_findings`, a stored finding's copy) | The allowlist gains one entry for each platform and then each page of `post-hosts.json` (kind `post`) after the checkers and before the institutions, which keep `statement` only. `recent_findings` entries gain `route` (of `changeEntry()` through `routeOf()`, with the checkers) and `big_if_holds`; a stored finding's copy gains `big_if_holds`, `released`, each rung entry's `route` (always present) and `checks`, and each source's `affiliation`. A `catch_up` finding is listed in `recent_findings` while the date of the earliest special issue that names it is in D - 30 to D - 1, and an entry `by` "catch_up" is no `news` and no `week` change. There is no `open_claims` in R1: it is R3's filing context. | As built in `lib/context.ts` and `lib/schema/context.ts`. `route` is the badge's route (the entry that put the finding on its rung) so the agent and the site agree; the `week` list is not widened for catch-up findings, since the catch-up has not run. |
-| 659 | #10 | §11 (PROMPT.md, STYLE.md) | PROMPT.md item 7 gains one clause: name `route` on each rung entry from `config.routes`; cite a researcher's post only as STYLE.md §7 allows, and for a route only when its author says they checked, reran or verified it, quoted in `checks`; compare an outside check's authors with the original's; set `big_if_holds` only at a Claimed or Preprint finding's first filing. Item 8 names the big claim's mark with the Landmark basis. STYLE.md is about 660 lines. Rows 3, 5, 6, 7 and 12 of its table gain their R1 clauses, and a paragraph under the table gives the duties beyond them. STYLE.md calls the kind "Researcher's post" (the vocabulary label) and never a bare "post", since §3 and §7 are shown to readers on Methodology. | The prompt stays at 129 lines (limit about 130) because its intro and the Deadline paragraph lost words the spec's items never carried. Prose rules live in STYLE.md and are said once; the prompt only points to them, and `tests/prompts.test.ts` PR8b pins that. §12.2 wrote "post" throughout, which is the id; readers see the label. |
+| 659 | #10 | §11 (PROMPT.md, STYLE.md) | PROMPT.md item 7 gains one clause: name `route` on each rung entry from `config.routes`; cite a researcher's post only as STYLE.md §7 allows, and for a route only when its author says they checked, reran or verified it, quoted in `checks`; compare an outside check's authors with the original's; set `big_if_holds` only at a Claimed or Preprint finding's first filing. Item 8 names the big claim's mark with the Landmark basis. STYLE.md is about 660 lines. Rows 3, 5, 6, 7 and 12 of its table gain their R1 clauses, and a paragraph under the table gives the duties beyond them. STYLE.md names the source kind "Researcher's post" (the vocabulary label) and never calls it a bare "post", since §3 and §7 are shown to readers on Methodology; "post" alone stands only for the thing itself ("read every post"). | The prompt stays at 129 lines (limit about 130) because its intro and the Deadline paragraph lost words the spec's items never carried. Prose rules live in STYLE.md and are said once; the prompt only points to them, and `tests/prompts.test.ts` PR8b pins that. §12.2 wrote "post" throughout for the kind, which is the id; readers see the label. |
 | 660 | #10 | §11 (STYLE.md §3 routes table, the author check) | STYLE.md §3 holds a five-column routes table (route, rung, what it means, the record to cite, what the validator needs), one row for each route of `RUNG_ROUTES` in order, and `tests/style.test.ts` pins its first two columns to `RUNG_ROUTES`, `RUNG_ROUTE_INFO` and `routesOfRung()`. The author check, which named only "a confirming paper", now covers every outside check (a paper for Confirmed or `rerun`, a preprint, dataset or repository for `rerun`, a post), with "never when two experts come from one group", and says a source of the finding's own team never counts as an outside check. | Methodology renders the table, so a reader sees the same routes the validator takes; R2 should check it on a phone. §12.2's Known limit gave the three duties, and the guide states them in the one bullet the agent reads. |
 | 661 | #10 | §5.10 (Check speed), `lib/schema/metrics.ts` | `CHECK_SPEED_GROUPS` and `SpeedCell` are defined in `lib/schema/metrics.ts` and re-exported by `lib/metrics/ledger-stats.ts`, where §12.4 put them. `checkSpeed()`'s `settings` is `{ check_speed_weeks, check_speed_min_cases, rules_v05_from }` with `rules_v05_from` never null, and `MetricsSettings.rules_v05_from` is `IsoDate \| null`. | A schema cannot import from `lib/metrics/` without a cycle. `computeMetrics()` calls `checkSpeed()` only on or after the rules date, and a replay of a pre-R1 config has no date, which reads as no check speed and no note. |
 | 662 | #10 | §5.10 (the cell, `at_first_record`) | The bias is recorded and not fixed: 0-day cases stay in the median with their count beside it, which pulls `peer_review`'s median down by selection (a result first met as a journal paper is 0 days by construction). JL may pick, in R1's PR or at Calibration, to time only the cases above 0 days and count the 0-day ones apart. | The brief defines the median over all cases, and hiding the 0-day cases would hide how often outside checks already exist at first sight. §12.2's questions to JL carry it. |
@@ -1794,7 +1794,7 @@ interface Finding {
 - **Pace C's old bar.** `meetsOldLandmarkBar(finding, corrections, date, checkers)` (`lib/rungs.ts`) is the record-level test
   Pace C applies after `isCounted(filed)`, so that a Landmark counted before R1 stays counted; its rule and the frozen list
   of the v0.4 checkers are §5.5's.
-- **Big if it holds.** An unchecked claim that would be Major or a Landmark if it holds carries one sentence on what would
+- **Big if it holds.** An unchecked claim that would be Major or a Landmark if it holds carries one or two sentences (at most 30 words) on what would
   settle it, in `big_if_holds` (`DraftFinding` has it as a string, §4.5).
   - *Where it may stand.* Only on a finding whose rung at first publication is `claimed` or `preprint`: in a draft, its last
     `DraftRung`; on a stored record, the rung that its entries recorded in the edition that first published it give it (the
@@ -1822,10 +1822,11 @@ interface Finding {
   `recorded` the special issue's `date`); such an entry sits only on a `catch_up` finding, and the context's `news` reason
   (§4.15) excepts it as it excepts a seed's own entries, since both are records of a result's past written at once. A
   catch-up finding is first shown by the special issue, which is no brief, so its `first_brief` is null and its `briefs` []
-  until a day file shows it (a returning finding with new facts, above), and its `history` is false: the `Finding` schema's
-  rule that a finding that is no history entry has a `first_brief` excepts a catch-up finding. Its id takes the year of
+  until a day file shows it (a returning finding with new facts, above), and its `history` is false (the catch-up's own writer sets
+  it, §12.7; no schema or rule of R1 checks it): the `Finding` schema's rule that a finding that is no history entry has a `first_brief` excepts a catch-up finding. Its id takes the year of
   `first_published`, as a history entry's does (§4.3), so a 2026 result keeps a 2026 id if the catch-up publishes in 2027, and
-  the counter runs on across all fields within that year. Its `depth` is `item` and its `updated` the special issue's date. A
+  the counter runs on across all fields within that year. Its `depth` is `item` and its `updated` the special issue's date, which the catch-up's own writer sets (§12.7); no schema or
+  rule of R1 checks `history` or `depth` of a catch-up finding, and CATCHUP_SPAN checks dates only. A
   finding has no `issues` list, so a Saturday never rewrites up to 12 finding files: a finding's issues are found by scanning
   the issues for those that name it (`issuesNaming()`, §4.16).
 
@@ -1915,8 +1916,8 @@ interface WeekReview {
   lists []) only when there are none (WEEK_AGAINST). A draft is checked against the context's `week`; a
   stored brief's big picture may have either length (§4.12).
   A rung change counts on the date its entry was recorded (`recorded`, not the notice's date), and an
-  entry is a change when it is not the finding's first entry, not one the Ledger seed wrote (`by` `seed`)
-  and, for a finding a draft created (`history` false), not recorded in the edition that first showed it,
+  entry is a change when it is not the finding's first entry, not one the Ledger seed wrote (`by` `seed`), not one
+  the catch-up wrote (`by` `catch_up`, §4.16) and, for a finding a draft created (`history` false), not recorded in the edition that first showed it,
   since those entries are how the finding was first recorded. For a Ledger seed (`history` true) the
   seed's entry is the baseline, so an entry that the script or the agent records on the day an edition
   first shows the finding is a change, and a fall when it is to `disputed` or `retracted`. `field_counts`
@@ -3568,12 +3569,12 @@ as its row says:
 
 - New prose fields (model prose): a finding's `big_if_holds` (and a draft finding's), an issue's `week`, a development's
   `text`, the `trend.text` note, a `didnt_hold` entry's `text`, a Learn piece's `title` and its `text` (a discovery's or a
-  concept card's by the piece's `kind`, so one path serves both budgets). A day file's `status_note` is the text field
-  `day_note`, so the weekday `status_note` rows are untouched. A `released` artefact is a URL of its own kind, read where a Lean
+  concept card's by the piece's `kind`, so one path serves both budgets). A day file's `note` is the text field
+  `day_note`, and its `status_note` keeps the weekday `status_note` rows, which are untouched. A `released` artefact is a URL of its own kind, read where a Lean
   artefact's address is. A source's `affiliation` is a name (NO_EM_DASH reads it, HYPE_WORDS never does), and a rung entry's
   `checks.*.quote` is a quote (HYPE_WORDS and NO_EM_DASH skip it).
 - `big_if_holds` is in the inventories of HYPE_WORDS, NO_EM_DASH, SENTENCE_LENGTH, NUMBER_SOURCED (draft), DUAL_USE and
-  BLOCKED_HOST, and in WORDS and ZH_CHARS as a budget row; READING_LEVEL does not read it (one sentence is too short for a
+  BLOCKED_HOST, and in WORDS and ZH_CHARS as a budget row; READING_LEVEL does not read it (one or two sentences are too short for a
   grade). As a finding's own text it is held to the finding's own sources.
 - The path tables are one for each record type: `finding`, `brief`, a day file (a `brief` record with its own table),
   `issue`, `learn`, and the draft forms the Saturday pass writes (R3). A test holds every table to its schema.
@@ -3928,7 +3929,7 @@ without reactions reaches the Landmark bar later only by Confirmed or Applied.
 | Field | Budget |
 |---|---|
 | Title | ≤ 12 words |
-| Lead | ≤ 60 words, 1 to 3 sentences |
+| Lead | ≤ 60 words, 1 to 3 sentences (a weekday brief's; a day file has no Lead, so WORDS asks for none) |
 | Story of the day, six parts | 230 to 280 in all; found ≤ 55, matters ≤ 50, ai_helped ≤ 60, how_sure ≤ 60, background ≤ 35, could_lead ≤ 35 |
 | Other findings, first four parts | 70 to 100 in all; background and could_lead ≤ 40 each (shown on the finding page) |
 | Returning update, `since_then` | ≤ 60 |
@@ -4701,10 +4702,11 @@ ordinary findings, under the same rules, with three differences that the records
   they carry `seen_as` "fetched" (the catch-up read and snapshotted them, §12.7).
 - **First showing and the id.** A catch-up finding is first shown by the special issue, which is no brief, so
   its `first_brief` is null and its `briefs` `[]` until a day file shows it (a returning finding with new facts,
-  §4.4), and its `history` is false. The `Finding` schema's rule that a finding that is no history entry has a
-  `first_brief` excepts a catch-up finding. Its id takes the year of `first_published`, as a history entry's does
+  §4.4), and its `history` is false (the catch-up's own writer sets it; no schema or rule of R1 checks it). The `Finding`
+  schema's rule that a finding that is no history entry has a `first_brief` excepts a catch-up finding. Its id takes the year of `first_published`, as a history entry's does
   (§4.3), so a 2026 result keeps a 2026 id if the catch-up publishes in 2027; the counter runs on across all
-  fields within that year. Its `depth` is `item`, `updated` the special issue's date.
+  fields within that year. Its `depth` is `item`, `updated` the special issue's date; the catch-up's own writer sets these (§12.7); no schema or
+  rule of R1 checks them, and CATCHUP_SPAN checks dates only.
 
 **Duplicates on later mornings.** Because a catch-up finding has no brief date, every reader that dates a stored
 finding by its `briefs` for DUPLICATE also dates a `catch_up` finding by the `date` of the special issue whose
@@ -4765,7 +4767,8 @@ holds it):
 - each development of a special issue is a `catch_up` finding, and each `catch_up` finding is a development of
   exactly one special issue; a special issue needs no brief or status file of its date;
 - a Learn piece's `based_on` ids exist, and its `first_used` is the date of the earliest stored issue whose
-  `learn` names it, or null when none does; a term's `first_learn` names a stored piece;
+  `learn` names it, or null when none does (the check waits while an issue file did not parse, as the brief checks wait for
+  a brief that did not, so the file's own SCHEMA error stands alone); a term's `first_learn` names a stored piece;
 - a correction's `issue_id` and `learn_id` name stored records, and each `removed` correction's path on them
   holds `REMOVED_TEXT` (§4.10);
 - the archive index lists exactly the stored briefs, issues and Learn pieces, each entry agreeing with its
@@ -8395,7 +8398,7 @@ R1's items below are built and folded into the main sections; each names the sec
   `config/post-hosts.json`: a named researcher's own post or page, primary as a record of that person's own view only, and
   counted only when the run read it and kept a snapshot. A post never lifts its own author's result.
 - **Big if it holds** (field and rule R1, display R2, watch R3; §4.4, §12.5, §12.6). An unchecked claim that would matter a
-  lot carries `big_if_holds`, one sentence on what would settle it. It stays at most Notable and uncounted, and is listed
+  lot carries `big_if_holds`, one or two sentences on what would settle it. It stays at most Notable and uncounted, and is listed
   under "Big claims waiting" until it reaches Checked or falls.
 - **The Landmark bar widens; Pace C keeps the old one** (R1, §4.12, §5.5). A Landmark needs Checked through any route plus
   two named outside reactions (a `post` now counts), or Confirmed or Applied. Pace C counts only Landmarks that meet the
@@ -10139,7 +10142,7 @@ did (§10 P2 step 4), working from its cards alone:
   needs two named outside researchers of different affiliations who each say they checked it, and praise is a reaction,
   not a check; `machine_proof` needs the proof accepted outside the team (`accepted`); `rerun` needs the finding Open and
   another team's report; Confirmed by `two_routes` needs a second Checked route from a different party.
-- **Big if it holds** on each kept big claim: one sentence of at most 30 words naming what would settle it (§4.4,
+- **Big if it holds** on each kept big claim: one or two sentences of at most 30 words naming what would settle it (§4.4,
   STYLE.md §5 from R1).
 - **Reactions** (at most 4) only as verbatim quotes of at most 25 words from a named outside researcher's own published
   reaction, a `post` included (§4.12), never a journalist's.

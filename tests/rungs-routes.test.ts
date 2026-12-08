@@ -1,5 +1,5 @@
-// lib/rungs.ts, the routes of R1 (SPEC §4.4 "Reading stored entries", "The route badge and the Open badge", "The Landmark bar", §5.5
-// "Pace C keeps the pre-v0.5 bar"): legacyRoute() row by row and over every entry of `content/findings/`, `seed/ledger/` and the sample
+// lib/rungs.ts, the routes of R1 (SPEC §4.4 "A rung entry's route" and "Open", §4.2 "The route badge", §4.12 "The Landmark bar", §5.5
+// "The pre-v0.5 bar"): legacyRoute() row by row and over every entry of `content/findings/`, `seed/ledger/` and the sample
 // (the tally the spec states), routeOf() preferring a stored route, checkerEntryFor() against lib/primary.ts's checkerFor(),
 // changeEntry(), independentAffiliations(), hasOldRoute() and meetsOldLandmarkBar() case by case. The sources and findings are made up
 // (sample text); the real files are read only for the tally and for the checker lookups.

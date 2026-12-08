@@ -278,7 +278,7 @@ export function storedFinding(key: FindingKey, before?: string): Finding {
     rung: history.at(-1)!.rung,
     rung_history: history.map((r): RungEntry => ({
       rung: r.rung, date: r.date, recorded: r.recorded, source_id: id(r.source),
-      // An entry recorded before the first edition of the world was stored before R1 and has no route key (SPEC §4.1 "Stored records").
+      // An entry recorded before the first edition of the world was stored before R1 and has no route key (SPEC §4.1 "A stored record may lack a key that R1 added").
       ...(r.recorded >= ROUTES_FROM ? { route: routeOfSpec(key, r) } : {}),
       checks: (r.checks ?? []).map((c) => ({ source_id: c.source_id, quote: c.quote })), by: r.by,
       note: r.note === null ? null : typeof r.note === "string" ? l10n(r.note) : r.note,

@@ -208,7 +208,7 @@ function correctionIssues(input: RuleInput, out: ValidationIssue[]): void {
   }
 }
 
-/** The Lead: at most 60 words in all, and 1 to 3 sentences (a full edition's; a removed Lead line lifts the minimum). */
+/** The Lead: at most 60 words in all, and 1 to 3 sentences (a full edition's; a removed Lead line lifts the minimum, and a day file has no Lead to demand). */
 function leadIssues(input: RuleInput, prose: readonly StringEntry[], removed: readonly StringEntry[], out: ValidationIssue[]): void {
   const lead = prose.filter((e) => e.field === "lead");
   const path = input.views.brief.where("lead");
@@ -217,7 +217,7 @@ function leadIssues(input: RuleInput, prose: readonly StringEntry[], removed: re
   const sentences = lead.flatMap((e) => splitSentences(e.text)).filter((s) => countWords(s) > 0).length;
   if (sentences > LEAD_SENTENCES.max) {
     out.push(error("WORDS", path, `The Lead has ${plural(sentences, "sentence")}; the limit is ${LEAD_SENTENCES.max}. Join or drop at least ${sentences - LEAD_SENTENCES.max}.`));
-  } else if (sentences < LEAD_SENTENCES.min && input.edition !== "data-only" && input.edition !== "none" && !removed.some((e) => e.field === "lead")) {
+  } else if (sentences < LEAD_SENTENCES.min && input.edition !== "data-only" && input.edition !== "none" && input.edition !== "day" && !removed.some((e) => e.field === "lead")) {
     out.push(error("WORDS", path, `The Lead has no sentence; write ${LEAD_SENTENCES.min} to ${LEAD_SENTENCES.max}, at most ${LEAD_WORDS} words in all.`));
   }
 }

@@ -309,7 +309,7 @@ export const DraftRungCheck = RungCheck.extend({
  * A stored rung entry. `route` may be absent on an entry recorded before R1's code, and its absence is how `routeOf()` knows
  * to judge the entry by `RUNG_EVIDENCE_V04`; so it is optional here and has no default, while `null` (written) means a rung with
  * no route. `checks` absent reads []. Publish writes both keys on every entry it adds from R1 (`WrittenRungEntry`); it never adds
- * `route` to an older entry (SPEC §4.1 "Stored records").
+ * `route` to an older entry (SPEC §4.1 "A stored record may lack a key that R1 added").
  */
 export const RungEntry = z.strictObject({
   rung: Rung,

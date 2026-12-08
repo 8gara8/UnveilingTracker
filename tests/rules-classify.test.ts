@@ -91,6 +91,16 @@ describe("XREF on the new records", () => {
     world.learn[0]!.first_used = "2026-11-14";
     expect(run(world, "XREF").some((i) => i.path === `learn/${LEARN_ID}.json: first_used`)).toBe(true);
   });
+  it("waits for an issue file that did not parse before judging first_used (finding 11)", () => {
+    const input = folderInput(week());
+    const folder = input.published.folder!;
+    const files = folder.files.map((f) => (f.path === `issues/${SATURDAY}.json` ? { ...f, parsed: false, id: null } : f));
+    const gone = { ...input, published: { ...input.published, folder: { ...folder, files, issues: [] } } };
+    const firstUsed = (i: PublishedInput): string[] => runRules(i, publishedRules.filter((r) => r.codes[0] === "XREF")).map((x) => x.path).filter((p) => p.endsWith(": first_used"));
+    expect(firstUsed(gone)).toEqual([]);
+    const parsedAway = { ...input, published: { ...input.published, folder: { ...folder, issues: [] } } };
+    expect(firstUsed(parsedAway)).toEqual([`learn/${LEARN_ID}.json: first_used`]);
+  });
   it("fails a Learn piece based on a finding that does not exist", () => {
     const world = week();
     addLearn(world, learnOf({ id: "a-result", kind: "discovery", title: l("A result"), based_on: ["bio-2026-0888"], first_used: null }));

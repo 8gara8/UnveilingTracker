@@ -1,4 +1,4 @@
-// The rules of the weekly issue, the Learn piece and Breaking (SPEC §4.12 "New codes"): ISSUE_SECTIONS, ISSUE_FIELD_CAP,
+// The rules of the weekly issue, the Learn piece and Breaking (SPEC §4.12, the code table): ISSUE_SECTIONS, ISSUE_FIELD_CAP,
 // ISSUE_ORDER, LEARN_BASIS and BREAKING. They belong to the structure group (the shape and the counts of a record), and
 // lib/rules/structure.ts adds `issuesRules` to its own list.
 //

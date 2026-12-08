@@ -433,7 +433,7 @@ function statementListsPage(entry: string, host: string, paths: readonly string[
 }
 
 /**
- * CONFIG_SCHEMA facts of post-hosts.json that read another file (SPEC §4.11, "The loader"): a `pages` entry on a host that
+ * CONFIG_SCHEMA facts of post-hosts.json that read another file (SPEC §4.11, `loadConfig()`): a `pages` entry on a host that
  * `statement_suffixes` lists (by suffix, host, or host with path) may not list the path `/` (or, on a host with path, any path that
  * overlaps the listed one), since a university's news office would become a researcher's page; and a host a resolver or a registry names
  * cannot be a `pages` entry.

@@ -89,7 +89,7 @@ export const RUNG_INFO: Record<Rung, Bilingual> = {
 export const COUNTED_RUNGS = ["checked", "confirmed", "applied"] as const satisfies readonly LadderRung[];
 export type CountedRung = (typeof COUNTED_RUNGS)[number];
 
-// ── Routes to a rung (SPEC §4.2 "Route vocabulary") ─────────────────────────────────────────────
+// ── Routes to a rung (SPEC §4.2 "Routes to a rung") ─────────────────────────────────────────────
 
 /** The routes by which a finding reaches Checked: the public outside record that lifted it (`record` is a setback's notice or the publisher's statement). */
 export const CHECKED_ROUTES = ["peer_review", "machine_proof", "rerun", "experts", "curator", "record"] as const;
@@ -192,7 +192,7 @@ export const SOURCE_KIND_INFO: Record<SourceKind, Bilingual & { means: string }>
   checker: { en: "Checker's record", zh: "查核紀錄", means: "a recognised checker's record" },
   reaction: { en: "Reaction", zh: "學者回應", means: "a named scientist's own published reaction" },
   notice: { en: "Notice", zh: "撤稿、更正或關注聲明", means: "a retraction, correction or expression of concern" },
-  // SPEC §4.12 "Researchers' own posts": after `notice` so no index moves; primary only as a record of that person's own view.
+  // SPEC §4.11 "post-hosts.json": after `notice` so no index moves; primary only as a record of that person's own view.
   post: { en: "Researcher's post", zh: "研究人員貼文", means: "a named researcher's own post or page" },
 };
 

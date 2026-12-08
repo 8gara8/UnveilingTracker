@@ -521,6 +521,7 @@ function issueIssues(input: PublishedInput, lookup: IssueLookups): ValidationIss
   }
 
   // A Learn piece's references and its first use.
+  const unreadableIssue = folder.files.some((f) => f.path.startsWith("issues/") && f.regular && !f.parsed);
   const earliest = new Map<string, string>();
   for (const issue of folder.issues) {
     if (issue.learn === null) continue;
@@ -533,7 +534,8 @@ function issueIssues(input: PublishedInput, lookup: IssueLookups): ValidationIss
       if (findingMissing(id)) add(at("based_on", i), `Is based on ${id}, but findings/${id}.json does not exist.`);
     });
     const first = earliest.get(piece.id) ?? null;
-    if (piece.first_used !== first) {
+    // An issue file that did not parse may be the one that names the piece: its own SCHEMA error stands, and no second one is added here.
+    if (piece.first_used !== first && !unreadableIssue) {
       add(at("first_used"),
         first === null ? `first_used is ${piece.first_used}, but no stored issue names this piece.` : `first_used is ${piece.first_used ?? "null"}, but the earliest issue that names this piece is dated ${first}.`,
         "first_used is the date of the earliest stored issue whose learn names the piece, or null.");

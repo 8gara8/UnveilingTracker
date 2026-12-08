@@ -399,7 +399,7 @@ export function weekFacts(findings: readonly Finding[], corrections: readonly Co
   const fell = new Set<string>();
   for (const f of findings) {
     f.rung_history.forEach((r, i) => {
-      if (i === 0 || r.by === "seed" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
+      if (i === 0 || r.by === "seed" || r.by === "catch_up" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
       if (isFellRung(r.rung)) fell.add(f.id);
     });
   }

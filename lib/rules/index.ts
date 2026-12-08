@@ -96,7 +96,7 @@ export const RULE_CODE_TABLE: readonly RuleCodeInfo[] = [
   row("DUPLICATE", "H", ["draft"], ["F"], "history"),
   row("RETURN_NEW_FACT", "H", ["draft"], ["F"], "history"),
   row("SOURCE_IDS", "H", DP, ["F"], "structure"),
-  // R1's issue and Learn rules (SPEC §4.12 "New codes"): reported on stored records here, with each rule's check also a pure function
+  // R1's issue and Learn rules (SPEC §4.12, the code table): reported on stored records here, with each rule's check also a pure function
   // over plain arrays (lib/rules/issues.ts) for the draft passes R3 and the catch-up wire in.
   row("ISSUE_SECTIONS", "H", ["published"], ["T"], "structure"),
   row("ISSUE_FIELD_CAP", "H", ["published"], ["T"], "structure"),

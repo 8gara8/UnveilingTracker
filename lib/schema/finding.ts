@@ -71,7 +71,7 @@ export const FindingBase = z.strictObject({
   go_deeper: z.array(FindingSourceId),
   ai: AiInfo,
   significance: Significance,
-  big_if_holds: L10n.nullable().default(null).describe("One sentence on what would settle an unchecked claim that would matter if it holds; null otherwise and on a finding stored before R1 (SPEC §4.4)"),
+  big_if_holds: L10n.nullable().default(null).describe("One or two sentences, at most 30 words, on what would settle an unchecked claim that would matter if it holds; null otherwise and on a finding stored before R1 (SPEC §4.4)"),
   rung: Rung,
   rung_history: z.array(RungEntry).min(1, { error: "A finding has at least one rung entry" }),
   since_then: z.array(SinceThen),

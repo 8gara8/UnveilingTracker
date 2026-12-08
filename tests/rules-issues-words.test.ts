@@ -1,5 +1,5 @@
-// The R1 reads of the existing WORDS, READING_LEVEL, COUNTS and structure rules on the new records (SPEC §4.12 "Rules: new and changed
-// codes", §4.12 "Existing codes on the new records", Budgets): an issue's page total and development sentences, a Learn text's range,
+// The R1 reads of the existing WORDS, READING_LEVEL, COUNTS and structure rules on the new records (SPEC §4.12, the code table, "Word budgets" and
+// "The new records under the other codes"): an issue's page total and development sentences, a Learn text's range,
 // the grade of an issue's week, and a day file's counts and skipped format rules. Each has a passing and a failing named case.
 
 import { describe, expect, it, vi } from "vitest";
@@ -142,5 +142,18 @@ describe("a day file against COUNTS and the format rules", () => {
     brief.format = "monday_review";
     const input = buildPublishedInput(brief as never, contentOf(world), { config: config(), publishing: brief.date });
     expect(only(runRules(input, structureRules), "FORMAT_SECTIONS").length).toBeGreaterThan(0);
+  });
+});
+
+describe("WORDS on a day file (finding 9)", () => {
+  const dayWords = (over: Json): ValidationIssue[] => {
+    const world = storedWorld();
+    const day = dayFileOf("2026-11-25", over);
+    const input = buildPublishedInput(day, contentOf(world), { config: config(), publishing: day.date });
+    return only(runRules(input, wordsRules), "WORDS").filter((i) => i.message.includes("Lead"));
+  };
+  it("does not demand a Lead of a full day file or a partial one", () => {
+    expect(dayWords({})).toEqual([]);
+    expect(dayWords({ edition: "partial" })).toEqual([]);
   });
 });

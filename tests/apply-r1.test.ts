@@ -285,7 +285,7 @@ describe("rollbackEdition() and the R1 keys", () => {
   });
 });
 
-// ── Corrections on the five targets (SPEC §4.5 "Corrections", §4.10 "Paths") ─────────────────────────
+// ── Corrections on the five targets (SPEC §4.5, the correction path paragraph; §4.10 "A correction never moves a snapshot") ─────────────────────────
 
 /** `n` short plain sentences of ten words, in paragraphs of five, as a Learn concept card of about 10 n words reads. */
 const TEXT_OF = (n: number): string =>
