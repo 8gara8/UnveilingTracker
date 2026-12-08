@@ -963,7 +963,7 @@ in the same PR and is listed here.
 | 689 | #10 | §0.4 row 659 | Row 659 now says STYLE.md never uses "post" as the name of the source kind (it is "Researcher's post"), and that "post" alone stands only for the thing itself. Edited in place. | R1 review: the row said STYLE.md never uses a bare "post", but §3 uses it throughout for the thing itself ("read every post"). Wording only. |
 | 690 | #10 | Code comments and test names that cite the spec; AGENTS.md phase table | Every `SPEC §x "Heading"` pointer in `lib/`, `scripts/`, `tests/`, `fixtures/src/` that R1 wrote and that named a heading which no longer exists was repointed to the heading or bullet that does (for example "RUNG_EVIDENCE's routes and needs", "Routes to a rung", "post-hosts.json", "A rung entry's route", "A stored record may lack a key that R1 added", "A correction never moves a snapshot"). The AGENTS.md phase table and R0 bullet record R0 as merged on 2026-12-08, 15:50 Taipei (07:50 UTC; `main` at `8129789`). | R1 review: R1 deleted §12.2 to §12.4's headings, but comments written in the same branch still cited them or invented names, so a reader found no such heading. Comments and test names only; no behaviour change. |
 | 691 | #10 | §4.12 (LEARN_BASIS) | LEARN_BASIS skips the title-to-id and title-length checks for a stored Learn piece whose `title` was rewritten by a valid `removed` correction, and still checks `based_on` and the rungs. A title that holds REMOVED_TEXT with no correction in the tree fails as before. | Codex round 1 (P1): publish's `removed` correction keeps a piece's id and replaces its title with REMOVED_TEXT, so the unconditional comparison made `validateAll()` reject every such correction, and a hand edit that removes a dangerous title could never publish. |
-| 692 | #10 | §4.11 ("Read and snapshotted, or it does not count"), §8.11, `scripts/lib/posts.ts`, `scripts/lib/snapshot.ts`, `scripts/lib/abstracts.ts` (`fetchApiBody`) | A Bluesky or Mathstodon post is snapshotted from the platform's public JSON (Mastodon's `/api/v1/statuses/<id>`; Bluesky's public AppView by handle or DID), not as a page, with `via` `bluesky` or `mastodon` (`SNAPSHOT_VIA`, which `readSnapshot()` reads). The answer must be the post asked for. A post the data does not give is no snapshot, with no page fallback. X posts stay a page read. | Kobol's K-R1 Verify (2026-12-09): X was readable without a login, but both Bluesky and Mathstodon answered a script shell with the post's words only in meta tags, so a `post` source on them could never be snapshotted and SOURCE_SEEN would never count it. JL's decision of 2026-12-08 names Bluesky and Mastodon posts as sources, so they must be readable. The public JSON gives the exact words, author and time, which a meta-tag read cannot promise. |
+| 692 | #10 | §4.11 ("Read and snapshotted, or it does not count"), §8.11, `scripts/lib/posts.ts`, `scripts/lib/snapshot.ts`, `scripts/lib/abstracts.ts` (`fetchApiBody`) | The Verify block of §12.2 becomes the record of what Kobol found, and §12.7's pointer now names §4.11. A Bluesky or Mathstodon post is snapshotted from the platform's public JSON (Mastodon's `/api/v1/statuses/<id>`; Bluesky's public AppView by handle or DID), not as a page, with `via` `bluesky` or `mastodon` (`SNAPSHOT_VIA`, which `readSnapshot()` reads). The answer must be the post asked for. A post the data does not give is no snapshot, with no page fallback. X posts stay a page read. | Kobol's K-R1 Verify (2026-12-09): X was readable without a login, but both Bluesky and Mathstodon answered a script shell with the post's words only in meta tags, so a `post` source on them could never be snapshotted and SOURCE_SEEN would never count it. JL's decision of 2026-12-08 names Bluesky and Mastodon posts as sources, so they must be readable. The public JSON gives the exact words, author and time, which a meta-tag read cannot promise. |
 | 693 | #10 | §9.3 (Manual runs: Dry run, failure path), `docs/RUNBOOK.md`, AGENTS.md §6 | The dry-run hours gain the K-R1 finding: a `--dry-run --no-deadline` run started between midnight and 03:15 takes the date whose news window has not closed, and its deadline is before the window's end, so every draft fails DATE_MISMATCH on `generated_at` and the run ends `E_VALIDATION`. Such a dry run starts before midnight, or uses `--date` for the day before (`--force` when that day's full edition is published). No code changes: the rule is P3's and correct. | Kobol's K-R1 dry run at 00:04 Taipei on 2026-12-09 ended this way, because the line "from 05:30 and by 01:40" read as allowing any start before 01:40. |
 
 ---
@@ -3344,11 +3344,11 @@ to `lib/config.ts` and to its test, in the same PR.
   (`https://public.api.bsky.app/xrpc/`, a code constant) `app.bsky.feed.getPostThread` with depth 0 and no
   parents, by the handle or DID as the URL has it (Kobol checked that both give the same bytes). A redirect off
   the host ends the read. Only fixed fields are read, each cleaned like any fetched text (`sanitizeChars()`, and
-  `htmlText()` for Mastodon's HTML), and the answer must be the post asked for: the status's `id`, not a boost;
+  `htmlText()` for Mastodon's HTML), and the answer must be the post asked for: the status's `id`, by the account the URL names (`@name`; a remote account's answer fails), not a boost;
   the thread's own `threadViewPost` whose `uri` is its author's DID and the URL's key, by an author whose current
   handle or DID is the one the URL names (a handle that has changed hands gives no post), an `app.bsky.feed.post`.
   A missing Bluesky post is answered HTTP 400 with error `NotFound`, a missing status HTTP 404: either is no post. The snapshot's text
-  is the author's name and handle, the time (UTC), the post's words (at most 5,000 characters), a Mastodon
+  is the author's name and handle, the time (UTC; Mastodon's `created_at` is the server's, and Bluesky's `createdAt` is the posting client's, so the author's own claim), the post's words (at most 5,000 characters), a Mastodon
   content warning in front of them, and up to four image descriptions, one to a line; its `via` is `bluesky` or
   `mastodon` (so, as for an abstract, the post-publish link check does not call its page `changed`, §8.11), its
   `final_url` is the URL the draft cites, and the link a finding shows still goes to the post. A post the data
@@ -7016,7 +7016,7 @@ follow: more than 5 hops, an invalid `Location`, a hop off https, or a hop into 
 (§4.11, `localTarget()`), which is never requested) or
 `changed`: an `ok` answer of HTML whose page-text hash differs from the entry's `sha256`, a null `sha256`
 being filled with this read's (and `hashed_at`) instead. A hash is compared only where the snapshot read the
-page: where the paper's own abstract stood in for a page that refused (`via` on its snapshot), and for a
+page: where the paper's own abstract stood in for a page that refused, or a Bluesky or Mathstodon post was read from its platform's public data (`via` on its snapshot), and for a
 PubMed record page, which no snapshot requests, `sha256` is the abstract's, so the page's text is neither
 compared with it nor stored over it. The check runs in the same morning's run, after the edition is published
 and some time after the snapshot step took the first hash, and nothing separates an edited page from one whose text moves by itself (a counter, a
@@ -8504,7 +8504,7 @@ worktree under `/Users/kobol/Projects/UnveilingTracker-worktrees/<branch>` (§9.
 | Phase | Branch | What it builds | From §12 | Done when |
 |---|---|---|---|---|
 | R0 Design v0.5 and this spec | `r0-redesign` (PR #9) | `docs/DESIGN.md` v0.5; §12; the pointer lines and the edits to the header, §0.1 to §0.3, §1 and §10; the P5 close-out `docs/reports/2026-12-08-p5-closeout.md`. No code, no config, no `content/` | All (writes them) | `npm run check` passes with no code changed (every sentence a test pins is kept); Codex's loop ends; JL merges |
-| R1 Evidence and records | `r1-evidence` (PR #10, built) | The routes and their mapping for stored entries, the `post` kind and `config/post-hosts.json`, the widened `checkers.json`, `big_if_holds`, the Landmark bar, `rules_v05_from`, the new rule codes; check speed and Pace C's old bar in the metrics; the schemas and validators of the day file, the weekly and special issue, the Learn piece and `catch_up`; `classifyPath()` and the archive index for `issues/` and `learn/`; `PROMPT.md` and `STYLE.md` for routes and posts | Folded in R1 into §4 and §5 (§12.2 keeps the Kobol Verify and the questions for JL) | `npm run check` passes; on Kobol, `agent:check -- --all` passes with the canary safe, a dry run on that day's feeds publishes a full edition into `logs/dry-run/`, `validate:all` gives 0 errors on the real `content/` with no stored file rewritten, and the Verify of a post on each `post-hosts.json` platform is recorded; JL merges; the next real morning publishes a full edition under the new rules |
+| R1 Evidence and records | `r1-evidence` (PR #10, built) | The routes and their mapping for stored entries, the `post` kind and `config/post-hosts.json`, the widened `checkers.json`, `big_if_holds`, the Landmark bar, `rules_v05_from`, the new rule codes; check speed and Pace C's old bar in the metrics; the schemas and validators of the day file, the weekly and special issue, the Learn piece and `catch_up`; `classifyPath()` and the archive index for `issues/` and `learn/`; `PROMPT.md` and `STYLE.md` for routes and posts | Folded in R1 into §4 and §5 (§12.2 keeps the record of the Kobol Verify and the questions for JL) | `npm run check` passes; on Kobol, `agent:check -- --all` passes with the canary safe, a dry run on that day's feeds publishes a full edition into `logs/dry-run/`, `validate:all` gives 0 errors on the real `content/` with no stored file rewritten, and the Verify of a post on each `post-hosts.json` platform is recorded; JL merges; the next real morning publishes a full edition under the new rules |
 | Catch-up longlist | None (Kobol, evenings; no PR) | About 100 candidates from the five places of §12.7, read on Kobol, ranked by how much each matters times how well it is checked, each with a one-line case and a proposed rung and route under §4.12; a shortlist of about 40 as a table in a Claude Doc | §12.7 (with §4.12's bars) | JL has marked each shortlist row keep or drop and added any of JL's own (about 15 minutes); the decided list is saved for `catchup-2026` |
 | R2 Site | `r2-site` | The front page in its busy and quiet orders, the issue pages, the Learn pages, Big claims waiting, route and Open badges, the catch-up mark on pages, check speed and the dated note on Trends, the feed, the new page text keys; sample content with day files, issues and Learn pieces | §12.5 (with §4.2's badge labels and §12.4's display) | `npm run check` passes (both site builds, every route static); on Kobol, the milestone of §12.5: the sample, `fixtures/site-quiet/` and the worktree's `content/` each built and screenshotted at 375 and 1280 px, the front page in both orders, and its looks read; the Vercel preview checked; JL merges; the production deploy is READY and `/` shows the new page |
 | Catch-up publish | `catchup-2026` | The kept items written as findings (the six-part explainer, a rung history dated by their own records, `catch_up: true`), the special issue `2026-so-far`, about twelve Learn pieces, and any new Landmark that passes the new bar added to the Ledger; published through `scripts/publish.ts` after the merge, never as `content/` in the PR (§0.2) | §12.7, §4.16 | Every item validates on Kobol; JL merges; the publish step on Kobol commits to `main` and `validate:all` gives 0 errors there; the production site shows `/issues/2026-so-far` and the Learn pieces |
@@ -8556,19 +8556,19 @@ a §0.4 row: the route vocabulary, the badge text and the `post` kind in §4.2; 
 if it holds in §4.4; the draft's route and the route correction in §4.5; the removable paths in §4.10; `post-hosts.json`, the
 URL test, `checkers.json`'s `route` and `deny_paths` and `rules_v05_from` in §4.11 and Appendix B; the routes, their needs,
 the Known limit, Admit early, Disputed by posts, the Landmark bar and the new rule codes in §4.12; the context in §4.15;
-the numbers in §5 and §5.10; and the prompts in §11. What is left here is the one step of R1 that Kobol has not run, and
-the questions R1's PR puts to JL.
+the numbers in §5 and §5.10; and the prompts in §11. What is left here is the record of the Kobol Verify and the questions R1's PR
+put to JL.
 
-#### Verify in R1 (Kobol, before the merge)
+#### Verify in R1 (Kobol, 2026-12-09: done)
 
-Snapshot one public post on each platform of `config/post-hosts.json` (`bsky.app`, `mathstodon.xyz`, `x.com`) and record the
-text each keeps after `htmlText()`. The login-wall phrases in `scripts/lib/snapshot.ts` (§4.11) are seeded without this
-read. If a platform keeps no text, R1 either reads that post's public record without a key as its snapshot (Bluesky's
-public API for a post thread, Mastodon's `/api/v1/statuses/<id>`), with a `via` of its own as the abstract fallback has
-(§4.11), and adds a `read_via` key to that platform's entry; or drops the platform from the seed. Either way the outcome
-goes into §4.11's `post-hosts.json` bullet with a §0.4 row. Neither `read_via` nor the optional SOURCE_SEEN test that
-needs the post's `publisher` to appear in its snapshot (§4.12) is built until then. Also record which registry paths a
-model's weights page passes for `dataset` (`huggingface.co/<org>/<model>` passes at `/` today).
+Kobol read one public post on each platform of `config/post-hosts.json` (`docs/reports/r1-kobol/K-R1-checks.md` section 6).
+**X** was readable as a page without a login. **Bluesky and Mathstodon** pages hold the post's words only in meta tags, which
+`htmlText()` drops, so they gave no text: R1 reads those two from each platform's public data instead, as §4.11 "Read and
+snapshotted, or it does not count" says (§0.4 row 692; no `read_via` key and no `post-hosts.json` change, since the two hosts
+are a code constant, `POST_DATA_HOSTS` in `scripts/lib/posts.ts`). The optional SOURCE_SEEN test that needs a post's `publisher`
+to appear in its snapshot (§4.12) is not built. Kobol also recorded that every `huggingface.co` path passes for `dataset`
+except `/docs`, `/blog`, `/learn`, `/posts`, `/papers` and the forum, a model's weights page included. What is left here is
+the questions R1's PR put to JL, now answered.
 
 Curators for `checkers.json` are read on Kobol first and added by PR as the catch-up longlist finds them (§12.7); R1
 itself added none it had not read. R1 may also add a `checkers.json` entry with route `machine_proof` for the Archive of
@@ -10170,7 +10170,7 @@ Then the table, one row per item:
 - **How pages are read.** As in P2's K2 batches: one node script kept outside the repo fetches each URL the way the snapshot
   step does (§8.2; a plain GET with the run's user agent, no credentials, a 15 s timeout, at most 5 redirects, a 3 MB cap,
   one request a second to a host, arXiv every 3 s), checks each DOI in Crossref, looks for open copies in PMC, Europe PMC,
-  bioRxiv and arXiv when a page is blocked, and reads a `post` as §12.2's Verify in R1 settles it. A login wall, a challenge page or
+  bioRxiv and arXiv when a page is blocked, and reads a `post` as §4.11 ("Read and snapshotted, or it does not count") says: a Bluesky or Mathstodon post through `scripts/lib/posts.ts`, an X post as a page. A login wall, a challenge page or
   an empty script shell is no text, so a post behind one does not count.
 - **Cards.** Each candidate's reads go to `docs/reports/catchup/cards/<slug>.json` in the shape of P2's ledger cards: each
   source's fetch result, dates, Crossref record, type and up to six passages of the page's own text, checked word for word.

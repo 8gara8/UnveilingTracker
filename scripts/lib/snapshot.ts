@@ -37,11 +37,11 @@ export const SNAPSHOT_LIMITS = { timeoutMs: 15_000, redirects: 5, maxBytes: 3 * 
 /** The browser-like Accept and Accept-Language a snapshot GET sends (§4.12), with run.json `user_agent`. */
 export const SNAPSHOT_HEADERS = { accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8", acceptLanguage: "en-US,en;q=0.9" } as const;
 
-/** At most this many article types a snapshot keeps, each at most `ARTICLE_TYPE_MAX` characters (a page is data: it cannot make a long list). */
 /** Where a snapshot's text came from when it is not the page: an open API's abstract, or a post platform's public data. */
 export const SNAPSHOT_VIA = [...ABSTRACT_VIA, ...POST_VIA] as const;
 export type SnapshotVia = AbstractVia | PostVia;
 
+/** At most this many article types a snapshot keeps, each at most `ARTICLE_TYPE_MAX` characters (a page is data: it cannot make a long list). */
 export const ARTICLE_TYPES_MAX = 8;
 export const ARTICLE_TYPE_MAX = 100;
 

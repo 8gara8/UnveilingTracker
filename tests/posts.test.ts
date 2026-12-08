@@ -46,12 +46,14 @@ const answer = (url: string, body: string | null, extra: Partial<FetchResult> = 
   error: body === null ? "http_404" : null, detail: null, durationMs: 1, attempts: 1, ...extra,
 });
 
-function fakeFetch(replies: Record<string, string | null | "throw">) {
+function fakeFetch(replies: Record<string, string | null | "throw">, errors: Record<string, number> = {}) {
   const calls: { url: string; options: FetchOptions }[] = [];
   const fn = (async (url: string, options: FetchOptions = {}) => {
     calls.push({ url, options });
     const r = replies[url];
     if (r === "throw") throw new Error("boom");
+    // an error answer: the shared fetch keeps no body for a status that is not 2xx (Bluesky answers a missing post 400 with error NotFound)
+    if (errors[url] !== undefined) return answer(url, null, { status: errors[url]!, error: `http_${errors[url]}` as never });
     return answer(url, r ?? null);
   }) as typeof fetchFeed;
   return { calls, fn };
@@ -63,7 +65,7 @@ const BREF = postRefOf(BSKY_URL) as Extract<PostRef, { via: "bluesky" }>;
 
 describe("postRefOf", () => {
   it("P1 a Mathstodon status URL gives its id, and a Bluesky post URL its authority and record key", () => {
-    expect(MREF).toEqual({ via: "mastodon", host: "mathstodon.xyz", id: "100000000000000001" });
+    expect(MREF).toEqual({ via: "mastodon", host: "mathstodon.xyz", name: "sample", id: "100000000000000001" });
     expect(BREF).toEqual({ via: "bluesky", authority: "sample.example.com", rkey: RKEY });
     expect(postRefOf(`https://bsky.app/profile/${DID}/post/${RKEY}/`)).toEqual({ via: "bluesky", authority: DID, rkey: RKEY });
     expect(postRefOf(`${MASTODON_URL}/?x=1#y`)).toEqual(MREF);
@@ -88,10 +90,17 @@ describe("parseMastodon", () => {
     expect(r.text).toBe("A SAMPLE result: the invented team checked the proof with a formal tool. Details follow in the paper.");
   });
 
-  it("M2 keeps a content warning in front of the words, and a remote account's full handle", () => {
-    const r = parseMastodon(Buffer.from(status({ spoiler_text: "Math talk", account: { acct: "other@example.social", display_name: "" } })), MREF)!;
+  it("M2 keeps a content warning in front of the words, and an author with no display name", () => {
+    const r = parseMastodon(Buffer.from(status({ spoiler_text: "Math talk", account: { acct: "sample", display_name: "" } })), MREF)!;
     expect(r.text.startsWith("Content warning: Math talk\n")).toBe(true);
-    expect([r.name, r.handle]).toEqual(["", "other@example.social"]);
+    expect([r.name, r.handle]).toEqual(["", "sample@mathstodon.xyz"]);
+  });
+
+  it("M2b the account must be the one the URL names: another local account, or a remote account whose status the instance holds, gives no post", () => {
+    expect(parseMastodon(Buffer.from(status({ account: { acct: "bob", display_name: "Bob" } })), MREF)).toBeNull();
+    expect(parseMastodon(Buffer.from(status({ account: { acct: "sample@other.social", display_name: "Sample" } })), MREF)).toBeNull();
+    expect(parseMastodon(Buffer.from(status({ account: { acct: "SAMPLE", display_name: "Sample" } })), MREF)).not.toBeNull();
+    expect(parseMastodon(Buffer.from(status()), postRefOf("https://mathstodon.xyz/@Sample/100000000000000001") as Extract<PostRef, { via: "mastodon" }>)).not.toBeNull();
   });
 
   it("M3 is no post for another id, a boost, an error body, no text, no account, or something that is not JSON", () => {
@@ -183,6 +192,7 @@ describe("postRecordOf", () => {
   it("R3 no post for a missing post (Bluesky answers it with HTTP 400), a failed fetch, a fetch that throws, or an answer that is another author's, and it never throws", async () => {
     expect(await postRecordOf(MREF, env(fakeFetch({}).fn))).toBeNull();
     expect(await postRecordOf(BREF, env(fakeFetch({}).fn))).toBeNull();
+    expect(await postRecordOf(BREF, env(fakeFetch({}, { [blueskyThreadUrl(HANDLE, RKEY)]: 400 }).fn))).toBeNull();
     expect(await postRecordOf(MREF, env(fakeFetch({ [mastodonStatusUrl(MREF)]: "throw" }).fn))).toBeNull();
     expect(await postRecordOf(BREF, env(fakeFetch({ [blueskyThreadUrl(HANDLE, RKEY)]: "throw" }).fn))).toBeNull();
     const other = thread({ post: { author: { did: DID, handle: "someone.else.example" } } });
@@ -255,6 +265,13 @@ describe("the snapshot step reads posts from the platforms' data", () => {
     expect(r).toMatchObject({ taken: [], failed: [MASTODON_URL] });
     expect(f.calls.map((c) => c.url)).toEqual([mastodonStatusUrl(MREF)]);
     expect(fs.existsSync(snapshotFile(root, MASTODON_URL))).toBe(false);
+  });
+
+  it("S3b a Bluesky post the data does not give (HTTP 400, NotFound) is a failure too, and only the AppView is asked", async () => {
+    const f = fakeFetch({}, { [blueskyThreadUrl(HANDLE, RKEY)]: 400 });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [BSKY_URL], deadline: soon(), config, fetch: f.fn });
+    expect(r).toMatchObject({ taken: [], failed: [BSKY_URL] });
+    expect(f.calls.map((c) => c.url)).toEqual([blueskyThreadUrl(HANDLE, RKEY)]);
   });
 
   it("S4 `abstracts: false` asks for the page alone, so a post is requested as a page", async () => {

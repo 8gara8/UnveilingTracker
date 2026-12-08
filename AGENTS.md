@@ -262,21 +262,32 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   the wider evidence rules (SPEC §4.12; §12.1, "What keeps running meanwhile"). The open questions
   R1's PR puts to JL are in SPEC §12.2 ("Defaults JL may overrule in R1's PR") and the shortlist Doc's Pace C question in
   §12.7.
-- **R1 on `r1-evidence`, PR #10 (code, tests and spec; the Kobol checks and Codex's rounds follow):** the evidence and the
+- **R1 on `r1-evidence`, PR #10 (code, tests and spec; Codex rounds 1 and 2 done, round 3 unused):** the evidence and the
   records of design v0.5, built in the cloud container from 2026-12-08 and written into SPEC's main sections as built (the
-  R1 parts of §12.2 to §12.4 are folded and deleted; what is left of them is the Kobol Verify of a post on each platform and
-  the three questions for JL). What it builds: the five routes to Checked (`RUNG_ROUTES`; `route` and `checks` on a rung
-  entry; `legacyRoute()` and `routeOf()` read the stored entries, which no file is rewritten to change; `RUNG_EVIDENCE` keeps
-  the v0.4 table for them), the `post` source kind and `config/post-hosts.json`, `checkers.json` routes and `deny_paths`,
-  `Source.affiliation`, `Artefacts.released` and the derived Open mark, `big_if_holds`, the Landmark bar (Pace C keeps the
-  pre-v0.5 one), check speed and `rules_v05_from` in the metrics file, and the stored records of the day file, the weekly and
-  special issue (`content/issues/`), the Learn piece (`content/learn/`) and `catch_up`, with their schemas, loader,
-  `classifyPath()`, archive index lists and the 63-code validator (the five issue and Learn codes judge stored records only
-  until R3). The prompts teach routes, posts and big claims. The site reads weekday briefs only and looks as before: R2 draws
-  the new records. A stored schema reads a default for each key R1 added, so `validate:all` stays at 0 errors on the 57
-  stored findings. Spec changes: §0.4 rows 620 to 693. Checked so far, in the container: the spec-reading tests and
-  `npx tsc --noEmit -p .` pass on the final tree. The Kobol steps (SPEC §12.1's phase map: `agent:check -- --all`, the dry
-  run, the post Verify, `rules_v05_from` moved to the morning after the merge) have not run.
+  R1 parts of §12.2 to §12.4 are folded and deleted; §12.2 keeps the record of the Kobol Verify and the three questions for
+  JL, which JL answered on 2026-12-08 by taking the defaults). What it builds: the five routes to Checked (`RUNG_ROUTES`;
+  `route` and `checks` on a rung entry; `legacyRoute()` and `routeOf()` read the stored entries, which no file is rewritten to
+  change; `RUNG_EVIDENCE` keeps the v0.4 table for them), the `post` source kind and `config/post-hosts.json`, `checkers.json`
+  routes and `deny_paths`, `Source.affiliation`, `Artefacts.released` and the derived Open mark, `big_if_holds`, the Landmark
+  bar (Pace C keeps the pre-v0.5 one), check speed and `rules_v05_from` in the metrics file, and the stored records of the day
+  file, the weekly and special issue (`content/issues/`), the Learn piece (`content/learn/`) and `catch_up`, with their
+  schemas, loader, `classifyPath()`, archive index lists and the 63-code validator (the five issue and Learn codes judge stored
+  records only until R3). The prompts teach routes, posts and big claims. The site reads weekday briefs only and looks as
+  before: R2 draws the new records. A stored schema reads a default for each key R1 added, so `validate:all` stays at 0 errors
+  on the 57 stored findings. Spec changes: §0.4 rows 620 to 693. Checked in the container: `npm run check` and `npx tsc
+  --noEmit -p .`. **Kobol (JL's "go" at 2026-12-08 23:55 Taipei, report `docs/reports/r1-kobol/K-R1-checks.md`):** `npm run
+  check` 16,314 tests, `agent:check -- --all` 16 of 16 with the canary safe, `validate:all` 0 errors with no stored file
+  changed, `metrics --recompute` reproduced for 2026-12-04 and 2026-12-08, and a dry run of 2026-12-08 on that night's feeds
+  valid on the first try (no findings, so routes, `big_if_holds` and the Open badge were not exercised on real feeds). It
+  found two things: a dry run started after midnight takes the date whose window has not closed and ends `E_VALIDATION`
+  (row 693, a note in the runbook), and **Bluesky and Mathstodon posts gave no page text** (X did), so R1 now reads those two from
+  each platform's public data in `scripts/lib/posts.ts` (row 692; the real answers Kobol saved are in
+  `docs/reports/r1-kobol/post-json/`, and the two readers still need Kobol to re-run the Verify on the final commit). Left:
+  `rules_v05_from` (provisional 2026-12-10 in `config/run.json`) moves to the morning after JL merges, and the Kobol main
+  checkout is fast-forwarded then (`package-lock.json` is unchanged). Seen by the Verify for later config PRs: the Archive of
+  Formal Proofs has no `checkers.json` entry yet (an entry page reads fine, on `isa-afp.org` and `www.isa-afp.org`, path
+  `/entries/`), and a concept card's proof-assistant documentation, AFP entry and benchmark site take the kinds `lab_post`,
+  `proof` and `dataset`.
 - **Decisions by JL (do not reopen; design v0.5 of 2026-12-08, on cards, over design v0.4):**
   - Scan every morning, publish weekly: one issue on Saturday morning, ready by about 04:25 Taipei, covering Saturday to
     Friday; its Pace figures come from the newest full Pace week, which ends the Sunday before. Between issues the chat gets

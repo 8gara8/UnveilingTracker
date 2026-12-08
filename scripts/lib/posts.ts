@@ -34,7 +34,7 @@ export const POST_ALTS_MAX = 4;
 
 /** A post a URL names (never a request). */
 export type PostRef =
-  | { via: "mastodon"; host: string; id: string }
+  | { via: "mastodon"; host: string; name: string; id: string }
   | { via: "bluesky"; authority: string; rkey: string };
 
 /**
@@ -54,8 +54,8 @@ export function postRefOf(url: string): PostRef | null {
   const via = POST_DATA_HOSTS[host];
   if (via === undefined) return null;
   if (via === "mastodon") {
-    const m = /^\/@[A-Za-z0-9_.-]{1,64}\/(\d{1,30})\/?$/.exec(u.pathname);
-    return m === null ? null : { via, host, id: m[1]! };
+    const m = /^\/@([A-Za-z0-9_.-]{1,64})\/(\d{1,30})\/?$/.exec(u.pathname);
+    return m === null ? null : { via, host, name: m[1]!.toLowerCase(), id: m[2]! };
   }
   const m = /^\/profile\/([A-Za-z0-9._:%-]{1,253})\/post\/([A-Za-z0-9]{1,20})\/?$/.exec(u.pathname);
   if (m === null) return null;
@@ -78,7 +78,7 @@ export interface PostRecord {
   /** The author's display name ("" when none) and handle, without a leading `@`. */
   name: string;
   handle: string;
-  /** When it was posted, as the platform stated it (an ISO 8601 time); "" when it gave none that reads. */
+  /** When it was posted (an ISO 8601 time): Mastodon's `created_at` is the server's, Bluesky's `createdAt` the posting client's; "" when none reads. */
   posted: string;
   /** The post's own words, plain text. */
   text: string;
@@ -105,7 +105,7 @@ function parseJson(body: Buffer): Record<string, unknown> | null {
 }
 
 /**
- * A Mastodon status answer as a record: the one asked for (its `id` is the id requested), not a boost (`reblog` is null), with its text from
+ * A Mastodon status answer as a record: the one asked for (its `id` is the id requested, by the account the URL names), not a boost (`reblog` is null), with its text from
  * `content` (HTML) and its images' `description`s. A `spoiler_text` (the content warning) is kept in front of the words, since it is part of what
  * the author posted. Null for anything else (an error body, another id, no text).
  */
@@ -115,6 +115,8 @@ export function parseMastodon(body: Buffer, ref: Extract<PostRef, { via: "mastod
   const account = obj(s.account);
   if (account === null) return null;
   const acct = clean(account.acct, 200).replace(/^@/, "");
+  // the account must be the one the URL names: the instance answers for any status it holds, a remote account's included (its `acct` has an `@`)
+  if (acct.toLowerCase() !== ref.name) return null;
   // a local account's `acct` has no instance in it: the handle is the full form, as Mastodon prints it elsewhere
   const handle = acct === "" ? "" : acct.includes("@") ? acct : `${acct}@${ref.host}`;
   const content = typeof s.content === "string" ? htmlText(s.content).slice(0, POST_TEXT_MAX).trim() : "";

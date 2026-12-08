@@ -1326,7 +1326,7 @@ function pageHash(r: FetchResult): string | null {
   return text === "" ? null : textSha256(text);
 }
 
-/** True when the hash stored for `url` is of the paper's own abstract and not of its page: a PubMed record page (never requested by a snapshot), or a snapshot kept with a `via`. */
+/** True when the hash stored for `url` is of the paper's own abstract and not of its page: a PubMed record page (never requested by a snapshot), or a snapshot kept with a `via` (an abstract, or a Bluesky or Mathstodon post read from its platform's public data). */
 function holdsAbstractHash(root: string | undefined, url: string): boolean {
   return identifiersOf(url).pmid !== null || (root !== undefined && readSnapshot(root, url)?.via !== undefined);
 }
@@ -1337,7 +1337,7 @@ function holdsAbstractHash(root: string | undefined, url: string): boolean {
  * the run's user agent), 8 at a time, and a redirect into a blocked host is not followed. An answer of HTML whose text hash differs from
  * the stored one is `changed`; a stored null hash is filled with this read's. A URL not started before the stop, or cut by it, is not
  * reached: counted and left as it was. The `broken` list holds one entry for each record that cites a `broken` or `changed` URL.
- * A stored hash is the page's only when the snapshot read the page: where the paper's own abstract stood in (`via` on its snapshot in
+ * A stored hash is the page's only when the snapshot read the page: where the paper's own abstract stood in, or a Bluesky or Mathstodon post was read from its platform's data (`via` on its snapshot in
  * `<root>/cache/snapshots/`, or a PubMed record page, which a snapshot never requests), the stored hash is the abstract's, so the page's
  * text is neither compared with it nor stored over it.
  */
