@@ -256,7 +256,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   followed; JL answered them from 11:21 to 11:23 and tapped "Go: freeze design, rewrite spec" at 11:31 Taipei (03:31 UTC),
   then asked at 11:35 that the PR write no code, only design and spec. The PR freezes design v0.5 in `docs/DESIGN.md` (v0.4
   below it as history), adds SPEC §12 (R1 to R3 and the catch-up, with pointer lines at the top of each section it will
-  replace), edits the header, §0.1 to §0.3, §1 and §10, adds §0.4 rows 501 to 618, and adds the P5 close-out note. No
+  replace), edits the header, §0.1 to §0.3, §1 and §10, adds §0.4 rows 501 to 619, and adds the P5 close-out note. No
   code, test, config or `content/` file changes. The task, `routine/TASK.md` and `scripts/daily.sh` stay unchanged and the
   morning keeps its daily, Monday and Sunday editions and daily chat edition until R3 merges; from R1's merge it files under
   §12.2's wider evidence rules (SPEC §12.1, "What keeps running meanwhile"). The open questions
