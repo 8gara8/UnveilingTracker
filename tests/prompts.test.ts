@@ -895,7 +895,7 @@ describe("PR8: every STYLE.md section the prompt cites exists by number and titl
   });
 });
 
-// ── R1: routes, posts and big claims (SPEC §12.2 until the fold-in, then §11 item 7) ──────────────
+// ── R1: routes, posts and big claims (SPEC §11 item 7 and §4.15) ──────────────
 
 describe("PR8b: the Rules bullet on routes, posts and big claims says briefly what STYLE.md §3, §5 and §7 say at length", () => {
   const bullet = flat(PROMPT.slice(PROMPT.indexOf("- **Routes, posts and big claims**"), PROMPT.indexOf("- **No dangerous detail**")));
@@ -904,8 +904,8 @@ describe("PR8b: the Rules bullet on routes, posts and big claims says briefly wh
 
   it("PR8b: it names the route to write on each rung entry, and where the agent finds the routes the validator takes", () => {
     expect(bullet).toContain("Name `route` on each rung entry, from the context's `config.routes`.");
-    // The context lists each route's rung, kinds and needs (SPEC §12.2, "The context"); STYLE.md §3 says the same in its table.
-    expect(flatSpec).toContain("a new `config.routes` lists the table above (rung, route, kinds, needs in words) so the agent picks a route the validator takes");
+    // The context lists each route's rung, kinds and needs (SPEC §4.15); STYLE.md §3 says the same in its table.
+    expect(flatSpec).toContain("`routes`, the route table of `RUNG_EVIDENCE` (§4.12) in words, so that the agent picks a route the validator takes: `{ rung, route, kinds, needs }`");
     expect(flatStyle).toContain("**Name the route.** Write `route` on every rung entry you add, one of the routes the context's `config.routes` lists for its rung.");
     expect(flatSpec).toContain("The agent writes `route` on each `DraftRung`");
   });
