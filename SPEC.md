@@ -2647,11 +2647,11 @@ interface ArchiveLearn {          // one per stored Learn piece, in the archive 
 Every file has `schema_version` 1. A file marked (`version`) also has a `version`, from 1, that
 increments on every change (metrics record the versions of `ai-terms.json`, `journals.json`,
 `fields.json` and `counters.json`, §4.7); `run.json`, `sources.yaml`, `labs.json`, `checkers.json`,
-`markers.json` and `standing-stories.json` have none. A label that a file writes as an `L10n` has both
+`post-hosts.json`, `markers.json` and `standing-stories.json` have none. A label that a file writes as an `L10n` has both
 languages set: `zh` is never null in config. Seeds are in Appendix B; values marked "Verify in P2" are
 checked on Kobol before P2 finishes.
 
-`loadConfig()` (`lib/config.ts`) reads every file here, parses it (`sources.yaml` as YAML, the rest as
+`loadConfig()` (`lib/config.ts`) reads every file here (the seventeen of `CONFIG_FILES`), parses it (`sources.yaml` as YAML, the rest as
 JSON) and judges it by its schema (`lib/schema/config.ts`; the registry's is §4.13's), which holds what
 the file alone can say: its forms, ranges, unique ids, the order of a list, and a fact between two of its
 own keys (the order of the schedule, how a publisher's `type_field` and `types` go together, a counter's
@@ -2663,29 +2663,55 @@ issue shape, `{ code, severity, path, message, hint }`, with `severity` `error` 
 loader and are no rows of §4.12's table:
 
 - `CONFIG_FILE`: a file is missing, cannot be read or does not parse.
-- `CONFIG_SCHEMA`: a file breaks its schema.
+- `CONFIG_SCHEMA`: a file breaks its schema, or a `post-hosts.json` page entry breaks the two facts that
+  need `source-tiers.json` (below).
 - `CONFIG_REF`: something that another file or the code looks up is missing or wrong. The humanities lack
   the subfield `ancient-texts`, which the counter `ancient_texts_ai` counts (§5.7). An `ai-drugs.json`
   `approved.regulator` is no `checkers.json` entry with the rung `applied`, or its `source_url` is off that
   entry's hosts and paths. `labs.json` lacks the id `anthropic`, or `checkers.json` lacks
   `breakthrough-prize` (named exactly "Breakthrough Prize") or `vesuvius-challenge` (with both its hosts).
-  The name of a checker or lab holds a hype word that `names` in `hype-words.json` does not mask. The
+  The name of a checker, a lab or a post platform holds a hype word that `names` in `hype-words.json` does not mask. The
   host of the feed `smc-reactions` is no host of a `reaction_sources` entry (§4.13).
 - `CONFIG_BLOCKED`: the config names a host or URL on `BLOCKED_HOSTS` (§4.2, §9.5): `site.url`, a
-  sibling's address, a feed's URL or fallback, a host that `source-tiers.json`, `labs.json` or
-  `checkers.json` allows or that a statement entry stands for, a figure host, or a source URL in
+  sibling's address, a feed's URL or fallback, a host that `source-tiers.json`, `labs.json`,
+  `checkers.json` or `post-hosts.json` allows or that a statement entry stands for, a figure host, or a source URL in
   `counters.json`, `markers.json` or `ai-drugs.json`.
 - `CONFIG_CONFLICT`: an allowed host (read with each path its entry lists) or a figure host sits under a
-  `press_hosts` host and no `reaction_sources`, `labs.json` or `checkers.json` entry lists that host and
-  path, or a source URL in `counters.json`, `markers.json` or `ai-drugs.json` is on a press host and no such
+  `press_hosts` host and no `reaction_sources`, `labs.json`, `checkers.json` or `post-hosts.json` entry
+  lists that host and path, or a source URL in `counters.json`, `markers.json` or `ai-drugs.json` is on a press host and no such
   entry lists its host and path. This is the press test of `isPrimary()` (below): an entry frees only the
-  paths it lists, and an address that the URL test refuses for its shape (not https, user info, a port) is
+  paths it lists (a path under a checker's or a platform's own `deny_paths` is not one), and an address that the URL test refuses for its shape (not https, user info, a port) is
   freed by no entry. A message names the most specific press host when press hosts nest.
+
+`loadConfig(dir, options)` takes two options. `overrides` replaces files' contents, for tests and the fixtures
+builder; a load with overrides is never cached. `replay: true` reads a config older than R1, which is how
+`--recompute` reads the config as it stood at the commit that added a metrics file (§8.4): R1 made
+`post-hosts.json`, `rules_v05_from`, the two check speed keys of `pace` and `checkers.json`'s `route` and
+`deny_paths` required, so a strict load of a pre-R1 commit would throw. **Reading an older config.** In replay
+mode the loader fills in what R1 added when an older commit's config lacks it:
+
+- An absent `post-hosts.json` reads as `{ "schema_version": 1, "platforms": [], "pages": [] }`
+  (`REPLAY_POST_HOSTS`), and its entry in `sha256` is that default printed as the files are (two-space indent,
+  a final newline). A `post-hosts.json` that is present is judged, never defaulted.
+- An absent `run.json` `rules_v05_from` reads as none (`rulesV05From()` gives `null`), so the metrics file gets no
+  check speed and no note; the type `RunFile` holds the key optional for this.
+- An absent `pace.check_speed_weeks` or `pace.check_speed_min_cases` reads its seed (52, 5).
+- A `checkers.json` entry without `route` reads as `curator`, and one without `deny_paths` as `[]`. The defaults
+  apply to every such entry, an old regulator's included (the strict schema refuses a regulator with a route
+  that is not null; replay does not check it). `curator` on a v0.4 checker is an old route for C's bar (§5.5),
+  and v0.4 had no deny paths, so neither default moves a pre-R1 count.
+
+Every other check is the strict load's, a replay load is cached apart from a strict one (neither is handed the
+other's result), and `overrides` still disable the cache. The checkout's own `config/` is always loaded
+strictly, so the live run, `npm run check` and CI still require every file and key (CONFIG_FILE,
+CONFIG_SCHEMA). Each later phase that adds a config file or a required key adds its replay default to this list,
+to `lib/config.ts` and to its test, in the same PR.
 
 - **`run.json`:**
   ```json
   {
     "schema_version": 1,
+    "rules_v05_from": "2026-12-10",
     "site": { "name": "Unveiling Tracker", "tagline": { "en": "What AI is helping us discover, explained",
               "zh": "AI 正在幫我們發現什麼，說清楚、講明白" }, "url": "https://unveilingtracker.vercel.app" },
     "repos": { "repo": "8gara8/UnveilingTracker", "branch": "main" },
@@ -2702,7 +2728,7 @@ loader and are no rows of §4.12's table:
                  "publish_reserve_minutes": 4, "deploy_wait_minutes": 8 },
     "pack": { "window_end": "03:15", "window_hours": 24, "lookback_hours": 48 },
     "pace": { "window_weeks": 13, "provisional_weeks": 8, "min_cases": 30, "min_ratio": 1.25,
-              "hold_after_days": 182 },
+              "hold_after_days": 182, "check_speed_weeks": 52, "check_speed_min_cases": 5 },
     "paths": { "content_dir": "content", "cache": "cache", "packs": "packs", "drafts": "drafts",
                "logs": "logs", "needs_review": "needs-review" },
     "user_agent": "UnveilingTracker/1.0 (+https://github.com/8gara8/UnveilingTracker)",
@@ -2711,6 +2737,18 @@ loader and are no rows of §4.12's table:
   ```
   `site.url` is the address Vercel assigned (§9.1). No contact e-mail in the user agent or in
   any request (OpenAlex's and Crossref's polite pools ask for one; we use the repo URL instead, §5.1).
+  `rules_v05_from`, an `IsoDate` beside `schema_version`, is the first morning on R1's code: the first date whose
+  editions are filed under the wider evidence rules (§4.4, §4.12). It does not gate the validator, since an entry's
+  judge is set by the presence of its `route` whatever its date (so the sample may show new routes on October
+  dates). Metrics read it for check speed's rules gate and copy it into each metrics file from that date (§4.7,
+  §5.10), and the pages that print the date of the rules change read it from that file. Config changes only by PR,
+  so the R1 PR cannot know its merge date: it sets the value to the morning after its planned merge (2026-12-10
+  until then), and its last step moves it to the morning after the merge, by a commit on the PR before the merge,
+  or by a one-line PR after it if the merge lands on another day. `rulesV05From(config)` gives it, or `null` for
+  a replay load of a config older than R1 (above). `pace.check_speed_weeks` (52) is check speed's window in
+  weeks and `pace.check_speed_min_cases` (5) the number of cases below which a cell reads "too few to judge yet"
+  (§5.10); their seeds are `CHECK_SPEED_WEEKS_SEED` and `CHECK_SPEED_MIN_CASES_SEED` (`lib/schema/config.ts`).
+  This block and the file change together (`tests/repo-files.test.ts`).
 - **`sources.yaml`** (§4.13).
 - **`fields.json`** (`version`): the seven fields, each with `subfields` (`{ id, en, zh }`, 3 to 8 each) and
   `openalex_fields` (OpenAlex field ids that map to it): mathematics 26; physics 31 (and astronomy,
@@ -2962,22 +3000,24 @@ loader and are no rows of §4.12's table:
     hosts a fixture link must not name without an invented marker.
   - `reaction_sources`: `{ id, name, hosts, paths }` whose pages are kind `reaction` and no other: the
     Science Media Centre's expert reactions (`sciencemediacentre.org`, paths `/expert-reaction-` and
-    `/experts-react-`, which its feed carries both), Scimex, the Australian centre (`scimex.org`, path
-    `/newsfeed/expert-reaction-`), and named scientists' own blogs and pages (Terence Tao's,
-    `terrytao.wordpress.com`, any path), more listed one by one by PR. **Settled in P2** (Kobol's K1d,
+    `/experts-react-`, which its feed carries both) and Scimex, the Australian centre (`scimex.org`, path
+    `/newsfeed/expert-reaction-`), more listed one by one by PR. A named scientist's own blog or page is not
+    listed here but in `post-hosts.json` (below), where it is kind `post`: Terence Tao's blog was a reaction
+    source until R1 moved it, with no new `version` of this file (it stays 3: no metrics file records it and no
+    stored source or reaction cites the blog, §0.4 row R1-CONFIG-1). **Settled in P2** (Kobol's K1d,
     2026-11-28; §0.4 row 331): the other sister centres were read and are not listed. The New Zealand centre
     (`sciencemediacentre.co.nz`, dated paths `/YYYY/MM/DD/`), the German (`sciencemediacenter.de`, `/angebote/`),
     the Spanish (`sciencemediacentre.es`, slugs at the root) and Taiwan's (`smctw.tw`, numbered posts at the
     root, in Traditional Chinese) publish their reactions on paths that briefings and background share, so
     no path prefix picks the reactions out and an entry would admit the others as reactions; the Canadian
-    centre served no text to a plain GET. A PR may add one with a path that does. Tao's blog stays at `/`
-    (his posts are `/YYYY/MM/DD/slug/`).
+    centre served no text to a plain GET. A PR may add one with a path that does.
   - `press_hosts`: the deny list (news outlets, magazines, blogs, aggregators, including science
     journalism such as Quanta, New Scientist, Scientific American, and journals' news sections); a URL on
     it fails PRIMARY_ONLY whatever its kind, unless a `reaction_sources`, `labs.json` or `checkers.json`
-    entry lists both its host and a path prefix of its path, which wins (a scientist's or a project's own
-    blog on a blog platform: an entry for the host alone would let the platform's other pages through,
-    and the entry's paths keep them out). The press refusal is then lifted for the whole URL, so the URL
+    entry or a `post-hosts.json` platform or page lists both its host and a path prefix of its path, which
+    wins (a scientist's or a project's own blog on a blog platform: an entry for the host alone would let the
+    platform's other pages through, and the entry's paths keep them out). A path under a checker's or a
+    platform's own `deny_paths` is not one the entry lists, so it wins nothing. The press refusal is then lifted for the whole URL, so the URL
     passes for every kind its entries give it, not only that of the entry that won.
   - `figure_hosts`: hosts the site may show figures from, also the CSP's `img-src`: 14, `media.springernature.com`
     and `media.nature.com` (Nature, Scientific Reports, Springer; Nature's Comment), `cdn.journals.aps.org`,
@@ -3003,8 +3043,10 @@ loader and are no rows of §4.12's table:
     `deny_hosts` host or `deny_paths` prefix of a registry that lists its host (`denied_registry`) matches
     it. Each entry that lists the URL's host and a path prefix of its path then gives the URL its kinds:
     a publisher its `kinds` (and `reaction` through its `reaction_paths`), a resolver or registry its
-    `kinds`, a lab `lab_post`, a checker `checker` and `statement_suffixes` `statement`; but a
-    `reaction_sources` entry makes the URL `reaction` and no other kind, and a host that a resolver or
+    `kinds`, a lab `lab_post`, a checker `checker` (a URL under one of the entry's `deny_paths` is not listed by
+    it), a `post-hosts.json` platform or page `post` (below) and `statement_suffixes` `statement`; but a
+    `reaction_sources` entry makes the URL `reaction` and no other kind (a post entry may add `post` beside it,
+    and a researcher's page under `.edu` that a `pages` entry lists is `statement` and `post`), and a host that a resolver or
     registry names, on any path, gets no `statement`, so the `.gov` suffix never makes a PubMed or PMC
     record or a ClinicalTrials.gov page a statement (a lab or checker may still name such a host for its
     own kind). A URL that no entry lists fails. A host entry matches the host and every subdomain, once
@@ -3015,7 +3057,9 @@ loader and are no rows of §4.12's table:
     PRIMARY_ONLY in both modes (a source's URL for its kind, a correction's `source_url` for some kind),
     report intake (§8.9, for some kind), the rung watch (§5.8, for `paper`),
     and collect and ranking (§8.3, §5.9), which keep a candidate that passes for some kind but
-    `reaction`, or, from `smc-reactions`, for `reaction`, and drop one whose `types` hold a
+    `reaction` and `post` (so the links a lab page carries to social accounts never become candidates), or,
+    from `smc-reactions`, for `reaction`, or, from a feed that yields posts (none exists yet; R3 may add one)
+    for `post`, and drop one whose `types` hold a
     `refused_pubtypes` value of any resolver, so Nature's news and PubMed's news records are never
     candidates.
   - **The type check**, `articleTypeFits(url, kind, evidence)` (`lib/primary.ts`): PRIMARY_ONLY's second
@@ -3118,7 +3162,13 @@ loader and are no rows of §4.12's table:
     but a `.gov` host that no resolver or registry names does; a statement entry passes in each of its
     three forms and for `statement` only (and a Taiwan university's `.edu.tw` host passes); an address that
     is not https, or has user info or a port other than 443, fails for every kind; every seed entry passes
-    for its own kinds, and every `press_hosts` entry and its subdomains fail for every kind.
+    for its own kinds, and every `press_hosts` entry and its subdomains fail for every kind, except where a
+    `post-hosts.json` entry lists the path (kind `post` and no other). `tests/primary.test.ts` and
+    `tests/config-post-hosts.test.ts` add: a Bluesky profile post and an X status pass for `post` and no other
+    kind, X's own search, home and `/i/` pages and a denied account fail for every kind, Terence Tao's blog
+    passes for `post` and no longer for `reaction`, a candidate that passes only for `post` is dropped, a
+    checker's `deny_paths` take a forum thread or an issue out of its listing, and each rule of the loader for
+    `post-hosts.json` and each replay default has a case.
 - **`labs.json`:** each lab `{ id, name, hosts, paths }` whose own posts are kind `lab_post`: Google
   DeepMind, OpenAI, Anthropic (the id `anthropic`, whose hosts §4.4's disclosure test reads), Meta FAIR,
   Microsoft Research AI for Science, FutureHouse, Periodic Labs, Isomorphic Labs, Lila Sciences, Sakana
@@ -3130,9 +3180,20 @@ loader and are no rows of §4.12's table:
   Microsoft Research page, and the blog is shared, so it still admits other groups' posts); the others
   admit their whole host.
 - **`checkers.json`:** recognised checkers for the Checked rung and above, `{ id, name, hosts, paths,
-  rungs }`, with `rungs` the counted rungs (`checked`, `confirmed`, `applied`) that its records can show.
-  A checker's own pages are kind `checker`, and an entry has no other kind (mathlib's repository and
-  documentation are also kind `proof`, through `registries`, above). The entries: erdosproblems.com
+  rungs, deny_paths, route }`, with `rungs` the counted rungs (`checked`, `confirmed`, `applied`) that its
+  records can show. A checker's own pages are kind `checker`, and an entry has no other kind (mathlib's
+  repository and documentation are also kind `proof`, through `registries`, above). `deny_paths` (always
+  written, `[]` when none) are path prefixes the entry does not list, because a curator's host also carries
+  pages anyone can post, the maker included: a prefix is read after the entry's own path prefix that matched
+  (`/issues/` under `/teorth/erdosproblems`) and also as a whole path on the host, so either way of writing a
+  seed works. A URL under one is listed by that entry no more: it gets no `checker` kind from it, no press
+  exception and no `checkerFor()` hit, so it meets neither `lists_rung`, `accepted` nor the checker rows of
+  `legacyRoute()` (§4.4, §4.12). `route` (`RungRoute | null`, required) is the route a record of the checker
+  lifts a finding by: `machine_proof` on the two Lean mathlib entries, `curator` on the other entries that
+  can give Checked, and `null` on the regulators and ClinicalTrials.gov, which give Applied or Confirmed. The
+  schema checks that a non-null route is a route of one of the entry's rungs and that an entry that lists
+  `checked` has one. The seed values are in Appendix B; `/wiki/` stays allowed on `erdosproblems-data` (the
+  stored citations of the wiki's AI-contributions page rely on it, and `validate:all` still gives 0 errors). The entries: erdosproblems.com
   (`checked`) and, as an entry of its own, the data repository `github.com/teorth/erdosproblems`
   (`checked`; the site no longer shows statuses, K1d), the Lean mathlib repository and its documentation
   (`checked`; the documentation at `leanprover-community.github.io` and its statistics page at
@@ -3149,6 +3210,48 @@ loader and are no rows of §4.12's table:
   (Drugs@FDA, `/scripts/cder/daf/`, with letters and labels under `/drugsatfda_docs/`) and
   `www.ema.europa.eu` (`/en/medicines/human/EPAR/`); Taiwan FDA's and PMDA's hosts answered 200 but no
   approval record was sampled.
+- **`post-hosts.json`** (no `version`, like `labs.json` and `checkers.json`: no metric reads it): where a named
+  researcher's own post or page may be cited as a source of kind `post`, a record of that person's own view
+  only (§4.2, §4.4). Two lists, with ids unique across both together, since the agent context carries one
+  allowlist entry for each (§4.15); a host is lower case, a path starts with `/`:
+  - `platforms`: `{ id, name, hosts, paths, deny_paths }`, a service where researchers post under their own
+    names. `deny_paths` (always written, `[]` when none) are whole path prefixes on its hosts that the entry
+    does not list: a search, tag or home page, and each press outlet's own account that a PR names
+    (`/profile/<handle>` on Bluesky, `/<handle>` on X).
+  - `pages`: `{ id, name, hosts, paths }`, one researcher's own site or page. Other Mastodon instances and
+    personal sites are added one by one by PR, each after a Kobol read, as `checkers.json` entries were in P2.
+    A page on a host that `statement_suffixes` lists (by suffix, host, or host with path) names a path prefix
+    that holds only that person's pages (`/~name/`, `/people/<name>/`), never `/`; the schema also refuses a
+    page path that overlaps the listed path of a host-with-path entry either way (`cell.com` with
+    `/newsroom/x/`), so a news office, a newsroom or a press-release path is never a `post`. A host that a
+    resolver or registry names, or that is under or over one, cannot be a `pages` entry.
+  The seed (Appendix B) has the platforms `bluesky` (`bsky.app`, `/profile/`), `mathstodon` (`mathstodon.xyz`,
+  `/@`) and `x` (`x.com` and `twitter.com`, `/`, with six deny paths), and the page `terence-tao`
+  (`terrytao.wordpress.com`, `/`; his posts are `/YYYY/MM/DD/slug/`). A platform entry admits every account
+  under its paths, journalists' included: `deny_paths` keeps out each press account a PR names, the `outside`
+  need of RUNG_EVIDENCE keeps out the team (§4.12), and the rest is the agent's judgement, held by
+  `STYLE.md` §7 (§11): a post is cited only when its author is a named researcher whose own page gives a
+  research affiliation, never a journalist's, an outlet's, a press office's or an explainer's account.
+  **The URL test for `post`** (see the URL test, above): a `platforms` or `pages` entry gives the URL kind
+  `post` and no other. It lifts the press refusal for the paths it lists, as a `reaction_sources`, `labs.json`
+  or `checkers.json` entry does (`x.com`, `twitter.com` and `bsky.app` stay in `press_hosts`, so every other
+  kind still fails there); a URL under a platform's `deny_paths` gets no `post` and no press exception, so it
+  fails as press on those hosts and as unlisted elsewhere. Only these entries give `post`: a publisher,
+  resolver or registry entry that lists `post` among its `kinds` is a CONFIG_SCHEMA error, and
+  `statement_suffixes` give `statement` only. The loader's other checks of this file are the codes above:
+  CONFIG_FILE requires it (a replay load defaults it), CONFIG_BLOCKED reads every host against
+  `BLOCKED_HOSTS` (`t.co`, X's link wrapper, is on it, so a wrapped link never passes), CONFIG_CONFLICT lets
+  its entries free a press host's listed paths, and CONFIG_REF holds a platform's `name` (not a page's) to
+  the hype-word test of names.
+  **Read and snapshotted, or it does not count.** A cited `post` counts only when this run's evidence holds a
+  page snapshot of its URL with page text (SOURCE_SEEN, §4.12). The snapshot step requests a post URL like
+  any other, with the run's user agent and no credentials, and `isEmptyPage(text, post)`
+  (`scripts/lib/snapshot.ts`), with `post` true when the URL passes the URL test for `post`, also counts a
+  short page that holds a phrase of a platform's login wall or script shell as no text (a short list in code,
+  beside the browser-check test); such a page is asked once, since another ask gives the same wall, and
+  keeps no snapshot. An X page that cannot be read without a login therefore never counts. The agent may
+  already fetch these hosts: press hosts are not on its fetch deny list (§9.5).
+
 - **`ai-drugs.json`** (`version`): AI-found drugs for the counter, each `{ id, name, developer,
   ai_basis, source_url, trials: NCT ids, approved }`; `ai_basis` quotes the developer's or a paper's own
   statement that AI found or designed it. `approved` is `null` or `{ regulator, date, source_url }`: an
@@ -11285,6 +11388,30 @@ finishes. After P1, `config/` governs.
   Theology and religious studies · 神學與宗教研究, `archaeology` Archaeology and heritage ·
   考古與文化資產, `languages` Languages and linguistics · 語言與語言學, `literature-arts` Literature and
   the arts · 文學與藝術, `philosophy` Philosophy · 哲學.
+- **`post-hosts.json`** (R1; §4.11), the seed as the file is:
+
+| Group | Id | Name | Hosts | Paths | Deny paths |
+|---|---|---|---|---|---|
+| platforms | `bluesky` | Bluesky | `bsky.app` | `/profile/` | none |
+| platforms | `mathstodon` | Mathstodon | `mathstodon.xyz` | `/@` | none |
+| platforms | `x` | X | `x.com`, `twitter.com` | `/` | `/i/`, `/search`, `/hashtag/`, `/intent/`, `/home`, `/explore` |
+| pages | `terence-tao` | Terence Tao's blog | `terrytao.wordpress.com` | `/` | (pages have none) |
+
+- **`checkers.json` `route` and `deny_paths`** (R1; §4.11): the two keys added to each entry, after `rungs` and in the
+  order `deny_paths`, `route`:
+
+| Entry id | `deny_paths` | `route` |
+|---|---|---|
+| `erdosproblems` | `/forum/` | `curator` |
+| `erdosproblems-data` | `/issues/`, `/pull/`, `/discussions/`, `/compare/`, `/tree/`, `/commit/` | `curator` |
+| `lean-mathlib-repo` | `/issues/`, `/pull/`, `/discussions/`, `/compare/` | `machine_proof` |
+| `lean-mathlib-docs` | none | `machine_proof` |
+| `nobel-prize`, `breakthrough-prize`, `fields-medal`, `abel-prize`, `wolf-prize`, `kavli-prize`, `lasker-awards`, `vesuvius-challenge`, `casp` | none | `curator` |
+| `fda`, `ema`, `taiwan-fda`, `pmda`, `clinicaltrials-gov-results` | none | `null` |
+
+- **`source-tiers.json` `reaction_sources`:** `smc` and `scimex` (R1 moved `terence-tao` to `post-hosts.json`; `version` stays 3).
+- **`run.json`** (R1): `rules_v05_from` `"2026-12-10"` (provisional: the PR that merges R1 moves it to the morning after the
+  merge, §4.11), and `pace` with `check_speed_weeks` 52 and `check_speed_min_cases` 5 after `hold_after_days`.
 - **`journals.json`, `ai-terms.json`, `fields.json`, `source-tiers.json`, `labs.json`, `checkers.json`,
   `jargon.json`, `hype-words.json`, `dual-use.json`:** §4.11; hosts and the four `deny_doi_prefixes` were settled in P2, which left `source-tiers.json` at version 3 (§4.11, §0.4 row 347). The seed's 12 placeholder OpenAlex
   ids and its missing earth and humanities journals were settled in P2, which left `journals.json` at
@@ -11352,7 +11479,7 @@ P2 fills this appendix from the backfill and freezes the inputs in `fixtures/ref
   The Pace sentence, English: "The Pace: 4.3% of papers in leading journals named AI methods in the 13 weeks to 4 Oct. That is up from 0.6% in 2015 to 2019, and up from 3.6% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4."
   Chinese: "進度：截至 10 月 4 日的 13 週內，主要期刊有 4.3% 的論文提到 AI 方法，高於 2015 至 2019 年的 0.6%，也高於一年前的 3.6%。7 個領域中有 3 個明顯高於 AI 出現之前。有 4 個領域的案例太少，無法判斷。"
 
-- **D.4 C and D:** the Landmark counts by year from the Ledger (`ai` of `all`): 2015 0/9, 2016 0/3, 2017 1/4, 2018 0/4, 2019 1/6, 2020 2/4, 2021 1/5, 2022 2/5, 2023 2/7, 2024 2/4, 2025 3/3, 2026 0/0; the baseline years together 2/26. The Hold rate: 0 cases, so "too few" (zero cases at go-live).
+- **D.4 C and D:** the Landmark counts by year from the Ledger (`ai` of `all`): 2015 0/9, 2016 0/3, 2017 1/4, 2018 0/4, 2019 1/6, 2020 2/4, 2021 1/5, 2022 2/5, 2023 2/7, 2024 2/4, 2025 3/3, 2026 0/0; the baseline years together 2/26. The Hold rate: 0 cases, so "too few" (zero cases at go-live). C here is counted under the pre-v0.5 Landmark bar, which C keeps (§5.5); the old bar changes none of these counts.
 - **D.5 Known differences** ("do not fix these"): pace.leading.pooled.window: A later run reads other counts for the window's newest weeks. OpenAlex changes a work's topic or abstract after it is indexed, so a week's counts move for about two months (§5.4). pace.all.pooled.window: A later run reads other counts for the window's newest weeks. OpenAlex changes a work's topic or abstract after it is indexed, so a week's counts move for about two months (§5.4). Also: the figures above use `ai-terms.json` version 2 (row 351); the version 1 figures of 2026-12-03 (pooled A 0.79% in the baseline, 4.73% in the newest 52 firm weeks) were replaced and are not a reference.
 
 The fixtures' invented counts (`fixtures/state/`, `fixtures/site-content/`) still test the arithmetic only; these are the real ones.
