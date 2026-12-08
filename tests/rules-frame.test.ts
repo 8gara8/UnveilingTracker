@@ -1170,7 +1170,7 @@ describe("comparePaths() and sortIssues()", () => {
 const ROOT = path.resolve(__dirname, "..");
 
 /** The codes of each group as the task that built the groups assigned them (the table's `group` column). */
-/** R1's five issue and Learn codes (SPEC §12.3 "New codes"): in the structure group, after SOURCE_IDS in the table. */
+/** R1's five issue and Learn codes (SPEC §4.12): in the structure group, after SOURCE_IDS in the table. */
 const R1_CODES = ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"];
 
 const GROUP_CODES: Record<RuleGroupName, string[]> = {
@@ -1178,7 +1178,7 @@ const GROUP_CODES: Record<RuleGroupName, string[]> = {
     "DATE_MISMATCH", "REF_UNKNOWN", "FORMAT_SECTIONS", "WEEK_AGAINST", "COUNTS", "FIELD_CAP", "STORY_PICK", "SOURCE_IDS", ...R1_CODES,
   ],
   history: ["SUBFIELD_UNKNOWN", "DUPLICATE", "RETURN_NEW_FACT", "REPORT_DECISION", "REPORT_UPHELD"],
-  "ladder-ai": ["RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "AI_CONFIDENCE", "AI_SYSTEM_NAMED", "WHO_SAYS", "POSSIBILITY"],
+  "ladder-ai": ["RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "BIG_IF_HOLDS", "LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "AI_CONFIDENCE", "AI_SYSTEM_NAMED", "WHO_SAYS", "POSSIBILITY"],
   sources: ["PRIMARY_ONLY", "SOURCE_SEEN", "SOURCE_URL", "GO_DEEPER", "FIGURE_LICENCE"],
   grounding: ["ARTEFACT_FORMAT", "QUOTE_VERBATIM", "NUMBER_SOURCED"],
   words: ["WORDS", "SENTENCE_LENGTH", "READING_LEVEL", "NO_EM_DASH", "TERM_DEFINED", "HYPE_WORDS"],
@@ -1255,11 +1255,10 @@ describe("the table of codes", () => {
 
   it("holds every code of SPEC.md's table, in its order, with its severity", () => {
     expect(start).toBeGreaterThan(0);
-    expect(specCodes).toHaveLength(57);
-    // SPEC §4.12's table holds 57 codes; R1's five (SPEC §12.3 "New codes", each hard) stand after SOURCE_IDS until the spec folds them in
-    const table = RULE_CODE_TABLE.filter((r) => !R1_CODES.includes(r.code));
-    expect(table.map((r) => r.code)).toEqual(specCodes.map((s) => s.code));
-    expect(table.map((r) => r.severity)).toEqual(specCodes.map((s) => s.kind));
+    // SPEC §4.12's table holds 63 codes: the 57 of P1, R1's five issue and Learn codes (after SOURCE_IDS) and BIG_IF_HOLDS (after CLAIMED_CAP)
+    expect(specCodes).toHaveLength(63);
+    expect(RULE_CODE_TABLE.map((r) => r.code)).toEqual(specCodes.map((s) => s.code));
+    expect(RULE_CODE_TABLE.map((r) => r.severity)).toEqual(specCodes.map((s) => s.kind));
     const at = RULE_CODE_TABLE.findIndex((r) => r.code === "SOURCE_IDS");
     expect(RULE_CODE_TABLE.slice(at + 1, at + 6).map((r) => r.code)).toEqual(R1_CODES);
     for (const code of R1_CODES) expect(codeInfo(code), code).toMatchObject({ severity: "H", scopes: ["published"], tests: ["T"], group: "structure" });
@@ -1302,8 +1301,8 @@ describe("the table of codes", () => {
     expect(codesOfGroup("zh")).toEqual(GROUP_CODES.zh);
     expect(RULE_CODE_TABLE.filter((r) => r.group === "engine").map((r) => r.code)).toEqual(["SCHEMA"]);
     expect(RULE_CODE_TABLE.filter((r) => r.group === "seed").map((r) => r.code)).toEqual(["SEED_SOURCES"]);
-    expect(Object.values(GROUP_CODES).flat()).toHaveLength(55 + 5);
-    expect(RULE_CODE_TABLE).toHaveLength(55 + 5 + 2);
+    expect(Object.values(GROUP_CODES).flat()).toHaveLength(55 + 5 + 1);
+    expect(RULE_CODE_TABLE).toHaveLength(55 + 5 + 1 + 2);
   });
 
   it("names each code once, in the form a rule code has, with the tests the spec's fixtures paragraph describes", () => {
@@ -1339,7 +1338,7 @@ describe("uncoveredCodes()", () => {
     const groups = fullGroups();
     groups[5] = { group: "words", rules: groups[5]!.rules.filter((r) => r.codes[0] !== "HYPE_WORDS" && r.codes[0] !== "WORDS") };
     expect(uncoveredCodes(groups)).toEqual(["WORDS", "HYPE_WORDS"]);
-    expect(uncoveredCodes(RULE_GROUP_NAMES.map((group): RuleGroup => ({ group, rules: [] })))).toHaveLength(60);
+    expect(uncoveredCodes(RULE_GROUP_NAMES.map((group): RuleGroup => ({ group, rules: [] })))).toHaveLength(61);
   });
 
   it("counts a code a rule reports whichever group holds it, and never lists SCHEMA or SEED_SOURCES", () => {
@@ -1349,7 +1348,7 @@ describe("uncoveredCodes()", () => {
     const none = uncoveredCodes([]);
     expect(none).not.toContain("SCHEMA");
     expect(none).not.toContain("SEED_SOURCES");
-    expect(none).toHaveLength(60);
+    expect(none).toHaveLength(61);
     expect(none[0]).toBe("DATE_MISMATCH");
   });
 

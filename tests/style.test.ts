@@ -651,7 +651,7 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
         if (new RegExp(`\\b${kind}\\b`).test(cells.get(r)!.replace(/for a setback.*$/, ""))) expect(re.test(record!), `${r}: ${kind}`).toBe(true);
       }
     });
-    // SPEC §12.2 (R1): Claimed also takes a dataset and a proof ("Admit early"). Until the fold-in rewrites the RUNG_EVIDENCE row, this pin fails on the spec's old cell.
+    // SPEC §12.2 (R1): Claimed also takes a dataset and a proof ("Admit early").
     expect(cells.get("claimed")).toBe("statement, lab_post, dataset, proof");
     expect(cells.get("preprint")).toBe("preprint");
     expect(cells.get("retracted")).toBe("notice");
@@ -874,7 +874,8 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
     expect(specBudget("Returning update")).toBe(`≤ ${B.update}`);
     expect(RUN.budgets.words_target).toBe(1000);
     expect(RUN.budgets.words_max).toBe(1300);
-    expect(SPEC_BUDGETS.size).toBe(16);
+    // the 16 rows of P1 and the 9 that R1 adds (big_if_holds, the issue and the Learn piece)
+    expect(SPEC_BUDGETS.size).toBe(25);
   });
 
   it("§6 has the counts of COUNTS, GO_DEEPER and the schemas: five related, four reactions, five also noted, one to three sources, one to eight who", () => {
@@ -1260,7 +1261,7 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
     const run = (add: Json, only = false): string[] => {
       const d = structuredClone(sample) as Json;
       if (only) d.corrections = [];
-      d.corrections.push({ finding_id: "math-2026-0140", edition_date: null, term_id: null, type: "correction", path: "title", after: "Ok", reason: "The text was wrong.", source_url: null, report_id: null, ...add });
+      d.corrections.push({ finding_id: "math-2026-0140", edition_date: null, term_id: null, type: "correction", path: "title", after: "Ok", reason: "The text was wrong.", source_url: null, report_id: null, issue_id: null, learn_id: null, ...add });
       return validateDraft(d, sampleInputs("weekday")).issues.map((i) => `${i.code} ${i.path}`);
     };
     // n words in sentences of ten at most, so that no other rule has a say.
@@ -1838,7 +1839,7 @@ describe("the rule codes the guides name", () => {
   const ZH_CODES_ALL = [...spec].filter((c) => c.startsWith("ZH_"));
   /**
    * The rules of the table that bind no drafting agent: they check stored records and seeds, and (from R1, SPEC §12.3) the weekly issue and the Learn piece,
-   * which the issue pass of R3 writes under its own prompt. The five R1 codes of the issue records are not in the spec's table until the fold-in.
+   * which the issue pass of R3 writes under its own prompt.
    */
   const UNNAMED = ["LANG_PARITY", "FILE_LAYOUT", "SEED_SOURCES", "ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"];
   const unnamedInSpec = UNNAMED.filter((c) => spec.has(c));
