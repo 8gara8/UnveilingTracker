@@ -252,3 +252,118 @@ Recommendation for the config PR:
   worktree.
 - **The 2026-12-09 attempt's `generated_at`:** the agent wrote a time later than the moment it finished. The repair
   prompts then asked for a time inside an impossible range. That follows from section 3a, not from anything new.
+
+## Re-run on f9dcf63
+
+This section is a re-run of the post part of the Verify. It ran on 2026-12-09 from 00:55 to 01:08 Taipei (16:55 to 17:08
+UTC on 2026-12-08), in the same worktree. The head was `f9dcf63` after `git pull --ff-only origin r1-evidence`.
+
+`f9dcf63` adds the Bluesky and Mathstodon post reader: `scripts/lib/posts.ts`, used by `scripts/lib/snapshot.ts`.
+`package-lock.json` is unchanged, so I did not run `npm ci`. `logs/.lock` was free in the worktree and in the main checkout.
+
+| Step | Result |
+|---|---|
+| 1. `npm run check` | Passed, 01:00:06 to 01:08:27 Taipei: 166 test files, 16,338 tests passed and 4 skipped (16,342; the same 4 as in step 1 above), exit 0 |
+| 2. The post snapshot on four URLs | Mathstodon and Bluesky taken from the platforms' public data, with the post's real words and both of Tao's image descriptions; X taken as a page; the wrong-account Mathstodon URL refused, with no snapshot |
+| 3. Dry run of 2026-12-08 | Exit 0, the draft valid after one repair, 2 findings; the tree validates with 0 errors |
+
+### Step 2: `snapshotUrls()` on four URLs
+
+The call was `snapshotUrls()` with the real fetch: `fetchFeed()` wrapped only to count requests. The snapshot root was a
+scratch folder outside the repo. Each URL was asked once.
+
+| URL | Result | `via` | `final_url` | Characters |
+|---|---|---|---|---|
+| `https://mathstodon.xyz/@tao/117724632514727772` | taken (status 200) | `mastodon` | the same URL | 616 |
+| `https://bsky.app/profile/teorth.bsky.social/post/3mtfqgv7sp22m` | taken (status 200) | `bluesky` | the same URL | 292 |
+| `https://x.com/ylecun` | taken (status 200) | page | the same URL | 1,594 |
+| `https://mathstodon.xyz/@notao/117724632514727772` | failed, no snapshot | | | |
+
+The requests the step made: `mathstodon.xyz` 2 (one for each Mathstodon URL), `public.api.bsky.app` 1 and `x.com` 1.
+The four requests were:
+
+- `https://mathstodon.xyz/api/v1/statuses/117724632514727772` (asked for the `@tao` URL)
+- `https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?uri=at%3A%2F%2Fteorth.bsky.social%2Fapp.bsky.feed.post%2F3mtfqgv7sp22m&depth=0&parentHeight=0`
+- `https://x.com/ylecun`
+- `https://mathstodon.xyz/api/v1/statuses/117724632514727772` (asked for the `@notao` URL)
+
+The fetch log lines:
+
+- "snapshot: https://bsky.app/profile/teorth.bsky.social/post/3mtfqgv7sp22m read as a post from the platform's public data (bluesky)."
+- "snapshot: https://mathstodon.xyz/@notao/117724632514727772 not read (the platform's public data gave no such post)."
+- "snapshot: https://mathstodon.xyz/@tao/117724632514727772 read as a post from the platform's public data (mastodon)."
+
+The X read made no log line, as for any page that reads at once.
+
+The first 400 characters of each text (line breaks shown as `/`):
+
+- **Mathstodon:** "Terence Tao (@tao@mathstodon.xyz) / Posted 2026-12-03 22:02 UTC / While visiting the Linda Hall library today I
+  came across an original version of Riemann's memoir, presented without much ceremony (by Kummer) as part of an academy
+  proceedings, and containing in particular the infamous hypothesis; see if you can spot it in the photos below. / Image
+  description: The title page, though the famous title "Ub"
+- **Bluesky:** "Terence Tao (@teorth.bsky.social) / Posted 2026-08-19 03:00 UTC / Announcing the Palomar registry of Lean
+  formalized mathematics: palomar-registry.org . See also my blog announcement at
+  terrytao.wordpress.com/2026/08/18/p... and the Lean Zulip channel at leanprover.zulipchat.com#narrow/chann...." (the
+  whole text)
+- **X:** "Pinned Yann LeCun @ylecun Nov 29, 2024 I do not write posts on X. I tweet links to posts on other platforms. I like
+  and retweet (occasionally) I comment on friends' tweets (rarely) Follow me on...⬇⬇⬇ 1.1K 244 2.3K 2.3M Yann LeCun
+  @ylecun Nov 7 Reminder from 3 years ago. ..."
+
+The Mathstodon text holds the post's own words and both images' alt text, each on a line starting "Image description:":
+
+- "The title page, though the famous title "Uber die Anzahl der Primzahlen..." is not prominently displayed as much as
+  one might expect from modern papers."
+- "Test your German skills and see if you can find where the Riemann hypothesis is stated!"
+
+The Bluesky text holds the post's own words as the platform stores them. Its link card and the links' full addresses are
+not in the text.
+
+**Quote check:** `quoteInText()` of `lib/text.ts` matches a quote against a snapshot's text, the same way the quote
+check reads a source. It returned true for all four quotes tried:
+
+- "I came across an original version of Riemann's memoir" (Mathstodon, the post);
+- "Test your German skills and see if you can find where the Riemann hypothesis is stated!" (Mathstodon, the second
+  image's alt text);
+- "is not prominently displayed as much as one might expect from modern papers" (Mathstodon, the first image's alt
+  text);
+- "Announcing the Palomar registry of Lean formalized mathematics" (Bluesky).
+
+`isPrimary(url, "post")` is true for all four URLs. For the `@notao` URL that is expected: the URL test reads the
+address only, and the snapshot is what refuses it.
+
+**One thing to know:** Bluesky stores a long link in a post's text cut short, as "terrytao.wordpress.com/2026/08/18/p...".
+The full address is only in the record's link facets. So a quote that includes a full link address would not match the
+snapshot. The post's words match, as above.
+
+### Step 3: dry run
+
+Command: `zsh scripts/daily.sh --dry-run --no-deadline --force --date 2026-12-08`. It started at 00:55:30 and ended at
+01:00:00 Taipei (16:55 to 17:00 UTC), exit 0, status `dry_run`. Line from the run: "Dry run complete:
+drafts/2026-12-08.json is valid."
+
+What happened:
+
+- The rung watch checked 57 of 57, with the same 3 proposals.
+- There was 1 agent attempt (18 turns, 7 fetches of 40). Its first validation found 4 errors (`WHO_SAYS`,
+  `AI_SYSTEM_NAMED` and `PRIMARY_ONLY`). One repair cleared them: 0 errors, 0 warnings.
+- **The snapshot step still works for ordinary pages.** Three publisher pages gave HTTP 403:
+  - `agupubs.onlinelibrary.wiley.com`
+  - `doi.org/10.1073/...` (PNAS)
+  - `doi.org/10.1021/...` (ACS)
+
+  The Crossref abstract stood in for each. One abstract source (`www.ebi.ac.uk`) timed out, and Crossref answered.
+- This time the night's feeds gave a full edition with 2 findings: `earth-2026-0001` (a trained controller for simplified
+  atmosphere models) and `earth-2026-0002` (pretraining for a model of atmospheric clusters). The chat edition is
+  18 lines and 486 words.
+- `UT_CONTENT_DIR=logs/dry-run/2026-12-08 npm run validate:all`: 0 errors, 0 warnings.
+
+How the R1 fields came out on the two new findings:
+
+- Both are at Preprint from arXiv, with one `preprint` source each and `affiliation` null.
+- Each rung entry has `route` null and `checks` empty, as a Preprint entry should.
+- `big_if_holds` is null on both.
+- `artefacts.released` is empty, because the authors posted no code or data, so no Open mark.
+- `catch_up` is false.
+
+Nothing looked wrong. A route to Checked and the Open mark were still not exercised on real feeds, since neither finding
+is checked or released anything.
