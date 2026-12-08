@@ -880,6 +880,8 @@ in the same PR and is listed here.
 | 606 | #9 | §12.8 (new) | §12.8 lists every main section and feature v0.5 touches with its fate (kept; changed in R0, R1, R2, R3 or the catch-up; retired in R3, stored records kept readable; moved) and the §12 part that replaces or extends it, from the header and §0.1 to Appendix D, the fixed strings, the Ledger and design v0.4's tables. | JL's decision of 2026-12-08 (freeze v0.5 and rewrite the spec in one PR). Build reason: the redesign is folded in over four phases, so a reader needs one table that says which old text still holds and which part of §12 governs each change until then. |
 | 607 | #9 | §12.3 (The day file's schema) | A data-only day file keeps `note` null, and its `breaking` is null or names a script fall that BREAKING allows, as `composeDataOnly()` sets it in stage 5 (§12.6). | Codex round 1: the emptiness test required `breaking` null in a data-only file, which would refuse the very publish that puts a qualifying fall on the front page when the filing fails. |
 | 608 | #9 | §12.7 (`CatchUpRung`) | `CatchUpRung` gains `checks: { source_id; quote }[]`, as `RungEntry.checks` (§12.2): at least 2 on an `experts` entry or a Disputed entry citing a `post`, else []; publish copies it into the rung entry it writes. | Codex round 1: without it a catch-up finding checked by named outside experts, or disputed by posts, could not be written in the catch-up's form or pass RUNG_EVIDENCE's `two_experts` test. |
+| 609 | #9 | §12.3 (`developments`; ISSUE_FIELD_CAP) | A field's cap is 3 developments, or as many as its Breaking findings in the window when those are more, with no other development of that field. | Codex round 2: four Breaking findings of one field in a week must all be developments (ISSUE_SECTIONS) while the cap allowed three, leaving no valid issue. Breaking comes about once a month, so the exception is rare and keeps every Breaking item in the issue. |
+| 610 | #9 | §12.2 (Other conditions RUNG_EVIDENCE checks) | A `two_routes` entry whose second route is `experts` carries `checks` of at least 2 counted posts with their verbatim quotes, and `two_experts` reads them as on an `experts` entry. | Codex round 2: `second_route` holds the confirming source to the second route's needs, which for `experts` read `checks`, while `checks` was allowed only on `experts` and Disputed entries, so a confirmation by outside experts could never pass. |
 
 ---
 ## 1. Project overview
@@ -7312,9 +7314,10 @@ cannot see who posted it, so the URL rule keeps it out.
   `confirmed` entries is one of that rung's routes.
 - An entry on `rerun`, `experts` or `two_routes` has a `note` (≤ 25 words, as every rung note) that says what the outside
   party did ("Reran the released code and matched the reported accuracy."), so a reader sees the check, not only its name.
-- An `experts` entry, and a Disputed entry that cites a `post`, has `checks` (below) of at least 2 entries, each a counted
-  `post` of the finding, one of them the entry's own `source_id`, none repeated; every other entry has `checks` absent or
-  []. Each quote is verbatim from its post's snapshot (QUOTE_VERBATIM, as a reaction's quote).
+- An `experts` entry, a `two_routes` entry whose second route is `experts` (its cited source a `post`, judged by
+  `second_route`), and a Disputed entry that cites a `post`, has `checks` (below) of at least 2 entries, each a counted
+  `post` of the finding, one of them the entry's own `source_id`, none repeated, and `two_experts` reads them as on an
+  `experts` entry; every other entry has `checks` absent or []. Each quote is verbatim from its post's snapshot (QUOTE_VERBATIM, as a reaction's quote).
 - Modes are today's: a draft judges the entries it adds; published mode judges every entry of every record, each by its own
   table; the `checkers.json` lookups (`lists_rung`, `accepted`, the checker's route) run on the records being published and
   count as met on any other record, as `lists_rung` does today ("Stored records", §4.12).
@@ -7586,7 +7589,7 @@ taking it to 64 codes in 63 rows. "Reads" marks a code whose text is unchanged b
 | Code (R1) | H/S | Change | Check |
 |---|---|---|---|
 | `BIG_IF_HOLDS` | H | New | `big_if_holds` is set only on a finding whose rung at first publication is claimed or preprint (draft: its last entry; stored: the entries recorded in the edition that first published it); its `en` is not empty and holds at most two sentences. Draft and published modes; it reads no config, so it runs on every record (none stored has the field) |
-| `SCHEMA` | H | Changed | The new keys: `RungEntry.route` (required in drafts and on what publish writes, may be absent on a stored entry), `big_if_holds`, `Artefacts.released`, `RungEntry.checks` (required with at least 2 entries on an `experts` entry and a Disputed entry citing a `post`, absent or [] elsewhere), `Source.affiliation` (non-null and non-empty exactly on `post`), `returning.released`; a `Reaction` citing a `post` repeats its source's person and affiliation; a correction on a route path is refused, and one may not set a null `big_if_holds`; `post-hosts.json` through the loader's `CONFIG_SCHEMA` |
+| `SCHEMA` | H | Changed | The new keys: `RungEntry.route` (required in drafts and on what publish writes, may be absent on a stored entry), `big_if_holds`, `Artefacts.released`, `RungEntry.checks` (required with at least 2 entries on an `experts` entry, a `two_routes` entry whose second route is `experts` and a Disputed entry citing a `post`, absent or [] elsewhere), `Source.affiliation` (non-null and non-empty exactly on `post`), `returning.released`; a `Reaction` citing a `post` repeats its source's person and affiliation; a correction on a route path is refused, and one may not set a null `big_if_holds`; `post-hosts.json` through the loader's `CONFIG_SCHEMA` |
 | `RUNG_EVIDENCE` | H | Changed | Each entry with a `route` fits the route table (kinds and needs: `outside`, `two_experts`, `accepted`, `open`, `second_route`, the widened `independent`); `route` null exactly off checked and confirmed; a `rerun`, `experts` or `two_routes` entry has a note; an entry without `route` is judged by `RUNG_EVIDENCE_V04`, today's table. an `experts` entry cites the latest-dated of its `checks` posts and is dated on or after each one's `published_at`; a checker URL under its entry's `deny_paths` is listed by no entry; `accepted`'s mathlib branch takes a docs page or a `mathlib4` path under `/blob/master/` or `/tree/master/` only. Claimed takes `dataset` and `proof`; Disputed takes two outside `post`s of different persons and affiliations |
 | `LANDMARK_BASIS` | H | Changed | The reaction branch also needs an entry at checked or above (published mode: any in the history); a reaction may cite a `post` |
 | `PRIMARY_ONLY` | H | Changed | `isPrimary(url, "post")` through `config/post-hosts.json` only (`statement_suffixes` never gives `post`); a post-hosts entry frees a press host's listed paths for `post` only |
@@ -7891,7 +7894,8 @@ draws the figure.
 1. `week`: at most 150 words, one paragraph. In a week with no development it says plainly that the week was quiet and what
    was screened, never padded.
 2. `developments`: a weekly issue holds 0 to 12 (`ISSUE_DEVELOPMENTS_MAX`), at most 3 per field as filed on its date
-   (ISSUE_FIELD_CAP; FIELD_CAP's daily 2 retires with the daily brief). Each is a finding that a brief or day file dated
+   (ISSUE_FIELD_CAP; FIELD_CAP's daily 2 retires with the daily brief), unless a field had more Breaking findings in the
+   window, which all stay and fill that field's places. Each is a finding that a brief or day file dated
    `covers.from` to `covers.to` shows (its story or items) or names in its `rung_changes`, each finding once; every day
    file's `breaking` finding in the window is one of them. Each `text` is new prose, so §4.5's "A brief never repeats a
    finding's text" holds for issues too; the page prints the finding's title, its badges from the S fields and a link to
@@ -8097,7 +8101,7 @@ records; `BREAKING` and `LEARN_BASIS` run in `published` and, for a Learn piece 
 | Code (R1) | H/S | Phase of first use | Check |
 |---|---|---|---|
 | `ISSUE_SECTIONS` | H | R1 rule, catch-up and R3 records | A weekly issue: 0 to 12 developments, each finding once and each one of the week's (in a draft, of the context's `findings`; stored, XREF's test), every day file's `breaking` finding of the window among them; `learn` set and named by none of the 25 weekly issues before it (in a draft, from R3: `learn.id` names a piece of the issue context's `learn.stored`, and `learn.new` is set only when `learn.stored` is empty, §12.6); `didnt_hold` exactly one entry for each move in `ladder` to `disputed` or `retracted`, in `ladder`'s order. A special issue: 1 to 60 developments, `ladder` [], `didnt_hold` one entry for each development whose rung is `disputed` or `retracted` |
-| `ISSUE_FIELD_CAP` | H | R3 | At most 3 developments per field in a weekly issue, by each development's `field` (as filed on the issue's date); 3 is the rule's own constant, like FIELD_CAP's 2. A special issue has no field cap |
+| `ISSUE_FIELD_CAP` | H | R3 | At most 3 developments per field in a weekly issue, by each development's `field` (as filed on the issue's date), or as many as the field's Breaking findings in the window when those are more (each must be a development, ISSUE_SECTIONS), with no other development of that field; 3 is the rule's own constant, like FIELD_CAP's 2. A special issue has no field cap |
 | `ISSUE_ORDER` | H | catch-up and R3 | Each development's `significance` (as filed on the issue's date) is at most the one before it, so the most important comes first; within one level, the agent's order |
 | `LEARN_BASIS` | H | catch-up and R3 | A discovery has 1 to 3 `based_on` ids and its first is a finding whose rung is in `COUNTED_RUNGS` and that `filedAs()` does not file as a setback on the piece's `published` date; a concept card has 0 to 5. Every lesson is a real discovery |
 | `BREAKING` | H | R3 | A day file's `breaking` is null or names a finding that meets §12.3's test on the day file's date (filed `major` or `landmark` with an AI role (`hasAiRole()` as filed on the date), at a counted rung, new or reached that morning; or a stored `major` or `landmark` with an AI role that fell that morning); a data-only day file may hold only a fall |
@@ -10037,7 +10041,7 @@ backlog fills them in P6, §4.6):
   interface CatchUpRung { rung: Rung; date: IsoDate; source_id: string; route: RungRoute | null;
                           note: string | null;
                           checks: { source_id: string; quote: string }[] } // as RungEntry.checks (§12.2): ≥ 2 on an
-                          // `experts` entry or a Disputed entry citing a `post`, else []; publish copies it and writes
+                          // `experts` entry, a `two_routes` one by experts or a Disputed entry citing a `post`, else []; publish copies it and writes
                           // by "catch_up" and recorded (§12.3)
   interface CatchUpLearn {          // seed/catchup/learn/<slug>.json: DraftLearn (§12.3), with refs
     kind: "discovery" | "concept"; title: string; text: string;
