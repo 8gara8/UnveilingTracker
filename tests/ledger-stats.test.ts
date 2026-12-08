@@ -605,7 +605,7 @@ describe("ledgerQuotable", () => {
   });
 });
 
-// ── Check speed (SPEC §12.4) ─────────────────────────────────────────────────────────────────────
+// ── Check speed (SPEC §5.10) ─────────────────────────────────────────────────────────────────────
 
 const RULES = "2026-12-10";
 const CS_D = "2027-01-20"; // the window runs 2026-01-21 (D - 364) to 2027-01-19 (D - 1)
@@ -622,7 +622,7 @@ const cs = (id: string, published: string, checked: string, over: Partial<Ledger
 const days = (id: string, n: number, over: Partial<LedgerFinding> = {}): LedgerFinding => cs(id, "2026-12-15", addDays("2026-12-15", n), over);
 const median = (ns: number[]) => speed(ns.map((n, i) => days(`bio-2026-${String(i + 1).padStart(4, "0")}`, n))).check_speed.overall.median_days;
 
-describe("checkSpeed: the window (SPEC §12.4 'Cases', condition 3)", () => {
+describe("checkSpeed: the window (SPEC §5.10 'Cases', condition 3)", () => {
   const at = (id: string, date: string, recorded = date): LedgerFinding => cs(id, date, date, { rung_history: [ent("checked", recorded, { date })] });
 
   it("takes an entry dated D - 364 and D - 1, and not D - 365", () => {
@@ -643,7 +643,7 @@ describe("checkSpeed: the window (SPEC §12.4 'Cases', condition 3)", () => {
   });
 });
 
-describe("checkSpeed: the rules gate (SPEC §12.4 'Cases', condition 4)", () => {
+describe("checkSpeed: the rules gate (SPEC §5.10 'Cases', condition 4)", () => {
   it("takes a result first published on or after rules_v05_from, whenever it was checked", () => {
     expect(idsOf([cs("bio-2026-0001", "2026-12-10", "2026-12-12")])).toEqual(["bio-2026-0001"]);
     expect(idsOf([cs("bio-2026-0001", "2026-12-09", "2026-12-12")])).toEqual(["bio-2026-0001"]); // first published a day before, but checked after
@@ -665,7 +665,7 @@ describe("checkSpeed: the rules gate (SPEC §12.4 'Cases', condition 4)", () => 
   });
 });
 
-describe("checkSpeed: which findings are cases (SPEC §12.4 'Cases', condition 1)", () => {
+describe("checkSpeed: which findings are cases (SPEC §5.10 'Cases', condition 1)", () => {
   it("takes a result, a capability and a check, with an AI role", () => {
     for (const kind of ["result", "capability", "check"] as const) expect(idsOf([cs("bio-2026-0001", "2026-12-15", "2026-12-20", { kind })]), kind).toEqual(["bio-2026-0001"]);
   });
@@ -698,7 +698,7 @@ describe("checkSpeed: which findings are cases (SPEC §12.4 'Cases', condition 1
   });
 });
 
-describe("checkSpeed: the first counted entry and the days (SPEC §12.4 'Days')", () => {
+describe("checkSpeed: the first counted entry and the days (SPEC §5.10 'Days')", () => {
   it("takes the earliest date among the counted entries, not the first one listed", () => {
     const f = lf("bio-2026-0001", {
       first_published: "2026-12-15",
@@ -754,7 +754,7 @@ describe("checkSpeed: the first counted entry and the days (SPEC §12.4 'Days')"
   });
 });
 
-describe("checkSpeed: the groups (SPEC §12.4 'Groups')", () => {
+describe("checkSpeed: the groups (SPEC §5.10 'Groups')", () => {
   const one = (id: string, over: Partial<LedgerFinding>): LedgerFinding => cs(id, "2026-12-15", "2026-12-20", over);
   const onlyGroup = (f: LedgerFinding): string[] => {
     const r = speed([f], [], CS_D, { ...CS, check_speed_min_cases: 1 });
@@ -809,7 +809,7 @@ describe("checkSpeed: the groups (SPEC §12.4 'Groups')", () => {
   });
 });
 
-describe("checkSpeed: too few to judge (SPEC §12.4 'The cell')", () => {
+describe("checkSpeed: too few to judge (SPEC §5.10 'The cell')", () => {
   const many = (n: number, over: Partial<LedgerFinding> = {}): LedgerFinding[] =>
     Array.from({ length: n }, (_, i) => days(`bio-2026-${String(i + 1).padStart(4, "0")}`, 10 + i, over));
 
@@ -832,7 +832,7 @@ describe("checkSpeed: too few to judge (SPEC §12.4 'The cell')", () => {
   });
 });
 
-describe("checkSpeed: the claims still waiting (SPEC §12.4 'Still waiting')", () => {
+describe("checkSpeed: the claims still waiting (SPEC §5.10 'Still waiting')", () => {
   const claim = (id: string, published: string, over: Partial<LedgerFinding> = {}): LedgerFinding =>
     lf(id, { first_published: published, rung: "preprint", rung_history: [ent("preprint", published)], ...over });
   const waiting = (findings: LedgerFinding[], date = CS_D): string[] => speed(findings, [], date).waiting_ids;
@@ -884,7 +884,7 @@ describe("checkSpeed: ids and purity", () => {
   });
 });
 
-describe("checkSpeedQuotable (SPEC §12.4 'quotable')", () => {
+describe("checkSpeedQuotable (SPEC §5.2 'quotable')", () => {
   const cell = (cases: number, median: number | null, atFirst = 0, tooFew = false): SpeedCell => ({ cases, median_days: median, at_first_record: atFirst, too_few: tooFew });
   const empty = (): CheckSpeed["by_route"] => Object.fromEntries(CHECK_SPEED_GROUPS.map((g) => [g, cell(0, null, 0, true)])) as CheckSpeed["by_route"];
   const speedOf = (overall: SpeedCell, by: Partial<CheckSpeed["by_route"]> = {}, waiting = 0): CheckSpeed =>
@@ -931,7 +931,7 @@ describe("checkSpeedQuotable (SPEC §12.4 'quotable')", () => {
   });
 });
 
-// ── C under the pre-v0.5 Landmark bar (SPEC §12.4 'Pace C keeps the pre-v0.5 bar') ──────────────
+// ── C under the pre-v0.5 Landmark bar (SPEC §5.5 'The pre-v0.5 bar') ──────────────
 
 describe("landmarkCounts: the pre-v0.5 bar", () => {
   it("keeps a Checked Landmark with no reactions and no route (today's cases are unchanged)", () => {
@@ -992,7 +992,7 @@ describe("landmarkCounts: the pre-v0.5 bar", () => {
   });
 });
 
-describe("holdRate under the wider Checked (SPEC §12.4 'D, the counters and the other counts')", () => {
+describe("holdRate under the wider Checked (SPEC §5, 'What counts in the numbers', and §5.6)", () => {
   it("counts a case that reached Checked by any route as held: the stored rung decides", () => {
     for (const route of ["rerun", "experts", "curator", "peer_review"] as const) {
       const f = hcase("bio-2026-0001", "checked", { rung_history: [ent("preprint", "2026-03-05"), ent("checked", "2026-06-01", { route })] });

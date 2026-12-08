@@ -962,7 +962,7 @@ describe("missingPace", () => {
     expect(block.quotable).toEqual({});
   });
 
-  it("keeps the ledger and check speed figures in quotable when it is given them, and still no Pace share (SPEC §12.4)", () => {
+  it("keeps the ledger and check speed figures in quotable when it is given them, and still no Pace share (SPEC §5.2)", () => {
     const extra = { "landmarks.this_year": "5 of 9", hold: "15 of 23", "check_speed.overall": "41 days (12 results)", "check_speed.waiting": "9 claims" };
     const kept = missingPace("2026-11-23", SETTINGS, extra);
     expect(kept.quotable).toEqual(extra);
