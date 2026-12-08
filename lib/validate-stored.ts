@@ -5,10 +5,11 @@
 // `validateAll(dir, opts)` reads each file of SPEC §3's layout (an empty or missing folder passes), checks it against its schema
 // (SCHEMA; a file that is not valid JSON, is empty, starts with a byte order mark or is not UTF-8 is one SCHEMA issue at `(file)`),
 // and then runs the rules, each record once:
-//   - every brief, with the findings it names, as `validatePublished()` runs it, so a brief is judged as it was published;
-//   - one run over every stored finding, glossary term, correction and report, whether or not a brief names it, with the
-//     cross-file rules (XREF, LANG_PARITY, FILE_LAYOUT) reading every brief, the archive index and the list of files found
-//     (`PublishedFolder`, lib/rules/types.ts).
+//   - every brief or day file, with the findings it names, as `validatePublished()` runs it, so a brief is judged as it was published;
+//   - one run over every stored finding, glossary term, correction, report, issue and Learn piece, whether or not a brief names it,
+//     with the cross-file rules (XREF, LANG_PARITY, FILE_LAYOUT) reading every brief, issue and Learn piece, the archive index and
+//     the list of files found (`PublishedFolder`, lib/rules/types.ts); the issue and Learn rules (lib/rules/issues.ts) read the
+//     same folder (SPEC §12.3).
 // The records being published are the brief of `opts.publishing` and the findings first briefed on that date or given text by it, the
 // terms first used on it, the corrections dated on it and the reports decided on it (`beingPublishedOf()`, lib/rules/run.ts). The tests that read
 // `config/` run on them alone, and the safety codes are warnings on every other record (SPEC §4.12 "Stored records"). A `publishing`
@@ -49,6 +50,8 @@ import { Brief } from "./schema/brief";
 import type { IsoDate } from "./schema/common";
 import { Finding } from "./schema/finding";
 import { GlossaryFile, type Term } from "./schema/glossary";
+import { Issue } from "./schema/issue";
+import { LearnPiece } from "./schema/learn";
 import { InputsManifest, MetricsFile, PaceWeeklyFile } from "./schema/metrics";
 import { ArchiveIndex, CorrectionsFile, ReportsFile, type Correction, type Report } from "./schema/misc";
 import { StatusFile } from "./schema/status";
@@ -71,6 +74,9 @@ export interface StoredInputs {
   corrections?: readonly Correction[];
   /** Every stored report. */
   reports?: readonly Report[];
+  /** The stored issues and Learn pieces (SPEC §12.3), for the corrections and rules that read them; absent reads as none. */
+  issues?: readonly Issue[];
+  learn?: readonly LearnPiece[];
   config: LoadedConfig;
   /** The date in a `YYYY-MM-DD.json` file name, when a file is validated (structure's DATE_MISMATCH reads it). */
   fileDate?: string | null;
@@ -119,6 +125,8 @@ export function validatePublished(input: unknown, inputs: StoredInputs): Validat
       terms: [...listOf(inputs.terms)].sort((a, b) => byCodeUnit(a.id, b.id)),
       corrections: inputs.corrections ?? [],
       reports: inputs.reports ?? [],
+      issues: inputs.issues ?? [],
+      learn: inputs.learn ?? [],
     };
     const built = buildPublishedInput(read.brief, content, { config: inputs.config, fileDate: inputs.fileDate ?? null, publishing: inputs.publishing ?? null });
     issues = runRules(built, inputs.rules ?? RULES);
@@ -245,7 +253,7 @@ function readJson(root: string, file: string): { ok: true; raw: unknown } | { ok
 }
 
 const SCHEMAS: Readonly<Record<ContentKind, ZodType>> = {
-  brief: Brief, finding: Finding, metrics: MetricsFile, inputs: InputsManifest, status: StatusFile, pace: PaceWeeklyFile,
+  brief: Brief, finding: Finding, issue: Issue, learn: LearnPiece, metrics: MetricsFile, inputs: InputsManifest, status: StatusFile, pace: PaceWeeklyFile,
   glossary: GlossaryFile, corrections: CorrectionsFile, reports: ReportsFile, archive: ArchiveIndex,
 };
 
@@ -279,10 +287,13 @@ function recordsDate(publishing: IsoDate | undefined, dates: readonly string[]):
  * warning: a wrong date must be an error, not a quiet downgrade. A file that is there but unusable (a link, a bad schema, another
  * date inside) is reported on its own, so only an absent path is reported here.
  */
-function publishingIssues(publishing: IsoDate | undefined, listing: readonly Listed[]): ValidationIssue[] {
+function publishingIssues(publishing: IsoDate | undefined, listing: readonly Listed[], otherwise: ReadonlySet<string> = new Set()): ValidationIssue[] {
   if (publishing === undefined) return [];
   const file = `briefs/${publishing}.json`;
   if (listing.some((entry) => entry.path === file)) return [];
+  // The catch-up publishes a special issue and its Learn pieces on a date with no brief (SPEC §12.3, §12.7): a stored issue dated on
+  // that date, or a Learn piece published on it, is something being published too.
+  if (otherwise.has(publishing)) return [];
   return [error("XREF", "(publishing)", `publishing names ${publishing}, but ${file} is not in the folder, so no record is being published and each is judged as one published before.`,
     "Pass the date of the edition publish wrote: its brief is in the folder.")];
 }
@@ -307,9 +318,11 @@ export function validateAll(dir: string, opts: AllOptions = {}): AllResult {
   if (listing === null) return noFiles([error("SCHEMA", "(root)", `${dir} could not be read as a folder.`, "Check its permissions.")]);
   if (listing.length === 0) return noFiles(publishingIssues(opts.publishing, []));
 
-  const issues: ValidationIssue[] = publishingIssues(opts.publishing, listing);
+  const issues: ValidationIssue[] = [];
   const stored: StoredFile[] = [];
   const briefByDate = new Map<string, Brief>();
+  const issueById = new Map<string, Issue>();
+  const learnById = new Map<string, LearnPiece>();
   const findings: Finding[] = [];
   let terms: Term[] = [];
   let corrections: Correction[] = [];
@@ -347,7 +360,18 @@ export function validateAll(dir: string, opts: AllOptions = {}): AllResult {
     let id: string | null = null;
     // A dated file holds the date of its name, or the site skips it (SPEC §6); one that does not is left out of the runs, so that no
     // issue is filed under a file it does not lie in.
-    if (kind.key !== null && kind.kind !== "finding") {
+    if (kind.kind === "issue") {
+      // An issue's file is named by its id, which FILE_LAYOUT checks against `id` below (as a finding's): one that is not is left out of the runs.
+      const issue = data as Issue;
+      id = issue.id;
+      if (issue.id === kind.key) issueById.set(issue.id, issue);
+      dates.push(issue.date);
+    } else if (kind.kind === "learn") {
+      const piece = data as LearnPiece;
+      id = piece.id;
+      if (piece.id === kind.key) learnById.set(piece.id, piece);
+      dates.push(piece.updated);
+    } else if (kind.key !== null && kind.kind !== "finding") {
       const date = (data as { date: string }).date;
       if (date !== kind.key) {
         issues.push(error("DATE_MISMATCH", `${file}: date`, `date is ${date} but the file is named ${kind.key}.json; they must match.`, "Rename the file to the date it holds, or correct the date."));
@@ -377,6 +401,9 @@ export function validateAll(dir: string, opts: AllOptions = {}): AllResult {
   const config = opts.config ?? loadConfig();
   const rules = opts.rules ?? RULES;
   const briefs = [...briefByDate.values()]; // oldest first: the listing is sorted by path, and a brief's path is its date
+  const storedIssues = [...issueById.values()].sort((a, b) => (a.date === b.date ? byCodeUnit(a.id, b.id) : a.date < b.date ? 1 : -1)); // newest first
+  const storedLearn = [...learnById.values()].sort((a, b) => byCodeUnit(a.id, b.id));
+  issues.push(...publishingIssues(opts.publishing, listing, new Set([...storedIssues.map((i) => i.date), ...storedLearn.map((p) => p.published)])));
   const findingBy = new Map(findings.map((f) => [f.id, f]));
   const sortedFindings = [...findings].sort((a, b) => compareFindingIds(a.id, b.id));
   const publishing = opts.publishing ?? null;
@@ -404,8 +431,13 @@ export function validateAll(dir: string, opts: AllOptions = {}): AllResult {
   // Every record once, and the folder's own facts. The terms hidden for their own name come from the safety rules' verdicts on
   // this run, so LANG_PARITY runs after it.
   try {
-    const base = buildPublishedInput(null, { findings: sortedFindings, terms, corrections, reports }, { config, publishing, date: recordsDate(publishing ?? undefined, dates) });
-    const folder = (hiddenTerms: ReadonlySet<string>): PublishedInput => ({ ...base, published: { ...base.published, folder: { files: stored, briefs, archive, hiddenTerms } } });
+    const base = buildPublishedInput(
+      null, { findings: sortedFindings, terms, corrections, reports, issues: storedIssues, learn: storedLearn },
+      { config, publishing, date: recordsDate(publishing ?? undefined, dates) },
+    );
+    const folder = (hiddenTerms: ReadonlySet<string>): PublishedInput => ({
+      ...base, published: { ...base.published, folder: { files: stored, briefs, issues: storedIssues, learn: storedLearn, archive, hiddenTerms } },
+    });
     const first = runRules(folder(new Set()), rules.filter((rule) => !readsParity(rule)));
     issues.push(...first);
     issues.push(...runRules(folder(hiddenTermIds(first, terms)), rules.filter(readsParity)));

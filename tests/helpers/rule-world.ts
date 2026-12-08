@@ -59,15 +59,15 @@ export function config(): LoadedConfig {
 
 const draftSource = (n: number, extra: Json = {}): Json => ({
   id: `s${n}`, kind: "paper", title: `A made-up paper ${n}`, publisher: "Example Journal", url: `https://example.org/paper/${n}`,
-  doi: n === 1 ? "10.1234/example.1" : null, published_at: "2026-11-20", ...extra,
+  affiliation: null, doi: n === 1 ? "10.1234/example.1" : null, published_at: "2026-11-20", ...extra,
 });
 
 const briefSource = (n: number): Json => ({
   id: `b${n}`, kind: "statement", title: `A made-up statement ${n}`, publisher: "Example Institute", url: `https://example.org/statement/${n}`,
-  doi: null, published_at: "2026-11-23",
+  affiliation: null, doi: null, published_at: "2026-11-23",
 });
 
-const artefacts = (doi: string[] = []): Json => ({ doi, arxiv: [], lean: [], trial: [], pdb: [] });
+const artefacts = (doi: string[] = []): Json => ({ doi, arxiv: [], lean: [], trial: [], pdb: [], released: [] });
 
 // ── The draft ────────────────────────────────────────────────────────────────────────────────────
 
@@ -93,7 +93,8 @@ const newFinding = (ref: string, over: Json = {}): Json => ({
     evidence: [{ source_id: "s1", quote: "the system solved it", from_claimant: false }],
   },
   significance: "major",
-  rung_history: [{ rung: "checked", date: "2026-11-20", source_id: "s1", note: null }],
+  big_if_holds: null,
+  rung_history: [{ rung: "checked", date: "2026-11-20", source_id: "s1", route: "peer_review", checks: [], note: null }],
   sources: [draftSource(1), draftSource(2)],
   reactions: [{ source_id: "s2", who: "A. Reviewer", affiliation: "Example University", quote: "a careful result" }],
   artefacts: artefacts(["10.1234/example.1"]),
@@ -109,7 +110,7 @@ const noRoleFinding = (ref: string): Json => {
   const f = newFinding(ref, {
     field: "earth", subfield: "ecology", kind: "check", title: "A sample soil check", significance: "notable",
     ai: { role: "none", confidence: null, systems: [], evidence: [] },
-    go_deeper: ["s1"], rung_history: [{ rung: "checked", date: "2026-11-19", source_id: "s1", note: "Posted by Example Journal." }],
+    go_deeper: ["s1"], rung_history: [{ rung: "checked", date: "2026-11-19", source_id: "s1", route: "peer_review", checks: [], note: "Posted by Example Journal." }],
     sources: [draftSource(1, { url: "https://example.org/paper/7", doi: null })], reactions: [], artefacts: artefacts(), terms: [],
     related: [], first_published: "2026-11-19",
   });
@@ -132,19 +133,20 @@ export function weekdayDraft(): DraftBrief {
     new_findings: [newFinding("new-1"), noRoleFinding("new-2")],
     returning: [{
       finding_id: "math-2026-0002", update: "A journal published the proof.", source_ids: ["b1"],
-      rung: { rung: "checked", date: "2026-11-23", source_id: "b1", note: "Published by Example Journal." },
+      rung: { rung: "checked", date: "2026-11-23", source_id: "b1", route: "peer_review", checks: [], note: "Published by Example Journal." },
+      released: [],
     }],
-    rung_changes: [{ finding_id: "phys-2026-0003", rung: { rung: "disputed", date: "2026-11-23", source_id: "b2", note: "The lab posted a notice." } }],
+    rung_changes: [{ finding_id: "phys-2026-0003", rung: { rung: "disputed", date: "2026-11-23", source_id: "b2", route: null, checks: [], note: "The lab posted a notice." } }],
     ideas: [{ text: "A made-up argument about method.", who: "A. Example", source_id: "b2" }],
     also: [{ title: "A made-up soil study", field: "earth", source_id: "b3" }],
     deep_dive: null,
     review: null,
     corrections: [
-      { finding_id: "math-2026-0002", edition_date: null, term_id: null, type: "correction", path: "significance", after: "major",
+      { finding_id: "math-2026-0002", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "significance", after: "major",
         reason: "The result is Major.", source_url: null, report_id: "R-0002" },
-      { finding_id: "phys-2026-0003", edition_date: null, term_id: null, type: "correction", path: "field", after: "chemistry",
+      { finding_id: "phys-2026-0003", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "field", after: "chemistry",
         reason: "The field was wrong.", source_url: null, report_id: null },
-      { finding_id: "phys-2026-0003", edition_date: null, term_id: null, type: "correction", path: "subfield", after: "catalysis",
+      { finding_id: "phys-2026-0003", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "subfield", after: "catalysis",
         reason: "The subfield was wrong.", source_url: null, report_id: null },
     ],
     report_decisions: [
@@ -425,7 +427,7 @@ export function storedTerm(): Term {
 /** Stored corrections: an older one that made `math-2026-0002` Major, and one dated D that refiles `phys-2026-0003`'s field. */
 export function storedCorrections(): Correction[] {
   const make = (id: string, date: string, finding: string, path: string, after: string): Correction => Correction.parse({
-    id, date, finding_id: finding, edition_date: null, term_id: null, type: "correction", path,
+    id, date, finding_id: finding, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path,
     before: l("before"), after: l(after), reason: l("The record was wrong."), source_url: null, trigger: "editor", report_id: null,
   });
   return [
@@ -492,7 +494,7 @@ export function storedBrief(): Brief {
     also: [{ title: lz("A made-up soil study", "一項範例土壤研究"), field: "earth", source_id: "b2" }],
     deep_dive: null,
     review: null,
-    corrections: [{ id: "C-0002", finding_id: "phys-2026-0003", edition_date: null, term_id: null, type: "correction", reason: lz("The field was wrong.", "領域有誤。") }],
+    corrections: [{ id: "C-0002", finding_id: "phys-2026-0003", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", reason: lz("The field was wrong.", "領域有誤。") }],
     reports: [{ id: "R-0001", finding_id: "bio-2026-0001", status: "rejected" }],
     sources: [
       { id: "b1", kind: "statement", title: "A made-up statement", publisher: "Example Institute", url: "https://example.org/statement/1", doi: null, published_at: "2026-11-23", seen_as: "pack", added: D },

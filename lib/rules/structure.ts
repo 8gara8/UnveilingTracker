@@ -28,6 +28,7 @@ import {
   citations, contextFindingIds, extendPath, isDraft, isMondayEdition, isNewRef, newFindings, resolveSource, shownItems, sourceContainers,
   type SourceCitation,
 } from "./shared";
+import { issuesRules } from "./issues";
 import { files } from "./strings";
 import { defineRule, error, list, plural, type DraftInput, type Rule, type RuleInput, type ValidationIssue } from "./types";
 import type { Views } from "./views";
@@ -49,6 +50,9 @@ type Judged = Exclude<RuleInput, { mode: "zh" }>;
 
 /** A draft or a stored brief: DATE_MISMATCH alone of the structure rules reads the Chinese pass (it reads its own date and time). */
 const isJudged = (input: RuleInput): input is Judged => input.mode !== "zh";
+
+/** A day file (SPEC §12.3): FORMAT_SECTIONS, WEEK_AGAINST, STORY_PICK and FIELD_CAP judge only the old formats, so they skip it. */
+const isDayFormat = (input: RuleInput): boolean => input.format === "day";
 
 // ── DATE_MISMATCH ────────────────────────────────────────────────────────────────────────────────
 
@@ -332,9 +336,9 @@ function contextSections(input: DraftInput): ValidationIssue[] {
  * against the context (contextSections()). A data-only edition has none of these sections and is skipped.
  */
 function checkSections(input: RuleInput): ValidationIssue[] {
-  if (!isJudged(input)) return [];
+  if (!isJudged(input) || isDayFormat(input)) return [];
   const edition = input.edition;
-  if (edition === "data-only" || edition === "none") return [];
+  if (edition === "data-only" || edition === "none" || edition === "day") return [];
   const { brief } = input.views;
   const out: ValidationIssue[] = [];
   const name = EDITION_NAME[edition];
@@ -409,7 +413,7 @@ function weekProblems(input: Judged): Map<string, string[]> {
  * A data-only edition has no review and is skipped.
  */
 function checkAgainst(input: RuleInput): ValidationIssue[] {
-  if (!isJudged(input) || !isMondayEdition(input.edition)) return [];
+  if (!isJudged(input) || isDayFormat(input) || !isMondayEdition(input.edition)) return [];
   const { brief } = input.views;
   if (brief.review === null) return [];
   const needed = weekProblems(input);
@@ -436,7 +440,7 @@ function checkAgainst(input: RuleInput): ValidationIssue[] {
 // ── COUNTS ───────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * COUNTS: story plus items at most `budgets.findings_max` of `run.json`, which only a draft and the brief being published are
+ * COUNTS (a day file's items count as story plus items do, SPEC §12.3): story plus items at most `budgets.findings_max` of `run.json`, which only a draft and the brief being published are
  * held to (a budget may change after a brief was published, SPEC §4.12 "Stored records"); ideas at most 2, Also noted lines
  * at most 5, and on each finding record reactions at most 4 and related findings at most 5, on every record.
  */
@@ -480,7 +484,7 @@ function checkCounts(input: RuleInput): ValidationIssue[] {
  * does not list) is left to REF_UNKNOWN.
  */
 function checkFieldCap(input: RuleInput): ValidationIssue[] {
-  if (!isJudged(input)) return [];
+  if (!isJudged(input) || isDayFormat(input)) return [];
   const byField = new Map<string, { key: string; path: string }[]>();
   for (const item of shownItems(input.views)) {
     const field = item.finding?.latest.field ?? null;
@@ -505,7 +509,7 @@ function checkFieldCap(input: RuleInput): ValidationIssue[] {
  * for each item that outranks the story. A finding whose significance is not known is left to REF_UNKNOWN.
  */
 function checkStoryPick(input: RuleInput): ValidationIssue[] {
-  if (!isJudged(input)) return [];
+  if (!isJudged(input) || isDayFormat(input)) return [];
   const { story, items } = input.views.brief;
   const top = story?.finding?.latest.significance ?? null;
   if (story === null || top === null) return [];
@@ -564,6 +568,7 @@ function checkSourceIds(input: RuleInput): ValidationIssue[] {
   return out;
 }
 
+/** The structure group in the code table's order, then the issue and Learn rules of R1 (lib/rules/issues.ts). */
 export const structureRules: Rule[] = [
   defineRule({ code: "DATE_MISMATCH", scope: ["draft", "published", "zh"], check: checkDates }),
   defineRule({ code: "REF_UNKNOWN", scope: "draft", check: checkRefs }),
@@ -573,4 +578,5 @@ export const structureRules: Rule[] = [
   defineRule({ code: "FIELD_CAP", scope: ["draft", "published"], check: checkFieldCap }),
   defineRule({ code: "STORY_PICK", scope: ["draft", "published"], check: checkStoryPick }),
   defineRule({ code: "SOURCE_IDS", scope: ["draft", "published"], check: checkSourceIds }),
+  ...issuesRules,
 ];

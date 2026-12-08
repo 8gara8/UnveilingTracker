@@ -12,10 +12,12 @@ import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import type { Lang } from "@/lib/i18n";
 import { byCodeUnit } from "@/lib/ids";
-import { BriefBase, type Brief } from "@/lib/schema/brief";
+import { BriefBase, type DayFile, type WeekdayBrief as Brief } from "@/lib/schema/brief";
 import { DraftBrief, REMOVABLE_PATHS, type CorrectionRecord } from "@/lib/schema/draft";
 import { DraftZh, ZhContext } from "@/lib/schema/draft-zh";
 import { FindingBase, type Finding } from "@/lib/schema/finding";
+import { IssueBase, type Issue } from "@/lib/schema/issue";
+import { LearnPieceBase, type LearnPiece } from "@/lib/schema/learn";
 import { Term } from "@/lib/schema/glossary";
 import { CorrectionBase, ReportBase, type Correction, type Report } from "@/lib/schema/misc";
 import { REMOVED_TEXT } from "@/lib/vocab";
@@ -85,6 +87,7 @@ function makeSynth(): <T>(schema: z.ZodType, pick?: number) => Made<T> {
         case "array": return [0, 1].map((i) => walk(def.element!, [...at, i]));
         case "tuple": return def.items!.map((child, i) => walk(child, [...at, i]));
         case "nullable":
+        case "default":
         case "optional": return walk(def.innerType!, at);
         case "union": return walk(def.options![pick % def.options!.length]!, at);
         case "pipe": return walk(def.in!, at);
@@ -116,6 +119,8 @@ const synth = makeSynth();
 const draftA = synth<DraftBrief>(DraftBrief, 0);
 const draftB = synth<DraftBrief>(DraftBrief, 1);
 const briefM = synth<Brief>(BriefBase);
+const issueM = synth<Issue>(IssueBase);
+const learnM = synth<LearnPiece>(LearnPieceBase);
 const findingM = synth<Finding>(FindingBase);
 const termM = synth<Term>(Term);
 const correctionM = synth<Correction>(CorrectionBase);
@@ -177,15 +182,17 @@ function storedExpected(type: StoredType, made: Made<any>, index = 0): Expected[
   });
 }
 
-const beingAll = (w: { findings: Finding[]; terms: Term[]; corrections: Correction[]; reports: Report[] }): BeingPublished => ({
+const beingAll = (w: { findings: Finding[]; terms: Term[]; corrections: Correction[]; reports: Report[] }): BeingPublished & { issues: Set<string>; learn: Set<string> } => ({
   brief: true,
+  issues: new Set([issueM.value.id]),
+  learn: new Set([learnM.value.id]),
   findings: new Set(w.findings.map((f) => f.id)),
   parts: new Map(),
   terms: new Set(w.terms.map((t) => t.id)),
   corrections: new Set(w.corrections.map((c) => c.id)),
   reports: new Set(w.reports.map((r) => r.id)),
 });
-const NOBODY: BeingPublished = { brief: false, findings: new Set(), parts: new Map(), terms: new Set(), corrections: new Set(), reports: new Set() };
+const NOBODY: BeingPublished = { brief: false, findings: new Set(), parts: new Map(), terms: new Set(), corrections: new Set(), reports: new Set(), issues: new Set(), learn: new Set() };
 
 const made = {
   brief: briefM.value, findings: [findingM.value], terms: [termM.value], corrections: [correctionM.value], reports: [reportM.value],
@@ -226,13 +233,17 @@ const GOLDEN: Record<string, Facts> = {
   "terms.*.definition": prose("definition"), "en.definition": prose("definition"), "zh.definition": prose("definition"),
   "figure.alt": prose("alt"),
   "corrections.*.reason": prose("reason"), "report_decisions.*.reason": prose("reason"), reason: prose("reason"),
+  big_if_holds: prose("big_if_holds"),
   "ai.evidence.*.quote": { kind: "quote" }, "reactions.*.quote": { kind: "quote" }, "figure.licence_quote": { kind: "quote" },
+  "rung_history.*.checks.*.quote": { kind: "quote" }, "returning.*.rung.checks.*.quote": { kind: "quote" },
+  "rung_changes.*.rung.checks.*.quote": { kind: "quote" },
   "sources.*.title": { kind: "title" },
-  "sources.*.publisher": name("publisher"), "ai.systems.*.name": name("system"), "ai.systems.*.maker": name("maker"),
+  "sources.*.publisher": name("publisher"), "sources.*.affiliation": name("affiliation"), "ai.systems.*.name": name("system"), "ai.systems.*.maker": name("maker"),
   "reactions.*.who": name("reaction_who"), "reactions.*.affiliation": name("affiliation"), "who.*.name": name("who"),
   "figure.credit": text("credit"), "terms.*.term": text("term"), "en.term": text("term"), "zh.term": text("term"),
   status_note: text("status_note"), "pace.sentence": text("pace_sentence"), "ideas.*.who": text("idea_who"),
   "sources.*.url": url("source"), "figure.image_url": url("image"), "corrections.*.source_url": url("correction_source"),
+  "artefacts.released.*": url("released"), "returning.*.released.*": url("released"),
   source_url: url("correction_source"), evidence_url: url("evidence"), "artefacts.lean.*": url("lean"), "zh.official_url": url("official"),
   "sources.*.doi": { kind: "artefact" }, "artefacts.doi.*": { kind: "artefact" }, "artefacts.arxiv.*": { kind: "artefact" },
   "artefacts.trial.*": { kind: "artefact" }, "artefacts.pdb.*": { kind: "artefact" },
@@ -436,7 +447,7 @@ describe("a correction's before and after take the kind of the path they name", 
   it("does so for a draft's correction, whose after is plain English", () => {
     const draft = structuredClone(draftA.value);
     draft.corrections = SIDE_CASES.map((c, i) => ({
-      ...targetOf(c, ids), type: "correction" as const, path: c.path, after: `after ${i}`, reason: `reason ${i}`, source_url: null, report_id: null,
+      ...targetOf(c, ids), type: "correction" as const, path: c.path, after: `after ${i}`, reason: `reason ${i}`, source_url: null, report_id: null, issue_id: null, learn_id: null,
     }));
     const inv = draftInventory(draft);
     expect(inv.unclassified).toEqual([]);
@@ -503,11 +514,13 @@ describe("the facts an entry carries", () => {
       const expected: Record<string, string> = {};
       d.returning.forEach((r, i) => {
         expected[`returning[${i}].update`] = r.finding_id;
-        for (const k of ["rung", "date", "source_id", "note"]) expected[`returning[${i}].rung.${k}`] = r.finding_id;
+        for (const k of ["rung", "date", "source_id", "route", "note"]) expected[`returning[${i}].rung.${k}`] = r.finding_id;
+        r.rung!.checks.forEach((_c, j) => { for (const k of ["source_id", "quote"]) expected[`returning[${i}].rung.checks[${j}].${k}`] = r.finding_id; });
       });
       d.rung_changes.forEach((c, i) => {
         expected[`rung_changes[${i}].finding_id`] = c.finding_id;
-        for (const k of ["rung", "date", "source_id", "note"]) expected[`rung_changes[${i}].rung.${k}`] = c.finding_id;
+        for (const k of ["rung", "date", "source_id", "route", "note"]) expected[`rung_changes[${i}].rung.${k}`] = c.finding_id;
+        c.rung.checks.forEach((_c, j) => { for (const k of ["source_id", "quote"]) expected[`rung_changes[${i}].rung.checks[${j}].${k}`] = c.finding_id; });
       });
       expected["deep_dive.text"] = d.deep_dive!.finding_id;
       expected["review.remarkable.note"] = d.review!.remarkable!.finding_id;
@@ -531,7 +544,7 @@ describe("the facts an entry carries", () => {
     const world = storedWorld();
     const being: BeingPublished = {
       brief: true, findings: new Set(["bio-2026-0001", "math-2026-0002"]), parts: new Map(), terms: new Set(["protein-folding"]),
-      corrections: new Set(["C-0002"]), reports: new Set(),
+      corrections: new Set(["C-0002"]), reports: new Set(), issues: new Set(), learn: new Set(),
     };
     const inv = publishedInventory({ ...world, being });
     const brief = `briefs/${D}.json`;
@@ -664,22 +677,26 @@ function writeRemoved(record: object, path: string): void {
 }
 
 /** Copies of the made records with REMOVED_TEXT written at the given paths (a term's `definition` in both languages): what the records hold once the corrections naming those paths are published. */
-function removedIn(paths: { finding?: readonly string[]; brief?: readonly string[]; term?: readonly string[] }): { findings: Finding[]; brief: Brief; terms: Term[] } {
+function removedIn(paths: { finding?: readonly string[]; brief?: readonly string[]; term?: readonly string[]; issue?: readonly string[]; learn?: readonly string[] }): { findings: Finding[]; brief: Brief; terms: Term[]; issues: Issue[]; learn: LearnPiece[] } {
   const finding = structuredClone(made.findings[0]!);
   const brief = structuredClone(made.brief);
   const term = structuredClone(made.terms[0]!);
+  const issue = structuredClone(issueM.value);
+  const piece = structuredClone(learnM.value);
+  for (const path of paths.issue ?? []) writeRemoved(issue, path);
+  for (const path of paths.learn ?? []) writeRemoved(piece, path);
   for (const path of paths.finding ?? []) writeRemoved(finding, path);
   for (const path of paths.brief ?? []) writeRemoved(brief, path);
   for (const path of paths.term ?? []) {
     term.en.definition = REMOVED_TEXT.en;
     if (term.zh !== null) term.zh.definition = REMOVED_TEXT.zh;
   }
-  return { findings: [finding], brief, terms: [term] };
+  return { findings: [finding], brief, terms: [term], issues: [issue], learn: [piece] };
 }
 
 describe("removed text", () => {
   const removal = (over: Partial<Correction>): Correction => ({
-    ...correctionM.value, id: "C-0001", date: D, finding_id: null, edition_date: null, term_id: null, type: "removed", ...over,
+    ...correctionM.value, id: "C-0001", date: D, finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "removed", ...over,
   });
   const F = made.findings[0]!.id;
   const B = made.brief.date;
@@ -768,13 +785,17 @@ describe("removed text", () => {
     expect(listed(REMOVED_TEXT.en, REMOVED_TEXT.en)).toBe(0);
   });
 
+  const correctionKey = (record: CorrectionRecord): Partial<Correction> =>
+    record === "finding" ? { finding_id: made.findings[0]!.id } : record === "edition" ? { edition_date: made.brief.date }
+      : record === "term" ? { term_id: made.terms[0]!.id } : record === "issue" ? { issue_id: issueM.value.id } : { learn_id: learnM.value.id };
+
   function withRemoval(record: CorrectionRecord, generic: string): { inv: Inventory; target: RecordType; id: string; path: string } {
     const path = generic.replaceAll("*", "0");
-    const key = record === "finding" ? { finding_id: made.findings[0]!.id } : record === "edition" ? { edition_date: made.brief.date } : { term_id: made.terms[0]!.id };
+    const key = correctionKey(record);
     const rec = removedIn({ [record === "edition" ? "brief" : record]: [path] });
     const inv = publishedInventory({ ...made, ...rec, corrections: [removal({ ...key, path })], being: beingAll(made) });
-    const target: RecordType = record === "finding" ? "finding" : record === "edition" ? "brief" : "term";
-    const id = record === "finding" ? made.findings[0]!.id : record === "edition" ? made.brief.date : made.terms[0]!.id;
+    const target: RecordType = record === "edition" ? "brief" : record;
+    const id = record === "finding" ? made.findings[0]!.id : record === "edition" ? made.brief.date : record === "term" ? made.terms[0]!.id : record === "issue" ? issueM.value.id : learnM.value.id;
     return { inv, target, id, path };
   }
 
@@ -796,8 +817,7 @@ describe("removed text", () => {
   it("marks nothing where the correction is filed and the record still holds other text: that text stays in every selector", () => {
     const record = (generic: string, record: CorrectionRecord): Inventory => {
       const path = generic.replaceAll("*", "0");
-      const key = record === "finding" ? { finding_id: made.findings[0]!.id } : record === "edition" ? { edition_date: made.brief.date } : { term_id: made.terms[0]!.id };
-      return publishedInventory({ ...made, corrections: [removal({ ...key, path })], being: beingAll(made) });
+      return publishedInventory({ ...made, issues: [issueM.value], learn: [learnM.value], corrections: [removal({ ...correctionKey(record), path })], being: beingAll(made) });
     };
     for (const [kind, generic] of ALL_PATHS) {
       const inv = record(generic, kind);
@@ -840,7 +860,7 @@ describe("removed text", () => {
     const world = storedWorld();
     world.findings[0]!.explainer.how_sure = { ...REMOVED_TEXT };
     world.findings[0]!.ai.evidence[0]!.quote = REMOVED_TEXT.en;
-    world.brief!.lead[0]!.text = { ...REMOVED_TEXT };
+    (world.brief as Brief).lead[0]!.text = { ...REMOVED_TEXT };
     const corrections = [
       removal({ finding_id: "bio-2026-0001", path: "explainer.how_sure" }),
       removal({ finding_id: "bio-2026-0001", path: "ai.evidence.0.quote", id: "C-0002" }),
@@ -889,7 +909,7 @@ const CENSUS: Inventory = (() => {
     finding: removals.filter((c) => c.target === "finding").map((c) => c.path), brief: removals.filter((c) => c.target === "brief").map((c) => c.path),
     term: removals.filter((c) => c.target === "term").map((c) => c.path),
   });
-  const published = publishedInventory({ ...made, ...rewritten, corrections, being: beingAll({ ...made, corrections }) });
+  const published = publishedInventory({ ...made, ...rewritten, issues: [issueM.value], learn: [learnM.value], corrections, being: beingAll({ ...made, corrections }) });
   const { draft, context } = zhWorld();
   return merge(draftInventory(draftA.value), draftInventory(draftB.value), published, zhInventory(draft, context));
 })();
@@ -926,7 +946,7 @@ const MEMBERS: Record<string, { select: (inv: Inventory) => StringEntry[]; membe
   urlStrings: { select: urlStrings, members: { kinds: ["url"], langs: BOTH, sides: ANY } },
   // TERM_DEFINED and READING_LEVEL: the explainer parts, with the Lead, the deep dive and the big picture for the second
   explainerStrings: { select: explainerStrings, members: { kinds: ["prose"], langs: ["en"], sides: [null], fields: EXPLAINER_FIELDS } },
-  readingStrings: { select: readingStrings, members: { kinds: ["prose"], langs: ["en"], sides: [null], fields: [...EXPLAINER_FIELDS, "lead", "deep_dive", "big_picture"] } },
+  readingStrings: { select: readingStrings, members: { kinds: ["prose"], langs: ["en"], sides: [null], fields: [...EXPLAINER_FIELDS, "lead", "deep_dive", "big_picture", "issue_week", "development", "discovery_text", "concept_text"] } },
   definitionStrings: { select: definitionStrings, members: { kinds: ["prose"], langs: ["en"], sides: [null], fields: ["definition"] } },
   // QUOTE_VERBATIM: the quotes, never a correction's text at a quote's path
   quoteStrings: { select: quoteStrings, members: { kinds: ["quote"], langs: BOTH, sides: [null] } },

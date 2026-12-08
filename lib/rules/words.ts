@@ -27,8 +27,8 @@ import { TERM_ID_MAX } from "../schema/common";
 import { countWords, maskPhrases, splitSentences, wordRe, wordsIn } from "../text";
 import { extendPath, isDraft, isLandmarkText, newFindings, onlyPublishing, pageProseOf } from "./shared";
 import {
-  EXPLAINER_FIELDS, dashStrings, definitionStrings, explainerStrings, hypeStrings, modelProse, readingStrings, removedProse,
-  type StringEntry, type StringField,
+  EXPLAINER_FIELDS, dashStrings, definitionStrings, explainerStrings, hypeStrings, issuePageProse, modelProse, readingStrings,
+  removedProse, type StringEntry, type StringField,
 } from "./strings";
 import { defineRule, error, list, plural, warning, type Rule, type RuleInput, type ValidationIssue } from "./types";
 import type { CorrectionView, FindingView } from "./views";
@@ -55,7 +55,24 @@ const FIELD_BUDGET: ReadonlyMap<StringField, { max: number; label: string }> = n
   ["definition", { max: 40, label: "The definition" }],
   ["reason", { max: 40, label: "The reason" }],
   ["alt", { max: 40, label: "The figure's alt text" }],
+  // The budgets R1 adds (SPEC §12.2 "Big if it holds", §12.3 "Budgets"); the ZH_CHARS cap of each is its words times `zh_factor` (zh.ts).
+  ["big_if_holds", { max: 30, label: "Big if it holds" }],
+  ["issue_week", { max: 150, label: "The issue's week" }],
+  ["development", { max: 70, label: "A development's text" }],
+  ["trend_note", { max: 120, label: "The trend note" }],
+  ["didnt_hold", { max: 40, label: "A didn't-hold entry" }],
+  ["learn_title", { max: 12, label: "The Learn title" }],
 ]);
+/** A Learn piece's text: a discovery's 400 to 500 words, a concept card's 200 to 300 (SPEC §12.3 Budgets). */
+const LEARN_TEXT: ReadonlyMap<StringField, { range: Range; label: string }> = new Map<StringField, { range: Range; label: string }>([
+  ["discovery_text", { range: { min: 400, max: 500 }, label: "The discovery text" }],
+  ["concept_text", { range: { min: 200, max: 300 }, label: "The concept text" }],
+]);
+/** A weekly issue's page total: at most this many words is the target (soft), at most the maximum is the limit (hard); a special issue has none (SPEC §12.3 Budgets). */
+export const ISSUE_PAGE_TARGET = 1000;
+export const ISSUE_PAGE_MAX = 1500;
+/** A development has 2 or 3 sentences (SPEC §12.3 Budgets). */
+const DEVELOPMENT_SENTENCES: Range = { min: 2, max: 3 };
 /** The caps on the parts of a finding first published as the story of the day, and as any other finding. */
 const STORY_PART_MAX: ReadonlyMap<string, number> = new Map<string, number>([
   ["found", 55], ["matters", 50], ["ai_helped", 60], ["how_sure", 60], ["background", 35], ["could_lead", 35],
@@ -147,6 +164,9 @@ const CORRECTED_FIELD: ReadonlyMap<string, StringField> = new Map<string, String
   ["brief:story.update", "update"], ["brief:items.*.update", "update"], ["brief:ideas.*.text", "idea"], ["brief:also.*.title", "also"],
   ["brief:review.remarkable.note", "remarkable"], ["brief:review.strongest_against.text", "against"], ["brief:corrections.*.reason", "reason"],
   ["term:definition", "definition"],
+  ["finding:big_if_holds", "big_if_holds"],
+  ["issue:week", "issue_week"], ["issue:developments.*.text", "development"], ["issue:trend.text", "trend_note"],
+  ["issue:didnt_hold.*.text", "didnt_hold"], ["learn:title", "learn_title"],
 ]);
 const INDEX = /^(?:0|[1-9][0-9]*)$/;
 const EXPLAINER_PATH = /^explainer\.([a-z_]+)$/;
@@ -166,7 +186,12 @@ function correctedBudget(input: RuleInput, c: CorrectionView): { max: number; la
       return max === undefined ? null : { max, label: `The ${part} part` };
     }
   }
-  const target = c.finding_id !== null ? "finding" : c.edition_date !== null ? "brief" : "term";
+  // A Learn piece's text takes the budget of its kind; a run that does not hold the piece gives the larger, a discovery's.
+  if (c.learn_id !== null && generic === "text") {
+    const kind = input.views.learn.find((l) => l.id === c.learn_id)?.kind;
+    return kind === "concept" ? { max: 300, label: "The concept text" } : { max: 500, label: "The discovery text" };
+  }
+  const target = c.finding_id !== null ? "finding" : c.edition_date !== null ? "brief" : c.issue_id !== null ? "issue" : c.learn_id !== null ? "learn" : "term";
   const field = CORRECTED_FIELD.get(`${target}:${generic}`);
   return field === undefined ? null : FIELD_BUDGET.get(field) ?? null;
 }
@@ -253,6 +278,61 @@ function checkWords(input: RuleInput): ValidationIssue[] {
   }
   bigPictureIssues(input, prose, out);
   pageTotalIssues(input, out);
+  out.push(...issueWordIssues(input.inventory.entries));
+  return out;
+}
+
+// ── The issue and the Learn piece (SPEC §12.3 Budgets) ───────────────────────────────────────────
+
+/** Whether an issue's id is a date, which a weekly issue's is; a special issue's is a year and a word, and has no page total. */
+const isWeekly = (id: string | null): boolean => id !== null && /^\d{4}-\d{2}-\d{2}$/.test(id);
+
+/**
+ * WORDS on the strings of issues and Learn pieces, over plain entries (SPEC §12.3 Budgets), so the published run reads the stored
+ * issues' and pieces' entries (`publishedInventory()`) and R3's draft run reads a Saturday draft's (`draftIssueInventory()`) through
+ * the one function: the week is one paragraph; a development is 2 or 3 sentences; a Learn text has the range of its kind; a weekly
+ * issue's page total (the week, the developments, the trend note and the `didnt_hold` entries) is at most `ISSUE_PAGE_MAX` words, and
+ * past `ISSUE_PAGE_TARGET` it is a warning on a record that is being published. The per-string caps are `FIELD_BUDGET`'s and are
+ * the caller's (`checkWords()`), which reads them from the same entries. Entries of any other record are left alone.
+ */
+export function issueWordIssues(entries: readonly StringEntry[]): ValidationIssue[] {
+  const out: ValidationIssue[] = [];
+  const mine = entries.filter((e) => (e.record.type === "issue" || e.record.type === "learn") && !e.removed);
+  for (const e of modelProse({ entries: mine, unclassified: [] })) {
+    if (e.field === "issue_week" && /\n\s*\n/.test(e.text)) {
+      out.push(error("WORDS", e.path, `The issue's week is one paragraph; ${e.path} has a blank line. Join it into one paragraph.`));
+    }
+    if (e.field === "development") {
+      const sentences = splitSentences(e.text).filter((x) => countWords(x) > 0).length;
+      if (sentences < DEVELOPMENT_SENTENCES.min || sentences > DEVELOPMENT_SENTENCES.max) {
+        out.push(error("WORDS", e.path, `A development's text has ${plural(sentences, "sentence")}; the budget is ${DEVELOPMENT_SENTENCES.min} or ${DEVELOPMENT_SENTENCES.max}.`));
+      }
+    }
+    const learn = e.field === null ? undefined : LEARN_TEXT.get(e.field);
+    if (learn !== undefined) {
+      const found = outOfRange(e.path, learn.label, countWords(e.text), learn.range);
+      if (found !== null) out.push(found);
+    }
+  }
+  const byIssue = new Map<string, StringEntry[]>();
+  for (const e of issuePageProse({ entries: mine, unclassified: [] })) {
+    const id = e.record.id;
+    if (!isWeekly(id)) continue;
+    byIssue.set(id!, [...(byIssue.get(id!) ?? []), e]);
+  }
+  for (const [id, group] of byIssue) {
+    const total = sumWords(group);
+    // A stored issue's page total is reported at its file, a draft's at the root, as the brief's page total is.
+    const first = group[0]!.path;
+    const path = first.includes(": ") ? first.slice(0, first.indexOf(": ")) : "";
+    if (total > ISSUE_PAGE_MAX) {
+      out.push(error("WORDS", path, `The issue's page has ${plural(total, "word")}; the limit is ${ISSUE_PAGE_MAX}. Cut at least ${total - ISSUE_PAGE_MAX}.`,
+        "The page total counts the week, the developments, the trend note and the didn't-hold entries; a Learn piece has its own budget."));
+    } else if (total > ISSUE_PAGE_TARGET && group.some((e) => e.publishing)) {
+      out.push(warning("WORDS", path, `The issue's page has ${plural(total, "word")}; the target is ${ISSUE_PAGE_TARGET}. Cut ${total - ISSUE_PAGE_TARGET} to reach it.`,
+        "The target is soft: the draft is accepted as it is, but a shorter issue is better to read."));
+    }
+  }
   return out;
 }
 
@@ -345,10 +425,11 @@ function checkDashes(input: RuleInput): ValidationIssue[] {
 const LANDMARK_WORD = "breakthrough";
 /**
  * The strings of a Landmark finding that carry its text: the title, the explainer, the figure's alt text and the rung notes,
- * the stored copy of a returning update, and the brief's lines on it (an update, the deep dive, the remarkable note). A
+ * the stored copy of a returning update, and the brief's lines on it (an update, the deep dive, the remarkable note) and an issue's
+ * development of it (SPEC §12.3: a development's text on a Landmark is the finding's own text). A
  * correction's `after` is read by the field its path names, so one at a finding's own paths is a Landmark's text too.
  */
-const LANDMARK_FIELDS: ReadonlySet<string> = new Set<string>(["title", ...EXPLAINER_FIELDS, "alt", "note", "update", "since_then", "deep_dive", "remarkable"]);
+const LANDMARK_FIELDS: ReadonlySet<string> = new Set<string>(["title", ...EXPLAINER_FIELDS, "alt", "note", "update", "since_then", "deep_dive", "remarkable", "development"]);
 
 /** True for the list entry "breakthrough", whatever case the list writes it in. */
 const isLandmarkWord = (word: string): boolean => word.toLowerCase() === LANDMARK_WORD;
@@ -523,6 +604,33 @@ const SENTENCE_BREAK = " . ";
 /** The names of a finding's terms, which READING_LEVEL does not count as hard words in a text about it; none where the run does not hold them (a finding it knows only through the context, or not at all). */
 const termNames = (input: RuleInput, key: string): string[] => input.views.find(key)?.terms?.map((t) => t.name) ?? [];
 
+/**
+ * READING_LEVEL on the strings of issues and Learn pieces, over plain entries (SPEC §12.3 "Existing codes on the new records"): the
+ * grade of an issue's `week`, of each development's text and of each Learn piece's text, soft above `soft` and hard above `max`.
+ * `termsOf` gives the terms a string's own finding defines, which are no hard words in it (a discovery's first `based_on` finding's).
+ * Pure, so a Saturday draft's entries (`draftIssueInventory()`) are graded by the same code.
+ */
+export function gradeIssueStrings(
+  entries: readonly StringEntry[], termsOf: (entry: StringEntry) => readonly string[], limits: { soft: number; max: number },
+): ValidationIssue[] {
+  const out: ValidationIssue[] = [];
+  const names: Readonly<Record<string, string>> = {
+    issue_week: "The issue's week", development: "A development's text", discovery_text: "The discovery text", concept_text: "The concept text",
+  };
+  for (const e of entries) {
+    const what = e.field === null ? undefined : names[e.field];
+    if (what === undefined || (e.record.type !== "issue" && e.record.type !== "learn")) continue;
+    const grade = readingGrade(e.text, { terms: [...termsOf(e)] });
+    if (grade > limits.max) {
+      out.push(error("READING_LEVEL", e.path, `${what} reads at grade ${grade.toFixed(2)}; the limit is ${limits.max}. Use shorter sentences and shorter, more common words.`));
+    } else if (grade > limits.soft) {
+      out.push(warning("READING_LEVEL", e.path, `${what} reads at grade ${grade.toFixed(2)}; the target is ${limits.soft}. Use shorter sentences and shorter, more common words.`,
+        "The target is soft: the draft is accepted as it is, but an easier read is better."));
+    }
+  }
+  return out;
+}
+
 /** READING_LEVEL: the grade of each explainer (its parts in the record's order), the Lead, the deep dive and the big picture, soft above `reading_grade_soft`, hard above `reading_grade_max`. The explainer and the deep dive are graded with their finding's terms; the Lead and the big picture have none. */
 function checkReading(input: RuleInput): ValidationIssue[] {
   const out: ValidationIssue[] = [];
@@ -537,6 +645,12 @@ function checkReading(input: RuleInput): ValidationIssue[] {
     }
   };
   const entries = onlyPublishing(readingStrings(input.inventory));
+  out.push(...gradeIssueStrings(entries, (e) => {
+    // A discovery is read with the terms of the finding it retells, its first `based_on`, as a deep dive is with its finding's.
+    if (e.field !== "discovery_text") return [];
+    const first = input.views.learn.find((l) => l.id === e.record.id)?.based_on[0];
+    return first === undefined ? [] : termNames(input, first);
+  }, { soft, max }));
   for (const [key, group] of byFinding(entries.filter(isPart))) {
     const view = viewOf(input, key);
     judge(view.where("explainer"), "The explainer", group.map((e) => e.text).join(SENTENCE_BREAK), view.terms!.map((t) => t.name));

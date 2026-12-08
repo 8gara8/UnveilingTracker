@@ -10,6 +10,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { draftFilings } from "@/lib/items";
 import { ID_PATTERNS } from "@/lib/schema/common";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import type { Finding } from "@/lib/schema/finding";
 import { Correction, type Evidence } from "@/lib/schema/misc";
 import { normalizeUrl } from "@/lib/urls";
@@ -242,7 +243,7 @@ describe("the findings a run shows", () => {
     expect(draftRungEntries(views, "phys-2026-0003").map((r) => [r.rung, r.where])).toEqual([["disputed", "rung_changes[0].rung"]]);
     expect(draftRungEntries(views, "new-1")).toEqual([]);
     const draft = weekdayDraft();
-    draft.rung_changes.push({ finding_id: "math-2026-0002", rung: { rung: "confirmed", date: "2026-11-23", source_id: "b2", note: null } });
+    draft.rung_changes.push({ finding_id: "math-2026-0002", rung: { rung: "confirmed", date: "2026-11-23", source_id: "b2", route: null, checks: [], note: null } });
     expect(draftRungEntries(draftInput({}, draft).views, "math-2026-0002").map((r) => r.rung)).toEqual(["checked", "confirmed"]);
     expect(draftRungEntries(publishedInput().views, "bio-2026-0001")).toEqual([]);
   });
@@ -411,7 +412,8 @@ describe("the strings of a finding and of the brief about it", () => {
     expect(stringsOf(input, "nope")).toEqual([]);
     expect(stringsOf(input, "math-2026-0002")).toEqual([]);
     expect(stringsAbout(input, "math-2026-0002").map((e) => e.path)).toEqual([
-      "returning[0].update", "returning[0].rung.rung", "returning[0].rung.date", "returning[0].rung.source_id", "returning[0].rung.note", "corrections[0].after",
+      "returning[0].update", "returning[0].rung.rung", "returning[0].rung.date", "returning[0].rung.source_id", "returning[0].rung.route", "returning[0].rung.note",
+      "corrections[0].after",
     ]);
     expect(stringsAbout(input, "new-1")).toEqual([]);
     const stored = publishedInput();
@@ -470,7 +472,7 @@ describe("the strings of a finding and of the brief about it", () => {
       id: "C-0003", date: D, finding_id: "bio-2026-0001", edition_date: null, term_id: null, type: "correction", path: "significance",
       before: l("landmark"), after: l("major"), reason: l("Too high."), source_url: null, trigger: "editor", report_id: null,
     }));
-    world.brief.story = { finding_id: "bio-2026-0001", new: false, update: l("A story update.") };
+    (world.brief as WeekdayBrief).story = { finding_id: "bio-2026-0001", new: false, update: l("A story update.") };
     const stored = publishedInput(D, world);
     const at = (p: string) => entry(stored, p);
     expect(isLandmarkText(stored.views, at("findings/bio-2026-0001.json: explainer.found.en"))).toBe(true);
@@ -745,13 +747,13 @@ describe("beingPublishedOf() and buildPublishedInput()", () => {
   it("judges nothing as being published without a date, and reads the edition and format of the brief", () => {
     const idle = buildPublishedInput(world.brief, world, { config: world.config });
     expect([idle.published.publishing, idle.published.being.brief, idle.published.being.findings.size, idle.fileDate]).toEqual([false, false, 0, null]);
-    const kind = (over: Partial<typeof world.brief>) => buildPublishedInput({ ...world.brief, ...over }, world, { config: world.config }).edition;
+    const kind = (over: Partial<WeekdayBrief>) => buildPublishedInput({ ...(world.brief as WeekdayBrief), ...over }, world, { config: world.config }).edition;
     expect(kind({})).toBe("weekday");
     expect(kind({ edition: "data_only" })).toBe("data-only");
     expect(kind({ format: "sunday_deep_dive" })).toBe("sunday");
     expect(kind({ format: "monday_review" })).toBe("monday");
     expect(kind({ format: "monday_review", edition: "data_only" })).toBe("data-only");
-    expect(buildPublishedInput({ ...world.brief, format: "sunday_deep_dive" }, world, { config: world.config }).format).toBe("sunday_deep_dive");
+    expect(buildPublishedInput({ ...(world.brief as WeekdayBrief), format: "sunday_deep_dive" }, world, { config: world.config }).format).toBe("sunday_deep_dive");
   });
 
   it("builds an input for records no brief names, on the date given", () => {
@@ -1168,8 +1170,13 @@ describe("comparePaths() and sortIssues()", () => {
 const ROOT = path.resolve(__dirname, "..");
 
 /** The codes of each group as the task that built the groups assigned them (the table's `group` column). */
+/** R1's five issue and Learn codes (SPEC §12.3 "New codes"): in the structure group, after SOURCE_IDS in the table. */
+const R1_CODES = ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"];
+
 const GROUP_CODES: Record<RuleGroupName, string[]> = {
-  structure: ["DATE_MISMATCH", "REF_UNKNOWN", "FORMAT_SECTIONS", "WEEK_AGAINST", "COUNTS", "FIELD_CAP", "STORY_PICK", "SOURCE_IDS"],
+  structure: [
+    "DATE_MISMATCH", "REF_UNKNOWN", "FORMAT_SECTIONS", "WEEK_AGAINST", "COUNTS", "FIELD_CAP", "STORY_PICK", "SOURCE_IDS", ...R1_CODES,
+  ],
   history: ["SUBFIELD_UNKNOWN", "DUPLICATE", "RETURN_NEW_FACT", "REPORT_DECISION", "REPORT_UPHELD"],
   "ladder-ai": ["RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "AI_CONFIDENCE", "AI_SYSTEM_NAMED", "WHO_SAYS", "POSSIBILITY"],
   sources: ["PRIMARY_ONLY", "SOURCE_SEEN", "SOURCE_URL", "GO_DEEPER", "FIGURE_LICENCE"],
@@ -1249,8 +1256,13 @@ describe("the table of codes", () => {
   it("holds every code of SPEC.md's table, in its order, with its severity", () => {
     expect(start).toBeGreaterThan(0);
     expect(specCodes).toHaveLength(57);
-    expect(RULE_CODE_TABLE.map((r) => r.code)).toEqual(specCodes.map((s) => s.code));
-    expect(RULE_CODE_TABLE.map((r) => r.severity)).toEqual(specCodes.map((s) => s.kind));
+    // SPEC §4.12's table holds 57 codes; R1's five (SPEC §12.3 "New codes", each hard) stand after SOURCE_IDS until the spec folds them in
+    const table = RULE_CODE_TABLE.filter((r) => !R1_CODES.includes(r.code));
+    expect(table.map((r) => r.code)).toEqual(specCodes.map((s) => s.code));
+    expect(table.map((r) => r.severity)).toEqual(specCodes.map((s) => s.kind));
+    const at = RULE_CODE_TABLE.findIndex((r) => r.code === "SOURCE_IDS");
+    expect(RULE_CODE_TABLE.slice(at + 1, at + 6).map((r) => r.code)).toEqual(R1_CODES);
+    for (const code of R1_CODES) expect(codeInfo(code), code).toMatchObject({ severity: "H", scopes: ["published"], tests: ["T"], group: "structure" });
   });
 
   it("limits the codes the spec marks (published) or (seed) to that mode, and no other code to one of them alone", () => {
@@ -1290,8 +1302,8 @@ describe("the table of codes", () => {
     expect(codesOfGroup("zh")).toEqual(GROUP_CODES.zh);
     expect(RULE_CODE_TABLE.filter((r) => r.group === "engine").map((r) => r.code)).toEqual(["SCHEMA"]);
     expect(RULE_CODE_TABLE.filter((r) => r.group === "seed").map((r) => r.code)).toEqual(["SEED_SOURCES"]);
-    expect(Object.values(GROUP_CODES).flat()).toHaveLength(55);
-    expect(RULE_CODE_TABLE).toHaveLength(55 + 2);
+    expect(Object.values(GROUP_CODES).flat()).toHaveLength(55 + 5);
+    expect(RULE_CODE_TABLE).toHaveLength(55 + 5 + 2);
   });
 
   it("names each code once, in the form a rule code has, with the tests the spec's fixtures paragraph describes", () => {
@@ -1327,7 +1339,7 @@ describe("uncoveredCodes()", () => {
     const groups = fullGroups();
     groups[5] = { group: "words", rules: groups[5]!.rules.filter((r) => r.codes[0] !== "HYPE_WORDS" && r.codes[0] !== "WORDS") };
     expect(uncoveredCodes(groups)).toEqual(["WORDS", "HYPE_WORDS"]);
-    expect(uncoveredCodes(RULE_GROUP_NAMES.map((group): RuleGroup => ({ group, rules: [] })))).toHaveLength(55);
+    expect(uncoveredCodes(RULE_GROUP_NAMES.map((group): RuleGroup => ({ group, rules: [] })))).toHaveLength(60);
   });
 
   it("counts a code a rule reports whichever group holds it, and never lists SCHEMA or SEED_SOURCES", () => {
@@ -1337,7 +1349,7 @@ describe("uncoveredCodes()", () => {
     const none = uncoveredCodes([]);
     expect(none).not.toContain("SCHEMA");
     expect(none).not.toContain("SEED_SOURCES");
-    expect(none).toHaveLength(55);
+    expect(none).toHaveLength(60);
     expect(none[0]).toBe("DATE_MISMATCH");
   });
 

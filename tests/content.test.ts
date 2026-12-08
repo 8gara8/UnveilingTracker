@@ -18,7 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { ConfigError, loadConfig } from "@/lib/config";
-import { SITE_BLOCKING_CODES, contentLogLines, filedFinding, filedFindings, findingById, leavesOut, loadContent, newestDate, type Content, type FileCodes } from "@/lib/content";
+import { SITE_BLOCKING_CODES, contentLogLines, filedFinding, filedFindings, findingById, leavesOut, loadContent, newestDate, weekdayBriefs, type Content, type FileCodes } from "@/lib/content";
 import { RULES, RULE_CODE_TABLE } from "@/lib/rules";
 import { publishedRules } from "@/lib/rules/published";
 import { defineRule, type ValidationIssue } from "@/lib/rules/types";
@@ -197,7 +197,7 @@ describe("loadContent(): a folder that passes", () => {
   it("does not load the inputs manifests, which the validator checks and no page reads", () => {
     expect(fs.existsSync(path.join(folder(), "metrics", "inputs", `${DATA_ONLY}.json`))).toBe(true);
     expect(clean.metrics).toHaveLength(3);
-    expect(Object.keys(clean).sort()).toEqual(["archive", "briefs", "corrections", "dir", "findings", "hiddenTerms", "metrics", "pace", "reports", "skipped", "status", "terms", "warnings"]);
+    expect(Object.keys(clean).sort()).toEqual(["archive", "briefs", "corrections", "dir", "findings", "hiddenTerms", "issues", "learn", "metrics", "pace", "reports", "skipped", "status", "terms", "warnings"]);
   });
 
   it("keeps the folder as given, not resolved", () => {
@@ -251,7 +251,7 @@ describe("loadContent(): a folder that passes", () => {
       { file: "corrections.json", codes: ["XREF"] },
       { file: FINDING, codes: ["WORDS"] },
     ]);
-    expect(natural.hiddenTerms).toEqual([{ first_finding: PROTEIN, codes: ["DUAL_USE"] }]);
+    expect(natural.hiddenTerms).toEqual([{ first_finding: PROTEIN, first_learn: null, codes: ["DUAL_USE"] }]);
     nextResult((real) => reordered(withIssues(real, MESS)));
     expect(load(dir)).toEqual(natural);
   });
@@ -618,7 +618,7 @@ describe("loadContent(): the safety codes as errors, which only a record being p
   it("hides a term for an error in its name just as for a warning", () => {
     const content = loadWith(["glossary.json", "DUAL_USE", "terms[0].en.term"], ["glossary.json", "BLOCKED_HOST", "terms[1].zh.official_url", "warning"]);
     expect(content.skipped).toEqual([{ file: "glossary.json terms[0]", codes: ["DUAL_USE"] }, { file: "glossary.json terms[1]", codes: ["BLOCKED_HOST"] }]);
-    expect(content.hiddenTerms).toEqual([{ first_finding: PROOF, codes: ["BLOCKED_HOST"] }, { first_finding: LIGHT, codes: ["DUAL_USE"] }]);
+    expect(content.hiddenTerms).toEqual([{ first_finding: PROOF, first_learn: null, codes: ["BLOCKED_HOST"] }, { first_finding: LIGHT, first_learn: null, codes: ["DUAL_USE"] }]);
   });
 });
 
@@ -1032,7 +1032,7 @@ describe("loadContent(): a term whose own name fails DUAL_USE or BLOCKED_HOST is
     (at, code) => {
       const content = load(folder(), { rules: [plant([code, `glossary.json: terms[2].${at}`, "warning"])] });
       expect(content.skipped).toEqual([{ file: "glossary.json terms[2]", codes: [code] }]);
-      expect(content.hiddenTerms).toEqual([{ first_finding: PROTEIN, codes: [code] }]);
+      expect(content.hiddenTerms).toEqual([{ first_finding: PROTEIN, first_learn: null, codes: [code] }]);
       expect(content.terms.map((t) => t.id)).toEqual(["lattice", "proof-assistant"]);
     },
   );
@@ -1057,7 +1057,7 @@ describe("loadContent(): a term whose own name fails DUAL_USE or BLOCKED_HOST is
 
   it("lists both codes of a term, DUAL_USE first, whichever the validator named first", () => {
     const content = load(folder(), { rules: [plant(["BLOCKED_HOST", "glossary.json: terms[1].en.term"], ["DUAL_USE", "glossary.json: terms[1].zh.official_url"])] });
-    expect(content.hiddenTerms).toEqual([{ first_finding: PROOF, codes: ["DUAL_USE", "BLOCKED_HOST"] }]);
+    expect(content.hiddenTerms).toEqual([{ first_finding: PROOF, first_learn: null, codes: ["DUAL_USE", "BLOCKED_HOST"] }]);
     expect(content.skipped).toEqual([{ file: "glossary.json terms[1]", codes: ["BLOCKED_HOST", "DUAL_USE"] }]);
   });
 
@@ -1077,10 +1077,10 @@ describe("loadContent(): a term whose own name fails DUAL_USE or BLOCKED_HOST is
       )],
     });
     expect(content.hiddenTerms).toEqual([
-      { first_finding: PROOF, codes: ["DUAL_USE", "BLOCKED_HOST"] },
-      { first_finding: LIGHT, codes: ["DUAL_USE"] },
-      { first_finding: LATER, codes: ["BLOCKED_HOST"] },
-      { first_finding: LATER, codes: ["DUAL_USE"] },
+      { first_finding: PROOF, first_learn: null, codes: ["DUAL_USE", "BLOCKED_HOST"] },
+      { first_finding: LIGHT, first_learn: null, codes: ["DUAL_USE"] },
+      { first_finding: LATER, first_learn: null, codes: ["BLOCKED_HOST"] },
+      { first_finding: LATER, first_learn: null, codes: ["DUAL_USE"] },
     ]);
     expect(content.terms.map((t) => t.id)).toEqual([]);
   });
@@ -1105,7 +1105,7 @@ describe("loadContent(): a term whose own name fails DUAL_USE or BLOCKED_HOST is
     patchJson(dir, "glossary.json", (r) => { r.terms[2].en.term = SEQUENCE; });
     const content = load(dir, REGISTRY);
     expect(content.skipped).toContainEqual({ file: "glossary.json terms[2]", codes: ["DUAL_USE"] });
-    expect(content.hiddenTerms).toEqual([{ first_finding: PROTEIN, codes: ["DUAL_USE"] }]);
+    expect(content.hiddenTerms).toEqual([{ first_finding: PROTEIN, first_learn: null, codes: ["DUAL_USE"] }]);
     expect(content.terms.map((t) => t.id)).toEqual(["lattice", "proof-assistant"]);
   });
 
@@ -1247,7 +1247,7 @@ describe("loadContent(): a record that is left out leaves the others intact, and
     expect(content.reports).toEqual(world.reports);
     expect(content.terms).toEqual(world.terms);
     expect(content.archive).toEqual(world.archive);
-    expect(content.briefs[1]!.story).toEqual(world.briefs[1]!.story);
+    expect(weekdayBriefs(content)[1]!.story).toEqual(weekdayBriefs(world)[1]!.story);
     expect(JSON.stringify(content.briefs)).toContain(PROTEIN);
     expectSameExcept(content, clean, "findings");
   });
@@ -1484,7 +1484,7 @@ describe("the filed views (SPEC 6, 4.10)", () => {
 
 describe("loadContent(): never throws for a folder", () => {
   const EMPTY: Omit<Content, "dir"> = {
-    briefs: [], findings: [], metrics: [], pace: null, status: [], terms: [], hiddenTerms: [], corrections: [], reports: [], archive: null, skipped: [], warnings: [],
+    briefs: [], issues: [], learn: [], findings: [], metrics: [], pace: null, status: [], terms: [], hiddenTerms: [], corrections: [], reports: [], archive: null, skipped: [], warnings: [],
   };
   const expectEmpty = (content: Content, skipped: FileCodes[] = []): void => {
     expect({ ...content, dir: "" }).toEqual({ ...EMPTY, dir: "", skipped });
@@ -1874,7 +1874,7 @@ describe("loadContent(): the whole registry, for what the engine really does wit
     });
     const content = load(dir, REGISTRY);
     expect(content.skipped).toContainEqual({ file: "glossary.json terms[2]", codes: ["DUAL_USE"] });
-    expect(content.hiddenTerms).toEqual([{ first_finding: PROTEIN, codes: ["DUAL_USE"] }]);
+    expect(content.hiddenTerms).toEqual([{ first_finding: PROTEIN, first_learn: null, codes: ["DUAL_USE"] }]);
     expect(content.terms.map((t) => t.id)).toEqual(["lattice", "proof-assistant"]);
   });
 

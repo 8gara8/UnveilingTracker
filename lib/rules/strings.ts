@@ -15,16 +15,22 @@
 // indices from 0, an `L10n` named whole), which is what a `removed` correction writes; its `path` is where an issue points
 // (`new_findings[0].explainer.how_sure`, or `findings/math-2026-0142.json: explainer.how_sure.en` on a stored record).
 //
+// From R1 (SPEC §12.2, §12.3) it also knows a day file (a `brief` record), a stored issue and a stored Learn piece, and the finding's
+// `big_if_holds`, each rung entry's route and checks, `released` artefacts and a source's `affiliation`.
+//
 // New for this project; Cyber's lib/rules/shared.ts field walkers (`proseFields()`, `quotedFields()`, `titleFields()`)
 // were one hand-written list per set, which this table replaces.
 
 import type { Lang } from "../i18n";
-import type { Brief } from "../schema/brief";
+import { isDayFile, type Brief } from "../schema/brief";
 import type { IsoDate } from "../schema/common";
-import type { DraftBrief } from "../schema/draft";
+import type { DraftBrief, DraftDay } from "../schema/draft";
+import type { DraftIssue } from "../schema/draft-issue";
 import type { DraftZh, ZhContext, ZhGroup, ZhStringKind } from "../schema/draft-zh";
 import type { Finding } from "../schema/finding";
 import type { Term } from "../schema/glossary";
+import type { Issue } from "../schema/issue";
+import type { LearnPiece } from "../schema/learn";
 import type { Correction, Report } from "../schema/misc";
 import { REMOVED_TEXT } from "../vocab";
 import type { BeingPublished, NewParts } from "./types";
@@ -39,7 +45,7 @@ import { formatPath } from "./types";
  * `title` a source's title, kept as published;
  * `name` a name (a publisher, a `who` entry, a reaction's person and affiliation, an AI system or its maker);
  * `text` other free text (a figure's credit, a term's own name, the status note, the Pace sentence, an idea's author);
- * `url` an address (`urlKind` says which field);
+ * `url` an address (`urlKind` says which field; `released` is a finding's own released code, data or weights, SPEC §12.2);
  * `artefact` an identifier with a loose format (a DOI, an arXiv id, an NCT number, a PDB id);
  * `official` a term's name as 樂詞網 shows it (Chinese, quoted);
  * `value` an id, a date or a vocabulary value that no text rule reads.
@@ -50,20 +56,23 @@ export type StringKind = "prose" | "quote" | "title" | "name" | "text" | "url" |
 export type ProseField =
   | "title" | "found" | "matters" | "ai_helped" | "how_sure" | "background" | "could_lead" | "lead" | "update" | "since_then"
   | "note" | "idea" | "also" | "deep_dive" | "big_picture" | "remarkable" | "against" | "definition" | "alt" | "reason"
-  | "after" | "before";
-/** Which other free text a `text` entry is. */
-export type TextField = "credit" | "term" | "status_note" | "pace_sentence" | "idea_who";
+  | "after" | "before"
+  // New in R1 (SPEC §12.2, §12.3): a finding's `big_if_holds`; an issue's week, a development's text, the trend note and a
+  // `didnt_hold` entry; a Learn piece's title and its text, which is a discovery's or a concept card's by the piece's kind.
+  | "big_if_holds" | "issue_week" | "development" | "trend_note" | "didnt_hold" | "learn_title" | "discovery_text" | "concept_text";
+/** Which other free text a `text` entry is. `day_note` is a day file's one-line note, a fixed template (SPEC §12.3). */
+export type TextField = "credit" | "term" | "status_note" | "pace_sentence" | "idea_who" | "day_note";
 export type StringField = ProseField | TextField;
 
 export type NameKind = "publisher" | "who" | "reaction_who" | "affiliation" | "system" | "maker";
-export type UrlKind = "source" | "image" | "correction_source" | "evidence" | "lean" | "official";
+export type UrlKind = "source" | "image" | "correction_source" | "evidence" | "lean" | "official" | "released";
 
 /** The six explainer parts, in order; a story shows all six, any other finding the first four (SPEC §4.4). */
 export const EXPLAINER_FIELDS = ["found", "matters", "ai_helped", "how_sure", "background", "could_lead"] as const satisfies readonly ProseField[];
 
-export type RecordType = "draft" | "new_finding" | "brief" | "finding" | "term" | "correction" | "report" | "zh";
+export type RecordType = "draft" | "new_finding" | "brief" | "finding" | "term" | "correction" | "report" | "zh" | "issue" | "learn";
 
-/** The record that holds a string: a finding's id or `new-N` ref, a brief's date, a term's, correction's or report's id. */
+/** The record that holds a string: a finding's id or `new-N` ref, a brief's or day file's date, a term's, correction's or report's id, an issue's or a Learn piece's id. */
 export interface RecordRef {
   readonly type: RecordType;
   readonly id: string | null;
@@ -164,22 +173,31 @@ const AI = {
   "systems.*.name": nm("system"), "systems.*.maker": nm("maker"),
   "evidence.*.source_id": V, "evidence.*.quote": QUOTE,
 };
+// A source's `affiliation` is a name, a post's person's institution (SPEC §12.2): HYPE_WORDS never reads it.
 const SOURCE = {
-  id: V, kind: V, title: TITLE, publisher: nm("publisher"), url: url("source"), doi: ARTEFACT, published_at: V, seen_as: V, added: V,
+  id: V, kind: V, title: TITLE, publisher: nm("publisher"), affiliation: nm("affiliation"), url: url("source"), doi: ARTEFACT, published_at: V,
+  seen_as: V, added: V,
 };
-const DRAFT_SOURCE = { id: V, kind: V, title: TITLE, publisher: nm("publisher"), url: url("source"), doi: ARTEFACT, published_at: V };
+const DRAFT_SOURCE = {
+  id: V, kind: V, title: TITLE, publisher: nm("publisher"), affiliation: nm("affiliation"), url: url("source"), doi: ARTEFACT, published_at: V,
+};
 const REACTION = { source_id: V, who: nm("reaction_who"), affiliation: nm("affiliation"), quote: QUOTE };
-const ARTEFACTS = { "doi.*": ARTEFACT, "arxiv.*": ARTEFACT, "lean.*": url("lean"), "trial.*": ARTEFACT, "pdb.*": ARTEFACT };
+const ARTEFACTS = {
+  "doi.*": ARTEFACT, "arxiv.*": ARTEFACT, "lean.*": url("lean"), "trial.*": ARTEFACT, "pdb.*": ARTEFACT, "released.*": url("released"),
+};
 const FIGURE = {
   source_id: V, image_url: url("image"), licence: V, licence_quote: QUOTE, credit: text("credit"), alt: prose("alt"),
 };
 const WHO = { name: nm("who"), ror: V };
-const STORED_RUNG = { rung: V, date: V, recorded: V, source_id: V, by: V, note: prose("note") };
-const DRAFT_RUNG = { rung: V, date: V, source_id: V, note: prose("note") };
+// A rung entry's `checks` quotes are quotes, so NO_EM_DASH and HYPE_WORDS skip them (SPEC §12.2).
+const STORED_RUNG = {
+  rung: V, date: V, recorded: V, source_id: V, route: V, "checks.*.source_id": V, "checks.*.quote": QUOTE, by: V, note: prose("note"),
+};
+const DRAFT_RUNG = { rung: V, date: V, source_id: V, route: V, "checks.*.source_id": V, "checks.*.quote": QUOTE, note: prose("note") };
 
 /** A stored finding (`content/findings/<id>.json`, SPEC §4.4). */
 const FINDING_TABLE: Table = table(
-  { id: V, field: V, subfield: V, kind: V, title: prose("title"), depth: V, "go_deeper.*": V, significance: V, rung: V },
+  { id: V, field: V, subfield: V, kind: V, title: prose("title"), depth: V, "go_deeper.*": V, significance: V, big_if_holds: prose("big_if_holds"), rung: V },
   under("explainer", EXPLAINER), under("ai", AI),
   under("rung_history.*", STORED_RUNG),
   { "since_then.*.date": V, "since_then.*.text": prose("since_then"), "since_then.*.source_ids.*": V },
@@ -189,17 +207,27 @@ const FINDING_TABLE: Table = table(
 
 /** A new finding of a draft (SPEC §4.5 `DraftFinding`). */
 const NEW_FINDING_TABLE: Table = table(
-  { ref: V, field: V, subfield: V, kind: V, title: prose("title"), "go_deeper.*": V, significance: V },
+  { ref: V, field: V, subfield: V, kind: V, title: prose("title"), "go_deeper.*": V, significance: V, big_if_holds: prose("big_if_holds") },
   under("explainer", EXPLAINER), under("ai", AI),
   under("rung_history.*", DRAFT_RUNG),
   under("sources.*", DRAFT_SOURCE), under("reactions.*", REACTION), under("artefacts", ARTEFACTS), under("figure", FIGURE), under("who.*", WHO),
   { "terms.*.id": V, "terms.*.term": text("term"), "terms.*.definition": prose("definition"), "related.*": V, first_published: V },
 );
 
+/** A draft correction's strings, the same in a daily draft and a day draft; its `after` is classified by its `path` (SPEC §4.10). */
+const DRAFT_CORRECTIONS = {
+  "corrections.*.finding_id": V, "corrections.*.edition_date": V, "corrections.*.term_id": V, "corrections.*.issue_id": V,
+  "corrections.*.learn_id": V, "corrections.*.type": V, "corrections.*.path": V, "corrections.*.reason": prose("reason"),
+  "corrections.*.source_url": url("correction_source"), "corrections.*.report_id": V,
+};
+
 /** The brief-level strings of a draft: everything but `new_findings`, and a correction's `after`, which its `path` classifies. */
 const DRAFT_TABLE: Table = table(
   { date: V, generated_at: V, "lead.*.text": prose("lead"), "lead.*.refs.*": V, story: V, "items.*": V },
-  { "returning.*.finding_id": V, "returning.*.update": prose("update"), "returning.*.source_ids.*": V },
+  {
+    "returning.*.finding_id": V, "returning.*.update": prose("update"), "returning.*.source_ids.*": V,
+    "returning.*.released.*": url("released"),
+  },
   under("returning.*.rung", DRAFT_RUNG), { "rung_changes.*.finding_id": V }, under("rung_changes.*.rung", DRAFT_RUNG),
   { "ideas.*.text": prose("idea"), "ideas.*.who": text("idea_who"), "ideas.*.source_id": V },
   { "also.*.title": prose("also"), "also.*.field": V, "also.*.source_id": V },
@@ -209,14 +237,16 @@ const DRAFT_TABLE: Table = table(
     "review.strongest_against.text": prose("against"), "review.strongest_against.finding_ids.*": V,
     "review.strongest_against.source_ids.*": V,
   },
-  {
-    "corrections.*.finding_id": V, "corrections.*.edition_date": V, "corrections.*.term_id": V, "corrections.*.type": V,
-    "corrections.*.path": V, "corrections.*.reason": prose("reason"),
-    "corrections.*.source_url": url("correction_source"), "corrections.*.report_id": V,
-  },
+  DRAFT_CORRECTIONS,
   { "report_decisions.*.report_id": V, "report_decisions.*.outcome": V, "report_decisions.*.reason": prose("reason") },
   under("sources.*", DRAFT_SOURCE),
 );
+
+/** A correction as a stored brief or day file lists it, with the five targets (SPEC §4.10, §12.3). */
+const LISTED_CORRECTIONS = {
+  "corrections.*.id": V, "corrections.*.finding_id": V, "corrections.*.edition_date": V, "corrections.*.term_id": V,
+  "corrections.*.issue_id": V, "corrections.*.learn_id": V, "corrections.*.type": V, "corrections.*.reason": prose("reason"),
+};
 
 /** A stored brief (`content/briefs/D.json`, SPEC §4.5). */
 const BRIEF_TABLE: Table = table(
@@ -234,10 +264,7 @@ const BRIEF_TABLE: Table = table(
     "review.strongest_against.text": prose("against"), "review.strongest_against.finding_ids.*": V,
     "review.strongest_against.source_ids.*": V, "review.field_counts.*.field": V, "review.fell.*": V, "review.setbacks.*": V,
   },
-  {
-    "corrections.*.id": V, "corrections.*.finding_id": V, "corrections.*.edition_date": V, "corrections.*.term_id": V,
-    "corrections.*.type": V, "corrections.*.reason": prose("reason"),
-  },
+  LISTED_CORRECTIONS,
   { "reports.*.id": V, "reports.*.finding_id": V, "reports.*.status": V },
   under("sources.*", SOURCE),
   {
@@ -246,13 +273,75 @@ const BRIEF_TABLE: Table = table(
   },
 );
 
+/** A day file (`content/briefs/D.json`, `format: "day"`, SPEC §12.3): its one-line `note` is a fixed template, never model prose. */
+const DAY_TABLE: Table = table(
+  { date: V, edition: V, format: V, published_at: V, "pace.status": V, "pace.metrics_file": V },
+  { "items.*.finding_id": V, "items.*.update": prose("update"), breaking: V, note: text("day_note") },
+  {
+    "rung_changes.*.finding_id": V, "rung_changes.*.from": V, "rung_changes.*.to": V, "rung_changes.*.date": V, "rung_changes.*.by": V,
+    "rung_changes.*.route": V,
+  },
+  LISTED_CORRECTIONS,
+  { "reports.*.id": V, "reports.*.finding_id": V, "reports.*.status": V },
+  under("sources.*", SOURCE),
+  { status_note: text("status_note"), "provenance.run_id": V, "provenance.code_commit": V, "provenance.data_cutoff": V },
+);
+
+/** A weekly or special issue (`content/issues/<id>.json`, SPEC §12.3). A development's text is a finding's own text for HYPE_WORDS. */
+const ISSUE_TABLE: Table = table(
+  { id: V, format: V, date: V, "covers.from": V, "covers.to": V, published_at: V, week: prose("issue_week") },
+  {
+    "developments.*.finding_id": V, "developments.*.text": prose("development"), "developments.*.field": V, "developments.*.significance": V,
+    "developments.*.rung": V, "developments.*.route": V,
+  },
+  {
+    "ladder.*.finding_id": V, "ladder.*.from": V, "ladder.*.to": V, "ladder.*.date": V, "ladder.*.recorded": V, "ladder.*.by": V, "ladder.*.route": V,
+  },
+  { "waiting.*": V, "trend.text": prose("trend_note"), "trend.chart": V, "trend.metrics_file": V, learn: V },
+  { "didnt_hold.*.finding_id": V, "didnt_hold.*.text": prose("didnt_hold"), "disclosure.*": V, status_note: text("status_note") },
+  { "provenance.run_id": V, "provenance.code_commit": V, "provenance.data_cutoff": V },
+);
+
+/** A Learn piece (`content/learn/<id>.json`, SPEC §12.3); `text` is a discovery's or a concept card's by `kind` (`learnTextField()`). */
+const LEARN_TABLE: Table = table(
+  { id: V, kind: V, title: prose("learn_title"), text: prose("discovery_text"), "based_on.*": V, "terms.*": V, published: V, first_used: V, updated: V },
+  under("sources.*", SOURCE),
+);
+
+/** The English draft of a day (`drafts/D.json` from R3, SPEC §12.3): a daily draft without its reader-facing prose. */
+const DRAFT_DAY_TABLE: Table = table(
+  { date: V, generated_at: V, "items.*": V },
+  {
+    "returning.*.finding_id": V, "returning.*.update": prose("update"), "returning.*.source_ids.*": V,
+    "returning.*.released.*": url("released"),
+  },
+  under("returning.*.rung", DRAFT_RUNG), { "rung_changes.*.finding_id": V }, under("rung_changes.*.rung", DRAFT_RUNG),
+  DRAFT_CORRECTIONS,
+  { "report_decisions.*.report_id": V, "report_decisions.*.outcome": V, "report_decisions.*.reason": prose("reason") },
+  under("sources.*", DRAFT_SOURCE),
+);
+
+/** A new Learn piece inside the Saturday draft (`DraftIssue.learn.new`, SPEC §12.3): its id, term ids and dates are publish's. */
+const DRAFT_LEARN_TABLE: Table = table(
+  { kind: V, title: prose("learn_title"), text: prose("discovery_text"), "based_on.*": V },
+  under("sources.*", DRAFT_SOURCE),
+  { "terms.*.term": text("term"), "terms.*.definition": prose("definition"), "terms.*.id": V },
+);
+
+/** The Saturday draft's strings (`drafts/D.issue.json`, SPEC §12.3), a new Learn piece (`learn.new`) apart. */
+const DRAFT_ISSUE_TABLE: Table = table(
+  { date: V, generated_at: V, week: prose("issue_week"), "developments.*.finding_id": V, "developments.*.text": prose("development") },
+  { "trend.text": prose("trend_note"), "trend.chart": V, "learn.id": V },
+  { "didnt_hold.*.finding_id": V, "didnt_hold.*.text": prose("didnt_hold") },
+);
+
 /** A glossary term; `en.` and `zh.` give the language (SPEC §4.9). */
 const TERM_TABLE: Table = table({
   id: V,
   "en.term": { kind: "text", field: "term", lang: "en" }, "en.definition": { kind: "prose", field: "definition", lang: "en" },
   "zh.term": { kind: "text", field: "term", lang: "zh" }, "zh.definition": { kind: "prose", field: "definition", lang: "zh" },
   "zh.official": { kind: "official", lang: "zh" }, "zh.official_url": { kind: "url", url: "official", lang: "zh" },
-  "fields.*": V, first_finding: V, first_date: V,
+  "fields.*": V, first_finding: V, first_learn: V, first_date: V,
 });
 
 /** The paths a correction on a term names: the term itself and its definition (SPEC §4.5). */
@@ -260,7 +349,7 @@ const TERM_PATHS: Table = table({ term: text("term"), definition: prose("definit
 
 /** A stored correction (`content/corrections.json`, SPEC §4.10); `before` and `after` take the kind of the path. */
 const CORRECTION_TABLE: Table = table({
-  id: V, date: V, finding_id: V, edition_date: V, term_id: V, type: V, path: V, reason: prose("reason"),
+  id: V, date: V, finding_id: V, edition_date: V, term_id: V, issue_id: V, learn_id: V, type: V, path: V, reason: prose("reason"),
   source_url: url("correction_source"), trigger: V, report_id: V,
 });
 
@@ -271,19 +360,43 @@ const REPORT_TABLE: Table = table({
 });
 
 /** The path tables by record type, for the schema-driven coverage test. */
-export const PATH_TABLES: Readonly<Record<"new_finding" | "draft" | "brief" | "finding" | "term" | "correction" | "report", ReadonlyMap<string, Spec>>> = {
+export const PATH_TABLES: Readonly<Record<
+  "new_finding" | "draft" | "brief" | "finding" | "term" | "correction" | "report" | "day" | "issue" | "learn" | "draft_day" | "draft_issue" | "draft_learn",
+  ReadonlyMap<string, Spec>
+>> = {
   new_finding: NEW_FINDING_TABLE, draft: DRAFT_TABLE, brief: BRIEF_TABLE, finding: FINDING_TABLE, term: TERM_TABLE,
-  correction: CORRECTION_TABLE, report: REPORT_TABLE,
+  correction: CORRECTION_TABLE, report: REPORT_TABLE, day: DAY_TABLE, issue: ISSUE_TABLE, learn: LEARN_TABLE, draft_day: DRAFT_DAY_TABLE,
+  draft_issue: DRAFT_ISSUE_TABLE, draft_learn: DRAFT_LEARN_TABLE,
 };
+
+/** The prose field of a Learn piece's `text`: a discovery's (400 to 500 words) or a concept card's (200 to 300), by its kind (SPEC §12.3 Budgets). */
+export const learnTextField = (kind: "discovery" | "concept"): "discovery_text" | "concept_text" => (kind === "concept" ? "concept_text" : "discovery_text");
+
+/** What a correction's `path` names inside the record it targets: a finding, a brief or day file, a term, an issue or a Learn piece. */
+export type CorrectionTargetKind = "finding" | "brief" | "term" | "issue" | "learn";
+
+/** The record a stored or draft correction targets, by its five keys (`issue_id` and `learn_id` read null when absent on an older record). */
+export function targetOfCorrection(c: { finding_id: string | null; edition_date: string | null; term_id: string | null; issue_id?: string | null; learn_id?: string | null }): CorrectionTargetKind {
+  if (c.finding_id !== null) return "finding";
+  if (c.edition_date !== null) return "brief";
+  if (c.term_id !== null) return "term";
+  if ((c.issue_id ?? null) !== null) return "issue";
+  if ((c.learn_id ?? null) !== null) return "learn";
+  return "term";
+}
 
 const genericOf = (segments: readonly (string | number)[]): string => segments.map((s) => (typeof s === "number" ? "*" : s)).join(".");
 const dotted = (segments: readonly (string | number)[]): string => segments.join(".");
 const INDEX = /^(?:0|[1-9][0-9]*)$/;
 
 /** The spec of the string a correction's `path` names in the record it targets; free text when the path is in no table. */
-function pathSpec(target: "finding" | "brief" | "term", path: string): Spec {
+function pathSpec(target: CorrectionTargetKind, path: string): Spec {
   const generic = path.split(".").map((s) => (INDEX.test(s) ? "*" : s)).join(".");
-  const found = (target === "finding" ? FINDING_TABLE : target === "brief" ? BRIEF_TABLE : TERM_PATHS).get(generic);
+  const tables: Record<CorrectionTargetKind, Table> = {
+    finding: FINDING_TABLE, brief: BRIEF_TABLE, term: TERM_PATHS, issue: ISSUE_TABLE, learn: LEARN_TABLE,
+  };
+  // A day file is a brief: its own paths (`items.*.update`, `note`, `status_note`) are in the day table, the shared ones in both.
+  const found = tables[target].get(generic) ?? (target === "brief" ? DAY_TABLE.get(generic) : undefined);
   return found ?? FALLBACK;
 }
 
@@ -343,6 +456,8 @@ interface Ctx {
   correctionSpec?: (generic: string, segments: readonly (string | number)[]) => { spec: Spec; side: "before" | "after"; pathField: ProseField | null } | null;
   removedAt: ReadonlySet<string> | undefined;
   skip?: ReadonlySet<string>;
+  /** A spec that replaces the table's for one path (a Learn piece's `text`, which is a discovery's or a concept card's by the record's kind). */
+  specOf?: (generic: string) => Spec | undefined;
 }
 
 function emit(ctx: Ctx, value: unknown, entries: StringEntry[], unclassified: string[]): void {
@@ -350,7 +465,7 @@ function emit(ctx: Ctx, value: unknown, entries: StringEntry[], unclassified: st
     const generic = genericOf(leaf.segments);
     const at = ctx.atOf ? ctx.atOf(leaf.segments) : dotted(leaf.segments);
     const side = ctx.correctionSpec?.(generic, leaf.segments) ?? null;
-    let spec = side?.spec ?? ctx.table.get(generic);
+    let spec = side?.spec ?? ctx.specOf?.(generic) ?? ctx.table.get(generic);
     const path = leaf.l10n ? `${ctx.where(leaf.segments)}.${leaf.lang}` : ctx.where(leaf.segments);
     if (spec === undefined) {
       unclassified.push(path);
@@ -372,6 +487,7 @@ const NO_ABOUT = (): null => null;
 const NO_DATE = (): null => null;
 const PROSE_FIELDS_OF_PATH: ReadonlySet<string> = new Set([
   "title", "found", "matters", "ai_helped", "how_sure", "background", "could_lead", "note", "alt", "since_then", "definition",
+  "big_if_holds", "issue_week", "development", "trend_note", "didnt_hold", "learn_title", "discovery_text", "concept_text",
 ]);
 const proseFieldOf = (spec: Spec): ProseField | null =>
   spec.kind === "prose" && spec.field !== undefined && PROSE_FIELDS_OF_PATH.has(spec.field) ? (spec.field as ProseField) : null;
@@ -380,9 +496,22 @@ const proseFieldOf = (spec: Spec): ProseField | null =>
 
 /** Every string of an English draft, with its facts. Draft strings are all being published, and none is removed. */
 export function draftInventory(draft: DraftBrief): Inventory {
+  return editionDraftInventory(draft, DRAFT_TABLE);
+}
+
+/**
+ * Every string of a day draft (`drafts/D.json` from R3, SPEC §12.3), as `draftInventory()` reads a daily draft: its new findings,
+ * returning updates, rung changes, corrections, report decisions and brief-level sources. Its `items` are refs.
+ */
+export function dayDraftInventory(draft: DraftDay): Inventory {
+  return editionDraftInventory(draft, DRAFT_DAY_TABLE);
+}
+
+function editionDraftInventory(draft: DraftBrief | DraftDay, editionTable: Table): Inventory {
   const entries: StringEntry[] = [];
   const unclassified: string[] = [];
   const date = draft.date;
+  const full = "deep_dive" in draft ? draft : null;
 
   const aboutOf = (segments: readonly (string | number)[]): string | null => {
     const [head, index] = segments;
@@ -390,15 +519,15 @@ export function draftInventory(draft: DraftBrief): Inventory {
       const part = segments[2];
       if (head === "rung_changes" || part === "update" || part === "rung") return draft[head][index]?.finding_id ?? null;
     }
-    if (head === "deep_dive" && segments[1] === "text") return draft.deep_dive?.finding_id ?? null;
-    if (head === "review" && segments[1] === "remarkable" && segments[2] === "note") return draft.review?.remarkable?.finding_id ?? null;
+    if (full !== null && head === "deep_dive" && segments[1] === "text") return full.deep_dive?.finding_id ?? null;
+    if (full !== null && head === "review" && segments[1] === "remarkable" && segments[2] === "note") return full.review?.remarkable?.finding_id ?? null;
     if (head === "corrections" && typeof index === "number" && segments[2] === "after") return draft.corrections[index]?.finding_id ?? null;
     return null;
   };
 
   const editionCtx: Ctx = {
     record: { type: "draft", id: date },
-    table: DRAFT_TABLE,
+    table: editionTable,
     publishing: true,
     finding: null,
     where: (segments) => formatPath(segments),
@@ -410,8 +539,7 @@ export function draftInventory(draft: DraftBrief): Inventory {
       if (generic !== "corrections.*.after") return null;
       const c = draft.corrections[segments[1] as number];
       if (c === undefined) return null;
-      const target = c.finding_id !== null ? "finding" : c.edition_date !== null ? "brief" : "term";
-      const spec = pathSpec(target, c.path);
+      const spec = pathSpec(targetOfCorrection(c), c.path);
       return { spec, side: "after", pathField: proseFieldOf(spec) };
     },
   };
@@ -430,6 +558,35 @@ export function draftInventory(draft: DraftBrief): Inventory {
       removedAt: undefined,
     }, f, entries, unclassified);
   });
+  return { entries, unclassified };
+}
+
+/**
+ * Every string of a Saturday draft (`drafts/D.issue.json`, SPEC §12.3), the new Learn piece it carries (`learn.new`) included. The
+ * strings are all being published. A development's text is about its finding, filed on the draft's date, which is how HYPE_WORDS
+ * tells a Landmark's text; the new Learn piece's `text` is a discovery's or a concept card's by its `kind`.
+ */
+export function draftIssueInventory(draft: DraftIssue): Inventory {
+  const entries: StringEntry[] = [];
+  const unclassified: string[] = [];
+  const date = draft.date;
+  emit({
+    record: { type: "issue", id: date }, table: DRAFT_ISSUE_TABLE, publishing: true, finding: null,
+    where: (segments) => formatPath(segments), filedOn: () => date,
+    about: (segments) => {
+      const index = segments[1];
+      return segments[0] === "developments" && typeof index === "number" ? draft.developments[index]?.finding_id ?? null : null;
+    },
+    removedAt: undefined,
+  }, { ...draft, learn: { id: draft.learn.id } }, entries, unclassified);
+  if (draft.learn.new !== null) {
+    const piece = draft.learn.new;
+    emit({
+      record: { type: "learn", id: null }, table: DRAFT_LEARN_TABLE, publishing: true, finding: null,
+      where: (segments) => formatPath(["learn", "new", ...segments]), filedOn: () => date, about: NO_ABOUT, removedAt: undefined,
+      specOf: (generic) => (generic === "text" ? prose(learnTextField(piece.kind)) : undefined),
+    }, piece, entries, unclassified);
+  }
   return { entries, unclassified };
 }
 
@@ -470,7 +627,7 @@ export function isRemovedText(value: unknown): boolean {
  * text, a half-removed `L10n` included), or null (REMOVED_TEXT). A term's `definition` is its English and, while the term has any
  * Chinese, its Chinese (a term whose `zh` is null has none to rewrite).
  */
-export function removalProblem(record: Finding | Brief | Term, path: string): "missing" | "other" | null {
+export function removalProblem(record: Finding | Brief | Term | Issue | LearnPiece, path: string): "missing" | "other" | null {
   if ("en" in record && "first_finding" in record && path === "definition") {
     const zh = record.zh === null ? null : record.zh.definition;
     const holds = record.en.definition === REMOVED_TEXT.en && (zh === null || zh === REMOVED_TEXT.zh);
@@ -486,26 +643,37 @@ export interface RemovalRecords {
   readonly findings: readonly Finding[];
   readonly briefs: readonly Brief[];
   readonly terms: readonly Term[];
+  /** The stored issues and Learn pieces a correction may name (SPEC §12.3); absent reads as none held. */
+  readonly issues?: readonly Issue[];
+  readonly learn?: readonly LearnPiece[];
 }
 
 /**
- * The strings that stored `removed` corrections rewrote, by record (`finding:<id>`, `brief:<date>`, `term:<id>`): the `at` of each
+ * The strings that stored `removed` corrections rewrote, by record (`finding:<id>`, `brief:<date>`, `term:<id>`, `issue:<id>`, `learn:<id>`; a
+ * day file is a brief): the `at` of each
  * correction whose path holds REMOVED_TEXT in the record it names (`removalProblem()` is null). A path that holds other text, or no
  * text, and a record that `records` does not hold, give no entry: that text is judged as any other, and XREF reports the correction
  * (SPEC §4.12 "Removed text"). Keyed on the correction and the record's text together, so `REMOVED_TEXT` written anywhere else is not a hit.
  */
 export function removedPaths(
-  corrections: readonly Pick<Correction, "finding_id" | "edition_date" | "term_id" | "type" | "path">[], records: RemovalRecords,
+  corrections: readonly (Pick<Correction, "finding_id" | "edition_date" | "term_id" | "type" | "path"> & { issue_id?: string | null; learn_id?: string | null })[],
+  records: RemovalRecords,
 ): ReadonlyMap<string, ReadonlySet<string>> {
   const findingBy = new Map(records.findings.map((f) => [f.id, f]));
   const briefBy = new Map(records.briefs.map((b) => [b.date, b]));
   const termBy = new Map(records.terms.map((t) => [t.id, t]));
+  const issueBy = new Map((records.issues ?? []).map((i) => [i.id, i]));
+  const learnBy = new Map((records.learn ?? []).map((p) => [p.id, p]));
   const out = new Map<string, Set<string>>();
   for (const c of corrections) {
     if (c.type !== "removed") continue;
+    const issueId = c.issue_id ?? null;
+    const learnId = c.learn_id ?? null;
     const [key, record] = c.finding_id !== null ? [`finding:${c.finding_id}`, findingBy.get(c.finding_id)] as const
       : c.edition_date !== null ? [`brief:${c.edition_date}`, briefBy.get(c.edition_date)] as const
-      : c.term_id !== null ? [`term:${c.term_id}`, termBy.get(c.term_id)] as const : [null, undefined] as const;
+      : c.term_id !== null ? [`term:${c.term_id}`, termBy.get(c.term_id)] as const
+      : issueId !== null ? [`issue:${issueId}`, issueBy.get(issueId)] as const
+      : learnId !== null ? [`learn:${learnId}`, learnBy.get(learnId)] as const : [null, undefined] as const;
     if (key === null || record === undefined || removalProblem(record, c.path) !== null) continue;
     const set = out.get(key) ?? new Set<string>();
     set.add(c.path);
@@ -543,18 +711,34 @@ function judgesSegments(judged: Judged, segments: readonly (string | number)[]):
   return name !== undefined && typeof index === "number" && judged[name].has(index);
 }
 
+/**
+ * What `BeingPublished` says of the two new record types (SPEC §12.3): the ids of the issues and Learn pieces being published on the
+ * date. A run that does not hold issues or Learn pieces leaves both out, which reads as none being published.
+ */
+export interface BeingPublishedNew {
+  readonly issues?: ReadonlySet<string>;
+  readonly learn?: ReadonlySet<string>;
+}
+
 export interface PublishedStrings {
+  /** The stored brief or day file; null when the run judges records no brief names. */
   brief: Brief | null;
   findings: readonly Finding[];
   terms: readonly Term[];
   corrections: readonly Correction[];
   reports: readonly Report[];
-  being: BeingPublished;
+  being: BeingPublished & BeingPublishedNew;
+  /** The stored issues the run judges (every one, on a run over a whole folder); absent reads as none (SPEC §12.3). */
+  issues?: readonly Issue[];
+  /** The stored Learn pieces the run judges; absent reads as none (SPEC §12.3). */
+  learn?: readonly LearnPiece[];
 }
 
 /** The file a stored record lives in, as an issue path names it. */
 export const files = {
   brief: (date: string): string => `briefs/${date}.json`,
+  issue: (id: string): string => `issues/${id}.json`,
+  learn: (id: string): string => `learn/${id}.json`,
   finding: (id: string): string => `findings/${id}.json`,
   glossary: "glossary.json",
   corrections: "corrections.json",
@@ -567,23 +751,57 @@ const inFile = (file: string, segments: readonly (string | number)[]): string =>
 export function publishedInventory(input: PublishedStrings): Inventory {
   const entries: StringEntry[] = [];
   const unclassified: string[] = [];
-  const removed = removedPaths(input.corrections, { findings: input.findings, briefs: input.brief === null ? [] : [input.brief], terms: input.terms });
+  const issues = input.issues ?? [];
+  const learn = input.learn ?? [];
+  const removed = removedPaths(input.corrections, {
+    findings: input.findings, briefs: input.brief === null ? [] : [input.brief], terms: input.terms, issues, learn,
+  });
+  const learnKindBy = new Map(learn.map((p) => [p.id, p.kind]));
 
   const brief = input.brief;
-  if (brief !== null) {
+  if (brief !== null && brief.format === "day") {
+    const day = brief;
     const about = (segments: readonly (string | number)[]): string | null => {
       const [head, index] = segments;
-      if (head === "story" && segments[1] === "update") return brief.story?.finding_id ?? null;
-      if (head === "items" && typeof index === "number" && segments[2] === "update") return brief.items[index]?.finding_id ?? null;
-      if (head === "deep_dive" && segments[1] === "text") return brief.deep_dive?.finding_id ?? null;
-      if (head === "review" && segments[1] === "remarkable" && segments[2] === "note") return brief.review?.remarkable?.finding_id ?? null;
+      if (head === "items" && typeof index === "number" && segments[2] === "update") return day.items[index]?.finding_id ?? null;
       return null;
     };
     emit({
-      record: { type: "brief", id: brief.date }, table: BRIEF_TABLE, publishing: input.being.brief, finding: null,
-      where: (segments) => inFile(files.brief(brief.date), segments), filedOn: () => brief.date, about,
-      removedAt: removed.get(`brief:${brief.date}`),
-    }, brief, entries, unclassified);
+      record: { type: "brief", id: day.date }, table: DAY_TABLE, publishing: input.being.brief, finding: null,
+      where: (segments) => inFile(files.brief(day.date), segments), filedOn: () => day.date, about,
+      removedAt: removed.get(`brief:${day.date}`),
+    }, day, entries, unclassified);
+  } else if (brief !== null) {
+    const weekday = brief;
+    const about = (segments: readonly (string | number)[]): string | null => {
+      const [head, index] = segments;
+      if (head === "story" && segments[1] === "update") return weekday.story?.finding_id ?? null;
+      if (head === "items" && typeof index === "number" && segments[2] === "update") return weekday.items[index]?.finding_id ?? null;
+      if (head === "deep_dive" && segments[1] === "text") return weekday.deep_dive?.finding_id ?? null;
+      if (head === "review" && segments[1] === "remarkable" && segments[2] === "note") return weekday.review?.remarkable?.finding_id ?? null;
+      return null;
+    };
+    emit({
+      record: { type: "brief", id: weekday.date }, table: BRIEF_TABLE, publishing: input.being.brief, finding: null,
+      where: (segments) => inFile(files.brief(weekday.date), segments), filedOn: () => weekday.date, about,
+      removedAt: removed.get(`brief:${weekday.date}`),
+    }, weekday, entries, unclassified);
+  }
+
+  // An issue's strings are about the findings it names, but its text is its own: no string is "about" a finding for the rules that
+  // read a finding's own record, and none is filed as a Landmark's text, which is the finding's (SPEC §12.2 HYPE_WORDS).
+  for (const issue of issues) {
+    emit({
+      record: { type: "issue", id: issue.id }, table: ISSUE_TABLE, publishing: input.being.issues?.has(issue.id) ?? false, finding: null,
+      where: (segments) => inFile(files.issue(issue.id), segments),
+      filedOn: () => issue.date,
+      about: (segments) => {
+        const [head, index] = segments;
+        if ((head === "developments" || head === "didnt_hold") && typeof index === "number" && segments[2] === "text") return issue[head][index]?.finding_id ?? null;
+        return null;
+      },
+      removedAt: removed.get(`issue:${issue.id}`),
+    }, issue, entries, unclassified);
   }
 
   for (const f of input.findings) {
@@ -603,6 +821,15 @@ export function publishedInventory(input: PublishedStrings): Inventory {
     }, f, entries, unclassified);
   }
 
+  for (const piece of learn) {
+    emit({
+      record: { type: "learn", id: piece.id }, table: LEARN_TABLE, publishing: input.being.learn?.has(piece.id) ?? false, finding: null,
+      where: (segments) => inFile(files.learn(piece.id), segments), filedOn: () => piece.published, about: NO_ABOUT,
+      removedAt: removed.get(`learn:${piece.id}`),
+      specOf: (generic) => (generic === "text" ? prose(learnTextField(piece.kind)) : undefined),
+    }, piece, entries, unclassified);
+  }
+
   input.terms.forEach((term, i) => {
     emit({
       record: { type: "term", id: term.id }, table: TERM_TABLE, publishing: input.being.terms.has(term.id), finding: null,
@@ -614,8 +841,7 @@ export function publishedInventory(input: PublishedStrings): Inventory {
   });
 
   input.corrections.forEach((c, i) => {
-    const target = c.finding_id !== null ? "finding" : c.edition_date !== null ? "brief" : "term";
-    const spec = pathSpec(target, c.path);
+    const spec = pathSpec(targetOfCorrection(c), c.path);
     emit({
       record: { type: "correction", id: c.id }, table: CORRECTION_TABLE, publishing: input.being.corrections.has(c.id), finding: null,
       where: (segments) => inFile(files.corrections, ["corrections", i, ...segments]),
@@ -776,10 +1002,29 @@ export const urlStrings = (inv: Inventory): StringEntry[] => live(inv).filter((e
 export const explainerStrings = (inv: Inventory): StringEntry[] =>
   live(inv).filter((e) => e.kind === "prose" && e.lang === "en" && e.field !== null && (EXPLAINER_FIELDS as readonly string[]).includes(e.field));
 
-/** READING_LEVEL: each explainer, the Lead, the deep dive and the big picture, without a removed string. */
+/** The prose fields READING_LEVEL reads besides the explainer parts: the Lead, the deep dive, the big picture, an issue's week and each development's text, and a Learn piece's text (SPEC §12.3). */
+const READ_FIELDS: ReadonlySet<string> = new Set([
+  "lead", "deep_dive", "big_picture", "issue_week", "development", "discovery_text", "concept_text",
+]);
+
+/**
+ * READING_LEVEL: each explainer, the Lead, the deep dive and the big picture, an issue's `week` and each development's `text`, and
+ * a Learn piece's `text` (SPEC §12.3 "Existing codes on the new records"), without a removed string.
+ */
 export const readingStrings = (inv: Inventory): StringEntry[] =>
   live(inv).filter((e) => e.kind === "prose" && e.lang === "en"
-    && e.field !== null && ((EXPLAINER_FIELDS as readonly string[]).includes(e.field) || e.field === "lead" || e.field === "deep_dive" || e.field === "big_picture"));
+    && e.field !== null && ((EXPLAINER_FIELDS as readonly string[]).includes(e.field) || READ_FIELDS.has(e.field)));
+
+/** The fields of an issue's page total: its week, the developments' texts, the trend note and each `didnt_hold` entry (SPEC §12.3 Budgets). */
+export const ISSUE_PAGE_FIELDS: readonly ProseField[] = ["issue_week", "development", "trend_note", "didnt_hold"];
+
+/**
+ * WORDS' page total of an issue: the model prose of its page (the week, each development's text, the trend note and each `didnt_hold`
+ * entry), of the issue `id` when given, else of every issue the inventory holds. A Learn piece is no part of it (SPEC §12.3).
+ */
+export const issuePageProse = (inv: Inventory, id: string | null = null): StringEntry[] =>
+  modelProse(inv).filter((e) => e.record.type === "issue" && (id === null || e.record.id === id)
+    && e.field !== null && (ISSUE_PAGE_FIELDS as readonly string[]).includes(e.field));
 
 /** A term's definition, in English (TERM_DEFINED: a definition uses no undefined jargon word). */
 export const definitionStrings = (inv: Inventory): StringEntry[] =>

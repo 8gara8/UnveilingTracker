@@ -17,7 +17,7 @@ import { buildDraftInput, buildPublishedInput, runRules, type DraftInputs } from
 import { isNewRef, shownItems } from "@/lib/rules/shared";
 import { structureRules } from "@/lib/rules/structure";
 import type { DraftInput, PublishedInput, Rule, RuleInput, ValidationIssue } from "@/lib/rules/types";
-import { Brief } from "@/lib/schema/brief";
+import { WeekdayBrief as Brief } from "@/lib/schema/brief";
 import { AgentContext } from "@/lib/schema/context";
 import { DraftBrief } from "@/lib/schema/draft";
 import { Correction } from "@/lib/schema/misc";
@@ -36,6 +36,8 @@ import { zhInputOf, zhWorld, type ZhWorld } from "./helpers/zh-world";
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────
 
 const CODES = ["DATE_MISMATCH", "REF_UNKNOWN", "FORMAT_SECTIONS", "WEEK_AGAINST", "COUNTS", "FIELD_CAP", "STORY_PICK", "SOURCE_IDS"] as const;
+/** R1's five issue and Learn rules (lib/rules/issues.ts, SPEC §12.3), which the group holds after its eight; tests/rules-issues.test.ts judges them. */
+const ISSUE_CODES = ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"] as const;
 const OTHER_DAY = "2026-11-10";
 /** What REF_UNKNOWN's message says the context lists (`contextFindingIds()`). */
 const CONTEXT_LISTS = "recent_findings, the week, the Sunday candidates, the open reports, the rung proposals, the standing stories, the flagged corrections or a pack candidate's stored_finding";
@@ -216,12 +218,12 @@ const RECORD_SETS: [string, (brief: Brief) => string | null][] = [
 // ── The group ────────────────────────────────────────────────────────────────────────────────────
 
 describe("the structure group", () => {
-  it("exports one rule for each of its eight codes, in the table's order, as the registry holds them", () => {
-    expect(structureRules.map((r) => r.codes)).toEqual(CODES.map((c) => [c]));
-    expect(codesOfGroup("structure")).toEqual([...CODES]);
-    expect(RULE_CODE_TABLE.filter((r) => r.group === "structure")).toHaveLength(8);
+  it("exports one rule for each of its thirteen codes, in the table's order, as the registry holds them: the eight of §4.12, then R1's five", () => {
+    expect(structureRules.map((r) => r.codes)).toEqual([...CODES, ...ISSUE_CODES].map((c) => [c]));
+    expect(codesOfGroup("structure")).toEqual([...CODES, ...ISSUE_CODES]);
+    expect(RULE_CODE_TABLE.filter((r) => r.group === "structure")).toHaveLength(13);
     expect(RULE_GROUPS.find((g) => g.group === "structure")!.rules).toBe(structureRules);
-    expect(RULES.filter((r) => structureRules.includes(r))).toHaveLength(8);
+    expect(RULES.filter((r) => structureRules.includes(r))).toHaveLength(13);
   });
 
   it("makes each rule hard, with no run input it cannot work without, in exactly the modes the table gives it", () => {
@@ -233,7 +235,9 @@ describe("the structure group", () => {
       expect(rule.needs, rule.codes[0]).toEqual([]);
       expect(rule.uses ?? [], rule.codes[0]).toEqual([]);
     }
-    expect(structureRules.filter((r) => r.scope.length === 1).map((r) => r.codes[0])).toEqual(["REF_UNKNOWN"]);
+    // REF_UNKNOWN reads the draft's own refs; R1's five read the stored records of a folder (their draft checks are pure functions of lib/rules/issues.ts)
+    expect(structureRules.filter((r) => r.scope.length === 1).map((r) => r.codes[0])).toEqual(["REF_UNKNOWN", ...ISSUE_CODES]);
+    for (const code of ISSUE_CODES) expect(ruleOf(code).scope).toEqual(["published"]);
     expect(ruleOf("REF_UNKNOWN").scope).toEqual(["draft"]);
   });
 
@@ -248,7 +252,7 @@ describe("the structure group", () => {
     expect(issues.length).toBeGreaterThan(1);
     for (const issue of issues) {
       expect(issue.severity).toBe("error");
-      expect(CODES).toContain(issue.code);
+      expect([...CODES, ...ISSUE_CODES]).toContain(issue.code);
     }
   });
 

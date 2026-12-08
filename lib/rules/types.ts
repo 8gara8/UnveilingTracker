@@ -24,6 +24,8 @@ import type { DraftBrief } from "../schema/draft";
 import type { DraftZh, ZhContext } from "../schema/draft-zh";
 import type { Finding } from "../schema/finding";
 import type { Term } from "../schema/glossary";
+import type { Issue } from "../schema/issue";
+import type { LearnPiece } from "../schema/learn";
 import type { MetricsFile } from "../schema/metrics";
 import type { ArchiveIndex, Correction, Evidence, Report } from "../schema/misc";
 import type { Pack } from "../schema/pack";
@@ -97,9 +99,10 @@ export type RuleMode = "draft" | "published" | "zh";
 /**
  * What kind of edition the rules judge (shared.ts `editionKind()`): a weekday, a Sunday, a Monday or a short Monday (a
  * week of fewer than 3 findings: known only in draft mode, from the context's week; a stored brief's Monday may have either
- * length and is `monday`), a data-only edition, or `none` when no brief is judged (records no brief names).
+ * length and is `monday`), a day file (`day`: no story, review or deep dive, SPEC §12.3), a data-only edition, or `none` when
+ * no brief is judged (records no brief names).
  */
-export type EditionKind = "weekday" | "sunday" | "monday" | "short-monday" | "data-only" | "none";
+export type EditionKind = "weekday" | "sunday" | "monday" | "short-monday" | "day" | "data-only" | "none";
 
 /** The run's own files a draft-mode rule may need beyond the draft and its context. */
 export type RuleNeed = "evidence" | "metrics" | "pack";
@@ -175,6 +178,9 @@ export interface BeingPublished {
   readonly terms: ReadonlySet<string>;
   readonly corrections: ReadonlySet<string>;
   readonly reports: ReadonlySet<string>;
+  /** The ids of the stored issues dated on the date being published, and of the Learn pieces published on it (SPEC §12.3). */
+  readonly issues: ReadonlySet<string>;
+  readonly learn: ReadonlySet<string>;
 }
 
 /** One path the content reader found under the content folder (`validateAll()`, lib/validate-stored.ts): what FILE_LAYOUT and XREF know of a file. */
@@ -197,8 +203,12 @@ export interface StoredFile {
 export interface PublishedFolder {
   /** Every path under the folder, in code-unit order: files, and each link or folder the reader could not read as a file. */
   readonly files: readonly StoredFile[];
-  /** Every stored brief that parsed, oldest first. */
+  /** Every stored brief and day file that parsed, oldest first. */
   readonly briefs: readonly Brief[];
+  /** Every stored issue that parsed, newest `date` first, then by id (SPEC §12.3). */
+  readonly issues: readonly Issue[];
+  /** Every stored Learn piece that parsed, by id (SPEC §12.3). */
+  readonly learn: readonly LearnPiece[];
   /** `archive-index.json` when it parsed, else null. */
   readonly archive: ArchiveIndex | null;
   /** The glossary terms hidden for their own name (SPEC §8.9): LANG_PARITY asks no Chinese of them. */

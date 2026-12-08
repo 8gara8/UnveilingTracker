@@ -16,7 +16,7 @@ import {
 } from "@/lib/rules/published";
 import { buildPublishedInput, comparePaths, runRules } from "@/lib/rules/run";
 import { error, type PublishedFolder, type PublishedInput, type Rule, type RuleInput, type StoredFile, type ValidationIssue } from "@/lib/rules/types";
-import type { Brief } from "@/lib/schema/brief";
+import type { Brief as AnyBrief, WeekdayBrief as Brief } from "@/lib/schema/brief";
 import { Correction } from "@/lib/schema/misc";
 import { REMOVED_TEXT } from "@/lib/vocab";
 import {
@@ -37,13 +37,15 @@ const ruleOf = (code: string): Rule => {
 };
 
 const fileEntry = (path: string, over: Partial<StoredFile> = {}): StoredFile => ({
-  path, regular: true, parsed: true, id: path.startsWith("findings/") ? path.slice("findings/".length, -".json".length) : null, ...over,
+  path, regular: true, parsed: true,
+  id: /^(?:findings|issues|learn)\//.test(path) ? path.slice(path.indexOf("/") + 1, -".json".length) : null, ...over,
 });
 
 /** The folder `validateAll()` reads from a world on disk: every file of the world, regular and parsed, and the world's briefs and archive. */
 function folderOf(world: StoredWorld, over: Partial<PublishedFolder> = {}): PublishedFolder {
   return {
-    files: worldFiles(world).map(([path]) => fileEntry(path)), briefs: world.briefs, archive: world.archive, hiddenTerms: new Set(), ...over,
+    files: worldFiles(world).map(([path]) => fileEntry(path)), briefs: world.briefs, issues: world.issues, learn: world.learn, archive: world.archive,
+    hiddenTerms: new Set(), ...over,
   };
 }
 
@@ -54,7 +56,7 @@ function folderInput(world: StoredWorld, over: Partial<PublishedFolder> = {}): P
 }
 
 /** The input of `validatePublished()`: one brief and the records given, and no folder. */
-const briefInput = (world: StoredWorld, brief: Brief): PublishedInput => buildPublishedInput(brief, contentOf(world), { config: config() });
+const briefInput = (world: StoredWorld, brief: AnyBrief): PublishedInput => buildPublishedInput(brief, contentOf(world), { config: config() });
 
 const run = (code: string, input: PublishedInput): ValidationIssue[] => runRules(input, [ruleOf(code)]);
 const pathsOf = (issues: readonly ValidationIssue[]): string[] => issues.map((i) => i.path);
@@ -1255,7 +1257,7 @@ describe("XREF: what the folder's run knows of files that could not be read", ()
     const world = storedWorld();
     findingOf(world, PROTEIN).terms = ["no-such-term"];
     world.corrections[0] = Correction.parse({ ...world.corrections[0]!, finding_id: null, term_id: "no-such-term" });
-    briefOn(world, BILINGUAL).corrections = [{ id: "C-0001", finding_id: null, edition_date: null, term_id: "no-such-term", type: "correction", reason: lz("r", "因") }];
+    briefOn(world, BILINGUAL).corrections = [{ id: "C-0001", finding_id: null, edition_date: null, term_id: "no-such-term", issue_id: null, learn_id: null, type: "correction", reason: lz("r", "因") }];
     const readable = run("XREF", { ...folderInput(world), published: { ...folderInput(world).published, folder: folderOf(world) } });
     expect(pathsOf(readable.filter((i) => i.message.includes("no-such-term")))).toEqual([
       `briefs/${BILINGUAL}.json: corrections[0].term_id`, "corrections.json: corrections[0].term_id", `findings/${PROTEIN}.json: terms[0]`,
@@ -1289,7 +1291,7 @@ describe("XREF: what the folder's run knows of files that could not be read", ()
     const world = storedWorld();
     world.corrections[0] = Correction.parse({ ...world.corrections[0]!, finding_id: null, edition_date: "2026-11-30" });
     const brief = briefOn(world, BILINGUAL);
-    brief.corrections = [{ id: "C-0001", finding_id: null, edition_date: "2026-11-30", term_id: null, type: "correction", reason: lz("r", "因") }];
+    brief.corrections = [{ id: "C-0001", finding_id: null, edition_date: "2026-11-30", term_id: null, issue_id: null, learn_id: null, type: "correction", reason: lz("r", "因") }];
     const issues = run("XREF", briefInput(world, brief));
     expect(issues).toEqual([]);
     expect(issues.some((i) => i.path.startsWith("archive-index.json"))).toBe(false);
@@ -1549,7 +1551,7 @@ describe("LANG_PARITY: the findings a brief first published, and the rung notes 
   it("never fails an older brief for what a later English-only edition recorded, and holds a later bilingual edition to it", () => {
     const world = storedWorld();
     const light = findingOf(world, LIGHT);
-    light.rung_history.push({ rung: "confirmed", date: "2026-11-24", recorded: "2026-11-25", source_id: "s2", by: "agent", note: l("Confirmed by a second lab.") });
+    light.rung_history.push({ rung: "confirmed", date: "2026-11-24", recorded: "2026-11-25", source_id: "s2", by: "agent", note: l("Confirmed by a second lab."), route: null, checks: [] });
     light.updated = "2026-11-25";
     const later = briefOf("2026-11-25", {
       languages: { en: true, zh: false },
@@ -1609,7 +1611,7 @@ describe("FILE_LAYOUT: only the paths of SPEC §3 under content/", () => {
     for (const issue of issues) {
       expect(issue.code).toBe("FILE_LAYOUT");
       expect(issue.severity).toBe("error");
-      expect(issue.message).toBe(`${issue.path.slice(0, -": (file)".length)} is outside content/'s layout (briefs/, findings/, metrics/, metrics/inputs/, status/, state/pace-weekly.json, glossary.json, corrections.json, reports.json and archive-index.json).`);
+      expect(issue.message).toBe(`${issue.path.slice(0, -": (file)".length)} is outside content/'s layout (briefs/, findings/, issues/, learn/, metrics/, metrics/inputs/, status/, state/pace-weekly.json, glossary.json, corrections.json, reports.json and archive-index.json).`);
       expect(issue.hint).toBe("Delete it or move it out of the content folder; publish never stages it.");
     }
   });

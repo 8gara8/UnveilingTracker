@@ -39,9 +39,10 @@ import {
 } from "../zh";
 import { rungLabelAtStart } from "./ladder-ai";
 import { evidenceOf, isLandmarkText, isZh, onlyPublishing, pageProseOf, seenText, shown, shownDepthOf } from "./shared";
-import { EXPLAINER_FIELDS, parseZhKey, zhAll, zhKeyed, zhText, type Inventory, type StringEntry, type ZhKeyInfo } from "./strings";
+import { EXPLAINER_FIELDS, ISSUE_PAGE_FIELDS, parseZhKey, zhAll, zhKeyed, zhText, type Inventory, type StringEntry, type ZhKeyInfo } from "./strings";
 import { defineRule, error, formatPath, list, plural, type PublishedInput, type Rule, type RuleInput, type ValidationIssue, type ZhInput } from "./types";
 import type { FindingView } from "./views";
+import { ISSUE_PAGE_MAX } from "./words";
 
 // ── What the rules share ─────────────────────────────────────────────────────────────────────────
 
@@ -598,6 +599,8 @@ const STORY_PART_WORDS = { found: 55, matters: 50, ai_helped: 60, how_sure: 60, 
 const BUDGET_WORDS: Readonly<Record<string, number>> = {
   title: 12, update: 60, since_then: 60, note: 25, idea: 40, also: 20, deep_dive: 550, big_picture: 330, remarkable: 30, against: 50,
   definition: 40, reason: 40, alt: 40,
+  // The rows R1 adds (SPEC §12.2 "Big if it holds", §12.3 "Budgets"): an English budget and its cap here go together.
+  big_if_holds: 30, issue_week: 150, development: 70, trend_note: 120, didnt_hold: 40, learn_title: 12, discovery_text: 500, concept_text: 300,
 };
 const LEAD_WORDS = 60;
 const STORY_WORDS = 280;
@@ -639,6 +642,31 @@ function publishedPageTotal(input: PublishedInput): number {
 }
 
 /**
+ * The Chinese page total of each weekly issue being published (SPEC §12.3 Budgets): the Chinese beside the strings whose English counts
+ * in WORDS' issue page total (`ISSUE_PAGE_FIELDS`), within ceil(`ISSUE_PAGE_MAX` × `zh_factor`). A special issue has none. The issue's
+ * Chinese is the issue's own strings only, so a Learn piece never counts.
+ */
+function issuePageIssues(input: RuleInput, factor: number): ValidationIssue[] {
+  if (input.mode !== "published") return [];
+  const out: ValidationIssue[] = [];
+  const cap = zhCap(ISSUE_PAGE_MAX, factor);
+  const weekly = new Map<string, StringEntry[]>();
+  for (const e of configEntries(zhText(input.inventory))) {
+    if (e.record.type !== "issue" || e.record.id === null || !/^\d{4}-\d{2}-\d{2}$/.test(e.record.id)) continue;
+    if (e.field === null || !(ISSUE_PAGE_FIELDS as readonly string[]).includes(e.field)) continue;
+    weekly.set(e.record.id, [...(weekly.get(e.record.id) ?? []), e]);
+  }
+  for (const [id, group] of weekly) {
+    const total = group.reduce((n, e) => n + countZhChars(e.text), 0);
+    if (total > cap) {
+      out.push(error("ZH_CHARS", `issues/${id}.json`, `The Chinese page text of the issue has ${total} characters (the strings whose English counts in the issue's page total of WORDS); the limit is ${cap}. Cut at least ${total - cap}.`,
+        "The week, the developments, the trend note and the didn't-hold entries count; a Learn piece never does."));
+    }
+  }
+  return out;
+}
+
+/**
  * ZH_CHARS (zh mode; published mode on the records being published): each string within its `cap_chars`, and each group's strings
  * together within the group's `cap_chars` (§4.6), and the Chinese page total within `ceil(words_max × zh_factor)`. In zh mode the caps
  * are the context's; in published mode they are the word budgets of §4.12 times `zh_factor`, the story's six parts and an item's first
@@ -673,6 +701,7 @@ const zhChars = defineRule({
         "These strings share one budget, as the English parts do."));
     }
     const budgets = input.config.run.budgets;
+    out.push(...issuePageIssues(input, budgets.zh_factor));
     const pageCap = zhCap(budgets.words_max, budgets.zh_factor);
     const total = isZh(input) ? zhPageTotal(input) : input.views.brief.publishing ? publishedPageTotal(input as PublishedInput) : 0;
     if (total > pageCap) {
@@ -835,7 +864,8 @@ const zhHype = defineRule({
     if (input.mode === "draft") return [];
     const out: ValidationIssue[] = [];
     for (const e of configEntries(zhText(input.inventory))) {
-      const landmark = isZh(input) ? breakthroughMayStand(input, e) : isLandmarkText(input.views, e);
+      // An issue's development of a Landmark is that finding's own text; its didn't-hold entry is the issue's (as WORDS' HYPE_WORDS reads them).
+      const landmark = isZh(input) ? breakthroughMayStand(input, e) : e.field !== "didnt_hold" && isLandmarkText(input.views, e);
       const hits = hypeHits(e.text, input.config.hypeWords, { landmark });
       if (hits.length === 0) continue;
       const found = hits.map((h) => `"${h.word}" at ${h.index}`);

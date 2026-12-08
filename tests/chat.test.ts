@@ -21,7 +21,8 @@ import {
   lastRunRecords, nextStepFor, orderNotes, renderChat, renderReply, runCounts, runSpan, safePath, whatHappened, withForce,
   type ChatSource, type ErrorCode, type WhatFacts,
 } from "../lib/chat";
-import type { Content } from "../lib/content";
+import { weekdayBriefs, type Content } from "../lib/content";
+import type { WeekdayBrief } from "../lib/schema/brief";
 import { filedAs } from "../lib/items";
 import type { RunRecord, RunStage } from "../lib/schema/status";
 import { SITE_NAME, siteUrl } from "../lib/site";
@@ -35,7 +36,7 @@ import {
   stages, statusRuns,
 } from "./helpers/chat-world";
 
-type Brief = Content["briefs"][number];
+type Brief = WeekdayBrief;
 type Finding = Content["findings"][number];
 
 afterAll(removeCopies);
@@ -63,7 +64,7 @@ function chatFor(content: Content, date: string, over: Partial<ChatSource> = {})
   return renderChat(chatInputFor({ date, content, siteUrl: SITE, ...over, runs }), SITE);
 }
 
-const briefIn = (c: Content, date: string): Brief => c.briefs.find((b) => b.date === date)!;
+const briefIn = (c: Content, date: string): Brief => c.briefs.find((b) => b.date === date)! as Brief;
 const findingIn = (c: Content, id: string): Finding => c.findings.find((f) => f.id === id)!;
 const filed = (c: Content, id: string, date: string): Finding => filedAs(findingIn(c, id), c.corrections, date);
 
@@ -190,7 +191,7 @@ describe("every sample edition", () => {
   }
 
   it("a full edition's lines are exactly §8.8's template, then Notes (if any) and the run line", () => {
-    for (const brief of content.briefs.filter((b) => b.edition === "full")) {
+    for (const brief of weekdayBriefs(content).filter((b) => b.edition === "full")) {
       const runs = lastRunRecords(statusRuns(content, brief.date));
       const ls = lines(chatFor(content, brief.date));
       const expected = expectedPublished(content, brief);
@@ -400,7 +401,7 @@ describe("returning findings, filing and disclosure", () => {
     const f = findingIn(c, id);
     const target = f.significance === "watch" ? "landmark" : "watch";
     const correction = (cid: string, date: string, path: string, after: string) => ({
-      id: cid, date, finding_id: id, edition_date: null, term_id: null, type: "correction" as const, path,
+      id: cid, date, finding_id: id, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction" as const, path,
       before: { en: "x", zh: null }, after: { en: after, zh: null }, reason: { en: "y", zh: null }, source_url: null, trigger: "editor" as const, report_id: null,
     });
     c.corrections = [...c.corrections, correction("C-0090", D, "significance", target), correction("C-0091", D, "field", f.field === "physics" ? "earth" : "physics")];
@@ -632,13 +633,13 @@ describe("Climbed or fell, Corrections and Reports", () => {
     const b = briefIn(content, D);
     const target = content.findings[0]!.id;
     const make = (n: number, over: object = {}) => ({
-      id: `C-${String(n).padStart(4, "0")}`, date: D, finding_id: target, edition_date: null, term_id: null, type: "correction" as const,
+      id: `C-${String(n).padStart(4, "0")}`, date: D, finding_id: target, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction" as const,
       path: "explainer.found", before: { en: "a", zh: null }, after: { en: "b", zh: null }, reason: { en: "because", zh: null }, source_url: null,
       trigger: "editor" as const, report_id: null, ...over,
     });
     const stored = [make(70), make(71, { finding_id: null, edition_date: D, type: "update" }), make(72, { finding_id: null, term_id: content.terms[0]!.id, type: "clarification" }), make(73)];
     content.corrections = [...content.corrections, ...stored];
-    b.corrections = stored.map((c) => ({ id: c.id, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, type: c.type, reason: c.reason }));
+    b.corrections = stored.map((c) => ({ id: c.id, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, issue_id: null, learn_id: null, type: c.type, reason: c.reason }));
     b.reports = [
       { id: "R-0070", finding_id: target, status: "upheld" }, { id: "R-0071", finding_id: target, status: "rejected" },
       { id: "R-0072", finding_id: target, status: "upheld" }, { id: "R-0073", finding_id: target, status: "rejected" },
@@ -658,13 +659,13 @@ describe("Climbed or fell, Corrections and Reports", () => {
     const kept = content.findings[0]!.id;
     const gone = content.findings[1]!.id;
     const make = (n: number, over: object) => ({
-      id: `C-${String(n).padStart(4, "0")}`, date: D, finding_id: kept, edition_date: null, term_id: null, type: "correction" as const, path: "explainer.found",
+      id: `C-${String(n).padStart(4, "0")}`, date: D, finding_id: kept, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction" as const, path: "explainer.found",
       before: { en: "a", zh: null }, after: { en: "b", zh: null }, reason: { en: "because", zh: null }, source_url: null, trigger: "editor" as const, report_id: null, ...over,
     });
     const listed = [make(80, {}), make(81, { finding_id: gone }), make(82, { finding_id: null, term_id: "no-such-term" }), make(83, {})];
     content.corrections = [...content.corrections, listed[0]!, listed[1]!, listed[2]!];
     content.findings = content.findings.filter((f) => f.id !== gone);
-    b.corrections = listed.map((c) => ({ id: c.id, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, type: c.type, reason: c.reason }));
+    b.corrections = listed.map((c) => ({ id: c.id, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, issue_id: null, learn_id: null, type: c.type, reason: c.reason }));
     b.reports = [{ id: "R-0080", finding_id: gone, status: "upheld" }, { id: "R-0081", finding_id: kept, status: "upheld" }];
     content.reports = [...content.reports, {
       id: "R-0080", received: `${D}T01:00:00+08:00`, issue_number: 80, finding_id: gone, kind: "fact", evidence_url: null, status: "upheld", decided_by: "jl",
@@ -683,11 +684,11 @@ describe("Climbed or fell, Corrections and Reports", () => {
     const content = copyOfSample();
     const b = briefIn(content, D);
     const stored = {
-      id: "C-0095", date: D, finding_id: null, edition_date: null, term_id: null, type: "correction" as const, path: "lead.0.text", before: { en: "a", zh: null },
+      id: "C-0095", date: D, finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction" as const, path: "lead.0.text", before: { en: "a", zh: null },
       after: { en: "b", zh: null }, reason: { en: "because", zh: null }, source_url: null, trigger: "editor" as const, report_id: null,
     };
     content.corrections = [...content.corrections, stored];
-    b.corrections = [{ id: stored.id, finding_id: null, edition_date: null, term_id: null, type: "correction", reason: stored.reason }];
+    b.corrections = [{ id: stored.id, finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", reason: stored.reason }];
     expect(lines(chatFor(content, D))).toContain("Corrections: C-0095 correction to");
   });
 
@@ -803,7 +804,7 @@ describe("the 32-line cap", () => {
   function crowdedWithLongReview(k: number): Content {
     const c = crowded(k);
     const b = briefIn(c, D);
-    b.review = copyOfSample().briefs.find((x) => x.review !== null)!.review;
+    b.review = weekdayBriefs(copyOfSample()).find((x) => x.review !== null)!.review;
     b.review!.big_picture.en = Array.from({ length: 80 }, (_v, i) => `Paragraph ${i + 1}.`).join("\n\n");
     return c;
   }
@@ -1274,7 +1275,10 @@ describe("Notes", () => {
 
   it("names a hidden term by its first finding and each code, and an upheld report with no correction", () => {
     const c = copyOfSample();
-    c.hiddenTerms = [{ first_finding: "bio-2026-0143", codes: ["DUAL_USE", "BLOCKED_HOST"] }, { first_finding: "chem-2026-0150", codes: ["DUAL_USE"] }];
+    c.hiddenTerms = [
+      { first_finding: "bio-2026-0143", first_learn: null, codes: ["DUAL_USE", "BLOCKED_HOST"] },
+      { first_finding: "chem-2026-0150", first_learn: null, codes: ["DUAL_USE"] },
+    ];
     expect(notesOf([base()], {}, c)).toBe(`Notes: ${[
       "term first used in bio-2026-0143 hidden: DUAL_USE in its name; a PR removes it",
       "term first used in bio-2026-0143 hidden: BLOCKED_HOST in its name; a PR removes it",
@@ -1294,12 +1298,12 @@ describe("Notes", () => {
 
   it("puts every note in §8.8's order, whichever way round they arrive", () => {
     const c = copyOfSample();
-    c.hiddenTerms = [{ first_finding: "bio-2026-0143", codes: ["DUAL_USE"] }];
+    c.hiddenTerms = [{ first_finding: "bio-2026-0143", first_learn: null, codes: ["DUAL_USE"] }];
     c.reports = [{
       id: "R-0091", received: `${D}T01:00:00+08:00`, issue_number: 9, finding_id: c.findings[0]!.id, kind: "fact", evidence_url: null, status: "upheld",
       decided_by: "jl", resolved_on: D, reason: null, correction_id: null,
     }];
-    c.briefs = c.briefs.map((b) => (b.date === D ? { ...b, pace: { ...b.pace, status: "stale" as const } } : b));
+    c.briefs = weekdayBriefs(c).map((b) => (b.date === D ? { ...b, pace: { ...b.pace, status: "stale" as const } } : b));
     const run = runRecord(D, {
       error_code: "E_ZH", soft_gates: { checked: 3, dropped: 2, by_code: {} }, feeds: [feed("alpha", "stale")], zh: { attempted: true, repair_rounds: 0, strings: 3, backlog: 0, outcome: "failed" },
       links: { checked_at: at(D, "04:01"), checked: 2, ok: 1, unknown: 0, broken: [{ url: `${SITE}/x`, ref: `${D}/brief`, result: "broken", http: 404 }] },
@@ -2474,7 +2478,7 @@ describe("the reply file", () => {
       "strongest against": (b) => { b.review!.strongest_against.finding_ids = [target]; },
       fell: (b) => { b.review!.fell = [target]; },
       setbacks: (b) => { b.review!.setbacks = [target]; },
-      correction: (b) => { b.corrections = [{ id: "C-0095", finding_id: target, edition_date: null, term_id: null, type: "correction", reason: { en: "A reason.", zh: null } }]; },
+      correction: (b) => { b.corrections = [{ id: "C-0095", finding_id: target, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", reason: { en: "A reason.", zh: null } }]; },
       report: (b) => { b.reports = [{ id: "R-0095", finding_id: target, status: "upheld" }]; },
     };
     const bare = (c: Content) => {
@@ -2507,11 +2511,11 @@ describe("the reply file", () => {
     const named = new Set([b.story?.finding_id, ...b.items.map((i) => i.finding_id), ...b.lead.flatMap((l) => l.finding_ids), ...b.rung_changes.map((r) => r.finding_id)]);
     const [aboutCorrection, aboutReport] = content.findings.filter((f) => !named.has(f.id)).map((f) => f.id);
     const c = variant(D, (x) => {
-      x.corrections = [{ id: "C-0095", finding_id: aboutCorrection!, edition_date: null, term_id: null, type: "correction", reason: { en: "A reason.", zh: null } }];
+      x.corrections = [{ id: "C-0095", finding_id: aboutCorrection!, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", reason: { en: "A reason.", zh: null } }];
       x.reports = [{ id: "R-0095", finding_id: aboutReport!, status: "rejected" }];
     });
     c.corrections = [...c.corrections, {
-      id: "C-0095", date: D, finding_id: aboutCorrection!, edition_date: null, term_id: null, type: "correction", path: "explainer.found", before: { en: "a", zh: null },
+      id: "C-0095", date: D, finding_id: aboutCorrection!, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "explainer.found", before: { en: "a", zh: null },
       after: { en: "b", zh: null }, reason: { en: "A reason.", zh: null }, source_url: null, trigger: "editor", report_id: null,
     }];
     c.reports = [...c.reports, {
@@ -2531,7 +2535,7 @@ describe("the reply file", () => {
     const id = b.items[0]!.finding_id;
     const c = variant(D, (x) => { x.items[0] = { finding_id: id, new: false, update: { en: "First news. Second news.", zh: null } }; });
     c.corrections = [...c.corrections, {
-      id: "C-0095", date: D, finding_id: id, edition_date: null, term_id: null, type: "correction", path: "ai.role", before: { en: "x", zh: null }, after: { en: "none", zh: null },
+      id: "C-0095", date: D, finding_id: id, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "ai.role", before: { en: "x", zh: null }, after: { en: "none", zh: null },
       reason: { en: "y", zh: null }, source_url: null, trigger: "editor", report_id: null,
     }];
     const text = renderReply(briefIn(c, D), c, SITE);
@@ -2546,7 +2550,7 @@ describe("the reply file", () => {
     const own = findingIn(sample(), id);
     const other = own.field === "mathematics" ? "physics" : "mathematics";
     const make = (n: number, over: object) => ({
-      id: `C-009${n}`, date: D, finding_id: id, edition_date: null, term_id: null, type: "correction" as const, path: "field",
+      id: `C-009${n}`, date: D, finding_id: id, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction" as const, path: "field",
       before: { en: "x", zh: null }, after: { en: other, zh: null }, reason: { en: "y", zh: null }, source_url: null, trigger: "editor" as const, report_id: null, ...over,
     });
     const shows = (over: object) => {
@@ -2599,7 +2603,7 @@ describe("the reply file", () => {
       f.reactions = f.reactions.map((r, k) => ({ ...r, who: mark("who", i * 10 + k), affiliation: mark("affil", i * 10 + k), quote: mark("reaction", i * 10 + k) }));
       f.who = f.who.map((w, k) => ({ ...w, name: mark("name", i * 10 + k) }));
     });
-    c.briefs.forEach((b, i) => {
+    weekdayBriefs(c).forEach((b, i) => {
       b.sources = b.sources.map((s, k) => ({ ...s, title: mark("btitle", i * 10 + k), publisher: mark("bpublisher", i * 10 + k), url: mark("burl", i * 10 + k, true) }));
       b.ideas = b.ideas.map((x, k) => ({ ...x, who: mark("idea-who", i * 10 + k) }));
     });
@@ -2651,7 +2655,7 @@ describe("records the loader skips", () => {
   function mostNamed(): string {
     const counts = new Map<string, number>();
     const add = (id: string | null | undefined) => id && counts.set(id, (counts.get(id) ?? 0) + 1);
-    for (const b of content.briefs) {
+    for (const b of weekdayBriefs(content)) {
       add(b.story?.finding_id);
       b.items.forEach((i) => add(i.finding_id));
       b.lead.forEach((l) => l.finding_ids.forEach(add));
@@ -2691,7 +2695,7 @@ describe("records the loader skips", () => {
     patchJson(dir, "glossary.json", (g) => { g.terms[0].en.term = SEQUENCE; });
     const c = loadFolder(dir);
     expect(c.terms.some((t) => t.id === term.id)).toBe(false);
-    expect(c.hiddenTerms).toContainEqual({ first_finding: term.first_finding, codes: ["DUAL_USE"] });
+    expect(c.hiddenTerms).toContainEqual({ first_finding: term.first_finding, first_learn: null, codes: ["DUAL_USE"] });
     for (const b of c.briefs) {
       const chat = chatFor(c, b.date);
       const reply = renderReply(b, c, SITE);
@@ -2981,4 +2985,52 @@ describe("npm run chat", () => {
     const none = spawn(["--date", OTHER_DATE]);
     expect(none.status).toBe(1);
   }, 120_000);
+});
+
+// ── Day files have no chat edition before R3 (SPEC §12.3) ────────────────────────────────────────
+
+describe("a day file has no chat edition before R3", () => {
+  const MESSAGE = "day files have no chat edition before R3";
+  const base = picks().busiest;
+  /** The sample with the busiest brief read as a day file: its date, its status and its findings stay as they were. */
+  const withDayFile = (): { content: Content; day: Content["briefs"][number] } => {
+    const content = copyOfSample();
+    const day = { ...structuredClone(base), schema_version: 2, format: "day" } as unknown as Content["briefs"][number];
+    content.briefs = content.briefs.map((b) => (b.date === base.date ? day : b));
+    return { content, day };
+  };
+
+  it("makes chatInputFor, renderChat and renderReply throw the one message, in a published run and in a data-only one", () => {
+    const { content, day } = withDayFile();
+    expect(() => chatInputFor({ date: base.date, content, runs: [runRecord(base.date)], siteUrl: SITE })).toThrow(MESSAGE);
+    expect(() => chatInputFor({
+      date: base.date, content, siteUrl: SITE,
+      runs: [runRecord(base.date, { outcome: "published_data_only", edition: "data_only", error_code: "E_AGENT" })],
+    })).toThrow(MESSAGE);
+    expect(() => renderReply(day, content, SITE)).toThrow(MESSAGE);
+    expect(() => renderChat({ kind: "published", brief: day, content, siteUrl: SITE, notes: [], unremovedSeeds: [], dryRun: false } as never, SITE)).toThrow(MESSAGE);
+  });
+
+  it("throws for a failed or skipped morning of a date that holds a day file, since the format reads that date's brief, and for no other date", () => {
+    const { content } = withDayFile();
+    expect(() => chatInputFor({ date: base.date, content, siteUrl: SITE, runs: [failedRun({ error_code: "E_AGENT" })] })).toThrow(MESSAGE);
+    expect(() => chatInputFor({ date: base.date, content, siteUrl: SITE, runs: [runRecord(base.date, { outcome: "skipped" })] })).toThrow(MESSAGE);
+    const other = picks().monday;
+    expect(chatInputFor({ date: other.date, content, runs: [runRecord(other.date)], siteUrl: SITE }).kind).toBe("published");
+    // a date with no brief at all is the failed format, as it was
+    expect(chatInputFor({ date: "2026-12-14", content, siteUrl: SITE, runs: [failedRun({ error_code: "E_AGENT" })] }).kind).toBe("failed");
+  });
+
+  it("makes chatFromContent and replyFromContent throw it too, so npm run chat exits 1 with the message (main() prints a thrown Error's message)", () => {
+    const { content } = withDayFile();
+    expect(() => chatFromContent(content, base.date, SITE)).toThrow(MESSAGE);
+    expect(() => replyFromContent(content, base.date, SITE)).toThrow(MESSAGE);
+  });
+
+  it("leaves the weekday editions of the sample exactly as they render", () => {
+    const content = sample();
+    for (const b of weekdayBriefs(content)) {
+      expect(chatFromContent(content, b.date, SITE)).toBe(chatFor(content, b.date));
+    }
+  });
 });

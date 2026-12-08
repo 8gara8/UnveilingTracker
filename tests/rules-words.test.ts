@@ -1103,7 +1103,7 @@ describe("WORDS, a correction's after: the budget of the string it replaces, in 
   const FINDING: Target = { finding_id: "math-2026-0002" };
   const EDITION: Target = { edition_date: D };
   const TERM: Target = { term_id: "protein-folding" };
-  const target = (t: Target) => ({ finding_id: t.finding_id ?? null, edition_date: t.edition_date ?? null, term_id: t.term_id ?? null });
+  const target = (t: Target) => ({ finding_id: t.finding_id ?? null, edition_date: t.edition_date ?? null, term_id: t.term_id ?? null, issue_id: null, learn_id: null });
 
   /** The strings that have a row of their own in the budget table, each by a path that names one: the row's subject and cap. */
   const ROWS: { label: string; target: Target; path: string; subject: string; max: number }[] = [
@@ -1360,7 +1360,7 @@ const PROSE: { label: string; path: string; edition?: Edition; set: (d: Json, t:
     label: "a correction's after, at a prose path", path: "corrections[0].after",
     set: (d, t) => {
       d.corrections[0] = {
-        finding_id: "math-2026-0002", edition_date: null, term_id: null, type: "correction", path: "explainer.found", after: t,
+        finding_id: "math-2026-0002", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "explainer.found", after: t,
         reason: "The text was wrong.", source_url: null, report_id: "R-0002",
       };
     },
@@ -1482,7 +1482,7 @@ const rewriteHint = 'Rewrite it with a comma, a colon or two sentences; write a 
 
 /** A draft correction of a stored finding's text at `path`, with the text after it. */
 const draftCorrection = (path: string, after: string): Json => ({
-  finding_id: "math-2026-0002", edition_date: null, term_id: null, type: "correction", path, after,
+  finding_id: "math-2026-0002", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path, after,
   reason: "The text was wrong.", source_url: null, report_id: "R-0002",
 });
 
@@ -2121,10 +2121,10 @@ describe("HYPE_WORDS, draft mode: \"breakthrough\" stands only in a Landmark's t
 
     it("fails a breakthrough in a correction of an edition's text or of a glossary term, which no Landmark owns", () => {
       const edition: Edit = (d) => {
-        d.corrections.push({ finding_id: null, edition_date: "2026-11-20", term_id: null, type: "correction", path: "lead.0.text", after: A_BREAKTHROUGH, reason: "The text was wrong.", source_url: null, report_id: null });
+        d.corrections.push({ finding_id: null, edition_date: "2026-11-20", term_id: null, issue_id: null, learn_id: null, type: "correction", path: "lead.0.text", after: A_BREAKTHROUGH, reason: "The text was wrong.", source_url: null, report_id: null });
       };
       const term: Edit = (d) => {
-        d.corrections.push({ finding_id: null, edition_date: null, term_id: "protein-folding", type: "correction", path: "definition", after: A_BREAKTHROUGH, reason: "The text was wrong.", source_url: null, report_id: null });
+        d.corrections.push({ finding_id: null, edition_date: null, term_id: "protein-folding", issue_id: null, learn_id: null, type: "correction", path: "definition", after: A_BREAKTHROUGH, reason: "The text was wrong.", source_url: null, report_id: null });
       };
       for (const edit of [edition, term]) expect(hypeOf({ edit: (d) => { asLandmark(d); edit(d); } }).map((i) => i.path)).toEqual(["corrections[3].after"]);
     });
@@ -2499,13 +2499,13 @@ describe("HYPE_WORDS, published mode: \"breakthrough\" stands only in a Landmark
     it("fails a breakthrough in a correction of an edition's text or of a glossary term, which no Landmark owns", () => {
       const edition = (w: PubWorld): void => {
         w.corrections.push(Correction.parse({
-          id: "C-0004", date: D, finding_id: null, edition_date: "2026-11-20", term_id: null, type: "correction", path: "lead.0.text", before: l(TEXT), after: l(TEXT),
+          id: "C-0004", date: D, finding_id: null, edition_date: "2026-11-20", term_id: null, issue_id: null, learn_id: null, type: "correction", path: "lead.0.text", before: l(TEXT), after: l(TEXT),
           reason: l("The record was wrong."), source_url: null, trigger: "editor", report_id: null,
         }));
       };
       const term = (w: PubWorld): void => {
         w.corrections.push(Correction.parse({
-          id: "C-0004", date: D, finding_id: null, edition_date: null, term_id: "protein-folding", type: "correction", path: "definition", before: l(TEXT), after: l(TEXT),
+          id: "C-0004", date: D, finding_id: null, edition_date: null, term_id: "protein-folding", issue_id: null, learn_id: null, type: "correction", path: "definition", before: l(TEXT), after: l(TEXT),
           reason: l("The record was wrong."), source_url: null, trigger: "editor", report_id: null,
         }));
       };
