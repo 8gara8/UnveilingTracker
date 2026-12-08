@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "id": "earth-2026-0001",
+  "field": "earth",
+  "subfield": "weather",
+  "kind": "result",
+  "title": {
+    "en": "Weather model trained on Earth's past passes test on imagined ocean planet",
+    "zh": null
+  },
+  "depth": "story",
+  "explainer": {
+    "found": {
+      "en": "A deep learning weather model, trained only on records of past Earth weather, was tested on a made-up planet covered entirely by ocean. It grew a storm-like wave there that closely matched a standard physics-based simulation. It also stayed competitive with a leading physics-based forecast in medium-range weather.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Weather models that learn from history may fail in a changing climate, which looks unlike the past. This test asks whether a model has learned real atmospheric physics. The answer looks promising, but it is one idealised test, not a climate forecast.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "DLESyM, made by Preprint authors, is a deep learning Earth system model. It learned from historical weather records, then ran forward on its own. It never saw the test planet in training. People chose the test and compared its output with OpenIFS, a physics-based model.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Preprint. The paper is on arXiv and has not been peer reviewed. Preprint authors built DLESyM and ran the test, so the claim about its skill is theirs. No outside team has repeated it, and the test used one idealised setup.",
+      "zh": null
+    },
+    "background": {
+      "en": "Weather models trained on past records can only copy what they have seen. An aquaplanet is an imagined planet with no land. It tests whether a model learned the physics rather than Earth's map.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If the result holds up, such models could become useful for climate studies. That is a possibility, and other teams would need to test it.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "DLESyM",
+        "maker": "Preprint authors"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "has learned dynamics which transfer to an idealized aquaplanet it has never seen",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "rung": "preprint",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-12-05",
+      "recorded": "2026-12-09",
+      "source_id": "s1",
+      "by": "agent",
+      "note": {
+        "en": "Posted on arXiv, not yet peer reviewed.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "A Deep Learning Weather Prediction Model That Learns Transferable Dynamics from Reanalysis: Evidence From an Out-of-Distribution Aquaplanet Test",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2612.08463",
+      "doi": null,
+      "published_at": "2026-12-05",
+      "seen_as": "pack",
+      "added": "2026-12-09"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2612.08463"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "William Yik",
+      "ror": null
+    },
+    {
+      "name": "Dale Durran",
+      "ror": null
+    },
+    {
+      "name": "Akshay Subramaniam",
+      "ror": null
+    },
+    {
+      "name": "Clément Bouvier",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-12-05",
+  "first_brief": "2026-12-09",
+  "briefs": [
+    "2026-12-09"
+  ],
+  "history": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-09"
+}

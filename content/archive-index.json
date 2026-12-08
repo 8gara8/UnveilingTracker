@@ -3,9 +3,9 @@
   "editions": [
     {
       "date": "2026-12-09",
-      "edition": "data_only",
-      "published_at": "2026-12-09T03:24:25+08:00",
-      "finding_count": 0,
+      "edition": "full",
+      "published_at": "2026-12-09T03:25:52+08:00",
+      "finding_count": 1,
       "corrected": false
     },
     {
@@ -371,6 +371,24 @@
         "result": "ok",
         "http": 200
       }
+    },
+    "https://arxiv.org/abs/2612.08382": {
+      "first_cited": "2026-12-09",
+      "refs": [
+        "2026-12-09/brief"
+      ],
+      "sha256": "7eb432d4bd476a5b267a504c71d38fd96741569d8e29a48d30a54dabdf54efec",
+      "hashed_at": "2026-12-09T03:25:34+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2612.08463": {
+      "first_cited": "2026-12-09",
+      "refs": [
+        "earth-2026-0001"
+      ],
+      "sha256": "3fd60ddf836c2ac1e73c8f5c2aee56513a06da627038ff0a024015cac50755c2",
+      "hashed_at": "2026-12-09T03:25:34+08:00",
+      "last_check": null
     },
     "https://biorxiv.org/content/10.1101/013433v1": {
       "first_cited": "2026-11-28",

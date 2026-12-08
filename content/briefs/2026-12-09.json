@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "date": "2026-12-09",
-  "edition": "data_only",
+  "edition": "full",
   "format": "daily",
   "languages": {
     "en": true,
-    "zh": true
+    "zh": false
   },
-  "published_at": "2026-12-09T03:24:25+08:00",
+  "published_at": "2026-12-09T03:25:52+08:00",
   "late": false,
   "pace": {
     "sentence": {
@@ -17,27 +17,71 @@
     "status": "ok",
     "metrics_file": "metrics/2026-12-09.json"
   },
-  "lead": [],
-  "story": null,
+  "lead": [
+    {
+      "text": {
+        "en": "Most of today's AI papers were routine methods work, and one result cleared the bar.",
+        "zh": null
+      },
+      "finding_ids": [
+        "earth-2026-0001"
+      ]
+    },
+    {
+      "text": {
+        "en": "A weather model trained on past records also handled an imagined ocean planet it had never seen.",
+        "zh": null
+      },
+      "finding_ids": [
+        "earth-2026-0001"
+      ]
+    }
+  ],
+  "story": {
+    "finding_id": "earth-2026-0001",
+    "new": true,
+    "update": null
+  },
   "items": [],
   "rung_changes": [],
   "ideas": [],
-  "also": [],
+  "also": [
+    {
+      "title": {
+        "en": "Preprint: one global model for Earth's subsurface is tested on over 200 tasks",
+        "zh": null
+      },
+      "field": "earth",
+      "source_id": "b1"
+    }
+  ],
   "deep_dive": null,
   "review": null,
   "corrections": [],
   "reports": [],
-  "sources": [],
+  "sources": [
+    {
+      "id": "b1",
+      "kind": "preprint",
+      "title": "Transparent Earth: A Foundation Model that Speaks Darwin's Subsurface Dialects",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2612.08382",
+      "doi": null,
+      "published_at": "2026-12-04",
+      "seen_as": "pack",
+      "added": "2026-12-09"
+    }
+  ],
   "disclosure": [],
   "status_note": {
-    "en": "Data-only edition. It has no new findings today. It shows the Pace and any earlier findings whose rung changed.",
-    "zh": "僅數據版。今天沒有新的發現，這一版顯示進度，以及層級有變動的先前發現。"
+    "en": "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
   },
   "computed": {
-    "word_count": 0,
-    "zh_chars": 0,
-    "finding_count": 0,
-    "source_count": 0
+    "word_count": 292,
+    "zh_chars": null,
+    "finding_count": 1,
+    "source_count": 2
   },
   "provenance": {
     "run_id": "20261209-032248",
