@@ -4727,16 +4727,31 @@ a recompute, and the `computed` counts.
 
 Scripts compute every number from public data or from the stored findings; the agents never write one.
 `lib/metrics/` holds the pure parts (`stats.ts` is Cyber's, its display helpers included; `pace.ts`,
-`ledger-stats.ts` and `counters.ts` are new; `index.ts` joins them, as in Cyber); `scripts/metrics.ts` and
-`scripts/backfill.ts` fetch and stage (§8.4). Settings live in `config/run.json` `pace` (§4.11).
+`ledger-stats.ts` (C, D and check speed) and `counters.ts` are new; `index.ts` joins them, as in Cyber);
+`scripts/metrics.ts` and `scripts/backfill.ts` fetch and stage (§8.4). Settings live in `config/run.json` `pace`
+and, for the rules date, at its top level (§4.11).
 
-| Measure | What it counts | Shown |
+| Measure | What it counts | Shown (from R2, §6 and §7) |
 |---|---|---|
-| **A. AI in leading journals** (the headline) | The weekly share of papers in the `journals.json` journals with `in_pace` true whose title or abstract names an AI method, per field and pooled, from OpenAlex | The daily Pace sentence; Monday charts; Trends |
-| **B. The Flood** | The same share over all papers in each field. It measures adoption, not discovery, and its label says so | Monday charts; Trends |
-| **C. AI's share of the big news** | Landmarks with an AI role among all Landmarks, setbacks left out, by year, from the findings (the Ledger history included) | Monday; Trends; never the headline |
-| **D. Hold rate** | Of AI claims first briefed at least 182 days ago, how many reached Checked, fell, or are still open | Monday; Trends |
-| **Counters** | Erdős problems with AI credit, mathlib theorems, AI-found drugs by phase, protein structures deposited, AI-content retractions, languages gaining a full Bible each year, ancient texts read with AI | Monday; Trends, each dated |
+| **A. AI in leading journals** (the headline) | The weekly share of papers in the `journals.json` journals with `in_pace` true whose title or abstract names an AI method, per field and pooled, from OpenAlex. It does not change in v0.5 | The front page's trend block, as its headline; Trends; the issue's trend note when it picks A (R3); stored Monday briefs keep their charts |
+| **B. The Flood** | The same share over all papers in each field. It measures adoption, not discovery, and its label says so. It does not change in v0.5 | Trends; the issue's trend note when it picks B (R3) |
+| **C. AI's share of the Landmarks** | Landmarks with an AI role among all Landmarks that meet the pre-v0.5 Landmark bar (§5.5), setbacks left out, by year, from the findings (the Ledger history included) | Trends, with a caption naming the old bar; never the headline |
+| **D. Hold rate** | Of AI claims first briefed at least 182 days ago, how many reached Checked by any route, fell, or are still open | Trends, with the dated note |
+| **Check speed** | The median days from a result's first public record to its first outside check, over the past 52 weeks, by route and overall (§5.10) | Beside A in the front page's trend block; Trends; the issue's trend note when it picks it (R3) |
+| **Counters** | Erdős problems with AI credit, mathlib theorems, AI-found drugs by phase, protein structures deposited, AI-content retractions, languages gaining a full Bible each year, ancient texts read with AI | The front page's trend block; Trends, each dated |
+
+**What counts in the numbers.** The counted rungs are `checked`, `confirmed` and `applied` (`COUNTED_RUNGS`,
+`isCounted()`, §4.4's "A finding counts"). RUNG_EVIDENCE (§4.12) lets a result reach Checked by any of five public
+routes, so from R1 every number that reads a counted rung counts the wider Checked: D's `held` (§5.6),
+`ancient_texts_ai` (§5.7), the Monday review's `field_counts` `counted` (§4.5) while that format lasts, and check
+speed (§5.10). C is the exception: it keeps the pre-v0.5 bar, so its years compare with 2015 to 2019 (§5.5). Pace A
+and B are journal shares from OpenAlex and do not change. A big claim (`claimed` or `preprint`) counts in no number.
+`rules_v05_from` (`config/run.json`, a top-level `IsoDate`, §4.11) is the first morning that runs R1's code. A
+metrics file dated on or after it copies it and holds `check_speed` (§4.7), so a file states the rules it was
+computed under and an archived file never borrows today's config. It does not gate the validator: an entry recorded
+by older code has no `route` and is judged as before (§4.12). Check speed's rules gate reads it (§5.10), and from R2
+the pages print "Rules widened on <date>" beside D, the counters and check speed (`rulesWidened()`, §7), never beside
+A, B or C, the share cards and the stored Monday briefs.
 
 ### 5.1 OpenAlex queries
 
@@ -4849,6 +4864,28 @@ AI-role Landmarks of D's year among all), `landmarks.baseline` (2015 to 2019, "4
 (held among the cases). A share with no papers, a count of no Landmark and a Hold rate with no case have
 no entry.
 
+Check speed's figures join them through `buildPace()`'s `extraQuotable`, as `ledgerQuotable()`'s do
+(`checkSpeedQuotable()`, `lib/metrics/ledger-stats.ts`), so the agent may quote them in the issue's trend note
+(NUMBER_SOURCED, §4.12):
+
+| Path | Example | When |
+|---|---|---|
+| `check_speed.overall` | `41 days (12 results)` | `overall` is not too_few |
+| `check_speed.<group>` | `63 days (7 results)` | that group is not too_few |
+| `check_speed.at_first_record` | `5 of 12` | `overall` is not too_few and its `at_first_record` is above 0 |
+| `check_speed.waiting` | `9 claims` | `waiting` is above 0 |
+
+`<group>` is a `CHECK_SPEED_GROUPS` id (§5.10). "1 day", "1 result" and "1 claim" are singular, and thousands carry a
+comma. A too_few cell has no entry, as a Hold rate with no case has none. The function writes `check_speed.overall`,
+then `check_speed.at_first_record`, then each group in `CHECK_SPEED_GROUPS`' order, then `check_speed.waiting`; no
+reader depends on the order.
+
+**A missing Pace keeps the ledger figures.** `missingPace()` (`lib/metrics/pace.ts`) takes the same `extraQuotable`
+that `buildPace()` does. When D is on or after `rules_v05_from`, `computeMetrics()` passes C's, D's and check speed's
+figures, so on a morning when OpenAlex fails a `missing` file's `quotable` holds them and no Pace share, and a
+Saturday issue's trend note can still quote them. A `missing` file dated before `rules_v05_from` passes none, keeps
+the empty `quotable` and recomputes unchanged (§4.7, §8.4).
+
 ### 5.3 The window, the baseline and the verdicts
 
 - **`data_cutoff`** is the newest Sunday on or before D − 2. The newest `provisional_weeks` (8) weeks
@@ -4928,17 +4965,50 @@ counts: 133 of 87,209 in one week, 0.15%.
 
 ### 5.5 C: AI's share of the Landmarks
 
-> **Redesign v0.5:** from R1 this section is replaced by §12.4 (Pace C counts only Landmarks that meet the pre-v0.5
-> bar, so its trend against 2015 to 2019 stays comparable).
-
-From the stored findings, as `filedAs()` files them on D − 1 (§4.10; `lib/metrics/ledger-stats.ts`): each
+`landmarkCounts(findings, corrections, checkers, date)` (`lib/metrics/ledger-stats.ts`; `checkers` is
+`config/checkers.json`'s entries) reads the stored findings as `filedAs()` files them on D − 1 (§4.10): each
 calendar year from 2015 to the year of D, oldest first, one row for every year (a year with no Landmark
-is 0 of 0), by the year of `first_published`, the Landmarks whose kind is not `setback` and
-whose rung is counted, and of those the ones with an AI role (`role` not `none`). A setback reports harm
-to science, never a discovery (design v0.4 §2), so even a Landmark setback with a counted rung is left
+is 0 of 0), by the year of `first_published`, the Landmarks whose kind is not `setback`, whose rung is counted and
+that meet the pre-v0.5 Landmark bar (below), and of those the ones with an AI role (`role` not `none`). A setback
+reports harm to science, never a discovery (design v0.4 §2), so even a Landmark setback with a counted rung is left
 out. The baseline is 2015 to 2019 together. It rests on our own picks, and Landmarks are rare, so it is
 shown as counts ("5 of 9 in 2026 so far, against 4 of 46 in 2015 to 2019"), never as a verdict or the
 headline. The Ledger history (§10 P2) gives it its before-AI years.
+
+**The pre-v0.5 bar.** C's baseline, 2015 to 2019, and every Ledger year were picked under the v0.4 bar (§8.13). A
+Landmark that only the wider bar admits (Checked by outside experts, or two reactions that are posts) would raise
+recent years for a reason of rule, not of science, and the comparison is the only thing C is for. So C keeps the
+old bar: after `isCounted(filed)` it asks `meetsOldLandmarkBar(filed, corrections, D − 1, checkers)` (§4.4;
+`lib/rungs.ts`; `corrections` is in the signature and not read, since `filed` is already filed and an entry's route is
+its own key). The test is an exclusion, so every Landmark C counted before R1 stays counted. A Landmark drops out of C
+only when:
+
+- (a) none of its entries at a counted rung, recorded on or before D − 1, has an **old route**: an entry without
+  `route`, or one whose route is `peer_review`, `machine_proof`, `record`, `independent_paper` or `trial`, or
+  `curator` on a checker in `V04_CHECKER_IDS`, or an `applied` entry, in each case citing no `post` (`hasOldRoute()`);
+  or
+- (b) its basis needs a post: it has no confirmed or applied entry with an old route, at least one of its reactions
+  cites a `post`, and its reactions that cite no `post` come from fewer than 2 outside affiliations
+  (`independentAffiliations()`, which moved into `lib/rungs.ts` from `lib/rules/ladder-ai.ts`, so the metrics need not
+  import the rules).
+
+`rerun`, `experts` and `two_routes` are never old routes. `V04_CHECKER_IDS` is the frozen list of v0.4's 18 checker ids
+(`erdosproblems`, `erdosproblems-data`, `lean-mathlib-repo`, `lean-mathlib-docs`, `nobel-prize`, `breakthrough-prize`,
+`fields-medal`, `abel-prize`, `wolf-prize`, `kavli-prize`, `lasker-awards`, `vesuvius-challenge`, `casp`, `fda`, `ema`,
+`taiwan-fda`, `pmda`, `clinicaltrials-gov-results`), a constant in code, so C never reads the growing `checkers.json`
+for its bar. With `checkers` left out, no checker is found and a `curator` entry is not old.
+
+**How C reads a Landmark's basis.** By source kind and route, never by host. A reaction counts toward the old bar
+when its cited source is not a `post`, whatever its kind: the stored Landmark `soc-2021-0006` (now Disputed) has two
+reactions citing `paper` sources on `pmc.ncbi.nlm.nih.gov`, no reaction host, and LANDMARK_BASIS accepted it in v0.4.
+An entry's route is `routeOf()`'s (§4.4), so every stored entry, which has no `route`, reads as an old one. C reads
+the history as of D − 1 only: entries are judged as stored then, never as a later morning adds to them, so a Landmark
+whose only counted entry was recorded on D or later is not counted in D's C.
+
+**What readers see.** The Ledger and the front page's AI landmarks use the new bar (§4.12, §12.5), so a year may list
+more AI Landmarks than C counts; from R2 the Trends caption says so, naming the old bar (§7). On the stored findings
+of 2026-12-08 every counted Landmark has an old-route entry and no stored reaction cites a `post`, so C's stored
+values do not move on R1's merge day; the pinned C sentence keeps its form.
 
 ### 5.6 D: the Hold rate
 
@@ -4948,18 +5018,21 @@ with an AI role, not `history`, whose rung when first briefed (the last `rung_hi
 rung then and is no case) was `claimed` or `preprint`, first briefed at least
 `hold_after_days` (182) days before D. D measures whether claims hold up, so setbacks, infrastructure and
 policy and people items are never cases, nor is a finding first briefed at a counted rung, even when its
-history starts with its preprint. `held`: their rung is now counted; `fell`: disputed or retracted;
-`open`: still claimed or preprint. `too_few` while cases < `min_cases` (30; it and `hold_after_days` are
-in `config/run.json` `pace`, §4.11): the page then adds "too few to judge yet".
+history starts with its preprint. `held`: their rung is now counted (`isCountedRung()`), by whichever route got
+it there, so from R1 a claim held by `rerun`, `experts` or a widened `curator` is held, which is the brief's "numbers
+count the wider Checked" and needs no code beyond the rung test; `fell`: disputed or retracted; `open`: still
+claimed or preprint. `too_few` while cases < `min_cases` (30; it and `hold_after_days` are
+in `config/run.json` `pace`, §4.11): the page then adds "too few to judge yet". D keeps the wider Checked and does
+not keep the old routes as C does; whether it should is JL's to decide at Calibration (it has 0 cases today).
 Tests (`tests/ledger-stats.test.ts`): a Landmark setback with a counted rung changes neither C nor D; a
 claimed `policy_people` item (a funding statement) is never a case; a finding briefed at checked whose
 history starts with its preprint is not a case, and one briefed at preprint that later climbs to checked
-is held.
+is held, and a claim whose Checked entry has route `rerun`, `experts` or a widened `curator` is held.
 
 ### 5.7 Counters
 
-> **Redesign v0.5:** from R1 this section is replaced by §12.4 (the wider Checked and the dated note "Rules widened
-> on <date>"); from R3 counters are read on Saturdays (§12.4, §12.6).
+> **Redesign v0.5:** from R3 counters are read on Saturdays, not Mondays, and `--recompute` stops testing the weekday
+> (§12.4, §12.6).
 
 `config/counters.json` lists them; each reading is dated and names its primary record (§4.7). Counters
 are fetched on Monday runs (and by `metrics --counters`), and otherwise carried from the last reading
@@ -4973,7 +5046,7 @@ with its own `as_of`.
 | `pdb_structures` | api | RCSB search API (released entries, by `rcsb_accession_info.deposit_date`) plus RCSB's holdings file of unreleased entries (`rcsb-unreleased`, below) | Structures deposited last year and this year so far, released or not |
 | `ai_retractions` | api | The Retraction Watch data file via Crossref (`retraction-watch` in the registry) | Retractions per year whose reason includes computer-generated content |
 | `full_bibles` | manual | Wycliffe Global Alliance's annual statistics (`counters.json` `figures`) | Languages that gained a full Bible in each year (the difference between consecutive annual figures), with the total and the year of the figure |
-| `ancient_texts_ai` | ledger | The findings, as `filedAs()` files them on D − 1 (§4.10); its `source_url` is the tracker's own `content/findings` folder on GitHub | Humanities findings of kind `result` in subfield `ancient-texts`, with an AI role and a counted rung; read only on Mondays or with `--counters`, and carried otherwise like every counter (§5.7; §0.4 row 320) |
+| `ancient_texts_ai` | ledger | The findings, as `filedAs()` files them on D − 1 (§4.10); its `source_url` is the tracker's own `content/findings` folder on GitHub | Humanities findings of kind `result` in subfield `ancient-texts`, with an AI role and a counted rung, so from R1 a result Checked by any of the five routes; read only on Mondays or with `--counters`, and carried otherwise like every counter (§5.7; §0.4 row 320) |
 
 **`erdos_ai`** is `manual` (Kobol's K1d, 2026-11-28; §0.4 row 334), because no api route exists. The data
 repository `github.com/teorth/erdosproblems` holds 1,221 problems in `data/problems.yaml` with no AI field,
@@ -5050,10 +5123,15 @@ trials; `full_bibles` gives the difference of its two newest figures; `ancient_t
 A counter whose source fails keeps its last reading with `status: "stale"`; a manual counter shows its
 own date and is updated by PR. The Ideas and debate line is never counted.
 
+The other counters read outside records and do not change in v0.5; only `ancient_texts_ai` reads a counted rung. It
+needed no code for the wider Checked: `ancientTextsAi()` reads the rung through `isCounted()` and never the route, so a
+result Checked by any route counts (`tests/counters.test.ts` pins each counted rung). From R2 the counters block
+prints the dated note "Rules widened on <date>" (§5, "What counts in the numbers").
+
 ### 5.8 Rung watch
 
-> **Redesign v0.5:** from R1 this section is replaced by §12.2 (a route on every rung entry the script writes) and
-> from R3 by §12.6 (the fast routes: outside checks of open claims every morning).
+> **Redesign v0.5:** from R3 the watch also looks for the fast routes (§12.6: outside checks of open claims every
+> morning, each a proposal).
 
 `lib/rungs.ts` and `recheckFindings()` (§8.9) follow every stored finding whose rung is not `retracted`,
 history entries included, so that none drops out with age, and check at most `rung_watch_max` (300) of
@@ -5086,7 +5164,11 @@ Crossref's `publisher`, and a proposal for a notice or paper whose record has no
 no full date.
 
 Script changes are certain from the record itself: the data-only edition shows them, and publish writes
-them into the finding's `rung_history` with `by: "script"`. Proposals go to the agent's context
+them into the finding's `rung_history` with `by: "script"`. `scriptRungEntry()` (`lib/rungs.ts`) builds the entry,
+with the keys `rung`, `date`, `recorded`, `source_id`, `route`, `checks`, `by` and `note`: from R1 it writes `route` and
+`checks: []` as every entry publish writes does (§4.3), and `route` comes from `CHANGE_ROUTE`: a `journal_version`
+climb is `peer_review` (its note already says "Published in <journal> after peer review."), and a `retraction` or an
+`expression_of_concern` is null. Proposals go to the agent's context
 (`rung_proposals`), which decides and cites a source (§4.12 RUNG_EVIDENCE); its changes are
 `by: "agent"`. A finding that climbs from preprint to checked is not re-explained; Climbed or fell lists
 it with its note. A notice changes a rung once: one whose DOI is already among the finding's sources
@@ -5173,7 +5255,10 @@ only Retraction Watch records) goes to the agent as a Proposal, as above.
    30 days (by DOI; by arXiv id, which a source gives in its `arxiv.org/abs/` or `arxiv.org/pdf/` URL or
    its `10.48550/arxiv.` DOI, each id matched without its version; or by `normalizeUrl()`), and
    candidates that fail `isPrimary()` (a press item never becomes a candidate; STYLE.md lets the agent
-   use news only to find a primary record). A candidate that shares only a trial id with a stored finding
+   use news only to find a primary record). A candidate that passes only for kind `post` (§4.2) is dropped as one that
+   passes only for `reaction` is (`candidateRefusal()`, §4.11), so the links a lab page carries to social accounts never
+   become candidates; only a draft that a feed yielding posts marks `post` is judged for `post`, and none of the feeds
+   built does (`scripts/lib/feeds.ts` gives `reaction` or null). A candidate that shares only a trial id with a stored finding
    (`artefacts.trial`) brings a returning fact, such as the trial's results, and stays, with its
    `stored_finding` (§4.14). A source a finding gained on the run's date or later is not counted, and
    neither is a finding first briefed on that date or later (for `stored_finding` too), so a rerun for a past
@@ -5182,10 +5267,12 @@ only Retraction Watch records) goes to the agent as a Proposal, as above.
 2. **Merge** duplicates (same DOI, arXiv id, or title Jaccard ≥ 0.6), keeping every URL. A candidate has
    one `url`, so **Verify in P2:** how the merged candidate holds the other copies' addresses, so that
    each still counts as seen by the run (§4.12 SOURCE_SEEN); the answer gets a §0.4 row.
-3. **Score:** a leading-journal paper 5, another peer-reviewed paper 3, a checker record 4, a lab's own
-   post 3, a preprint 2, an institution's release 2, any other kind (a notice, a registry page, a reaction,
-   a dataset or a proof) 0; plus 2 for an AI term in the title and 1 in the abstract; plus 2 when a
-   scientist's published reaction is in the pack (row 354: a reaction the cap or a field cap leaves out
+3. **Score** (`kindScore()`): a leading-journal paper 5, another peer-reviewed paper 3, a checker record 4, a lab's own
+   post 3, a preprint 2, an institution's release 2, any other kind (a notice, a registry page, a reaction, a
+   researcher's `post`, a dataset or a proof) 0, so a `post` is no base of a candidate: it is judged as a reaction is,
+   by what it covers; plus 2 for an AI term in the title and 1 in the abstract; plus 2 when a
+   scientist's published reaction is in the pack, whether its source is a `reaction` or a `post` (`RankDraft`'s
+   `reaction` is true for both; row 354: a reaction the cap or a field cap leaves out
    gives no bonus, and one that covers no candidate left in the pack is not a candidate). Ties by `published_at`, newest first, then `url` in
    code-unit order (`cand-NN` ids are given after ranking).
 4. **Keep** the top `candidates_max` (40), at most 10 per field; mark the top `deep_read_max` (15), at
@@ -5204,7 +5291,117 @@ still claimed or preprint when it next checks that finding, unless the agent has
 of its own by then, when the climb is a Proposal (§5.8). Tests (`tests/rank.test.ts`): a candidate that
 shares only a trial id with a stored finding stays, with its `stored_finding`; an arXiv candidate whose
 id a brief cited in the last 30 days is dropped, though its own id and URL end in `v2` and the brief's
-have no version.
+have no version. A candidate that passes only for `post` is dropped, and a `post` scores 0 (`tests/collect.test.ts`
+and `tests/rank.test.ts`, on bsky.app, x.com, mathstodon.xyz and a researcher's own site).
+
+### 5.10 Check speed
+
+How quickly outside checks keep up with AI-aided results: the median number of days from a result's first public
+record to its first outside check, overall and by route (JL's design v0.5; it sits beside A in the front page's trend
+block, §5's table). `checkSpeed(findings, corrections, checkers, date, settings)` (`lib/metrics/ledger-stats.ts`) is
+pure and sits beside C and D: it reads each finding as `filedAs()` files it on D − 1 (§4.10), as they do, and returns
+`{ check_speed, case_ids, waiting_ids }`. `checkers` is `config/checkers.json`'s entries, which `routeOf()` (§4.4) reads
+for a `checker` source. `settings` is `{ check_speed_weeks, check_speed_min_cases, rules_v05_from }`.
+
+**Cases.** For the metrics of D, a finding is a case when all of these hold:
+
+1. Filed on D − 1, its kind is `result`, `capability` or `check` (`HOLD_KINDS`, as D's) and it has an AI role
+   (`hasAiRole()`). Setbacks, infrastructure and policy and people items are never cases.
+2. It has an entry at a counted rung (`checked`, `confirmed` or `applied`) recorded on or before D − 1. Its **first
+   counted entry** is the one with the earliest `date` among those (ties: the earlier `recorded`, then the history's
+   order).
+3. That entry's `date` is in the **window**, D − 7 × `check_speed_weeks` to D − 1, both included: the 52 weeks (364
+   days) before the metrics date.
+4. The **rules gate**: its `first_published` is on or after `rules_v05_from`, or the first counted entry's `date` is. A
+   finding first published before that date counts only when its first outside check came on or after it.
+
+"First outside check" is read as the first entry at Checked or above, because a result can skip Checked: 16 of the 57
+stored Ledger findings climb straight to Confirmed or Applied, and their first outside check is still an outside
+check. A finding that was checked and has since fallen is still a case: the first check is a fact of its history.
+Entries recorded after D − 1, such as a check recorded on D, are not read, so a check recorded on D enters D's file
+the next morning.
+
+**Days.** The **first public record** is the earlier of the finding's `first_published` and the earliest `date` of its
+entries recorded on or before D − 1 (any rung). A case's days are `daysBetween(first public record, first counted
+entry's date)`, on Taipei dates, a whole number, never negative. `first_published` stands for "the earliest dated
+source" because §4.4 defines it as exactly that ("the result's own first public date, from its earliest source"), while
+the source list also holds Go deeper and background papers that may be years older than the result.
+
+**Recording the earlier record.** So that a result is not 0 days only because its earlier record was left out,
+STYLE.md §3 tells the agent: when a result has a preprint or another earlier public record, record it, as a source or
+as a Claimed or Preprint entry, with its own date. The first public record is then that date, not the journal's.
+
+**Groups.** Each case falls in the group of its first counted entry's route, as `routeOf()` gives it (the stored
+`route`, or `legacyRoute()`'s mapping for an entry without one, §4.4), read against the finding as stored, since
+`legacyRoute()` refiles by the entry's own `recorded` date. The groups are `CHECK_SPEED_GROUPS`, in this order, defined
+with `SpeedCell` in `lib/schema/metrics.ts` (a schema cannot import from `lib/metrics/` without a cycle) and re-exported by
+`lib/metrics/ledger-stats.ts`:
+
+| Group | The first counted entry's route (its label, §4.2) |
+|---|---|
+| `peer_review` | Checked by peer review (the finding's own refereed paper) |
+| `machine_proof` | Checked by a machine-checked proof |
+| `rerun` | Checked by a rerun by another team |
+| `experts` | Checked by outside experts |
+| `curator` | Checked by a curator's record |
+| `independent_paper` | Confirmed by another team (the route of a result that climbs straight to Confirmed, and of a Confirmed entry with no `route` that `legacyRoute()` maps there) |
+| `trial` | Confirmed by a trial result |
+| `applied` | An Applied entry (rung `applied`, route null) |
+
+`record` (a setback's route) never occurs, since setbacks are no cases, and `two_routes` cannot be a first counted
+entry, since it needs an earlier Checked one. A case whose entry has any other route, or a null route on Checked or
+Confirmed (a legacy entry that fits no mapping row, or a checker URL that no entry lists), counts in `overall` only.
+
+**The cell.** Per group and overall, a `SpeedCell` (§4.7):
+
+- `cases`: the number of cases.
+- `median_days`: the median of their days, the middle value of the sorted days, or for an even count the mean of the two
+  middle values rounded half up to a whole day (`Math.floor((a + b + 1) / 2)`, `medianDays()`; 4 and 7 give 6, 2 and 4
+  give 3); null when `too_few`.
+- `at_first_record`: the cases with 0 days, a result whose first outside check is its first public record (a paper first
+  seen in a journal). They stay in the median and the count is printed beside it, so a reader sees why a median is
+  short. This pulls the median down by selection, most of all in `peer_review`: a result the tracker first meets as a
+  journal paper is 0 days by construction, and the time it spent with referees is not seen. JL may pick, in R1's PR
+  or at Calibration, to time only the cases above 0 days and report the 0-day ones as a separate count (§0.4).
+- `too_few`: `cases` < `check_speed_min_cases` (5). A `too_few` cell keeps its `cases` and `at_first_record`, and the
+  page reads "too few to judge yet".
+
+**Still waiting.** `waiting` counts the findings that meet case condition 1, stand at `claimed` or `preprint` on D − 1
+(the rung at the last entry recorded on or before D − 1), and whose first public record is in the window. A median taken
+over results that got checked hides the claims still waiting, so the count is stored and printed beside the median. It
+has no rules gate: any of them, checked from now on, becomes a case. The tests for a case and for waiting are
+independent. The manifest lists the ids of both (§4.7).
+
+**Settings.** `config/run.json` `pace` holds `check_speed_weeks` (52, the window's length in weeks) and
+`check_speed_min_cases` (5, beside `min_cases` and `hold_after_days`), and its top level holds `rules_v05_from` (§4.11,
+which also lists how a replayed older config reads them, §8.4). `computeMetrics()` (`lib/metrics/index.ts`) calls
+`checkSpeed()` only when D is on or after `rules_v05_from`, so `CheckSpeedSettings.rules_v05_from` is never null;
+`MetricsSettings.rules_v05_from` is `IsoDate | null` because a replay of a pre-R1 config has none, and then the file
+gets no check speed and no note.
+
+**Where it is stored.** In the metrics file as `check_speed` with `rules_v05_from` (§4.7), exactly when D is on or
+after the date, whatever the file's `status`: check speed reads only the findings, as C and D do, so a `stale` or
+`missing` Pace still has it. A file for an earlier D, a dry run's `--date` included, has neither. The window's `to` is
+D − 1, and its `from` D − 364. Its figures reach the agent through `quotable` (§5.2).
+
+**What it does not do.** No per-field figure (the cases are too few); no chart (a median of a few cases is a sentence
+and a table, not a line); no figure before `rules_v05_from`, so the measure starts empty and reads "too few to judge
+yet" until 5 results are checked after R1, and Methodology says so. The catch-up's findings (§12.7) are mostly no
+cases: their checks are dated by their own 2026 records, before `rules_v05_from`; their unchecked claims count in
+`waiting`. It has no reference figure, as C and D have none beyond Appendix D: it is computed from the findings alone,
+and the named cases below pin its arithmetic. Calibration may add a D.6 once the overall figure is first not too_few.
+
+Tests (`tests/ledger-stats.test.ts`): the window's edges (an entry dated D − 364 is in, D − 365 out, D − 1 in, one
+recorded on D out); the rules gate's two branches and its failure; the first counted entry by `date` among several, and
+a tie by `recorded`; a result that climbs straight to Confirmed (`independent_paper`), a trial (`trial`) and an Applied
+first entry (`applied`); an entry without `route` grouped by `legacyRoute()`; a setback, a `policy_people` item and a
+finding with no AI role are never cases; the first public record from `first_published` and from an earlier entry date;
+0 days counted in `at_first_record`; the median of an odd and an even count; too_few at 4 cases and not at 5, per group
+and overall, with `cases` kept; `waiting` (a preprint in the window counts, one older than the window does not, a Checked
+one does not, and a check recorded on D leaves a claim waiting on D); a correction that refiles the kind; the ids in id
+order; and `checkSpeedQuotable()`'s paths, forms and omissions. `tests/compute-metrics.test.ts` and
+`tests/metrics-script.test.ts` pin that the file and the manifest hold the keys exactly when D is on or after the date,
+in an `ok`, a `stale` and a `missing` file.
 
 ---
 ## 6. Routes
