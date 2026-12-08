@@ -137,7 +137,7 @@ A week is **busy** when at least one finding at Notable or above has been filed 
 
 **Honesty.** Claims that were walked back or disputed are included, so "What didn't hold up" starts with real cases. A result that passes the new Landmark bar may also join the Ledger.
 
-**Cost.** The reading runs on Kobol, since the cloud container cannot reach many publishers' pages. It is spread over a few evenings outside 03:00 to 04:30, so the morning run is never crowded. OpenAlex use is small next to the Pace backfill. JL's part is the shortlist review, about 15 minutes.
+**Cost.** The reading runs on Kobol, since the cloud container cannot reach many publishers' pages. It is spread over a few evenings, never from 03:00 to 05:30 (this morning and CyberTracker's), so no morning run is crowded. OpenAlex use is small next to the Pace backfill. JL's part is the shortlist review, about 15 minutes.
 
 ## What stays and what changes
 
@@ -193,7 +193,7 @@ The spec's §12 makes the build choices the plan leaves open (the names of the r
 
 1. **Sign-off (R0, `r0-redesign`, PR #9).** JL answered the cards; this design is frozen as v0.5 and the spec rewritten to match, in one pull request that changes no code. The P5 report shrinks to a short close-out in the same pull request.
 2. **Evidence and records (R1, `r1-evidence`).** The five routes to Checked, route badges, the "big if it holds" mark, researchers' posts as sources, check speed, and the new records (the weekly issue, Learn pieces) in the validator.
-3. **Catch-up longlist,** alongside R1: about 100 candidates read on Kobol, then the shortlist table for JL's review. No pull request.
+3. **Catch-up longlist,** alongside R1 and R2: about 100 candidates read on Kobol, then the shortlist table for JL's review. No pull request.
 4. **Site (R2, `r2-site`).** The new front page, the issue page, Learn, Big claims waiting and route badges, checked with screenshots on Kobol at phone and desktop widths.
 5. **Catch-up publish (`catchup-2026`).** The approved items written, checked and published as "2026 so far". From here the front page has a full year behind it.
 6. **Weekly pipeline (R3, `r3-weekly`).** Daily filing, the Saturday issue, Breaking and the new chat replies, with dry runs on Kobol before the first real Saturday.

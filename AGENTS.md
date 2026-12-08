@@ -15,7 +15,8 @@ we are (the Verification Ladder), in English, and from P6 also in Traditional Ch
 secondary: one Pace line a day, and charts on Mondays (SPEC §1). **Design v0.5 (JL, 2026-12-08) changes the rhythm:** the
 morning run still scans every day and files what it finds on the site, but the product becomes one weekly issue on Saturday
 morning (also the chat edition), with a one-line reply on other mornings, a front page that is never empty, five public
-routes to Checked and a curated "2026 so far" catch-up. Until R3 merges the daily brief runs as built (SPEC §12).
+routes to Checked and a curated "2026 so far" catch-up. Until R3 merges the daily brief runs as built, filing under
+the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanwhile").
 
 - **Owner and main reader:** JL (GitHub `8gara8`), who reads the chat edition in the Claude app and the
   site on a phone before 08:00 Taipei, and shares it. JL distrusts traditional media: the tracker links
@@ -256,7 +257,9 @@ routes to Checked and a curated "2026 so far" catch-up. Until R3 merges the dail
   then asked at 11:35 that the PR write no code, only design and spec. The PR freezes design v0.5 in `docs/DESIGN.md` (v0.4
   below it as history), adds SPEC §12 (R1 to R3 and the catch-up, with pointer lines at the top of each section it will
   replace), edits the header, §0.1 to §0.3, §1 and §10, adds §0.4 rows 501 to 606, and adds the P5 close-out note. No
-  code, test, config or `content/` file changes; the morning task keeps running v0.4 until R3 merges. The open questions
+  code, test, config or `content/` file changes. The task, `routine/TASK.md` and `scripts/daily.sh` stay unchanged and the
+  morning keeps its daily, Monday and Sunday editions and daily chat edition until R3 merges; from R1's merge it files under
+  §12.2's wider evidence rules (SPEC §12.1, "What keeps running meanwhile"). The open questions
   R1's PR puts to JL are in SPEC §12.2 ("Defaults JL may overrule in R1's PR") and the shortlist Doc's Pace C question in
   §12.7.
 - **Decisions by JL (do not reopen; design v0.5 of 2026-12-08, on cards, over design v0.4):**
@@ -283,7 +286,8 @@ routes to Checked and a curated "2026 so far" catch-up. Until R3 merges the dail
     Retracted; only Checked and above are counted in any number.
   - Seven fields: mathematics; physics; chemistry and materials; biology and medicine; earth and
     climate; social science; theology and humanities. Theology both ways: scholarship is scored, ideas
-    are not. At most two items per field a day.
+    are not. At most two items per field a day (from R3, design v0.5: at most three per field in the weekly issue's
+    ranked list, ISSUE_FIELD_CAP; SPEC §12.1).
   - The six-part explainer: the story about 250 words, the others about 90 in four parts.
   - Findings without an AI role appear only as Landmarks. Setback items cover major harms AI does to
     science.
@@ -327,7 +331,7 @@ routes to Checked and a curated "2026 so far" catch-up. Until R3 merges the dail
 - **Kobol workspace (2026-11-22):** the repo at `/Users/kobol/Projects/UnveilingTracker`; the Claude
   Code CLI 2.1.316 (arm64, the version CyberTracker pins) in `/Users/kobol/.unveiling/cli`; its config
   dir `/Users/kobol/.unveiling/claude` (mode 700); the token helper `/Users/kobol/.unveiling/store-token.zsh`
-  (SPEC §9.6). JL created the keychain item `unveiling-claude-oauth` with the helper on 2026-12-05; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored. The main checkout was fast-forwarded to `aa0c92f` on 2026-12-06 and holds the P3 dry-run tree in `logs/dry-run/tree`. The main checkout is at `ec64033` after the P4 housekeeping of 2026-12-07 (09:36 Taipei; `npm ci` passed, Next 16.5.0, the `p4-site` worktree is removed). `playwright-core` is in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3). P5's Kobol steps work in the worktree `/Users/kobol/Projects/UnveilingTracker-worktrees/p5-golive` (rule 4), which stays until the merge.
+  (SPEC §9.6). JL created the keychain item `unveiling-claude-oauth` with the helper on 2026-12-05; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored. The main checkout was fast-forwarded to `aa0c92f` on 2026-12-06 and holds the P3 dry-run tree in `logs/dry-run/tree`. The main checkout was at `ec64033` after the P4 housekeeping of 2026-12-07 (09:36 Taipei; `npm ci` passed, Next 16.5.0, the `p4-site` worktree is removed), and it is at `3d40374` after PR #8's fast-forward on 2026-12-08 at 07:52 Taipei (`package-lock.json` unchanged since then, so no `npm ci`); each morning's publish commits move `main` on from there. `playwright-core` is in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3). PR #7 is merged, so the P5 worktree `/Users/kobol/Projects/UnveilingTracker-worktrees/p5-golive` is no longer needed; no removal is recorded, so check `git worktree list` before R1, whose Kobol steps work in `/Users/kobol/Projects/UnveilingTracker-worktrees/r1-evidence` (rule 4).
 - **Ids** (not secrets; kept here and in no code or config file): Vercel project `unveilingtracker`
   `prj_dRr7vgiehjobHBM3IhUuF1Uu0I2V`, team "8gara8's projects" `team_xxXFmwmVsAfTU86OFG8fcX3S` (the
   siblings' team). The fork base is 8gara8/CyberTracker at
