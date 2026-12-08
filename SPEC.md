@@ -963,6 +963,8 @@ in the same PR and is listed here.
 | 689 | #10 | §0.4 row 659 | Row 659 now says STYLE.md never uses "post" as the name of the source kind (it is "Researcher's post"), and that "post" alone stands only for the thing itself. Edited in place. | R1 review: the row said STYLE.md never uses a bare "post", but §3 uses it throughout for the thing itself ("read every post"). Wording only. |
 | 690 | #10 | Code comments and test names that cite the spec; AGENTS.md phase table | Every `SPEC §x "Heading"` pointer in `lib/`, `scripts/`, `tests/`, `fixtures/src/` that R1 wrote and that named a heading which no longer exists was repointed to the heading or bullet that does (for example "RUNG_EVIDENCE's routes and needs", "Routes to a rung", "post-hosts.json", "A rung entry's route", "A stored record may lack a key that R1 added", "A correction never moves a snapshot"). The AGENTS.md phase table and R0 bullet record R0 as merged on 2026-12-08, 15:50 Taipei (07:50 UTC; `main` at `8129789`). | R1 review: R1 deleted §12.2 to §12.4's headings, but comments written in the same branch still cited them or invented names, so a reader found no such heading. Comments and test names only; no behaviour change. |
 | 691 | #10 | §4.12 (LEARN_BASIS) | LEARN_BASIS skips the title-to-id and title-length checks for a stored Learn piece whose `title` was rewritten by a valid `removed` correction, and still checks `based_on` and the rungs. A title that holds REMOVED_TEXT with no correction in the tree fails as before. | Codex round 1 (P1): publish's `removed` correction keeps a piece's id and replaces its title with REMOVED_TEXT, so the unconditional comparison made `validateAll()` reject every such correction, and a hand edit that removes a dangerous title could never publish. |
+| 692 | #10 | §4.11 ("Read and snapshotted, or it does not count"), §8.11, `scripts/lib/posts.ts`, `scripts/lib/snapshot.ts`, `scripts/lib/abstracts.ts` (`fetchApiBody`) | A Bluesky or Mathstodon post is snapshotted from the platform's public JSON (Mastodon's `/api/v1/statuses/<id>`; Bluesky's public AppView, handle resolved to a DID first), not as a page, with `via` `bluesky` or `mastodon` (`SNAPSHOT_VIA`, which `readSnapshot()` reads). The answer must be the post asked for. A post the data does not give is no snapshot, with no page fallback. X posts stay a page read. | Kobol's K-R1 Verify (2026-12-09): X was readable without a login, but both Bluesky and Mathstodon answered a script shell with the post's words only in meta tags, so a `post` source on them could never be snapshotted and SOURCE_SEEN would never count it. JL's decision of 2026-12-08 names Bluesky and Mastodon posts as sources, so they must be readable. The public JSON gives the exact words, author and time, which a meta-tag read cannot promise. |
+| 693 | #10 | §9.3 (Manual runs: Dry run, failure path), `docs/RUNBOOK.md`, AGENTS.md §6 | The dry-run hours gain the K-R1 finding: a `--dry-run --no-deadline` run started between midnight and 03:15 takes the date whose news window has not closed, and its deadline is before the window's end, so every draft fails DATE_MISMATCH on `generated_at` and the run ends `E_VALIDATION`. Such a dry run starts before midnight, or uses `--date` for the day before (`--force` when that day's full edition is published). No code changes: the rule is P3's and correct. | Kobol's K-R1 dry run at 00:04 Taipei on 2026-12-09 ended this way, because the line "from 05:30 and by 01:40" read as allowing any start before 01:40. |
 
 ---
 ## 1. Project overview
@@ -3332,8 +3334,27 @@ to `lib/config.ts` and to its test, in the same PR.
   (`scripts/lib/snapshot.ts`), with `post` true when the URL passes the URL test for `post`, also counts a
   short page that holds a phrase of a platform's login wall or script shell as no text (a short list in code,
   beside the browser-check test); such a page is asked once, since another ask gives the same wall, and
-  keeps no snapshot. An X page that cannot be read without a login therefore never counts. The agent may
-  already fetch these hosts: press hosts are not on its fetch deny list (§9.5).
+  keeps no snapshot. An X page that cannot be read without a login therefore never counts. **A Bluesky
+  or Mathstodon post is read from the platform's public data, not as a page** (K-R1, 2026-12-09: their pages
+  are script shells that hold the post's words only in meta tags, which `htmlText()` drops, so a plain GET
+  gave no text for either). For a post URL on `bsky.app` (`/profile/<handle or DID>/post/<key>`) or
+  `mathstodon.xyz` (`/@<name>/<digits>`) that passes the URL test for `post`, `scripts/lib/posts.ts` reads the
+  same post as JSON with no login and no key, through `fetchFeed()` and the run's user agent: Mastodon's
+  `/api/v1/statuses/<id>` on the instance itself, and for Bluesky the public AppView
+  (`https://public.api.bsky.app/xrpc/`, a code constant) `com.atproto.identity.resolveHandle` for a handle
+  and then `app.bsky.feed.getPostThread` by DID with depth 0 and no parents. A redirect off the host ends the
+  read. Only fixed fields are read, each cleaned like any fetched text (`sanitizeChars()`, and `htmlText()` for
+  Mastodon's HTML), and the answer must be the post asked for: the status's `id`, not a boost; the thread's own
+  `threadViewPost` whose `uri` is that DID and key, by that author, a `app.bsky.feed.post`. The snapshot's text
+  is the author's name and handle, the time (UTC), the post's words (at most 5,000 characters), a Mastodon
+  content warning in front of them, and up to four image descriptions, one to a line; its `via` is `bluesky` or
+  `mastodon` (so, as for an abstract, the post-publish link check does not call its page `changed`, §8.11), its
+  `final_url` is the URL the draft cites, and the link a finding shows still goes to the post. A post the data
+  does not give (deleted, hidden, an error) is no snapshot, and the page is not asked for instead.
+  `snapshotUrls(abstracts: false)` asks for the page alone and skips this read. A host outside those two (X, and
+  the researchers' own pages) is read as a page. Another Mastodon instance needs a line in `post-hosts.json`
+  and one in `POST_DATA_HOSTS`. The agent may already fetch these hosts: press hosts are not on its fetch deny
+  list (§9.5).
 
 - **`ai-drugs.json`** (`version`): AI-found drugs for the counter, each `{ id, name, developer,
   ai_basis, source_url, trials: NCT ids, approved }`; `ai_basis` quotes the developer's or a paper's own
@@ -7312,7 +7333,7 @@ Codex's settings (the link in the PR).
 |---|---|
 | Rerun from the app | Run now: before 03:00 it skips (too early); from 03:00 it waits for 03:15; started from about 04:15 to 04:25 it can reach its 04:27 watchdog before its data-only edition (preflight, collect, metrics and that publish can take about 11 minutes); after 04:25 a data-only edition at most; after 11:00 it skips |
 | Rerun a failed morning | Before about 04:15: Run now, or `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --trigger manual`, which keeps the morning's clock and is over by its 04:27 watchdog. With `--no-deadline`, which may run 75 minutes: only from 05:30, and by 09:45 for a full attempt with the Chinese pass; a start after 03:15 and before 05:30 would run into CyberTracker's 04:30 to 05:30 run, so preflight skips it (§8.2 "Cyber's run"). No rerun drafts between 04:30 and 05:30: Run now or a catch-up after 04:25 makes no agent call, so it meets CyberTracker's run only with fetches, pushes and a deploy |
-| Dry run, failure path | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --no-deadline`, plus `--simulate-failure` (the data-only path) or `--simulate-zh-failure` (the English-only path; P6's: P3 refuses the flag with exit 2, §8.2). It holds that checkout's `logs/.lock` for up to 77 minutes and may run both agents, so start it from 05:30 and by 01:40, to end before 03:00: a morning that finds the lock held does nothing, and from 04:30 to 05:30 its agents would meet CyberTracker's run |
+| Dry run, failure path | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --no-deadline`, plus `--simulate-failure` (the data-only path) or `--simulate-zh-failure` (the English-only path; P6's: P3 refuses the flag with exit 2, §8.2). It holds that checkout's `logs/.lock` for up to 77 minutes and may run both agents, so start it from 05:30 and by 01:40, to end before 03:00: a morning that finds the lock held does nothing, and from 04:30 to 05:30 its agents would meet CyberTracker's run. From midnight to 03:15 a run without `--date` is for the date that is not over yet, whose news window has not closed, so no draft can carry a valid `generated_at` and it ends `E_VALIDATION` (K-R1, 2026-12-09): start such a dry run before midnight, or give `--date` the day before (with `--force` when that day's full edition is published) |
 | Publish by hand | `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D` publishes a valid `drafts/D.json` as the full edition (the partial one when D's status record names a failed feed), the step that `E_PUBLISH` names (`--data-only` publishes the data-only edition, `--state` the staged Pace state, `--force` replaces a full edition, `--dry-run` writes into `logs/dry-run/D/`; §8.7). It takes `logs/.lock`, so it is refused while a run holds it, and it is refused off arm64, with a set `UT_CONTENT_DIR` unless it is a `--dry-run` (exit 2, §9.7) and, except for `--state` and `--dry-run`, after 11:00. It is no morning: it passes no re-check result, so it records no new script rung change and runs no report intake, and it looks at no Chinese draft until P6. A script change that a data-only edition of D already recorded stays in the full edition's `rung_changes`; any other is found again by the next morning's re-check, which also reads the open reports again (§5.8, §8.9) |
 
 **What can stop a morning** (the stale banner after 08:00 covers a morning that published no edition at all; a data-only edition counts as that day's brief, so after `E_AUTH` or `E_LIMIT` the banner stays off and the edition's own notice says that it has no new findings):
@@ -8073,7 +8094,7 @@ the five routes to Checked and the mapping that reads stored entries, the route 
 codes), the records' schemas, loader and validators (§4.5, §4.10, §4.16: the day file, the weekly and special
 issue, the Learn piece, `catch_up`, `classifyPath()` and the archive index), and the metrics (§5.5, §5.10:
 check speed, `rules_v05_from`, Pace C on the old bar). No stored file is rewritten. Its milestone and Done when
-are §12.1's phase map row. R1's target was written first as §12.2 to §12.4 and folded into the sections named here as built, with the differences in §0.4 rows 620 to 691.
+are §12.1's phase map row. R1's target was written first as §12.2 to §12.4 and folded into the sections named here as built, with the differences in §0.4 rows 620 to 693.
 
 ### The 2026 catch-up longlist (beside R1 and R2)
 

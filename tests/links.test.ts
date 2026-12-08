@@ -638,7 +638,7 @@ describe("the link check: a stored hash that is the paper's abstract, not its pa
   const STORED_AT = "2026-10-14T09:00:00+08:00";
 
   /** A snapshot file as the morning's snapshot step keeps it: `via` set when the text is the abstract of an open API and not the page. */
-  function keepSnapshot(root: string, url: string, text: string, via?: "crossref" | "europepmc" | "pubmed"): void {
+  function keepSnapshot(root: string, url: string, text: string, via?: "crossref" | "europepmc" | "pubmed" | "bluesky" | "mastodon"): void {
     const file = snapshotFile(root, url);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify({
@@ -663,8 +663,8 @@ describe("the link check: a stored hash that is the paper's abstract, not its pa
     return { out, mine: out.results.find((x) => x.url === url)! };
   }
 
-  it("does not call a page `changed` when its snapshot is a stand-in abstract: the stored hash was never the page's", async () => {
-    for (const via of ["crossref", "europepmc", "pubmed"] as const) {
+  it("does not call a page `changed` when its snapshot is a stand-in abstract or a post read from its platform's data: the stored hash was never the page's", async () => {
+    for (const via of ["crossref", "europepmc", "pubmed", "bluesky", "mastodon"] as const) {
       const { out, mine } = await run({ stored: "The abstract.", now: "The page, which a reader sees.", root: (root) => keepSnapshot(root, KEY, "The abstract.", via) });
       expect([via, mine]).toEqual([via, { url: KEY, result: "ok", http: 200, sha256: null, hashed_at: null }]);
       expect(out.record.broken).toEqual([]);

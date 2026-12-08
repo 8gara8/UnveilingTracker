@@ -28,6 +28,7 @@ import { typeFieldKind } from "../../lib/schema/config";
 import type { Evidence } from "../../lib/schema/misc";
 import { blockedEntry, localTarget, normalizeUrl } from "../../lib/urls";
 import { abstractByDoi, identifiersOf, pmcArticleType, pubmedRecord, recordText, ABSTRACT_VIA, type AbstractEnv, type AbstractVia, type Identifiers } from "./abstracts";
+import { POST_VIA, postRecordOf, postRefOf, postText, type PostVia } from "./posts";
 import type { Clock } from "./clock";
 
 /** §4.12: 15 s per GET, 5 redirects, the body cut at 3 MB, 6 at a time, 3 minutes per round (`P3_LIMITS.snapshotRoundMs` is the morning's). */
@@ -37,6 +38,10 @@ export const SNAPSHOT_LIMITS = { timeoutMs: 15_000, redirects: 5, maxBytes: 3 * 
 export const SNAPSHOT_HEADERS = { accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8", acceptLanguage: "en-US,en;q=0.9" } as const;
 
 /** At most this many article types a snapshot keeps, each at most `ARTICLE_TYPE_MAX` characters (a page is data: it cannot make a long list). */
+/** Where a snapshot's text came from when it is not the page: an open API's abstract, or a post platform's public data. */
+export const SNAPSHOT_VIA = [...ABSTRACT_VIA, ...POST_VIA] as const;
+export type SnapshotVia = AbstractVia | PostVia;
+
 export const ARTICLE_TYPES_MAX = 8;
 export const ARTICLE_TYPE_MAX = 100;
 
@@ -53,8 +58,11 @@ export interface Snapshot {
    * shows none. For a PMC page, E-utilities' article type; for a PubMed record, its `pubtype` strings.
    */
   article_types: string[];
-  /** Absent for a page read by GET. Set when `text` is the paper's own title and abstract from an open API instead of the page (SPEC §4.11). */
-  via?: AbstractVia;
+  /**
+   * Absent for a page read by GET. Set when `text` is the paper's own title and abstract from an open API instead of the page, or a Bluesky or
+   * Mathstodon post's words from the platform's public data (SPEC §4.11).
+   */
+  via?: SnapshotVia;
   text: string;
 }
 
@@ -80,7 +88,7 @@ const isSnapshot = (x: unknown): x is Omit<Snapshot, "article_types" | "via"> & 
 
 /**
  * The stored snapshot of `url` (matched on the normalised URL); null when absent, unreadable or not a snapshot. A file with no
- * `article_types` (or one that is no list of strings) reads as having none, and one with no `via`, or one that names none of ABSTRACT_VIA, as a page.
+ * `article_types` (or one that is no list of strings) reads as having none, and one with no `via`, or one that names none of SNAPSHOT_VIA, as a page.
  */
 export function readSnapshot(root: string, url: string): Snapshot | null {
   let raw: unknown;
@@ -91,7 +99,7 @@ export function readSnapshot(root: string, url: string): Snapshot | null {
   }
   if (!isSnapshot(raw) || normalizeUrl(raw.url) !== normalizeUrl(url)) return null;
   const types = Array.isArray(raw.article_types) && raw.article_types.every((t) => typeof t === "string") ? (raw.article_types as string[]) : [];
-  const via = (ABSTRACT_VIA as readonly unknown[]).includes(raw.via) ? (raw.via as AbstractVia) : undefined;
+  const via = (SNAPSHOT_VIA as readonly unknown[]).includes(raw.via) ? (raw.via as SnapshotVia) : undefined;
   return {
     url: raw.url, final_url: raw.final_url, status: raw.status, fetched_at: raw.fetched_at, content_type: raw.content_type,
     text_sha256: raw.text_sha256, article_types: [...types], ...(via === undefined ? {} : { via }), text: raw.text,
@@ -301,7 +309,7 @@ export interface SnapshotOptions {
   roundMs?: number;
   /**
    * Read the paper's own abstract when the page is refused, and E-utilities for a PubMed or PMC URL (SPEC §4.11). Default true; false
-   * gives the plain GET of Cyber's step (a page that is refused is a failure) for a caller that must not call the three API hosts.
+   * gives the plain GET of Cyber's step (a page that is refused is a failure) for a caller that must not call the three API hosts or the post platforms' public data.
    */
   abstracts?: boolean;
   /** Ms before each of the three further asks of a page that answered a browser check or had no text (default 2, 6 and 12 s); tests pass 0. */
@@ -417,7 +425,7 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
   const log = o.log ?? (() => {});
   const env: AbstractEnv = { fetch, userAgent: o.config.run.user_agent, deadline: o.deadline, log };
   /** Writes a snapshot file (atomically) and returns it. */
-  const keep = (url: string, finalUrl: string, status: number, contentType: string, text: string, types: string[], via?: AbstractVia): Snapshot => {
+  const keep = (url: string, finalUrl: string, status: number, contentType: string, text: string, types: string[], via?: SnapshotVia): Snapshot => {
     const snap: Snapshot = {
       url, final_url: finalUrl, status, fetched_at: taipeiTimestamp(new Date(now())), content_type: contentType, text_sha256: textSha256(text),
       article_types: types, ...(via === undefined ? {} : { via }), text,
@@ -440,6 +448,18 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
         return { url, snap: null, started: true, final: null };
       }
       return { url, snap: keep(url, url, 200, "text/plain; charset=utf-8", recordText(record), record.types, "pubmed"), started: true, final: null };
+    }
+    // A Bluesky or Mathstodon post is a script shell as a page: its words are read from the platform's public data (SPEC §4.11), and a post that data
+    // does not give is no snapshot (the page has no text to fall back on). `abstracts: false` asks for the page alone, so it skips this too.
+    const postRef = o.abstracts === false || !isPrimary(url, "post", o.config) ? null : postRefOf(url);
+    if (postRef !== null) {
+      const record = await postRecordOf(postRef, env);
+      if (record === null) {
+        log(`snapshot: ${loggedUrl(url)} not read (the platform's public data gave no such post).`);
+        return { url, snap: null, started: true, final: null };
+      }
+      log(`snapshot: ${loggedUrl(url)} read as a post from the platform's public data (${record.via}).`);
+      return { url, snap: keep(url, url, 200, "text/plain; charset=utf-8", postText(record), [], record.via), started: true, final: null };
     }
     const get = (): ReturnType<typeof realFetchFeed> => fetch(url, {
       accept: SNAPSHOT_HEADERS.accept,
