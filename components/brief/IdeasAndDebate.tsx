@@ -13,12 +13,12 @@ import { ExternalLink } from "@/components/ui/ExternalLink";
 import { PlainText } from "@/components/ui/PlainText";
 import { t, type Lang } from "@/lib/i18n";
 import { argumentBy } from "@/lib/page-text";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import type { BriefSource } from "@/lib/schema/common";
 import { SourceRefs, type SourceIndex } from "./brief-parts";
 
 export interface IdeasAndDebateProps {
-  ideas: Brief["ideas"];
+  ideas: WeekdayBrief["ideas"];
   /** The brief's own sources by id (an idea's `source_id` names one). */
   sourcesById: Readonly<Record<string, BriefSource>>;
   index: SourceIndex;

@@ -19,7 +19,7 @@
 // Lead's first sentence), the escape also drops a lone surrogate and U+FFFE and U+FFFF, `rfc822()` lives here (Cyber's is in lib/format.ts),
 // and the channel has an Atom self link.
 import { feedItemTitle, metaDescription } from "@/lib/page-text";
-import type { Brief } from "@/lib/schema/brief";
+import { isDayFile, type Brief, type WeekdayBrief } from "@/lib/schema/brief";
 import { FEED_PATH, editionPath } from "@/lib/site";
 import { firstSentence } from "@/lib/site-meta";
 
@@ -59,18 +59,18 @@ export function rfc822(timestamp: string): string {
  * An edition's description: its Lead's first sentence, else its whole own notice (a data-only edition has no Lead; unlike its page's
  * metadata, which gives the tagline, and unlike a first sentence, the notice is kept whole), else the tagline.
  */
-function itemDescription(brief: Pick<Brief, "lead" | "status_note">, tagline: string): string {
+function itemDescription(brief: Pick<WeekdayBrief, "lead" | "status_note">, tagline: string): string {
   const lead = firstSentence(brief.lead[0]?.text.en);
   return metaDescription(lead ?? brief.status_note?.en, tagline);
 }
 
 /**
- * The whole feed for `briefs` (any order; the newest `FEED_SIZE` by date go in, newest first), a site at `siteUrl`, and the channel's
+ * The whole feed for `briefs` (any order, a day file left out until R2; the newest `FEED_SIZE` by date go in, newest first), a site at `siteUrl`, and the channel's
  * title and description (the site's name and tagline).
  */
 export function feedXml(briefs: readonly Brief[], siteUrl: string, title: string, description: string): string {
   const base = siteUrl.replace(/\/+$/, "");
-  const items = [...briefs]
+  const items = briefs.filter((b): b is WeekdayBrief => !isDayFile(b))
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
     .slice(0, FEED_SIZE)
     .map((brief) => {

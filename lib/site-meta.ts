@@ -13,7 +13,7 @@ import type { Metadata } from "next";
 import { loadContent } from "./content";
 import { OG_LOCALE } from "./i18n";
 import { metaDescription, pageTitle } from "./page-text";
-import type { Brief } from "./schema/brief";
+import type { WeekdayBrief } from "./schema/brief";
 import { SITE_NAME, SITE_TAGLINE, ogPath } from "./site";
 import { newestBrief } from "./site-data";
 import { splitSentences } from "./text";
@@ -22,7 +22,7 @@ import { splitSentences } from "./text";
 export const EDITION_META_NAME = "ut-edition";
 
 /** The marker's content: "2026-10-18 full 2026-10-18T04:12:00+08:00": the date, the edition kind and `published_at`, as the deploy check parses them. */
-export function editionMarker(brief: Pick<Brief, "date" | "edition" | "published_at">): string {
+export function editionMarker(brief: Pick<WeekdayBrief, "date" | "edition" | "published_at">): string {
   return `${brief.date} ${brief.edition} ${brief.published_at}`;
 }
 
@@ -64,7 +64,7 @@ export function pageMetadata(meta: PageMeta): Metadata {
 }
 
 /** The share preview path of a brief, `/og/brief/<date>`. */
-export function briefImage(brief: Pick<Brief, "date">): string {
+export function briefImage(brief: Pick<WeekdayBrief, "date">): string {
   return ogPath("brief", brief.date);
 }
 

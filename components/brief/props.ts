@@ -8,9 +8,9 @@
 // (everything BriefView needs for one date, or null when no loaded brief has it); its gap and region fields give way to
 // this project's resolved findings, corrections, charts and stale banner.
 
-import type { Content } from "@/lib/content";
+import { weekdayBriefs, type Content } from "@/lib/content";
 import type { L10n, Lang } from "@/lib/i18n";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import type { IsoDate } from "@/lib/schema/common";
 import type { Correction } from "@/lib/schema/misc";
 import { chartDataFor, type ChartData } from "@/components/charts/props";
@@ -28,7 +28,7 @@ import { briefByDate, correctionsForEdition, isNewestEdition, neighbours, termBy
  */
 export interface BriefViewProps {
   lang: Lang;
-  brief: Brief;
+  brief: WeekdayBrief;
   /**
    * Every finding the brief names that the loader kept, by id, each resolved as `findingViewFor()` builds it: the story, the items,
    * the deep dive's finding, the rung changes' findings, the Lead's citations, the review's remarkable, fell, setbacks and strongest
@@ -67,7 +67,7 @@ export interface BriefViewProps {
 }
 
 /** The ids of every finding a brief names (see `BriefViewProps.findings`), each once, in the order they are met. */
-export function findingIdsOf(brief: Brief): string[] {
+export function findingIdsOf(brief: WeekdayBrief): string[] {
   const ids: string[] = [];
   if (brief.story) ids.push(brief.story.finding_id);
   for (const item of brief.items) ids.push(item.finding_id);
@@ -110,7 +110,7 @@ export function briefPropsFor(content: Content, date: IsoDate, lang: Lang = "en"
     corrections,
     termNames,
     editionCorrections: correctionsForEdition(content, date),
-    editionDates: content.briefs.map((b) => b.date).reverse(),
+    editionDates: weekdayBriefs(content).map((b) => b.date).reverse(),
     charts: brief.review === null ? null : chartDataFor(content, date),
     isLatest,
     stale: isLatest ? staleBannerPropsFor(content, lang) : null,

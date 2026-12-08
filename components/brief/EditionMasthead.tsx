@@ -13,11 +13,11 @@ import { Dateline } from "@/components/layout/chrome";
 import { PlainText } from "@/components/ui/PlainText";
 import { t, type Lang } from "@/lib/i18n";
 import { editionLabel, editionTime, longDateText } from "@/lib/page-text";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import { FORMAT_INFO, statusNote } from "@/lib/vocab";
 
 export interface EditionMastheadProps {
-  brief: Brief;
+  brief: WeekdayBrief;
   /** True for the newest edition: its Pace sentence is the site masthead's, so it is not printed again here. */
   isLatest: boolean;
   lang: Lang;
@@ -27,7 +27,7 @@ export interface EditionMastheadProps {
  * The edition's notice in `lang`: the brief's own `status_note`, else (a stored brief whose note is missing) the template its kind and
  * languages call for, so a data-only, partial or English-only edition always says so. Null for a full edition with its Chinese.
  */
-export function editionNotice(brief: Pick<Brief, "edition" | "languages" | "status_note">, lang: Lang): string | null {
+export function editionNotice(brief: Pick<WeekdayBrief, "edition" | "languages" | "status_note">, lang: Lang): string | null {
   if (brief.status_note !== null) return t(brief.status_note, lang);
   const note = statusNote({ edition: brief.edition, englishOnly: !brief.languages.zh, feeds: [] });
   return note === null ? null : note[lang];

@@ -29,7 +29,7 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import type { CSSProperties, ReactElement } from "react";
 import type { Content } from "@/lib/content";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import type { FieldId, Rung, Significance } from "@/lib/schema/common";
 import type { Finding } from "@/lib/schema/finding";
 import { LADDER_GAP_PX, LADDER_STEP_COUNT, LADDER_STEP_PX, LADDER_STEP_TOKENS, ladderSteps } from "@/components/finding/ladder-geometry";
@@ -140,7 +140,7 @@ export function findingPreview(finding: Pick<Finding, "field" | "significance" |
  * The edition's lead finding: the story's finding, else the first finding the Lead cites, else the first item, as the newest edition files
  * it (`filedFindingById()`); the first of these the loader kept. Null for an edition with none (a data-only edition, a day with no finding).
  */
-export function leadFinding(content: Pick<Content, "briefs" | "corrections" | "findings">, brief: Pick<Brief, "story" | "lead" | "items">): Finding | null {
+export function leadFinding(content: Pick<Content, "briefs" | "corrections" | "findings">, brief: Pick<WeekdayBrief, "story" | "lead" | "items">): Finding | null {
   const ids = [brief.story?.finding_id, ...brief.lead.flatMap((line) => line.finding_ids), ...brief.items.map((item) => item.finding_id)];
   for (const id of ids) {
     const finding = id === undefined ? undefined : filedFindingById(content, id);
@@ -150,7 +150,7 @@ export function leadFinding(content: Pick<Content, "briefs" | "corrections" | "f
 }
 
 /** The preview of an edition. */
-export function briefPreview(content: Pick<Content, "briefs" | "corrections" | "findings">, brief: Pick<Brief, "date" | "story" | "lead" | "items">): BriefPreview {
+export function briefPreview(content: Pick<Content, "briefs" | "corrections" | "findings">, brief: Pick<WeekdayBrief, "date" | "story" | "lead" | "items">): BriefPreview {
   const lead = leadFinding(content, brief);
   return { date: brief.date, lead: lead === null ? null : { field: lead.field, significance: lead.significance } };
 }

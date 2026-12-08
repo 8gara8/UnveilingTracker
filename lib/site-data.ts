@@ -10,11 +10,11 @@
 // and the correction text are this project's (SPEC §6: every page reads a finding as `filedFinding()` files it).
 
 import type { Content } from "./content";
-import { filedFinding, filedFindings, newestDate } from "./content";
+import { filedFinding, filedFindings, weekdayBriefs } from "./content";
 import { t, type Bilingual, type L10n, type Lang } from "./i18n";
 import { byCodeUnit } from "./ids";
 import { yearLabel, type Facet } from "./page-text";
-import type { Brief } from "./schema/brief";
+import type { WeekdayBrief } from "./schema/brief";
 import type { Finding } from "./schema/finding";
 import type { IsoDate } from "./schema/common";
 import type { Correction, Report } from "./schema/misc";
@@ -28,26 +28,35 @@ export function indexBy<T extends { id: string }>(items: readonly T[]): Record<s
 
 // ── Editions ─────────────────────────────────────────────────────────────────────────────────────
 
-/** The newest loaded brief, which `/` shows and the `ut-edition` meta names, or null when none loaded. */
-export function newestBrief(content: Pick<Content, "briefs">): Brief | null {
-  return content.briefs.at(-1) ?? null;
+// Until R2 the site draws weekday briefs alone (SPEC §12.1): a stored day file, issue or Learn piece is not drawn, and a content
+// folder that holds one must not change or crash a route. Every selector below that reads `content.briefs` reads `weekdayBriefs()`
+// of it, and `newestWeekdayDate()` stands in for `newestDate()` where findings are filed.
+
+/** The date of the newest weekday brief, or null with none: the date every page files its findings on (a day file's date never counts). */
+export function newestWeekdayDate(content: Pick<Content, "briefs">): IsoDate | null {
+  return weekdayBriefs(content).reduce<IsoDate | null>((newest, b) => (newest === null || b.date > newest ? b.date : newest), null);
 }
 
-/** The loaded brief of `date`, or undefined. */
-export function briefByDate(content: Pick<Content, "briefs">, date: string): Brief | undefined {
-  return content.briefs.find((b) => b.date === date);
+/** The newest loaded weekday brief, which `/` shows and the `ut-edition` meta names, or null when none loaded. */
+export function newestBrief(content: Pick<Content, "briefs">): WeekdayBrief | null {
+  return weekdayBriefs(content).at(-1) ?? null;
 }
 
-/** The editions before and after `date` among the loaded briefs (oldest first), or null at either end. */
+/** The loaded weekday brief of `date`, or undefined (a day file of that date is not drawn before R2). */
+export function briefByDate(content: Pick<Content, "briefs">, date: string): WeekdayBrief | undefined {
+  return weekdayBriefs(content).find((b) => b.date === date);
+}
+
+/** The editions before and after `date` among the loaded weekday briefs (oldest first), or null at either end. */
 export function neighbours(content: Pick<Content, "briefs">, date: string): { prev: IsoDate | null; next: IsoDate | null } {
-  const dates = content.briefs.map((b) => b.date);
+  const dates = weekdayBriefs(content).map((b) => b.date);
   const i = dates.indexOf(date);
   return { prev: i > 0 ? dates[i - 1]! : null, next: i >= 0 && i < dates.length - 1 ? dates[i + 1]! : null };
 }
 
-/** True when `date` is the newest loaded edition: the only one that shows `StaleBanner` besides `/` (SPEC §6). */
+/** True when `date` is the newest loaded weekday edition: the only one that shows `StaleBanner` besides `/` (SPEC §6). */
 export function isNewestEdition(content: Pick<Content, "briefs">, date: string): boolean {
-  return newestDate(content) === date;
+  return newestWeekdayDate(content) === date;
 }
 
 // ── Findings, as the newest edition files them ──────────────────────────────────────────────────
@@ -66,13 +75,13 @@ export function compareNewestFirst(a: Pick<Finding, "id" | "first_published">, b
 
 /** Every loaded finding as `filedFinding()` files it on the newest edition's date, newest first (`compareNewestFirst()`). */
 export function filedFindingsNewestFirst(content: Pick<Content, "briefs" | "corrections" | "findings">): Finding[] {
-  return filedFindings(content).sort(compareNewestFirst);
+  return filedFindings(content, newestWeekdayDate(content)).sort(compareNewestFirst);
 }
 
 /** The loaded finding `id` as `filedFinding()` files it, or undefined when there is none or the loader left it out. */
 export function filedFindingById(content: Pick<Content, "briefs" | "corrections" | "findings">, id: string): Finding | undefined {
   const finding = content.findings.find((f) => f.id === id);
-  return finding === undefined ? undefined : filedFinding(content, finding);
+  return finding === undefined ? undefined : filedFinding(content, finding, newestWeekdayDate(content));
 }
 
 /** The loaded finding `id` filed on `date`, the date of the edition a page shows (a brief's page may file on its own date). Undefined when not loaded. */
@@ -107,9 +116,9 @@ export function termName(term: Pick<Term, "en">): L10n {
 }
 
 /** The loaded editions that reported `finding` (its `briefs`, which the loader may hold more of than it kept), newest first. */
-export function editionsOfFinding(content: Pick<Content, "briefs">, finding: Pick<Finding, "briefs">): Brief[] {
+export function editionsOfFinding(content: Pick<Content, "briefs">, finding: Pick<Finding, "briefs">): WeekdayBrief[] {
   const reported = new Set<string>(finding.briefs);
-  return content.briefs.filter((b) => reported.has(b.date)).reverse();
+  return weekdayBriefs(content).filter((b) => reported.has(b.date)).reverse();
 }
 
 /** The maker a claimed AI role names (`claimed by <maker>`, A.3), or null with no named system or a confirmed role. */
@@ -203,7 +212,7 @@ const FACET_ORDER: Record<Exclude<Facet, "year">, readonly string[]> = { field: 
  * the vocabulary's order, years newest first. These are the static params of `/ledger/[facet]/[value]` and the Ledger's links.
  */
 export function ledgerFacetValues(content: Pick<Content, "briefs" | "corrections" | "findings">): Record<Facet, string[]> {
-  const findings = filedFindings(content);
+  const findings = filedFindings(content, newestWeekdayDate(content));
   const has = (facet: Facet) => new Set(findings.map((f) => facetValueOf(f, facet)));
   const ordered = (facet: Exclude<Facet, "year">) => FACET_ORDER[facet].filter((v) => has(facet).has(v));
   return {

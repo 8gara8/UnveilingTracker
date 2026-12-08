@@ -12,11 +12,11 @@ import { Empty } from "@/components/layout/chrome";
 import { Counted } from "@/components/ui/Counted";
 import { t, type Lang } from "@/lib/i18n";
 import { pageText } from "@/lib/page-text";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import { findingTitle, ReadLink, viewOf } from "./brief-parts";
 
 export interface LeadProps {
-  lead: Brief["lead"];
+  lead: WeekdayBrief["lead"];
   /** The findings the brief names that the loader kept, by id (`BriefViewProps.findings`). */
   findings: Readonly<Record<string, FindingView>>;
   /** The ids of the findings this page shows as a block: the story and the items. A link to one of them is "↓". */

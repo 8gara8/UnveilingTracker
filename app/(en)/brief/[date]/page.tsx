@@ -10,14 +10,14 @@ import { notFound } from "next/navigation";
 import { BriefView } from "@/components/brief/BriefView";
 import { briefPropsFor } from "@/components/brief/props";
 import { editionMetadata } from "@/components/pages/edition-meta";
-import { loadContent } from "@/lib/content";
+import { loadContent, weekdayBriefs } from "@/lib/content";
 import { editionPath } from "@/lib/site";
 import { briefByDate } from "@/lib/site-data";
 
 export const dynamicParams = false;
 
 export function generateStaticParams(): { date: string }[] {
-  return loadContent().briefs.map((b) => ({ date: b.date }));
+  return weekdayBriefs(loadContent()).map((b) => ({ date: b.date }));
 }
 
 type Props = { params: Promise<{ date: string }> };

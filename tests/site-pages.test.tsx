@@ -35,14 +35,14 @@ import {
   FEED_DAYS, STYLE_NUMBERS, STYLE_SECTIONS, allowlistRows, configVersionRows, feedRows, journalSplit, lastStatusDays, logTarget,
 } from "@/components/pages/methodology-data";
 import { loadConfig } from "@/lib/config";
-import { loadContent, type Content } from "@/lib/content";
+import { loadContent, weekdayBriefs, type Content } from "@/lib/content";
 import { section } from "@/lib/markdown";
 import {
   allowlistGroup, claimedBy, correctionWord, editionTime, feedDaysOk, feedsNote, feedStatusLabel, fewerStatusDays, findingCount, journalsCounted, ledgerLine,
   longDateText, pageText, paceVerdicts, paceWindows, reportDates, reportStatus, shortDateText, yearLabel, editionsLine, facetHeading, fellSince,
   type Facet,
 } from "@/lib/page-text";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import type { Finding } from "@/lib/schema/finding";
 import type { Correction, Report } from "@/lib/schema/misc";
 import type { StatusFile } from "@/lib/schema/status";
@@ -77,7 +77,7 @@ const texts = ($: CheerioAPI, selector: string): string[] => $(selector).map((_,
 /** A correction with every field filled in; a case names only what it changes. */
 function correction(over: Partial<Correction> & { id: string }): Correction {
   return {
-    date: "2026-10-16", finding_id: null, edition_date: null, term_id: null, type: "correction", path: "explainer.how_sure",
+    date: "2026-10-16", finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "explainer.how_sure",
     before: { en: "The earlier text.", zh: null }, after: { en: "The new text.", zh: null }, reason: { en: "A made-up reason.", zh: null },
     source_url: null, trigger: "editor", report_id: null, ...over,
   };
@@ -225,7 +225,7 @@ describe("Every page of the Ledger, the Glossary, What didn't hold up, the Archi
     };
     const content: Content = {
       ...SAMPLE,
-      briefs: marked(SAMPLE.briefs) as Brief[],
+      briefs: marked(SAMPLE.briefs) as WeekdayBrief[],
       findings: marked(SAMPLE.findings) as Content["findings"],
       terms: marked(SAMPLE.terms) as Content["terms"],
       corrections: marked(SAMPLE.corrections) as Content["corrections"],
@@ -751,7 +751,7 @@ describe("What didn't hold up (SPEC §6 /didnt-hold-up)", () => {
 
 describe("Archive (SPEC §6 /archive)", () => {
   const $ = dom(<ArchivePage content={SAMPLE} lang="en" />);
-  const newestFirst = [...SAMPLE.briefs].reverse();
+  const newestFirst = weekdayBriefs(SAMPLE).reverse();
 
   it("says how many editions, then lists each loaded edition newest first as its long date linking to its page", () => {
     expect(squash($("h1").next().text())).toBe(editionsLine(7).en);
@@ -801,9 +801,9 @@ describe("Archive (SPEC §6 /archive)", () => {
   });
 
   it("shows a partial and a late edition as such, and a title a correction removed not at all", () => {
-    const brief = SAMPLE.briefs.find((b) => b.date === "2026-10-13")!;
+    const brief = weekdayBriefs(SAMPLE).find((b) => b.date === "2026-10-13")!;
     const content = withRecords(
-      { ...SAMPLE, briefs: SAMPLE.briefs.map((b) => (b.date === brief.date ? { ...b, edition: "partial" as const, late: true } : b)) },
+      { ...SAMPLE, briefs: weekdayBriefs(SAMPLE).map((b) => (b.date === brief.date ? { ...b, edition: "partial" as const, late: true } : b)) },
       { corrections: [correction({ id: "C-0003", finding_id: brief.story!.finding_id, type: "removed", path: "title", before: { en: "Removed.", zh: null }, after: REMOVED_TEXT })] },
     );
     const li = dom(<ArchivePage content={content} lang="en" />)(`ol > li:has(a[href="${editionPath(brief.date)}"])`);
@@ -911,7 +911,7 @@ describe("Methodology (SPEC §6 /methodology)", () => {
 
   it("summarises the primary-source allowlist by group, each with its count and its names, and says what is never allowed", () => {
     const rows = allowlistRows(CONFIG);
-    expect(rows.map((r) => [r.group, r.names.length])).toEqual([["publishers", 36], ["registries", 7], ["resolvers", 4], ["reactions", 3]]);
+    expect(rows.map((r) => [r.group, r.names.length])).toEqual([["publishers", 36], ["registries", 7], ["resolvers", 4], ["reactions", 2]]);
     expect($("#allowlist details")).toHaveLength(4);
     expect(texts($, "#allowlist summary")).toEqual(rows.map((r) => allowlistGroup(r.group, r.names.length).en));
     rows.forEach((row, i) => expect(texts($, `#allowlist details:nth-of-type(${i + 1}) li`)).toEqual(row.names));

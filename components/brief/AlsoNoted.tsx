@@ -12,12 +12,12 @@ import { ExternalLink } from "@/components/ui/ExternalLink";
 import { PlainText } from "@/components/ui/PlainText";
 import { t, type Lang } from "@/lib/i18n";
 import { ALSO_MAX } from "@/lib/rules/structure";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import type { BriefSource } from "@/lib/schema/common";
 import { SourceRefs, type SourceIndex } from "./brief-parts";
 
 export interface AlsoNotedProps {
-  also: Brief["also"];
+  also: WeekdayBrief["also"];
   sourcesById: Readonly<Record<string, BriefSource>>;
   index: SourceIndex;
   /** `brief.disclosure`: the paths of the lines that mention Anthropic or Claude. */

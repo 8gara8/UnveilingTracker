@@ -31,11 +31,11 @@ import type { TabBarProps } from "@/components/layout/props";
 import { Markdown } from "@/components/Markdown";
 import { editionMetadata } from "@/components/pages/edition-meta";
 import { FEED_SIZE, escapeXml, feedXml, htmlText, rfc822 } from "@/components/pages/feed";
-import { loadContent } from "@/lib/content";
+import { loadContent, weekdayBriefs } from "@/lib/content";
 import { addDays } from "@/lib/dates";
 import { feedItemTitle, lastUpdated, longDateText, MAIN_TABS, pageText, staleBanner } from "@/lib/page-text";
 import { parseBlocks, section } from "@/lib/markdown";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import { FEED_PATH, SITE_NAME, SITE_TAGLINE, STALE_AFTER, repoUrl, siblingLinks, siteUrl } from "@/lib/site";
 import { newestBrief } from "@/lib/site-data";
 import {
@@ -1022,26 +1022,26 @@ describe("escapeXml and rfc822 (components/pages/feed.ts)", () => {
 
 describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
   const BASE = "https://made-up.example";
-  const xmlOf = (briefs: readonly Brief[], title = SITE_NAME, description = SITE_TAGLINE.en) => feedXml(briefs, BASE, title, description);
+  const xmlOf = (briefs: readonly WeekdayBrief[], title = SITE_NAME, description = SITE_TAGLINE.en) => feedXml(briefs, BASE, title, description);
   const $of = (xml: string) => load(xml, { xml: true });
   /** A brief on `date`, from the sample's newest, with the fields the feed reads. */
-  const briefOn = (date: string, over: Partial<Brief> = {}): Brief => ({ ...clone(NEWEST), date, published_at: `${date}T03:55:26+08:00`, ...over });
+  const briefOn = (date: string, over: Partial<WeekdayBrief> = {}): WeekdayBrief => ({ ...clone(NEWEST), date, published_at: `${date}T03:55:26+08:00`, ...over });
   const dates = (xml: string) => {
     const $ = $of(xml);
     return $("channel > item > link").toArray().map((el) => $(el).text().replace(`${BASE}/brief/`, ""));
   };
 
   describe("with the sample", () => {
-    const xml = xmlOf(SAMPLE.briefs);
+    const xml = xmlOf(weekdayBriefs(SAMPLE));
     const $ = $of(xml);
 
     it("is RSS 2.0 with an XML declaration first, one channel and one item for each loaded brief, newest first", () => {
       expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"')).toBe(true);
       expect($("rss").attr("version")).toBe("2.0");
       expect($("rss > channel")).toHaveLength(1);
-      expect($("item")).toHaveLength(SAMPLE.briefs.length);
-      expect(dates(xml)).toEqual(SAMPLE.briefs.map((b) => b.date).reverse());
-      expect(SAMPLE.briefs.length).toBe(7);
+      expect($("item")).toHaveLength(weekdayBriefs(SAMPLE).length);
+      expect(dates(xml)).toEqual(weekdayBriefs(SAMPLE).map((b) => b.date).reverse());
+      expect(weekdayBriefs(SAMPLE).length).toBe(7);
     });
 
     it("has the channel's required elements: the site's name, its address and its tagline, in English", () => {
@@ -1054,7 +1054,7 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
     });
 
     it("gives each item the edition's address as its link and as its permalink guid, and its published_at as an RFC 822 date", () => {
-      for (const [i, brief] of [...SAMPLE.briefs].reverse().entries()) {
+      for (const [i, brief] of [...weekdayBriefs(SAMPLE)].reverse().entries()) {
         const item = $("item").eq(i);
         expect(item.find("> link").text()).toBe(`${BASE}/brief/${brief.date}`);
         expect(item.find("> guid").text()).toBe(`${BASE}/brief/${brief.date}`);
@@ -1071,16 +1071,16 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
       expect(titles[0]).toBe("Sunday 18 October 2026");
       expect(titles).toContain("Thursday 15 October 2026 · Data-only");
       expect(titles.filter((t) => / · /.test(t))).toHaveLength(1);
-      expect(titles).toEqual([...SAMPLE.briefs].reverse().map((b) => feedItemTitle(b.date, b.edition).en));
+      expect(titles).toEqual([...weekdayBriefs(SAMPLE)].reverse().map((b) => feedItemTitle(b.date, b.edition).en));
     });
 
     it("describes an item by its Lead's first sentence, and a data-only edition, which has no Lead, by its own notice", () => {
       const descriptions = $("item > description").toArray().map((el) => $(el).text());
       expect(descriptions[0]).toBe(NEWEST.lead[0]!.text.en);
       expect(descriptions[0]).toBe("A university says its AI drafted a Bible translation for a small language group.");
-      const dataOnly = SAMPLE.briefs.find((b) => b.edition === "data_only")!;
+      const dataOnly = weekdayBriefs(SAMPLE).find((b) => b.edition === "data_only")!;
       expect(dataOnly.lead).toEqual([]);
-      const i = [...SAMPLE.briefs].reverse().indexOf(dataOnly);
+      const i = [...weekdayBriefs(SAMPLE)].reverse().indexOf(dataOnly);
       expect(descriptions[i]).toBe(dataOnly.status_note!.en);
       expect(descriptions[i]).toMatch(/^Data-only edition\./);
       for (const d of descriptions) expect(d).toMatch(/\S/);
@@ -1090,7 +1090,7 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
       const feed = await new Parser().parseString(xml);
       expect(feed.title).toBe(SITE_NAME);
       expect(feed.items).toHaveLength(7);
-      expect(feed.items.map((item) => item.link)).toEqual([...SAMPLE.briefs].reverse().map((b) => `${BASE}/brief/${b.date}`));
+      expect(feed.items.map((item) => item.link)).toEqual([...weekdayBriefs(SAMPLE)].reverse().map((b) => `${BASE}/brief/${b.date}`));
       expect(feed.items[0]!.isoDate).toBe(new Date(NEWEST.published_at).toISOString());
       expect(feed.items[0]!.guid).toBe(`${BASE}/brief/${NEWEST.date}`);
     });
@@ -1121,8 +1121,8 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
   });
 
   it("is a valid channel with no items for no briefs, and rss-parser reads it", async () => {
-    const xml = xmlOf(EMPTY.briefs);
-    expect(EMPTY.briefs).toHaveLength(0);
+    const xml = xmlOf(weekdayBriefs(EMPTY));
+    expect(weekdayBriefs(EMPTY)).toHaveLength(0);
     const $ = $of(xml);
     expect($("rss > channel > title").text()).toBe(SITE_NAME);
     expect($("rss > channel > link").text()).toBe(`${BASE}/`);
@@ -1216,11 +1216,11 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
   });
 
   it("gives an item the same description as its page's metadata for every edition with a Lead, and the notice where the page gives the tagline", () => {
-    const $ = $of(feedXml(SAMPLE.briefs, BASE, SITE_NAME, SITE_TAGLINE.en));
+    const $ = $of(feedXml(weekdayBriefs(SAMPLE), BASE, SITE_NAME, SITE_TAGLINE.en));
     const byLink = new Map($("item").toArray().map((el) => [$(el).find("> link").text(), $(el).find("> description").text()]));
     let withLead = 0;
     let withoutLead = 0;
-    for (const brief of SAMPLE.briefs) {
+    for (const brief of weekdayBriefs(SAMPLE)) {
       const item = byLink.get(`${BASE}/brief/${brief.date}`)!;
       const page = editionMetadata(brief, `/brief/${brief.date}`).description;
       if (brief.lead.length > 0) {
@@ -1278,7 +1278,7 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
       expect(res.status).toBe(200);
       expect(res.headers.get("Content-Type")).toBe("application/rss+xml; charset=utf-8");
       const xml = await res.text();
-      expect(xml).toBe(feedXml(SAMPLE.briefs, siteUrl(), SITE_NAME, SITE_TAGLINE.en));
+      expect(xml).toBe(feedXml(weekdayBriefs(SAMPLE), siteUrl(), SITE_NAME, SITE_TAGLINE.en));
       expect($of(xml)("item")).toHaveLength(7);
       expect($of(xml)("channel > link").text()).toBe(`${siteUrl()}/`);
       expect($of(xml)("item > link").first().text()).toBe(`${siteUrl()}/brief/${NEWEST.date}`);

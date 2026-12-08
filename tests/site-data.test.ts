@@ -8,13 +8,18 @@
 
 import { describe, expect, it } from "vitest";
 import { figureAllowed, findingViewFor, removedPathsByFinding, removedPathsForFinding, removedPathsOf, termRefs } from "@/components/finding/props";
-import { changeEntry, fellCases } from "@/components/pages/fell-data";
-import { loadContent, newestDate } from "@/lib/content";
+import { fellCases } from "@/components/pages/fell-data";
+import { changeEntry } from "@/lib/rungs";
+import { loadContent, newestDate, weekdayBriefs, type Content } from "@/lib/content";
+import type { Brief } from "@/lib/schema/brief";
+import { feedXml } from "@/components/pages/feed";
+import { archiveRows } from "@/components/pages/archive-text";
+import { briefPropsFor } from "@/components/brief/props";
 import type { Correction } from "@/lib/schema/misc";
 import {
-  FACETS, claimedMaker, compareNewestFirst, correctionText, correctionsForEdition, correctionsNewestFirst, correctionsForFinding, correctionsForTerm, editionsOfFinding,
+  FACETS, briefByDate, claimedMaker, compareNewestFirst, correctionText, correctionsForEdition, correctionsNewestFirst, correctionsForFinding, correctionsForTerm, editionsOfFinding,
   facetLabel, facetValueOf, filedFindingById, filedFindingsNewestFirst, findingFiledOn, findingYear, findingsForFacet, indexBy, isFacet,
-  isIdPath, isNewestEdition, ledgerFacetParams, ledgerFacetValues, neighbours, newestBrief, relatedFindings, reportsForFinding, termById,
+  isIdPath, isNewestEdition, ledgerFacetParams, ledgerFacetValues, neighbours, newestBrief, newestWeekdayDate, relatedFindings, reportsForFinding, termById,
   termName, termsOfFinding,
 } from "@/lib/site-data";
 import {
@@ -453,5 +458,41 @@ describe("The sample the selectors are tried on", () => {
     expect(SIGNIFICANCE.length).toBeGreaterThan(1);
     expect(AI_ROLES.length).toBeGreaterThan(1);
     expect(Object.keys(RUNG_INFO).length).toBeGreaterThan(1);
+  });
+});
+
+// ── A stored day file is not drawn before R2 (SPEC §12.1) ──────────────────────────────────────────
+
+describe("A content folder that holds a day file (SPEC §12.1, R2 draws it)", () => {
+  /** The sample with one day file, dated after every weekday brief. Only `format` and the date matter to what is tried here. */
+  const withDay = (): { content: Content; date: string } => {
+    const date = "2026-12-20";
+    const day = { ...clone(SAMPLE.briefs.at(-1)!), date, format: "day", schema_version: 2 } as unknown as Brief;
+    return { content: { ...SAMPLE, briefs: [...SAMPLE.briefs, day] }, date };
+  };
+
+  it("keeps the newest edition, the neighbours, the lookups and the filing date where they were", () => {
+    const { content, date } = withDay();
+    expect(newestDate(content)).toBe(date);
+    expect(newestWeekdayDate(content)).toBe(newestDate(SAMPLE));
+    expect(newestBrief(content)).toEqual(newestBrief(SAMPLE));
+    expect(briefByDate(content, date)).toBeUndefined();
+    expect(isNewestEdition(content, date)).toBe(false);
+    expect(isNewestEdition(content, newestDate(SAMPLE)!)).toBe(true);
+    expect(neighbours(content, newestDate(SAMPLE)!)).toEqual(neighbours(SAMPLE, newestDate(SAMPLE)!));
+    expect(neighbours(content, date)).toEqual({ prev: null, next: null });
+    expect(filedFindingsNewestFirst(content)).toEqual(filedFindingsNewestFirst(SAMPLE));
+    expect(ledgerFacetValues(content)).toEqual(ledgerFacetValues(SAMPLE));
+    for (const f of SAMPLE.findings) expect(editionsOfFinding(content, f), f.id).toEqual(editionsOfFinding(SAMPLE, f));
+  });
+
+  it("leaves the archive, the feed and a brief page's edition list as they were, and the day's own page not found", () => {
+    const { content, date } = withDay();
+    expect(archiveRows(content, "en")).toEqual(archiveRows(SAMPLE, "en"));
+    expect(feedXml(content.briefs, "https://example.org", "T", "D")).toBe(feedXml(SAMPLE.briefs, "https://example.org", "T", "D"));
+    const newest = newestDate(SAMPLE)!;
+    expect(briefPropsFor(content, newest, "en")?.editionDates).toEqual(briefPropsFor(SAMPLE, newest, "en")?.editionDates);
+    expect(briefPropsFor(content, date, "en")).toBeNull();
+    expect(weekdayBriefs(content)).toHaveLength(SAMPLE.briefs.length);
   });
 });
