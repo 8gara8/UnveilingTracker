@@ -361,7 +361,7 @@ describe("SOURCE_KINDS", () => {
     expect(items.map((i) => [i.en, i.zh])).toEqual(SPEC_TEN.map((k) => [SOURCE_KIND_INFO[k].en, SOURCE_KIND_INFO[k].zh]));
   });
 
-  it("match the spec's whole row, `post` included (pinned to the fold-in of SPEC §12.2)", () => {
+  it("match the spec's whole row, `post` included", () => {
     expectRow("SOURCE_KINDS", SOURCE_KINDS, SOURCE_KIND_INFO);
   });
 
@@ -414,7 +414,7 @@ describe("FORMATS and formatForWeekday()", () => {
     expect(specCell("FORMATS")).toContain("`sunday_deep_dive` Sunday deep dive · 週日深度報導 (Sundays)");
   });
 
-  it("match the spec's whole row, `day` included (pinned to the fold-in of SPEC §12.3)", () => {
+  it("match the spec's whole row, `day` included", () => {
     expectRow("FORMATS", FORMATS, FORMAT_INFO);
   });
 

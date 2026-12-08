@@ -1258,6 +1258,15 @@ Cyber's §4.1, with these changes:
 - **Format, names, `schema_version`, every key required, `z.strictObject`, nulls and `[]` for
   absent values:** as Cyber. The feed parsers in `lib/feeds/` use `z.object` and may use `.optional()`,
   so a new upstream field never fails a morning.
+- **A stored record may lack a key that R1 added.** Every key is required in a draft and in every record a script
+  writes from R1 on, but no stored file is rewritten to gain a key. So a stored record reads a default for each key R1
+  added to a record that is already stored: `big_if_holds` null, `catch_up` false, `artefacts.released` [], a source's
+  `affiliation` null, a rung entry's `checks` [], a correction's and a flag's `issue_id` and `learn_id` null, a term's
+  `first_learn` null and the archive index's `issues` and `learn` []. One key has no default: a rung entry's `route` is
+  optional on a stored entry, and its absence means the entry was recorded before R1's code, so that `routeOf()` (§4.4)
+  can tell it from an entry that says null. Publish writes `route` (null included) and `checks` on every entry it adds
+  and never adds `route` to an older one; a stored schema is read through its defaults and printed with them whenever
+  publish writes the file again for another reason.
 - **Two languages.** Every reader-facing string a model writes is an `L10n`: `{ en: string; zh: string |
   null }`. The English agent writes `en`; the Chinese pass writes `zh`; publish joins them (§4.6). `zh` is
   `null` only in text an English-only edition (`languages.zh` false) wrote, and in a correction's
@@ -1302,7 +1311,7 @@ Cyber's §4.1, with these changes:
 - **Order.** No sort uses `localeCompare`, so every order is the same on every platform. Finding ids sort
   by `compareFindingIds()` (`lib/ids.ts`): year, then counter (which runs across all fields, so
   `bio-2026-0099` comes before `math-2026-0142`), then field code. Source ids sort by
-  `compareSourceIds()`: `b` before `s`, then by number (`s2` before `s10`). A string that is not an id of
+  `compareSourceIds()`: `b` before `l` before `s`, then by number (`s2` before `s10`). A string that is not an id of
   that kind follows the ones that are, in code-unit order, and every other list of strings sorts by
   `byCodeUnit()`, plain UTF-16 code-unit order.
 - **Who fills each field:** **M** a model (only in the drafts), **S** a script, **C** config.
@@ -1335,7 +1344,8 @@ Cyber's §4.1, with these changes:
 - **No raw feeds, page copies or secrets in git** (Cyber's §4.1).
 - **Zod is the single source of truth.** `lib/schema/` holds `common.ts`, `finding.ts`, `brief.ts`,
   `draft.ts`, `draft-zh.ts`, `metrics.ts`, `status.ts`, `glossary.ts`, `misc.ts`, `config.ts`,
-  `registry.ts`, `pack.ts`, `context.ts`, `seed.ts` (P2's `SeedFinding`, §8.13), re-exported from
+  `registry.ts`, `pack.ts`, `context.ts`, `seed.ts` (P2's `SeedFinding`, §8.13), and from R1 `issue.ts`, `learn.ts` and
+  `draft-issue.ts` (the weekly issue, the Learn piece and their drafts, §4.16), re-exported from
   `index.ts`; P2 adds `reference.ts` (Appendix D's reference files). `npm run schema:gen` writes
   `routine/schema/draft-brief.schema.json` and `draft-zh.schema.json` with Cyber's compact printer.
 
@@ -1355,17 +1365,57 @@ seed (Appendix B), and JL may change any of them in a PR.
 | `AI_ROLES` | `ai_proposed` AI-proposed · AI 提出 · `ai_solved` AI-solved · AI 解出 · `ai_ran` AI-ran · AI 執行 · `ai_tool` AI-tool · AI 工具 · `ai_checked` AI-checked · AI 查核 · `none` No AI role · 無 AI 角色 |
 | `AI_CONFIDENCE` | `confirmed` Confirmed · 已證實 · `claimed` Claimed by the lab · 實驗室自稱 |
 | `SIGNIFICANCE` (with pips) | `landmark` ●●●● Landmark · 里程碑 · `major` ●●●○ Major · 重大 · `notable` ●●○○ Notable · 值得注意 · `watch` ●○○○ Watch · 觀察中 |
-| `SOURCE_KINDS` | `paper` Paper · 論文 (peer-reviewed article or proceedings) · `preprint` Preprint · 預印本 (a paper posted publicly before peer review) · `proof` Proof · 形式證明 (a machine-checked proof file) · `dataset` Dataset · 資料集 (a published set of data) · `registry` Registry entry · 登錄紀錄 (a trial or structure record) · `statement` Statement · 官方聲明 (an institution's or a prize committee's own release) · `lab_post` Lab post · 實驗室文章 (a lab's own post about its own work) · `checker` Checker's record · 查核紀錄 (a recognised checker's record, §4.11) · `reaction` Reaction · 學者回應 (a named scientist's own published reaction) · `notice` Notice · 撤稿、更正或關注聲明 (a retraction, correction or expression of concern) |
+| `SOURCE_KINDS` | `paper` Paper · 論文 (peer-reviewed article or proceedings) · `preprint` Preprint · 預印本 (a paper posted publicly before peer review) · `proof` Proof · 形式證明 (a machine-checked proof file) · `dataset` Dataset · 資料集 (a published set of data) · `registry` Registry entry · 登錄紀錄 (a trial or structure record) · `statement` Statement · 官方聲明 (an institution's or a prize committee's own release) · `lab_post` Lab post · 實驗室文章 (a lab's own post about its own work) · `checker` Checker's record · 查核紀錄 (a recognised checker's record, §4.11) · `reaction` Reaction · 學者回應 (a named scientist's own published reaction) · `notice` Notice · 撤稿、更正或關注聲明 (a retraction, correction or expression of concern) · `post` Researcher's post · 研究人員貼文 (a named researcher's own post or page) |
 | `EDITIONS` | `full` Full · 完整版 · `partial` Partial · 不完整版 · `data_only` Data-only · 僅數據版; the English-only edition (§4.5) is also labelled English-only · 僅英文版 |
-| `FORMATS` | `daily` Daily brief · 每日簡報 · `monday_review` Week in review · 一週回顧 (Mondays) · `sunday_deep_dive` Sunday deep dive · 週日深度報導 (Sundays) |
+| `FORMATS` | `daily` Daily brief · 每日簡報 · `monday_review` Week in review · 一週回顧 (Mondays) · `sunday_deep_dive` Sunday deep dive · 週日深度報導 (Sundays) · `day` Day's filing · 當日歸檔; the day file's format, on any weekday (§4.5) |
+| `ISSUE_FORMATS` | `weekly` Weekly issue · 每週專刊 · `special` Special issue · 特刊 |
+| `LEARN_KINDS` | `discovery` Discovery · 發現故事 · `concept` Concept · 觀念卡 |
 | `REPORT_KINDS` (the form shows each option as `en · zh`, §9.2) | `fact` A fact or number is wrong · 事實或數字有誤 · `source` The source does not say this · 來源沒有這樣說 · `rung` The ladder rung or AI role is wrong · 查證階梯的層級或 AI 角色有誤 · `link` A link is broken or goes to the wrong page · 連結失效或連到錯誤的頁面 · `dangerous` It gives detail that could help cause harm · 內容提供了可能被用來造成危害的細節 |
 | `EXPLAINER_PARTS` (order and labels) | `found` What was found · 發現了什麼 · `matters` Why it matters · 為什麼重要 · `ai_helped` How AI helped · AI 怎麼幫忙 · `how_sure` How sure we are · 我們有多確定 · `background` Background · 背景 · `could_lead` What it could lead to · 可能帶來什麼; then Go deeper · 延伸閱讀 |
+
+**Routes to a rung** (`RUNG_ROUTES`, `lib/vocab.ts`, beside `RUNGS`). A route says which public outside record lifted a
+finding to its rung. Only a `checked` or a `confirmed` entry has one; the entry of every other rung has `route` null
+(§4.3).
+
+```ts
+type RungRoute = "peer_review" | "machine_proof" | "rerun" | "experts" | "curator" | "record"
+               | "independent_paper" | "two_routes" | "trial";
+// CHECKED_ROUTES: the first six; CONFIRMED_ROUTES: the last three; RUNG_ROUTES: both, in this order
+// RUNG_ROUTE_INFO: Record<RungRoute, L10n>, zh null until P6; routesOfRung(rung): the routes a rung may carry
+```
+
+| Route id | Rung | English label | What it means |
+|---|---|---|---|
+| `peer_review` | checked | peer review | A paper in a journal or a refereed conference |
+| `machine_proof` | checked | machine-checked proof | A Lean, Coq or Isabelle proof accepted outside the team: merged into mathlib, recorded by a curator, or confirmed by a named outside mathematician to state the right theorem |
+| `rerun` | checked | rerun by another team | Another team reports reproducing the result with the released code, data or weights |
+| `experts` | checked | outside experts | Two or more named researchers from different institutions, outside the finding's `who`, each say in their own post or page that they checked it |
+| `curator` | checked | curator | A problem-list curator, a competition or benchmark organizer, or a prize body records the result (`config/checkers.json`, §4.11) |
+| `record` | checked | publisher's record | A setback only: a retraction notice, or a statement from the publisher of the papers it reports |
+| `independent_paper` | confirmed | another team | A paper, statement or checker's record from a team other than the authors |
+| `two_routes` | confirmed | two outside checks | Two Checked routes from different parties |
+| `trial` | confirmed | trial result | A trial endpoint met, in a paper or statement |
+
+- **The route badge** is derived from stored facts and never stored: `routeBadge(rung, route)` is `RUNG_INFO[rung].en`, a
+  space, U+00B7, a space and `RUNG_ROUTE_INFO[route].en` ("Checked · rerun by another team"); with `route` null it is the
+  rung's label alone. The same function serves the site (§7), the chat edition and the issue, so the words are one.
+- **`independent_paper`** keeps the brief's id though it also takes a statement or a checker's record (stored:
+  `math-2025-0001` and `phys-2023-0006` are Confirmed by a statement). Its label says "another team", which is true of
+  all three; the id is never shown.
+- **`machine_proof`** is Lean, Coq or Isabelle, so its label is the route's own name: a badge naming Lean would be false
+  of a Coq or Isabelle proof. Which sources can carry it is RUNG_EVIDENCE's (§4.12).
+- **`OPEN_BADGE`** is one more derived label: en "Open", zh null until P6. It shows on a finding that `isOpen()` (§4.4)
+  calls Open and is never stored.
+- **Chinese.** The route labels and `OPEN_BADGE` are English only until P6. A new label has its Chinese now only where an
+  existing bilingual record requires both: the `post` source kind, `day`, `ISSUE_FORMATS` and `LEARN_KINDS`; JL may change
+  any of them by PR.
 
 Fixed strings, both languages: `NONE_FOUND` ("None found this week." · 「本週沒有發現。」), `NO_AI_PART`
 ("No AI role. It is here because it changes its field." · 「無 AI 角色。列入是因為它改變了這個領域。」),
 `DISCLOSURE` ("This tracker is written by Claude, made by Anthropic." · 「Unveiling Tracker 由 Anthropic 開發的
 Claude 撰寫。」), `REMOVED_TEXT`, `END_LINE` ("That's today's brief." · 「今天的簡報到此結束。」), the
-data-only, partial and English-only notices (below), and every page string (§7). `ABBREVIATIONS`,
+data-only, partial and English-only notices (below), the day file's data-only notice and note (`DAY_DATA_ONLY_NOTICE`
+and `dayNote()`, §4.5), and every page string (§7). `ABBREVIATIONS`,
 `BLOCKED_HOSTS` (below, §9.5) and `CANARY_TOKEN` are here too; `INJECTION_PATTERNS` is in
 `lib/sanitize.ts` (§4.1).
 
@@ -1423,11 +1473,13 @@ correction's `before` (§4.10).
 type L10n = { en: string; zh: string | null };
 type FieldId = "mathematics" | "physics" | "chemistry" | "biology" | "earth" | "social" | "humanities";
 type Rung = "claimed" | "preprint" | "checked" | "confirmed" | "applied" | "disputed" | "retracted";
-interface Source {                // one per URL a finding or brief cites
-  id: string;                     // s1…sN in a finding, b1…bN in a brief, in array order, no gaps
+interface Source {                // one per URL a finding, a brief, a day file or a Learn piece cites
+  id: string;                     // s1…sN in a finding, b1…bN in a brief or day file, l1…lN in a Learn piece, in array order, no gaps
   kind: SourceKind;               // §4.2; cross-checked with the URL by PRIMARY_ONLY (§4.12)
   title: string;                  // ≤ 200 chars, as published, in any language
-  publisher: string;              // ≤ 80 chars: "Nature", "arXiv", "Google DeepMind", "ClinicalTrials.gov"
+  publisher: string;              // ≤ 80 chars: "Nature", "arXiv", "Google DeepMind", "ClinicalTrials.gov"; for a post, the person's name
+  affiliation: string | null;     // 1 to 100 chars, non-null exactly when kind is post: the person's institution; a stored
+                                  // source without the key reads null
   url: string;                    // https; isPrimary(url, kind); never press, an archive or a redirect wrapper
   doi: string | null;             // ^10\.\d{4,9}/\S+$, lower case
   published_at: PublishedAt;
@@ -1440,7 +1492,11 @@ interface RungEntry {
                                   // or D for an entry that puts a wrong rung right (§8.9)
   recorded: IsoDate;              // S: the edition that recorded it
   source_id: string;              // the record that shows it (RUNG_EVIDENCE)
-  by: "agent" | "script" | "seed";
+  route?: RungRoute | null;       // checked and confirmed: one of that rung's routes (§4.2); any other rung: null;
+                                  // M in DraftRung, S as stored; absent only on an entry recorded before R1 (below)
+  checks: { source_id: string; quote: string }[];
+                                  // experts (and a Disputed entry that cites posts): ≥ 2 counted posts; any other entry []
+  by: "agent" | "script" | "seed" | "catch_up"; // catch_up: the 2026 catch-up's own entries (§4.4)
   note: L10n | null;              // ≤ 25 words; script entries use templates (§5.8)
 }
 interface AiInfo {
@@ -1453,13 +1509,15 @@ interface AiInfo {
                                   // from_claimant: the source is the maker or a lab that benefits
 }
 interface Reaction { source_id: string; who: string; affiliation: string; quote: string }
-                                  // a named scientist's own published reaction (kind reaction), not an author;
+                                  // a named scientist's own published reaction (kind reaction or post), not an author;
                                   // who ≤ 80, affiliation ≤ 100 chars, quote ≤ 25 words verbatim
 interface Artefacts {             // the finding's own records, never those it only cites (§5.8 follows them)
   doi: string[]; arxiv: string[]; // arXiv ids ^\d{4}\.\d{4,5}(v\d+)?$, matched without the version
   lean: string[];                 // https URLs of `.lean` files on github.com, never a repository's page
   trial: string[];                // ^NCT\d{8}$
   pdb: string[];                  // ^[0-9][a-z0-9]{3}$ or ^pdb_[0-9a-z]{8}$
+  released: string[];             // https URLs of the team's own released code, data or model weights; each is the URL of one
+                                  // of the finding's own sources of kind dataset or proof; absent on a stored finding it reads []
 }
 interface Figure {                // the paper's own figure, shown on the site only
   source_id: string;              // the paper or dataset it comes from
@@ -1472,7 +1530,44 @@ interface Figure {                // the paper's own figure, shown on the site o
 interface Who { name: string; ror: string | null } // ≤ 100 chars; ROR id ^0[a-z0-9]{8}$ when a feed gives it
 ```
 
-A quote's words (an `ai.evidence` or `Reaction` `quote`, a `Figure`'s `licence_quote`; at most 25) are
+- **A `post` source** (§4.2) is a named researcher's own post or page, primary only as a record of that person's own view.
+  Its `publisher` is the person's name and its `affiliation` the person's institution, both typed by the agent from the
+  person's own page (their profile on the platform, or their page on an institution's own host) and from nothing else,
+  never from press or a third party's list (STYLE.md §3). SCHEMA checks that `affiliation` is non-null and non-empty exactly
+  on a `post` source. A `Reaction` that cites a `post` has the source's `publisher` as its `who` and the source's
+  `affiliation` as its `affiliation` (SCHEMA, a refinement of `Finding` and `DraftFinding`). Which routes a post may
+  support is RUNG_EVIDENCE's (§4.12) and which addresses give the URL kind `post` is `config/post-hosts.json`'s (§4.11); a
+  post is never a Go deeper source (§4.4), never supports Claimed or Preprint, and is never a reason to treat press or an
+  outside explainer as primary. No rule reads a post's name or affiliation against its page: where they came from is the
+  agent's judgement, held by STYLE.md §3 (§12.2's Known limit, folded into §4.12).
+- **`RungEntry.route`** says which public outside record lifted the finding to the entry's rung (§4.2's route table). The
+  agent writes it on each `DraftRung` (a new finding's, a returning entry's and a `rung_changes` entry's): the route is not
+  always derivable from the cited kind, since a `paper` at Checked may be the finding's own refereed paper (`peer_review`)
+  or another team's reproduction (`rerun`), and a `post` may be `experts`, `rerun` or a dispute. RUNG_EVIDENCE (§4.12)
+  checks that the cited source fits the route, as it checks a kind. So `route` is an M field, though `DraftBrief` has no key
+  for any S field (§4.5). The rung watch's script entries write it too (`scriptRungEntry()`, §5.8): a `journal_version`
+  climb `peer_review`, a `retraction` or an `expression_of_concern` null. `SeedRung` (§8.13) is unchanged and no seed is added
+  after P2 (§0.4 row 37), so the Ledger's 57 entries carry no `route`, stay byte for byte as seeded and are read through
+  `routeOf()` (§4.4). The 2026 catch-up writes `route` in its own form, `CatchUpRung` (§12.7).
+- **`route` on a stored entry** is optional with no default: an entry recorded before R1 has no key, and `null` written is a
+  rung with no route. Publish writes `route` on every entry it adds from R1 (a draft requires it) and never adds it to an
+  older entry, so an entry's judge never changes after it is stored. A correction on `rung_history.<n>.route` is refused as
+  one on `rung` is (§4.5): a wrong route is put right by a new dated entry (§8.9), never by rewriting a stored one.
+- **`checks`** names the posts an `experts` entry stands on (and a Disputed entry that cites posts, §4.12), each with a quote
+  of at most 25 words, counted by `quoteWords()` below. Each `source_id` is a counted `post` source of the finding (in a
+  draft's returning entry or `rung_changes` entry, an `s` or a `b` id like the entry's own `source_id`), one of them is the
+  entry's own `source_id`, and none repeats. The quote shows that its author checked, reran or verified the result (on a
+  Disputed entry, that the author disputes it): QUOTE_VERBATIM holds it against the post's snapshot like a reaction's quote
+  (§4.12). STYLE.md §3 tells the agent to quote each expert's words of checking, never praise. Absent on a stored entry it
+  reads [].
+- **`Artefacts.released`** gives the brief's "artefacts list released code, data or weights" a slot, as an M field like the
+  other artefacts. A `returning` entry (§4.5) adds `released` URLs among the sources it adds, so a claim whose code comes out
+  later can become Open (`isOpen()`, §4.4) and then climb by `rerun`. A PDB deposit alone never makes a finding Open: a
+  structure record is required by journals and is not the means to rerun a result. A dataset or repository the finding only
+  cites (someone else's) is never listed: that is the agent's judgement (STYLE.md §4), as "the finding's own records" is for
+  every artefact. None of the 57 stored findings lists a release, and R1 backfills none.
+
+A quote's words (an `ai.evidence` or `Reaction` `quote`, a `RungEntry.checks` quote, a `Figure`'s `licence_quote`; at most 25) are
 counted by `quoteWords()` (`lib/rules/grounding.ts`, QUOTE_VERBATIM §4.12), not by `countWords()`, which
 reads an unspaced run of Han characters as one word. The text is read in NFKC; each Han, Hiragana,
 Katakana or Hangul letter or number is taken out and read as a space, and each two of them count one
@@ -1495,7 +1590,8 @@ Id formats:
   letter such as the ligature ffi reads as three, and the draft limits the term itself to 60 characters,
   not its id); `TERM_DEFINED` (§4.12) refuses both. **Correction**
   `^C-\d{4}$`, **report** `^R-\d{4}$`, sequential across all time. **Source**
-  `^s[1-9][0-9]*$` or `^b[1-9][0-9]*$`. **Config ids** `^[a-z0-9][a-z0-9-]*$`, unique per file.
+  `^[sbl][1-9][0-9]*$`: `s` in a finding, `b` in a brief or day file, `l` in a Learn piece; a rung entry's or a returning
+  entry's `source_id` takes an `s` or a `b` id, never an `l` id. The ids of an issue and of a Learn piece are §4.16's. **Config ids** `^[a-z0-9][a-z0-9-]*$`, unique per file.
 
 ### 4.4 Finding
 
@@ -1518,6 +1614,9 @@ interface Finding {
   go_deeper: string[];            // M: 1 to 3 source ids (GO_DEEPER)
   ai: AiInfo;                     // M
   significance: Significance;     // M; kept as published; a correction refiles it (filedAs(), §4.10)
+  big_if_holds: L10n | null;      // M: one or two sentences, en ≤ 30 words, on what would settle an unchecked claim that
+                                  // would be Major or a Landmark if it holds; frozen at first publication; zh null until
+                                  // P6; absent on a stored finding it reads null (below)
   rung: Rung;                     // S: the last rung_history entry's rung
   rung_history: RungEntry[];      // M then S: ≥ 1, oldest first
   since_then: { date: IsoDate; text: L10n; source_ids: string[] }[]; // S from drafts: dated updates, ≤ 60 words each
@@ -1529,10 +1628,12 @@ interface Finding {
   terms: string[];                // S: the glossary term ids the explainer uses
   related: string[];              // M: other finding ids, ≤ 5
   first_published: IsoDate;       // M: the result's own first public date, from its earliest source
-  first_brief: IsoDate | null;    // S: null for a history entry not yet in a brief
+  first_brief: IsoDate | null;    // S: null for a history entry or a catch-up finding not yet in a brief
   briefs: IsoDate[];              // S: every edition that reported it, oldest first
   history: boolean;               // S: true for the Ledger's seeded entries, also once a brief has shown
                                   // them (§10 P2)
+  catch_up: boolean;              // S: true on each finding the 2026 catch-up publishes (§12.7), false on every other;
+                                  // a stored finding without the key reads false; never changes after publication
   disclosure: boolean;            // S: mentionsAnthropic() matched its text, systems or sources (§4.4)
   applications: [];               // reserved for the application layer; always [] in v1
   updated: IsoDate;               // S: the last edition that changed the file (a returning entry, a script
@@ -1576,13 +1677,90 @@ interface Finding {
   `DISCLOSURE` under each such finding and path (§7), and the chat edition after each of them it shows:
   the story, a More line, the deep dive and the review (§8.8). Tests: "Claude Shannon" and "the anthropic
   principle" alone do not match; an Also noted title naming Claude, with an arXiv source, does.
+- **A rung entry's route** is read by `routeOf(entry, finding, corrections, checkers)` (`lib/rungs.ts`), the one reader every
+  consumer uses: the validator, the metrics (§5), the site's badges (§7), the chat edition and the contexts. It returns the
+  entry's stored `route` when the entry has the key (null included), else `legacyRoute()`, a pure mapping from what the stored
+  record already holds: the entry's `rung`, the kind of the source its `source_id` names, whether
+  `filedAs(finding, corrections, entry.recorded)` files the finding as a setback, whether `artefacts.trial` is non-empty
+  and, for a `checker` source only, the `route` of the `checkers.json` entry that lists its URL (§4.11: config, never a page;
+  `checkerEntryFor()` reads each entry's `deny_paths` too). It reads no network and writes nothing, and an entry that cites
+  none of the finding's sources gets null. The first matching row wins:
+
+  | # | Rung | Cited kind | Condition | Route |
+  |---|---|---|---|---|
+  | 1 | claimed, preprint | any | | null |
+  | 2 | checked | `paper` | | `peer_review` |
+  | 3 | checked | `proof` | | `machine_proof` |
+  | 4 | checked | `checker` | its entry's route is `machine_proof` (`lean-mathlib-repo`, `lean-mathlib-docs`) | `machine_proof` |
+  | 5 | checked | `checker` | any other entry that lists the URL | `curator` |
+  | 6 | checked | `notice` or `statement` | filed as a setback | `record` |
+  | 7 | confirmed | `paper` or `statement` | `artefacts.trial` non-empty | `trial` |
+  | 8 | confirmed | `paper`, `statement` or `checker` | | `independent_paper` |
+  | 9 | applied, disputed, retracted | any | | null |
+  | 10 | checked or confirmed | any other | | null |
+
+  Row 7 comes before row 8 on purpose: the validator cannot see authors (RUNG_EVIDENCE's Known limit, §4.12), so a team's own
+  trial paper passes the independence test, and labelling it "another team" would claim more than was checked. Rows 4 and
+  5 read the `checkers.json` entry only after its `deny_paths`: a URL under a deny prefix (a forum thread, an issue or a pull
+  request on a curator's host) is listed by no entry, so it gets neither row and falls to row 10. Row 10 is unreachable in a
+  valid store, since `RUNG_EVIDENCE_V04` (§4.12) reports such an entry. `rerun`, `experts` and `two_routes` never come out of
+  the mapping and no stored entry cites a `post`, so the routes an entry without `route` can have are exactly the old ones.
+  On the 57 findings stored on 2026-12-08 it gives 40 "Confirmed · another team", 1 "Confirmed · trial result", 1 "Checked ·
+  peer review" and 15 with the rung alone (14 Applied, 1 Disputed).
+- **The route a finding shows** is that of `changeEntry(finding)` (`lib/rungs.ts`, shared by the site and the metrics), the
+  newest history entry that holds the finding's current rung, else its last entry: `routeOf()` of that entry, as a badge
+  (§4.2). A finding at Claimed, Preprint, Applied, Disputed or Retracted shows its rung alone. A setback Checked by a
+  retraction notice or a publisher's statement has the route `record`; one Checked by a paper has `peer_review` like any
+  finding (`legacyRoute()` row 2 comes before row 6).
+- **Open.** `isOpen(finding)` (`lib/items.ts`) is true when `artefacts.released` or `artefacts.lean` is non-empty, and is
+  never stored; the site shows `OPEN_BADGE` (§4.2) on such a finding. A stored finding shows no Open badge until a
+  `returning` entry adds a release.
+- **Pace C's old bar.** `meetsOldLandmarkBar(finding, corrections, date, checkers)` (`lib/rungs.ts`) is the record-level test
+  Pace C applies after `isCounted(filed)`, so that a Landmark counted before R1 stays counted; its rule and the frozen list
+  of the v0.4 checkers are §5.5's.
+- **Big if it holds.** An unchecked claim that would be Major or a Landmark if it holds carries one sentence on what would
+  settle it, in `big_if_holds` (`DraftFinding` has it as a string, §4.5).
+  - *Where it may stand.* Only on a finding whose rung at first publication is `claimed` or `preprint`: in a draft, its last
+    `DraftRung`; on a stored record, the rung that its entries recorded in the edition that first published it give it (the
+    entries whose `recorded` is the earliest of its history). A later climb never makes a stored record fail
+    (BIG_IF_HOLDS, §4.12).
+  - *It stays at most Notable and uncounted.* CLAIMED_CAP is unchanged, and a claimed or preprint finding counts in no number.
+  - *It clears without a rewrite.* `isBigClaimWaiting(finding)` (`lib/items.ts`) is true while `big_if_holds` is set and the
+    finding's `rung` is `claimed` or `preprint` (`isClaimedRung()`). When the finding reaches Checked or falls, it leaves
+    "Big claims waiting" and the stored sentence stays as published; the finding page prints it only while it is waiting (§7).
+  - *Only at first publication.* A `returning` entry has no key for it, and a correction may correct or remove a set
+    `big_if_holds` but never set a null one: a correction copies its `before` from the value it replaces, and publish refuses
+    a null one (`NO_VALUE`, §4.10). The consequence, plainly: a claim published without the mark, including every finding
+    stored as claimed or preprint before R1, never enters Big claims waiting. STYLE.md §5 tells the agent to weigh the mark
+    whenever it first files a claimed or preprint finding. The catch-up's findings are new and may carry it (§12.7). JL may
+    overrule this default in R1's PR: the alternative lets a correction set `big_if_holds` on a finding still claimed or
+    preprint, held by the same BIG_IF_HOLDS checks, with an empty `before` allowed at that one path.
+  - *What would settle it* names a route in plain words ("A referee's report or an independent rerun of the released code
+    would settle it."). That the sentence names one is the agent's (STYLE.md §5), not a rule.
+  - *When it holds.* A big claim that reaches Checked stays Notable until a `significance` correction refiles it
+    (`filedAs()`, §4.10). The draft that records the climb may refile it in the same draft, under CLAIMED_CAP and
+    LANDMARK_BASIS as today. Breaking (§12.6) reads the significance as filed.
+- **The catch-up mark.** The 2026 catch-up publishes findings for results of 2026 that the daily run never reported (§12.7).
+  They are ordinary findings under the same rules, with three differences that the record carries. `catch_up` is true on
+  each of them. Each rung entry the catch-up writes has `by` `catch_up`, dated by its own record (`date` the event's date,
+  `recorded` the special issue's `date`); such an entry sits only on a `catch_up` finding, and the context's `news` reason
+  (§4.15) excepts it as it excepts a seed's own entries, since both are records of a result's past written at once. A
+  catch-up finding is first shown by the special issue, which is no brief, so its `first_brief` is null and its `briefs` []
+  until a day file shows it (a returning finding with new facts, above), and its `history` is false: the `Finding` schema's
+  rule that a finding that is no history entry has a `first_brief` excepts a catch-up finding. Its id takes the year of
+  `first_published`, as a history entry's does (§4.3), so a 2026 result keeps a 2026 id if the catch-up publishes in 2027, and
+  the counter runs on across all fields within that year. Its `depth` is `item` and its `updated` the special issue's date. A
+  finding has no `issues` list, so a Saturday never rewrites up to 12 finding files: a finding's issues are found by scanning
+  the issues for those that name it (`issuesNaming()`, §4.16).
 
 ### 4.5 Brief and DraftBrief
 
-> **Redesign v0.5:** from R3 this section is replaced by §12.3 (the day file and the weekly issue; R1 adds their schemas
-> beside this one). Stored daily, Monday and Sunday briefs stay readable under this section's rules.
+> **Redesign v0.5:** `Brief` is a union on `format` (below). The three weekday formats are the daily, Monday and Sunday
+> briefs, which keep this section's rules for as long as they are stored; from R3 the morning writes a day file instead
+> (§12.6), and the weekly issue is §4.16's.
 
-`content/briefs/D.json`, written only by publish:
+`content/briefs/D.json`, written only by publish, is a `Brief`: the interface below for the three formats a weekday decides
+(the code's `WeekdayBrief`, `schema_version` 1), or a `DayFile` (after this section's rules for a brief):
 
 ```ts
 interface Brief {
@@ -1609,7 +1787,8 @@ interface Brief {
                                   // in short paragraphs: one string, a blank line between them
   review: WeekReview | null;      // Mondays only
   corrections: { id: string; finding_id: string | null; edition_date: IsoDate | null;
-                 term_id: string | null; type: CorrectionType; reason: L10n }[]; // S: as stored (§4.10)
+                 term_id: string | null; issue_id: string | null; learn_id: string | null;
+                 type: CorrectionType; reason: L10n }[]; // S: as stored (§4.10); a stored line reads issue_id and learn_id null
   reports: { id: string; finding_id: string; status: "upheld" | "rejected" }[]; // S: reports decided today
   sources: Source[];              // M then S: b1…bN, what the brief-level text cites (ideas, also, deep dive, review)
   disclosure: string[];           // S: the brief-level paths mentionsAnthropic() matched:
@@ -1699,6 +1878,91 @@ interface WeekReview {
   stay as publish wrote them. Nor does any rule check on a stored brief that `story` and `items` name each
   finding once: `REF_UNKNOWN` holds that in a draft (§4.12).
 
+**The day file** (`format: "day"`, `schema_version` 2) is what the morning filed, and nothing written for a reader to read
+through. It keeps the daily record's path and its writer (publish) and is the record of every morning from R3's first
+(§12.6); the record's marker is the `format` key a brief already has. `FORMATS` has `day` (§4.2), and `lib/schema/brief.ts`
+reads `Brief` as a union on `format`: the interface above, unchanged, for the three formats a weekday decides, and
+`DayFile`:
+
+```ts
+interface DayFile {               // content/briefs/D.json from R3; written only by publish
+  schema_version: 2; date: IsoDate;
+  edition: "full" | "partial" | "data_only";
+  format: "day";                  // S
+  languages: { en: true; zh: boolean };   // S, as Brief's
+  published_at: IsoTimestamp; late: boolean; // S, as Brief's
+  pace: { status: "ok" | "stale" | "missing"; metrics_file: string }; // S: as Brief's pace, without the sentence;
+                                  // metrics_file is metrics/D.json, so XREF still asks for the day's metrics file
+  items: BriefItem[];             // M then S: the findings filed this morning, new and returning, in the agent's
+                                  // order; ≤ budgets.findings_max (COUNTS)
+  rung_changes: DayRungChange[];  // S: script-detected (§5.8) and the agent's, newest first by date
+  breaking: string | null;        // S: a finding id or null (below; BREAKING)
+  note: L10n | null;              // S: the one-line note, a fixed template (below); null on a data-only day file
+  corrections: DayCorrection[];   // S: the corrections published today, as stored (§4.10)
+  reports: { id: string; finding_id: string; status: "upheld" | "rejected" }[]; // S: as Brief's
+  sources: Source[];              // M then S: b1…bN, the brief-level sources the draft gave for returning entries
+                                  // and rung changes, which publish also copies into the findings (below)
+  status_note: L10n | null;       // S: the partial, English-only and DAY_DATA_ONLY_NOTICE templates (below)
+  computed: { word_count: number; zh_chars: number | null; finding_count: number; source_count: number }; // S
+  provenance: { run_id: string; code_commit: string; data_cutoff: IsoDate }; // S, as Brief's
+}
+interface DayRungChange { finding_id: string; from: Rung; to: Rung; date: IsoDate; by: "script" | "agent";
+                          route: RungRoute | null }  // RungChange plus the route of the entry (§4.3)
+interface DayCorrection { id: string; finding_id: string | null; edition_date: IsoDate | null;
+                          term_id: string | null; issue_id: string | null; learn_id: string | null;
+                          type: CorrectionType; reason: L10n }  // exactly one target is non-null (§4.10)
+```
+
+- **What stays, from `Brief`:** `date`, `edition`, `languages`, `published_at`, `late`, `pace` without its sentence, `items`,
+  `rung_changes` (gaining `route`), `corrections` (all five targets written, none optional), `reports`, `sources`,
+  `status_note`, `computed` (`finding_count` is the length of `items`) and `provenance` (`data_cutoff` as before, since the
+  metrics stage still runs every morning and keeps the Pace state current, §12.4). A stored brief's `rung_changes` have no
+  `route`: every reader takes it from the finding's entry through `routeOf()` (§4.4).
+- **What goes:** `lead`, `story`, `ideas`, `also`, `deep_dive`, `review` (with `WeekReview`) and `disclosure` (a day file
+  has no brief-level prose for `mentionsAnthropic()` to read; each finding keeps its own `disclosure`), and `pace.sentence`:
+  the site's masthead reads the Pace sentence from the newest metrics file instead (§12.5). Ideas and debate lines and Also
+  noted have no place in the day file or the issue: they end with the daily brief (§12.8). The Monday review's `field_counts`
+  and `setbacks` end with it too: a setback filed in a week is one of the issue's developments like any finding.
+- **`breaking`** names a finding; it is never a separate text. Publish sets it after the day's draft validates, from records
+  only: a finding the day file's `items` show that `filedAs()` (§4.10) files on D as `major` or `landmark` with an AI role
+  (`hasAiRole()`: `ai.role` is not `none`, as filed on D), at a rung in `COUNTED_RUNGS`, and that either is new (`new` true)
+  or reached that counted rung through an entry recorded on D; or a stored finding filed `major` or `landmark` with an AI role
+  on D whose `rung_changes` entry of D moves it to `disputed` or `retracted`. A Landmark made without AI is never Breaking: it
+  stays in the Ledger, off the front page (§12.5). There is at most one; §12.6 gives the order when several qualify. BREAKING
+  (§4.12) holds the field to this. A finding's `depth` is `item` for every finding a day file files, a Breaking one included
+  (the Breaking reply prints the item's six parts in full, §12.6), so `depth: "story"` stays on the findings first published
+  as the story of a daily, Monday or Sunday brief, and no explainer budget changes.
+- **`note`** is S, never model text: `dayNote(filed, screened)` (`lib/vocab.ts`), in both languages, where `filed` is the
+  length of `items` and `screened` is the run record's `candidates.ranked` (§4.8), or null when the run has none. With
+  `filed` 1 or more it reads "Filed 2 findings; 194 candidates screened." · 「今天歸檔 2 項發現；篩選了 194 個候選項目。」
+  ("Filed 1 finding; 1 candidate screened." for one of each); with `filed` 0, "Nothing filed today; 194 candidates
+  screened." · 「今天沒有歸檔發現；篩選了 194 個候選項目。」; with `screened` null, the clause after the semicolon is left out
+  in both languages ("Filed 2 findings." · 「今天歸檔 2 項發現。」). The reply line of §12.6 ("Filed 2: <titles>.") is built
+  from `items` and the finding titles, since the stored `note` holds no titles. It has both languages from its first day,
+  whatever `languages.zh` is.
+- **A data-only day file** has `note` null and its `status_note` is `DAY_DATA_ONLY_NOTICE`: "Data-only edition. No findings
+  were filed today. It shows any earlier findings whose rung changed." · 「僅數據版。今天沒有歸檔新的發現，這一版只列出層級有變動的先前發現。」
+  `DATA_ONLY_NOTICE` (§4.2) stays as written, true of the stored data-only briefs, which show the Pace.
+- **The day file's schema** keeps the old refinements that still apply: `metrics_file` is `metrics/D.json`, rung changes run
+  newest first, `data_cutoff` is a Sunday as §4.1 says, and a data-only day file has `items`, `corrections` and `sources`
+  empty and `note` null (its `breaking` is null or names a script fall that BREAKING allows, as stage 5 of §12.6 sets it; its
+  script `rung_changes`, `reports` and `status_note` are as a data-only brief's). FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST and
+  FIELD_CAP never judge a day file (it has no story, review or deep dive, and the field cap moves to the issue); COUNTS judges
+  its `items` against `findings_max` (5) as it judges a brief's story and items; every other code reads it as it reads a
+  brief.
+- **How stored briefs stay readable.** The switch is the first day file, not a config date. A `Brief` of an old format has
+  `format` its weekday's and `schema_version` 1, a day file has `day` and `schema_version` 2, and XREF over a whole folder
+  adds one check: no brief of an old format is dated after the earliest stored day file. So no date has to be set in config
+  when R3 merges, a morning that runs the old code after R3's merge and before the fast-forward still writes a valid brief,
+  and from the first day file on every morning's record is a day file. Published mode judges each stored brief on its own
+  `date` (§4.12 "Stored records"), so FORMAT_SECTIONS, WEEK_AGAINST, STORY_PICK, FIELD_CAP and COUNTS keep judging the
+  daily, Monday and Sunday briefs in `content/briefs/` forever. `loadContent()` (§6) parses each `briefs/D.json` by its
+  `format`, and `Content.briefs` holds both shapes; `newestDate()` stays the newest brief's or day file's date;
+  `/brief/<date>` renders every format (§12.5) and `npm run chat -- --date D` prints a stored brief's chat edition as
+  before (§8.8). `END_LINE` and `DATA_ONLY_NOTICE` stay, since stored briefs use them. `briefs` lists the briefs and day
+  files that show a finding: a day file shows the findings in its `items`, and names those in `rung_changes`, `breaking`,
+  `corrections` and `reports`.
+
 **`DraftBrief`** (`drafts/D.json`, the English agent's one file; `routine/schema/draft-brief.schema.json`)
 holds only M fields, English only:
 
@@ -1711,8 +1975,10 @@ interface DraftBrief {
   items: string[];                // refs, display order; a finding is shown once in story and items
   new_findings: DraftFinding[];
   returning: { finding_id: string; update: string; source_ids: string[]; // update ≤ 60 words
-               rung: DraftRung | null }[];          // existing findings with new facts: one entry for each
+               rung: DraftRung | null;              // existing findings with new facts: one entry for each
                                   // existing finding that story or items show, and none for another
+               released: string[] }[];              // URLs among the sources it adds, which publish appends to the
+                                  // finding's artefacts.released (§4.3); [] when none
   rung_changes: { finding_id: string; rung: DraftRung }[]; // agent rung changes on findings that story and
                                   // items do not show (a shown finding's rung change is its returning entry's rung)
   ideas: { text: string; who: string; source_id: string }[];
@@ -1731,6 +1997,8 @@ interface DraftFinding {          // Finding's M fields, English strings, plus a
   explainer: { found: string; matters: string; ai_helped: string | null; how_sure: string;
                background: string; could_lead: string };
   go_deeper: string[]; ai: AiInfo; significance: Significance;
+  big_if_holds: string | null;    // the English of Finding.big_if_holds (§4.4); only while the last rung_history entry is
+                                  // claimed or preprint, else null
   rung_history: DraftRung[];      // ≥ 1, oldest first; the agent's view of the record so far
   sources: DraftSource[];         // s1…sN
   reactions: Reaction[]; artefacts: Artefacts;
@@ -1742,12 +2010,15 @@ interface DraftFinding {          // Finding's M fields, English strings, plus a
                                   // the glossary and the term, else its id with each hyphen read as a space
   related: string[]; first_published: IsoDate;
 }
-type DraftRung = { rung: Rung; date: IsoDate; source_id: string; note: string | null }; // note ≤ 25 words;
-                                  // source_id: an s or a b id (below)
+type DraftRung = { rung: Rung; date: IsoDate; source_id: string; route: RungRoute | null;
+                   checks: { source_id: string; quote: string }[]; note: string | null }; // note ≤ 25 words;
+                                  // source_id: an s or a b id (below); route and checks as RungEntry's (§4.3),
+                                  // required on every entry the agent writes
 type DraftSource = Omit<Source, "seen_as" | "added">;
 interface DraftCorrection {
   finding_id: string | null; edition_date: IsoDate | null; term_id: string | null; // exactly one:
-                                  // a finding, an edition's brief-level text, or a glossary term (§4.10)
+  issue_id: string | null; learn_id: string | null;  // a finding, an edition's brief-level text, a glossary term,
+                                  // an issue or a Learn piece (§4.10)
   type: "correction" | "clarification" | "update" | "removed";
   path: string;                   // ≤ 60 chars, dotted, e.g. "explainer.how_sure", "title",
                                   // "significance", "lead.1.text"; on a term, "term" or "definition"
@@ -1766,10 +2037,11 @@ interface DraftCorrection {
 and the repair prompt says to remove it (as Cyber).
 
 A source id in a draft is the container's: a new finding's `sources`, `go_deeper` and `rung_history`
-entries use `s` ids only, and brief-level text (`ideas`, `also`, `deep_dive`, the review) uses `b` ids. A
-returning entry's `source_ids` and a `DraftRung`'s `source_id` on a returning entry or in `rung_changes`
-take either an `s` id (one of the finding's own) or a `b` id (one of this draft's brief-level `sources`,
-which publish copies into the finding, §8.7). A finding reference is a ref (`new-N` or an existing id)
+entries (a rung entry's `checks` too) use `s` ids only, and brief-level text (`ideas`, `also`, `deep_dive`, the review) uses
+`b` ids. A returning entry's `source_ids` and a `DraftRung`'s `source_id` (and each of its `checks`' `source_id`) on a
+returning entry or in `rung_changes` take either an `s` id (one of the finding's own) or a `b` id (one of this draft's
+brief-level `sources`, which publish copies into the finding, §8.7). A returning entry's `released` URLs are each the URL
+of one of the sources it cites. A finding reference is a ref (`new-N` or an existing id)
 only in the Lead's `refs`, `story` and `items`; `related` and every other reference name an existing
 finding, since a stored finding cannot name a draft's `new-N`. `REF_UNKNOWN` (§4.12) holds the Lead's
 `refs`, `story` and `items`, and the existing findings that `returning`, `rung_changes`, the corrections,
@@ -1781,7 +2053,8 @@ and no finding is shown twice.
 
 A correction's `path` is in Cyber's dotted form, with array indices from 0. `SCHEMA` also checks each
 draft correction. Its `path` is walked against its record's type: §4.4's `Finding` for a finding, §4.5's
-`Brief` for an edition, and for a term only `term` or `definition`. It must name one value there
+`Brief` or `DayFile` for an edition (a path that either has is a value; the correction names the edition by its date alone),
+§4.16's `Issue` for an issue and its `LearnPiece` for a Learn piece, and for a term only `term` or `definition`. It must name one value there
 (`explainer.how_sure` on a finding; `pace.sentence`, `lead.1.text`, `story.update`, `items.0.update` or
 `status_note` on an edition). Each segment is a key of an object or an index of a list, an `L10n` is
 named whole (`title`, never `title.en`), and a path never stops at an object or a list (`sources.0`
@@ -1789,8 +2062,10 @@ fails, `sources.0.title` passes). A `removed` one must name a path that §4.10 l
 `L10n`, a plain string of free text, a source's `url` or a figure's `image_url`, never a vocabulary
 value or an id; on a term, only `definition`; never an artefact), and its `after` must be exactly
 `REMOVED_TEXT`. One on
-`rung`, or on a rung entry's `rung`, fails, since a rung changes only through a new dated rung entry
-(§5.8); one on `field`, `kind`, `significance`, `ai.role` or `ai.confidence` must have one of that
+`rung`, or on a rung entry's `rung` or `route`, fails, since a rung and its route change only through a new dated rung entry
+(§5.8, §8.9), and so does one on an issue's `ladder` or `waiting`, or on a development's `rung`, `route`, `field` or
+`significance`: those are the record of the issue's date, and a correction names the finding, which refiles on its own page,
+never the stored issue. A correction never sets a null `big_if_holds` (§4.4). One on `field`, `kind`, `significance`, `ai.role` or `ai.confidence` must have one of that
 vocabulary's ids (§4.2) as its `after`, and one on `kind` never `idea` (§4.4). Those five are the only
 paths whose `after` `SCHEMA` checks against a vocabulary: a correction on any other value, a source's
 `kind` or a figure's `licence` for example, passes `SCHEMA` with any `after`. The rules of §4.12 judge
