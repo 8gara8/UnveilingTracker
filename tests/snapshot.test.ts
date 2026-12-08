@@ -1537,11 +1537,14 @@ describe("a post on a post host: a login wall is no text (SPEC §4.11 'Read and 
   });
 
   it("a post URL is requested like any other (the run's user agent, the page headers, no credentials) and a readable post is kept", async () => {
-    const f = fakeFetch({ [BSKY_POST]: { html: POST_PAGE }, [MASTO_POST]: { html: POST_PAGE }, [BLOG_POST]: { html: POST_PAGE } });
-    const r = await snapshotUrls({ root: tmpRoot(), urls: [BSKY_POST, MASTO_POST, BLOG_POST], deadline: soon(), config, fetch: f.fn, now: NOW });
+    // Bluesky and Mathstodon posts are read from the platforms' public data instead (tests/posts.test.ts); `abstracts: false` asks for their pages alone.
+    const f = fakeFetch({ [X_POST]: { html: POST_PAGE }, [BLOG_POST]: { html: POST_PAGE }, [BSKY_POST]: { html: POST_PAGE }, [MASTO_POST]: { html: POST_PAGE } });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [X_POST, BLOG_POST], deadline: soon(), config, fetch: f.fn, now: NOW });
     expect(r.failed).toEqual([]);
     expect(r.skipped).toEqual([]);
-    expect(r.taken.map((x) => x.url).sort()).toEqual([BLOG_POST, BSKY_POST, MASTO_POST].sort());
+    expect(r.taken.map((x) => x.url).sort()).toEqual([BLOG_POST, X_POST].sort());
+    const pages = await snapshotUrls({ root: tmpRoot(), urls: [BSKY_POST, MASTO_POST], deadline: soon(), config, fetch: f.fn, now: NOW, abstracts: false });
+    expect(pages.taken.map((x) => x.url).sort()).toEqual([BSKY_POST, MASTO_POST].sort());
     for (const call of f.calls) {
       expect(call.options).toMatchObject({ userAgent: config.run.user_agent, accept: SNAPSHOT_HEADERS.accept, acceptLanguage: SNAPSHOT_HEADERS.acceptLanguage });
       expect(Object.keys(call.options).filter((k) => /cookie|auth|token|credential|header/i.test(k))).toEqual([]);
@@ -1564,9 +1567,9 @@ describe("a post on a post host: a login wall is no text (SPEC §4.11 'Read and 
   });
 
   it("a post host's empty page that holds no wall phrase is asked again, as any empty page is, before it is refused", async () => {
-    const f = fakeFetch({ [BSKY_POST]: { html: "<html><body></body></html>" } });
-    const r = await snapshotUrls({ root: tmpRoot(), urls: [BSKY_POST], deadline: soon(), config, fetch: f.fn, challengeRetryMs: 0 });
-    expect(r.failed).toEqual([BSKY_POST]);
+    const f = fakeFetch({ [X_POST]: { html: "<html><body></body></html>" } });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [X_POST], deadline: soon(), config, fetch: f.fn, challengeRetryMs: 0 });
+    expect(r.failed).toEqual([X_POST]);
     expect(f.calls).toHaveLength(4);
   });
 
@@ -1579,11 +1582,11 @@ describe("a post on a post host: a login wall is no text (SPEC §4.11 'Read and 
   });
 
   it("a post that passes the wall is evidence with text (SOURCE_SEEN's test), and a wall leaves the URL tried but with no text", async () => {
-    const f = fakeFetch({ [BSKY_POST]: { html: POST_PAGE }, [X_POST]: { html: WALL } });
-    const r = await snapshotUrls({ root: tmpRoot(), urls: [BSKY_POST, X_POST], deadline: soon(), config, fetch: f.fn, now: NOW, challengeRetryMs: 0 });
+    const f = fakeFetch({ [BLOG_POST]: { html: POST_PAGE }, [X_POST]: { html: WALL } });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [BLOG_POST, X_POST], deadline: soon(), config, fetch: f.fn, now: NOW, challengeRetryMs: 0 });
     const ev = buildEvidence({ snapshots: r.taken, resolved: r.resolved });
-    expect(ev.fetched.map(normalizeUrl)).toEqual([normalizeUrl(BSKY_POST)]);
-    expect(ev.texts[normalizeUrl(BSKY_POST)]).toContain("reported accuracy");
+    expect(ev.fetched.map(normalizeUrl)).toEqual([normalizeUrl(BLOG_POST)]);
+    expect(ev.texts[normalizeUrl(BLOG_POST)]).toContain("reported accuracy");
     expect(Object.keys(ev.texts)).not.toContain(normalizeUrl(X_POST));
   });
 });

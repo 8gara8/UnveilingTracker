@@ -10,12 +10,13 @@ import { loadConfig } from "@/lib/config";
 import { isPrimary } from "@/lib/primary";
 import { snapshotFile, snapshotUrls, readSnapshot } from "@/scripts/lib/snapshot";
 import {
-  POST_ALTS_MAX, POST_TEXT_MAX, blueskyResolveUrl, blueskyThreadUrl, mastodonStatusUrl, parseBluesky, parseMastodon, postRecordOf, postRefOf, postText,
+  POST_ALTS_MAX, POST_TEXT_MAX, blueskyThreadUrl, mastodonStatusUrl, parseBluesky, parseMastodon, postRecordOf, postRefOf, postText,
   type PostRef,
 } from "@/scripts/lib/posts";
 
 const MASTODON_URL = "https://mathstodon.xyz/@sample/100000000000000001";
 const BSKY_URL = "https://bsky.app/profile/sample.example.com/post/3sampleaaaaaa";
+const HANDLE = "sample.example.com";
 const DID = "did:plc:abcdefghijklmnopqrstuvwx";
 const RKEY = "3sampleaaaaaa";
 
@@ -112,7 +113,7 @@ describe("parseMastodon", () => {
 
 describe("parseBluesky", () => {
   it("B1 reads the author, time, words and image descriptions of the post asked for", () => {
-    const r = parseBluesky(Buffer.from(thread()), DID, RKEY)!;
+    const r = parseBluesky(Buffer.from(thread()), HANDLE, RKEY)!;
     expect(r).toMatchObject({ via: "bluesky", name: "Sample Researcher", handle: "sample.example.com", posted: "2026-08-19T03:00:00.000Z", alts: ["A table of invented proofs."] });
     expect(r.text).toBe("A SAMPLE note: the invented registry now lists 12 formal proofs.");
   });
@@ -123,24 +124,32 @@ describe("parseBluesky", () => {
       thread({ thread: { $type: "app.bsky.feed.defs#blockedPost" } }),
       thread({ post: { uri: `at://${DID}/app.bsky.feed.post/3otherrrrrrrr` } }),
       thread({ post: { uri: `at://did:plc:zzzzzzzzzzzzzzzzzzzzzzzz/app.bsky.feed.post/${RKEY}` } }),
-      thread({ post: { author: { did: "did:plc:zzzzzzzzzzzzzzzzzzzzzzzz", handle: "x.example.com" } } }),
+      thread({ post: { author: { did: "did:plc:zzzzzzzzzzzzzzzzzzzzzzzz", handle: "x.example.com" }, uri: `at://did:plc:zzzzzzzzzzzzzzzzzzzzzzzz/app.bsky.feed.post/${RKEY}` } }),
+      thread({ post: { author: { did: "not a did", handle: HANDLE }, uri: `at://not a did/app.bsky.feed.post/${RKEY}` } }),
       thread({ post: { record: { $type: "app.bsky.actor.profile", text: "x" } } }),
       thread({ post: { record: { $type: "app.bsky.feed.post", text: "  " } } }),
       JSON.stringify({ error: "NotFound", message: "Post not found" }), "{", "[]",
     ];
-    for (const body of cases) expect(parseBluesky(Buffer.from(body), DID, RKEY), body.slice(0, 60)).toBeNull();
+    for (const body of cases) expect(parseBluesky(Buffer.from(body), HANDLE, RKEY), body.slice(0, 60)).toBeNull();
+  });
+
+  it("B2b the author must be the handle or the DID the URL names: a handle that has changed hands, or another handle, gives no post", () => {
+    expect(parseBluesky(Buffer.from(thread()), DID, RKEY)).not.toBeNull();
+    expect(parseBluesky(Buffer.from(thread()), "other.example.com", RKEY)).toBeNull();
+    expect(parseBluesky(Buffer.from(thread()), "did:plc:zzzzzzzzzzzzzzzzzzzzzzzz", RKEY)).toBeNull();
+    expect(parseBluesky(Buffer.from(thread()), HANDLE, "3otherrrrrrrr")).toBeNull();
   });
 
   it("B3 keeps at most POST_ALTS_MAX image descriptions and reads a post with no images", () => {
     const images = Array.from({ length: 6 }, (_, i) => ({ alt: `Alt ${i}` }));
-    expect(parseBluesky(Buffer.from(thread({ post: { embed: { images } } })), DID, RKEY)!.alts).toHaveLength(POST_ALTS_MAX);
-    expect(parseBluesky(Buffer.from(thread({ post: { embed: undefined } })), DID, RKEY)!.alts).toEqual([]);
+    expect(parseBluesky(Buffer.from(thread({ post: { embed: { images } } })), HANDLE, RKEY)!.alts).toHaveLength(POST_ALTS_MAX);
+    expect(parseBluesky(Buffer.from(thread({ post: { embed: undefined } })), HANDLE, RKEY)!.alts).toEqual([]);
   });
 });
 
 describe("postText", () => {
   it("T1 puts who, when (UTC), the words and each image description on lines of their own", () => {
-    expect(postText(parseBluesky(Buffer.from(thread()), DID, RKEY)!)).toBe(
+    expect(postText(parseBluesky(Buffer.from(thread()), HANDLE, RKEY)!)).toBe(
       "Sample Researcher (@sample.example.com)\nPosted 2026-08-19 03:00 UTC\nA SAMPLE note: the invented registry now lists 12 formal proofs.\nImage description: A table of invented proofs.",
     );
     expect(postText({ via: "mastodon", name: "", handle: "a@b.c", posted: "", text: "Hi", alts: [] })).toBe("@a@b.c\nHi");
@@ -158,39 +167,55 @@ describe("postRecordOf", () => {
     expect(f.calls[0]!.options.refuseRedirect?.("https://evil.example/x")).toMatch(/redirect off mathstodon\.xyz/);
   });
 
-  it("R2 a Bluesky handle is resolved to its DID first, then the thread is read by DID at the public AppView", async () => {
-    const f = fakeFetch({ [blueskyResolveUrl("sample.example.com")]: JSON.stringify({ did: DID }), [blueskyThreadUrl(DID, RKEY)]: thread() });
+  it("R2 a Bluesky post is read with one request at the public AppView, by the handle as the URL has it, and by DID when the URL has one", async () => {
+    const f = fakeFetch({ [blueskyThreadUrl(HANDLE, RKEY)]: thread() });
     const r = await postRecordOf(BREF, env(f.fn));
     expect(r?.text).toContain("12 formal proofs");
     expect(f.calls.map((c) => c.url)).toEqual([
-      "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=sample.example.com",
-      `https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?uri=${encodeURIComponent(`at://${DID}/app.bsky.feed.post/${RKEY}`)}&depth=0&parentHeight=0`,
+      `https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?uri=${encodeURIComponent(`at://${HANDLE}/app.bsky.feed.post/${RKEY}`)}&depth=0&parentHeight=0`,
     ]);
-    expect(f.calls[1]!.options.refuseRedirect?.("https://elsewhere.example/")).toMatch(/redirect off public\.api\.bsky\.app/);
+    expect(f.calls[0]!.options.refuseRedirect?.("https://elsewhere.example/")).toMatch(/redirect off public\.api\.bsky\.app/);
+    const g = fakeFetch({ [blueskyThreadUrl(DID, RKEY)]: thread() });
+    expect(await postRecordOf({ via: "bluesky", authority: DID, rkey: RKEY }, env(g.fn))).not.toBeNull();
+    expect(g.calls).toHaveLength(1);
   });
 
-  it("R3 a Bluesky DID in the URL skips the lookup", async () => {
-    const f = fakeFetch({ [blueskyThreadUrl(DID, RKEY)]: thread() });
-    const r = await postRecordOf({ via: "bluesky", authority: DID, rkey: RKEY }, env(f.fn));
-    expect(r).not.toBeNull();
-    expect(f.calls).toHaveLength(1);
-  });
-
-  it("R4 no post for a lookup that gives no DID or a bad one, a missing post, a failed fetch, or a fetch that throws, and it never throws", async () => {
-    for (const lookup of [null, JSON.stringify({ error: "x" }), JSON.stringify({ did: "https://evil.example/" }), JSON.stringify({ did: "did:plc:SHORT" }), "{"]) {
-      const f = fakeFetch({ [blueskyResolveUrl("sample.example.com")]: lookup, [blueskyThreadUrl(DID, RKEY)]: thread() });
-      expect(await postRecordOf(BREF, env(f.fn)), String(lookup)).toBeNull();
-      expect(f.calls.map((c) => c.url)).toEqual([blueskyResolveUrl("sample.example.com")]);
-    }
+  it("R3 no post for a missing post (Bluesky answers it with HTTP 400), a failed fetch, a fetch that throws, or an answer that is another author's, and it never throws", async () => {
     expect(await postRecordOf(MREF, env(fakeFetch({}).fn))).toBeNull();
+    expect(await postRecordOf(BREF, env(fakeFetch({}).fn))).toBeNull();
     expect(await postRecordOf(MREF, env(fakeFetch({ [mastodonStatusUrl(MREF)]: "throw" }).fn))).toBeNull();
-    expect(await postRecordOf(BREF, env(fakeFetch({ [blueskyResolveUrl("sample.example.com")]: "throw" }).fn))).toBeNull();
+    expect(await postRecordOf(BREF, env(fakeFetch({ [blueskyThreadUrl(HANDLE, RKEY)]: "throw" }).fn))).toBeNull();
+    const other = thread({ post: { author: { did: DID, handle: "someone.else.example" } } });
+    expect(await postRecordOf(BREF, env(fakeFetch({ [blueskyThreadUrl(HANDLE, RKEY)]: other }).fn))).toBeNull();
+  });
+});
+
+describe("the real answers Kobol saved (K-R1, 2026-12-09, docs/reports/r1-kobol/post-json/)", () => {
+  // Not a fixtures/ folder: these are a record of what the platforms answered, with the links and addresses of real profiles that the fixture scan keeps out.
+  const read = (name: string): Buffer => fs.readFileSync(path.join(__dirname, "..", "docs", "reports", "r1-kobol", "post-json", name));
+  const TAO_M = postRefOf("https://mathstodon.xyz/@tao/117724632514727772") as Extract<PostRef, { via: "mastodon" }>;
+  const TAO_B = "https://bsky.app/profile/teorth.bsky.social/post/3mtfqgv7sp22m";
+
+  it("F1 a real Mastodon status gives its author, time, words and both image descriptions", () => {
+    const r = parseMastodon(read("mastodon-tao.json"), TAO_M)!;
+    expect(r).toMatchObject({ via: "mastodon", name: "Terence Tao", handle: "tao@mathstodon.xyz", posted: "2026-12-03T22:02:15.001Z" });
+    expect(r.text).toContain("Linda Hall library");
+    expect(r.text).not.toMatch(/<\/?p>/);
+    expect(r.alts).toHaveLength(2);
+    expect(postText(r).split("\n").slice(0, 2)).toEqual(["Terence Tao (@tao@mathstodon.xyz)", "Posted 2026-12-03 22:02 UTC"]);
   });
 
-  it("R5 the thread must be by the DID the handle resolved to: another author's answer is no post", async () => {
-    const other = "did:plc:zzzzzzzzzzzzzzzzzzzzzzzz";
-    const f = fakeFetch({ [blueskyResolveUrl("sample.example.com")]: JSON.stringify({ did: other }), [blueskyThreadUrl(other, RKEY)]: thread() });
-    expect(await postRecordOf(BREF, env(f.fn))).toBeNull();
+  it("F2 a real Bluesky thread gives the author, time and words, whether the URL names the handle or the DID", () => {
+    const ref = postRefOf(TAO_B) as Extract<PostRef, { via: "bluesky" }>;
+    const byHandle = parseBluesky(read("bsky-thread-handle.json"), ref.authority, ref.rkey)!;
+    expect(byHandle).toMatchObject({ via: "bluesky", name: "Terence Tao", handle: "teorth.bsky.social", posted: "2026-08-19T03:00:05.732Z" });
+    expect(byHandle.text.startsWith("Announcing the Palomar registry of Lean formalized mathematics")).toBe(true);
+    expect(parseBluesky(read("bsky-thread-handle.json"), "did:plc:ure4qdue3bs7xqaugjwmw3nr", ref.rkey)).toEqual(byHandle);
+  });
+
+  it("F3 the two real error answers (Mastodon 404, Bluesky 400 NotFound) are no post", () => {
+    expect(parseMastodon(read("mastodon-404.json"), TAO_M)).toBeNull();
+    expect(parseBluesky(read("bsky-404.json"), "teorth.bsky.social", "3mtfqgv7sp22z")).toBeNull();
   });
 });
 
@@ -206,7 +231,7 @@ describe("the snapshot step reads posts from the platforms' data", () => {
 
   it("S2 a Mathstodon post and a Bluesky post each give a snapshot whose text is the post and whose `via` names the platform; the page is never requested", async () => {
     const f = fakeFetch({
-      [mastodonStatusUrl(MREF)]: status(), [blueskyResolveUrl("sample.example.com")]: JSON.stringify({ did: DID }), [blueskyThreadUrl(DID, RKEY)]: thread(),
+      [mastodonStatusUrl(MREF)]: status(), [blueskyThreadUrl(HANDLE, RKEY)]: thread(),
     });
     const root = tmpRoot();
     const r = await snapshotUrls({ root, urls: [MASTODON_URL, BSKY_URL], deadline: soon(), config, fetch: f.fn });

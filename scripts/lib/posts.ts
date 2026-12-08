@@ -70,6 +70,8 @@ export function postRefOf(url: string): PostRef | null {
   return { via, authority, rkey: m[2]! };
 }
 
+const DID_SHAPE = /^did:(?:plc:[a-z2-7]{24}|web:[a-z0-9.-]{1,253})$/;
+
 /** One post as the platform's data gave it. */
 export interface PostRecord {
   via: PostVia;
@@ -129,19 +131,24 @@ export function parseMastodon(body: Buffer, ref: Extract<PostRef, { via: "mastod
 
 /**
  * A Bluesky `getPostThread` answer as a record: the thread's own post (`app.bsky.feed.defs#threadViewPost`, not a blocked or missing one) whose
- * `uri` is the post asked for, by DID and record key, a text post (`app.bsky.feed.post`), with its images' `alt` text. Null for anything else.
+ * `uri` is the record key asked for and whose author is the one asked for (`authority`, a handle or a DID: the author's current handle or DID
+ * must equal it, so a handle that has changed hands gives no post), a text post (`app.bsky.feed.post`), with its images' `alt` text. Null
+ * for anything else.
  */
-export function parseBluesky(body: Buffer, did: string, rkey: string): PostRecord | null {
+export function parseBluesky(body: Buffer, authority: string, rkey: string): PostRecord | null {
   const thread = obj(parseJson(body)?.thread);
   if (thread === null || thread.$type !== "app.bsky.feed.defs#threadViewPost") return null;
   const post = obj(thread.post);
-  if (post === null || post.uri !== `at://${did}/app.bsky.feed.post/${rkey}`) return null;
+  if (post === null) return null;
   const record = obj(post.record);
   const author = obj(post.author);
-  if (record === null || author === null || author.did !== did) return null;
+  if (record === null || author === null) return null;
+  const did = typeof author.did === "string" ? author.did : "";
+  const handle = clean(author.handle, 253).replace(/^@/, "");
+  if (!DID_SHAPE.test(did) || post.uri !== `at://${did}/app.bsky.feed.post/${rkey}`) return null;
+  if (authority !== did && authority !== handle.toLowerCase()) return null;
   if (record.$type !== undefined && record.$type !== "app.bsky.feed.post") return null;
   const text = clean(record.text, POST_TEXT_MAX);
-  const handle = clean(author.handle, 253).replace(/^@/, "");
   if (text === "" || handle === "") return null;
   const embed = obj(post.embed);
   const images = Array.isArray(embed?.images) ? embed.images : [];
@@ -174,15 +181,15 @@ const component = (v: string): string => encodeURIComponent(v);
 
 /** The URL of a Mastodon status's data on its instance. */
 export const mastodonStatusUrl = (ref: Extract<PostRef, { via: "mastodon" }>): string => `https://${ref.host}/api/v1/statuses/${component(ref.id)}`;
-/** The URLs of Bluesky's handle lookup and of one post's thread (depth 0, no parents) at the public AppView. */
-export const blueskyResolveUrl = (handle: string): string => `${BLUESKY_ORIGIN}com.atproto.identity.resolveHandle?handle=${component(handle)}`;
-export const blueskyThreadUrl = (did: string, rkey: string): string =>
-  `${BLUESKY_ORIGIN}app.bsky.feed.getPostThread?uri=${component(`at://${did}/app.bsky.feed.post/${rkey}`)}&depth=0&parentHeight=0`;
+/** The URL of one Bluesky post's thread (depth 0, no parents) at the public AppView; the AppView takes a handle or a DID in the record's address. */
+export const blueskyThreadUrl = (authority: string, rkey: string): string =>
+  `${BLUESKY_ORIGIN}app.bsky.feed.getPostThread?uri=${component(`at://${authority}/app.bsky.feed.post/${rkey}`)}&depth=0&parentHeight=0`;
 
 /**
- * The post a ref names, read from the platform's public data; null when it could not be read (a deleted or hidden post, an answer that is
- * not that post, a network error). Never throws. A Bluesky handle is resolved to its DID first, and the thread is read by DID, so the answer's
- * author is checked by an id that cannot change hands.
+ * The post a ref names, read from the platform's public data; null when it could not be read (a deleted or hidden post, which Bluesky answers
+ * with HTTP 400 and error `NotFound`, an answer that is not that post, a network error). Never throws. One request for each post: Bluesky's
+ * AppView takes the handle as it stands in the URL (K-R1: the answer for a handle and for its DID are byte-identical), and `parseBluesky()` checks that
+ * the answer's author is that handle or DID.
  */
 export async function postRecordOf(ref: PostRef, env: AbstractEnv): Promise<PostRecord | null> {
   try {
@@ -190,15 +197,8 @@ export async function postRecordOf(ref: PostRef, env: AbstractEnv): Promise<Post
       const body = await fetchApiBody(env, mastodonStatusUrl(ref), { refuseRedirect: sameHost(ref.host), maxBytes: ABSTRACT_LIMITS.maxBytes });
       return body === null ? null : parseMastodon(body, ref);
     }
-    let did = ref.authority;
-    if (!did.startsWith("did:")) {
-      const resolved = await fetchApiBody(env, blueskyResolveUrl(ref.authority), { refuseRedirect: sameHost("public.api.bsky.app") });
-      const found = resolved === null ? null : parseJson(resolved)?.did;
-      if (typeof found !== "string" || !/^did:(?:plc:[a-z2-7]{24}|web:[a-z0-9.-]{1,253})$/.test(found)) return null;
-      did = found;
-    }
-    const body = await fetchApiBody(env, blueskyThreadUrl(did, ref.rkey), { refuseRedirect: sameHost("public.api.bsky.app") });
-    return body === null ? null : parseBluesky(body, did, ref.rkey);
+    const body = await fetchApiBody(env, blueskyThreadUrl(ref.authority, ref.rkey), { refuseRedirect: sameHost("public.api.bsky.app") });
+    return body === null ? null : parseBluesky(body, ref.authority, ref.rkey);
   } catch {
     return null;
   }
