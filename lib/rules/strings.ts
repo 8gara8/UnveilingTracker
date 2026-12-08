@@ -1009,7 +1009,7 @@ const READ_FIELDS: ReadonlySet<string> = new Set([
 
 /**
  * READING_LEVEL: each explainer, the Lead, the deep dive and the big picture, an issue's `week` and each development's `text`, and
- * a Learn piece's `text` (SPEC §4.12 "Existing codes on the new records"), without a removed string.
+ * a Learn piece's `text` (SPEC §4.12 "The new records under the other codes"), without a removed string.
  */
 export const readingStrings = (inv: Inventory): StringEntry[] =>
   live(inv).filter((e) => e.kind === "prose" && e.lang === "en"

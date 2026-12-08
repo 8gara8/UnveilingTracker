@@ -605,7 +605,7 @@ const SENTENCE_BREAK = " . ";
 const termNames = (input: RuleInput, key: string): string[] => input.views.find(key)?.terms?.map((t) => t.name) ?? [];
 
 /**
- * READING_LEVEL on the strings of issues and Learn pieces, over plain entries (SPEC §4.12 "Existing codes on the new records"): the
+ * READING_LEVEL on the strings of issues and Learn pieces, over plain entries (SPEC §4.12 "The new records under the other codes"): the
  * grade of an issue's `week`, of each development's text and of each Learn piece's text, soft above `soft` and hard above `max`.
  * `termsOf` gives the terms a string's own finding defines, which are no hard words in it (a discovery's first `based_on` finding's).
  * Pure, so a Saturday draft's entries (`draftIssueInventory()`) are graded by the same code.

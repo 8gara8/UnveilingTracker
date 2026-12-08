@@ -160,7 +160,7 @@ export const DraftReturning = z.strictObject({
   update: words("At most 60 words: the new facts"),
   source_ids: z.array(FindingOrBriefSourceId).describe("The sources that show the new facts, at least one added this run"),
   rung: DraftRung.nullable().describe("A new dated rung entry, or null"),
-  released: z.array(z.string().min(1)).describe("https URLs of the team's own released code, data or weights that this update adds, each one of the sources above; [] when none (SPEC §12.2)"),
+  released: z.array(z.string().min(1)).describe("https URLs of the team's own released code, data or weights that this update adds, each one of the sources above; [] when none (SPEC §4.5)"),
 });
 
 /** The agent's own rung change on a finding that is not in the story or the items. */

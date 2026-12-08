@@ -3806,7 +3806,8 @@ page:
   (a pull request, an issue or any other branch never meets it, merged or not; the merge is R3's rung-watch
   `proof_accepted`, recorded with the file on `master`); or the finding holds, by the entry's `recorded` date, a `checker`
   source listing `checked` that meets `outside` (a curator recorded it); or it holds a `post` that meets `outside` (a named
-  outside mathematician confirmed the statement). Before R1 a `proof` alone showed Checked, so a team's own Lean file on any
+  outside mathematician confirmed the statement). Only the mathlib branch is Lean-specific: a Coq or Isabelle proof is
+  accepted through a curator's record or an outside post. Before R1 a `proof` alone showed Checked, so a team's own Lean file on any
   GitHub path passed; this need closes that for entries recorded from R1. No stored entry cites a `proof` (0 of 122).
 - **`open`**: the finding is Open on the entry's `recorded` date (`isOpen()`, §4.4), since a rerun uses the released code,
   data or weights: a Lean file among its artefacts, or a `released` URL (in a draft, a returning entry's `released` counts
@@ -9989,7 +9990,7 @@ Each candidate becomes one row of `docs/reports/catchup/longlist.md`, in this sh
     first_record: IsoDate;          // the earliest dated record the read found
     ai_role: AiRole;                // as STYLE.md §4 would file it; none only on a non-AI frame candidate (below)
     ledger_frame: string | null;    // the frame entry that lists it (Pace C and the Ledger's frame, below), or null
-    proposed_rung: Rung;            // the rung the read records support today, under §12.2
+    proposed_rung: Rung;            // the rung the read records support today, under §4.12's RUNG_EVIDENCE
     proposed_route: RungRoute | null; // the route of that rung's entry, null as §4.4 says
     would_be: Significance;         // the significance it has if it holds (a claim is filed at most notable)
     big_if_holds: boolean;          // proposed_rung claimed or preprint and would_be major or landmark
@@ -10162,7 +10163,7 @@ backlog fills them in P6, §4.6):
     explainer: { found: string; matters: string; ai_helped: string | null; how_sure: string;
                  background: string; could_lead: string };
     go_deeper: string[]; ai: AiInfo; significance: Significance;
-    big_if_holds: string | null;    // §12.2
+    big_if_holds: string | null;    // §4.4, §4.5
     ledger_frame: string | null;    // the frame entry (e.g. "science-boty-2026", "checker:<id>") when the frame's full
                                     // 2026 set is published (Pace C and the Ledger's frame); else null; publish keeps it
     rung_history: CatchUpRung[];    // ≥ 1, oldest first, each dated by its own record

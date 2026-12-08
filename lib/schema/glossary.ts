@@ -33,7 +33,7 @@ export const TermBase = z.strictObject({
   zh: TermZh.nullable().describe("null only while an English-only edition's term awaits the backlog"),
   fields: uniqueArray(FieldId, "fields").min(1, { error: "A term belongs to at least one field" }),
   first_finding: FindingId.nullable().describe("The finding that first defined the term; null when a Learn piece did"),
-  first_learn: LearnId.nullable().default(null).describe("The Learn piece that first defined the term (SPEC §12.3); a stored term reads null"),
+  first_learn: LearnId.nullable().default(null).describe("The Learn piece that first defined the term (SPEC §4.9); a stored term reads null"),
   first_date: IsoDate.describe("The date of whichever added it"),
 });
 

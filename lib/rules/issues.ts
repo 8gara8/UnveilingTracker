@@ -113,7 +113,7 @@ export function issueSectionsProblems(issue: SectionsIssue, ctx: SectionsContext
     for (const id of ctx.breaking) {
       if (!seen.has(id)) {
         out.push(problem("developments", `${id} was Breaking in the window, so it is a development of this issue; it is not. Add it, in the place its significance gives it.`,
-          "Every day file's breaking finding of the window is one of the week's developments (SPEC §12.3)."));
+          "Every day file's breaking finding of the window is one of the week's developments (SPEC §4.12)."));
       }
     }
     if (issue.learn === null) {
@@ -156,7 +156,7 @@ export function issueLearnChoiceProblems(
   if (choice.isNew) {
     if (stored.length > 0) {
       out.push(problem("learn.new", `learn.new writes a new piece, but ${plural(stored.length, "stored piece")} ${stored.length === 1 ? "is" : "are"} eligible (${list(stored)}). Name one of them in learn.id, and set new to null.`,
-        "A new piece is written only when no stored piece is eligible (SPEC §12.3)."));
+        "A new piece is written only when no stored piece is eligible (SPEC §4.12)."));
     }
     return out;
   }
@@ -272,7 +272,7 @@ export function learnBasisProblems(piece: LearnBasisPiece, first: LearnFirstFact
     if (n >= 1 && first !== null) {
       if (first.rung === null || !isCountedRung(first.rung)) {
         out.push(problem("based_on[0]", `${piece.based_on[0]} was at ${first.rung === null ? "no rung" : first.rung} on ${piece.published}; the finding a discovery retells is Checked or above that day. Retell a finding that had reached it, or write a concept card.`,
-          "Every lesson is a real discovery (SPEC §12.3). A later fall shows on the finding's own page and never fails a frozen piece."));
+          "Every lesson is a real discovery (SPEC §4.12). A later fall shows on the finding's own page and never fails a frozen piece."));
       } else if (first.kind === "setback") {
         out.push(problem("based_on[0]", `${piece.based_on[0]} is filed as a setback on ${piece.published}; a setback reports harm to science and is not a discovery. Retell a discovery, or write a concept card.`));
       }

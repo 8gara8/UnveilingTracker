@@ -99,7 +99,7 @@ const StoredExplainer = z.strictObject({
 
 /**
  * One rung entry of a stored finding as the context shows it: the stored entry with its `route` always present, as `routeOf()` reads it
- * (a stored route, else `legacyRoute()`), so an entry recorded before R1 shows the route the old rules gave it (SPEC §4.15 "Copies").
+ * (a stored route, else `legacyRoute()`), so an entry recorded before R1 shows the route the old rules gave it (SPEC §4.15).
  */
 export const ContextRungEntry = RungEntry.extend({
   route: RungRoute.nullable(),

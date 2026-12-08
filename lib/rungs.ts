@@ -779,7 +779,7 @@ export function decideRungChange(finding: WatchedFinding, records: readonly Watc
   return { action: "none" };
 }
 
-/** The route a script change's entry carries (SPEC §5.8, "Other writers"): a journal version of a preprint is `peer_review`; a retraction and an expression of concern are null. */
+/** The route a script change's entry carries (SPEC §5.8): a journal version of a preprint is `peer_review`; a retraction and an expression of concern are null. */
 export const CHANGE_ROUTE: Readonly<Record<ChangeKind, RungRoute | null>> = {
   retraction: null,
   expression_of_concern: null,

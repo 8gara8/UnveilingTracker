@@ -196,7 +196,7 @@ const ARTEFACTS: Readonly<Record<ArtefactKind, ArtefactSpec>> = {
   },
 };
 
-const RELEASED_HINT = "A released URL is the address of the team's own released code, data or weights, and is one of the finding's dataset or proof sources (SPEC §12.2); cite that source and copy its address exactly, or leave released empty.";
+const RELEASED_HINT = "A released URL is the address of the team's own released code, data or weights, and is one of the finding's dataset or proof sources (SPEC §4.3); cite that source and copy its address exactly, or leave released empty.";
 
 /** The ids of a list of sources for a message. */
 const idsOf = (sources: readonly { readonly id: string }[]): string => (sources.length === 0 ? "none" : list(sources.map((s) => s.id)));

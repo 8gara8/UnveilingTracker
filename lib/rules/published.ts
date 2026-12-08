@@ -16,7 +16,7 @@
 // `removed` correction holds REMOVED_TEXT in the record it names (SPEC §4.12 "Removed text"; `removalProblem()`, lib/rules/strings.ts, the one
 // definition of a removed string, which every other rule's skip reads too). The archive index lists exactly the
 // stored briefs, each with its edition and publish time, and each ref in it names a finding or an edition that exists.
-// From R1 (SPEC §4.12 "XREF and the rules on the new records") it also reads the issues and Learn pieces of a whole folder: an issue's
+// From R1 (SPEC §4.12, the XREF row and "The new records under the other codes") it also reads the issues and Learn pieces of a whole folder: an issue's
 // finding ids, Learn piece and metrics file exist, a weekly issue has a brief or day file of its own date that shows or names each
 // development, each `catch_up` finding is a development of exactly one special issue, a Learn piece's `based_on` ids exist and its
 // `first_used` is the date of the earliest issue naming it, a term's `first_learn` and a correction's `issue_id` and `learn_id` name
@@ -441,7 +441,7 @@ interface IssueLookups {
 }
 
 /**
- * XREF's checks of the new records on a run over a whole folder (SPEC §4.12 "XREF and the rules on the new records"): an issue's
+ * XREF's checks of the new records on a run over a whole folder (SPEC §4.12, the XREF row and "The new records under the other codes"): an issue's
  * references, the weekly issue's own day and the days it covers, the catch-up findings against the special issues, a Learn piece's
  * references and its `first_used`, and the order of the formats. Each reports at the path that holds the fault.
  */
@@ -546,7 +546,7 @@ function issueIssues(input: PublishedInput, lookup: IssueLookups): ValidationIss
     for (const b of folder.briefs) {
       if (!isDayFile(b) && b.date > days[0]!) {
         add(`${files.brief(b.date)}: format`, `This brief is in the format ${b.format}, but it is dated after ${days[0]}, the earliest day file.`,
-          "From the first day file on, every edition is a day file (SPEC §12.3).");
+          "From the first day file on, every edition is a day file (SPEC §4.5).");
       }
     }
   }
@@ -701,7 +701,7 @@ function nullZhPaths(value: unknown, segments: readonly (string | number)[] = []
 
 /**
  * An issue in both languages (`languages.zh` true) has a Chinese string on each `L10n` of its own: the week, each development, the
- * trend note, each `didnt_hold` entry and the notice (SPEC §4.12 "Existing codes on the new records"). A Learn piece has no
+ * trend note, each `didnt_hold` entry and the notice (SPEC §4.12 "The new records under the other codes"). A Learn piece has no
  * `languages` and so no parity check until the Chinese pass (P6) gives it one.
  */
 function issueLangParity(issues: readonly Issue[]): ValidationIssue[] {

@@ -453,7 +453,7 @@ function postIssues(c: ConfigFiles): ConfigIssue[] {
         const k = overlap === "/" ? page.paths.indexOf("/") : page.paths.indexOf(overlap);
         if (overlap === "/" && k < 0) continue;
         schema(`pages[${i}].paths[${k}]`, `${host} is a host source-tiers.json statement_suffixes lists (${entry}), so a page entry on it needs a person's own path prefix such as /~name/, never ${quote(overlap)}.`,
-          "A news office or press-release path must never be a post (§12.2).");
+          "A news office or press-release path must never be a post (§4.11).");
         break;
       }
     });

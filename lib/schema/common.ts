@@ -322,7 +322,7 @@ export const RungEntry = z.strictObject({
   note: L10n.nullable().describe("At most 25 words; script entries use templates"),
 });
 
-/** A rung entry as publish writes it from R1 on: `route` and `checks` are both present (SPEC §4.3, "Drafts and every entry publish writes require the key"). */
+/** A rung entry as publish writes it from R1 on: `route` and `checks` are both present (SPEC §4.3, `RungEntry`). */
 export const WrittenRungEntry = RungEntry.extend({
   route: RungRoute.nullable(),
   checks: z.array(RungCheck),

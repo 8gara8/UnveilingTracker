@@ -155,7 +155,7 @@ export function usedSources(content: UsedContent, date: string, days: number = U
  * A candidate before ranking: the pack's `Candidate` without its id, score and `deep_read`, and with whether it is a scientist's
  * reaction. Every string is sanitised already. A reaction's `fields` is `[]` until ranking gives it its candidates' fields.
  * `reaction` is true for a scientist's published reaction whatever its source kind, a `reaction` or a `post`, so a reaction earns its +2 either
- * way (SPEC §5.9 "Candidates and ranking"); `post` is true only for a draft from a feed that yields posts (none is built yet), which the URL
+ * way (SPEC §5.9, step 3); `post` is true only for a draft from a feed that yields posts (none is built yet), which the URL
  * test then judges for `post`, not for `reaction`. Absent reads false.
  */
 export interface RankDraft extends Omit<Candidate, "id" | "score" | "deep_read"> {

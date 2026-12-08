@@ -462,7 +462,7 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
     expect(t.registries.find((r) => r.id === "github")?.kinds).toEqual(["dataset", "proof"]);
     expect(t.registries.find((r) => r.id === "huggingface")?.kinds).toEqual(["dataset"]);
     expect(t.reaction_sources.map((r) => r.id)).toEqual(["smc", "scimex"]);
-    // Terence Tao's blog moved from reaction_sources to post-hosts.json pages (SPEC section 12.2)
+    // Terence Tao's blog moved from reaction_sources to post-hosts.json pages (SPEC section 4.11)
     expect(SEED.postHosts.pages.map((p) => p.id)).toEqual(["terence-tao"]);
     expect(t.statement_suffixes).toEqual(expect.arrayContaining([".edu", ".gov", ".int", ".europa.eu", "mpg.de", "cnrs.fr", "riken.jp", "sinica.edu.tw", "wycliffe.net",
       "unitedbiblesocieties.org", "sil.org", "vatican.va", "eurekalert.org/news-releases/"]));

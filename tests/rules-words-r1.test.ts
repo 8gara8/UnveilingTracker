@@ -1,5 +1,5 @@
-// The words rules on the new records (SPEC §4.4 "Big if it holds > Strings", §4.12 "Budgets" and "Existing codes on the new
-// records"): the issue, the Learn piece and a finding's `big_if_holds`. Each rule is checked in two ways, as the spec note says:
+// The words rules on the new records (SPEC §4.4 "Big if it holds", §4.12 "Word budgets" and "The new records under the other codes"): the
+// issue, the Learn piece and a finding's `big_if_holds`. Each rule is checked in two ways, as the spec note says:
 //   (a) published mode, over the stored issues and Learn pieces of a run (`buildPublishedInput()` and `runRules()`), and
 //   (b) the pure functions R3's draft run and the catch-up call over plain entries (`issueWordIssues()`, `gradeIssueStrings()`),
 // each with a passing and a failing named case. The draft form of the Saturday issue has no run of its own before R3 wires it.

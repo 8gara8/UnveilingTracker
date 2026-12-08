@@ -148,7 +148,7 @@ describe("storedFindingOf()", () => {
       background: f.explainer.background.en, could_lead: f.explainer.could_lead.en,
     });
     expect(s.rung_history.map((r) => r.note)).toEqual([null, "Published after peer review."]);
-    // A stored entry with no route shows the route `legacyRoute()` gives it: a Checked entry on a paper is peer review (SPEC §4.15 "Copies").
+    // A stored entry with no route shows the route `legacyRoute()` gives it: a Checked entry on a paper is peer review (SPEC §4.15).
     expect(s.rung_history[1]).toEqual({ rung: "checked", date: "2026-01-20", recorded: "2026-01-20", source_id: "s1", route: "peer_review", checks: [], by: "agent", note: "Published after peer review." });
     expect(s.since_then).toEqual([{ date: "2026-02-01", text: "A later fact.", source_ids: ["s1"] }]);
     expect(s.sources).toEqual(f.sources);

@@ -221,8 +221,8 @@ export const MetricsFile = z.strictObject({
   landmarks: Landmarks,
   hold: Hold,
   counters: z.array(CounterReading),
-  rules_v05_from: IsoDate.optional().describe("config/run.json's rules_v05_from, copied: present exactly when date is on or after it (SPEC §12.4)"),
-  check_speed: CheckSpeed.optional().describe("Present exactly when rules_v05_from is (SPEC §12.4)"),
+  rules_v05_from: IsoDate.optional().describe("config/run.json's rules_v05_from, copied: present exactly when date is on or after it (SPEC §4.7)"),
+  check_speed: CheckSpeed.optional().describe("Present exactly when rules_v05_from is (SPEC §4.7)"),
 }).superRefine((m, ctx) => {
   if ((m.rules_v05_from === undefined) !== (m.check_speed === undefined)) {
     ctx.addIssue({ code: "custom", message: "rules_v05_from and check_speed are both present or both absent", path: [m.check_speed === undefined ? "check_speed" : "rules_v05_from"] });
@@ -301,8 +301,8 @@ export const InputsManifest = z.strictObject({
   counters: z.array(CounterInput),
   landmark_ids: z.array(FindingId).describe("The findings C counted"),
   hold_case_ids: z.array(FindingId).describe("The findings D counted as cases"),
-  check_speed_ids: z.array(FindingId).optional().describe("The cases of check speed, in id order; present exactly when check_speed is (SPEC §12.4)"),
-  check_speed_waiting_ids: z.array(FindingId).optional().describe("The claims still waiting for a check; present exactly when check_speed is (SPEC §12.4)"),
+  check_speed_ids: z.array(FindingId).optional().describe("The cases of check speed, in id order; present exactly when check_speed is (SPEC §4.7)"),
+  check_speed_waiting_ids: z.array(FindingId).optional().describe("The claims still waiting for a check; present exactly when check_speed is (SPEC §4.7)"),
 }).superRefine((m, ctx) => {
   if ((m.check_speed_ids === undefined) !== (m.check_speed_waiting_ids === undefined)) {
     ctx.addIssue({ code: "custom", message: "check_speed_ids and check_speed_waiting_ids are both present or both absent", path: [m.check_speed_ids === undefined ? "check_speed_ids" : "check_speed_waiting_ids"] });

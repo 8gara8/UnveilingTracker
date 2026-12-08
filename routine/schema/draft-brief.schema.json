@@ -571,7 +571,7 @@
           "released": {
             "type": "array",
             "items": {"type":"string","minLength":1},
-            "description": "https URLs of the team's own released code, data or weights that this update adds, each one of the sources above; [] when none (SPEC §12.2)"
+            "description": "https URLs of the team's own released code, data or weights that this update adds, each one of the sources above; [] when none (SPEC §4.5)"
           }
         },
         "required": ["finding_id","update","source_ids","rung","released"],

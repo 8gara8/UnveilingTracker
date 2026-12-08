@@ -94,7 +94,7 @@ const kindList = distinct(SourceKind, "Kind", 1);
  */
 const listedKinds = kindList.superRefine((kinds, ctx) => {
   kinds.forEach((k, i) => {
-    if (k === "post") ctx.addIssue({ code: "custom", message: "No entry here lists kind post: only config/post-hosts.json gives it (§12.2)", path: [i] });
+    if (k === "post") ctx.addIssue({ code: "custom", message: "No entry here lists kind post: only config/post-hosts.json gives it (§4.11)", path: [i] });
   });
 });
 
@@ -188,7 +188,7 @@ const PaceSettings = {
   hold_after_days: Positive,
 };
 
-const RulesV05From = IsoDate.describe("The first date whose editions are filed under the v0.5 evidence rules (SPEC §12.4); absent only in a replay load of a config older than R1");
+const RulesV05From = IsoDate.describe("The first date whose editions are filed under the v0.5 evidence rules (SPEC §4.11); absent only in a replay load of a config older than R1");
 
 /** The keys of config/run.json (SPEC §4.11), in the order the file prints; `RunFile` and `RunFileReplay` differ only in what they require. */
 function runShape<P extends z.ZodRawShape>(pace: P) {
@@ -215,8 +215,8 @@ function runShape<P extends z.ZodRawShape>(pace: P) {
 
 const RunBase = z.strictObject(runShape({
   ...PaceSettings,
-  check_speed_weeks: Positive.describe("Check speed's window, in weeks (§12.4)"),
-  check_speed_min_cases: Positive.describe("Fewer cases than this in a cell read \"too few to judge yet\" (§12.4)"),
+  check_speed_weeks: Positive.describe("Check speed's window, in weeks (§5.10)"),
+  check_speed_min_cases: Positive.describe("Fewer cases than this in a cell read \"too few to judge yet\" (§5.10)"),
 }));
 
 /** The same keys with the two check speed settings and `rules_v05_from` optional: what `loadConfig(dir, { replay: true })` reads of a config older than R1 (SPEC §4.11, "Reading an older config"). */
@@ -543,8 +543,8 @@ const checkerShape = {
  */
 const CheckerBase = z.strictObject({
   ...checkerShape,
-  deny_paths: pathList(0).describe("Path prefixes this entry does not list: pages anyone can post, the maker included (§12.2)"),
-  route: RungRoute.nullable().describe("The route this checker's record gives a Checked finding; null on a checker that gives no Checked rung (§12.2)"),
+  deny_paths: pathList(0).describe("Path prefixes this entry does not list: pages anyone can post, the maker included (§4.11)"),
+  route: RungRoute.nullable().describe("The route this checker's record gives a Checked finding; null on a checker that gives no Checked rung (§4.11)"),
 });
 
 /** `Checker`, as a replay load of a config older than R1 reads it: no `route` (reads `curator`) and no `deny_paths` (reads []) (SPEC §4.11). */
@@ -560,7 +560,7 @@ export const Checker = CheckerBase.superRefine((c, ctx) => {
     ctx.addIssue({ code: "custom", message: `The route ${c.route} is a route of none of this checker's rungs (${c.rungs.join(", ")})`, path: ["route"] });
   }
   if (c.route === null && c.rungs.includes("checked")) {
-    ctx.addIssue({ code: "custom", message: "A checker that can give the rung checked needs a route (machine_proof or curator, §12.2)", path: ["route"] });
+    ctx.addIssue({ code: "custom", message: "A checker that can give the rung checked needs a route (machine_proof or curator, §4.11)", path: ["route"] });
   }
 });
 
