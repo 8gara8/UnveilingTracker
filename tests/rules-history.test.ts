@@ -40,7 +40,7 @@ import { validateDraft } from "@/lib/validate";
 import { FIELDS, REMOVED_BEFORE, REMOVED_TEXT } from "@/lib/vocab";
 import {
   D, MONDAY, SUNDAY, config, deepFreeze, draftInputs, l, mondayContext, pack, storedCorrections, storedFinding, storedWorld, sundayContext,
-  weekdayContext, weekdayDraft, type Json,
+  weekdayContext, weekdayDraft, parseDraft, type Json,
 } from "./helpers/rule-world";
 
 const EM = String.fromCharCode(0x2014);
@@ -80,7 +80,7 @@ function world(): { draft: Json; context: Json } {
 function draftInput(edit: Edit = () => {}, over: Partial<DraftInputs> = {}): RuleInput {
   const { draft, context } = world();
   edit(draft, context);
-  return buildDraftInput(DraftBrief.parse(draft), { ...draftInputs(), context: AgentContext.parse(context), ...over });
+  return buildDraftInput(parseDraft(draft), { ...draftInputs(), context: AgentContext.parse(context), ...over });
 }
 
 /** DRAFT mode: every issue of the group's rules on the Tuesday after `edit`, the engine's INPUT_MISSING warning included. */
@@ -97,7 +97,7 @@ const refUnknownOf = (edit?: Edit, over?: Partial<DraftInputs>): ValidationIssue
 const recentOf = (context: Json, id: string): Json => context.recent_findings.find((r: Json) => r.id === id);
 
 const draftCorrection = (finding: string, path: string, after: string, over: Json = {}): Json => ({
-  finding_id: finding, edition_date: null, term_id: null, type: "correction", path, after, reason: "The record was wrong.", source_url: null,
+  finding_id: finding, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path, after, reason: "The record was wrong.", source_url: null,
   report_id: null, ...over,
 });
 
@@ -1341,7 +1341,7 @@ describe("RETURN_NEW_FACT, in draft mode", () => {
   const FINDING = "math-2026-0002";
   const SPAN = "2026-11-21 04:00 to 2026-11-24 03:00 Taipei (the pack window and 48 hours of lookback)"; // the Tuesday's window and run.pack.lookback_hours
   const brief = (id: string, over: Json = {}): Json => ({
-    id, kind: "statement", title: `A made-up statement ${id}`, publisher: "Example Institute", url: `https://example.org/statement/${id}`, doi: null,
+    id, kind: "statement", title: `A made-up statement ${id}`, publisher: "Example Institute", url: `https://example.org/statement/${id}`, affiliation: null, doi: null,
     published_at: "2026-11-23", ...over,
   });
   /** Changes b1, the source the Tuesday's returning entry cites. */
@@ -2013,7 +2013,7 @@ describe("the sample world", () => {
   const sampleDraft = (name: (typeof EDITION_NAMES)[number], edit: (d: Json) => void = () => {}): ValidationIssue[] => {
     const d = structuredClone(editionDraft(name)) as Json;
     edit(d);
-    return runRules(buildDraftInput(DraftBrief.parse(d), sampleInputs(name)), historyRules);
+    return runRules(buildDraftInput(parseDraft(d), sampleInputs(name)), historyRules);
   };
 
   it("passes the group on each of the four valid drafts with no error and no warning (DRAFT)", () => {
@@ -2172,9 +2172,9 @@ describe("the history rules are pure functions of their input", () => {
       ...draftInputs(), context: AgentContext.parse(context), pack: packWith((p) => { p.candidates[0].stored_finding = "bio-2026-0001"; }),
       stored: records([storedFinding("bio-2026-0001")], storedCorrections()),
     });
-    const plain = runRules(buildDraftInput(DraftBrief.parse(draft), inputs()), historyRules);
+    const plain = runRules(buildDraftInput(parseDraft(draft), inputs()), historyRules);
     const frozen = inputs();
-    const parsed = DraftBrief.parse(draft);
+    const parsed = parseDraft(draft);
     for (const part of [parsed, frozen.context, frozen.evidence, frozen.metrics, frozen.pack, frozen.stored]) deepFreeze(part);
     const input = buildDraftInput(parsed, frozen);
     expect(runRules(input, historyRules)).toEqual(plain);
@@ -2208,7 +2208,7 @@ describe("the fixtures of the history group", () => {
   };
   /** The whole validator, and the group's own rules, on a draft with its edition's inputs. */
   const whole = (draft: unknown, edition: EditionName): ValidationIssue[] => validateDraft(draft, sampleInputs(edition)).issues;
-  const own = (draft: unknown, edition: EditionName): ValidationIssue[] => runRules(buildDraftInput(DraftBrief.parse(draft), sampleInputs(edition)), historyRules);
+  const own = (draft: unknown, edition: EditionName): ValidationIssue[] => runRules(buildDraftInput(parseDraft(draft as Json), sampleInputs(edition)), historyRules);
   const tell = (issues: readonly ValidationIssue[]): string[] => issues.map((i) => `${i.severity} ${i.code}`);
   const codesOf = (issues: readonly ValidationIssue[], severity: string): string[] =>
     [...new Set(issues.filter((i) => i.severity === severity).map((i) => i.code))].sort();

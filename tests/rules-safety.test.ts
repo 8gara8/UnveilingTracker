@@ -34,7 +34,7 @@ import { Correction, Report } from "@/lib/schema/misc";
 import { buildZhInput } from "@/lib/validate-zh";
 import { CANARY_TOKEN, CANARY_URL_PREFIX, FIELDS, REMOVED_BEFORE, REMOVED_TEXT } from "@/lib/vocab";
 import {
-  D, SUNDAY, config, deepFreeze, draftInputs, l, lz, mondayContext, storedFinding, storedWorld, sundayContext, weekdayDraft, type Json,
+  D, SUNDAY, config, deepFreeze, draftInputs, l, lz, mondayContext, storedFinding, storedWorld, sundayContext, weekdayDraft, parseDraft, type Json,
 } from "./helpers/rule-world";
 
 // ── Made-up material ─────────────────────────────────────────────────────────────────────────────
@@ -120,7 +120,7 @@ type Edit = (d: Json) => void;
 function draftIssues(edit: Edit = () => {}, over: Partial<DraftInputs> = {}, rules: readonly Rule[] = safetyRules): ValidationIssue[] {
   const d = structuredClone(weekdayDraft()) as Json;
   edit(d);
-  return runRules(buildDraftInput(DraftBrief.parse(d), { ...draftInputs(), ...over }), rules);
+  return runRules(buildDraftInput(parseDraft(d), { ...draftInputs(), ...over }), rules);
 }
 
 /** The draft's issues of one code, from that code's own rule. */
@@ -252,7 +252,7 @@ describe("the safety group", () => {
   });
 
   it.each(EDITION_NAMES.map((name) => [name]))("finds nothing in the %s sample draft", (name) => {
-    const draft = DraftBrief.parse(editionDraft(name));
+    const draft = parseDraft(editionDraft(name));
     expect(runRules(buildDraftInput(draft, sampleInputs(name)), safetyRules)).toEqual([]);
   });
 
@@ -261,7 +261,7 @@ describe("the safety group", () => {
     expect(planted_.map((i) => i.code).sort()).toEqual(["BLOCKED_HOST", "CANARY", "DUAL_USE", "SECRET_LIKE"]);
     const d = structuredClone(weekdayDraft()) as Json;
     d.lead[0].text = `${NUC} ${SECRET} ${CANARY_TOKEN} ${BLOCKED[0]![1]}`;
-    const { config: cfg, ...rest } = buildDraftInput(DraftBrief.parse(d), draftInputs());
+    const { config: cfg, ...rest } = buildDraftInput(parseDraft(d), draftInputs());
     deepFreeze(rest);
     const frozen = { ...rest, config: cfg } as RuleInput;
     expect(runRules(frozen, safetyRules)).toEqual(planted_);
@@ -1584,7 +1584,7 @@ describe("BLOCKED_HOST", () => {
     const hits = (edit: Edit) => {
       const d = structuredClone(weekdayDraft()) as Json;
       edit(d);
-      return blockedHostHits(buildDraftInput(DraftBrief.parse(d), draftInputs()).inventory).map((h) => [h.string.path, h.onUrlField, h.entry.reason, h.url]);
+      return blockedHostHits(buildDraftInput(parseDraft(d), draftInputs()).inventory).map((h) => [h.string.path, h.onUrlField, h.entry.reason, h.url]);
     };
     expect(hits((d) => { d.sources[0].url = BLOCKED[0]![1]; })).toEqual([["sources[0].url", true, "paste", BLOCKED[0]![1]]]);
     expect(hits((d) => { d.lead[0].text = `See ${BLOCKED[0]![1]}.`; })).toEqual([["lead[0].text", false, "paste", BLOCKED[0]![1]]]);
@@ -2223,7 +2223,7 @@ describe("the Chinese draft", () => {
   const english = (edit: Edit): DraftBrief => {
     const d = structuredClone(weekdayDraft()) as Json;
     edit(d);
-    return DraftBrief.parse(d);
+    return parseDraft(d);
   };
   const STEPS_ZH = "步驟一：混合。步驟二：加熱。";
 

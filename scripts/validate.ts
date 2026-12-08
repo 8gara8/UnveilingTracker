@@ -68,6 +68,7 @@ import { CorrectionsFile, Evidence } from "../lib/schema/misc";
 import { Pack } from "../lib/schema/pack";
 import { contentDir } from "../lib/site";
 import { toResult, validateAll, validateDraft, validateZh, zhBacklogIds, type StoredRecords, type ValidationIssue, type ValidationResult } from "../lib/validate";
+import { catchUpDates, readIssues, unreadableRecords } from "../lib/stored-records";
 import { jsonFromBytes } from "../lib/validate-stored";
 
 export const USAGE = `Usage:
@@ -306,7 +307,8 @@ function findingFileNames(dir: string, shown: string): string[] {
  * The stored records a draft run reads from a content folder (`DraftInputs.stored`, `ZhInputs.stored`; SPEC §8.6): every stored
  * correction (`corrections.json`), every glossary term (`glossary.json`), and from `findings/` each finding the draft names or the
  * context lists (`wanted.ids`) and, with a date, each that a brief carried in the 90 days up to D (`STORED_WINDOW_DAYS`, both ends
- * included). A finding that is not wanted is not checked against its schema, so a bad old record cannot stop a run that never needs
+ * included); a catch-up finding, which no brief carried, is dated by the special issue that lists it, as if that date were a brief date
+ * (SPEC §12.3 "Duplicates on later mornings"), so a new finding is still judged a duplicate of one the catch-up filed. A finding that is not wanted is not checked against its schema, so a bad old record cannot stop a run that never needs
  * it; one that is wanted must be a valid record of its own file name. Null when the folder is missing or holds none of these (the run
  * then sees the stored record through the context alone). A path that is there but is not a folder, and a file that is not a regular
  * file, cannot be read as JSON or fails its schema, are an `InputError` naming them, whether the file is wanted or not when it cannot
@@ -325,13 +327,26 @@ export function readStoredRecords(dir: string, wanted: StoredWanted, shown: stri
   const findings: Finding[] = [];
   const to = wanted.date;
   const from = to === null ? null : addDays(to, -STORED_WINDOW_DAYS);
+  // The dates of the catch-up findings (the special issues' own), read once and only when a catch-up finding is met; an issue file that cannot
+  // be read stops the run, since the verdict would rest on a record the run could not read (as an unreadable finding does).
+  let caughtUp: ReadonlyMap<string, string> | null = null;
+  const caughtUpDate = (id: string): string | null => {
+    if (caughtUp === null) {
+      const bad = unreadableRecords(dir).filter((rel) => rel.startsWith("issues/"));
+      if (bad.length > 0) throw new InputError(`Stored records: ${path.join(shown, bad[0]!)} cannot be read as an issue. ${STORED_HELP}`);
+      caughtUp = catchUpDates(readIssues(dir));
+    }
+    return caughtUp.get(id) ?? null;
+  };
   for (const name of findingFileNames(dir, shown)) {
     const id = name.endsWith(".json") ? name.slice(0, -".json".length) : "";
     if (!ID_PATTERNS.finding.test(id)) continue;
     const json = readStoredJson(dir, shown, path.join("findings", name));
     if (json === null) continue;
-    const briefs = typeof json.value === "object" && json.value !== null ? (json.value as { briefs?: unknown }).briefs : undefined;
-    const recent = from !== null && to !== null && Array.isArray(briefs) && briefs.some((d) => typeof d === "string" && d >= from && d <= to);
+    const held = typeof json.value === "object" && json.value !== null ? (json.value as { briefs?: unknown; catch_up?: unknown }) : {};
+    const briefs = held.briefs;
+    const inWindow = (d: unknown): boolean => from !== null && to !== null && typeof d === "string" && d >= from && d <= to;
+    const recent = Array.isArray(briefs) && briefs.some(inWindow) || (held.catch_up === true && inWindow(caughtUpDate(id)));
     if (!recent && !wanted.ids.has(id)) continue;
     const parsed = Finding.safeParse(json.value);
     if (!parsed.success) throw new InputError(`Stored records: ${json.at} is not a finding (${problemsOf(parsed.error)}). ${STORED_HELP}`);

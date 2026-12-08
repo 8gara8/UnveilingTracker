@@ -15,7 +15,7 @@
 import { loadConfig, type LoadedConfig } from "../../lib/config";
 import { addDays } from "../../lib/dates";
 import { FIELDS, REMOVED_TEXT } from "../../lib/vocab";
-import { Brief } from "../../lib/schema/brief";
+import { Brief, WeekdayBrief } from "../../lib/schema/brief";
 import { AgentContext } from "../../lib/schema/context";
 import { DraftBrief } from "../../lib/schema/draft";
 import { Finding } from "../../lib/schema/finding";
@@ -169,6 +169,58 @@ export function landmarkDraft(): DraftBrief {
   return DraftBrief.parse(draft);
 }
 
+// ── Drafts built before R1 ───────────────────────────────────────────────────────────────────────
+
+/** The route an old-form rung entry reads as, so a test that builds a draft by hand keeps the fault it means to show: one whose route table row takes the cited kind where a row can. */
+function routeForOld(rung: string, kind: string | null, trial: boolean): string | null {
+  if (rung === "checked") {
+    if (kind === "proof") return "machine_proof";
+    if (kind === "checker") return "curator";
+    if (kind === "notice" || kind === "statement") return "record";
+    return "peer_review";
+  }
+  if (rung === "confirmed") return trial && (kind === "paper" || kind === "statement") ? "trial" : "independent_paper";
+  return null;
+}
+
+/**
+ * Fills the keys R1 added to a hand-built draft JSON, each with the value that says nothing new (a draft requires them all, SPEC §12.2, §12.3):
+ * `big_if_holds` null, `artefacts.released` [], a source's `affiliation` null, a rung entry's `route` (as `routeForOld()` reads it) and `checks` [],
+ * a returning entry's `released` [], and a correction's `issue_id` and `learn_id` null. A key already there stays, so it is safe on a draft that has them.
+ * Returns the same object. Tests that build drafts by hand call it through `parseDraft()`; the generated fixtures of fixtures/src carry the keys themselves.
+ */
+export function withR1Keys(draft: Json): Json {
+  const fix = (sources: Json[] | undefined): void => {
+    for (const source of sources ?? []) source.affiliation ??= null;
+  };
+  const entry = (rung: Json | null | undefined, sources: Json[] | undefined, trial: boolean): void => {
+    if (rung === null || rung === undefined) return;
+    const kind = (sources ?? []).find((x) => x.id === rung.source_id)?.kind ?? null;
+    if (!("route" in rung)) rung.route = routeForOld(rung.rung, kind, trial);
+    rung.checks ??= [];
+  };
+  for (const f of draft.new_findings ?? []) {
+    f.big_if_holds ??= null;
+    if (f.artefacts !== undefined && f.artefacts !== null) f.artefacts.released ??= [];
+    fix(f.sources);
+    for (const r of f.rung_history ?? []) entry(r, [...(f.sources ?? []), ...(draft.sources ?? [])], (f.artefacts?.trial ?? []).length > 0);
+  }
+  fix(draft.sources);
+  for (const r of draft.returning ?? []) {
+    r.released ??= [];
+    entry(r.rung, draft.sources, false);
+  }
+  for (const c of draft.rung_changes ?? []) entry(c.rung, draft.sources, false);
+  for (const c of draft.corrections ?? []) {
+    c.issue_id ??= null;
+    c.learn_id ??= null;
+  }
+  return draft;
+}
+
+/** `DraftBrief.parse()` of a hand-built draft JSON after `withR1Keys()`. */
+export const parseDraft = (draft: Json): DraftBrief => DraftBrief.parse(withR1Keys(draft));
+
 // ── The context ──────────────────────────────────────────────────────────────────────────────────
 
 const storedForContext = (id: string, over: Json = {}): Json => ({
@@ -191,10 +243,12 @@ const storedForContext = (id: string, over: Json = {}): Json => ({
     systems: [{ name: "Example Prover", maker: "Example Lab" }],
     evidence: [{ source_id: "s1", quote: "The system found the proof.", from_claimant: false }],
   },
-  rung_history: [{ rung: "preprint", date: "2026-10-01", recorded: "2026-10-02", source_id: "s1", by: "agent", note: null }],
+  big_if_holds: null,
+  released: [],
+  rung_history: [{ rung: "preprint", date: "2026-10-01", recorded: "2026-10-02", source_id: "s1", route: null, checks: [], by: "agent", note: null }],
   since_then: [{ date: "2026-10-20", text: "A journal accepted the paper.", source_ids: ["s1"] }],
   sources: [{
-    id: "s1", kind: "preprint", title: "A made-up proof", publisher: "arXiv", url: "https://example.org/preprint/1", doi: null,
+    id: "s1", kind: "preprint", title: "A made-up proof", publisher: "arXiv", affiliation: null, url: "https://example.org/preprint/1", doi: null,
     published_at: "2026-10-01", seen_as: "pack", added: "2026-10-02",
   }],
   first_published: "2026-10-02",
@@ -202,7 +256,7 @@ const storedForContext = (id: string, over: Json = {}): Json => ({
 });
 
 const recent = (id: string, field: string, rung: string, significance: string): Json => ({
-  id, title: `A made-up result of ${id}`, field, rung, significance, artefacts: artefacts(),
+  id, title: `A made-up result of ${id}`, field, rung, route: routeForOld(rung, null, false), significance, big_if_holds: null, artefacts: artefacts(),
 });
 
 const contextBase = (): Json => ({
@@ -246,6 +300,7 @@ const contextBase = (): Json => ({
     ],
     source_kinds: [{ id: "paper", label: "Paper", means: "a peer-reviewed paper" }],
     allowlist: [{ id: "arxiv", name: "arXiv", hosts: ["arxiv.org"], kinds: ["preprint"] }],
+    routes: [{ rung: "preprint", route: null, kinds: ["preprint"], needs: [] }],
   },
 });
 
@@ -473,8 +528,8 @@ export function storedReports(): Report[] {
 }
 
 /** The stored Tuesday: a full edition in both languages with the story, one new item and one returning item. */
-export function storedBrief(): Brief {
-  return Brief.parse({
+export function storedBrief(): WeekdayBrief {
+  return WeekdayBrief.parse({
     schema_version: 1,
     date: D,
     edition: "full",
@@ -508,7 +563,7 @@ export function storedBrief(): Brief {
 }
 
 /** The stored records of the Tuesday: three findings (a biology story, a new maths item, a returning physics item), the glossary term, the corrections and the report. */
-export function storedWorld(): { brief: Brief; findings: Finding[]; terms: Term[]; corrections: Correction[]; reports: Report[]; config: LoadedConfig } {
+export function storedWorld(): { brief: WeekdayBrief; findings: Finding[]; terms: Term[]; corrections: Correction[]; reports: Report[]; config: LoadedConfig } {
   const math = storedFinding("math-2026-0002", { depth: "item", title: l("A made-up proof"), first_brief: D, briefs: [D], terms: [] });
   // Last changed the day before D, so the Tuesday adds no text to it: a stored finding that is not being published (a finding whose
   // `updated` is D and that holds an entry dated D is, F-17; a test of a returning finding sets `updated: D`).

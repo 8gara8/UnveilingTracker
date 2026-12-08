@@ -79,7 +79,7 @@ const ZP: readonly RuleScope[] = ["zh", "published"];
 
 /**
  * Every code of SPEC §4.12's table, in its order (a row that holds two codes, SECRET_LIKE and CANARY, is two entries), with R1's
- * five issue and Learn codes (SPEC §12.3) after SOURCE_IDS. The scopes are the spec's "Stored records" reading: a test on the run's own inputs (the context, evidence, pack or metrics) runs
+ * five issue and Learn codes (SPEC §12.3) after SOURCE_IDS and BIG_IF_HOLDS (SPEC §12.2) after CLAIMED_CAP. The scopes are the spec's "Stored records" reading: a test on the run's own inputs (the context, evidence, pack or metrics) runs
  * in draft mode only, the rest on stored records too; the Chinese tests run on the Chinese draft, and on stored records those
  * of them that read no input. tests/rules-frame.test.ts compares this table with SPEC.md's.
  */
@@ -111,6 +111,7 @@ export const RULE_CODE_TABLE: readonly RuleCodeInfo[] = [
   row("RUNG_EVIDENCE", "H", DP, ["F"], "ladder-ai"),
   row("RUNG_ORDER", "H", DP, ["F"], "ladder-ai"),
   row("CLAIMED_CAP", "H", DP, ["F"], "ladder-ai"),
+  row("BIG_IF_HOLDS", "H", DP, ["F"], "ladder-ai"),
   row("LANDMARK_BASIS", "H", DP, ["F"], "ladder-ai"),
   row("NON_AI_LANDMARK_ONLY", "H", DP, ["F"], "ladder-ai"),
   row("SETBACK_MAJOR", "H", DP, ["F"], "ladder-ai"),

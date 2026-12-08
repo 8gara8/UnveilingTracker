@@ -8,6 +8,7 @@
 // editions and of reading the result back through the validator is kept; its domain-specific rows, headline templates and blocks
 // are Cyber's domain parts and are not here.
 
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import { describe, expect, it } from "vitest";
 import { ApplyError, applyDraft, correctionId, missingPaceInput, nextCorrectionNumber, paceInputOf, type ScriptInput, type StoredWorld } from "@/lib/apply";
 import { composeDataOnly, type DataOnlyInput } from "@/lib/data-only";
@@ -602,7 +603,7 @@ describe("the archive index", () => {
     const prior = sample.days.filter((d) => d.date < THURSDAY).map((d) => clone(d.brief));
     const m = composeDataOnly(withInput(c, { world: { ...clone(c.input.world), briefs: prior } }));
     expect(m.archiveIndex.editions.map((e) => e.date)).toEqual([THURSDAY, ...prior.map((b) => b.date).sort(byCodeUnit).reverse()]);
-    const weekdayBrief = prior.find((b) => b.date === "2026-10-14")!;
+    const weekdayBrief = prior.find((b) => b.date === "2026-10-14")! as WeekdayBrief;
     const edition = Correction.parse({
       id: correctionId(nextCorrectionNumber(c.input.world.corrections)), date: "2026-10-14", finding_id: null, edition_date: "2026-10-14", term_id: null, type: "clarification",
       path: "lead.0.text", before: weekdayBrief.lead[0]!.text, after: { en: "The lead, worded more plainly.", zh: null }, reason: { en: "A plainer wording.", zh: null },

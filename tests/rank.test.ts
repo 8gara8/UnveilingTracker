@@ -12,6 +12,8 @@ import { FIELDS, type FieldId } from "@/lib/vocab";
 import { realConfig } from "./helpers/feed-bodies";
 
 const config = realConfig();
+/** A post on a platform `config/post-hosts.json` lists: it passes the URL test for `post` and no other kind. */
+const POST_URL = "https://bsky.app/profile/ut-sample.bsky.social/post/3kut0sample0";
 const PHRASES = config.index.aiPhrases;
 const LIMITS = { candidates_max: 40, deep_read_max: 15 };
 
@@ -44,7 +46,13 @@ describe("the base score of a kind", () => {
     expect(kindScore("lab_post", false)).toBe(3);
     expect(kindScore("preprint", false)).toBe(2);
     expect(kindScore("statement", false)).toBe(2);
-    for (const k of ["registry", "reaction", "notice", "dataset", "proof"] as const) expect(kindScore(k, true), k).toBe(0);
+    for (const k of ["registry", "reaction", "notice", "dataset", "proof", "post"] as const) expect(kindScore(k, true), k).toBe(0);
+  });
+
+  it("scores a researcher's post 0 (SPEC §12.2 'Candidates and ranking'): a post address is no base of a candidate", () => {
+    expect(kindScore("post", false)).toBe(0);
+    expect(baseScore(POST_URL, false, config)).toBe(0);
+    expect(baseScore("https://terrytao.wordpress.com/2026/10/20/ut-sample/", true, config)).toBe(0);
   });
 
   it("takes the best kind an address passes for, and 0 for a reaction or an address no kind lists", () => {
@@ -402,6 +410,41 @@ describe("the caps (steps 4 and 5)", () => {
     const two = draft({ fields: ["physics", "chemistry"], published_at: "2026-10-20T01:00:00+08:00" });
     const r = rank([...three, two]);
     expect(r.kept.find((c) => c.url === two.url)!.deep_read).toBe(false);
+  });
+});
+
+describe("a researcher's post (SPEC §12.2 'Candidates and ranking')", () => {
+  const post = (over: Partial<RankDraft> = {}): RankDraft => draft({ source_id: "ut-post-feed", reaction: false, fields: [], arxiv: null, url: POST_URL, types: [], ...over });
+
+  it("drops a candidate that passes the URL test for post only, as it drops one that passes for reaction only", () => {
+    const r = rank([post(), draft()]);
+    expect(r.kept).toHaveLength(1);
+    expect(r.dropped.map((d) => [d.url, d.reason])).toEqual([[POST_URL, "not_primary:wrong_kind"]]);
+    // The links a lab page carries to social accounts never become candidates, on any platform of post-hosts.json.
+    for (const url of ["https://x.com/ut_sample/status/1", "https://mathstodon.xyz/@ut_sample/1", "https://terrytao.wordpress.com/2026/10/20/ut-sample/"]) {
+      expect(rank([post({ url })]).dropped.map((d) => d.reason), url).toEqual(["not_primary:wrong_kind"]);
+    }
+  });
+
+  it("keeps a post from a feed that yields posts (post: true), and a post that is no post address is still dropped", () => {
+    const p = paper(81);
+    const kept = rank([p, post({ post: true, reaction: true, abstract: `The study ${p.doi}.` })]);
+    expect(kept.dropped).toEqual([]);
+    expect(kept.kept.map((c) => c.url).sort()).toEqual([p.url, POST_URL].sort());
+    const notPost = rank([post({ post: true, reaction: true, url: "https://arxiv.org/abs/2610.99555", arxiv: "2610.99555" })]);
+    expect(notPost.dropped.map((d) => d.reason)).toEqual(["not_primary:wrong_kind"]);
+  });
+
+  it("gives a covered candidate the same +2 for a post that is a reaction as for a reaction source, and the post keeps its place only while it covers one", () => {
+    const p = paper(80, { fields: ["biology"] });
+    const bySource = rank([p, draft({ source_id: "smc-reactions", reaction: true, fields: [], arxiv: null, url: "https://www.sciencemediacentre.org/expert-reaction-to-ut-sample-80/", title: "Expert reaction", abstract: `The study ${p.doi}.` })]);
+    const byPost = rank([p, post({ post: true, reaction: true, title: "A researcher's view", abstract: `The study ${p.doi}.` })]);
+    expect(bySource.kept.find((c) => c.url === p.url)!.score).toBe(5 + REACTION_BONUS);
+    expect(byPost.kept.find((c) => c.url === p.url)!.score).toBe(5 + REACTION_BONUS);
+    const post1 = byPost.kept.find((c) => c.url === POST_URL)!;
+    expect([post1.score, post1.fields]).toEqual([0, ["biology"]]);
+    // A post that covers nothing is dropped as a reaction is.
+    expect(rank([post({ post: true, reaction: true, title: "A researcher's view", abstract: "No paper named." })]).dropped.map((d) => d.reason)).toEqual(["reaction_alone"]);
   });
 });
 

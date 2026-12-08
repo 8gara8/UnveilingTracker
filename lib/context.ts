@@ -32,22 +32,25 @@
 // values, recent findings, Sunday candidates, week, reports and config.
 
 import type { LoadedConfig } from "./config";
+import type { Checker } from "./schema/config";
 import { addDays, isMonday, taipeiTimestamp, weekday } from "./dates";
 import { byCodeUnit, compareFindingIds } from "./ids";
 import { compareSignificance, filedAs, isBriefable, type FilingCorrection } from "./items";
 import { printJson } from "./json-schema";
-import { isCountedRung } from "./rungs";
+import { RUNG_EVIDENCE, changeEntry, isCountedRung, routeOf, type EvidenceNeed } from "./rungs";
 import { FIELD_CAP } from "./rules/structure";
 import { wrapUntrusted } from "./sanitize";
-import type { Brief, RungChange, WhyToday } from "./schema/brief";
+import type { DayFile, RungChange, WeekdayBrief, WhyToday } from "./schema/brief";
 import type { Finding } from "./schema/finding";
+import type { Issue } from "./schema/issue";
 import type { MetricsFile } from "./schema/metrics";
 import type { Correction, FlaggedRecord, Report } from "./schema/misc";
 import type { Pack } from "./schema/pack";
 import {
-  AgentContext, LEDGER_CANDIDATES_MAX, type ContextConfig, type ContextPublisher, type ContextReport, type LedgerCandidate,
+  AgentContext, LEDGER_CANDIDATES_MAX, type ContextConfig, type ContextPublisher, type ContextReport, type ContextRoute, type LedgerCandidate,
   type RecentFinding, type RungProposal, type StoredFinding, type WeekContext, type WeekFinding,
 } from "./schema/context";
+import { catchUpDates } from "./stored-records";
 import { normalizeUrl } from "./urls";
 import { FIELDS, SOURCE_KIND_INFO, formatForWeekday, type FieldId, type SourceKind } from "./vocab";
 
@@ -76,9 +79,11 @@ export type NoteSink = (line: string) => void;
 /**
  * A stored finding as the context carries it (SPEC §4.15): its English record with the field, kind and significance that `filedAs()`
  * gives on `date`, and with no `subfield`, `artefacts`, reactions or figure. `ai` is the filed one (its role and confidence as the
- * corrections leave them).
+ * corrections leave them). From R1 each rung entry carries its route as `routeOf()` reads it with `checkers` (the entries of `checkers.json`; an
+ * entry with no stored route shows the route `legacyRoute()` gives it) and its checks, and the copy holds `big_if_holds` (English) and
+ * `artefacts.released` (SPEC §12.2 "RungEntry.route", "Copies").
  */
-export function storedFindingOf(f: Finding, corrections: readonly FilingCorrection[], date: string): StoredFinding {
+export function storedFindingOf(f: Finding, corrections: readonly FilingCorrection[], date: string, checkers: readonly Checker[] = []): StoredFinding {
   const filed = filedAs(f, corrections, date);
   const e = f.explainer;
   return {
@@ -96,7 +101,11 @@ export function storedFindingOf(f: Finding, corrections: readonly FilingCorrecti
       could_lead: e.could_lead.en,
     },
     ai: structuredClone(filed.ai),
-    rung_history: f.rung_history.map((r) => ({ ...r, note: r.note === null ? null : r.note.en })),
+    big_if_holds: f.big_if_holds === null ? null : f.big_if_holds.en,
+    released: [...f.artefacts.released],
+    rung_history: f.rung_history.map((r) => ({
+      ...structuredClone(r), route: routeOf(r, f, corrections, checkers), note: r.note === null ? null : r.note.en,
+    })),
     since_then: f.since_then.map((s) => ({ date: s.date, text: s.text.en, source_ids: [...s.source_ids] })),
     sources: structuredClone(f.sources),
     first_published: f.first_published,
@@ -105,26 +114,46 @@ export function storedFindingOf(f: Finding, corrections: readonly FilingCorrecti
 
 // ── recent_findings ──────────────────────────────────────────────────────────────────────────────
 
+/** What `recentFindings()` reads besides the findings: the `checkers.json` entries `routeOf()` needs, and the dates of the catch-up findings. */
+export interface RecentExtras {
+  /** The entries of `config/checkers.json`, for the route of an entry recorded before R1 (default none). */
+  checkers?: readonly Checker[];
+  /** A catch-up finding's id to the `date` of the special issue that lists it (`catchUpDates()`): its date for the 30-day window (default none). */
+  catchUp?: ReadonlyMap<string, string>;
+}
+
 /**
- * `recent_findings` (SPEC §4.15): the findings whose `briefs` hold a date from D - 30 to D - 1, in id order (`compareFindingIds()`):
- * id, English title, field and significance as `filedAs()` files them on D, the stored rung and the artefacts.
+ * `recent_findings` (SPEC §4.15, §12.3 "Duplicates on later mornings"): the findings whose `briefs` hold a date from D - 30 to D - 1, or a
+ * `catch_up` finding whose special issue's date (`extras.catchUp`) is in them, in id order (`compareFindingIds()`): id, English title, field and
+ * significance as `filedAs()` files them on D, the stored rung with its route as `routeOf()` reads it for the entry that put the finding on
+ * that rung, `big_if_holds` in English and the artefacts.
  */
-export function recentFindings(findings: readonly Finding[], corrections: readonly FilingCorrection[], date: string): RecentFinding[] {
+export function recentFindings(findings: readonly Finding[], corrections: readonly FilingCorrection[], date: string, extras: RecentExtras = {}): RecentFinding[] {
   const from = addDays(date, -RECENT_DAYS);
   const to = addDays(date, -1);
+  const within = (d: string): boolean => d >= from && d <= to;
+  const checkers = extras.checkers ?? [];
   return findings
-    .filter((f) => f.briefs.some((b) => b >= from && b <= to))
+    .filter((f) => f.briefs.some(within) || (f.catch_up && within(extras.catchUp?.get(f.id) ?? "")))
     .sort((a, b) => compareFindingIds(a.id, b.id))
     .map((f) => {
       const filed = filedAs(f, corrections, date);
-      return { id: f.id, title: f.title.en, field: filed.field, rung: f.rung, significance: filed.significance, artefacts: structuredClone(f.artefacts) };
+      return {
+        id: f.id, title: f.title.en, field: filed.field, rung: f.rung, route: routeOf(changeEntry(f), f, corrections, checkers),
+        significance: filed.significance, big_if_holds: f.big_if_holds === null ? null : f.big_if_holds.en, artefacts: structuredClone(f.artefacts),
+      };
     });
 }
 
 // ── ledger_for_sunday ────────────────────────────────────────────────────────────────────────────
 
-/** What the lists read of a stored brief: its date, what it shows (story and items) and its deep dive. A stored `Brief` fits. */
-export type ContextBrief = Pick<Brief, "date" | "story" | "items" | "deep_dive">;
+/**
+ * What the lists read of a stored brief: its date, what it shows (story and items) and its deep dive. A stored `Brief` fits: a weekday brief with
+ * all of them, and a day file (R3's) with `items` alone, since it has no story and no deep dive.
+ */
+export type ContextBrief =
+  | Pick<WeekdayBrief, "date" | "story" | "items" | "deep_dive">
+  | (Pick<DayFile, "date" | "items"> & { story?: undefined; deep_dive?: undefined });
 
 /** What `ledgerForSunday()` reads: the day, every stored finding, every stored correction and the briefs of the last 182 days. */
 export interface LedgerInput {
@@ -133,6 +162,8 @@ export interface LedgerInput {
   corrections: readonly FilingCorrection[];
   /** Briefs of any dates: only those dated D - 182 to D - 7 are read (the deep dives of the 26 Sundays before D). */
   briefs: readonly Pick<ContextBrief, "date" | "deep_dive">[];
+  /** The `checkers.json` entries, for the route of an entry recorded before R1 (default none). */
+  checkers?: readonly Checker[];
 }
 
 /**
@@ -144,7 +175,7 @@ function fieldsCovered(i: LedgerInput, byId: ReadonlyMap<string, Finding>, note?
   const to = addDays(i.date, -PREVIOUS_SUNDAY_DAYS);
   const covered = new Set<FieldId>();
   for (const b of i.briefs) {
-    if (b.date < from || b.date > to || b.deep_dive === null) continue;
+    if (b.date < from || b.date > to || b.deep_dive === undefined || b.deep_dive === null) continue;
     const dived = byId.get(b.deep_dive.finding_id);
     if (dived === undefined) {
       note?.(`CONTEXT_ROTATION_UNKNOWN the deep dive of ${b.date} is on ${b.deep_dive.finding_id}, which is not stored: its field counts as not covered`);
@@ -155,13 +186,18 @@ function fieldsCovered(i: LedgerInput, byId: ReadonlyMap<string, Finding>, note?
   return covered;
 }
 
-/** True when a recorded change, a dated later fact or an added source falls from D - 6 to D, the seed's own not counted (SPEC §4.15 `news`). */
+/**
+ * True when a recorded change, a dated later fact or an added source falls from D - 6 to D, the seed's own not counted (SPEC §4.15 `news`), nor
+ * a catch-up's: an entry `by` "catch_up" and a source added on the date of the catch-up entries are records of a result's past written at once,
+ * as the seed's are (SPEC §12.3 "The catch-up mark").
+ */
 function hasNews(f: Finding, date: string): boolean {
   const from = addDays(date, -NEWS_DAYS);
   const within = (d: string): boolean => d >= from && d <= date;
-  return f.rung_history.some((r) => r.by !== "seed" && within(r.recorded))
+  const catchUpOn = f.rung_history.find((r) => r.by === "catch_up")?.recorded;
+  return f.rung_history.some((r) => r.by !== "seed" && r.by !== "catch_up" && within(r.recorded))
     || f.since_then.some((s) => within(s.date))
-    || f.sources.some((s) => s.seen_as !== "seed" && within(s.added));
+    || f.sources.some((s) => s.seen_as !== "seed" && !(f.catch_up && s.added === catchUpOn) && within(s.added));
 }
 
 /** True when `first_published` falls on the month and day of one of the dates D - 3 to D + 3, in an earlier year than that date (SPEC §4.15 `anniversary`). */
@@ -189,7 +225,7 @@ export function ledgerForSunday(i: LedgerInput, note?: NoteSink): LedgerCandidat
   const shownFrom = addDays(i.date, -DEEP_DIVE_LOOKBACK_DAYS);
   const shownTo = addDays(i.date, -PREVIOUS_SUNDAY_DAYS);
   const dived = new Set(
-    i.briefs.flatMap((b) => (b.date >= shownFrom && b.date <= shownTo && b.deep_dive !== null ? [b.deep_dive.finding_id] : [])),
+    i.briefs.flatMap((b) => (b.date >= shownFrom && b.date <= shownTo && b.deep_dive !== undefined && b.deep_dive !== null ? [b.deep_dive.finding_id] : [])),
   );
   const youngest = addDays(i.date, -NEWS_DAYS);
   const covered = fieldsCovered(i, byId, note);
@@ -205,7 +241,7 @@ export function ledgerForSunday(i: LedgerInput, note?: NoteSink): LedgerCandidat
     if (isAnniversary(f, i.date)) reasons.push("anniversary");
     if (!covered.has(filed.field)) reasons.push("rotation");
     if (reasons.length === 0) continue;
-    rows.push({ ...storedFindingOf(f, i.corrections, i.date), reasons });
+    rows.push({ ...storedFindingOf(f, i.corrections, i.date, i.checkers), reasons });
   }
   const first = (r: LedgerCandidate, why: WhyToday): number => (r.reasons.includes(why) ? 0 : 1);
   rows.sort((a, b) =>
@@ -237,7 +273,7 @@ export function weekShownIds(briefs: WeekInput["briefs"], date: string): string[
   const ids = new Set<string>();
   for (const b of briefs) {
     if (b.date < from || b.date > to) continue;
-    if (b.story !== null) ids.add(b.story.finding_id);
+    if (b.story !== undefined && b.story !== null) ids.add(b.story.finding_id);
     for (const item of b.items) ids.add(item.finding_id);
   }
   return [...ids].sort(compareFindingIds);
@@ -258,7 +294,7 @@ function weekRungChanges(findings: readonly Finding[], date: string): RungChange
   for (const f of [...findings].sort((a, b) => compareFindingIds(a.id, b.id))) {
     f.rung_history.forEach((entry, k) => {
       const by = entry.by;
-      if (k === 0 || by === "seed" || entry.recorded < from || entry.recorded > to || (entry.recorded === f.first_brief && !f.history)) return;
+      if (k === 0 || by === "seed" || by === "catch_up" || entry.recorded < from || entry.recorded > to || (entry.recorded === f.first_brief && !f.history)) return;
       out.push({ finding_id: f.id, from: f.rung_history[k - 1]!.rung, to: entry.rung, date: entry.date, by });
     });
   }
@@ -314,6 +350,8 @@ export interface ReportsInput {
   corrections: readonly FilingCorrection[];
   /** `budgets.reports_max`: the most open reports the context holds. */
   max: number;
+  /** The `checkers.json` entries, for the route of an entry recorded before R1 (default none). */
+  checkers?: readonly Checker[];
 }
 
 /** Oldest first: by the time received, then by id. */
@@ -346,7 +384,7 @@ export function contextReports(i: ReportsInput, note?: NoteSink): ContextReport[
       finding_id: r.finding_id,
       kind: r.kind,
       evidence_url: r.evidence_url === null ? null : normalizeUrl(r.evidence_url),
-      finding: storedFindingOf(f, i.corrections, i.date),
+      finding: storedFindingOf(f, i.corrections, i.date, i.checkers),
     });
   }
   return out;
@@ -358,11 +396,12 @@ const publisher = (id: string, name: string, hosts: readonly string[], kinds: re
   ({ id, name, hosts: [...hosts], kinds: [...kinds] });
 
 /**
- * The allowlist summary (SPEC §4.15, §4.11): where a source of each kind may be, as one entry for each publisher, resolver,
- * registry, reaction source, lab and checker, then one for the institutions the statement suffixes name. A publisher with
- * `reaction_paths` also gives `reaction`. The paths and the type lists stay with `isPrimary()`; the summary is for the agent.
+ * The allowlist summary (SPEC §4.15, §4.11, §12.2): where a source of each kind may be, as one entry for each publisher, resolver,
+ * registry, reaction source, lab and checker, then one for each platform and page of `post-hosts.json` (kind `post`), then one for the
+ * institutions the statement suffixes name (kind `statement` only: an institution's researcher pages reach the agent as their own `pages`
+ * entries). A publisher with `reaction_paths` also gives `reaction`. The paths and the type lists stay with `isPrimary()`; the summary is for the agent.
  */
-export function allowlistSummary(config: Pick<LoadedConfig, "sourceTiers" | "labs" | "checkers">): ContextPublisher[] {
+export function allowlistSummary(config: Pick<LoadedConfig, "sourceTiers" | "labs" | "checkers" | "postHosts">): ContextPublisher[] {
   const t = config.sourceTiers;
   return [
     ...t.publishers.map((p) => publisher(p.id, p.name, p.hosts, p.reaction_paths.length > 0 && !p.kinds.includes("reaction") ? [...p.kinds, "reaction"] : p.kinds)),
@@ -371,14 +410,47 @@ export function allowlistSummary(config: Pick<LoadedConfig, "sourceTiers" | "lab
     ...t.reaction_sources.map((r) => publisher(r.id, r.name, r.hosts, ["reaction"])),
     ...config.labs.labs.map((l) => publisher(l.id, l.name, l.hosts, ["lab_post"])),
     ...config.checkers.checkers.map((c) => publisher(c.id, c.name, c.hosts, ["checker"])),
+    ...config.postHosts.platforms.map((p) => publisher(p.id, p.name, p.hosts, ["post"])),
+    ...config.postHosts.pages.map((p) => publisher(p.id, p.name, p.hosts, ["post"])),
     publisher("institutions", "Universities, government bodies, institutes and publishers' press offices", t.statement_suffixes, ["statement"]),
   ];
 }
 
+/** What each need of `RUNG_EVIDENCE` says, in words for the agent (SPEC §12.2 "The needs"). The validator computes the facts; these are for the reader. */
+export const NEED_WORDS: Readonly<Record<EvidenceNeed, string>> = {
+  setback: "the finding is filed as a setback",
+  lists_rung: "the source is on a checker's page that lists this rung",
+  independent: "the source is from a team other than the original's",
+  trial: "the finding names a trial in artefacts.trial",
+  outside: "the source's person or checker is not the finding's own team",
+  two_experts: "two outside posts from two persons of two affiliations, quoted in checks",
+  accepted: "the proof was accepted outside the team: a mathlib page or master path, a curator's record or an outside post",
+  open: "the finding is Open: its team's code, data or weights are released",
+  second_route: "a different Checked route from a different party than an earlier Checked entry",
+};
+
+/**
+ * `config.routes` (SPEC §12.2 "The context", §4.15): the route table, built from `RUNG_EVIDENCE` so it cannot drift from what the validator
+ * takes. One row for each rung and route and set of needs, in the table's order, listing the kinds those routes take once each and the needs
+ * in words (`NEED_WORDS`); Applied's two sets of needs and Disputed's post row are separate rows, as the spec's table has them.
+ */
+export function contextRoutes(): ContextRoute[] {
+  const rows: ContextRoute[] = [];
+  for (const [rung, routes] of Object.entries(RUNG_EVIDENCE) as [ContextRoute["rung"], (typeof RUNG_EVIDENCE)[ContextRoute["rung"]]][]) {
+    for (const r of routes) {
+      const needs = r.needs.map((n) => NEED_WORDS[n]);
+      const row = rows.find((o) => o.rung === rung && o.route === r.route && o.needs.length === needs.length && o.needs.every((n, k) => n === needs[k]));
+      if (row === undefined) rows.push({ rung, route: r.route, kinds: [r.kind], needs });
+      else if (!row.kinds.includes(r.kind)) row.kinds.push(r.kind);
+    }
+  }
+  return rows;
+}
+
 /**
  * The config the rules read and the agent follows (SPEC §4.15): the English hype words and jargon, `field_cap` (the constant
- * `FIELD_CAP`, which no config file holds), each field's subfield ids and names from `fields.json`, the source kinds and the
- * allowlist summary. It carries no `dual-use.json` list: the validator reads it (§4.11).
+ * `FIELD_CAP`, which no config file holds), each field's subfield ids and names from `fields.json`, the source kinds, the
+ * allowlist summary and the route table. It carries no `dual-use.json` list: the validator reads it (§4.11).
  */
 export function contextConfig(config: LoadedConfig): ContextConfig {
   return {
@@ -388,6 +460,7 @@ export function contextConfig(config: LoadedConfig): ContextConfig {
     fields: FIELDS.map((id) => ({ id, subfields: config.index.subfields[id].map((s) => ({ id: s.id, name: s.en })) })),
     source_kinds: (Object.keys(SOURCE_KIND_INFO) as SourceKind[]).map((id) => ({ id, label: SOURCE_KIND_INFO[id].en, means: SOURCE_KIND_INFO[id].means })),
     allowlist: allowlistSummary(config),
+    routes: contextRoutes(),
   };
 }
 
@@ -409,6 +482,11 @@ export interface ContextInput {
   corrections: readonly Correction[];
   /** The briefs dated D - 182 to D - 1 (`readHistory(content, D, 182)`): the week's story and items and the deep dives of the Sundays. */
   briefs: readonly ContextBrief[];
+  /**
+   * The stored issues, for the date a catch-up finding counts as briefed on (`catchUpDates()`, SPEC §12.3 "Duplicates on later mornings"); [] or
+   * absent when there is none. Only the special issues' dates and developments are read.
+   */
+  issues?: readonly Pick<Issue, "format" | "date" | "developments">[];
   /** Every stored report (`readReports()`, after the morning's intake); the context holds those SPEC §8.9 sends. */
   reports: readonly Report[];
   /** What the rung watch (§5.8) and the safety check (§8.9) left for the agent (`logs/D.recheck.json`); null when the re-check did not run. */
@@ -451,12 +529,12 @@ function assemble(i: ContextInput, note: NoteSink): AgentContext {
       return { ...c, title: wrap(c.title), abstract: wrap(c.abstract), journal: c.journal === null ? null : wrap(c.journal), types: c.types.map(wrap) };
     }),
     pace: { sentence: i.metrics.pace.sentence.en, quotable: i.metrics.pace.quotable },
-    recent_findings: recentFindings(i.findings, i.corrections, i.date),
-    ledger_for_sunday: format === "sunday_deep_dive" ? ledgerForSunday(i, note) : [],
+    recent_findings: recentFindings(i.findings, i.corrections, i.date, { checkers: i.config.checkers.checkers, catchUp: catchUpDates(i.issues ?? []) }),
+    ledger_for_sunday: format === "sunday_deep_dive" ? ledgerForSunday({ ...i, checkers: i.config.checkers.checkers }, note) : [],
     week: isMonday(i.date) ? weekOf(i, note) : null,
     rung_proposals: (i.recheck?.proposals ?? []).map((p) => ({ ...p })),
     corrections: { flagged: (i.recheck?.flagged ?? []).map((f) => ({ ...f })) },
-    reports: contextReports({ date: i.date, reports: i.reports, findings: i.findings, corrections: i.corrections, max: b.reports_max }, note),
+    reports: contextReports({ date: i.date, reports: i.reports, findings: i.findings, corrections: i.corrections, max: b.reports_max, checkers: i.config.checkers.checkers }, note),
     standing_stories: i.config.standingStories.stories.map((s) => ({ id: s.id, finding_ids: s.finding_ids, rule: s.rule })),
     pack: {
       md: `${i.config.run.paths.packs}/${i.date}.md`,

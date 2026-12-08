@@ -263,6 +263,18 @@ describe("a feed's items as drafts", () => {
     expect(one({ url: smc, kind: null }, { ...entry, must_match: false }).stats.refused).toBe(1);
   });
 
+  it("drops the links a lab page carries to social accounts (a post address from a feed that yields none), and keeps one from a feed that marks its items posts (SPEC §12.2 'Candidates and ranking')", () => {
+    const post = "https://bsky.app/profile/ut-sample.bsky.social/post/3kut0sample1";
+    const open = { ...entry, must_match: false };
+    expect(one({ url: post, kind: null }, open).stats.refused).toBe(1);
+    expect(one({ url: post, kind: "reaction" }, open).stats.refused).toBe(1);
+    const kept = one({ url: post, kind: "post" }, open).drafts[0]!;
+    // A post from such a feed is a reaction for ranking (it covers a paper and gives it +2) and is marked a post for the URL test.
+    expect([kept.reaction, kept.post]).toEqual([true, true]);
+    expect(one({ url: "https://arxiv.org/abs/2610.99001", kind: "post" }, open).stats.refused).toBe(1);
+    expect(one().drafts[0]).not.toHaveProperty("post");
+  });
+
   it("keeps a safe address and refuses one with a space, a quote, an angle bracket, a backslash, a control character, a different scheme or over 2000 characters", () => {
     expect(safeLink(" https://arxiv.org/abs/2610.99001 ")).toBe("https://arxiv.org/abs/2610.99001");
     for (const bad of ["http://a.org/x", "https://a.org/a b", 'https://a.org/"x', "https://a.org/<x>", "https://a.org/x\\y", "https://a.org/x\u0001", "ftp://a.org/x", `https://a.org/${"a".repeat(2000)}`]) {

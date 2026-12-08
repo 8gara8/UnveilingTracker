@@ -22,7 +22,7 @@ import { taipeiTimestamp } from "../../lib/dates";
 import { fetchFeed as realFetchFeed, pool } from "../../lib/feeds/http";
 import { htmlText, textSha256 } from "../../lib/html-text";
 import { jsonText, sha256Hex } from "../../lib/json";
-import { primaryTest, typeFieldFor, typePlanFor, type PrimaryConfig } from "../../lib/primary";
+import { isPrimary, primaryTest, typeFieldFor, typePlanFor, type PrimaryConfig } from "../../lib/primary";
 import { sanitizeChars } from "../../lib/sanitize";
 import { typeFieldKind } from "../../lib/schema/config";
 import type { Evidence } from "../../lib/schema/misc";
@@ -339,11 +339,57 @@ const REFUSED_STATUSES: ReadonlySet<number> = new Set([401, 403, 429, 451]);
  * be found in it and its type would be read from a page nobody can read.
  */
 const CHALLENGE_TEXT = /checking your browser|just a moment|verify(?:ing)? you are (?:a )?human|enable javascript and cookies|attention required/i;
+/**
+ * The phrases of a login wall or an empty script shell on a post host (SPEC §12.2 "Read and snapshotted, or it does not count"): what X, Bluesky
+ * and Mastodon answer a plain GET with when the post is not readable without a login or a script. Only a short page is judged (a post page that
+ * holds a real post is longer than a wall), and only for a URL that passes the URL test for `post`, so another page that says "log in" is never
+ * taken for a wall. A short list on purpose: a Kobol read (SPEC §12.2 "Verify in R1") adds the phrases a platform really serves.
+ */
+// `'` below stands for a straight or a curly apostrophe: X prints "don\u2019t" and "let\u2019s" in its own pages.
+const APOS = "['\u2019]";
+const LOGIN_WALL_TEXT = new RegExp([
+  "log in to (?:x|twitter|bluesky)\\b",
+  "sign in to (?:x|twitter|bluesky)\\b",
+  "log in or sign up",
+  "sign in or sign up",
+  `don${APOS}t miss what${APOS}s happening`,
+  "people on x are the first to know",
+  `something went wrong, but don${APOS}t fret`,
+  "javascript is (?:not available|required|disabled)\\b",
+  `we${APOS}ve detected that javascript is disabled`,
+  `this (?:post|account|content) (?:isn${APOS}t|is not) available`,
+].join("|"), "i");
+/**
+ * Phrases that read like a wall on a short page but can also sit in a real post's own words ("you must be logged in to download the data"), so they
+ * count only on a page too short to hold a post besides: a post is up to 500 characters on the three platforms, and a wall is a few lines.
+ */
+const LOGIN_WALL_LOOSE_TEXT = new RegExp([
+  "(?:log|sign) in to (?:continue|view|see)\\b",
+  "you(?:'ll| will|\u2019ll)? need to (?:log|sign) in\\b",
+  "you must be (?:logged|signed) in\\b",
+  "(?:login|sign-in) (?:is )?required",
+  "(?:please )?enable javascript\\b",
+].join("|"), "i");
+/** A login wall is a short page: a page longer than this is judged as any other page. */
+const LOGIN_WALL_MAX = 1500;
+/** The loose phrases count only below this length (see `LOGIN_WALL_LOOSE_TEXT`). */
+const LOGIN_WALL_LOOSE_MAX = 300;
 /** The pauses before each further ask of a page that answered a browser check or had no text. */
 const CHALLENGE_DELAYS_MS = [2_000, 6_000, 12_000] as const;
-export function isEmptyPage(text: string): boolean {
+/**
+ * True when a page holds no page text: none at all, a short browser check, or, with `post` true (the URL passes the URL test for the kind
+ * `post`), a short login wall or script shell (`LOGIN_WALL_TEXT`). An X page that cannot be read without a login therefore gives no
+ * snapshot, and SOURCE_SEEN never counts a post that has none.
+ */
+export function isEmptyPage(text: string, post = false): boolean {
   const t = text.trim();
-  return t === "" || (t.length < 1000 && CHALLENGE_TEXT.test(t));
+  return t === "" || (t.length < 1000 && CHALLENGE_TEXT.test(t)) || (post && isLoginWall(t));
+}
+
+/** True when a short page of a post host holds a phrase of a login wall or a script shell (`LOGIN_WALL_TEXT`). Another asking would not change it. */
+export function isLoginWall(text: string): boolean {
+  const t = text.trim();
+  return (t.length < LOGIN_WALL_MAX && LOGIN_WALL_TEXT.test(t)) || (t.length < LOGIN_WALL_LOOSE_MAX && LOGIN_WALL_LOOSE_TEXT.test(t));
 }
 
 /**
@@ -432,10 +478,13 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
     }
     let source = decode(r.body!, r.contentType);
     let text = htmlText(source);
-    if (isEmptyPage(text)) {
+    // A post host's login wall is no text (SPEC §12.2): the snapshot step requests a post URL like any other, and keeps nothing of a wall.
+    const post = isPrimary(url, "post", o.config);
+    if (isEmptyPage(text, post)) {
       // A browser check or an empty shell: ask once more after a pause, and then treat the page as refused (the abstract stands in for a DOI).
       // Up to three more asks, after 2, 6 and 12 s (K1e: PMC's check passed on a second ask for 2 of 4 pages, and 2 stayed).
-      for (const delay of CHALLENGE_DELAYS_MS) {
+      // A login wall is asked only once: a second ask of the same post gives the same wall.
+      for (const delay of post && isLoginWall(text) ? [] : CHALLENGE_DELAYS_MS) {
         // A pause that would end at or past the deadline is not taken: the asks after it would fail at once, so the loop ends and the page is refused.
         const wait = o.challengeRetryMs ?? delay;
         if (Date.now() + wait >= o.deadline) {
@@ -448,9 +497,9 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
         const again = r.ok && r.body !== null && r.status !== null && HTML_TYPE.test(r.contentType ?? "");
         source = again ? decode(r.body!, r.contentType) : "";
         text = again ? htmlText(source) : "";
-        if (!isEmptyPage(text)) break;
+        if (!isEmptyPage(text, post)) break;
       }
-      if (isEmptyPage(text)) {
+      if (isEmptyPage(text, post)) {
         log(`snapshot: ${loggedUrl(url)} still answers a page with no text; no snapshot.`);
         if (ids.doi !== null) {
           const record = await abstractByDoi(ids.doi, env);

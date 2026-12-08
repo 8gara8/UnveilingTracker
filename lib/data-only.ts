@@ -31,7 +31,7 @@ import { byCodeUnit, compareFindingIds } from "./ids";
 import {
   ApplyError, applyScriptChanges, findingDisclosure, lateOf, sortedWorld, updateArchiveIndex, type PaceInput, type ScriptInput, type SnapshotHashes, type StoredWorld,
 } from "./apply";
-import { Brief } from "./schema/brief";
+import { WeekdayBrief } from "./schema/brief";
 import type { IsoDate } from "./schema/common";
 import { Finding } from "./schema/finding";
 import { Report, ReportsFile, type ArchiveIndex } from "./schema/misc";
@@ -63,8 +63,8 @@ export interface DataOnlyInput {
 
 /** What a data-only edition writes. A file's field is null when the edition leaves it as it was. */
 export interface DataOnlyChanges {
-  /** briefs/D.json */
-  readonly brief: Brief;
+  /** briefs/D.json: a weekday brief (the day file is R3's writer, SPEC §12.3). */
+  readonly brief: WeekdayBrief;
   /** The findings the script rung changes touched, in id order. */
   readonly findings: readonly Finding[];
   /** reports.json, when the intake changed it. */
@@ -116,7 +116,7 @@ export function composeDataOnly(i: DataOnlyInput): DataOnlyChanges {
     return f.title.zh !== null && f.rung_history.every((r) => r.recorded !== date || r.note === null || r.note.zh !== null);
   });
 
-  const made = Brief.safeParse({
+  const made = WeekdayBrief.safeParse({
     schema_version: 1,
     date,
     edition: "data_only",
@@ -147,13 +147,16 @@ export function composeDataOnly(i: DataOnlyInput): DataOnlyChanges {
   const touchedFindings = [...touched].sort(compareFindingIds).map((id) => finalFindings.get(id)!);
   const archiveIndex = updateArchiveIndex(world.archive, {
     brief, findings: touchedFindings, rewritten: [], snapshots: i.snapshots ?? {}, corrections: world.corrections, briefs: world.briefs,
+    ...(world.issues === undefined ? {} : { issues: world.issues }), ...(world.learn === undefined ? {} : { learn: world.learn }),
   });
   const after = sortedWorld({
     findings: finalFindings.values(), glossary: world.glossary, corrections: world.corrections, reports: stored,
     briefs: [...world.briefs.filter((b) => b.date !== date), brief], archive: archiveIndex,
+    ...(world.issues === undefined ? {} : { issues: world.issues }), ...(world.learn === undefined ? {} : { learn: world.learn }),
   });
   const validation = validatePublished(brief, {
-    findings: after.findings, terms: after.glossary, corrections: after.corrections, reports: after.reports, config, publishing: date, fileDate: date,
+    findings: after.findings, terms: after.glossary, corrections: after.corrections, reports: after.reports, issues: after.issues ?? [], learn: after.learn ?? [],
+    config, publishing: date, fileDate: date,
   });
   if (!validation.ok) {
     const shown = validation.errors.slice(0, 5).map((x) => `${x.code} at ${x.path}`.slice(0, 140)).join("; ");
