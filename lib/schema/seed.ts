@@ -11,11 +11,16 @@
 // stored finding's S fields (`id`, `rung`, `first_brief`, `briefs`, `history`, `disclosure`, `applications`, `updated`), which the
 // script writes.
 //
+// The seeds are legacy-shaped and never edited (SPEC §12.2 "Stored records"): they predate the R1 keys, so a seed has no `route`, `checks`,
+// `affiliation`, `released`, `big_if_holds` or `catch_up`. Its sources are `LegacyDraftFindingSource` (no `affiliation`; no seed names a post)
+// and its artefacts have no `released`. The script reads them through the stored schemas' defaults and writes the finding files in the
+// legacy shape, so a rerun is byte-identical to the stored files and no seed entry gains a route (`routeOf()` reads it later).
+//
 // New for this project; Cyber has no Ledger. Built on `DraftFindingBase` (an unrefined object, so `.shape` works), as draft.ts says.
 
 import { z } from "zod";
 import { DraftFindingBase, DraftTermKnown, DraftTermNew } from "./draft";
-import { Figure, FindingSourceId, IsoDate, Rung } from "./common";
+import { DraftArtefacts, Figure, FindingSourceId, IsoDate, LegacyDraftFindingSource, Rung } from "./common";
 import { TermZh } from "./glossary";
 
 /** A reader-facing string in both languages with neither empty: `L10n` (common.ts) whose `zh` is never null. */
@@ -44,6 +49,9 @@ export const SeedExplainer = z.strictObject({
   could_lead: SeedL10n,
 });
 
+/** The artefacts of a seed: the draft's, without `released`, which the stored schema reads as [] (SPEC §12.2). */
+export const SeedArtefacts = DraftArtefacts.omit({ released: true });
+
 /** A rung entry of a seed: always `by: "seed"`; the script writes `recorded` (the file's `seeded`). */
 export const SeedRung = z.strictObject({
   rung: Rung,
@@ -69,9 +77,9 @@ export const SeedFinding = z.strictObject({
   ai: base.ai,
   significance: base.significance,
   rung_history: z.array(SeedRung).min(1, { error: "A finding has at least one rung entry" }).describe("Oldest first"),
-  sources: base.sources,
+  sources: z.array(LegacyDraftFindingSource).describe("s1 to sN, in order, no gaps; no `affiliation` (a seed names no post)"),
   reactions: base.reactions,
-  artefacts: base.artefacts,
+  artefacts: SeedArtefacts,
   figure: SeedFigure.nullable(),
   who: base.who,
   terms: z.array(SeedTerm),
@@ -101,6 +109,7 @@ export type SeedL10n = z.infer<typeof SeedL10n>;
 export type SeedTerm = z.infer<typeof SeedTerm>;
 export type SeedTermNew = z.infer<typeof SeedTermNew>;
 export type SeedExplainer = z.infer<typeof SeedExplainer>;
+export type SeedArtefacts = z.infer<typeof SeedArtefacts>;
 export type SeedRung = z.infer<typeof SeedRung>;
 export type SeedFigure = z.infer<typeof SeedFigure>;
 export type SeedFinding = z.infer<typeof SeedFinding>;

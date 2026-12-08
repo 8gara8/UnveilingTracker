@@ -11,6 +11,7 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ZodError } from "zod";
 import { loadConfig } from "@/lib/config";
@@ -26,7 +27,7 @@ import { validateAll, type ValidationIssue } from "@/lib/validate";
 import { REMOVED_BEFORE, REMOVED_TEXT } from "@/lib/vocab";
 import {
   InputError, USAGE, applyRemovals, bracketed, chineseOf, disclosureOf, exitWith, findingOf, frameDate, identifySeeds, ledgerSeed, main, newTermId, orderSeeds, readSeedFiles, slot,
-  unremovedSeeds, watchWriteErrors, writeFailure, type Io, type LoadedSeed, type SeedOptions,
+  seedFindingText, unremovedSeeds, watchWriteErrors, writeFailure, type Io, type LoadedSeed, type SeedOptions,
 } from "@/scripts/ledger-seed";
 import { snapshotFile } from "@/scripts/lib/snapshot";
 import { FEEDS_DIR, MISSING_URL, PAPER_URL, PDF_URL, PREPRINT_URL, TERM, TERM_URL, TRIAL_URL, sampleSeeds, seedBio1, seedBio2, seedPhys, writeSeeds } from "./helpers/ledger-seeds";
@@ -543,7 +544,9 @@ describe("a valid Ledger", () => {
       id: "bio-2019-0001", field: "biology", subfield: "drugs", depth: "item", history: true, first_brief: null, briefs: [], since_then: [], applications: [],
       rung: "checked", first_published: "2019-05-01", updated: "2026-11-20", disclosure: false, terms: ["antimicrobial-resistance"], related: [],
     });
-    expect(f.rung_history).toEqual([{ rung: "checked", date: "2019-05-01", recorded: "2026-11-20", source_id: "s1", by: "seed", note: null }]);
+    // The stored form is the legacy one (SPEC §12.2 "Stored records"): the file carries no key R1 added, and the schema reads the defaults.
+    expect(readJson(w, "findings/bio-2019-0001.json").rung_history).toEqual([{ rung: "checked", date: "2019-05-01", recorded: "2026-11-20", source_id: "s1", by: "seed", note: null }]);
+    expect(f.rung_history).toEqual([{ rung: "checked", date: "2019-05-01", recorded: "2026-11-20", source_id: "s1", by: "seed", note: null, checks: [] }]);
     expect(f.sources.map((x) => [x.id, x.seen_as, x.added])).toEqual([["s1", "seed", "2026-11-20"], ["s2", "seed", "2026-11-20"]]);
     expect(f.title).toEqual(s.title);
     expect(f.explainer).toEqual(s.explainer);
@@ -553,16 +556,51 @@ describe("a valid Ledger", () => {
     expect(readJson(w, "findings/phys-2018-0001.json").sources[0].added).toBe("2026-11-18");
   });
 
-  it("V3 the written files are in the stored form: each is its schema's jsonText, and validateAll() gives no error on the folder", async () => {
+  it("V3 the written files are in the stored form: each is its schema's text in the legacy shape, and validateAll() gives no error on the folder", async () => {
     const w = world();
     await seed(w);
     for (const id of ["phys-2018-0001", "bio-2019-0001", "bio-2019-0002"]) {
       const text = readText(w, `findings/${id}.json`);
-      expect(text).toBe(jsonText(Finding.parse(JSON.parse(text)), Finding));
+      expect(text).toBe(seedFindingText(Finding.parse(JSON.parse(text))));
     }
-    expect(readText(w, "glossary.json")).toBe(jsonText(GlossaryFile.parse(readJson(w, "glossary.json")), GlossaryFile));
-    expect(readText(w, "archive-index.json")).toBe(jsonText(ArchiveIndex.parse(readJson(w, "archive-index.json")), ArchiveIndex));
+    // The glossary and the archive index parse, and printing them with the defaults the schemas read adds only the keys R1 added.
+    expect(readText(w, "glossary.json")).toBe(jsonText(GlossaryFile.parse(readJson(w, "glossary.json")), GlossaryFile).replace(/,\n\s+"first_learn": null/g, ""));
+    expect(readText(w, "archive-index.json")).toBe(jsonText(ArchiveIndex.parse(readJson(w, "archive-index.json")), ArchiveIndex).replace(/\n  "issues": \[\],\n  "learn": \[\],/, ""));
     expect(errorsOf(validateAll(w.content, { config }).issues)).toEqual([]);
+  });
+
+  it("V3b no file the seeder writes carries a key R1 added, and no rung entry a route (SPEC §12.2 \"Stored records\")", async () => {
+    const w = world();
+    await seed(w);
+    for (const id of ["phys-2018-0001", "bio-2019-0001", "bio-2019-0002"]) {
+      const f = readJson(w, `findings/${id}.json`);
+      expect(Object.keys(f)).not.toEqual(expect.arrayContaining(["big_if_holds"]));
+      expect(f).not.toHaveProperty("catch_up");
+      expect(f.artefacts).not.toHaveProperty("released");
+      for (const src of f.sources) expect(src).not.toHaveProperty("affiliation");
+      for (const r of f.rung_history) {
+        expect(r).not.toHaveProperty("route");
+        expect(r).not.toHaveProperty("checks");
+      }
+    }
+    for (const t of readJson(w, "glossary.json").terms) expect(t).not.toHaveProperty("first_learn");
+    expect(readJson(w, "archive-index.json")).not.toHaveProperty("issues");
+    expect(readJson(w, "archive-index.json")).not.toHaveProperty("learn");
+  });
+
+  it("V3c a stored glossary term or archive index that already has an R1 key keeps it on a rerun", async () => {
+    const w = world();
+    await seed(w);
+    const g = readJson(w, "glossary.json");
+    g.terms[0].first_learn = null;
+    fs.writeFileSync(path.join(w.content, "glossary.json"), jsonText(g, GlossaryFile));
+    const a = readJson(w, "archive-index.json");
+    fs.writeFileSync(path.join(w.content, "archive-index.json"), jsonText({ schema_version: 1, editions: a.editions, issues: [], learn: [], urls: a.urls }));
+    const before = [readText(w, "glossary.json"), readText(w, "archive-index.json")];
+    await seed(w);
+    expect([readText(w, "glossary.json"), readText(w, "archive-index.json")]).toEqual(before);
+    expect(readJson(w, "glossary.json").terms[0]).toHaveProperty("first_learn", null);
+    expect(readJson(w, "archive-index.json")).toHaveProperty("issues");
   });
 
   it("V4 the glossary holds each new term once: the Chinese as written, `fields`, and the first finding and its `seeded` date", async () => {
@@ -714,6 +752,23 @@ describe("a valid Ledger", () => {
   it("V13 a seed folder that cannot be read is an InputError", async () => {
     const w = world(null);
     await expect(seed(w, { inDir: "no-such-folder" })).rejects.toThrow(InputError);
+  });
+});
+
+describe("the repository's own Ledger", () => {
+  it("L1 the 57 seed files read as SeedFinding unchanged, and rebuild every stored finding byte for byte, with no route (SPEC §12.2 \"Stored records\")", () => {
+    const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+    const { files, issues } = readSeedFiles(path.join(repo, "seed", "ledger"));
+    expect(issues).toEqual([]);
+    const items = identifySeeds(files);
+    expect(items.length).toBe(files.length);
+    expect(items.length).toBeGreaterThan(0);
+    const stored = path.join(repo, "content", "findings");
+    for (const item of items) {
+      const text = seedFindingText(findingOf(item, config));
+      expect(text, item.id).toBe(fs.readFileSync(path.join(stored, `${item.id}.json`), "utf8"));
+      expect(JSON.parse(text).rung_history.every((r: object) => !("route" in r))).toBe(true);
+    }
   });
 });
 

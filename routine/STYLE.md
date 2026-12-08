@@ -85,49 +85,104 @@ findings first (`DUPLICATE`, `RETURN_NEW_FACT`).
 The ladder says how sure we are. Each finding sits on one rung, shown beside its title, and the record that
 shows the rung is cited. Every rung is dated, and a finding can climb or fall. The last two rungs are falls.
 
-- **Claimed** (not counted): an announcement, blog post or talk, with no paper yet. The record: a statement or
-  the lab's own post.
+- **Claimed** (not counted): an announcement, blog post or talk, released code or data, or a formal proof, with
+  no paper yet. The record: a statement, the lab's own post, a dataset or a proof.
 - **Preprint** (not counted): a paper is public but has not been peer reviewed. The record: the preprint.
-- **Checked** (counts): peer reviewed in a recognised venue, machine-checked (a Lean proof), or accepted by a
-  recognised checker such as a prize committee. The record: a paper, a proof, or the checker's record.
+- **Checked** (counts): checked by someone outside the finding's own team, by one of five public routes: peer
+  review, a machine-checked proof accepted outside the team, a rerun by another team, two named outside experts, or
+  the record of a recognised checker such as a prize committee. A setback has a sixth, the publisher's own record.
+  The record: a paper, a proof, a checker's record, or, on the routes below, a preprint, a dataset, a Researcher's
+  post, a notice or a statement.
 - **Confirmed** (counts): reproduced or verified by a team other than the authors, not their own lab or
-  institution, or a trial met its endpoint. The record: a paper, statement or checker's record from someone
-  other than the authors, or a trial endpoint met in a paper or statement. Two papers in the same journal can
-  confirm each other when different teams wrote them.
+  institution, a trial met its endpoint, or two different Checked routes agree, each from a different party. The
+  record: a paper, statement or checker's record from someone other than the authors, a trial endpoint met in a
+  paper or statement, or the record of the second check. Two papers in the same journal can confirm each other
+  when different teams wrote them.
 - **Applied** (counts): in use outside the lab, such as a drug approved or a material in a product. The record:
   a regulator's record, or a statement of use outside the lab.
-- **Disputed** (not counted): questioned on the record, for example by an expression of concern. The record: a
-  notice, paper or statement.
+- **Disputed** (not counted): questioned on the record, for example by an expression of concern, or by two
+  outside researchers who each dispute the result with reasons in their own posts. The record: a notice, paper or
+  statement, or the posts of the two researchers.
 - **Retracted** (not counted): withdrawn by its publisher. The record: a retraction notice.
+
+**Routes.** A Checked or Confirmed entry names its `route`: the public outside record that lifted the finding to
+that rung. An entry on any other rung has `route` null. The validator checks that the cited source can carry the
+route (`RUNG_EVIDENCE`). A source of the finding's own team never counts as an outside check.
+
+| Route | Rung | What it means | The record to cite | What the validator needs |
+|---|---|---|---|---|
+| `peer_review` (peer review) | Checked | A paper in a journal or a refereed conference | A paper | Nothing more |
+| `machine_proof` (machine-checked proof) | Checked | A Lean, Coq or Isabelle proof accepted outside the team | A proof or a checker's record | The proof is accepted outside the team: a mathlib documentation page or a file on mathlib's main branch (never a pull request, an issue or another branch), a curator's record, or an outside researcher's post that confirms it states the right theorem |
+| `rerun` (rerun by another team) | Checked | Another team reports reproducing the result with the released code, data or weights | A paper, preprint, dataset or Researcher's post | The finding is Open (it lists released code, data or weights, or a Lean file), and the source is not the finding's own team's and not one the finding already cites |
+| `experts` (outside experts) | Checked | Two or more named researchers from different institutions, outside the finding's team, each say in their own post that they checked it | A Researcher's post | Neither post is the finding's own team's, the two come from different people and institutions, and each is quoted in `checks` |
+| `curator` (curator) | Checked | A problem-list curator, a competition or benchmark organiser, or a prize body records the result | A checker's record | The checker lists the rung and is not the finding's own team; a forum thread, an issue or a pull request on the curator's site is never the curator's record |
+| `record` (publisher's record) | Checked | A setback only: a retraction notice, or the publisher's own statement about the papers it reports | A notice or a statement | The finding is a setback |
+| `independent_paper` (another team) | Confirmed | A paper, statement or checker's record from a team other than the authors | A paper, statement or checker's record | The source is not the finding's own team's and not one the finding already cites |
+| `two_routes` (two outside checks) | Confirmed | Two Checked routes from different parties | The record of the second check | An earlier Checked entry by one route, and a second route that would pass on its own from a different party; the two posts that made a finding `experts` do not count again |
+| `trial` (trial result) | Confirmed | A trial endpoint met, in a paper or statement | A paper or a statement | The finding lists its trial record |
+
+An Open finding lists released code, data or weights, or a Lean file, among its artefacts (below).
 
 The rules:
 
-- **Cite the record.** Each rung entry cites a source of a kind that fits the rung, as above (`RUNG_EVIDENCE`).
-  No rung comes from press, a rumour or memory.
-- **Check the authors of a confirming paper.** A journal names no team, so the check cannot tell a second team
-  from the original team's own follow-up in the same journal, and a script only catches a paper whose publisher
-  is one of the finding's `who` names, or the very paper the finding already cites. Before a
-  paper is cited for Confirmed, open both papers and compare their author lists and institutions. Cite it only
-  when the confirming team is not the original team, which means no shared lead author, lab or institution
-  behind the result. A follow-up by the same lab stays Checked. A statement or checker's record is judged by
-  its publisher, which must not be the publisher of another source or a `who` name.
+- **Cite the record.** Each rung entry cites a source of a kind that fits the rung and its route, as above
+  (`RUNG_EVIDENCE`). No rung comes from press, a rumour or memory.
+- **Name the route.** Write `route` on every rung entry you add, one of the routes the context's `config.routes`
+  lists for its rung. The kind of source does not always settle it: a paper at Checked may be the finding's own
+  refereed paper (`peer_review`) or another team's reproduction (`rerun`), and a Researcher's post may support
+  `experts`, `rerun` or a dispute. A `rerun`, `experts` or `two_routes` entry also has a rung note that says
+  what the outside party did.
+- **Check the authors of every outside check.** The validator sees publishers, names, dates and addresses, never
+  authors. A journal names no team, so the check cannot tell a second team from the original team's own follow-up
+  in the same journal, and a script only catches a source whose publisher is one of the finding's `who` names, or
+  the very paper the finding already cites. Before you cite a paper for Confirmed or for `rerun`, or a preprint,
+  dataset or repository for `rerun`, open the finding's own record and the cited one and compare the author lists
+  and institutions (for a repository, its owners and contributors). Before you cite a Researcher's post for
+  `experts`, for a proof's outside confirmation or for a dispute, open the finding's own record and the post and
+  compare the person and their institution with the original's authors and labs. Cite it only when the person or
+  team is not among the original's authors or their lab, which means no shared lead author, lab or institution
+  behind the result, and never when two experts come from one group. Otherwise record nothing new: a team's own
+  rerun, follow-up or post leaves the rung where it is. A statement or checker's record is judged by its
+  publisher, which must not be the publisher of another source or a `who` name.
+- **Read every post, and quote the checking.** Open every post and cite it for a route only when its author says
+  they checked, reran or verified the result. A reaction that only praises is a reaction, not a check. An
+  `experts` entry, a `two_routes` entry whose second route is `experts` and a Disputed entry that cites a post
+  list in `checks` at least two posts of the finding, none repeated and one of them the entry's own source. Each
+  has a quote of at most 25 words, verbatim from that post: the words in which its author says they checked the
+  result, or on a Disputed entry dispute it, never praise. The entry cites the later post and is dated on or after
+  both.
+- **A post's person comes from the person's own page.** A Researcher's post gives the person's name as its
+  publisher and their institution as its `affiliation`. Both come from the person's own page (their profile on
+  the platform, or their page on an institution's own site) and from nothing else, never from press or a third
+  party's list. A person whose own page names no institution gets no post source.
+- **Admit early.** Claimed takes a statement, the lab's own post, a dataset or a proof, so released code, data or
+  weights and a formal proof can be filed at once. A lab's technical report or model card on its own site is a
+  Lab post, and one on arXiv is a Preprint. A Researcher's post never supports Claimed or Preprint, so a result
+  known only from its maker's own researcher post waits for a record.
+- **Record the earlier record.** When a result has a preprint or another earlier public record, record it, as a
+  source or as a Claimed or Preprint entry, with its own date. How fast results get checked is measured from the
+  first public record, so a result must not look checked at once only because its earlier record was left out.
 - **Date every rung** by the event's own date: the preprint posted, the paper published, the notice issued.
   Entries run oldest first, none after the brief's own date, and the finding's rung is the last one
   (`RUNG_ORDER`). A rung note is at most 25 words.
-- **Climb or fall only by a new entry,** never by rewriting an old one. A fall to Disputed or Retracted moves
-  the finding to What didn't hold up. A script records the changes it can read from the record itself. It sends
-  the rest to the context as proposals, and the writer acts on one only after reading the record.
+- **Climb or fall only by a new entry,** never by rewriting an old one. A wrong route is put right the same way.
+  A fall to Disputed or Retracted moves the finding to What didn't hold up. A script records the changes it can
+  read from the record itself. It sends the rest to the context as proposals, and the writer acts on one only
+  after reading the record.
 - **Only Checked and above count.** Claimed and Preprint findings are shown and marked, never counted, and stop
   at Notable (`CLAIMED_CAP`).
 - **Artefacts are the finding's own records:** its paper's DOI, its preprint's arXiv id, its trial or structure
-  ids and its Lean files. Never list one it only cites. Each artefact must appear in a cited source's address or
-  text, in its proper format (`ARTEFACT_FORMAT`). A script follows the listed DOIs to find retractions and
-  climbs.
+  ids, its Lean files and the addresses of the code, data or model weights its team released (`released`). Never
+  list one it only cites. Each artefact must appear in a cited source's address or text, in its proper format
+  (`ARTEFACT_FORMAT`); a released address is the address of one of the finding's own sources of kind Dataset or
+  Proof. A script follows the listed DOIs to find retractions and climbs. A structure deposit alone does not make
+  a finding Open: journals require one, and it is not the means to rerun a result. When a team releases its code
+  later, a returning entry adds it, and the finding can then climb by `rerun`.
 - **A setback's rung says how sure we are of the harm.** Its retraction notices, or a statement from the
-  publisher of the papers it reports, show the harm on the record itself. That makes it Checked. No other
-  publisher's statement will do. The notices are sources of kind Notice and may be its Go deeper
-  (`RUNG_EVIDENCE`, `GO_DEEPER`). Its artefacts never list the papers it reports, or the watch would mark the
-  setback itself retracted.
+  publisher of the papers it reports, show the harm on the record itself. That makes it Checked, by the
+  publisher's record. No other publisher's statement will do. The notices are sources of kind Notice and may be
+  its Go deeper (`RUNG_EVIDENCE`, `GO_DEEPER`). Its artefacts never list the papers it reports, or the watch
+  would mark the setback itself retracted.
 
 **Example (invented): a claim that is only claimed.**
 
@@ -148,6 +203,16 @@ The rules:
   harm. No outside group has counted the papers yet."
 - **Wrong:** listing the 120 papers' DOIs as the setback's artefacts, or taking Checked from a magazine's report
   of the retractions.
+
+**Example (invented): Checked by two outside experts.**
+
+- **Wrong:** a Checked entry on `experts` that cites one post, or two posts by researchers of one institution, or a
+  post by a co-author of the result. A reply that only says "What a beautiful result." is praise: it may be a
+  reaction, and it is never a route.
+- **Right:** a Checked entry on `experts` that cites the later of two posts, by researchers of different
+  institutions, neither of them the finding's team. Its `checks` quote each author's words of checking: "I reran
+  the checking program on the full proof and it passed." and "I read the key steps by hand and found no gap." The
+  rung note reads "Two researchers at other institutions each posted that they checked the proof."
 
 ## 4. The AI role
 
@@ -196,7 +261,7 @@ The rules:
 
 | Level | What it means | Rules |
 |---|---|---|
-| Landmark | A famous open problem, a new class of drug or material, or a result that changes a field | Needs two or more expert reactions from different institutions, none the finding's own, or the rung Confirmed or Applied (`LANDMARK_BASIS`). The only level allowed with No AI role (`NON_AI_LANDMARK_ONLY`) |
+| Landmark | A famous open problem, a new class of drug or material, or a result that changes a field | Needs, with a rung of Checked or above, two or more expert reactions from different institutions, none the finding's own, or the rung Confirmed or Applied (`LANDMARK_BASIS`). A reaction may be a Researcher's post. The only level allowed with No AI role (`NON_AI_LANDMARK_ONLY`) |
 | Major | A top-venue result that independent experts call important | The lowest level a setback may have (`SETBACK_MAJOR`) |
 | Notable | A solid advance in a subfield | The highest a Claimed or Preprint finding may have (`CLAIMED_CAP`) |
 | Watch | Early or narrow, but worth following | No further rule |
@@ -205,6 +270,15 @@ The rules:
   (`FIELD_CAP`). List items in the order a reader should meet them, the most significant first.
 - **Never inflate.** Do not raise a level to fill a quiet day or to justify a story. If a Landmark's basis is
   missing, file it Major. If a rung is Claimed or Preprint, file it Notable at most.
+- **Big if it holds.** When you first file a Claimed or Preprint finding, ask whether it would be Major or a
+  Landmark if it held up. If so, set `big_if_holds` to one or two sentences, at most 30 words, that name what would
+  settle it, a route in plain words. For example (invented): "A referee's report or an independent rerun of the
+  released code would settle it." The sentence says what would settle it, never whether it will hold
+  (`BIG_IF_HOLDS`). Set it only when the finding is first published: a returning entry cannot add it, a correction
+  may change or remove it but never add it, and a finding filed without it never gets it. It is no promotion. The
+  finding stays at most Notable (`CLAIMED_CAP`), counts in no number and is shown apart as a big claim while it
+  waits. If it later reaches Checked, it stays Notable until a correction of `significance` refiles it, and the
+  draft that records the climb may include that correction.
 - **The story of the day** is the most significant finding. Among equals it is the one a generalist will find
   most striking. Its significance is at least every item's (`STORY_PICK`), and it alone gets all six parts. A
   daily brief with any finding has a story (`FORMAT_SECTIONS`).
@@ -257,7 +331,7 @@ The other budgets, counted by `countWords()` and checked by `WORDS`:
   updates and rung entries, and errors in corrections (section 12).
 - **Go deeper lists one to three sources:** the paper, its data or proof, and the lab's own post. They are of
   kind Paper, Preprint, Proof, Dataset, Registry entry, Checker's record, Statement or Lab post, and for a
-  setback also Notice (`GO_DEEPER`).
+  setback also Notice (`GO_DEEPER`). A Researcher's post is never one.
 - **The title** says what happened, plainly. **The Lead** is written last: one to three sentences, each citing
   at least one finding in the brief. On a day with none, it says plainly that nothing cleared the bar.
 - **Ideas and debate** are none, one or two lines, each a named person's own published argument with one source
@@ -323,13 +397,16 @@ is cited. The kinds:
 | Checker's record | A recognised checker's record |
 | Reaction | A named scientist's own published reaction |
 | Notice | A retraction, correction or expression of concern |
+| Researcher's post | A named researcher's own post or page |
 
 - **Primary only.** A source's address must be on the tracker's list for its kind, and the page's article type
   must fit the kind. A news site, magazine, blog, aggregator, social post or outside explainer fails, whoever
-  wrote it (`PRIMARY_ONLY`). A scientist's published reaction may be cited from a page that the list names for
-  reactions. For example (invented), a magazine story saying "scientists say AI found a new battery material" is
-  never cited. It points to the journal paper and the lab's own post, which are opened and cited instead. If no
-  primary record can be found, the item is left out.
+  wrote it (`PRIMARY_ONLY`). Two kinds are the exception. A scientist's published reaction may be cited from a
+  page that the list names for reactions, and a named researcher's own post or page may be cited as a
+  Researcher's post, from a platform or page that the list names for it. For example (invented), a magazine
+  story saying "scientists say AI found a new battery material" is never cited. It points to the journal paper
+  and the lab's own post, which are opened and cited instead. If no primary record can be found, the item is left
+  out.
 - **Cite only what was seen.** Every address was in the source pack, in a search result or in a page fetched
   during the run (`SOURCE_SEEN`). Never invent or rebuild an address, and never guess a DOI.
 - **Cite the original page.** Never cite a link shortener, redirect wrapper, web archive, paste site, shadow
@@ -343,7 +420,13 @@ is cited. The kinds:
   Japanese or Korean character counts as half a word, so a quote in those scripts is at most 50 characters.
 - **Reactions** are a named scientist's own published words about someone else's work, with name, affiliation, a
   verbatim quote and the page that holds it. A finding has at most four (`COUNTS`), and an author of the finding
-  is not a reaction.
+  is not a reaction. A reaction may cite a Researcher's post: its person and affiliation are then the post's.
+- **Researchers' posts** are a record of that person's own view and nothing more. A post is cited, for a route,
+  for Disputed or as a reaction, only when its author is a named researcher whose own page gives a research
+  affiliation; never a journalist's, an outlet's, a press office's or an explainer's account. A post counts only if
+  you opened it and it showed text: a page behind a login, a challenge page or an empty page never counts. It may
+  support a rerun, two outside experts, an outside confirmation of a proof, a dispute by two outside researchers or
+  a reaction. It never supports Claimed or Preprint.
 - **A figure** is the paper's own, from an allowed host. It needs a licence quote, taken from the page that
   names the licence (`FIGURE_LICENCE`). If any of that is missing, no figure is shown.
 
@@ -526,10 +609,10 @@ run and never an invented one (`PRIMARY_ONLY`, `SOURCE_SEEN`). With no such page
 
 **The rules:**
 
-- **Never a correction of a rung.** A wrong rung is put right by a new rung entry dated today, in `rung_changes`
-  or in a returning entry's rung. The entry cites the record that shows the right rung. With it goes a
-  correction of `explainer.how_sure` that starts with the right rung's label. If the change breaks `CLAIMED_CAP`
-  or `LANDMARK_BASIS`, add a correction of `significance` (`RUNG_ORDER`, `SCHEMA`).
+- **Never a correction of a rung.** A wrong rung, or a wrong route on one, is put right by a new rung entry dated
+  today, in `rung_changes` or in a returning entry's rung. The entry cites the record that shows the right rung.
+  With it goes a correction of `explainer.how_sure` that starts with the right rung's label. If the change breaks
+  `CLAIMED_CAP` or `LANDMARK_BASIS`, add a correction of `significance` (`RUNG_ORDER`, `SCHEMA`).
 - **Vocabulary values** (`significance`, `field`, `kind`, `ai.role`, `ai.confidence`, `subfield`) take the
   vocabulary's id as `after`, never its label, and a `kind` is never `idea`. A correction of `field` always
   comes with one of `subfield` in the same draft, since each subfield belongs to one field (`SUBFIELD_UNKNOWN`).
