@@ -1,0 +1,767 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "computed_at": "2026-12-09T03:23:46+08:00",
+  "data_cutoff": "2026-12-06",
+  "versions": {
+    "ai_terms": 2,
+    "journals": 2,
+    "fields": 1,
+    "counters": 2
+  },
+  "status": "ok",
+  "pace": {
+    "window": {
+      "from": "2026-07-13",
+      "to": "2026-10-11"
+    },
+    "provisional_from": "2026-10-12",
+    "baseline": {
+      "from": "2015-01-05",
+      "to": "2019-12-29"
+    },
+    "year_ago": {
+      "from": "2025-07-14",
+      "to": "2025-10-12"
+    },
+    "leading": {
+      "pooled": {
+        "window": {
+          "k": 218,
+          "n": 4812,
+          "share": 0.0453,
+          "ci80": [
+            0.0416,
+            0.0493
+          ]
+        },
+        "baseline": {
+          "k": 414,
+          "n": 74332,
+          "share": 0.0056,
+          "ci80": [
+            0.0052,
+            0.0059
+          ]
+        },
+        "year_ago": {
+          "k": 165,
+          "n": 4421,
+          "share": 0.0373,
+          "ci80": [
+            0.0338,
+            0.0412
+          ]
+        },
+        "vs_baseline": "higher",
+        "vs_year_ago": "up"
+      },
+      "by_field": {
+        "mathematics": {
+          "window": {
+            "k": 2,
+            "n": 40,
+            "share": 0.05,
+            "ci80": [
+              0.021,
+              0.1145
+            ]
+          },
+          "baseline": {
+            "k": 7,
+            "n": 579,
+            "share": 0.0121,
+            "ci80": [
+              0.0075,
+              0.0194
+            ]
+          },
+          "year_ago": {
+            "k": 2,
+            "n": 22,
+            "share": 0.0909,
+            "ci80": [
+              0.0384,
+              0.2003
+            ]
+          },
+          "vs_baseline": "too_few",
+          "vs_year_ago": "too_few"
+        },
+        "physics": {
+          "window": {
+            "k": 9,
+            "n": 806,
+            "share": 0.0112,
+            "ci80": [
+              0.0073,
+              0.017
+            ]
+          },
+          "baseline": {
+            "k": 81,
+            "n": 11881,
+            "share": 0.0068,
+            "ci80": [
+              0.0059,
+              0.0079
+            ]
+          },
+          "year_ago": {
+            "k": 10,
+            "n": 754,
+            "share": 0.0133,
+            "ci80": [
+              0.0089,
+              0.0198
+            ]
+          },
+          "vs_baseline": "too_few",
+          "vs_year_ago": "too_few"
+        },
+        "chemistry": {
+          "window": {
+            "k": 46,
+            "n": 959,
+            "share": 0.048,
+            "ci80": [
+              0.0399,
+              0.0576
+            ]
+          },
+          "baseline": {
+            "k": 57,
+            "n": 13164,
+            "share": 0.0043,
+            "ci80": [
+              0.0037,
+              0.0051
+            ]
+          },
+          "year_ago": {
+            "k": 39,
+            "n": 941,
+            "share": 0.0414,
+            "ci80": [
+              0.0339,
+              0.0506
+            ]
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "level"
+        },
+        "biology": {
+          "window": {
+            "k": 53,
+            "n": 1231,
+            "share": 0.0431,
+            "ci80": [
+              0.0362,
+              0.0511
+            ]
+          },
+          "baseline": {
+            "k": 117,
+            "n": 23346,
+            "share": 0.005,
+            "ci80": [
+              0.0045,
+              0.0056
+            ]
+          },
+          "year_ago": {
+            "k": 34,
+            "n": 1108,
+            "share": 0.0307,
+            "ci80": [
+              0.0247,
+              0.0381
+            ]
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "earth": {
+          "window": {
+            "k": 101,
+            "n": 1505,
+            "share": 0.0671,
+            "ci80": [
+              0.0593,
+              0.0759
+            ]
+          },
+          "baseline": {
+            "k": 119,
+            "n": 19825,
+            "share": 0.006,
+            "ci80": [
+              0.0053,
+              0.0067
+            ]
+          },
+          "year_ago": {
+            "k": 74,
+            "n": 1315,
+            "share": 0.0563,
+            "ci80": [
+              0.0487,
+              0.065
+            ]
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "level"
+        },
+        "social": {
+          "window": {
+            "k": 7,
+            "n": 189,
+            "share": 0.037,
+            "ci80": [
+              0.023,
+              0.059
+            ]
+          },
+          "baseline": {
+            "k": 19,
+            "n": 3321,
+            "share": 0.0057,
+            "ci80": [
+              0.0043,
+              0.0077
+            ]
+          },
+          "year_ago": {
+            "k": 2,
+            "n": 184,
+            "share": 0.0109,
+            "ci80": [
+              0.0045,
+              0.0259
+            ]
+          },
+          "vs_baseline": "too_few",
+          "vs_year_ago": "too_few"
+        },
+        "humanities": {
+          "window": {
+            "k": 0,
+            "n": 82,
+            "share": 0,
+            "ci80": [
+              0,
+              0.0196
+            ]
+          },
+          "baseline": {
+            "k": 14,
+            "n": 2216,
+            "share": 0.0063,
+            "ci80": [
+              0.0045,
+              0.0089
+            ]
+          },
+          "year_ago": {
+            "k": 4,
+            "n": 97,
+            "share": 0.0412,
+            "ci80": [
+              0.0221,
+              0.0756
+            ]
+          },
+          "vs_baseline": "too_few",
+          "vs_year_ago": "too_few"
+        }
+      }
+    },
+    "all": {
+      "pooled": {
+        "window": {
+          "k": 65232,
+          "n": 1189334,
+          "share": 0.0548,
+          "ci80": [
+            0.0546,
+            0.0551
+          ]
+        },
+        "baseline": {
+          "k": 59143,
+          "n": 13635459,
+          "share": 0.0043,
+          "ci80": [
+            0.0043,
+            0.0044
+          ]
+        },
+        "year_ago": {
+          "k": 42032,
+          "n": 994515,
+          "share": 0.0423,
+          "ci80": [
+            0.042,
+            0.0425
+          ]
+        },
+        "vs_baseline": "higher",
+        "vs_year_ago": "up"
+      },
+      "by_field": {
+        "mathematics": {
+          "window": {
+            "k": 500,
+            "n": 17125,
+            "share": 0.0292,
+            "ci80": [
+              0.0276,
+              0.0309
+            ]
+          },
+          "baseline": {
+            "k": 1199,
+            "n": 230939,
+            "share": 0.0052,
+            "ci80": [
+              0.005,
+              0.0054
+            ]
+          },
+          "year_ago": {
+            "k": 339,
+            "n": 14117,
+            "share": 0.024,
+            "ci80": [
+              0.0224,
+              0.0257
+            ]
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "physics": {
+          "window": {
+            "k": 2209,
+            "n": 39025,
+            "share": 0.0566,
+            "ci80": [
+              0.0551,
+              0.0581
+            ]
+          },
+          "baseline": {
+            "k": 3306,
+            "n": 460504,
+            "share": 0.0072,
+            "ci80": [
+              0.007,
+              0.0073
+            ]
+          },
+          "year_ago": {
+            "k": 1552,
+            "n": 27496,
+            "share": 0.0564,
+            "ci80": [
+              0.0547,
+              0.0583
+            ]
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "level"
+        },
+        "chemistry": {
+          "window": {
+            "k": 2978,
+            "n": 57617,
+            "share": 0.0517,
+            "ci80": [
+              0.0505,
+              0.0529
+            ]
+          },
+          "baseline": {
+            "k": 3561,
+            "n": 876156,
+            "share": 0.0041,
+            "ci80": [
+              0.004,
+              0.0042
+            ]
+          },
+          "year_ago": {
+            "k": 2010,
+            "n": 49905,
+            "share": 0.0403,
+            "ci80": [
+              0.0392,
+              0.0414
+            ]
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "biology": {
+          "window": {
+            "k": 22810,
+            "n": 449673,
+            "share": 0.0507,
+            "ci80": [
+              0.0503,
+              0.0511
+            ]
+          },
+          "baseline": {
+            "k": 27216,
+            "n": 5370883,
+            "share": 0.0051,
+            "ci80": [
+              0.005,
+              0.0051
+            ]
+          },
+          "year_ago": {
+            "k": 16740,
+            "n": 397843,
+            "share": 0.0421,
+            "ci80": [
+              0.0417,
+              0.0425
+            ]
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "earth": {
+          "window": {
+            "k": 5614,
+            "n": 73537,
+            "share": 0.0763,
+            "ci80": [
+              0.0751,
+              0.0776
+            ]
+          },
+          "baseline": {
+            "k": 7856,
+            "n": 838836,
+            "share": 0.0094,
+            "ci80": [
+              0.0092,
+              0.0095
+            ]
+          },
+          "year_ago": {
+            "k": 3989,
+            "n": 60253,
+            "share": 0.0662,
+            "ci80": [
+              0.0649,
+              0.0675
+            ]
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "social": {
+          "window": {
+            "k": 28632,
+            "n": 458075,
+            "share": 0.0625,
+            "ci80": [
+              0.062,
+              0.063
+            ]
+          },
+          "baseline": {
+            "k": 14353,
+            "n": 4568637,
+            "share": 0.0031,
+            "ci80": [
+              0.0031,
+              0.0032
+            ]
+          },
+          "year_ago": {
+            "k": 16198,
+            "n": 377983,
+            "share": 0.0429,
+            "ci80": [
+              0.0424,
+              0.0433
+            ]
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        },
+        "humanities": {
+          "window": {
+            "k": 2489,
+            "n": 94282,
+            "share": 0.0264,
+            "ci80": [
+              0.0257,
+              0.0271
+            ]
+          },
+          "baseline": {
+            "k": 1652,
+            "n": 1289504,
+            "share": 0.0013,
+            "ci80": [
+              0.0012,
+              0.0013
+            ]
+          },
+          "year_ago": {
+            "k": 1204,
+            "n": 66918,
+            "share": 0.018,
+            "ci80": [
+              0.0173,
+              0.0187
+            ]
+          },
+          "vs_baseline": "higher",
+          "vs_year_ago": "up"
+        }
+      }
+    },
+    "sentence": {
+      "en": "The Pace: 4.5% of papers in leading journals named AI methods in the 13 weeks to 11 Oct. That is up from 0.6% in 2015 to 2019, and up from 3.7% a year earlier. Clearly above the pre-AI level in 3 of 7 fields. Too few cases to judge in 4.",
+      "zh": "進度：截至 10 月 11 日的 13 週內，主要期刊有 4.5% 的論文提到 AI 方法，高於 2015 至 2019 年的 0.6%，也高於一年前的 3.7%。7 個領域中有 3 個明顯高於 AI 出現之前。有 4 個領域的案例太少，無法判斷。"
+    },
+    "quotable": {
+      "pace.leading.pooled.window": "4.5%",
+      "pace.leading.pooled.baseline": "0.6%",
+      "pace.leading.pooled.year_ago": "3.7%",
+      "pace.leading.by_field.mathematics.window": "5.0%",
+      "pace.leading.by_field.mathematics.baseline": "1.2%",
+      "pace.leading.by_field.mathematics.year_ago": "9.1%",
+      "pace.leading.by_field.physics.window": "1.1%",
+      "pace.leading.by_field.physics.baseline": "0.7%",
+      "pace.leading.by_field.physics.year_ago": "1.3%",
+      "pace.leading.by_field.chemistry.window": "4.8%",
+      "pace.leading.by_field.chemistry.baseline": "0.4%",
+      "pace.leading.by_field.chemistry.year_ago": "4.1%",
+      "pace.leading.by_field.biology.window": "4.3%",
+      "pace.leading.by_field.biology.baseline": "0.5%",
+      "pace.leading.by_field.biology.year_ago": "3.1%",
+      "pace.leading.by_field.earth.window": "6.7%",
+      "pace.leading.by_field.earth.baseline": "0.6%",
+      "pace.leading.by_field.earth.year_ago": "5.6%",
+      "pace.leading.by_field.social.window": "3.7%",
+      "pace.leading.by_field.social.baseline": "0.6%",
+      "pace.leading.by_field.social.year_ago": "1.1%",
+      "pace.leading.by_field.humanities.window": "0.0%",
+      "pace.leading.by_field.humanities.baseline": "0.6%",
+      "pace.leading.by_field.humanities.year_ago": "4.1%",
+      "pace.all.pooled.window": "5.5%",
+      "pace.all.pooled.baseline": "0.4%",
+      "pace.all.pooled.year_ago": "4.2%",
+      "pace.all.by_field.mathematics.window": "2.9%",
+      "pace.all.by_field.mathematics.baseline": "0.5%",
+      "pace.all.by_field.mathematics.year_ago": "2.4%",
+      "pace.all.by_field.physics.window": "5.7%",
+      "pace.all.by_field.physics.baseline": "0.7%",
+      "pace.all.by_field.physics.year_ago": "5.6%",
+      "pace.all.by_field.chemistry.window": "5.2%",
+      "pace.all.by_field.chemistry.baseline": "0.4%",
+      "pace.all.by_field.chemistry.year_ago": "4.0%",
+      "pace.all.by_field.biology.window": "5.1%",
+      "pace.all.by_field.biology.baseline": "0.5%",
+      "pace.all.by_field.biology.year_ago": "4.2%",
+      "pace.all.by_field.earth.window": "7.6%",
+      "pace.all.by_field.earth.baseline": "0.9%",
+      "pace.all.by_field.earth.year_ago": "6.6%",
+      "pace.all.by_field.social.window": "6.3%",
+      "pace.all.by_field.social.baseline": "0.3%",
+      "pace.all.by_field.social.year_ago": "4.3%",
+      "pace.all.by_field.humanities.window": "2.6%",
+      "pace.all.by_field.humanities.baseline": "0.1%",
+      "pace.all.by_field.humanities.year_ago": "1.8%",
+      "landmarks.baseline": "2 of 26"
+    }
+  },
+  "landmarks": {
+    "by_year": [
+      {
+        "year": 2015,
+        "ai": 0,
+        "all": 9
+      },
+      {
+        "year": 2016,
+        "ai": 0,
+        "all": 3
+      },
+      {
+        "year": 2017,
+        "ai": 1,
+        "all": 4
+      },
+      {
+        "year": 2018,
+        "ai": 0,
+        "all": 4
+      },
+      {
+        "year": 2019,
+        "ai": 1,
+        "all": 6
+      },
+      {
+        "year": 2020,
+        "ai": 2,
+        "all": 4
+      },
+      {
+        "year": 2021,
+        "ai": 1,
+        "all": 5
+      },
+      {
+        "year": 2022,
+        "ai": 2,
+        "all": 5
+      },
+      {
+        "year": 2023,
+        "ai": 2,
+        "all": 7
+      },
+      {
+        "year": 2024,
+        "ai": 2,
+        "all": 4
+      },
+      {
+        "year": 2025,
+        "ai": 3,
+        "all": 3
+      },
+      {
+        "year": 2026,
+        "ai": 0,
+        "all": 0
+      }
+    ],
+    "baseline": {
+      "ai": 2,
+      "all": 26
+    }
+  },
+  "hold": {
+    "cases": 0,
+    "held": 0,
+    "fell": 0,
+    "open": 0,
+    "too_few": true
+  },
+  "counters": [
+    {
+      "id": "erdos_ai",
+      "kind": "manual",
+      "value": 69,
+      "as_of": "2026-06-30",
+      "breakdown": [],
+      "source_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+      "status": "ok"
+    },
+    {
+      "id": "mathlib_theorems",
+      "kind": "api",
+      "value": 298277,
+      "as_of": "2026-12-04",
+      "breakdown": [],
+      "source_url": "https://mathlib.org/mathlib_stats.html",
+      "status": "ok"
+    },
+    {
+      "id": "ai_drugs",
+      "kind": "api",
+      "value": 4,
+      "as_of": "2026-12-04",
+      "breakdown": [
+        {
+          "key": "1",
+          "value": 1
+        },
+        {
+          "key": "2",
+          "value": 2
+        },
+        {
+          "key": "3",
+          "value": 1
+        },
+        {
+          "key": "approved",
+          "value": 0
+        }
+      ],
+      "source_url": "https://clinicaltrials.gov/",
+      "status": "ok"
+    },
+    {
+      "id": "pdb_structures",
+      "kind": "api",
+      "value": 21071,
+      "as_of": "2026-12-04",
+      "breakdown": [
+        {
+          "key": "2025",
+          "value": 19319
+        },
+        {
+          "key": "2026",
+          "value": 21071
+        }
+      ],
+      "source_url": "https://www.rcsb.org/",
+      "status": "ok"
+    },
+    {
+      "id": "ai_retractions",
+      "kind": "api",
+      "value": 287,
+      "as_of": "2026-12-04",
+      "breakdown": [
+        {
+          "key": "2025",
+          "value": 1276
+        },
+        {
+          "key": "2026",
+          "value": 287
+        }
+      ],
+      "source_url": "https://gitlab.com/crossref/retraction-watch-data",
+      "status": "ok"
+    },
+    {
+      "id": "full_bibles",
+      "kind": "manual",
+      "value": 20,
+      "as_of": "2025-08-01",
+      "breakdown": [
+        {
+          "key": "total",
+          "value": 776
+        }
+      ],
+      "source_url": "https://wycliffe.net/global-scripture-access/",
+      "status": "ok"
+    },
+    {
+      "id": "ancient_texts_ai",
+      "kind": "ledger",
+      "value": 0,
+      "as_of": "2026-12-03",
+      "breakdown": [],
+      "source_url": "https://github.com/8gara8/UnveilingTracker/tree/main/content/findings",
+      "status": "ok"
+    }
+  ]
+}
