@@ -4271,7 +4271,7 @@ own layout and `not-found.tsx`, how an unmatched `/zh/...` URL is answered is P6
 English page).
 
 **Content loading** (`lib/content.ts`, Cyber's, adapted): `loadContent(dir)` reads and re-checks
-`briefs/`, `findings/`, `metrics/` (the manifests in `metrics/inputs/` are checked and reported, never
+`briefs/` (a weekday brief or a day file), `findings/`, `issues/`, `learn/`, `metrics/` (the manifests in `metrics/inputs/` are checked and reported, never
 loaded: no page reads one), `state/pace-weekly.json`, `status/`, `glossary.json`,
 `corrections.json`, `reports.json` and `archive-index.json` with `validateAll(dir, { perFile: true })`
 (Cyber's). A file that fails its schema, `FILE_LAYOUT` or `DATE_MISMATCH`, or that holds a string with an invisible character (§4.1; `validateAll()` reports it as SCHEMA, and `loadContent()` reads each file for it once more as the backstop, §0.4 row 475), is skipped whole (keep last good, as
@@ -4280,7 +4280,7 @@ Cyber), so one term, correction or report that fails its schema leaves out all o
 file should be) is listed with `FILE_LAYOUT` and never read. `validateAll()` lists neither `.DS_Store` nor a
 regular file named `README.md` at the folder's root, the placeholder that keeps `fixtures/empty-content/` in
 git, so that folder loads with nothing skipped (a `README.md` in a subfolder and a link or folder of that
-name are listed like any other path). A brief, a finding, or one glossary term, correction or
+name are listed like any other path). A brief, a finding, an issue, a Learn piece, or one glossary term, correction or
 report that carries a `SITE_BLOCKING_CODES` code at either severity is skipped too, as §4.12 "Stored
 records" says; a safety code that names no record of a list file, or sits in a metrics, status, pace or
 archive file, skips that file whole. On a field that is itself an address (a source's `url`, a correction's
@@ -4295,14 +4295,17 @@ newest edition's date (§4.10), its kicker, the Ledger's facet pages and their s
 no brief loaded there is no such date, no correction applies and a finding shows as first published.
 `loadContent()` never throws for a folder (a missing or empty one is an empty `Content`; only a config that
 cannot be read throws) and caches one read-only `Content` for each resolved folder: `briefs`, `metrics` and
-`status` oldest first; `findings` in `compareFindingIds()` order (§4.1); `terms`, `corrections` and `reports`
-in their file's order; `pace` and `archive`, null when missing or skipped; `hiddenTerms`, the glossary terms
-left out for `DUAL_USE` or `BLOCKED_HOST` in their own name, each `{ first_finding, codes }` and never its id
-(§8.9); and `skipped` and `warnings`, lists of `FileCodes` (`{ file, codes }`) that Methodology's status
+`status` oldest first; `findings` in `compareFindingIds()` order (§4.1); `issues`, newest `date` first and then by
+id, and `learn`, by id (`ADDRESS_FIELDS` gives a Learn piece's `sources[n].url` the address treatment of a brief's);
+`terms`, `corrections` and `reports` in their file's order; `pace` and `archive`, null when missing or skipped;
+`hiddenTerms`, the glossary terms left out for `DUAL_USE` or `BLOCKED_HOST` in their own name, each
+`{ first_finding, first_learn, codes }` (one of the two ids is null, since a term a Learn piece first defined has no first
+finding) and never its id (§8.9); and `skipped` and `warnings`, lists of `FileCodes` (`{ file, codes }`) that Methodology's status
 block and `contentLogLines()`, the build log's lines, read. `file` is a path in the content folder, and one
 record of a list file is named by its place in it (`glossary.json terms[2]`), never by its id, which can
-hold the name that failed. The helpers are `findingById()`, `newestDate()` (the newest loaded edition's
-date, or null), `filedFinding()` and `filedFindings()` (the filed views above) and `leavesOut(file, issue)`,
+hold the name that failed. The helpers are `findingById()`, `newestDate()` (the newest loaded brief's or day file's
+date, or null), `weekdayBriefs()` (the three old formats alone), `issuesNaming()` (the issues whose developments name a
+finding), `filedFinding()` and `filedFindings()` (the filed views above) and `leavesOut(file, issue)`,
 the one decision on a single issue, which re-check's safety flags call so that what they send the next
 agent is what the site skips (§8.9). `contentDir()` is
 `UT_CONTENT_DIR` or `run.json` `paths.content_dir`; `isSampleData()` and the sample banner are Cyber's.
@@ -4320,13 +4323,23 @@ Every route exists under `/` and, from P6, under `/zh/`. P4 builds the English r
 | `/ledger` | none | Every finding, grouped by the year in its id (newest year first, each year newest first), under a "Browse by" section of up to four lists of links with counts (Field, Rung, AI role, Year; a value with no finding is not listed) | "No findings yet." |
 | `/ledger/[facet]/[value]` | `field/<id>`, `rung/<id>`, `role/<id>`, `year/<yyyy>` for each value with at least one finding | The Ledger filtered by one facet, in the same order: the findings whose filed value (§6 Content loading) is the value, or whose id's year is `<yyyy>`, with that facet's "Browse by" list (the current value marked); a static page each, so links can be shared and no script runs | 404 |
 | `/trends` | none | `TrendsPage` (§7 Charts) over the newest loaded metrics file (`chartDataFor(content, null)`; a brief's own charts draw that edition's file, §0.4 row 495): A and B per field, C, D, the counters, markers | "The Pace history is not available yet." |
-| `/glossary` | none | Every term the loader kept, in the file's order, in English (the other language is P6's), each under the anchor `#<term id>` with its definition, its fields, its first finding and the banners of the corrections on it (§4.10) | "No terms yet." |
+| `/glossary` | none | Every term the loader kept, in the file's order, in English (the other language is P6's), each under the anchor `#<term id>` with its definition, its fields, its first finding (none to link for a term a Learn piece first defined: its date alone) and the banners of the corrections on it (§4.10) | "No terms yet." |
 | `/didnt-hold-up` | none | Findings now Disputed or Retracted, newest change first (the date of the rung history's newest entry that holds the current rung, then the date it was recorded, then the Ledger's order, each descending), each with the note and source of that change and its rung history | "Nothing has fallen yet." |
 | `/archive` | none | Every edition, newest first: its date (linked), kind, finding count, "Corrected" when a correction names it, publish time and the title of its story | "No editions yet." |
 | `/methodology` | none | STYLE.md sections by number (`STYLE_SECTIONS`: 2 and 9 under "How the brief is written", then 3, 4 and 7 as the ladder, the AI roles and the primary-source rule; P6's `/zh/methodology` renders the same numbers from `routine/STYLE-METHOD-ZH.md`, §11), the Pace method with its config versions, the journals and phrases it counts (`in_pace` true), named plainly ("16 leading journals", with the 14 left out and why: Nature, Cell, The Lancet and others lack abstracts in OpenAlex before 2021, which A needs for 2015 to 2019, or have too few papers with abstracts in some years; §4.11) and how it treats a week's uneven counts (§5.4), the allowlist summary, feed status (14 days), the corrections log | Renders from vocab and config |
 | `/about` | none | Who writes it, how, data credits (each distinct `Credit:` line of `docs/SOURCES.md` once, in the file's order, under `#credits`; on `/zh/about`, from P6, the `Credit (zh):` line that follows it, §10 P2), how to report an error, and every report with its status (id, issue, finding, kind, status, dates and reason, never the evidence link) | The same every day, but for the report list, which reads "No reports yet." when it is empty |
 | `/feed.xml`, `/zh/feed.xml` | n/a | RSS 2.0 of the last 30 valid briefs, in that language (`/zh/feed.xml` is P6's): one item for each edition, its title the long date and, when it is not a full edition, its kind, its link and `guid` the edition's address, its `pubDate` the `published_at` time and its description the Lead's first sentence, else the edition's `status_note`, else the tagline, escaped as HTML text and then for XML (§0.4 row 474); the channel has an `atom:link rel="self"` | A valid channel with no items |
 | `/og/findings/[id]`, `/og/brief/[date]` | as their pages | 1200 × 630 PNG share previews (§7) | n/a |
+
+**Until R2 (§12.5) the site draws weekday briefs alone.** A stored day file, issue or Learn piece loads and is validated, and no
+page shows it: `/brief/[date]`, `/feed.xml`, `/archive`, `/og/brief/[date]`, the newest-edition selectors (`newestBrief()`,
+`briefByDate()`, `neighbours()`, `isNewestEdition()`, `editionsOfFinding()` of `lib/site-data.ts`) and both
+`generateStaticParams()` of those routes read `weekdayBriefs()` of the content, so `/brief/<a day file's date>` is not found. Every
+page files its findings on `newestWeekdayDate()`, never `newestDate()`, so a day file's date is never the filing date. Pages
+and components that R2 rewrites are given a `WeekdayBrief` (the brief schema's narrower type, `isDayFile()` telling the two
+apart) and are not made to narrow it themselves. The Methodology allowlist summary's reactions group lists two names,
+since Terence Tao's blog is a post page now (§4.11); the posts group is R2's. A content folder of the sample or of `content/`
+draws as it did before R1.
 
 **Link formats:** an edition is `${siteUrl()}/brief/YYYY-MM-DD` (`/zh/brief/…` in Chinese); a finding is
 `${siteUrl()}/findings/<id>`; inside a brief a finding's block has the anchor `#<id>`; sources are
@@ -4442,7 +4455,7 @@ its props from the content and the config on the server, and `components/layout/
 > `BriefView` stays for `/brief/[date]` and draws day files too).
 
 `briefPropsFor(content, date)` (`components/brief/props.ts`) is the one builder of `BriefViewProps`, used by `/`,
-by `/brief/[date]` and by the tests (§0.4 row 429). `BriefView` renders the stale banner (the newest edition only)
+by `/brief/[date]` and by the tests (§0.4 row 429). Until R2 it and the brief parts read a `WeekdayBrief` alone (§6). `BriefView` renders the stale banner (the newest edition only)
 and the edition's masthead, then, in order, with these section ids: `#lead`, `#story`, `#more`, `#climbed-or-fell`,
 `#ideas`, `#also`, `#deep-dive` (Sunday), `#review` (Monday: big picture, remarkable, the charts,
 field counts (each field's `<n> reported, <m> counted`, `報導 <n> 項，計入 <m> 項`, §4.5), What didn't
@@ -4513,7 +4526,8 @@ forms: the sample's Monday and a copy of it with `remarkable` set.
 A dateline holding the finding's kind, the title (`h1`), the kicker row (`KickerRow`, drawn as the block draws it,
 from the finding as `filedFinding()` files it; §0.4 row 437), all six parts, `FigureBlock`, Go deeper, then:
 **How sure we are, in full** (`#how-sure`: the ladder history, `RungHistory`, an ordered list oldest first with one
-entry for each time the rung was recorded: its date, the rung in words, who recorded it and when (`rungRecorded()`),
+entry for each time the rung was recorded: its date, the rung in words, who recorded it and when (`rungRecorded()`; an entry `by` `catch_up`, the 2026 catch-up's own, reads as the Ledger's
+until R2 words it, so that no page throws on one),
 its note when it has one and the source that shows it (`sourceLine()`), a fall to Disputed or Retracted being
 written in the brick colour with its word, and the same list on What didn't hold up (§0.4 row 438); the AI evidence
 quotes; the reactions with who and where); **Since then** (`#since-then`: the dated notes); **Corrections**
@@ -5020,13 +5034,31 @@ tsx scripts/pace-samples.ts (--plan initial | --spec FILE) --out DIR [--seed N]
 ```
 
 - **`metrics.ts`** stages `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` in
-  `cache/staged/D/` (or `--out`): §5.4's refetch, §5.2's sentence, C, D and the counters. When OpenAlex
+  `cache/staged/D/` (or `--out`): §5.4's refetch, §5.2's sentence, C, D, check speed (§5.10, from `rules_v05_from`) and the counters. When OpenAlex
   fails the file is `stale`: the last good state is reused, so the file's `data_cutoff`, its windows and
   the stale line's date are that state's cutoff. With no state to reuse it is `missing`: complete in
   shape, with D's ranges and empty groups (§4.7). Either way the file is written, as it is whenever the
   stage runs to its end (a version mismatch, `E_METRICS`, stages none, §5.4), and the brief's
   `pace.metrics_file` is `metrics/D.json`. `--recompute` rebuilds D's file from `inputs` and the cache
-  and compares bytes (exit 1 on a difference). It reads `config/` as it was at the commit that added `metrics/D.json` (§0.4 row 348).
+  and compares bytes (exit 1 on a difference). It reads `config/` as it was at the commit that added `metrics/D.json` (§0.4 row 348),
+only through the replay mode of `loadConfig()` (the next bullet), and the findings as they are now with today's `config/`, so that
+check speed (§5.10) is computed from them as C and D are. The files of 2026-12-04 and 2026-12-08 and every file dated before
+`rules_v05_from` recompute byte-identical, with no `check_speed` and no `rules_v05_from` key. Every run of `computeMetrics()` is
+given `config/run.json`'s `pace` block with `rules_v05_from` (`metricsSettings()`; none in a replay of a config older than R1, which
+reads as no check speed and no note) and `config/checkers.json`'s entries, which C's old bar and check speed read through `routeOf()` (§5.5).
+- **Reading an older config.** `recomputeWith()` (`scripts/metrics.ts`) reads the commit's `config/` only through
+  `loadConfig(dir, { replay: true })`; `replay?: boolean` is an option of `LoadConfigOptions` (`lib/config.ts`, §4.11). In replay
+  mode the loader fills in what R1 added when an older commit's config lacks it, and judges everything else as it does on any load:
+  - An absent `post-hosts.json` reads as `{ schema_version: 1, platforms: [], pages: [] }` (`REPLAY_POST_HOSTS`) and hashes as that
+    file printed with two-space indent and a newline; a `post-hosts.json` that is there is judged, never defaulted.
+  - An absent `run.json` `rules_v05_from` reads as none (`rulesV05From()` gives null), so the file gets no check speed and no note.
+  - An absent `pace.check_speed_weeks` or `pace.check_speed_min_cases` reads its seed (52, 5).
+  - A `checkers.json` entry without `route` reads as `curator`, and one without `deny_paths` as `[]` (`CheckersFileReplay`). `curator`
+    on a v0.4 checker is an old route for C's bar, and v0.4 had no deny paths, so neither default moves a pre-R1 count.
+
+  A replay load is never cached beside a strict one. The checkout's own `config/` is still loaded strictly, so the live run,
+  `npm run check` and CI still require every file and key (CONFIG_FILE, CONFIG_SCHEMA). Each later phase that adds a config file
+  or a required key adds its replay default to this list, in `lib/config.ts` and here, in the same PR.
 - **`backfill.ts --save-reference DIR`** (once on Kobol after the backfill, no network; DIR is the fixtures folder) writes
   Appendix D's reference files from `content/` and the answer cache: `DIR/reference/pace-reference.json`,
   `DIR/openalex/index.json` and the 136 answers. The edition is `--edition D`, else the newest one whose manifest holds
@@ -5064,7 +5096,10 @@ tsx scripts/pace-samples.ts (--plan initial | --spec FILE) --out DIR [--seed N]
 `drafts/context.json` (§4.15) as the morning builds it, or with `--zh` the Chinese context from a valid
 `drafts/D.json` (§4.6). `--date` is required: a missing or invalid one is a usage error, since a default of
 today would build the wrong day after midnight. `--deadline` is HH:MM Taipei on D and defaults to now plus 30
-minutes; `--out` defaults to `drafts/context.json`. The file is `printJson()`'s text of the context
+minutes; `--out` defaults to `drafts/context.json`. Besides the pack, the day's metrics, the stored findings, corrections, reports
+and the briefs of the lookback, it reads the stored issues (`readIssues()`, `lib/stored-records.ts`) and passes them as
+`issues`: they date a catch-up finding for the context's `recent_findings` (§4.15), and until the 2026 catch-up publishes a special
+issue there are none. The file is `printJson()`'s text of the context
 (`lib/json-schema.ts`) and a newline, and the context fixtures in `fixtures/context/`, written with two-space
 `JSON.stringify`, equal a built context as values, not as bytes. The Chinese context is P6's: until then `--zh`
 is refused as a usage error (exit 2). Exit 0 written; 1 an input missing or unusable, or a live run: while `logs/.lock`
@@ -5141,7 +5176,9 @@ Both forms also read the stored records that the rules judge a draft against (`D
 finding that the draft names or the context lists (the Chinese form: that its English draft names, and every
 backlog finding that a `backlog.<id>.*` key of its context names, `zhBacklogIds()`, whatever its age: that form
 has no window) and, in the English form, each that a brief carried in the 90 days up to D (DUPLICATE's window, D
-being the context's date, both ends included), all of `corrections.json` and all of `glossary.json`; a file that
+being the context's date, both ends included; a `catch_up` finding, which no brief carries, counts when the `date` of the special
+issue that lists it, the earliest if several, is in that window: the issues are read only when a finding file has `catch_up: true`,
+and an issue file that cannot be read is exit 2 naming it, as an unreadable finding is), all of `corrections.json` and all of `glossary.json`; a file that
 does not exist counts as none, and a folder that is missing or holds none of these gives no stored records (`stored` is null) and
 no error (the reader takes only the entries of `findings/` named `<finding id>.json`, so every other name, a root
 `README.md` among them, is left alone). A stored path that is there but is not a folder, and a stored file that is
@@ -5196,7 +5233,7 @@ layout check, push with retries, `pushPending()` and `dropPendingEditions()`), w
 |---|---|---|
 | status | `status/D.json`; a run's end commit also `archive-index.json` when the link check has results (§8.11) | `status: D · run <run_id> started`, `status: D · run <run_id> finished (<outcome>)`, or, closing attempt 1 and opening attempt 2 in one commit, `status: D · run <run_id> finished (<outcome>); retry <retry_id> started` |
 | data-only | `briefs/D.json`, `status/D.json`, the staged `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` (none of the three when the tree already holds `metrics/D.json`), the findings the script rung changes touch, `reports.json` (intake), `archive-index.json` | `data-only: D` |
-| full | `briefs/D.json` and any earlier brief a `removed` correction rewrites, `status/D.json`, the staged `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` when the tree does not hold `metrics/D.json` yet (the data-only commit did not put it there), new and changed `findings/*.json`, the deletion of `findings/<id>.json` for each id in `ContentChanges.dropped` (a `--force` rerun's, below), `glossary.json`, `corrections.json`, `reports.json`, `archive-index.json` | `edition: D (full)`, `(partial)`, `(full, English-only)` or `(partial, English-only)` (English-only when `languages.zh` is false) |
+| full | `briefs/D.json` and any earlier brief (or day file), `issues/<id>.json` or `learn/<id>.json` a `removed` correction rewrites, `status/D.json`, the staged `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` when the tree does not hold `metrics/D.json` yet (the data-only commit did not put it there), new and changed `findings/*.json`, the deletion of `findings/<id>.json` for each id in `ContentChanges.dropped` (a `--force` rerun's, below), `glossary.json`, `corrections.json`, `reports.json`, `archive-index.json` | `edition: D (full)`, `(partial)`, `(full, English-only)` or `(partial, English-only)` (English-only when `languages.zh` is false) |
 | state | `state/pace-weekly.json` alone, never a metrics file (after go-live, `backfill --push`) | `state: pace to <cutoff>` |
 
 A subject holds dates, run ids, outcomes and the words `full` and `partial`, and nothing else, so that no model
@@ -5227,7 +5264,9 @@ replaces a committed metrics file. A stored file that is there and cannot be rea
 its schema) is never replaced by what the call composes: for `glossary.json`, `corrections.json`, `reports.json`
 and `archive-index.json`, and for a `findings/<id>.json` named for a finding id (a file that holds another finding's id counts as
 unreadable; a new finding could take that id, since ids count from the findings read, and overwrite the file), the call stops with
-`PublishError("validation", ["SCHEMA"])` before anything is written. `status/D.json`, and brief D when the full
+`PublishError("validation", ["SCHEMA"])` before anything is written. So is a file of `issues/` or `learn/` that names a
+record but cannot be read as one (`unreadableRecords()`, `lib/stored-records.ts`), since the archive index lists exactly the stored
+records and a list made without it would drop its row. `status/D.json`, and brief D when the full
 edition replaces it, are the exceptions: the call is their repair, so one that cannot be read is replaced. Any
 other stored brief that cannot be read is left out of the world and refused by the tree's validation. A tree with
 no `briefs/` folder at all, as before the first edition, is a world with no briefs.
@@ -5272,7 +5311,12 @@ commits it reset away, with no list of subjects.
 `applyDraft()` (`lib/apply.ts`) turns the two drafts into writes: new findings get ids (§4.3), `depth`,
 `first_brief`, `briefs`, `terms`, `seen_as` and `added`; returning findings get their `since_then` note,
 new sources (ids continuing their list) and rung entries; every finding written gets `updated` D and its
-`disclosure` (§4.4); terms new to the glossary are added, each under the id that §4.3 makes of its English term
+`disclosure` (§4.4). A new finding's rung entries are written with the draft's `route` and `checks` (each check's source id mapped
+through the finding's own source ids), its `big_if_holds` English-only (`zh` null until P6), `catch_up` false and each source's
+`affiliation` as the draft names it (null when it names none); a returning entry's `released` addresses are appended to the finding's
+`artefacts.released`, none twice (compared after `normalizeUrl()`). An older stored entry is never given a `route` key, and a finding
+is rewritten only when an edition touches it, so its old entries stay as stored (§4.1). The rest of the writes: terms new to the
+glossary are added, each under the id that §4.3 makes of its English term
 (one function makes it for TERM_DEFINED, `applyDraft()` and the Chinese stage, so that the three agree), and a
 glossary term whose `first_date` is D, which an earlier run of this edition wrote, is replaced by id when a
 `--force` rerun defines it again and is never added twice (TERM_DEFINED lets only such a term be defined
@@ -5282,11 +5326,40 @@ correction rewrites does, without being a record published on D on that account 
 corrections then get `C-NNNN` and their `before` copied from the value at their path just before them: the
 `after` of the latest earlier correction there (by `date` then id), else the stored record's (§4.6, §4.10), and for a
 `removed` one `REMOVED_BEFORE`; report decisions set status, reason, `decided_by: "claude"`,
-`resolved_on` D and `correction_id`; a `removed` correction rewrites its path in the finding, the
-edition's brief or the glossary term it names (§4.10), and an earlier brief it rewrites joins the full
-commit. The brief's `computed.zh_chars` is the Chinese page total that ZH_CHARS counts (`zhPageTotal()`,
+`resolved_on` D and `correction_id`. A correction names exactly one of five targets (§4.10): a finding, an
+edition's brief or day file, a term, an issue or a Learn piece, the last two by the `issue_id` and `learn_id` that the first three
+leave null, on a created `Correction` and on each line of the brief's `corrections`. A `removed` correction rewrites its path in the
+record it names, and an earlier brief, day file, issue or Learn piece it rewrites joins the full commit. A rewritten issue gets its
+`computed` made again (`issueComputed()`: the English words of the week, each development's text, the trend note and each
+`didnt_hold` text, a removed text counting none; `zh_chars` over the same strings, null while the issue is English-only;
+`development_count` the length of `developments`; no stored-record rule recounts them), and a rewritten Learn piece's `updated` is set
+to D, the last date that changed the file. A correction that names an issue or a Learn piece that is not stored fails with
+`NO_ISSUE` or `NO_LEARN`, and one on a null `big_if_holds` with `NO_VALUE`, as any path that holds no value to copy as `before`.
+`applyDraft()` also refuses (`ApplyError` `SCHEMA`, "correction K of the draft is refused") a correction that
+`correctionTruthProblem()` refuses: one on `rung`, on a rung entry's `rung` or `route`, or on an issue's snapshot (`developments.*.rung`,
+`route`, `field`, `significance`, and the issue's `ladder` and `waiting`); the validator refuses the same with SCHEMA (§4.5), and the write
+refuses it too, whatever its caller. A day file's `computed` has no Lead, ideas, also-noted or review words and its `finding_count` is
+its `items`. The brief's `computed.zh_chars` is the Chinese page total that ZH_CHARS counts (`zhPageTotal()`,
 §4.12), null for an English-only edition; no stored-record rule recounts it. Everything is validated again
 as stored before the commit.
+
+**Issues, Learn pieces and the index.** Apply writes weekday briefs only: `ContentChanges.brief` and `DataOnlyChanges.brief` are a
+`WeekdayBrief`, since a day file is written by R3 and is only ever rewritten here, and no edition of R1 creates an issue or a Learn
+piece. `ContentChanges.issues` and `.learn` hold the ones a `removed` correction rewrote, and publish writes them through their
+schemas to `issues/<id>.json` and `learn/<id>.json`. `StoredWorld.issues` and `.learn` are optional: absent means the world holds
+none to list. `updateArchiveIndex()` writes the index's `issues` list (newest `date` first, then id) and `learn` list (by id) from the
+lists the call passes (every stored one after the edition), else from the previous index's own with `corrected` set again from the
+corrections; a Learn piece the call wrote or rewrote has its sources registered under the ref `learn/<id>`, and an issue cites no source
+and has no ref (`issueRow()`, `learnRow()`, `sortIssueRows()` and `sortLearnRows()` build and order the rows). `publishStatus()`'s
+default index has both lists empty. No stored file is rewritten to gain a key (§4.1): a stored file without a key R1 added reads the
+key's default, and publish writes the key whenever it writes that file again for another reason, through the schema. So a normal weekday
+publish writes the same findings, briefs and index as before, but for the new keys: `route`, `checks`, `big_if_holds`, `catch_up`,
+`affiliation` and `released` on the entries it writes anew, and `issues: []` and `learn: []` in the index. The tree check
+(`CONTENT_LAYOUT`) reads `classifyPath()`, so it accepts `issues/<id>.json` and `learn/<id>.json` where FILE_LAYOUT does (§3, §4.12).
+`lib/stored-records.ts` holds the readers that publish, `validate.ts` and the context share: `readIssue()`, `readLearnPiece()`,
+`readIssues()`, `readLearnPieces()`, `unreadableRecords()`, `catchUpDates()` (a catch-up finding's date, the earliest special issue
+that lists it), `isIssueFileId()` and `isLearnFileId()`, which decide a valid id through `classifyPath()` so that the layout and the
+readers agree.
 
 A returning note or an agent's rung entry (a returning entry's `rung`, or one in `rung_changes`) may cite
 a brief-level source, a `b` id (§4.5), while a stored finding cites `s` ids only; a new finding's own
@@ -5308,7 +5381,9 @@ no later edition shows, is dropped with the terms first used in it: the full com
 with none leaves the index), and its id stays used (§4.3), so the rerun's new findings number on from the
 highest stored counter. In any other finding the earlier run wrote, its agent rung entries recorded on D,
 its dated note D and the trailing sources that only those cited are taken out, and D leaves `briefs` until
-the rerun adds it again. The script's rung entries recorded on D stay, since the data-only edition wrote
+the rerun adds it again. A source that a rung entry's `checks` cite counts as cited (a check never loses its post); a release in
+`artefacts.released` goes with a source the rollback takes out, and stays when a remaining source holds its address; and a term is dropped only when it has a `first_finding` that was dropped, so a term a Learn piece first defined is
+never dropped by a rerun. The script's rung entries recorded on D stay, since the data-only edition wrote
 them: when brief D is stored, its script lines are carried into `rung_changes`, and an entry that a finding
 already holds is not written twice. Corrections and reports stay as the earlier run left them: a correction
 identical in date, target, type, path, text, reason and report to a stored one is reused under its id and
@@ -5349,7 +5424,14 @@ each finding as `filedAs()` files it on D (§4.10), and the run records, so it m
 reply file (below), it leaves out each record `loadContent()` skips (§6), such as a finding that a safety
 code now fails (`tests/chat.test.ts`: no line for a climbed finding whose `found` holds a made-up
 sequence that `DUAL_USE` fails). English only. No tables, no emoji, no HTML, at most `CHAT_MAX_LINES` (32) lines;
-every link starts with `siteUrl()`; Cyber's `chatGuard()` is the last step of every line (below). `npm run chat -- --date D [--reply]` (`scripts/chat.ts`) prints D's chat edition, or with `--reply` its reply file, from the content folder alone (`UT_CONTENT_DIR`, else `run.json`'s `paths.content_dir`) and writes nothing but standard output and error; exit 0 printed, 1 D has no status file (with `--reply`, no brief) or the folder cannot be loaded, 2 a usage error.
+every link starts with `siteUrl()`; Cyber's `chatGuard()` is the last step of every line (below). `npm run chat -- --date D [--reply]` (`scripts/chat.ts`) prints D's chat edition, or with `--reply` its reply file, from the content folder alone (`UT_CONTENT_DIR`, else `run.json`'s `paths.content_dir`) and writes nothing but standard output and error; exit 0 printed, 1 D has no status file (with `--reply`, no brief), the folder cannot be loaded or D's brief is a day file (below), 2 a usage error.
+
+**Before R3 a day file has no chat edition.** The chat edition and the reply file read the three weekday formats alone: a day file
+(§12.3) stored as any brief of the date makes `chatInputFor()`, `renderChat()` and `renderReply()` throw `day files have no chat
+edition before R3` (`DAY_FILE_NO_CHAT`, `lib/chat.ts`; `weekdayBrief()` narrows the union), and `scripts/chat.ts` prints the message
+and exits 1. That holds for a failed or skipped run of such a date too, since the input narrows the brief before it picks a format. No
+day file exists before R3, so no run reaches it, and every stored weekday chat edition and reply is byte for byte as before
+(`tests/chat.test.ts` on the sample's editions).
 
 **Published** (daily):
 
@@ -5401,7 +5483,8 @@ this project's times. Notes, in order, when they apply: `N findings dropped (unv
 HH:MM edition (--force)`, `Dependencies changed since the last npm ci`, one `seed/ledger/<file> still
 holds removed text` for each file `unremovedSeeds()` lists (§8.13), one `term first used in <finding id>
 hidden: <CODE> in its name; a PR removes it` for each code that a term in `glossary.json` as committed
-fails in its own name, with the term's `first_finding` as `<finding id>`, since its id holds the name
+fails in its own name, with the term's `first_finding` as `<finding id>` (a term a Learn piece first defined reads `the Learn
+piece <id>` from its `first_learn`), since its id holds the name
 (§8.9), and one `report R-NNNN (upheld by JL) has no correction yet` for each report in `reports.json`
 as committed that JL upheld (`upheld`, `decided_by: "jl"`) and that has no `correction_id` (§8.9).
 
@@ -5502,7 +5585,8 @@ and a `--dry-run`, which writes nothing, may run beside one. The morning's own s
   record of each matched Retraction Watch notice not yet among its finding's sources, then the update
   checks, 50 DOIs a request (`works?filter=updates:<doi1>,updates:<doi2>,…&rows=1000`; Crossref joins a
   repeated filter with OR), so up to 500 DOIs a morning; DOIs past the budget wait, their findings
-  keeping their dates. Changes are applied by the data-only publish; proposals go to the context. A DOI goes into a lookup's
+  keeping their dates. Changes are applied by the data-only publish, each as a rung entry with its `route` and no `checks` (`scriptRungEntry()`, §5.8);
+proposals go to the context and name no route, which the agent chooses when it writes the entry (RUNG_EVIDENCE, §4.12). A DOI goes into a lookup's
   path escaped as a URL component, its `/` and `:` kept, so a `?`, `#` or `%` in it stays in the path, for Crossref's record
   lookups and bioRxiv's `pubs` lookup alike (§0.4 row 407).
   - **Tests** (`tests/recheck.test.ts`): the order (the 14 days' findings, then never checked, then least
@@ -5570,7 +5654,7 @@ and a `--dry-run`, which writes nothing, may run beside one. The morning's own s
     and STYLE.md and decides it (REPORT_DECISION); a `dangerous` report is judged against STYLE.md §9
     alone, first. For each report JL upheld it writes the correction that the finding's sources or the
     evidence link show, or for a `dangerous` report a `removed` correction of the detail STYLE.md §9
-    rules out (§4.10), with the report's id as `report_id`, never an invented one; a wrong rung, which no
+    rules out (§4.10), with the report's id as `report_id`, never an invented one; a wrong rung or a wrong route, which no
     correction may name (§4.5), is put right by a rung entry dated D (in the returning entry's `rung` when
     the brief shows the finding, else in `rung_changes`, which REF_UNKNOWN keeps free of a shown finding)
     that cites the record showing the right rung, beside a `correction` of the finding's
@@ -5578,7 +5662,9 @@ and a `--dry-run`, which writes nothing, may run beside one. The morning's own s
     or LANDMARK_BASIS needs one (`tests/rules-ladder-ai.test.ts` and `tests/rules-history.test.ts`: such a draft passes RUNG_ORDER,
     REPORT_DECISION and REPORT_UPHELD, and one that moves a Landmark with one reaction from confirmed to
     checked with no `significance` correction fails LANDMARK_BASIS); a report still without a correction
-    returns the next morning (REPORT_UPHELD), and the chat edition's Notes name it (§8.8).
+    returns the next morning (REPORT_UPHELD), and the chat edition's Notes name it (§8.8). Reports stay on findings
+    (`Report.finding_id` stays required): a reader who finds an error in an issue or a Learn piece reports it on the finding concerned,
+    and the correction the agent writes for it may name the issue or the piece (§4.10).
   - **Tests** (`tests/recheck.test.ts`, Cyber's, adapted): the parser on a rendered body (extra prose
     ignored; an unknown or malformed finding id and an unknown kind not parseable; an `http:` or
     non-primary evidence link stored as null); a second report on one finding and kind; closes by the
@@ -5587,9 +5673,10 @@ and a `--dry-run`, which writes nothing, may run beside one. The morning's own s
     order and within the cap.
 - **Links** (`--links`): Cyber's post-publish link check (§8.11).
 - **Safety flags** (with `--rungs`): `validateAll()` over the content folder, reading the current lists
-  (§4.12 "Stored records"). Each stored finding, brief or term that the site skips for `DUAL_USE`, or
+  (§4.12 "Stored records"). Each stored finding, brief (or day file), issue, Learn piece or term that the site skips for `DUAL_USE`, or
   for `BLOCKED_HOST` on a URL in its text, goes to the context's `corrections.flagged`: its id as a
-  correction names it (§4.10), the path in a correction's form (`explainer.found`, `deep_dive.text`)
+  correction names it, one of the five targets (§4.10: `finding_id`, `edition_date`, `term_id`, `issue_id` or `learn_id`, the others
+  null; the list's dedupe key and its sort carry all five), the path in a correction's form (`explainer.found`, `deep_dive.text`)
   and the code, never the matched text. Both codes read each string in either language, so a hit in a
   string's Chinese goes to that string's path. The next agent writes a `removed` correction on that path
   (STYLE.md §12), which publish files with `trigger: "recheck"`; the rewritten text no longer matches,
@@ -5611,7 +5698,8 @@ and a `--dry-run`, which writes nothing, may run beside one. The morning's own s
   `correction_id` of every report (a correction about a term answers no report, since a correction's `report_id`
   must be on the report's own finding, REPORT_DECISION, so no report loses one). Only a correction about a deleted
   term goes, and the public id of a correction that followed one changes. `withoutTerms()` (`scripts/recheck.ts`) is
-  this recipe as a pure function of the stored records, giving the ids it removed and each id it renumbered; no
+  this recipe as a pure function of the stored records (and, when `TermWorld.learn` holds the stored Learn pieces, taking a deleted
+  term out of each piece's `terms` as out of a finding's), giving the ids it removed and each id it renumbered; no
   command runs it, and the PR's author calls it from a one-off script. Tests (`tests/recheck.test.ts`;
   `tests/chat.test.ts` for the Note and the
   reply file, `tests/context.test.ts` for the Chinese context): a finding whose `explainer.found` holds a
@@ -5662,7 +5750,10 @@ proposals to the agent, never a script change: the rung watch (§5.8, §8.9) tur
 `last_check` dated from D − 13 to D into a `source_missing` or `source_changed` proposal for a finding in
 that morning's watch list that cites the URL and is not `disputed` (§5.8), unless a stored correction on that finding is dated on or
 after the check. Only the morning a URL is first cited is checked, so its `last_check` stays that day's
-result: a proposal can be made for 13 days after the check, and a page that breaks later is not found.
+result: a proposal can be made for 13 days after the check, and a page that breaks later is not found. The link check reads
+the sources of a `learn/<id>` ref (a Learn piece's own, §4.10) from the Learn file (`linkTargets()`), as it reads a brief's from
+the brief; only the link check reads them, so a Learn piece's `broken` or `changed` address makes no proposal, the rung watch's
+being about findings.
 
 ### 8.12 agent:check
 
@@ -5804,6 +5895,21 @@ term's `first_finding` is the first finding by `first_published` (then file name
 `first_date` that file's `seeded`. So a rerun on the same files and snapshots is byte-identical. A seed whose
 stored finding has changed since it was seeded (§0.4 row 348) is a SCHEMA error and nothing is written. Exit 0
 written, 1 invalid, 2 usage.
+
+**Seeds after R1.** No seed is added after P2, and the 57 seed files are never edited, so a seed stays in the shape it was written in
+(§4.1's rule that no stored file is rewritten to gain a key). `SeedFinding` reads that legacy shape: its sources are
+`LegacyDraftFindingSource` (no `affiliation`, since no seed names a post) and its artefacts `SeedArtefacts` (no `released`), and it has
+no `big_if_holds`, `route`, `checks` or `catch_up`. The stored `Finding` schema parses those keys with their defaults, and
+`seedFindingText()` prints the finding without them, so that the script writes what it wrote before R1, byte for byte, and a rung entry
+it writes never has a `route` (`routeOf()` reads such an entry by the earlier rules, §4.4); the 57 stored findings are rebuilt
+identically (`tests/ledger-seed.test.ts` reads the repository's own seeds and content). `glossary.json` and `archive-index.json` are
+printed the same way: a term carries `first_learn` (null) only where the stored file already has the key, and the index its `issues`
+and `learn` lists only when they hold entries or the file already has the key, so a legacy file stays legacy and a file that publish
+has already given the keys keeps them, and the seeder never flips a file between runs. A draft must
+name a route on every rung entry (§4.5), so the English draft that the finding rules judge makes one for each seed entry
+(`draftRouteOf()`: Checked is `peer_review` for a paper, `machine_proof` for a proof, `curator` for a checker and `record` for any
+other source; Confirmed is `trial` when the finding names a trial and `independent_paper` otherwise; any other rung has none). It is
+used in that draft only, never written, and the context the script builds for the rules carries the route table (`contextRoutes()`).
 
 A seed's text is judged when `ledger-seed.ts` writes it, and it stays a Ledger record (`history: true`) for good.
 When a brief first shows it, publish sets its `first_brief` and `briefs` (§8.7), leaves `history` true, and from
