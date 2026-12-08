@@ -651,7 +651,7 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
         if (new RegExp(`\\b${kind}\\b`).test(cells.get(r)!.replace(/for a setback.*$/, ""))) expect(re.test(record!), `${r}: ${kind}`).toBe(true);
       }
     });
-    // SPEC §12.2 (R1): Claimed also takes a dataset and a proof ("Admit early"). Until the fold-in rewrites the RUNG_EVIDENCE row, this pin fails on the spec's old cell.
+    // R1: Claimed also takes a dataset and a proof ("Admit early", SPEC §11); §4.12's RUNG_EVIDENCE row says the same in its claimed cell.
     expect(cells.get("claimed")).toBe("statement, lab_post, dataset, proof");
     expect(cells.get("preprint")).toBe("preprint");
     expect(cells.get("retracted")).toBe("notice");
@@ -677,7 +677,7 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
     expect(text).toContain("An entry on any other rung has `route` null.");
     expect(text).toContain("Write `route` on every rung entry you add");
     expect(text).toContain("A wrong route is put right the same way.");
-    // The spec's words for the same facts (SPEC §12.2 until the fold-in, then §4.3 and §4.12).
+    // The spec's words for the same facts (SPEC §4.3, §4.5, §4.12 and §11).
     specHolds("The agent writes `route` on each `DraftRung`");
     specHolds("`claimed`, `preprint`, `applied`, `disputed` and `retracted` entries have `route` null");
   });
@@ -714,7 +714,7 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
     for (const q of quotes) expect(wordsIn(q, HYPE.en), q).toEqual([]);
   });
 
-  it("§3 admits early, as SPEC §12.2 says: Claimed takes a dataset and a proof, and a researcher's post never supports Claimed or Preprint", () => {
+  it("§3 admits early, as SPEC §11 says: Claimed takes a dataset and a proof, and a researcher's post never supports Claimed or Preprint", () => {
     const text = flatBody(EN, 3);
     expect(text).toContain("**Admit early.** Claimed takes a statement, the lab's own post, a dataset or a proof");
     expect(text).toContain("A lab's technical report or model card on its own site is a Lab post, and one on arXiv is a Preprint.");
@@ -1260,7 +1260,7 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
     const run = (add: Json, only = false): string[] => {
       const d = structuredClone(sample) as Json;
       if (only) d.corrections = [];
-      d.corrections.push({ finding_id: "math-2026-0140", edition_date: null, term_id: null, type: "correction", path: "title", after: "Ok", reason: "The text was wrong.", source_url: null, report_id: null, ...add });
+      d.corrections.push({ finding_id: "math-2026-0140", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "title", after: "Ok", reason: "The text was wrong.", source_url: null, report_id: null, ...add });
       return validateDraft(d, sampleInputs("weekday")).issues.map((i) => `${i.code} ${i.path}`);
     };
     // n words in sentences of ten at most, so that no other rule has a say.
