@@ -262,7 +262,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   the wider evidence rules (SPEC §4.12; §12.1, "What keeps running meanwhile"). The open questions
   R1's PR puts to JL are in SPEC §12.2 ("Defaults JL may overrule in R1's PR") and the shortlist Doc's Pace C question in
   §12.7.
-- **R1 on `r1-evidence`, PR #10 (code, tests and spec; Codex rounds 1 and 2 done, round 3 unused):** the evidence and the
+- **R1 on `r1-evidence`, PR #10 (code, tests and spec; Codex rounds 1 and 2 found one P1, fixed; round 3 on bc93cec found nothing):** the evidence and the
   records of design v0.5, built in the cloud container from 2026-12-08 and written into SPEC's main sections as built (the
   R1 parts of §12.2 to §12.4 are folded and deleted; §12.2 keeps the record of the Kobol Verify and the three questions for
   JL, which JL answered on 2026-12-08 by taking the defaults). What it builds: the five routes to Checked (`RUNG_ROUTES`;
@@ -346,7 +346,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
 | P4 Site in English | `p4-site` | #6 | Merged 2026-12-07, 09:26 Taipei (01:26 UTC; `main` at `ec64033`) |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-english-only-notice` | #7, #8 | #7 merged 2026-12-07, 12:42 Taipei (`main` at `0e250f4`); #8 merged 2026-12-08, 07:48 Taipei (`main` at `3d40374`); first real morning 2026-12-08; closed by R0's note `docs/reports/2026-12-08-p5-closeout.md` (no `p5-report` PR) |
 | R0 Design v0.5 and the spec rewrite (docs only) | `r0-redesign` | #9 | Merged 2026-12-08, 15:50 Taipei (07:50 UTC; `main` at `8129789`) |
-| R1 Evidence and records | `r1-evidence` | #10 | Open for review (PR #10) |
+| R1 Evidence and records | `r1-evidence` | #10 | Open for JL's merge (PR #10; Codex round 3 found nothing; Kobol checks passed) |
 | Catch-up longlist (Kobol, no PR) | | | Not started; JL reviews the shortlist |
 | R2 Site (the front page, issues, Learn) | `r2-site` | | Not started |
 | Catch-up publish ("2026 so far") | `catchup-2026` | | Not started |
