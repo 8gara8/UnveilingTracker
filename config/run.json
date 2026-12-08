@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "rules_v05_from": "2026-12-10",
   "site": {
     "name": "Unveiling Tracker",
     "tagline": {
@@ -65,7 +66,9 @@
     "provisional_weeks": 8,
     "min_cases": 30,
     "min_ratio": 1.25,
-    "hold_after_days": 182
+    "hold_after_days": 182,
+    "check_speed_weeks": 52,
+    "check_speed_min_cases": 5
   },
   "paths": {
     "content_dir": "content",

@@ -1,7 +1,7 @@
 // The config files of SPEC §4.11 (seeds in Appendix B): one strict schema for each of run.json, fields.json,
 // journals.json, ai-terms.json, source-tiers.json, labs.json, checkers.json, ai-drugs.json, counters.json, markers.json,
-// standing-stories.json, terms-zh.json, jargon.json, hype-words.json and dual-use.json. sources.yaml is `SourcesFile`
-// (registry.ts). Every object is strict and every key is written out (§4.1), in the order the file prints, so
+// standing-stories.json, terms-zh.json, jargon.json, hype-words.json, dual-use.json and (R1, §12.2) post-hosts.json.
+// sources.yaml is `SourcesFile` (registry.ts). Every object is strict and every key is written out (§4.1), in the order the file prints, so
 // `jsonText(value, schema)` (lib/json.ts) reproduces a file byte for byte.
 //
 // Each schema holds what its own file can say: forms and ranges, unique ids, the order of a list, and the facts of §4.11
@@ -16,8 +16,8 @@
 
 import { z } from "zod";
 import { wordRe } from "../text";
-import { COUNTED_RUNGS, FIELDS } from "../vocab";
-import { ConfigId, Count, CounterId, FieldId, FindingId, HttpsUrl, ID_PATTERNS, IsoDate, SourceKind, SubfieldId } from "./common";
+import { COUNTED_RUNGS, FIELDS, routesOfRung } from "../vocab";
+import { ConfigId, Count, CounterId, FieldId, FindingId, HttpsUrl, ID_PATTERNS, IsoDate, RungRoute, SourceKind, SubfieldId } from "./common";
 import { ZhHypeName } from "./draft-zh";
 import { CounterKind } from "./metrics";
 
@@ -88,6 +88,15 @@ const Origin = HttpsUrl.refine((u) => {
 const hostList = distinct(HostName, "Host", 1);
 const pathList = (min: number) => distinct(PathPrefix, "Path", min);
 const kindList = distinct(SourceKind, "Kind", 1);
+/**
+ * The kinds a publisher, resolver or registry entry lists: any but `post`, which only config/post-hosts.json gives (SPEC §12.2, "The URL
+ * test": `isPrimary(url, "post")` reads that file alone).
+ */
+const listedKinds = kindList.superRefine((kinds, ctx) => {
+  kinds.forEach((k, i) => {
+    if (k === "post") ctx.addIssue({ code: "custom", message: "No entry here lists kind post: only config/post-hosts.json gives it (§12.2)", path: [i] });
+  });
+});
 
 /**
  * How a source-tiers `type_field` reads (§4.11): a CSS selector (read with cheerio) when it starts with "." or "#" or
@@ -167,31 +176,57 @@ const RunBudgets = z.strictObject({
   deploy_wait_minutes: Count,
 });
 
-/** config/run.json (SPEC §4.11): the site, the repo, the schedule, the budgets, the pack window, the Pace settings, the paths, the user agent and the task name. */
-export const RunFile = z.strictObject({
-  schema_version: z.literal(1),
-  site: z.strictObject({ name: Text, tagline: BothLanguages, url: Origin }),
-  repos: z.strictObject({
-    repo: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/, { error: "Expected owner/name, as on GitHub" }),
-    branch: Text,
-  }),
-  siblings: z.strictObject({ me: Origin, europe: Origin, cyber: Origin }),
-  schedule: RunSchedule,
-  budgets: RunBudgets,
-  pack: z.strictObject({ window_end: ClockTime, window_hours: Positive, lookback_hours: Positive }),
-  pace: z.strictObject({
-    window_weeks: Positive,
-    provisional_weeks: Positive,
-    min_cases: Positive,
-    min_ratio: z.number().min(1),
-    hold_after_days: Positive,
-  }),
-  paths: z.strictObject({
-    content_dir: RelativeDir, cache: RelativeDir, packs: RelativeDir, drafts: RelativeDir, logs: RelativeDir, needs_review: RelativeDir,
-  }),
-  user_agent: Text.describe("Names the repo's URL, never an e-mail address (§4.11)"),
-  task_name: Text,
-}).superRefine((r, ctx) => {
+/** The seeds of the two check speed settings (SPEC §12.4 "Settings"): what a replay load reads when an older config lacks them. */
+export const CHECK_SPEED_WEEKS_SEED = 52;
+export const CHECK_SPEED_MIN_CASES_SEED = 5;
+
+const PaceSettings = {
+  window_weeks: Positive,
+  provisional_weeks: Positive,
+  min_cases: Positive,
+  min_ratio: z.number().min(1),
+  hold_after_days: Positive,
+};
+
+const RulesV05From = IsoDate.describe("The first date whose editions are filed under the v0.5 evidence rules (SPEC §12.4); absent only in a replay load of a config older than R1");
+
+/** The keys of config/run.json (SPEC §4.11, §12.2, §12.4), in the order the file prints; `RunFile` and `RunFileReplay` differ only in what they require. */
+function runShape<P extends z.ZodRawShape>(pace: P) {
+  return {
+    schema_version: z.literal(1),
+    rules_v05_from: RulesV05From.optional(),
+    site: z.strictObject({ name: Text, tagline: BothLanguages, url: Origin }),
+    repos: z.strictObject({
+      repo: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/, { error: "Expected owner/name, as on GitHub" }),
+      branch: Text,
+    }),
+    siblings: z.strictObject({ me: Origin, europe: Origin, cyber: Origin }),
+    schedule: RunSchedule,
+    budgets: RunBudgets,
+    pack: z.strictObject({ window_end: ClockTime, window_hours: Positive, lookback_hours: Positive }),
+    pace: z.strictObject(pace),
+    paths: z.strictObject({
+      content_dir: RelativeDir, cache: RelativeDir, packs: RelativeDir, drafts: RelativeDir, logs: RelativeDir, needs_review: RelativeDir,
+    }),
+    user_agent: Text.describe("Names the repo's URL, never an e-mail address (§4.11)"),
+    task_name: Text,
+  };
+}
+
+const RunBase = z.strictObject(runShape({
+  ...PaceSettings,
+  check_speed_weeks: Positive.describe("Check speed's window, in weeks (§12.4)"),
+  check_speed_min_cases: Positive.describe("Fewer cases than this in a cell read \"too few to judge yet\" (§12.4)"),
+}));
+
+/** The same keys with the two check speed settings and `rules_v05_from` optional: what `loadConfig(dir, { replay: true })` reads of a config older than R1 (SPEC §12.4, "Reading an older config"). */
+const RunBaseReplay = z.strictObject(runShape({
+  ...PaceSettings,
+  check_speed_weeks: Positive.default(CHECK_SPEED_WEEKS_SEED),
+  check_speed_min_cases: Positive.default(CHECK_SPEED_MIN_CASES_SEED),
+}));
+
+function runChecks(r: z.output<typeof RunBaseReplay>, ctx: z.RefinementCtx): void {
   const s = r.schedule;
   // The clock rules of §8.2: the run starts, may retry until retry_cutoff, starts the Chinese pass by zh_start_by and is
   // over by hard_stop; an edition after stale_after is late and nothing is published after publish_until. The two targets
@@ -223,7 +258,20 @@ export const RunFile = z.strictObject({
   }
   const dirs = Object.entries(r.paths);
   noRepeats(ctx, dirs, ([, dir]) => dir, ([name, dir]) => `${name} ${JSON.stringify(dir)}`, (i) => ["paths", dirs[i]![0]]);
+}
+
+/**
+ * config/run.json (SPEC §4.11, §12.4): the site, the repo, the rules date `rules_v05_from`, the schedule, the budgets, the pack window,
+ * the Pace and check speed settings, the paths, the user agent and the task name. `rules_v05_from` is required here, though the type holds
+ * it optional, because a replay load (`RunFileReplay`) of an older config lacks it.
+ */
+export const RunFile = RunBase.superRefine((r, ctx) => {
+  if (r.rules_v05_from === undefined) ctx.addIssue({ code: "invalid_type", expected: "string", input: undefined, message: "Invalid input: expected string, received undefined", path: ["rules_v05_from"] });
+  runChecks(r, ctx);
 });
+
+/** `RunFile` as a replay load of a config older than R1 reads it: no `rules_v05_from` needed and the check speed settings defaulted to their seeds (SPEC §12.4). */
+export const RunFileReplay = RunBaseReplay.superRefine(runChecks);
 
 // ── fields.json ──────────────────────────────────────────────────────────────────────────────────
 
@@ -342,7 +390,7 @@ export const Publisher = z.strictObject({
   id: ConfigId,
   name: Text,
   hosts: hostList,
-  kinds: kindList,
+  kinds: listedKinds,
   paths: pathList(1).describe("URL path prefixes of its papers; / means any path"),
   deny_paths: pathList(0),
   reaction_paths: pathList(0).describe("Paths that pass for kind reaction only, such as Nature's News & Views"),
@@ -391,7 +439,7 @@ export const Resolver = z.strictObject({
   id: ConfigId,
   name: Text,
   hosts: hostList,
-  kinds: kindList,
+  kinds: listedKinds,
   paths: pathList(1),
   type_field: TypeField.nullable(),
   refused_pubtypes: distinct(Text, "Publication type").describe("Types that fail for every kind, such as PubMed's News"),
@@ -413,7 +461,7 @@ export const RegistryEntry = z.strictObject({
   id: ConfigId,
   name: Text,
   hosts: hostList,
-  kinds: kindList,
+  kinds: listedKinds,
   paths: pathList(1),
   deny_hosts: distinct(HostName, "Denied host").describe("Subdomains of `hosts` that hold no records"),
   deny_paths: pathList(0).describe("Path prefixes on `hosts` that hold no records"),
@@ -478,20 +526,95 @@ export const LabsFile = z.strictObject({
 /** The rungs a checker can give: the counted ones (§4.2). */
 const CheckerRung = z.enum(COUNTED_RUNGS);
 
-export const Checker = z.strictObject({
+/** The keys of a checker entry, shared by `Checker` and the replay form (§4.11, §12.2). */
+const checkerShape = {
   id: ConfigId,
   name: Text,
   hosts: hostList,
   paths: pathList(1),
   rungs: distinct(CheckerRung, "Rung", 1).describe("The rungs this checker's records can show"),
+};
+
+/**
+ * A checker entry (SPEC §4.11, §12.2). `deny_paths` are path prefixes after one of the entry's own `paths` (or whole paths on the host)
+ * that the entry does not list, as a publisher's are (lib/primary.ts): a forum thread, issue or pull request on a curator's host is
+ * never the curator's record. `route` is the route a record of this checker lifts a finding by (`machine_proof` or `curator`), null
+ * for a checker that gives Applied or Confirmed (a regulator, ClinicalTrials.gov).
+ */
+const CheckerBase = z.strictObject({
+  ...checkerShape,
+  deny_paths: pathList(0).describe("Path prefixes this entry does not list: pages anyone can post, the maker included (§12.2)"),
+  route: RungRoute.nullable().describe("The route this checker's record gives a Checked finding; null on a checker that gives no Checked rung (§12.2)"),
 });
 
-/** config/checkers.json (SPEC §4.11): recognised checkers, with the counted rungs each can give. */
+/** `Checker`, as a replay load of a config older than R1 reads it: no `route` (reads `curator`) and no `deny_paths` (reads []) (SPEC §12.4). */
+const CheckerReplay = z.strictObject({
+  ...checkerShape,
+  deny_paths: pathList(0).default([]),
+  route: RungRoute.nullable().default("curator"),
+});
+
+/** The one fact a checker's route holds against its own rungs: a route belongs to a rung it can give (§12.2), and a checker that can give Checked has one. */
+export const Checker = CheckerBase.superRefine((c, ctx) => {
+  if (c.route !== null && !c.rungs.some((r) => routesOfRung(r).includes(c.route!))) {
+    ctx.addIssue({ code: "custom", message: `The route ${c.route} is a route of none of this checker's rungs (${c.rungs.join(", ")})`, path: ["route"] });
+  }
+  if (c.route === null && c.rungs.includes("checked")) {
+    ctx.addIssue({ code: "custom", message: "A checker that can give the rung checked needs a route (machine_proof or curator, §12.2)", path: ["route"] });
+  }
+});
+
+const noRepeatCheckers = (f: { checkers: readonly { id: string }[] }, ctx: z.RefinementCtx): void => {
+  noRepeats(ctx, f.checkers, (c) => c.id, (c) => `Checker id ${JSON.stringify(c.id)}`, (i) => ["checkers", i, "id"]);
+};
+
+/** config/checkers.json (SPEC §4.11, §12.2): recognised checkers, with the counted rungs each can give, the route and the paths it does not list. */
 export const CheckersFile = z.strictObject({
   schema_version: z.literal(1),
   checkers: z.array(Checker).min(1),
+}).superRefine(noRepeatCheckers);
+
+/** `CheckersFile` as a replay load of a config older than R1 reads it (SPEC §12.4, "Reading an older config"). */
+export const CheckersFileReplay = z.strictObject({
+  schema_version: z.literal(1),
+  checkers: z.array(CheckerReplay).min(1),
+}).superRefine(noRepeatCheckers);
+
+// ── post-hosts.json ──────────────────────────────────────────────────────────────────────────────
+
+/**
+ * A platform of researchers' posts (SPEC §12.2, "Researchers' own posts"): its `hosts` and `paths` give a URL kind `post` and no other,
+ * and lift the press refusal for those paths; `deny_paths` are the whole-path prefixes of the host it does not list (X's search and
+ * home pages, a press outlet's account), as a publisher's `deny_paths` are.
+ */
+export const PostPlatform = z.strictObject({
+  id: ConfigId,
+  name: Text,
+  hosts: hostList,
+  paths: pathList(1),
+  deny_paths: pathList(0),
+});
+
+/** A page of one researcher's own (SPEC §12.2): `paths` hold only that person's pages, never `/` on a host that `statement_suffixes` lists. */
+export const PostPage = z.strictObject({ id: ConfigId, name: Text, hosts: hostList, paths: pathList(1) });
+
+/** config/post-hosts.json (SPEC §12.2): where a researcher's own post or page may be cited as a source of kind `post`. No `version`: no metric reads it. */
+export const PostHostsFile = z.strictObject({
+  schema_version: z.literal(1),
+  platforms: z.array(PostPlatform),
+  pages: z.array(PostPage),
 }).superRefine((f, ctx) => {
-  noRepeats(ctx, f.checkers, (c) => c.id, (c) => `Checker id ${JSON.stringify(c.id)}`, (i) => ["checkers", i, "id"]);
+  // one id space: the context's allowlist has one entry for each platform and page
+  const all: { id: string; at: PathPart[] }[] = [
+    ...f.platforms.map((e, i) => ({ id: e.id, at: ["platforms", i, "id"] as PathPart[] })),
+    ...f.pages.map((e, i) => ({ id: e.id, at: ["pages", i, "id"] as PathPart[] })),
+  ];
+  const first = new Map<string, number>();
+  all.forEach((e, i) => {
+    const j = first.get(e.id);
+    if (j === undefined) first.set(e.id, i);
+    else ctx.addIssue({ code: "custom", message: `Id ${JSON.stringify(e.id)} is already used by an earlier platform or page`, path: e.at });
+  });
 });
 
 // ── ai-drugs.json ────────────────────────────────────────────────────────────────────────────────
@@ -792,6 +915,9 @@ export type Lab = z.infer<typeof Lab>;
 export type LabsFile = z.infer<typeof LabsFile>;
 export type Checker = z.infer<typeof Checker>;
 export type CheckersFile = z.infer<typeof CheckersFile>;
+export type PostPlatform = z.infer<typeof PostPlatform>;
+export type PostPage = z.infer<typeof PostPage>;
+export type PostHostsFile = z.infer<typeof PostHostsFile>;
 export type DrugApproval = z.infer<typeof DrugApproval>;
 export type Drug = z.infer<typeof Drug>;
 export type AiDrugsFile = z.infer<typeof AiDrugsFile>;

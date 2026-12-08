@@ -1,5 +1,5 @@
 // The primary-source allowlist (SPEC §4.11: the URL test `isPrimary()` and the type check `articleTypeFits()` over
-// source-tiers.json, labs.json and checkers.json; §4.12 PRIMARY_ONLY, and the checkers that RUNG_EVIDENCE and WHO_SAYS
+// source-tiers.json, labs.json, checkers.json and, for kind `post`, post-hosts.json (§12.2); §4.12 PRIMARY_ONLY, and the checkers that RUNG_EVIDENCE and WHO_SAYS
 // read; §4.14 a candidate's `types`; §4.2 BLOCKED_HOSTS). Pure: the config and the run's evidence come in as arguments,
 // and nothing is read, cached or changed. The values the seed files hold are unverified until P2 (Appendix B), so this
 // file judges by the lists it is given.
@@ -15,6 +15,10 @@
 // its kinds: a publisher its `kinds` (and `reaction` through its `reaction_paths`), a resolver or registry its `kinds`,
 // a lab `lab_post`, a checker `checker`, and the `statement_suffixes` `statement`; a `reaction_sources` entry makes it
 // `reaction` and no other kind. A URL passes for the kinds so collected; for none it is refused as unlisted.
+// Kind `post` (SPEC §12.2, "Researchers' own posts"): only a `platforms` or `pages` entry of post-hosts.json gives it, and gives no
+// other kind. Such an entry also wins over the press list for the paths it lists (x.com, twitter.com and bsky.app stay in
+// `press_hosts`, so every other kind still fails there), except under the platform's own `deny_paths`. A checker's `deny_paths`
+// take a URL out of that checker's listing: it gets no `checker` kind from it (`checkersFor()`).
 //
 // Conventions every list of the three files shares. A host entry matches the host and every subdomain, after the URL's
 // host is lower-cased and loses a trailing dot (`hostMatches()`, `hostOf()`). A path entry is a plain string prefix of
@@ -34,13 +38,13 @@
 // type check, the publisher lookup for it and the helpers for collect and the rules are new.
 
 import type { ConfigFiles } from "./config";
-import { statementForm, type Checker, type Publisher, type RegistryEntry, type Resolver } from "./schema/config";
+import { statementForm, type Checker, type PostPage, type PostPlatform, type Publisher, type RegistryEntry, type Resolver } from "./schema/config";
 import type { Evidence } from "./schema/misc";
 import { blockedEntry, hostMatches, hostOf, matchPath, normalizeUrl } from "./urls";
 import { COUNTED_RUNGS, SOURCE_KINDS, type CountedRung, type SourceKind } from "./vocab";
 
-/** The three parsed files the allowlist reads: a `LoadedConfig`, or any object that holds them. */
-export type PrimaryConfig = Pick<ConfigFiles, "sourceTiers" | "labs" | "checkers">;
+/** The four parsed files the allowlist reads: a `LoadedConfig`, or any object that holds them. */
+export type PrimaryConfig = Pick<ConfigFiles, "sourceTiers" | "labs" | "checkers" | "postHosts">;
 
 // ── What the lists compare ───────────────────────────────────────────────────────────────────────
 
@@ -79,6 +83,32 @@ interface Listing {
 const onHost = (host: string, hosts: readonly string[]): boolean => hosts.some((h) => hostMatches(host, h));
 const underPath = (path: string, prefixes: readonly string[]): boolean => prefixes.some((p) => path.startsWith(matchPath(p)));
 const names = (a: Address, entry: Listing): boolean => onHost(a.host, entry.hosts) && underPath(a.path, entry.paths);
+
+/**
+ * True when a post platform or page lists the address (SPEC §12.2): its host and a path prefix, and no path of the platform's own
+ * `deny_paths`, which are whole path prefixes on its host. A URL it does not list gets no `post` kind and no press exception.
+ */
+const listsPost = (a: Address, entry: Listing & { deny_paths?: readonly string[] }): boolean =>
+  names(a, entry) && !underPath(a.path, entry.deny_paths ?? []);
+
+/** The platforms and pages of post-hosts.json, in file order. */
+const postEntries = (config: Pick<PrimaryConfig, "postHosts">): readonly (PostPlatform | PostPage)[] => [...config.postHosts.platforms, ...config.postHosts.pages];
+
+/**
+ * True when a checker entry lists the address (SPEC §12.2): its host and one of its `paths`, and the address is not under one of its
+ * `deny_paths`. A deny path is read after the entry's own path that matched ("/issues/" under "/teorth/erdosproblems" is
+ * `/teorth/erdosproblems/issues/...`), and also as a whole path on the host, as a publisher's are, so either way of writing it works.
+ */
+function listsChecker(a: Address, c: Checker): boolean {
+  if (!onHost(a.host, c.hosts)) return false;
+  return c.paths.some((p) => {
+    const prefix = matchPath(p);
+    if (!a.path.startsWith(prefix)) return false;
+    // the part of the path after the entry's prefix, with the slash that prefix may have ended on put back: "/" gives the whole path
+    const rest = (prefix.endsWith("/") ? "/" : "") + a.path.slice(prefix.length);
+    return !c.deny_paths.some((d) => rest.startsWith(matchPath(d)) || a.path.startsWith(matchPath(d)));
+  });
+}
 
 /** True when a `statement_suffixes` entry, in any of its three forms, lists the address. */
 function isStatement(a: Address, entries: readonly string[]): boolean {
@@ -168,28 +198,34 @@ function deniedDoiPrefix(a: Address, prefixes: readonly string[]): string | null
   return prefixes.find((p) => doi.startsWith(p)) ?? null;
 }
 
-/** The kinds the entries that list the address give it, in `SOURCE_KINDS` order. */
+/** The kinds the entries that list the address give it, in `SOURCE_KINDS` order. `post` comes from post-hosts.json alone (§12.2). */
 function kindsOf(a: Address, config: PrimaryConfig): SourceKind[] {
   const t = config.sourceTiers;
-  // a reaction source's pages are kind reaction and no other (§4.11), so a scientist's page under .edu is never a statement
-  if (t.reaction_sources.some((r) => names(a, r))) return ["reaction"];
   const kinds = new Set<SourceKind>();
-  for (const p of t.publishers) {
-    if (!onHost(a.host, p.hosts)) continue;
-    if (underPath(a.path, p.paths)) for (const k of p.kinds) kinds.add(k);
-    if (underPath(a.path, p.reaction_paths)) kinds.add("reaction");
+  // a reaction source's pages are kind reaction and no other (§4.11), so a scientist's page under .edu is never a statement
+  if (t.reaction_sources.some((r) => names(a, r))) {
+    kinds.add("reaction");
+  } else {
+    // a list never gives `post`, whatever it says (the schema refuses it too): only post-hosts.json does
+    const give = (list: readonly SourceKind[]) => list.forEach((k) => k !== "post" && kinds.add(k));
+    for (const p of t.publishers) {
+      if (!onHost(a.host, p.hosts)) continue;
+      if (underPath(a.path, p.paths)) give(p.kinds);
+      if (underPath(a.path, p.reaction_paths)) kinds.add("reaction");
+    }
+    const records = [...t.resolvers, ...t.registries];
+    for (const r of records) if (names(a, r)) give(r.kinds);
+    if (!records.some((r) => onHost(a.host, r.hosts)) && isStatement(a, t.statement_suffixes)) kinds.add("statement");
+    if (config.labs.labs.some((l) => names(a, l))) kinds.add("lab_post");
+    if (config.checkers.checkers.some((c) => listsChecker(a, c))) kinds.add("checker");
   }
-  const records = [...t.resolvers, ...t.registries];
-  for (const r of records) if (names(a, r)) for (const k of r.kinds) kinds.add(k);
-  if (!records.some((r) => onHost(a.host, r.hosts)) && isStatement(a, t.statement_suffixes)) kinds.add("statement");
-  if (config.labs.labs.some((l) => names(a, l))) kinds.add("lab_post");
-  if (config.checkers.checkers.some((c) => names(a, c))) kinds.add("checker");
+  if (postEntries(config).some((e) => listsPost(a, e))) kinds.add("post");
   return SOURCE_KINDS.filter((k) => kinds.has(k));
 }
 
 /**
- * The first `press_hosts` entry the host of `url` is or sits under, unless a `reaction_sources`, `labs.json` or `checkers.json`
- * entry lists its host and its path, which wins (§4.11); null for no such entry and for a URL that does not parse. An address that
+ * The first `press_hosts` entry the host of `url` is or sits under, unless a `reaction_sources`, `labs.json`, `checkers.json` or
+ * post-hosts.json entry lists its host and its path, which wins (§4.11, §12.2); null for no such entry and for a URL that does not parse. An address that
  * is not https, has a user name or names a port is no entry's: no entry wins for it, so its host's place on the press list stands
  * (`primaryTest()` refuses such an address for its shape before it asks, and the config check, which reads such a URL from a
  * file the schema lets through, would otherwise let a press host pass). `primaryTest()` refuses a URL for this entry after its
@@ -203,7 +239,9 @@ export function pressHostFor(url: string, config: PrimaryConfig): string | null 
     const host = hostOf(url);
     return host === null ? null : t.press_hosts.find((h) => hostMatches(host, h)) ?? null;
   }
-  const wins = [...t.reaction_sources, ...config.labs.labs, ...config.checkers.checkers].some((e) => names(a, e));
+  const wins = [...t.reaction_sources, ...config.labs.labs].some((e) => names(a, e))
+    || config.checkers.checkers.some((c) => listsChecker(a, c))
+    || postEntries(config).some((e) => listsPost(a, e));
   return wins ? null : t.press_hosts.find((h) => hostMatches(a.host, h)) ?? null;
 }
 
@@ -278,6 +316,9 @@ export function primaryProblem(url: string, kind: SourceKind, config: PrimaryCon
         message: `${t.by} is on the blocked list: a link shortener, redirect, web archive, paste site, messaging link, leak site, scan query or shadow library is never a source. Cite the record's own page.`,
       };
     case "press_host":
+      if (kind === "post") {
+        return { code, message: `${t.by} pages count as a researcher's post only at the addresses config/post-hosts.json lists (a profile's own post, not a search, tag or home page). Cite the post's own address.` };
+      }
       return {
         code,
         message: `${t.by} is a news, magazine, blog or aggregator site, never a source. Cite the primary record it reports: the paper, the preprint, the lab's own post or the institution's own release.`,
@@ -289,6 +330,9 @@ export function primaryProblem(url: string, kind: SourceKind, config: PrimaryCon
     case "denied_registry":
       return { code, message: `Pages at ${t.by} hold no records: documentation, forum, blog and help pages are never sources. Cite the record's own page.` };
     case "unlisted":
+      if (kind === "post") {
+        return { code, message: "No post list names this page. A post is a named researcher's own post or page, at an address config/post-hosts.json lists." };
+      }
       return {
         code,
         message: "No source list names this page. Cite the paper's page on its publisher, a preprint server, a registry, the lab's own site or the institution's own release.",
@@ -315,11 +359,23 @@ export function publishersFor(url: string, config: Pick<PrimaryConfig, "sourceTi
   );
 }
 
-/** The `checkers.json` entries that list the URL, in file order; [] when the URL fails the URL test for kind `checker` (WHO_SAYS names the checker). */
+/**
+ * The `checkers.json` entries that list the URL, in file order, after each entry's `deny_paths` (§12.2): a forum thread, issue or pull
+ * request on a curator's host is listed by no entry, so it gets no `checker` kind. [] when the URL fails the URL test for kind `checker`
+ * (WHO_SAYS names the checker).
+ */
 export function checkersFor(url: string, config: PrimaryConfig): Checker[] {
   const a = addressOf(url);
   if (typeof a === "string" || !primaryTest(url, config).kinds.includes("checker")) return [];
-  return config.checkers.checkers.filter((c) => names(a, c));
+  return config.checkers.checkers.filter((c) => listsChecker(a, c));
+}
+
+/**
+ * The first `checkers.json` entry that lists the URL, after `deny_paths` (`checkersFor()[0]`), or null. `routeOf()` and `RUNG_EVIDENCE`'s
+ * `lists_rung`, `outside` and `accepted` read the entry's `route`, `name` and `rungs` through it (§12.2).
+ */
+export function checkerFor(url: string, config: PrimaryConfig): Checker | null {
+  return checkersFor(url, config)[0] ?? null;
 }
 
 /**
@@ -346,18 +402,23 @@ export function refusedPubtype(types: readonly string[], config: Pick<PrimaryCon
 export type CandidateRefusal = PrimaryRefusal | "refused_pubtype";
 
 /**
- * Collect's and ranking's test of a candidate (§4.11, §5.9): null (keep it) when its URL passes for some kind but `reaction`,
- * or, with `reaction` true (it comes from a feed that yields reactions, `smc-reactions`), for `reaction`, and none of its
- * `types` is refused (`refusedPubtype()`). Nature's news, which share a path with its News & Views, pass for `reaction` only, so
- * no other feed keeps them; PubMed's news records fail on their types.
+ * Collect's and ranking's test of a candidate (§4.11, §5.9): null (keep it) when its URL passes for some kind but `reaction` and
+ * `post`, or, with `reaction` true (it comes from a feed that yields reactions, `smc-reactions`), for `reaction`, or, with `post` true
+ * (a feed that yields posts, §12.2; none is built yet), for `post`, and none of its `types` is refused (`refusedPubtype()`). Nature's
+ * news, which share a path with its News & Views, pass for `reaction` only, so no other feed keeps them; a post URL passes for `post`
+ * only, so the links a lab page carries to social accounts never become candidates; PubMed's news records fail on their types.
  */
 export function candidateRefusal(
-  candidate: { url: string; types: readonly string[]; reaction?: boolean },
+  candidate: { url: string; types: readonly string[]; reaction?: boolean; post?: boolean },
   config: PrimaryConfig,
 ): CandidateRefusal | null {
   const t = primaryTest(candidate.url, config);
   if (t.refusal !== null) return t.refusal;
-  const wanted = candidate.reaction === true ? t.kinds.includes("reaction") : t.kinds.some((k) => k !== "reaction");
+  const wanted = candidate.reaction === true
+    ? t.kinds.includes("reaction")
+    : candidate.post === true
+      ? t.kinds.includes("post")
+      : t.kinds.some((k) => k !== "reaction" && k !== "post");
   if (!wanted) return "wrong_kind";
   return refusedPubtype(candidate.types, config) === null ? null : "refused_pubtype";
 }

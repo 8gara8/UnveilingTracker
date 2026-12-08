@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "platforms": [
+    {
+      "id": "bluesky",
+      "name": "Bluesky",
+      "hosts": [
+        "bsky.app"
+      ],
+      "paths": [
+        "/profile/"
+      ],
+      "deny_paths": []
+    },
+    {
+      "id": "mathstodon",
+      "name": "Mathstodon",
+      "hosts": [
+        "mathstodon.xyz"
+      ],
+      "paths": [
+        "/@"
+      ],
+      "deny_paths": []
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "hosts": [
+        "x.com",
+        "twitter.com"
+      ],
+      "paths": [
+        "/"
+      ],
+      "deny_paths": [
+        "/i/",
+        "/search",
+        "/hashtag/",
+        "/intent/",
+        "/home",
+        "/explore"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "terence-tao",
+      "name": "Terence Tao's blog",
+      "hosts": [
+        "terrytao.wordpress.com"
+      ],
+      "paths": [
+        "/"
+      ]
+    }
+  ]
+}

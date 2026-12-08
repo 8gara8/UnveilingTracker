@@ -19,9 +19,10 @@ import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import type { z } from "zod";
 import { pressHostFor } from "./primary";
+import type { IsoDate } from "./schema/common";
 import {
-  AiDrugsFile, AiTermsFile, CheckersFile, CountersFile, DualUseFile, FieldsFile, HypeWordsFile, JargonFile, JournalsFile, LabsFile,
-  MarkersFile, RunFile, SourceTiersFile, StandingStoriesFile, statementForm, TermsZhFile, type JournalEntry, type Subfield,
+  AiDrugsFile, AiTermsFile, CheckersFile, CheckersFileReplay, CountersFile, DualUseFile, FieldsFile, HypeWordsFile, JargonFile, JournalsFile, LabsFile,
+  MarkersFile, PostHostsFile, RunFile, RunFileReplay, SourceTiersFile, StandingStoriesFile, statementForm, TermsZhFile, type JournalEntry, type Subfield,
 } from "./schema/config";
 import type { ConfigVersions } from "./schema/metrics";
 import { SourcesFile } from "./schema/registry";
@@ -41,6 +42,7 @@ export const CONFIG_FILES = {
   sourceTiers: "source-tiers.json",
   labs: "labs.json",
   checkers: "checkers.json",
+  postHosts: "post-hosts.json",
   aiDrugs: "ai-drugs.json",
   counters: "counters.json",
   markers: "markers.json",
@@ -63,6 +65,7 @@ export const CONFIG_SCHEMAS = {
   sourceTiers: SourceTiersFile,
   labs: LabsFile,
   checkers: CheckersFile,
+  postHosts: PostHostsFile,
   aiDrugs: AiDrugsFile,
   counters: CountersFile,
   markers: MarkersFile,
@@ -172,7 +175,7 @@ export interface ConfigIndex {
   pacePhrases: string[];
   /** Every phrase: what candidate matching reads (`must_match`, the arXiv filter, the PubMed query, §4.11). */
   aiPhrases: string[];
-  /** Every host a publisher, resolver, registry, reaction source, lab or checker lists, and the hosts of the statement entries that name one. */
+  /** Every host a publisher, resolver, registry, reaction source, lab, checker, post platform or post page lists, and the hosts of the statement entries that name one. */
   allowedHosts: ReadonlySet<string>;
   /** `press_hosts`: matching the domain and its subdomains (`hostListed()`). */
   pressHosts: ReadonlySet<string>;
@@ -214,7 +217,7 @@ function buildIndex(c: ConfigFiles): ConfigIndex {
 
   const t = c.sourceTiers;
   const allowedHosts = new Set<string>([
-    ...[...t.publishers, ...t.resolvers, ...t.registries, ...t.reaction_sources, ...c.labs.labs, ...c.checkers.checkers].flatMap((e) => e.hosts),
+    ...[...t.publishers, ...t.resolvers, ...t.registries, ...t.reaction_sources, ...c.labs.labs, ...c.checkers.checkers, ...c.postHosts.platforms, ...c.postHosts.pages].flatMap((e) => e.hosts),
     ...statement.hosts,
     ...statement.paths.map((p) => p.host),
   ]);
@@ -261,23 +264,51 @@ export interface LoadConfigOptions {
    * Each value is parsed with its file's schema, so raw JSON works. A load with overrides is never cached.
    */
   overrides?: Partial<Record<ConfigKey, unknown>>;
+  /**
+   * Reads a config older than R1 (SPEC §12.4, "Reading an older config"): an absent `post-hosts.json` reads as `{ schema_version: 1,
+   * platforms: [], pages: [] }`, an absent `rules_v05_from` as none, absent `pace.check_speed_weeks` and `check_speed_min_cases` as their
+   * seeds (52, 5), and a `checkers.json` entry without `route` as `curator` and without `deny_paths` as []. Every other check is the strict
+   * load's. A replay load is cached apart from a strict one, so neither is ever handed the other's result. Only `--recompute` asks for it;
+   * the live run, `npm run check` and CI load strictly. Each later phase that adds a file or a required key adds its default here.
+   */
+  replay?: boolean;
 }
+
+/** What an absent post-hosts.json reads as in a replay load (SPEC §12.4). */
+export const REPLAY_POST_HOSTS: PostHostsFile = { schema_version: 1, platforms: [], pages: [] };
 
 const cache = new Map<string, { key: string; config: LoadedConfig }>();
 
 const sha256 = (data: string | Buffer): string => createHash("sha256").update(data).digest("hex");
+
+/** The schema a replay load reads each file with: the strict one but for the two files R1 changed (SPEC §12.4). */
+function schemaFor(key: ConfigKey, replay: boolean): z.ZodType {
+  if (replay && key === "run") return RunFileReplay;
+  if (replay && key === "checkers") return CheckersFileReplay;
+  return CONFIG_SCHEMAS[key];
+}
+
+/**
+ * `rules_v05_from` of a loaded config (SPEC §12.4): the first date whose editions are filed under the v0.5 rules, or null for a replay
+ * load of a config older than R1, which has none. A strict load always has it.
+ */
+export function rulesV05From(config: { run: Pick<LoadedConfig["run"], "rules_v05_from"> }): IsoDate | null {
+  return config.run.rules_v05_from ?? null;
+}
 
 /**
  * Reads, parses and checks every config file in `dir` (default: `config/` under the working directory, which is the
  * repo root for the scripts, the tests and the site build). Throws ConfigError listing every problem found: a missing
  * or unreadable file (CONFIG_FILE), a file that breaks its schema (CONFIG_SCHEMA), and, when every file parses, the
  * cross-file checks of validateConfig(). The result is cached per folder while every file's bytes stay the same,
- * unless `overrides` are given; treat it as read-only.
+ * unless `overrides` are given; treat it as read-only. With `replay` the load reads a config older than R1 (see
+ * `LoadConfigOptions.replay`) and is cached apart from the strict one.
  */
 export function loadConfig(dir?: string, opts: LoadConfigOptions = {}): LoadedConfig {
   // turbopackIgnore: the site build reads config/ at build time; nothing here is a file to bundle (SPEC §6).
   const root = path.resolve(/*turbopackIgnore: true*/ dir ?? path.join(process.cwd(), CONFIG_DIR));
   const overrides = opts.overrides ?? {};
+  const replay = opts.replay === true;
   for (const k of Object.keys(overrides)) {
     if (!Object.hasOwn(CONFIG_FILES, k)) throw new Error(`loadConfig: unknown override ${JSON.stringify(k)}`);
   }
@@ -285,6 +316,7 @@ export function loadConfig(dir?: string, opts: LoadConfigOptions = {}): LoadedCo
   const issues: ConfigIssue[] = [];
   const bytes: Partial<Record<ConfigKey, Buffer>> = {};
   const hashes = {} as Record<ConfigKey, string>;
+  const defaulted = new Set<ConfigKey>();
   for (const k of CONFIG_KEYS) {
     if (k in overrides) {
       hashes[k] = sha256(`${JSON.stringify(overrides[k], null, 2)}\n`);
@@ -292,6 +324,12 @@ export function loadConfig(dir?: string, opts: LoadConfigOptions = {}): LoadedCo
     }
     const file = path.join(/*turbopackIgnore: true*/ root, CONFIG_FILES[k]);
     if (!fs.existsSync(file)) {
+      if (replay && k === "postHosts") {
+        // a config older than R1 has no post-hosts.json: it reads as no platform and no page, and hashes as that file printed
+        defaulted.add(k);
+        hashes[k] = sha256(`${JSON.stringify(REPLAY_POST_HOSTS, null, 2)}\n`);
+        continue;
+      }
       issues.push(issue("CONFIG_FILE", labelOf(k), "File is missing.", `Every config file is required; see SPEC §4.11 for ${CONFIG_FILES[k]}.`));
       continue;
     }
@@ -306,15 +344,19 @@ export function loadConfig(dir?: string, opts: LoadConfigOptions = {}): LoadedCo
   }
 
   // The stamp holds every file's hash, so a folder with a missing or unreadable file never matches the stamp of a good load.
+  // A replay load has its own cache entry: it reads files a strict load refuses, so neither may be handed the other's result.
   const cacheable = Object.keys(overrides).length === 0;
+  const cacheKey = replay ? `${root}\0replay` : root;
   const stamp = CONFIG_KEYS.map((k) => hashes[k]).join("");
-  const hit = cacheable ? cache.get(root) : undefined;
+  const hit = cacheable ? cache.get(cacheKey) : undefined;
   if (hit && hit.key === stamp) return hit.config;
 
   const raws: Partial<Record<ConfigKey, unknown>> = {};
   for (const k of CONFIG_KEYS) {
     if (k in overrides) {
       raws[k] = overrides[k];
+    } else if (defaulted.has(k)) {
+      raws[k] = structuredClone(REPLAY_POST_HOSTS);
     } else if (bytes[k]) {
       try {
         const text = bytes[k]!.toString("utf8");
@@ -328,7 +370,7 @@ export function loadConfig(dir?: string, opts: LoadConfigOptions = {}): LoadedCo
   const files: Partial<ConfigFiles> = {};
   for (const k of CONFIG_KEYS) {
     if (!(k in raws)) continue;
-    const r = CONFIG_SCHEMAS[k].safeParse(raws[k]);
+    const r = schemaFor(k, replay).safeParse(raws[k]);
     if (r.success) (files as Record<ConfigKey, unknown>)[k] = r.data;
     else issues.push(...schemaIssues(k, r.error));
   }
@@ -339,7 +381,7 @@ export function loadConfig(dir?: string, opts: LoadConfigOptions = {}): LoadedCo
   if (crossFile.length > 0) throw new ConfigError(crossFile);
 
   const config: LoadedConfig = { ...parsed, dir: root, sha256: hashes, versions: configVersions(parsed), index: buildIndex(parsed) };
-  if (cacheable) cache.set(root, { key: stamp, config });
+  if (cacheable) cache.set(cacheKey, { key: stamp, config });
   return config;
 }
 
@@ -368,9 +410,55 @@ function onEntry(url: string, entry: { hosts: readonly string[]; paths: readonly
  * The checks that need two files or a list in code, on files that each parsed. Returns every issue; [] means the config
  * is consistent. CONFIG_REF: what other modules look up is there (§4.4, §4.11, §5.7) and what a file names exists.
  * CONFIG_BLOCKED: nothing names a BLOCKED_HOSTS host (§9.5). CONFIG_CONFLICT: no allowed host or source is on the press list.
+ * post-hosts.json's facts that need another file (a page on a statement host, a page on a record host) are CONFIG_SCHEMA, as §12.2 says.
  */
 export function validateConfig(c: ConfigFiles): ConfigIssue[] {
-  return [...refIssues(c), ...blockedIssues(c), ...conflictIssues(c)];
+  return [...postIssues(c), ...refIssues(c), ...blockedIssues(c), ...conflictIssues(c)];
+}
+
+/** True when a `statement_suffixes` entry lists a page of `host` under `paths`: the whole host (a suffix or a host form), or a path form whose prefix a path of the page overlaps. */
+function statementListsPage(entry: string, host: string, paths: readonly string[]): string | null {
+  switch (statementForm(entry)) {
+    case "suffix":
+      return host.endsWith(entry) ? "/" : null;
+    case "host":
+      return hostMatches(host, entry) ? "/" : null;
+    case "path": {
+      const slash = entry.indexOf("/");
+      if (!hostMatches(host, entry.slice(0, slash))) return null;
+      const prefix = matchPath(entry.slice(slash));
+      return paths.find((p) => matchPath(p).startsWith(prefix) || prefix.startsWith(matchPath(p))) ?? null;
+    }
+  }
+}
+
+/**
+ * CONFIG_SCHEMA facts of post-hosts.json that read another file (SPEC §12.2, "The loader"): a `pages` entry on a host that
+ * `statement_suffixes` lists (by suffix, host, or host with path) may not list the path `/` (or, on a host with path, any path that
+ * overlaps the listed one), since a university's news office would become a researcher's page; and a host a resolver or a registry names
+ * cannot be a `pages` entry.
+ */
+function postIssues(c: ConfigFiles): ConfigIssue[] {
+  const out: ConfigIssue[] = [];
+  const schema = (where: string, message: string, hint: string | null = null) => out.push(issue("CONFIG_SCHEMA", at("postHosts", where), message, hint));
+  const records = [...c.sourceTiers.resolvers, ...c.sourceTiers.registries].flatMap((r) => r.hosts);
+  c.postHosts.pages.forEach((page, i) => {
+    page.hosts.forEach((host, j) => {
+      if (records.some((r) => hostMatches(host, r) || hostMatches(r, host))) {
+        schema(`pages[${i}].hosts[${j}]`, `${host} is a host a resolver or registry names; a record host is never a researcher's page.`, "Cite the record, not a page on it.");
+      }
+      for (const entry of c.sourceTiers.statement_suffixes) {
+        const overlap = statementListsPage(entry, host, page.paths);
+        if (overlap === null) continue;
+        const k = overlap === "/" ? page.paths.indexOf("/") : page.paths.indexOf(overlap);
+        if (overlap === "/" && k < 0) continue;
+        schema(`pages[${i}].paths[${k}]`, `${host} is a host source-tiers.json statement_suffixes lists (${entry}), so a page entry on it needs a person's own path prefix such as /~name/, never ${quote(overlap)}.`,
+          "A news office or press-release path must never be a post (§12.2).");
+        break;
+      }
+    });
+  });
+  return out;
 }
 
 const quote = (s: string): string => JSON.stringify(s);
@@ -417,11 +505,13 @@ function refIssues(c: ConfigFiles): ConfigIssue[] {
     ref("checkers", `checkers[${c.checkers.checkers.indexOf(vesuvius)}].hosts`, "The Vesuvius Challenge lists scrollprize.org and its announcements at scrollprize.substack.com (§4.11).");
   }
 
-  // A checker's or lab's name is written into findings (WHO_SAYS), so a hype word in it must be one HYPE_WORDS masks first.
+  // A checker's or lab's name is written into findings (WHO_SAYS), and a post platform's name is printed beside a post, so a hype word in
+  // it must be one HYPE_WORDS masks first.
   const names = c.hypeWords.names.map((n) => n.en);
   const named: [ConfigKey, string, string][] = [
     ...c.checkers.checkers.map((k, i) => ["checkers", `checkers[${i}].name`, k.name] as [ConfigKey, string, string]),
     ...c.labs.labs.map((l, i) => ["labs", `labs[${i}].name`, l.name] as [ConfigKey, string, string]),
+    ...c.postHosts.platforms.map((p, i) => ["postHosts", `platforms[${i}].name`, p.name] as [ConfigKey, string, string]),
   ];
   for (const [key, where, name] of named) {
     const left = wordsIn(maskPhrases(name, names), c.hypeWords.en);
@@ -447,7 +537,7 @@ interface Named {
   host: string | null;
 }
 
-/** Every host the allowlist, the labs, the checkers and the figure list name, as the URL a visitor of its paths would use. */
+/** Every host the allowlist, the labs, the checkers, the post platforms and pages and the figure list name, as the URL a visitor of its paths would use. */
 function namedHosts(c: ConfigFiles): Named[] {
   const out: Named[] = [];
   const host = (key: ConfigKey, where: string, h: string, p = "/") => out.push({ key, where, url: `https://${h}${p}`, host: h });
@@ -461,6 +551,8 @@ function namedHosts(c: ConfigFiles): Named[] {
   entries("sourceTiers", "reaction_sources", t.reaction_sources);
   entries("labs", "labs", c.labs.labs);
   entries("checkers", "checkers", c.checkers.checkers);
+  entries("postHosts", "platforms", c.postHosts.platforms);
+  entries("postHosts", "pages", c.postHosts.pages);
   t.figure_hosts.forEach((h, i) => host("sourceTiers", `figure_hosts[${i}]`, h));
   t.statement_suffixes.forEach((entry, i) => {
     const form = statementForm(entry);

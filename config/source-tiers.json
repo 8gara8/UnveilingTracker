@@ -1092,16 +1092,6 @@
       "paths": [
         "/newsfeed/expert-reaction-"
       ]
-    },
-    {
-      "id": "terence-tao",
-      "name": "Terence Tao's blog",
-      "hosts": [
-        "terrytao.wordpress.com"
-      ],
-      "paths": [
-        "/"
-      ]
     }
   ],
   "press_hosts": [
