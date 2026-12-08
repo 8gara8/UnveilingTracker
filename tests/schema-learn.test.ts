@@ -1,4 +1,4 @@
-// lib/schema/learn.ts (SPEC §12.3): the Learn piece, `content/learn/<id>.json`. A discovery and a concept card, built by
+// lib/schema/learn.ts (SPEC §4.16): the Learn piece, `content/learn/<id>.json`. A discovery and a concept card, built by
 // hand, and a failing value for each constraint the schema itself holds: the keys, the id and kind formats and the dates in
 // order. The word budgets and LEARN_BASIS are lib/rules'; inline data.
 

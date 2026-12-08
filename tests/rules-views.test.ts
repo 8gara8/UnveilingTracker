@@ -802,7 +802,7 @@ describe("storedFinding() sanity", () => {
   });
 });
 
-// ── The views of a day file, an issue and a Learn piece (SPEC §12.3) ─────────────────────────────
+// ── The views of a day file, an issue and a Learn piece (SPEC §4.5) ─────────────────────────────
 
 import { DayFileBase } from "@/lib/schema/brief";
 import { IssueBase, type Issue } from "@/lib/schema/issue";

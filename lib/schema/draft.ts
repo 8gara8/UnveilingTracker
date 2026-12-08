@@ -24,7 +24,7 @@
 // finding's own (`s1`) or one of the brief-level sources of this draft (`b1`), which publish copies into the finding
 // (§8.7); everywhere else the container fixes the form (`s` in a finding, `b` at brief level).
 //
-// From R1 (SPEC §12.2, §12.3) the draft also carries the routes and checks of a rung entry, `big_if_holds`, `artefacts.released`
+// From R1 (SPEC §4.3, §4.16) the draft also carries the routes and checks of a rung entry, `big_if_holds`, `artefacts.released`
 // and a source's `affiliation`, all required here (the stored forms in common.ts and finding.ts read a default for a key a stored
 // record lacks); a correction's five targets; and `DraftDay`, the day file's draft, which R3 writes and nothing writes yet.
 //
@@ -61,7 +61,7 @@ export const FindingRef = z.string().regex(new RegExp(`^${REF_SOURCE}$`), {
 
 /**
  * A rung entry as the agent writes it; publish adds `recorded` and `by`. The source is a finding's `s` id or a brief-level `b`
- * id. `route` and `checks` are required (SPEC §12.2): the agent names the route on every entry of a draft.
+ * id. `route` and `checks` are required (SPEC §4.3): the agent names the route on every entry of a draft.
  */
 export const DraftRung = z.strictObject({
   rung: Rung,
@@ -214,7 +214,7 @@ export const DraftReportDecision = z.strictObject({
 
 /**
  * The records a correction can name: a finding, an edition's text (a brief or a day file), a glossary term, an issue or a
- * Learn piece (§4.10, §12.3).
+ * Learn piece (§4.10, §4.16).
  */
 export type CorrectionRecord = "finding" | "edition" | "term" | "issue" | "learn";
 
@@ -226,7 +226,7 @@ const RECORD_LABEL: Record<CorrectionRecord, string> = {
  * The paths a `removed` correction may rewrite, by record, each array index written `*` (§4.10): an `L10n`, a plain
  * string of free text, a source's `url` or a figure's `image_url`, never a vocabulary value or an id; on a term only
  * `definition`. Every `L10n` of a finding and of a brief is here (tests/schema-draft.test.ts checks it against the
- * schemas), so the re-check can send a flagged string at any of them. From R1 (SPEC §12.2, §12.3) a finding also has its
+ * schemas), so the re-check can send a flagged string at any of them. From R1 (SPEC §4.12, §4.16) a finding also has its
  * `big_if_holds`, each source's `affiliation` and each check's quote; `edition` serves a day file too (whose paths are the
  * subset `items.*.update`, `corrections.*.reason`, `status_note` and the sources', since its `note` is a fixed template and
  * is never removed); an issue and a Learn piece have their own lists.
@@ -316,16 +316,16 @@ function valueProblem(root: z.ZodType, path: string, record: CorrectionRecord): 
 /**
  * The record schemas a correction's path is walked against; a term's paths are `term` and `definition` only. An edition's text
  * is a stored brief's or a day file's, and the correction does not say which (it has only the date), so a path that either has
- * is a value; when neither has it, the message is the brief's (SPEC §12.3: "The §4.5 path walk learns DayFile, Issue and LearnPiece").
+ * is a value; when neither has it, the message is the brief's (SPEC §4.5: "The §4.5 path walk learns DayFile, Issue and LearnPiece").
  */
 const RECORD_SCHEMAS = { finding: [Finding], edition: [WeekdayBrief, DayFile], issue: [Issue], learn: [LearnPiece] } as const;
 
-/** The S snapshots of an issue, which a correction never rewrites: the record of its date (SPEC §12.3 "Paths"). */
+/** The S snapshots of an issue, which a correction never rewrites: the record of its date (SPEC §4.10 "Paths"). */
 const ISSUE_SNAPSHOT_PATH = /^(?:ladder(?:\..+)?|waiting(?:\..+)?|developments\.\*\.(?:rung|route|field|significance))$/;
 
 /**
  * Why a correction may not touch `generic` (the path with its indices as `*`) of a `record`, or null: a rung and a rung entry's `route`
- * change only through a new dated rung entry, and an issue's snapshots are the record of its date (SPEC §12.2 "Corrections", §12.3
+ * change only through a new dated rung entry, and an issue's snapshots are the record of its date (SPEC §4.5 "Corrections", §4.10
  * "Paths"). `correctionProblems()` returns it with the path walk's problems; the write (`applyDraft()`) refuses on this one alone.
  */
 export function recordedTruthProblem(record: CorrectionRecord, generic: string): string | null {
@@ -353,7 +353,7 @@ export interface CorrectionProblem {
 }
 
 /**
- * SCHEMA's checks of a draft correction beyond its shape (SPEC §4.5, §12.2, §12.3). Its `path` must name a value of its record's
+ * SCHEMA's checks of a draft correction beyond its shape (SPEC §4.5, §4.3, §4.10). Its `path` must name a value of its record's
  * type (a finding of §4.4, the brief-level text and sources of §4.5's brief or a day file, a term's `term` or `definition`, an
  * issue or a Learn piece); a `removed` one must name a path §4.10 lets it rewrite and have exactly `REMOVED_TEXT` as its
  * `after`; none may name a rung (`rung`, or a rung entry's `rung` or `route`), which changes only through a new dated rung entry

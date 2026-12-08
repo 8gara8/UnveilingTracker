@@ -73,7 +73,7 @@ export const ContextPace = z.strictObject({
 // ── Stored findings ──────────────────────────────────────────────────────────────────────────────
 
 /**
- * A finding in the last 30 days, as filed on D (§4.15). From R1 it also carries what it stands on (SPEC §12.2 "RungEntry.route", "Copies"): `route` is
+ * A finding in the last 30 days, as filed on D (§4.15). From R1 it also carries what it stands on (SPEC §4.3 "RungEntry.route", "Copies"): `route` is
  * `routeOf()` of the entry that put it on its rung (null on a rung with no route), `big_if_holds` its English sentence or null, and `artefacts` hold
  * its `released` URLs, so the agent sees whether it is Open and which claims wait for a check.
  */
@@ -99,7 +99,7 @@ const StoredExplainer = z.strictObject({
 
 /**
  * One rung entry of a stored finding as the context shows it: the stored entry with its `route` always present, as `routeOf()` reads it
- * (a stored route, else `legacyRoute()`), so an entry recorded before R1 shows the route the old rules gave it (SPEC §12.2 "Copies").
+ * (a stored route, else `legacyRoute()`), so an entry recorded before R1 shows the route the old rules gave it (SPEC §4.15 "Copies").
  */
 export const ContextRungEntry = RungEntry.extend({
   route: RungRoute.nullable(),
@@ -217,7 +217,7 @@ export const ContextPublisher = z.strictObject({
 });
 
 /**
- * One row of the route table the agent follows (SPEC §12.2 "What each route needs", §4.15): the routes a rung may carry, the source kinds a
+ * One row of the route table the agent follows (SPEC §4.12 "RUNG_EVIDENCE's routes and needs", §4.15): the routes a rung may carry, the source kinds a
  * route takes and what it needs, in words. Rows of one rung and route with different needs are separate rows (Applied's two). The validator
  * reads `RUNG_EVIDENCE` (lib/rungs.ts), which this table is built from.
  */

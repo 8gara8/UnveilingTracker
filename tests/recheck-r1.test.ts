@@ -1,4 +1,4 @@
-// What R1 adds to scripts/recheck.ts (SPEC §12.2, §12.3): the safety flags and the link check read the stored issues and Learn pieces, a
+// What R1 adds to scripts/recheck.ts (SPEC §4.12, §4.16): the safety flags and the link check read the stored issues and Learn pieces, a
 // flag names its record by one of five targets, and the deletion of a hidden term takes the term out of each Learn piece too.
 //
 // Built on a copy of the sample content (tests/helpers/sample-copy.ts) with one issue file and one Learn file written into it.

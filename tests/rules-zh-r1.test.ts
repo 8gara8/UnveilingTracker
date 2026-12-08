@@ -1,4 +1,4 @@
-// ZH_CHARS on the new records (SPEC §12.2 "Big if it holds", §12.3 "Budgets"): every English budget the redesign adds has a cap on
+// ZH_CHARS on the new records (SPEC §4.4 "Big if it holds", §4.12 "Budgets"): every English budget the redesign adds has a cap on
 // its Chinese, the budget's words times `zh_factor` rounded up (`zhCap()`), so 30 words are 54 characters at the factor of 1.8. The
 // rows are written here by their numbers, so the tests read no spec file; tests/rules-zh.test.ts keeps the older rows against
 // SPEC §4.12's table. Published mode over stored records (the form the catch-up and R3's published run use).

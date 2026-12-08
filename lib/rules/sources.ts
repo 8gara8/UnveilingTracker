@@ -11,7 +11,7 @@
 //                                       A `post` source passes `isPrimary(url, "post")` (config/post-hosts.json alone, lib/primary.ts), so a post on a press host
 //                                       that is no platform or page entry, a denied path or an unlisted institution page fails
 //   SOURCE_SEEN     draft               each source URL and each correction's `source_url` is in the run's evidence (pack, search result or fetch), and each
-//                                       cited `post` URL has a page snapshot with page text in it (fetched, text not empty; SPEC §12.2); the engine
+//                                       cited `post` URL has a page snapshot with page text in it (fetched, text not empty; SPEC §4.11); the engine
 //                                       skips it with no evidence
 //   SOURCE_URL      draft + published   https, no user info, no redirect or archive entry of BLOCKED_HOSTS, unique in its list (a correction's `source_url`
 //                                       is judged on the first three; two corrections may cite one page); every record, and the engine
@@ -221,7 +221,7 @@ function snapshotWithText(input: RuleInput, url: string): boolean {
  * SOURCE_SEEN: each source URL and each draft correction's `source_url` was in the pack, a search result or a fetch of this run
  * (`evidence.urls`, by `normalizeUrl()`), and each cited `post` URL has, in this run's evidence, a page snapshot with page text: it is among
  * the pages fetched and its text is not empty. A login wall, a challenge page or an empty script shell is no text: the snapshot step keeps none
- * for it (`isEmptyPage()`, scripts/lib/snapshot.ts), so a post that cannot be read without a login never counts (SPEC §12.2 "Read and snapshotted,
+ * for it (`isEmptyPage()`, scripts/lib/snapshot.ts), so a post that cannot be read without a login never counts (SPEC §4.11 "Read and snapshotted,
  * or it does not count"). The rule runs on a draft alone, so the corrections it reads are the draft's own.
  */
 const sourceSeen = defineRule({

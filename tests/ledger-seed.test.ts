@@ -544,7 +544,7 @@ describe("a valid Ledger", () => {
       id: "bio-2019-0001", field: "biology", subfield: "drugs", depth: "item", history: true, first_brief: null, briefs: [], since_then: [], applications: [],
       rung: "checked", first_published: "2019-05-01", updated: "2026-11-20", disclosure: false, terms: ["antimicrobial-resistance"], related: [],
     });
-    // The stored form is the legacy one (SPEC §12.2 "Stored records"): the file carries no key R1 added, and the schema reads the defaults.
+    // The stored form is the legacy one (SPEC §4.1 "Stored records"): the file carries no key R1 added, and the schema reads the defaults.
     expect(readJson(w, "findings/bio-2019-0001.json").rung_history).toEqual([{ rung: "checked", date: "2019-05-01", recorded: "2026-11-20", source_id: "s1", by: "seed", note: null }]);
     expect(f.rung_history).toEqual([{ rung: "checked", date: "2019-05-01", recorded: "2026-11-20", source_id: "s1", by: "seed", note: null, checks: [] }]);
     expect(f.sources.map((x) => [x.id, x.seen_as, x.added])).toEqual([["s1", "seed", "2026-11-20"], ["s2", "seed", "2026-11-20"]]);
@@ -569,7 +569,7 @@ describe("a valid Ledger", () => {
     expect(errorsOf(validateAll(w.content, { config }).issues)).toEqual([]);
   });
 
-  it("V3b no file the seeder writes carries a key R1 added, and no rung entry a route (SPEC §12.2 \"Stored records\")", async () => {
+  it("V3b no file the seeder writes carries a key R1 added, and no rung entry a route (SPEC §4.3 \"Stored records\")", async () => {
     const w = world();
     await seed(w);
     for (const id of ["phys-2018-0001", "bio-2019-0001", "bio-2019-0002"]) {
@@ -756,7 +756,7 @@ describe("a valid Ledger", () => {
 });
 
 describe("the repository's own Ledger", () => {
-  it("L1 the 57 seed files read as SeedFinding unchanged, and rebuild every stored finding byte for byte, with no route (SPEC §12.2 \"Stored records\")", () => {
+  it("L1 the 57 seed files read as SeedFinding unchanged, and rebuild every stored finding byte for byte, with no route (SPEC §4.3 \"Stored records\")", () => {
     const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
     const { files, issues } = readSeedFiles(path.join(repo, "seed", "ledger"));
     expect(issues).toEqual([]);

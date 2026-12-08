@@ -2987,7 +2987,7 @@ describe("npm run chat", () => {
   }, 120_000);
 });
 
-// ── Day files have no chat edition before R3 (SPEC §12.3) ────────────────────────────────────────
+// ── Day files have no chat edition before R3 (SPEC §4.16) ────────────────────────────────────────
 
 describe("a day file has no chat edition before R3", () => {
   const MESSAGE = "day files have no chat edition before R3";

@@ -308,7 +308,7 @@ function findingFileNames(dir: string, shown: string): string[] {
  * correction (`corrections.json`), every glossary term (`glossary.json`), and from `findings/` each finding the draft names or the
  * context lists (`wanted.ids`) and, with a date, each that a brief carried in the 90 days up to D (`STORED_WINDOW_DAYS`, both ends
  * included); a catch-up finding, which no brief carried, is dated by the special issue that lists it, as if that date were a brief date
- * (SPEC §12.3 "Duplicates on later mornings"), so a new finding is still judged a duplicate of one the catch-up filed. A finding that is not wanted is not checked against its schema, so a bad old record cannot stop a run that never needs
+ * (SPEC §4.16 "Duplicates on later mornings"), so a new finding is still judged a duplicate of one the catch-up filed. A finding that is not wanted is not checked against its schema, so a bad old record cannot stop a run that never needs
  * it; one that is wanted must be a valid record of its own file name. Null when the folder is missing or holds none of these (the run
  * then sees the stored record through the context alone). A path that is there but is not a folder, and a file that is not a regular
  * file, cannot be read as JSON or fails its schema, are an `InputError` naming them, whether the file is wanted or not when it cannot

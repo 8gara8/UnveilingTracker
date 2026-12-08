@@ -25,7 +25,7 @@ export const COUNTER_KINDS = ["api", "ledger", "manual"] as const;
 export const OPENALEX_REQUESTS = ["leading_total", "leading_ai", "all_total", "all_ai"] as const;
 /** The Pace's baseline weeks, 2015 to 2019 (SPEC §4.7, §5.3). */
 export const PACE_BASELINE = { from: "2015-01-05", to: "2019-12-29" } as const;
-/** Check speed's groups, in the order the metrics file lists them (SPEC §12.4): the route of a case's first counted entry, or `applied` for an Applied entry (route null). */
+/** Check speed's groups, in the order the metrics file lists them (SPEC §5.10): the route of a case's first counted entry, or `applied` for an Applied entry (route null). */
 export const CHECK_SPEED_GROUPS = ["peer_review", "machine_proof", "rerun", "experts", "curator", "independent_paper", "trial", "applied"] as const;
 /** The first and the last year of the baseline, 2015 and 2019. */
 const BASELINE_FIRST_YEAR = Number(PACE_BASELINE.from.slice(0, 4));
@@ -174,10 +174,10 @@ export const CounterReading = CounterReadingBase.superRefine((c, ctx) => {
   }
 });
 
-// ── Check speed (SPEC §12.4) ─────────────────────────────────────────────────────────────────────
+// ── Check speed (SPEC §5.10) ─────────────────────────────────────────────────────────────────────
 
 /**
- * One cell of check speed (SPEC §12.4): the cases, their median days from a result's first public record to its first outside check, and
+ * One cell of check speed (SPEC §5.10): the cases, their median days from a result's first public record to its first outside check, and
  * how many of them were 0 days. `median_days` is null when `too_few` (and when there is no case). Which cases are too few is a config
  * test (`check_speed_min_cases`), never fixed here.
  */
@@ -193,7 +193,7 @@ export const SpeedCell = z.strictObject({
   if (c.cases > 0 && !c.too_few && c.median_days === null) ctx.addIssue({ code: "custom", message: "A cell with cases that is not too few has a median", path: ["median_days"] });
 });
 
-/** `check_speed` of a metrics file (SPEC §12.4): the window, the overall cell, a cell for every group, and the claims still waiting. */
+/** `check_speed` of a metrics file (SPEC §5.10): the window, the overall cell, a cell for every group, and the claims still waiting. */
 export const CheckSpeed = z.strictObject({
   window: DateSpan.describe("D - 7 x check_speed_weeks to D - 1"),
   overall: SpeedCell,

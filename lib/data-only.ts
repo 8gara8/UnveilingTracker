@@ -63,7 +63,7 @@ export interface DataOnlyInput {
 
 /** What a data-only edition writes. A file's field is null when the edition leaves it as it was. */
 export interface DataOnlyChanges {
-  /** briefs/D.json: a weekday brief (the day file is R3's writer, SPEC §12.3). */
+  /** briefs/D.json: a weekday brief (the day file is R3's writer, SPEC §4.5). */
   readonly brief: WeekdayBrief;
   /** The findings the script rung changes touched, in id order. */
   readonly findings: readonly Finding[];

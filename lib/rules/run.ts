@@ -101,7 +101,7 @@ export interface PublishedContent {
   readonly terms: readonly Term[];
   readonly corrections: readonly Correction[];
   readonly reports: readonly Report[];
-  /** The stored issues and Learn pieces the run judges (SPEC §12.3); absent reads as none. */
+  /** The stored issues and Learn pieces the run judges (SPEC §4.16); absent reads as none. */
   readonly issues?: readonly Issue[];
   readonly learn?: readonly LearnPiece[];
 }
@@ -169,7 +169,7 @@ export function beingPublishedOf(brief: Brief | null, content: PublishedContent,
     terms: new Set(content.terms.filter((t) => t.first_date === publishing).map((t) => t.id)),
     corrections: new Set(content.corrections.filter((c) => c.date === publishing).map((c) => c.id)),
     reports: new Set(content.reports.filter((r) => r.resolved_on === publishing).map((r) => r.id)),
-    // An issue is being published on its date and a Learn piece on the day it was published (SPEC §12.3).
+    // An issue is being published on its date and a Learn piece on the day it was published (SPEC §4.16).
     issues: new Set((content.issues ?? []).filter((i) => i.date === publishing).map((i) => i.id)),
     learn: new Set((content.learn ?? []).filter((l) => l.published === publishing).map((l) => l.id)),
   };

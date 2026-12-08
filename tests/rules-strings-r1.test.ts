@@ -1,4 +1,4 @@
-// The string inventory's R1 additions (SPEC §12.3): the day file, the issue and the Learn piece as stored records, and the
+// The string inventory's R1 additions (SPEC §4.5): the day file, the issue and the Learn piece as stored records, and the
 // Saturday draft's two records. As in rules-strings.test.ts, the records are made from the schemas themselves (every key filled,
 // every list two long, every string different), so a key added to a schema without a table row fails here, as does a row that
 // names no key.

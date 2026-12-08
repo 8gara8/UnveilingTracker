@@ -49,7 +49,7 @@
 // Finding ids are the world's, so the unchanged world drafts (weekday, Sunday) name them as they are; they are not in display order
 // across the week (a counter assigned by publish would be), and no rule reads their order.
 //
-// R1 (SPEC §12.2, §12.4) adds FOUR sample-only seeds, built by `site-extra.ts` (so the sample holds 19 findings), that no edition shows and
+// R1 (SPEC §4.3, §5.10) adds FOUR sample-only seeds, built by `site-extra.ts` (so the sample holds 19 findings), that no edition shows and
 // that exist for R2's pages to draw: math-2026-0132 (Checked by machine_proof, then Confirmed by two_routes), phys-2026-0135 (Checked by
 // experts: two posts, each quoted), earth-2026-0136 (Checked by rerun, with released code: an Open finding) and chem-2026-0137 (a Landmark
 // whose basis needs a post, which the old Landmark bar leaves out of C). The preprint with `big_if_holds` is the world's erdos. The metrics
@@ -107,7 +107,7 @@ export const STATE_FILE = "fixtures/state/pace-weekly.json";
 /** The day the Ledger seeded its entries: before the first edition of the week. */
 export const SEEDED = "2026-10-09";
 /**
- * The sample's own `rules_v05_from` (SPEC §12.4): a date before the sample's first edition, so every metrics file of the week holds check
+ * The sample's own `rules_v05_from` (SPEC §4.7): a date before the sample's first edition, so every metrics file of the week holds check
  * speed and the rules date, whatever the real config says (its date is after the sample). `metricsFor()` reads it as its third argument.
  */
 export const SAMPLE_RULES_FROM = "2026-09-01";
@@ -506,7 +506,7 @@ export function publishDraft(input: PublishInput): Published {
       go_deeper: nf.go_deeper,
       ai: nf.ai,
       significance: nf.significance,
-      // `big_if_holds` has no Chinese until P6 (SPEC §12.2), so the Chinese pass has no key for it and its `zh` stays null.
+      // `big_if_holds` has no Chinese until P6 (SPEC §4.4), so the Chinese pass has no key for it and its `zh` stays null.
       big_if_holds: nf.big_if_holds === null ? null : { en: nf.big_if_holds, zh: null },
       rung: nf.rung_history.at(-1)!.rung,
       rung_history: nf.rung_history.map((r, i) => ({
@@ -987,7 +987,7 @@ function manifestOf(date: string, metrics: MetricsFile, state: SampleState): Inp
   const corrections = state.corrections;
   const { ids } = landmarkCounts(state.findings, corrections, c.checkers.checkers, date);
   const hold = holdRate(state.findings, corrections, date, { min_cases: c.run.pace.min_cases, hold_after_days: c.run.pace.hold_after_days });
-  // The cases and the waiting claims behind check speed (SPEC §12.4), present exactly when the metrics file carries it.
+  // The cases and the waiting claims behind check speed (SPEC §5.10), present exactly when the metrics file carries it.
   const speed = metrics.rules_v05_from === undefined ? null : checkSpeed(state.findings, corrections, c.checkers.checkers, date, {
     check_speed_weeks: c.run.pace.check_speed_weeks, check_speed_min_cases: c.run.pace.check_speed_min_cases, rules_v05_from: metrics.rules_v05_from,
   });

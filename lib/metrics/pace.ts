@@ -349,7 +349,7 @@ export function buildPace(input: PaceInput): PaceBlock {
 }
 
 /**
- * The `pace` block of a morning with no Pace data at all (status `missing`, SPEC §4.7, §12.4): the ranges for D, every share empty,
+ * The `pace` block of a morning with no Pace data at all (status `missing`, SPEC §4.7, §5.6): the ranges for D, every share empty,
  * every verdict `too_few`, the sentence `PACE_MISSING` and a `quotable` that holds no Pace share: empty, or `extraQuotable` when the caller
  * gives it (the ledger and check speed figures, which a file dated on or after `rules_v05_from` keeps; an earlier file passes none).
  */

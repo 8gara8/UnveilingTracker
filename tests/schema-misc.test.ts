@@ -125,7 +125,7 @@ describe("Correction", () => {
   });
 
   it("needs every key and refuses null where the spec has none", () => {
-    // a stored correction lacks issue_id and learn_id, and reads null (SPEC §12.3)
+    // a stored correction lacks issue_id and learn_id, and reads null (SPEC §4.10)
     for (const key of Object.keys(correction()).filter((k) => k !== "issue_id" && k !== "learn_id")) expectMutationFails(Correction, correction(), (c) => delete c[key], key);
     for (const key of ["id", "date", "type", "path", "before", "after", "reason", "trigger"]) {
       expectMutationFails(Correction, correction(), (c) => { c[key] = null; }, key);
@@ -149,7 +149,7 @@ describe("Correction", () => {
     expectMutationFails(Correction, correction(), (c) => { c.learn_id = "what-is-a-preprint"; }, "", "Exactly one");
   });
 
-  it("names an issue or a Learn piece (SPEC §12.3), and reads the two keys as null on a stored correction", () => {
+  it("names an issue or a Learn piece (SPEC §4.10), and reads the two keys as null on a stored correction", () => {
     expectValid(Correction, { ...correction(), finding_id: null, issue_id: "2026-so-far", path: "week" });
     expectValid(Correction, { ...correction(), finding_id: null, issue_id: "2026-12-12", path: "developments.0.text" });
     expectValid(Correction, { ...correction(), finding_id: null, learn_id: "what-is-a-preprint", path: "text" });
@@ -434,7 +434,7 @@ describe("ArchiveRef", () => {
   });
 });
 
-describe("ArchiveIssue and ArchiveLearn (SPEC §12.3)", () => {
+describe("ArchiveIssue and ArchiveLearn (SPEC §4.10)", () => {
   const issue = () => ({ id: "2026-12-12", format: "weekly", date: "2026-12-12", published_at: "2026-12-12T04:12:00+08:00", development_count: 4, corrected: false });
   const learn = () => ({ id: "what-is-a-preprint", kind: "concept", published: "2026-12-12", first_used: null, corrected: false });
   const index = (over: Record<string, unknown> = {}) => ({ schema_version: 1, editions: [], issues: [], learn: [], urls: {}, ...over });
@@ -584,7 +584,7 @@ describe("ArchiveIndex", () => {
     expect(Object.keys(ArchiveIndex.shape)).toEqual(["schema_version", "editions", "issues", "learn", "urls"]);
   });
 
-  it("reads the issues and learn lists as [] on a stored index that has none (SPEC §12.3)", () => {
+  it("reads the issues and learn lists as [] on a stored index that has none (SPEC §4.16)", () => {
     const parsed = ArchiveIndex.parse({ schema_version: 1, editions: [], urls: {} });
     expect(parsed.issues).toEqual([]);
     expect(parsed.learn).toEqual([]);

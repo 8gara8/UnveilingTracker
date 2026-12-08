@@ -1,4 +1,4 @@
-// lib/schema/issue.ts (SPEC §12.3): the issue, `content/issues/<id>.json`. A weekly issue and the catch-up's special issue,
+// lib/schema/issue.ts (SPEC §4.16): the issue, `content/issues/<id>.json`. A weekly issue and the catch-up's special issue,
 // built by hand, and a failing value for each constraint the schema itself holds: the id against the format, the covered days,
 // the metrics file, the disclosure paths, the Saturday and the data cutoff. The rules of ISSUE_SECTIONS and the like are
 // lib/rules', and tested with them; inline data.

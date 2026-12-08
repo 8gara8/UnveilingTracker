@@ -1838,7 +1838,7 @@ describe("the rule codes the guides name", () => {
   const spec = new Set(SPEC_RULES.keys());
   const ZH_CODES_ALL = [...spec].filter((c) => c.startsWith("ZH_"));
   /**
-   * The rules of the table that bind no drafting agent: they check stored records and seeds, and (from R1, SPEC §12.3) the weekly issue and the Learn piece,
+   * The rules of the table that bind no drafting agent: they check stored records and seeds, and (from R1, SPEC §4.12) the weekly issue and the Learn piece,
    * which the issue pass of R3 writes under its own prompt.
    */
   const UNNAMED = ["LANG_PARITY", "FILE_LAYOUT", "SEED_SOURCES", "ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"];

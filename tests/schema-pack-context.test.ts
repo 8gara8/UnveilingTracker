@@ -671,7 +671,7 @@ describe("RecentFinding", () => {
   });
 });
 
-describe("RecentFinding: the route and the big claim (SPEC §12.2 'Copies', 'Big if it holds')", () => {
+describe("RecentFinding: the route and the big claim (SPEC §4.15 'Copies', 'Big if it holds')", () => {
   it("takes a route of any of the nine, or null, and a big_if_holds sentence or null", () => {
     for (const route of ["peer_review", "machine_proof", "rerun", "experts", "curator", "record", "independent_paper", "two_routes", "trial", null]) {
       expectValid(RecentFinding, { ...recent(), route });
@@ -984,7 +984,7 @@ describe("The config a context copies", () => {
     expectOnlyIssue(ContextPublisher, { ...publisher, id: "arXiv" }, "id");
   });
 
-  it("accepts a route row: a rung, its route or null, at least one source kind and the needs in words (SPEC §12.2 'The context')", () => {
+  it("accepts a route row: a rung, its route or null, at least one source kind and the needs in words (SPEC §4.15 'The context')", () => {
     const row = contextConfig().routes[1]!;
     expectValid(ContextRoute, row);
     expectValid(ContextRoute, contextConfig().routes[0]!);

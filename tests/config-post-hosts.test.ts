@@ -1,4 +1,4 @@
-// R1's config (SPEC §12.2 "Researchers' own posts", "What R1 folds into the main sections", §12.4 "Settings" and "Reading an older
+// R1's config (SPEC §4.12 "Researchers' own posts", "What R1 folds into the main sections", §4.11 "Settings" and "Reading an older
 // config"): config/post-hosts.json and its loader checks, the `route` and `deny_paths` keys of config/checkers.json, `rules_v05_from` and
 // the two check speed settings of config/run.json, Terence Tao's blog moving to the pages list, and `loadConfig(dir, { replay: true })`.
 // The pre-R1 config tree the replay tests read is built here from the real files (no git at test time).
@@ -88,7 +88,7 @@ function expectFound(issues: ConfigIssue[], code: string, where: string, part?: 
 
 // ── The seeds ────────────────────────────────────────────────────────────────────────────────────
 
-describe("the R1 seeds (SPEC §12.2, §12.4, Appendix B)", () => {
+describe("the R1 seeds (SPEC §4.3, §5.10, Appendix B)", () => {
   it("post-hosts.json holds the three platforms and the one page of the spec's table, and prints as its schema orders it", () => {
     expect(raw("post-hosts.json")).toEqual({
       schema_version: 1,
@@ -210,7 +210,7 @@ describe("PostHostsFile", () => {
 
 // ── The loader and its checks ────────────────────────────────────────────────────────────────────
 
-describe("loadConfig() and post-hosts.json (SPEC §12.2, \"The loader\")", () => {
+describe("loadConfig() and post-hosts.json (SPEC §4.11, \"The loader\")", () => {
   it("loads the seed, and lists post-hosts.json among the files", () => {
     expect(configIssues(configDir)).toEqual([]);
     expect(CONFIG_FILES.postHosts).toBe("post-hosts.json");
@@ -310,7 +310,7 @@ describe("loadConfig() and post-hosts.json (SPEC §12.2, \"The loader\")", () =>
 
 // ── checkers.json ────────────────────────────────────────────────────────────────────────────────
 
-describe("CheckersFile: route and deny_paths (SPEC §12.2)", () => {
+describe("CheckersFile: route and deny_paths (SPEC §4.11)", () => {
   const file = (): any => raw("checkers.json");
 
   it("needs route and deny_paths on every entry, in the order id, name, hosts, paths, rungs, deny_paths, route", () => {
@@ -391,7 +391,7 @@ describe("Publisher, Resolver and RegistryEntry may not list kind post", () => {
 
 // ── run.json ─────────────────────────────────────────────────────────────────────────────────────
 
-describe("RunFile: rules_v05_from and the check speed settings (SPEC §12.4)", () => {
+describe("RunFile: rules_v05_from and the check speed settings (SPEC §5.10)", () => {
   const run = (): any => raw("run.json");
 
   it("needs rules_v05_from and both pace keys, and reads rules_v05_from as a real calendar date", () => {
@@ -425,7 +425,7 @@ describe("RunFile: rules_v05_from and the check speed settings (SPEC §12.4)", (
 
 // ── Replay ───────────────────────────────────────────────────────────────────────────────────────
 
-describe("loadConfig(dir, { replay: true }) reads a config older than R1 (SPEC §12.4, \"Reading an older config\")", () => {
+describe("loadConfig(dir, { replay: true }) reads a config older than R1 (SPEC §4.11, \"Reading an older config\")", () => {
   it("a strict load of the pre-R1 tree fails with CONFIG_FILE for post-hosts.json (and the keys it lacks, CONFIG_SCHEMA)", () => {
     const dir = preR1();
     const found = configIssues(dir);

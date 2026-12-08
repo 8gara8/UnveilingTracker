@@ -1,4 +1,4 @@
-// lib/rungs.ts, the routes of R1 (SPEC §12.2 "Reading stored entries", "The route badge and the Open badge", "The Landmark bar", §12.4
+// lib/rungs.ts, the routes of R1 (SPEC §4.4 "Reading stored entries", "The route badge and the Open badge", "The Landmark bar", §5.5
 // "Pace C keeps the pre-v0.5 bar"): legacyRoute() row by row and over every entry of `content/findings/`, `seed/ledger/` and the sample
 // (the tally the spec states), routeOf() preferring a stored route, checkerEntryFor() against lib/primary.ts's checkerFor(),
 // changeEntry(), independentAffiliations(), hasOldRoute() and meetsOldLandmarkBar() case by case. The sources and findings are made up
@@ -51,7 +51,7 @@ const refile = (finding_id: string, path_: string, after: string, date = "2026-1
 
 // ── legacyRoute(): the table, row by row ─────────────────────────────────────────────────────────
 
-describe("legacyRoute: the first matching row of SPEC §12.2's table wins", () => {
+describe("legacyRoute: the first matching row of SPEC §4.4's table wins", () => {
   const f = (kind: SourceKind, url?: string, over?: Parameters<typeof finding>[1]) => finding([src("s1", kind, url)], over);
   const read = (e: RouteEntry, fnd: RouteFinding, corrections: FilingCorrection[] = []) => legacyRoute(e, fnd, corrections, CHECKERS);
 
@@ -87,7 +87,7 @@ describe("legacyRoute: the first matching row of SPEC §12.2's table wins", () =
     expect(checkerEntryFor(MATHLIB_PULL, CHECKERS)).toBeNull();
     expect(checkerEntryFor(ERDOS_FORUM, CHECKERS)).toBeNull();
     expect(checkerEntryFor(ERDOS_ISSUE, CHECKERS)).toBeNull();
-    // No entry lists the URL, so it gets neither row 4 nor row 5 (SPEC 12.2's note) and falls to row 10, null.
+    // No entry lists the URL, so it gets neither row 4 nor row 5 (SPEC §4.12's note) and falls to row 10, null.
     for (const url of [MATHLIB_PULL, ERDOS_FORUM, ERDOS_ISSUE]) expect(read(entry("checked", "s1"), f("checker", url)), url).toBeNull();
     // A listed URL on the same host still maps: the wiki page is the curator's, a file on master is machine_proof.
     expect(read(entry("checked", "s1"), f("checker", ERDOS_WIKI))).toBe("curator");

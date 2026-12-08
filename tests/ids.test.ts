@@ -119,7 +119,7 @@ describe("compareSourceIds (SPEC §4.3: s1 to sN in a finding, b1 to bN in a bri
     expect(["s1", "b10", "b2", "s2"].sort(compareSourceIds)).toEqual(["b2", "b10", "s1", "s2"]);
   });
 
-  it("puts a Learn piece's l ids between the b ids and the s ids, each in numeric order (SPEC §12.3)", () => {
+  it("puts a Learn piece's l ids between the b ids and the s ids, each in numeric order (SPEC §4.16)", () => {
     expect(["s1", "l10", "b2", "l2", "s2", "b10"].sort(compareSourceIds)).toEqual(["b2", "b10", "l2", "l10", "s1", "s2"]);
     expect(compareSourceIds("l9", "l10")).toBe(-1);
     expect(compareSourceIds("l1", "s1")).toBe(-1);

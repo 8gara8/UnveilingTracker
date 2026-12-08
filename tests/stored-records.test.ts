@@ -1,4 +1,4 @@
-// The readers of the stored issues and Learn pieces (lib/stored-records.ts; SPEC §12.3 "Content layout", "Duplicates on later mornings") and
+// The readers of the stored issues and Learn pieces (lib/stored-records.ts; SPEC §4.16 "Files, ids and the layout", "Duplicates on later mornings") and
 // the validator's stored-records reader that dates a catch-up finding by its special issue (scripts/validate.ts `readStoredRecords()`).
 //
 // Built on a copy of the sample content with issue and Learn files written into it.

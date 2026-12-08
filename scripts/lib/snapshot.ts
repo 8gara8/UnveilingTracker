@@ -340,7 +340,7 @@ const REFUSED_STATUSES: ReadonlySet<number> = new Set([401, 403, 429, 451]);
  */
 const CHALLENGE_TEXT = /checking your browser|just a moment|verify(?:ing)? you are (?:a )?human|enable javascript and cookies|attention required/i;
 /**
- * The phrases of a login wall or an empty script shell on a post host (SPEC §12.2 "Read and snapshotted, or it does not count"): what X, Bluesky
+ * The phrases of a login wall or an empty script shell on a post host (SPEC §4.11 "Read and snapshotted, or it does not count"): what X, Bluesky
  * and Mastodon answer a plain GET with when the post is not readable without a login or a script. Only a short page is judged (a post page that
  * holds a real post is longer than a wall), and only for a URL that passes the URL test for `post`, so another page that says "log in" is never
  * taken for a wall. A short list on purpose: a Kobol read (SPEC §12.2 "Verify in R1") adds the phrases a platform really serves.
@@ -478,7 +478,7 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
     }
     let source = decode(r.body!, r.contentType);
     let text = htmlText(source);
-    // A post host's login wall is no text (SPEC §12.2): the snapshot step requests a post URL like any other, and keeps nothing of a wall.
+    // A post host's login wall is no text (SPEC §4.11): the snapshot step requests a post URL like any other, and keeps nothing of a wall.
     const post = isPrimary(url, "post", o.config);
     if (isEmptyPage(text, post)) {
       // A browser check or an empty shell: ask once more after a pause, and then treat the page as refused (the abstract stands in for a DOI).

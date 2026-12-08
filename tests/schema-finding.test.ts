@@ -118,7 +118,7 @@ describe("Finding: the valid record", () => {
 
 describe("Finding: keys, nulls and unknown keys", () => {
   it("needs every key", () => {
-    // `big_if_holds` and `catch_up` are the two keys a finding stored before R1 lacks: each reads its default (SPEC §12.2, §12.3)
+    // `big_if_holds` and `catch_up` are the two keys a finding stored before R1 lacks: each reads its default (SPEC §4.4, §4.16)
     const readsDefault = new Set(["big_if_holds", "catch_up"]);
     for (const key of Object.keys(finding()).filter((k) => !readsDefault.has(k))) expectMutationFails(Finding, finding(), (f) => delete f[key], key);
   });
@@ -409,7 +409,7 @@ describe("GlossaryFile", () => {
   });
 });
 
-// ── R1 (SPEC §12.2, §12.3) ───────────────────────────────────────────────────────────────────────
+// ── R1 (SPEC §4.12, §4.16) ───────────────────────────────────────────────────────────────────────
 
 /** A stored finding as it was before R1: none of the keys R1 adds, and no `route` or `checks` on its entries. */
 const storedBeforeR1 = () => {
@@ -428,7 +428,7 @@ const postSource = (id = "s3") => ({
   doi: null, published_at: "2026-11-21", seen_as: "fetched", added: "2026-11-23",
 });
 
-describe("Finding: a record stored before R1 reads the defaults (SPEC §12.2, §12.3)", () => {
+describe("Finding: a record stored before R1 reads the defaults (SPEC §4.12, §4.16)", () => {
   it("parses with no big_if_holds, catch_up, released, affiliation, route or checks", () => {
     expectValid(Finding, storedBeforeR1());
     const parsed = Finding.parse(storedBeforeR1());
@@ -453,7 +453,7 @@ describe("Finding: a record stored before R1 reads the defaults (SPEC §12.2, §
   });
 });
 
-describe("Finding: the catch-up mark (SPEC §12.3)", () => {
+describe("Finding: the catch-up mark (SPEC §4.16)", () => {
   /** A catch-up finding: no first brief and no brief yet, its id carrying the year of first_published. */
   const catchUp = () => ({
     ...finding(), id: "bio-2026-0003", catch_up: true, first_brief: null, briefs: [], first_published: "2026-03-01",
@@ -479,7 +479,7 @@ describe("Finding: the catch-up mark (SPEC §12.3)", () => {
   });
 });
 
-describe("Finding: a reaction that cites a post repeats its person and affiliation (SPEC §12.2)", () => {
+describe("Finding: a reaction that cites a post repeats its person and affiliation (SPEC §4.3)", () => {
   const withPost = () => ({
     ...finding(),
     sources: [...finding().sources, postSource("s3")],
@@ -503,7 +503,7 @@ describe("Finding: a reaction that cites a post repeats its person and affiliati
   });
 });
 
-describe("Term: a Learn piece may define it first (SPEC §12.3)", () => {
+describe("Term: a Learn piece may define it first (SPEC §4.9)", () => {
   it("has exactly one of first_finding and first_learn", () => {
     expectValid(Term, term());
     expectValid(Term, { ...term(), first_finding: null, first_learn: "what-is-a-preprint" });

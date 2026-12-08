@@ -231,7 +231,7 @@ describe("RUNG_EVIDENCE_V04", () => {
   });
 });
 
-describe("RUNG_EVIDENCE (SPEC §12.2, what each route needs)", () => {
+describe("RUNG_EVIDENCE (SPEC §4.12, what each route needs)", () => {
   // The spec's table typed out again: rung, route, kinds, needs. Each (route, kind) pair is one row of the code's table.
   type Row = [Rung, RungRoute | null, SourceKind[], EvidenceNeed[]];
   const SPEC_TABLE: Row[] = [
@@ -390,7 +390,7 @@ describe("evidenceFitsV04 (today's table; the three-argument evidenceFits is the
   });
 });
 
-describe("evidenceFits by route (SPEC §12.2)", () => {
+describe("evidenceFits by route (SPEC §4.12)", () => {
   const NONE: RouteFacts = {
     setback: false, checkerRungs: null, independent: false, trial: false, outside: false, two_experts: false, accepted: false,
     open: false, second_route: false,

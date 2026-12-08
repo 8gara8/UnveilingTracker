@@ -1,4 +1,4 @@
-// The rules of the weekly issue, the Learn piece and Breaking (SPEC §12.3 "New codes"): ISSUE_SECTIONS, ISSUE_FIELD_CAP,
+// The rules of the weekly issue, the Learn piece and Breaking (SPEC §4.12 "New codes"): ISSUE_SECTIONS, ISSUE_FIELD_CAP,
 // ISSUE_ORDER, LEARN_BASIS and BREAKING. They belong to the structure group (the shape and the counts of a record), and
 // lib/rules/structure.ts adds `issuesRules` to its own list.
 //
@@ -14,7 +14,7 @@
 //     brief has no folder and holds no issue. BREAKING alone reads a day file, so it also runs in the run of that one brief.
 //
 // What a stored issue's S snapshots say (`field`, `significance`, `rung`, `route` of a development, `ladder`, `waiting`) is the
-// record of its date and is never recomputed (SPEC §12.3 "Frozen at publish"), with one reading: ISSUE_FIELD_CAP reads a
+// record of its date and is never recomputed (SPEC §4.16 "Frozen at publish"), with one reading: ISSUE_FIELD_CAP reads a
 // development's own `field`, and a Breaking finding that is not a development is filed on the issue's date (`filedAs()`).
 //
 // New in R1; Cyber has no issue, no Learn piece and no Breaking. Cyber's lib/rules/items.ts `checkCap` is the idiom of the cap.
@@ -34,9 +34,9 @@ import { defineRule, error, list, plural, type PublishedInput, type Rule, type V
 
 // ── The constants of the rules ───────────────────────────────────────────────────────────────────
 
-/** ISSUE_FIELD_CAP: at most this many developments of one field in a weekly issue (SPEC §12.3; the rule's own constant, as FIELD_CAP's 2). */
+/** ISSUE_FIELD_CAP: at most this many developments of one field in a weekly issue (SPEC §4.12; the rule's own constant, as FIELD_CAP's 2). */
 export const ISSUE_FIELD_CAP = 3;
-/** ISSUE_SECTIONS: a weekly issue's Learn piece is named by none of this many weekly issues before it (SPEC §12.3 section 6). */
+/** ISSUE_SECTIONS: a weekly issue's Learn piece is named by none of this many weekly issues before it (SPEC §4.12 section 6). */
 export const LEARN_REPEAT_ISSUES = 25;
 /** LEARN_BASIS: a discovery retells 1 to this many findings, and a concept card uses at most `CONCEPT_BASIS_MAX` as examples. */
 export const DISCOVERY_BASIS_MAX = 3;
@@ -80,7 +80,7 @@ export interface SectionsContext {
 }
 
 /**
- * ISSUE_SECTIONS (SPEC §12.3). A weekly issue: 0 to `ISSUE_DEVELOPMENTS_MAX` developments, each finding once and each one of the
+ * ISSUE_SECTIONS (SPEC §4.12). A weekly issue: 0 to `ISSUE_DEVELOPMENTS_MAX` developments, each finding once and each one of the
  * week's (`weekFindings`), every day file's `breaking` finding of the window among them; its `learn` set and named by none of the 25
  * weekly issues before it; `didnt_hold` exactly one entry for each move in `ladder` to disputed or retracted, in `ladder`'s order.
  * A special issue: 1 to `SPECIAL_DEVELOPMENTS_MAX` developments, each finding once, `ladder` empty and `didnt_hold` one entry for each
@@ -130,7 +130,7 @@ export function issueSectionsProblems(issue: SectionsIssue, ctx: SectionsContext
     }
   } else {
     if (issue.ladder.length > 0) out.push(problem("ladder", `ladder holds ${plural(issue.ladder.length, "move")}; a special issue has no ladder. Empty it.`));
-    // SPEC §12.3 asks for one entry for each such development and sets no order for a special issue, so the two lists are compared as sets of ids.
+    // SPEC §4.16 asks for one entry for each such development and sets no order for a special issue, so the two lists are compared as sets of ids.
     const wanted = issue.developments.filter((d) => isFellRung(d.rung)).map((d) => d.finding_id);
     const held = issue.didnt_hold.map((d) => d.finding_id);
     if ([...held].sort().join("\n") !== [...wanted].sort().join("\n")) {
@@ -172,7 +172,7 @@ export function issueLearnChoiceProblems(
 // ── ISSUE_FIELD_CAP ──────────────────────────────────────────────────────────────────────────────
 
 /**
- * ISSUE_FIELD_CAP (SPEC §12.3): at most `ISSUE_FIELD_CAP` developments of one field in a weekly issue, by each development's `field`,
+ * ISSUE_FIELD_CAP (SPEC §4.12): at most `ISSUE_FIELD_CAP` developments of one field in a weekly issue, by each development's `field`,
  * or as many as the field's Breaking findings in the window when those are more (each must be a development, ISSUE_SECTIONS), with no
  * other development of that field. A special issue has no field cap. `breaking` is each Breaking finding of the window with its field
  * as filed on the issue's date.
@@ -208,7 +208,7 @@ export function issueFieldCapProblems(
 // ── ISSUE_ORDER ──────────────────────────────────────────────────────────────────────────────────
 
 /**
- * ISSUE_ORDER (SPEC §12.3): each development's `significance` is at most the one before it, so the most important comes first; within
+ * ISSUE_ORDER (SPEC §4.12): each development's `significance` is at most the one before it, so the most important comes first; within
  * one level the agent's order stands. One problem for each development that outranks the one before it.
  */
 export function issueOrderProblems(developments: readonly { readonly finding_id: string; readonly significance: Significance }[]): Problem[] {
@@ -243,13 +243,13 @@ export interface LearnFirstFacts {
   readonly kind: FindingKind;
 }
 
-/** The first finding of a piece as the record stood on `date` (SPEC §12.3 LEARN_BASIS): its rung then, and its kind as filed then, so a later fall never fails a frozen piece. */
+/** The first finding of a piece as the record stood on `date` (SPEC §4.12 LEARN_BASIS): its rung then, and its kind as filed then, so a later fall never fails a frozen piece. */
 export function learnFirstFacts(finding: Finding, corrections: Parameters<typeof filedAs>[1], date: IsoDate): LearnFirstFacts {
   return { rung: rungAt(finding.rung_history, date), kind: filedAs(finding, corrections, date).kind };
 }
 
 /**
- * LEARN_BASIS (SPEC §12.3): a discovery has 1 to 3 `based_on` ids and its first is a finding whose rung on the piece's `published` date
+ * LEARN_BASIS (SPEC §4.12): a discovery has 1 to 3 `based_on` ids and its first is a finding whose rung on the piece's `published` date
  * is in COUNTED_RUNGS and that `filedAs()` does not file as a setback on that date; a concept card has 0 to 5. A new piece's English
  * title gives a non-empty `termIdOf()` of at most 57 characters, so publish's id with a suffix up to -99 stays within 60; a stored
  * piece's `id` is that id or that id with a suffix -2 to -99. Every lesson is a real discovery.
@@ -294,7 +294,7 @@ export interface BreakingDay {
   readonly rung_changes: readonly { readonly finding_id: string; readonly to: Rung }[];
 }
 
-/** The finding as the day file's date reads it (SPEC §12.3 `breaking`): its filing and its rung that day. */
+/** The finding as the day file's date reads it (SPEC §4.5 `breaking`): its filing and its rung that day. */
 export interface BreakingFacts {
   readonly significance: Significance;
   /** `ai.role` is not `none`, as filed on the date (`hasAiRole()`). */
@@ -318,7 +318,7 @@ export function breakingFacts(finding: Finding, corrections: Parameters<typeof f
 }
 
 /**
- * BREAKING (SPEC §12.3): a day file's `breaking` is null or names a finding that is filed Major or Landmark with an AI role on the
+ * BREAKING (SPEC §4.5): a day file's `breaking` is null or names a finding that is filed Major or Landmark with an AI role on the
  * date, and either (a) the day file's items show it, at a counted rung, new or reached that counted rung through an entry recorded on
  * the date, or (b) the day file's `rung_changes` move it to disputed or retracted. A data-only day file may hold only a fall (b). A
  * Landmark made without AI is never Breaking. `facts` is null when the finding is not known (XREF's, not this rule's).

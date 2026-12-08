@@ -187,7 +187,7 @@ describe("Recheck and LinkCheck", () => {
     expectValid(LinkCheck, links());
     expectValid(LinkCheck, { ...links(), broken: [] });
     expectValid(LinkCheck, { ...links(), broken: [{ url: "https://example.org/y", ref: "2026-11-22/brief", result: "changed", http: null }] });
-    // a Learn piece's link is named learn/<id> (SPEC §12.3)
+    // a Learn piece's link is named learn/<id> (SPEC §4.16)
     expectValid(LinkCheck, { ...links(), broken: [{ url: "https://example.org/z", ref: "learn/what-is-a-preprint", result: "broken", http: 404 }] });
     expectMutationFails(LinkCheck, links(), (c) => { c.broken[0].ref = "learn/What Is"; }, "broken.0.ref");
     expect(Object.keys(LinkCheck.shape)).toEqual(["checked_at", "checked", "ok", "unknown", "broken"]);
@@ -939,7 +939,7 @@ describe("the stored files as JSON Schema", () => {
   });
 });
 
-// ── R1: check speed and the rules date (SPEC §12.4 'Where the metrics file holds it') ────────────
+// ── R1: check speed and the rules date (SPEC §4.7 'Where the metrics file holds it') ────────────
 
 const speedCell = (over: object = {}) => ({ cases: 7, median_days: 12, at_first_record: 2, too_few: false, ...over });
 const tooFew = (over: object = {}) => speedCell({ cases: 0, median_days: null, at_first_record: 0, too_few: true, ...over });
@@ -992,7 +992,7 @@ describe("CHECK_SPEED_GROUPS, SpeedCell and CheckSpeed", () => {
   });
 });
 
-describe("MetricsFile with rules_v05_from and check_speed (SPEC §12.4)", () => {
+describe("MetricsFile with rules_v05_from and check_speed (SPEC §4.7)", () => {
   it("still accepts a stored file without either key", () => {
     expectValid(MetricsFile, metrics());
   });
@@ -1021,7 +1021,7 @@ describe("MetricsFile with rules_v05_from and check_speed (SPEC §12.4)", () => 
   });
 });
 
-describe("InputsManifest with check_speed_ids and check_speed_waiting_ids (SPEC §12.4)", () => {
+describe("InputsManifest with check_speed_ids and check_speed_waiting_ids (SPEC §5.10)", () => {
   const manifest = () => ({
     schema_version: 1, date: "2026-11-23", computed_at: "2026-11-23T03:20:00+08:00", data_cutoff: "2026-11-15",
     versions: { ai_terms: 1, journals: 1, fields: 1, counters: 1 }, openalex: [], counters: [], landmark_ids: ["bio-2026-0001"], hold_case_ids: [],

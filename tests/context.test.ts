@@ -148,7 +148,7 @@ describe("storedFindingOf()", () => {
       background: f.explainer.background.en, could_lead: f.explainer.could_lead.en,
     });
     expect(s.rung_history.map((r) => r.note)).toEqual([null, "Published after peer review."]);
-    // A stored entry with no route shows the route `legacyRoute()` gives it: a Checked entry on a paper is peer review (SPEC §12.2 "Copies").
+    // A stored entry with no route shows the route `legacyRoute()` gives it: a Checked entry on a paper is peer review (SPEC §4.15 "Copies").
     expect(s.rung_history[1]).toEqual({ rung: "checked", date: "2026-01-20", recorded: "2026-01-20", source_id: "s1", route: "peer_review", checks: [], by: "agent", note: "Published after peer review." });
     expect(s.since_then).toEqual([{ date: "2026-02-01", text: "A later fact.", source_ids: ["s1"] }]);
     expect(s.sources).toEqual(f.sources);
@@ -240,7 +240,7 @@ describe("recent_findings (SPEC §4.15)", () => {
     expect(RecentFinding.parse(r)).toEqual(r);
   });
 
-  describe("the route and the big claim (SPEC §12.2 'Copies', 'Big if it holds')", () => {
+  describe("the route and the big claim (SPEC §4.15 'Copies', 'Big if it holds')", () => {
     const recent = (over: Json) => recentFindings([mk("bio-2026-0100", { briefs: [addDays(SUN, -1)], first_brief: addDays(SUN, -1), ...over })], [], SUN)[0]!;
 
     it("shows the route a stored entry names, over the one the old rules would read", () => {
@@ -281,7 +281,7 @@ describe("recent_findings (SPEC §4.15)", () => {
     });
   });
 
-  describe("a catch-up finding (SPEC §12.3 'Duplicates on later mornings', part (a))", () => {
+  describe("a catch-up finding (SPEC §4.16 'Duplicates on later mornings', part (a))", () => {
     const CATCH = mk("bio-2026-0200", { catch_up: true, first_brief: null, briefs: [], rung_history: [entry("checked", "2026-12-01", { by: "catch_up" })] });
     const dates = (d: string) => new Map([[CATCH.id, d]]);
 
@@ -468,7 +468,7 @@ describe("ledger_for_sunday: the reasons", () => {
     expect(ledgerCovered([seedSourceOnly])).toEqual([]);
   });
 
-  it("the catch-up's exception (SPEC §12.3 'The catch-up mark'): an entry `by` catch_up and a source added on the catch-up's date are no news, as the seed's are", () => {
+  it("the catch-up's exception (SPEC §4.16 'The catch-up mark'): an entry `by` catch_up and a source added on the catch-up's date are no news, as the seed's are", () => {
     const day = addDays(SUN, -3);
     const caught = A({
       catch_up: true, first_brief: null, briefs: [], history: true,
@@ -494,7 +494,7 @@ describe("ledger_for_sunday: the reasons", () => {
     expect(ledgerCovered([plain])[0]?.reasons).toEqual(["news"]);
   });
 
-  it("a Sunday candidate carries each rung entry's route, its checks, the sources' affiliation, the released URLs and big_if_holds (SPEC §12.2 'Copies')", () => {
+  it("a Sunday candidate carries each rung entry's route, its checks, the sources' affiliation, the released URLs and big_if_holds (SPEC §4.15 'Copies')", () => {
     const f = A({
       rung_history: [entry("preprint", "2026-01-12"), entry("checked", "2026-01-12", { route: "rerun", note: { en: "Reran the released code and matched the accuracy.", zh: null } })],
       artefacts: { doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: ["https://github.com/example-lab/model"] },
@@ -1278,7 +1278,7 @@ describe("config (SPEC §4.15)", () => {
     expect(built.source_kinds.find((k) => k.id === "notice")!.label).toBe("Notice");
   });
 
-  describe("the route table (SPEC §12.2 'The context', 'What each route needs')", () => {
+  describe("the route table (SPEC §4.15 'The context', 'What each route needs')", () => {
     const routes = built.routes;
     const row = (rung: string, route: string | null, needs: string[] = []) => routes.find((r) => r.rung === rung && r.route === route && r.needs.join("|") === needs.join("|"));
 
@@ -1375,7 +1375,7 @@ describe("config (SPEC §4.15)", () => {
       checkers.forEach((c, k) => expect([at(offset, k).id, at(offset, k).name, at(offset, k).hosts, at(offset, k).kinds], c.id).toEqual([c.id, c.name, c.hosts, ["checker"]]));
     });
 
-    it("gives each platform and page of post-hosts.json one entry of the kind post, and the institutions the kind statement alone (SPEC §12.2 'The context')", () => {
+    it("gives each platform and page of post-hosts.json one entry of the kind post, and the institutions the kind statement alone (SPEC §4.15 'The context')", () => {
       for (const e of [...posts.platforms, ...posts.pages]) expect(byId(e.id), e.id).toEqual({ id: e.id, name: e.name, hosts: e.hosts, kinds: ["post"] });
       expect(byId("x").hosts).toEqual(["x.com", "twitter.com"]);
       expect(byId("bluesky").hosts).toEqual(["bsky.app"]);

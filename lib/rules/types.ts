@@ -99,7 +99,7 @@ export type RuleMode = "draft" | "published" | "zh";
 /**
  * What kind of edition the rules judge (shared.ts `editionKind()`): a weekday, a Sunday, a Monday or a short Monday (a
  * week of fewer than 3 findings: known only in draft mode, from the context's week; a stored brief's Monday may have either
- * length and is `monday`), a day file (`day`: no story, review or deep dive, SPEC §12.3), a data-only edition, or `none` when
+ * length and is `monday`), a day file (`day`: no story, review or deep dive, SPEC §4.5), a data-only edition, or `none` when
  * no brief is judged (records no brief names).
  */
 export type EditionKind = "weekday" | "sunday" | "monday" | "short-monday" | "day" | "data-only" | "none";
@@ -178,7 +178,7 @@ export interface BeingPublished {
   readonly terms: ReadonlySet<string>;
   readonly corrections: ReadonlySet<string>;
   readonly reports: ReadonlySet<string>;
-  /** The ids of the stored issues dated on the date being published, and of the Learn pieces published on it (SPEC §12.3). */
+  /** The ids of the stored issues dated on the date being published, and of the Learn pieces published on it (SPEC §4.16). */
   readonly issues: ReadonlySet<string>;
   readonly learn: ReadonlySet<string>;
 }
@@ -205,9 +205,9 @@ export interface PublishedFolder {
   readonly files: readonly StoredFile[];
   /** Every stored brief and day file that parsed, oldest first. */
   readonly briefs: readonly Brief[];
-  /** Every stored issue that parsed, newest `date` first, then by id (SPEC §12.3). */
+  /** Every stored issue that parsed, newest `date` first, then by id (SPEC §4.16). */
   readonly issues: readonly Issue[];
-  /** Every stored Learn piece that parsed, by id (SPEC §12.3). */
+  /** Every stored Learn piece that parsed, by id (SPEC §4.16). */
   readonly learn: readonly LearnPiece[];
   /** `archive-index.json` when it parsed, else null. */
   readonly archive: ArchiveIndex | null;

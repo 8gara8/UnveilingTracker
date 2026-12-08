@@ -36,7 +36,7 @@ import { zhInputOf, zhWorld, type ZhWorld } from "./helpers/zh-world";
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────
 
 const CODES = ["DATE_MISMATCH", "REF_UNKNOWN", "FORMAT_SECTIONS", "WEEK_AGAINST", "COUNTS", "FIELD_CAP", "STORY_PICK", "SOURCE_IDS"] as const;
-/** R1's five issue and Learn rules (lib/rules/issues.ts, SPEC §12.3), which the group holds after its eight; tests/rules-issues.test.ts judges them. */
+/** R1's five issue and Learn rules (lib/rules/issues.ts, SPEC §4.12), which the group holds after its eight; tests/rules-issues.test.ts judges them. */
 const ISSUE_CODES = ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"] as const;
 const OTHER_DAY = "2026-11-10";
 /** What REF_UNKNOWN's message says the context lists (`contextFindingIds()`). */

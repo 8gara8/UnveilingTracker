@@ -11,7 +11,7 @@
 // stored finding's S fields (`id`, `rung`, `first_brief`, `briefs`, `history`, `disclosure`, `applications`, `updated`), which the
 // script writes.
 //
-// The seeds are legacy-shaped and never edited (SPEC §12.2 "Stored records"): they predate the R1 keys, so a seed has no `route`, `checks`,
+// The seeds are legacy-shaped and never edited (SPEC §4.1 "Stored records"): they predate the R1 keys, so a seed has no `route`, `checks`,
 // `affiliation`, `released`, `big_if_holds` or `catch_up`. Its sources are `LegacyDraftFindingSource` (no `affiliation`; no seed names a post)
 // and its artefacts have no `released`. The script reads them through the stored schemas' defaults and writes the finding files in the
 // legacy shape, so a rerun is byte-identical to the stored files and no seed entry gains a route (`routeOf()` reads it later).
@@ -49,7 +49,7 @@ export const SeedExplainer = z.strictObject({
   could_lead: SeedL10n,
 });
 
-/** The artefacts of a seed: the draft's, without `released`, which the stored schema reads as [] (SPEC §12.2). */
+/** The artefacts of a seed: the draft's, without `released`, which the stored schema reads as [] (SPEC §4.3). */
 export const SeedArtefacts = DraftArtefacts.omit({ released: true });
 
 /** A rung entry of a seed: always `by: "seed"`; the script writes `recorded` (the file's `seeded`). */

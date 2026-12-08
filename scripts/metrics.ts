@@ -299,7 +299,7 @@ async function paceStage(config: LoadedConfig, root: string, state: PaceWeeklyFi
 
 // ── runMetrics ───────────────────────────────────────────────────────────────────────────────────
 
-/** What `computeMetrics()` reads of `config/run.json` (SPEC §12.4): the `pace` settings, which hold check speed's two, and `rules_v05_from` (null for a replayed config older than R1). */
+/** What `computeMetrics()` reads of `config/run.json` (SPEC §4.11): the `pace` settings, which hold check speed's two, and `rules_v05_from` (null for a replayed config older than R1). */
 function metricsSettings(config: LoadedConfig): MetricsSettings {
   return { ...config.run.pace, rules_v05_from: rulesV05From(config) };
 }
@@ -474,7 +474,7 @@ async function recomputeWith(o: RunMetricsOptions, root: string, commit: string 
 
   // The findings are read as they are now, with today's config; everything the day's numbers were made with comes from the edition's own commit.
   const current = loadConfig(path.join(root, CONFIG_DIR));
-  // A config from before R1 lacks files and keys R1 made required (SPEC §12.4, "Reading an older config"): read it in replay mode. The checkout's own config stays strict.
+  // A config from before R1 lacks files and keys R1 made required (SPEC §4.11, "Reading an older config"): read it in replay mode. The checkout's own config stays strict.
   const config = replayDir === null ? current : loadConfig(replayDir, { replay: true });
   const lines: string[] = [];
   const stored = loadContent(content, { fresh: true, config: current, log: () => {} });

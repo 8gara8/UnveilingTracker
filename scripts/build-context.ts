@@ -109,7 +109,7 @@ export function readContextInput(o: { root: string; date: string; deadline: numb
     findings: readFindings(p.content, log),
     corrections: readCorrections(p.content)?.corrections ?? [],
     briefs: readHistory(p.content, o.date, DEEP_DIVE_LOOKBACK_DAYS, log),
-    // The stored issues date a catch-up finding for `recent_findings` (SPEC §12.3 "Duplicates on later mornings"); [] until the catch-up publishes one.
+    // The stored issues date a catch-up finding for `recent_findings` (SPEC §4.16 "Duplicates on later mornings"); [] until the catch-up publishes one.
     issues: readIssues(p.content, log),
     reports: recheck?.reports ?? readReports(p.content)?.reports ?? [],
     recheck: recheck === null ? null : { proposals: recheck.proposals, flagged: recheck.flagged },

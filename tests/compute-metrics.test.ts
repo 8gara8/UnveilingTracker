@@ -952,9 +952,9 @@ describe("the files of the three statuses agree in shape", () => {
   });
 });
 
-// ── R1: check speed, the rules date and the missing Pace's quotable (SPEC §12.4) ─────────────────
+// ── R1: check speed, the rules date and the missing Pace's quotable (SPEC §5.10) ─────────────────
 
-describe("computeMetrics: check speed and rules_v05_from (SPEC §12.4 'Where the metrics file holds it')", () => {
+describe("computeMetrics: check speed and rules_v05_from (SPEC §4.7 'Where the metrics file holds it')", () => {
   const FROM = "2026-09-01";
   const R1_SETTINGS: MetricsSettings = { ...SETTINGS, rules_v05_from: FROM };
   /** Six results first published on 2026-10-01 and checked 2, 4, 6, 8, 10 and 12 days later (peer review), and a claim still waiting. */
@@ -1083,7 +1083,7 @@ describe("computeMetrics: check speed and rules_v05_from (SPEC §12.4 'Where the
   });
 });
 
-describe("MetricsFile and InputsManifest: the R1 keys are optional and go together (SPEC §12.4)", () => {
+describe("MetricsFile and InputsManifest: the R1 keys are optional and go together (SPEC §4.7)", () => {
   const base = computeMetrics(baseInput()).metrics;
   const withKeys = computeMetrics(baseInput({ settings: { ...SETTINGS, rules_v05_from: "2026-09-01" }, findings: [lf("bio-2026-0001", { first_published: "2026-09-02", rung_history: [ent("checked", "2026-09-05")] })] }));
 

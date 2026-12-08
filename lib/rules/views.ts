@@ -72,7 +72,7 @@ export interface SourceView {
   readonly title: string;
   readonly publisher: string;
   readonly url: string;
-  /** A post's person's institution (SPEC §12.2); null on every other kind, and on a source stored before R1. A name, never read for hype. */
+  /** A post's person's institution (SPEC §4.12); null on every other kind, and on a source stored before R1. A name, never read for hype. */
   readonly affiliation: string | null;
   readonly doi: string | null;
   readonly published_at: string | null;
@@ -96,11 +96,11 @@ export interface RungView {
   readonly recorded: IsoDate | null;
   readonly source_id: string;
   /**
-   * The route the entry reached its rung by (SPEC §12.2): a rung's route, null for a rung with none, and `undefined` for a stored entry
+   * The route the entry reached its rung by (SPEC §4.12): a rung's route, null for a rung with none, and `undefined` for a stored entry
    * recorded before R1, whose key is absent (it is judged by `RUNG_EVIDENCE_V04`). A draft's entry always has the key.
    */
   readonly route: RungRoute | null | undefined;
-  /** The counted posts of an `experts` entry (SPEC §12.2 `checks`), each with its author's quoted words of checking; [] on any other entry. */
+  /** The counted posts of an `experts` entry (SPEC §4.3 `checks`), each with its author's quoted words of checking; [] on any other entry. */
   readonly checks: readonly { readonly source_id: string; readonly quote: string }[];
   readonly by: RungBy | null;
   readonly note: L10n | null;
@@ -232,9 +232,9 @@ export interface FindingView {
    */
   readonly removed: ReadonlySet<string>;
   readonly title: L10n | null;
-  /** What would settle an unchecked claim (SPEC §12.2): as first published, whatever the rung is now; null where the record has none or the run does not know it. */
+  /** What would settle an unchecked claim (SPEC §4.12): as first published, whatever the rung is now; null where the record has none or the run does not know it. */
   readonly big_if_holds: L10n | null;
-  /** True on a finding the 2026 catch-up published (SPEC §12.3); false on any other; null where the run does not know it (a finding seen through the context). */
+  /** True on a finding the 2026 catch-up published (SPEC §4.16); false on any other; null where the run does not know it (a finding seen through the context). */
   readonly catch_up: boolean | null;
   /** How the finding was first published: `story` or `item`. A draft's new finding is the story when `story` is its ref. */
   readonly depth: "story" | "item" | null;
@@ -276,7 +276,7 @@ export interface ReturningView {
   readonly update: L10n;
   readonly source_ids: readonly string[];
   readonly rung: RungView | null;
-  /** The https URLs of the team's own released code, data or weights that the update adds (SPEC §12.2); [] when none. */
+  /** The https URLs of the team's own released code, data or weights that the update adds (SPEC §4.3); [] when none. */
   readonly released: readonly string[];
   readonly where: string;
 }
@@ -306,7 +306,7 @@ export interface RungChangeView {
   readonly to: Rung;
   readonly date: IsoDate;
   readonly by: "script" | "agent";
-  /** A day file's change carries the route of the entry it reports (SPEC §12.3); `undefined` on a change of the old formats. */
+  /** A day file's change carries the route of the entry it reports (SPEC §4.5); `undefined` on a change of the old formats. */
   readonly route: RungRoute | null | undefined;
   /** The draft's rung entry, with its note. */
   readonly rung: RungView | null;
@@ -356,7 +356,7 @@ export interface CorrectionLine {
   readonly finding_id: string | null;
   readonly edition_date: IsoDate | null;
   readonly term_id: string | null;
-  /** The issue or Learn piece the correction names (SPEC §12.3); null on a record that names none. */
+  /** The issue or Learn piece the correction names (SPEC §4.10); null on a record that names none. */
   readonly issue_id: string | null;
   readonly learn_id: string | null;
   readonly type: "correction" | "clarification" | "update" | "removed";
@@ -421,7 +421,7 @@ export interface CorrectionView {
   readonly where: string;
 }
 
-/** A stored issue's development (SPEC §12.3): the finding, the new words, and the snapshot of how it stood on the issue's date. */
+/** A stored issue's development (SPEC §4.16): the finding, the new words, and the snapshot of how it stood on the issue's date. */
 export interface DevelopmentView {
   readonly index: number;
   readonly finding_id: string;
@@ -440,7 +440,7 @@ export interface DidntHoldView {
   readonly where: string;
 }
 
-/** A stored issue, weekly or special, as the rules read it (SPEC §12.3). Published mode only: a Saturday draft is read through `draftIssueInventory()`. */
+/** A stored issue, weekly or special, as the rules read it (SPEC §4.12). Published mode only: a Saturday draft is read through `draftIssueInventory()`. */
 export interface IssueView {
   readonly id: string;
   readonly format: IssueFormat;
@@ -462,7 +462,7 @@ export interface IssueView {
   readonly didnt_hold: readonly DidntHoldView[];
 }
 
-/** A stored Learn piece, as the rules read it (SPEC §12.3); its `l` sources are `SourceView`s, read as a finding's own. */
+/** A stored Learn piece, as the rules read it (SPEC §4.12); its `l` sources are `SourceView`s, read as a finding's own. */
 export interface LearnView {
   readonly id: string;
   readonly kind: LearnKind;
@@ -484,7 +484,7 @@ export interface Views {
   readonly findings: readonly FindingView[];
   readonly find: (key: string) => FindingView | null;
   readonly brief: BriefView;
-  /** The stored issues and Learn pieces a published run holds (SPEC §12.3); [] in a draft and in a run that holds none. */
+  /** The stored issues and Learn pieces a published run holds (SPEC §4.16); [] in a draft and in a run that holds none. */
   readonly issues: readonly IssueView[];
   readonly learn: readonly LearnView[];
   /** The corrections in force: the draft's own (draft mode) or every stored one (published mode). */
@@ -896,7 +896,7 @@ function buildPublishedViews(src: ViewSourcePublished): Views {
   const file = brief === null ? null : files.brief(brief.date);
   const root = whereOf(file, [], true);
   const roster = new Roster();
-  // A day file (SPEC §12.3) has items, rung changes and corrections only; the other parts belong to the three old formats.
+  // A day file (SPEC §4.5) has items, rung changes and corrections only; the other parts belong to the three old formats.
   const old: WeekdayBrief | null = brief === null || isDayFile(brief) ? null : brief;
 
   if (brief !== null) {

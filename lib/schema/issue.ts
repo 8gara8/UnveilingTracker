@@ -1,13 +1,13 @@
-// The issue, `content/issues/<id>.json` (SPEC §12.3), written only by publish: the weekly issue that R3's Saturday run writes,
+// The issue, `content/issues/<id>.json` (SPEC §4.16), written only by publish: the weekly issue that R3's Saturday run writes,
 // and the special issue (the 2026 catch-up's `2026-so-far`, SPEC §12.7). R1 builds the schema before any phase writes one, so
 // the validator, the loader and the site can be built and tested against sample issues.
 //
 // Shape and what an issue says about itself, as common.ts explains: the id against the format, the date and the covered days,
 // the metrics file against the date, the paths `disclosure` lists, the weekly issue's Saturday and its Learn piece. The rules of
-// SPEC §12.3's table (ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS) and XREF (that each finding, Learn piece and
+// SPEC §4.12's table (ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS) and XREF (that each finding, Learn piece and
 // metrics file exists) are lib/rules', so each rule's fixture fails with exactly its own code. The snapshots a development and
 // the ladder hold (`field`, `significance`, `rung`, `route`) are the record of the issue's date: no rule recomputes them on a
-// stored issue (SPEC §12.3 "Frozen at publish").
+// stored issue (SPEC §4.16 "Frozen at publish").
 //
 // New in R1; Cyber has no issue. The `<Name>Base` of a refined schema is the unrefined object, as in brief.ts.
 
@@ -19,13 +19,13 @@ import {
   TrendChart, realDates, uniqueArray,
 } from "./common";
 
-/** A weekly issue lists at most this many developments (SPEC §12.3, ISSUE_SECTIONS reads it; ISSUE_FIELD_CAP and Breaking may keep fewer or more per field). */
+/** A weekly issue lists at most this many developments (SPEC §4.12, ISSUE_SECTIONS reads it; ISSUE_FIELD_CAP and Breaking may keep fewer or more per field). */
 export const ISSUE_DEVELOPMENTS_MAX = 12;
-/** A special issue lists 1 to this many developments, with no field cap (SPEC §12.3). */
+/** A special issue lists 1 to this many developments, with no field cap (SPEC §4.16). */
 export const SPECIAL_DEVELOPMENTS_MAX = 60;
-/** An issue's waiting list holds at most this many big claims (SPEC §12.3, section 4). */
+/** An issue's waiting list holds at most this many big claims (SPEC §4.16, section 4). */
 export const ISSUE_WAITING_MAX = 10;
-/** The 2026 catch-up's special issue and the span it covers, whatever its date (SPEC §12.3, §12.7). */
+/** The 2026 catch-up's special issue and the span it covers, whatever its date (SPEC §4.16, §12.7). */
 export const CATCHUP_ISSUE_ID = "2026-so-far";
 export const CATCHUP_COVERS = { from: "2026-01-01", to: "2026-12-07" } as const;
 
@@ -34,8 +34,8 @@ const MetricsFile = z.string().regex(/^metrics\/\d{4}-\d{2}-\d{2}\.json$/, { err
 // ── The parts of an issue ────────────────────────────────────────────────────────────────────────
 
 /**
- * One finding the week moved, with new prose and the snapshot of how it stood on the issue's date (SPEC §12.3): `field` and
- * `significance` as `filedAs()` files it, and its `rung` with the `route` of the entry that rests on (§12.2), so an archived
+ * One finding the week moved, with new prose and the snapshot of how it stood on the issue's date (SPEC §4.16): `field` and
+ * `significance` as `filedAs()` files it, and its `rung` with the `route` of the entry that rests on (§4.12), so an archived
  * issue keeps the ladder of its week.
  */
 export const Development = z.strictObject({
@@ -47,7 +47,7 @@ export const Development = z.strictObject({
   route: RungRoute.nullable(),
 });
 
-/** A rung change of the week, as the issue's `ladder` keeps it: `RungChange` plus the entry's `recorded` date and route (SPEC §12.3). */
+/** A rung change of the week, as the issue's `ladder` keeps it: `RungChange` plus the entry's `recorded` date and route (SPEC §4.16). */
 export const IssueRungMove = z.strictObject({
   finding_id: FindingId,
   from: Rung,
@@ -80,7 +80,7 @@ export const IssueComputed = z.strictObject({
 });
 
 /**
- * The model-prose paths `mentionsAnthropic()` matched (SPEC §12.3): `week`, `trend`, `developments.<i>` and `didnt_hold.<i>`,
+ * The model-prose paths `mentionsAnthropic()` matched (SPEC §4.16): `week`, `trend`, `developments.<i>` and `didnt_hold.<i>`,
  * each once; a path must name a part this issue has (checked on `Issue`).
  */
 const DISCLOSURE_PATH = /^(?:(week)|(trend)|(developments|didnt_hold)\.(0|[1-9][0-9]*))$/;

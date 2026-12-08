@@ -20,7 +20,7 @@
 // table give way to this project's Pace reference, rung changes, ideas, also-noted lines, deep dive and week review;
 // `Computed` and the small strict objects follow Cyber's idiom, and the refinements use its `superRefine` with `path`.
 //
-// From R1 (SPEC §12.3) `Brief` is a union on `format`: `WeekdayBrief` is today's schema, unchanged, for the three formats a
+// From R1 (SPEC §4.16) `Brief` is a union on `format`: `WeekdayBrief` is today's schema, unchanged, for the three formats a
 // weekday decides (`schema_version` 1), and `DayFile` is the day file (`schema_version` 2, `format` "day") that R3's morning
 // writes, which holds what was filed and no prose written to be read through. No stored file is rewritten, so every stored
 // brief is a `WeekdayBrief`.
@@ -70,7 +70,7 @@ export const RungChange = z.strictObject({
   by: RungChangeBy,
 });
 
-/** A day file's rung change: `RungChange` plus the route of the entry it reports (SPEC §12.3, §12.2). */
+/** A day file's rung change: `RungChange` plus the route of the entry it reports (SPEC §4.5, §4.12). */
 export const DayRungChange = RungChange.extend({
   route: RungRoute.nullable(),
 });
@@ -123,7 +123,7 @@ export const BriefCorrection = BriefCorrectionBase.superRefine((c, ctx) => {
 });
 
 /**
- * A correction as a day file lists it (SPEC §12.3): the same record, with the five targets all written (none optional, since
+ * A correction as a day file lists it (SPEC §4.5): the same record, with the five targets all written (none optional, since
  * the day file is new in R3), exactly one non-null. A correction on a day file names it by `edition_date`, as a brief.
  */
 export const DayCorrectionBase = z.strictObject({
@@ -295,7 +295,7 @@ export const WeekdayBrief = BriefBase.superRefine((b, ctx) => {
   }
 });
 
-// ── The day file (SPEC §12.3) ────────────────────────────────────────────────────────────────────
+// ── The day file (SPEC §4.5) ────────────────────────────────────────────────────────────────────
 
 /** The Pace as a day file points at it: the status and the metrics file, with no sentence (the masthead reads the newest metrics file, §12.5). */
 export const DayPace = BriefPace.omit({ sentence: true });
@@ -321,7 +321,7 @@ export const DayFileBase = z.strictObject({
   provenance: BriefProvenance,
 });
 
-/** What a data-only day file leaves empty: it files nothing and lists no correction or source (SPEC §12.3). Its `breaking` may name a script fall. */
+/** What a data-only day file leaves empty: it files nothing and lists no correction or source (SPEC §4.5). Its `breaking` may name a script fall. */
 const DAY_DATA_ONLY_EMPTY = ["items", "corrections", "sources", "note"] as const;
 
 /**
@@ -362,11 +362,11 @@ export const DayFile = DayFileBase.superRefine((b, ctx) => {
 
 /**
  * Any stored `briefs/D.json`, by its `format`: the three weekday formats (`WeekdayBrief`, `schema_version` 1) or the day file
- * (`DayFile`, `schema_version` 2). A brief of an old format dated after the earliest day file is XREF's to refuse (SPEC §12.3).
+ * (`DayFile`, `schema_version` 2). A brief of an old format dated after the earliest day file is XREF's to refuse (SPEC §4.5).
  */
 export const Brief = z.discriminatedUnion("format", [WeekdayBrief, DayFile]);
 
-/** Whether a stored brief is a day file; `Content.briefs` holds both shapes (SPEC §12.3). */
+/** Whether a stored brief is a day file; `Content.briefs` holds both shapes (SPEC §4.5). */
 export const isDayFile = (b: Brief): b is DayFile => b.format === "day";
 
 export type WhyToday = z.infer<typeof WhyToday>;

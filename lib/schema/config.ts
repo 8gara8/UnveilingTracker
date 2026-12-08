@@ -1,6 +1,6 @@
 // The config files of SPEC §4.11 (seeds in Appendix B): one strict schema for each of run.json, fields.json,
 // journals.json, ai-terms.json, source-tiers.json, labs.json, checkers.json, ai-drugs.json, counters.json, markers.json,
-// standing-stories.json, terms-zh.json, jargon.json, hype-words.json, dual-use.json and (R1, §12.2) post-hosts.json.
+// standing-stories.json, terms-zh.json, jargon.json, hype-words.json, dual-use.json and (R1, §4.11) post-hosts.json.
 // sources.yaml is `SourcesFile` (registry.ts). Every object is strict and every key is written out (§4.1), in the order the file prints, so
 // `jsonText(value, schema)` (lib/json.ts) reproduces a file byte for byte.
 //
@@ -89,7 +89,7 @@ const hostList = distinct(HostName, "Host", 1);
 const pathList = (min: number) => distinct(PathPrefix, "Path", min);
 const kindList = distinct(SourceKind, "Kind", 1);
 /**
- * The kinds a publisher, resolver or registry entry lists: any but `post`, which only config/post-hosts.json gives (SPEC §12.2, "The URL
+ * The kinds a publisher, resolver or registry entry lists: any but `post`, which only config/post-hosts.json gives (SPEC §4.11, "The URL
  * test": `isPrimary(url, "post")` reads that file alone).
  */
 const listedKinds = kindList.superRefine((kinds, ctx) => {
@@ -176,7 +176,7 @@ const RunBudgets = z.strictObject({
   deploy_wait_minutes: Count,
 });
 
-/** The seeds of the two check speed settings (SPEC §12.4 "Settings"): what a replay load reads when an older config lacks them. */
+/** The seeds of the two check speed settings (SPEC §4.11 "Settings"): what a replay load reads when an older config lacks them. */
 export const CHECK_SPEED_WEEKS_SEED = 52;
 export const CHECK_SPEED_MIN_CASES_SEED = 5;
 
@@ -190,7 +190,7 @@ const PaceSettings = {
 
 const RulesV05From = IsoDate.describe("The first date whose editions are filed under the v0.5 evidence rules (SPEC §12.4); absent only in a replay load of a config older than R1");
 
-/** The keys of config/run.json (SPEC §4.11, §12.2, §12.4), in the order the file prints; `RunFile` and `RunFileReplay` differ only in what they require. */
+/** The keys of config/run.json (SPEC §4.11), in the order the file prints; `RunFile` and `RunFileReplay` differ only in what they require. */
 function runShape<P extends z.ZodRawShape>(pace: P) {
   return {
     schema_version: z.literal(1),
@@ -219,7 +219,7 @@ const RunBase = z.strictObject(runShape({
   check_speed_min_cases: Positive.describe("Fewer cases than this in a cell read \"too few to judge yet\" (§12.4)"),
 }));
 
-/** The same keys with the two check speed settings and `rules_v05_from` optional: what `loadConfig(dir, { replay: true })` reads of a config older than R1 (SPEC §12.4, "Reading an older config"). */
+/** The same keys with the two check speed settings and `rules_v05_from` optional: what `loadConfig(dir, { replay: true })` reads of a config older than R1 (SPEC §4.11, "Reading an older config"). */
 const RunBaseReplay = z.strictObject(runShape({
   ...PaceSettings,
   check_speed_weeks: Positive.default(CHECK_SPEED_WEEKS_SEED),
@@ -261,7 +261,7 @@ function runChecks(r: z.output<typeof RunBaseReplay>, ctx: z.RefinementCtx): voi
 }
 
 /**
- * config/run.json (SPEC §4.11, §12.4): the site, the repo, the rules date `rules_v05_from`, the schedule, the budgets, the pack window,
+ * config/run.json (SPEC §4.11): the site, the repo, the rules date `rules_v05_from`, the schedule, the budgets, the pack window,
  * the Pace and check speed settings, the paths, the user agent and the task name. `rules_v05_from` is required here, though the type holds
  * it optional, because a replay load (`RunFileReplay`) of an older config lacks it.
  */
@@ -270,7 +270,7 @@ export const RunFile = RunBase.superRefine((r, ctx) => {
   runChecks(r, ctx);
 });
 
-/** `RunFile` as a replay load of a config older than R1 reads it: no `rules_v05_from` needed and the check speed settings defaulted to their seeds (SPEC §12.4). */
+/** `RunFile` as a replay load of a config older than R1 reads it: no `rules_v05_from` needed and the check speed settings defaulted to their seeds (SPEC §4.11). */
 export const RunFileReplay = RunBaseReplay.superRefine(runChecks);
 
 // ── fields.json ──────────────────────────────────────────────────────────────────────────────────
@@ -526,7 +526,7 @@ export const LabsFile = z.strictObject({
 /** The rungs a checker can give: the counted ones (§4.2). */
 const CheckerRung = z.enum(COUNTED_RUNGS);
 
-/** The keys of a checker entry, shared by `Checker` and the replay form (§4.11, §12.2). */
+/** The keys of a checker entry, shared by `Checker` and the replay form (§4.11, §4.12). */
 const checkerShape = {
   id: ConfigId,
   name: Text,
@@ -536,7 +536,7 @@ const checkerShape = {
 };
 
 /**
- * A checker entry (SPEC §4.11, §12.2). `deny_paths` are path prefixes after one of the entry's own `paths` (or whole paths on the host)
+ * A checker entry (SPEC §4.11). `deny_paths` are path prefixes after one of the entry's own `paths` (or whole paths on the host)
  * that the entry does not list, as a publisher's are (lib/primary.ts): a forum thread, issue or pull request on a curator's host is
  * never the curator's record. `route` is the route a record of this checker lifts a finding by (`machine_proof` or `curator`), null
  * for a checker that gives Applied or Confirmed (a regulator, ClinicalTrials.gov).
@@ -547,14 +547,14 @@ const CheckerBase = z.strictObject({
   route: RungRoute.nullable().describe("The route this checker's record gives a Checked finding; null on a checker that gives no Checked rung (§12.2)"),
 });
 
-/** `Checker`, as a replay load of a config older than R1 reads it: no `route` (reads `curator`) and no `deny_paths` (reads []) (SPEC §12.4). */
+/** `Checker`, as a replay load of a config older than R1 reads it: no `route` (reads `curator`) and no `deny_paths` (reads []) (SPEC §4.11). */
 const CheckerReplay = z.strictObject({
   ...checkerShape,
   deny_paths: pathList(0).default([]),
   route: RungRoute.nullable().default("curator"),
 });
 
-/** The one fact a checker's route holds against its own rungs: a route belongs to a rung it can give (§12.2), and a checker that can give Checked has one. */
+/** The one fact a checker's route holds against its own rungs: a route belongs to a rung it can give (§4.12), and a checker that can give Checked has one. */
 export const Checker = CheckerBase.superRefine((c, ctx) => {
   if (c.route !== null && !c.rungs.some((r) => routesOfRung(r).includes(c.route!))) {
     ctx.addIssue({ code: "custom", message: `The route ${c.route} is a route of none of this checker's rungs (${c.rungs.join(", ")})`, path: ["route"] });
@@ -568,13 +568,13 @@ const noRepeatCheckers = (f: { checkers: readonly { id: string }[] }, ctx: z.Ref
   noRepeats(ctx, f.checkers, (c) => c.id, (c) => `Checker id ${JSON.stringify(c.id)}`, (i) => ["checkers", i, "id"]);
 };
 
-/** config/checkers.json (SPEC §4.11, §12.2): recognised checkers, with the counted rungs each can give, the route and the paths it does not list. */
+/** config/checkers.json (SPEC §4.11): recognised checkers, with the counted rungs each can give, the route and the paths it does not list. */
 export const CheckersFile = z.strictObject({
   schema_version: z.literal(1),
   checkers: z.array(Checker).min(1),
 }).superRefine(noRepeatCheckers);
 
-/** `CheckersFile` as a replay load of a config older than R1 reads it (SPEC §12.4, "Reading an older config"). */
+/** `CheckersFile` as a replay load of a config older than R1 reads it (SPEC §4.11, "Reading an older config"). */
 export const CheckersFileReplay = z.strictObject({
   schema_version: z.literal(1),
   checkers: z.array(CheckerReplay).min(1),
@@ -583,7 +583,7 @@ export const CheckersFileReplay = z.strictObject({
 // ── post-hosts.json ──────────────────────────────────────────────────────────────────────────────
 
 /**
- * A platform of researchers' posts (SPEC §12.2, "Researchers' own posts"): its `hosts` and `paths` give a URL kind `post` and no other,
+ * A platform of researchers' posts (SPEC §4.12, "Researchers' own posts"): its `hosts` and `paths` give a URL kind `post` and no other,
  * and lift the press refusal for those paths; `deny_paths` are the whole-path prefixes of the host it does not list (X's search and
  * home pages, a press outlet's account), as a publisher's `deny_paths` are.
  */
@@ -595,10 +595,10 @@ export const PostPlatform = z.strictObject({
   deny_paths: pathList(0),
 });
 
-/** A page of one researcher's own (SPEC §12.2): `paths` hold only that person's pages, never `/` on a host that `statement_suffixes` lists. */
+/** A page of one researcher's own (SPEC §4.12): `paths` hold only that person's pages, never `/` on a host that `statement_suffixes` lists. */
 export const PostPage = z.strictObject({ id: ConfigId, name: Text, hosts: hostList, paths: pathList(1) });
 
-/** config/post-hosts.json (SPEC §12.2): where a researcher's own post or page may be cited as a source of kind `post`. No `version`: no metric reads it. */
+/** config/post-hosts.json (SPEC §4.11): where a researcher's own post or page may be cited as a source of kind `post`. No `version`: no metric reads it. */
 export const PostHostsFile = z.strictObject({
   schema_version: z.literal(1),
   platforms: z.array(PostPlatform),

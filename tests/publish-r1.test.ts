@@ -1,4 +1,4 @@
-// What R1 adds to scripts/publish.ts that needs no stored sample (SPEC §12.3 "Content layout"): the layout the publish script's git layer
+// What R1 adds to scripts/publish.ts that needs no stored sample (SPEC §4.16 "Files, ids and the layout"): the layout the publish script's git layer
 // accepts now holds the stored issues and Learn pieces, as the validator's own list (`classifyPath()`) does.
 //
 // The runs of publish itself (the files it writes, the refusal over an unreadable issue, the default archive index) are in tests/publish.test.ts,
@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { classifyPath } from "../lib/rules/published";
 import { CONTENT_LAYOUT } from "../scripts/publish";
 
-describe("the content layout and the stored issues and Learn pieces (SPEC §12.3)", () => {
+describe("the content layout and the stored issues and Learn pieces (SPEC §4.16)", () => {
   it("accepts a weekly issue's file (a Saturday's date), a special issue's file and a Learn piece's file", () => {
     for (const ok of ["content/issues/2026-12-12.json", "content/issues/2026-so-far.json", "content/learn/what-is-a-preprint.json"]) {
       expect(CONTENT_LAYOUT(ok), ok).toBe(true);

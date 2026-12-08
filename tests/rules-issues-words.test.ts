@@ -1,5 +1,5 @@
-// The R1 reads of the existing WORDS, READING_LEVEL, COUNTS and structure rules on the new records (SPEC §12.2 "Rules: new and changed
-// codes", §12.3 "Existing codes on the new records", Budgets): an issue's page total and development sentences, a Learn text's range,
+// The R1 reads of the existing WORDS, READING_LEVEL, COUNTS and structure rules on the new records (SPEC §4.12 "Rules: new and changed
+// codes", §4.12 "Existing codes on the new records", Budgets): an issue's page total and development sentences, a Learn text's range,
 // the grade of an issue's week, and a day file's counts and skipped format rules. Each has a passing and a failing named case.
 
 import { describe, expect, it, vi } from "vitest";

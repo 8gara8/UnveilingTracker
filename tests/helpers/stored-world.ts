@@ -14,7 +14,7 @@
 //                           the report R-0001 that the correction answers.
 //   2026-11-20 (Friday)     A data-only edition with `languages.zh` true: the Pace and one script rung change on `phys-2026-0003`.
 //   `math-2026-0002` and `proof-assistant` stay English-only for good, and R-0002 is an open report no brief lists.
-// R1 (SPEC §12.3) adds the day file, the issue and the Learn piece: `dayFileOf()`, `issueOf()` and `learnOf()` build one each, and
+// R1 (SPEC §4.5) adds the day file, the issue and the Learn piece: `dayFileOf()`, `issueOf()` and `learnOf()` build one each, and
 // `addIssue()` and `addLearn()` put one in a copy of the world (with the archive index rebuilt). The world's issues and Learn pieces
 // are [] until a test adds one. `addWeek()` adds the Saturday 2026-11-21 (a brief, its status and metrics files) and a weekly issue on
 // it that ranks `bio-2026-0001` and `phys-2026-0003`, with the concept card `what-is-a-preprint`.
@@ -88,7 +88,7 @@ export function config(): LoadedConfig {
 export interface StoredWorld {
   /** Oldest first: weekday briefs and day files. */
   briefs: Brief[];
-  /** Newest `date` first, then by id (SPEC §12.3); [] in the base world. */
+  /** Newest `date` first, then by id (SPEC §4.16); [] in the base world. */
   issues: Issue[];
   /** By id; [] in the base world. */
   learn: LearnPiece[];
@@ -420,7 +420,7 @@ export function briefOf(date: string, over: Json = {}): WeekdayBrief {
   });
 }
 
-/** A day file (SPEC §12.3) with nothing in it but what every one has; `over` says the rest. */
+/** A day file (SPEC §4.5) with nothing in it but what every one has; `over` says the rest. */
 export function dayFileOf(date: string, over: Json = {}): DayFile {
   return DayFile.parse({
     schema_version: 2,

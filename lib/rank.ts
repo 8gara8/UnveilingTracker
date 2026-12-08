@@ -52,7 +52,7 @@ export const REACTION_BONUS = 2;
 /**
  * §5.9 step 3's base score of a kind: a leading-journal paper 5, another peer-reviewed paper 3, a checker's record 4, a lab's own
  * post 3, a preprint 2, an institution's release (`statement`) 2; every other kind (a notice, a registry page, a reaction, a researcher's
- * `post`, a dataset or a proof) 0. A `post` is no base of a candidate: it is judged as a reaction is, by what it covers (SPEC §12.2 "Candidates and
+ * `post`, a dataset or a proof) 0. A `post` is no base of a candidate: it is judged as a reaction is, by what it covers (SPEC §4.12 "Candidates and
  * ranking"). `paper` is the one kind whose score depends on the journal.
  */
 export function kindScore(kind: SourceKind, journalLeading: boolean): number {
@@ -155,7 +155,7 @@ export function usedSources(content: UsedContent, date: string, days: number = U
  * A candidate before ranking: the pack's `Candidate` without its id, score and `deep_read`, and with whether it is a scientist's
  * reaction. Every string is sanitised already. A reaction's `fields` is `[]` until ranking gives it its candidates' fields.
  * `reaction` is true for a scientist's published reaction whatever its source kind, a `reaction` or a `post`, so a reaction earns its +2 either
- * way (SPEC §12.2 "Candidates and ranking"); `post` is true only for a draft from a feed that yields posts (none is built yet), which the URL
+ * way (SPEC §5.9 "Candidates and ranking"); `post` is true only for a draft from a feed that yields posts (none is built yet), which the URL
  * test then judges for `post`, not for `reaction`. Absent reads false.
  */
 export interface RankDraft extends Omit<Candidate, "id" | "score" | "deep_read"> {

@@ -1,4 +1,4 @@
-// RUNG_EVIDENCE by route (SPEC §12.2 "What each route needs", "Other conditions"; lib/rules/routes.ts) in draft mode and in published mode:
+// RUNG_EVIDENCE by route (SPEC §4.12 "RUNG_EVIDENCE's routes and needs", "Other conditions"; lib/rules/routes.ts) in draft mode and in published mode:
 // a pass and a fail for each route and each need, written from the spec's list of named cases, plus the entries that have no `route`
 // and are read by RUNG_EVIDENCE_V04. The world is the frame's Tuesday (tests/helpers/rule-world.ts) with `new-1`'s sources and rung
 // entries replaced by each case, run through the one rule, so a case fails only for what it changes.

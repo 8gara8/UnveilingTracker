@@ -6,7 +6,7 @@
 // non-null `official` comes with an `official_url` on terms.naer.edu.tw and appears in that page), and the terms a
 // finding lists exist here by `XREF`. The terms are sorted by id, which this file checks.
 //
-// A term is first defined by a finding, or from R1 by a Learn piece's concept card (SPEC §12.3): exactly one of `first_finding` and
+// A term is first defined by a finding, or from R1 by a Learn piece's concept card (SPEC §4.16): exactly one of `first_finding` and
 // `first_learn` is set, and a stored term without `first_learn` reads null.
 //
 // New for this project; Cyber has no glossary.
@@ -37,7 +37,7 @@ export const TermBase = z.strictObject({
   first_date: IsoDate.describe("The date of whichever added it"),
 });
 
-/** Exactly one of `first_finding` and `first_learn` is non-null (SPEC §12.3). */
+/** Exactly one of `first_finding` and `first_learn` is non-null (SPEC §4.9). */
 export const Term = TermBase.superRefine((t, ctx) => {
   if ((t.first_finding === null) === (t.first_learn === null)) {
     ctx.addIssue({

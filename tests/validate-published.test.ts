@@ -206,7 +206,7 @@ describe("validatePublished(): a brief that fails the schema", () => {
   });
 
   it("names every missing key of a weekday brief that holds only its format, in the engine's order", () => {
-    // The brief is a union on `format` (SPEC §12.3): the format picks the shape, so only a brief that has one has keys to miss.
+    // The brief is a union on `format` (SPEC §4.16): the format picks the shape, so only a brief that has one has keys to miss.
     const result = validatePublished({ format: "daily" }, inputsOf(storedWorld()));
     expect(result.issues.every((i) => i.code === "SCHEMA" && i.message.startsWith("Missing key"))).toBe(true);
     expect(pathsOf(result.issues)).toEqual([...pathsOf(result.issues)].sort());

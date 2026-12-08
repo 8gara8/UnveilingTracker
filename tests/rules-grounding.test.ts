@@ -711,7 +711,7 @@ describe("ARTEFACT_FORMAT, draft mode", () => {
   });
 });
 
-describe("ARTEFACT_FORMAT, released URLs (SPEC §12.2)", () => {
+describe("ARTEFACT_FORMAT, released URLs (SPEC §4.3)", () => {
   const CODE = "https://github.com/example-lab/code";
   const DATA = "https://zenodo.org/records/1234567";
   /** A finding that lists `released` and the dataset or proof sources `own` give. */
@@ -923,7 +923,7 @@ const PLACES = {
   evidence: { path: "new_findings[0].ai.evidence[0].quote", source: "s1", page: P1, set: (d: Json, q: string) => { d.new_findings[0].ai.evidence[0].quote = q; } },
   reaction: { path: "new_findings[0].reactions[0].quote", source: "s2", page: P2, set: (d: Json, q: string) => { d.new_findings[0].reactions[0].quote = q; } },
   figure: { path: "new_findings[0].figure.licence_quote", source: "s1", page: P1, set: (d: Json, q: string) => { d.new_findings[0].figure.licence_quote = q; } },
-  // R1 (SPEC §12.2): a rung entry's check, the words of an outside post's author about their own checking.
+  // R1 (SPEC §4.12): a rung entry's check, the words of an outside post's author about their own checking.
   checks: { path: "new_findings[0].rung_history[0].checks[0].quote", source: "s2", page: P2, set: (d: Json, q: string) => { d.new_findings[0].rung_history[0].checks = [{ source_id: "s2", quote: q }]; } },
 } as const;
 type Place = keyof typeof PLACES;
@@ -1230,7 +1230,7 @@ describe("QUOTE_VERBATIM, draft mode", () => {
   });
 });
 
-describe("QUOTE_VERBATIM on the checks a draft adds to a stored finding (SPEC §12.2)", () => {
+describe("QUOTE_VERBATIM on the checks a draft adds to a stored finding (SPEC §4.3)", () => {
   const RET = "returning[0].rung.checks[0].quote";
   const CHG = "rung_changes[0].rung.checks[0].quote";
   const returning = (quote: string) => (d: Json): void => { d.returning[0].rung.checks = [{ source_id: "b1", quote }]; };

@@ -521,7 +521,7 @@ describe("the JSON Schema the agent reads", () => {
   });
 });
 
-describe("R1: a post's affiliation (SPEC §12.2)", () => {
+describe("R1: a post's affiliation (SPEC §4.3)", () => {
   const post = () => ({
     id: "s2", kind: "post", title: "A made-up post", publisher: "A. Scientist", affiliation: "Example University",
     url: "https://example.org/post/1", doi: null, published_at: "2026-11-20", seen_as: "fetched", added: "2026-11-23",
@@ -580,7 +580,7 @@ describe("R1: a post's affiliation (SPEC §12.2)", () => {
   });
 });
 
-describe("R1: the route and the checks of a rung entry (SPEC §12.2)", () => {
+describe("R1: the route and the checks of a rung entry (SPEC §4.3)", () => {
   const entry = () => ({ rung: "checked", date: "2026-11-20", recorded: "2026-11-23", source_id: "s1", by: "agent", note: null });
   const check = () => ({ source_id: "s2", quote: "I reran their code and got the same numbers" });
 
@@ -625,7 +625,7 @@ describe("R1: the route and the checks of a rung entry (SPEC §12.2)", () => {
   });
 });
 
-describe("R1: the stored artefacts' released list (SPEC §12.2)", () => {
+describe("R1: the stored artefacts' released list (SPEC §4.3)", () => {
   it("reads an absent released as []", () => {
     const { released: _r, ...old } = { doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: [] };
     expect(Artefacts.parse(old).released).toEqual([]);

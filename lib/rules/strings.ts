@@ -15,7 +15,7 @@
 // indices from 0, an `L10n` named whole), which is what a `removed` correction writes; its `path` is where an issue points
 // (`new_findings[0].explainer.how_sure`, or `findings/math-2026-0142.json: explainer.how_sure.en` on a stored record).
 //
-// From R1 (SPEC §12.2, §12.3) it also knows a day file (a `brief` record), a stored issue and a stored Learn piece, and the finding's
+// From R1 (SPEC §4.12, §4.5) it also knows a day file (a `brief` record), a stored issue and a stored Learn piece, and the finding's
 // `big_if_holds`, each rung entry's route and checks, `released` artefacts and a source's `affiliation`.
 //
 // New for this project; Cyber's lib/rules/shared.ts field walkers (`proseFields()`, `quotedFields()`, `titleFields()`)
@@ -45,7 +45,7 @@ import { formatPath } from "./types";
  * `title` a source's title, kept as published;
  * `name` a name (a publisher, a `who` entry, a reaction's person and affiliation, an AI system or its maker);
  * `text` other free text (a figure's credit, a term's own name, the status note, the Pace sentence, an idea's author);
- * `url` an address (`urlKind` says which field; `released` is a finding's own released code, data or weights, SPEC §12.2);
+ * `url` an address (`urlKind` says which field; `released` is a finding's own released code, data or weights, SPEC §4.3);
  * `artefact` an identifier with a loose format (a DOI, an arXiv id, an NCT number, a PDB id);
  * `official` a term's name as 樂詞網 shows it (Chinese, quoted);
  * `value` an id, a date or a vocabulary value that no text rule reads.
@@ -57,10 +57,10 @@ export type ProseField =
   | "title" | "found" | "matters" | "ai_helped" | "how_sure" | "background" | "could_lead" | "lead" | "update" | "since_then"
   | "note" | "idea" | "also" | "deep_dive" | "big_picture" | "remarkable" | "against" | "definition" | "alt" | "reason"
   | "after" | "before"
-  // New in R1 (SPEC §12.2, §12.3): a finding's `big_if_holds`; an issue's week, a development's text, the trend note and a
+  // New in R1 (SPEC §4.4, §4.16): a finding's `big_if_holds`; an issue's week, a development's text, the trend note and a
   // `didnt_hold` entry; a Learn piece's title and its text, which is a discovery's or a concept card's by the piece's kind.
   | "big_if_holds" | "issue_week" | "development" | "trend_note" | "didnt_hold" | "learn_title" | "discovery_text" | "concept_text";
-/** Which other free text a `text` entry is. `day_note` is a day file's one-line note, a fixed template (SPEC §12.3). */
+/** Which other free text a `text` entry is. `day_note` is a day file's one-line note, a fixed template (SPEC §4.5). */
 export type TextField = "credit" | "term" | "status_note" | "pace_sentence" | "idea_who" | "day_note";
 export type StringField = ProseField | TextField;
 
@@ -173,7 +173,7 @@ const AI = {
   "systems.*.name": nm("system"), "systems.*.maker": nm("maker"),
   "evidence.*.source_id": V, "evidence.*.quote": QUOTE,
 };
-// A source's `affiliation` is a name, a post's person's institution (SPEC §12.2): HYPE_WORDS never reads it.
+// A source's `affiliation` is a name, a post's person's institution (SPEC §4.3): HYPE_WORDS never reads it.
 const SOURCE = {
   id: V, kind: V, title: TITLE, publisher: nm("publisher"), affiliation: nm("affiliation"), url: url("source"), doi: ARTEFACT, published_at: V,
   seen_as: V, added: V,
@@ -189,7 +189,7 @@ const FIGURE = {
   source_id: V, image_url: url("image"), licence: V, licence_quote: QUOTE, credit: text("credit"), alt: prose("alt"),
 };
 const WHO = { name: nm("who"), ror: V };
-// A rung entry's `checks` quotes are quotes, so NO_EM_DASH and HYPE_WORDS skip them (SPEC §12.2).
+// A rung entry's `checks` quotes are quotes, so NO_EM_DASH and HYPE_WORDS skip them (SPEC §4.3).
 const STORED_RUNG = {
   rung: V, date: V, recorded: V, source_id: V, route: V, "checks.*.source_id": V, "checks.*.quote": QUOTE, by: V, note: prose("note"),
 };
@@ -242,7 +242,7 @@ const DRAFT_TABLE: Table = table(
   under("sources.*", DRAFT_SOURCE),
 );
 
-/** A correction as a stored brief or day file lists it, with the five targets (SPEC §4.10, §12.3). */
+/** A correction as a stored brief or day file lists it, with the five targets (SPEC §4.10, §4.5). */
 const LISTED_CORRECTIONS = {
   "corrections.*.id": V, "corrections.*.finding_id": V, "corrections.*.edition_date": V, "corrections.*.term_id": V,
   "corrections.*.issue_id": V, "corrections.*.learn_id": V, "corrections.*.type": V, "corrections.*.reason": prose("reason"),
@@ -273,7 +273,7 @@ const BRIEF_TABLE: Table = table(
   },
 );
 
-/** A day file (`content/briefs/D.json`, `format: "day"`, SPEC §12.3): its one-line `note` is a fixed template, never model prose. */
+/** A day file (`content/briefs/D.json`, `format: "day"`, SPEC §4.5): its one-line `note` is a fixed template, never model prose. */
 const DAY_TABLE: Table = table(
   { date: V, edition: V, format: V, published_at: V, "pace.status": V, "pace.metrics_file": V },
   { "items.*.finding_id": V, "items.*.update": prose("update"), breaking: V, note: text("day_note") },
@@ -287,7 +287,7 @@ const DAY_TABLE: Table = table(
   { status_note: text("status_note"), "provenance.run_id": V, "provenance.code_commit": V, "provenance.data_cutoff": V },
 );
 
-/** A weekly or special issue (`content/issues/<id>.json`, SPEC §12.3). A development's text is a finding's own text for HYPE_WORDS. */
+/** A weekly or special issue (`content/issues/<id>.json`, SPEC §4.16). A development's text is a finding's own text for HYPE_WORDS. */
 const ISSUE_TABLE: Table = table(
   { id: V, format: V, date: V, "covers.from": V, "covers.to": V, published_at: V, week: prose("issue_week") },
   {
@@ -302,13 +302,13 @@ const ISSUE_TABLE: Table = table(
   { "provenance.run_id": V, "provenance.code_commit": V, "provenance.data_cutoff": V },
 );
 
-/** A Learn piece (`content/learn/<id>.json`, SPEC §12.3); `text` is a discovery's or a concept card's by `kind` (`learnTextField()`). */
+/** A Learn piece (`content/learn/<id>.json`, SPEC §4.16); `text` is a discovery's or a concept card's by `kind` (`learnTextField()`). */
 const LEARN_TABLE: Table = table(
   { id: V, kind: V, title: prose("learn_title"), text: prose("discovery_text"), "based_on.*": V, "terms.*": V, published: V, first_used: V, updated: V },
   under("sources.*", SOURCE),
 );
 
-/** The English draft of a day (`drafts/D.json` from R3, SPEC §12.3): a daily draft without its reader-facing prose. */
+/** The English draft of a day (`drafts/D.json` from R3, SPEC §4.16): a daily draft without its reader-facing prose. */
 const DRAFT_DAY_TABLE: Table = table(
   { date: V, generated_at: V, "items.*": V },
   {
@@ -328,7 +328,7 @@ const DRAFT_LEARN_TABLE: Table = table(
   { "terms.*.term": text("term"), "terms.*.definition": prose("definition"), "terms.*.id": V },
 );
 
-/** The Saturday draft's strings (`drafts/D.issue.json`, SPEC §12.3), a new Learn piece (`learn.new`) apart. */
+/** The Saturday draft's strings (`drafts/D.issue.json`, SPEC §4.16), a new Learn piece (`learn.new`) apart. */
 const DRAFT_ISSUE_TABLE: Table = table(
   { date: V, generated_at: V, week: prose("issue_week"), "developments.*.finding_id": V, "developments.*.text": prose("development") },
   { "trend.text": prose("trend_note"), "trend.chart": V, "learn.id": V },
@@ -369,7 +369,7 @@ export const PATH_TABLES: Readonly<Record<
   draft_issue: DRAFT_ISSUE_TABLE, draft_learn: DRAFT_LEARN_TABLE,
 };
 
-/** The prose field of a Learn piece's `text`: a discovery's (400 to 500 words) or a concept card's (200 to 300), by its kind (SPEC §12.3 Budgets). */
+/** The prose field of a Learn piece's `text`: a discovery's (400 to 500 words) or a concept card's (200 to 300), by its kind (SPEC §4.12 Budgets). */
 export const learnTextField = (kind: "discovery" | "concept"): "discovery_text" | "concept_text" => (kind === "concept" ? "concept_text" : "discovery_text");
 
 /** What a correction's `path` names inside the record it targets: a finding, a brief or day file, a term, an issue or a Learn piece. */
@@ -500,7 +500,7 @@ export function draftInventory(draft: DraftBrief): Inventory {
 }
 
 /**
- * Every string of a day draft (`drafts/D.json` from R3, SPEC §12.3), as `draftInventory()` reads a daily draft: its new findings,
+ * Every string of a day draft (`drafts/D.json` from R3, SPEC §4.16), as `draftInventory()` reads a daily draft: its new findings,
  * returning updates, rung changes, corrections, report decisions and brief-level sources. Its `items` are refs.
  */
 export function dayDraftInventory(draft: DraftDay): Inventory {
@@ -562,7 +562,7 @@ function editionDraftInventory(draft: DraftBrief | DraftDay, editionTable: Table
 }
 
 /**
- * Every string of a Saturday draft (`drafts/D.issue.json`, SPEC §12.3), the new Learn piece it carries (`learn.new`) included. The
+ * Every string of a Saturday draft (`drafts/D.issue.json`, SPEC §4.16), the new Learn piece it carries (`learn.new`) included. The
  * strings are all being published. A development's text is about its finding, filed on the draft's date, which is how HYPE_WORDS
  * tells a Landmark's text; the new Learn piece's `text` is a discovery's or a concept card's by its `kind`.
  */
@@ -643,7 +643,7 @@ export interface RemovalRecords {
   readonly findings: readonly Finding[];
   readonly briefs: readonly Brief[];
   readonly terms: readonly Term[];
-  /** The stored issues and Learn pieces a correction may name (SPEC §12.3); absent reads as none held. */
+  /** The stored issues and Learn pieces a correction may name (SPEC §4.10); absent reads as none held. */
   readonly issues?: readonly Issue[];
   readonly learn?: readonly LearnPiece[];
 }
@@ -712,7 +712,7 @@ function judgesSegments(judged: Judged, segments: readonly (string | number)[]):
 }
 
 /**
- * What `BeingPublished` says of the two new record types (SPEC §12.3): the ids of the issues and Learn pieces being published on the
+ * What `BeingPublished` says of the two new record types (SPEC §4.16): the ids of the issues and Learn pieces being published on the
  * date. A run that does not hold issues or Learn pieces leaves both out, which reads as none being published.
  */
 export interface BeingPublishedNew {
@@ -728,9 +728,9 @@ export interface PublishedStrings {
   corrections: readonly Correction[];
   reports: readonly Report[];
   being: BeingPublished & BeingPublishedNew;
-  /** The stored issues the run judges (every one, on a run over a whole folder); absent reads as none (SPEC §12.3). */
+  /** The stored issues the run judges (every one, on a run over a whole folder); absent reads as none (SPEC §4.16). */
   issues?: readonly Issue[];
-  /** The stored Learn pieces the run judges; absent reads as none (SPEC §12.3). */
+  /** The stored Learn pieces the run judges; absent reads as none (SPEC §4.16). */
   learn?: readonly LearnPiece[];
 }
 
@@ -789,7 +789,7 @@ export function publishedInventory(input: PublishedStrings): Inventory {
   }
 
   // An issue's strings are about the findings it names, but its text is its own: no string is "about" a finding for the rules that
-  // read a finding's own record, and none is filed as a Landmark's text, which is the finding's (SPEC §12.2 HYPE_WORDS).
+  // read a finding's own record, and none is filed as a Landmark's text, which is the finding's (SPEC §4.12 HYPE_WORDS).
   for (const issue of issues) {
     emit({
       record: { type: "issue", id: issue.id }, table: ISSUE_TABLE, publishing: input.being.issues?.has(issue.id) ?? false, finding: null,
@@ -1002,25 +1002,25 @@ export const urlStrings = (inv: Inventory): StringEntry[] => live(inv).filter((e
 export const explainerStrings = (inv: Inventory): StringEntry[] =>
   live(inv).filter((e) => e.kind === "prose" && e.lang === "en" && e.field !== null && (EXPLAINER_FIELDS as readonly string[]).includes(e.field));
 
-/** The prose fields READING_LEVEL reads besides the explainer parts: the Lead, the deep dive, the big picture, an issue's week and each development's text, and a Learn piece's text (SPEC §12.3). */
+/** The prose fields READING_LEVEL reads besides the explainer parts: the Lead, the deep dive, the big picture, an issue's week and each development's text, and a Learn piece's text (SPEC §4.16). */
 const READ_FIELDS: ReadonlySet<string> = new Set([
   "lead", "deep_dive", "big_picture", "issue_week", "development", "discovery_text", "concept_text",
 ]);
 
 /**
  * READING_LEVEL: each explainer, the Lead, the deep dive and the big picture, an issue's `week` and each development's `text`, and
- * a Learn piece's `text` (SPEC §12.3 "Existing codes on the new records"), without a removed string.
+ * a Learn piece's `text` (SPEC §4.12 "Existing codes on the new records"), without a removed string.
  */
 export const readingStrings = (inv: Inventory): StringEntry[] =>
   live(inv).filter((e) => e.kind === "prose" && e.lang === "en"
     && e.field !== null && ((EXPLAINER_FIELDS as readonly string[]).includes(e.field) || READ_FIELDS.has(e.field)));
 
-/** The fields of an issue's page total: its week, the developments' texts, the trend note and each `didnt_hold` entry (SPEC §12.3 Budgets). */
+/** The fields of an issue's page total: its week, the developments' texts, the trend note and each `didnt_hold` entry (SPEC §4.12 Budgets). */
 export const ISSUE_PAGE_FIELDS: readonly ProseField[] = ["issue_week", "development", "trend_note", "didnt_hold"];
 
 /**
  * WORDS' page total of an issue: the model prose of its page (the week, each development's text, the trend note and each `didnt_hold`
- * entry), of the issue `id` when given, else of every issue the inventory holds. A Learn piece is no part of it (SPEC §12.3).
+ * entry), of the issue `id` when given, else of every issue the inventory holds. A Learn piece is no part of it (SPEC §4.16).
  */
 export const issuePageProse = (inv: Inventory, id: string | null = null): StringEntry[] =>
   modelProse(inv).filter((e) => e.record.type === "issue" && (id === null || e.record.id === id)

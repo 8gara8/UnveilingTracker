@@ -81,7 +81,7 @@ export type NoteSink = (line: string) => void;
  * gives on `date`, and with no `subfield`, `artefacts`, reactions or figure. `ai` is the filed one (its role and confidence as the
  * corrections leave them). From R1 each rung entry carries its route as `routeOf()` reads it with `checkers` (the entries of `checkers.json`; an
  * entry with no stored route shows the route `legacyRoute()` gives it) and its checks, and the copy holds `big_if_holds` (English) and
- * `artefacts.released` (SPEC §12.2 "RungEntry.route", "Copies").
+ * `artefacts.released` (SPEC §4.3 "RungEntry.route", "Copies").
  */
 export function storedFindingOf(f: Finding, corrections: readonly FilingCorrection[], date: string, checkers: readonly Checker[] = []): StoredFinding {
   const filed = filedAs(f, corrections, date);
@@ -123,7 +123,7 @@ export interface RecentExtras {
 }
 
 /**
- * `recent_findings` (SPEC §4.15, §12.3 "Duplicates on later mornings"): the findings whose `briefs` hold a date from D - 30 to D - 1, or a
+ * `recent_findings` (SPEC §4.15, §4.16 "Duplicates on later mornings"): the findings whose `briefs` hold a date from D - 30 to D - 1, or a
  * `catch_up` finding whose special issue's date (`extras.catchUp`) is in them, in id order (`compareFindingIds()`): id, English title, field and
  * significance as `filedAs()` files them on D, the stored rung with its route as `routeOf()` reads it for the entry that put the finding on
  * that rung, `big_if_holds` in English and the artefacts.
@@ -189,7 +189,7 @@ function fieldsCovered(i: LedgerInput, byId: ReadonlyMap<string, Finding>, note?
 /**
  * True when a recorded change, a dated later fact or an added source falls from D - 6 to D, the seed's own not counted (SPEC §4.15 `news`), nor
  * a catch-up's: an entry `by` "catch_up" and a source added on the date of the catch-up entries are records of a result's past written at once,
- * as the seed's are (SPEC §12.3 "The catch-up mark").
+ * as the seed's are (SPEC §4.16 "The catch-up mark").
  */
 function hasNews(f: Finding, date: string): boolean {
   const from = addDays(date, -NEWS_DAYS);
@@ -396,7 +396,7 @@ const publisher = (id: string, name: string, hosts: readonly string[], kinds: re
   ({ id, name, hosts: [...hosts], kinds: [...kinds] });
 
 /**
- * The allowlist summary (SPEC §4.15, §4.11, §12.2): where a source of each kind may be, as one entry for each publisher, resolver,
+ * The allowlist summary (SPEC §4.15, §4.11, §4.15): where a source of each kind may be, as one entry for each publisher, resolver,
  * registry, reaction source, lab and checker, then one for each platform and page of `post-hosts.json` (kind `post`), then one for the
  * institutions the statement suffixes name (kind `statement` only: an institution's researcher pages reach the agent as their own `pages`
  * entries). A publisher with `reaction_paths` also gives `reaction`. The paths and the type lists stay with `isPrimary()`; the summary is for the agent.
@@ -416,7 +416,7 @@ export function allowlistSummary(config: Pick<LoadedConfig, "sourceTiers" | "lab
   ];
 }
 
-/** What each need of `RUNG_EVIDENCE` says, in words for the agent (SPEC §12.2 "The needs"). The validator computes the facts; these are for the reader. */
+/** What each need of `RUNG_EVIDENCE` says, in words for the agent (SPEC §4.12 "The needs"). The validator computes the facts; these are for the reader. */
 export const NEED_WORDS: Readonly<Record<EvidenceNeed, string>> = {
   setback: "the finding is filed as a setback",
   lists_rung: "the source is on a checker's page that lists this rung",
@@ -430,7 +430,7 @@ export const NEED_WORDS: Readonly<Record<EvidenceNeed, string>> = {
 };
 
 /**
- * `config.routes` (SPEC §12.2 "The context", §4.15): the route table, built from `RUNG_EVIDENCE` so it cannot drift from what the validator
+ * `config.routes` (SPEC §4.15 "The context", §4.15): the route table, built from `RUNG_EVIDENCE` so it cannot drift from what the validator
  * takes. One row for each rung and route and set of needs, in the table's order, listing the kinds those routes take once each and the needs
  * in words (`NEED_WORDS`); Applied's two sets of needs and Disputed's post row are separate rows, as the spec's table has them.
  */
@@ -483,7 +483,7 @@ export interface ContextInput {
   /** The briefs dated D - 182 to D - 1 (`readHistory(content, D, 182)`): the week's story and items and the deep dives of the Sundays. */
   briefs: readonly ContextBrief[];
   /**
-   * The stored issues, for the date a catch-up finding counts as briefed on (`catchUpDates()`, SPEC §12.3 "Duplicates on later mornings"); [] or
+   * The stored issues, for the date a catch-up finding counts as briefed on (`catchUpDates()`, SPEC §4.16 "Duplicates on later mornings"); [] or
    * absent when there is none. Only the special issues' dates and developments are read.
    */
   issues?: readonly Pick<Issue, "format" | "date" | "developments">[];

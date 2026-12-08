@@ -655,7 +655,7 @@ describe("DraftCorrection: which paths a removed correction may rewrite", () => 
     for (const [record, schema] of [["finding", Finding], ["edition", WeekdayBrief], ["edition", DayFile], ["issue", Issue], ["learn", LearnPiece]] as const) {
       const l10n = leaves(schema).filter((leaf) => leaf.l10n);
       expect(l10n.length).toBeGreaterThanOrEqual(schema === Finding || schema === WeekdayBrief ? 9 : schema === LearnPiece ? 2 : 4);
-      // a day file's `note` is a fixed template (dayNote()) and is never removed (SPEC §12.3 "Paths")
+      // a day file's `note` is a fixed template (dayNote()) and is never removed (SPEC §4.10 "Paths")
       for (const leaf of l10n.filter((l) => !(schema === DayFile && l.path === "note"))) {
         expect(isRemovablePath(record, leaf.path), `${record}: ${leaf.path}`).toBe(true);
       }

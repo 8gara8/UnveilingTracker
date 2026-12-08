@@ -49,7 +49,7 @@ function variant(edit: Edit = {}): PrimaryConfig {
   edit.tiers?.(t);
   edit.labs?.(l);
   edit.checkers?.(c);
-  // an entry a test adds by its old keys gets the two keys R1 requires (§12.2)
+  // an entry a test adds by its old keys gets the two keys R1 requires (§4.12)
   for (const k of c.checkers) {
     k.deny_paths ??= [];
     k.route ??= k.rungs.includes("checked") ? "curator" : null;
@@ -959,7 +959,7 @@ describe("publishersFor", () => {
   });
 });
 
-describe("kind post: config/post-hosts.json (SPEC §12.2, \"Researchers' own posts\")", () => {
+describe("kind post: config/post-hosts.json (SPEC §4.11, \"Researchers' own posts\")", () => {
   const BSKY = "https://bsky.app/profile/someone.bsky.social/post/3k4duaz5vfs2b";
   const MASTODON = "https://mathstodon.xyz/@someone/111111111111111111";
   const X = "https://x.com/someone/status/1234567890";
@@ -1075,7 +1075,7 @@ describe("kind post: config/post-hosts.json (SPEC §12.2, \"Researchers' own pos
   });
 });
 
-describe("a checker's deny_paths (SPEC §12.2): a URL under one is listed by no checker entry", () => {
+describe("a checker's deny_paths (SPEC §4.11): a URL under one is listed by no checker entry", () => {
   const FORUM = "https://www.erdosproblems.com/forum/thread/728";
   const PAGE = "https://www.erdosproblems.com/728";
   const ISSUE = "https://github.com/teorth/erdosproblems/issues/123";

@@ -51,7 +51,7 @@ type Judged = Exclude<RuleInput, { mode: "zh" }>;
 /** A draft or a stored brief: DATE_MISMATCH alone of the structure rules reads the Chinese pass (it reads its own date and time). */
 const isJudged = (input: RuleInput): input is Judged => input.mode !== "zh";
 
-/** A day file (SPEC §12.3): FORMAT_SECTIONS, WEEK_AGAINST, STORY_PICK and FIELD_CAP judge only the old formats, so they skip it. */
+/** A day file (SPEC §4.5): FORMAT_SECTIONS, WEEK_AGAINST, STORY_PICK and FIELD_CAP judge only the old formats, so they skip it. */
 const isDayFormat = (input: RuleInput): boolean => input.format === "day";
 
 // ── DATE_MISMATCH ────────────────────────────────────────────────────────────────────────────────
@@ -440,7 +440,7 @@ function checkAgainst(input: RuleInput): ValidationIssue[] {
 // ── COUNTS ───────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * COUNTS (a day file's items count as story plus items do, SPEC §12.3): story plus items at most `budgets.findings_max` of `run.json`, which only a draft and the brief being published are
+ * COUNTS (a day file's items count as story plus items do, SPEC §4.5): story plus items at most `budgets.findings_max` of `run.json`, which only a draft and the brief being published are
  * held to (a budget may change after a brief was published, SPEC §4.12 "Stored records"); ideas at most 2, Also noted lines
  * at most 5, and on each finding record reactions at most 4 and related findings at most 5, on every record.
  */

@@ -495,9 +495,9 @@ describe("types", () => {
   });
 });
 
-// ── isOpen() and isBigClaimWaiting() (SPEC §12.2) ────────────────────────────────────────────────
+// ── isOpen() and isBigClaimWaiting() (SPEC §4.4) ────────────────────────────────────────────────
 
-describe("isOpen() (SPEC §12.2, the Open badge)", () => {
+describe("isOpen() (SPEC §4.4, the Open badge)", () => {
   const artefacts = (over: Partial<Finding["artefacts"]>): Finding["artefacts"] => ({ ...STORED.artefacts, ...over });
   const open = (over: Partial<Finding["artefacts"]>): boolean => isOpen({ artefacts: artefacts(over) });
 
@@ -533,7 +533,7 @@ describe("isOpen() (SPEC §12.2, the Open badge)", () => {
   });
 });
 
-describe("isBigClaimWaiting() (SPEC §12.2, Big if it holds)", () => {
+describe("isBigClaimWaiting() (SPEC §4.4, Big if it holds)", () => {
   const MARK = { en: "A referee's report or an independent rerun of the released code would settle it.", zh: null };
 
   it("is true while big_if_holds is set and the rung is preprint", () => {

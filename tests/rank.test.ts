@@ -49,7 +49,7 @@ describe("the base score of a kind", () => {
     for (const k of ["registry", "reaction", "notice", "dataset", "proof", "post"] as const) expect(kindScore(k, true), k).toBe(0);
   });
 
-  it("scores a researcher's post 0 (SPEC §12.2 'Candidates and ranking'): a post address is no base of a candidate", () => {
+  it("scores a researcher's post 0 (SPEC §5.9 'Candidates and ranking'): a post address is no base of a candidate", () => {
     expect(kindScore("post", false)).toBe(0);
     expect(baseScore(POST_URL, false, config)).toBe(0);
     expect(baseScore("https://terrytao.wordpress.com/2026/10/20/ut-sample/", true, config)).toBe(0);
@@ -413,7 +413,7 @@ describe("the caps (steps 4 and 5)", () => {
   });
 });
 
-describe("a researcher's post (SPEC §12.2 'Candidates and ranking')", () => {
+describe("a researcher's post (SPEC §5.9 'Candidates and ranking')", () => {
   const post = (over: Partial<RankDraft> = {}): RankDraft => draft({ source_id: "ut-post-feed", reaction: false, fields: [], arxiv: null, url: POST_URL, types: [], ...over });
 
   it("drops a candidate that passes the URL test for post only, as it drops one that passes for reaction only", () => {

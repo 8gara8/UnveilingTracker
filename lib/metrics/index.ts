@@ -1,5 +1,5 @@
 // The metrics run, as pure functions (SPEC §5, §4.7, §8.4): `computeMetrics()` joins the Pace (A and B, pace.ts), C and D
-// (ledger-stats.ts), check speed (ledger-stats.ts, written exactly when D is on or after `rules_v05_from`, SPEC §12.4), the counters
+// (ledger-stats.ts), check speed (ledger-stats.ts, written exactly when D is on or after `rules_v05_from`, SPEC §5.10), the counters
 // (counters.ts) and the quotable figures into the metrics file and its inputs manifest, with the
 // status `ok`, `stale` or `missing`; and the weekly state's own logic of §5.4: which weeks a morning or a backfill fetches
 // (`weeksToFetch()`), how fetched weeks join the state (`applyWeeks()`), the refusal to mix config versions
@@ -37,7 +37,7 @@ export type { CounterAttempt, PreviousCounters } from "./counters";
 export const FIRST_WEEK: IsoDate = PACE_BASELINE.from;
 
 /**
- * `config/run.json`'s `pace` settings (SPEC §4.11, §12.4): the Pace's four, the Hold rate's `hold_after_days` and check speed's two, and the
+ * `config/run.json`'s `pace` settings (SPEC §4.11): the Pace's four, the Hold rate's `hold_after_days` and check speed's two, and the
  * file's top-level `rules_v05_from` (null for a replay of a config older than R1, which has none: such a file gets no check speed and no note).
  */
 export type MetricsSettings = PaceSettings & Pick<HoldSettings, "hold_after_days"> & {
@@ -269,7 +269,7 @@ export interface MetricsInput {
   /** Every stored finding and correction: C, D and the ledger counter read them as `filedAs()` files them on D - 1 (§4.10). */
   readonly findings: readonly LedgerFinding[];
   readonly corrections: readonly FilingCorrection[];
-  /** `config/checkers.json`'s entries: C's old bar and check speed's groups read them through `routeOf()` (SPEC §12.4). */
+  /** `config/checkers.json`'s entries: C's old bar and check speed's groups read them through `routeOf()` (SPEC §4.11). */
   readonly checkers: readonly Checker[];
   readonly counters: {
     /** `config/counters.json`'s `counters`, in its order. */
@@ -332,7 +332,7 @@ export function computeMetrics(input: MetricsInput): MetricsResult {
   const newest = dataCutoff(date);
   const { landmarks, ids: landmarkIds } = landmarkCounts(input.findings, input.corrections, input.checkers, date);
   const { hold, case_ids: holdCaseIds } = holdRate(input.findings, input.corrections, date, settings);
-  // Check speed and the rules date are written exactly when D is on or after `rules_v05_from`, whatever the file's status (SPEC §12.4).
+  // Check speed and the rules date are written exactly when D is on or after `rules_v05_from`, whatever the file's status (SPEC §5.10).
   const rulesFrom = settings.rules_v05_from !== null && date >= settings.rules_v05_from ? settings.rules_v05_from : null;
   const speed = rulesFrom === null
     ? null
@@ -341,7 +341,7 @@ export function computeMetrics(input: MetricsInput): MetricsResult {
 
   let status: MetricsFile["status"] = "missing";
   let cutoff = newest;
-  // A missing Pace keeps the ledger figures in `quotable` from `rules_v05_from` on; an earlier file keeps it empty so it recomputes unchanged (SPEC §12.4).
+  // A missing Pace keeps the ledger figures in `quotable` from `rules_v05_from` on; an earlier file keeps it empty so it recomputes unchanged (SPEC §5.2).
   let pace: PaceBlock = missingPace(date, settings, rulesFrom === null ? undefined : extraQuotable);
   let requests: readonly OpenAlexRequest[] = [];
   if (weekly.kind !== "none") {

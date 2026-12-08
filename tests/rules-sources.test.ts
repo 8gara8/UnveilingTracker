@@ -649,7 +649,7 @@ describe("PRIMARY_ONLY's URL test in draft mode", () => {
     expect(run("lab_post", "https://deepmind.google/discover/blog/a-made-up-post/")).toEqual([]);
     expect(run("checker", "https://www.erdosproblems.com/1")).toEqual([]);
     expect(run("reaction", "https://www.sciencemediacentre.org/expert-reaction-to-a-made-up-result/")).toEqual([]);
-    // a researcher's own page is a post now (SPEC §12.2), no longer a reaction
+    // a researcher's own page is a post now (SPEC §4.12), no longer a reaction
     const post = (url: string) => draftOf("PRIMARY_ONLY", (d, ev) => {
       first(d, 1, { kind: "post", url, affiliation: "Example University" });
       Object.assign(d.new_findings[0].reactions[0], { who: d.new_findings[0].sources[1].publisher, affiliation: "Example University" });
@@ -941,7 +941,7 @@ describe("SOURCE_SEEN", () => {
     expect(unseen((d) => { first(d, 0, { url: `${NATURE}?page=2` }); })).toHaveLength(1);
   });
 
-  describe("a cited post (SPEC §12.2: read and snapshotted, or it does not count)", () => {
+  describe("a cited post (SPEC §4.11: read and snapshotted, or it does not count)", () => {
     const POST = "https://bsky.app/profile/example.bsky.social/post/3kmadeup";
     const cite = (url = POST) => (d: Json): void => {
       first(d, 1, { kind: "post", url, affiliation: "Example University" });

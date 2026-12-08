@@ -1,5 +1,5 @@
 // The primary-source allowlist (SPEC §4.11: the URL test `isPrimary()` and the type check `articleTypeFits()` over
-// source-tiers.json, labs.json, checkers.json and, for kind `post`, post-hosts.json (§12.2); §4.12 PRIMARY_ONLY, and the checkers that RUNG_EVIDENCE and WHO_SAYS
+// source-tiers.json, labs.json, checkers.json and, for kind `post`, post-hosts.json (§4.11); §4.12 PRIMARY_ONLY, and the checkers that RUNG_EVIDENCE and WHO_SAYS
 // read; §4.14 a candidate's `types`; §4.2 BLOCKED_HOSTS). Pure: the config and the run's evidence come in as arguments,
 // and nothing is read, cached or changed. The values the seed files hold are unverified until P2 (Appendix B), so this
 // file judges by the lists it is given.
@@ -15,7 +15,7 @@
 // its kinds: a publisher its `kinds` (and `reaction` through its `reaction_paths`), a resolver or registry its `kinds`,
 // a lab `lab_post`, a checker `checker`, and the `statement_suffixes` `statement`; a `reaction_sources` entry makes it
 // `reaction` and no other kind. A URL passes for the kinds so collected; for none it is refused as unlisted.
-// Kind `post` (SPEC §12.2, "Researchers' own posts"): only a `platforms` or `pages` entry of post-hosts.json gives it, and gives no
+// Kind `post` (SPEC §4.12, "Researchers' own posts"): only a `platforms` or `pages` entry of post-hosts.json gives it, and gives no
 // other kind. Such an entry also wins over the press list for the paths it lists (x.com, twitter.com and bsky.app stay in
 // `press_hosts`, so every other kind still fails there), except under the platform's own `deny_paths`. A checker's `deny_paths`
 // take a URL out of that checker's listing: it gets no `checker` kind from it (`checkersFor()`).
@@ -85,7 +85,7 @@ const underPath = (path: string, prefixes: readonly string[]): boolean => prefix
 const names = (a: Address, entry: Listing): boolean => onHost(a.host, entry.hosts) && underPath(a.path, entry.paths);
 
 /**
- * True when a post platform or page lists the address (SPEC §12.2): its host and a path prefix, and no path of the platform's own
+ * True when a post platform or page lists the address (SPEC §4.12): its host and a path prefix, and no path of the platform's own
  * `deny_paths`, which are whole path prefixes on its host. A URL it does not list gets no `post` kind and no press exception.
  */
 const listsPost = (a: Address, entry: Listing & { deny_paths?: readonly string[] }): boolean =>
@@ -95,7 +95,7 @@ const listsPost = (a: Address, entry: Listing & { deny_paths?: readonly string[]
 const postEntries = (config: Pick<PrimaryConfig, "postHosts">): readonly (PostPlatform | PostPage)[] => [...config.postHosts.platforms, ...config.postHosts.pages];
 
 /**
- * True when a checker entry lists the address (SPEC §12.2): its host and one of its `paths`, and the address is not under one of its
+ * True when a checker entry lists the address (SPEC §4.12): its host and one of its `paths`, and the address is not under one of its
  * `deny_paths`. A deny path is read after the entry's own path that matched ("/issues/" under "/teorth/erdosproblems" is
  * `/teorth/erdosproblems/issues/...`), and also as a whole path on the host, as a publisher's are, so either way of writing it works.
  */
@@ -198,7 +198,7 @@ function deniedDoiPrefix(a: Address, prefixes: readonly string[]): string | null
   return prefixes.find((p) => doi.startsWith(p)) ?? null;
 }
 
-/** The kinds the entries that list the address give it, in `SOURCE_KINDS` order. `post` comes from post-hosts.json alone (§12.2). */
+/** The kinds the entries that list the address give it, in `SOURCE_KINDS` order. `post` comes from post-hosts.json alone (§4.2). */
 function kindsOf(a: Address, config: PrimaryConfig): SourceKind[] {
   const t = config.sourceTiers;
   const kinds = new Set<SourceKind>();
@@ -225,7 +225,7 @@ function kindsOf(a: Address, config: PrimaryConfig): SourceKind[] {
 
 /**
  * The first `press_hosts` entry the host of `url` is or sits under, unless a `reaction_sources`, `labs.json`, `checkers.json` or
- * post-hosts.json entry lists its host and its path, which wins (§4.11, §12.2); null for no such entry and for a URL that does not parse. An address that
+ * post-hosts.json entry lists its host and its path, which wins (§4.11); null for no such entry and for a URL that does not parse. An address that
  * is not https, has a user name or names a port is no entry's: no entry wins for it, so its host's place on the press list stands
  * (`primaryTest()` refuses such an address for its shape before it asks, and the config check, which reads such a URL from a
  * file the schema lets through, would otherwise let a press host pass). `primaryTest()` refuses a URL for this entry after its
@@ -360,7 +360,7 @@ export function publishersFor(url: string, config: Pick<PrimaryConfig, "sourceTi
 }
 
 /**
- * The `checkers.json` entries that list the URL, in file order, after each entry's `deny_paths` (§12.2): a forum thread, issue or pull
+ * The `checkers.json` entries that list the URL, in file order, after each entry's `deny_paths` (§4.11): a forum thread, issue or pull
  * request on a curator's host is listed by no entry, so it gets no `checker` kind. [] when the URL fails the URL test for kind `checker`
  * (WHO_SAYS names the checker).
  */
@@ -372,7 +372,7 @@ export function checkersFor(url: string, config: PrimaryConfig): Checker[] {
 
 /**
  * The first `checkers.json` entry that lists the URL, after `deny_paths` (`checkersFor()[0]`), or null. `routeOf()` and `RUNG_EVIDENCE`'s
- * `lists_rung`, `outside` and `accepted` read the entry's `route`, `name` and `rungs` through it (§12.2).
+ * `lists_rung`, `outside` and `accepted` read the entry's `route`, `name` and `rungs` through it (§4.12).
  */
 export function checkerFor(url: string, config: PrimaryConfig): Checker | null {
   return checkersFor(url, config)[0] ?? null;
@@ -404,7 +404,7 @@ export type CandidateRefusal = PrimaryRefusal | "refused_pubtype";
 /**
  * Collect's and ranking's test of a candidate (§4.11, §5.9): null (keep it) when its URL passes for some kind but `reaction` and
  * `post`, or, with `reaction` true (it comes from a feed that yields reactions, `smc-reactions`), for `reaction`, or, with `post` true
- * (a feed that yields posts, §12.2; none is built yet), for `post`, and none of its `types` is refused (`refusedPubtype()`). Nature's
+ * (a feed that yields posts, §4.12; none is built yet), for `post`, and none of its `types` is refused (`refusedPubtype()`). Nature's
  * news, which share a path with its News & Views, pass for `reaction` only, so no other feed keeps them; a post URL passes for `post`
  * only, so the links a lab page carries to social accounts never become candidates; PubMed's news records fail on their types.
  */

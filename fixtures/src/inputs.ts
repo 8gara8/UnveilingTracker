@@ -221,7 +221,7 @@ function counters(date: string, findings: readonly Finding[], corrections: reado
 /**
  * The metrics file of `date` (SPEC §4.7), computed at 03:17:30 Taipei, status ok, from the stored findings before `date`: the world's
  * own, or `stored` when the sample content (`site.ts`) brings the findings and corrections it holds before `date`. From R1 the file
- * also holds `rules_v05_from` and check speed when `date` is on or after the rules date (SPEC §12.4): `rulesFrom` is that date, by
+ * also holds `rules_v05_from` and check speed when `date` is on or after the rules date (SPEC §5.10): `rulesFrom` is that date, by
  * default the config's (a date after every world edition, so a draft's inputs have none), and the sample passes its own
  * (`SAMPLE_RULES_FROM`); null gives a file with neither.
  */

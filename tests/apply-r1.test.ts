@@ -1,4 +1,4 @@
-// What R1 adds to applyDraft() and its helpers (lib/apply.ts; SPEC §12.2, §12.3): the route and checks of a rung entry, `big_if_holds`,
+// What R1 adds to applyDraft() and its helpers (lib/apply.ts; SPEC §4.3, §4.16): the route and checks of a rung entry, `big_if_holds`,
 // `catch_up`, a source's `affiliation`, the released artefacts of a returning entry, the five correction targets, and the `issues` and
 // `learn` lists of the archive index. The case names quote the spec's wording.
 //
@@ -95,7 +95,7 @@ const fail = (fn: () => unknown): ApplyError => {
 };
 const findingOf = (w: { findings: readonly Finding[] }, id: string): Finding => w.findings.find((f) => f.id === id)!;
 
-// ── A new finding (SPEC §12.2) ───────────────────────────────────────────────────────────────
+// ── A new finding (SPEC §4.12) ───────────────────────────────────────────────────────────────
 
 describe("a new finding's R1 keys", () => {
   const draft = upgraded();
@@ -150,7 +150,7 @@ describe("a new finding's R1 keys", () => {
   });
 });
 
-// ── Older records stay as they were (SPEC §12.2, §12.3 "no rewrite") ───────────────────────────────
+// ── Older records stay as they were (SPEC §4.12, §4.16 "no rewrite") ───────────────────────────────
 
 describe("a record stored before R1 is not rewritten", () => {
   it("leaves a stored rung entry without a route key when the edition rewrites its finding", () => {
@@ -181,7 +181,7 @@ describe("a record stored before R1 is not rewritten", () => {
   });
 });
 
-// ── A returning entry's released artefacts (SPEC §12.2 "Open") ─────────────────────────────────────
+// ── A returning entry's released artefacts (SPEC §4.4 "Open") ─────────────────────────────────────
 
 describe("a returning entry's released artefacts", () => {
   const RELEASE = "https://zenodo.org/records/99900003";
@@ -285,7 +285,7 @@ describe("rollbackEdition() and the R1 keys", () => {
   });
 });
 
-// ── Corrections on the five targets (SPEC §12.2 "Corrections", §12.3 "Paths") ─────────────────────────
+// ── Corrections on the five targets (SPEC §4.5 "Corrections", §4.10 "Paths") ─────────────────────────
 
 /** `n` short plain sentences of ten words, in paragraphs of five, as a Learn concept card of about 10 n words reads. */
 const TEXT_OF = (n: number): string =>
@@ -429,7 +429,7 @@ describe("a correction's five targets", () => {
   });
 });
 
-// ── The archive index's lists and an issue's counts (SPEC §12.3) ───────────────────────────────────
+// ── The archive index's lists and an issue's counts (SPEC §4.10) ───────────────────────────────────
 
 describe("the archive index's issues and learn lists", () => {
   const w = world();
@@ -543,7 +543,7 @@ describe("issueComputed()", () => {
   });
 });
 
-// ── The data-only edition (SPEC §12.3) ───────────────────────────────────────────────────────────
+// ── The data-only edition (SPEC §4.5) ───────────────────────────────────────────────────────────
 
 describe("a data-only edition and the stored issues and Learn pieces", () => {
   const date = "2026-10-14";

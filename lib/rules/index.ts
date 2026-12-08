@@ -5,7 +5,7 @@
 // to the spec's table and to the rules' own declarations).
 //
 // `SCHEMA` is the engine's, `SEED_SOURCES` is reported by the ledger seeder (SPEC §8.13, P2) and every other code belongs to
-// one group. The five issue and Learn codes of R1 (SPEC §12.3) are in the structure group: the nine groups are fixed.
+// one group. The five issue and Learn codes of R1 (SPEC §4.16) are in the structure group: the nine groups are fixed.
 //
 // Cyber's lib/rules/index.ts at the fork commit 3ced1fb, adapted: `RuleGroup`, `RULE_GROUPS`, `RULES` and `ruleCodes()` are
 // Cyber's with this project's nine groups; `RULE_CODE_TABLE` is new.
@@ -79,7 +79,7 @@ const ZP: readonly RuleScope[] = ["zh", "published"];
 
 /**
  * Every code of SPEC §4.12's table, in its order (a row that holds two codes, SECRET_LIKE and CANARY, is two entries), with R1's
- * five issue and Learn codes (SPEC §12.3) after SOURCE_IDS and BIG_IF_HOLDS (SPEC §12.2) after CLAIMED_CAP. The scopes are the spec's "Stored records" reading: a test on the run's own inputs (the context, evidence, pack or metrics) runs
+ * five issue and Learn codes (SPEC §4.16) after SOURCE_IDS and BIG_IF_HOLDS (SPEC §4.15) after CLAIMED_CAP. The scopes are the spec's "Stored records" reading: a test on the run's own inputs (the context, evidence, pack or metrics) runs
  * in draft mode only, the rest on stored records too; the Chinese tests run on the Chinese draft, and on stored records those
  * of them that read no input. tests/rules-frame.test.ts compares this table with SPEC.md's.
  */
@@ -96,7 +96,7 @@ export const RULE_CODE_TABLE: readonly RuleCodeInfo[] = [
   row("DUPLICATE", "H", ["draft"], ["F"], "history"),
   row("RETURN_NEW_FACT", "H", ["draft"], ["F"], "history"),
   row("SOURCE_IDS", "H", DP, ["F"], "structure"),
-  // R1's issue and Learn rules (SPEC §12.3 "New codes"): reported on stored records here, with each rule's check also a pure function
+  // R1's issue and Learn rules (SPEC §4.12 "New codes"): reported on stored records here, with each rule's check also a pure function
   // over plain arrays (lib/rules/issues.ts) for the draft passes R3 and the catch-up wire in.
   row("ISSUE_SECTIONS", "H", ["published"], ["T"], "structure"),
   row("ISSUE_FIELD_CAP", "H", ["published"], ["T"], "structure"),

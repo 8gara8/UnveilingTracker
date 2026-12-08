@@ -146,7 +146,7 @@ export interface FileCodes {
 /**
  * A glossary term left out for `DUAL_USE` or `BLOCKED_HOST` in its own name (its `id`, either `term`, `official` or `official_url`;
  * SPEC §8.9). The term itself is not kept, since its id holds the name: `first_finding` is the finding that first used it (null when a
- * Learn piece's concept card did, SPEC §12.3: `first_learn` is then that piece), and the chat edition's Note names that.
+ * Learn piece's concept card did, SPEC §4.9: `first_learn` is then that piece), and the chat edition's Note names that.
  */
 export interface HiddenTerm {
   first_finding: string | null;
@@ -161,9 +161,9 @@ export interface Content {
   dir: string;
   /** Oldest first: the old weekday formats and, from R3, day files (`weekdayBriefs()` keeps the first kind alone). */
   briefs: readonly Brief[];
-  /** Newest `date` first, then by id (SPEC §12.3). An issue left out is not here. */
+  /** Newest `date` first, then by id (SPEC §4.16). An issue left out is not here. */
   issues: readonly Issue[];
-  /** By id (SPEC §12.3). A Learn piece left out is not here. */
+  /** By id (SPEC §4.16). A Learn piece left out is not here. */
   learn: readonly LearnPiece[];
   /** In `compareFindingIds()` order (year, then the counter). A skipped finding is not here. */
   findings: readonly Finding[];
@@ -448,13 +448,13 @@ export function findingById(content: Pick<Content, "findings">, id: string): Fin
   return content.findings.find((f) => f.id === id);
 }
 
-/** The weekday briefs alone (the three old formats), oldest first: what a page that reads a story, a lead or a review must be given (SPEC §12.3). */
+/** The weekday briefs alone (the three old formats), oldest first: what a page that reads a story, a lead or a review must be given (SPEC §4.5). */
 export function weekdayBriefs(content: Pick<Content, "briefs">): WeekdayBrief[] {
   return content.briefs.filter((b): b is WeekdayBrief => !isDayFile(b));
 }
 
 /**
- * The loaded issues whose `developments` name the finding, newest `date` first, then by id (SPEC §12.3): a finding carries no list of
+ * The loaded issues whose `developments` name the finding, newest `date` first, then by id (SPEC §4.16): a finding carries no list of
  * its issues, so a page, a context or a rule finds them by scanning. Pure: it reads `content.issues` only.
  */
 export function issuesNaming(content: Pick<Content, "issues">, id: string): Issue[] {

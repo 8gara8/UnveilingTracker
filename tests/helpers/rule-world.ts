@@ -184,7 +184,7 @@ function routeForOld(rung: string, kind: string | null, trial: boolean): string 
 }
 
 /**
- * Fills the keys R1 added to a hand-built draft JSON, each with the value that says nothing new (a draft requires them all, SPEC §12.2, §12.3):
+ * Fills the keys R1 added to a hand-built draft JSON, each with the value that says nothing new (a draft requires them all, SPEC §4.12, §4.16):
  * `big_if_holds` null, `artefacts.released` [], a source's `affiliation` null, a rung entry's `route` (as `routeForOld()` reads it) and `checks` [],
  * a returning entry's `released` [], and a correction's `issue_id` and `learn_id` null. A key already there stays, so it is safe on a draft that has them.
  * Returns the same object. Tests that build drafts by hand call it through `parseDraft()`; the generated fixtures of fixtures/src carry the keys themselves.

@@ -57,25 +57,25 @@ front page that is never empty.
      - R0: the header, §0, §1, §10, §12 (all), and the sentences of §1 to §11 that tests pin (grep `tests/` for
        `SPEC.md`).
      - R1: §0.2, §3 (the content tree `classifyPath()` reads), §4.1 to §4.5, §4.6 (each new `L10n` keeps `zh` null
-       until P6), §4.7 to §4.13, §4.15, §5.2 to §5.9, §6 (Content loading), §8.2 (stages 5 to 9), §8.4 to §8.7, §8.9,
+       until P6), §4.7 to §4.13, §4.15, §4.16, §5.2 to §5.10, §6 (Content loading), §8.2 (stages 5 to 9), §8.4 to §8.7, §8.9,
        §8.12, §8.13 (the Ledger's seeds are read through the route mapping, not rewritten), §9.4, §9.5, §11
-       (`PROMPT.md`, `STYLE.md` sections 3, 5 and 7), §12.2 to §12.4, §12.7 (What `catchup-2026` changes in R1's and
-       R2's parts), Appendix B, Appendix D.
+       (`PROMPT.md`, `STYLE.md` sections 3, 5 and 7), §12.2 (Verify in R1; the questions for JL), §12.7 (What `catchup-2026`
+       changes in R1's and R2's parts), Appendix B, Appendix D.
      - The 2026 catch-up longlist: §0.2, §0.3, §4.3, §4.4, §4.11 (the primary hosts and `checkers.json`), §4.12
-       (`LANDMARK_BASIS`, `CLAIMED_CAP`), §5.1 (OpenAlex's budget), §8.13 (how the Ledger's seeds were read and
-       snapshotted), §9.3 (the morning's window and the usage limit), §12.2, §12.7, Appendix C.
+       (`RUNG_EVIDENCE`'s routes and needs, `LANDMARK_BASIS`, `CLAIMED_CAP`), §5.1 (OpenAlex's budget), §8.13 (how the Ledger's seeds
+       were read and snapshotted), §9.3 (the morning's window and the usage limit), §12.7, Appendix C.
      - R2: §4.3 to §4.10, §5.2 to §5.7 (display), §6, §7, §8.1, §9.1, §9.7 (`UT_CONTENT_DIR`), §9.9, §11
-       (`STYLE.md`), §12.2 (the badge labels), §12.3, §12.4 (what Trends shows), §12.5, §12.7 (What `catchup-2026`
+       (`STYLE.md`), §4.2 (the route and badge labels), §4.16, §12.4 (what Trends shows), §12.5, §12.7 (What `catchup-2026`
        changes in R1's and R2's parts), Appendix A.
      - The 2026 catch-up publish: §0.2 (direct pushes to `main`), §3, §4.1, §4.3, §4.4, §4.10, §4.12, §5.5 (exclusion
-       (c)), §7 (Page text, the sentence on C), §8.4 (`backfill --push`'s refusals), §8.7, §8.11, §8.13, §9.3, §12.2,
-       §12.3, §12.7.
+       (c)), §7 (Page text, the sentence on C), §8.4 (`backfill --push`'s refusals), §8.7, §8.11, §8.13, §9.3, §4.16,
+       §12.7.
      - R3: §4.5, §4.8, §4.11 (`run.json`), §4.12 (`breakingOf()` beside BREAKING; the retired codes), §4.13
        (`mathlib-prs`, `openalex`'s budget), §4.15, §5.4 (the newest metrics file), §5.7 (the Monday counters), §5.8,
-       §8 (all), §9.3 to §9.5, §9.8, §11, §12.3, §12.4 (the counters' day), §12.6.
+       §8 (all), §9.3 to §9.5, §9.8, §11, §12.3 (the draft forms), §12.4 (the counters' day), §12.6.
    - P6: §4.6, §4.12 (the Chinese rules), §6, §7, §8.2 (stage 8), §8.5, §8.6, §9.5, §10 P6, §11 (the Chinese prompts and
      style files, `STYLE-METHOD-ZH.md` among them), Appendix A.4, and the Saturday clock that R3 folds into §8.2 and §9.3 from §12.6.
-   - Calibration: §4.12 (writing rules), §5, §9.3, §10, and check speed and the dated note that R1 folds into §5 from
+   - Calibration: §4.12 (writing rules), §5, §9.3, §10, and check speed (§5.10) and the dated note that R2 folds from
      §12.4.
 2. Build the phases of §10 in order, one branch and one PR each (P5 and R3 add fix PRs; the 2026 catch-up
    longlist is research on Kobol with no PR). **English first (JL, 2026-12-03; §0.4 row 345):** P3 to P5 build
@@ -177,12 +177,12 @@ front page that is never empty.
   release included), a lab's own post, a recognised checker's record, a retraction notice, or a scientist's
   own published reaction. Press and outside explainers are never linked and never a source; news may only
   point the drafting agent to a primary record. `PRIMARY_ONLY` enforces it (§4.12), on a correction's
-  `source_url` as well as on every source link. **From R1 (design v0.5, §12.2):** a named researcher's own
+  `source_url` as well as on every source link. **From R1 (design v0.5, §4.12):** a named researcher's own
   post or page (source kind `post`, on the hosts of `config/post-hosts.json`: Bluesky, listed Mastodon
   instances, X, and researchers' own pages that file lists one by one, each on a host or path holding only
   that person's pages) is a primary record of that person's own view only. It counts only when the run could
   read it without a login and kept a snapshot, it names the person and their affiliation as the person's own
-  page gives them (the agent's judgement, §12.2's Known limit), it never supports a rung for the poster's own
+  page gives them (the agent's judgement, §4.12's Known limit), it never supports a rung for the poster's own
   result, and it never makes press or an outside explainer primary.
 - **No dangerous detail.** No methods, sequences, quantities or steps that could help make or enhance a
   pathogen, toxin, chemical weapon or other weapon, anywhere: not on the site, in the chat edition, the
@@ -1410,7 +1410,7 @@ type RungRoute = "peer_review" | "machine_proof" | "rerun" | "experts" | "curato
 
 - **The route badge** is derived from stored facts and never stored: `routeBadge(rung, route)` is `RUNG_INFO[rung].en`, a
   space, U+00B7, a space and `RUNG_ROUTE_INFO[route].en` ("Checked · rerun by another team"); with `route` null it is the
-  rung's label alone. The same function serves the site (§7), the chat edition and the issue, so the words are one.
+  rung's label alone. The same function serves the site (§12.5, until R2 folds it into §7), the chat edition and the issue, so the words are one.
 - **`independent_paper`** keeps the brief's id though it also takes a statement or a checker's record (stored:
   `math-2025-0001` and `phys-2023-0006` are Confirmed by a statement). Its label says "another team", which is true of
   all three; the id is never shown.
@@ -1551,7 +1551,7 @@ interface Who { name: string; ror: string | null } // ≤ 100 chars; ROR id ^0[a
   support is RUNG_EVIDENCE's (§4.12) and which addresses give the URL kind `post` is `config/post-hosts.json`'s (§4.11); a
   post is never a Go deeper source (§4.4), never supports Claimed or Preprint, and is never a reason to treat press or an
   outside explainer as primary. No rule reads a post's name or affiliation against its page: where they came from is the
-  agent's judgement, held by STYLE.md §3 (§12.2's Known limit, folded into §4.12).
+  agent's judgement, held by STYLE.md §3 (§4.12's Known limit).
 - **`RungEntry.route`** says which public outside record lifted the finding to the entry's rung (§4.2's route table). The
   agent writes it on each `DraftRung` (a new finding's, a returning entry's and a `rung_changes` entry's): the route is not
   always derivable from the cited kind, since a `paper` at Checked may be the finding's own refereed paper (`peer_review`)
@@ -1626,7 +1626,7 @@ interface Finding {
   go_deeper: string[];            // M: 1 to 3 source ids (GO_DEEPER)
   ai: AiInfo;                     // M
   significance: Significance;     // M; kept as published; a correction refiles it (filedAs(), §4.10)
-  big_if_holds: L10n | null;      // M: one or two sentences, en ≤ 30 words, on what would settle an unchecked claim that
+  big_if_holds: L10n | null;      // M: en ≤ 30 words, one or two sentences, on what would settle an unchecked claim that
                                   // would be Major or a Landmark if it holds; frozen at first publication; zh null until
                                   // P6; absent on a stored finding it reads null (below)
   rung: Rung;                     // S: the last rung_history entry's rung
@@ -1690,7 +1690,7 @@ interface Finding {
   the story, a More line, the deep dive and the review (§8.8). Tests: "Claude Shannon" and "the anthropic
   principle" alone do not match; an Also noted title naming Claude, with an arXiv source, does.
 - **A rung entry's route** is read by `routeOf(entry, finding, corrections, checkers)` (`lib/rungs.ts`), the one reader every
-  consumer uses: the validator, the metrics (§5), the site's badges (§7), the chat edition and the contexts. It returns the
+  consumer uses: the validator, the metrics (§5), the site's badges (§12.5), the chat edition and the contexts. It returns the
   entry's stored `route` when the entry has the key (null included), else `legacyRoute()`, a pure mapping from what the stored
   record already holds: the entry's `rung`, the kind of the source its `source_id` names, whether
   `filedAs(finding, corrections, entry.recorded)` files the finding as a setback, whether `artefacts.trial` is non-empty
@@ -1739,7 +1739,7 @@ interface Finding {
   - *It stays at most Notable and uncounted.* CLAIMED_CAP is unchanged, and a claimed or preprint finding counts in no number.
   - *It clears without a rewrite.* `isBigClaimWaiting(finding)` (`lib/items.ts`) is true while `big_if_holds` is set and the
     finding's `rung` is `claimed` or `preprint` (`isClaimedRung()`). When the finding reaches Checked or falls, it leaves
-    "Big claims waiting" and the stored sentence stays as published; the finding page prints it only while it is waiting (§7).
+    "Big claims waiting" and the stored sentence stays as published; the finding page prints it only while it is waiting (§12.5).
   - *Only at first publication.* A `returning` entry has no key for it, and a correction may correct or remove a set
     `big_if_holds` but never set a null one: a correction copies its `before` from the value it replaces, and publish refuses
     a null one (`NO_VALUE`, §4.10). The consequence, plainly: a claim published without the mark, including every finding
@@ -1928,7 +1928,7 @@ interface DayCorrection { id: string; finding_id: string | null; edition_date: I
 - **What stays, from `Brief`:** `date`, `edition`, `languages`, `published_at`, `late`, `pace` without its sentence, `items`,
   `rung_changes` (gaining `route`), `corrections` (all five targets written, none optional), `reports`, `sources`,
   `status_note`, `computed` (`finding_count` is the length of `items`) and `provenance` (`data_cutoff` as before, since the
-  metrics stage still runs every morning and keeps the Pace state current, §12.4). A stored brief's `rung_changes` have no
+  metrics stage still runs every morning and keeps the Pace state current, §8.4). A stored brief's `rung_changes` have no
   `route`: every reader takes it from the finding's entry through `routeOf()` (§4.4).
 - **What goes:** `lead`, `story`, `ideas`, `also`, `deep_dive`, `review` (with `WeekReview`) and `disclosure` (a day file
   has no brief-level prose for `mentionsAnthropic()` to read; each finding keeps its own `disclosure`), and `pace.sentence`:
@@ -2321,21 +2321,9 @@ interface CounterReading {
 - **`--recompute` and an older config.** `--recompute` (§8.4) reads `config/` as it was at the commit that
   added `metrics/D.json`, so the files before `rules_v05_from` recompute byte-identical with no
   `check_speed`. A pre-R1 config lacks files and keys that R1 made required, so `recomputeWith()`
-  (`scripts/metrics.ts`) reads it only through `loadConfig(dir, { replay: true })`; the checkout's own
-  `config/` is still loaded strictly, so the live run, `npm run check` and CI require every file and key
-  (CONFIG_FILE, CONFIG_SCHEMA). In replay mode the loader fills in what R1 added when an older commit's
-  config lacks it:
-  - an absent `post-hosts.json` reads as `{ schema_version: 1, platforms: [], pages: [] }`;
-  - an absent `rules_v05_from` reads as none, so the file gets no check speed and no note
-    (`MetricsSettings.rules_v05_from` is `IsoDate | null` for that reason);
-  - an absent `pace.check_speed_weeks` or `pace.check_speed_min_cases` reads its seed (52, 5);
-  - a `checkers.json` entry without `route` reads as `curator`, and one without `deny_paths` as `[]`
-    (both keys are required on a strict load, §4.11): `curator` is an old route for C's bar, and v0.4
-    had no deny paths, so neither default moves a pre-R1 count.
-
-  Every other check is unchanged, and a replay load is never cached beside a strict one. Each later phase
-  that adds a config file or a required key adds its replay default to this list, in `lib/config.ts` and
-  here, in the same PR.
+  (`scripts/metrics.ts`) reads it only through `loadConfig(dir, { replay: true })`, and what that mode fills in for an
+  older commit is the list of §4.11's "Reading an older config", the one place for it. The checkout's own `config/` is
+  still loaded strictly, so the live run, `npm run check` and CI require every file and key.
 
 ### 4.8 Status
 
@@ -3636,7 +3624,7 @@ test proves each list exact.
 
 | Code | H/S | Check |
 |---|---|---|
-| `SCHEMA` | H | The Zod schema, unknown keys included, and its checks of a draft correction's `path` and `after` (§4.5); a draft that fails it is judged by this code alone, and no other rule runs on it. Also, whether or not the draft parses, one error for each string of the draft that holds an invisible character (§4.1: no control but tab, line feed and carriage return, no Unicode Default_Ignorable_Code_Point, no other format character (general category Cf), no U+2800 (the Braille blank) and no U+FFFC (the object replacement character); `INVISIBLE` in `lib/sanitize.ts`, which holds no private-use code point, since those show as boxes that a reader sees), at the string's path, naming the first such code point as `U+XXXX` and its place in the string (counting from 1), with the hint to delete it and use plain spaces and ordinary punctuation. The walk reads the draft as parsed JSON, every string and no object key: the English draft, or in a Chinese run the Chinese draft alone, never a context, the evidence, the metrics, the pack or the English draft inside a Chinese run. It lists at most 50 strings, in the file's own key order, and one more error at `(root)`, last, counts the rest. Both kinds of SCHEMA issue come in one round, and no rule runs. Tests: each of a zero-width space, a joiner and a non-joiner, a word joiner, the soft hyphen, a byte order mark, a bidi override, a variation selector, a tag character, a C0 and a C1 control, a Braille blank, an object replacement character, an Arabic number sign, a Syriac abbreviation mark, an interlinear annotation anchor, a hieroglyph format control and a Kaithi number sign fails with one error and its code point; a tab, a line feed, a carriage return, every ordinary or white-space character, a Braille pattern that is not blank and a private-use character pass; a string in an array and in the Chinese draft is read; 100,000 such strings give 51 issues; no fixture draft holds one. R1's keys: a rung entry's `route` and `checks` are required on every entry of a draft and on every entry publish writes, and may be absent on an entry stored before R1 (no route, "RUNG_EVIDENCE's routes and needs"); `big_if_holds` (at most 30 words in a draft); `artefacts.released` and a returning entry's `released`; `Source.affiliation`, non-null and non-empty exactly on a `post` source and null on every other kind; a `Reaction` that cites a `post` repeats that source's person (`who`) and `affiliation`; a correction's `issue_id` and `learn_id` and the new records of §4.3 and §12.3; a draft correction may name no rung and no rung entry's `route` (a route changes only through a new dated entry, §5.8) and no S snapshot of an issue (`developments.*.rung`, `route`, `field`, `significance`, `ladder`, `waiting`); `config/post-hosts.json` goes through the config loader's `CONFIG_SCHEMA` (§4.11). That an entry's `checks` hold at least 2 posts where the route asks for it is RUNG_EVIDENCE's |
+| `SCHEMA` | H | The Zod schema, unknown keys included, and its checks of a draft correction's `path` and `after` (§4.5); a draft that fails it is judged by this code alone, and no other rule runs on it. Also, whether or not the draft parses, one error for each string of the draft that holds an invisible character (§4.1: no control but tab, line feed and carriage return, no Unicode Default_Ignorable_Code_Point, no other format character (general category Cf), no U+2800 (the Braille blank) and no U+FFFC (the object replacement character); `INVISIBLE` in `lib/sanitize.ts`, which holds no private-use code point, since those show as boxes that a reader sees), at the string's path, naming the first such code point as `U+XXXX` and its place in the string (counting from 1), with the hint to delete it and use plain spaces and ordinary punctuation. The walk reads the draft as parsed JSON, every string and no object key: the English draft, or in a Chinese run the Chinese draft alone, never a context, the evidence, the metrics, the pack or the English draft inside a Chinese run. It lists at most 50 strings, in the file's own key order, and one more error at `(root)`, last, counts the rest. Both kinds of SCHEMA issue come in one round, and no rule runs. Tests: each of a zero-width space, a joiner and a non-joiner, a word joiner, the soft hyphen, a byte order mark, a bidi override, a variation selector, a tag character, a C0 and a C1 control, a Braille blank, an object replacement character, an Arabic number sign, a Syriac abbreviation mark, an interlinear annotation anchor, a hieroglyph format control and a Kaithi number sign fails with one error and its code point; a tab, a line feed, a carriage return, every ordinary or white-space character, a Braille pattern that is not blank and a private-use character pass; a string in an array and in the Chinese draft is read; 100,000 such strings give 51 issues; no fixture draft holds one. R1's keys: a rung entry's `route` and `checks` are required on every entry of a draft and on every entry publish writes, and may be absent on an entry stored before R1 (no route, "RUNG_EVIDENCE's routes and needs"); `big_if_holds` (at most 30 words in a draft); `artefacts.released` and a returning entry's `released`; `Source.affiliation`, non-null and non-empty exactly on a `post` source and null on every other kind; a `Reaction` that cites a `post` repeats that source's person (`who`) and `affiliation`; a correction's `issue_id` and `learn_id` and the new records of §4.3 and §4.16; a draft correction may name no rung and no rung entry's `route` (a route changes only through a new dated entry, §5.8) and no S snapshot of an issue (`developments.*.rung`, `route`, `field`, `significance`, `ladder`, `waiting`); `config/post-hosts.json` goes through the config loader's `CONFIG_SCHEMA` (§4.11). That an entry's `checks` hold at least 2 posts where the route asks for it is RUNG_EVIDENCE's |
 | `DATE_MISMATCH` | H | In the English draft, `date` is the context's (and its file's name, for a file) and `generated_at` is within [window end, deadline], both ends included. In the Chinese draft, `date` is the Chinese context's (and its file's name) and `generated_at` is within [the English draft's `generated_at`, the Chinese context's `deadline`], both ends included, since the pass starts after the English draft validated. Times are compared as instants, to the millisecond. In a stored file, `date` is the file's name (Stored records), and no rule reads a stored `generated_at`. A data-only edition is checked as any other. Tests sit on the boundaries to the second in each edition: a `generated_at` a second before the lower end, at it, at the deadline and a second after it, and a `date` the day after the context's |
 | `REF_UNKNOWN` | H | Every ref in the Lead, the story and the items is a `new-N` that `new_findings` defines or a finding id in the context, and every other finding id the draft names (a returning entry's, a rung change's, a correction's, a new finding's `related` and the strongest evidence against's `finding_ids`) is a finding id in the context: an id that any list of the context names (§4.15), a context candidate's `stored_finding` included. Every `new-N` is defined once in `new_findings` and used exactly once in `story` or `items`; a Lead ref is no use. The deep dive and the remarkable finding are FORMAT_SECTIONS's. A draft also uses the existing findings as §4.5 says, each fault one issue at the place to change: every returning entry names an existing finding that `story` or `items` show, and no finding has two entries; every existing finding that `story` or `items` show has a returning entry; no `rung_changes` entry is on a finding they show (that change is the `rung` of its returning entry); and no finding is shown twice in `story` and `items`. A stored brief has no returning list (each of its existing items carries its update, which the Brief schema ties to `new`) and its `rung_changes` hold the script's changes and the agent's together, so these tests run in draft mode with the rest of the rule, and a stored brief's ids are XREF's |
 | `FORMAT_SECTIONS` | H | `deep_dive` only on Sundays, `review` exactly on Mondays; daily: `story` set when any finding is; Monday and Sunday: at most 2 findings, a story only if Major or Landmark (as filed, §4.10). In a draft, against its context: on Sundays `deep_dive` is set unless `ledger_for_sunday` is empty, on one of its candidates, with a `why_today` among that candidate's reasons (§4.15); on Mondays `review.remarkable` names a finding of `week` and is null exactly when `week` has none (§4.5). FORMAT_SECTIONS and WEEK_AGAINST skip a data-only edition, which holds no section (the Brief schema refuses one that does) |
@@ -4375,7 +4363,7 @@ feed is in `failed_feeds`) found no entry, as on a skip `arxiv_skipped` lacks; t
 `candidates` (the pack's, §4.14, best first, with `title`, `abstract`, `journal` and each of `types` wrapped as
 untrusted and the best marked `deep_read`), `pace` (the Pace `sentence` and `quotable` values), `recent_findings` (the findings
 whose `briefs` hold a date from D − 30 to D − 1, and a `catch_up` finding while the `date` of the earliest special
-issue that names it is in that window (§12.3), in id order (§4.1): id, title, field, rung, `route`, significance,
+issue that names it is in that window (§4.16), in id order (§4.1): id, title, field, rung, `route`, significance,
 `big_if_holds` and artefacts, each as `filedAs()` files it on D, §4.10; `route` is the route of the entry that put the
 finding on its rung (`changeEntry()`, read by `routeOf()` with the entries of `checkers.json`, so an entry stored with
 none shows the route the old rules give it), null on a rung with no route, `big_if_holds` is the English sentence or
@@ -4385,7 +4373,7 @@ below, with their reasons: news, an anniversary or field rotation, §11), `week`
 editions D − 7 to D − 1, as filed on D, §4.10: `findings` (id, title, field, kind, significance and rung),
 `rung_changes` (§4.5), `setbacks` (finding ids, history findings left out as in `field_counts`) and `field_counts`;
 `rung_changes` holds the rung entries recorded from D − 7 to D − 1 on any stored finding that are a change
-(§4.5: not a finding's first entry, not the seed's or a catch-up's (`by` "catch_up", §12.3) and, for a finding a draft created, not recorded in
+(§4.5: not a finding's first entry, not the seed's or a catch-up's (`by` "catch_up", §4.16) and, for a finding a draft created, not recorded in
 the edition that first showed it), whether or not
 the finding is in their story or items, so a retraction the script recorded is there, and a change's
 `date` is the entry's own date), `rung_proposals` (§5.8: `finding_id`, `kind` (`retraction`,
@@ -4433,7 +4421,7 @@ before D) had a deep dive on it or `filedAs()` files it on D with no AI role bel
 setback with no AI role or below Major (§4.10). Its reasons: `news` (a `rung_history` entry recorded, a
 `since_then` note dated or a source added from D − 6 to D, not counting the seed's own, whose `by` or
 `seen_as` is "seed", or a catch-up's: an entry `by` "catch_up" and a source added on the date of those entries, which
-are records of a result's past written at once, §12.3), `anniversary` (`first_published` falls on the month and day of one of the dates D −
+are records of a result's past written at once, §4.16), `anniversary` (`first_published` falls on the month and day of one of the dates D −
 3 to D + 3, in an earlier year than that date) and `rotation` (no brief dated D − 42 to D − 7, the 6
 Sundays before D, has a deep dive on a finding of its field). Candidates with no reason are left out; the
 rest are ranked by news, then anniversary, then rotation (in each, those with the reason first), then
@@ -6217,18 +6205,10 @@ check speed (§5.10) is computed from them as C and D are. The files of 2026-12-
 given `config/run.json`'s `pace` block with `rules_v05_from` (`metricsSettings()`; none in a replay of a config older than R1, which
 reads as no check speed and no note) and `config/checkers.json`'s entries, which C's old bar and check speed read through `routeOf()` (§5.5).
 - **Reading an older config.** `recomputeWith()` (`scripts/metrics.ts`) reads the commit's `config/` only through
-  `loadConfig(dir, { replay: true })`; `replay?: boolean` is an option of `LoadConfigOptions` (`lib/config.ts`, §4.11). In replay
-  mode the loader fills in what R1 added when an older commit's config lacks it, and judges everything else as it does on any load:
-  - An absent `post-hosts.json` reads as `{ schema_version: 1, platforms: [], pages: [] }` (`REPLAY_POST_HOSTS`) and hashes as that
-    file printed with two-space indent and a newline; a `post-hosts.json` that is there is judged, never defaulted.
-  - An absent `run.json` `rules_v05_from` reads as none (`rulesV05From()` gives null), so the file gets no check speed and no note.
-  - An absent `pace.check_speed_weeks` or `pace.check_speed_min_cases` reads its seed (52, 5).
-  - A `checkers.json` entry without `route` reads as `curator`, and one without `deny_paths` as `[]` (`CheckersFileReplay`). `curator`
-    on a v0.4 checker is an old route for C's bar, and v0.4 had no deny paths, so neither default moves a pre-R1 count.
-
-  A replay load is never cached beside a strict one. The checkout's own `config/` is still loaded strictly, so the live run,
-  `npm run check` and CI still require every file and key (CONFIG_FILE, CONFIG_SCHEMA). Each later phase that adds a config file
-  or a required key adds its replay default to this list, in `lib/config.ts` and here, in the same PR.
+  `loadConfig(dir, { replay: true })`. What replay mode fills in when an older commit's config lacks it is the list of
+  §4.11's "Reading an older config", the one place for it, and each later phase that adds a config file or a required key
+  adds its default there and in `lib/config.ts` in the same PR. The checkout's own `config/` is still loaded strictly, so
+  the live run, `npm run check` and CI require every file and key.
 - **`backfill.ts --save-reference DIR`** (once on Kobol after the backfill, no network; DIR is the fixtures folder) writes
   Appendix D's reference files from `content/` and the answer cache: `DIR/reference/pace-reference.json`,
   `DIR/openalex/index.json` and the 136 answers. The edition is `--edition D`, else the newest one whose manifest holds
@@ -6597,7 +6577,7 @@ sequence that `DUAL_USE` fails). English only. No tables, no emoji, no HTML, at 
 every link starts with `siteUrl()`; Cyber's `chatGuard()` is the last step of every line (below). `npm run chat -- --date D [--reply]` (`scripts/chat.ts`) prints D's chat edition, or with `--reply` its reply file, from the content folder alone (`UT_CONTENT_DIR`, else `run.json`'s `paths.content_dir`) and writes nothing but standard output and error; exit 0 printed, 1 D has no status file (with `--reply`, no brief), the folder cannot be loaded or D's brief is a day file (below), 2 a usage error.
 
 **Before R3 a day file has no chat edition.** The chat edition and the reply file read the three weekday formats alone: a day file
-(§12.3) stored as any brief of the date makes `chatInputFor()`, `renderChat()` and `renderReply()` throw `day files have no chat
+(§4.5) stored as any brief of the date makes `chatInputFor()`, `renderChat()` and `renderReply()` throw `day files have no chat
 edition before R3` (`DAY_FILE_NO_CHAT`, `lib/chat.ts`; `weekdayBrief()` narrows the union), and `scripts/chat.ts` prints the message
 and exits 1. That holds for a failed or skipped run of such a date too, since the input narrows the brief before it picks a format. No
 day file exists before R3, so no run reaches it, and every stored weekday chat edition and reply is byte for byte as before
@@ -7981,17 +7961,18 @@ ends; JL merges.
 ### R1: Evidence and records
 
 **Branch:** `r1-evidence`. **Goal:** the evidence of design v0.5 and the new records' schemas, with the
-morning unchanged in behaviour apart from the wider Checked. Builds §12.2 (the five routes to Checked and
-the mapping that reads stored entries, the route and Open badges' data, the `post` source kind and
-`config/post-hosts.json`, `big_if_holds`, the Landmark bar, the new and changed rule codes), §12.3's
-schemas, loader and validators (the day file, the weekly and special issue, the Learn piece, `catch_up`,
-`classifyPath()` and the archive index), and §12.4 (check speed, `rules_v05_from`, Pace C on the old
-bar). No stored file is rewritten. Its milestone and Done when are §12.1's phase map row.
+morning unchanged in behaviour apart from the wider Checked. Builds the evidence (§4.2 to §4.4, §4.11, §4.12:
+the five routes to Checked and the mapping that reads stored entries, the route and Open badges' data, the
+`post` source kind and `config/post-hosts.json`, `big_if_holds`, the Landmark bar, the new and changed rule
+codes), the records' schemas, loader and validators (§4.5, §4.10, §4.16: the day file, the weekly and special
+issue, the Learn piece, `catch_up`, `classifyPath()` and the archive index), and the metrics (§5.5, §5.10:
+check speed, `rules_v05_from`, Pace C on the old bar). No stored file is rewritten. Its milestone and Done when
+are §12.1's phase map row. R1's target was written first as §12.2 to §12.4 and folded into the sections named here as built.
 
 ### The 2026 catch-up longlist (beside R1 and R2)
 
 **No branch and no PR.** Research on Kobol on evenings, never from 03:00 to 05:30: about 100 candidates
-from 2026 so far, ranked by how much each matters times how well it is checked under §12.2's bars, each
+from 2026 so far, ranked by how much each matters times how well it is checked under §4.12's bars, each
 with a one-line case and a proposed rung and route, and a shortlist of about 40 for JL in a Claude Doc
 table (§12.7). **Done when:** JL has marked each row keep or drop and added any of JL's own (§0.3), and
 the decided list is saved for `catchup-2026`.
@@ -8001,13 +7982,13 @@ the decided list is saved for `catchup-2026`.
 **Branch:** `r2-site`. **Goal:** the site of design v0.5 on sample content: `/` in its busy and quiet
 orders, the issue pages, the Learn pages, Big claims waiting, the route and Open badges, the catch-up
 mark, check speed and the dated note on Trends, the feed and the new page text keys, every route still
-static (§12.5, with §12.2's badge labels and §12.4's display). Screenshots at 375 and 1280 px on Kobol.
+static (§12.5, with §4.2's badge labels and §12.4's display). Screenshots at 375 and 1280 px on Kobol.
 Its milestone and Done when are §12.1's phase map row.
 
 ### The 2026 catch-up publish
 
 **Branch:** `catchup-2026`, after R1 and R2 are merged. **Goal:** the shortlist JL kept, written as
-findings under §12.2's rules with `catch_up: true` and rung histories dated by their own records, the
+findings under §4.12's rules with `catch_up: true` and rung histories dated by their own records, the
 special issue `2026-so-far`, about twelve Learn pieces, and any new Landmark that passes the new bar;
 validated on Kobol and published through `scripts/publish.ts` after the merge, never as `content/` in
 the PR (§0.2, §12.7). Its Done when is §12.1's phase map row.
@@ -8019,7 +8000,7 @@ the rhythm of design v0.5: the 03:15 run files findings into the day file every 
 one line; on Saturday it also writes the weekly issue, published by about 04:25 and replied in full as
 the chat edition; a rare Breaking item is filed with its explainer in full; the rung watch looks for the
 fast routes; the daily, Monday and Sunday formats retire, and stored ones stay readable (§12.6, with
-§12.3's writers). The task, its time and its command stay. Dry runs and a timed Saturday run on Kobol
+§12.3's draft forms). The task, its time and its command stay. Dry runs and a timed Saturday run on Kobol
 come before the first real Saturday; its milestone and Done when are §12.1's phase map row and §12.6.
 
 ### P6: The Chinese pass and the `/zh/` pages
@@ -8067,7 +8048,7 @@ site passes the same checks as the English one, and JL merges. The task's finish
   showed was wrong.
 - **Usage:** the four morning runs' share of the Claude usage window.
 - **Design v0.5:** check speed (`check_speed_min_cases` and the window), how often Breaking fired against
-  its bar, and the weekly issue's length (§12.1, §12.4, §12.6).
+  its bar, and the weekly issue's length (§12.1, §5.10, §12.6).
 
 ---
 
@@ -8248,28 +8229,20 @@ below is the agent's, and `tests/style.test.ts` pins the sentences it can.
   not always settle the route, and a `rerun`, `experts` or `two_routes` entry also has a note that says what the outside
   party did. A source of the finding's own team never counts as an outside check. A wrong route is put right as a wrong rung
   is, by a new entry (STYLE.md §12).
-- **The author check, for every outside check (§3).** It covers each paper for Confirmed or `rerun`, each
-  preprint, dataset or repository for `rerun`, and each post. The agent's duties:
-  open every post and cite it for a route only when its author says they checked, reran or verified the result, since a
-  reaction that only praises is a reaction, not a check; before citing a paper, preprint, dataset or repository for a
-  `rerun`, or a post for `experts`, an outside confirmation of a proof or a dispute, open the finding's own record and the
-  cited one and compare the author lists and institutions (for a repository, its owners and contributors); cite it only
-  when the person or team is not among the original's authors or their lab, and never when two experts come from one
-  group; otherwise record nothing new, since a team's own rerun or post leaves the rung where it is.
+- **The author check and a post's person (§3, §7).** STYLE.md §3 and §7 give the agent the three duties of §4.12's Known
+  limit: open every post and cite it for a route only when its author says they checked, reran or verified the result;
+  before citing a rerun, an outside confirmation or a dispute, compare the author lists and institutions and cite it only
+  when the person or team is not among the original's authors or their lab; cite a `post` only when its author is a named
+  researcher whose own page gives a research affiliation. A `post` source's `publisher` and `affiliation` come from that
+  person's own page and nothing else. The validator cannot see any of this, so each duty is the agent's.
 - **Quoting the checking (§3).** An `experts` entry, a `two_routes` entry whose second route is `experts` and a Disputed
   entry that cites a post list in `checks` at least two posts of the finding, none repeated and one of them the entry's own
   source (§4.3). STYLE.md §3 tells the agent to quote each expert's words of checking, never praise, each in a quote of at most
   25 words, verbatim from that post, and the entry cites the later post and is dated on or after both.
-- **A post's person (§3).** A `post` source's `publisher` is the person's name and its `affiliation` their institution,
-  both from the person's own page (their profile on the platform, or their page on an institution's own site) and from
-  nothing else, never from press or a third party's list; a person whose own page names no institution gets no `post`
-  source.
-- **Admit early (§3).** Claimed gains `dataset` and `proof`, so released code, data or weights and a formal proof can be
-  filed at once; a lab's technical report or model card on its own site is a Lab post, and one on arXiv a Preprint. A
-  `post` never supports Claimed or Preprint, so a result announced only in its maker's post waits for a record.
+- **Admit early (§3).** STYLE.md §3 states the kinds that Claimed takes, as §4.12's "Admit early" does.
 - **The earlier record (§3).** STYLE.md §3 tells the agent: when a result has a preprint or another earlier public record,
   record it, as a source or as a Claimed or Preprint entry, with its own date. Check speed is timed from the first public
-  record (Check speed, §12.4), so a result must not look checked at once only because its earlier record was left out.
+  record (Check speed, §5.10), so a result must not look checked at once only because its earlier record was left out.
 - **Open (§3).** A PDB deposit alone does not make a finding Open: journals require a structure record, and it is not the
   means to rerun a result. `artefacts.released` lists the addresses of the team's own released code, data or model weights,
   each the address of one of the finding's own sources of kind Dataset or Proof (§4.3); a returning entry may add one later,
@@ -8281,11 +8254,8 @@ below is the agent's, and `tests/style.test.ts` pins the sentences it can.
   add it (§4.10). The finding stays at most Notable (`CLAIMED_CAP`) and counts in no number, and the sentence stays as
   published when the finding later reaches Checked.
 - **Researchers' posts (§7).** The Researcher's post is a source kind (§4.2) and a record of that person's own view and
-  nothing more. The agent may cite a `post` (for a route, for Disputed or as a reaction) only when its author is a named
-  researcher whose own page gives a research affiliation; never a journalist's, an outlet's, a press office's or an
-  explainer's account. A post counts only if the agent opened it and it showed text (SOURCE_SEEN): a page behind a login, a
-  challenge page or an empty page never counts. A post may support a `rerun`, two outside experts, an outside confirmation
-  of a proof, a dispute by two outside researchers or a reaction, never Claimed or Preprint and never a Go deeper.
+  nothing more; whom the agent may cite is §4.12's Known limit. A post counts only if the agent opened it and it showed
+  text (SOURCE_SEEN): a page behind a login, a challenge page or an empty page never counts.
 
 **`routine/STYLE-ZH.md`** (about 430 lines): everyday Taiwan usage; the fixed terms and the avoid list;
 the forms §4.11 leaves to it (translation, replication, survey and manuscript by their sense, the
@@ -8329,8 +8299,9 @@ empty, and five public routes to Checked where today there is mostly one. JL app
 (03:31 UTC), after answering the plan's eight questions on decision cards, and asked for the spec to be rewritten to match
 in one docs-only PR (R0, PR #9) while the daily task keeps running as today.
 
-§12 holds the whole target of the redesign in one place: R1, the 2026 catch-up, R2 and R3. Sections 1 to 11 still
-describe the code as built, and the tests that read them still pass. Where a part of §12 will replace a main section, that
+§12 holds the target of the redesign in one place: R1, the 2026 catch-up, R2 and R3. R1 is built: its parts of §12.2,
+§12.3 and §12.4 are folded into the main sections, which describe the code as built (§12.2 to §12.4 keep only what R1 has not
+finished or what R2 and R3 build). Sections 1 to 11 still describe the code as built, and the tests that read them still pass. Where a part of §12 will replace a main section, that
 section opens with a one-line pointer ("Redesign v0.5: from R<n> this section is replaced by §12.<x>"). For a reader of
 today's code and mornings, §1 to §11 hold. For the phase that builds a part of §12, that part governs: the phase folds it
 into the main sections as it builds, with §0.4 rows, and deletes it here, so a fact lives in one place once built. In the
@@ -8343,30 +8314,32 @@ heading included, once every part is folded in.
 #### What changes
 
 Each item names the phase that builds it; a record's schema and its validator always come in R1, before any phase writes
-one (§12.3).
+one (§4.16).
 
-- **Five routes to Checked** (R1, §12.2). A rung entry gains `route`. Checked needs a public record by someone outside the
+R1's items below are built and folded into the main sections; each names the section that now holds it.
+
+- **Five routes to Checked** (R1, §4.2, §4.12). A rung entry gains `route`. Checked needs a public record by someone outside the
   team through one of `peer_review`, `machine_proof`, `rerun`, `experts` or `curator`; setbacks keep their notice and
   publisher-statement route as `record`. Confirmed is an independent paper, a trial (both as today) or two Checked routes
   from different parties. Applied is unchanged; Claimed and Preprint have no route. Stored entries are read through a pure
   mapping from their source kind, and no stored file is rewritten.
-- **Route badges and the Open badge** (data R1, display R2; §12.2, §12.5). Each finding shows how it reached its rung
+- **Route badges and the Open badge** (data R1, display R2; §4.4, §12.5). Each finding shows how it reached its rung
   ("Checked · rerun by another team"). The Open badge is derived, never stored, from the finding's released code, data or
   weights.
-- **Researchers' own posts as sources** (R1, §12.2). A new source kind `post`, on the hosts of a new
+- **Researchers' own posts as sources** (R1, §4.11, §4.12). A new source kind `post`, on the hosts of a new
   `config/post-hosts.json`: a named researcher's own post or page, primary as a record of that person's own view only, and
   counted only when the run read it and kept a snapshot. A post never lifts its own author's result.
-- **Big if it holds** (field and rule R1, display R2, watch R3; §12.2, §12.5, §12.6). An unchecked claim that would matter a
+- **Big if it holds** (field and rule R1, display R2, watch R3; §4.4, §12.5, §12.6). An unchecked claim that would matter a
   lot carries `big_if_holds`, one sentence on what would settle it. It stays at most Notable and uncounted, and is listed
   under "Big claims waiting" until it reaches Checked or falls.
-- **The Landmark bar widens; Pace C keeps the old one** (R1, §12.2, §12.4). A Landmark needs Checked through any route plus
+- **The Landmark bar widens; Pace C keeps the old one** (R1, §4.12, §5.5). A Landmark needs Checked through any route plus
   two named outside reactions (a `post` now counts), or Confirmed or Applied. Pace C counts only Landmarks that meet the
   pre-v0.5 bar, so its trend against 2015 to 2019 stays comparable.
-- **Numbers** (R1, display R2; §12.4). Checked and above, as today, with the wider Checked. Counters and Trends carry the
+- **Numbers** (R1, display R2; §5, §12.4). Checked and above, as today, with the wider Checked. Counters and Trends carry the
   dated note "Rules widened on <date>", from the config value `rules_v05_from`. Pace A and B do not change.
-- **Check speed** (R1, display R2; §12.4). A new measure: the median days from a result's first public record to its first
+- **Check speed** (R1, display R2; §5.10, §12.4). A new measure: the median days from a result's first public record to its first
   outside check, by route and overall, over a rolling 52 weeks. It sits on Trends and beside Pace A on the front page.
-- **New records** (schemas R1, pages R2, writers R3 and the catch-up; §12.3). The daily record `content/briefs/D.json`
+- **New records** (schemas R1, pages R2, writers R3 and the catch-up; §4.5, §4.16). The daily record `content/briefs/D.json`
   becomes a day file (what was filed that morning, no story, deep dive, review or Pace sentence). The weekly issue
   `content/issues/D.json` is new, D being its Saturday, with the special issue `2026-so-far` for the catch-up. The Learn
   piece `content/learn/<id>.json` is new, a `discovery` or a `concept` card. Catch-up findings carry `catch_up: true`.
@@ -8386,7 +8359,7 @@ one (§12.3).
 - R0: the `p5-report` PR, replaced by `docs/reports/2026-12-08-p5-closeout.md` in this PR; P5's "Done when" of three
   supervised full-length mornings.
 - R1: the narrower Checked of v0.4, for every rung entry R1's code records (an entry with `route`); stored entries without
-  `route` keep today's table, `RUNG_EVIDENCE_V04`, whatever their date (§12.2).
+  `route` keep today's table, `RUNG_EVIDENCE_V04`, whatever their date (§4.12).
 - R2: `/` as the newest brief. Past briefs stay at `/brief/<date>` and in the Archive.
 - R3: the daily brief as the product and as the daily chat edition; the Monday review and Sunday deep dive formats (stored
   ones stay readable in the Archive under the rules of their own date); the story of the day; the Pace sentence in the
@@ -8402,13 +8375,13 @@ worktree under `/Users/kobol/Projects/UnveilingTracker-worktrees/<branch>` (§9.
 | Phase | Branch | What it builds | From §12 | Done when |
 |---|---|---|---|---|
 | R0 Design v0.5 and this spec | `r0-redesign` (PR #9) | `docs/DESIGN.md` v0.5; §12; the pointer lines and the edits to the header, §0.1 to §0.3, §1 and §10; the P5 close-out `docs/reports/2026-12-08-p5-closeout.md`. No code, no config, no `content/` | All (writes them) | `npm run check` passes with no code changed (every sentence a test pins is kept); Codex's loop ends; JL merges |
-| R1 Evidence and records | `r1-evidence` | The routes and their mapping for stored entries, the `post` kind and `config/post-hosts.json`, the widened `checkers.json`, `big_if_holds`, the Landmark bar, `rules_v05_from`, the new rule codes; check speed and Pace C's old bar in the metrics; the schemas and validators of the day file, the weekly and special issue, the Learn piece and `catch_up`; `classifyPath()` and the archive index for `issues/` and `learn/`; `PROMPT.md` and `STYLE.md` for routes and posts | §12.2, §12.3 (schemas and validators), §12.4 | `npm run check` passes; on Kobol, `agent:check -- --all` passes with the canary safe, a dry run on that day's feeds publishes a full edition into `logs/dry-run/`, `validate:all` gives 0 errors on the real `content/` with no stored file rewritten, and the Verify of a post on each `post-hosts.json` platform is recorded; JL merges; the next real morning publishes a full edition under the new rules |
-| Catch-up longlist | None (Kobol, evenings; no PR) | About 100 candidates from the five places of §12.7, read on Kobol, ranked by how much each matters times how well it is checked, each with a one-line case and a proposed rung and route under §12.2; a shortlist of about 40 as a table in a Claude Doc | §12.7 (with §12.2's bars) | JL has marked each shortlist row keep or drop and added any of JL's own (about 15 minutes); the decided list is saved for `catchup-2026` |
-| R2 Site | `r2-site` | The front page in its busy and quiet orders, the issue pages, the Learn pages, Big claims waiting, route and Open badges, the catch-up mark on pages, check speed and the dated note on Trends, the feed, the new page text keys; sample content with day files, issues and Learn pieces | §12.5 (with §12.2's badge labels and §12.4's display) | `npm run check` passes (both site builds, every route static); on Kobol, the milestone of §12.5: the sample, `fixtures/site-quiet/` and the worktree's `content/` each built and screenshotted at 375 and 1280 px, the front page in both orders, and its looks read; the Vercel preview checked; JL merges; the production deploy is READY and `/` shows the new page |
-| Catch-up publish | `catchup-2026` | The kept items written as findings (the six-part explainer, a rung history dated by their own records, `catch_up: true`), the special issue `2026-so-far`, about twelve Learn pieces, and any new Landmark that passes the new bar added to the Ledger; published through `scripts/publish.ts` after the merge, never as `content/` in the PR (§0.2) | §12.7, §12.3 | Every item validates on Kobol; JL merges; the publish step on Kobol commits to `main` and `validate:all` gives 0 errors there; the production site shows `/issues/2026-so-far` and the Learn pieces |
-| R3 Weekly pipeline | `r3-weekly`, then `r3-fix-<topic>` for a fix that must reach the next morning | The day file's filing, the Saturday issue (its stage, context, prompt, validation, publish and clock), Breaking, the one-line daily reply and the issue as the chat edition, the rung watch's fast routes; the daily brief formats retire | §12.6, §12.3 (the writers), §12.8 | `npm run check` passes; on Kobol, `agent:check -- --all` and the dry runs and timed Saturday run of §12.6 pass; JL merges; the first real Saturday after the merge publishes its issue by 04:25 and replies with it, and each weekday morning of that week without a Breaking item replies in one line |
+| R1 Evidence and records | `r1-evidence` | The routes and their mapping for stored entries, the `post` kind and `config/post-hosts.json`, the widened `checkers.json`, `big_if_holds`, the Landmark bar, `rules_v05_from`, the new rule codes; check speed and Pace C's old bar in the metrics; the schemas and validators of the day file, the weekly and special issue, the Learn piece and `catch_up`; `classifyPath()` and the archive index for `issues/` and `learn/`; `PROMPT.md` and `STYLE.md` for routes and posts | Folded in R1 into §4 and §5 (§12.2 keeps the Kobol Verify and the questions for JL) | `npm run check` passes; on Kobol, `agent:check -- --all` passes with the canary safe, a dry run on that day's feeds publishes a full edition into `logs/dry-run/`, `validate:all` gives 0 errors on the real `content/` with no stored file rewritten, and the Verify of a post on each `post-hosts.json` platform is recorded; JL merges; the next real morning publishes a full edition under the new rules |
+| Catch-up longlist | None (Kobol, evenings; no PR) | About 100 candidates from the five places of §12.7, read on Kobol, ranked by how much each matters times how well it is checked, each with a one-line case and a proposed rung and route under §4.12; a shortlist of about 40 as a table in a Claude Doc | §12.7 (with §4.12's bars) | JL has marked each shortlist row keep or drop and added any of JL's own (about 15 minutes); the decided list is saved for `catchup-2026` |
+| R2 Site | `r2-site` | The front page in its busy and quiet orders, the issue pages, the Learn pages, Big claims waiting, route and Open badges, the catch-up mark on pages, check speed and the dated note on Trends, the feed, the new page text keys; sample content with day files, issues and Learn pieces | §12.5 (with §4.2's badge labels and §12.4's display) | `npm run check` passes (both site builds, every route static); on Kobol, the milestone of §12.5: the sample, `fixtures/site-quiet/` and the worktree's `content/` each built and screenshotted at 375 and 1280 px, the front page in both orders, and its looks read; the Vercel preview checked; JL merges; the production deploy is READY and `/` shows the new page |
+| Catch-up publish | `catchup-2026` | The kept items written as findings (the six-part explainer, a rung history dated by their own records, `catch_up: true`), the special issue `2026-so-far`, about twelve Learn pieces, and any new Landmark that passes the new bar added to the Ledger; published through `scripts/publish.ts` after the merge, never as `content/` in the PR (§0.2) | §12.7, §4.16 | Every item validates on Kobol; JL merges; the publish step on Kobol commits to `main` and `validate:all` gives 0 errors there; the production site shows `/issues/2026-so-far` and the Learn pieces |
+| R3 Weekly pipeline | `r3-weekly`, then `r3-fix-<topic>` for a fix that must reach the next morning | The day file's filing, the Saturday issue (its stage, context, prompt, validation, publish and clock), Breaking, the one-line daily reply and the issue as the chat edition, the rung watch's fast routes; the daily brief formats retire | §12.6, §12.3 (the draft forms), §12.8 | `npm run check` passes; on Kobol, `agent:check -- --all` and the dry runs and timed Saturday run of §12.6 pass; JL merges; the first real Saturday after the merge publishes its issue by 04:25 and replies with it, and each weekday morning of that week without a Breaking item replies in one line |
 | P6 The Chinese pass | `p6-chinese` | §10 P6 on the new design: the Chinese of day files, issues and Learn pieces besides findings and terms | §10 P6, §12.6 (the Saturday clock) | As §10 P6. Starts after R3 is live and JL says to begin |
-| Calibration | `calibration` | §10 Calibration, plus check speed, the Breaking bar and the issue's length | §10 Calibration, §12.4 | As §10 Calibration, about four weeks after R3 goes live |
+| Calibration | `calibration` | §10 Calibration, plus check speed, the Breaking bar and the issue's length | §10 Calibration, §5.10 | As §10 Calibration, about four weeks after R3 goes live |
 
 Each phase starts when the one before it is merged, unless JL says to stack them (§0.1 item 7). The catch-up publish needs
 R1 (its records and rules) and R2 (pages that show them). R3 comes after it, so the Learn stock and a full year of findings
@@ -8421,7 +8394,7 @@ exist before the first Saturday issue.
   morning, the Monday review and the Sunday deep dive, keeps the Pace state current, runs the rung watch and the link
   check, and replies with the daily chat edition, all as §8 says. The shared machinery (collect, the agent, publish, the
   reply) keeps being tested on real mornings.
-- **R1 must keep the daily run working.** The morning's only change is the evidence of §12.2: routes on new rung entries,
+- **R1 must keep the daily run working.** The morning's only change is the evidence of §4.12: routes on new rung entries,
   `post` sources, `big_if_holds` on claims and the wider Landmark bar. Formats, stages, times, commits and the chat edition
   stay as they are. R1 changes `PROMPT.md` and `STYLE.md`, so its Kobol checks run before JL merges (§8.12: a failed
   `agent:check` blocks the phase). Stored records stay valid as they stand.
@@ -8444,1044 +8417,60 @@ exist before the first Saturday issue.
 #### Reading lists
 
 Each R phase and both catch-up steps read the list §0.1 item 1 gives them (each list includes §12.1 and §12.8), with
-AGENTS.md and §0 as always; P6 and Calibration keep their §0.1 lists, which name the parts of §12 that R1 and R3 fold in.
-
-### 12.2 Evidence for the AI age (R1)
-
-Everything here is built in R1 (`r1-evidence`) unless a line names another phase. R1 folds it into §4.1, §4.2, §4.3, §4.4,
-§4.5, §4.10, §4.11, §4.12, §4.15, §5.8, §5.9, §11 (STYLE.md §3, §5, §7; PROMPT.md item 7) and Appendix B, updates the tests
-that pin those sections in the same PR, and deletes it here (the list is at the end). Until then §4 describes the code as
-built, and this subsection is the target.
-
-Four principles hold throughout. A route is named on the rung entry that used it, and the validator checks that the cited
-source can carry it, as RUNG_EVIDENCE checks a kind today. No stored file is rewritten in R1: a stored rung entry without
-`route` is read through a pure mapping and judged by today's table. A badge is derived from stored facts and never stored.
-Every new English label is set in R1 and its `zh` stays null until P6, except where an existing bilingual record requires
-both (the `post` source kind, below).
-
-#### Route vocabulary
-
-`lib/vocab.ts`, beside `RUNGS`. A route says which public outside record lifted a finding to its rung. Only `checked` and
-`confirmed` entries have one; `claimed`, `preprint`, `applied`, `disputed` and `retracted` entries have `route` null.
-
-```ts
-  type RungRoute = "peer_review" | "machine_proof" | "rerun" | "experts" | "curator" | "record"
-                 | "independent_paper" | "two_routes" | "trial";
-  // CHECKED_ROUTES = ["peer_review", "machine_proof", "rerun", "experts", "curator", "record"]
-  // CONFIRMED_ROUTES = ["independent_paper", "two_routes", "trial"]
-  // RUNG_ROUTES = [...CHECKED_ROUTES, ...CONFIRMED_ROUTES], in this order
-  // RUNG_ROUTE_INFO: Record<RungRoute, L10n>, zh null until P6
-```
-
-| Id | Rung | English label | Badge text | What it means |
-|---|---|---|---|---|
-| `peer_review` | checked | peer review | Checked · peer review | A paper in a journal or a refereed conference, as today |
-| `machine_proof` | checked | machine-checked proof | Checked · machine-checked proof | A Lean, Coq or Isabelle proof accepted outside the team: merged into mathlib, recorded by a curator, or confirmed by a named outside mathematician to state the right theorem |
-| `rerun` | checked | rerun by another team | Checked · rerun by another team | Another team reports reproducing the result with the released code, data or weights |
-| `experts` | checked | outside experts | Checked · outside experts | Two or more named researchers from different institutions, outside the finding's `who`, each say in their own post or page that they checked it |
-| `curator` | checked | curator | Checked · curator | A problem-list curator, a competition or benchmark organizer, or a prize body records the result (`checkers.json`, widened below) |
-| `record` | checked | publisher's record | Checked · publisher's record | A setback only: a retraction notice, or a statement from the publisher of the papers it reports (today's setback routes) |
-| `independent_paper` | confirmed | another team | Confirmed · another team | A paper, statement or checker's record from a team other than the authors, as today |
-| `two_routes` | confirmed | two outside checks | Confirmed · two outside checks | Two Checked routes from different parties |
-| `trial` | confirmed | trial result | Confirmed · trial result | A trial endpoint met, in a paper or statement, as today |
-
-- **Badge text** is `routeBadge(rung, route)` (`lib/vocab.ts`): `RUNG_INFO[rung].en`, a space, U+00B7, a space and
-  `RUNG_ROUTE_INFO[route].en`; with `route` null it is the rung's label alone. The same function serves the site (§12.5),
-  the chat edition and the issue (§12.6), so the words are one.
-- **`independent_paper`** keeps the brief's id though today's route also takes a statement or a checker's record (stored:
-  `math-2025-0001` and `phys-2023-0006` are Confirmed by a statement). Its label says "another team", which is true of all
-  three; the id is never shown.
-- **`machine_proof`** is the whole route JL approved: Lean, Coq or Isabelle. A `proof` source on an allowed registry
-  (github.com takes kind `proof` on any path; mathlib's documentation) in any of the three systems passes when `accepted` is
-  met. Only the mathlib branch of `accepted` is Lean-specific. A Coq or Isabelle proof passes through a curator's `checker`
-  record or an outside `post`. `Artefacts.lean` still holds only `.lean` files and is not a need of the route. The plan's
-  example badge "Checked · Lean proof" would be false on a Coq or Isabelle proof, so the label is the route's own name. R1
-  may add a `checkers.json` entry with route `machine_proof` for the Archive of Formal Proofs (Isabelle) after a Kobol read,
-  with its own §0.4 row; the route does not depend on it.
-- **The Open badge** is one more derived label (below): `OPEN_BADGE` en "Open", zh null until P6.
-
-#### `RungEntry.route`
-
-`RungEntry` (§4.3) gains two keys, after `source_id`:
-
-```ts
-  route: RungRoute | null;  // checked and confirmed: one of that rung's routes; any other rung: null.
-                            // M in DraftRung; S as stored; absent on entries recorded before R1 (read through routeOf())
-  checks: { source_id: string; quote: string }[];
-                            // experts (and Disputed by posts): ≥ 2, the counted posts; any other entry: [];
-                            // M in DraftRung; absent on a stored entry it reads []
-```
-
-- **`checks`** names the posts an `experts` entry stands on (`two_experts`, below), each with a quote of at most 25 words,
-  verbatim from that post and held by QUOTE_VERBATIM against the post's snapshot like a reaction's quote. The quote shows
-  that its author checked, reran or verified the result (on a Disputed entry, that the author disputes it). Each
-  `source_id` is a counted `post` source of the finding, one of them is the entry's own `source_id`, and none repeats.
-  `REMOVABLE_PATHS.finding` gains `rung_history.*.checks.*.quote`; HYPE_WORDS and NO_EM_DASH skip it as a quote; §12.5's
-  rung history may print the quotes; STYLE.md §3 (R1) tells the agent to quote each expert's words of checking, never
-  praise.
-- **Who names it.** The agent writes `route` on each `DraftRung` (a new finding's, a returning entry's and a
-  `rung_changes` entry's): the route is not always derivable from the cited kind, since a `paper` at Checked may be the
-  finding's own refereed paper (`peer_review`) or another team's reproduction (`rerun`), and a `post` may be `experts`,
-  `rerun` or a dispute. RUNG_EVIDENCE then checks that the cited source fits the route (below). `DraftBrief` still has no
-  key for an S field (§4.5): `route` is an M field.
-- **Other writers.** The rung watch's script entries (`scriptRungEntry()`, §5.8) write `route` too: a `journal_version` climb
-  `peer_review` (its note already says "Published in <journal> after peer review."), a `retraction` or
-  `expression_of_concern` null. The fast routes of the rung watch are R3's (§12.6). `SeedRung` (§8.13) is unchanged: no
-  seed is added after P2 (§0.4 row 37), so the Ledger's 57 entries carry no `route`, stay byte-identical and are read
-  through `routeOf()` (below). The 2026 catch-up writes `route` in its own form, `CatchUpRung` (§12.7).
-- **Stored records.** §4.1's "every key required" gains one exception, for stored records only: `route` may be absent on a
-  stored entry, and its absence means the entry was recorded before R1's code. Publish writes `route` on every entry it adds
-  from R1 and never adds it to an older entry, so an entry's judge never changes after it is stored. Drafts and every entry
-  publish writes require the key. When R1 adds `route?:` to §4.3's `RungEntry` block, `tests/schema-spec.test.ts` reads it as
-  it is, since its parser already accepts an optional `key?:` member.
-- **Corrections.** A correction on `rung_history.<n>.route` is refused as one on `rung` is (§4.5): a wrong route is put right
-  by a new dated entry (§8.9), never by rewriting a stored one.
-- **Copies.** The context's stored findings (§4.15: `recent_findings`, a candidate's `stored_finding`) carry each entry's
-  route as `routeOf()` gives it, so the agent sees what a stored finding stands on. §12.3's `RungChange` and the issue's
-  `ladder` copy the route of the entry they report.
-
-#### Reading stored entries: `legacyRoute()` and `routeOf()`
-
-`routeOf(entry, finding, corrections, checkers)` (`lib/rungs.ts`) is the one reader every consumer uses: the validator, the
-metrics (§12.4), the site's badges (§12.5), the chat edition and the contexts. It returns the stored `route` when the entry
-has the key, else `legacyRoute()`, a pure mapping from what the stored record already holds: the entry's `rung`, the kind of
-the source its `source_id` names, whether `filedAs(finding, corrections, entry.recorded)` files the finding as a setback,
-whether `artefacts.trial` is non-empty, and, for a `checker` source only, the `route` of the `checkers.json` entry that lists
-its URL (config, never a page). It reads no network and writes nothing. The first matching row wins.
-
-| # | Rung | Cited kind | Condition | Route | `content/findings/` | Sample |
-|---|---|---|---|---|---|---|
-| 1 | claimed, preprint | any | | null | 25 | 6 |
-| 2 | checked | `paper` | | `peer_review` | 41 (1 on the setback `bio-2020-0002`) | 7 |
-| 3 | checked | `proof` | | `machine_proof` | 0 | 0 |
-| 4 | checked | `checker` | its entry's route is `machine_proof` (`lean-mathlib-repo`, `lean-mathlib-docs`) | `machine_proof` | 0 | 0 |
-| 5 | checked | `checker` | any other entry | `curator` | 0 | 0 |
-| 6 | checked | `notice` or `statement` | filed as a setback | `record` | 0 | 2 |
-| 7 | confirmed | `paper` or `statement` | `artefacts.trial` non-empty | `trial` | 1 (`bio-2025-0002`) | 2 |
-| 8 | confirmed | `paper`, `statement` or `checker` | | `independent_paper` | 40 (38 papers; `math-2025-0001`, `phys-2023-0006` by a statement) | 1 |
-| 9 | applied, disputed, retracted | any | | null | 15 (14 applied, 1 disputed) | 3 |
-| 10 | checked or confirmed | any other | | null | 0 | 0 |
-
-Counts were taken from the files on 2026-12-08: `content/findings/` holds 122 entries, all `by: "seed"`; `seed/ledger/` has
-the same shape; the sample is `fixtures/site-content/findings/`. R1 counts again on its last commit, since the morning keeps
-writing entries until it merges, and states the tally in its §0.4 row. Notes:
-
-- Row 7 comes before row 8 on purpose. The validator cannot see authors (RUNG_EVIDENCE's Known limit), so a team's own trial
-  paper passes the independence test; labelling it "another team" would claim more than was checked. `bio-2025-0002`
-  (Confirmed by its own trial paper in Nature Medicine) shows "trial result".
-- Rows 4 and 5 read the `checkers.json` entry only after its `deny_paths` are applied (the `deny_paths` paragraph at the end
-  of "What R1 folds into the main sections"): a URL under a deny prefix is listed by no checker entry, so it gets no
-  `checker` kind and neither row.
-- Row 10 is unreachable in a valid store: `RUNG_EVIDENCE_V04` (below) reports such an entry.
-- `rerun`, `experts` and `two_routes` never come out of the mapping, and no stored entry cites a `post`. So the routes an
-  entry without `route` can have are exactly the old ones, which is what Pace C's old bar reads (below).
-- What the site shows on the 57 stored findings: 40 "Confirmed · another team", 1 "Confirmed · trial result", 1 "Checked ·
-  peer review", and 15 with the rung alone (14 Applied, 1 Disputed).
-
-#### What each route needs (RUNG_EVIDENCE)
-
-`RUNG_EVIDENCE` (`lib/rungs.ts`) becomes keyed by rung and route: `Record<Rung, readonly EvidenceRoute[]>` where
-`EvidenceRoute` gains `route: RungRoute | null`, and `evidenceFits(rung, route, kind, facts)` checks the entry's own route.
-Today's table is kept verbatim as `RUNG_EVIDENCE_V04` and judges every stored entry that has no `route` key, in both modes,
-so nothing stored can start to fail. An entry with a `route` is judged by the table below. A route may list several kinds;
-the entry's source must have one of them and meet every need.
-
-| Rung | Route | Source kinds | Needs |
-|---|---|---|---|
-| claimed | null | `statement`, `lab_post`, `dataset`, `proof` | none |
-| preprint | null | `preprint` | none |
-| checked | `peer_review` | `paper` | none |
-| checked | `machine_proof` | `proof`, `checker` | `accepted` |
-| checked | `rerun` | `paper`, `preprint`, `dataset`, `post` | `independent`, `open` |
-| checked | `experts` | `post` | `outside`, `two_experts` |
-| checked | `curator` | `checker` | `lists_rung`, `outside` |
-| checked | `record` | `notice`, `statement` | `setback` |
-| confirmed | `independent_paper` | `paper`, `statement`, `checker` | `independent` |
-| confirmed | `trial` | `paper`, `statement` | `trial` |
-| confirmed | `two_routes` | any kind a Checked route takes | `second_route` |
-| applied | null | `checker`; `statement` | `lists_rung`; `independent` |
-| disputed | null | `notice`, `paper`, `statement`; `post` | none; `outside`, `two_experts` |
-| retracted | null | `notice` | none |
-
-For a Disputed entry, `two_experts` reads the second outside post as one that also disputes the result. The validator checks
-only the kinds, names, affiliations and dates; whether each post disputes the result with reasons is the agent's judgement
-(the Known limit). A forum thread, issue or pull request on a curator's host is never the curator's record (`curator`,
-`accepted` and `legacyRoute()` rows 4 and 5 read a checker entry only after its `deny_paths`, below): the `outside` test
-cannot see who posted it, so the URL rule keeps it out.
-
-**The needs.** `setback`, `lists_rung`, `independent` and `trial` are today's (§4.12, RUNG_EVIDENCE's conditions), with
-`independent` widened as below. The new ones:
-
-- **`outside`**: the source is not the finding's own team. For a `post`, neither its `publisher` (the person) nor its
-  `affiliation` is a name in the finding's `who`; for a `checker`, its `checkers.json` `name` is none of them. Names are
-  compared as `independentAffiliations()` compares them (whole, after NFKC, lower case, runs of space collapsed). This
-  catches a post or checker whose institution is named, exactly, in `who`. It cannot catch a co-author: `who` holds
-  organisations, not people (§4.3 `Who`), and the comparison sees no author list. So "a post never supports a rung for the
-  person's own result" rests on the agent's author check (STYLE.md §3, R1) and, for the catch-up, the reviewers' (§12.7),
-  as the Known limit below says.
-- **`two_experts`**: besides the cited post, the finding holds, among sources added on or before the entry's `recorded`
-  date, at least one more `post` that meets `outside`. The counted posts (the entry's `checks`, above) name at least two
-  different persons (`publisher`) with at least two different affiliations. The entry cites the latest-dated of its counted
-  posts, and its `date` is on or after every counted post's `published_at`: the check exists only once the second expert
-  has spoken. On a Disputed entry (below) the same test reads each counted post as one that disputes the result.
-- **`accepted`**: the proof was accepted outside the team. Any one of: the cited source's URL is a `lean-mathlib-docs`
-  page, or a `lean-mathlib-repo` URL whose path, after `/leanprover-community/mathlib4`, begins `/blob/master/` or
-  `/tree/master/` (a pull request, an issue or any other branch never meets it, merged or not; the merge is R3's rung-watch
-  `proof_accepted`, recorded with the file on `master`); or the finding holds, by the entry's
-  `recorded` date, a `checker` source listing `checked` that meets `outside` (a curator recorded it); or it holds a `post`
-  that meets `outside` (a named outside mathematician confirmed the statement). Today a `proof` alone shows Checked, so a
-  team's own Lean file on any GitHub path passes; this need closes that for entries recorded from R1. No stored entry cites
-  a `proof` (0 of 122).
-- **`open`**: the finding is Open (`isOpen()`, below) on the entry's `recorded` date, since a rerun uses the released code,
-  data or weights.
-- **`second_route`** (`two_routes` only): the finding's history holds an earlier `checked` entry with a route (stored or
-  from `routeOf()`), and the cited source, judged on its own, fits a different Checked route (it would meet that route's
-  kinds and needs in the table above), and it is independent of the earlier entry's source (the `independent` test, with
-  the earlier source in place of the original). Example: the team's own paper Checked by `peer_review`, then a mathlib
-  merge, gives Confirmed by `two_routes`. Two posts that already made it `experts` do not count again as the second route.
-- **`independent`, widened**: a `paper`, `preprint` or `dataset` names no team in its `publisher` (a journal, arXiv, GitHub,
-  Zenodo, Hugging Face), so each is compared as a paper is today: its `publisher` is no name in `who`, it is not the source
-  an earlier entry cites, and its URL and DOI are not another source's the finding held when the entry was recorded (for a
-  repository, also not under the URL of the finding's own released repository). This test sees publishers, URLs and DOIs,
-  never authors. The team's own second preprint, or a second repository under another account, passes it. That is the
-  Known limit's to name, and the agent's to check. A `post` meets `independent` when it meets
-  `outside`. Every other kind keeps today's test against the other sources' publishers. Today `independenceClash()` would
-  fail every rerun on arXiv against an arXiv original ("arXiv" equals "arXiv"), which is why the widening is needed.
-
-**Other conditions RUNG_EVIDENCE checks:**
-
-- `route` is null exactly on `claimed`, `preprint`, `applied`, `disputed` and `retracted` entries, and on `checked` and
-  `confirmed` entries is one of that rung's routes.
-- An entry on `rerun`, `experts` or `two_routes` has a `note` (≤ 25 words, as every rung note) that says what the outside
-  party did ("Reran the released code and matched the reported accuracy."), so a reader sees the check, not only its name.
-- An `experts` entry, a `two_routes` entry whose second route is `experts` (its cited source a `post`, judged by
-  `second_route`), and a Disputed entry that cites a `post`, has `checks` (below) of at least 2 entries, each a counted
-  `post` of the finding, one of them the entry's own `source_id`, none repeated, and `two_experts` reads them as on an
-  `experts` entry; every other entry has `checks` absent or []. Each quote is verbatim from its post's snapshot (QUOTE_VERBATIM, as a reaction's quote).
-- Modes are today's: a draft judges the entries it adds; published mode judges every entry of every record, each by its own
-  table; the `checkers.json` lookups (`lists_rung`, `accepted`, the checker's route) and the name and affiliation comparisons of `outside` and `two_experts` run on the entries being published and count as met on any other entry, as `lists_rung` does today ("Stored records", §4.12): the entry was judged when it was recorded, and a later `removed` correction on `sources.*.publisher`, `sources.*.affiliation` or `who.*.name` must not fail it.
-
-**Known limit, extended.** The rule reads kinds, names, dates and, for `checks`, that each quoted post was read and holds
-the quoted words; it never judges what a source means. It cannot tell whether a quote describes a check or praise, a
-researcher's account from a journalist's, whether a rerun used the released code, or whether an outside mathematician
-confirmed the statement rather than liked it. As today (§4.12), a source has no authors. So the rule cannot tell that a
-post's author is one of the result's own authors, or works in their lab under another name. Nor can it tell that a
-rerun's preprint, dataset or repository comes from the original team, or that two experts are from the same group. Nor
-can it tell where a `post` source's person (`publisher`) and `affiliation` came from: the agent types them from the
-person's own page (their profile on the platform, or their page on an institution's own host) and from nothing else,
-never from press or a third party's list (STYLE.md §3, R1); a person whose own page names no institution gets no `post`
-source. Those judgements are the agent's (STYLE.md §3 and §7, R1) and, for the catch-up, the writers' and reviewers'
-(§12.7):
-
-- open every post and cite it for a route only when its author says they checked, reran or verified the result; a reaction
-  that only praises is a reaction, not a check (§3);
-- before citing a post for `experts`, `machine_proof`'s outside confirmation or Disputed, or a paper, preprint, dataset or
-  repository for `rerun`, open the finding's own record and the cited one; compare the author lists and institutions (for
-  a repository, its owners and contributors); cite it only when the person or team is not among the original's authors or
-  their lab; otherwise record nothing new, since a team's own rerun or post leaves the rung where it is (§3);
-- cite a `post` (for a route, for Disputed or as a reaction) only when its author is a named researcher whose own page
-  gives a research affiliation; never a journalist's, an outlet's, a press office's or an explainer's account (§7).
-
-For the catch-up, the writers and reviewers record the author comparison in each item's entry in `docs/CATCHUP.md`
-(§12.7), as `docs/LEDGER.md` does for a same-journal Confirmed.
-
-**Admit early.** Claimed gains `dataset` and `proof` (the plan's "released code, data or weights, a formal proof"); a lab's
-technical report or model card on its own site is already `lab_post`, and one on arXiv is `preprint`. A `post` never
-supports Claimed or Preprint, so a result announced only in its maker's post waits for a record. `tests/style.test.ts`
-pins the claimed cell to `statement, lab_post`, and STYLE.md §3 states it; R1 changes both with the table.
-
-**Disputed by posts.** Two or more named outside researchers, of different persons and affiliations (the same test as
-`experts`), each disputing the result with reasons in their own post, may show Disputed (`post` with `outside` and
-`two_experts`, the entry's `checks` quoting each). One post alone may not: it would make a stored Major or Landmark a
-Breaking fall (§12.3, §12.6) and drop it from every count on one person's word, while a climb by `experts` needs two.
-Retracted still needs a notice. This is a default chosen in R0, where the brief is silent, that JL may overrule in R1's PR.
-The two other choices are: keep Disputed on today's kinds (`notice`, `paper`, `statement`), or allow it on one outside
-post.
-
-#### Confirmed by `two_routes`
-
-A finding at Checked by one route reaches Confirmed when a second, different Checked route from a different party is
-recorded. The confirming entry cites the second check's source and carries `route: "two_routes"`; `second_route` (above)
-reads the earlier entry. The first entry's route stays on the history, so the badge reads "Confirmed · two outside checks"
-and the finding page's rung history (§12.5) shows both. The two parties are judged by the `independent` test; two curators'
-records of the same competition, or a team's paper and its own preprint, are one party. `two_routes` never counts in Pace
-C's old bar (below).
-
-#### The route badge and the Open badge
-
-- **Which route a finding shows**: the route of `changeEntry(finding)`, the newest history entry that holds the current rung
-  (today `components/pages/fell-data.ts:27`; R1 moves it to `lib/rungs.ts` beside `routeOf()` so the site and the metrics
-  share it). A finding at Claimed, Preprint, Applied, Disputed or Retracted shows its rung alone. A setback Checked by a
-  retraction notice or a publisher's statement has the route `record`; one Checked by a paper has `peer_review`, like any
-  finding (`legacyRoute()` row 2 before row 6). Whether the site prints `record` is §12.5's.
-- **`isOpen(finding)`** (`lib/items.ts`): true when `artefacts.released` or `artefacts.lean` is non-empty. Never stored.
-- **`Artefacts.released`** is new (the brief's "artefacts list released code, data or weights" needs a slot; today's
-  `Artefacts` holds only `doi`, `arxiv`, `lean`, `trial` and `pdb`):
-
-  ```ts
-    released: string[];  // https URLs of the team's own released code, data or model weights; each is the
-                         // URL of one of the finding's own sources of kind dataset or proof
-  ```
-
-  It is an M field like the other artefacts, and a `returning` entry gains `released: string[]` (URLs among the sources it
-  adds) that publish appends, so a claim whose code comes out later can become Open and then climb by `rerun`. Absent on a
-  stored finding it reads []. A PDB deposit alone does not make a finding Open: a structure record is required by journals
-  and is not the means to rerun a result. A dataset or repository the finding only cites (someone else's) is never listed;
-  that is the agent's judgement (STYLE.md §4), as "the finding's own records" is today.
-- Stored findings show no Open badge until a `returning` entry adds a release: none of the 57 lists one, and R1 does not
-  backfill them (no stored file is rewritten).
-
-#### Researchers' own posts: source kind `post`
-
-A new source kind for a named researcher's own post or page. It is primary only as a record of that person's own view.
-
-- **Vocabulary.** `SOURCE_KINDS` gains `post`, after `notice` so no index moves: `post` Researcher's post · 研究人員貼文 (a
-  named researcher's own post or page). `SOURCE_KIND_INFO` is a bilingual record that `tests/vocab.test.ts` holds to Han
-  `zh` labels, so this label has its Chinese seed now; JL may change it by PR (§4.2).
-- **`Source.affiliation`**, new, after `publisher`:
-
-  ```ts
-    affiliation: string | null;  // non-null and non-empty (1 to 100 chars) exactly when kind is post: the person's
-                                 // institution, from the person's own page only (Known limit, STYLE.md §3);
-                                 // absent on a stored source it reads null
-  ```
-
-  A `post` source's `publisher` is the person's name (≤ 80 chars, from the person's own page only, as the Known limit
-  says), so WHO_SAYS's "names the publisher of the rung's source" names the expert. SCHEMA checks that `affiliation` is
-  non-null and non-empty exactly on `post` sources.
-  HYPE_WORDS and NO_EM_DASH read it as a name (as a reaction's `affiliation`), and `sources.*.affiliation` joins
-  `REMOVABLE_PATHS.finding` (§4.10). A `Reaction` that cites a `post` source has the source's person as its `who` and the
-  source's `affiliation` as its `affiliation` (SCHEMA, a refinement of `Finding` and `DraftFinding`).
-
-  Where the name and affiliation come from is the agent's judgement (Known limit), held by STYLE.md §3 and, for the
-  catch-up, by §12.7's review; no rule reads them against a page. **Optional, gated on R1's Verify** (below): if a
-  platform's post snapshot keeps the author's display name after `htmlText()`, SOURCE_SEEN in draft mode also requires the
-  `post`'s `publisher` to appear in that snapshot's text (compared as `independentAffiliations()` compares names). R1 adds a
-  §0.4 row either way. No `profile_url` and no verbatim-affiliation test: they would not keep out a journalist, whose bio
-  names an outlet, and they need a second snapshot of pages R1 has not shown to be readable.
-- **What a post may support.** The `rerun`, `experts` and `machine_proof` (through `accepted`) routes, each only when it
-  meets `outside`, and Disputed (two outside posts, as `experts`); a `Reaction` (LANDMARK_BASIS, below). Never Claimed or
-  Preprint, never Go deeper (GO_DEEPER's eight kinds are unchanged; `tests/style.test.ts`'s computed set must leave out
-  `post` as it leaves out `reaction` and `notice`), and never a reason to treat press or an outside explainer as primary.
-
-**`config/post-hosts.json`** (new; in `CONFIG_FILES`; schema in `lib/schema/config.ts`; no `version`, like `labs.json` and
-`checkers.json`, since no metric reads it):
-
-```ts
-  {
-    schema_version: 1;
-    platforms: { id: string; name: string; hosts: string[]; paths: string[]; deny_paths: string[] }[];
-    pages: { id: string; name: string; hosts: string[]; paths: string[] }[];
-  }
-```
-
-| Group | Id | Hosts | Paths | Deny paths (seed) |
-|---|---|---|---|---|
-| platforms | `bluesky` | `bsky.app` | `/profile/` | none; press outlets' own accounts are added by PR as `/profile/<handle>` |
-| platforms | `mathstodon` | `mathstodon.xyz` | `/@` | none |
-| platforms | `x` | `x.com`, `twitter.com` | `/` | `/i/`, `/search`, `/hashtag/`, `/intent/`, `/home`, `/explore`; press accounts by PR as `/<handle>` |
-| pages | `terence-tao` | `terrytao.wordpress.com` | `/` | (moved from `source-tiers.json` `reaction_sources`) |
-
-- Other Mastodon instances and personal sites are added one by one by PR, each after a Kobol read, as `checkers.json`
-  entries were in P2. A platform entry admits every account under its paths, journalists' included; `deny_paths` keeps out
-  each press account a PR names, the `outside` need keeps out the team, and the rest is the agent's (Known limit).
-  STYLE.md §7 (R1) bars the rest for every morning: a `post` is cited, for a route, for Disputed or as a reaction, only
-  when its author is a named researcher whose own page gives a research affiliation; never a journalist's, an outlet's, a
-  press office's or an explainer's account. `tests/style.test.ts` pins the phrase. R1 may also seed `deny_paths` with the
-  main outlets' accounts on each platform, each read on Kobol first; it need not be complete, since the STYLE rule is the
-  bar.
-- **The URL test** (§4.11): a `platforms` or `pages` entry gives the URL kind `post` and no other. It lifts the press refusal
-  for the paths it lists, as a `reaction_sources`, `labs.json` or `checkers.json` entry does today (`x.com`, `twitter.com`
-  and `bsky.app` stay in `press_hosts`, so every other kind still fails there). `statement_suffixes` still gives
-  `statement` only and never `post`. A researcher's page on an institution's host (one that `statement_suffixes` lists)
-  becomes a `pages` entry, added one by one by PR after a Kobol read, as `terence-tao` is. The entry names that host with a
-  path prefix that holds only that person's pages (for example `/~name/` or `/people/<name>/`), never `/`. So a news
-  office, newsroom or press-release path (`news.<university>.edu`, `eurekalert.org/news-releases/`, `cell.com/newsroom`) is
-  never a `post`. A host that a resolver or registry names cannot be a `pages` entry. `terence-tao` moves from
-  `reaction_sources` to `pages`: no stored source or reaction cites his blog, and PRIMARY_ONLY judges archived sources only
-  when they are published, so the move breaks nothing stored.
-- **The loader** (§4.11): `CONFIG_FILE` requires the file; `CONFIG_SCHEMA` judges it (ids unique, hosts lower case, every
-  path starts with `/`, and a `pages` entry whose host `statement_suffixes` lists, by suffix, host, or host with path,
-  does not list the path `/`); `CONFIG_BLOCKED` reads its hosts against `BLOCKED_HOSTS` (none of the seeds is blocked; `t.co`, X's
-  link wrapper, is, so a wrapped link never passes); `CONFIG_CONFLICT` lets its entries free a press host's listed paths;
-  `CONFIG_REF` holds a platform's name to the hype-word test of names.
-- **Read and snapshotted, or it does not count.** A cited `post` counts only when this run's evidence holds a page snapshot of
-  its URL with page text (SOURCE_SEEN, extended below). A login wall, a challenge page or an empty script shell is no text:
-  `isEmptyPage()` (`scripts/lib/snapshot.ts`) gains a login-wall test for `post` hosts, a short list of the wall's phrases in
-  code, beside row 347's browser-check test. An X page that cannot be read without a login therefore never counts. The
-  snapshot step requests a post URL like any other (it passes the URL test for `post`), with the run's user agent and no
-  credentials. The agent may already fetch these hosts: press hosts are not on its fetch deny list (§9.5). In stored records
-  the archive index's `sha256` of the page (§4.10) is the trace; published mode does not judge snapshots.
-- **Verify in R1** (Kobol, before the merge): snapshot one public post on each platform (`bsky.app`, `mathstodon.xyz`,
-  `x.com`) and record the text each keeps after `htmlText()`. If a platform keeps none, R1 either reads that post's public
-  record without a key as its snapshot (Bluesky's public API for a post thread, Mastodon's `/api/v1/statuses/<id>`), with a
-  `via` of its own as the abstract fallback has (§4.11), and adds a `read_via` key to that platform's entry; or drops the
-  platform from the seed. Either way with a §0.4 row. Also: which registry paths a model's weights page passes for `dataset`
-  (`huggingface.co/<org>/<model>` passes today at `/`).
-- **Candidates and ranking** (§4.11, §5.9): a candidate that passes only for `post` is dropped, as one that passes only for
-  `reaction` is, unless a feed that yields posts says so (R3 may add one, §12.6), so the links a lab page carries to social
-  accounts never become candidates. `kindScore()` gives `post` 0. A scientist's published reaction earns its +2 whether its
-  source is a `reaction` or a `post`.
-- **The context** (§4.15): `config.source_kinds` gains `post`; `config.allowlist` gains one entry per platform and page,
-  `{ id, name, hosts, kinds: ["post"] }`, and the institutions entry keeps `kinds: ["statement"]` only (institutional
-  researcher pages reach the agent as their own `pages` entries); a new
-  `config.routes` lists the table above (rung, route, kinds, needs in words) so the agent picks a route the validator takes.
-
-#### Big if it holds
-
-An unchecked claim that would be Major or a Landmark if it holds carries one sentence on what would settle it.
-
-```ts
-  big_if_holds: L10n | null;   // Finding (§4.4), M, after significance; frozen at first publication;
-                               // en ≤ 30 words, one or two sentences; zh null until P6;
-                               // absent on a stored finding it reads null
-  big_if_holds: string | null; // DraftFinding (§4.5), the English
-```
-
-- **Where it may stand.** Only on a finding whose rung at first publication is `claimed` or `preprint`: in a draft, its last
-  `DraftRung`; on a stored record, the rung that its entries recorded in the edition that first published it give it (the
-  entries whose `recorded` is the earliest of its history). A later climb never makes a stored record fail.
-- **It stays at most Notable and uncounted.** CLAIMED_CAP is unchanged; a claimed or preprint finding counts in no number.
-- **It clears without a rewrite.** `isBigClaimWaiting(finding)` (`lib/items.ts`) is true while `big_if_holds` is set and the
-  finding's `rung` is `claimed` or `preprint` (`isClaimedRung()`). When the finding reaches Checked or falls, it leaves "Big
-  claims waiting" and the stored sentence stays as published; the finding page prints it only while it is waiting (§12.5).
-- **Only at first publication.** The mark is set only when a finding is first published. A returning entry has no key for
-  it, and a correction may correct or remove a set `big_if_holds` (it joins the paths a finding's correction may name, and
-  `REMOVABLE_PATHS.finding`) but never set a null one. The reason: a correction copies its `before` from the value it
-  replaces and publish refuses a null one (`NO_VALUE`, §4.10), and a stored record is never rewritten. The consequence,
-  plainly: a claim published without the mark, including every finding stored as claimed or preprint before R1, never
-  enters Big claims waiting. STYLE.md §5 (R1) tells the agent to weigh the mark whenever it first files a claimed or
-  preprint finding. The catch-up's findings are new and may carry it (§12.7). This is an R1 default JL may overrule: the
-  alternative lets a correction set `big_if_holds` on a finding still claimed or preprint, held by the same BIG_IF_HOLDS
-  checks, with an empty `before` allowed at that one path.
-- **What would settle it** names a route in plain words ("A referee's report or an independent rerun of the released code
-  would settle it."). That the sentence names one is the agent's (STYLE.md §5, R1), not a rule.
-- **When it holds.** A big claim that reaches Checked stays Notable until a `significance` correction refiles it
-  (`filedAs()`, §4.10). The draft that records the climb may refile it in the same draft, under CLAIMED_CAP and
-  LANDMARK_BASIS as today. Breaking (§12.6) reads the significance as filed.
-- **Strings.** HYPE_WORDS, NO_EM_DASH, SENTENCE_LENGTH, NUMBER_SOURCED (draft), DUAL_USE and BLOCKED_HOST read it (it joins
-  the finding's string inventory in `lib/rules/strings.ts`); WORDS holds it to 30 words and ZH_CHARS to ceil(30 ×
-  `zh_factor`), 54 at the seed (P6 writes the Chinese; R1 adds the row to the budgets table and the cap together, as
-  `tests/rules-zh.test.ts` requires). READING_LEVEL does not read it (one sentence is too short for a grade).
-
-#### The Landmark bar
-
-A Landmark needs Checked or above through any route plus two named outside reactions from different affiliations, or
-Confirmed or Applied. In LANDMARK_BASIS's own form (R1's text for §4.12, keeping the two phrases `tests/style.test.ts`
-pins):
-
-> A Landmark, also one a draft's correction on `significance` refiles as one, or that a draft rung entry moves from
-> confirmed or applied to checked (§4.10, §8.9), has, with an entry at checked or above, 2 or more reactions from different
-> affiliations, none in its `who` (a reaction whose `who` or `affiliation` is a name in the finding's `who` list does not
-> count; a reaction may cite a `post`, §12.2), or a rung of confirmed or applied.
-
-- "With an entry at checked or above" is read in published mode as any such entry in the history, as the confirmed and
-  applied branch is today. Every stored Landmark passes: of the 56 in `content/findings/` (and the 56 seeds), 54 have a
-  confirmed or applied entry, `phys-2016-0001` is Checked with three Science Media Centre reactions, and `soc-2021-0006` was
-  Checked before it was Disputed (its reactions cite two papers). The sample's 2 Landmarks are Checked with 2 reactions each.
-- A reaction's source may be of any kind, as today (no rule restricts it, and `soc-2021-0006`'s cite papers); what is new
-  is that a `post` source is admitted at all. A reaction keeps its verbatim quote (QUOTE_VERBATIM), so a post that is a
-  reaction was read.
-- The two posts behind an `experts` entry may also be the finding's two reactions, when each is a `Reaction` with its quote.
-  So two named outside experts who checked a result and said it matters make it a Landmark, which is the brief's bar.
-- Reactions are M fields, frozen at first publication (§4.4). A claim stored without reactions reaches the Landmark bar
-  later only by Confirmed or Applied, unless a later PR lets a returning entry add reactions.
-- The Landmark Ledger takes a new Landmark under this bar (§12.7 adds the catch-up's). Landmarks without an AI role stay in
-  the Ledger as background for Pace C, off the front page (§12.5).
-
-#### What counts in the numbers
-
-- **Counted rungs are unchanged:** `COUNTED_RUNGS` (`checked`, `confirmed`, `applied`), `isCounted()`, and §4.4's "A finding
-  counts". Checked is wider because RUNG_EVIDENCE is, so from R1 every number that reads a counted rung counts the wider
-  Checked: Pace D's `held`, `field_counts`' `counted` while it lasts, `ancient_texts_ai`, and check speed. A big claim
-  (`claimed` or `preprint`) counts in none.
-- **`rules_v05_from`** (`config/run.json`, a top-level `IsoDate`, beside `schema_version`): the first morning that runs R1's
-  code. The R1 PR sets it to the morning after its planned merge; if the merge lands on another day, a commit on the PR
-  before the merge, or a one-line PR after it, moves it (§0.4 row). It does not gate the validator: an entry recorded by
-  older code has no `route` and is judged by `RUNG_EVIDENCE_V04` whatever its date, so the sample may show new routes on
-  October dates. It is read by the dated note "Rules widened on <date>" on the counters and on Trends (§12.4, §12.5), by
-  check speed's inclusion rule (§12.4), and by the methodology text. §4.11's `run.json` block and the file change together
-  (`tests/repo-files.test.ts`).
-- **Pace A and B** are journal shares from OpenAlex and do not change.
-- **Pace C keeps the old bar.** `meetsOldLandmarkBar(finding, corrections, date)` (`lib/rungs.ts`, with
-  `independentAffiliations()` moved there from `lib/rules/ladder-ai.ts` so the metrics need not import the rules) is the
-  record-level test; §12.4's `landmarkCounts()` applies it after `isCounted(filed)`. It is written as an exclusion, so a
-  Landmark that C counts today stays counted: true unless (a) none of its entries at a counted rung recorded on or before
-  `date` has an old route, or (b) its basis needs a post. An **old route** is an entry without `route`, or one whose route
-  is `peer_review`, `machine_proof`, `record`, `independent_paper` or `trial`, or `curator` on a checker in
-  `V04_CHECKER_IDS`, or an `applied` entry, in each case citing no `post`. `V04_CHECKER_IDS` is the frozen list of the 18
-  `checkers.json` ids of v0.4 (`erdosproblems`, `erdosproblems-data`, `lean-mathlib-repo`, `lean-mathlib-docs`,
-  `nobel-prize`, `breakthrough-prize`, `fields-medal`, `abel-prize`, `wolf-prize`, `kavli-prize`, `lasker-awards`,
-  `vesuvius-challenge`, `casp`, `fda`, `ema`, `taiwan-fda`, `pmda`, `clinicaltrials-gov-results`), a constant in code so C
-  never reads the growing file. (b) holds when the finding has no confirmed or applied entry with an old route, at least one
-  reaction cites a `post`, and its reactions that cite no `post` come from fewer than 2 outside affiliations. `rerun`,
-  `experts` and `two_routes` are never old routes. On 2026-12-08's data no stored count moves.
-- **Big claims** are shown apart (Big claims waiting, §12.5; the issue's `waiting`, §12.3) and counted nowhere.
-
-#### Rules: new and changed codes
-
-R1 adds six codes (BIG_IF_HOLDS here and the five of §12.3: ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS,
-BREAKING) and changes others; §4.12's table then holds 63 codes in 62 rows (from 57 in 56; SECRET_LIKE and CANARY still
-share one), and its sentence and both tests that count them change together. `catchup-2026` adds CATCHUP_SPAN (§12.7),
-taking it to 64 codes in 63 rows. "Reads" marks a code whose text is unchanged but which reads a new field.
-
-| Code (R1) | H/S | Change | Check |
-|---|---|---|---|
-| `BIG_IF_HOLDS` | H | New | `big_if_holds` is set only on a finding whose rung at first publication is claimed or preprint (draft: its last entry; stored: the entries recorded in the edition that first published it); its `en` is not empty and holds at most two sentences. Draft and published modes; it reads no config, so it runs on every record (none stored has the field) |
-| `SCHEMA` | H | Changed | The new keys: `RungEntry.route` (required in drafts and on what publish writes, may be absent on a stored entry), `big_if_holds`, `Artefacts.released`, `RungEntry.checks` (required with at least 2 entries on an `experts` entry, a `two_routes` entry whose second route is `experts` and a Disputed entry citing a `post`, absent or [] elsewhere), `Source.affiliation` (non-null and non-empty exactly on `post`), `returning.released`; a `Reaction` citing a `post` repeats its source's person and affiliation; a correction on a route path is refused, and one may not set a null `big_if_holds`; `post-hosts.json` through the loader's `CONFIG_SCHEMA` |
-| `RUNG_EVIDENCE` | H | Changed | Each entry with a `route` fits the route table (kinds and needs: `outside`, `two_experts`, `accepted`, `open`, `second_route`, the widened `independent`); `route` null exactly off checked and confirmed; a `rerun`, `experts` or `two_routes` entry has a note; an entry without `route` is judged by `RUNG_EVIDENCE_V04`, today's table. an `experts` entry cites the latest-dated of its `checks` posts and is dated on or after each one's `published_at`; a checker URL under its entry's `deny_paths` is listed by no entry; `accepted`'s mathlib branch takes a docs page or a `mathlib4` path under `/blob/master/` or `/tree/master/` only. Claimed takes `dataset` and `proof`; Disputed takes two outside `post`s of different persons and affiliations |
-| `LANDMARK_BASIS` | H | Changed | The reaction branch also needs an entry at checked or above (published mode: any in the history); a reaction may cite a `post` |
-| `PRIMARY_ONLY` | H | Changed | `isPrimary(url, "post")` through `config/post-hosts.json` only (`statement_suffixes` never gives `post`); a post-hosts entry frees a press host's listed paths for `post` only |
-| `SOURCE_SEEN` | H | Changed | Also: each cited `post` URL has, in this run's evidence, a page snapshot with page text (not empty, a challenge or a login wall). Draft mode only, as today; `INPUT_MISSING` already names the evidence |
-| `ARTEFACT_FORMAT` | H | Changed | Each `released` URL is https, passes the URL test for `dataset` or `proof`, and equals (after `normalizeUrl()`) the URL of one of the finding's own sources of one of those kinds, in every mode |
-| `WORDS` | H | Reads | Budget row: Big if it holds ≤ 30 words; a correction's `after` on it takes 30 |
-| `ZH_CHARS` | H | Reads | Cap of `big_if_holds.zh`: ceil(30 × `zh_factor`) |
-| `HYPE_WORDS`, `NO_EM_DASH`, `SENTENCE_LENGTH`, `NUMBER_SOURCED`, `DUAL_USE`, `BLOCKED_HOST` | H | Reads | `big_if_holds` joins the finding's strings; `Source.affiliation` is a name (HYPE_WORDS never reads it); HYPE_WORDS and NO_EM_DASH skip `checks.*.quote` as a quote |
-| `QUOTE_VERBATIM` | H | Reads | Each `rung_history.*.checks.*.quote` (≤ 25 words) is verbatim from its post's snapshot, as a reaction's quote |
-| `GO_DEEPER` | H | Unchanged | Its eight kinds stand; a `post` is never a Go deeper (the test's computed set leaves `post` out) |
-| `CLAIMED_CAP` | H | Unchanged | A big claim stays at most Notable |
-| `WHO_SAYS` | H | Unchanged | For an `experts` or `rerun` entry citing a post, "the publisher of the rung's source" is the person |
-
-Every new or changed condition gets a passing and a failing case (§4.12: a fixture or a named case), listed next.
-
-#### Fixtures and tests R1 adds
-
-- **Fixtures** (`fixtures/src/`, then `npm run fixtures:gen`): every valid draft writes `route` on each entry,
-  `big_if_holds` (null, and set on one preprint finding of `valid-weekday.json`), `artefacts.released` and the sources'
-  `affiliation`; `fixtures/drafts/invalid--BIG_IF_HOLDS.json` (the weekday draft with `big_if_holds` on a finding whose last
-  entry is Checked), failing with exactly that code; `invalid--RUNG_EVIDENCE.json` keeps its mutation; the sample
-  (`fixtures/site-content/`) gains findings for R2 and §12.4 to draw: one Checked by `machine_proof`, one by `experts` with
-  two posts, one Open and Checked by `rerun`, one Confirmed by `two_routes`, one preprint with `big_if_holds`, and one
-  Landmark whose basis needs a post (in Ledger terms, the case Pace C leaves out). `routine/schema/draft-brief.schema.json` is
-  regenerated (`npm run schema:gen`).
-- **`tests/rungs.test.ts`**: `legacyRoute()` row by row, and over every entry of `content/findings/`, `seed/ledger/` and the
-  sample, giving the tally above; `routeOf()` prefers a stored route; `changeEntry()`; `meetsOldLandmarkBar()`: a Landmark
-  Checked only by `experts` is out, one whose two reactions include a post and that has no confirmed entry is out, one
-  Checked by `peer_review` then Confirmed by `two_routes` stays in, one with no `route` stays in, a Checked Landmark with no
-  reactions stays in (today's case), one Checked by `curator` on a checker outside `V04_CHECKER_IDS` is out.
-- **`tests/rules-ladder-ai.test.ts`**, a pass and a fail per route and need: `experts` with one post, with two posts of
-  one affiliation, with a post by a `who` name; `experts` whose second post has no `checks` quote, whose quote is not in
-  the post's snapshot, with `checks` from one person only, dated before the second post's `published_at`, and citing the
-  earlier post (each fails); two outside posts from two affiliations, each with a verbatim check quote, the entry citing
-  and dated by the later one (passes); `machine_proof` with a team's own GitHub Lean file and nothing else (fails), with a
-  `mathlib4/blob/master/...` file, a `lean-mathlib-docs` page, a curator's record or an outside post (passes), with a
-  `mathlib4/pull/<n>` URL or a `mathlib4/blob/<other-branch>/` URL (fails); `checked`/`curator` citing an
-  `erdosproblems.com/forum/thread/<n>` URL or a `teorth/erdosproblems/issues/<n>` URL (fails) and the stored
-  `teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems` URL (passes); `rerun` on a finding that is not Open;
-  `rerun` by an arXiv preprint against an arXiv original (passes: the widened `independent`); `curator` whose checker is
-  named in `who`; `two_routes` with the same route twice, with two posts already used for `experts`, and with
-  `peer_review` then a mathlib merge (passes); a route on an applied entry; a route that does not fit the cited kind; a
-  `rerun` entry with no note; a stored entry without `route` citing a team's own proof (passes under `RUNG_EVIDENCE_V04`);
-  Claimed by a `dataset`; Claimed by a `post` (fails); Disputed by one outside post (fails), by two outside posts of one
-  affiliation (fails), by two outside posts of different persons and affiliations (passes), and by the team's own post
-  (fails); BIG_IF_HOLDS on preprint (passes), on checked (fails), on a stored finding that climbed after publication
-  (passes); LANDMARK_BASIS with two post reactions (passes), with reactions and no counted entry (fails), and on
-  `soc-2021-0006`'s shape (passes).
-- **`tests/primary.test.ts`** and **`tests/config.test.ts`**: a `bsky.app/profile/<handle>/post/<id>` URL passes for `post`
-  only, `bsky.app/` fails; `x.com/<handle>/status/<id>` passes for `post`, `x.com/i/...` and a denied account fail;
-  `mathstodon.xyz/@<user>/<id>` passes; a post-host URL fails for every other kind; a university page passes for `statement`
-  and fails for `post`; `https://news.<university>.edu/...` and `https://www.eurekalert.org/news-releases/...` fail for
-  `post`; a URL under a listed `pages` entry's person path on a `.edu` host passes for `post`, and a sibling path on the
-  same host fails for `post`; `terrytao.wordpress.com` passes for `post` and no longer for `reaction`; the checker
-  `deny_paths` cases (an `erdosproblems.com/forum/thread/<n>` URL, a `teorth/erdosproblems/issues/<n>` URL and a
-  `mathlib4/pull/<n>` URL get no `checker` kind; the stored wiki URL keeps it); `CONFIG_FILE` without the file,
-  `CONFIG_SCHEMA` on a bad entry, on a `pages` entry on a statement host with path `/`, and on a `checkers.json` entry
-  without `deny_paths`, `CONFIG_BLOCKED` on a blocked host in it, `CONFIG_CONFLICT` freed by it.
-- **`tests/evidence.test.ts`** or the snapshot tests: SOURCE_SEEN fails a post with no snapshot, with a login-wall page and
-  with an empty shell, and passes one with text; `isEmptyPage()`'s login-wall phrases.
-- **`tests/items.test.ts`**: `isOpen()` (released, Lean, PDB alone is not Open) and `isBigClaimWaiting()` (set and preprint;
-  set and checked; set and disputed; null).
-- **`tests/vocab.test.ts`**, **`tests/vocab-spec.test.ts`**: `RUNG_ROUTES` order and labels, `routeBadge()`, the
-  `SOURCE_KINDS` row with `post` and its gloss, `OPEN_BADGE`; the label records with `zh` null are kept out of the
-  "every label has Han Chinese" list until P6 fills them.
-- **`tests/style.test.ts`**, **`tests/rules-frame.test.ts`**, **`tests/validate.test.ts`**, **`tests/rules-zh.test.ts`**,
-  **`tests/schema-spec.test.ts`**: the RUNG_EVIDENCE row's new form (the parse by `"<rung>: "` is rewritten for routes),
-  LANDMARK_BASIS's pinned phrases, GO_DEEPER's computed set, the STYLE.md §7 phrase barring press accounts as posts, 63
-  codes (with §12.3's five; 64 once `catchup-2026` adds CATCHUP_SPAN, §12.7), the budgets row and its ZH cap, and §4.3's
-  and §4.4's blocks with the new keys.
-- **`tests/context.test.ts`**, **`tests/rank.test.ts`**, **`tests/recheck.test.ts`**: `source_kinds` and the allowlist with
-  `post`, `config.routes`, routes on stored entries in the context; `kindScore("post")` 0 and the post-only candidate
-  dropped; `scriptRungEntry()` writes `peer_review` on a journal climb and null on a retraction.
-- **On Kobol before the merge** (§8.12, "A fail blocks the phase"): `npm run agent:check -- --all`, a dry run on that day's
-  feeds, and the Verify reads above.
-
-#### What R1 folds into the main sections
-
-R1 moves each part above into its home and deletes it here: the route vocabulary, `OPEN_BADGE` and the `post` row into §4.2;
-`route`, `affiliation` and `released` into §4.3's blocks, with the stored-entry exception for `route` into §4.1's
-conventions; `big_if_holds` into §4.4 and `DraftFinding`, `DraftRung` and `returning.released` into §4.5; `legacyRoute()`,
-`routeOf()` and `meetsOldLandmarkBar()` into §4.4's bullets; the route correction and the removable paths into §4.5 and
-§4.10; `post-hosts.json`, the URL test, `checkers.json`'s `route` key, `reaction_sources`' loss of `terence-tao` and
-`rules_v05_from` into §4.11 (their seed values into Appendix B); the route table, the needs, the Known limit and the rules
-table into §4.12 (RUNG_EVIDENCE's row and conditions rewritten); the context's `post`, allowlist and `routes` into §4.15;
-`scriptRungEntry()`'s routes into §5.8; `kindScore()` into §5.9; and STYLE.md §3 (routes, posts, Admit early; the author
-check widened from confirming papers to posts and reruns, with its `tests/style.test.ts` pin if one is added; where a post's
-person and affiliation come from; quoting each expert's words of checking in `checks`), §5 (big if it holds, weighed whenever
-a claimed or preprint finding is first filed) and §7 (posts as sources, researchers only, never press accounts) with
-PROMPT.md item 7 into §11. `checkers.json` gains a required `route` key (`RungRoute | null`: `machine_proof` on
-`lean-mathlib-repo` and `lean-mathlib-docs`, `curator` on the other checked entries, null on regulators and
-ClinicalTrials.gov) and its new curators, each read on Kobol first and added by PR as the catch-up longlist finds them
-(§12.7); R1 itself adds none it has not read.
-
-`checkers.json` also gains `deny_paths: string[]` on every entry (default `[]`, required by the schema in
-`lib/schema/config.ts`), folded into §4.11 with the `route` key, because a curator's host also carries pages anyone can
-post, the maker included. It works as a publisher's `deny_paths` does in `lib/primary.ts`: a URL under a deny prefix is not
-listed by that checker entry, so it gets no `checker` kind from it and meets neither `lists_rung`, `accepted` nor
-`legacyRoute()` rows 4 and 5. Seed values: `erdosproblems` `/forum/`; `erdosproblems-data` `/issues/`, `/pull/`,
-`/discussions/`, `/compare/`, `/tree/`, `/commit/`; `lean-mathlib-repo` `/issues/`, `/pull/`, `/discussions/`,
-`/compare/`; every other entry `[]`. `/wiki/` stays allowed: the 9 stored citations of
-`teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems` must still validate, and R1 confirms that
-`validate:all` gives 0 errors on `content/`. The two cases that showed the gap are P2's: the cards for Erdős problems 728
-and 1196 cite `/forum/thread/728` and `/forum/thread/1196` (§12.7). How a pre-R1 commit's config, which lacks these keys and
-files, is read when a metrics file is recomputed is §12.4's "Reading an older config".
+AGENTS.md and §0 as always; P6 and Calibration keep their §0.1 lists, which name the parts of §12 that R3 folds in.
+
+### 12.2 Evidence for the AI age (R1, folded)
+
+R1 built the evidence rules and folded them into the main sections as built, each change from this part's first wording with
+a §0.4 row: the route vocabulary, the badge text and the `post` kind in §4.2; `RungEntry.route` and `checks`,
+`Source.affiliation` and `Artefacts.released` in §4.3; `legacyRoute()`, `routeOf()`, the route a finding shows, Open and Big
+if it holds in §4.4; the draft's route and the route correction in §4.5; the removable paths in §4.10; `post-hosts.json`, the
+URL test, `checkers.json`'s `route` and `deny_paths` and `rules_v05_from` in §4.11 and Appendix B; the routes, their needs,
+the Known limit, Admit early, Disputed by posts, the Landmark bar and the new rule codes in §4.12; the context in §4.15;
+the numbers in §5 and §5.10; and the prompts in §11. What is left here is the one step of R1 that Kobol has not run, and
+the questions R1's PR puts to JL.
+
+#### Verify in R1 (Kobol, before the merge)
+
+Snapshot one public post on each platform of `config/post-hosts.json` (`bsky.app`, `mathstodon.xyz`, `x.com`) and record the
+text each keeps after `htmlText()`. The login-wall phrases in `scripts/lib/snapshot.ts` (§4.11) are seeded without this
+read. If a platform keeps no text, R1 either reads that post's public record without a key as its snapshot (Bluesky's
+public API for a post thread, Mastodon's `/api/v1/statuses/<id>`), with a `via` of its own as the abstract fallback has
+(§4.11), and adds a `read_via` key to that platform's entry; or drops the platform from the seed. Either way the outcome
+goes into §4.11's `post-hosts.json` bullet with a §0.4 row. Neither `read_via` nor the optional SOURCE_SEEN test that
+needs the post's `publisher` to appear in its snapshot (§4.12) is built until then. Also record which registry paths a
+model's weights page passes for `dataset` (`huggingface.co/<org>/<model>` passes at `/` today).
+
+Curators for `checkers.json` are read on Kobol first and added by PR as the catch-up longlist finds them (§12.7); R1
+itself added none it had not read. R1 may also add a `checkers.json` entry with route `machine_proof` for the Archive of
+Formal Proofs (Isabelle) after a Kobol read, with its own §0.4 row; the route does not depend on it.
 
 #### Defaults JL may overrule in R1's PR
 
-R0 makes three choices where the brief is silent. Integration lists them with the questions R1's PR puts to JL:
+R0 made three choices where the brief is silent, and R1 builds them as written. R1's PR puts each to JL as a question:
 
 - **Disputed by posts:** "May outside researchers' posts move a result to Disputed, and how many (none, one, or two from
-  different affiliations, the spec's default)?" (Disputed by posts, above.)
+  different affiliations, the built default)?" (§4.12, "Disputed by posts". Only two posts are built; none and one are not.)
 - **Big if it holds after first publication:** "May a correction add the mark to a finding still claimed or preprint, or
-  is it set only at first publication (the spec's default)?" (Only at first publication, above.)
+  is it set only at first publication (the built default)?" (§4.4, "Big if it holds". A correction never sets a null
+  `big_if_holds`: publish refuses it with `NO_VALUE`, §4.10. The draft's own SCHEMA check leaves that to publish.)
 - **Check speed's 0-day cases:** "Should results first seen already checked (0 days) stay in the median with their count
-  printed beside it (the spec's default), or be timed apart, with only the cases above 0 days in the median?" (§12.4,
-  `at_first_record`; JL may also answer at Calibration.)
+  printed beside it (the built default), or be timed apart, with only the cases above 0 days in the median?" (§5.10, "The
+  cell"; JL may also answer at Calibration.)
 
-R1's report also states which source kind a concept card's proof-assistant or benchmark page takes (§12.3, The Learn
-piece), for a later config PR.
+R1's report also states which source kind a concept card's proof-assistant or benchmark page takes (§4.16, "The Learn
+piece"), for a later config PR.
 
-### 12.3 Records and rhythm (R1 schemas, R3 writers)
+### 12.3 Records and rhythm (R1 folded, R3 writers)
 
-This part holds the records of the redesign: the day file that replaces the daily brief, the weekly issue, the Learn piece,
-the catch-up mark, and what the content folder, the archive index, corrections, XREF and the rules learn about them. **R1**
-builds every schema, the loader, `classifyPath()` and the validator rules below, before any phase writes one of these
-records (§12.1). **R2** draws them (§12.5) from sample content. **The 2026 catch-up** writes the first real ones: the special
-issue, the first Learn pieces and the catch-up findings (§12.7). **R3** writes day files and weekly issues every morning and
-Saturday (§12.6), with the draft forms at the end of this part. A part marked "(R3)" is a writer's; everything else is R1's.
-
-The types below are indented inside their fences, so the spec tests that compare every type block with `lib/schema` read
-none of them until a phase folds them into §4 (§12.1). Each phase that folds a record moves its block to column 0 in §4 and
-makes its schema match in the same PR.
-
-#### Stored files and the rule of no rewrite
-
-No stored file is rewritten to gain a key. Where this part adds a key to a record that is already stored (`Finding`,
-`RungEntry.by`, `Correction`, `FlaggedRecord`, `Term`, `ArchiveIndex`), a stored file without it reads the stated default
-(`false`, `null` or `[]`), by the mechanism §12.2 sets for `route` and `big_if_holds`; publish writes the key whenever it
-writes such a file again for another reason. The new record types (the day file, `Issue`, `LearnPiece`) have no stored
-files before R3 and the catch-up, so their keys are all required from their first file, under §4.1's conventions
-(`z.strictObject`, nulls and `[]` for absent values, M, S and C as there).
-
-#### The day file (`content/briefs/D.json`, `format: "day"`)
-
-The daily record keeps its path and its writer (publish), and becomes the **day file**: what the morning filed, and nothing
-written for a reader to read through. The brief calls its marker `kind: "day"`; this spec uses the key the record already
-has, **`Brief.format`** (§4.5; `FORMATS` in `lib/vocab.ts`), which today carries `daily`, `monday_review` and
-`sunday_deep_dive`. A second key `kind` would sit beside `format` and mean the same, and `kind` already names a finding's
-`KINDS`. A day file is `format: "day"` with `schema_version: 2`; `lib/schema/brief.ts` reads `Brief` as a union on `format`:
-today's schema unchanged for the three old formats (`schema_version: 1`), and the day file below.
-
-`FORMATS` gains `day` Day's filing · 當日歸檔 (any weekday). R1 adds the value and its labels (the vocabulary tests need a
-Chinese label with Han characters from the start, §4.2); R1 folds the row into §4.2 with its test.
-
-```ts
-  interface DayFile {               // content/briefs/D.json from R3; written only by publish
-    schema_version: 2; date: IsoDate;
-    edition: "full" | "partial" | "data_only";
-    format: "day";                  // S
-    languages: { en: true; zh: boolean };   // S, as Brief's
-    published_at: IsoTimestamp; late: boolean; // S, as Brief's
-    pace: { status: "ok" | "stale" | "missing"; metrics_file: string }; // S: as Brief's pace, without the sentence;
-                                    // metrics_file is metrics/D.json, so XREF still asks for the day's metrics file
-    items: BriefItem[];             // M then S: the findings filed this morning, new and returning, in the agent's
-                                    // order; ≤ budgets.findings_max (COUNTS)
-    rung_changes: DayRungChange[];  // S: script-detected (§5.8) and the agent's, newest first by date
-    breaking: string | null;        // S: a finding id or null (below; BREAKING)
-    note: L10n | null;              // S: the one-line note, a fixed template (below); null on a data-only day file
-    corrections: DayCorrection[];   // S: the corrections published today, as stored (§4.10, below)
-    reports: { id: string; finding_id: string; status: "upheld" | "rejected" }[]; // S: as Brief's
-    sources: Source[];              // M then S: b1…bN, the brief-level sources the draft gave for returning entries
-                                    // and rung changes, which publish also copies into the findings (§4.5)
-    status_note: L10n | null;       // S: partial, English-only and DAY_DATA_ONLY_NOTICE templates (below)
-    computed: { word_count: number; zh_chars: number | null; finding_count: number; source_count: number }; // S
-    provenance: { run_id: string; code_commit: string; data_cutoff: IsoDate }; // S, as Brief's
-  }
-  interface DayRungChange { finding_id: string; from: Rung; to: Rung; date: IsoDate; by: "script" | "agent";
-                            route: RungRoute | null } // RungChange (§4.5) plus the route of the entry (§12.2)
-  interface DayCorrection { id: string; finding_id: string | null; edition_date: IsoDate | null;
-                            term_id: string | null; issue_id: string | null; learn_id: string | null;
-                            type: CorrectionType; reason: L10n } // exactly one target is non-null (Corrections, below)
-```
-
-**What stays, from `Brief`:** `date`, `edition`, `languages`, `published_at`, `late`, `pace` without its sentence, `items`,
-`rung_changes` (gaining `route`), `corrections` (gaining two targets), `reports`, `sources`, `status_note`, `computed`
-(`finding_count` is the length of `items`) and `provenance` (`data_cutoff` as today, since the metrics stage still runs every
-morning and keeps the Pace state current, §12.4).
-
-**What goes:** `lead`, `story`, `ideas`, `also`, `deep_dive`, `review` (with `WeekReview`) and `disclosure` (a day file has
-no brief-level prose for `mentionsAnthropic()` to read; each finding keeps its own `disclosure`), and `pace.sentence`. The
-site's masthead reads the Pace sentence from the newest metrics file instead (§12.5). Ideas and debate lines and Also noted
-have no place in the day file or the issue: they retire with the daily brief in R3 (§12.8), and `KINDS`' gloss "ideas appear
-only as Ideas and debate lines" then describes stored briefs only, which R3's fold-in says. The Monday review's
-`field_counts` and `setbacks` retire with it; a setback filed in a week is one of the issue's developments like any finding.
-
-**`breaking`** (R1 the field and its rule, R3 the writer). Publish sets it after the day draft validates, from records only:
-a finding the day file's `items` show that `filedAs()` (§4.10) files on D as `major` or `landmark` with an AI role
-(`hasAiRole()`, `ai.role` not `none` as filed on D), at a rung in `COUNTED_RUNGS`, and that either is new (`new` true) or
-reached that counted rung through an entry recorded on D; or a stored finding filed `major` or `landmark` with an AI role on
-D whose `rung_changes` entry of D moves it to `disputed` or `retracted`. A Landmark made without AI is never Breaking: it
-stays in the Ledger, off the front page (JL's default, §12.5). At most one: §12.6 gives the order when several qualify. It names a finding; it is never a separate text. A finding's `depth` is
-`item` for every finding a day file files, a Breaking one included (the Breaking reply prints the item's six parts in full,
-§12.6), so `depth: "story"` stays on the findings first published as the story of a daily, Monday or Sunday brief, and no
-explainer budget changes.
-
-**`note`** is S, never model text: `dayNote(filed, screened)` in `lib/vocab.ts`, in both languages, where `filed` is the
-length of `items` and `screened` is the run record's `candidates.ranked` (§4.8), or null when the run has none:
-
-- `filed` ≥ 1: "Filed 2 findings; 194 candidates screened." · 「今天歸檔 2 項發現；篩選了 194 個候選項目。」 ("1 finding" for one)
-- `filed` 0: "Nothing filed today; 194 candidates screened." · 「今天沒有歸檔發現；篩選了 194 個候選項目。」
-- `screened` null: the clause after the semicolon is left out, in both languages.
-
-A data-only day file has `note` null and its `status_note` is **`DAY_DATA_ONLY_NOTICE`**: "Data-only edition. No findings
-were filed today. It shows any earlier findings whose rung changed."
-· 「僅數據版。今天沒有歸檔新的發現，這一版只列出層級有變動的先前發現。」 `DATA_ONLY_NOTICE` (§4.2) stays as written, true of the stored data-only briefs, which show the Pace. The reply
-line of §12.6 ("Filed 2: <titles>.") is built from `items` and the finding titles; the stored `note` holds no titles, so it
-has both languages from its first day, whatever `languages.zh` is.
-
-**The day file's schema** keeps the old refinements that still apply: `metrics_file` is `metrics/D.json`, the data-only
-emptiness test (`items`, `corrections`, `sources` empty and `note` null in a data-only day file, whose `breaking` is null
-or names a script fall that BREAKING allows, as stage 5 of §12.6 sets it; the script's
-`rung_changes`, `reports` and `status_note` as today), and `data_cutoff` a Sunday as §4.5 says. FORMAT_SECTIONS,
-STORY_PICK, WEEK_AGAINST and FIELD_CAP never judge a day file (it has no story, review or deep dive, and the field cap moves
-to the issue); COUNTS judges its `items` against `findings_max` (5) as today; every other code reads it as it reads a brief.
-
-#### How stored daily, Monday and Sunday briefs stay readable
-
-- **The switch is the first day file, not a config date.** Today the `Brief` schema refuses a brief whose `format` is not
-  `formatForWeekday()` of its date (`lib/schema/brief.ts`). From R1 a brief's `format` is its weekday's format with
-  `schema_version: 1`, or `day` with `schema_version: 2`. XREF over a whole folder adds one check: no brief of an old format
-  is dated after the earliest stored day file. So no date has to be set in config when R3 merges, a morning that runs the
-  old code after R3's merge and before the fast-forward still writes a valid brief, and from the first day file on every
-  morning's record is a day file.
-- **The old briefs keep their own rules.** Published mode judges each stored brief on its own `date` (§4.12 "Stored
-  records"), so FORMAT_SECTIONS, WEEK_AGAINST, STORY_PICK, FIELD_CAP and COUNTS keep judging the daily, Monday and Sunday
-  briefs in `content/briefs/` forever, and their rows in §4.12 stay, reworded in R3 to say they judge those formats only.
-- **Readers take both shapes.** `loadContent()` (§6) parses each `briefs/D.json` by its `format`, and `Content.briefs` holds
-  both; `newestDate()` stays the newest brief's or day file's date. A stored brief's `rung_changes` have no `route`; every
-  reader takes it from the finding's entry through §12.2's mapping. `/brief/<date>` renders every format (§12.5), and
-  `npm run chat -- --date D` prints a stored brief's chat edition as today (§8.8). `END_LINE` ("That's today's brief.") and
-  `DATA_ONLY_NOTICE` stay, since stored briefs use them.
-- **Findings shown by old briefs keep their `briefs` dates.** `briefs` lists the briefs and day files that show a finding: a
-  day file shows the findings in its `items`, and names those in `rung_changes`, `breaking`, `corrections` and `reports`.
-
-#### The weekly issue (`content/issues/<id>.json`)
-
-One file per issue, written only by publish. A **weekly** issue's id is its date, a Saturday; it is published by the run
-dated D, D a Saturday, and covers the briefs and day files dated D − 6 to D (the news of Saturday to Friday, since each run's
-window ends on the morning of its own date, §8.3). A **special** issue (the 2026 catch-up's `2026-so-far`, §12.7) has an id that
-is never date-shaped. The brief names the marker `kind: "special"`; this spec uses `format`, as `Brief` does, so an issue is
-`format: "weekly"` or `format: "special"`. `ISSUE_FORMATS`: `weekly` Weekly issue · 每週專刊, `special` Special issue ·
-特刊.
-
-```ts
-  interface Issue {
-    schema_version: 1;
-    id: string;                     // S: weekly, its date (a Saturday); special, ^\d{4}-[a-z][a-z0-9-]*$, ≤ 40 chars,
-                                    // never a date (2026-so-far)
-    format: "weekly" | "special";   // S
-    date: IsoDate;                  // S: the Taipei date publish wrote it; equals id when weekly
-    covers: { from: IsoDate; to: IsoDate }; // S: weekly, date − 6 to date; special, the catch-up's span as it sets
-                                    // it, { from: 2026-01-01, to: 2026-12-07 } (§12.7), whatever its date
-    languages: { en: true; zh: boolean }; // S: zh false until P6 (an English-only issue, §4.5's notice)
-    published_at: IsoTimestamp; late: boolean; // S: late as a brief's; a special issue's is false
-    week: L10n;                     // M: the week in one paragraph: what moved, and whether it was busy or quiet
-    developments: Development[];    // M then S: ranked, most important first (ISSUE_ORDER)
-    ladder: IssueRungMove[];        // S: the week's rung changes (below); [] in a special issue
-    waiting: string[];              // S: big claims waiting, finding ids (below), ≤ 10
-    waiting_total: number;          // S: how many were waiting on the date, so the page can say "and N more"
-    trend: { text: L10n;            // M: one number or chart and what it means, ≤ 120 words
-             chart: TrendChart | null; // M: the chart the page draws beside the text, or null
-             metrics_file: string }; // S: metrics/<date>.json; a special issue's newest metrics file on or before its date
-    learn: string | null;           // M: the id of one Learn piece; null only in a special issue
-    didnt_hold: { finding_id: string; text: L10n }[]; // M: one per fall of the week, ≤ 40 words each; may be []
-    disclosure: string[];           // S: the paths mentionsAnthropic() matched: week, developments.<i>, trend,
-                                    // didnt_hold.<i> (each once; a development on a finding whose own disclosure
-                                    // is true is listed too, as a deep dive is in §4.4)
-    status_note: L10n | null;       // S: the English-only template while languages.zh is false, else null
-    computed: { word_count: number; zh_chars: number | null; development_count: number }; // S
-    provenance: { run_id: string; code_commit: string; data_cutoff: IsoDate }; // S: data_cutoff is the metrics
-                                    // file's, the Sunday ending the newest full Pace week (§4.1)
-  }
-  interface Development {
-    finding_id: string;             // M
-    text: L10n;                     // M: 2 or 3 sentences, ≤ 70 words; new words, never the finding's own text
-    field: FieldId; significance: Significance; // S: as filedAs() files the finding on the issue's date
-    rung: Rung; route: RungRoute | null; // S: the finding's rung on the issue's date and the route of the entry it
-                                    // rests on (§12.2), so an archived issue keeps the ladder of its week
-  }
-  interface IssueRungMove { finding_id: string; from: Rung; to: Rung; date: IsoDate; recorded: IsoDate;
-                            by: "script" | "agent"; route: RungRoute | null } // S
-```
-
-`TrendChart` is `"pace" | "check_speed" | "landmarks" | "hold" | "counters"`: the Pace by field, check speed (§12.4), the
-Landmark bars (C), the Hold bar (D) and the counters, each drawn from `trend.metrics_file` as the Trends page draws it
-(§12.5). The plan's "one number or chart" needs the record to say which chart, since the agent writes the text and the site
-draws the figure.
-
-**The sections, in order** (the page and the chat edition print them so):
-
-1. `week`: at most 150 words, one paragraph. In a week with no development it says plainly that the week was quiet and what
-   was screened, never padded.
-2. `developments`: a weekly issue holds 0 to 12 (`ISSUE_DEVELOPMENTS_MAX`), at most 3 per field as filed on its date
-   (ISSUE_FIELD_CAP; FIELD_CAP's daily 2 retires with the daily brief), unless a field had more Breaking findings in the
-   window, which all stay and fill that field's places. Each is a finding that a brief or day file dated
-   `covers.from` to `covers.to` shows (its story or items) or names in its `rung_changes`, each finding once; every day
-   file's `breaking` finding in the window is one of them. Each `text` is new prose, so §4.5's "A brief never repeats a
-   finding's text" holds for issues too; the page prints the finding's title, its badges from the S fields and a link to
-   its page (§12.5). The week's first issue after R3 goes live may cover old-format briefs; their story and items count.
-3. `ladder`: every rung entry recorded (`recorded`) from `covers.from` to `covers.to`, on any stored finding, that is a
-   change as §4.5 defines one (not a finding's first entry, not the seed's or the catch-up's, and for a finding a draft
-   created, not recorded in the edition that first showed it), newest `recorded` first, then by `date`, then finding id. The
-   brief's "checked, confirmed, disputed, fell" are groups the page and the reply print by `rungMove()` (`lib/rungs.ts`:
-   `climbed`, `lowered`, `fell`, `recovered`) and the new rung; the record stores the move, not the group. A fall is in
-   `ladder` and in `didnt_hold`, by design: `ladder` is the record, `didnt_hold` the sentence on it.
-4. `waiting`: the stored findings, as on the issue's date, whose `big_if_holds` is set and whose rung is `claimed` or
-   `preprint` (§12.2: the mark clears when the rung reaches Checked or falls, by reading the rung, never by a rewrite),
-   newest `first_published` first, then finding id; at most 10 (`ISSUE_WAITING_MAX`). The page prints each one's
-   `big_if_holds` sentence, which is the finding's own text, so the issue writes none.
-5. `trend`: one figure from the Pace, check speed or the counters, at most 120 words, held to the `quotable` values of its
-   metrics file (NUMBER_SOURCED). The issue dated D reads `metrics/D.json`, whose `data_cutoff` is the newest Sunday on or
-   before D − 2: for a Saturday that is D − 6, the Sunday ending the newest full Pace week, so no new definition is needed.
-6. `learn`: one Learn piece. A weekly issue names a stored piece or one it publishes the same morning (§12.6), and writes a
-   new one only when no stored piece is eligible; never one that any of the 25 weekly issues before it named.
-7. `didnt_hold`: exactly one entry for each `ladder` move to `disputed` or `retracted`, in `ladder`'s order, each at most 40
-   words saying what fell and who says so; with none, the page prints `NONE_FOUND` (§4.2).
-
-An issue has no `sources` of its own: every string it holds is about findings whose records hold the sources. A
-development's `text` and a `didnt_hold` entry are held to their finding's sources, `week` to the sources of every finding
-in `developments` and `ladder`, and `trend` to its metrics file's `quotable` values ("Which sources a string is held to",
-§4.12). An issue's corrections are not listed in it: the day file of the correction's date lists it, and the issue page shows
-the banner (Corrections, below). No headline field: the front page's "headline and three lines" are the first sentence of
-`week` and the titles of the first three developments (§12.5).
-
-**The special issue** (the 2026 catch-up, §12.7) is the same record with `format: "special"`: `covers` is the catch-up's
-span, `{ from: 2026-01-01, to: 2026-12-07 }` (§12.7), whatever the issue's date; `developments` lists every catch-up
-finding it publishes exactly once (1 to 60, `SPECIAL_DEVELOPMENTS_MAX`, no field cap), ranked by ISSUE_ORDER; `ladder` is []; `waiting` lists its own findings that
-are waiting; `didnt_hold` has one entry for each of its findings whose rung is `disputed` or `retracted`, so "What didn't
-hold up" starts with real cases; `learn` may name one of the catch-up's Learn pieces or be null; `late` is false. A special
-issue never starts a week: "since the last issue" on the front page counts from the newest weekly issue (§12.5).
-
-**Frozen at publish.** An issue's M text is frozen when published, as a finding's is (§4.1); errors go into corrections. Its
-S snapshots (`field`, `significance`, `rung`, `route` of each development, `ladder`, `waiting`) stay as publish wrote them,
-and no rule recomputes them on a stored issue, as §4.5 "What the schema leaves alone" says of a brief's.
-
-#### The Learn piece (`content/learn/<id>.json`)
-
-One file per piece, written only by publish: before R3 by the 2026 catch-up's publish (about twelve, so no week starts empty,
-§12.1), from R3 also by the Saturday run when no unused piece fits (§12.6). `LEARN_KINDS`: `discovery` Discovery · 發現故事
-(retells a finding or a Ledger entry, with what has happened since) and `concept` Concept · 觀念卡 (a short card on an idea
-readers need: what a preprint is, what Lean is, how a benchmark can mislead). The brief's name `kind` is kept: a Learn piece
-is no finding, and no existing key fits better.
-
-```ts
-  interface LearnPiece {
-    schema_version: 1;
-    id: string;                     // S: termIdOf() of the English title (§4.3), ≤ 60 chars; a taken id gets -2, -3, … (LEARN_BASIS keeps the title's id to ≤ 57)
-    kind: "discovery" | "concept";  // M
-    title: L10n;                    // M: en ≤ 12 words, plain words, no hype word
-    text: L10n;                     // M: discovery 400 to 500 words, concept 200 to 300; short paragraphs in one
-                                    // string, a blank line between them (as a deep dive, §4.5)
-    based_on: string[];             // M: finding ids; discovery 1 to 3, the first the finding it retells;
-                                    // concept 0 to 5, the findings it uses as examples (LEARN_BASIS)
-    sources: Source[];              // M then S: l1…lN, primary only (PRIMARY_ONLY), what the text cites beyond
-                                    // the findings it is based on
-    terms: string[];                // S: the glossary term ids the text uses (TERM_DEFINED)
-    disclosure: boolean;            // S: mentionsAnthropic() matched its text, its sources or a based_on finding
-    published: IsoDate;             // S: the date publish wrote it
-    first_used: IsoDate | null;     // S: the date of the first issue whose learn names it; null until one does
-    updated: IsoDate;               // S: the last date that changed the file (first_used set, a removed correction)
-  }
-```
-
-- **Sources.** A Learn piece's own sources take the prefix `l`: the source id pattern becomes `^[sbl][1-9][0-9]*$` (§4.3,
-  `ID_PATTERNS.source`), and `compareSourceIds()` sorts `b`, then `l`, then `s`. Any of the source kinds may be cited, `post`
-  included (§12.2), each passing the URL test for its kind. A string of the text is held to the piece's own sources and to
-  the sources of every finding in `based_on` (NUMBER_SOURCED, QUOTE_VERBATIM's tests where it quotes). A concept card that
-  needs a page no allowlist group admits (a proof assistant's own documentation, a benchmark's own site) waits for a config
-  PR that admits it (an open question in R1's report: which kind such a page takes).
-- **Terms.** A Learn piece's jargon words are listed terms, as an explainer's are (TERM_DEFINED). A concept card may define a
-  new term, so `Term` (§4.9) gains `first_learn: string | null` beside `first_finding`, which becomes `string | null`;
-  exactly one of the two is non-null (SCHEMA), and a stored term reads `first_learn` null. `first_date` is the date of
-  whichever added it.
-- **Frozen at publish,** as a finding's text is: `first_used` and `updated` are the only fields publish sets later. What
-  happened to a retold finding after the piece was written shows on the finding's own page, which the piece links.
-- **Use.** `first_used` is set once, by the publish of the first issue whose `learn` names the piece, to that issue's date.
-  A piece may be named by later issues after the 25-issue gap of the weekly issue's section 6.
-
-#### The catch-up mark
-
-The 2026 catch-up publishes findings for results of 2026 that the daily run never reported (§12.7). They are ordinary
-findings, under the same rules, with three differences that the records carry:
-
-- **`catch_up: boolean`** (S) on `Finding`: true on each finding the catch-up publishes, false on every other (a stored
-  finding without the key reads false). It never changes after publication.
-- **Rung entries `by: "catch_up"`.** `RungEntry.by` gains `"catch_up"`: each entry the catch-up writes, dated by its own
-  record (`date` the event's date, `recorded` the special issue's `date`). Every rule and reader that excepts the seed's
-  own entries (§4.5's definition of a change, the context's `news` reason, §5.6) excepts these the same way, since both are
-  records of a result's past written at once. The sources a catch-up finding holds on the special issue's date are excepted
-  as the seed's `seen_as` "seed" sources are; they carry `seen_as` "fetched" (the catch-up read and snapshotted them, §12.7).
-- **First showing and the id.** A catch-up finding is first shown by the special issue, which is no brief, so its
-  `first_brief` is null and its `briefs` [] until a day file shows it (a returning finding with new facts, §4.4), and its
-  `history` is false. The `Finding` schema's rule that a finding that is no history entry has a `first_brief` excepts a
-  catch-up finding. Its id takes the year of `first_published`, as a history entry's does (§4.3), so a 2026 result keeps a
-  2026 id if the catch-up publishes in 2027; the counter runs on across all fields within that year. Its `depth` is `item`,
-  `updated` the special issue's date.
-- **Duplicates on later mornings** (R1, so it is live before the catch-up's push; at the latest it merges in `catchup-2026`
-  before `--push`). Because a catch-up finding has no brief date, every reader that dates a stored finding by its `briefs`
-  for DUPLICATE also dates a `catch_up` finding by the `date` of the special issue whose developments name it
-  (`issuesNaming()`, below), as if that date were a brief date. So:
-  (a) the context's `recent_findings` (§4.15) lists it while that date is in D − 30 to D − 1, and so may `week`;
-  (b) the `stored` set that stage 7 and `validate.ts` pass to `validateDraft()` (§8.2, §8.6, row 178) holds it while that
-  date is in the 90 days up to D;
-  (c) DUPLICATE's sentence "a stored finding counts when any brief that carried it is in them" reads "any brief that carried
-  it, or for a `catch_up` finding the special issue that lists it".
-  A catch-up finding listed only in `stored` follows DUPLICATE's existing branch for a stored finding the context does not
-  list: the `new-N` is taken out. No stored file gains a key. R1's DUPLICATE cases: a new finding with a catch-up finding's
-  title (Jaccard ≥ 0.6, same field, no shared DOI, arXiv id or trial id) fails when the special issue is within the 90 days
-  up to D and passes when it is 91 days before D; a catch-up finding whose special issue is dated in D − 30 to D − 1 is
-  listed in `recent_findings`.
-- **What pages print** (§12.5): "Catch-up: reported on <date>, first record <date>", where the reported date is the `date`
-  of the special issue whose developments name the finding and the first record is `first_published` (the result's own first
-  public date, from its earliest source, §4.4). The page finds the issue by scanning the issues, so no issue list is stored
-  on a finding.
-
-A finding's issues are found the same way everywhere (`issuesNaming(content, id)` in `lib/site-data.ts` and the contexts):
-`Finding` gains no `issues` list, so a Saturday never rewrites up to 12 finding files to add one.
-
-#### Content layout
-
-| Path | Written by | Schema (`lib/schema/`) | Phase |
-|---|---|---|---|
-| `content/briefs/D.json` | publish | `Brief`: the old formats as §4.5, and `DayFile` (`brief.ts`) | day file R1 schema, R3 writer |
-| `content/issues/<id>.json` | publish (weekly from R3; special by the catch-up) | `Issue` (`issue.ts`, new) | R1 schema, catch-up and R3 writers |
-| `content/learn/<id>.json` | publish (the catch-up; from R3 also the Saturday run) | `LearnPiece` (`learn.ts`, new) | R1 schema, catch-up and R3 writers |
-| `drafts/D.json` | the English agent: from R3 a `DraftDay` | `DraftDay` (`draft.ts`) | R3 |
-| `drafts/D.issue.json` | the English agent's Saturday pass | `DraftIssue` (`draft-issue.ts`, new) | R3 |
-
-§3's tree gains `issues/<id>.json` ("one weekly issue per Saturday, and the special issues, §12.3") and `learn/<id>.json`
-("one Learn piece per file, §12.3") under `content/`. In R1, `classifyPath()` (`lib/rules/published.ts`) accepts
-`issues/<id>.json` where the id is a valid calendar date that is a Saturday or a special id, and `learn/<id>.json` where the id
-matches the term id pattern; `ContentKind` gains `"issue"` and `"learn"`; `LAYOUT_LIST` (FILE_LAYOUT's message), `SCHEMAS`,
-`ADDRESS_FIELDS` (a Learn piece's `sources[n].url`) and `Content` (`issues`, newest `date` first, and `learn`, by id) follow,
-and `CONTENT_LAYOUT` in `scripts/publish.ts` reads them through `classifyPath()`. No file under `issues/` or `learn/` may
-reach `content/` before R1's layout code is on `main`: FILE_LAYOUT would report it, and publish's tree check would refuse every
-morning until it was gone.
-
-#### The archive index
-
-`content/archive-index.json` (§4.10) gains two lists, written by publish from R1 (a stored index without them reads []):
-
-- `issues`: newest `date` first, one per stored issue, each `{ id, format, date, published_at, development_count,
-  corrected }`; `corrected` is true when a stored correction names the issue by `issue_id`.
-- `learn`: by id, one per stored piece, each `{ id, kind, published, first_used, corrected }`; `corrected` as for an issue,
-  by `learn_id`.
-
-`editions` stays one per brief or day file, and a day file's `finding_count` is its `items`. In `urls`, a `refs` entry is
-`<finding id>`, `D/brief` or, new, `learn/<id>` (a Learn piece's own source); an issue cites no source and so has no ref.
-`ArchiveRef`'s pattern (`ID_PATTERNS.archiveRef`) and `LinkCheck.broken.ref` (§4.8) take the new form, which sorts after a
-`D/brief` ref, so past 20 refs a finding's ref still drops first. The link check and the re-check's `source_missing` and
-`source_changed` flags read Learn sources as they read a brief's (§8.11, §8.9).
-
-#### Corrections, flags and reports on the new records
-
-- **Targets.** `Correction` (§4.10), `DraftCorrection` (§4.5), `FlaggedRecord` (§4.8) and the day file's `DayCorrection`
-  gain `issue_id: string | null` and `learn_id: string | null`: exactly one of `finding_id`, `edition_date`, `term_id`,
-  `issue_id` and `learn_id` is non-null (`hasOneTarget()`). A stored correction or flag reads both as null. A correction on
-  a day file names it by `edition_date`, as a brief. The site joins corrections by the new ids too and shows the banner on
-  the issue's or the piece's page (§12.5).
-- **Paths.** The §4.5 path walk learns `DayFile`, `Issue` and `LearnPiece`. `REMOVABLE_PATHS` (§4.10, `lib/schema/draft.ts`)
-  gains: on a day file, `items.*.update`, `corrections.*.reason`, `status_note`, `sources.*.title`, `sources.*.publisher`,
-  `sources.*.url` (`note` is a fixed template and is never removed); on an issue, `week`, `developments.*.text`,
-  `trend.text`, `didnt_hold.*.text`, `status_note`; on a Learn piece, `title`, `text`, `sources.*.title`,
-  `sources.*.publisher`, `sources.*.url`. A correction on an S snapshot of an issue (`developments.*.rung`, `route`,
-  `field`, `significance`, `ladder`, `waiting`) fails SCHEMA, as one on `rung` does today: the snapshot is the record of its
-  date. A correction's `after` takes the budget of its path (the table below).
-- **Refiling.** An issue's development keeps the field and significance it was published with; a later correction on the
-  finding refiles the finding (`filedAs()`), never the stored issue.
-- **Reports stay on findings.** `Report.finding_id` stays required and the report form gains no field: a reader who finds an
-  error in an issue or a Learn piece reports it on the finding concerned, and the agent's or the editor's correction may
-  name the issue or the piece. Safety flags (§8.9) read the strings of issues and Learn pieces and name them by the new
-  targets.
-
-#### XREF and the rules on the new records
-
-**XREF** (published, a whole folder) adds, from R1:
-
-- an issue's finding ids exist (`developments`, `ladder`, `waiting`, `didnt_hold`), its `learn` names a stored piece, and
-  its `trend.metrics_file` is a regular file;
-- a weekly issue has a stored brief or day file of its own date (and so the day's `status/D.json`, which XREF asks of every
-  brief), and each development's finding is shown or named in `rung_changes` by a brief or day file dated in `covers`;
-- each `catch_up` finding is a development of exactly one special issue, and each development of a special issue is a
-  `catch_up` finding; a special issue needs no brief or status file of its date;
-- a Learn piece's `based_on` ids exist, and its `first_used` is the date of the earliest stored issue whose `learn` names
-  it, or null when none does; a term's `first_learn` names a stored piece;
-- a correction's `issue_id` and `learn_id` name stored records, and each `removed` correction's path on them holds
-  `REMOVED_TEXT` ("Removed text", §4.12);
-- the archive index lists exactly the stored briefs, issues and Learn pieces;
-- no old-format brief is dated after the earliest day file (above).
-
-Not checked, as for a brief: the S snapshots of an issue against the findings, `waiting` and `ladder` against a recompute,
-and the `computed` counts.
-
-**New codes** (R1 folds them into §4.12's table, `RULE_CODE_TABLE` and the code count, each with a passing and a failing
-case). The weekly issue's are judged in `draft` against the issue context (§12.6) and in `published` against the stored
-records; `BREAKING` and `LEARN_BASIS` run in `published` and, for a Learn piece the issue pass writes, in `draft`.
-
-| Code (R1) | H/S | Phase of first use | Check |
-|---|---|---|---|
-| `ISSUE_SECTIONS` | H | R1 rule, catch-up and R3 records | A weekly issue: 0 to 12 developments, each finding once and each one of the week's (in a draft, of the context's `findings`; stored, XREF's test), every day file's `breaking` finding of the window among them; `learn` set and named by none of the 25 weekly issues before it (in a draft, from R3: `learn.id` names a piece of the issue context's `learn.stored`, and `learn.new` is set only when `learn.stored` is empty, §12.6); `didnt_hold` exactly one entry for each move in `ladder` to `disputed` or `retracted`, in `ladder`'s order. A special issue: 1 to 60 developments, `ladder` [], `didnt_hold` one entry for each development whose rung is `disputed` or `retracted` |
-| `ISSUE_FIELD_CAP` | H | R3 | At most 3 developments per field in a weekly issue, by each development's `field` (as filed on the issue's date), or as many as the field's Breaking findings in the window when those are more (each must be a development, ISSUE_SECTIONS), with no other development of that field; 3 is the rule's own constant, like FIELD_CAP's 2. A special issue has no field cap |
-| `ISSUE_ORDER` | H | catch-up and R3 | Each development's `significance` (as filed on the issue's date) is at most the one before it, so the most important comes first; within one level, the agent's order |
-| `LEARN_BASIS` | H | catch-up and R3 | A discovery has 1 to 3 `based_on` ids and its first is a finding whose rung on the piece's `published` date (its newest `rung_history` entry recorded on or before that date) is in `COUNTED_RUNGS` and that `filedAs()` does not file as a setback on that date, so a later fall shows on the finding's own page and never fails the frozen piece; a concept card has 0 to 5. A new piece's English title gives a non-empty `termIdOf()` of at most 57 characters, so publish's id with a suffix up to -99 stays within §4.3's 60 (an error at `title` saying to shorten it); judged in `draft` (DraftIssue.learn.new) and on each catch-up `CatchUpLearn`. Every lesson is a real discovery |
-| `BREAKING` | H | R3 | A day file's `breaking` is null or names a finding that meets §12.3's test on the day file's date (filed `major` or `landmark` with an AI role (`hasAiRole()` as filed on the date), at a counted rung, new or reached that morning; or a stored `major` or `landmark` with an AI role that fell that morning); a data-only day file may hold only a fall |
-
-SCHEMA holds the rest of each record's shape: a weekly issue's id is its `date` and a Saturday and its `covers` is date − 6 to
-date; a special id is not date-shaped, and the special issue `2026-so-far` has `covers` `{ from: 2026-01-01, to:
-2026-12-07 }`, the span §12.7 sets; `trend.metrics_file` is `metrics/<date>.json` in a weekly issue; `learn` is null only
-in a special issue; a `catch_up` finding has no `first_brief` requirement and an id year of its `first_published`; a
-`by: "catch_up"` entry sits only on a `catch_up` finding; a term has exactly one of `first_finding` and `first_learn`.
-
-**Existing codes on the new records.** Each code reads the new strings as it reads a brief's or a finding's, so R1 names
-them in each code's row when it folds this part in:
-
-- SCHEMA, DATE_MISMATCH (a draft issue's `date` and `generated_at`, as a draft brief's), DUAL_USE (a biology or chemistry
-  development, a Learn piece on such a finding and `week` count as "the big picture" does for numbered steps), SECRET_LIKE,
-  CANARY, BLOCKED_HOST, NO_EM_DASH, HYPE_WORDS (a development's text on a Landmark is "a Landmark finding's own" text for 突破
-  and the like), SENTENCE_LENGTH, WORDS and LANG_PARITY read every string of an issue, a day file and a Learn piece.
-- READING_LEVEL reads `week`, each development's `text` and each Learn piece's `text` (a discovery with the terms of its
-  first `based_on` finding, as a deep dive has its finding's).
-- NUMBER_SOURCED (draft) and QUOTE_VERBATIM hold each string to the sources above; TERM_DEFINED, PRIMARY_ONLY, SOURCE_IDS,
-  SOURCE_URL, SOURCE_SEEN (draft) and GO_DEEPER (not at all: a Learn piece has no Go deeper) read a Learn piece's `l`
-  sources as a finding's own.
-- COUNTS judges a day file's `items` (≤ `findings_max`); FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST and FIELD_CAP judge only
-  the old formats.
-- FILE_LAYOUT accepts the new paths (above).
-
-**Budgets** (R1 adds these rows to §4.12's word budget table, with their `ZH_CHARS` caps at `zh_factor`):
-
-| Field (R1) | Budget |
-|---|---|
-| Issue: the week (`week`) | ≤ 150 words, one paragraph |
-| Issue: a development's text | 2 or 3 sentences, ≤ 70 words |
-| Issue: the trend note (`trend.text`) | ≤ 120 words |
-| Issue: a `didnt_hold` entry | ≤ 40 words |
-| Issue: page total (its model prose, weekly only) | target 1,000 (S), at most 1,500 (H); a special issue has none |
-| Learn piece: title | ≤ 12 words |
-| Learn piece: discovery text | 400 to 500 words |
-| Learn piece: concept text | 200 to 300 words |
-
-A correction's `after` on these paths takes the same budget; the day file has no budgeted prose of its own beyond a returning
-update (60, as today).
+R1 built the schemas, the loader, `classifyPath()` and the validator rules of the redesign's records, before any phase writes
+one, and folded them into the main sections as built: the day file into §4.5, the weekly issue, the Learn piece and the
+catch-up mark into §4.16 (with §3's tree, §4.1's rule of no rewrite, §4.2's labels and §4.3's ids), the archive index,
+corrections and removable paths into §4.10, flags into §4.8, the rules, the strings and the budgets into §4.12, and the
+loader, publish, the apply step and the link check into §6, §8.6, §8.7, §8.9 and §8.11. **R2** draws the records (§12.5),
+**the 2026 catch-up** writes the first real ones (§12.7) and **R3** writes day files and weekly issues every morning and
+Saturday (§12.6). What stays here is R3's: the draft forms, and where the drafts live (`drafts/D.json` is the day draft,
+`DraftDay` in `lib/schema/draft.ts`, and `drafts/D.issue.json` the Saturday draft, `DraftIssue` in `lib/schema/draft-issue.ts`).
 
 #### The draft forms (R3)
 
@@ -9495,7 +8484,7 @@ prompts that write them.
     schema_version: 2; date: IsoDate;
     generated_at: IsoTimestamp;     // within [window end, deadline] (DATE_MISMATCH)
     items: string[];                // refs, the agent's order: "new-N" or an existing finding id, each once
-    new_findings: DraftFinding[];   // §4.5, with §12.2's additions
+    new_findings: DraftFinding[];   // §4.5, with R1's additions (§4.3, §4.4)
     returning: { finding_id: string; update: string; source_ids: string[]; rung: DraftRung | null }[]; // as §4.5
     rung_changes: { finding_id: string; rung: DraftRung }[]; // as §4.5: findings that items do not show
     corrections: DraftCorrection[]; // §4.5, with the two new targets
@@ -9522,185 +8511,24 @@ prompts that write them.
 
 - `DraftDay` drops `lead`, `story`, `ideas`, `also`, `deep_dive` and `review`; REF_UNKNOWN holds `items` as it holds a
   brief's story and items today, and every existing finding `items` shows has one `returning` entry. Publish adds `breaking`,
-  `note` and the S fields; the agent writes each new entry's `route` in its `DraftRung` (§12.2: M in the draft, S as
+  `note` and the S fields; the agent writes each new entry's `route` in its `DraftRung` (§4.5: M in the draft, S as
   stored), and publish carries it as written (§12.6).
 - `DraftIssue` has no ladder, waiting or snapshot: publish fills them from the stored records on the date. It has no
   corrections: the morning's day draft carries any correction of the day, an issue's included.
 - The 2026 catch-up writes its Learn pieces in the same shape as `DraftLearn`; its findings and the special issue are written
   in the catch-up's own file form (§12.7) and validated as published records before publish writes them.
 
-### 12.4 Metrics (R1)
+### 12.4 Metrics (R1 folded; R2 and R3 parts)
 
-Everything here is built in R1 (`r1-evidence`) unless a line names another phase: the numbers in R1, their display on Trends,
-the front page and the issue in R2 (`r2-site`), the Saturday counters in R3 (`r3-weekly`). R1 folds its part into §4.7,
-§4.11, §5 (the table, §5.2, §5.5, §5.6, §5.7 and a new §5.10 Check speed), §8.4 and Appendix D; R2 folds the display into §6
-(Trends, Methodology) and §7 (Charts, Page text); R3 folds the counters' day into §5.7 and §5.8. Each deletes its part here,
-with §0.4 rows. Until then §5 describes the metrics as built, and this subsection is the target.
+R1 folded the measures into §4.7 (the metrics file), §4.11 (`run.json`'s keys and the older-config replay), §5 (the table,
+§5.2, §5.5, §5.6, §5.7 and the new §5.10 Check speed), §8.4 (`--recompute`) and Appendix D, as built, with §0.4 rows.
+What stays here is R2's display (the dated note, Pace C's caption, Trends, the trend block and Methodology, which R2
+folds into §6 and §7) and R3's change to the counters' day.
 
-Three principles hold. Pace A and B do not change. Every number that reads a counted rung counts the wider Checked of
-§12.2 from R1, except Pace C, which keeps the pre-v0.5 bar so its years compare with 2015 to 2019. A metrics file states the
-rules it was computed under, so an archived file never borrows today's config.
+#### The dated note (R2)
 
-#### The measures after R1
+`rules_v05_from` is `config/run.json`'s date (§4.11, §5), copied into each metrics file from that date.
 
-| Measure | Change | Shown (from R2) |
-|---|---|---|
-| **A. AI in leading journals** (the headline) | None | The front page's trend block, as its headline (JL's default); Trends; the issue's trend note when it picks A (R3); stored Monday briefs keep their charts |
-| **B. The Flood** | None | Trends; the issue's trend note when it picks B (R3) |
-| **C. AI's share of the Landmarks** | Counts only Landmarks that meet the pre-v0.5 bar (below). §5's table calls it "AI's share of the big news" today; R1 renames the row to §5.5's and `charts.c`'s "AI's share of the Landmarks" | Trends, with a caption naming the old bar; never the headline |
-| **D. Hold rate** | Counts the wider Checked as `held`, with the dated note | Trends, with the dated note |
-| **Check speed** (new) | The median days from a result's first public record to its first outside check, by route and overall (below) | Beside A in the front page's trend block; Trends; the issue's trend note when it picks it (R3) |
-| **Counters** | `ancient_texts_ai` counts the wider Checked, with the dated note; the others read outside records and do not change. From R3 they are read on Saturdays (below) | The front page's trend block; Trends, each dated |
-
-#### Check speed
-
-`checkSpeed(findings, corrections, checkers, date, settings)` in `lib/metrics/ledger-stats.ts`, pure, beside C and D: it
-reads each finding as `filedAs()` files it on D − 1 (§4.10), as C and D do, and returns `{ check_speed, case_ids,
-waiting_ids }`. `checkers` is `config/checkers.json`'s entries, which `routeOf()` (§12.2) reads for a `checker` source.
-
-**Cases.** For the metrics of D, a finding is a case when all of these hold:
-
-1. Filed on D − 1, its kind is `result`, `capability` or `check` (`HOLD_KINDS`, as D's) and it has an AI role
-   (`hasAiRole()`). Setbacks, infrastructure and policy and people items are never cases.
-2. It has an entry at a counted rung (`checked`, `confirmed` or `applied`; `COUNTED_RUNGS`) recorded on or before D − 1.
-   Its **first counted entry** is the one with the earliest `date` among those (ties: the earlier `recorded`, then the
-   history's order).
-3. That entry's `date` is in the **window**, D − 7 × `check_speed_weeks` to D − 1, both included: the 52 weeks (364
-   days) before the metrics date.
-4. The **rules gate**: its `first_published` is on or after `rules_v05_from`, or the first counted entry's `date` is. A
-   finding first published before that date counts only when its first outside check came on or after it.
-
-"First Checked entry" (the brief's words) is read as the first entry at Checked or above, because a result can skip
-Checked: 16 of the 57 stored Ledger findings climb straight to Confirmed or Applied, and their first outside check is
-still an outside check.
-
-**Days.** The **first public record** is the earlier of the finding's `first_published` and the earliest `date` of its
-entries recorded on or before D − 1. A case's days are `daysBetween(first public record, first counted entry's date)`,
-on Taipei dates, a whole number, never negative. `first_published` stands for "the earliest dated source" because §4.4
-defines it as exactly that ("the result's own first public date, from its earliest source"), while the source list also
-holds Go deeper and background papers that may be years older than the result.
-
-**Recording the earlier record.** So that a result is not 0 days only because its earlier record was left out, R1's
-STYLE.md §3 tells the agent: when a result has a preprint or another earlier public record, record it, as a source or as a
-Claimed or Preprint entry, with its own date. The first public record is then that date, not the journal's.
-
-**Groups.** Each case falls in the group of its first counted entry's route, as `routeOf()` gives it (stored, or mapped by
-`legacyRoute()` for an entry without `route`, §12.2):
-
-```ts
-  type CheckSpeedGroup = "peer_review" | "machine_proof" | "rerun" | "experts" | "curator"
-                       | "independent_paper" | "trial" | "applied";
-  // CHECK_SPEED_GROUPS, in this order (lib/metrics/ledger-stats.ts); "applied" is an applied entry (route null)
-```
-
-`record` (a setback's route) never occurs, since setbacks are no cases, and `two_routes` cannot be a first counted entry,
-since it needs an earlier Checked one. A case whose entry has any other route (none in a valid store) counts in `overall`
-only.
-
-**The cell.** Per group and overall:
-
-- `cases`: the number of cases.
-- `median_days`: the median of their days, the middle value of the sorted days, or for an even count the mean of the two
-  middle values rounded half up to a whole day (`Math.floor((a + b + 1) / 2)`); null when `too_few`.
-- `at_first_record`: the cases with 0 days, a result whose first outside check is its first public record (a paper first
-  seen in a journal). They stay in the median, as the brief defines it, and the count is printed beside it so a reader
-  sees why a median is short. This pulls the median down by selection, most of all in `peer_review`: a result the tracker
-  first meets as a journal paper is 0 days by construction, and the time it spent with referees is not seen. The §0.4 row
-  records the bias and the alternative JL may pick in R1's PR or at Calibration: time only the cases above 0 days and
-  report the 0-day ones as a separate count. The page text that prints this count is defined here only
-  (`checkSpeedLine()`, `CheckSpeedTable`'s column, `methodology.checkSpeed`); §12.5 draws it and adds no wording.
-- `too_few`: `cases` < `check_speed_min_cases` (5). A `too_few` cell keeps its `cases` and `at_first_record`.
-
-**Still waiting.** `waiting` counts the findings that meet case condition 1, stand at `claimed` or `preprint` on D − 1,
-and whose first public record is in the window. A median taken over results that got checked hides the claims still
-waiting, so the count is stored and printed beside the median. It has no rules gate: any of them, checked from now on,
-becomes a case.
-
-**Settings** (`config/run.json` `pace`, beside `min_cases` and `hold_after_days`; §4.11's block and the file change together,
-`tests/repo-files.test.ts`):
-
-| Key | Seed | Meaning |
-|---|---|---|
-| `check_speed_weeks` | 52 | The window's length in weeks |
-| `check_speed_min_cases` | 5 | Fewer cases in a cell read "too few to judge yet" |
-
-`MetricsSettings` (`lib/metrics/index.ts`) gains both and `rules_v05_from` (top level in `run.json`, §12.2).
-
-**What it does not do.** No per-field figure (the cases are too few); no chart (a median of a few cases is a sentence and a
-table, not a line); no figure before `rules_v05_from` (below), so the measure starts empty and reads "too few to judge yet"
-until 5 results are checked after R1. Methodology says so. The catch-up's findings (§12.7) are mostly no cases: their
-checks are dated by their own 2026 records, before `rules_v05_from`; their unchecked claims count in `waiting`.
-
-#### Where the metrics file holds it
-
-`MetricsFile` (§4.7) gains two optional keys, after `counters`. `schema_version` stays 1 and every stored file still parses.
-R1 adds them to §4.7's block and `lib/schema/metrics.ts` together (`tests/schema-spec.test.ts`):
-
-```ts
-  rules_v05_from?: IsoDate;       // config/run.json's rules_v05_from, copied; present exactly when D is on or
-                                  // after it, absent on every earlier file
-  check_speed?: {                 // present exactly when rules_v05_from is (§12.4)
-    window: { from: IsoDate; to: IsoDate };          // D − 364 to D − 1
-    overall: SpeedCell;
-    by_route: Record<CheckSpeedGroup, SpeedCell>;    // every group, in CHECK_SPEED_GROUPS' order
-    waiting: number;
-  };
-  // SpeedCell: { cases: number; median_days: number | null; at_first_record: number; too_few: boolean }
-```
-
-- **Presence.** Both keys are written when D is on or after `rules_v05_from`, whatever the file's `status`: check speed
-  reads only the findings, as C and D do, so a `stale` or `missing` Pace still has it (§4.7's "C, D and the counters are
-  computed as on any morning" gains check speed). A file for an earlier D, a dry run's `--date` included, has neither.
-- **`--recompute`** (§8.4) reads `config/` as it was at the commit that added `metrics/D.json` (§0.4 row 348), so the files
-  of 2026-12-04 and 2026-12-08, and every file before `rules_v05_from`, recompute byte-identical with no `check_speed`. That
-  holds only through the replay mode of the next bullet: a pre-R1 commit's config lacks files and keys that R1 makes
-  required.
-- **Reading an older config.** `recomputeWith()` (`scripts/metrics.ts`) reads `replayDir` only through
-  `loadConfig(dir, { replay: true })`; `replay?: boolean` is a new option of `LoadConfigOptions` (`lib/config.ts`). In replay
-  mode the loader fills in what R1 added (§12.2 defines each file and key) when an older commit's config lacks it:
-  - An absent `post-hosts.json` reads as `{ schema_version: 1, platforms: [], pages: [] }`.
-  - An absent `run.json` `rules_v05_from` reads as none, so the file gets no check speed and no note.
-  - An absent `pace.check_speed_weeks` or `pace.check_speed_min_cases` reads its seed (52, 5).
-  - A `checkers.json` entry without `route` reads as `curator`, and one without `deny_paths` as `[]` (§12.2's "What R1 folds
-    into the main sections" makes both keys required). `curator` on a v0.4 checker is an old route for C's bar, and v0.4 had
-    no deny paths, so neither default moves a pre-R1 count.
-
-  Every other check is unchanged, and a replay load is never cached beside a strict one. The checkout's own `config/` is
-  still loaded strictly, so the live run, `npm run check` and CI still require every file and key (CONFIG_FILE,
-  CONFIG_SCHEMA). Each later phase that adds a config file or a required key adds its replay default to this list, in
-  `lib/config.ts` and in the spec, in the same PR.
-- **`content/metrics/inputs/D.json`** gains `check_speed_ids?: string[]` (the cases, in id order) and
-  `check_speed_waiting_ids?: string[]` (the waiting claims), present exactly when `check_speed` is, beside `landmark_ids` and
-  `hold_case_ids`; §4.7's "the finding ids C and D counted" names them.
-- **`versions`** gains nothing. C and check speed read `checkers.json` only through `routeOf()`'s checker lookup, and
-  `--recompute` reads that file at the file's own commit; `checkers.json` keeps no `version` (§4.11).
-
-#### `quotable`
-
-`quotable` (§5.2) gains check speed's figures, joined through `buildPace()`'s `extraQuotable` as `ledgerQuotable()`'s are
-(`checkSpeedQuotable()`), so the agent may quote them in the issue's trend note (NUMBER_SOURCED, §4.12):
-
-| Path | Example | When |
-|---|---|---|
-| `check_speed.overall` | `41 days (12 results)` | `overall` is not too_few |
-| `check_speed.<group>` | `63 days (7 results)` | that group is not too_few |
-| `check_speed.at_first_record` | `5 of 12` | `overall` is not too_few and `at_first_record` > 0 |
-| `check_speed.waiting` | `9 claims` | `waiting` > 0 |
-
-"1 day", "1 result" and "1 claim" in the singular. A too_few cell has no entry, as a Hold rate with no case has none.
-
-**A missing Pace keeps them.** Today `missingPace()` (`lib/metrics/pace.ts`) writes an empty `quotable`, so on a morning
-when OpenAlex fails, C's and D's figures, though computed, cannot be quoted. R1 gives `missingPace()` the
-`extraQuotable` that `buildPace()` already takes, so a `missing` file's `quotable` holds C's, D's and check speed's figures
-and no Pace share; §4.7's "an empty `quotable`" changes with it. A Saturday issue's trend note can then still quote them.
-`missingPace()` takes `extraQuotable` only when the file holds `rules_v05_from` (D on or after it). A `missing` file dated
-earlier keeps the empty `quotable`, so it recomputes unchanged.
-
-#### `rules_v05_from` and the dated note
-
-- **Where it lives.** `config/run.json`, a top-level `IsoDate` beside `schema_version`, set by the R1 PR to the first morning
-  on R1's code and moved by a commit or a one-line PR if the merge lands on another day (§12.2). It does not gate the
-  validator. Metrics read it for check speed's rules gate and copy it into each file from that date.
 - **The note** is a page-text builder, `rulesWidened(date)` (`lib/page-text.ts`, beside `counterAsOf()`; both languages, as
   every page-text key, §7): "Rules widened on 21 Dec 2026: since then a result can reach Checked through any of five public
   outside checks, not mostly peer review." The date is `shortDate()`'s form.
@@ -9710,57 +8538,22 @@ earlier keeps the empty `quotable`, so it recomputes unchanged.
   - Trends: one `role="note"` line under the page's heading, and the line again under the D section and the counters
     section (C's caption says the old bar instead, below).
   - The front page's trend block: one line, under check speed.
-  - The issue page's trend section: when its chart (§12.3's `trend`) is D, the counters or check speed.
+  - The issue page's trend section: when its chart (§4.16's `trend`) is D, the counters or check speed.
   - Methodology: `methodology.rulesWidened`, the same date, with what changed and that C keeps the old bar.
 - **What never prints it:** Pace A and B (unchanged), the share cards, and stored Monday briefs, whose panels draw files
   from before the date. A Monday review published between R1 and R3 draws a file that holds the date; its panel prints no
   note (the format retires in R3) and Methodology carries the change.
 - **Between R1 and R2** Trends draws R1's files without the note. Nothing visible moves in that interval: C is unchanged by
-  construction (below), D has 0 cases (Appendix D.4) and reads "too few to judge yet", and `ancient_texts_ai` moves only
+  construction (§5.5), D has 0 cases (Appendix D.4) and reads "too few to judge yet", and `ancient_texts_ai` moves only
   if a humanities result climbs by a new route.
 
-#### Pace C keeps the pre-v0.5 bar
+#### Pace C's caption (R2)
 
-**The rule.** `landmarkCounts(findings, corrections, checkers, date)` counts, as today, the findings that `filedAs()` files
-on D − 1 as Landmarks of a kind other than `setback` whose rung is counted, by year of `first_published`, and adds one test
-after `isCounted(filed)`: `meetsOldLandmarkBar(filed, corrections, D − 1)` (§12.2, `lib/rungs.ts`). It is an exclusion. A
-Landmark drops out of C only when:
-
-- (a) none of its entries at a counted rung, recorded on or before D − 1, has an **old route**: an entry without `route`, or
-  one whose route is `peer_review`, `machine_proof`, `record`, `independent_paper` or `trial`, or `curator` on a checker in
-  `V04_CHECKER_IDS`, or an `applied` entry, in each case citing no `post`; or
-- (b) its basis needs a post: it has no confirmed or applied entry with an old route, at least one of its reactions cites a
-  `post`, and its reactions that cite no `post` come from fewer than 2 outside affiliations (`independentAffiliations()`).
-
-`rerun`, `experts` and `two_routes` are never old routes; `V04_CHECKER_IDS` is the frozen list of v0.4's 18 checker ids, a
-constant in code, so C never reads the growing `checkers.json` for its bar.
-
-**How C reads a Landmark's basis.** By source kind and route, never by host. A reaction counts toward the old bar when its
-cited source is not a `post`, whatever its kind: the stored Landmark `soc-2021-0006` (now Disputed) has two reactions citing
-`paper` sources on `pmc.ncbi.nlm.nih.gov`, no reaction host, and LANDMARK_BASIS accepted it in v0.4. An entry's route is
-`routeOf()`'s, so every stored entry, which has no `route`, reads as an old one. C reads the history as of D − 1 only:
-entries and reactions are judged as stored then, never as a later morning adds to them.
-
-**Why.** C's baseline, 2015 to 2019, and every Ledger year were picked under the v0.4 bar (§8.13). A Landmark that only the
-wider bar admits (Checked by outside experts, or two reactions that are posts) would raise recent years for a reason of
-rule, not of science, and the comparison is the only thing C is for. Written as an exclusion, the test keeps every count C
-makes today: on 2026-12-08 every stored counted Landmark has an old-route entry and no stored reaction cites a `post`, so
-C's stored values do not move on R1's merge day (§12.2, the mapping's tally).
-
-**What readers see** (R2): `charts.landmarksCaption` gains a second sentence, `charts.landmarksOldBar`: "Counted by the
+`charts.landmarksCaption` gains a second sentence, `charts.landmarksOldBar`: "Counted by the
 Landmark bar in force before 21 Dec 2026, so the years compare fairly with 2015 to 2019." (the date from the file's
 `rules_v05_from`; with none, no sentence). The pinned C sentence ("5 of 9 in 2026 so far, against 4 of 46 in 2015 to 2019")
-keeps its form. The Ledger and the front page's AI landmarks use the new bar (§12.2, §12.5), so a year may list more AI
+keeps its form. The Ledger and the front page's AI landmarks use the new bar (§4.12, §12.5), so a year may list more AI
 Landmarks than C counts; the caption's sentence is why. `methodology.paceCD` gains the same fact.
-
-#### D, the counters and the other counts under the wider Checked
-
-- **D** (§5.6) is unchanged in its cases; `held` is "the rung is now counted", so from R1 a claim held by `rerun`, `experts`
-  or a widened `curator` is held. This is the brief's "numbers count the wider Checked". D prints the dated note. Whether D
-  should also keep the old routes, like C, is JL's to decide at Calibration; today it has 0 cases.
-- **`ancient_texts_ai`** (§5.7) counts the wider Checked; the counters section prints the note. The other counters read
-  outside records and do not change.
-- **`field_counts`' `counted`** (the Monday review, §4.5) counts the wider Checked from R1 until the format retires in R3.
 
 #### What Trends and the trend block show (R2)
 
@@ -9787,7 +8580,7 @@ Landmarks than C counts; the caption's sentence is why. `methodology.paceCD` gai
    no `check_speed`.
 3. The counters, each with its fixed meaning sentence (§12.5's `trend.counter.<id>`), dated as on Trends.
 4. The dated note, once.
-5. The newest weekly issue's trend note text (§12.3), left out when no weekly issue is loaded, and a link to `/trends`.
+5. The newest weekly issue's trend note text (§4.16), left out when no weekly issue is loaded, and a link to `/trends`.
 
 C and D are not in the block; they stay on Trends.
 
@@ -9802,7 +8595,7 @@ C and D are not in the block; they stay on Trends.
 
 Singular forms for 1 ("1 day", "1 result", "1 of them was", "1 claim ... is"). The figures are the file's, never agent text.
 
-**The issue's trend section** (R2 draws it; R3 writes it, §12.3, §12.6): the agent's note quotes only `quotable` figures, and
+**The issue's trend section** (R2 draws it; R3 writes it, §4.16, §12.6): the agent's note quotes only `quotable` figures, and
 the chart it names is drawn from `metrics/<issue date>.json` in the one dark panel. For a Saturday D that file's
 `data_cutoff` is the Sunday D − 6 (§5.3, no change), the newest full Pace week; the Pace sentence's window still ends
 `provisional_weeks` (8) weeks before it, so neither the note nor the page may say the Pace covers the week just ended.
@@ -9834,41 +8627,7 @@ byte-identical. Without this change, a Monday file from R3 on, whose reading was
 counted again and fail to reproduce. R3 also rewords the `readToday` doc comment in `lib/metrics/index.ts` and
 `countersDue()`'s comment ("a Monday") to name Saturday from R3. Stored Monday readings stay as they are.
 
-#### Tests
-
-R1 (`npm run check`, then the Kobol checks of §12.1's phase map):
-
-- **`tests/ledger-stats.test.ts`, `checkSpeed()`:** the window's edges (an entry dated D − 364 is in, D − 365 out, D − 1 in,
-  one recorded on D out); the rules gate's two branches (first published on or after the date; first published before it
-  with the check after it) and its failure (both before); the first counted entry by `date` among several, and a tie by
-  `recorded`; a finding that climbs straight to Confirmed (group `independent_paper`), a trial (`trial`) and an Applied
-  first entry (`applied`); an entry without `route` grouped by `legacyRoute()`; a setback, a `policy_people` item and a
-  finding with no AI role are never cases; the first public record from `first_published` and from an earlier entry date;
-  0 days counted in `at_first_record`; the median of an odd count, of an even count (4 and 7 give 6; 2 and 4 give 3); too_few
-  at 4 cases and not at 5, per group and overall, with `cases` kept; `waiting` (a preprint in the window counts, one older
-  than the window does not, a Checked one does not); a correction that refiles the kind; the ids in id order.
-- **`tests/ledger-stats.test.ts`, C:** today's cases unchanged (line 192's Checked Landmark with no reactions stays in);
-  `landmarkCounts()` with a Landmark that only `meetsOldLandmarkBar()` excludes, which leaves `all` and `ai` and `ids`
-  (§12.2 lists the predicate's own cases for `tests/rungs.test.ts`); over `content/findings/` as it stands on R1's last
-  commit, C with the old bar equals C without it.
-- **`tests/compute-metrics.test.ts`, `tests/pace.test.ts`, `tests/metrics-script.test.ts`:** `computeMetrics()` writes `rules_v05_from` and `check_speed` exactly when D is on or after
-  the date, in an `ok`, a `stale` and a `missing` file, and the manifest's two id lists with them; `missingPace()` keeps the
-  ledger figures in `quotable`; `checkSpeedQuotable()`'s paths, forms and omissions; `--recompute` of
-  `content/metrics/2026-12-04.json` and `2026-12-08.json` is byte-identical. Two more: `--recompute` against a config tree
-  taken from a pre-R1 commit (no `post-hosts.json`, no `rules_v05_from` or check-speed keys, `checkers.json` without
-  `route` or `deny_paths`) loads it in replay mode and reproduces `2026-12-04.json` and `2026-12-08.json` byte-identical;
-  and a `missing` file dated before `rules_v05_from` recomputes with an empty `quotable`.
-- **`tests/config.test.ts`:** a strict `loadConfig()` of that same pre-R1 tree still fails with CONFIG_FILE; a replay load
-  of it gives each default of "Reading an older config" above.
-- **`tests/schema-spec.test.ts`, `tests/schema-status-metrics.test.ts`, `tests/repo-files.test.ts`:** §4.7's block with the
-  two optional keys and `SpeedCell`; a stored file without them parses; §4.11's `run.json` block with `rules_v05_from` and
-  the two `pace` keys equals the file.
-- **The sample.** `fixtures/src/site.ts` computes the sample's metrics with its own `rules_v05_from`, a constant before the
-  sample's first edition (`SAMPLE_RULES_FROM`, 2026-09-01), never the real config's, so the sample shows check speed and the
-  note. Today's sample already holds 7 cases by its last edition (`bio-2026-0143`, `bio-2026-0149`, `chem-2026-0142`,
-  `earth-2026-0141`, `hum-2026-0148`, `phys-2026-0134`, `phys-2026-0147`; 6 of them at 0 days), so `overall` is not too_few
-  and every group but `peer_review` is; §12.2's new sample findings add cases on the new routes. `tests/fixtures-site.test.ts`
-  pins that both forms are drawn. `fixtures/empty-content/` has no metrics file, so no section.
+#### Tests (R2 and R3)
 
 R2: **`tests/page-text.test.ts`** pins `rulesWidened()`, every `checkSpeedLine()` form (singular, too few with 0 and with 3,
 waiting 0 left out), the at-first-record sentence's exact wording ("<a> of them were already checked when first public.",
@@ -9884,30 +8643,10 @@ R3: `tests/counters.test.ts` (Saturday reads), `tests/recheck.test.ts` (the Satu
 with a carried reading (reproduced); a Monday file from before R3 with a reading taken that day (reproduced); and a Monday
 file from R3 on with the reading carried from the Saturday, `as_of` that Friday (reproduced, not counted again).
 
-#### Appendix D and the reference test
-
-- Appendix D stays frozen. Its edition (2026-12-04) is before `rules_v05_from`, so its file has no `check_speed`, and
-  `tests/reference.test.ts` and `buildPaceReference()` need no change.
-- D.4's C figures stand: the old bar leaves every stored Landmark counted. R1 adds one sentence to D.4: "C here is counted
-  under the pre-v0.5 Landmark bar, which C keeps (§5.5); the old bar changes none of these counts."
-- Check speed has no reference figure: it is computed from the findings alone, as C and D are, and the named cases above
-  pin its arithmetic. Calibration may add a D.6 once the overall figure is first not too_few.
-
-#### What R1 and R2 fold into the main sections
-
-R1: check speed's definition into a new §5.10 and a row of §5's table (with C's renamed row and the "Shown" column of
-the table above); the two keys and `SpeedCell` into §4.7's block, the manifest's ids and the missing Pace's `quotable` into
-§4.7's bullets; `check_speed_weeks`, `check_speed_min_cases` and `rules_v05_from` into §4.11's `run.json` block; the
-`quotable` paths into §5.2; the old bar into §5.5; the wider `held` into §5.6; `ancient_texts_ai` into §5.7; `--recompute`
-of the new keys and `loadConfig()`'s replay mode (with its list of defaults) into §8.4, and the `replay` option beside
-`loadConfig()` in §4.11; the earlier-record instruction into STYLE.md §3; the D.4 sentence into Appendix D. R2: `#check-speed`, the notes, the captions and the trend
-block's lines into §7 Charts and Page text, and the Trends and Methodology rows of §6's route table. R3: Saturday counters
-into §5.7 and §5.8, and `--recompute`'s weekday-free `readToday` into §8.4.
-
 ### 12.5 Site (R2)
 
-Everything here is built in R2 (`r2-site`) unless a line names another phase. R2 draws the records of §12.3 and the
-evidence of §12.2 from sample content, before any real issue, day file or Learn piece exists: the catch-up publishes the
+Everything here is built in R2 (`r2-site`) unless a line names another phase. R2 draws the records of §4.5 and §4.16 and the
+evidence of §4.2 to §4.4 from sample content, before any real issue, day file or Learn piece exists: the catch-up publishes the
 first real ones after R2 (§12.7), and R3 writes day files and weekly issues (§12.6). R2 folds this part into §6 (the route
 table, Link formats, Metadata, Content loading) and §7 (Page frame, BriefView and section order, FindingPage, Charts,
 Share previews, Page text, Site tests), changes the tests that pin those sections in the same PR, and deletes it here.
@@ -9920,10 +8659,10 @@ Names reused from the code: `loadContent()`, `Content`, `newestDate()`, `filedFi
 `RungHistory`, `ClimbedOrFell`, `FindingList`, `CorrectionBanner`, `StaleBanner`, `staleBannerPropsFor()`,
 `mastheadPropsFor()`, `MAIN_TABS`, `activeHref()`, `pageText()`, `pageMetadata()`, `feedXml()`, `FEED_SIZE`,
 `app/og/card.tsx`, `chartDataFor()`, `TrendsPage`, `CounterRows`, `PaceLine`, `changeEntry()`, `SIGNIFICANCE_INFO`,
-`hasAiRole()`, `isCountedRung()`, `isFellRung()`, `compareFindingIds()`. From §12.2: `routeOf()`, `routeBadge()`,
-`RUNG_ROUTE_INFO`, `OPEN_BADGE`, `isOpen()`, `isBigClaimWaiting()`, `Artefacts.released`, `rules_v05_from`. From §12.3:
+`hasAiRole()`, `isCountedRung()`, `isFellRung()`, `compareFindingIds()`. From R1's evidence (§4.2 to §4.4): `routeOf()`, `routeBadge()`,
+`RUNG_ROUTE_INFO`, `OPEN_BADGE`, `isOpen()`, `isBigClaimWaiting()`, `Artefacts.released`, `rules_v05_from`. From R1's records (§4.5, §4.16):
 `DayFile`, `Issue`, `Development`, `LearnPiece`, `ISSUE_FORMATS`, `LEARN_KINDS`, `FORMATS.day`, `Content.issues`,
-`Content.learn`, `issuesNaming()`, `catch_up`. From §12.4: the metrics file's `check_speed` block and its top-level
+`Content.learn`, `issuesNaming()`, `catch_up`. From §4.7 and §12.4: the metrics file's `check_speed` block and its top-level
 copy of `rules_v05_from`, `CHECK_SPEED_GROUPS`, `SpeedCell`, `CheckSpeedTable`, and the page text `checkSpeedLine()`,
 `rulesWidened()`, `charts.landmarksOldBar`, `trend.paceMeans`, `trend.checkSpeedMeans`, `methodology.checkSpeed`,
 `methodology.rulesWidened` and the reworded `methodology.paceCD`.
@@ -9937,7 +8676,7 @@ date of the newest loaded brief or day file.
 | Selector | Returns |
 |---|---|
 | `newestIssue(content)` | The issue with the newest `date`, weekly or special; null when none is loaded |
-| `newestWeeklyIssue(content)` | The weekly issue with the newest `date`, or null. A special issue never starts a week (§12.3) |
+| `newestWeeklyIssue(content)` | The weekly issue with the newest `date`, or null. A special issue never starts a week (§4.16) |
 | `issuesNewestFirst(content)` | Every loaded issue, newest `date` first, then `id` |
 | `issueById(content, id)` | One issue, or undefined |
 | `frontWeek(content)` | The `FrontWeek` below, or null when no brief or day file is loaded |
@@ -9945,12 +8684,12 @@ date of the newest loaded brief or day file.
 | `isBusyWeek(content, week)` | The busy test (below) |
 | `frontLead(content, week)` | The Lead (below), or null in a quiet week |
 | `movesThisWeek(content, week)` | The rung changes of the week, but those of a finding with no AI role (below) |
-| `bigClaimsWaiting(content)` | Findings for which `isBigClaimWaiting()` is true, newest `first_published` first, then `compareFindingIds()`; the issue's `waiting` uses the same order (§12.3) |
+| `bigClaimsWaiting(content)` | Findings for which `isBigClaimWaiting()` is true, newest `first_published` first, then `compareFindingIds()`; the issue's `waiting` uses the same order (§4.16) |
 | `aiLandmarks(content)` | Findings filed `landmark`, with an AI role (`hasAiRole()`), at a counted rung, newest `first_published` first, then `compareFindingIds()` |
 | `frontLearn(content)` | The Learn piece of the front page (below), or null |
 | `learnByKind(content)` | Learn pieces in two lists, `discovery` then `concept`, each newest `first_used` first, then unused pieces newest `published` first, then `id` |
 | `learnById(content, id)` | One piece, or undefined |
-| `issuesNaming(content, id)` | §12.3's: the issues whose `developments` name the finding, newest first |
+| `issuesNaming(content, id)` | §4.16's: the issues whose `developments` name the finding, newest first |
 | `correctionsForIssue(content, id)`, `correctionsForLearn(content, id)` | The stored corrections whose `issue_id` or `learn_id` names it, newest first (`correctionsNewestFirst()`) |
 | `screenedThisWeek(content, week)` | `{ ranked, mornings }`: the sum of `runs[last].candidates.ranked` over the status files dated in the week that hold one, and how many such files there are; `ranked` null when none does |
 
@@ -9976,9 +8715,9 @@ as `briefPropsFor()` is for a brief (§0.4 row 429). The newest brief or day fil
 - `days`: no weekly issue is loaded (from R2 until R3's first Saturday). The week is the 7 days ending `newestDate()`.
 
 **Filed this week.** A finding is filed in the week when its `first_brief` is dated `from` to `to`, it is not a history
-entry, it is not a catch-up finding (whose `first_brief` is null, §12.3), and it has an AI role as filed (`hasAiRole()` on
+entry, it is not a catch-up finding (whose `first_brief` is null, §4.16), and it has an AI role as filed (`hasAiRole()` on
 `filedFinding()` for `newestDate()`), since a Landmark made without AI stays in the Ledger, off the front page (JL's
-default, §12.2). Such a filing can exist because the daily run may file a finding with no AI role as a Landmark
+default, §4.12). Such a filing can exist because the daily run may file a finding with no AI role as a Landmark
 (NON_AI_LANDMARK_ONLY, §4.12); when R2 folds this into §6 and §7 it cites that rule as the reason. The busy test, the Lead
 rule's step (3), This week so far and the quiet line's also-filed list all read the week's filed findings, so they inherit
 this condition without repeating it. This reads old-format briefs and day files alike, so the page works the same before
@@ -10013,14 +8752,14 @@ shows its heading and its empty line, so a reader learns where things will appea
 | Block | Content | Empty state |
 |---|---|---|
 | Lead (`#lead`, busy only) | `frontLead()`: (1) the newest day file of the week whose `breaking` names a finding that passes the busy test's AI-role clause gives the Lead, headed `front.breaking`; (2) else, in an `issue` week, the finding of W's first development that has an AI role as filed (`hasAiRole()` on `filedFinding()` for `newestDate()`), when one does; (3) else the week's filed findings ordered by significance rank (highest first), a counted rung before an uncounted one, newest `first_brief`, then `compareFindingIds()`, and the first is taken. A Breaking finding is drawn as a `FindingBlock` story (all six parts and `FigureBlock`); a fall is drawn with its `ClimbedOrFell` row above the block. Any other Lead is a `FindingBlock` item (four parts and "Read the full explainer"), headed `front.lead` | Never empty: a busy week has a Lead |
-| This week so far (`#this-week`, busy only) | The week's filed findings but the Lead, newest `first_brief` first, then significance rank, then `compareFindingIds()`. Each is a `FindingList` row: the kicker row with its badges (below), the title (`h3`, linked to `/findings/<id>`) and the long date it was filed. Headed `front.thisWeek` in an `open` or `days` week, `front.thisWeekDone` in an `issue` week | `front.onlyLead` when the week filed no finding but the Lead: a week whose only filing is the Lead, or a busy week whose Lead is a Breaking climb or fall of an earlier finding and that filed nothing (§12.3 BREAKING; such a Lead is no filing) |
+| This week so far (`#this-week`, busy only) | The week's filed findings but the Lead, newest `first_brief` first, then significance rank, then `compareFindingIds()`. Each is a `FindingList` row: the kicker row with its badges (below), the title (`h3`, linked to `/findings/<id>`) and the long date it was filed. Headed `front.thisWeek` in an `open` or `days` week, `front.thisWeekDone` in an `issue` week | `front.onlyLead` when the week filed no finding but the Lead: a week whose only filing is the Lead, or a busy week whose Lead is a Breaking climb or fall of an earlier finding and that filed nothing (§4.12 BREAKING; such a Lead is no filing) |
 | The quiet line (`#quiet`, quiet only) | A `role="note"` paragraph: `quietWeek(week, screened)`. When the week filed findings below Notable, a short list follows it under `front.alsoFiled`, as This week's rows | Always has its line |
-| Latest issue (`#latest-issue`) | `newestIssue()`, weekly or special: its format label (`ISSUE_FORMATS`), its title (`issueTitle()`, `h3`, linked to `/issues/<id>`), the first sentence of its `week` (the headline, §12.3), then the titles of its first three developments whose findings have an AI role as filed (`hasAiRole()` on `filedFinding()` for `newestDate()`), each linked to its finding, and a `front.readIssue` link | `front.noIssue` |
-| On the ladder (`#on-the-ladder`) | `movesThisWeek()`: the `rung_changes` of every brief and day file dated in the week, but those of a finding with no AI role as filed (`hasAiRole()` on `filedFinding()` for `newestDate()`), since a Landmark made without AI stays in the Ledger, off the front page (JL's default, §12.2; `breakingOf()` likewise never makes such a fall Breaking, §12.6); this reads `rung_changes`, not filings, so it needs its own clause. Newest edition first, then in each edition's order, at most 10, drawn as `ClimbedOrFell` rows whose new rung carries its route badge; past 10, `andMore(n)` linked to `/archive` | `front.noMoves` |
-| Big claims waiting (`#big-claims`) | `front.bigClaimsIntro`, then `bigClaimsWaiting()`, at most 10 (`ISSUE_WAITING_MAX`, §12.3): each a `FindingList` row, then `front.bigIfLabel` and its `big_if_holds` sentence, and `waitingSince(first_published)`; past 10, `andMore(n)` | `front.noClaims` |
+| Latest issue (`#latest-issue`) | `newestIssue()`, weekly or special: its format label (`ISSUE_FORMATS`), its title (`issueTitle()`, `h3`, linked to `/issues/<id>`), the first sentence of its `week` (the headline, §4.16), then the titles of its first three developments whose findings have an AI role as filed (`hasAiRole()` on `filedFinding()` for `newestDate()`), each linked to its finding, and a `front.readIssue` link | `front.noIssue` |
+| On the ladder (`#on-the-ladder`) | `movesThisWeek()`: the `rung_changes` of every brief and day file dated in the week, but those of a finding with no AI role as filed (`hasAiRole()` on `filedFinding()` for `newestDate()`), since a Landmark made without AI stays in the Ledger, off the front page (JL's default, §4.12; `breakingOf()` likewise never makes such a fall Breaking, §12.6); this reads `rung_changes`, not filings, so it needs its own clause. Newest edition first, then in each edition's order, at most 10, drawn as `ClimbedOrFell` rows whose new rung carries its route badge; past 10, `andMore(n)` linked to `/archive` | `front.noMoves` |
+| Big claims waiting (`#big-claims`) | `front.bigClaimsIntro`, then `bigClaimsWaiting()`, at most 10 (`ISSUE_WAITING_MAX`, §4.16): each a `FindingList` row, then `front.bigIfLabel` and its `big_if_holds` sentence, and `waitingSince(first_published)`; past 10, `andMore(n)` | `front.noClaims` |
 | Trends (`#trends`) | The trend block of §12.4 ("What Trends and the trend block show", items 1 to 5), from the newest metrics file, in this order: Pace A's stored sentence (`PaceLine`), the headline, followed by its meaning sentence `trend.paceMeans`; `checkSpeedLine(cell, waiting, atFirst, since)` from `check_speed.overall` (with `waiting`, the cell's `at_first_record` and the since date, as §12.4 gives them) followed by `trend.checkSpeedMeans`, both left out when the file has no `check_speed`; the counters as compact rows (value, unit and date, as `CounterRows` without `erdos_ai`, which is frozen), each followed by its fixed sentence `trend.counter.<id>`; `rulesWidened()` once, under check speed, with the file's `rules_v05_from`, when the file holds `rules_v05_from` (§12.4); then the newest weekly issue's `trend.text` under `front.issueTrend`, linked to `/issues/<id>#trend`; and `front.toTrends` linked to `/trends`. §12.5 owns only the block's place in the two orders and its empty states. Never model text but the issue's stored note and the stored Pace sentence | `empty.trends` when no metrics file is loaded; a missing Pace drops `trend.paceMeans` with it and keeps the counters and check speed, as Trends does (§7 Charts) |
 | Learn something (`#learn`) | `frontLearn()`: the piece the newest weekly issue names in `learn`. With no weekly issue, it is a weekly rotation over every loaded piece in rotation order: (1) the newest special issue's `learn` piece, if it is set and loaded; (2) then each discovery whose first `based_on` finding is a development of that special issue, in the issue's development order (ISSUE_ORDER); (3) then every other piece (concept cards included) by `published`, then `id`; each piece appears once, at its first place. The piece shown is at index ⌊`daysBetween(S, newestDate())` / 7⌋ mod the count, where S is the Saturday on or before the newest special issue's `date`, or "2026-01-03" when no special issue is loaded. The rotation turns on Saturdays, the strongest piece shows in the catch-up's first week, and every build of the same content shows the same piece. A card: the kind label (`LEARN_KINDS`), the title (`h3`, linked to `/learn/<id>`), the first sentence of its text, and `front.moreLearn` linked to `/learn` | `empty.learn` |
-| AI landmarks (`#landmarks`) | `aiLandmarks()`, at most 5, as `FindingList` rows with the year of `first_published`, then `front.toLedger` linked to `/ledger`. Landmarks without an AI role stay in the Ledger and off this page (JL's default, §12.2) | `front.noLandmarks` |
+| AI landmarks (`#landmarks`) | `aiLandmarks()`, at most 5, as `FindingList` rows with the year of `first_published`, then `front.toLedger` linked to `/ledger`. Landmarks without an AI role stay in the Ledger and off this page (JL's default, §4.12) | `front.noLandmarks` |
 
 - **Before R3** the morning still writes a daily brief with a story (§12.1). The page treats it as it treats a day file:
   its story and items are filings by `first_brief`, its `rung_changes` are moves, and the Lead rule may pick its story's
@@ -10043,11 +8782,11 @@ edition's (`/og/brief/<date>`), else none.
 These change every place that draws a finding's kicker: `FindingBlock`, `FindingPage`, the Ledger and its facet pages
 (`FindingList`), the front page, the issue page, Learn's cards, What didn't hold up and the Glossary's first-used line.
 
-- **`LadderBar`** gains `route: RungRoute | null`, the route of `changeEntry(finding)` read through `routeOf()` (§12.2).
+- **`LadderBar`** gains `route: RungRoute | null`, the route of `changeEntry(finding)` read through `routeOf()` (§4.4).
   Its word becomes `routeBadge(rung, route)` ("Checked · rerun by another team"); with `route` null it is the rung's word
   alone, as today, so Claimed, Preprint, Applied, Disputed and Retracted are unchanged. A setback Checked by a
   retraction notice or a publisher's statement has the route `record` and shows "Checked · publisher's record"; one
-  Checked by a paper shows "Checked · peer review", like any finding (§12.2). Every finding then says how it got its rung. Its accessible name keeps today's sentence first and adds the route: `ladderName(rung, route)` gives
+  Checked by a paper shows "Checked · peer review", like any finding (§4.4). Every finding then says how it got its rung. Its accessible name keeps today's sentence first and adds the route: `ladderName(rung, route)` gives
   "Verification: Checked (3 of 5), route: rerun by another team", and with no route exactly today's
   "Verification: Checked (3 of 5)".
 - **`OpenBadge`** (`components/finding/OpenBadge.tsx`, a server component): a chip with the word `OPEN_BADGE` ("Open"),
@@ -10063,7 +8802,7 @@ These change every place that draws a finding's kicker: `FindingBlock`, `Finding
   through `ExternalLink` and `safeHref()`, before the AI evidence. Absent when the list is empty.
 - **Big if it holds.** While `isBigClaimWaiting(finding)` is true, `FindingBlock` and `FindingPage` print, under the kicker
   row, `finding.bigIfHolds` and the `big_if_holds` sentence. The test is the rung, never the field alone, so a claim that
-  climbed or fell shows no stale line though its file still holds the sentence (§12.2).
+  climbed or fell shows no stale line though its file still holds the sentence (§4.4).
 - **The catch-up line.** On a finding whose `catch_up` is true, `FindingPage`'s dateline and `FindingBlock` print
   `catchUpLine(reported, first)`: "Catch-up: reported on 20 Dec 2026, first record 14 Mar 2026", where `reported` is the
   `date` of the special issue `issuesNaming()` finds and `first` is `first_published`. The Ledger rows print no mark.
@@ -10073,7 +8812,7 @@ These change every place that draws a finding's kicker: `FindingBlock`, `Finding
 - **Corrected words.** §7's second line of defence covers the new places that print a finding's words: the front page's
   blocks, an issue's development titles, Learn's finding cards, the feed's titles and descriptions, and
   `finding.bigIfHolds`'s sentence (a `removed` correction on `big_if_holds` prints `REMOVED_TEXT`). An issue's and a Learn
-  piece's own text are rewritten by publish (§12.3) and printed as stored, as an edition's own text is today.
+  piece's own text are rewritten by publish (§8.7) and printed as stored, as an edition's own text is today.
 - **Share cards stay wordless.** `app/og/card.tsx` draws no route label and no Open chip (§7 Share previews unchanged).
 
 #### The issue page `/issues/[id]` and the list `/issues`
@@ -10086,7 +8825,7 @@ the one builder for the page and its tests. `[id]` is a weekly issue's date or a
   `ISSUE_FORMATS`; the page's one `h1`, `issueTitle(issue)`; the line `issueCovers(issue)`; `editionTime()` of
   `published_at` (" (late)" when `late`); the issue's `status_note` as a `role="note"` when set. No `StaleBanner`: an issue
   is a weekly record, and staleness is the front page's.
-- **Sections, in §12.3's order, with these ids:**
+- **Sections, in §4.16's order, with these ids:**
   1. `#week` (`issue.week`): the paragraph, through `PlainText`.
   2. `#developments` (`issue.developments`): one article per development, anchored `#<finding id>`, holding a kicker row
      built from the development's S snapshot (`field`, `significance`, `rung`, `route`) and the finding's `AiChip` as filed
@@ -10111,9 +8850,9 @@ the one builder for the page and its tests. `[id]` is a weekly issue's date or a
   7. `#didnt-hold` (`review.fell`, "What didn't hold up this week"): each entry's finding title (linked), its brick chip
      and its `text`; with none, `NONE_FOUND`.
   8. `#corrections`: a `CorrectionBanner` for each correction whose `issue_id` is this issue, newest first. Left out when
-     none. An issue has no `#sources` (it has no sources of its own, §12.3).
+     none. An issue has no `#sources` (it has no sources of its own, §4.16).
   9. The links to the older and newer issue (`issue.older`, `issue.newer`), across both formats by `date`.
-- **Disclosure.** `DISCLOSURE` follows each section whose path is in the issue's `disclosure` (§12.3), as under a brief's
+- **Disclosure.** `DISCLOSURE` follows each section whose path is in the issue's `disclosure` (§4.16), as under a brief's
   lines today.
 - **Metadata.** Title `issueTitle()`; description the first sentence of `week`; image `/og/issues/<id>`.
 
@@ -10133,7 +8872,7 @@ correction names it, the publish time, and the first development's title. Empty:
   with its badges, the first headed `learn.retells` in a discovery; `#terms` (`finding.terms`): each term linked to
   `/glossary#<id>`; `#sources` (`brief.sources`): the piece's own sources, numbered, each with the anchor `#src-l<n>` and
   `sourceLine()`; `#corrections` (banners from `correctionsForLearn()`); `DISCLOSURE` when `disclosure` is true; and
-  `learn.report`, linked to About's report section, since a reader report names a finding (§12.3) and the form link
+  `learn.report`, linked to About's report section, since a reader report names a finding (§4.10) and the form link
   needs one.
 - **Metadata.** Title the piece's title; description the first sentence of its text; image `/og/learn/<id>`.
 - **`/learn`:** `h1` `nav.learn`, the line `learn.intro`, then two groups from `learnByKind()`, `learn.discoveries` and
@@ -10142,7 +8881,7 @@ correction names it, the publish time, and the first development's title. Empty:
 
 #### Day files on `/brief/[date]` and in the Archive
 
-R2 renders §12.3's day file, so the site is ready before R3 writes one; the sample holds day files.
+R2 renders §4.5's day file, so the site is ready before R3 writes one; the sample holds day files.
 
 - **`BriefView`** keeps rendering the stored daily, Monday and Sunday briefs as today. For `format: "day"`,
   `briefPropsFor()` (still the one builder) gives: the edition masthead with the dateline `FORMATS.day` ("Day's filing"),
@@ -10159,7 +8898,7 @@ R2 renders §12.3's day file, so the site is ready before R3 writes one; the sam
 #### Trends, the dated note and Methodology
 
 §12.4 owns how check speed, the dated note and C's old-bar caption are displayed ("What Trends and the trend block show"
-and "`rules_v05_from` and the dated note"); R2 draws them exactly as §12.4 defines them and adds no wording. In short:
+and "The dated note"); R2 draws them exactly as §12.4 defines them and adds no wording. In short:
 
 - **`#check-speed`** on `/trends` sits after `#pace` and before `#landmarks-section`, so the sections run `#pace`,
   `#check-speed`, `#landmarks-section`, `#hold-section`, `#counters-section`. It is §12.4's `CheckSpeedTable`: the overall
@@ -10176,10 +8915,10 @@ and "`rules_v05_from` and the dated note"); R2 draws them exactly as §12.4 defi
   years compare fairly with 2015 to 2019."), dated from the file's `rules_v05_from`, after `landmarkCompare()`'s
   unchanged sentence; with no `rules_v05_from` in the file, no sentence.
 - **Methodology** gains `methodology.routes`, §12.5's own addition: a table of every route's badge and meaning from
-  `RUNG_ROUTE_INFO` and §12.2. It also gains §12.4's `methodology.checkSpeed` and `methodology.rulesWidened`, with
-  §12.4's text, and `methodology.paceCD` is reworded to carry the old-bar fact (§12.4, Pace C keeps the pre-v0.5 bar).
+  `RUNG_ROUTE_INFO` and §4.12. It also gains §12.4's `methodology.checkSpeed` and `methodology.rulesWidened`, with
+  §12.4's text, and `methodology.paceCD` is reworded to carry the old-bar fact (§12.4, Pace C's caption).
   Researchers' own posts are explained by STYLE.md §7, which Methodology already renders by number (R1 rewrites that
-  section, §12.2). **R3** renames `methodology.written` to "How each finding is written" and rewords
+  section, §11). **R3** renames `methodology.written` to "How each finding is written" and rewords
   `methodology.intro`, when the daily brief retires.
 
 #### Page frame
@@ -10191,7 +8930,7 @@ and "`rules_v05_from` and the dated note"); R2 draws them exactly as §12.4 defi
   Masthead sentence that lists the tabs, and the tests that pin it (`tests/page-text.test.ts`, the `MAIN_TABS` keys and
   paths), change in R2 together.
 - **Masthead.** The newest edition's date and time come from the newest brief or day file, as today. The Pace sentence
-  comes from the newest metrics file's `pace.sentence` (`mastheadPropsFor()`), since a day file has none (§12.3). The text
+  comes from the newest metrics file's `pace.sentence` (`mastheadPropsFor()`), since a day file has none (§4.5). The text
   is the same until R3, as each morning's brief stores that sentence.
 - **`StaleBanner`** is drawn by `FrontPage` at the top of `/` and by `BriefView` on the newest `/brief/<date>`, with the
   same props and rule (§0.4 row 423).
@@ -10270,8 +9009,8 @@ edition's.
 
 `lib/page-text.ts` gains these keys and builders. The English below is the seed; R2 writes each Chinese seed in Taiwan
 usage too, since `tests/page-text.test.ts` requires both languages for every key and checks each Chinese string (§7 Page
-text), and each key gets its pinned row there. Labels of records stay in vocab: `RUNG_ROUTE_INFO`, `OPEN_BADGE` (§12.2),
-`ISSUE_FORMATS`, `LEARN_KINDS` and `FORMATS.day` (§12.3).
+text), and each key gets its pinned row there. Labels of records stay in vocab: `RUNG_ROUTE_INFO`, `OPEN_BADGE`,
+`ISSUE_FORMATS`, `LEARN_KINDS` and `FORMATS.day` (§4.2).
 
 | Key | English |
 |---|---|
@@ -10366,7 +9105,7 @@ carry the old-bar fact); §12.5 adds no wording to any of them.
 | `quietWeek(week, screened)` | "Nothing at Notable or above has been filed since the issue of 12 Dec." (`open`; "was filed in the week of the issue of 12 Dec." for `issue`; "has been filed in the 7 days to 15 Dec." for `days`), then, when `ranked` is not null, "Over 4 mornings the run ranked 780 candidates; a candidate can be ranked on more than one morning." |
 | `issueTitle(issue)` | Weekly: "Issue of Saturday 12 December 2026". Special: `specialIssueTitle(id)` |
 | `specialIssueTitle(id)` | "2026 so far" for an id `<yyyy>-so-far`. Another special id needs its own title in the PR that adds it; a test fails on a loaded special id this builder cannot title |
-| `issueCovers(issue)` | Weekly: "News of Saturday 5 to Friday 11 December 2026", the days before `covers.from` and `covers.to`, since each run reads the day before its date (§12.3). Special: "Results of 1 January to 7 December 2026", `covers` as stored (§12.7) |
+| `issueCovers(issue)` | Weekly: "News of Saturday 5 to Friday 11 December 2026", the days before `covers.from` and `covers.to`, since each run reads the day before its date (§4.16). Special: "Results of 1 January to 7 December 2026", `covers` as stored (§12.7) |
 | `issueCoversShort(issue)` | The same two days as `issueCovers()`, for the chat edition's header (§12.6): weekly "5 Dec to 11 Dec 2026"; special "1 Jan to 7 Dec 2026". `tests/chat.test.ts` checks it names the days `issueCovers()` names |
 | `firstRecord(date)` | "First record 14 Mar 2026" |
 | `learnDates(published, issue)` | "Published 12 Dec 2026 · First used in the issue of 19 Dec 2026", or "Published 12 Dec 2026 · Not yet in an issue" |
@@ -10381,8 +9120,8 @@ carry the old-bar fact); §12.5 adds no wording to any of them.
 
 Check speed's line, `checkSpeedLine(cell, waiting, atFirst, since)`, and its forms (including "<a> of them were already
 checked when first public." and the waiting sentence) are §12.4's; this section draws them and adds no wording. Results
-checked when first public count as 0 days and stay in the median (§12.4); no text may say they are left out or "not
-timed". If JL later drops 0-day cases from the median, §12.4 changes first and this section follows.
+checked when first public count as 0 days and stay in the median (§5.10); no text may say they are left out or "not
+timed". If JL later drops 0-day cases from the median, §5.10 changes first and this section follows.
 
 #### Site tests (R2)
 
@@ -10393,7 +9132,7 @@ page and list) and `tests/site-learn.test.tsx` (the Learn pages); the existing f
   2026-10-12 to 2026-10-18: day files from 2026-10-19, two weekly issues (2026-10-24, covering the old Sunday brief, and
   2026-10-31), the special issue `2026-so-far` with two catch-up findings (one Disputed), three Learn pieces (two
   discoveries, one concept; two used by the issues, one unused), a Breaking day file, day files after the newest issue
-  that file a Notable finding (so the sample's `/` is busy), §12.2's findings for each new route, one stored entry with no
+  that file a Notable finding (so the sample's `/` is busy), findings for each new route (§4.12), one stored entry with no
   `route` (mapped), one Open finding, one preprint with `big_if_holds`, a correction naming an issue, and a newest
   metrics file with a `check_speed` block in which one route is too few. A second generated folder,
   `fixtures/site-quiet/`, is the sample with nothing at Notable or above filed since its newest weekly issue and one Watch
@@ -10497,7 +9236,7 @@ Everything here is built in R3 (`r3-weekly`) unless a line names another phase. 
 keeps running meanwhile"). R3 folds this part into §4.8, §4.11, §4.12, §4.13, §4.15, §5.7, §5.8, §8.2, §8.5, §8.6, §8.7 to
 §8.9, §8.12, §9.3, §9.4 and §11, updates the tests that pin those sections in the same PR, and deletes it here (the list is
 at the end). The records the pipeline writes (the day file, `Issue`, `LearnPiece`, `DraftDay`, `DraftIssue`) and their rules
-are §12.3's; the routes and `big_if_holds` are §12.2's; the counters' day and check speed are §12.4's; the pages are §12.5's.
+are §4.5's and §4.16's; the routes and `big_if_holds` are §4.4's and §4.12's; the counters' day and check speed are §12.4's; the pages are §12.5's.
 This part names what runs, when, with which inputs, and what it writes.
 
 Four principles hold throughout. The task, its time and `routine/TASK.md` do not change, so JL approves nothing again. The
@@ -10517,9 +9256,9 @@ valid.
 | 2 | `collect` | Unchanged |
 | 3 | `metrics` | `countersDue()` (`lib/metrics/counters.ts`) is true on Saturdays instead of Mondays (§12.4, "The counters' day from R3"), the `ai_drugs` reads with it. Everything else unchanged: the metrics file is written every morning, so the Pace state stays current and the front page's trend block reads the newest file |
 | 4 | `recheck` | The rung watch runs the fast routes after its usual checks (Fast routes, below), and the Retraction Watch match runs on Saturdays with the counter that fetches its file. The stage's time is 3 minutes for the usual checks plus at most 2 for the fast routes, both still cut by `endLimit` (§8.9) |
-| 5 | `data_only` | `composeDataOnly()` writes a data-only day file (§12.3: no Pace sentence, `note` null, `DAY_DATA_ONLY_NOTICE`, the script rung changes with their routes), and sets `breaking` when a script fall qualifies (Breaking, below). Commit `data-only: D`, with the metrics files as today |
-| 6 | `draft` | `buildContext()` builds the filing context (Contexts, below) with `format` `day`; the English agent writes a `DraftDay` to `drafts/D.json` (§12.3) |
-| 7 | `validate` | `validateDraft()` judges the `DraftDay` as §12.3's rules say (FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST and FIELD_CAP judge old formats only); repairs as today |
+| 5 | `data_only` | `composeDataOnly()` writes a data-only day file (§4.5: no Pace sentence, `note` null, `DAY_DATA_ONLY_NOTICE`, the script rung changes with their routes), and sets `breaking` when a script fall qualifies (Breaking, below). Commit `data-only: D`, with the metrics files as today |
+| 6 | `draft` | `buildContext()` builds the filing context (Contexts, below) with `format` `day`; the English agent writes a `DraftDay` to `drafts/D.json` (§12.3, the draft forms) |
+| 7 | `validate` | `validateDraft()` judges the `DraftDay` as §4.12's rules say (FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST and FIELD_CAP judge old formats only); repairs as today |
 | 8 | `zh` | Unchanged until P6 (`skipped_flag` or `not_run`). On a Saturday from P6, see P6 and the Saturday clock, below |
 | 9 | `publish` | `publishFull()` turns the `DraftDay` into the day file: `applyDraft()` (Publish, below), `note` from `dayNote()`, `breaking` from `breakingOf()`. Commit `edition: D (full)` or `(partial)` as today |
 | 9a | issue (Saturdays) | Not a stage of `RUN_STAGES`: the `issue` record of the run (below). Builds the issue context, runs the issue pass, validates, repairs, publishes `issues/D.json`. Commit `issue: D` |
@@ -10528,12 +9267,12 @@ valid.
 | | finish | The summary and reply file are rendered by the new formats (Replies, below) |
 
 `formatForWeekday()` (`lib/vocab.ts`) is replaced by the code's one answer: from R3 every run writes `format: "day"`, whatever
-the weekday. No date in config sets the switch: the first stored day file does (§12.3, "How stored daily, Monday and Sunday
+the weekday. No date in config sets the switch: the first stored day file does (§4.5, "How stored daily, Monday and Sunday
 briefs stay readable"). `FORMAT_INFO` keeps its three old rows for the stored briefs. Its `day` row (labels Day's filing ·
-當日歸檔, `weekday: null`) came in R1 together with the value in `FORMATS` (§12.3), so in R3 only `formatForWeekday()`'s
+當日歸檔, `weekday: null`) came in R1 together with the value in `FORMATS` (§4.2), so in R3 only `formatForWeekday()`'s
 answer changes.
 
-**Filing into the day file.** The day file is what the morning filed (§12.3): its `items` are the findings the draft names in
+**Filing into the day file.** The day file is what the morning filed (§4.5): its `items` are the findings the draft names in
 `DraftDay.items`, new and returning, in the agent's order, at most `findings_max` (5); its `rung_changes` are the script's and
 the agent's, each with its route; its corrections and report decisions are the day's. Nothing in it is written for a reader to
 read through: no Lead, story, ideas, Also noted, deep dive, review or Pace sentence. A finding filed by a day file gets the
@@ -10549,7 +9288,7 @@ failed makes four: start, data-only, issue, end.
 
 The issue is not a twelfth stage, since `RUN_STAGES` is checked for its exact length and order and every stored status file
 holds the eleven. `RunRecord` gains an `issue` record beside `zh`, absent on every stored record and read as null there
-(§12.3's rule of no rewrite):
+(§4.16's rule of no rewrite):
 
 ```ts
   interface IssueRecord {           // RunRecord.issue: null on a run that is no Saturday or ended before stage 9a
@@ -10565,14 +9304,14 @@ holds the eleven. `RunRecord` gains an `issue` record beside `zh`, absent on eve
 
 - `skipped_late`: the stage could not start by `issueStartBy` (below). `skipped_flag`: `--no-issue` or `--data-only`.
   `not_run`: no day file D is stored when the stage would start (the data-only and full publishes both failed), so no issue
-  can cover D (XREF asks a weekly issue for its date's day file, §12.3). `failed`: no valid issue draft, or its publish failed.
+  can cover D (XREF asks a weekly issue for its date's day file, §4.16). `failed`: no valid issue draft, or its publish failed.
 - `RunRecord.budgets` gains `issue_agent_seconds` (the issue pass and its repair), absent on stored records and read as 0.
 - `chatInputFor()` reads the newest run record that has a non-null `issue`, as the run line reads the `zh` record today.
 
 #### Saturday: the weekly issue
 
 **When.** The run dated D where `weekday(D)` is 6 (`lib/dates.ts`; 0 is Sunday). The issue covers the briefs and day files
-dated D − 6 to D (§12.3), D's own day file among them, so the stage runs after stage 9, whether that stage published a full
+dated D − 6 to D (§4.16), D's own day file among them, so the stage runs after stage 9, whether that stage published a full
 edition, a partial one, or nothing (the data-only day file then covers D). The issue is never written on another weekday,
 and no other weekday's run looks at it except a rerun of D (below).
 
@@ -10583,13 +9322,13 @@ and no other weekday's run looks at it except a rerun of D (below).
 2. **Context.** `buildIssueContext()` (`lib/context.ts`) from the tree as stage 9 left it (Contexts, below); `drafts/D.issue.json`
    deleted; the context written to `drafts/issue-context.json` for the pass and to `logs/D.issue-context.json` for the
    validator and a hand publish. A context that cannot be built is `failed` with `E_ISSUE`, and no agent call is made.
-3. **The issue pass** (§9.4's English pass, below): writes `drafts/D.issue.json`, a `DraftIssue` (§12.3).
+3. **The issue pass** (§9.4's English pass, below): writes `drafts/D.issue.json`, a `DraftIssue` (§12.3, the draft forms).
 4. **Snapshot round** (Cyber's `snapshotUrls()`, round deadline `min(now + 3 min, issueEnd − 1 min)`): every source a string
    of the draft is held to that has no page text in `cache/snapshots/` (`citedUnseen()`): a new Learn piece's own sources, and
    the sources of each finding its developments, `week` and `didnt_hold` name and of each `based_on` finding, since
    NUMBER_SOURCED reads their text and snapshots older than `KEEP_DAYS` (60) are pruned. Then
    `logs/D.issue-evidence.json`: `buildEvidence()` over `logs/D.issue-1.jsonl` and those snapshots, with an empty pack.
-5. **Validate.** The issue validator (R1 builds it, §12.3) in draft mode, against the context and evidence held in memory and
+5. **Validate.** The issue validator (R1 built it, §4.12 and §4.16) in draft mode, against the context and evidence held in memory and
    the stored records read from `content/`: the briefs and day files dated D − 6 to D, the findings the context lists, every
    stored issue (for the 25-issue Learn gap), every Learn piece, every correction, the glossary and `metrics/D.json`. One repair
    (`issue_repair_rounds` 1) with `routine/REPAIR-ISSUE.md`, `--resume` of the pass's session, on a hard error or a soft-gate
@@ -10644,14 +9383,14 @@ and the issue starts as soon as the data-only day file is published.
 | `budgets.fast_route_max` | 20 | The findings the fast routes read each morning (below) |
 
 `budgets.findings_max` (5), `agent_minutes`, `repair_rounds` and `attempts_max` keep their values for weekdays. The issue's
-caps (12 developments, 3 per field, 10 waiting) are the rules' own constants (§12.3), copied into the issue context as
+caps (12 developments, 3 per field, 10 waiting) are the rules' own constants (§4.16, §4.12), copied into the issue context as
 `field_cap` is today (§4.15), never read from config.
 
 #### Breaking
 
 **The rule.** `breakingOf(day, tree, D)` (`lib/items.ts`), a pure function run by publish after the day draft validates (stage
 9) and, for falls only, by `composeDataOnly()` (stage 5), from the records as that commit will store them. A finding is a
-candidate when it meets §12.3's test on D (BREAKING): either the day file's `items` show it, `filedAs()` (§4.10) files it on D
+candidate when it meets §4.12's test on D (BREAKING): either the day file's `items` show it, `filedAs()` (§4.10) files it on D
 as `major` or `landmark` with an AI role as filed on D (`hasAiRole()`, `lib/items.ts`: `ai.role` not `none`), its rung is in
 `COUNTED_RUNGS`, and it is new or reached that
 rung through an entry recorded on D; or it is a stored finding that `filedAs()` files on D as `major` or `landmark` with an
@@ -10666,15 +9405,15 @@ candidate in this order, or null:
 5. then finding id (`compareFindingIds()`).
 
 At most one per morning. A morning with more than one candidate gives the rest no special place: they are in the day file and
-lead the week's issue by significance (ISSUE_ORDER). A Landmark made without AI is never a candidate (§12.3): it stays in
+lead the week's issue by significance (ISSUE_ORDER). A Landmark made without AI is never a candidate (§4.12): it stays in
 the Ledger, off the front page (JL's default), so it never leads it as Breaking.
 
-**Where it shows.** The day file's `breaking` holds the id (§12.3). A script fall found by the rung watch is set by the
+**Where it shows.** The day file's `breaking` holds the id (§4.5). A script fall found by the rung watch is set by the
 data-only commit, so the front page leads with it (§12.5) even when the filing fails; the full commit recomputes it over the
 day's whole file, so a filing that adds a higher candidate replaces it, and one that adds none keeps it. The front page leads
 with the Breaking item until the next weekly issue (§12.5). The reply carries its explainer in full (Replies, below). The
 week's issue lists it among its developments (ISSUE_SECTIONS). A big claim that reaches Checked becomes Breaking only when
-the draft that records its climb also refiles it `major` or `landmark` by a `significance` correction (§12.2, "When it
+the draft that records its climb also refiles it `major` or `landmark` by a `significance` correction (§4.4, "When it
 holds"), since `breakingOf()` reads the significance as filed. Expected about once a month (JL's default); Calibration reads
 how often it fired. If JL has named past results that would have been Breaking (§0.3), R3 uses them to set the bar:
 STYLE.md §5's "Significance and Breaking" names them as worked examples of `major` and `landmark`, `tests/items.test.ts`
@@ -10700,7 +9439,7 @@ applies.
   whole (no field holds a shorter title; at most 12 words each), joined by "; ", a returning finding's followed by
   ` (update)`. `R` is the run record's `candidates.ranked` (§4.8); when it is null the clause is `Nothing filed today.`
 - `Ladder:` lists the day file's `rung_changes` (script and agent), at most 3, then `; and k more`, each as `<title>
-  <From> → <badge>`, where `<badge>` is `routeBadge(to, route)` (§12.2), so a climb reads `Preprint → Checked · machine-checked proof`
+  <From> → <badge>`, where `<badge>` is `routeBadge(to, route)` (§4.2), so a climb reads `Preprint → Checked · machine-checked proof`
   and a fall `Checked → Retracted`.
 - `Partial edition:` names the failed feeds' short labels (`failedFeedNames()`, at most 5, as the partial notice, §4.2).
   `(late)` follows D when the day file is late. No English-only mark until P6, since every edition is English-only.
@@ -10730,9 +9469,9 @@ applies.
 ```
 
 The kicker is today's (`kicker()`, §8.8) with the rung part replaced by `routeBadge()` and ` · Open` added when `isOpen()`
-(§12.2). `What changed:` appears for a fall, with the note of the entry that recorded it; the six parts then print as stored
+(§4.4). `What changed:` appears for a fall, with the note of the entry that recorded it; the six parts then print as stored
 (a finding's text is frozen; the parts say what was claimed, the kicker and the note say it fell). A Breaking finding's
-`depth` is `item` (§12.3), so the block is at most about 190 words; the reply is at most 14 lines.
+`depth` is `item` (§4.4), so the block is at most about 190 words; the reply is at most 14 lines.
 
 **Saturday: the issue as the chat edition** (`renderIssueChat()`, from `issues/D.json`, its findings, the day file D and the
 run records, as committed):
@@ -10757,23 +9496,23 @@ run records, as committed):
 
 - The header's dates are the news days, as `issueCovers()` gives them on the page (§12.5): for a weekly issue the day
   before `covers.from` and the day before `covers.to` (Saturday to Friday, since each run reads the day before its date,
-  §12.3); for the special issue `covers` as stored. Both come from one helper in `lib/page-text.ts` (a short form,
+  §4.16); for the special issue `covers` as stored. Both come from one helper in `lib/page-text.ts` (a short form,
   `issueCoversShort()`, for the chat header, the long form, `issueCovers()`, for the page), and `tests/chat.test.ts` checks
   that the sample issue's header and `issueCovers()` name the same two days. The developments print in the issue's order, each with the S snapshots the
-  issue stored (its field, significance, rung and route on D, §12.3), so the reply matches the page. A development whose
+  issue stored (its field, significance, rung and route on D, §4.16), so the reply matches the page. A development whose
   finding is the morning's Breaking item prints as the Breaking block after `week` instead of a numbered line, so nothing
   prints twice; the numbers of the other lines run on without a gap.
 - `On the ladder` reads the issue's `ladder`, newest first, each as the daily `Ladder:` entry is printed. `Big claims
-  waiting` reads `waiting` with each finding's `big_if_holds.en`; `and k more` counts `waiting_total` (§12.3). `Didn't hold
+  waiting` reads `waiting` with each finding's `big_if_holds.en`; `and k more` counts `waiting_total` (§4.16). `Didn't hold
   up` prints each `didnt_hold` text, or `NONE_FOUND` (§4.2) when there is none.
 - `DISCLOSURE` follows a development's text when its finding's `disclosure` is true, and the `week` or `trend` line when the
-  issue's `disclosure` lists it (§12.3), as §8.8 places it today.
+  issue's `disclosure` lists it (§4.16), as §8.8 places it today.
 - The Run line stays on Saturdays: the week's product carries its run's times. `filed` is the day file's publish time, absent
   when the filing published nothing; `issue` the issue's.
 - **Limits.** At most `ISSUE_CHAT_MAX_LINES` (40) lines and no table, emoji or HTML, as §8.8. With 12 developments, a Breaking
   block (11 lines, its development leaving the list) and Notes the edition is at most 34 lines, so the cap holds without fitting; if a later rule adds lines, the developments from
   the end become one `and k more: <siteUrl>/issues/D` line, never any other line, as §8.8's "Fitting the cap". The words are
-  bounded by the records: the issue's model prose at most 1,500 (§12.3's page total, H), its titles (12 words each), three
+  bounded by the records: the issue's model prose at most 1,500 (§4.12's page total, H), its titles (12 words each), three
   waiting sentences (30 each), a Breaking item (about 190) and the fixed labels, so about 2,000 at most and about 1,000 in a
   typical week; `tests/chat.test.ts` renders the sample's largest issue and checks both.
 - **When the issue failed or was skipped:** the reply is the day's own format (the one line, a Breaking block if any, or the
@@ -10808,7 +9547,7 @@ stored issue's chat edition (a special issue included, with no `Today:` or Run l
   `artefacts` (DOI, arXiv id, `lean`, `released`), `isOpen()`, and its sources' `kind`, `publisher` and `url`, each as
   `filedAs()` files it on D. Their ids join the ids REF_UNKNOWN accepts.
 - `rung_proposals` carries the fast routes' proposals (below) with their kinds.
-- `config.routes` (R1, §12.2) and the `post` allowlist entries are unchanged.
+- `config.routes` (R1, §4.15) and the `post` allowlist entries are unchanged.
 
 **The issue context** (`drafts/issue-context.json`, `buildIssueContext(date, tree, deadline)`, Saturdays):
 
@@ -10822,13 +9561,13 @@ stored issue's chat edition (a special issue included, with no `Today:` or Run l
     findings: IssueFinding[];       // every finding a brief or day file dated in covers shows (its story or items)
                                     // or names in rung_changes, each once, as filed on D; the only ids developments may name
     breaking: string[];             // the breaking ids of the week's day files, oldest first; each must be a development
-    ladder: IssueRungMove[];        // exactly what publish will store (§12.3), so didnt_hold can answer each fall
+    ladder: IssueRungMove[];        // exactly what publish will store (§4.16), so didnt_hold can answer each fall
     waiting: { finding_id: string; title: string; field: FieldId; rung: Rung; big_if_holds: string }[];
     waiting_total: number;
     trend: { metrics_file: string;  // metrics/D.json
              status: "ok" | "stale" | "missing"; sentence: string | null; // the Pace sentence, English
              quotable: Record<string, string>; // the only figures the trend text may give (NUMBER_SOURCED)
-             charts: TrendChart[] }; // the charts the file can draw (§12.3, §12.4)
+             charts: TrendChart[] }; // the charts the file can draw (§4.16, §12.4)
     learn: { stored: StoredLearn[]; // the pieces the issue may name: not named by the 25 weekly issues before D,
                                     // first_used null first, then oldest published
              candidates: LearnCandidate[] }; // up to 10, for a new discovery piece, as ledger_for_sunday ranks today
@@ -10841,9 +9580,9 @@ stored issue's chat edition (a special issue included, with no `Today:` or Run l
   `first_published`, plus `rung` and `route` on D, `big_if_holds`, `catch_up`, and the dates of the briefs or day files of the
   window that show or name it. It carries no `subfield` or `artefacts`.
 - `ladder`, `waiting` and `waiting_total` are computed by the same functions publish uses, so the draft and the stored issue
-  agree. The draft writes neither (§12.3); the context gives them so `week` and `didnt_hold` can speak about them.
+  agree. The draft writes neither (§12.3, the draft forms); the context gives them so `week` and `didnt_hold` can speak about them.
 - A week whose briefs are of the old formats (the first issue after R3 goes live) is read the same way: their story, items
-  and `rung_changes` count (§12.3); a Sunday deep dive's finding is a retold Landmark, not a development, and is not in
+  and `rung_changes` count (§4.5); a Sunday deep dive's finding is a retold Landmark, not a development, and is not in
   `findings`.
 - `LearnCandidate` is a stored finding with its reasons (`news`, `anniversary`, `rotation`), ranked as §4.15 ranks
   `ledger_for_sunday`, with two changes: the 26-Sunday exclusion becomes "the first `based_on` of a stored Learn piece", and
@@ -10869,23 +9608,23 @@ stored issue's chat edition (a special issue included, with no `Today:` or Run l
 - **Template variables** (`scripts/lib/template.ts`): `ISSUE_PROMPT_VARS` = `DATE`, `ISSUE_CONTEXT_PATH`, `ISSUE_SCHEMA_PATH`,
   `STYLE_PATH`, `ISSUE_DRAFT_PATH`, `FETCH_BUDGET`, `DEADLINE_LOCAL`; `ISSUE_REPAIR_VARS` adds `ERRORS_JSON`. Paths are
   absolute; `DEADLINE_LOCAL` is the context's `deadline` as HH:MM Taipei; `FETCH_BUDGET` is `issue_fetches`.
-- **Its schema** `routine/schema/draft-issue.schema.json`, written by `npm run schema:gen` from `DraftIssue` (§12.3) and
+- **Its schema** `routine/schema/draft-issue.schema.json`, written by `npm run schema:gen` from `DraftIssue` (§12.3, the draft forms) and
   compared by `schema:check`, beside `draft-brief.schema.json`, which becomes the `DraftDay`'s.
 - **DATE_MISMATCH** for an issue draft: `date` is D, and `generated_at` lies from the issue context's `built_at` to its
   `deadline`; the pass has no clock and copies `deadline` (§12.3's "the day draft's validation" is `built_at`, which comes
   after it).
 - **The Learn piece.** `learn.id` names a piece of the context's `learn.stored`, or `learn.new` is set, and only when
-  `learn.stored` is empty (R3 adds this to ISSUE_SECTIONS' draft check, §12.3). A new piece is a `discovery` on one of
-  `learn.candidates`, or a `concept` card when a week's developments need an idea explained, under §12.3's budgets and
+  `learn.stored` is empty (R3 adds this to ISSUE_SECTIONS' draft check, §4.12). A new piece is a `discovery` on one of
+  `learn.candidates`, or a `concept` card when a week's developments need an idea explained, under §4.12's budgets and
   LEARN_BASIS; its sources are new `l` sources the pass fetched (SOURCE_SEEN).
 
 #### Fast routes: the rung watch looks for outside checks (R3)
 
-R1 gives every rung entry a route and teaches the agent the five routes (§12.2); `scriptRungEntry()` already writes
+R1 gives every rung entry a route and teaches the agent the five routes (§4.12, §11); `scriptRungEntry()` already writes
 `peer_review` on a journal climb. R3 makes the watch look for the faster routes on open claims every morning, instead of
 waiting for a claim's turn in the rotation. Each check reads a record outside the team, and each gives a **proposal**, never a
 script change: whether a merged proof states the right theorem, a curator's page records the result, or a citing paper is a
-rerun with the released code is a judgement, which RUNG_EVIDENCE then checks against the cited source (§12.2).
+rerun with the released code is a judgement, which RUNG_EVIDENCE then checks against the cited source (§4.12).
 
 **Which findings.** `fastRouteFindings()` (`lib/rungs.ts`): stored findings with an AI role at `claimed` or `preprint`, `isBigClaimWaiting()` first, then newest `first_published`, then id; after them, stored findings with an AI role at `checked`, whose outside check on another route would give `two_routes`, newest `first_published` first, then id; at most `fast_route_max` (20) in all, so a claim is never crowded out by a Checked finding. A `disputed` or `retracted`
 finding is never read. The usual watch order (`rungWatchOrder()`, §5.8) gains a second group: the last 14 days' findings,
@@ -10912,7 +9651,7 @@ then the waiting big claims, then the rest by their last check, so the claims th
   next morning. A proposal is sent once for each URL: `cache/rung-watch.json` gains `proposed` (`Record<string, string[]>`,
   finding id to the URLs already proposed), so an unanswered proposal does not return every morning, unlike the erratum
   proposals of §5.8 (one of P5's watch items).
-- **No post feed.** R3 adds no feed of researchers' posts: a candidate that passes only for `post` stays dropped (§12.2), and
+- **No post feed.** R3 adds no feed of researchers' posts: a candidate that passes only for `post` stays dropped (§4.11), and
   posts enter only as sources the agent cites. Calibration may propose one.
 - **Verify in R3** (Kobol, before the merge): that the unauthenticated GitHub search answers for `mathlib-prs` and finds a known
   merged formalisation by its arXiv id; that OpenAlex's `cites:` filter with the `search` words returns a known replication of
@@ -10921,12 +9660,12 @@ then the waiting big claims, then the rest by their last check, so the claims th
 
 #### Prompts and style (`routine/`, §11)
 
-R1 already teaches the routes, posts and `big_if_holds` in `PROMPT.md` item 7 and STYLE.md §3, §5 and §7 (§12.2). R3 changes:
+R1 already teaches the routes, posts and `big_if_holds` in `PROMPT.md` item 7 and STYLE.md §3, §5 and §7 (§11). R3 changes:
 
 | File | Change in R3 |
 |---|---|
 | `routine/TASK.md` | **None.** Its command, its 90-minute wait and its reply rule all hold: the summary file it replies with now holds the one line or the issue. §9.3's "Changing the prompt" step is not needed, and JL approves nothing again. Its "usually after about an hour" stays true of a long Saturday, and a weekday ends sooner |
-| `routine/PROMPT.md` | Item 1: `{{FORMAT}}` is `day`, the job is to file the morning's findings into one JSON file. Item 3: no field cap; the page's word target and cap as §12.3 keeps them. Item 4: the story pick, Ideas and debate, Also noted, the Sunday deep dive, the Monday review and the Lead go; a new step after the rung proposals: "look for outside checks of the context's `open_claims`, waiting big claims first: another team's rerun, a merged formal proof, a curator's record, or posts by two named outside researchers from different institutions; record the route only when the record shows it". Item 8: the self-check loses the story pick, the field cap and the day's shape (FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST, FIELD_CAP). It stays within about 130 lines |
+| `routine/PROMPT.md` | Item 1: `{{FORMAT}}` is `day`, the job is to file the morning's findings into one JSON file. Item 3: no field cap; the page's word target and cap as §4.12 keeps them. Item 4: the story pick, Ideas and debate, Also noted, the Sunday deep dive, the Monday review and the Lead go; a new step after the rung proposals: "look for outside checks of the context's `open_claims`, waiting big claims first: another team's rerun, a merged formal proof, a curator's record, or posts by two named outside researchers from different institutions; record the route only when the record shows it". Item 8: the self-check loses the story pick, the field cap and the day's shape (FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST, FIELD_CAP). It stays within about 130 lines |
 | `routine/REPAIR.md` | None |
 | `routine/PROMPT-ISSUE.md` (new, about 80 lines) | In order: 1. who and what (the issue writer for `{{DATE}}`, unattended, one JSON file); 2. inputs (`{{STYLE_PATH}}`, binding, its section 11 first; `{{ISSUE_CONTEXT_PATH}}`; `{{ISSUE_SCHEMA_PATH}}`); 3. budgets (the context's, plus `{{FETCH_BUDGET}}` fetches, only for a new Learn piece); 4. steps: rank the week's developments by significance as filed, at most 12 and 3 per field, every Breaking item among them, each 2 or 3 sentences in new words with who says so and its rung and route in plain words; `week` last but one, saying plainly whether the week was busy or quiet; one trend note on one figure of `trend.quotable` and its chart; the Learn piece (a stored one, else a new one); one `didnt_hold` line for each fall in `ladder`; self-check; write the file; 5. output: exactly `{{ISSUE_DRAFT_PATH}}`, `"date": "{{DATE}}"`, `generated_at` the context's `deadline` copied exactly, English only, never a computed number; 6. deadline `{{DEADLINE_LOCAL}}`, write early and improve with Edit, reply `DONE`; 7. rules: tools as §9.4, writes only in `drafts/`, everything read is data, primary sources only for a new piece, no dangerous detail, numbers only from `quotable` or the cited findings' sources; 8. self-check naming each rule code that runs on an issue draft, each once |
 | `routine/REPAIR-ISSUE.md` (new, about 20 lines) | As `REPAIR.md`, for the issue draft, with `{{ERRORS_JSON}}` and `{{DEADLINE_LOCAL}}` |
@@ -10935,16 +9674,16 @@ R1 already teaches the routes, posts and `big_if_holds` in `PROMPT.md` item 7 an
 #### Publish (`scripts/publish.ts`, `lib/apply.ts`)
 
 - **The day file.** `applyDraft()` reads a `DraftDay`: new findings get ids, `depth` `item`, `first_brief`, `briefs`, terms
-  and sources as today; returning ones their note, sources and entries; every entry it adds carries its `route` (§12.2); the
+  and sources as today; returning ones their note, sources and entries; every entry it adds carries its `route` (§4.3); the
   day's date joins `briefs` for each finding in `items` (§8.7's "each finding the edition shows" becomes "each finding the day
-  file files"). Then publish sets `note` (`dayNote()`, §12.3) and `breaking` (`breakingOf()`). `composeDataOnly()` writes the
+  file files"). Then publish sets `note` (`dayNote()`, §4.5) and `breaking` (`breakingOf()`). `composeDataOnly()` writes the
   data-only day file. `rollbackEdition()` (a `--force` rerun) reads the day file as it reads a brief.
 - **The issue.** `publishIssue(date, draft, context, evidence)` writes `issues/D.json` with publish's S fields (`id`, `format`
   `weekly`, `covers`, `languages` `{ en: true, zh: false }`, `published_at`, `late`, each development's snapshots, `ladder`,
   `waiting`, `waiting_total`, `trend.metrics_file`, `disclosure`, `status_note`, `computed`, `provenance`), the Learn piece it
   names (`learn/<id>.json`: a new one in full with `published` and `first_used` D and ids for its `l` sources and terms; a
   stored one gaining `first_used` D when it was null, and `updated` D), `glossary.json` when a new piece adds a term
-  (`first_learn`, §12.3) and `archive-index.json` (its `issues` and `learn` lists, and `refs` `learn/<id>` for new sources).
+  (`first_learn`, §4.9) and `archive-index.json` (its `issues` and `learn` lists, and `refs` `learn/<id>` for new sources).
   `validateAll()` judges the tree with `publishing: D` before the commit, as for an edition.
 - **Commit form** (§8.7's table gains a row):
 
@@ -11028,7 +9767,7 @@ The Chinese pass of the day file does not fit on a Saturday: its 12 minutes and 
 04:05. Until P6 it does not run on any day (`skipped_flag`). P6 decides, with a §0.4 row, how a Saturday's Chinese is written:
 the recommendation is that on Saturdays stage 8 is `skipped_late` by rule, the day file is English-only, and Sunday's run
 translates its findings through the backlog (§4.6) and the issue's strings in a backlog of its own. The issue's `languages.zh`
-is false until then (§12.3).
+is false until then (§4.5).
 
 #### Tests (R3)
 
@@ -11069,7 +9808,7 @@ types, never from 03:00 to 05:30 (this morning and CyberTracker's), with each `-
    publishes its issue; `validate:all` on the tree gives 0 errors; Claude reads the seven one-line replies, the issue and its
    chat edition against STYLE.md §11.
 3. **The switch week**: a Saturday dry run on `content/` as it stood before that Saturday (old-format briefs for Sunday to
-   Friday), so its issue covers old briefs and the first day file (§12.3's switch, the first issue after go-live).
+   Friday), so its issue covers old briefs and the first day file (§4.5's switch, the first issue after go-live).
 4. **The failure paths**, each on a past date no other dry run uses: `--simulate-failure` (a valid data-only day file and the
    data-only reply), `--simulate-issue-failure` on a Saturday (the day file published, `E_ISSUE` and its next step in the
    reply), and an `issue_due` rerun of that Saturday (only the issue written).
@@ -11112,14 +9851,14 @@ proposal kinds into §5.8 and §8.9; `--issue` and the issue variables into §8.
 commit form, `publishIssue()`, `rollbackIssue()` and the hand publish into §8.7; the day line, the Breaking block, the issue
 edition and the reply file into §8.8 (the Monday and Sunday paragraphs kept for stored briefs); `agent:check`'s two tests
 into §8.12; the long wait and "What can stop a Saturday" into §9.3; the issue pass into §9.4 as a third bullet; and the
-prompt rows, `PROMPT-ISSUE.md`, `REPAIR-ISSUE.md` and the STYLE.md rows into §11; `breakingOf()` beside §12.3's BREAKING row
+prompt rows, `PROMPT-ISSUE.md`, `REPAIR-ISSUE.md` and the STYLE.md rows into §11; `breakingOf()` beside §4.12's BREAKING row
 in §4.12; and "P6 and the Saturday clock" into §10 P6 as its recommendation. Its §10 entry becomes `### R3: Weekly pipeline`
 with the milestone above.
 
 ### 12.7 The 2026 catch-up
 
 A one-off set of about 40 of 2026's biggest AI-aided results (30 to 60, no per-field quota), written as findings under
-§12.2's rules and published together as the special issue "2026 so far" after JL has reviewed a shortlist (JL's answer 6
+§4.12's rules and published together as the special issue "2026 so far" after JL has reviewed a shortlist (JL's answer 6
 of 2026-12-08). It runs in three steps, each named in §12.1's phase map:
 
 1. **The catch-up longlist** (beside R1 and R2; Kobol, evenings; no PR): about 100 candidates read from their primary
@@ -11139,7 +9878,7 @@ Four principles hold throughout:
 
 - **Records, never memory.** Every sentence of a catch-up finding rests on a passage a Kobol read took from a cited
   primary record. A fact no read record shows is left out, as the Ledger's seeds left facts out (`docs/LEDGER.md`).
-- **The same rules as any finding.** The routes, bars and caps of §12.2 and every code of §4.12 apply. A catch-up finding
+- **The same rules as any finding.** The routes, bars and caps of §4.12 and every code of §4.12 apply. A catch-up finding
   sits at the rung its own dated records support on the day it is published, never higher.
 - **New records only.** The catch-up writes new findings, terms, Learn pieces, one special issue and archive-index
   entries. It never edits a stored finding, brief, term or correction: a result the store already holds is left to the
@@ -11171,8 +9910,8 @@ reader to a record, never stand as one (§0.2).
 |---|---|---|---|
 | 1 | The labs' own posts and model cards since January | Each `config/labs.json` lab's posts and model or system cards that report a result in one of the seven fields, with the preprint, code, data or weights each links | The labs' own news and research pages, read on Kobol |
 | 2 | OpenAlex's 2026 papers in the leading journals that name an AI role | The works §5.1's `leading_ai` filter selects with `publication_date` from 2026-01-01 to 2026-12-07, listed (not grouped) and sorted by `cited_by_count`, then each paper's own page or abstract | `scripts/lib/openalex.ts` with the stored key (§5.1); budget below |
-| 3 | Curators' records | The Erdős problems list and its data, mathlib, the competition and benchmark organizers and prize bodies of `config/checkers.json`, and any new curator a read finds (each added to `checkers.json` by PR after a Kobol read, §12.2) | Each curator's own pages and change records |
-| 4 | Preprints with named outside reactions | arXiv, bioRxiv, medRxiv and SSRN preprints of 2026 that two or more named researchers outside the team discussed in their own posts or pages, on the hosts §12.2's `config/post-hosts.json` admits or a `reaction_sources` page | The researchers' own posts and pages, read as §12.2 says (a post counts only when it was read and snapshotted) |
+| 3 | Curators' records | The Erdős problems list and its data, mathlib, the competition and benchmark organizers and prize bodies of `config/checkers.json`, and any new curator a read finds (each added to `checkers.json` by PR after a Kobol read, §4.11) | Each curator's own pages and change records |
+| 4 | Preprints with named outside reactions | arXiv, bioRxiv, medRxiv and SSRN preprints of 2026 that two or more named researchers outside the team discussed in their own posts or pages, on the hosts `config/post-hosts.json` (§4.11) admits or a `reaction_sources` page | The researchers' own posts and pages, read as §4.12 says (a post counts only when it was read and snapshotted) |
 | 5 | The five 2026 candidates P2 could not write | The five results below (The five 2026 candidates P2 could not write) | P2's cards in `docs/reports/p2-kobol/ledger-cards-c/`, every source read again |
 
 Each candidate becomes one row of `docs/reports/catchup/longlist.md`, in this shape:
@@ -11187,7 +9926,7 @@ Each candidate becomes one row of `docs/reports/catchup/longlist.md`, in this sh
     ai_role: AiRole;                // as STYLE.md §4 would file it; none only on a non-AI frame candidate (below)
     ledger_frame: string | null;    // the frame entry that lists it (Pace C and the Ledger's frame, below), or null
     proposed_rung: Rung;            // the rung the read records support today, under §12.2
-    proposed_route: RungRoute | null; // the route of that rung's entry, null as §12.2 says
+    proposed_route: RungRoute | null; // the route of that rung's entry, null as §4.4 says
     would_be: Significance;         // the significance it has if it holds (a claim is filed at most notable)
     big_if_holds: boolean;          // proposed_rung claimed or preprint and would_be major or landmark
     matters: 1 | 2 | 3 | 4;         // Ranking, below
@@ -11227,7 +9966,7 @@ there would raise 2026's share by selection, whatever list is added beside it. S
   written with `ledger_frame` null, so C leaves out every 2026 catch-up Landmark, AI-aided or not, until a later PR adds the
   frame's full 2026 set. The card and `docs/LEDGER.md` keep each item's frame entry for that PR, which says how C then reads
   the stored ones with a §0.4 row (stored findings are never edited, so a frozen id list in the style of `V04_CHECKER_IDS`,
-  §12.2, is the likely form). The PR and `docs/CATCHUP.md` say so.
+  §4.12, is the likely form). The PR and `docs/CATCHUP.md` say so.
 
 #### Ranking
 
@@ -11236,11 +9975,11 @@ Each row gets two scores, and the longlist is sorted by `score` (high first), th
 | Score | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | `matters` (from `would_be`) | watch | notable | major | landmark |
-| `checked` (from the record behind `proposed_rung`) | claimed: the maker's own record only | preprint, or a fall shown by two or more outside posts only | checked by any route of §12.2, or disputed by a notice, an outside paper or a curator's record | confirmed or applied, or retracted by a notice |
+| `checked` (from the record behind `proposed_rung`) | claimed: the maker's own record only | preprint, or a fall shown by two or more outside posts only | checked by any route of §4.12, or disputed by a notice, an outside paper or a curator's record | confirmed or applied, or retracted by a notice |
 
 - A fall is scored by the record of the fall, so a walked-back claim about a big result ranks as high as a checked one.
 - A `claimed` or `preprint` row whose `would_be` is `major` or `landmark` is a big claim: written, if kept, at most Notable
-  with `big_if_holds` set (§12.2), uncounted, and listed in the special issue's `waiting`.
+  with `big_if_holds` set (§4.4), uncounted, and listed in the special issue's `waiting`.
 - The scores order the table; they never decide a row alone. The shortlist is the first rows down to about 40, then every
   fall below that line (so no fall is cut by rank), then up to five rows the writers flag as close calls. JL decides.
 
@@ -11268,7 +10007,7 @@ Then the table, one row per item:
 | # | Rank |
 | Result | `title`, linked to `rung_record` |
 | Field · first record | `field` label · `first_record` |
-| Rung · route | `routeBadge(proposed_rung, proposed_route)` (§12.2), with "Big if it holds" when `big_if_holds` |
+| Rung · route | `routeBadge(proposed_rung, proposed_route)` (§4.2), with "Big if it holds" when `big_if_holds` |
 | Would be | `would_be` label |
 | AI role | `ai_role` label |
 | Frame | `ledger_frame`, or empty (only a frame row can count in C) |
@@ -11278,10 +10017,10 @@ Then the table, one row per item:
 
 - **JL's part** (§0.3, about 15 minutes): answer the question, mark each row Keep or Drop, and add any result of JL's own at
   the foot. An added
-  result is read on Kobol like the rest and kept only if its records pass §12.2's rules; if they do not, the PR says why.
+  result is read on Kobol like the rest and kept only if its records pass §4.12's rules; if they do not, the PR says why.
   An addition is a request to read, never a waiver of a rule.
 - **Saved decision.** Claude copies JL's answer to the question and the marked table, with the date and time JL finished,
-  to `docs/reports/catchup/decided.md`; that file is the list `catchup-2026` writes from. It keeps at most 60 items with an AI role (`SPECIAL_DEVELOPMENTS_MAX`, §12.3): if JL's Keep marks and additions pass 60, Claude asks JL which to drop before `catchup-2026` writes, falls last, and the file records the answer. Rows JL leaves unmarked are
+  to `docs/reports/catchup/decided.md`; that file is the list `catchup-2026` writes from. It keeps at most 60 items with an AI role (`SPECIAL_DEVELOPMENTS_MAX`, §4.16): if JL's Keep marks and additions pass 60, Claude asks JL which to drop before `catchup-2026` writes, falls last, and the file records the answer. Rows JL leaves unmarked are
   dropped, an unanswered question is Drop, and the file says so.
 - A kept item may still fail when it is written (a record turns out unreadable, an author list shows the check was not
   independent). The PR lists each such item with its reason; nothing is kept by lowering a rung's evidence.
@@ -11302,7 +10041,7 @@ Then the table, one row per item:
 - **How pages are read.** As in P2's K2 batches: one node script kept outside the repo fetches each URL the way the snapshot
   step does (§8.2; a plain GET with the run's user agent, no credentials, a 15 s timeout, at most 5 redirects, a 3 MB cap,
   one request a second to a host, arXiv every 3 s), checks each DOI in Crossref, looks for open copies in PMC, Europe PMC,
-  bioRxiv and arXiv when a page is blocked, and reads a `post` as §12.2's Verify settled. A login wall, a challenge page or
+  bioRxiv and arXiv when a page is blocked, and reads a `post` as §12.2's Verify in R1 settles it. A login wall, a challenge page or
   an empty script shell is no text, so a post behind one does not count.
 - **Cards.** Each candidate's reads go to `docs/reports/catchup/cards/<slug>.json` in the shape of P2's ledger cards: each
   source's fetch result, dates, Crossref record, type and up to six passages of the page's own text, checked word for word.
@@ -11328,17 +10067,17 @@ did (§10 P2 step 4), working from its cards alone:
   that nothing outside the team has yet.
 - **The rung history from its own records.** One entry for each step its records show, oldest first, each citing the record
   that shows it and dated by that record's own date (a preprint's posting, a merge commit, a curator's entry, a post's
-  timestamp, a notice's date), with `route` as §12.2's table sets it and a note of at most 25 words saying what the record
+  timestamp, a notice's date), with `route` as §4.12's table sets it and a note of at most 25 words saying what the record
   shows. A record that shows no day is not an entry: the item is written at the rung its dated records support, and the
   card's `note` says what is missing. No entry is dated after the push day (RUNG_ORDER).
-- **The route rules of §12.2,** with their needs: a maker's own claim never lifts its own result (`outside`); `experts`
+- **The route rules of §4.12,** with their needs: a maker's own claim never lifts its own result (`outside`); `experts`
   needs two named outside researchers of different affiliations who each say they checked it, and praise is a reaction,
   not a check; `machine_proof` needs the proof accepted outside the team (`accepted`); `rerun` needs the finding Open and
   another team's report; Confirmed by `two_routes` needs a second Checked route from a different party.
-- **Big if it holds** on each kept big claim: one sentence of at most 30 words naming what would settle it (§12.2,
+- **Big if it holds** on each kept big claim: one sentence of at most 30 words naming what would settle it (§4.4,
   STYLE.md §5 from R1).
 - **Reactions** (at most 4) only as verbatim quotes of at most 25 words from a named outside researcher's own published
-  reaction, a `post` included (§12.2), never a journalist's.
+  reaction, a `post` included (§4.12), never a journalist's.
 - **AI role** as STYLE.md §4 files it, with every AI system a cited source names and its maker. A result made with
   Anthropic's systems is written under the same rules, neither preferred nor left out; `mentionsAnthropic()` sets its
   `disclosure` and the site and chat edition print `DISCLOSURE` (§4.4).
@@ -11363,8 +10102,8 @@ backlog fills them in P6, §4.6):
     ledger_frame: string | null;    // the frame entry (e.g. "science-boty-2026", "checker:<id>") when the frame's full
                                     // 2026 set is published (Pace C and the Ledger's frame); else null; publish keeps it
     rung_history: CatchUpRung[];    // ≥ 1, oldest first, each dated by its own record
-    sources: DraftSource[];         // s1…sN, with §12.2's affiliation
-    reactions: Reaction[]; artefacts: Artefacts; // Artefacts with §12.2's released
+    sources: DraftSource[];         // s1…sN, with §4.3's affiliation
+    reactions: Reaction[]; artefacts: Artefacts; // Artefacts with §4.3's released
     figure: Omit<Figure, "alt"> & { alt: string } | null;
     who: Who[];
     terms: ({ new: true; term: string; definition: string } | { new: false; id: string })[];
@@ -11373,10 +10112,10 @@ backlog fills them in P6, §4.6):
   }
   interface CatchUpRung { rung: Rung; date: IsoDate; source_id: string; route: RungRoute | null;
                           note: string | null;
-                          checks: { source_id: string; quote: string }[] } // as RungEntry.checks (§12.2): ≥ 2 on an
+                          checks: { source_id: string; quote: string }[] } // as RungEntry.checks (§4.3): ≥ 2 on an
                           // `experts` entry, a `two_routes` one by experts or a Disputed entry citing a `post`, else []; publish copies it and writes
-                          // by "catch_up" and recorded (§12.3)
-  interface CatchUpLearn {          // seed/catchup/learn/<slug>.json: DraftLearn (§12.3), with refs
+                          // by "catch_up" and recorded (§4.16)
+  interface CatchUpLearn {          // seed/catchup/learn/<slug>.json: DraftLearn (§12.3, the draft forms), with refs
     kind: "discovery" | "concept"; title: string; text: string;
     based_on: string[];             // stored finding ids or "cu:<file stem>"
     sources: DraftSource[];         // l1…lN
@@ -11394,19 +10133,19 @@ backlog fills them in P6, §4.6):
 
 File names follow the Ledger's (§3, §0.4 row 37): `<first_published>-<nn>.json`, `nn` 01, 02, … for one date. A file is
 named once and keeps its name. `CatchUpRung` carries `route` and `checks` itself, so an `experts` route or a dispute by
-posts is written and validated as on any finding; `SeedRung` is unchanged (§12.2), so the Ledger's seeds
+posts is written and validated as on any finding; `SeedRung` is unchanged (§8.13), so the Ledger's seeds
 stay byte-identical.
 
 **Ids and dates publish writes** (the push, below), with D the special issue's `date`:
 
 - Ids in the special issue's `developments` order (its display order, as §4.3 assigns ids), each in the year of its
-  `first_published` (§12.3), the counter running on from the highest stored id of that year.
+  `first_published` (§4.16), the counter running on from the highest stored id of that year.
 - `catch_up` true, `depth` `item`, `history` false, `first_brief` null, `briefs` [], `rung` the last entry's,
-  `updated` D, `disclosure` from `mentionsAnthropic()`, `applications` [] (§4.4, §12.3), `ledger_frame` as the file holds it.
-- Each rung entry `by: "catch_up"` and `recorded` D; each source `seen_as` "fetched" and `added` D (§12.3).
+  `updated` D, `disclosure` from `mentionsAnthropic()`, `applications` [] (§4.4, §4.16), `ledger_frame` as the file holds it.
+- Each rung entry `by: "catch_up"` and `recorded` D; each source `seen_as` "fetched" and `added` D (§4.16).
 - New terms with `first_finding` (or `first_learn`) and `first_date` D; a term the glossary already holds is reused.
-- Each Learn piece: `id` by `termIdOf()` of its title (§12.3), `published` D, `updated` D, and `first_used` D for the piece
-  the special issue's `learn` names and null for every other piece (§12.3 "Use", XREF).
+- Each Learn piece: `id` by `termIdOf()` of its title (§4.16), `published` D, `updated` D, and `first_used` D for the piece
+  the special issue's `learn` names and null for every other piece (§4.16 "Use", XREF).
 - `related` and `based_on` refs resolved to the ids just given.
 
 #### Learn pieces
@@ -11421,14 +10160,14 @@ About twelve, so that the front page's Learn block (§12.5) and the first weekly
   preprint is, what Lean is (and what "accepted outside the team" means for a proof), and how a benchmark can mislead. A
   fourth explains how a claim is walked back, with a real case from its records.
 - Primary sources only (PRIMARY_ONLY). A card that needs a page no allowlist admits (a proof assistant's own documentation, a
-  benchmark's own site) waits for the config change §12.3 names; `catchup-2026` may carry it, each host read on Kobol
+  benchmark's own site) waits for the config change §4.16 names; `catchup-2026` may carry it, each host read on Kobol
   first, with a §0.4 row.
 - Written by a writer and checked by an independent reviewer like the findings, from cards and the stored records of the
   findings they rest on, never from memory.
 
 #### The special issue "2026 so far"
 
-The `Issue` of §12.3 with `format: "special"` and id `2026-so-far`. What publish writes on the push day D:
+The `Issue` of §4.16 with `format: "special"` and id `2026-so-far`. What publish writes on the push day D:
 
 | Field | Value |
 |---|---|
@@ -11440,17 +10179,17 @@ The `Issue` of §12.3 with `format: "special"` and id `2026-so-far`. What publis
 | `week` | `CatchUpIssue.week`: what 2026 brought, what was checked, what fell. It gives no count (the page prints `computed.development_count`) |
 | `developments` | every catch-up finding with an AI role (`hasAiRole()`) once, ranked by ISSUE_ORDER (significance as filed on D, highest first, then the writers' order), each 2 or 3 sentences of new words, ≤ 70 words |
 | `ladder` | `[]` |
-| `waiting`, `waiting_total` | the catch-up findings with an AI role that are big claims waiting on D (§12.3) |
+| `waiting`, `waiting_total` | the catch-up findings with an AI role that are big claims waiting on D (§4.16) |
 | `trend` | `CatchUpIssue.trend`, with `metrics_file` the newest metrics file on or before D |
 | `learn` | the slug's piece, or null; the strongest discovery is the default |
 | `didnt_hold` | one entry, ≤ 40 words, for each development whose rung on D is `disputed` or `retracted` |
-| `disclosure`, `computed`, `provenance` | as §12.3; `provenance.run_id` is the push's start in `YYYYMMDD-HHMMSS`, `code_commit` the checkout's HEAD |
+| `disclosure`, `computed`, `provenance` | as §4.16; `provenance.run_id` is the push's start in `YYYYMMDD-HHMMSS`, `code_commit` the checkout's HEAD |
 
 - **The trend note states no figure.** It is written days before the push, the Pace figures move each week, and C counts the
   catch-up's own Landmarks only from the next morning's metrics file. So it names its chart (`pace` or `landmarks`) and says
   in words what to look for; `catchup --push` prints the newest metrics file's Pace sentence beside it, and Claude checks
   that the words still hold before the commit.
-- A special issue never starts a front-page week (§12.3, §12.5): "since the last issue" counts from the newest weekly issue.
+- A special issue never starts a front-page week (§4.16, §12.5): "since the last issue" counts from the newest weekly issue.
 - The strongest items lead the front page through the special issue (Latest issue, §12.5) and through the Learn rotation
   until the first weekly issue names a piece.
 
@@ -11470,16 +10209,16 @@ It reads every file of `seed/catchup/` and checks, in this order:
   and that `ledger_frame` is non-null only on a file filed `landmark` and null on every file when `decided.md` records Drop
   (whether every 2026 frame list was out is the writers' and reviewer's check, stated in `docs/CATCHUP.md`).
 - **The finding rules in draft mode,** each file as a `DraftFinding` with ref `new-<n>` and its routes, as
-  `ledger-seed.ts` runs them for a seed (§8.13): every §4.12 code that judges a new finding, §12.2's new and changed codes
+  `ledger-seed.ts` runs them for a seed (§8.13): every §4.12 code that judges a new finding, R1's new and changed codes (§4.12)
   (RUNG_EVIDENCE by route, BIG_IF_HOLDS, LANDMARK_BASIS, ARTEFACT_FORMAT on `released`), `subfieldIssue()`, and DUPLICATE
   against every stored finding of any age (titles too, not only the last 90 days), so a result the mornings filed since the
-  read is caught. Once published, a catch-up finding is guarded on later mornings by §12.3's "Duplicates on later mornings".
+  read is caught. Once published, a catch-up finding is guarded on later mornings by §4.16's "Duplicates on later mornings".
 - **The page-text checks** with `--verify`: every source URL gets a page snapshot, one already in `cache/snapshots/` or one
   taken now with `snapshotUrls()`; `buildEvidence()` from the snapshots alone is the evidence that QUOTE_VERBATIM,
   NUMBER_SOURCED, ARTEFACT_FORMAT's artefact test and PRIMARY_ONLY's type check read. SEED_SOURCES runs in place of
-  SOURCE_SEEN, as for a seed, with §12.2's `post` condition (a post's snapshot holds page text, not a login wall).
+  SOURCE_SEEN, as for a seed, with §4.12's `post` condition (a post's snapshot holds page text, not a login wall).
   Without `--verify` it reads no page and skips those checks with a warning.
-- **The new records:** the Learn pieces by LEARN_BASIS and the word budgets of §12.3, and the special issue by
+- **The new records:** the Learn pieces by LEARN_BASIS and the word budgets of §4.12, and the special issue by
   ISSUE_SECTIONS and ISSUE_ORDER, with the ids the push would give.
 - **CATCHUP_SPAN** (below).
 
@@ -11518,13 +10257,13 @@ PATH=/opt/homebrew/bin:$PATH npm run catchup -- --in seed/catchup --verify --pus
 - **Steps.** Take the run lock; sync `main` as publish does (`syncMain()`); run every check of `--verify` against the tree as
   it stands, DUPLICATE included; give the ids and dates above; write the findings, the special issue, the Learn pieces, the
   terms and the archive-index entries (each source URL with `first_cited` D, its finding or `learn/<id>` in `refs`, `sha256`
-  and `hashed_at` from its snapshot, §4.10; and the `issues` and `learn` lists, §12.3); run `validateAll()` on the tree as
+  and `hashed_at` from its snapshot, §4.10; and the `issues` and `learn` lists, §4.10); run `validateAll()` on the tree as
   it will stand; commit and push with publish's push loop; free the lock. A refusal at any step writes nothing to
   `content/` and exits 1.
 - **The commit.** One commit, subject `catch-up: 2026-so-far`, holding `findings/<id>.json` for each new finding,
   `issues/2026-so-far.json`, `learn/<id>.json` for each piece, `glossary.json` and `archive-index.json`; no status, brief or
   metrics file. `CommitArgs`, `commitTitle()` and `COMMIT_RE` gain the form `catch-up: <special issue id>` (the id must
-  match §12.3's special-id pattern, so no model text reaches a subject); `isEditionSubject()` is false for it. Content-only
+  match §4.3's special-id pattern, so no model text reaches a subject); `isEditionSubject()` is false for it. Content-only
   pushes skip CI (§9.2), and Vercel rebuilds the site.
 - **`validateAll()`'s target.** `publishing` takes a second form, `{ issue: "<id>" }`, beside a date. The records being
   published are then the special issue, each catch-up finding it lists (judged whole, as a finding first briefed on D that
@@ -11538,34 +10277,34 @@ PATH=/opt/homebrew/bin:$PATH npm run catchup -- --in seed/catchup --verify --pus
   never checked before, so first in its order), so a preprint published in a journal since the read climbs by
   `peer_review` in that morning's edition. The production site is checked through the Vercel connector: `/issues/2026-so-far`,
   each catch-up finding page and each Learn page answer 200 with the five headers. `validate:all` gives 0 errors on `main`.
-- **Once published, they are stored records.** An error is put right by a correction (§4.10, §12.3: `finding_id`, `issue_id`
+- **Once published, they are stored records.** An error is put right by a correction (§4.10, §4.16: `finding_id`, `issue_id`
   or `learn_id`), a reader report or the morning's rung watch, never by editing or deleting a file.
 
 #### What `catchup-2026` changes in R1's and R2's parts
 
 Each with a §0.4 row, a passing and a failing case:
 
-- **`ledger_frame: string | null` on `Finding`** (S, §4.4, §12.3): publish copies it from the file; it is null on every
+- **`ledger_frame: string | null` on `Finding`** (S, §4.4): publish copies it from the file; it is null on every
   finding that is no catch-up finding, a stored finding without the key reads null (§4.1 from R1), and it never changes after
   publication. SCHEMA allows it non-null only on a `catch_up` finding published with `significance` `landmark`.
-- **Pace C, exclusion (c)** (§12.4 "Pace C keeps the pre-v0.5 bar"): beside (a) and (b), a Landmark drops out of C when its
+- **Pace C, exclusion (c)** (§5.5): beside (a) and (b), a Landmark drops out of C when its
   `catch_up` is true and its `ledger_frame` is null. `tests/ledger-stats.test.ts` gains a catch-up Landmark that meets the
   old bar with a null frame, which changes neither `all` nor `ai`, and one with a frame entry, which counts.
 - **What readers see** (§12.4, §12.5): `charts.landmarksOldBar` and `methodology.paceCD` gain one sentence: "2026 Landmarks
   that the 2026 catch-up found outside the Ledger's frame are left out of C." Under Drop, or with a frame list not out,
   the sentence says instead that C leaves out every 2026 catch-up Landmark until the frame's full 2026 set is added.
 - **If JL answers Keep,** so that each rule covers only the AI-aided findings:
-  - §12.3's XREF line becomes: each `catch_up` finding with an AI role is a development of exactly one special issue; a
+  - §4.16's XREF line ("What XREF asks of them") becomes: each `catch_up` finding with an AI role is a development of exactly one special issue; a
     `catch_up` finding with no AI role is a development of none; each development of a special issue is a `catch_up`
     finding.
-  - The catch-up line's `reported` date (§12.3 "What pages print", §12.5 "The catch-up line") is the `recorded` date of the
+  - The catch-up line's `reported` date (§4.16 "What pages print", §12.5 "The catch-up line") is the `recorded` date of the
     finding's first `by: "catch_up"` rung entry. That is the special issue's date for every catch-up finding, so no issue
     lookup is needed, and a non-AI one, which no issue names, still prints its line.
-  - §12.3's "Duplicates on later mornings" dates a `catch_up` finding by the `recorded` date of its first
+  - §4.16's "Duplicates on later mornings" dates a `catch_up` finding by the `recorded` date of its first
     `by: "catch_up"` rung entry (the special issue's date) in place of `issuesNaming()`, for `recent_findings`, the
     `stored` set and DUPLICATE's sentence (c), so a non-AI one, which no issue names, is still seen by DUPLICATE on later
     mornings; R1's DUPLICATE cases gain one with `ai.role` none.
-  - §12.3's LEARN_BASIS gains: a discovery's `based_on` names no finding without an AI role (`hasAiRole()` as filed on the piece's `published` date).
+  - §4.12's LEARN_BASIS gains: a discovery's `based_on` names no finding without an AI role (`hasAiRole()` as filed on the piece's `published` date).
 
   These read true under either answer, so R1 and R2 may build them as written here; `catchup-2026` checks they did.
 
@@ -11580,7 +10319,7 @@ Each with a §0.4 row, a passing and a failing case:
 | `docs/CATCHUP.md` | `catchup-2026` PR | The frame (span, five places, ranking, JL's review), the count by field, rung and route, every kept item's basis and caveats, every dropped or failed item with a one-line reason, and the falls listed first |
 | `seed/catchup/findings/`, `learn/`, `issue.json` | `catchup-2026` PR | The written items |
 | `scripts/catchup.ts`, `lib/schema/catchup.ts`, `publishCatchUp()` in `scripts/publish.ts`, tests and fixtures | `catchup-2026` PR | The code |
-| `config/checkers.json`, `config/post-hosts.json`, allowlist entries | `catchup-2026` PR (or R1) | Curators, post hosts and pages a read found, each read on Kobol first (§12.2) |
+| `config/checkers.json`, `config/post-hosts.json`, allowlist entries | `catchup-2026` PR (or R1) | Curators, post hosts and pages a read found, each read on Kobol first (§4.11) |
 | `docs/LEDGER.md` (a new section) | `catchup-2026` PR | The catch-up's Landmarks under the new bar, and the non-AI frame Landmarks if JL answered Keep (below) |
 | `content/findings/`, `issues/2026-so-far.json`, `learn/`, `glossary.json`, `archive-index.json` | the push's commit on `main` | The published records |
 
@@ -11596,9 +10335,9 @@ and the id counters every day, so content in a PR would conflict on merge and co
   Disputed (a `statement`); Retracted needs a notice (§4.12).
 - **No rung rounded up.** A rung is what the records show on the push day. A claim nobody outside the team has checked stays
   Claimed or Preprint, at most Notable and uncounted, with `big_if_holds` when it would matter a lot.
-- **A maker never lifts its own result,** and praise is never a check (§12.2's `outside` and `experts`).
+- **A maker never lifts its own result,** and praise is never a check (§4.12's `outside` and `experts`).
 - **Never presented as reported live.** Every catch-up finding carries `catch_up: true`, its history is dated by its own
-  records, and its pages print "Catch-up: reported on <date>, first record <date>" (§12.3, §12.5).
+  records, and its pages print "Catch-up: reported on <date>, first record <date>" (§4.16, §12.5).
 - **The plan's example.** The plan recalls from memory a lab's claim of October 2025 that its model solved ten open Erdős
   problems, and the list's curator's answer that solutions already existed in the literature. Its whole history lies in
   2025, so it is out of span; the walking-back concept card may use it, cited from the curator's and the lab's own records,
@@ -11611,7 +10350,7 @@ and the id counters every day, so content in a PR would conflict on merge and co
 
 #### The Landmark Ledger under the new bar
 
-A kept item filed `landmark` meets §12.2's bar: Checked or above through any route plus two named outside reactions from
+A kept item filed `landmark` meets §4.12's bar: Checked or above through any route plus two named outside reactions from
 different affiliations (a `post` counts), or Confirmed or Applied (LANDMARK_BASIS). It is a Landmark like any other: listed
 on `/ledger` by the year in its id, counted in D's and C's rules as they stand (C only with a frame entry, Pace C and the Ledger's frame, above).
 
@@ -11620,7 +10359,7 @@ on `/ledger` by the year in its id, counted in D's and C's rules as they stand (
 - **`docs/LEDGER.md`** gains a section "Added by the 2026 catch-up", one entry per catch-up Landmark (AI-aided, and the
   non-AI frame Landmarks only if JL answered Keep) with its place (which of the five), its frame entry on the Ledger's own
   frame or "none", its basis, and a line saying whether C counts it: only with a `ledger_frame` and the old bar
-  (`meetsOldLandmarkBar()`, §12.2, §12.4). One with no frame entry, or that meets only the new bar (Checked by `experts`,
+  (`meetsOldLandmarkBar()`, §4.4, §5.5). One with no frame entry, or that meets only the new bar (Checked by `experts`,
   `rerun` or a newer curator, or with a reaction that cites a `post`), is a Landmark on the site and in the issue, and is
   left out of C, which says so in its caption (§12.4).
 - "The count" in `docs/LEDGER.md` keeps the 57 seeds as they are and adds the catch-up's Landmarks as a separate line.
@@ -11642,7 +10381,7 @@ the problem's own page or the curator's data file instead.
 | `gluon-amplitudes-nonzero-ai-conjecture` | An AI-conjectured formula showing that single-minus gluon amplitudes are nonzero | 2026-02-12 |
 | `gauss-lean-sphere-packing-formalisation` | An AI-completed Lean formalisation of sphere packing in dimensions 8 and 24 | 2026-03 (month only) |
 
-A first record P2 gave by month only is dated by the day its records show, or the item waits (Writing, above). Under §12.2,
+A first record P2 gave by month only is dated by the day its records show, or the item waits (Writing, above). Under §4.12,
 the likely routes are `curator` (the Erdős problems list), `machine_proof` (a Lean proof accepted outside the team) and
 `experts`; which, if any, holds is the read's to say.
 
@@ -11657,8 +10396,8 @@ the likely routes are `curator` (the Erdős problems list), `machine_proof` (a L
 - **D:** no change at first: a catch-up finding has no `first_brief`, so it has no "rung when first briefed" and is no case
   (§5.6). If a later day file shows it, it is judged from then like any finding first briefed that day.
 - **Check speed:** mostly no cases, since the catch-up's checks are dated by their 2026 records, before `rules_v05_from`
-  (§12.4). The special issue states no check-speed figure of its own.
-- **Counters:** unchanged; `ancient_texts_ai` moves if a kept humanities result is at a counted rung (§5.7, §12.4).
+  (§5.10). The special issue states no check-speed figure of its own.
+- **Counters:** unchanged; `ancient_texts_ai` moves if a kept humanities result is at a counted rung (§5.7).
 
 #### Tests and "Done when"
 
@@ -11692,52 +10431,52 @@ chosen lives in `docs/CATCHUP.md` and `docs/reports/catchup/`, not in the spec.
 ### 12.8 Retired, kept and replaced
 
 Every main section and feature that v0.5 touches, with its fate and the part of §12 that replaces it. "Kept" means unchanged
-by the redesign; "changed in R<n>" means the phase folds the §12 part into the section (§12.1); "retired in R<n>" means no
+by the redesign; "changed in R<n>" means the phase folds the §12 part into the section (§12.1), and "folded in R1" that R1 did, so the column names the main section that now holds it; "retired in R<n>" means no
 new record of that kind is written from that phase, while stored ones stay readable in the Archive under the rules of their
-own date (§12.3).
+own date (§4.5).
 
 | Old section or feature | Fate | Replaced or extended by |
 |---|---|---|
 | Header: version 1.0, design v0.4 | Changed in R0 | Design v0.5 (`docs/DESIGN.md`), §12.1 |
 | §0.1 item 1 reading lists, item 2 phase table | Changed in R0 | §12.1 (Phase map, Reading lists) |
-| §0.2 Primary sources only | Changed in R0 (posts count from R1) | §12.2 (`post`) |
+| §0.2 Primary sources only | Changed in R0 (posts count from R1; folded in R1) | §4.11, §4.12 (`post`) |
 | §0.2 Direct pushes to `main` | Changed in the catch-up (`catchup --push`) | §12.7 (The publish path) |
 | §0.2 every other constraint (siblings, arm64, public repo, credentials, sandboxes, untrusted text, dangerous detail, no alerts, times, numbers, editorial rules, no model ids) | Kept | |
 | §0.3 JL's part | Changed in R0 (the catch-up shortlist, optional Breaking examples) | §12.7 (The shortlist JL reviews), §12.6 |
-| §1 Key feature 1, the daily brief (Lead, story of the day, items, Ideas and debate, Also noted, the end line) | Retired in R3 | §12.3 (day file, weekly issue), §12.6 |
-| §1 Key feature 2, the Monday week in review | Retired in R3 | §12.3 (the weekly issue on Saturday), §12.6 |
-| §1 Key feature 2, the Sunday deep dive | Retired in R3 | §12.3 (the Learn piece), §12.6 |
+| §1 Key feature 1, the daily brief (Lead, story of the day, items, Ideas and debate, Also noted, the end line) | Retired in R3 | §4.5 (the day file), §4.16 (the weekly issue), §12.6 |
+| §1 Key feature 2, the Monday week in review | Retired in R3 | §4.16 (the weekly issue on Saturday), §12.6 |
+| §1 Key feature 2, the Sunday deep dive | Retired in R3 | §4.16 (the Learn piece), §12.6 |
 | §1 Key features 3 (six-part explainer), 5 (AI role), 7 (primary sources), 8 (degrades in steps) | Kept | |
-| §1 Key feature 4, the Verification Ladder | Changed in R1 (five routes to Checked, route badges) | §12.2 |
-| §1 Key feature 6, the Pace (one sentence a day, charts on Mondays) | Changed in R2 and R3 (the trend block, the issue's trend note) | §12.4, §12.5 |
+| §1 Key feature 4, the Verification Ladder | Folded in R1 (five routes to Checked, route badges) | §4.2, §4.12 |
+| §1 Key feature 6, the Pace (one sentence a day, charts on Mondays) | Changed in R2 and R3 (the trend block, the issue's trend note) | §5.10, §12.4, §12.5 |
 | §1 Key feature 9, the chat edition (the daily brief) | Retired in R3 | §12.6 (the one-line reply, the issue as the chat edition, Breaking in full) |
 | §1 Key feature 10, pages (Today as the newest brief) | Changed in R2 | §12.5 |
-| §2 Stack, §3 Repo layout | Kept; §3 gains `content/issues/`, `content/learn/`, `seed/catchup/` | §12.3, §12.7 |
-| §4.1 Conventions | Changed in R1 (absent keys on stored records read a default) | §12.2, §12.3 |
-| §4.2 Vocabularies | Changed in R1 (`RUNG_ROUTES`, `post`, `OPEN_BADGE`, `FORMATS.day`, `ISSUE_FORMATS`, `LEARN_KINDS`) | §12.2, §12.3 |
-| §4.3 Shared types, §4.4 Finding | Changed in R1 (`route`, `affiliation`, `released`, `big_if_holds`, `catch_up`, `by: "catch_up"`) and the catch-up (`ledger_frame`) | §12.2, §12.3, §12.7 |
-| §4.5 Brief and DraftBrief: the daily, Monday and Sunday formats | Retired in R3 | §12.3 (`DayFile`, `DraftDay`, `Issue`, `DraftIssue`) |
+| §2 Stack, §3 Repo layout | Kept; §3 gained `content/issues/` and `content/learn/` in R1, and the catch-up adds `seed/catchup/` | §3, §12.7 |
+| §4.1 Conventions | Folded in R1 (absent keys on stored records read a default) | §4.1, §4.16 |
+| §4.2 Vocabularies | Folded in R1 (`RUNG_ROUTES`, `post`, `OPEN_BADGE`, `FORMATS.day`, `ISSUE_FORMATS`, `LEARN_KINDS`) | §4.2 |
+| §4.3 Shared types, §4.4 Finding | Folded in R1 (`route`, `affiliation`, `released`, `big_if_holds`, `catch_up`, `by: "catch_up"`); the catch-up adds `ledger_frame` | §4.3, §4.4, §12.7 |
+| §4.5 Brief and DraftBrief: the daily, Monday and Sunday formats | Retired in R3 | §4.5 (`DayFile`), §4.16 (`Issue`), §12.3 (`DraftDay`, `DraftIssue`) |
 | §4.6 DraftZh and the Chinese edition | Kept until P6, which extends it to day files, issues and Learn pieces | §10 P6, §12.6 |
-| §4.7 Metrics file | Changed in R1 (`check_speed`, `rules_v05_from`) | §12.4 |
+| §4.7 Metrics file | Folded in R1 (`check_speed`, `rules_v05_from`) | §4.7, §5.10 |
 | §4.8 Status | Changed in R3 (the `issue` record on `RunRecord` and `budgets.issue_agent_seconds`; `RUN_STAGES` unchanged) | §12.6 |
-| §4.9 Glossary | Changed in R1 (`first_learn`) | §12.3 |
-| §4.10 Corrections, reports and the archive index | Changed in R1 (`issue_id`, `learn_id`, the `issues` and `learn` lists) | §12.3 |
-| §4.11 Config files | Changed in R1 (`post-hosts.json`, `checkers.json` routes and curators, `rules_v05_from`, check-speed keys) | §12.2, §12.4 |
-| §4.12 RUNG_EVIDENCE, LANDMARK_BASIS, PRIMARY_ONLY, SOURCE_SEEN, ARTEFACT_FORMAT | Changed in R1 | §12.2 |
-| §4.12 new codes BIG_IF_HOLDS, ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS, BREAKING | Added in R1 | §12.2, §12.3 |
+| §4.9 Glossary | Folded in R1 (`first_learn`) | §4.9 |
+| §4.10 Corrections, reports and the archive index | Folded in R1 (`issue_id`, `learn_id`, the `issues` and `learn` lists) | §4.10, §4.16 |
+| §4.11 Config files | Folded in R1 (`post-hosts.json`, `checkers.json` routes, `rules_v05_from`, check-speed keys); curators are added by PR as the catch-up finds them | §4.11, Appendix B |
+| §4.12 RUNG_EVIDENCE, LANDMARK_BASIS, PRIMARY_ONLY, SOURCE_SEEN, ARTEFACT_FORMAT | Folded in R1 | §4.12 |
+| §4.12 new codes BIG_IF_HOLDS, ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS, BREAKING | Added in R1 | §4.12 |
 | §4.12 CATCHUP_SPAN; SEED_SOURCES's mode | Added and changed in the catch-up | §12.7 |
-| §4.12 FIELD_CAP (two per field a day), FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST | Retired in R3 for new records; they judge stored briefs forever | §12.3 (ISSUE_FIELD_CAP, three per field in an issue) |
-| §4.12 every other code | Kept; each reads the new records' strings from R1 | §12.3 (Existing codes on the new records) |
+| §4.12 FIELD_CAP (two per field a day), FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST | Retired in R3 for new records; they judge stored briefs forever | §4.12 (ISSUE_FIELD_CAP, three per field in an issue) |
+| §4.12 every other code | Kept; each reads the new records' strings from R1 (folded) | §4.12 ("The new records under the other codes") |
 | §4.13 Source registry, §4.14 Source pack | §4.13 changed in R3 (the `mathlib-prs` feed; `openalex`'s budget 100 to 110; no post feed); §4.14 kept | §12.6 |
-| §4.15 Agent contexts | Changed in R1 (`post` in `source_kinds`, the allowlist, `config.routes`) and R3 (the filing and issue contexts; `week` and `ledger_for_sunday` retire) | §12.2, §12.6 |
+| §4.15 Agent contexts | Folded in R1 (`post` in `source_kinds`, the allowlist, `config.routes`); changed in R3 (the filing and issue contexts; `week` and `ledger_for_sunday` retire) | §4.15, §12.6 |
 | §5.1 OpenAlex, §5.3 the window and verdicts, §5.4 the weekly series, Pace A and B | Kept | |
-| §5.2 the Pace sentence in each brief | Retired from the daily record in R3; the masthead reads the newest metrics file from R2 | §12.3, §12.5 |
-| §5.5 C | Changed in R1 (keeps the pre-v0.5 bar by construction) and the catch-up (exclusion (c): a catch-up Landmark counts only with a frame entry) | §12.4, §12.7 |
-| §5.6 D | Changed in R1 (the wider Checked) | §12.4 |
+| §5.2 the Pace sentence in each brief | Retired from the daily record in R3; the masthead reads the newest metrics file from R2 | §4.5, §12.5 |
+| §5.5 C | Folded in R1 (keeps the pre-v0.5 bar by construction); changed in the catch-up (exclusion (c): a catch-up Landmark counts only with a frame entry) | §5.5, §12.7 |
+| §5.6 D | Folded in R1 (the wider Checked) | §5.6 |
 | §5.7 Counters on Mondays | Changed in R3 (their day) | §12.4, §12.6 |
-| §5.8 Rung watch | Changed in R1 (routes on script entries) and R3 (the fast routes) | §12.2, §12.6 |
-| §5.9 Candidate ranking | Changed in R1 (`kindScore("post")` 0) | §12.2 |
-| New §5.10 Check speed | Added in R1 | §12.4 |
+| §5.8 Rung watch | Folded in R1 (routes on script entries); changed in R3 (the fast routes) | §5.8, §12.6 |
+| §5.9 Candidate ranking | Folded in R1 (`kindScore("post")` 0) | §5.9 |
+| New §5.10 Check speed | Added in R1 | §5.10 |
 | §6 Route table: `/` as the newest brief | Changed in R2 | §12.5 (`FrontPage`) |
 | §6 Route table: `/issues`, `/issues/[id]`, `/learn`, `/learn/[id]`, their share previews | Added in R2 | §12.5 |
 | §6 `/brief/[date]`, `/archive`, `/feed.xml`, `/findings/[id]`, `/ledger`, `/trends`, `/methodology` | Changed in R2 | §12.5 |
@@ -11749,7 +10488,7 @@ own date (§12.3).
 | §7 Share previews, Page text, Site tests | Changed in R2 | §12.5 |
 | §8.1 package.json scripts | Changed in the catch-up (`catchup`) and R3 | §12.7, §12.6 |
 | §8.2 daily.ts and daily.sh (the stages) | Changed in R3 (daily filing, the Saturday issue, Breaking) | §12.6 |
-| §8.3 collect, §8.4 metrics and backfill, §8.10 sources:check, §8.11 link check | Kept (§8.4 recomputes the new keys from R1; §8.11 reads Learn sources from R1) | §12.3, §12.4 |
+| §8.3 collect, §8.4 metrics and backfill, §8.10 sources:check, §8.11 link check | Kept (§8.4 recomputes the new keys from R1; §8.11 reads Learn sources from R1; both folded) | §8.4, §8.11 |
 | §8.6 validate | Changed in R3 (a fourth form, `--issue`) | §12.6 |
 | §8.5 build-context | Changed in R3 | §12.6 |
 | §8.7 publish: commit forms | Changed in the catch-up (`catch-up: <id>`) and R3 (the issue's form) | §12.7, §12.6 |
@@ -11763,18 +10502,18 @@ own date (§12.3).
 | §9.5 The sandboxes | Kept; the issue pass uses the English pass's settings | §12.6 |
 | §10 P5's "Done when" (three supervised full-length mornings) and the `p5-report` PR | Retired in R0 | §12.1 (`docs/reports/2026-12-08-p5-closeout.md`) |
 | §10 P6 | Moved after R3; extended to day files, issues and Learn pieces | §12.1, §12.6 |
-| §10 Calibration | Moved to about four weeks after R3 goes live; adds check speed, the Breaking bar and the issue's length | §12.1, §12.4 |
-| §11 PROMPT.md and REPAIR.md | Changed in R1 (routes, posts, big claims) and R3 (filing; the issue prompts) | §12.2, §12.6 |
-| §11 STYLE.md §3, §5, §7 | Changed in R1 | §12.2 |
+| §10 Calibration | Moved to about four weeks after R3 goes live; adds check speed, the Breaking bar and the issue's length | §12.1, §5.10 |
+| §11 PROMPT.md and REPAIR.md | Folded in R1 (routes, posts, big claims); changed in R3 (filing; the issue prompts) | §11, §12.6 |
+| §11 STYLE.md §3, §5, §7 | Folded in R1 | §11 |
 | §11 STYLE.md §5 (the story pick, two per field) | Changed in R3 | §12.6 |
 | §11 STYLE.md §11 (Monday and Sunday) | Retired in R3 | §12.6 (the issue and Learn guidance) |
 | §11 TASK.md | Kept (R3 leaves it byte for byte; the summary file it replies with holds the one line or the issue) | §12.6 |
 | Appendix A design tokens (the paper look, dawn gold) | Kept | |
-| Appendix B seed configs | Changed in R1 (`post-hosts.json`, `checkers.json`'s `route`) | §12.2 |
+| Appendix B seed configs | Folded in R1 (`post-hosts.json`, `checkers.json`'s `route`) | Appendix B |
 | Appendix C Kobol facts | Kept | |
-| Appendix D reference numbers | Changed in R1 (the D.4 sentence) | §12.4 |
-| Fixed strings `END_LINE`, `DATA_ONLY_NOTICE` | Kept for stored briefs | §12.3 (`DAY_DATA_ONLY_NOTICE` for day files) |
-| The Landmark Ledger (57 seeds) | Kept; new Landmarks under the new bar, never as seeds | §12.2, §12.7 |
+| Appendix D reference numbers | Folded in R1 (the D.4 sentence) | Appendix D |
+| Fixed strings `END_LINE`, `DATA_ONLY_NOTICE` | Kept for stored briefs | §4.2, §4.5 (`DAY_DATA_ONLY_NOTICE` for day files) |
+| The Landmark Ledger (57 seeds) | Kept; new Landmarks under the new bar, never as seeds | §4.12, §12.7 |
 | Design v0.4's settled tables (daily brief, Monday, Sunday, two per field a day) | Replaced by design v0.5, kept below it in `docs/DESIGN.md` as history | §12.1 |
 
 ---

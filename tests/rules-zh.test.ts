@@ -1729,7 +1729,7 @@ describe("ZH_CHARS on the records being published: the word budgets of SPEC §4.
 
   it("has every row of the table in SPEC §4.12 and no other", () => {
     const rows = [...specRows().keys()];
-    // The rows R1 adds (SPEC §12.3 "Budgets") follow these; tests/rules-zh-r1.test.ts holds their caps by number.
+    // The rows R1 adds (SPEC §4.12 "Budgets") follow these; tests/rules-zh-r1.test.ts holds their caps by number.
     expect(rows.slice(0, 16)).toEqual([
       "Title", "Lead", "Story of the day, six parts", "Other findings, first four parts", "Returning update, `since_then`", "Rung note", "Idea line",
       "Also noted title", "Deep dive", "Big picture", "Remarkable note", "Strongest evidence against", "Term definition", "Correction reason, report reason",

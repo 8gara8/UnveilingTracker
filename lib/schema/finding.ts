@@ -18,7 +18,7 @@ import {
 
 /**
  * The sources a reaction may cite are the finding's own; one that cites a `post` repeats that source's person (`publisher`) and
- * affiliation as its `who` and `affiliation` (SPEC §12.2, SCHEMA). Shared by `Finding` and `DraftFinding`.
+ * affiliation as its `who` and `affiliation` (SPEC §4.3, SCHEMA). Shared by `Finding` and `DraftFinding`.
  */
 export function postReactionProblems(
   reactions: readonly { source_id: string; who: string; affiliation: string }[],
@@ -120,7 +120,7 @@ export const Finding = FindingBase.superRefine((f, ctx) => {
   if (!f.history && !f.catch_up && f.first_brief === null) {
     ctx.addIssue({ code: "custom", message: "Only a history entry or a catch-up finding may have no first brief", path: ["first_brief"] });
   }
-  // A `by: "catch_up"` entry is a record of a result's past that the catch-up wrote at once (§12.3), so it sits only on its own finding.
+  // A `by: "catch_up"` entry is a record of a result's past that the catch-up wrote at once (§4.16), so it sits only on its own finding.
   f.rung_history.forEach((entry, i) => {
     if (entry.by === "catch_up" && !f.catch_up) {
       ctx.addIssue({ code: "custom", message: "A catch_up entry sits only on a catch_up finding", path: ["rung_history", i, "by"] });

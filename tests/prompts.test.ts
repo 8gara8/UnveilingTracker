@@ -704,7 +704,7 @@ describe("PR6c: the prompt's own sentences, each pinned", () => {
   }
 
   it("PR6c: the three formats the opening lists are the vocabulary's, in its order", () => {
-    // The vocabulary's FORMATS also holds `day`, the day file's format of R3 (SPEC §12.3), which the English draft pass does not write; the three below are the stored brief's.
+    // The vocabulary's FORMATS also holds `day`, the day file's format of R3 (SPEC §4.5), which the English draft pass does not write; the three below are the stored brief's.
     expect([...BRIEF_FORMATS]).toEqual(["daily", "monday_review", "sunday_deep_dive"]);
     expect(FORMATS).toEqual(expect.arrayContaining([...BRIEF_FORMATS]));
     expect(promptSection("intro")).toContain("`daily`, `monday_review` (the week in review) or `sunday_deep_dive` (the deep dive)");

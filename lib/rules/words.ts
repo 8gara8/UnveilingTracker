@@ -55,7 +55,7 @@ const FIELD_BUDGET: ReadonlyMap<StringField, { max: number; label: string }> = n
   ["definition", { max: 40, label: "The definition" }],
   ["reason", { max: 40, label: "The reason" }],
   ["alt", { max: 40, label: "The figure's alt text" }],
-  // The budgets R1 adds (SPEC §12.2 "Big if it holds", §12.3 "Budgets"); the ZH_CHARS cap of each is its words times `zh_factor` (zh.ts).
+  // The budgets R1 adds (SPEC §4.4 "Big if it holds", §4.12 "Budgets"); the ZH_CHARS cap of each is its words times `zh_factor` (zh.ts).
   ["big_if_holds", { max: 30, label: "Big if it holds" }],
   ["issue_week", { max: 150, label: "The issue's week" }],
   ["development", { max: 70, label: "A development's text" }],
@@ -63,15 +63,15 @@ const FIELD_BUDGET: ReadonlyMap<StringField, { max: number; label: string }> = n
   ["didnt_hold", { max: 40, label: "A didn't-hold entry" }],
   ["learn_title", { max: 12, label: "The Learn title" }],
 ]);
-/** A Learn piece's text: a discovery's 400 to 500 words, a concept card's 200 to 300 (SPEC §12.3 Budgets). */
+/** A Learn piece's text: a discovery's 400 to 500 words, a concept card's 200 to 300 (SPEC §4.12 Budgets). */
 const LEARN_TEXT: ReadonlyMap<StringField, { range: Range; label: string }> = new Map<StringField, { range: Range; label: string }>([
   ["discovery_text", { range: { min: 400, max: 500 }, label: "The discovery text" }],
   ["concept_text", { range: { min: 200, max: 300 }, label: "The concept text" }],
 ]);
-/** A weekly issue's page total: at most this many words is the target (soft), at most the maximum is the limit (hard); a special issue has none (SPEC §12.3 Budgets). */
+/** A weekly issue's page total: at most this many words is the target (soft), at most the maximum is the limit (hard); a special issue has none (SPEC §4.12 Budgets). */
 export const ISSUE_PAGE_TARGET = 1000;
 export const ISSUE_PAGE_MAX = 1500;
-/** A development has 2 or 3 sentences (SPEC §12.3 Budgets). */
+/** A development has 2 or 3 sentences (SPEC §4.12 Budgets). */
 const DEVELOPMENT_SENTENCES: Range = { min: 2, max: 3 };
 /** The caps on the parts of a finding first published as the story of the day, and as any other finding. */
 const STORY_PART_MAX: ReadonlyMap<string, number> = new Map<string, number>([
@@ -282,13 +282,13 @@ function checkWords(input: RuleInput): ValidationIssue[] {
   return out;
 }
 
-// ── The issue and the Learn piece (SPEC §12.3 Budgets) ───────────────────────────────────────────
+// ── The issue and the Learn piece (SPEC §4.12 Budgets) ───────────────────────────────────────────
 
 /** Whether an issue's id is a date, which a weekly issue's is; a special issue's is a year and a word, and has no page total. */
 const isWeekly = (id: string | null): boolean => id !== null && /^\d{4}-\d{2}-\d{2}$/.test(id);
 
 /**
- * WORDS on the strings of issues and Learn pieces, over plain entries (SPEC §12.3 Budgets), so the published run reads the stored
+ * WORDS on the strings of issues and Learn pieces, over plain entries (SPEC §4.12 Budgets), so the published run reads the stored
  * issues' and pieces' entries (`publishedInventory()`) and R3's draft run reads a Saturday draft's (`draftIssueInventory()`) through
  * the one function: the week is one paragraph; a development is 2 or 3 sentences; a Learn text has the range of its kind; a weekly
  * issue's page total (the week, the developments, the trend note and the `didnt_hold` entries) is at most `ISSUE_PAGE_MAX` words, and
@@ -426,7 +426,7 @@ const LANDMARK_WORD = "breakthrough";
 /**
  * The strings of a Landmark finding that carry its text: the title, the explainer, the figure's alt text and the rung notes,
  * the stored copy of a returning update, and the brief's lines on it (an update, the deep dive, the remarkable note) and an issue's
- * development of it (SPEC §12.3: a development's text on a Landmark is the finding's own text). A
+ * development of it (SPEC §4.16: a development's text on a Landmark is the finding's own text). A
  * correction's `after` is read by the field its path names, so one at a finding's own paths is a Landmark's text too.
  */
 const LANDMARK_FIELDS: ReadonlySet<string> = new Set<string>(["title", ...EXPLAINER_FIELDS, "alt", "note", "update", "since_then", "deep_dive", "remarkable", "development"]);
@@ -605,7 +605,7 @@ const SENTENCE_BREAK = " . ";
 const termNames = (input: RuleInput, key: string): string[] => input.views.find(key)?.terms?.map((t) => t.name) ?? [];
 
 /**
- * READING_LEVEL on the strings of issues and Learn pieces, over plain entries (SPEC §12.3 "Existing codes on the new records"): the
+ * READING_LEVEL on the strings of issues and Learn pieces, over plain entries (SPEC §4.12 "Existing codes on the new records"): the
  * grade of an issue's `week`, of each development's text and of each Learn piece's text, soft above `soft` and hard above `max`.
  * `termsOf` gives the terms a string's own finding defines, which are no hard words in it (a discovery's first `based_on` finding's).
  * Pure, so a Saturday draft's entries (`draftIssueInventory()`) are graded by the same code.

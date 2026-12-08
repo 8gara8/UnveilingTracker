@@ -1494,7 +1494,7 @@ describe("snapshotHashes", () => {
   });
 });
 
-describe("a post on a post host: a login wall is no text (SPEC §12.2 'Read and snapshotted, or it does not count')", () => {
+describe("a post on a post host: a login wall is no text (SPEC §4.11 'Read and snapshotted, or it does not count')", () => {
   const X_POST = "https://x.com/ut_sample/status/9990001";
   const BSKY_POST = "https://bsky.app/profile/ut-sample.bsky.social/post/3kut0sample1";
   const MASTO_POST = "https://mathstodon.xyz/@ut_sample/9990001";

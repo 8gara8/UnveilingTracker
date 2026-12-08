@@ -234,7 +234,7 @@ describe("the plan table says what the stored briefs show", () => {
     expect(DATES.map((d) => weekdayName(d))).toEqual(SAMPLE_EDITIONS.map((e) => e.weekday));
     expect(Object.keys(SAMPLE_FINDINGS)).toEqual([...FINDING_KEYS]);
     for (const k of FINDING_KEYS) expect(SAMPLE_FINDINGS[k]).toBe(findingId(k));
-    // The world's 15 and the 4 sample-only findings of fixtures/src/site-extra.ts (R1, SPEC §12.2), which are seeds.
+    // The world's 15 and the 4 sample-only findings of fixtures/src/site-extra.ts (R1, SPEC §4.3), which are seeds.
     expect(sorted([...Object.values(SAMPLE_FINDINGS), ...Object.values(EXTRA_IDS)])).toEqual(sorted(FINDING_IDS));
     expect(Object.keys(EXTRA_IDS)).toEqual([...EXTRA_KEYS]);
   });
@@ -1137,9 +1137,9 @@ describe("the Pace's A and B are what lib/metrics/pace.ts computes from the stor
   });
 });
 
-// ── The evidence routes and check speed (R1, SPEC §12.2 to §12.4) ───────────────────────────────
+// ── The evidence routes and check speed (R1, SPEC §4.12 to §5.10) ───────────────────────────────
 
-describe("the sample draws every evidence route R2 and §12.4 show", () => {
+describe("the sample draws every evidence route R2 and §5.10 show", () => {
   const extra = (k: keyof typeof EXTRA_IDS): Finding => finding(EXTRA_IDS[k]);
   /** The text a source id of a sample-only finding stands for, from the builder's table of invented pages. */
   const textOf = (k: keyof typeof EXTRA_IDS, sourceId: string): string => {
@@ -1193,7 +1193,7 @@ describe("the sample draws every evidence route R2 and §12.4 show", () => {
     for (const c of entry.checks) expect(textOf("experts", c.source_id), c.quote).toContain(c.quote);
     const later = [...posts].sort((a, b) => byCodeUnit(a.published_at!, b.published_at!)).at(-1)!;
     expect(entry.source_id).toBe(later.id);
-    // The entry is dated on or after both posts (SPEC §12.2): the check exists once the second expert has spoken.
+    // The entry is dated on or after both posts (SPEC §4.12): the check exists once the second expert has spoken.
     for (const post of posts) expect(entry.date >= post.published_at!.slice(0, 10), post.id).toBe(true);
     // The authors of the work are not the outside experts.
     for (const w of f.who) for (const post of posts) expect(post.publisher.startsWith(w.name), `${w.name} / ${post.publisher}`).toBe(false);
@@ -1335,7 +1335,7 @@ describe("the Chinese of the sample", () => {
 
   it("holds Chinese for every string a bilingual edition and every finding wrote, and only the English-only brief is without", () => {
     const without = all.filter(({ p }) => p.zh === null);
-    // `big_if_holds` has no Chinese until P6 (SPEC §12.2), so the one stored finding that sets it (the erdos preprint) holds it in English alone.
+    // `big_if_holds` has no Chinese until P6 (SPEC §4.4), so the one stored finding that sets it (the erdos preprint) holds it in English alone.
     const bigIf = without.filter(({ p }) => p.at.includes("big_if_holds"));
     expect(new Set(bigIf.map(({ file }) => file)), "the finding with a big_if_holds").toEqual(new Set([`findings/${ID("erdos")}.json`]));
     expect(new Set(without.filter((x) => !bigIf.includes(x)).map(({ file }) => file))).toEqual(new Set([`briefs/${TUE}.json`]));

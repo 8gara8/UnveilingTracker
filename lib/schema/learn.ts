@@ -1,4 +1,4 @@
-// The Learn piece, `content/learn/<id>.json` (SPEC §12.3), written only by publish: before R3 by the 2026 catch-up's publish,
+// The Learn piece, `content/learn/<id>.json` (SPEC §4.16), written only by publish: before R3 by the 2026 catch-up's publish,
 // from R3 also by the Saturday run when no unused piece fits. A piece is a `discovery` (it retells a finding or a Ledger entry,
 // with what has happened since) or a `concept` card (what a preprint is, what Lean is, how a benchmark can mislead).
 //

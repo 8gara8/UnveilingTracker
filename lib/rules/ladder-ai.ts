@@ -400,7 +400,7 @@ const claimedCap = defineRule({
 
 // ── BIG_IF_HOLDS ─────────────────────────────────────────────────────────────────────────────────
 
-/** `big_if_holds` is one or two sentences (SPEC §12.2 "Big if it holds"). */
+/** `big_if_holds` is one or two sentences (SPEC §4.4 "Big if it holds"). */
 const BIG_IF_HOLDS_SENTENCES = 2;
 
 /**
@@ -471,7 +471,7 @@ function affiliationsOf(finding: FindingView): number | null {
 }
 
 /**
- * Whether the finding has an entry at Checked or above, which the reactions need beside them (SPEC §12.2 "The Landmark bar"): any entry of its
+ * Whether the finding has an entry at Checked or above, which the reactions need beside them (SPEC §4.12 "The Landmark bar"): any entry of its
  * history, the entries a draft adds included (`extra`). Null when the run shows no history and no rung for it, which leaves the test unrun.
  */
 function reachedChecked(finding: FindingView, extra: readonly RungView[]): boolean | null {

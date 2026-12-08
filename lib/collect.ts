@@ -304,7 +304,7 @@ export function toDrafts(entry: Pick<FeedEntry, "id" | "must_match" | "fields">,
       continue;
     }
     const types = [...new Set(raw.types.map((t) => sanitize(t, { max: TYPE_MAX })).filter((t) => t !== ""))];
-    // A post from a feed that yields posts is a reaction too (it earns the +2 of a covering reaction), but its URL is judged for `post` (SPEC §12.2).
+    // A post from a feed that yields posts is a reaction too (it earns the +2 of a covering reaction), but its URL is judged for `post` (SPEC §4.12).
     const post = raw.kind === "post";
     const reaction = raw.kind === "reaction" || post;
     if (candidateRefusal({ url, types, reaction: reaction && !post, post }, ctx.config) !== null) {

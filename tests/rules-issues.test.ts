@@ -1,4 +1,4 @@
-// The five issue rules of lib/rules/issues.ts (SPEC §12.3: ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS, BREAKING), each as
+// The five issue rules of lib/rules/issues.ts (SPEC §4.12: ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS, BREAKING), each as
 // (a) a pure exported check over plain arrays, which R3's draft mode and the catch-up call, and (b) the published-mode rule that reads
 // the stored issues, Learn pieces and day files of a folder. Every sentence of a rule has a passing and a failing named case.
 

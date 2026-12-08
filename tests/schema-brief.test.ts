@@ -504,7 +504,7 @@ describe("WeekReview: the Monday review", () => {
   });
 });
 
-// ── R1: the union on format and the day file (SPEC §12.3) ────────────────────────────────────────
+// ── R1: the union on format and the day file (SPEC §4.5) ────────────────────────────────────────
 
 const DAY_KEYS = [
   "schema_version", "date", "edition", "format", "languages", "published_at", "late", "pace", "items", "rung_changes", "breaking", "note",
@@ -539,7 +539,7 @@ const dayFile = () => ({
   provenance: { run_id: "20261216-031500", code_commit: "a".repeat(40), data_cutoff: "2026-12-13" },
 });
 
-describe("Brief: a union on format (SPEC §12.3)", () => {
+describe("Brief: a union on format (SPEC §4.16)", () => {
   it("reads each stored format by its own schema, and a day file by DayFile", () => {
     for (const b of [weekday(), monday(), sunday(), englishOnly(), dataOnly()]) expectValid(Brief, b);
     expectValid(Brief, dayFile());

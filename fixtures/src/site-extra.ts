@@ -1,4 +1,4 @@
-// The four findings that only the sample draws (SPEC §12.2 "Fixtures and tests R1 adds", §12.4 "The sample"): one finding for each new route
+// The four findings that only the sample draws (SPEC §4.12 "Fixtures and tests R1 adds", §5.10 "The sample"): one finding for each new route
 // that R2 and the check-speed figures need to draw, kept apart from the fifteen findings of the shared world (`world-findings.ts`) so that
 // the world's drafts, packs and contexts stay as they are. Each is a Ledger-style history entry of the sample (like the sample's four
 // seeds): written once, on `SEEDED`, shown by no edition of the week, with its rung entries `by` "seed", its sources "seen" as a seed

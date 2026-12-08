@@ -44,7 +44,7 @@ export const LinkResult = z.enum(LINK_RESULTS);
 
 /**
  * The keys that name the record a correction, or a re-check flag, is about: a finding, an edition's text (a brief or a day
- * file), a glossary term, an issue or a Learn piece (§4.10, §12.3). Exactly one is set (`hasOneTarget()`); spread this into an
+ * file), a glossary term, an issue or a Learn piece (§4.10, §4.9). Exactly one is set (`hasOneTarget()`); spread this into an
  * object and refine it with that function, as `Correction` and `FlaggedRecord` do. This is the stored form: a stored
  * correction or flag without `issue_id` and `learn_id` reads both as null.
  */
@@ -56,7 +56,7 @@ export const CorrectionTarget = {
   learn_id: LearnId.nullable().default(null),
 } as const;
 
-/** The same five keys with none optional: what an agent writes in a draft correction and what a day file lists (SPEC §12.3). */
+/** The same five keys with none optional: what an agent writes in a draft correction and what a day file lists (SPEC §4.5). */
 export const DraftCorrectionTarget = {
   finding_id: FindingId.nullable(),
   edition_date: IsoDate.nullable(),
@@ -165,7 +165,7 @@ export const ReportsFile = z.strictObject({
 
 // ── The archive index ────────────────────────────────────────────────────────────────────────────
 
-/** A finding id, `YYYY-MM-DD/brief` for the brief-level text of that edition, or `learn/<id>` for a Learn piece's own source (§12.3). */
+/** A finding id, `YYYY-MM-DD/brief` for the brief-level text of that edition, or `learn/<id>` for a Learn piece's own source (§4.16). */
 export const ArchiveRef = z.string()
   .regex(ID_PATTERNS.archiveRef, { error: 'Expected a finding id such as math-2026-0142, "YYYY-MM-DD/brief" or "learn/<id>"', abort: true })
   .refine((ref) => !ref.endsWith("/brief") || isValidDate(ref.slice(0, 10)), { error: "Not a real calendar date" });
@@ -195,7 +195,7 @@ export const ArchiveUrl = z.strictObject({
   path: ["hashed_at"],
 });
 
-/** One stored issue in the archive index (SPEC §12.3); `corrected` is true when a stored correction names it by `issue_id`. */
+/** One stored issue in the archive index (SPEC §4.10); `corrected` is true when a stored correction names it by `issue_id`. */
 export const ArchiveIssue = z.strictObject({
   id: IssueId,
   format: IssueFormat,
@@ -205,7 +205,7 @@ export const ArchiveIssue = z.strictObject({
   corrected: z.boolean(),
 });
 
-/** One stored Learn piece in the archive index (SPEC §12.3); `corrected` is true when a stored correction names it by `learn_id`. */
+/** One stored Learn piece in the archive index (SPEC §4.10); `corrected` is true when a stored correction names it by `learn_id`. */
 export const ArchiveLearn = z.strictObject({
   id: LearnId,
   kind: LearnKind,
@@ -217,7 +217,7 @@ export const ArchiveLearn = z.strictObject({
 /**
  * content/archive-index.json: `editions` newest first, one per date (a brief or a day file); `urls` keyed by `normalizeUrl()` of
  * every URL a record cites. From R1 it also lists `issues` (newest `date` first, then by id) and `learn` (by id), each with no
- * id twice; a stored index without them reads [] (SPEC §12.3).
+ * id twice; a stored index without them reads [] (SPEC §4.16).
  */
 export const ArchiveIndex = z.strictObject({
   schema_version: z.literal(1),

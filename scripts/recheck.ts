@@ -1111,7 +1111,7 @@ function correctionPath(inside: string): string {
 /**
  * `validateAll()` over the content folder, reading the current lists (§4.12 "Stored records"): each stored finding, brief (or day file), issue,
  * Learn piece or term that the site skips for `DUAL_USE`, or for `BLOCKED_HOST` on a URL in its text (`leavesOut()`), as the record a
- * correction names (one of its five targets, SPEC §12.3), the path in a correction's form and the code, never the matched text. A hit counts only at a path a `removed` correction may rewrite
+ * correction names (one of its five targets, SPEC §4.10), the path in a correction's form and the code, never the matched text. A hit counts only at a path a `removed` correction may rewrite
  * (`isRemovablePath()`), so one in an id is never sent, and a term that fails either code in its own name is not sent at all (§8.9). Sorted
  * by record, path and code, each once. Null when the validator could not run (a bad config, say): the caller says so in the notes.
  */
@@ -1177,7 +1177,7 @@ export interface TermWorld {
   corrections: CorrectionsFile;
   briefs: readonly BriefType[];
   reports: ReportsFile;
-  /** The stored Learn pieces, when the PR changes them: each loses the deleted terms from its `terms` as a finding does (SPEC §12.3). Absent leaves them out of the world. */
+  /** The stored Learn pieces, when the PR changes them: each loses the deleted terms from its `terms` as a finding does (SPEC §4.16). Absent leaves them out of the world. */
   learn?: readonly LearnPiece[];
 }
 
@@ -1275,7 +1275,7 @@ export function linkTargets(o: { contentDir: string; date: string; archive?: Arc
       if (!briefs.has(date)) briefs.set(date, readBrief(o.contentDir, date));
       return briefs.get(date)?.sources ?? [];
     }
-    // A Learn piece's own source is read as a brief's (SPEC §12.3: the ref is `learn/<id>`).
+    // A Learn piece's own source is read as a brief's (SPEC §4.16: the ref is `learn/<id>`).
     if (ref.startsWith("learn/")) return readLearnPiece(o.contentDir, ref.slice("learn/".length))?.sources ?? [];
     return readFinding(o.contentDir, ref)?.sources ?? [];
   };

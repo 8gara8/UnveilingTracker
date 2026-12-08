@@ -68,7 +68,7 @@ function refile(finding_id: string, path: string, after: string): DraftCorrectio
   };
 }
 
-/** The route a plain entry at `rung` names: a journal paper for Checked, another team's paper for Confirmed, none on any other rung (SPEC §12.2). */
+/** The route a plain entry at `rung` names: a journal paper for Checked, another team's paper for Confirmed, none on any other rung (SPEC §4.12). */
 const routeFor = (rung: DraftRungChange["rung"]["rung"]): DraftRungChange["rung"]["route"] =>
   rung === "checked" ? "peer_review" : rung === "confirmed" ? "independent_paper" : null;
 

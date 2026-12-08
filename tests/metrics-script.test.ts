@@ -1094,9 +1094,9 @@ describe("--recompute (SPEC §8.4: rebuilds D's file from inputs and the cache, 
   });
 });
 
-// ── R1: check speed, the rules date and replaying an older config (SPEC §12.4) ─────────────────────
+// ── R1: check speed, the rules date and replaying an older config (SPEC §4.11) ─────────────────────
 
-describe("--recompute and the R1 keys (SPEC §12.4 'Where the metrics file holds it', 'Reading an older config')", () => {
+describe("--recompute and the R1 keys (SPEC §4.7 'Where the metrics file holds it', 'Reading an older config')", () => {
   const edit = (file: string, change: (doc: any) => void): void => {
     const target = path.join(root, "config", file);
     const doc = readJson(target);
@@ -1260,7 +1260,7 @@ describe("--recompute and the R1 keys (SPEC §12.4 'Where the metrics file holds
   });
 });
 
-describe("the stored editions of 2026-12-04 and 2026-12-08 (SPEC §12.4 'Tests')", () => {
+describe("the stored editions of 2026-12-04 and 2026-12-08 (SPEC §5.10 'Tests')", () => {
   const repo = repoRoot();
   const stored = loadContent(path.join(repo, "content"), { fresh: true, log: () => {} });
   const replay = loadConfig(path.join(repo, "config"), { replay: true });

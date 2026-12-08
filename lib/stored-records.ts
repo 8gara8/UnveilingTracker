@@ -1,4 +1,4 @@
-// The stored issues and Learn pieces a run reads from `content/` (SPEC §12.3 "Content layout"), beside the readers of `lib/run-inputs.ts`
+// The stored issues and Learn pieces a run reads from `content/` (SPEC §4.16 "Files, ids and the layout"), beside the readers of `lib/run-inputs.ts`
 // for briefs, findings and the lists. R1 builds the schemas and these readers before any phase writes one of the records (the catch-up and R3
 // do), so publish, the validator's stored-records reader and the re-check can read, rewrite and flag them from the first day.
 //
@@ -28,7 +28,7 @@ const idsIn = (dir: string, valid: (id: string) => boolean): string[] => {
   });
 };
 
-/** Whether `id` can name an issue's file: a Saturday's date or a special issue's id (`classifyPath()` of SPEC §12.3 decides, so the layout check and this agree). */
+/** Whether `id` can name an issue's file: a Saturday's date or a special issue's id (`classifyPath()` of SPEC §4.16 decides, so the layout check and this agree). */
 export const isIssueFileId = (id: string): boolean => classifyPath(`issues/${id}.json`)?.kind === "issue";
 /** Whether `id` can name a Learn piece's file: the kebab case of a title, at most 60 characters (`classifyPath()` decides). */
 export const isLearnFileId = (id: string): boolean => classifyPath(`learn/${id}.json`)?.kind === "learn";
@@ -97,7 +97,7 @@ export function readLearnPieces(contentDir: string, log?: (line: string) => void
 }
 
 /**
- * The date a catch-up finding counts as briefed on for DUPLICATE (SPEC §12.3 "Duplicates on later mornings"): the `date` of the special issue
+ * The date a catch-up finding counts as briefed on for DUPLICATE (SPEC §4.16 "Duplicates on later mornings"): the `date` of the special issue
  * whose developments name it (the earliest, when more than one does), by finding id. A catch-up finding has no brief, so no `briefs` date.
  */
 export function catchUpDates(issues: readonly Pick<Issue, "format" | "date" | "developments">[]): ReadonlyMap<string, string> {

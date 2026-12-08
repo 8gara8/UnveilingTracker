@@ -764,7 +764,7 @@ export function rungRecorded(by: RungEntry["by"], recorded: string): Bilingual {
     case "agent": return { en: `Recorded ${en} by Claude`, zh: `${zh}由 Claude 記錄` };
     case "script": return { en: `Recorded ${en} by script`, zh: `${zh}由程式記錄` };
     case "seed": return { en: `Recorded ${en} in the Ledger`, zh: `${zh}記錄於發現紀錄` };
-    // The 2026 catch-up's own entries (SPEC §12.3): R2 words them; until then they read as the seed's do, so a page never throws on one.
+    // The 2026 catch-up's own entries (SPEC §4.16): R2 words them; until then they read as the seed's do, so a page never throws on one.
     case "catch_up": return { en: `Recorded ${en} in the Ledger`, zh: `${zh}記錄於發現紀錄` };
     default: throw new RangeError(`Unknown rung entry source: ${String(by)}`);
   }

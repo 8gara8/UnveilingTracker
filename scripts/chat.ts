@@ -49,7 +49,7 @@ export function newestEdition(content: Pick<Content, "briefs">, date: string): {
 
 /**
  * D's chat edition from the loaded content. Throws an Error with a plain message when it can't, and when D's brief is a day file:
- * "day files have no chat edition before R3" (SPEC §12.3; lib/chat.ts `DAY_FILE_NO_CHAT`), which `main()` prints and exits 1 on.
+ * "day files have no chat edition before R3" (SPEC §4.5; lib/chat.ts `DAY_FILE_NO_CHAT`), which `main()` prints and exits 1 on.
  */
 export function chatFromContent(content: Content, date: string, site: string = siteUrl()): string {
   const status = content.status.find((s) => s.date === date);

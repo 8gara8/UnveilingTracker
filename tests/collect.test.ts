@@ -263,7 +263,7 @@ describe("a feed's items as drafts", () => {
     expect(one({ url: smc, kind: null }, { ...entry, must_match: false }).stats.refused).toBe(1);
   });
 
-  it("drops the links a lab page carries to social accounts (a post address from a feed that yields none), and keeps one from a feed that marks its items posts (SPEC §12.2 'Candidates and ranking')", () => {
+  it("drops the links a lab page carries to social accounts (a post address from a feed that yields none), and keeps one from a feed that marks its items posts (SPEC §5.9 'Candidates and ranking')", () => {
     const post = "https://bsky.app/profile/ut-sample.bsky.social/post/3kut0sample1";
     const open = { ...entry, must_match: false };
     expect(one({ url: post, kind: null }, open).stats.refused).toBe(1);

@@ -16,7 +16,7 @@
 // `removed` correction holds REMOVED_TEXT in the record it names (SPEC §4.12 "Removed text"; `removalProblem()`, lib/rules/strings.ts, the one
 // definition of a removed string, which every other rule's skip reads too). The archive index lists exactly the
 // stored briefs, each with its edition and publish time, and each ref in it names a finding or an edition that exists.
-// From R1 (SPEC §12.3 "XREF and the rules on the new records") it also reads the issues and Learn pieces of a whole folder: an issue's
+// From R1 (SPEC §4.12 "XREF and the rules on the new records") it also reads the issues and Learn pieces of a whole folder: an issue's
 // finding ids, Learn piece and metrics file exist, a weekly issue has a brief or day file of its own date that shows or names each
 // development, each `catch_up` finding is a development of exactly one special issue, a Learn piece's `based_on` ids exist and its
 // `first_used` is the date of the earliest issue naming it, a term's `first_learn` and a correction's `issue_id` and `learn_id` name
@@ -87,13 +87,13 @@ const LEARN_DIR = "learn/";
 const DATED_ID = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Whether `id` names an issue file (SPEC §12.3): a real calendar date that is a Saturday (a weekly issue), or a special id (a year, a
+ * Whether `id` names an issue file (SPEC §4.3): a real calendar date that is a Saturday (a weekly issue), or a special id (a year, a
  * hyphen and a word, never date-shaped) of at most `ISSUE_ID_MAX` characters.
  */
 const isIssueFileId = (id: string): boolean =>
   DATED_ID.test(id) ? isValidDate(id) && weekday(id) === 6 : ID_PATTERNS.specialIssue.test(id) && id.length <= ISSUE_ID_MAX;
 
-/** The kind and key of a path of SPEC §3 and §12.3 (`briefs/2026-11-24.json`, `findings/math-2026-0142.json`, `issues/2026-12-05.json`, `learn/what-is-a-preprint.json`, `glossary.json`), else null. */
+/** The kind and key of a path of SPEC §3 and §4.9 (`briefs/2026-11-24.json`, `findings/math-2026-0142.json`, `issues/2026-12-05.json`, `learn/what-is-a-preprint.json`, `glossary.json`), else null. */
 export function classifyPath(rel: string): ContentPath | null {
   if (Object.hasOwn(FIXED_FILES, rel)) return { kind: FIXED_FILES[rel]!, key: null };
   for (const dir of DATED_DIRS) {
@@ -164,7 +164,7 @@ export function findingRefs(brief: Brief): BriefRef[] {
     out.push({ id, path: formatPath(segments) });
   };
   if (isDayFile(brief)) {
-    // A day file (SPEC §12.3) names its items, its rung changes, its Breaking finding, and the findings of its correction and report lines.
+    // A day file (SPEC §4.5) names its items, its rung changes, its Breaking finding, and the findings of its correction and report lines.
     brief.items.forEach((item, i) => add(item.finding_id, "items", i, "finding_id"));
     brief.rung_changes.forEach((change, i) => add(change.finding_id, "rung_changes", i, "finding_id"));
     if (brief.breaking !== null) add(brief.breaking, "breaking");
@@ -441,7 +441,7 @@ interface IssueLookups {
 }
 
 /**
- * XREF's checks of the new records on a run over a whole folder (SPEC §12.3 "XREF and the rules on the new records"): an issue's
+ * XREF's checks of the new records on a run over a whole folder (SPEC §4.12 "XREF and the rules on the new records"): an issue's
  * references, the weekly issue's own day and the days it covers, the catch-up findings against the special issues, a Learn piece's
  * references and its `first_used`, and the order of the formats. Each reports at the path that holds the fault.
  */
@@ -624,10 +624,10 @@ function archiveIssues(
       add("editions", `briefs/${brief.date}.json is not listed.`, "Publish adds every edition to archive-index.json.");
     }
   }
-  // The issues and Learn pieces: exactly the stored ones (SPEC §12.3 "The archive index"). A file that did not parse is not missing.
+  // The issues and Learn pieces: exactly the stored ones (SPEC §4.10 "The archive index"). A file that did not parse is not missing.
   const storedIssues = new Set(folder.issues.map((i) => i.id));
   const listedIssues = new Set<string>();
-  // A stored correction names an issue or a Learn piece by `issue_id` or `learn_id`: its entry says `corrected` (SPEC §12.3).
+  // A stored correction names an issue or a Learn piece by `issue_id` or `learn_id`: its entry says `corrected` (SPEC §4.10).
   const correctedIssues = new Set(input.published.corrections.flatMap((c) => ((c.issue_id ?? null) === null ? [] : [c.issue_id!])));
   const correctedLearn = new Set(input.published.corrections.flatMap((c) => ((c.learn_id ?? null) === null ? [] : [c.learn_id!])));
   const storedIssueBy = new Map(folder.issues.map((i) => [i.id, i]));
@@ -701,7 +701,7 @@ function nullZhPaths(value: unknown, segments: readonly (string | number)[] = []
 
 /**
  * An issue in both languages (`languages.zh` true) has a Chinese string on each `L10n` of its own: the week, each development, the
- * trend note, each `didnt_hold` entry and the notice (SPEC §12.3 "Existing codes on the new records"). A Learn piece has no
+ * trend note, each `didnt_hold` entry and the notice (SPEC §4.12 "Existing codes on the new records"). A Learn piece has no
  * `languages` and so no parity check until the Chinese pass (P6) gives it one.
  */
 function issueLangParity(issues: readonly Issue[]): ValidationIssue[] {

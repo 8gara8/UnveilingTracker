@@ -53,7 +53,7 @@ type Brief = WeekdayBrief;
 export function picks(content: Content = sample()): {
   monday: Brief; sunday: Brief; busiest: Brief; englishOnly: Brief; dataOnly: Brief; noFindings: Brief; alsoOnly: Brief;
 } {
-  // The sample holds weekday briefs only; a day file has no chat edition before R3 (SPEC §12.3).
+  // The sample holds weekday briefs only; a day file has no chat edition before R3 (SPEC §4.5).
   const briefs = weekdayBriefs(content);
   const daily = briefs.filter((b) => b.format === "daily" && b.edition === "full");
   const size = (b: Brief) => b.items.length + (b.story === null ? 0 : 1) + b.corrections.length + b.reports.length + b.ideas.length + b.also.length;

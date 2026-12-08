@@ -1,4 +1,4 @@
-// The R1 additions to the three stored-record rules and the loader (SPEC §12.3): `classifyPath()` for issues/ and learn/, FILE_LAYOUT's id
+// The R1 additions to the three stored-record rules and the loader (SPEC §4.12): `classifyPath()` for issues/ and learn/, FILE_LAYOUT's id
 // checks, XREF on the new records, LANG_PARITY on an issue, the loader's reading of issues and Learn pieces, and the archive. Each case
 // has a passing and a failing counterpart.
 

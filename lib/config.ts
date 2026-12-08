@@ -265,7 +265,7 @@ export interface LoadConfigOptions {
    */
   overrides?: Partial<Record<ConfigKey, unknown>>;
   /**
-   * Reads a config older than R1 (SPEC §12.4, "Reading an older config"): an absent `post-hosts.json` reads as `{ schema_version: 1,
+   * Reads a config older than R1 (SPEC §4.11, "Reading an older config"): an absent `post-hosts.json` reads as `{ schema_version: 1,
    * platforms: [], pages: [] }`, an absent `rules_v05_from` as none, absent `pace.check_speed_weeks` and `check_speed_min_cases` as their
    * seeds (52, 5), and a `checkers.json` entry without `route` as `curator` and without `deny_paths` as []. Every other check is the strict
    * load's. A replay load is cached apart from a strict one, so neither is ever handed the other's result. Only `--recompute` asks for it;
@@ -274,14 +274,14 @@ export interface LoadConfigOptions {
   replay?: boolean;
 }
 
-/** What an absent post-hosts.json reads as in a replay load (SPEC §12.4). */
+/** What an absent post-hosts.json reads as in a replay load (SPEC §4.11). */
 export const REPLAY_POST_HOSTS: PostHostsFile = { schema_version: 1, platforms: [], pages: [] };
 
 const cache = new Map<string, { key: string; config: LoadedConfig }>();
 
 const sha256 = (data: string | Buffer): string => createHash("sha256").update(data).digest("hex");
 
-/** The schema a replay load reads each file with: the strict one but for the two files R1 changed (SPEC §12.4). */
+/** The schema a replay load reads each file with: the strict one but for the two files R1 changed (SPEC §4.11). */
 function schemaFor(key: ConfigKey, replay: boolean): z.ZodType {
   if (replay && key === "run") return RunFileReplay;
   if (replay && key === "checkers") return CheckersFileReplay;
@@ -289,7 +289,7 @@ function schemaFor(key: ConfigKey, replay: boolean): z.ZodType {
 }
 
 /**
- * `rules_v05_from` of a loaded config (SPEC §12.4): the first date whose editions are filed under the v0.5 rules, or null for a replay
+ * `rules_v05_from` of a loaded config (SPEC §4.11): the first date whose editions are filed under the v0.5 rules, or null for a replay
  * load of a config older than R1, which has none. A strict load always has it.
  */
 export function rulesV05From(config: { run: Pick<LoadedConfig["run"], "rules_v05_from"> }): IsoDate | null {
@@ -410,7 +410,7 @@ function onEntry(url: string, entry: { hosts: readonly string[]; paths: readonly
  * The checks that need two files or a list in code, on files that each parsed. Returns every issue; [] means the config
  * is consistent. CONFIG_REF: what other modules look up is there (§4.4, §4.11, §5.7) and what a file names exists.
  * CONFIG_BLOCKED: nothing names a BLOCKED_HOSTS host (§9.5). CONFIG_CONFLICT: no allowed host or source is on the press list.
- * post-hosts.json's facts that need another file (a page on a statement host, a page on a record host) are CONFIG_SCHEMA, as §12.2 says.
+ * post-hosts.json's facts that need another file (a page on a statement host, a page on a record host) are CONFIG_SCHEMA, as §4.11 says.
  */
 export function validateConfig(c: ConfigFiles): ConfigIssue[] {
   return [...postIssues(c), ...refIssues(c), ...blockedIssues(c), ...conflictIssues(c)];
@@ -433,7 +433,7 @@ function statementListsPage(entry: string, host: string, paths: readonly string[
 }
 
 /**
- * CONFIG_SCHEMA facts of post-hosts.json that read another file (SPEC §12.2, "The loader"): a `pages` entry on a host that
+ * CONFIG_SCHEMA facts of post-hosts.json that read another file (SPEC §4.11, "The loader"): a `pages` entry on a host that
  * `statement_suffixes` lists (by suffix, host, or host with path) may not list the path `/` (or, on a host with path, any path that
  * overlaps the listed one), since a university's news office would become a researcher's page; and a host a resolver or a registry names
  * cannot be a `pages` entry.

@@ -1,4 +1,4 @@
-// What each route needs, as the validator judges it (SPEC §12.2 "What each route needs (RUNG_EVIDENCE)"): the rung entries that carry a
+// What each route needs, as the validator judges it (SPEC §4.12 "RUNG_EVIDENCE's routes and needs"): the rung entries that carry a
 // `route`. An entry without the key is an older record and is judged by today's table (`RUNG_EVIDENCE_V04`, lib/rungs.ts), which
 // lib/rules/ladder-ai.ts keeps. The table of kinds and needs is lib/rungs.ts `RUNG_EVIDENCE`; this file computes the facts a need
 // reads from the record, the `checkers.json` entries and the entry's dates, never from a page, and words what is unmet.
@@ -12,7 +12,7 @@
 //   source     the cited source has a kind the route takes and meets each need (outside, two_experts, accepted, open, second_route, and
 //              today's setback, lists_rung, independent, trial; `independent` widened)
 // The comparisons of names and affiliations and the `checkers.json` lookups run on the entries being published (`RungView.publishing`)
-// and count as met on any other entry (SPEC §12.2 "Other conditions"), as `lists_rung` does today (§4.12 "Stored records"). A name or a
+// and count as met on any other entry (SPEC §4.12 "Other conditions"), as `lists_rung` does today (§4.12 "Stored records"). A name or a
 // URL that a stored `removed` correction rewrote is not compared (§4.12 "Removed text").
 //
 // New for this project.
@@ -92,7 +92,7 @@ interface Ctx {
   readonly entry: RungView;
   readonly source: SourceView;
   readonly recorded: IsoDate;
-  /** True for an entry being published (always in a draft): the tests that read `checkers.json` and compare names run (SPEC §12.2 "Other conditions"). */
+  /** True for an entry being published (always in a draft): the tests that read `checkers.json` and compare names run (SPEC §4.12 "Other conditions"). */
   readonly lookups: boolean;
 }
 
@@ -133,7 +133,7 @@ function openFact(c: Ctx): boolean {
   });
 }
 
-/** True for a mathlib repository URL on the `master` branch, `/blob/master/` or `/tree/master/` after `/leanprover-community/mathlib4` (SPEC §12.2 `accepted`). */
+/** True for a mathlib repository URL on the `master` branch, `/blob/master/` or `/tree/master/` after `/leanprover-community/mathlib4` (SPEC §4.12 `accepted`). */
 export function isMathlibMasterPath(url: string): boolean {
   let path: string;
   try {
@@ -146,7 +146,7 @@ export function isMathlibMasterPath(url: string): boolean {
 }
 
 /**
- * `accepted` (SPEC §12.2): the proof was accepted outside the team. Any one of: the cited URL is a `lean-mathlib-docs` page, or a
+ * `accepted` (SPEC §4.12): the proof was accepted outside the team. Any one of: the cited URL is a `lean-mathlib-docs` page, or a
  * `lean-mathlib-repo` URL on the `master` branch; the finding holds, by the entry's `recorded` date, a `checker` source that lists Checked
  * and meets `outside` (a curator recorded it); or it holds a `post` that meets `outside`. A pull request, an issue or another branch never
  * meets the first, merged or not (a `deny_paths` entry lists no entry for the first two).
@@ -177,7 +177,7 @@ interface Independence {
   readonly clash: Clash | null;
 }
 
-/** The kinds compared as a paper is: a journal, arXiv, GitHub, Zenodo or Hugging Face names no team in its publisher (SPEC §12.2 `independent`, widened). */
+/** The kinds compared as a paper is: a journal, arXiv, GitHub, Zenodo or Hugging Face names no team in its publisher (SPEC §4.12 `independent`, widened). */
 const PAPER_LIKE: readonly SourceKind[] = ["paper", "preprint", "dataset"];
 
 /** True when `url` is a released repository's URL or lies under it. */
@@ -187,7 +187,7 @@ function underReleased(url: string, released: readonly string[]): string | null 
 }
 
 /**
- * `independent` (SPEC §12.2): the source is from a team other than the original's. A paper, preprint or dataset names no team in its
+ * `independent` (SPEC §4.12): the source is from a team other than the original's. A paper, preprint or dataset names no team in its
  * publisher, so each is compared as a paper is: the publisher is no name in `who`, it is not the source an earlier entry below Confirmed
  * cites, its URL and DOI are not another source's the finding held when the entry was recorded, and for a repository it does not lie
  * under the finding's own released repository. A post meets it when it meets `outside`. Every other kind keeps today's test against the other
@@ -225,7 +225,7 @@ interface CheckProblem {
   readonly message: string;
 }
 
-/** True for the entries that must carry `checks`: `experts`, a `two_routes` entry citing a post, and a Disputed entry citing a post (SPEC §12.2 "Other conditions"). */
+/** True for the entries that must carry `checks`: `experts`, a `two_routes` entry citing a post, and a Disputed entry citing a post (SPEC §4.12 "Other conditions"). */
 function needsChecks(entry: RungView, source: SourceView | null): boolean {
   if (entry.route === "experts") return true;
   if (source === null) return false;
@@ -233,7 +233,7 @@ function needsChecks(entry: RungView, source: SourceView | null): boolean {
 }
 
 /**
- * What is wrong with an entry's `checks` (SPEC §12.2 "`checks`", `two_experts`): fewer than 2; a check that names no post of the finding,
+ * What is wrong with an entry's `checks` (SPEC §4.3 "`checks`", `two_experts`): fewer than 2; a check that names no post of the finding,
  * a post repeated, the entry's own source missing; the posts' persons and affiliations (fewer than 2 different of each, one that is the
  * team's own); a post added after the entry's `recorded` date; the entry not citing the latest-dated post, or dated before one's
  * `published_at`. The comparisons of names run on `lookups` only. Empty when the checks stand.
@@ -324,7 +324,7 @@ function routeOfEarlier(c: Ctx, earlier: RungView): RungRoute | null {
 }
 
 /**
- * `second_route` (SPEC §12.2): the history holds an earlier Checked entry with a route, the cited source, judged on its own, fits a
+ * `second_route` (SPEC §4.12): the history holds an earlier Checked entry with a route, the cited source, judged on its own, fits a
  * different Checked route (it would meet that route's kinds and needs), and it is independent of the earlier entry's source. Two
  * posts that already made an earlier entry `experts` do not count again. `facts` are the entry's, with `second_route` unset.
  */
@@ -458,11 +458,11 @@ const routesText = (rung: Rung): string => {
   return routes.length === 0 ? "null" : orList(routes.map((r) => `"${r}"`));
 };
 
-/** The routes that need a note saying what the outside party did (SPEC §12.2 "Other conditions"). */
+/** The routes that need a note saying what the outside party did (SPEC §4.12 "Other conditions"). */
 const NOTE_ROUTES: readonly RungRoute[] = ["rerun", "experts", "two_routes"];
 
 /**
- * The RUNG_EVIDENCE issues of one entry that has a `route` (SPEC §12.2): the route against the rung, the note, the checks, and the cited
+ * The RUNG_EVIDENCE issues of one entry that has a `route` (SPEC §4.3): the route against the rung, the note, the checks, and the cited
  * source against the table row of the route. One issue for each thing wrong.
  */
 export function routeEvidenceIssues(input: RuleInput, finding: FindingView, entry: RungView): ValidationIssue[] {

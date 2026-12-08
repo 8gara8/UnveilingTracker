@@ -71,9 +71,9 @@ export interface RungSpec {
   readonly source: SourceKey;
   readonly by: RungBy;
   readonly note: string | L10n | null;
-  /** The entry's route (SPEC §12.2). Left out, `world.ts` reads it as `legacyRoute()` does; give it to name a route the table's rows would not. */
+  /** The entry's route (SPEC §4.4). Left out, `world.ts` reads it as `legacyRoute()` does; give it to name a route the table's rows would not. */
   readonly route?: RungRoute | null;
-  /** The posts an `experts` entry stands on (SPEC §12.2); left out is []. */
+  /** The posts an `experts` entry stands on (SPEC §4.12); left out is []. */
   readonly checks?: readonly RungCheck[];
 }
 
@@ -125,7 +125,7 @@ export interface FindingSpec {
   /** Terms this finding defines on its first publication, in the order its explainer uses them. */
   readonly terms: readonly TermSpec[];
   readonly related: readonly FindingKey[];
-  /** What would settle an unchecked claim (SPEC §12.2 "Big if it holds"); left out is null. */
+  /** What would settle an unchecked claim (SPEC §4.4 "Big if it holds"); left out is null. */
   readonly big_if_holds?: string;
   readonly first_published: string;
   /** The editions that show it, oldest first; the first is its first brief. */

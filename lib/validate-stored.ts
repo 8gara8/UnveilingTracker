@@ -9,7 +9,7 @@
 //   - one run over every stored finding, glossary term, correction, report, issue and Learn piece, whether or not a brief names it,
 //     with the cross-file rules (XREF, LANG_PARITY, FILE_LAYOUT) reading every brief, issue and Learn piece, the archive index and
 //     the list of files found (`PublishedFolder`, lib/rules/types.ts); the issue and Learn rules (lib/rules/issues.ts) read the
-//     same folder (SPEC §12.3).
+//     same folder (SPEC §4.16).
 // The records being published are the brief of `opts.publishing` and the findings first briefed on that date or given text by it, the
 // terms first used on it, the corrections dated on it and the reports decided on it (`beingPublishedOf()`, lib/rules/run.ts). The tests that read
 // `config/` run on them alone, and the safety codes are warnings on every other record (SPEC §4.12 "Stored records"). A `publishing`
@@ -74,7 +74,7 @@ export interface StoredInputs {
   corrections?: readonly Correction[];
   /** Every stored report. */
   reports?: readonly Report[];
-  /** The stored issues and Learn pieces (SPEC §12.3), for the corrections and rules that read them; absent reads as none. */
+  /** The stored issues and Learn pieces (SPEC §4.10), for the corrections and rules that read them; absent reads as none. */
   issues?: readonly Issue[];
   learn?: readonly LearnPiece[];
   config: LoadedConfig;
@@ -291,7 +291,7 @@ function publishingIssues(publishing: IsoDate | undefined, listing: readonly Lis
   if (publishing === undefined) return [];
   const file = `briefs/${publishing}.json`;
   if (listing.some((entry) => entry.path === file)) return [];
-  // The catch-up publishes a special issue and its Learn pieces on a date with no brief (SPEC §12.3, §12.7): a stored issue dated on
+  // The catch-up publishes a special issue and its Learn pieces on a date with no brief (SPEC §4.16, §12.7): a stored issue dated on
   // that date, or a Learn piece published on it, is something being published too.
   if (otherwise.has(publishing)) return [];
   return [error("XREF", "(publishing)", `publishing names ${publishing}, but ${file} is not in the folder, so no record is being published and each is judged as one published before.`,

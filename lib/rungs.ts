@@ -5,7 +5,7 @@
 // change and a proposal to the agent. Pure: no file, no network, no clock; every date, setting and fact is an argument.
 // Never here: fetching a Crossref record, the RUNG_EVIDENCE, RUNG_ORDER and WHO_SAYS rules themselves (lib/rules/, which compute
 // the facts a route needs), and the files the watch writes.
-// From R1 (SPEC §12.2, §12.4) it also holds the routes: the RUNG_EVIDENCE table keyed by rung and route (with today's table kept as
+// From R1 (SPEC §4.12, §5.10) it also holds the routes: the RUNG_EVIDENCE table keyed by rung and route (with today's table kept as
 // RUNG_EVIDENCE_V04 for entries stored before R1), `legacyRoute()` and `routeOf()`, `changeEntry()`, and Pace C's old Landmark bar.
 // The one lookup that reads a `checkers.json` entry from a URL is `checkerEntryFor()`, over the entries the caller passes.
 // New for this project: the ladder, the evidence table and the rung watch have no counterpart in Cyber's lib/.
@@ -113,10 +113,10 @@ export function rungOrderProblem(
 // ── What may cite a rung (RUNG_EVIDENCE) ─────────────────────────────────────────────────────────
 
 /**
- * What a route needs besides the source's kind (SPEC §4.12, §12.2): `setback` (the finding is filed as one), `lists_rung` (the source
+ * What a route needs besides the source's kind (SPEC §4.12): `setback` (the finding is filed as one), `lists_rung` (the source
  * is on a `checkers.json` entry that lists the rung), `independent` (the source is from a team other than the original's: a paper's
  * publisher differs from the finding's `who` names and the paper is not an original source; another kind's publisher differs from the
- * original sources' publishers and the `who` names; widened in §12.2 for a preprint, dataset, post), `trial` (the finding names a
+ * original sources' publishers and the `who` names; widened in §4.12 for a preprint, dataset, post), `trial` (the finding names a
  * trial, so its paper or statement may report the endpoint met), and from R1:
  * - `outside`: the source is not the finding's own team (a post's person and affiliation, a checker's name, none a name in `who`);
  * - `two_experts`: a second outside post, with the entry's `checks`, from another person and affiliation, dated no later than the entry;
@@ -135,7 +135,7 @@ export interface LegacyEvidenceRoute {
   readonly needs: readonly EvidenceNeed[];
 }
 
-/** One way to support a rung (SPEC §12.2): an entry with this `route` cites a source of this kind, with every need met. */
+/** One way to support a rung (SPEC §4.12): an entry with this `route` cites a source of this kind, with every need met. */
 export interface EvidenceRoute extends LegacyEvidenceRoute {
   /** The entry's `route`: one of the rung's routes on checked and confirmed, null on every other rung. */
   readonly route: RungRoute | null;
@@ -146,7 +146,7 @@ const route = (route: RungRoute | null, kind: SourceKind, ...needs: EvidenceNeed
 
 /**
  * §4.12 RUNG_EVIDENCE as it stood before R1, verbatim: the kinds that support each rung, with no route. It judges every stored rung
- * entry that has no `route` key, in both modes, so nothing stored can start to fail (SPEC §12.2). Only the source's kind and these
+ * entry that has no `route` key, in both modes, so nothing stored can start to fail (SPEC §4.3). Only the source's kind and these
  * facts are checked, never what the source says (STYLE.md §3).
  */
 export const RUNG_EVIDENCE_V04: Readonly<Record<Rung, readonly LegacyEvidenceRoute[]>> = {
@@ -166,7 +166,7 @@ export const RUNG_EVIDENCE_V04: Readonly<Record<Rung, readonly LegacyEvidenceRou
 const CHECKED_KINDS: readonly SourceKind[] = ["paper", "proof", "checker", "preprint", "dataset", "post", "notice", "statement"];
 
 /**
- * SPEC §12.2's "What each route needs" as data, keyed by rung and listing, for each, the routes that support it, one row for each kind
+ * SPEC §4.12's "What each route needs" as data, keyed by rung and listing, for each, the routes that support it, one row for each kind
  * a route takes. A rung entry with a `route` cites a source that fits the row of that route. Disputed's `post` rows (two outside
  * posts of different persons and affiliations) and `rerun`'s widened `independent` are the validator's to compute.
  */
@@ -214,7 +214,7 @@ export interface EvidenceFacts {
   readonly trial: boolean;
 }
 
-/** The facts the routes of R1 add (SPEC §12.2): each computed by the validator from the record, the checkers and the entry's dates, never read from a page. */
+/** The facts the routes of R1 add (SPEC §4.12): each computed by the validator from the record, the checkers and the entry's dates, never read from a page. */
 export interface RouteFacts extends EvidenceFacts {
   /** The source is not the finding's own team (`outside`). */
   readonly outside: boolean;
@@ -250,7 +250,7 @@ function needMet(need: EvidenceNeed, rung: Rung, facts: EvidenceFacts | RouteFac
 
 /**
  * True when an entry at `rung` with this `route` fits a source of `kind` with these facts: some row of `RUNG_EVIDENCE[rung]` has that
- * route and kind and every need met (SPEC §12.2). The old three-argument form, `evidenceFits(rung, kind, facts)`, reads
+ * route and kind and every need met (SPEC §4.12). The old three-argument form, `evidenceFits(rung, kind, facts)`, reads
  * RUNG_EVIDENCE_V04 and stays for the entries stored without a `route` (`evidenceFitsV04()`).
  */
 export function evidenceFits(rung: Rung, route: RungRoute | null, kind: SourceKind, facts: RouteFacts): boolean;
@@ -348,13 +348,13 @@ export function isIndependent(
   return independenceClash(publisher, kind, original, confirming) === null;
 }
 
-/** A name as other lanes compare it too: Unicode compatibility form, lower case, runs of space collapsed (SPEC §12.2, `outside`). Exported so a rule and this file compare alike. */
+/** A name as other lanes compare it too: Unicode compatibility form, lower case, runs of space collapsed (SPEC §4.12, `outside`). Exported so a rule and this file compare alike. */
 export const nameKey = (name: string): string => name.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
 
 /** True when two names are the same after `nameKey()`. */
 export const sameName = (a: string, b: string): boolean => nameKey(a) === nameKey(b);
 
-// ── Routes: reading stored entries (SPEC §12.2 "Reading stored entries") ────────────────────────
+// ── Routes: reading stored entries (SPEC §4.4 "Reading stored entries") ────────────────────────
 
 /** What a finding's source list shows of a source for the route readers: its id, kind and address. */
 export interface RouteSource {
@@ -385,7 +385,7 @@ function checkerAddress(url: string): { host: string; path: string } | null {
 }
 
 /**
- * The first `checkers.json` entry that lists `url`, in file order, after the entry's `deny_paths` (SPEC §12.2, "What R1 folds into the
+ * The first `checkers.json` entry that lists `url`, in file order, after the entry's `deny_paths` (SPEC §4.11, "What R1 folds into the
  * main sections"), or null. It is `checkerFor()` (lib/primary.ts) over the entries alone, so a metrics run needs no other config: the
  * host, one of the entry's `paths` as a prefix, and no `deny_paths` prefix of the rest of the path (read after the entry's own prefix,
  * and also as a whole path). A URL under a deny prefix is listed by no entry, so it gets neither `legacyRoute()` row 4 nor row 5.
@@ -407,7 +407,7 @@ export function checkerEntryFor(url: string, checkers: readonly Checker[]): Chec
 }
 
 /**
- * The route of a rung entry recorded before R1 (no `route` key), mapped from what the stored record already holds (SPEC §12.2's table,
+ * The route of a rung entry recorded before R1 (no `route` key), mapped from what the stored record already holds (SPEC §4.3's table,
  * the first matching row winning): the entry's rung, the kind of the source it cites, whether the finding is filed as a setback on the
  * entry's `recorded` date, whether `artefacts.trial` is non-empty and, for a `checker` source, the `route` of the `checkers.json` entry
  * that lists its URL. Pure: no network, nothing written. An entry that cites no source of the finding, or fits no row, gets null (row 10).
@@ -448,7 +448,7 @@ export function legacyRoute(
 }
 
 /**
- * The route of a rung entry, the one reader every consumer uses (SPEC §12.2): the stored `route` when the entry has the key (null
+ * The route of a rung entry, the one reader every consumer uses (SPEC §4.12): the stored `route` when the entry has the key (null
  * included), else `legacyRoute()`. `checkers` is `config/checkers.json`'s entries.
  */
 export function routeOf(
@@ -458,7 +458,7 @@ export function routeOf(
 }
 
 /**
- * The entry that put `finding` on its rung: the newest entry holding that rung, else the last entry (SPEC §12.2, "The route badge").
+ * The entry that put `finding` on its rung: the newest entry holding that rung, else the last entry (SPEC §4.4, "The route badge").
  * The route a finding shows is `routeOf()` of this entry. Moved here from `components/pages/fell-data.ts`, so the site and the metrics share it.
  */
 export function changeEntry<E extends Pick<RungEntry, "rung">>(finding: { readonly rung: Rung; readonly rung_history: readonly E[] }): E {
@@ -467,7 +467,7 @@ export function changeEntry<E extends Pick<RungEntry, "rung">>(finding: { readon
   return history[history.length - 1]!;
 }
 
-// ── Reactions and Pace C's old bar (SPEC §12.2 "The Landmark bar", §12.4) ───────────────────────
+// ── Reactions and Pace C's old bar (SPEC §4.12 "The Landmark bar", §5.5) ───────────────────────
 
 /** A reaction as `independentAffiliations()` reads it; the two flags are set when a `removed` correction rewrote that field's text. */
 export interface AffiliationReaction {
@@ -495,7 +495,7 @@ export function independentAffiliations(team: readonly string[], reactions: read
   return found.size;
 }
 
-/** The 18 `checkers.json` ids of v0.4, frozen: Pace C's bar never reads the growing file (SPEC §12.2, "What counts in the numbers"). */
+/** The 18 `checkers.json` ids of v0.4, frozen: Pace C's bar never reads the growing file (SPEC §5, "What counts in the numbers"). */
 export const V04_CHECKER_IDS: readonly string[] = [
   "erdosproblems", "erdosproblems-data", "lean-mathlib-repo", "lean-mathlib-docs", "nobel-prize", "breakthrough-prize", "fields-medal",
   "abel-prize", "wolf-prize", "kavli-prize", "lasker-awards", "vesuvius-challenge", "casp", "fda", "ema", "taiwan-fda", "pmda",
@@ -510,7 +510,7 @@ export interface OldBarFinding extends RouteFinding {
 }
 
 /**
- * True when the entry has an old route, one Pace C counted before v0.5 (SPEC §12.2): an entry without `route`, or whose route is
+ * True when the entry has an old route, one Pace C counted before v0.5 (SPEC §4.12): an entry without `route`, or whose route is
  * `peer_review`, `machine_proof`, `record`, `independent_paper` or `trial`, or `curator` on a checker in `V04_CHECKER_IDS`, or an
  * `applied` entry, in each case citing no `post`. `rerun`, `experts` and `two_routes` are never old.
  */
@@ -537,12 +537,12 @@ export function hasOldRoute(entry: RouteEntry, finding: RouteFinding, checkers: 
 }
 
 /**
- * Pace C's record-level test, the pre-v0.5 Landmark bar (SPEC §12.2 "What counts in the numbers", §12.4). `finding` is as `filedAs()`
+ * Pace C's record-level test, the pre-v0.5 Landmark bar (SPEC §5 "What counts in the numbers", §5.5). `finding` is as `filedAs()`
  * files it; `date` is D - 1, and only entries recorded on or before it are read. It is an exclusion, so a Landmark that C counted before
  * R1 stays counted: true unless (a) none of its entries at a counted rung has an old route (`hasOldRoute()`), or (b) its basis needs a
  * post: it has no confirmed or applied entry with an old route, at least one reaction cites a `post`, and the reactions that cite no
  * `post` come from fewer than 2 outside affiliations. Reactions are frozen at first publication, so all are read. `_corrections` is in the
- * signature SPEC §12.4 names and is not read: the entries' own `route` keys, or their absence, decide, and `finding` is already filed. `checkers` is
+ * signature SPEC §5.10 names and is not read: the entries' own `route` keys, or their absence, decide, and `finding` is already filed. `checkers` is
  * `config/checkers.json`'s entries, for a `curator` entry's checker id; left out, no checker is found, so a `curator` entry is not old.
  */
 export function meetsOldLandmarkBar(
@@ -779,7 +779,7 @@ export function decideRungChange(finding: WatchedFinding, records: readonly Watc
   return { action: "none" };
 }
 
-/** The route a script change's entry carries (SPEC §12.2, "Other writers"): a journal version of a preprint is `peer_review`; a retraction and an expression of concern are null. */
+/** The route a script change's entry carries (SPEC §5.8, "Other writers"): a journal version of a preprint is `peer_review`; a retraction and an expression of concern are null. */
 export const CHANGE_ROUTE: Readonly<Record<ChangeKind, RungRoute | null>> = {
   retraction: null,
   expression_of_concern: null,
@@ -788,7 +788,7 @@ export const CHANGE_ROUTE: Readonly<Record<ChangeKind, RungRoute | null>> = {
 
 /**
  * The rung entry a script change writes into `rung_history`: dated by the record, recorded by the edition, citing the source the change
- * added. From R1 it carries `route` (`CHANGE_ROUTE`) and `checks` [] as every entry publish writes does (`WrittenRungEntry`, SPEC §12.2).
+ * added. From R1 it carries `route` (`CHANGE_ROUTE`) and `checks` [] as every entry publish writes does (`WrittenRungEntry`, SPEC §4.3).
  */
 export function scriptRungEntry(change: ScriptChange, sourceId: string, recorded: IsoDate): WrittenRungEntry {
   return {

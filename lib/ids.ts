@@ -10,7 +10,7 @@
 /** `math-2026-0142`: the field's code, the year of the first brief and the counter within that year (§4.3). */
 const FINDING_ID_RE = /^(math|phys|chem|bio|earth|soc|hum)-(\d{4})-(\d{4})$/;
 
-/** `s3` in a finding, `b12` in a brief, `l2` in a Learn piece (§4.3, §12.3): a letter and a number without a leading zero. */
+/** `s3` in a finding, `b12` in a brief, `l2` in a Learn piece (§4.3, §4.16): a letter and a number without a leading zero. */
 const SOURCE_ID_RE = /^([sbl])([1-9][0-9]*)$/;
 
 /**

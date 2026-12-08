@@ -104,7 +104,7 @@ describe("DraftDay: the day file's draft", () => {
   });
 });
 
-describe("DraftCorrection: an issue or a Learn piece as the target (SPEC §12.3 \"Paths\")", () => {
+describe("DraftCorrection: an issue or a Learn piece as the target (SPEC §4.10 \"Paths\")", () => {
   const issue = (over: Record<string, unknown> = {}) => correction({ finding_id: null, issue_id: "2026-12-12", path: "week", after: "A corrected week.", ...over });
   const learn = (over: Record<string, unknown> = {}) => correction({ finding_id: null, learn_id: "what-is-a-preprint", path: "title", after: "What a preprint is", ...over });
 

@@ -1,4 +1,4 @@
-// Grounding (SPEC §4.12; from R1 §12.2: `released` artefacts and the quotes of a rung entry's `checks`): ARTEFACT_FORMAT, QUOTE_VERBATIM and NUMBER_SOURCED, the hard rules that tie what the model wrote to what
+// Grounding (SPEC §4.12; from R1 §4.3: `released` artefacts and the quotes of a rung entry's `checks`): ARTEFACT_FORMAT, QUOTE_VERBATIM and NUMBER_SOURCED, the hard rules that tie what the model wrote to what
 // the run saw. A code goes in one rule only, so each row is one rule with two parts. The fixed limits and formats read the record
 // alone and run in every mode: an artefact's form (§4.3) and a quote of at most 25 words judge every stored finding too, the
 // records being published and the others, and the text a correction puts at an artefact or a quote path (`rewritesAt()`: the
@@ -122,7 +122,7 @@ const ARXIV_LINKED = /^(?:arxiv:\s*|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)
 /** What stands just ahead of the id in an arXiv paper's own DOI (`10.48550/arXiv.2501.01234`), which SPEC §5.9 reads as the id's carrier too. */
 const ARXIV_DOI_PREFIX = "10\\.48550/arxiv\\.";
 
-/** True for a whole https address with no user name, password or space (a `released` URL, SPEC §12.2). */
+/** True for a whole https address with no user name, password or space (a `released` URL, SPEC §4.3). */
 function isReleasedForm(value: string): boolean {
   if (/\s/.test(value) || !isHttpsUrl(value)) return false;
   try {
@@ -185,7 +185,7 @@ const ARTEFACTS: Readonly<Record<ArtefactKind, ArtefactSpec>> = {
       return re.test(url) || re.test(text);
     },
   },
-  // R1 (SPEC §12.2): the URL of the team's own released code, data or weights. Its other tests (it is one of the finding's own dataset or proof
+  // R1 (SPEC §4.3): the URL of the team's own released code, data or weights. Its other tests (it is one of the finding's own dataset or proof
   // sources, and passes the URL test) are `releasedProblem()`'s; it is never looked for in a page, since the source it equals is.
   released: {
     label: "released URL",
@@ -246,12 +246,12 @@ function rewritesAt(views: Views, pattern: RegExp): Rewrite[] {
   return out;
 }
 
-/** The kinds of source a `released` URL may equal: the team's own released code, data or weights are a dataset or a proof (SPEC §12.2). */
+/** The kinds of source a `released` URL may equal: the team's own released code, data or weights are a dataset or a proof (SPEC §4.3). */
 const RELEASED_SOURCE_KINDS: readonly string[] = ["dataset", "proof"];
 
 /**
  * Why a `released` URL of a finding, or of a returning entry's update, is not the URL of one of its own sources, or fails the URL test, or null
- * (SPEC §12.2, ARTEFACT_FORMAT): it equals, after `normalizeUrl()`, the URL of one of `candidates`, a source of kind dataset or proof, and, when `urlTest` is
+ * (SPEC §4.12, ARTEFACT_FORMAT): it equals, after `normalizeUrl()`, the URL of one of `candidates`, a source of kind dataset or proof, and, when `urlTest` is
  * set (a record being judged against `config/`), it passes `isPrimary()` for dataset or proof. A candidate whose URL a stored `removed` correction rewrote
  * cannot be compared, so it counts as the match.
  */
@@ -315,7 +315,7 @@ const artefactFormat = defineRule({
       const wrong = formIssue(r.match[1] as ArtefactKind, r.text, r.path);
       if (wrong !== null) out.push(wrong);
     }
-    // A draft's returning entry adds released URLs among the sources it cites (SPEC §12.2): each is the URL of one of them, of kind dataset or proof.
+    // A draft's returning entry adds released URLs among the sources it cites (SPEC §4.3): each is the URL of one of them, of kind dataset or proof.
     for (const r of input.views.brief.returning) {
       const owner = input.views.find(r.finding_id);
       r.released.forEach((value, i) => {
@@ -345,7 +345,7 @@ interface Quote {
 
 /**
  * The quotes a finding's record holds, in the order of its record: each evidence quote, each reaction's, the figure's `licence_quote` and, from
- * R1, each rung entry's `checks` quote (the author's words of checking, verbatim from its post, SPEC §12.2), leaving out a place that a stored
+ * R1, each rung entry's `checks` quote (the author's words of checking, verbatim from its post, SPEC §4.3), leaving out a place that a stored
  * `removed` correction rewrote. A finding view holds them in full, so each finding is held to its own sources. A correction's text at one of
  * these paths is judged by `rewritesAt()`, for its length alone.
  */

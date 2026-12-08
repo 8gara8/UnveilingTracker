@@ -599,7 +599,7 @@ const STORY_PART_WORDS = { found: 55, matters: 50, ai_helped: 60, how_sure: 60, 
 const BUDGET_WORDS: Readonly<Record<string, number>> = {
   title: 12, update: 60, since_then: 60, note: 25, idea: 40, also: 20, deep_dive: 550, big_picture: 330, remarkable: 30, against: 50,
   definition: 40, reason: 40, alt: 40,
-  // The rows R1 adds (SPEC §12.2 "Big if it holds", §12.3 "Budgets"): an English budget and its cap here go together.
+  // The rows R1 adds (SPEC §4.4 "Big if it holds", §4.12 "Budgets"): an English budget and its cap here go together.
   big_if_holds: 30, issue_week: 150, development: 70, trend_note: 120, didnt_hold: 40, learn_title: 12, discovery_text: 500, concept_text: 300,
 };
 const LEAD_WORDS = 60;
@@ -642,7 +642,7 @@ function publishedPageTotal(input: PublishedInput): number {
 }
 
 /**
- * The Chinese page total of each weekly issue being published (SPEC §12.3 Budgets): the Chinese beside the strings whose English counts
+ * The Chinese page total of each weekly issue being published (SPEC §4.12 Budgets): the Chinese beside the strings whose English counts
  * in WORDS' issue page total (`ISSUE_PAGE_FIELDS`), within ceil(`ISSUE_PAGE_MAX` × `zh_factor`). A special issue has none. The issue's
  * Chinese is the issue's own strings only, so a Learn piece never counts.
  */

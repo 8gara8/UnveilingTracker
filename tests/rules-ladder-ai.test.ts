@@ -80,7 +80,7 @@ function draftRun(edit: Edit = () => {}, over: Partial<DraftInputs> = {}, rules:
   return runRules(buildDraftInput(parsed, { ...draftInputs(), ...over }), rules);
 }
 
-/** Takes the `route` off every rung entry a draft adds, as a stored record of before R1 reads (SPEC §12.2, RUNG_EVIDENCE_V04). Returns the draft. */
+/** Takes the `route` off every rung entry a draft adds, as a stored record of before R1 reads (SPEC §4.12, RUNG_EVIDENCE_V04). Returns the draft. */
 function withoutRoutes(draft: DraftBrief): DraftBrief {
   const entries = [...draft.new_findings.flatMap((f) => f.rung_history), ...draft.returning.map((r) => r.rung), ...draft.rung_changes.map((c) => c.rung)];
   for (const entry of entries) delete (entry as { route?: unknown }).route;
@@ -1454,11 +1454,11 @@ describe("LANDMARK_BASIS in published mode", () => {
   });
 });
 
-/** A researcher's post: the person is the publisher, the institution its affiliation (SPEC §12.2 `post`). */
+/** A researcher's post: the person is the publisher, the institution its affiliation (SPEC §4.11 `post`). */
 const postSrc = (id: string, person: string, affiliation: string, over: Json = {}): Json =>
   src(id, "post", person, { affiliation, url: `https://example.net/post/${id}`, ...over });
 
-/** A reaction that cites a post repeats the post's person and affiliation (SCHEMA, SPEC §12.2). */
+/** A reaction that cites a post repeats the post's person and affiliation (SCHEMA, SPEC §4.3). */
 const postReaction = (sid: string, person: string, affiliation: string): Json => reaction(sid, person, affiliation);
 
 describe("LANDMARK_BASIS with posts and the entry at Checked or above (draft)", () => {

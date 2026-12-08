@@ -1006,7 +1006,7 @@ const noNobel = (base: LoadedConfig): LoadedConfig =>
 /** The earth finding's first source, as a checker's page: the entry that RUNG_EVIDENCE reads against `checkers.json`. */
 const asChecker: Edit = (c) => c.editJson(EARTH, (f) => {
   Object.assign(f.sources[0], { kind: "checker", url: "https://www.nobelprize.org/prizes/ut-sample/earth/", publisher: "Nobel Prize", doi: null });
-  // The sample stores the entry's route (R1, SPEC §12.2): a checker's record is the curator route, whatever the paper's was.
+  // The sample stores the entry's route (R1, SPEC §4.12): a checker's record is the curator route, whatever the paper's was.
   f.rung_history[0].route = "curator";
 });
 /** A Chinese phrase of the earth finding's `matters` replaced by one of its own length or less, so only the rule under test is tripped. */
@@ -1096,7 +1096,7 @@ const RUNG_STORED_CASES: PubCase[] = [
       f.significance = "landmark";
       f.rung = "disputed";
       f.rung_history[1].rung = "disputed";
-      f.rung_history[1].route = null; // a Disputed entry has no route (the sample stores them, SPEC §12.2)
+      f.rung_history[1].route = null; // a Disputed entry has no route (the sample stores them, SPEC §4.3)
     }), expect: [
       "E LANDMARK_BASIS findings/bio-2026-0149.json: significance",
       "E WHO_SAYS findings/bio-2026-0149.json: explainer.how_sure.en",
@@ -1360,7 +1360,7 @@ type Kind = "F" | "S" | "T" | "Z";
 
 /**
  * The rows the table lists a kind of test for that nothing here can run: SEED_SOURCES is reported by the Landmark Ledger seeder (SPEC 8.13),
- * which P2 writes, and its T cases are that seeder's. R1's five issue and Learn codes (SPEC 12.3) run on stored issues and Learn pieces only,
+ * which P2 writes, and its T cases are that seeder's. R1's five issue and Learn codes (SPEC §4.16) run on stored issues and Learn pieces only,
  * until R3 and the catch-up wire them into the draft passes, so no draft or brief of this file can show them: their T cases are in
  * tests/rules-issues.test.ts. Any other row without its case is a missing case, and the test below lists it.
  */

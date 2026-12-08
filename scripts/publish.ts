@@ -85,7 +85,7 @@ export class PublishError extends Error {
 export type Layout = GitLayout;
 
 /**
- * SPEC §3 and §12.3: content/briefs/D.json (a brief or a day file), content/findings/<id>.json, content/issues/<id>.json,
+ * SPEC §3 and §4.5: content/briefs/D.json (a brief or a day file), content/findings/<id>.json, content/issues/<id>.json,
  * content/learn/<id>.json, content/metrics/D.json, content/metrics/inputs/D.json, content/status/D.json, content/state/pace-weekly.json,
  * content/glossary.json, content/corrections.json, content/reports.json and content/archive-index.json. Nothing else. `classifyPath()`
  * (lib/rules/published.ts) is the one list, so the validator's FILE_LAYOUT and this refusal cannot differ.
@@ -573,7 +573,7 @@ function readableFindings(ctx: Ctx): Finding[] {
 }
 
 /**
- * The stored issues and Learn pieces (SPEC §12.3), every one: a file of `issues/` or `learn/` that names a record but cannot be read as one is
+ * The stored issues and Learn pieces (SPEC §4.16), every one: a file of `issues/` or `learn/` that names a record but cannot be read as one is
  * a validation refusal, as `readableFindings()` makes it for a finding, since the archive index lists exactly the stored records and a list
  * made without it would drop its row.
  */

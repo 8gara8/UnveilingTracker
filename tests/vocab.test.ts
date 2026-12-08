@@ -106,7 +106,7 @@ type Strings = Record<string, Bilingual>;
 const RECORDS: Record<string, Strings> = {
   FIELD_INFO, KIND_INFO, RUNG_INFO, AI_ROLE_INFO, AI_CONFIDENCE_INFO, SIGNIFICANCE_INFO, SOURCE_KIND_INFO, EDITION_INFO, FORMAT_INFO,
   REPORT_KIND_INFO, EXPLAINER_PART_INFO, ISSUE_FORMAT_INFO, LEARN_KIND_INFO,
-  // the zh label of a route is null until P6 (SPEC §12.2), so only the Chinese-labelled strings of the route record are checked here
+  // the zh label of a route is null until P6 (SPEC §4.12), so only the Chinese-labelled strings of the route record are checked here
 };
 const SINGLES: Strings = {
   ENGLISH_ONLY_LABEL, GO_DEEPER_LABEL, NONE_FOUND, NO_AI_PART, DISCLOSURE, REMOVED_TEXT, REMOVED_BEFORE, END_LINE, DATA_ONLY_NOTICE,
@@ -346,7 +346,7 @@ describe("SIGNIFICANCE", () => {
 describe("SOURCE_KINDS", () => {
   const SPEC_TEN = ["paper", "preprint", "proof", "dataset", "registry", "statement", "lab_post", "checker", "reaction", "notice"] as const;
 
-  it("are the ten kinds of the spec, in order, then the researcher's post (SPEC §12.2)", () => {
+  it("are the ten kinds of the spec, in order, then the researcher's post (SPEC §4.12)", () => {
     expect([...SOURCE_KINDS]).toEqual([...SPEC_TEN, "post"]);
     expect(Object.keys(SOURCE_KIND_INFO)).toEqual([...SOURCE_KINDS]);
     expect(SOURCE_KIND_INFO.notice).toMatchObject({ en: "Notice", zh: "撤稿、更正或關注聲明" });
@@ -395,7 +395,7 @@ describe("EDITIONS", () => {
 describe("FORMATS and formatForWeekday()", () => {
   const BRIEF_THREE = ["daily", "monday_review", "sunday_deep_dive"] as const;
 
-  it("are the daily brief, the Monday review and the Sunday deep dive, then the day file's format (SPEC §12.3)", () => {
+  it("are the daily brief, the Monday review and the Sunday deep dive, then the day file's format (SPEC §4.5)", () => {
     expect([...FORMATS]).toEqual([...BRIEF_THREE, "day"]);
     expect([...BRIEF_FORMATS]).toEqual([...BRIEF_THREE]);
     expect(Object.keys(FORMAT_INFO)).toEqual([...FORMATS]);
@@ -447,7 +447,7 @@ describe("FORMATS and formatForWeekday()", () => {
   });
 });
 
-// ── Issues, Learn pieces and the rest of R1's vocabulary (SPEC §12.2, §12.3) ─────────────────────
+// ── Issues, Learn pieces and the rest of R1's vocabulary (SPEC §4.2, §4.16) ─────────────────────
 
 describe("ISSUE_FORMATS, LEARN_KINDS and TREND_CHARTS", () => {
   it("are the two issue formats, the two Learn kinds and the five trend charts, in order, each labelled", () => {

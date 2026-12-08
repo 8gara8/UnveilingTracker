@@ -764,7 +764,7 @@ describe("the weekday draft", () => {
   });
 });
 
-describe("the keys R1 adds (SPEC §12.2)", () => {
+describe("the keys R1 adds (SPEC §4.12)", () => {
   it("writes route and checks on every rung entry of every valid draft, a route only on Checked and Confirmed, and no checks", () => {
     for (const name of EDITION_NAMES) {
       const d = editionDraft(name);
