@@ -1569,6 +1569,15 @@ describe("a correction's source_url in draft mode: PRIMARY_ONLY", () => {
     expect(draftOf("PRIMARY_ONLY", (d, ev) => { first(d, 1, { kind: "paper", url: GITHUB_REPO }); see(ev, GITHUB_REPO); })).toHaveLength(1);
   });
 
+  it("finding 3: a correction's source_url is judged by the kinds that name a record, so a post alone never admits it", () => {
+    for (const url of ["https://x.com/anyone/status/1", "https://bsky.app/profile/anyone.bsky.social/post/3k4duaz5vfs2b", "https://mathstodon.xyz/@anyone/111111111111111111", "https://terrytao.wordpress.com/2026/11/20/a-made-up-post/"]) {
+      const issues = cite(url);
+      expect(issues, url).toHaveLength(1);
+      expect(issues[0], url).toMatchObject({ code: "PRIMARY_ONLY", severity: "error", path: CORRECTION });
+      expect(issues[0]!.message, url).toContain('This page can be cited as "post"');
+    }
+  });
+
   it("fails an address that no list names, at the correction's source_url, in the words a source gets", () => {
     const issues = cite(UNLISTED);
     expect(issues).toHaveLength(1);

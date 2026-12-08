@@ -7,7 +7,7 @@
 //
 //   PRIMARY_ONLY    draft + published   the URL test (`primaryProblem()`, §4.11) on the sources being published (a returning finding's new ones only), since it reads `config/`; in draft mode also the
 //                                       type check (`articleTypeFits()`), which reads the evidence: the rule `uses` it, so the engine says when it ran without.
-//                                       A correction's `source_url` names no kind, so it passes when it does for some kind (`primaryKindsFor()`).
+//                                       A correction's `source_url` names no kind, so it passes when it does for some kind but `post` (`primaryKindsFor()`): a post is its author's own view, not a record to correct a finding by.
 //                                       A `post` source passes `isPrimary(url, "post")` (config/post-hosts.json alone, lib/primary.ts), so a post on a press host
 //                                       that is no platform or page entry, a denied path or an unlisted institution page fails
 //   SOURCE_SEEN     draft               each source URL and each correction's `source_url` is in the run's evidence (pack, search result or fetch), and each
@@ -164,14 +164,15 @@ const PRIMARY_HINT = "Cite a page that the allowlist in your context lists for t
 /**
  * PRIMARY_ONLY's finding for one URL, or null: it passes `isPrimary(url, kind)` (§4.11's URL test) and, in draft mode, its article type
  * fits (`articleTypeFits()`, §4.11's type check), once the URL test has passed. A source has a `kind`. A correction's `source_url` has
- * none (`kind` null): it passes the URL test when it does for some kind (`primaryKindsFor()`), and the type check when its type fits
+ * none (`kind` null): it passes the URL test when it does for some kind but `post` (`primaryKindsFor()`), and the type check when its type fits
  * some kind that admitted it; a page that no kind admits is refused for the same reason whichever kind is asked, so the message is that
  * of `"paper"`. The type check reads the evidence, so with none it is `skipped`, which is no failure: the engine reports that the rule
  * ran without it (`uses`).
  */
 function primaryIssue(url: string, kind: SourceKind | null, label: string, path: string, input: RuleInput): ValidationIssue | null {
   const evidence = isDraft(input) ? input.draft.evidence : null;
-  const kinds = kind === null ? primaryKindsFor(url, input.config) : [kind];
+  // a correction's page is judged by the kinds that name a record: `post` is a researcher's own view, so a post alone never admits it (SPEC §4.12)
+  const kinds = kind === null ? primaryKindsFor(url, input.config).filter((k) => k !== "post") : [kind];
   const problem = kind === null && kinds.length > 0 ? null : primaryProblem(url, kind ?? "paper", input.config);
   if (problem !== null) return error("PRIMARY_ONLY", path, `${label}: ${problem.message}`, PRIMARY_HINT);
   const failures = kinds.flatMap((k) => {

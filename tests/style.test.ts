@@ -34,6 +34,7 @@ import { HTML_LANG } from "@/lib/i18n";
 import { PACE_MISSING, paceSentence, shareOf } from "@/lib/metrics/pace";
 import { readingGrade } from "@/lib/readability";
 import { quoteWords } from "@/lib/rules/grounding";
+import { isMathlibMasterPath } from "@/lib/rules/routes";
 import { BriefSourceId, FindingSourceId, Who } from "@/lib/schema/common";
 import { DraftCorrectionBase, correctionProblems } from "@/lib/schema/draft";
 import { DraftZhTerm, ZhContext, ZhString } from "@/lib/schema/draft-zh";
@@ -2710,3 +2711,18 @@ const ZH_CODES: Record<number, string[]> = {
   14: [],
   15: ["ZH_KEYS", "ZH_PARITY", "ZH_TRADITIONAL", "ZH_AVOID", "ZH_TERMS", "ZH_RUNG_LABEL", "ZH_ENGLISH_ONCE", "ZH_CHARS", "ZH_OFFICIAL", "ZH_NO_DASH", "ZH_HYPE", "DUAL_USE", "CANARY"],
 };
+
+// ── The machine_proof row names the branch the validator reads (finding 14 of R1's review) ──────────
+
+describe("STYLE.md section 3's machine_proof row and the mathlib branch", () => {
+  const row = EN.split("\n").find((line) => line.startsWith("| `machine_proof`"))!;
+
+  it("finding 14: says master, as isMathlibMasterPath() and SPEC §4.12 do, and never main", () => {
+    expect(row).toBeDefined();
+    expect(row).toContain("mathlib's master branch");
+    expect(row).not.toMatch(/mathlib's main branch/);
+    const base = "https://github.com/leanprover-community/mathlib4/blob";
+    expect(isMathlibMasterPath(`${base}/master/Mathlib/A.lean`)).toBe(true);
+    expect(isMathlibMasterPath(`${base}/main/Mathlib/A.lean`)).toBe(false);
+  });
+});

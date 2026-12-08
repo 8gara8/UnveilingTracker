@@ -40,7 +40,7 @@
 import type { ConfigFiles } from "./config";
 import { statementForm, type Checker, type PostPage, type PostPlatform, type Publisher, type RegistryEntry, type Resolver } from "./schema/config";
 import type { Evidence } from "./schema/misc";
-import { blockedEntry, hostMatches, hostOf, matchPath, normalizeUrl } from "./urls";
+import { blockedEntry, hostMatches, hostOf, matchPath, normalizeUrl, underDenyPath } from "./urls";
 import { COUNTED_RUNGS, SOURCE_KINDS, type CountedRung, type SourceKind } from "./vocab";
 
 /** The four parsed files the allowlist reads: a `LoadedConfig`, or any object that holds them. */
@@ -83,13 +83,21 @@ interface Listing {
 const onHost = (host: string, hosts: readonly string[]): boolean => hosts.some((h) => hostMatches(host, h));
 const underPath = (path: string, prefixes: readonly string[]): boolean => prefixes.some((p) => path.startsWith(matchPath(p)));
 const names = (a: Address, entry: Listing): boolean => onHost(a.host, entry.hosts) && underPath(a.path, entry.paths);
+/** True when the path is under one of the `deny_paths`, each read at a path-segment boundary (`underDenyPath()`, lib/urls.ts). */
+const underDenied = (path: string, denied: readonly string[]): boolean => denied.some((d) => underDenyPath(path, d));
 
 /**
- * True when a post platform or page lists the address (SPEC §4.12): its host and a path prefix, and no path of the platform's own
- * `deny_paths`, which are whole path prefixes on its host. A URL it does not list gets no `post` kind and no press exception.
+ * True when a post platform or page lists the address (SPEC §4.12): its host and a path prefix, and no path of its own `deny_paths`, which
+ * are whole path prefixes on its host read at a path-segment boundary. A platform with `exact_hosts` lists those hosts alone and none of
+ * their subdomains (X's `help.x.com` or `developer.x.com` hold no posts); and a platform never lists its own bare root, which is its home
+ * page. A URL it does not list gets no `post` kind and no press exception.
  */
-const listsPost = (a: Address, entry: Listing & { deny_paths?: readonly string[] }): boolean =>
-  names(a, entry) && !underPath(a.path, entry.deny_paths ?? []);
+function listsPost(a: Address, entry: PostPlatform | PostPage): boolean {
+  const exact = "exact_hosts" in entry ? entry.exact_hosts : [];
+  const hostListed = exact.length > 0 ? exact.includes(a.host) : onHost(a.host, entry.hosts);
+  if (!hostListed || !underPath(a.path, entry.paths) || underDenied(a.path, entry.deny_paths)) return false;
+  return !("exact_hosts" in entry && a.path === "/");
+}
 
 /** The platforms and pages of post-hosts.json, in file order. */
 const postEntries = (config: Pick<PrimaryConfig, "postHosts">): readonly (PostPlatform | PostPage)[] => [...config.postHosts.platforms, ...config.postHosts.pages];
@@ -106,7 +114,7 @@ function listsChecker(a: Address, c: Checker): boolean {
     if (!a.path.startsWith(prefix)) return false;
     // the part of the path after the entry's prefix, with the slash that prefix may have ended on put back: "/" gives the whole path
     const rest = (prefix.endsWith("/") ? "/" : "") + a.path.slice(prefix.length);
-    return !c.deny_paths.some((d) => rest.startsWith(matchPath(d)) || a.path.startsWith(matchPath(d)));
+    return !c.deny_paths.some((d) => underDenyPath(rest, d) || underDenyPath(a.path, d));
   });
 }
 
@@ -170,7 +178,7 @@ const refused = (refusal: UrlRefusal, by: string | null): PrimaryTest => ({ kind
 function deniedPath(a: Address, publishers: readonly Publisher[]): string | null {
   for (const p of publishers) {
     if (!onHost(a.host, p.hosts)) continue;
-    const prefix = p.deny_paths.find((d) => a.path.startsWith(matchPath(d)));
+    const prefix = p.deny_paths.find((d) => underDenyPath(a.path, d));
     if (prefix !== undefined) return prefix;
   }
   return null;
@@ -185,7 +193,7 @@ function deniedRegistry(a: Address, registries: readonly RegistryEntry[]): strin
     if (!onHost(a.host, r.hosts)) continue;
     const host = r.deny_hosts.find((d) => hostMatches(a.host, d));
     if (host !== undefined) return host;
-    const prefix = r.deny_paths.find((d) => a.path.startsWith(matchPath(d)));
+    const prefix = r.deny_paths.find((d) => underDenyPath(a.path, d));
     if (prefix !== undefined) return prefix;
   }
   return null;
@@ -355,7 +363,7 @@ export function publishersFor(url: string, config: Pick<PrimaryConfig, "sourceTi
   const a = addressOf(url);
   if (typeof a === "string") return [];
   return config.sourceTiers.publishers.filter(
-    (p) => onHost(a.host, p.hosts) && !underPath(a.path, p.deny_paths) && (underPath(a.path, p.paths) || underPath(a.path, p.reaction_paths)),
+    (p) => onHost(a.host, p.hosts) && !underDenied(a.path, p.deny_paths) && (underPath(a.path, p.paths) || underPath(a.path, p.reaction_paths)),
   );
 }
 

@@ -16,7 +16,7 @@ import type { L10n } from "./i18n";
 import { byCodeUnit, compareFindingIds } from "./ids";
 // A cycle with ./items: that file reads the rung helpers below and this one reads `filedAs()`, each only inside a function.
 import { filedAs, type Filable, type FilingCorrection } from "./items";
-import { hostMatches, matchPath, normalizeDoi, normalizeUrl } from "./urls";
+import { hostMatches, matchPath, normalizeDoi, normalizeUrl, underDenyPath } from "./urls";
 import type { RungChange } from "./schema/brief";
 import type { IsoDate, RungEntry, WrittenRungEntry } from "./schema/common";
 import type { RungProposal } from "./schema/context";
@@ -399,7 +399,7 @@ export function checkerEntryFor(url: string, checkers: readonly Checker[]): Chec
       const prefix = matchPath(p);
       if (!a.path.startsWith(prefix)) return false;
       const rest = (prefix.endsWith("/") ? "/" : "") + a.path.slice(prefix.length);
-      return !c.deny_paths.some((d) => rest.startsWith(matchPath(d)) || a.path.startsWith(matchPath(d)));
+      return !c.deny_paths.some((d) => underDenyPath(rest, d) || underDenyPath(a.path, d));
     });
     if (listed) return c;
   }

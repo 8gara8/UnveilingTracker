@@ -986,6 +986,49 @@ describe("kind post: config/post-hosts.json (SPEC §4.11, \"Researchers' own pos
     expect(primaryProblem("https://x.com/home", "post", SEED)?.message).toContain("config/post-hosts.json");
   });
 
+  it("finding 5: only an account's own pages and status posts pass for post on X: no subdomain of x.com or twitter.com, no site page, no bare root", () => {
+    for (const url of [
+      "https://help.x.com/en/rules", "https://developer.x.com/en/docs", "https://business.x.com/en/advertising", "https://ads.x.com/", "https://support.x.com/a",
+      "https://api.x.com/2/tweets", "https://pic.x.com/abc", "https://help.twitter.com/en/rules",
+    ]) {
+      expect(primaryTest(url, SEED), url).toMatchObject({ kinds: [], refusal: "press_host" });
+    }
+    for (const url of [
+      "https://x.com/", "https://x.com", "https://twitter.com/", "https://x.com/login", "https://x.com/logout", "https://x.com/signup", "https://x.com/messages",
+      "https://x.com/settings", "https://x.com/settings/account", "https://x.com/compose/post", "https://x.com/notifications", "https://x.com/share?text=a", "https://x.com/tos",
+      "https://x.com/privacy", "https://x.com/intent", "https://x.com/intent/tweet", "https://x.com/i", "https://x.com/search", "https://x.com/home", "https://x.com/explore", "https://x.com/hashtag",
+    ]) {
+      expect(isPrimary(url, "post", SEED), url).toBe(false);
+    }
+    // the www and mobile hosts, an account's profile and an account whose name starts with a denied word still pass
+    for (const url of [
+      "https://www.x.com/someone/status/1", "https://mobile.twitter.com/someone/status/1", "https://x.com/someone", "https://x.com/homer/status/1", "https://x.com/searchlight/status/1",
+      "https://x.com/settingsfan/status/1",
+    ]) {
+      expect(isPrimary(url, "post", SEED), url).toBe(true);
+    }
+  });
+
+  it("finding 5: terrytao.wordpress.com's login and admin pages are no post, his posts and pages are", () => {
+    for (const url of ["https://terrytao.wordpress.com/wp-login.php", "https://terrytao.wordpress.com/wp-login.php?action=register", "https://terrytao.wordpress.com/wp-admin/", "https://terrytao.wordpress.com/wp-admin"]) {
+      expect(isPrimary(url, "post", SEED), url).toBe(false);
+    }
+    expect(isPrimary(TAO, "post", SEED)).toBe(true);
+    expect(isPrimary("https://terrytao.wordpress.com/about/", "post", SEED)).toBe(true);
+  });
+
+  it("finding 2: a platform never lists its own bare root, and a host in exact_hosts excludes its subdomains alone", () => {
+    expect(isPrimary("https://x.com/", "post", SEED)).toBe(false);
+    const config = variant({ posts: (p) => p.platforms.push({ id: "a-forum", name: "A forum", hosts: ["forum.example.org"], paths: ["/"], exact_hosts: [], deny_paths: [] }) });
+    // a platform without exact_hosts keeps its subdomains and still has no root
+    expect(isPrimary("https://forum.example.org/", "post", config)).toBe(false);
+    expect(isPrimary("https://forum.example.org/someone/1", "post", config)).toBe(true);
+    expect(isPrimary("https://sub.forum.example.org/someone/1", "post", config)).toBe(true);
+    const exact = variant({ posts: (p) => p.platforms.push({ id: "a-forum", name: "A forum", hosts: ["forum.example.org"], paths: ["/"], exact_hosts: ["forum.example.org"], deny_paths: [] }) });
+    expect(isPrimary("https://forum.example.org/someone/1", "post", exact)).toBe(true);
+    expect(isPrimary("https://sub.forum.example.org/someone/1", "post", exact)).toBe(false);
+  });
+
   it("a mathstodon.xyz account's post passes for post only; a path without the @ fails", () => {
     expect(kinds(MASTODON)).toEqual(["post"]);
     expect(kinds("https://mathstodon.xyz/@someone")).toEqual(["post"]);
@@ -1026,7 +1069,7 @@ describe("kind post: config/post-hosts.json (SPEC §4.11, \"Researchers' own pos
   });
 
   it("a pages entry on a .edu host with a person's path passes for post (and statement); a sibling path on the same host fails for post", () => {
-    const config = variant({ posts: (p) => p.pages.push({ id: "a-mathematician", name: "A mathematician's pages", hosts: ["www.math.example.edu"], paths: ["/~someone/"] }) });
+    const config = variant({ posts: (p) => p.pages.push({ id: "a-mathematician", name: "A mathematician's pages", hosts: ["www.math.example.edu"], paths: ["/~someone/"], deny_paths: [] }) });
     expect(kinds("https://www.math.example.edu/~someone/notes.html", config)).toEqual(["statement", "post"]);
     expect(isPrimary("https://www.math.example.edu/~someone/notes.html", "post", config)).toBe(true);
     expect(isPrimary("https://www.math.example.edu/~other/notes.html", "post", config)).toBe(false);
@@ -1035,7 +1078,7 @@ describe("kind post: config/post-hosts.json (SPEC §4.11, \"Researchers' own pos
   });
 
   it("a post entry gives post and no other kind, even beside a lab or a publisher that lists the host", () => {
-    const config = variant({ posts: (p) => p.platforms.push({ id: "a-forum", name: "A forum", hosts: ["deepmind.google", "www.science.org"], paths: ["/people/"], deny_paths: ["/people/anon/"] }) });
+    const config = variant({ posts: (p) => p.platforms.push({ id: "a-forum", name: "A forum", hosts: ["deepmind.google", "www.science.org"], paths: ["/people/"], exact_hosts: [], deny_paths: ["/people/anon/"] }) });
     expect(kinds("https://deepmind.google/people/x", config)).toEqual(["lab_post", "post"]);
     expect(kinds("https://deepmind.google/blog/x", config)).toEqual(["lab_post"]);
     expect(kinds("https://deepmind.google/people/anon/x", config)).toEqual(["lab_post"]);
@@ -1054,7 +1097,7 @@ describe("kind post: config/post-hosts.json (SPEC §4.11, \"Researchers' own pos
 
   it("a post platform lifts the press refusal for its listed paths only, and BLOCKED_HOSTS is still read first (t.co is blocked)", () => {
     expect(primaryTest("https://t.co/abc123", SEED)).toEqual({ kinds: [], refusal: "blocked_host", by: "t.co" });
-    const config = variant({ posts: (p) => p.platforms.push({ id: "a-link-wrapper", name: "A wrapper", hosts: ["t.co"], paths: ["/"], deny_paths: [] }) });
+    const config = variant({ posts: (p) => p.platforms.push({ id: "a-link-wrapper", name: "A wrapper", hosts: ["t.co"], paths: ["/"], exact_hosts: [], deny_paths: [] }) });
     expect(primaryTest("https://t.co/abc123", config).refusal).toBe("blocked_host");
   });
 
@@ -1120,6 +1163,36 @@ describe("a checker's deny_paths (SPEC §4.11): a URL under one is listed by no 
         expect(checkersFor(`https://${c.hosts[0]}${base}/not-denied`, SEED).map((k) => k.id), c.id).toContain(c.id);
       }
     }
+  });
+
+  it("finding 6: a deny prefix ending in a slash also denies the bare listing path, at a path-segment boundary", () => {
+    for (const url of [
+      "https://github.com/teorth/erdosproblems/issues", "https://github.com/teorth/erdosproblems/pulls", "https://github.com/teorth/erdosproblems/pull",
+      "https://github.com/teorth/erdosproblems/discussions", "https://github.com/teorth/erdosproblems/compare", "https://github.com/teorth/erdosproblems/commit",
+      "https://github.com/teorth/erdosproblems/tree", "https://github.com/teorth/erdosproblems/Issues", "https://www.erdosproblems.com/forum",
+      "https://github.com/leanprover-community/mathlib4/issues", "https://github.com/leanprover-community/mathlib4/pulls",
+      "https://github.com/leanprover-community/mathlib4/pull", "https://github.com/leanprover-community/mathlib4/discussions", "https://github.com/leanprover-community/mathlib4/compare/a...b",
+    ]) {
+      expect(checkersFor(url, SEED), url).toEqual([]);
+      expect(kinds(url), url).not.toContain("checker");
+    }
+    // a name that only starts with a denied word is another page, listed as before
+    expect(checkersFor("https://github.com/teorth/erdosproblems/issues-archive", SEED).map((k) => k.id)).toEqual(["erdosproblems-data"]);
+    expect(checkersFor("https://www.erdosproblems.com/forum-rules", SEED).map((k) => k.id)).toEqual(["erdosproblems"]);
+    expect(checkersFor("https://www.erdosproblems.com/728", SEED).map((k) => k.id)).toEqual(["erdosproblems"]);
+  });
+
+  it("finding 6: a publisher's and a registry's deny path ending in a slash denies the bare path, and one without a slash stays a plain prefix", () => {
+    const config = variant({ tiers: (t) => {
+      t.publishers.find((p: any) => p.id === "science").deny_paths = ["/news/", "/articles/d"];
+      t.registries.find((r: any) => r.id === "github").deny_paths = ["/features/"];
+    } });
+    const science = SEED.sourceTiers.publishers.find((p) => p.id === "science")!.hosts[0]!;
+    expect(primaryTest(`https://${science}/news`, config)).toMatchObject({ refusal: "denied_path", by: "/news/" });
+    expect(primaryTest(`https://${science}/newsroom`, config).refusal).not.toBe("denied_path");
+    expect(primaryTest(`https://${science}/articles/dx`, config)).toMatchObject({ refusal: "denied_path", by: "/articles/d" });
+    expect(primaryTest("https://github.com/features", config)).toMatchObject({ refusal: "denied_registry", by: "/features/" });
+    expect(primaryTest("https://github.com/featuresx/y", config).refusal).not.toBe("denied_registry");
   });
 
   it("a deny path is read after the entry's own path and as a whole path on the host, in matchPath() form", () => {

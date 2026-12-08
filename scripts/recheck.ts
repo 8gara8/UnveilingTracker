@@ -148,7 +148,7 @@ function formBlocks(body: string): Partial<Record<FieldKey, string>> | null {
 
 /**
  * An evidence link as §8.9 keeps it: https, at most 500 characters, no whitespace, not on BLOCKED_HOSTS as given and again once
- * normalised, and (unlike Cyber's) passing `isPrimary()` for some source kind; stored normalised, else null. There is no exploit-path
+ * normalised, and (unlike Cyber's) passing `isPrimary()` for some source kind but `post` (a post is its author's own view, not a record a report can point to); stored normalised, else null. There is no exploit-path
  * test here (§2).
  */
 function evidenceUrl(value: string, config: PrimaryConfig): string | null {
@@ -158,7 +158,7 @@ function evidenceUrl(value: string, config: PrimaryConfig): string | null {
   if (normal.length > EVIDENCE_MAX || !isHttpsUrl(normal) || blockedEntry(normal) !== null) return null;
   // A primary host's address can still carry up to 500 characters a reporter chose: words aimed at an AI are data, so such a link is not kept.
   if (readsAsInstruction(value) || readsAsInstruction(normal)) return null;
-  return primaryKindsFor(normal, config).length > 0 ? normal : null;
+  return primaryKindsFor(normal, config).some((k) => k !== "post") ? normal : null;
 }
 
 /** True when an address, percent-decoded, matches one of `injectionLike()`'s phrasings as it reads, or with every mark between its words made a space. */

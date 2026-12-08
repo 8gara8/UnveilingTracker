@@ -585,25 +585,39 @@ export const CheckersFileReplay = z.strictObject({
 /**
  * A platform of researchers' posts (SPEC §4.12, "Researchers' own posts"): its `hosts` and `paths` give a URL kind `post` and no other,
  * and lift the press refusal for those paths; `deny_paths` are the whole-path prefixes of the host it does not list (X's search and
- * home pages, a press outlet's account), as a publisher's `deny_paths` are.
+ * home pages, its login, settings and legal pages, a press outlet's account), read at a path-segment boundary as a publisher's are.
+ * `exact_hosts` (always written, `[]` when none) narrow `hosts` to the named hosts alone, without their subdomains: X's `help.x.com`,
+ * `developer.x.com` and `ads.x.com` are the company's pages, never a researcher's post. Each is a host of the entry or under one.
  */
-export const PostPlatform = z.strictObject({
+const platformShape = {
   id: ConfigId,
   name: Text,
   hosts: hostList,
   paths: pathList(1),
+};
+
+const platformHostCheck = (p: { hosts: readonly string[]; exact_hosts: readonly string[] }, ctx: z.RefinementCtx): void => {
+  p.exact_hosts.forEach((exact, i) => {
+    if (!p.hosts.some((h) => exact === h || exact.endsWith(`.${h}`))) {
+      ctx.addIssue({ code: "custom", message: `${exact} is under none of the entry's hosts, so listing it names no host of the entry`, path: ["exact_hosts", i] });
+    }
+  });
+};
+
+export const PostPlatform = z.strictObject({
+  ...platformShape,
+  exact_hosts: distinct(HostName, "Exact host").describe("When not empty, the only hosts the entry lists, each without its subdomains"),
   deny_paths: pathList(0),
-});
+}).superRefine(platformHostCheck);
 
-/** A page of one researcher's own (SPEC §4.12): `paths` hold only that person's pages, never `/` on a host that `statement_suffixes` lists. */
-export const PostPage = z.strictObject({ id: ConfigId, name: Text, hosts: hostList, paths: pathList(1) });
+/**
+ * A page of one researcher's own (SPEC §4.12): `paths` hold only that person's pages, never `/` on a host that `statement_suffixes` lists.
+ * `deny_paths` (always written, `[]` when none) are the whole-path prefixes of the host that are no page of the person's, such as a
+ * WordPress site's login and admin pages.
+ */
+export const PostPage = z.strictObject({ id: ConfigId, name: Text, hosts: hostList, paths: pathList(1), deny_paths: pathList(0) });
 
-/** config/post-hosts.json (SPEC §4.11): where a researcher's own post or page may be cited as a source of kind `post`. No `version`: no metric reads it. */
-export const PostHostsFile = z.strictObject({
-  schema_version: z.literal(1),
-  platforms: z.array(PostPlatform),
-  pages: z.array(PostPage),
-}).superRefine((f, ctx) => {
+const noRepeatPostIds = (f: { platforms: readonly { id: string }[]; pages: readonly { id: string }[] }, ctx: z.RefinementCtx): void => {
   // one id space: the context's allowlist has one entry for each platform and page
   const all: { id: string; at: PathPart[] }[] = [
     ...f.platforms.map((e, i) => ({ id: e.id, at: ["platforms", i, "id"] as PathPart[] })),
@@ -615,7 +629,21 @@ export const PostHostsFile = z.strictObject({
     if (j === undefined) first.set(e.id, i);
     else ctx.addIssue({ code: "custom", message: `Id ${JSON.stringify(e.id)} is already used by an earlier platform or page`, path: e.at });
   });
-});
+};
+
+/** config/post-hosts.json (SPEC §4.11): where a researcher's own post or page may be cited as a source of kind `post`. No `version`: no metric reads it. */
+export const PostHostsFile = z.strictObject({
+  schema_version: z.literal(1),
+  platforms: z.array(PostPlatform),
+  pages: z.array(PostPage),
+}).superRefine(noRepeatPostIds);
+
+/** `PostHostsFile` as a replay load of a config from before the review of R1 reads it: a platform without `exact_hosts` reads `[]`, a page without `deny_paths` reads `[]` (SPEC §4.11, "Reading an older config"). */
+export const PostHostsFileReplay = z.strictObject({
+  schema_version: z.literal(1),
+  platforms: z.array(z.strictObject({ ...platformShape, exact_hosts: distinct(HostName, "Exact host").default([]), deny_paths: pathList(0) }).superRefine(platformHostCheck)),
+  pages: z.array(z.strictObject({ id: ConfigId, name: Text, hosts: hostList, paths: pathList(1), deny_paths: pathList(0).default([]) })),
+}).superRefine(noRepeatPostIds);
 
 // ── ai-drugs.json ────────────────────────────────────────────────────────────────────────────────
 

@@ -17,14 +17,14 @@
 //
 // New for this project.
 
-import { checkerFor, checkerRungsFor } from "../primary";
+import { checkerFor, checkerRungsFor, checkersFor } from "../primary";
 import {
   evidenceFits, evidenceKinds, independenceClash, legacyRoute, nameKey, routeFitsRung, RUNG_EVIDENCE, sameName,
   type EvidenceNeed, type IndependenceClash, type RouteFacts, type RouteFinding,
 } from "../rungs";
 import { ID_PATTERNS, type IsoDate } from "../schema/common";
 import { normalizeUrl } from "../urls";
-import { CHECKED_ROUTES, RUNG_INFO, RUNG_ROUTE_INFO, SOURCE_KIND_INFO, routesOfRung, type FindingKind, type Rung, type RungRoute, type SourceKind } from "../vocab";
+import { CHECKED_ROUTES, COUNTED_RUNGS, RUNG_INFO, RUNG_ROUTE_INFO, SOURCE_KIND_INFO, routesOfRung, type CountedRung, type FindingKind, type Rung, type RungRoute, type SourceKind } from "../vocab";
 import { draftRungEntries, extendPath, resolveSource } from "./shared";
 import { error, type RuleInput, type ValidationIssue } from "./types";
 import type { FindingView, RungView, SourceView } from "./views";
@@ -133,6 +133,17 @@ function openFact(c: Ctx): boolean {
   });
 }
 
+/**
+ * The rungs the `checkers.json` entries of route `curator` that list `url` can give, in `COUNTED_RUNGS` order; null when none lists it. An
+ * entry whose route is `machine_proof` (the Lean mathlib repository and its documentation) is left out: a page of it is no curator's record,
+ * so a commit, a branch or a file of an unmerged pull request there never shows Checked as one (SPEC §4.12 `curator`, `accepted`).
+ */
+function curatorRungsFor(url: string, config: RuleInput["config"]): CountedRung[] | null {
+  const found = checkersFor(url, config).filter((e) => e.route !== "machine_proof");
+  if (found.length === 0) return null;
+  return COUNTED_RUNGS.filter((r) => found.some((e) => e.rungs.includes(r)));
+}
+
 /** True for a mathlib repository URL on the `master` branch, `/blob/master/` or `/tree/master/` after `/leanprover-community/mathlib4` (SPEC §4.12 `accepted`). */
 export function isMathlibMasterPath(url: string): boolean {
   let path: string;
@@ -161,7 +172,8 @@ function acceptedFact(c: Ctx): boolean {
   return held.some((s) => {
     if (s.kind === "post") return isOutside(c, s);
     if (s.kind !== "checker" || sourceGone(c.input, c.finding, s, "url")) return false;
-    return (checkerRungsFor(s.url, c.input.config) ?? []).includes("checked") && isOutside(c, s);
+    // A curator's record: a mathlib page is no curator's, so its master path and its documentation are judged above and no other mathlib page counts here.
+    return (curatorRungsFor(s.url, c.input.config) ?? []).includes("checked") && isOutside(c, s);
   });
 }
 
@@ -210,7 +222,7 @@ function independence(c: Ctx): Independence {
     { publishers: original.map((s) => s.publisher), who: whoNames(finding), sources },
     urlGone ? undefined : { url: source.url, doi: source.doi },
   );
-  if (clash === null && own === null && source.kind === "dataset" && !urlGone) {
+  if (clash === null && own === null && source.kind === "dataset" && !urlGone && c.lookups) {
     const released = underReleased(source.url, releasedUrls(c));
     if (released !== null) clash = { by: "released", url: released };
   }
@@ -349,7 +361,9 @@ function secondRouteFact(c: Ctx, facts: RouteFacts): boolean {
     if (!apart) continue;
     // `lists_rung` reads the checker's rungs against the rung asked, which here is Checked.
     const as = { ...facts, second_route: false, checkerRungs: c.lookups ? facts.checkerRungs : ["checked" as Rung] };
-    if (CHECKED_ROUTES.some((route) => route !== first && evidenceFits("checked", route, source.kind, as))) return true;
+    // the `curator` route reads the entries of route `curator` alone, whichever route the entry itself has
+    const asCurator = c.lookups && !sourceGone(input, finding, source, "url") ? { ...as, checkerRungs: curatorRungsFor(source.url, input.config) } : as;
+    if (CHECKED_ROUTES.some((route) => route !== first && evidenceFits("checked", route, source.kind, route === "curator" ? asCurator : as))) return true;
   }
   return false;
 }
@@ -372,7 +386,7 @@ function computeFacts(c: Ctx): Computed {
   const base: RouteFacts = {
     setback: kind === null || kind === "setback",
     // A removed URL is not an address to look up: the need counts as met. An entry not being published reads no list, as today.
-    checkerRungs: c.lookups && !urlGone ? checkerRungsFor(source.url, input.config) : [entry.rung],
+    checkerRungs: c.lookups && !urlGone ? (entry.route === "curator" ? curatorRungsFor(source.url, input.config) : checkerRungsFor(source.url, input.config)) : [entry.rung],
     independent: indep.met,
     trial: finding.artefacts === null || finding.artefacts.trial.length > 0,
     outside: isOutside(c, source),
@@ -420,9 +434,13 @@ function unmetReason(need: EvidenceNeed, c: Ctx, r: Computed): string {
   switch (need) {
     case "setback":
       return r.facts.setback ? "" : `the finding is filed as a ${r.kind === null ? "setback" : r.kind.replace("_", " ")}, not a setback`;
-    case "lists_rung":
-      return r.facts.checkerRungs !== null && r.facts.checkerRungs.includes(c.entry.rung)
-        ? "" : `no config/checkers.json entry lists ${source.url} for ${rungName(c.entry.rung)}`;
+    case "lists_rung": {
+      if (r.facts.checkerRungs !== null && r.facts.checkerRungs.includes(c.entry.rung)) return "";
+      const own = c.entry.route === "curator" ? checkerFor(source.url, c.input.config) : null;
+      return own?.route === "machine_proof"
+        ? `${source.url} is a page of ${own.name}, which shows Checked by a machine proof and is no curator's record`
+        : `no config/checkers.json entry lists ${source.url} for ${rungName(c.entry.rung)}`;
+    }
     case "independent": {
       if (r.facts.independent) return "";
       const { own, clash } = r.independence;

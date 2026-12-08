@@ -2738,13 +2738,14 @@ loader and are no rows of §4.12's table:
 `loadConfig(dir, options)` takes two options. `overrides` replaces files' contents, for tests and the fixtures
 builder; a load with overrides is never cached. `replay: true` reads a config older than R1, which is how
 `--recompute` reads the config as it stood at the commit that added a metrics file (§8.4): R1 made
-`post-hosts.json`, `rules_v05_from`, the two check speed keys of `pace` and `checkers.json`'s `route` and
+`post-hosts.json` (and its `exact_hosts` and `deny_paths`), `rules_v05_from`, the two check speed keys of `pace` and `checkers.json`'s `route` and
 `deny_paths` required, so a strict load of a pre-R1 commit would throw. **Reading an older config.** In replay
 mode the loader fills in what R1 added when an older commit's config lacks it:
 
 - An absent `post-hosts.json` reads as `{ "schema_version": 1, "platforms": [], "pages": [] }`
   (`REPLAY_POST_HOSTS`), and its entry in `sha256` is that default printed as the files are (two-space indent,
-  a final newline). A `post-hosts.json` that is present is judged, never defaulted.
+  a final newline). A `post-hosts.json` that is present is judged, never defaulted, but for the two keys the review of R1
+  added: a platform without `exact_hosts` reads `[]` and a page without `deny_paths` reads `[]` (`PostHostsFileReplay`).
 - An absent `run.json` `rules_v05_from` reads as none (`rulesV05From()` gives `null`), so the metrics file gets no
   check speed and no note; the type `RunFile` holds the key optional for this.
 - An absent `pace.check_speed_weeks` or `pace.check_speed_min_cases` reads its seed (52, 5).
@@ -3105,9 +3106,13 @@ to `lib/config.ts` and to its test, in the same PR.
     the URL's host is in lower case and has lost a trailing dot. A path entry is a plain string prefix
     of the URL's path in `matchPath()` form (§4.2: lower case, unreserved escapes decoded, runs of
     slashes collapsed; the entry is put in that form too), so `/articles/s` also admits `/articles/sx`
-    and `/` admits any path; the query and the fragment are never read. Every caller uses it:
-    PRIMARY_ONLY in both modes (a source's URL for its kind, a correction's `source_url` for some kind),
-    report intake (§8.9, for some kind), the rung watch (§5.8, for `paper`),
+    and `/` admits any path; the query and the fragment are never read. A `deny_paths` prefix (of a publisher,
+    a registry, a checker or a post entry) is read at a path-segment boundary: one that ends in a slash also
+    denies the path without it (`/issues/` denies `/issues` as well as `/issues/12`, `/intent/` denies
+    `/intent`, and not `/issues-archive`), and one that does not end in a slash stays a plain string prefix
+    (`/articles/d41586-`, `/docs`; `underDenyPath()`, `lib/urls.ts`). Every caller uses it:
+    PRIMARY_ONLY in both modes (a source's URL for its kind, a correction's `source_url` for some kind but `post`),
+    report intake (§8.9, for some kind but `post`), the rung watch (§5.8, for `paper`),
     and collect and ranking (§8.3, §5.9), which keep a candidate that passes for some kind but
     `reaction` and `post` (so the links a lab page carries to social accounts never become candidates), or,
     from `smc-reactions`, for `reaction`, or, from a feed that yields posts (none exists yet; R3 may add one)
@@ -3238,7 +3243,8 @@ to `lib/config.ts` and to its test, in the same PR.
   written, `[]` when none) are path prefixes the entry does not list, because a curator's host also carries
   pages anyone can post, the maker included: a prefix is read after the entry's own path prefix that matched
   (`/issues/` under `/teorth/erdosproblems`) and also as a whole path on the host, so either way of writing a
-  seed works. A URL under one is listed by that entry no more: it gets no `checker` kind from it, no press
+  seed works, and at a path-segment boundary: `/issues/` denies the listing page `/issues` as well as `/issues/12`
+  (the seeds also deny `/pulls/`). A URL under one is listed by that entry no more: it gets no `checker` kind from it, no press
   exception and no `checkerFor()` hit, so it meets neither `lists_rung`, `accepted` nor the checker rows of
   `legacyRoute()` (§4.4, §4.12). `route` (`RungRoute | null`, required) is the route a record of the checker
   lifts a finding by: `machine_proof` on the two Lean mathlib entries, `curator` on the other entries that
@@ -3266,11 +3272,17 @@ to `lib/config.ts` and to its test, in the same PR.
   researcher's own post or page may be cited as a source of kind `post`, a record of that person's own view
   only (§4.2, §4.4). Two lists, with ids unique across both together, since the agent context carries one
   allowlist entry for each (§4.15); a host is lower case, a path starts with `/`:
-  - `platforms`: `{ id, name, hosts, paths, deny_paths }`, a service where researchers post under their own
-    names. `deny_paths` (always written, `[]` when none) are whole path prefixes on its hosts that the entry
-    does not list: a search, tag or home page, and each press outlet's own account that a PR names
-    (`/profile/<handle>` on Bluesky, `/<handle>` on X).
-  - `pages`: `{ id, name, hosts, paths }`, one researcher's own site or page. Other Mastodon instances and
+  - `platforms`: `{ id, name, hosts, paths, exact_hosts, deny_paths }`, a service where researchers post under their own
+    names. `exact_hosts` (always written, `[]` when none) narrow the entry: when it is not empty, the entry lists
+    those hosts alone and no subdomain of them, and each is one of `hosts` or under one (X's `help.x.com`,
+    `developer.x.com` and `ads.x.com` are the company's own pages, never a researcher's post). `deny_paths`
+    (always written, `[]` when none) are whole path prefixes on its hosts that the entry does not list, read at a
+    path-segment boundary (§4.11's URL test): a search, tag or home page, a login, settings or legal page, and each
+    press outlet's own account that a PR names (`/profile/<handle>` on Bluesky, `/<handle>` on X). A platform
+    never lists its own bare root (`/`), which is its home page and no post.
+  - `pages`: `{ id, name, hosts, paths, deny_paths }`, one researcher's own site or page. `deny_paths` (always
+    written, `[]` when none) are the whole path prefixes of the host that are none of the person's pages, as on a
+    platform. Other Mastodon instances and
     personal sites are added one by one by PR, each after a Kobol read, as `checkers.json` entries were in P2.
     A page on a host that `statement_suffixes` lists (by suffix, host, or host with path) names a path prefix
     that holds only that person's pages (`/~name/`, `/people/<name>/`), never `/`; the schema also refuses a
@@ -3278,8 +3290,10 @@ to `lib/config.ts` and to its test, in the same PR.
     `/newsroom/x/`), so a news office, a newsroom or a press-release path is never a `post`. A host that a
     resolver or registry names, or that is under or over one, cannot be a `pages` entry.
   The seed (Appendix B) has the platforms `bluesky` (`bsky.app`, `/profile/`), `mathstodon` (`mathstodon.xyz`,
-  `/@`) and `x` (`x.com` and `twitter.com`, `/`, with six deny paths), and the page `terence-tao`
-  (`terrytao.wordpress.com`, `/`; his posts are `/YYYY/MM/DD/slug/`). A platform entry admits every account
+  `/@`) and `x` (`x.com` and `twitter.com`, `/`, with `exact_hosts` the `www.` and `mobile.` forms beside the two
+  and 16 deny paths: the search, hashtag, home, explore and `/i/` pages, `/intent/`, and the login, logout, signup,
+  messages, settings, compose, notifications, share, terms and privacy pages), and the page `terence-tao`
+  (`terrytao.wordpress.com`, `/`, denying `/wp-login.php` and `/wp-admin/`; his posts are `/YYYY/MM/DD/slug/`). A platform entry admits every account
   under its paths, journalists' included: `deny_paths` keeps out each press account a PR names, the `outside`
   need of RUNG_EVIDENCE keeps out the team (§4.12), and the rest is the agent's judgement, held by
   `STYLE.md` §7 (§11): a post is cited only when its author is a named researcher whose own page gives a
@@ -3705,7 +3719,7 @@ test proves each list exact.
 | `ISSUE_ORDER` | H | Each development's `significance`, as the issue stores it, is at most the one before it, so the most important comes first; within one level the agent's order stands |
 | `LEARN_BASIS` | H | A discovery holds 1 to 3 `based_on` ids and its first is a finding whose rung on the piece's `published` date (its newest `rung_history` entry recorded on or before that date) is Checked or above and that `filedAs()` does not file as a setback on that date, so a later fall shows on the finding's own page and never fails the frozen piece; a concept card holds 0 to 5. The piece's English title gives a non-empty `termIdOf()` of at most 57 characters, so that publish's id with a suffix up to -99 stays within §4.3's 60 (an error at `title`), and a stored piece's `id` is that id or that id with a suffix `-2` to `-99`. Every lesson is a real discovery. Its check is `learnBasisProblems()`, which the catch-up and R3 call for a new piece |
 | `BREAKING` | H | A day file's `breaking` is null or names a finding that, as filed on the day file's date, is Major or Landmark with an AI role (`hasAiRole()`), and either that day's items show it at a counted rung, new or having reached that rung through an entry recorded that day, or the day's `rung_changes` move it to disputed or retracted. A data-only day file may hold only that fall. A Landmark made without AI is never Breaking. What a day file may name is §4.5's day file bullet (`breaking`). Its check is `breakingProblems()` |
-| `PRIMARY_ONLY` | H | Every source URL passes `isPrimary(url, kind)`, §4.11's URL test: on the allowlist for its kind, never on `press_hosts` unless a `reaction_sources`, `labs.json` or `checkers.json` entry names it, never a denied path or DOI prefix; in draft mode its article type also fits its kind (`articleTypeFits()`, §4.11's type check). A correction's `source_url`, when it is not null, is judged too, at `corrections[i].source_url`, on the corrections being published (a draft's own; in published mode the stored ones that brief adds, Stored records): it names no kind, so it passes the URL test when it passes for some kind (a reaction or statement page included) and, in draft mode, its article type fits some kind that admitted it, and a page that fails is told once. **Verify in P2:** on a week of packs collected on Kobol, which candidates collect drops for failing `isPrimary()` and where each `doi.org` URL among the candidates lands; P2 adds the entry or path of each that is a primary record (§4.11's examples lack, for instance, Dryad and figshare for datasets), so the agent can cite what its pack offers. A `post` source passes `isPrimary(url, "post")`, which reads `config/post-hosts.json` alone (§4.11; `statement_suffixes` never gives `post`), so a post on a press host that is no listed platform or page entry, a denied path and an unlisted institution's page fail, and a post-host URL fails for every other kind. A Learn piece's own sources are not read until the catch-up and R3 wire the Learn pass in (§12.6, §12.7) |
+| `PRIMARY_ONLY` | H | Every source URL passes `isPrimary(url, kind)`, §4.11's URL test: on the allowlist for its kind, never on `press_hosts` unless a `reaction_sources`, `labs.json` or `checkers.json` entry names it, never a denied path or DOI prefix; in draft mode its article type also fits its kind (`articleTypeFits()`, §4.11's type check). A correction's `source_url`, when it is not null, is judged too, at `corrections[i].source_url`, on the corrections being published (a draft's own; in published mode the stored ones that brief adds, Stored records): it names no kind, so it passes the URL test when it passes for some kind but `post` (a reaction or statement page included; a researcher's post is its author's own view and never a record to correct a finding by, so a post address alone fails) and, in draft mode, its article type fits some kind that admitted it, and a page that fails is told once. **Verify in P2:** on a week of packs collected on Kobol, which candidates collect drops for failing `isPrimary()` and where each `doi.org` URL among the candidates lands; P2 adds the entry or path of each that is a primary record (§4.11's examples lack, for instance, Dryad and figshare for datasets), so the agent can cite what its pack offers. A `post` source passes `isPrimary(url, "post")`, which reads `config/post-hosts.json` alone (§4.11; `statement_suffixes` never gives `post`), so a post on a press host that is no listed platform or page entry, a denied path and an unlisted institution's page fail, and a post-host URL fails for every other kind. A Learn piece's own sources are not read until the catch-up and R3 wire the Learn pass in (§12.6, §12.7) |
 | `SOURCE_SEEN` | H | Every URL, a draft correction's `source_url` (when it is not null) included, was in the pack, a search result or a fetch of this run (Cyber's evidence set, by `normalizeUrl()`; a source's `doi` is never looked up). A cited `post` also needs, in this run's evidence, a page snapshot with page text: its URL is among the pages fetched and the text is not empty (a login wall, a challenge page or an empty script shell is kept as no text by `isEmptyPage()`, `scripts/lib/snapshot.ts`), so a post that cannot be read without a login never counts. The rule does not compare the post's publisher with the page text |
 | `SOURCE_URL` | H | https; no user info; unique after `normalizeUrl()` within a container (the URL alone counts: two sources with one DOI and different URLs are no duplicates, nor is a page that the brief and a finding each cite); not on a `redirect` or `archive` entry of `BLOCKED_HOSTS` (Cyber's `sourceUrlProblem()`). The test of https is Cyber's `isHttpsUrl()`, a lenient `new URL()` read that passes an address with spaces around it or a missing `//`, since `normalizeUrl()` names the same page, and caps no length (`safeHref()`, §7, shows one over 2,000 characters unlinked). A correction's `source_url`, when it is not null, is held to all but the uniqueness test (two corrections may cite one page), on a draft's corrections and on every stored correction, as an error on one being published and a warning on an archived one (Stored records); any other blocked host in it is BLOCKED_HOST's |
 | `GO_DEEPER` | H | 1 to 3 ids, of kinds paper, preprint, proof, dataset, registry, checker, statement or lab_post (a setback's may also be notices); the ids are counted as listed, so a repeated id counts again and fails nothing here, and an id that names no source is SOURCE_IDS's |
@@ -3783,7 +3797,12 @@ only kinds, names, affiliations and dates; whether each post disputes the result
 Known limit). A forum thread, issue or pull request on a curator's host is never the curator's record: `curator` and
 `accepted` read a `checkers.json` entry only after its `deny_paths` (§4.11), so a URL under a deny prefix is listed by no
 entry, gets no `checker` kind from it and meets neither `lists_rung` nor `accepted` (the `outside` test cannot see who
-posted it, so the URL rule keeps it out).
+posted it, so the URL rule keeps it out). A deny prefix is read at a path-segment boundary, so the bare listing pages
+(`/issues`, `/pulls`, `/forum`) are out as well. A page of an entry whose `route` is `machine_proof` (the Lean mathlib
+repository and its documentation) is no curator's record: `curator` reads the entries of route `curator` alone (also as the
+second route of `two_routes`), and `accepted` counts no held `checker` source of a `machine_proof` entry, the cited one
+included, so a commit, a branch or a pull request's tree of mathlib4 never shows Checked as a record; only the cited
+documentation page or `master` path below meets `accepted` there.
 
 **The needs.** `setback`, `lists_rung`, `independent` and `trial` are today's ("Today's needs" below), with `independent`
 widened as below. The new ones, each computed from the record, the `checkers.json` entries and the entry's dates, never from a
@@ -3826,6 +3845,9 @@ page:
   own released repository. This test sees publishers, URLs and DOIs, never authors: the team's own second preprint, or a
   second repository under another account, passes it, which is the Known limit's to name and the agent's to check. A `post`
   meets `independent` when it meets `outside`. Every other kind keeps today's test against the other sources' publishers.
+  The clash with the finding's own released repository is a comparison of this test and runs, as the name comparisons do,
+  on the entries being published alone (below); a stored entry that was valid when recorded never starts to fail
+  because a later entry added a `released` URL.
   Without the widening `independenceClash()` would fail every rerun on arXiv against an arXiv original ("arXiv" equals
   "arXiv").
 
@@ -10767,12 +10789,12 @@ finishes. After P1, `config/` governs.
   the arts · 文學與藝術, `philosophy` Philosophy · 哲學.
 - **`post-hosts.json`** (R1; §4.11), the seed as the file is:
 
-| Group | Id | Name | Hosts | Paths | Deny paths |
-|---|---|---|---|---|---|
-| platforms | `bluesky` | Bluesky | `bsky.app` | `/profile/` | none |
-| platforms | `mathstodon` | Mathstodon | `mathstodon.xyz` | `/@` | none |
-| platforms | `x` | X | `x.com`, `twitter.com` | `/` | `/i/`, `/search`, `/hashtag/`, `/intent/`, `/home`, `/explore` |
-| pages | `terence-tao` | Terence Tao's blog | `terrytao.wordpress.com` | `/` | (pages have none) |
+| Group | Id | Name | Hosts | Paths | Exact hosts | Deny paths |
+|---|---|---|---|---|---|---|
+| platforms | `bluesky` | Bluesky | `bsky.app` | `/profile/` | none | none |
+| platforms | `mathstodon` | Mathstodon | `mathstodon.xyz` | `/@` | none | none |
+| platforms | `x` | X | `x.com`, `twitter.com` | `/` | `x.com`, `www.x.com`, `mobile.x.com`, `twitter.com`, `www.twitter.com`, `mobile.twitter.com` | `/i/`, `/search/`, `/hashtag/`, `/intent/`, `/home/`, `/explore/`, `/login/`, `/logout/`, `/signup/`, `/messages/`, `/settings/`, `/compose/`, `/notifications/`, `/share/`, `/tos/`, `/privacy/` |
+| pages | `terence-tao` | Terence Tao's blog | `terrytao.wordpress.com` | `/` | (pages have none) | `/wp-login.php`, `/wp-admin/` |
 
 - **`checkers.json` `route` and `deny_paths`** (R1; §4.11): the two keys added to each entry, after `rungs` and in the
   order `deny_paths`, `route`:
@@ -10780,8 +10802,8 @@ finishes. After P1, `config/` governs.
 | Entry id | `deny_paths` | `route` |
 |---|---|---|
 | `erdosproblems` | `/forum/` | `curator` |
-| `erdosproblems-data` | `/issues/`, `/pull/`, `/discussions/`, `/compare/`, `/tree/`, `/commit/` | `curator` |
-| `lean-mathlib-repo` | `/issues/`, `/pull/`, `/discussions/`, `/compare/` | `machine_proof` |
+| `erdosproblems-data` | `/issues/`, `/pull/`, `/pulls/`, `/discussions/`, `/compare/`, `/tree/`, `/commit/` | `curator` |
+| `lean-mathlib-repo` | `/issues/`, `/pull/`, `/pulls/`, `/discussions/`, `/compare/` | `machine_proof` |
 | `lean-mathlib-docs` | none | `machine_proof` |
 | `nobel-prize`, `breakthrough-prize`, `fields-medal`, `abel-prize`, `wolf-prize`, `kavli-prize`, `lasker-awards`, `vesuvius-challenge`, `casp` | none | `curator` |
 | `fda`, `ema`, `taiwan-fda`, `pmda`, `clinicaltrials-gov-results` | none | `null` |

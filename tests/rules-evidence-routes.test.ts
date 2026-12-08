@@ -200,6 +200,23 @@ describe("RUNG_EVIDENCE by machine_proof (draft)", () => {
     expect(paths(run(proof("https://github.com/leanprover-community/mathlib4/issues/12345")))).toEqual([`${ENTRY}[0].source_id`]);
   });
 
+  it("finding 1: a checker source on a mathlib4 branch, commit or tree is no acceptance, as itself or beside a team's own file", () => {
+    const base = "https://github.com/leanprover-community/mathlib4";
+    for (const url of [`${base}/blob/feature-x/Mathlib/Own.lean`, `${base}/commit/abcdef1234567`, `${base}/tree/my-branch`, `${base}/blob/main/Mathlib/Own.lean`]) {
+      const cited = run(proof(url, "checker"));
+      expect(paths(cited), url).toEqual([`${ENTRY}[0].source_id`]);
+      expect(messages(cited), url).toContain("accepted outside the team");
+      // held beside the team's own file, the same page is not a curator's record either
+      const held = run(proof(OWN_LEAN, "proof", (n) => {
+        n.sources.push(src("s3", "checker", "Lean mathlib", { url, published_at: "2026-11-19" }));
+      }));
+      expect(paths(held), url).toEqual([`${ENTRY}[0].source_id`]);
+    }
+    // the master path and the documentation still pass, cited as a checker
+    expect(run(proof(MASTER, "checker"))).toEqual([]);
+    expect(run(proof(DOCS, "checker"))).toEqual([]);
+  });
+
   it("passes the team's own file when the finding holds a curator's record that lists Checked", () => {
     const curated = run(proof(OWN_LEAN, "proof", (n) => {
       n.sources.push(src("s3", "checker", "Erdos Problems", { url: "https://www.erdosproblems.com/123", published_at: "2026-11-19" }));
@@ -254,6 +271,15 @@ describe("RUNG_EVIDENCE by curator (draft)", () => {
 
   it("fails an address no checkers.json entry lists", () => {
     expect(paths(run(curated("https://example.org/checker/1")))).toEqual([`${ENTRY}[0].source_id`]);
+  });
+
+  it("finding 1: a mathlib4 page is no curator's record, on a branch, a commit, a tree or the master path", () => {
+    const base = "https://github.com/leanprover-community/mathlib4";
+    for (const url of [`${base}/blob/feature-x/Mathlib/Own.lean`, `${base}/commit/abcdef1234567`, `${base}/tree/my-branch`, `${base}/blob/master/Mathlib/Own.lean`, DOCS]) {
+      const issues = run(curated(url, "Lean mathlib"));
+      expect(paths(issues), url).toEqual([`${ENTRY}[0].source_id`]);
+      expect(messages(issues), url).toContain("no curator's record");
+    }
   });
 
   it("fails a curator whose checker is named in who", () => {
@@ -575,6 +601,16 @@ describe("RUNG_EVIDENCE by route (published)", () => {
     };
     expect(pub(edit).length).toBeGreaterThan(0);
     expect(pub(edit, null)).toEqual([]);
+  });
+
+  it("finding 4: a stored rerun entry citing a dataset under a later-released repository passes, and the same entry being published fails", () => {
+    const edit = (f: Json): void => {
+      f.sources = [stored("paper", "Example Journal", "s1"), stored("dataset", "Confirming Host", "s2", { url: "https://github.com/example-lab/code/tree/main/data", published_at: "2026-11-19" })];
+      f.artefacts = { ...f.artefacts, released: ["https://github.com/example-lab/code"] };
+      f.rung_history = [{ rung: "checked", date: "2026-11-20", recorded: D, by: "agent", source_id: "s2", route: "rerun", checks: [], note: { en: "Reran the released data.", zh: "重跑了公開資料。" } }];
+    };
+    expect(pub(edit, null)).toEqual([]);
+    expect(messages(pub(edit))).toContain("own released repository");
   });
 
   it("checks the routes of an entry the same in both modes: a route off its rung fails even on a stored record", () => {

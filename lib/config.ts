@@ -22,7 +22,7 @@ import { pressHostFor } from "./primary";
 import type { IsoDate } from "./schema/common";
 import {
   AiDrugsFile, AiTermsFile, CheckersFile, CheckersFileReplay, CountersFile, DualUseFile, FieldsFile, HypeWordsFile, JargonFile, JournalsFile, LabsFile,
-  MarkersFile, PostHostsFile, RunFile, RunFileReplay, SourceTiersFile, StandingStoriesFile, statementForm, TermsZhFile, type JournalEntry, type Subfield,
+  MarkersFile, PostHostsFile, PostHostsFileReplay, RunFile, RunFileReplay, SourceTiersFile, StandingStoriesFile, statementForm, TermsZhFile, type JournalEntry, type Subfield,
 } from "./schema/config";
 import type { ConfigVersions } from "./schema/metrics";
 import { SourcesFile } from "./schema/registry";
@@ -267,7 +267,8 @@ export interface LoadConfigOptions {
   /**
    * Reads a config older than R1 (SPEC §4.11, "Reading an older config"): an absent `post-hosts.json` reads as `{ schema_version: 1,
    * platforms: [], pages: [] }`, an absent `rules_v05_from` as none, absent `pace.check_speed_weeks` and `check_speed_min_cases` as their
-   * seeds (52, 5), and a `checkers.json` entry without `route` as `curator` and without `deny_paths` as []. Every other check is the strict
+   * seeds (52, 5), a `checkers.json` entry without `route` as `curator` and without `deny_paths` as [], and a `post-hosts.json` platform without
+   * `exact_hosts` and page without `deny_paths` as []. Every other check is the strict
    * load's. A replay load is cached apart from a strict one, so neither is ever handed the other's result. Only `--recompute` asks for it;
    * the live run, `npm run check` and CI load strictly. Each later phase that adds a file or a required key adds its default here.
    */
@@ -281,10 +282,11 @@ const cache = new Map<string, { key: string; config: LoadedConfig }>();
 
 const sha256 = (data: string | Buffer): string => createHash("sha256").update(data).digest("hex");
 
-/** The schema a replay load reads each file with: the strict one but for the two files R1 changed (SPEC §4.11). */
+/** The schema a replay load reads each file with: the strict one but for the three files R1 changed (SPEC §4.11). */
 function schemaFor(key: ConfigKey, replay: boolean): z.ZodType {
   if (replay && key === "run") return RunFileReplay;
   if (replay && key === "checkers") return CheckersFileReplay;
+  if (replay && key === "postHosts") return PostHostsFileReplay;
   return CONFIG_SCHEMAS[key];
 }
 
@@ -551,7 +553,8 @@ function namedHosts(c: ConfigFiles): Named[] {
   entries("sourceTiers", "reaction_sources", t.reaction_sources);
   entries("labs", "labs", c.labs.labs);
   entries("checkers", "checkers", c.checkers.checkers);
-  entries("postHosts", "platforms", c.postHosts.platforms);
+  // a platform never lists its bare root (`listsPost()`), so the URL a visitor of a path ending in a slash would use is one account below it
+  entries("postHosts", "platforms", c.postHosts.platforms.map((p) => ({ hosts: p.hosts, paths: p.paths.map((x) => (x.endsWith("/") ? `${x}a` : x)) })));
   entries("postHosts", "pages", c.postHosts.pages);
   t.figure_hosts.forEach((h, i) => host("sourceTiers", `figure_hosts[${i}]`, h));
   t.statement_suffixes.forEach((entry, i) => {

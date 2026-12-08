@@ -227,6 +227,12 @@ describe("the report form: parseReportForm()", () => {
     expect(parse(formBody({ evidence: `${edge}a` }))?.evidence_url).toBeNull();
   });
 
+  it("finding 3: a report's evidence link is a record, so a post alone is no evidence link", () => {
+    for (const post of ["https://x.com/anyone/status/1", "https://bsky.app/profile/anyone.bsky.social/post/3k4duaz5vfs2b", "https://mathstodon.xyz/@anyone/111111111111111111"]) {
+      expect(parse(formBody({ evidence: post })), post).toEqual({ finding_id: "phys-2026-0147", kind: "fact", evidence_url: null });
+    }
+  });
+
   it("stores the evidence link in its normal form", () => {
     expect(parse(formBody({ evidence: `${SPRINGER}?utm_source=x&b=2&a=1#frag` }))?.evidence_url).toBe(`${SPRINGER}?a=1&b=2`);
     expect(parse(formBody({ evidence: "https://WWW.link.springer.com/article/10.1007/ut-sample-0020/" }))?.evidence_url).toBe(SPRINGER);

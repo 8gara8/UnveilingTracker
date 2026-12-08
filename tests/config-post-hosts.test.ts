@@ -93,11 +93,18 @@ describe("the R1 seeds (SPEC §4.3, §5.10, Appendix B)", () => {
     expect(raw("post-hosts.json")).toEqual({
       schema_version: 1,
       platforms: [
-        { id: "bluesky", name: "Bluesky", hosts: ["bsky.app"], paths: ["/profile/"], deny_paths: [] },
-        { id: "mathstodon", name: "Mathstodon", hosts: ["mathstodon.xyz"], paths: ["/@"], deny_paths: [] },
-        { id: "x", name: "X", hosts: ["x.com", "twitter.com"], paths: ["/"], deny_paths: ["/i/", "/search", "/hashtag/", "/intent/", "/home", "/explore"] },
+        { id: "bluesky", name: "Bluesky", hosts: ["bsky.app"], paths: ["/profile/"], exact_hosts: [], deny_paths: [] },
+        { id: "mathstodon", name: "Mathstodon", hosts: ["mathstodon.xyz"], paths: ["/@"], exact_hosts: [], deny_paths: [] },
+        {
+          id: "x", name: "X", hosts: ["x.com", "twitter.com"], paths: ["/"],
+          exact_hosts: ["x.com", "www.x.com", "mobile.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"],
+          deny_paths: [
+            "/i/", "/search/", "/hashtag/", "/intent/", "/home/", "/explore/", "/login/", "/logout/", "/signup/", "/messages/", "/settings/",
+            "/compose/", "/notifications/", "/share/", "/tos/", "/privacy/",
+          ],
+        },
       ],
-      pages: [{ id: "terence-tao", name: "Terence Tao's blog", hosts: ["terrytao.wordpress.com"], paths: ["/"] }],
+      pages: [{ id: "terence-tao", name: "Terence Tao's blog", hosts: ["terrytao.wordpress.com"], paths: ["/"], deny_paths: ["/wp-login.php", "/wp-admin/"] }],
     });
     expect("version" in raw("post-hosts.json")).toBe(false);
     expect(Object.keys(raw("post-hosts.json"))).toEqual(["schema_version", "platforms", "pages"]);
@@ -122,8 +129,8 @@ describe("the R1 seeds (SPEC §4.3, §5.10, Appendix B)", () => {
   it("checkers.json: the deny_paths of the spec, and [] on every other entry", () => {
     const deny = Object.fromEntries(SEED.checkers.checkers.map((c) => [c.id, c.deny_paths]));
     expect(deny["erdosproblems"]).toEqual(["/forum/"]);
-    expect(deny["erdosproblems-data"]).toEqual(["/issues/", "/pull/", "/discussions/", "/compare/", "/tree/", "/commit/"]);
-    expect(deny["lean-mathlib-repo"]).toEqual(["/issues/", "/pull/", "/discussions/", "/compare/"]);
+    expect(deny["erdosproblems-data"]).toEqual(["/issues/", "/pull/", "/pulls/", "/discussions/", "/compare/", "/tree/", "/commit/"]);
+    expect(deny["lean-mathlib-repo"]).toEqual(["/issues/", "/pull/", "/pulls/", "/discussions/", "/compare/"]);
     for (const c of SEED.checkers.checkers) if (!["erdosproblems", "erdosproblems-data", "lean-mathlib-repo"].includes(c.id)) expect(c.deny_paths, c.id).toEqual([]);
   });
 
@@ -173,19 +180,28 @@ describe("PostHostsFile", () => {
     expectValid(PostHostsFile, file());
     for (const key of ["schema_version", "platforms", "pages"]) expectMutationFails(PostHostsFile, file(), (f) => { delete f[key]; }, key);
     expectMutationFails(PostHostsFile, file(), (f) => { f.version = 1; }, "", "Unrecognized key");
-    for (const key of ["id", "name", "hosts", "paths", "deny_paths"]) {
+    for (const key of ["id", "name", "hosts", "paths", "exact_hosts", "deny_paths"]) {
       expectMutationFails(PostHostsFile, file(), (f) => { delete f.platforms[0][key]; }, `platforms.0.${key}`);
     }
-    for (const key of ["id", "name", "hosts", "paths"]) expectMutationFails(PostHostsFile, file(), (f) => { delete f.pages[0][key]; }, `pages.0.${key}`);
-    expectMutationFails(PostHostsFile, file(), (f) => { f.pages[0].deny_paths = []; }, "pages.0", "Unrecognized key");
+    for (const key of ["id", "name", "hosts", "paths", "deny_paths"]) expectMutationFails(PostHostsFile, file(), (f) => { delete f.pages[0][key]; }, `pages.0.${key}`);
     expectMutationFails(PostHostsFile, file(), (f) => { f.platforms[0].extra = 1; }, "platforms.0", "Unrecognized key");
-    expect(Object.keys(PostPlatform.shape)).toEqual(["id", "name", "hosts", "paths", "deny_paths"]);
-    expect(Object.keys(PostPage.shape)).toEqual(["id", "name", "hosts", "paths"]);
+    expect(Object.keys(PostPlatform.shape)).toEqual(["id", "name", "hosts", "paths", "exact_hosts", "deny_paths"]);
+    expect(Object.keys(PostPage.shape)).toEqual(["id", "name", "hosts", "paths", "deny_paths"]);
   });
 
   it("is schema_version 1, and may hold no platform and no page", () => {
     expectMutationFails(PostHostsFile, file(), (f) => { f.schema_version = 2; }, "schema_version");
     expectValid(PostHostsFile, REPLAY_POST_HOSTS);
+  });
+
+  it("finding 5: exact_hosts names hosts of the entry or under one, each once in the form of a host, and may be empty", () => {
+    expectMutationFails(PostHostsFile, file(), (f) => { f.platforms[2].exact_hosts = ["x.com", "x.com"]; }, "platforms.2.exact_hosts.1", "already used");
+    expectMutationFails(PostHostsFile, file(), (f) => { f.platforms[2].exact_hosts = ["Help.x.com"]; }, "platforms.2.exact_hosts.0");
+    expectMutationFails(PostHostsFile, file(), (f) => { f.platforms[2].exact_hosts = ["example.org"]; }, "platforms.2.exact_hosts.0", "under none of the entry's hosts");
+    expectMutationFails(PostHostsFile, file(), (f) => { f.platforms[2].exact_hosts = ["notx.com"]; }, "platforms.2.exact_hosts.0", "under none of the entry's hosts");
+    expectValid(PostHostsFile, (() => { const f = file(); f.platforms[2].exact_hosts = []; return f; })());
+    expectValid(PostHostsFile, (() => { const f = file(); f.platforms[2].exact_hosts = ["x.com", "mobile.x.com"]; return f; })());
+    expectMutationFails(PostHostsFile, file(), (f) => { f.pages[0].deny_paths = ["wp-login.php"]; }, "pages.0.deny_paths.0");
   });
 
   it("holds each id once across platforms and pages, and an id in the form of a config id", () => {
@@ -241,7 +257,7 @@ describe("loadConfig() and post-hosts.json (SPEC §4.11, \"The loader\")", () =>
   });
 
   it("CONFIG_SCHEMA: a pages entry on a host statement_suffixes lists may not list /, by suffix, host or host with path", () => {
-    const page = (host: string, paths: string[]) => ({ id: "a-page", name: "A page", hosts: [host], paths });
+    const page = (host: string, paths: string[]) => ({ id: "a-page", name: "A page", hosts: [host], paths, deny_paths: [] });
     const withPage = (host: string, paths: string[]) => crossFile((c) => { c.postHosts.pages.push(page(host, paths)); });
     const at = (i: number) => here("post-hosts.json", `pages[${i}].paths[0]`);
     // a suffix entry (.edu), a host entry (mpg.de) and a host with a path (cell.com/newsroom)
@@ -262,21 +278,21 @@ describe("loadConfig() and post-hosts.json (SPEC §4.11, \"The loader\")", () =>
 
   it("CONFIG_SCHEMA: a host a resolver or registry names cannot be a pages entry", () => {
     for (const host of ["doi.org", "www.doi.org", "pubmed.ncbi.nlm.nih.gov", "github.com", "huggingface.co"]) {
-      const found = crossFile((c) => { c.postHosts.pages.push({ id: "a-page", name: "A page", hosts: [host], paths: ["/people/someone/"] }); });
+      const found = crossFile((c) => { c.postHosts.pages.push({ id: "a-page", name: "A page", hosts: [host], paths: ["/people/someone/"], deny_paths: [] }); });
       expectFound(found, "CONFIG_SCHEMA", here("post-hosts.json", "pages[1].hosts[0]"), "resolver or registry");
     }
     // a platform is not held to it by the spec
-    expect(crossFile((c) => { c.postHosts.platforms.push({ id: "a-forum", name: "A forum", hosts: ["forum.example.org"], paths: ["/"], deny_paths: [] }); })).toEqual([]);
+    expect(crossFile((c) => { c.postHosts.platforms.push({ id: "a-forum", name: "A forum", hosts: ["forum.example.org"], paths: ["/"], exact_hosts: [], deny_paths: [] }); })).toEqual([]);
   });
 
   it("CONFIG_BLOCKED: a post platform or page on a blocked host, t.co first (X's link wrapper), is found", () => {
     for (const host of ["t.co", "bit.ly", "lnkd.in", "web.archive.org"]) {
-      const found = crossFile((c) => { c.postHosts.platforms.push({ id: "a-wrapper", name: "A wrapper", hosts: [host], paths: ["/"], deny_paths: [] }); });
+      const found = crossFile((c) => { c.postHosts.platforms.push({ id: "a-wrapper", name: "A wrapper", hosts: [host], paths: ["/"], exact_hosts: [], deny_paths: [] }); });
       const hit = expectFound(found, "CONFIG_BLOCKED", here("post-hosts.json", "platforms[3].hosts[0]"));
       expect(hit.message).toContain("BLOCKED_HOSTS");
     }
     expectFound(
-      crossFile((c) => { c.postHosts.pages.push({ id: "a-page", name: "A page", hosts: ["t.co"], paths: ["/x/"] }); }),
+      crossFile((c) => { c.postHosts.pages.push({ id: "a-page", name: "A page", hosts: ["t.co"], paths: ["/x/"], deny_paths: [] }); }),
       "CONFIG_BLOCKED", here("post-hosts.json", "pages[1].hosts[0]"),
     );
     // none of the seeds is blocked
@@ -287,10 +303,10 @@ describe("loadConfig() and post-hosts.json (SPEC §4.11, \"The loader\")", () =>
     const publisher = (c: ConfigFiles) => { c.sourceTiers.publishers[0]!.hosts.push("quantamagazine.org"); };
     const conflicts = (edit: (c: ConfigFiles) => void) => crossFile((c) => { publisher(c); edit(c); }).filter((i) => i.code === "CONFIG_CONFLICT");
     expect(conflicts(() => {}).length).toBeGreaterThan(0);
-    expect(conflicts((c) => { c.postHosts.platforms.push({ id: "a-forum", name: "A forum", hosts: ["quantamagazine.org"], paths: ["/"], deny_paths: [] }); })).toEqual([]);
-    expect(conflicts((c) => { c.postHosts.pages.push({ id: "a-page", name: "A page", hosts: ["quantamagazine.org"], paths: ["/"] }); })).toEqual([]);
+    expect(conflicts((c) => { c.postHosts.platforms.push({ id: "a-forum", name: "A forum", hosts: ["quantamagazine.org"], paths: ["/"], exact_hosts: [], deny_paths: [] }); })).toEqual([]);
+    expect(conflicts((c) => { c.postHosts.pages.push({ id: "a-page", name: "A page", hosts: ["quantamagazine.org"], paths: ["/"], deny_paths: [] }); })).toEqual([]);
     // only for the paths it lists
-    expect(conflicts((c) => { c.postHosts.platforms.push({ id: "a-forum", name: "A forum", hosts: ["quantamagazine.org"], paths: ["/people/"], deny_paths: [] }); }).length).toBeGreaterThan(0);
+    expect(conflicts((c) => { c.postHosts.platforms.push({ id: "a-forum", name: "A forum", hosts: ["quantamagazine.org"], paths: ["/people/"], exact_hosts: [], deny_paths: [] }); }).length).toBeGreaterThan(0);
     // and the seed's own platforms on press hosts (x.com, twitter.com, bsky.app, terrytao.wordpress.com) conflict with nothing
     expect(crossFile(() => {}).filter((i) => i.code === "CONFIG_CONFLICT")).toEqual([]);
     // take the page away and the host conflicts, as it did when the page was a reaction source
@@ -457,6 +473,20 @@ describe("loadConfig(dir, { replay: true }) reads a config older than R1 (SPEC �
     expect(c.sourceTiers.reaction_sources.map((r) => r.id)).toEqual(["smc", "scimex", "terence-tao"]);
     expect(c.labs).toEqual(SEED.labs);
     expect(c.versions).toEqual(SEED.versions);
+  });
+
+  it("finding 5: a replay load reads a platform without exact_hosts and a page without deny_paths as [], and a strict load refuses them", () => {
+    const old = (f: any): void => {
+      for (const p of f["post-hosts.json"].platforms) delete p.exact_hosts;
+      for (const p of f["post-hosts.json"].pages) delete p.deny_paths;
+    };
+    const dir = tree({ edit: old });
+    const c = loadConfig(dir, { replay: true });
+    for (const p of c.postHosts.platforms) expect(p.exact_hosts, p.id).toEqual([]);
+    for (const p of c.postHosts.pages) expect(p.deny_paths, p.id).toEqual([]);
+    expect(c.postHosts.platforms.find((p) => p.id === "x")?.deny_paths).toEqual(SEED.postHosts.platforms.find((p) => p.id === "x")?.deny_paths);
+    expectFound(configIssues(dir), "CONFIG_SCHEMA", here("post-hosts.json", "platforms[0].exact_hosts"));
+    expectFound(configIssues(dir), "CONFIG_SCHEMA", here("post-hosts.json", "pages[0].deny_paths"));
   });
 
   it("an absent post-hosts.json hashes as the default printed as the files are, and the other files as their bytes", () => {

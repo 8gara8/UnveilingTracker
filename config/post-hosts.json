@@ -10,6 +10,7 @@
       "paths": [
         "/profile/"
       ],
+      "exact_hosts": [],
       "deny_paths": []
     },
     {
@@ -21,6 +22,7 @@
       "paths": [
         "/@"
       ],
+      "exact_hosts": [],
       "deny_paths": []
     },
     {
@@ -33,13 +35,31 @@
       "paths": [
         "/"
       ],
+      "exact_hosts": [
+        "x.com",
+        "www.x.com",
+        "mobile.x.com",
+        "twitter.com",
+        "www.twitter.com",
+        "mobile.twitter.com"
+      ],
       "deny_paths": [
         "/i/",
-        "/search",
+        "/search/",
         "/hashtag/",
         "/intent/",
-        "/home",
-        "/explore"
+        "/home/",
+        "/explore/",
+        "/login/",
+        "/logout/",
+        "/signup/",
+        "/messages/",
+        "/settings/",
+        "/compose/",
+        "/notifications/",
+        "/share/",
+        "/tos/",
+        "/privacy/"
       ]
     }
   ],
@@ -52,6 +72,10 @@
       ],
       "paths": [
         "/"
+      ],
+      "deny_paths": [
+        "/wp-login.php",
+        "/wp-admin/"
       ]
     }
   ]

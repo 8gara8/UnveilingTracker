@@ -164,6 +164,17 @@ export function matchPath(pathname: string): string {
 }
 
 /**
+ * True when `path` (in `matchPath()` form) is under the deny prefix `deny` (a prefix as a config file writes it): a plain string prefix,
+ * and for a prefix that ends in a slash also the path without it, so `/issues/` denies `/issues` as well as `/issues/12`, and `/intent/`
+ * denies `/intent`. A prefix that does not end in a slash stays a plain string prefix (`/articles/d41586-`, `/docs`). Every `deny_paths`
+ * list is read through this (SPEC §4.11, "Conventions every list shares").
+ */
+export function underDenyPath(path: string, deny: string): boolean {
+  const prefix = matchPath(deny);
+  return path.startsWith(prefix) || (prefix.length > 1 && prefix.endsWith("/") && path === prefix.slice(0, -1));
+}
+
+/**
  * The BLOCKED_HOSTS entry a URL falls under, or null (§4.2, §9.5). By the entry's form (`blockedForm()`): a
  * host entry matches the host and every subdomain; a `host/path` entry matches that host (and its
  * subdomains) and the path prefix, on `matchPath()`; a suffix entry (`.onion`, `.i2p`) matches any host
