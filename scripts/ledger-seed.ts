@@ -37,6 +37,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { ZodError } from "zod";
 import { ConfigError, loadConfig, type LoadedConfig } from "../lib/config";
+import { contextRoutes } from "../lib/context";
 import { addDays, weekday } from "../lib/dates";
 import { byCodeUnit, compareFindingIds, termIdOf } from "../lib/ids";
 import { jsonText } from "../lib/json";
@@ -544,6 +545,7 @@ function contextFor(config: LoadedConfig, date: string): AgentContext {
       fields: FIELDS.map((id) => ({ id, subfields: config.index.subfields[id].map((s) => ({ id: s.id, name: s.en })) })),
       source_kinds: (Object.keys(SOURCE_KIND_INFO) as (keyof typeof SOURCE_KIND_INFO)[]).map((id) => ({ id, label: SOURCE_KIND_INFO[id].en, means: SOURCE_KIND_INFO[id].means })),
       allowlist: [],
+      routes: contextRoutes(),
     },
   });
 }

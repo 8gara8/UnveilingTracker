@@ -125,7 +125,7 @@ const HTML = `<!DOCTYPE html>
 <li><div><time datetime="2026-10-20">Oct 20, 2026</time><a href="/research/jane-placeholder-finds-a-thing"><h3>Jane Placeholder finds a machine learning thing</h3></a></div></li>
 <li><div><time>Oct 14, 2026</time><a href="/research/another-real-looking-slug"><h3>Evaluations of an invented assistant</h3></a></div></li>
 <li><a href="https://www.nytimes.com/2026/10/20/science/real-looking-story.html">Press coverage</a></li>
-<li><a href="https://twitter.com/janeplaceholder">Follow</a></li>
+<li><a href="https://www.facebook.com/janeplaceholder">Follow</a></li>
 </ul></main>
 </body></html>
 `;
@@ -476,7 +476,7 @@ describe("scrubbing a saved page", () => {
 
   it("sends a press address and a social address to the example host, never keeping their host", () => {
     expect(out).not.toContain("nytimes.com");
-    expect(out).not.toContain("twitter.com");
+    expect(out).not.toContain("facebook.com");
     expect(urlsIn(out).every((u) => new URL(u).hostname === SAMPLE_LINK_HOST)).toBe(true);
     expect(unsafeUrls(out, options)).toEqual([]);
   });

@@ -392,7 +392,7 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
     const b1 = s.draft.sources[0]!;
     expect(f.sources).toHaveLength(2);
     expect(f.sources[1]).toEqual({
-      id: "s2", kind: b1.kind, title: b1.title, publisher: b1.publisher, url: b1.url, doi: b1.doi, published_at: b1.published_at,
+      id: "s2", kind: b1.kind, title: b1.title, publisher: b1.publisher, affiliation: null, url: b1.url, doi: b1.doi, published_at: b1.published_at,
       seen_as: s.input.evidence!.seen_as[normalizeUrl(b1.url)], added: "2026-10-14",
     });
     const note = s.draft.returning[0]!.update;
@@ -421,7 +421,7 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
     const m = run(s);
     const f = finding(m.world, "soc-2026-0145");
     expect(f.sources.map((x) => [x.id, x.url])).toEqual([["s1", f.sources[0]!.url], ["s2", s.draft.sources[1]!.url], ["s3", s.draft.sources[0]!.url]]);
-    expect(f.rung_history.at(-1)).toEqual({ rung: "checked", date: "2026-10-13", recorded: "2026-10-14", source_id: "s2", by: "agent", note: { en: "A second record shows the rule is final.", zh: null } });
+    expect(f.rung_history.at(-1)).toEqual({ rung: "checked", date: "2026-10-13", recorded: "2026-10-14", source_id: "s2", by: "agent", route: "peer_review", checks: [], note: { en: "A second record shows the rule is final.", zh: null } });
     expect(f.rung).toBe("checked");
     // The note cites b1 (new, s3) and b2 (already added for the rung entry, s2): each address is held once.
     expect(f.since_then[0]!.source_ids).toEqual(["s3", "s2"]);
@@ -468,7 +468,7 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
     const m = run(s, { script: [script] });
     const f = finding(m.world, "soc-2026-0144");
     expect(f.sources.at(-1)).toMatchObject({ id: "s3", url: script.source.url, seen_as: "fetched", added: "2026-10-14" });
-    expect(f.rung_history.at(-1)).toEqual({ rung: "retracted", date: "2026-10-13", recorded: "2026-10-14", source_id: "s3", by: "script", note: script.change.note });
+    expect(f.rung_history.at(-1)).toEqual({ rung: "retracted", date: "2026-10-13", recorded: "2026-10-14", source_id: "s3", by: "script", route: null, checks: [], note: script.change.note });
     expect([f.rung, f.updated]).toEqual(["retracted", "2026-10-14"]);
     expect(m.brief.rung_changes.map((c) => [c.finding_id, c.by, c.date])).toEqual([["soc-2026-0144", "script", "2026-10-13"], ["chem-2026-0142", "agent", "2026-10-13"]]);
     // The notice's own seen_as is kept when the run gives one.
@@ -593,8 +593,8 @@ describe("corrections: ids, before, after and what each answers", () => {
     expect(m.world.corrections.map((c) => c.id)).toEqual(["C-0001", "C-0002", "C-0003", "C-0004"]);
     expect(m.corrections!.corrections).toEqual(m.world.corrections);
     expect(m.brief.corrections).toEqual([
-      { id: "C-0003", finding_id: "earth-2026-0141", edition_date: null, term_id: null, type: "clarification", reason: { en: s.draft.corrections[0]!.reason, zh: null } },
-      { id: "C-0004", finding_id: "math-2026-0140", edition_date: null, term_id: null, type: "update", reason: { en: s.draft.corrections[1]!.reason, zh: null } },
+      { id: "C-0003", finding_id: "earth-2026-0141", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "clarification", reason: { en: s.draft.corrections[0]!.reason, zh: null } },
+      { id: "C-0004", finding_id: "math-2026-0140", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "update", reason: { en: s.draft.corrections[1]!.reason, zh: null } },
     ]);
     const stored = m.world.corrections.at(-2)!;
     expect(stored).toMatchObject({ id: "C-0003", date: SUNDAY, path: "explainer.matters", source_url: null, trigger: "editor", report_id: null, after: { en: MATTERS, zh: null } });

@@ -308,10 +308,10 @@ describe("the status commit", () => {
         return ix;
       },
     }, allowAll);
-    expect(seen).toEqual({ schema_version: 1, editions: [], urls: {} });
+    expect(seen).toEqual({ schema_version: 1, editions: [], issues: [], learn: [], urls: {} });
     expect(r.files).toEqual(["content/status/2026-10-14.json", "content/archive-index.json"]);
     const written = fs.readFileSync(path.join(runPaths(w.h.root, D).dryRunCopy, "archive-index.json"), "utf8");
-    expect(JSON.parse(written)).toEqual({ schema_version: 1, editions: [], urls: {} });
+    expect(JSON.parse(written)).toEqual({ schema_version: 1, editions: [], issues: [], learn: [], urls: {} });
   }, T);
 
   it("T5c an archive-index.json that is there and cannot be read is a validation refusal, not an empty index that replaces it", async () => {

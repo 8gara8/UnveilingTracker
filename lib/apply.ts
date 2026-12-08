@@ -34,7 +34,7 @@
 // `scriptRungEntry()`) and never adds `route` to an older entry; writes `big_if_holds`, `catch_up` false and each source's `affiliation`
 // on a new finding and appends a returning entry's `released` URLs to `artefacts.released`; files a correction under any of its five
 // targets (a finding, an edition's brief or day file, a term, an issue, a Learn piece) and rewrites a removed text in an issue or a Learn
-// piece as in a brief; refuses a correction on a rung entry's `route` or on an issue's snapshot (`correctionProblems()`); and keeps the
+// piece as in a brief; refuses a correction on a rung entry's `route` or on an issue's snapshot (`correctionTruthProblem()`); and keeps the
 // archive index's `issues` and `learn` lists (and a Learn piece's `learn/<id>` refs) as it keeps the editions. It writes weekday briefs
 // only: the day file, the issue and the Learn piece are written by R3 and the catch-up, whose records this module reads and corrects.
 //
@@ -63,7 +63,7 @@ import { isCountedRung, isFellRung, rungOf, scriptRungChange, scriptRungEntry, t
 import { Brief, WeekdayBrief, isDayFile, type BriefComputed, type DayFile, type RungChange, type WeekReview } from "./schema/brief";
 import type { DataStatus, DraftSource, IsoDate, L10n, SeenAs } from "./schema/common";
 import { ID_PATTERNS } from "./schema/common";
-import { correctionProblems, type DraftBrief, type DraftRung } from "./schema/draft";
+import { correctionTruthProblem, type DraftBrief, type DraftRung } from "./schema/draft";
 import { Finding } from "./schema/finding";
 import { GlossaryFile, Term } from "./schema/glossary";
 import { Issue } from "./schema/issue";
@@ -819,8 +819,8 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   // A correction on a rung entry's route or on an issue's snapshot is the record of its date, put right only by a new dated entry or on the
   // finding's own page (SPEC §12.2 "Corrections", §12.3 "Paths"): the validator refuses it (SCHEMA), and so does the write, whatever its caller.
   d.corrections.forEach((c, k) => {
-    const problem = correctionProblems(c)[0];
-    if (problem !== undefined) throw new ApplyError("SCHEMA", `correction ${k} of the draft is refused: ${problem.message.slice(0, 160)}`);
+    const problem = correctionTruthProblem(c);
+    if (problem !== null) throw new ApplyError("SCHEMA", `correction ${k} of the draft is refused: ${problem.slice(0, 160)}`);
   });
 
   const findings = new Map(world.findings.map((f) => [f.id, clone(f)]));

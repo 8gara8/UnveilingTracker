@@ -323,6 +323,29 @@ const RECORD_SCHEMAS = { finding: [Finding], edition: [WeekdayBrief, DayFile], i
 /** The S snapshots of an issue, which a correction never rewrites: the record of its date (SPEC §12.3 "Paths"). */
 const ISSUE_SNAPSHOT_PATH = /^(?:ladder(?:\..+)?|waiting(?:\..+)?|developments\.\*\.(?:rung|route|field|significance))$/;
 
+/**
+ * Why a correction may not touch `generic` (the path with its indices as `*`) of a `record`, or null: a rung and a rung entry's `route`
+ * change only through a new dated rung entry, and an issue's snapshots are the record of its date (SPEC §12.2 "Corrections", §12.3
+ * "Paths"). `correctionProblems()` returns it with the path walk's problems; the write (`applyDraft()`) refuses on this one alone.
+ */
+export function recordedTruthProblem(record: CorrectionRecord, generic: string): string | null {
+  if (record === "finding" && (generic === "rung" || generic === "rung_history.*.rung" || generic === "rung_history.*.route")) {
+    const what = generic === "rung_history.*.route" ? "A route" : "A rung";
+    return `${what} changes only through a new dated rung entry (rung_changes, or a returning entry's rung), never through a correction`;
+  }
+  if (record === "issue" && ISSUE_SNAPSHOT_PATH.test(generic)) {
+    return "An issue's field, significance, rung, route, ladder and waiting list are the record of its date: a correction names the finding, which refiles on its own page, never the stored issue";
+  }
+  return null;
+}
+
+/** `recordedTruthProblem()` of a correction as drafted: null when it names no record, or a path that is not dotted (the schema's own checks). */
+export function correctionTruthProblem(c: TargetKeys & { path: string }): string | null {
+  const record = correctionRecord(c);
+  if (record === null || !ID_PATTERNS.dottedPath.test(c.path)) return null;
+  return recordedTruthProblem(record, genericPath(c.path));
+}
+
 export interface CorrectionProblem {
   /** Relative to the correction: [] for the whole, ["path"] or ["after"] for a key. */
   path: string[];
@@ -356,19 +379,8 @@ export function correctionProblems(
   }
 
   const generic = genericPath(c.path);
-  if (record === "finding" && (generic === "rung" || generic === "rung_history.*.rung" || generic === "rung_history.*.route")) {
-    const what = generic === "rung_history.*.route" ? "A route" : "A rung";
-    return [{
-      path: ["path"],
-      message: `${what} changes only through a new dated rung entry (rung_changes, or a returning entry's rung), never through a correction`,
-    }];
-  }
-  if (record === "issue" && ISSUE_SNAPSHOT_PATH.test(generic)) {
-    return [{
-      path: ["path"],
-      message: "An issue's field, significance, rung, route, ladder and waiting list are the record of its date: a correction names the finding, which refiles on its own page, never the stored issue",
-    }];
-  }
+  const snapshot = recordedTruthProblem(record, generic);
+  if (snapshot !== null) return [{ path: ["path"], message: snapshot }];
 
   const problems: CorrectionProblem[] = [];
   if (c.type === "removed") {
