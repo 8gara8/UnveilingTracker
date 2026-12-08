@@ -237,12 +237,12 @@ describe("Every page of the Ledger, the Glossary, What didn't hold up, the Archi
   });
 });
 
-/** How many of the sample's 15 findings each facet value has, counted from `fixtures/site-content/findings/*.json` by hand (21 values). */
+/** How many of the sample's 19 findings (the world's 15 and R1's four sample-only seeds) each facet value has, counted from `fixtures/site-content/findings/*.json` by hand (21 values). */
 const SAMPLE_FACET_COUNTS = {
-  field: { biology: 2, chemistry: 2, earth: 1, humanities: 2, mathematics: 3, physics: 2, social: 3 },
-  rung: { claimed: 2, preprint: 2, checked: 5, confirmed: 3, applied: 1, disputed: 1, retracted: 1 },
-  role: { ai_solved: 3, ai_proposed: 1, ai_ran: 4, ai_checked: 1, ai_tool: 5, none: 1 },
-  year: { "2026": 15 },
+  field: { biology: 2, chemistry: 3, earth: 2, humanities: 2, mathematics: 4, physics: 3, social: 3 },
+  rung: { claimed: 2, preprint: 2, checked: 8, confirmed: 4, applied: 1, disputed: 1, retracted: 1 },
+  role: { ai_solved: 4, ai_proposed: 3, ai_ran: 4, ai_checked: 1, ai_tool: 6, none: 1 },
+  year: { "2026": 19 },
 } as const;
 
 // ── /ledger ───────────────────────────────────────────────────────────────────────────────────────
@@ -252,25 +252,25 @@ describe("Ledger (SPEC §6 /ledger)", () => {
   const filed = filedFindingsNewestFirst(SAMPLE);
 
   it("says how many findings there are under the heading", () => {
-    expect(filed).toHaveLength(15);
-    expect(squash($("h1").next().text())).toBe(ledgerLine(15).en);
+    expect(filed).toHaveLength(19);
+    expect(squash($("h1").next().text())).toBe(ledgerLine(19).en);
   });
 
   it("lists every finding once, newest first, each as a link to its page", () => {
     const links = hrefs($, 'li > a[href^="/findings/"]');
     expect(links).toEqual(filed.map((f) => findingPath(f.id)));
-    expect(new Set(links).size).toBe(15);
+    expect(new Set(links).size).toBe(19);
     expect(links[0]).toBe("/findings/hum-2026-0152");
-    expect(links.at(-1)).toBe("/findings/bio-2026-0149");
+    expect(links.at(-1)).toBe("/findings/math-2026-0132");
     // Each row shows the date the finding was first published, newest first.
     const dates = $("section[id^=year-] ol > li > p.kicker").map((_, p) => $(p).text()).get();
     expect(dates).toEqual(filed.map((f) => shortDateText(f.first_published).en));
   });
 
   it("groups them by the year of their id, newest year first, each section with its year and its count", () => {
-    expect(groupByYear(filed).map((g) => [g.year, g.findings.length])).toEqual([["2026", 15]]);
+    expect(groupByYear(filed).map((g) => [g.year, g.findings.length])).toEqual([["2026", 19]]);
     expect($("section[id^=year-]").map((_, s) => $(s).attr("id")).get()).toEqual(["year-2026"]);
-    expect(texts($, "#year-2026 h2 span")).toEqual([yearLabel(2026).en, findingCount(15).en]);
+    expect(texts($, "#year-2026 h2 span")).toEqual([yearLabel(2026).en, findingCount(19).en]);
   });
 
   it("groups several years newest first, and a finding by the year in its id", () => {
@@ -285,7 +285,7 @@ describe("Ledger (SPEC §6 /ledger)", () => {
     const params = ledgerFacetParams(SAMPLE);
     expect(params).toHaveLength(21);
     expect(hrefs($, "#browse a").sort()).toEqual(params.map((p) => ledgerFacetPath(p.facet, p.value)).sort());
-    // The counts are the sample's own, counted from its 15 finding files by hand (no correction of the sample refiles one).
+    // The counts are the sample's own, counted from its 19 finding files by hand (no correction of the sample refiles one).
     let links = 0;
     for (const [facet, values] of Object.entries(SAMPLE_FACET_COUNTS)) {
       for (const [value, count] of Object.entries(values)) {
@@ -294,7 +294,7 @@ describe("Ledger (SPEC §6 /ledger)", () => {
         expect(link, `${facet}/${value}`).toHaveLength(1);
         expect(texts($, `#browse a[href="${ledgerFacetPath(facet as Facet, value)}"] span`), `${facet}/${value}`).toEqual([facetLabel(facet as Facet, value)!.en, String(count)]);
       }
-      expect(Object.values(values).reduce((a, b) => a + b, 0), facet).toBe(15);
+      expect(Object.values(values).reduce((a, b) => a + b, 0), facet).toBe(19);
     }
     expect(links).toBe(21);
     // Nothing is marked as the current page on the Ledger itself.
@@ -327,7 +327,7 @@ describe("Ledger (SPEC §6 /ledger)", () => {
   it("draws every row's chip row as the finding's own page does (the finding page's KickerRow, with the same spacing) and each title link as a 44 px target", () => {
     const makers = chipMakers(filed, SAMPLE.corrections);
     const list = $("section[id^=year-] ol > li");
-    expect(list).toHaveLength(15);
+    expect(list).toHaveLength(19);
     filed.forEach((finding, i) => {
       const row = list.eq(i);
       expect(row.html(), finding.id).toContain(html(<KickerRow finding={finding} maker={makers.get(finding.id) ?? null} lang="en" className="mt-2" />));
@@ -451,7 +451,7 @@ describe("Facet pages (SPEC §6 /ledger/[facet]/[value])", () => {
     const disputed = dom(<FacetPage content={SAMPLE} facet="rung" value="disputed" lang="en" />);
     expect(hrefs(disputed, 'li > a[href^="/findings/"]')).toEqual(["/findings/math-2026-0131"]);
     const year = dom(<FacetPage content={SAMPLE} facet="year" value="2026" lang="en" />);
-    expect(hrefs(year, 'li > a[href^="/findings/"]')).toHaveLength(15);
+    expect(hrefs(year, 'li > a[href^="/findings/"]')).toHaveLength(19);
   });
 
   it("lists a finding whose title a removed correction named as REMOVED_TEXT, never its stored words, and leaves the other rows' titles as they were", () => {

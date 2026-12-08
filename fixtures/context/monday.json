@@ -177,7 +177,9 @@
       "title": "SAMPLE: An AI checker flags a gap in a published proof",
       "field": "mathematics",
       "rung": "disputed",
+      "route": null,
       "significance": "notable",
+      "big_if_holds": null,
       "artefacts": {
         "doi": [],
         "arxiv": [
@@ -185,7 +187,8 @@
         ],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       }
     },
     {
@@ -193,7 +196,9 @@
       "title": "SAMPLE: A robot lab reports a magnetic material that keeps its strength",
       "field": "physics",
       "rung": "retracted",
+      "route": null,
       "significance": "major",
+      "big_if_holds": null,
       "artefacts": {
         "doi": [
           "10.1007/ut-sample-0016"
@@ -201,7 +206,8 @@
         "arxiv": [],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       }
     },
     {
@@ -209,7 +215,9 @@
       "title": "SAMPLE: Tiles that fill a surface only without repeating",
       "field": "mathematics",
       "rung": "checked",
+      "route": "peer_review",
       "significance": "landmark",
+      "big_if_holds": null,
       "artefacts": {
         "doi": [
           "10.1017/ut-sample-0013"
@@ -217,7 +225,8 @@
         "arxiv": [],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       }
     },
     {
@@ -225,7 +234,9 @@
       "title": "SAMPLE: An AI model forecasts the weather ten days ahead",
       "field": "earth",
       "rung": "applied",
+      "route": null,
       "significance": "major",
+      "big_if_holds": null,
       "artefacts": {
         "doi": [
           "10.1126/ut-sample.0012"
@@ -233,7 +244,8 @@
         "arxiv": [],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       }
     },
     {
@@ -241,7 +253,9 @@
       "title": "SAMPLE: A robotic lab finds a cheap metal mixture that splits water",
       "field": "chemistry",
       "rung": "checked",
+      "route": "peer_review",
       "significance": "notable",
+      "big_if_holds": null,
       "artefacts": {
         "doi": [
           "10.1007/ut-sample-0008"
@@ -249,7 +263,8 @@
         "arxiv": [],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       }
     },
     {
@@ -257,7 +272,9 @@
       "title": "SAMPLE: An AI model proposes a new antibiotic that works in mice",
       "field": "biology",
       "rung": "checked",
+      "route": "peer_review",
       "significance": "major",
+      "big_if_holds": null,
       "artefacts": {
         "doi": [
           "10.1016/ut-sample-0014"
@@ -267,7 +284,8 @@
         "trial": [
           "NCT09999001"
         ],
-        "pdb": []
+        "pdb": [],
+        "released": []
       }
     },
     {
@@ -275,13 +293,16 @@
       "title": "SAMPLE: Reviewers shared unpublished papers with an AI chatbot",
       "field": "social",
       "rung": "checked",
+      "route": "record",
       "significance": "major",
+      "big_if_holds": null,
       "artefacts": {
         "doi": [],
         "arxiv": [],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       }
     },
     {
@@ -289,13 +310,16 @@
       "title": "SAMPLE: A research council plans to ask applicants about AI use",
       "field": "social",
       "rung": "claimed",
+      "route": null,
       "significance": "notable",
+      "big_if_holds": null,
       "artefacts": {
         "doi": [],
         "arxiv": [],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       }
     },
     {
@@ -303,7 +327,9 @@
       "title": "SAMPLE: An open dataset of 40,000 AI-run survey interviews",
       "field": "social",
       "rung": "preprint",
+      "route": null,
       "significance": "watch",
+      "big_if_holds": null,
       "artefacts": {
         "doi": [
           "10.5281/zenodo.99900002"
@@ -311,7 +337,8 @@
         "arxiv": [],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       }
     }
   ],
@@ -1131,6 +1158,11 @@
         "id": "notice",
         "label": "Notice",
         "means": "a retraction, correction or expression of concern"
+      },
+      {
+        "id": "post",
+        "label": "Researcher's post",
+        "means": "a named researcher's own post or page"
       }
     ],
     "allowlist": [
@@ -1704,16 +1736,6 @@
         ]
       },
       {
-        "id": "terence-tao",
-        "name": "Terence Tao's blog",
-        "hosts": [
-          "terrytao.wordpress.com"
-        ],
-        "kinds": [
-          "reaction"
-        ]
-      },
-      {
         "id": "google-deepmind",
         "name": "Google DeepMind",
         "hosts": [
@@ -2045,6 +2067,47 @@
         ]
       },
       {
+        "id": "bluesky",
+        "name": "Bluesky",
+        "hosts": [
+          "bsky.app"
+        ],
+        "kinds": [
+          "post"
+        ]
+      },
+      {
+        "id": "mathstodon",
+        "name": "Mathstodon",
+        "hosts": [
+          "mathstodon.xyz"
+        ],
+        "kinds": [
+          "post"
+        ]
+      },
+      {
+        "id": "x",
+        "name": "X",
+        "hosts": [
+          "x.com",
+          "twitter.com"
+        ],
+        "kinds": [
+          "post"
+        ]
+      },
+      {
+        "id": "terence-tao",
+        "name": "Terence Tao's blog",
+        "hosts": [
+          "terrytao.wordpress.com"
+        ],
+        "kinds": [
+          "post"
+        ]
+      },
+      {
         "id": "institutions",
         "name": "Universities, government bodies, institutes and publishers' press offices",
         "hosts": [
@@ -2118,6 +2181,182 @@
         "kinds": [
           "statement"
         ]
+      }
+    ],
+    "routes": [
+      {
+        "rung": "claimed",
+        "route": null,
+        "kinds": [
+          "statement",
+          "lab_post",
+          "dataset",
+          "proof"
+        ],
+        "needs": []
+      },
+      {
+        "rung": "preprint",
+        "route": null,
+        "kinds": [
+          "preprint"
+        ],
+        "needs": []
+      },
+      {
+        "rung": "checked",
+        "route": "peer_review",
+        "kinds": [
+          "paper"
+        ],
+        "needs": []
+      },
+      {
+        "rung": "checked",
+        "route": "machine_proof",
+        "kinds": [
+          "proof",
+          "checker"
+        ],
+        "needs": [
+          "the proof was accepted outside the team: a mathlib page or master path, a curator's record or an outside post"
+        ]
+      },
+      {
+        "rung": "checked",
+        "route": "rerun",
+        "kinds": [
+          "paper",
+          "preprint",
+          "dataset",
+          "post"
+        ],
+        "needs": [
+          "the source is from a team other than the original's",
+          "the finding is Open: its team's code, data or weights are released"
+        ]
+      },
+      {
+        "rung": "checked",
+        "route": "experts",
+        "kinds": [
+          "post"
+        ],
+        "needs": [
+          "the source's person or checker is not the finding's own team",
+          "two outside posts from two persons of two affiliations, quoted in checks"
+        ]
+      },
+      {
+        "rung": "checked",
+        "route": "curator",
+        "kinds": [
+          "checker"
+        ],
+        "needs": [
+          "the source is on a checker's page that lists this rung",
+          "the source's person or checker is not the finding's own team"
+        ]
+      },
+      {
+        "rung": "checked",
+        "route": "record",
+        "kinds": [
+          "notice",
+          "statement"
+        ],
+        "needs": [
+          "the finding is filed as a setback"
+        ]
+      },
+      {
+        "rung": "confirmed",
+        "route": "independent_paper",
+        "kinds": [
+          "paper",
+          "statement",
+          "checker"
+        ],
+        "needs": [
+          "the source is from a team other than the original's"
+        ]
+      },
+      {
+        "rung": "confirmed",
+        "route": "trial",
+        "kinds": [
+          "paper",
+          "statement"
+        ],
+        "needs": [
+          "the finding names a trial in artefacts.trial"
+        ]
+      },
+      {
+        "rung": "confirmed",
+        "route": "two_routes",
+        "kinds": [
+          "paper",
+          "proof",
+          "checker",
+          "preprint",
+          "dataset",
+          "post",
+          "notice",
+          "statement"
+        ],
+        "needs": [
+          "a different Checked route from a different party than an earlier Checked entry"
+        ]
+      },
+      {
+        "rung": "applied",
+        "route": null,
+        "kinds": [
+          "checker"
+        ],
+        "needs": [
+          "the source is on a checker's page that lists this rung"
+        ]
+      },
+      {
+        "rung": "applied",
+        "route": null,
+        "kinds": [
+          "statement"
+        ],
+        "needs": [
+          "the source is from a team other than the original's"
+        ]
+      },
+      {
+        "rung": "disputed",
+        "route": null,
+        "kinds": [
+          "notice",
+          "paper",
+          "statement"
+        ],
+        "needs": []
+      },
+      {
+        "rung": "disputed",
+        "route": null,
+        "kinds": [
+          "post"
+        ],
+        "needs": [
+          "the source's person or checker is not the finding's own team",
+          "two outside posts from two persons of two affiliations, quoted in checks"
+        ]
+      },
+      {
+        "rung": "retracted",
+        "route": null,
+        "kinds": [
+          "notice"
+        ],
+        "needs": []
       }
     ]
   }

@@ -43,7 +43,7 @@ function englishDraft(opts: { review: boolean; deepDive: boolean }): DraftBrief 
   const raw: Json = structuredClone(landmarkDraft());
   raw.new_findings[0].explainer.found = "The system worked out how protein folding goes in an enzyme.";
   raw.corrections.push({
-    finding_id: "bio-2026-0001", edition_date: null, term_id: null, type: "correction", path: "explainer.how_sure",
+    finding_id: "bio-2026-0001", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "explainer.how_sure",
     after: "Checked by Example Journal and by another lab.", reason: "The earlier version left out the other lab.", source_url: null, report_id: null,
   });
   if (opts.review) {

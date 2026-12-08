@@ -42,6 +42,7 @@
     "evidence": []
   },
   "significance": "landmark",
+  "big_if_holds": null,
   "rung": "checked",
   "rung_history": [
     {
@@ -49,6 +50,8 @@
       "date": "2026-10-02",
       "recorded": "2026-10-13",
       "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
       "by": "agent",
       "note": null
     }
@@ -60,6 +63,7 @@
       "kind": "paper",
       "title": "SAMPLE: Tiles that fill the plane only without repeating",
       "publisher": "Journal of Tiling Theory",
+      "affiliation": null,
       "url": "https://www.cambridge.org/core/journals/ut-sample-journal-of-tiling-theory/article/ut-sample-0013",
       "doi": "10.1017/ut-sample-0013",
       "published_at": "2026-10-02T18:00:00+08:00",
@@ -71,6 +75,7 @@
       "kind": "reaction",
       "title": "SAMPLE: Expert reaction to a proof about tilings",
       "publisher": "Science Media Centre",
+      "affiliation": null,
       "url": "https://www.sciencemediacentre.org/expert-reaction-to-ut-sample-tiling-proof/",
       "doi": null,
       "published_at": "2026-10-03T10:00:00+08:00",
@@ -99,7 +104,8 @@
     "arxiv": [],
     "lean": [],
     "trial": [],
-    "pdb": []
+    "pdb": [],
+    "released": []
   },
   "figure": null,
   "who": [
@@ -116,6 +122,7 @@
     "2026-10-13"
   ],
   "history": false,
+  "catch_up": false,
   "disclosure": false,
   "applications": [],
   "updated": "2026-10-14"

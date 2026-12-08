@@ -22,21 +22,22 @@
 // Sunday candidates, week, proposals and reports.
 
 import path from "node:path";
-import { loadConfig, type LoadedConfig } from "../../lib/config";
+import { loadConfig, rulesV05From, type LoadedConfig } from "../../lib/config";
 import { addDays, daysBetween, isoWeekStart } from "../../lib/dates";
 import { byCodeUnit, compareFindingIds } from "../../lib/ids";
 import { compareSignificance, filedAs, isBriefable, type FilingCorrection } from "../../lib/items";
 import { sha256Hex } from "../../lib/json";
-import { holdRate, landmarkCounts, ledgerQuotable } from "../../lib/metrics/ledger-stats";
+import { checkSpeed, checkSpeedQuotable, holdRate, landmarkCounts, ledgerQuotable } from "../../lib/metrics/ledger-stats";
 import { buildPace, dataCutoff, paceRanges, type PaceSettings } from "../../lib/metrics/pace";
-import { isCountedRung } from "../../lib/rungs";
+import { changeEntry, isCountedRung, routeOf } from "../../lib/rungs";
 import { sanitize, wrapUntrusted } from "../../lib/sanitize";
 import { wordsIn } from "../../lib/text";
 import { normalizeUrl } from "../../lib/urls";
 import { FIELDS, SOURCE_KIND_INFO, type FieldId, type SourceKind } from "../../lib/vocab";
+import { allowlistSummary, contextRoutes } from "../../lib/context";
 import type { RungChange } from "../../lib/schema/brief";
 import {
-  AgentContext, type ContextConfig, type ContextPublisher, type ContextReport, type LedgerCandidate, type RecentFinding, type RungProposal,
+  AgentContext, type ContextConfig, type ContextReport, type LedgerCandidate, type RecentFinding, type RungProposal,
   type StoredFinding, type WeekContext,
 } from "../../lib/schema/context";
 import type { DraftBrief } from "../../lib/schema/draft";
@@ -219,16 +220,31 @@ function counters(date: string, findings: readonly Finding[], corrections: reado
 
 /**
  * The metrics file of `date` (SPEC §4.7), computed at 03:17:30 Taipei, status ok, from the stored findings before `date`: the world's
- * own, or `stored` when the sample content (`site.ts`) brings the findings and corrections it holds before `date`.
+ * own, or `stored` when the sample content (`site.ts`) brings the findings and corrections it holds before `date`. From R1 the file
+ * also holds `rules_v05_from` and check speed when `date` is on or after the rules date (SPEC §12.4): `rulesFrom` is that date, by
+ * default the config's (a date after every world edition, so a draft's inputs have none), and the sample passes its own
+ * (`SAMPLE_RULES_FROM`); null gives a file with neither.
  */
-export function metricsFor(date: string, stored?: { readonly findings: readonly Finding[]; readonly corrections: readonly FilingCorrection[] }): MetricsFile {
+export function metricsFor(
+  date: string,
+  stored?: { readonly findings: readonly Finding[]; readonly corrections: readonly FilingCorrection[] },
+  rulesFrom: string | null = rulesV05From(fixtureConfig()),
+): MetricsFile {
   const c = fixtureConfig();
   const cutoff = dataCutoff(date);
   const findings = stored?.findings ?? storedFindingsBefore(date);
   const corrections = stored?.corrections ?? correctionsBefore(date);
   const hold = c.run.pace;
-  const { landmarks } = landmarkCounts(findings, corrections, date);
+  const checkers = c.checkers.checkers;
+  const { landmarks } = landmarkCounts(findings, corrections, checkers, date);
   const d = holdRate(findings, corrections, date, { min_cases: hold.min_cases, hold_after_days: hold.hold_after_days }).hold;
+  const rules = rulesFrom !== null && date >= rulesFrom ? rulesFrom : null;
+  const speed = rules === null
+    ? null
+    : checkSpeed(findings, corrections, checkers, date, {
+      check_speed_weeks: hold.check_speed_weeks, check_speed_min_cases: hold.check_speed_min_cases, rules_v05_from: rules,
+    }).check_speed;
+  const extraQuotable = { ...ledgerQuotable(landmarks, d, date), ...(speed === null ? {} : checkSpeedQuotable(speed)) };
   return MetricsFile.parse({
     schema_version: 1,
     date,
@@ -236,10 +252,11 @@ export function metricsFor(date: string, stored?: { readonly findings: readonly 
     data_cutoff: cutoff,
     versions: c.versions,
     status: "ok",
-    pace: buildPace({ weeks: paceWeeks(cutoff, date), cutoff, settings: paceSettings(), extraQuotable: ledgerQuotable(landmarks, d, date) }),
+    pace: buildPace({ weeks: paceWeeks(cutoff, date), cutoff, settings: paceSettings(), extraQuotable }),
     landmarks,
     hold: d,
     counters: counters(date, findings, corrections),
+    ...(speed === null ? {} : { rules_v05_from: rules, check_speed: speed }),
   });
 }
 
@@ -658,7 +675,11 @@ export function toStoredFinding(f: Finding, date: string): StoredFinding {
       background: e.background.en, could_lead: e.could_lead.en,
     },
     ai: structuredClone(filed.ai),
-    rung_history: f.rung_history.map((r) => ({ ...r, note: r.note === null ? null : r.note.en })),
+    big_if_holds: f.big_if_holds === null ? null : f.big_if_holds.en,
+    released: [...f.artefacts.released],
+    rung_history: f.rung_history.map((r) => ({
+      ...r, route: routeOf(r, f, correctionsBefore(date), fixtureConfig().checkers.checkers), note: r.note === null ? null : r.note.en,
+    })),
     since_then: f.since_then.map((s) => ({ date: s.date, text: s.text.en, source_ids: [...s.source_ids] })),
     sources: structuredClone(f.sources),
     first_published: f.first_published,
@@ -673,7 +694,11 @@ function recentFindings(date: string): RecentFinding[] {
     .sort((a, b) => compareFindingIds(a.id, b.id))
     .map((f) => {
       const filed = filedAs(f, correctionsBefore(date), date);
-      return { id: f.id, title: f.title.en, field: filed.field, rung: f.rung, significance: filed.significance, artefacts: structuredClone(f.artefacts) };
+      return {
+        id: f.id, title: f.title.en, field: filed.field, rung: f.rung,
+        route: routeOf(changeEntry(f), f, correctionsBefore(date), fixtureConfig().checkers.checkers), significance: filed.significance,
+        big_if_holds: f.big_if_holds === null ? null : f.big_if_holds.en, artefacts: structuredClone(f.artefacts),
+      };
     });
 }
 
@@ -718,7 +743,7 @@ export function weekRungChangesOf(findings: readonly Finding[], date: string): R
   const out: RungChange[] = [];
   for (const f of [...findings].sort((a, b) => compareFindingIds(a.id, b.id))) {
     f.rung_history.forEach((r, i) => {
-      if (i === 0 || r.by === "seed" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
+      if (i === 0 || r.by === "seed" || r.by === "catch_up" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
       out.push({ finding_id: f.id, from: f.rung_history[i - 1]!.rung, to: r.rung, date: r.date, by: r.by });
     });
   }
@@ -779,25 +804,14 @@ function weekdayReports(date: string): ContextReport[] {
 /** The config the context copies (§4.15): the word lists, FIELD_CAP, the fields and subfields, the source kinds and a summary of the allowlist. */
 export function contextConfig(): ContextConfig {
   const c = fixtureConfig();
-  const t = c.sourceTiers;
-  const entry = (id: string, name: string, hosts: readonly string[], kinds: readonly SourceKind[]): ContextPublisher =>
-    ({ id, name, hosts: [...hosts], kinds: [...kinds] });
-  const allowlist: ContextPublisher[] = [
-    ...t.publishers.map((p) => entry(p.id, p.name, p.hosts, p.reaction_paths.length > 0 && !p.kinds.includes("reaction") ? [...p.kinds, "reaction"] : p.kinds)),
-    ...t.resolvers.map((r) => entry(r.id, r.name, r.hosts, r.kinds)),
-    ...t.registries.map((r) => entry(r.id, r.name, r.hosts, r.kinds)),
-    ...t.reaction_sources.map((r) => entry(r.id, r.name, r.hosts, ["reaction"])),
-    ...c.labs.labs.map((l) => entry(l.id, l.name, l.hosts, ["lab_post"])),
-    ...c.checkers.checkers.map((k) => entry(k.id, k.name, k.hosts, ["checker"])),
-    entry("institutions", "Universities, government bodies, institutes and publishers' press offices", t.statement_suffixes, ["statement"]),
-  ];
   return {
     hype_words: [...c.hypeWords.en],
     jargon: c.jargon.words.map((w) => w.en),
     field_cap: FIELD_CAP,
     fields: FIELDS.map((id) => ({ id, subfields: c.index.subfields[id].map((s) => ({ id: s.id, name: s.en })) })),
     source_kinds: (Object.keys(SOURCE_KIND_INFO) as SourceKind[]).map((id) => ({ id, label: SOURCE_KIND_INFO[id].en, means: SOURCE_KIND_INFO[id].means })),
-    allowlist,
+    allowlist: allowlistSummary(c),
+    routes: contextRoutes(),
   };
 }
 

@@ -22,7 +22,7 @@ import { compareFindingIds } from "../../lib/ids";
 import { DraftBrief, type DraftCorrection, type DraftFinding, type DraftRung } from "../../lib/schema/draft";
 import { NONE_FOUND } from "../../lib/vocab";
 import {
-  EDITIONS, WEEKDAY_CORRECTIONS, WEEKDAY_DECISION, draftFinding, draftSources, findingId, returningFact, rungEntryOf,
+  EDITIONS, WEEKDAY_CORRECTIONS, WEEKDAY_DECISION, draftFinding, draftSources, findingId, returningFact, routeOfSpec, rungEntryOf,
   sourceIds, sourceSpec, type EditionName, type FindingKey, type SourceKey,
 } from "./world";
 
@@ -229,7 +229,10 @@ function newFindings(name: EditionName): DraftFinding[] {
 function rungOnBriefSource(name: EditionName, key: FindingKey, rung: Parameters<typeof rungEntryOf>[1], recorded: string): DraftRung {
   const entry = rungEntryOf(key, rung, recorded);
   const note = typeof entry.note === "string" || entry.note === null ? entry.note : entry.note.en;
-  return { rung: entry.rung, date: entry.date, source_id: briefSourceId(name, entry.source), note };
+  return {
+    rung: entry.rung, date: entry.date, source_id: briefSourceId(name, entry.source), route: routeOfSpec(key, entry),
+    checks: (entry.checks ?? []).map((c) => ({ source_id: c.source_id, quote: c.quote })), note,
+  };
 }
 
 /** The shared parts of every draft: its date, its time and what the edition's plan lists. */
@@ -257,7 +260,7 @@ function base(name: EditionName, lead: readonly { text: string; refs: readonly F
 
 function weekdayCorrections(): DraftCorrection[] {
   return WEEKDAY_CORRECTIONS.map((c) => ({
-    finding_id: findingId(c.finding), edition_date: null, term_id: null, type: c.type, path: c.path, after: c.after,
+    finding_id: findingId(c.finding), edition_date: null, term_id: null, issue_id: null, learn_id: null, type: c.type, path: c.path, after: c.after,
     reason: c.reason, source_url: sourceSpec(c.source).url, report_id: c.draftReportId,
   }));
 }
@@ -275,7 +278,7 @@ function buildWeekday(): DraftBrief {
     ]),
     returning: plan.returning.map((k) => {
       const fact = returningFact(k, EDITIONS.weekday.date);
-      return { finding_id: findingId(k), update: fact.text, source_ids: fact.sources.map(b), rung: null };
+      return { finding_id: findingId(k), update: fact.text, source_ids: fact.sources.map(b), rung: null, released: [] };
     }),
     rung_changes: plan.rungChanges.map((k) => ({
       finding_id: findingId(k), rung: rungOnBriefSource(name, k, "confirmed", EDITIONS.weekday.date),

@@ -330,7 +330,7 @@ describe("the routes are static (SPEC section 6: force-static, generateStaticPar
     setSiteEnv({ dir: SITE_CONTENT_DIR });
     expect(ogFindingRoute.generateStaticParams()).toEqual(SAMPLE.findings.map((f) => ({ id: f.id })));
     expect(ogBriefRoute.generateStaticParams()).toEqual(SAMPLE.briefs.map((b) => ({ date: b.date })));
-    expect(SAMPLE.findings).toHaveLength(15);
+    expect(SAMPLE.findings).toHaveLength(19);
     expect(SAMPLE.briefs).toHaveLength(7);
   });
 

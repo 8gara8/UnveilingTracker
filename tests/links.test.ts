@@ -99,7 +99,7 @@ describe("the URLs to check: linkTargets()", () => {
     expect(t.total).toBe(19);
     expect(t.targets.map((x) => x.key)).toEqual(want);
     expect(t.targets.map((x) => x.refs)).toEqual(want.map((k) => ix.urls[k]!.refs));
-    expect(targets(c, "2026-10-09").total).toBe(7);
+    expect(targets(c, "2026-10-09").total).toBe(21); // the four seeds of the world cite 7 URLs and the four sample-only seeds of R1 14 more
     expect(targets(c, "2026-10-09").targets.map((x) => x.key)).toEqual(Object.keys(ix.urls).filter((k) => ix.urls[k]!.first_cited === "2026-10-09").sort(byCodeUnit));
     expect(targets(c, "2026-10-20")).toEqual({ targets: [], total: 0 });
   });

@@ -560,7 +560,7 @@ describe("an artefact that only a page's text shows", () => {
     const issues = run((d) => {
       const f = d.new_findings[at];
       f.sources.forEach((s: Json, i: number) => { s.url = NEUTRAL(i); pages[NEUTRAL(i)] = i === 0 ? text : ""; });
-      f.artefacts = { doi: [], arxiv: [], lean: [], trial: [], pdb: [], [kind]: [value] };
+      f.artefacts = { doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: [], [kind]: [value] };
     }, { pages });
     expect(ofCode(issues, "RULE_ERROR")).toEqual([]);
     return ofCode(issues, "ARTEFACT_FORMAT");
@@ -592,7 +592,7 @@ describe("an artefact that only a page's text shows", () => {
         const f = d.new_findings[0];
         f.sources.forEach((s: Json, i: number) => { s.url = NEUTRAL(i); });
         f.sources[0].url = url;
-        f.artefacts = { doi: [value], arxiv: [], lean: [], trial: [], pdb: [] };
+        f.artefacts = { doi: [value], arxiv: [], lean: [], trial: [], pdb: [], released: [] };
       }, { pages: { [url]: "SAMPLE: a page with no identifier.", [NEUTRAL(1)]: "", [NEUTRAL(2)]: "", [NEUTRAL(3)]: "" } });
       return ofCode(issues, "ARTEFACT_FORMAT");
     };
@@ -624,14 +624,14 @@ describe("the correction checks and the quote count under pressure", () => {
   const HAN = String.fromCodePoint(0x597d);
   /** A correction of a stored finding's text at `path`, as a draft writes it. */
   const rewriting = (finding: string, path: string, after: string, type = "correction"): Json => ({
-    finding_id: finding, edition_date: null, term_id: null, type, path, after, reason: "The record was wrong.", source_url: null, report_id: null,
+    finding_id: finding, edition_date: null, term_id: null, issue_id: null, learn_id: null, type, path, after, reason: "The record was wrong.", source_url: null, report_id: null,
   });
   const THIRTY_WORDS = Array.from({ length: 30 }, (_, i) => `w${i + 1}`).join(" ");
   /** The issue paths of one code. */
   const pathsOf = (issues: readonly ValidationIssue[], code: string): string[] => ofCode(issues, code).map((i) => i.path);
   /** A stored correction of `bio-2026-0001`'s text at `path`: the third of the file, after the world's two. */
   const storedRewrite = (id: string, path: string, after: string, type = "correction"): Correction => Correction.parse({
-    id, date: D, finding_id: "bio-2026-0001", edition_date: null, term_id: null, type, path, before: l("the text before"),
+    id, date: D, finding_id: "bio-2026-0001", edition_date: null, term_id: null, issue_id: null, learn_id: null, type, path, before: l("the text before"),
     after: type === "removed" ? lz(after, after) : l(after), reason: l("The record was wrong."), source_url: null, trigger: "editor", report_id: null,
   });
   /** The grounding rules on the stored world with `extra` corrections added to its file, the finding being published. */

@@ -78,7 +78,7 @@ type CorrectionTarget = Partial<Pick<DraftCorrection, "finding_id" | "edition_da
 /** Adds a clarification (it answers no report) of the string at `path` of `target`, with `after` as its new text, after the draft's own corrections. */
 export function addCorrection(d: DraftBrief, target: CorrectionTarget, path: string, after: string): void {
   d.corrections.push({
-    finding_id: null, edition_date: null, term_id: null, type: "clarification", path, after,
+    finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "clarification", path, after,
     reason: "SAMPLE: the wording was unclear.", source_url: null, report_id: null, ...target,
   });
 }

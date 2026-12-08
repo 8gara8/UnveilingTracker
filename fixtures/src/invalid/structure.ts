@@ -59,7 +59,7 @@ function withoutScroll(d: DraftBrief): void {
 /** A correction of a stored finding's own filing (SPEC §4.10), from the draft: an `update` of one of the values a correction refiles. */
 function refile(finding_id: string, path: string, after: string): DraftCorrection {
   return {
-    finding_id, edition_date: null, term_id: null, type: "update", path, after,
+    finding_id, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "update", path, after,
     reason: `SAMPLE: the record was filed with the wrong ${path}.`, source_url: null, report_id: null,
   };
 }
@@ -70,7 +70,7 @@ function refile(finding_id: string, path: string, after: string): DraftCorrectio
  * and its lookback: the weekday's `b1` and the Sunday's `b4` are, and the Monday's `b1` is once `returnedOnMonday()` dates it so.
  */
 export function returned(d: DraftBrief, finding_id: string, source_id: string): void {
-  d.returning.push({ finding_id, update: "SAMPLE: A later note on this finding, which the new source shows.", source_ids: [source_id], rung: null });
+  d.returning.push({ finding_id, update: "SAMPLE: A later note on this finding, which the new source shows.", source_ids: [source_id], rung: null, released: [] });
 }
 
 /** `returned()` on the Monday draft, whose two brief sources are dated before its pack window and its lookback: the first is dated inside them. */

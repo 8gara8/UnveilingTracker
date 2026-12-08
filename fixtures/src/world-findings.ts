@@ -19,7 +19,7 @@
 
 import { retractionNote } from "../../lib/rungs";
 import type {
-  AiConfidence, AiRole, AiSystem, Artefacts, FieldId, FigureLicence, FindingKind, L10n, Rung, RungBy, Significance, Who,
+  AiConfidence, AiRole, AiSystem, Artefacts, FieldId, FigureLicence, FindingKind, L10n, Rung, RungBy, RungCheck, RungRoute, Significance, Who,
 } from "../../lib/schema/common";
 import type { Depth } from "../../lib/schema/finding";
 import type { SourceKey } from "./world-sources";
@@ -71,6 +71,10 @@ export interface RungSpec {
   readonly source: SourceKey;
   readonly by: RungBy;
   readonly note: string | L10n | null;
+  /** The entry's route (SPEC §12.2). Left out, `world.ts` reads it as `legacyRoute()` does; give it to name a route the table's rows would not. */
+  readonly route?: RungRoute | null;
+  /** The posts an `experts` entry stands on (SPEC §12.2); left out is []. */
+  readonly checks?: readonly RungCheck[];
 }
 
 /** A later dated fact, as a returning entry writes it (SPEC §4.4): the English text and the sources that show it. */
@@ -121,12 +125,14 @@ export interface FindingSpec {
   /** Terms this finding defines on its first publication, in the order its explainer uses them. */
   readonly terms: readonly TermSpec[];
   readonly related: readonly FindingKey[];
+  /** What would settle an unchecked claim (SPEC §12.2 "Big if it holds"); left out is null. */
+  readonly big_if_holds?: string;
   readonly first_published: string;
   /** The editions that show it, oldest first; the first is its first brief. */
   readonly briefs: readonly string[];
 }
 
-const NO_ARTEFACTS: Artefacts = { doi: [], arxiv: [], lean: [], trial: [], pdb: [] };
+const NO_ARTEFACTS: Artefacts = { doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: [] };
 const person = (name: string): Who => ({ name, ror: null });
 
 export const FINDING_TABLE: Readonly<Record<FindingKey, FindingSpec>> = {
@@ -597,6 +603,7 @@ export const FINDING_TABLE: Readonly<Record<FindingKey, FindingSpec>> = {
       lean: ["https://github.com/marlow-labs-sample/sumsets-proof/blob/main/SumSets.lean"],
     },
     figure: null,
+    big_if_holds: "A Lean file that checks, or an outside mathematician who confirms the argument, would settle the claim.",
     who: [person("Marlow Labs (SAMPLE)")],
     terms: [{ term: "proof assistant", definition: "A computer program that checks, step by step, that a mathematical proof follows the rules of logic." }],
     related: ["tilings", "disputedOld"],

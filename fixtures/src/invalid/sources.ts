@@ -48,7 +48,7 @@ function addSource(sources: DraftSource[], prefix: "s" | "b", s: Omit<DraftSourc
 
 /** An invented SAMPLE source of `kind` at `url`, for a case that adds one; published the day before the weekday's edition. */
 const sample = (kind: DraftSource["kind"], url: string, publisher: string): Omit<DraftSource, "id"> => ({
-  kind, title: `SAMPLE: a page for the ${publisher} case`, publisher, url, doi: null, published_at: "2026-10-13T08:00:00+08:00",
+  kind, title: `SAMPLE: a page for the ${publisher} case`, publisher, affiliation: null, url, doi: null, published_at: "2026-10-13T08:00:00+08:00",
 });
 
 /** Adds a source to a new finding and puts its id in the finding's Go deeper, so that no source stands unused. */

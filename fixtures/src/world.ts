@@ -22,10 +22,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { addDays, dataCutoffFor, lastSunday, weekday } from "../../lib/dates";
 import { byCodeUnit } from "../../lib/ids";
+import { legacyRoute } from "../../lib/rungs";
 import { normalizeUrl } from "../../lib/urls";
 import { formatForWeekday, type Format } from "../../lib/vocab";
 import type { DraftFinding, DraftTerm } from "../../lib/schema/draft";
-import type { DraftSource, L10n, ReportKind, RungEntry } from "../../lib/schema/common";
+import type { DraftSource, L10n, ReportKind, RungEntry, RungRoute } from "../../lib/schema/common";
 import { Finding } from "../../lib/schema/finding";
 import { GlossaryFile, Term } from "../../lib/schema/glossary";
 import { Correction, Report } from "../../lib/schema/misc";
@@ -113,8 +114,11 @@ export const seenTextOfUrl = (url: string): string | undefined => {
 /** A source as a draft carries it: `s1`, `s2`, ... in a finding and `b1`, `b2`, ... at brief level, in the order of `keys`. */
 export function draftSources(keys: readonly SourceKey[], prefix: "s" | "b"): DraftSource[] {
   return keys.map((key, i) => {
-    const s = SOURCE_TABLE[key];
-    return { id: `${prefix}${i + 1}`, kind: s.kind, title: s.title, publisher: s.publisher, url: s.url, doi: s.doi, published_at: s.published_at };
+    const s = sourceSpec(key);
+    return {
+      id: `${prefix}${i + 1}`, kind: s.kind, title: s.title, publisher: s.publisher, affiliation: s.affiliation ?? null, url: s.url, doi: s.doi,
+      published_at: s.published_at,
+    };
   });
 }
 
@@ -148,6 +152,23 @@ export const termId = (term: string): string => term.toLowerCase().replaceAll(" 
 const l10n = (en: string): L10n => ({ en, zh: null });
 const enOf = (note: string | L10n | null): string | null => (note === null ? null : typeof note === "string" ? note : note.en);
 
+/** The first edition of the world: a rung entry recorded on or after it carries its `route`; an earlier one is a record stored before R1, with no route key. */
+export const ROUTES_FROM = "2026-10-12";
+
+/**
+ * The route a rung entry of a finding carries (SPEC §12.2): the spec's own `route` when it names one, else what `legacyRoute()` reads
+ * from the entry's rung, its source's kind and whether the finding is a setback. No world finding cites a checker, so the checkers
+ * list is empty.
+ */
+export function routeOfSpec(key: FindingKey, entry: RungSpec): RungRoute | null {
+  if (entry.route !== undefined) return entry.route;
+  const spec = FINDING_TABLE[key];
+  const sources = spec.sources.map((u, i) => ({ id: `s${i + 1}`, kind: SOURCE_TABLE[u.key].kind, url: SOURCE_TABLE[u.key].url }));
+  const source = sources[spec.sources.findIndex((u) => u.key === entry.source)];
+  if (source === undefined) throw new Error(`${key}: ${entry.source} is not one of its sources`);
+  return legacyRoute({ rung: entry.rung, recorded: entry.recorded, source_id: source.id }, { ...spec, sources, artefacts: spec.artefacts }, [], []);
+}
+
 /** The finding as its draft carries it on its first brief: the sources, rung entries and notes the agent wrote that day. */
 export function draftFinding(key: FindingKey, ref: string): DraftFinding {
   const spec = FINDING_TABLE[key];
@@ -175,10 +196,17 @@ export function draftFinding(key: FindingKey, ref: string): DraftFinding {
     },
     significance: spec.significance,
     rung_history: spec.rung_history.filter((r) => r.recorded === first)
-      .map((r) => ({ rung: r.rung, date: r.date, source_id: id(r.source), note: enOf(r.note) })),
+      .map((r) => ({
+        rung: r.rung, date: r.date, source_id: id(r.source), route: routeOfSpec(key, r),
+        checks: (r.checks ?? []).map((c) => ({ source_id: c.source_id, quote: c.quote })), note: enOf(r.note),
+      })),
     sources: draftSources(used, "s"),
     reactions: spec.reactions.map((r) => ({ source_id: id(r.source), who: r.who, affiliation: r.affiliation, quote: r.quote })),
-    artefacts: { doi: [...spec.artefacts.doi], arxiv: [...spec.artefacts.arxiv], lean: [...spec.artefacts.lean], trial: [...spec.artefacts.trial], pdb: [...spec.artefacts.pdb] },
+    big_if_holds: spec.big_if_holds === undefined ? null : spec.big_if_holds,
+    artefacts: {
+      doi: [...spec.artefacts.doi], arxiv: [...spec.artefacts.arxiv], lean: [...spec.artefacts.lean], trial: [...spec.artefacts.trial],
+      pdb: [...spec.artefacts.pdb], released: [...spec.artefacts.released],
+    },
     figure: spec.figure === null ? null : {
       source_id: id(spec.figure.source), image_url: spec.figure.image_url, licence: spec.figure.licence,
       licence_quote: spec.figure.licence_quote, credit: spec.figure.credit, alt: spec.figure.alt,
@@ -249,19 +277,27 @@ export function storedFinding(key: FindingKey, before?: string): Finding {
     significance: spec.significance,
     rung: history.at(-1)!.rung,
     rung_history: history.map((r): RungEntry => ({
-      rung: r.rung, date: r.date, recorded: r.recorded, source_id: id(r.source), by: r.by,
+      rung: r.rung, date: r.date, recorded: r.recorded, source_id: id(r.source),
+      // An entry recorded before the first edition of the world was stored before R1 and has no route key (SPEC §12.2 "Stored records").
+      ...(r.recorded >= ROUTES_FROM ? { route: routeOfSpec(key, r) } : {}),
+      checks: (r.checks ?? []).map((c) => ({ source_id: c.source_id, quote: c.quote })), by: r.by,
       note: r.note === null ? null : typeof r.note === "string" ? l10n(r.note) : r.note,
     })),
     since_then: sinceThen.map((s) => ({ date: s.date, text: l10n(s.text), source_ids: s.sources.map(id) })),
     sources: sources.map((s, i) => {
-      const src = SOURCE_TABLE[s.key];
+      const src = sourceSpec(s.key);
       return {
-        id: `s${i + 1}`, kind: src.kind, title: src.title, publisher: src.publisher, url: src.url, doi: src.doi,
-        published_at: src.published_at, seen_as: src.seen, added: s.added,
+        id: `s${i + 1}`, kind: src.kind, title: src.title, publisher: src.publisher, affiliation: src.affiliation ?? null, url: src.url,
+        doi: src.doi, published_at: src.published_at, seen_as: src.seen, added: s.added,
       };
     }),
     reactions: spec.reactions.map((r) => ({ source_id: id(r.source), who: r.who, affiliation: r.affiliation, quote: r.quote })),
-    artefacts: { doi: [...spec.artefacts.doi], arxiv: [...spec.artefacts.arxiv], lean: [...spec.artefacts.lean], trial: [...spec.artefacts.trial], pdb: [...spec.artefacts.pdb] },
+    big_if_holds: spec.big_if_holds === undefined ? null : l10n(spec.big_if_holds),
+    catch_up: false,
+    artefacts: {
+      doi: [...spec.artefacts.doi], arxiv: [...spec.artefacts.arxiv], lean: [...spec.artefacts.lean], trial: [...spec.artefacts.trial],
+      pdb: [...spec.artefacts.pdb], released: [...spec.artefacts.released],
+    },
     figure: spec.figure === null ? null : {
       source_id: id(spec.figure.source), image_url: spec.figure.image_url, licence: spec.figure.licence,
       licence_quote: spec.figure.licence_quote, credit: spec.figure.credit, alt: l10n(spec.figure.alt),
@@ -288,7 +324,7 @@ export function storedGlossary(before?: string): GlossaryFile {
     const spec = FINDING_TABLE[k];
     return spec.terms.map((t) => Term.parse({
       id: termId(t.term), en: { term: t.term, definition: t.definition }, zh: null, fields: [spec.field],
-      first_finding: spec.id, first_date: firstBrief(k),
+      first_finding: spec.id, first_learn: null, first_date: firstBrief(k),
     }));
   }).sort((a, b) => byCodeUnit(a.id, b.id));
   return GlossaryFile.parse({ schema_version: 1, terms });
@@ -392,7 +428,7 @@ export function storedWeekdayCorrections(): Correction[] {
     const before = spec.explainer[part];
     if (before === null) throw new Error(`${c.finding} has no ${c.path} to correct`);
     return Correction.parse({
-      id: c.id, date: EDITIONS.weekday.date, finding_id: spec.id, edition_date: null, term_id: null, type: c.type, path: c.path,
+      id: c.id, date: EDITIONS.weekday.date, finding_id: spec.id, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: c.type, path: c.path,
       before: l10n(before), after: l10n(c.after), reason: l10n(c.reason), source_url: SOURCE_TABLE[c.source].url,
       trigger: "reader_report", report_id: c.answers,
     });

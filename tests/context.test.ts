@@ -1953,7 +1953,8 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     expect(parsed.deadline).toBe("2026-10-18T03:45:00+08:00");
     expect(parsed.pack.json).toBe(`packs/${D}.json`);
     expect(parsed.pace.sentence).toBe(MetricsFile.parse(json(at$(root, "content", "metrics", `${D}.json`))).pace.sentence.en);
-    expect(ledgerIds(parsed)).toEqual(["bio-2026-0143", "phys-2026-0134", "soc-2026-0145", "math-2026-0131"]);
+    // The four sample-only seeds of R1 (fixtures/src/site-extra.ts) are Ledger candidates too.
+    expect(ledgerIds(parsed)).toEqual(["bio-2026-0143", "phys-2026-0134", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
     expect(parsed.recent_findings.length).toBeGreaterThan(0);
     expect(parsed.week).toBeNull();
     expect(parsed.rung_proposals).toEqual([]);
@@ -2140,12 +2141,12 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r).toMatchObject({ code: 0, err: "" });
     const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
-    expect(ledgerIds(out)).toEqual(["phys-2026-0134", "soc-2026-0145", "math-2026-0131"]);
+    expect(ledgerIds(out)).toEqual(["phys-2026-0134", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
     expect(out).toEqual(buildContext(inputsOf(root)).context);
     const week = addDays(D, -7);
     put(at$(root, "content", "briefs", `${week}.json`), sundayBriefOn(sunday, week, "phys-2026-0134"));
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    expect(ledgerIds(AgentContext.parse(json(at$(root, "drafts", "context.json"))))).toEqual(["soc-2026-0145", "math-2026-0131"]);
+    expect(ledgerIds(AgentContext.parse(json(at$(root, "drafts", "context.json"))))).toEqual(["soc-2026-0145", "chem-2026-0137", "math-2026-0131", "earth-2026-0136", "math-2026-0132"]);
     // A brief that does not parse is left out and logged, on D - 182 and D - 1; one a day further back is never read.
     fs.writeFileSync(at$(root, "content", "briefs", `${first}.json`), "{ broken");
     const back = addDays(D, -(DEEP_DIVE_LOOKBACK_DAYS + 1));
@@ -2164,14 +2165,14 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
   it("a finding that cannot be read is left out and logged on standard error; the context is still written", async () => {
     const root = world();
     const all = readContextInput({ root, date: D, deadline: at(D, "03:45") }).findings.map((f) => f.id);
-    expect(all).toHaveLength(15);
+    expect(all).toHaveLength(19);
     fs.writeFileSync(at$(root, "content", "findings", "phys-2026-0134.json"), "{ broken");
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r.code).toBe(0);
     expect(r.err).toContain("run-inputs: left out findings/phys-2026-0134.json (not JSON)\n");
     const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
     expect(ledgerIds(out)).not.toContain("phys-2026-0134");
-    expect(ledgerIds(out)).toEqual(["bio-2026-0143", "soc-2026-0145", "math-2026-0131"]);
+    expect(ledgerIds(out)).toEqual(["bio-2026-0143", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
   });
 
   it("the stored corrections and reports are read; a missing corrections.json or reports.json is none", async () => {

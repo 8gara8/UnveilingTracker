@@ -51,6 +51,8 @@
       "corrected": false
     }
   ],
+  "issues": [],
+  "learn": [],
   "urls": {
     "https://aldgate-council-sample.gov/ut-sample/ai-disclosure-draft-rule": {
       "first_cited": "2026-10-09",
@@ -75,10 +77,46 @@
         "http": 200
       }
     },
+    "https://arxiv.org/abs/2608.99101": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "math-2026-0132"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2608.99103": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "earth-2026-0136"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
     "https://arxiv.org/abs/2609.99003": {
       "first_cited": "2026-10-09",
       "refs": [
         "math-2026-0131"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2609.99102": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "phys-2026-0135"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2609.99104": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "earth-2026-0136"
       ],
       "sha256": null,
       "hashed_at": null,
@@ -148,6 +186,33 @@
         "result": "ok",
         "http": 200
       }
+    },
+    "https://bsky.app/profile/ut-sample-hana.bsky.social/post/3sample00000c": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "chem-2026-0137"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
+    "https://bsky.app/profile/ut-sample-mira.bsky.social/post/3sample00000b": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "phys-2026-0135"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
+    "https://bsky.app/profile/ut-sample-ravi.bsky.social/post/3sample00000a": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "math-2026-0132"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
     },
     "https://cambridge.org/core/journals/ut-sample-journal-of-tiling-theory/article/ut-sample-0013": {
       "first_cited": "2026-10-13",
@@ -285,6 +350,15 @@
         "http": 200
       }
     },
+    "https://github.com/brookfield-river-sample/brook-flood-net": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "earth-2026-0136"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
     "https://github.com/marlow-labs-sample/sumsets-proof/blob/main/SumSets.lean": {
       "first_cited": "2026-10-14",
       "refs": [
@@ -298,6 +372,15 @@
         "http": 200
       }
     },
+    "https://github.com/quillon-labs-sample/colouring-proof/blob/main/Colouring.lean": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "math-2026-0132"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
     "https://huggingface.co/datasets/ut-sample/quillon-bible-draft": {
       "first_cited": "2026-10-18",
       "refs": [
@@ -310,6 +393,15 @@
         "result": "ok",
         "http": 200
       }
+    },
+    "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/UtSampleColouring.html": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "math-2026-0132"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
     },
     "https://link.springer.com/article/10.1007/ut-sample-0005": {
       "first_cited": "2026-10-14",
@@ -389,6 +481,33 @@
       "first_cited": "2026-10-09",
       "refs": [
         "math-2026-0131"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
+    "https://mathstodon.xyz/@ut_sample_dara/115100000000000001": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "math-2026-0132"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
+    "https://mathstodon.xyz/@ut_sample_lars/115100000000000003": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "chem-2026-0137"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
+    },
+    "https://mathstodon.xyz/@ut_sample_tobias/115100000000000002": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "phys-2026-0135"
       ],
       "sha256": null,
       "hashed_at": null,
@@ -511,6 +630,15 @@
         "result": "ok",
         "http": 200
       }
+    },
+    "https://science.org/doi/10.1126/ut-sample.0021": {
+      "first_cited": "2026-10-09",
+      "refs": [
+        "chem-2026-0137"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": null
     },
     "https://sciencemediacentre.org/expert-reaction-to-ut-sample-ai-proof-checking": {
       "first_cited": "2026-10-14",

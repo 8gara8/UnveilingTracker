@@ -17,6 +17,7 @@
         "biology"
       ],
       "first_finding": "bio-2026-0143",
+      "first_learn": null,
       "first_date": "2026-10-09"
     },
     {
@@ -35,6 +36,7 @@
         "biology"
       ],
       "first_finding": "bio-2026-0149",
+      "first_learn": null,
       "first_date": "2026-10-14"
     },
     {
@@ -53,6 +55,7 @@
         "earth"
       ],
       "first_finding": "earth-2026-0141",
+      "first_learn": null,
       "first_date": "2026-10-12"
     },
     {
@@ -71,6 +74,7 @@
         "humanities"
       ],
       "first_finding": "hum-2026-0148",
+      "first_learn": null,
       "first_date": "2026-10-14"
     },
     {
@@ -89,6 +93,7 @@
         "physics"
       ],
       "first_finding": "phys-2026-0147",
+      "first_learn": null,
       "first_date": "2026-10-12"
     },
     {
@@ -107,6 +112,7 @@
         "mathematics"
       ],
       "first_finding": "math-2026-0151",
+      "first_learn": null,
       "first_date": "2026-10-14"
     },
     {
@@ -125,6 +131,7 @@
         "humanities"
       ],
       "first_finding": "hum-2026-0148",
+      "first_learn": null,
       "first_date": "2026-10-14"
     }
   ]

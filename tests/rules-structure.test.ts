@@ -67,7 +67,7 @@ const withContext = (context: AgentContext, change: (c: Json) => void): AgentCon
 const draftIn = (draft: DraftBrief, over: Partial<DraftInputs> = {}): DraftInput => buildDraftInput(draft, { ...draftInputs(), ...over });
 
 const correction = (finding: string, path: string, after: string): Json => ({
-  finding_id: finding, edition_date: null, term_id: null, type: "correction", path, after, reason: "The record was wrong.", source_url: null, report_id: null,
+  finding_id: finding, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path, after, reason: "The record was wrong.", source_url: null, report_id: null,
 });
 
 /** The frame's Tuesday draft, which every structure rule passes: its new findings relate to a finding the contexts list, and the item it refiles is Major, as the story is. */
@@ -204,7 +204,7 @@ const worldWith = (extra: string[] = [], corrections: Correction[] = []): World 
   return { ...world, findings: [...world.findings, ...extra.map((id) => stored(id))], corrections: [...world.corrections, ...corrections] };
 };
 const filing = (id: string, date: string, finding: string, path: string, after: string): Correction => Correction.parse({
-  id, date, finding_id: finding, edition_date: null, term_id: null, type: "correction", path,
+  id, date, finding_id: finding, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path,
   before: l("before"), after: l(after), reason: l("The record was wrong."), source_url: null, trigger: "editor", report_id: null,
 });
 
@@ -532,10 +532,10 @@ describe("REF_UNKNOWN: every ref is a `new-N` in `new_findings` or a finding id 
       return unknown(run(draftIn(weekdayBase(), { context })));
     };
     expect(codesOf(listed("math-2026-0002", () => undefined))).toContain("REF_UNKNOWN");
-    const entry = { id: "math-2026-0002", title: "t", field: "mathematics", rung: "preprint", significance: "notable", artefacts: weekdayContext().recent_findings[0]!.artefacts };
+    const entry = { id: "math-2026-0002", title: "t", field: "mathematics", rung: "preprint", route: null, significance: "notable", big_if_holds: null, artefacts: weekdayContext().recent_findings[0]!.artefacts };
     expect(listed("math-2026-0002", (c) => { c.recent_findings.push(entry); })).toEqual([]);
     expect(listed("math-2026-0002", (c) => { c.standing_stories = [{ id: "erdos-problems", finding_ids: ["math-2026-0002"], rule: "r" }]; })).toEqual([]);
-    expect(listed("math-2026-0002", (c) => { c.corrections.flagged = [{ finding_id: "math-2026-0002", edition_date: null, term_id: null, path: "title", code: "DUAL_USE" }]; })).toEqual([]);
+    expect(listed("math-2026-0002", (c) => { c.corrections.flagged = [{ finding_id: "math-2026-0002", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "title", code: "DUAL_USE" }]; })).toEqual([]);
     expect(listed("math-2026-0002", (c) => { c.rung_proposals = [{ finding_id: "math-2026-0002", kind: "journal_version", to: "confirmed", date: "2026-11-20", url: "https://example.org/journal/1", note: "n" }]; })).toEqual([]);
   });
 
@@ -613,7 +613,7 @@ describe("REF_UNKNOWN: every ref is a `new-N` in `new_findings` or a finding id 
       d.returning[0].finding_id = "math-2026-9001";
       d.rung_changes[0].finding_id = "phys-2026-9002";
       d.corrections[1].finding_id = "phys-2026-9003";
-      d.corrections.push({ finding_id: null, edition_date: "2026-11-23", term_id: null, type: "correction", path: "lead.0.text", after: "A made-up lead.", reason: "r", source_url: null, report_id: null });
+      d.corrections.push({ finding_id: null, edition_date: "2026-11-23", term_id: null, issue_id: null, learn_id: null, type: "correction", path: "lead.0.text", after: "A made-up lead.", reason: "r", source_url: null, report_id: null });
     });
     const issues = unknown(refs(draft));
     const unlisted = (path: string, id: string): string => `${path} is ${id}, which the context does not list (${CONTEXT_LISTS}). Name a finding id from the context; never invent an id.`;
@@ -675,8 +675,8 @@ describe("REF_UNKNOWN: every ref is a `new-N` in `new_findings` or a finding id 
   describe("the existing findings a draft shows and holds (SPEC §4.5: `returning` is findings with new facts in the story or items; `rung_changes` is findings they do not show)", () => {
     const X = "math-2026-0002";
     const OTHER = "phys-2026-0003";
-    const entry = (finding: string, over: Json = {}): Json => ({ finding_id: finding, update: "A made-up update.", source_ids: ["b1"], rung: null, ...over });
-    const RUNG: Json = { rung: "checked", date: "2026-11-23", source_id: "b1", note: "A made-up note." };
+    const entry = (finding: string, over: Json = {}): Json => ({ finding_id: finding, update: "A made-up update.", source_ids: ["b1"], rung: null, released: [], ...over });
+    const RUNG: Json = { rung: "checked", date: "2026-11-23", source_id: "b1", route: "peer_review", checks: [], note: "A made-up note." };
     const rungChangeOf = (finding: string): Json => ({ finding_id: finding, rung: RUNG });
     /** A draft that shows no existing finding and holds no returning entry and no rung change, whatever its edition. */
     const bare = (draft: DraftBrief): DraftBrief => revise(draft, (d) => { d.returning = []; d.rung_changes = []; d.items = d.items.filter((k: string) => k !== X); });

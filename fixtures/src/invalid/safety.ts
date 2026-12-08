@@ -121,7 +121,7 @@ export const AGENT_QUANTITY_LOWER_SAMPLE = "SAMPLE sentence for a test: it names
 
 /** A correction on a stored finding, as the draft lists it (SPEC §4.5): no report, no source. */
 function correction(finding_id: string, type: DraftCorrection["type"], path: string, after: string, reason: string): DraftCorrection {
-  return { finding_id, edition_date: null, term_id: null, type, path, after, reason, source_url: null, report_id: null };
+  return { finding_id, edition_date: null, term_id: null, issue_id: null, learn_id: null, type, path, after, reason, source_url: null, report_id: null };
 }
 
 /** The stored physics finding of the weekday context (the plasma controller), the one the refile cases name. */

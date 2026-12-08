@@ -225,8 +225,11 @@ describe("legacyRoute over the stored findings, the seeds and the sample", () =>
     expect(tally(seeds)).toEqual(tally(readFindings("content/findings")));
   });
 
-  it("the sample: the spec's counts, and the new routes absent", () => {
-    const findings = readFindings("fixtures/site-content/findings");
+  it("the sample: the spec's counts hold for the world's 15 findings, and the four sample-only findings of R1 hold the new routes", () => {
+    const sampleOnly = ["math-2026-0132", "phys-2026-0135", "earth-2026-0136", "chem-2026-0137"];
+    const all = readFindings("fixtures/site-content/findings");
+    const findings = all.filter((x) => !sampleOnly.includes(x.id));
+    expect(findings).toHaveLength(15);
     const counts = tally(findings);
     // row 1: 6, row 2: 7, row 6: 2, row 7: 2, row 8: 1, row 9: 3
     expect(counts["claimed/null"]! + counts["preprint/null"]!).toBe(6);
@@ -235,6 +238,12 @@ describe("legacyRoute over the stored findings, the seeds and the sample", () =>
     expect(counts["confirmed/trial"]).toBe(2);
     expect(counts["confirmed/independent_paper"]).toBe(1);
     expect(counts["applied/null"]! + counts["disputed/null"]! + counts["retracted/null"]!).toBe(3);
+    // The new routes appear in the sample only through the four findings that carry a stored `route`.
+    const stored = all.flatMap((x) => x.rung_history.filter((e) => e.route !== undefined && e.route !== null).map((e) => [x.id, e.route] as const));
+    const newRoutes = stored.filter(([, route]) => ["machine_proof", "experts", "rerun", "two_routes"].includes(route as string));
+    expect(newRoutes.map(([id, route]) => `${id} ${route}`).sort()).toEqual([
+      "earth-2026-0136 rerun", "math-2026-0132 machine_proof", "math-2026-0132 two_routes", "phys-2026-0135 experts",
+    ]);
   });
 
   it("every stored route that a present key holds is one routeOf returns unchanged", () => {

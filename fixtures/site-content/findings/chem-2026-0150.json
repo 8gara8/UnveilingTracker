@@ -52,6 +52,7 @@
     ]
   },
   "significance": "major",
+  "big_if_holds": null,
   "rung": "checked",
   "rung_history": [
     {
@@ -59,6 +60,8 @@
       "date": "2026-10-13",
       "recorded": "2026-10-14",
       "source_id": "s1",
+      "route": "record",
+      "checks": [],
       "by": "agent",
       "note": null
     }
@@ -70,6 +73,7 @@
       "kind": "statement",
       "title": "SAMPLE: Example Press retracts papers with AI-made text and images",
       "publisher": "Example Press",
+      "affiliation": null,
       "url": "https://www.eurekalert.org/news-releases/ut-sample-ai-retractions",
       "doi": null,
       "published_at": "2026-10-13T17:00:00+08:00",
@@ -81,6 +85,7 @@
       "kind": "notice",
       "title": "SAMPLE: Retraction Note: A study of alloy coatings",
       "publisher": "Example Press",
+      "affiliation": null,
       "url": "https://link.springer.com/article/10.1007/ut-sample-0005",
       "doi": "10.1007/ut-sample-0005",
       "published_at": "2026-10-13T16:00:00+08:00",
@@ -92,6 +97,7 @@
       "kind": "notice",
       "title": "SAMPLE: Retraction Note: Wear tests of a new steel",
       "publisher": "Example Press",
+      "affiliation": null,
       "url": "https://link.springer.com/article/10.1007/ut-sample-0006",
       "doi": "10.1007/ut-sample-0006",
       "published_at": "2026-10-13T16:05:00+08:00",
@@ -105,7 +111,8 @@
     "arxiv": [],
     "lean": [],
     "trial": [],
-    "pdb": []
+    "pdb": [],
+    "released": []
   },
   "figure": null,
   "who": [
@@ -124,6 +131,7 @@
     "2026-10-14"
   ],
   "history": false,
+  "catch_up": false,
   "disclosure": false,
   "applications": [],
   "updated": "2026-10-14"

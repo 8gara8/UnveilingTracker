@@ -3,7 +3,7 @@
 // the folders are the builder's output byte for byte and registered with it; that every file parses with its schema and round-trips through
 // `jsonText()`; that the plan table (`SAMPLE_EDITIONS`, `SAMPLE_WEEK`) and the header comment of site.ts say what the stored briefs show,
 // each fact derived here from the folder and not from the builder; that every element SPEC §10 P1 lists is present (a Monday review in
-// §4.5's short form, a Sunday deep dive, an English-only day, a data-only day, about 15 findings over all seven fields, every rung, AI role,
+// §4.5's short form, a Sunday deep dive, an English-only day, a data-only day, 19 findings (the world's 15 and four sample-only seeds) over all seven fields, every rung, AI role,
 // kind and significance, a figure with its licence, corrections, reports, a glossary with Chinese, the Herculaneum scroll as one finding);
 // that every reference between the files resolves (briefs, findings, terms, corrections, reports, the archive index, the status records,
 // the metrics) and that each finding's `briefs`, `first_brief` and `updated` agree with where the briefs show it; that every reader-visible
@@ -22,11 +22,13 @@ import type { z } from "zod";
 import { addDays, dataCutoffFor, daysBetween, lastSunday, weekday } from "@/lib/dates";
 import { byCodeUnit, compareFindingIds } from "@/lib/ids";
 import { jsonText } from "@/lib/json";
-import { holdRate, landmarkCounts } from "@/lib/metrics/ledger-stats";
+import { checkSpeed, holdRate, landmarkCounts } from "@/lib/metrics/ledger-stats";
 import { buildPace } from "@/lib/metrics/pace";
 import { buildPublishedInput } from "@/lib/rules/run";
 import { pageProseOf } from "@/lib/rules/shared";
-import { Brief } from "@/lib/schema/brief";
+import { isBigClaimWaiting } from "@/lib/items";
+import { meetsOldLandmarkBar } from "@/lib/rungs";
+import { Brief, WeekdayBrief } from "@/lib/schema/brief";
 import type { Rung } from "@/lib/schema/common";
 import type { DraftBrief } from "@/lib/schema/draft";
 import { Finding } from "@/lib/schema/finding";
@@ -44,9 +46,10 @@ import { GENERATORS, allOutputs, compareOutputs } from "@/fixtures/src/build";
 import { PLANS, editionDraft, refOf } from "@/fixtures/src/drafts";
 import { editionContext, fixtureConfig } from "@/fixtures/src/inputs";
 import {
-  SAMPLE_COMMIT, SAMPLE_DATES, SAMPLE_EDITIONS, SAMPLE_FINDINGS, SAMPLE_WEEK, SEEDED, SEED_KEYS, buildSample, findingMentionsAnthropic, publishDataOnly,
+  SAMPLE_COMMIT, SAMPLE_DATES, SAMPLE_EDITIONS, SAMPLE_FINDINGS, SAMPLE_RULES_FROM, SAMPLE_WEEK, SEEDED, SEED_KEYS, buildSample, findingMentionsAnthropic, publishDataOnly,
   morningOf, publishDraft, siteOutputs, storedBriefOfDraft, weekFacts, weekdayName, worldPublished, worldState, zhClockOf, zhPassOf,
 } from "@/fixtures/src/site";
+import { EXTRA_IDS, EXTRA_KEYS, EXTRA_SOURCES, EXTRA_TABLE, extraSeenText } from "@/fixtures/src/site-extra";
 import { ZH_EXTRA_ENGLISH, zhOf } from "@/fixtures/src/site-text";
 import { PACE_STATE_PATH, stateOutputs, weekdayPaceState } from "@/fixtures/src/state";
 import { EDITIONS, EDITION_NAMES, FINDING_KEYS, REPO_ROOT, findingId, storedFinding, type FindingKey } from "@/fixtures/src/world";
@@ -88,9 +91,9 @@ function load<S extends z.ZodType>(schema: S, file: string): z.output<S> {
   return schema.parse(JSON.parse(read(`${SITE}/${file}`)));
 }
 
-const FINDING_IDS = FINDING_KEYS.map((k) => findingId(k)).sort(compareFindingIds);
+const FINDING_IDS = [...FINDING_KEYS.map((k) => findingId(k)), ...Object.values(EXTRA_IDS)].sort(compareFindingIds);
 const F = {
-  briefs: new Map<string, Brief>(DATES.map((d) => [d, load(Brief, `briefs/${d}.json`)])),
+  briefs: new Map<string, WeekdayBrief>(DATES.map((d) => [d, load(WeekdayBrief, `briefs/${d}.json`)])),
   metrics: new Map<string, MetricsFile>(DATES.map((d) => [d, load(MetricsFile, `metrics/${d}.json`)])),
   inputs: new Map<string, InputsManifest>(DATES.map((d) => [d, load(InputsManifest, `metrics/inputs/${d}.json`)])),
   status: new Map<string, StatusFile>(DATES.map((d) => [d, load(StatusFile, `status/${d}.json`)])),
@@ -101,12 +104,12 @@ const F = {
   archive: load(ArchiveIndex, "archive-index.json"),
   pace: load(PaceWeeklyFile, "state/pace-weekly.json"),
 };
-const brief = (d: string): Brief => F.briefs.get(d)!;
+const brief = (d: string): WeekdayBrief => F.briefs.get(d)!;
 const finding = (id: string): Finding => F.findings.get(id)!;
 const findings = [...F.findings.values()];
 
 /** The findings a brief shows as its story, its items or its deep dive, in that order. */
-const shownIds = (b: Brief): string[] => [b.story?.finding_id, ...b.items.map((i) => i.finding_id), b.deep_dive?.finding_id].filter(nonNull);
+const shownIds = (b: WeekdayBrief): string[] => [b.story?.finding_id, ...b.items.map((i) => i.finding_id), b.deep_dive?.finding_id].filter(nonNull);
 /** What each stored finding is called in the plan table (the key of the world's table) and the reverse. */
 const HANDLE: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(SAMPLE_FINDINGS).map(([k, v]) => [v, k]));
 const ID = (key: string): string => SAMPLE_FINDINGS[key as keyof typeof SAMPLE_FINDINGS];
@@ -210,7 +213,7 @@ describe("the folders are the builder's output", () => {
   });
 
   it("keeps its sources free of em dashes, and of en dashes that do not sit between digits", () => {
-    const files = ["fixtures/src/site.ts", "fixtures/src/site-text.ts", "fixtures/src/state.ts", "tests/fixtures-site.test.ts", `${EMPTY}/README.md`,
+    const files = ["fixtures/src/site.ts", "fixtures/src/site-text.ts", "fixtures/src/site-extra.ts", "fixtures/src/state.ts", "tests/fixtures-site.test.ts", `${EMPTY}/README.md`,
       ...filesUnder(SITE).map((f) => `${SITE}/${f}`), PACE_STATE_PATH];
     for (const f of files) {
       const text = read(f);
@@ -231,7 +234,9 @@ describe("the plan table says what the stored briefs show", () => {
     expect(DATES.map((d) => weekdayName(d))).toEqual(SAMPLE_EDITIONS.map((e) => e.weekday));
     expect(Object.keys(SAMPLE_FINDINGS)).toEqual([...FINDING_KEYS]);
     for (const k of FINDING_KEYS) expect(SAMPLE_FINDINGS[k]).toBe(findingId(k));
-    expect(sorted(Object.values(SAMPLE_FINDINGS))).toEqual(sorted(FINDING_IDS));
+    // The world's 15 and the 4 sample-only findings of fixtures/src/site-extra.ts (R1, SPEC §12.2), which are seeds.
+    expect(sorted([...Object.values(SAMPLE_FINDINGS), ...Object.values(EXTRA_IDS)])).toEqual(sorted(FINDING_IDS));
+    expect(Object.keys(EXTRA_IDS)).toEqual([...EXTRA_KEYS]);
   });
 
   it.each(SAMPLE_EDITIONS.map((e) => [e.date, e] as const))("%s matches its stored brief", (date, e) => {
@@ -320,7 +325,8 @@ describe("the plan table says what the stored briefs show", () => {
     expect(sorted(SAMPLE_WEEK.reports)).toEqual(sorted(F.reports.map((r) => r.id)));
     expect(sorted(SAMPLE_WEEK.corrections)).toEqual(sorted(F.corrections.map((c) => c.id)));
     expect(sorted(SAMPLE_WEEK.seeds)).toEqual(sorted(findings.filter((f) => f.history).map((f) => f.id)));
-    expect([...SEED_KEYS].map((k) => SAMPLE_FINDINGS[k])).toEqual([...SAMPLE_WEEK.seeds]);
+    expect([...SEED_KEYS].map((k) => SAMPLE_FINDINGS[k]).concat(Object.values(EXTRA_IDS))).toEqual([...SAMPLE_WEEK.seeds]);
+    expect(SAMPLE_WEEK.extra).toEqual(EXTRA_IDS);
   });
 
   it("begins with a header comment that lists, for each date, its weekday, kind, languages, handles, corrections, reports, ideas and Also noted lines", () => {
@@ -437,8 +443,8 @@ describe("the sample holds every element SPEC §10 P1 lists", () => {
     expect(b.pace.sentence.en.length).toBeGreaterThan(0);
   });
 
-  it("has about 15 findings over all seven fields, every rung, AI role, kind and significance, and both depths", () => {
-    expect(findings).toHaveLength(15);
+  it("has 19 findings (the world's 15 and the 4 sample-only seeds) over all seven fields, every rung, AI role, kind and significance, and both depths", () => {
+    expect(findings).toHaveLength(19);
     expect(sorted(findings.map((f) => f.field))).toEqual(sorted(findings.map((f) => f.field)));
     expect(new Set(findings.map((f) => f.field))).toEqual(new Set(FIELDS));
     expect(new Set(findings.map((f) => f.rung))).toEqual(new Set(ALL_RUNGS));
@@ -594,7 +600,9 @@ describe("every reference between the files resolves", () => {
       }
     }
     expect(sorted(findings.filter((f) => f.history).map((f) => f.id))).toEqual(sorted(SAMPLE_WEEK.seeds));
-    expect(findings.filter((f) => f.history && f.briefs.length === 0).map((f) => f.id).sort()).toEqual(sorted([ID("disputedOld"), ID("fellW0")]));
+    expect(findings.filter((f) => f.history && f.briefs.length === 0).map((f) => f.id).sort()).toEqual(
+      sorted([ID("disputedOld"), ID("fellW0"), ...Object.values(EXTRA_IDS)]),
+    );
   });
 
   it("dates `updated` at the last edition that changed the file: shown, a rung entry, a note, a source or a Chinese backlog", () => {
@@ -616,7 +624,8 @@ describe("every reference between the files resolves", () => {
     expect(F.glossary.map((t) => t.id)).toEqual(sorted(F.glossary.map((t) => t.id)));
     for (const f of findings) for (const id of f.terms) expect(F.glossary.some((t) => t.id === id), `${f.id} ${id}`).toBe(true);
     for (const t of F.glossary) {
-      const first = finding(t.first_finding);
+      expect(t.first_finding, t.id).not.toBeNull();
+      const first = finding(t.first_finding!);
       expect(first.terms, t.id).toContain(t.id);
       expect(t.fields, t.id).toContain(first.field);
       expect(t.first_date, t.id).toBe(first.sources.map((s) => s.added).sort(byCodeUnit)[0]);
@@ -985,7 +994,7 @@ describe("the Pace's C and D are what lib/metrics/ledger-stats.ts computes from 
     const corrections = correctionsBefore(d);
     const m = F.metrics.get(d)!;
     const i = F.inputs.get(d)!;
-    const c = landmarkCounts(before, corrections, d);
+    const c = landmarkCounts(before, corrections, config.checkers.checkers, d);
     expect(m.landmarks).toEqual(c.landmarks);
     expect(i.landmark_ids).toEqual(c.ids);
     const h = holdRate(before, corrections, d, { min_cases: config.run.pace.min_cases, hold_after_days: config.run.pace.hold_after_days });
@@ -1128,6 +1137,161 @@ describe("the Pace's A and B are what lib/metrics/pace.ts computes from the stor
   });
 });
 
+// ── The evidence routes and check speed (R1, SPEC §12.2 to §12.4) ───────────────────────────────
+
+describe("the sample draws every evidence route R2 and §12.4 show", () => {
+  const extra = (k: keyof typeof EXTRA_IDS): Finding => finding(EXTRA_IDS[k]);
+  /** The text a source id of a sample-only finding stands for, from the builder's table of invented pages. */
+  const textOf = (k: keyof typeof EXTRA_IDS, sourceId: string): string => {
+    const key = EXTRA_TABLE[k].sources[Number(sourceId.slice(1)) - 1]!;
+    return extraSeenText(key);
+  };
+  const postsOf = (f: Finding) => f.sources.filter((s) => s.kind === "post");
+
+  it("holds four sample-only findings, all seeds that no edition shows, each marked SAMPLE", () => {
+    expect(EXTRA_KEYS).toHaveLength(4);
+    for (const k of EXTRA_KEYS) {
+      const f = extra(k);
+      expect(f.history, k).toBe(true);
+      expect(f.first_brief, k).toBeNull();
+      expect(f.briefs, k).toEqual([]);
+      expect(f.catch_up, k).toBe(false);
+      expect(f.updated, k).toBe(SEEDED);
+      expect(f.rung_history.every((r) => r.by === "seed" && r.recorded === SEEDED), k).toBe(true);
+      for (const d of DATES) expect(shownIds(brief(d)), `${k} ${d}`).not.toContain(f.id);
+      expect(f.title.en.startsWith("SAMPLE"), k).toBe(true);
+    }
+  });
+
+  it("has a Checked finding by machine_proof: a Lean file the checker page says compiled, and a later Confirmed by two_routes", () => {
+    const f = extra("lean");
+    const checked = f.rung_history.find((r) => r.rung === "checked")!;
+    expect(checked.route).toBe("machine_proof");
+    expect(f.sources.find((s) => s.id === checked.source_id)!.kind).toBe("checker");
+    expect(f.artefacts.lean.length).toBeGreaterThan(0);
+    const confirmed = f.rung_history.find((r) => r.rung === "confirmed")!;
+    expect(confirmed.route).toBe("two_routes");
+    expect(confirmed.date > checked.date).toBe(true);
+    expect(f.rung).toBe("confirmed");
+    // two_routes: the machine-checked proof of the earlier entry, and an outside expert's post cited by this one.
+    expect(f.sources.find((s) => s.id === confirmed.source_id)!.kind).toBe("post");
+    expect(confirmed.checks.length).toBeGreaterThan(0);
+  });
+
+  it("has a Checked finding by experts: two posts by outside researchers of different persons and affiliations, each quoted verbatim, the later one cited and dating the entry", () => {
+    const f = extra("experts");
+    const entry = f.rung_history.find((r) => r.rung === "checked")!;
+    expect(entry.route).toBe("experts");
+    expect(entry.checks).toHaveLength(2);
+    const posts = entry.checks.map((c) => f.sources.find((s) => s.id === c.source_id)!);
+    for (const post of posts) {
+      expect(post.kind).toBe("post");
+      expect(post.affiliation, post.id).not.toBeNull();
+    }
+    expect(new Set(posts.map((p) => p.publisher)).size, "two persons").toBe(2);
+    expect(new Set(posts.map((p) => p.affiliation)).size, "two affiliations").toBe(2);
+    for (const c of entry.checks) expect(textOf("experts", c.source_id), c.quote).toContain(c.quote);
+    const later = [...posts].sort((a, b) => byCodeUnit(a.published_at!, b.published_at!)).at(-1)!;
+    expect(entry.source_id).toBe(later.id);
+    // The entry is dated on or after both posts (SPEC §12.2): the check exists once the second expert has spoken.
+    for (const post of posts) expect(entry.date >= post.published_at!.slice(0, 10), post.id).toBe(true);
+    // The authors of the work are not the outside experts.
+    for (const w of f.who) for (const post of posts) expect(post.publisher.startsWith(w.name), `${w.name} / ${post.publisher}`).toBe(false);
+  });
+
+  it("has an Open finding Checked by rerun: the released code and a rerun report, with the preprint cited", () => {
+    const f = extra("rerun");
+    const entry = f.rung_history.find((r) => r.rung === "checked")!;
+    expect(entry.route).toBe("rerun");
+    expect(f.artefacts.released.length).toBeGreaterThan(0);
+    for (const url of f.artefacts.released) expect(new URL(url).protocol).toBe("https:");
+    expect(f.sources.find((s) => s.id === entry.source_id)!.kind).toBe("preprint");
+    expect(f.rung).toBe("checked");
+  });
+
+  it("has a Confirmed finding by two_routes and a preprint with big_if_holds, and no other finding says either", () => {
+    expect(findings.filter((f) => f.rung_history.some((r) => r.route === "two_routes")).map((f) => f.id)).toEqual([EXTRA_IDS.lean]);
+    const big = findings.filter((f) => f.big_if_holds !== null);
+    expect(big.map((f) => f.id)).toEqual([ID("erdos")]);
+    expect(big[0]!.rung).toBe("preprint");
+    expect(isBigClaimWaiting(big[0]!)).toBe(true);
+    for (const f of findings.filter((x) => x.big_if_holds === null)) expect(isBigClaimWaiting(f), f.id).toBe(false);
+  });
+
+  it("quotes every check, reaction and evidence line verbatim from a source text of its finding", () => {
+    for (const k of EXTRA_KEYS) {
+      const f = extra(k);
+      for (const r of f.rung_history) for (const c of r.checks) expect(textOf(k, c.source_id), `${f.id} ${c.source_id}`).toContain(c.quote);
+      for (const r of f.reactions) expect(textOf(k, r.source_id), `${f.id} ${r.source_id}`).toContain(r.quote);
+      for (const e of f.ai.evidence) expect(textOf(k, e.source_id), `${f.id} ${e.source_id}`).toContain(e.quote);
+      for (const s of f.sources) expect(EXTRA_SOURCES[EXTRA_TABLE[k].sources[Number(s.id.slice(1)) - 1]!].title, s.id).toBe(s.title);
+    }
+  });
+
+  it("has a Landmark whose basis needs a post: its reactions cite posts, and the old Landmark bar leaves it out of C", () => {
+    const f = extra("landmark");
+    expect(f.significance).toBe("landmark");
+    expect(f.rung_history.every((r) => r.route === "peer_review" || r.rung === "claimed" || r.rung === "preprint")).toBe(true);
+    expect(f.reactions.length).toBeGreaterThan(0);
+    for (const r of f.reactions) expect(postsOf(f).map((s) => s.id), r.who).toContain(r.source_id);
+    const checkers = config.checkers.checkers;
+    const asOf = addDays(MON, -1);
+    expect(meetsOldLandmarkBar(f, [], asOf, checkers), "the old bar leaves it out").toBe(false);
+    // The same finding without the reactions that cite a post meets the bar, so the posts are what leave it out.
+    expect(meetsOldLandmarkBar({ ...f, reactions: [] }, [], asOf, checkers)).toBe(true);
+    for (const d of DATES) {
+      expect(F.inputs.get(d)!.landmark_ids, d).not.toContain(f.id);
+      expect(F.metrics.get(d)!.landmarks, d).toEqual(landmarkCounts(storedBefore(d), correctionsBefore(d), checkers, d).landmarks);
+    }
+  });
+});
+
+describe("the sample metrics use the v0.5 rules from SAMPLE_RULES_FROM and show check speed in both forms", () => {
+  it("carries rules_v05_from and check_speed on every edition, and names its cases and waiting claims in the manifest", () => {
+    expect(SAMPLE_RULES_FROM).toBe("2026-09-01");
+    for (const d of DATES) {
+      const m = F.metrics.get(d)!;
+      const i = F.inputs.get(d)!;
+      expect(m.rules_v05_from, d).toBe(SAMPLE_RULES_FROM);
+      expect(m.check_speed, d).toBeDefined();
+      const speed = checkSpeed(storedBefore(d), correctionsBefore(d), config.checkers.checkers, d, {
+        check_speed_weeks: config.run.pace.check_speed_weeks, check_speed_min_cases: config.run.pace.check_speed_min_cases, rules_v05_from: SAMPLE_RULES_FROM,
+      });
+      expect(m.check_speed, d).toEqual(speed.check_speed);
+      expect(i.check_speed_ids, d).toEqual(speed.case_ids);
+      expect(i.check_speed_waiting_ids, d).toEqual(speed.waiting_ids);
+      expect(m.check_speed!.waiting, d).toBe(speed.waiting_ids.length);
+    }
+  });
+
+  it("draws a median cell and too_few cells, so the page prints both forms (the sample's own stored files)", () => {
+    const cells = DATES.flatMap((d) => [F.metrics.get(d)!.check_speed!.overall, ...Object.values(F.metrics.get(d)!.check_speed!.by_route)]);
+    const median = cells.filter((c) => !c.too_few);
+    const tooFew = cells.filter((c) => c.too_few);
+    expect(median.length).toBeGreaterThan(0);
+    expect(tooFew.length).toBeGreaterThan(0);
+    for (const c of median) expect(c.median_days).not.toBeNull();
+    for (const c of tooFew) expect(c.median_days).toBeNull();
+    // On the last edition: the overall cell has a median, the peer_review route has one, and the routes the new findings use are too few to give one.
+    const last = F.metrics.get(SUN)!.check_speed!;
+    expect(last.overall.too_few).toBe(false);
+    expect(last.by_route.peer_review.too_few).toBe(false);
+    for (const route of ["machine_proof", "rerun", "experts"] as const) {
+      expect(last.by_route[route].cases, route).toBe(1);
+      expect(last.by_route[route].too_few, route).toBe(true);
+    }
+    expect(last.waiting).toBe(1);
+    // The Monday edition is the first to read the new seeds: three routes of one case each beside a median over six results.
+    expect(F.metrics.get(MON)!.check_speed!.overall.cases).toBe(6);
+  });
+
+  it("states the figures a brief may quote for check speed (the pace quotable paths of the metrics file)", () => {
+    const q = F.metrics.get(SUN)!.pace.quotable;
+    expect(q["check_speed.overall"]).toBe("0 days (11 results)");
+    expect(q["check_speed.waiting"]).toBe("1 claim");
+  });
+});
+
 // ── Marked as a sample ───────────────────────────────────────────────────────────────────────────
 
 describe("every reader-visible name and title is marked SAMPLE", () => {
@@ -1170,8 +1334,11 @@ describe("the Chinese of the sample", () => {
     .flatMap((f) => pairsOf(JSON.parse(read(`${SITE}/${f}`))).map((p) => ({ file: f, p })));
 
   it("holds Chinese for every string a bilingual edition and every finding wrote, and only the English-only brief is without", () => {
-    const missing = all.filter(({ p }) => p.zh === null).map(({ file }) => file);
-    expect(new Set(missing)).toEqual(new Set([`briefs/${TUE}.json`]));
+    const without = all.filter(({ p }) => p.zh === null);
+    // `big_if_holds` has no Chinese until P6 (SPEC §12.2), so the one stored finding that sets it (the erdos preprint) holds it in English alone.
+    const bigIf = without.filter(({ p }) => p.at.includes("big_if_holds"));
+    expect(new Set(bigIf.map(({ file }) => file)), "the finding with a big_if_holds").toEqual(new Set([`findings/${ID("erdos")}.json`]));
+    expect(new Set(without.filter((x) => !bigIf.includes(x)).map(({ file }) => file))).toEqual(new Set([`briefs/${TUE}.json`]));
     expect(all.length).toBeGreaterThan(100);
   });
 
@@ -1404,7 +1571,7 @@ describe("publishDraft() and publishDataOnly()", () => {
     const policy = findingId("policy");
     const back = draft.returning.find((r) => r.finding_id === policy)!;
     expect(back.rung, "the world's returning entry brings no rung").toBeNull();
-    back.rung = { rung: "preprint", date: eventDate, source_id: back.source_ids[0]!, note: null };
+    back.rung = { rung: "preprint", date: eventDate, source_id: back.source_ids[0]!, route: null, checks: [], note: null };
     const before = worldState(name);
     const was = before.findings.find((f) => f.id === policy)!;
     expect(was.rung).not.toBe("preprint");
@@ -1448,7 +1615,7 @@ describe("publishDraft() and publishDataOnly()", () => {
     expect(() => run(editionDraft(name)), "the unchanged world draft publishes").not.toThrow();
     const rungOf = (source_id: string): DraftBrief => {
       const d = structuredClone(editionDraft(name));
-      d.returning.find((r) => r.finding_id === policy)!.rung = { rung: "preprint", date: addDays(date, -2), source_id, note: null };
+      d.returning.find((r) => r.finding_id === policy)!.rung = { rung: "preprint", date: addDays(date, -2), source_id, route: null, checks: [], note: null };
       return d;
     };
     expect(() => run(rungOf("s9")), "a source id the finding does not have").toThrow(`${policy} has no source s9`);

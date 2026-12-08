@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import type { LoadedConfig } from "../lib/config";
-import { isMonday } from "../lib/dates";
+import { addDays, isMonday } from "../lib/dates";
 import { compareFindingIds } from "../lib/ids";
 import { jsonText, sha256Hex } from "../lib/json";
 import { ReportsFile, type Report } from "../lib/schema/misc";
@@ -55,8 +55,14 @@ const T0 = Date.parse(`${MONDAY}T03:20:00+08:00`);
 const config = sampleConfig();
 
 let copies: SampleCopy[] = [];
-const copyOf = (): SampleCopy => {
+/**
+ * The sample's four sample-only seeds of R1 (fixtures/src/site-extra.ts): the rung watch's tests below pin the order, the counts and the
+ * budget cuts of the world's fifteen findings, so a copy leaves these four out unless a test asks for the whole sample (`copyOf(true)`).
+ */
+const SAMPLE_ONLY = ["math-2026-0132", "phys-2026-0135", "earth-2026-0136", "chem-2026-0137"];
+const copyOf = (whole = false): SampleCopy => {
   const c = new SampleCopy();
+  if (!whole) for (const id of SAMPLE_ONLY) fs.rmSync(c.abs(`findings/${id}.json`));
   copies.push(c);
   return c;
 };
@@ -649,8 +655,8 @@ interface Rig {
 }
 
 /** A sample copy, an empty repo root for `cache/` and `logs/`, a test clock at 03:20 on `date` and a log. */
-function rig(date = TUESDAY): Rig {
-  return { copy: copyOf(), root: tempDir("ut-recheck-"), clock: testClock(Date.parse(`${date}T03:20:00+08:00`)), lines: [] };
+function rig(date = TUESDAY, whole = false): Rig {
+  return { copy: copyOf(whole), root: tempDir("ut-recheck-"), clock: testClock(Date.parse(`${date}T03:20:00+08:00`)), lines: [] };
 }
 
 /** A copy of the config with one change: `rung_watch_max`, a feed's budget. */
@@ -1187,6 +1193,14 @@ describe("the rung watch: the morning's list and the state file", () => {
     expect(config.run.budgets.rung_watch_max).toBe(300);
   });
 
+  it("follows the whole sample too: the four sample-only seeds of R1 are listed with the world's fourteen followed findings, and none is retracted", async () => {
+    const r = rig(TUESDAY, true);
+    const w = await watch(r, quiet());
+    expect(w.listed).toBe(18);
+    for (const id of SAMPLE_ONLY) expect(Object.keys(w.checked), id).toContain(id);
+    expect(w.script).toEqual([]);
+  });
+
   it("puts the findings first briefed in the last 14 days first, newest first, then the others, never-checked before checked, by last check", async () => {
     // On 2026-10-27 the window is 2026-10-13 to 2026-10-26: the findings first briefed on the 12th are no longer recent.
     const r = rig("2026-10-27");
@@ -1365,6 +1379,8 @@ function mondayWorld(r: Rig, csv: string | Buffer | null, o: { date?: string; fe
   }
   const metrics = r.copy.read("metrics/2026-10-18.json");
   metrics.date = date;
+  // Check speed (R1) is a window that ends the day before the file's date.
+  metrics.check_speed.window = { from: addDays(date, -7 * config.run.pace.check_speed_weeks), to: addDays(date, -1) };
   r.copy.write(`metrics/${date}.json`, metrics);
   const inputs = r.copy.read("metrics/inputs/2026-10-18.json");
   inputs.date = date;

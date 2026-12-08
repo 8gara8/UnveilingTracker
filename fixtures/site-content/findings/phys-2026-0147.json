@@ -57,6 +57,7 @@
     ]
   },
   "significance": "notable",
+  "big_if_holds": null,
   "rung": "checked",
   "rung_history": [
     {
@@ -64,6 +65,8 @@
       "date": "2026-10-11",
       "recorded": "2026-10-12",
       "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
       "by": "agent",
       "note": null
     }
@@ -75,6 +78,7 @@
       "kind": "paper",
       "title": "SAMPLE: An AI controller holds a plasma steady in a test machine",
       "publisher": "Fusion Science Reports",
+      "affiliation": null,
       "url": "https://link.springer.com/article/10.1007/ut-sample-0020",
       "doi": "10.1007/ut-sample-0020",
       "published_at": "2026-10-11T18:00:00+08:00",
@@ -86,6 +90,7 @@
       "kind": "statement",
       "title": "SAMPLE: Fernhill team shows AI control of a fusion plasma",
       "publisher": "Fernhill University",
+      "affiliation": null,
       "url": "https://www.fernhill-sample.edu/news/ut-sample-plasma-controller",
       "doi": null,
       "published_at": "2026-10-11T17:00:00+08:00",
@@ -101,7 +106,8 @@
     "arxiv": [],
     "lean": [],
     "trial": [],
-    "pdb": []
+    "pdb": [],
+    "released": []
   },
   "figure": null,
   "who": [
@@ -122,6 +128,7 @@
     "2026-10-12"
   ],
   "history": false,
+  "catch_up": false,
   "disclosure": false,
   "applications": [],
   "updated": "2026-10-12"

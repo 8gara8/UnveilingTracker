@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "id": "earth-2026-0136",
+  "field": "earth",
+  "subfield": "weather",
+  "kind": "result",
+  "title": {
+    "en": "SAMPLE: Open AI flood model is rerun by an outside team",
+    "zh": "SAMPLE：開放的 AI 洪水模型由外部團隊重跑"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Brookfield River Lab released the code of Brook Flood Net, an AI model that predicts river floods five days ahead. An outside team reran it.",
+      "zh": "Brookfield River Lab 公開了 Brook Flood Net 的程式碼。這是一個 AI 模型，能預測五天後的河川洪水。一個外部團隊重跑了它。"
+    },
+    "matters": {
+      "en": "A few more days of flood warning let people plan for safety. A model anyone can run is easier to trust.",
+      "zh": "多幾天的洪水預警，就能讓人為安全做好安排。誰都能執行的模型，也更容易讓人信任。"
+    },
+    "ai_helped": {
+      "en": "Brookfield River Lab built Brook Flood Net, which learns from past river and rain records. The lab also released the code.",
+      "zh": "Brookfield River Lab 開發了 Brook Flood Net，它從過去的河川與降雨紀錄中學習。實驗室也公開了程式碼。"
+    },
+    "how_sure": {
+      "en": "Checked. Brookfield River Lab makes the claim. Larkspur University (SAMPLE), with no tie to the lab, says in an arXiv preprint that its rerun matched the reported accuracy.",
+      "zh": "已查核。這項說法出自 Brookfield River Lab。與該實驗室沒有關係的 Larkspur University (SAMPLE) 在 arXiv 預印本中表示，他們的重跑結果符合所報告的準確度。"
+    },
+    "background": {
+      "en": "A flood model uses records of rain and river height to guess how high a river will rise. Code that anyone can run lets others check the guess.",
+      "zh": "洪水模型利用降雨與河川水位的紀錄，推測河水會漲到多高。誰都能執行的程式碼，讓其他人可以檢驗這個推測。"
+    },
+    "could_lead": {
+      "en": "If more teams rerun the code and get the same result, river agencies could trust it for their own warnings.",
+      "zh": "如果有更多團隊重跑程式碼並得到相同結果，河川機關就可以放心把它用在自己的預警上。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Brook Flood Net",
+        "maker": "Brookfield River Lab"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Brook Flood Net predicts river floods up to five days ahead",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-08-26",
+      "recorded": "2026-10-09",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "seed",
+      "note": null
+    },
+    {
+      "rung": "checked",
+      "date": "2026-09-24",
+      "recorded": "2026-10-09",
+      "source_id": "s3",
+      "route": "rerun",
+      "checks": [],
+      "by": "seed",
+      "note": {
+        "en": "Reran the released code on a second river basin and matched the reported accuracy.",
+        "zh": "在第二個流域重跑了公開的程式碼，結果符合所報告的準確度。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "SAMPLE: Brook Flood Net, an open AI model for river floods",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2608.99103",
+      "doi": null,
+      "published_at": "2026-08-26T08:00:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    },
+    {
+      "id": "s2",
+      "kind": "dataset",
+      "title": "SAMPLE: Code and weights of Brook Flood Net",
+      "publisher": "GitHub",
+      "affiliation": null,
+      "url": "https://github.com/brookfield-river-sample/brook-flood-net",
+      "doi": null,
+      "published_at": "2026-08-26",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    },
+    {
+      "id": "s3",
+      "kind": "preprint",
+      "title": "SAMPLE: A rerun of Brook Flood Net on a second river basin",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2609.99104",
+      "doi": null,
+      "published_at": "2026-09-24T08:00:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2608.99103"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": [
+      "https://github.com/brookfield-river-sample/brook-flood-net"
+    ]
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Brookfield River Lab (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-08-26",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "catch_up": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-10-09"
+}
