@@ -159,7 +159,7 @@ describe("ZhRecord", () => {
 
 describe("Recheck and LinkCheck", () => {
   const recheck = () => run().recheck!;
-  const flagged = () => ({ finding_id: "bio-2026-0001", edition_date: null, term_id: null, path: "explainer.found", code: "DUAL_USE" });
+  const flagged = () => ({ finding_id: "bio-2026-0001", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.found", code: "DUAL_USE" });
 
   it("Recheck counts the rung watch and the reports, and lists the flagged records", () => {
     expectValid(Recheck, recheck());
@@ -187,6 +187,9 @@ describe("Recheck and LinkCheck", () => {
     expectValid(LinkCheck, links());
     expectValid(LinkCheck, { ...links(), broken: [] });
     expectValid(LinkCheck, { ...links(), broken: [{ url: "https://example.org/y", ref: "2026-11-22/brief", result: "changed", http: null }] });
+    // a Learn piece's link is named learn/<id> (SPEC §12.3)
+    expectValid(LinkCheck, { ...links(), broken: [{ url: "https://example.org/z", ref: "learn/what-is-a-preprint", result: "broken", http: 404 }] });
+    expectMutationFails(LinkCheck, links(), (c) => { c.broken[0].ref = "learn/What Is"; }, "broken.0.ref");
     expect(Object.keys(LinkCheck.shape)).toEqual(["checked_at", "checked", "ok", "unknown", "broken"]);
     expect(Object.keys(LinkCheck.shape.broken.element.shape)).toEqual(["url", "ref", "result", "http"]);
     expect(LinkCheck.shape.broken.element.shape.result.options).toEqual(["broken", "changed"]);

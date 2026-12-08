@@ -19,6 +19,9 @@ import {
   REMOVED_BEFORE, REMOVED_TEXT, REPORT_FORM_OPTIONS, REPORT_KINDS, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO,
   PARTIAL_NAMED_MAX, SOURCE_KINDS, SOURCE_KIND_INFO, blockedForm, blockedHostEntries, feedLabel, fieldGlyph, formatForWeekday, idLabel, partialNotice,
   reportFormOption, statusNote,
+  BRIEF_FORMATS, CHECKED_ROUTES, CONFIRMED_ROUTES, DAY_DATA_ONLY_NOTICE, ISSUE_FORMATS, ISSUE_FORMAT_INFO, LEARN_KINDS, LEARN_KIND_INFO, OPEN_BADGE,
+  RUNG_ROUTES, RUNG_ROUTE_INFO, TREND_CHARTS, dayNote, routeBadge, routesOfRung,
+  type BriefFormat, type IssueFormat, type LearnKind, type RungRoute, type TrendChart,
   type AiConfidence, type AiRole, type BlockReason, type BlockedForm, type BlockedHost, type CountedRung, type Edition, type ExplainerPart,
   type FellRung, type FieldCode, type FieldId, type FindingKind, type Format, type IdPath, type Kind, type LadderRung, type ReportKind, type Rung,
   type Significance, type SourceKind,
@@ -102,11 +105,15 @@ function hasZhDash(text: string): boolean {
 type Strings = Record<string, Bilingual>;
 const RECORDS: Record<string, Strings> = {
   FIELD_INFO, KIND_INFO, RUNG_INFO, AI_ROLE_INFO, AI_CONFIDENCE_INFO, SIGNIFICANCE_INFO, SOURCE_KIND_INFO, EDITION_INFO, FORMAT_INFO,
-  REPORT_KIND_INFO, EXPLAINER_PART_INFO,
+  REPORT_KIND_INFO, EXPLAINER_PART_INFO, ISSUE_FORMAT_INFO, LEARN_KIND_INFO,
+  // the zh label of a route is null until P6 (SPEC §12.2), so only the Chinese-labelled strings of the route record are checked here
 };
 const SINGLES: Strings = {
   ENGLISH_ONLY_LABEL, GO_DEEPER_LABEL, NONE_FOUND, NO_AI_PART, DISCLOSURE, REMOVED_TEXT, REMOVED_BEFORE, END_LINE, DATA_ONLY_NOTICE,
-  ENGLISH_ONLY_NOTICE,
+  ENGLISH_ONLY_NOTICE, DAY_DATA_ONLY_NOTICE,
+  "dayNote(0, null)": dayNote(0, null),
+  "dayNote(1, 1)": dayNote(1, 1),
+  "dayNote(3, 40)": dayNote(3, 40),
   "partialNotice([])": partialNotice([]),
   "partialNotice(one feed)": partialNotice(["Nature"]),
   "partialNotice(three feeds)": partialNotice(["Nature", "arXiv", "OpenAlex"]),
@@ -130,10 +137,10 @@ describe("the spec's §4.2", () => {
 });
 
 describe("every label and fixed string", () => {
-  it("is covered: eleven records, ten constants and five partial notices make 75 in all", () => {
-    expect(Object.keys(RECORDS)).toHaveLength(11);
-    expect(Object.keys(SINGLES)).toHaveLength(15);
-    expect(ALL).toHaveLength(60 + 15);
+  it("is covered: thirteen records, fourteen constants and five partial notices make 85 in all", () => {
+    expect(Object.keys(RECORDS)).toHaveLength(13);
+    expect(Object.keys(SINGLES)).toHaveLength(19);
+    expect(ALL).toHaveLength(66 + 19);
     expect(new Set(ALL.map((a) => a.name)).size).toBe(ALL.length);
   });
 
@@ -337,17 +344,30 @@ describe("SIGNIFICANCE", () => {
 // ── Sources ──────────────────────────────────────────────────────────────────────────────────────
 
 describe("SOURCE_KINDS", () => {
-  it("are the ten kinds of the spec, in order, with its labels", () => {
-    expect([...SOURCE_KINDS]).toEqual(["paper", "preprint", "proof", "dataset", "registry", "statement", "lab_post", "checker", "reaction", "notice"]);
-    expectRow("SOURCE_KINDS", SOURCE_KINDS, SOURCE_KIND_INFO);
+  const SPEC_TEN = ["paper", "preprint", "proof", "dataset", "registry", "statement", "lab_post", "checker", "reaction", "notice"] as const;
+
+  it("are the ten kinds of the spec, in order, then the researcher's post (SPEC §12.2)", () => {
+    expect([...SOURCE_KINDS]).toEqual([...SPEC_TEN, "post"]);
+    expect(Object.keys(SOURCE_KIND_INFO)).toEqual([...SOURCE_KINDS]);
     expect(SOURCE_KIND_INFO.notice).toMatchObject({ en: "Notice", zh: "撤稿、更正或關注聲明" });
     expect(SOURCE_KIND_INFO.checker.en).toBe("Checker's record");
-    expectTypeOf<SourceKind>().toEqualTypeOf<"paper" | "preprint" | "proof" | "dataset" | "registry" | "statement" | "lab_post" | "checker" | "reaction" | "notice">();
+    expect(SOURCE_KIND_INFO.post).toMatchObject({ en: "Researcher's post", zh: "研究人員貼文", means: "a named researcher's own post or page" });
+    expectTypeOf<SourceKind>().toEqualTypeOf<(typeof SPEC_TEN)[number] | "post">();
+  });
+
+  it("match the spec's table row for the ten it lists", () => {
+    const items = specItems("SOURCE_KINDS").filter((i) => i.id !== "post");
+    expect(items.map((i) => i.id)).toEqual([...SPEC_TEN]);
+    expect(items.map((i) => [i.en, i.zh])).toEqual(SPEC_TEN.map((k) => [SOURCE_KIND_INFO[k].en, SOURCE_KIND_INFO[k].zh]));
+  });
+
+  it("match the spec's whole row, `post` included (pinned to the fold-in of SPEC §12.2)", () => {
+    expectRow("SOURCE_KINDS", SOURCE_KINDS, SOURCE_KIND_INFO);
   });
 
   it("explain each kind in the spec's own words where it gives them, and in its style where it does not", () => {
     const glosses = [...specCell("SOURCE_KINDS").matchAll(/`([a-z_]+)` ([^·]+?) · ([^(·`]+?) \(([^)]+)\)/g)];
-    expect(glosses.map((m) => m[1])).toEqual(["paper", "preprint", "proof", "dataset", "registry", "statement", "lab_post", "checker", "reaction", "notice"]);
+    expect(glosses.map((m) => m[1]).slice(0, 10)).toEqual([...SPEC_TEN]);
     for (const m of glosses) {
       expect(SOURCE_KIND_INFO[m[1] as SourceKind].means, m[1]).toBe(m[4]!.replace(/, §[\d.]+$/, ""));
     }
@@ -373,16 +393,33 @@ describe("EDITIONS", () => {
 });
 
 describe("FORMATS and formatForWeekday()", () => {
-  it("are the daily brief, the Monday review and the Sunday deep dive, with the spec's labels", () => {
-    expect([...FORMATS]).toEqual(["daily", "monday_review", "sunday_deep_dive"]);
-    expectRow("FORMATS", FORMATS, FORMAT_INFO);
+  const BRIEF_THREE = ["daily", "monday_review", "sunday_deep_dive"] as const;
+
+  it("are the daily brief, the Monday review and the Sunday deep dive, then the day file's format (SPEC §12.3)", () => {
+    expect([...FORMATS]).toEqual([...BRIEF_THREE, "day"]);
+    expect([...BRIEF_FORMATS]).toEqual([...BRIEF_THREE]);
+    expect(Object.keys(FORMAT_INFO)).toEqual([...FORMATS]);
+    expect(FORMAT_INFO.day.en).toBe("Day's filing");
+    expect(FORMAT_INFO.day.zh).toBe("當日歸檔");
+    expectTypeOf<Format>().toEqualTypeOf<"daily" | "monday_review" | "sunday_deep_dive" | "day">();
+    expectTypeOf<BriefFormat>().toEqualTypeOf<"daily" | "monday_review" | "sunday_deep_dive">();
+    expectTypeOf(formatForWeekday(1)).toEqualTypeOf<BriefFormat>();
+  });
+
+  it("match the spec's labels for the three it lists", () => {
+    const items = specItems("FORMATS").filter((i) => i.id !== "day");
+    expect(items.map((i) => i.id)).toEqual([...BRIEF_THREE]);
+    expect(items.map((i) => [i.en, i.zh])).toEqual(BRIEF_THREE.map((f) => [FORMAT_INFO[f].en, FORMAT_INFO[f].zh]));
     expect(specCell("FORMATS")).toContain("`monday_review` Week in review · 一週回顧 (Mondays)");
     expect(specCell("FORMATS")).toContain("`sunday_deep_dive` Sunday deep dive · 週日深度報導 (Sundays)");
-    expectTypeOf<Format>().toEqualTypeOf<"daily" | "monday_review" | "sunday_deep_dive">();
+  });
+
+  it("match the spec's whole row, `day` included (pinned to the fold-in of SPEC §12.3)", () => {
+    expectRow("FORMATS", FORMATS, FORMAT_INFO);
   });
 
   it("belong to a weekday as lib/dates numbers them: Monday 1, Sunday 0, no other day", () => {
-    expect(FORMATS.map((f) => FORMAT_INFO[f].weekday)).toEqual([null, 1, 0]);
+    expect(FORMATS.map((f) => FORMAT_INFO[f].weekday)).toEqual([null, 1, 0, null]);
   });
 
   it("give the format of each weekday, 0 for Sunday to 6 for Saturday", () => {
@@ -403,6 +440,80 @@ describe("FORMATS and formatForWeekday()", () => {
     for (const bad of [-1, 7, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(() => formatForWeekday(bad), String(bad)).toThrow(RangeError);
     }
+  });
+
+  it("never give `day` for any weekday", () => {
+    for (const d of [0, 1, 2, 3, 4, 5, 6]) expect(formatForWeekday(d)).not.toBe("day");
+  });
+});
+
+// ── Issues, Learn pieces and the rest of R1's vocabulary (SPEC §12.2, §12.3) ─────────────────────
+
+describe("ISSUE_FORMATS, LEARN_KINDS and TREND_CHARTS", () => {
+  it("are the two issue formats, the two Learn kinds and the five trend charts, in order, each labelled", () => {
+    expect([...ISSUE_FORMATS]).toEqual(["weekly", "special"]);
+    expect(Object.keys(ISSUE_FORMAT_INFO)).toEqual([...ISSUE_FORMATS]);
+    expect([...LEARN_KINDS]).toEqual(["discovery", "concept"]);
+    expect(Object.keys(LEARN_KIND_INFO)).toEqual([...LEARN_KINDS]);
+    expect([...TREND_CHARTS]).toEqual(["pace", "check_speed", "landmarks", "hold", "counters"]);
+    expectTypeOf<IssueFormat>().toEqualTypeOf<"weekly" | "special">();
+    expectTypeOf<LearnKind>().toEqualTypeOf<"discovery" | "concept">();
+    expectTypeOf<TrendChart>().toEqualTypeOf<"pace" | "check_speed" | "landmarks" | "hold" | "counters">();
+  });
+});
+
+describe("the routes to a rung", () => {
+  it("are six routes to Checked then three to Confirmed, each id once", () => {
+    expect([...CHECKED_ROUTES]).toEqual(["peer_review", "machine_proof", "rerun", "experts", "curator", "record"]);
+    expect([...CONFIRMED_ROUTES]).toEqual(["independent_paper", "two_routes", "trial"]);
+    expect([...RUNG_ROUTES]).toEqual([...CHECKED_ROUTES, ...CONFIRMED_ROUTES]);
+    expect(new Set(RUNG_ROUTES).size).toBe(RUNG_ROUTES.length);
+    expect(Object.keys(RUNG_ROUTE_INFO)).toEqual([...RUNG_ROUTES]);
+    expectTypeOf<RungRoute>().toEqualTypeOf<(typeof RUNG_ROUTES)[number]>();
+  });
+
+  it("have English labels with no dash and no Han, and no Chinese yet", () => {
+    for (const route of RUNG_ROUTES) {
+      const { en, zh } = RUNG_ROUTE_INFO[route];
+      expect(en, route).toMatch(/^[a-z][a-z' -]+[a-z]$/);
+      expect(en, route).not.toMatch(HAN);
+      expect(en, route).not.toContain(EM_DASH);
+      expect(en, route).not.toContain(EN_DASH);
+      expect(zh, route).toBeNull();
+    }
+    expect(OPEN_BADGE).toEqual({ en: "Open", zh: null });
+  });
+
+  it("belong to the rung they lift to: Checked's, Confirmed's, and none for any other rung", () => {
+    expect(routesOfRung("checked")).toEqual(CHECKED_ROUTES);
+    expect(routesOfRung("confirmed")).toEqual(CONFIRMED_ROUTES);
+    for (const rung of ["claimed", "preprint", "applied", "disputed", "retracted"] as const) expect(routesOfRung(rung), rung).toEqual([]);
+  });
+
+  it("make a badge of the rung's label, a middle dot and the route's, or the rung's alone", () => {
+    expect(routeBadge("checked", "rerun")).toBe("Checked \u00b7 rerun by another team");
+    expect(routeBadge("checked", "machine_proof")).toBe("Checked \u00b7 machine-checked proof");
+    expect(routeBadge("confirmed", "trial")).toBe("Confirmed \u00b7 trial result");
+    expect(routeBadge("preprint", null)).toBe("Preprint");
+    expect(routeBadge("checked", null)).toBe("Checked");
+    for (const route of RUNG_ROUTES) expect(routeBadge("checked", route)).not.toMatch(/[\u2013\u2014]/);
+  });
+});
+
+describe("the day file's fixed words", () => {
+  it("say a data-only day filed no findings, in both languages", () => {
+    expect(DAY_DATA_ONLY_NOTICE.en).toBe("Data-only edition. No findings were filed today. It shows any earlier findings whose rung changed.");
+    expect(DAY_DATA_ONLY_NOTICE.zh).toMatch(HAN);
+    expect(DAY_DATA_ONLY_NOTICE).not.toEqual(DATA_ONLY_NOTICE);
+  });
+
+  it("build the note from the filed count and the screened count alone", () => {
+    expect(dayNote(0, null)).toEqual({ en: "Nothing filed today.", zh: "今天沒有歸檔發現。" });
+    expect(dayNote(1, 1).en).toBe("Filed 1 finding; 1 candidate screened.");
+    expect(dayNote(3, 40).en).toBe("Filed 3 findings; 40 candidates screened.");
+    expect(dayNote(0, 12).en).toBe("Nothing filed today; 12 candidates screened.");
+    expect(dayNote(3, 40).zh).toBe("今天歸檔 3 項發現；篩選了 40 個候選項目。");
+    expect(dayNote(3, null).en).toBe("Filed 3 findings.");
   });
 });
 

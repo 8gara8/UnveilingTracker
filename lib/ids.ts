@@ -10,8 +10,8 @@
 /** `math-2026-0142`: the field's code, the year of the first brief and the counter within that year (§4.3). */
 const FINDING_ID_RE = /^(math|phys|chem|bio|earth|soc|hum)-(\d{4})-(\d{4})$/;
 
-/** `s3` in a finding, `b12` in a brief (§4.3): a letter and a number without a leading zero. */
-const SOURCE_ID_RE = /^([sb])([1-9][0-9]*)$/;
+/** `s3` in a finding, `b12` in a brief, `l2` in a Learn piece (§4.3, §12.3): a letter and a number without a leading zero. */
+const SOURCE_ID_RE = /^([sbl])([1-9][0-9]*)$/;
 
 /**
  * The id a new glossary term is stored under: its English term in kebab case (§4.3). Lower case, accents dropped, and every
@@ -64,8 +64,9 @@ export function compareFindingIds(a: string, b: string): number {
 
 /**
  * Source ids in numeric order, `s2` before `s10` (code-unit order would put `s10` first): the letter first
- * (`b` brief-level ids, then `s` finding-level ids, though one list never holds both), then the number. A
- * string that is not a source id comes after every source id, in code-unit order.
+ * (`b` brief-level ids, then `l` Learn-piece ids, then `s` finding-level ids, though one list never holds
+ * more than one kind), then the number. A string that is not a source id comes after every source id, in
+ * code-unit order.
  */
 export function compareSourceIds(a: string, b: string): number {
   return compareTiered(

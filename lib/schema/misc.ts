@@ -15,8 +15,8 @@
 import { z } from "zod";
 import { isValidDate } from "../dates";
 import {
-  Count, CorrectionId, CorrectionPath, Edition, FindingId, ID_PATTERNS, IsoDate, IsoTimestamp, L10n, ReportId, ReportKind, SeenAs,
-  Sha256, TermId, uniqueArray,
+  Count, CorrectionId, CorrectionPath, Edition, FindingId, ID_PATTERNS, IsoDate, IsoTimestamp, IssueFormat, IssueId, L10n, LearnId,
+  LearnKind, ReportId, ReportKind, SeenAs, Sha256, TermId, uniqueArray,
 } from "./common";
 
 export const CORRECTION_TYPES = ["correction", "clarification", "update", "removed"] as const;
@@ -43,22 +43,34 @@ export const LinkResult = z.enum(LINK_RESULTS);
 // ── Which record a correction names ──────────────────────────────────────────────────────────────
 
 /**
- * The three keys that name the record a correction, or a re-check flag, is about: a finding, an edition's
- * brief-level text, or a glossary term (§4.10). Exactly one is set (`hasOneTarget()`); spread this into an object
- * and refine it with that function, as `Correction` and `FlaggedRecord` do.
+ * The keys that name the record a correction, or a re-check flag, is about: a finding, an edition's text (a brief or a day
+ * file), a glossary term, an issue or a Learn piece (§4.10, §12.3). Exactly one is set (`hasOneTarget()`); spread this into an
+ * object and refine it with that function, as `Correction` and `FlaggedRecord` do. This is the stored form: a stored
+ * correction or flag without `issue_id` and `learn_id` reads both as null.
  */
 export const CorrectionTarget = {
   finding_id: FindingId.nullable(),
   edition_date: IsoDate.nullable(),
   term_id: TermId.nullable(),
+  issue_id: IssueId.nullable().default(null),
+  learn_id: LearnId.nullable().default(null),
 } as const;
 
-/** True when exactly one of the three target keys is non-null. */
-export function hasOneTarget(v: { finding_id: unknown; edition_date: unknown; term_id: unknown }): boolean {
-  return [v.finding_id, v.edition_date, v.term_id].filter((x) => x !== null).length === 1;
+/** The same five keys with none optional: what an agent writes in a draft correction and what a day file lists (SPEC §12.3). */
+export const DraftCorrectionTarget = {
+  finding_id: FindingId.nullable(),
+  edition_date: IsoDate.nullable(),
+  term_id: TermId.nullable(),
+  issue_id: IssueId.nullable(),
+  learn_id: LearnId.nullable(),
+} as const;
+
+/** True when exactly one of the five target keys is non-null; a key an older record lacks counts as null. */
+export function hasOneTarget(v: { finding_id: unknown; edition_date: unknown; term_id: unknown; issue_id?: unknown; learn_id?: unknown }): boolean {
+  return [v.finding_id, v.edition_date, v.term_id, v.issue_id, v.learn_id].filter((x) => x !== null && x !== undefined).length === 1;
 }
 
-const ONE_TARGET = "Exactly one of finding_id, edition_date and term_id is set";
+export const ONE_TARGET = "Exactly one of finding_id, edition_date, term_id, issue_id and learn_id is set";
 
 // ── Corrections ──────────────────────────────────────────────────────────────────────────────────
 
@@ -153,9 +165,9 @@ export const ReportsFile = z.strictObject({
 
 // ── The archive index ────────────────────────────────────────────────────────────────────────────
 
-/** A finding id, or `YYYY-MM-DD/brief` for the brief-level text of that edition. */
+/** A finding id, `YYYY-MM-DD/brief` for the brief-level text of that edition, or `learn/<id>` for a Learn piece's own source (§12.3). */
 export const ArchiveRef = z.string()
-  .regex(ID_PATTERNS.archiveRef, { error: 'Expected a finding id such as math-2026-0142 or "YYYY-MM-DD/brief"', abort: true })
+  .regex(ID_PATTERNS.archiveRef, { error: 'Expected a finding id such as math-2026-0142, "YYYY-MM-DD/brief" or "learn/<id>"', abort: true })
   .refine((ref) => !ref.endsWith("/brief") || isValidDate(ref.slice(0, 10)), { error: "Not a real calendar date" });
 
 export const ArchiveEdition = z.strictObject({
@@ -183,15 +195,53 @@ export const ArchiveUrl = z.strictObject({
   path: ["hashed_at"],
 });
 
-/** content/archive-index.json: `editions` newest first, one per date; `urls` keyed by `normalizeUrl()` of every URL a record cites. */
+/** One stored issue in the archive index (SPEC §12.3); `corrected` is true when a stored correction names it by `issue_id`. */
+export const ArchiveIssue = z.strictObject({
+  id: IssueId,
+  format: IssueFormat,
+  date: IsoDate,
+  published_at: IsoTimestamp,
+  development_count: Count,
+  corrected: z.boolean(),
+});
+
+/** One stored Learn piece in the archive index (SPEC §12.3); `corrected` is true when a stored correction names it by `learn_id`. */
+export const ArchiveLearn = z.strictObject({
+  id: LearnId,
+  kind: LearnKind,
+  published: IsoDate,
+  first_used: IsoDate.nullable(),
+  corrected: z.boolean(),
+});
+
+/**
+ * content/archive-index.json: `editions` newest first, one per date (a brief or a day file); `urls` keyed by `normalizeUrl()` of
+ * every URL a record cites. From R1 it also lists `issues` (newest `date` first, then by id) and `learn` (by id), each with no
+ * id twice; a stored index without them reads [] (SPEC §12.3).
+ */
 export const ArchiveIndex = z.strictObject({
   schema_version: z.literal(1),
   editions: z.array(ArchiveEdition),
+  issues: z.array(ArchiveIssue).default([]),
+  learn: z.array(ArchiveLearn).default([]),
   urls: z.record(z.string().min(1), ArchiveUrl),
 }).superRefine((a, ctx) => {
   a.editions.forEach((e, i) => {
     if (i > 0 && e.date >= a.editions[i - 1]!.date) {
       ctx.addIssue({ code: "custom", message: "editions run newest first, one per date", path: ["editions", i, "date"] });
+    }
+  });
+  a.issues.forEach((e, i) => {
+    const before = i > 0 ? a.issues[i - 1]! : null;
+    if (before !== null && (e.date > before.date || (e.date === before.date && e.id <= before.id))) {
+      ctx.addIssue({ code: "custom", message: "issues run newest date first, then by id, with no id twice", path: ["issues", i, "id"] });
+    } else if (a.issues.findIndex((o) => o.id === e.id) !== i) {
+      ctx.addIssue({ code: "custom", message: "issues have no id twice", path: ["issues", i, "id"] });
+    }
+  });
+  a.learn.forEach((e, i) => {
+    if (i > 0 && e.id <= a.learn[i - 1]!.id) {
+      ctx.addIssue({ code: "custom", message: "learn pieces run by id, with no id twice", path: ["learn", i, "id"] });
     }
   });
 });
@@ -226,6 +276,8 @@ export type Report = z.infer<typeof Report>;
 export type ReportsFile = z.infer<typeof ReportsFile>;
 export type ArchiveRef = z.infer<typeof ArchiveRef>;
 export type ArchiveEdition = z.infer<typeof ArchiveEdition>;
+export type ArchiveIssue = z.infer<typeof ArchiveIssue>;
+export type ArchiveLearn = z.infer<typeof ArchiveLearn>;
 export type ArchiveLastCheck = z.infer<typeof ArchiveLastCheck>;
 export type ArchiveUrl = z.infer<typeof ArchiveUrl>;
 export type ArchiveIndex = z.infer<typeof ArchiveIndex>;

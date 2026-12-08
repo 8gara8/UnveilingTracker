@@ -5,8 +5,9 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
 import { REMOVED_BEFORE, REMOVED_TEXT, REPORT_KINDS } from "@/lib/vocab";
 import {
-  ARCHIVE_REFS_MAX, ArchiveEdition, ArchiveIndex, ArchiveLastCheck, ArchiveRef, ArchiveUrl, CORRECTION_TRIGGERS, CORRECTION_TYPES,
-  Correction, CorrectionBase, CorrectionTarget, CorrectionTrigger, CorrectionType, CorrectionsFile, DECIDED_REPORT_STATUS,
+  ARCHIVE_REFS_MAX, ArchiveEdition, ArchiveIndex, ArchiveIssue, ArchiveLastCheck, ArchiveLearn, ArchiveRef, ArchiveUrl, CORRECTION_TRIGGERS,
+  CORRECTION_TYPES, Correction, CorrectionBase, CorrectionTarget, CorrectionTrigger, CorrectionType, CorrectionsFile, DECIDED_REPORT_STATUS,
+  DraftCorrectionTarget, ONE_TARGET,
   DecidedReportStatus, Evidence, FlaggedRecord, FlaggedRecordBase, LINK_RESULTS, LinkResult, REPORT_DECIDERS, REPORT_STATUS,
   Report, ReportBase, ReportDecider, ReportStatus, ReportsFile, SAFETY_FLAG_CODES, SafetyFlagCode, hasOneTarget,
 } from "@/lib/schema/misc";
@@ -25,6 +26,8 @@ const correction = () => ({
   finding_id: "bio-2026-0001",
   edition_date: null,
   term_id: null,
+  issue_id: null,
+  learn_id: null,
   type: "clarification",
   path: "explainer.how_sure",
   before: both("Checked by Example Journal.", "由範例期刊查核。"),
@@ -77,11 +80,30 @@ describe("hasOneTarget and CorrectionTarget", () => {
     expect(hasOneTarget({ finding_id: "bio-2026-0001", edition_date: "2026-11-24", term_id: "crispr" })).toBe(false);
   });
 
-  it("names the three keys in the spec's order, each nullable and formatted", () => {
-    expect(Object.keys(CorrectionTarget)).toEqual(["finding_id", "edition_date", "term_id"]);
+  it("counts the issue and the Learn piece as targets, and a key an older record lacks as null", () => {
+    expect(hasOneTarget({ finding_id: null, edition_date: null, term_id: null, issue_id: "2026-so-far", learn_id: null })).toBe(true);
+    expect(hasOneTarget({ finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: "what-is-a-preprint" })).toBe(true);
+    expect(hasOneTarget({ finding_id: "bio-2026-0001", edition_date: null, term_id: null, issue_id: "2026-12-12", learn_id: null })).toBe(false);
+    expect(hasOneTarget({ finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null })).toBe(false);
+    expect(hasOneTarget({ finding_id: "bio-2026-0001", edition_date: null, term_id: null, learn_id: undefined })).toBe(true);
+    expect(ONE_TARGET).toBe("Exactly one of finding_id, edition_date, term_id, issue_id and learn_id is set");
+  });
+
+  it("names the five keys in the spec's order, each nullable and formatted; a stored record may lack the last two", () => {
+    expect(Object.keys(CorrectionTarget)).toEqual(["finding_id", "edition_date", "term_id", "issue_id", "learn_id"]);
+    expect(Object.keys(DraftCorrectionTarget)).toEqual(["finding_id", "edition_date", "term_id", "issue_id", "learn_id"]);
     expectValid(CorrectionTarget.finding_id, null);
     expectValid(CorrectionTarget.edition_date, null);
     expectValid(CorrectionTarget.term_id, null);
+    expectValid(CorrectionTarget.issue_id, undefined);
+    expectValid(CorrectionTarget.learn_id, undefined);
+    expect(DraftCorrectionTarget.issue_id.safeParse(undefined).success).toBe(false);
+    expect(DraftCorrectionTarget.learn_id.safeParse(undefined).success).toBe(false);
+    expect(CorrectionTarget.issue_id.safeParse("2026-so-far").success).toBe(true);
+    expect(CorrectionTarget.issue_id.safeParse("2026-12-12").success).toBe(true);
+    expect(CorrectionTarget.issue_id.safeParse("so far").success).toBe(false);
+    expect(CorrectionTarget.learn_id.safeParse("what-is-a-preprint").success).toBe(true);
+    expect(CorrectionTarget.learn_id.safeParse("What is").success).toBe(false);
     expect(CorrectionTarget.finding_id.safeParse("bio-2026-1").success).toBe(false);
     expect(CorrectionTarget.edition_date.safeParse("2026-02-30").success).toBe(false);
     expect(CorrectionTarget.term_id.safeParse("Protein Folding").success).toBe(false);
@@ -97,13 +119,14 @@ describe("Correction", () => {
   });
 
   it("keeps the keys in the spec's order", () => {
-    const keys = ["id", "date", "finding_id", "edition_date", "term_id", "type", "path", "before", "after", "reason", "source_url", "trigger", "report_id"];
+    const keys = ["id", "date", "finding_id", "edition_date", "term_id", "issue_id", "learn_id", "type", "path", "before", "after", "reason", "source_url", "trigger", "report_id"];
     expect(Object.keys(Correction.shape)).toEqual(keys);
     expect(Object.keys(Correction.parse(Object.fromEntries(Object.entries(correction()).reverse())))).toEqual(keys);
   });
 
   it("needs every key and refuses null where the spec has none", () => {
-    for (const key of Object.keys(correction())) expectMutationFails(Correction, correction(), (c) => delete c[key], key);
+    // a stored correction lacks issue_id and learn_id, and reads null (SPEC §12.3)
+    for (const key of Object.keys(correction()).filter((k) => k !== "issue_id" && k !== "learn_id")) expectMutationFails(Correction, correction(), (c) => delete c[key], key);
     for (const key of ["id", "date", "type", "path", "before", "after", "reason", "trigger"]) {
       expectMutationFails(Correction, correction(), (c) => { c[key] = null; }, key);
     }
@@ -122,6 +145,18 @@ describe("Correction", () => {
     expectMutationFails(Correction, correction(), (c) => { c.edition_date = "2026-11-23"; }, "", "Exactly one");
     expectMutationFails(Correction, correction(), (c) => { c.term_id = "crispr"; }, "", "Exactly one");
     expectMutationFails(Correction, correction(), (c) => { c.edition_date = "2026-11-23"; c.term_id = "crispr"; }, "", "Exactly one");
+    expectMutationFails(Correction, correction(), (c) => { c.issue_id = "2026-so-far"; }, "", "Exactly one");
+    expectMutationFails(Correction, correction(), (c) => { c.learn_id = "what-is-a-preprint"; }, "", "Exactly one");
+  });
+
+  it("names an issue or a Learn piece (SPEC §12.3), and reads the two keys as null on a stored correction", () => {
+    expectValid(Correction, { ...correction(), finding_id: null, issue_id: "2026-so-far", path: "week" });
+    expectValid(Correction, { ...correction(), finding_id: null, issue_id: "2026-12-12", path: "developments.0.text" });
+    expectValid(Correction, { ...correction(), finding_id: null, learn_id: "what-is-a-preprint", path: "text" });
+    const { issue_id: _a, learn_id: _b, ...stored } = correction();
+    expect(Correction.parse(stored).issue_id).toBeNull();
+    expect(Correction.parse(stored).learn_id).toBeNull();
+    expectMutationFails(Correction, correction(), (c) => { c.finding_id = null; c.issue_id = "So Far"; }, "issue_id");
   });
 
   it("has a report_id exactly when the trigger is reader_report", () => {
@@ -207,18 +242,22 @@ describe("CorrectionsFile", () => {
 });
 
 describe("FlaggedRecord", () => {
-  const flagged = () => ({ finding_id: "bio-2026-0001", edition_date: null, term_id: null, path: "explainer.found", code: "DUAL_USE" });
+  const flagged = () => ({ finding_id: "bio-2026-0001", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.found", code: "DUAL_USE" });
 
   it("names a finding, an edition or a term with a path and a safety code", () => {
     expectValid(FlaggedRecord, flagged());
     expectValid(FlaggedRecordBase, flagged());
     expectValid(FlaggedRecord, { ...flagged(), finding_id: null, edition_date: "2026-11-23", path: "lead.0.text", code: "BLOCKED_HOST" });
     expectValid(FlaggedRecord, { ...flagged(), finding_id: null, term_id: "crispr", path: "definition" });
-    expect(Object.keys(FlaggedRecord.shape)).toEqual(["finding_id", "edition_date", "term_id", "path", "code"]);
+    expectValid(FlaggedRecord, { ...flagged(), finding_id: null, issue_id: "2026-so-far", path: "week" });
+    expectValid(FlaggedRecord, { ...flagged(), finding_id: null, learn_id: "what-is-a-preprint", path: "text" });
+    expect(Object.keys(FlaggedRecord.shape)).toEqual(["finding_id", "edition_date", "term_id", "issue_id", "learn_id", "path", "code"]);
+    const { issue_id: _a, learn_id: _b, ...stored } = flagged();
+    expect(FlaggedRecord.parse(stored).issue_id).toBeNull();
   });
 
   it("needs every key, refuses null where the spec has none and an unknown key", () => {
-    for (const key of Object.keys(flagged())) expectMutationFails(FlaggedRecord, flagged(), (f) => delete f[key], key);
+    for (const key of Object.keys(flagged()).filter((k) => k !== "issue_id" && k !== "learn_id")) expectMutationFails(FlaggedRecord, flagged(), (f) => delete f[key], key);
     for (const key of ["path", "code"]) expectMutationFails(FlaggedRecord, flagged(), (f) => { f[key] = null; }, key);
     expectMutationFails(FlaggedRecord, flagged(), (f) => { f.extra = 1; }, "", "Unrecognized key");
   });
@@ -379,7 +418,7 @@ describe("ReportsFile", () => {
 
 describe("ArchiveRef", () => {
   it("is a finding id or the brief-level text of an edition", () => {
-    for (const ref of ["math-2026-0142", "hum-2015-0001", "2026-11-23/brief", "2026-02-28/brief"]) expectValid(ArchiveRef, ref);
+    for (const ref of ["math-2026-0142", "hum-2015-0001", "2026-11-23/brief", "2026-02-28/brief", "learn/what-is-a-preprint"]) expectValid(ArchiveRef, ref);
   });
 
   it("refuses anything else, and a date that is not on the calendar", () => {
@@ -392,6 +431,46 @@ describe("ArchiveRef", () => {
     // a ref that is no ref at all has the one shape issue, however it ends
     for (const bad of ["zzzz/brief", "bio-2026-1/brief", "2026-11-2/brief", "x2026-11-23/brief"]) expectOnlyIssue(ArchiveRef, bad, "", "math-2026-0142");
     for (const bad of [null, 7, ["bio-2026-0001"]]) expect(ArchiveRef.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("ArchiveIssue and ArchiveLearn (SPEC §12.3)", () => {
+  const issue = () => ({ id: "2026-12-12", format: "weekly", date: "2026-12-12", published_at: "2026-12-12T04:12:00+08:00", development_count: 4, corrected: false });
+  const learn = () => ({ id: "what-is-a-preprint", kind: "concept", published: "2026-12-12", first_used: null, corrected: false });
+  const index = (over: Record<string, unknown> = {}) => ({ schema_version: 1, editions: [], issues: [], learn: [], urls: {}, ...over });
+
+  it("accepts an issue entry and a Learn entry with exactly their keys", () => {
+    expectValid(ArchiveIssue, issue());
+    expect(Object.keys(ArchiveIssue.shape)).toEqual(["id", "format", "date", "published_at", "development_count", "corrected"]);
+    expectValid(ArchiveLearn, learn());
+    expectValid(ArchiveLearn, { ...learn(), first_used: "2026-12-19" });
+    expect(Object.keys(ArchiveLearn.shape)).toEqual(["id", "kind", "published", "first_used", "corrected"]);
+    for (const key of Object.keys(issue())) expectMutationFails(ArchiveIssue, issue(), (i) => delete i[key], key);
+    for (const key of Object.keys(learn())) expectMutationFails(ArchiveLearn, learn(), (l) => delete l[key], key);
+    expectMutationFails(ArchiveIssue, issue(), (i) => { i.extra = 1; }, "");
+    expectMutationFails(ArchiveIssue, issue(), (i) => { i.format = "daily"; }, "format");
+    expectMutationFails(ArchiveLearn, learn(), (l) => { l.kind = "essay"; }, "kind");
+  });
+
+  it("orders issues newest date first then by id, and Learn pieces by id, each id once", () => {
+    const a = { ...issue(), id: "2026-12-19", date: "2026-12-19" };
+    const b = issue();
+    expectValid(ArchiveIndex, index({ issues: [a, b] }));
+    expectIssue(ArchiveIndex, index({ issues: [b, a] }), "issues.1.id", "newest date first");
+    expectIssue(ArchiveIndex, index({ issues: [b, b] }), "issues.1.id", "newest date first");
+    const same = { ...b, id: "2026-so-far", format: "special" };
+    expectValid(ArchiveIndex, index({ issues: [b, same] }));
+    expectIssue(ArchiveIndex, index({ issues: [same, b] }), "issues.1.id", "newest date first");
+    const l1 = learn();
+    const l2 = { ...learn(), id: "what-is-a-proof" };
+    expectValid(ArchiveIndex, index({ learn: [l1, l2] }));
+    expectIssue(ArchiveIndex, index({ learn: [l2, l1] }), "learn.1.id", "by id");
+    expectIssue(ArchiveIndex, index({ learn: [l1, l1] }), "learn.1.id", "by id");
+  });
+
+  it("reads a stored LinkCheck-style ref to a Learn piece", () => {
+    expectValid(ArchiveRef, "learn/what-is-a-preprint");
+    expectIssue(ArchiveRef, "learn/Bad Id", "", "math-2026-0142");
   });
 });
 
@@ -502,7 +581,14 @@ describe("ArchiveIndex", () => {
     expectValid(ArchiveIndex, index());
     expectValid(ArchiveIndex, { schema_version: 1, editions: [], urls: {} });
     expectValid(ArchiveIndex, { ...index(), editions: [entry("2026-11-23")] });
-    expect(Object.keys(ArchiveIndex.shape)).toEqual(["schema_version", "editions", "urls"]);
+    expect(Object.keys(ArchiveIndex.shape)).toEqual(["schema_version", "editions", "issues", "learn", "urls"]);
+  });
+
+  it("reads the issues and learn lists as [] on a stored index that has none (SPEC §12.3)", () => {
+    const parsed = ArchiveIndex.parse({ schema_version: 1, editions: [], urls: {} });
+    expect(parsed.issues).toEqual([]);
+    expect(parsed.learn).toEqual([]);
+    expect(Object.keys(parsed)).toEqual(["schema_version", "editions", "issues", "learn", "urls"]);
   });
 
   it("refuses editions out of order or with a date twice", () => {

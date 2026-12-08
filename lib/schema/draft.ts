@@ -24,6 +24,10 @@
 // finding's own (`s1`) or one of the brief-level sources of this draft (`b1`), which publish copies into the finding
 // (§8.7); everywhere else the container fixes the form (`s` in a finding, `b` at brief level).
 //
+// From R1 (SPEC §12.2, §12.3) the draft also carries the routes and checks of a rung entry, `big_if_holds`, `artefacts.released`
+// and a source's `affiliation`, all required here (the stored forms in common.ts and finding.ts read a default for a key a stored
+// record lacks); a correction's five targets; and `DraftDay`, the day file's draft, which R3 writes and nothing writes yet.
+//
 // Cyber's lib/schema/draft-brief.ts at the fork commit 3ced1fb, adapted: its Lead sentences, angles, region raises,
 // regional blocks, scored predictions and week in review give way to this project's refs, new and returning findings,
 // rung changes, ideas, also-noted lines, deep dive and week review; the corrections carry their record (a finding, an
@@ -34,15 +38,15 @@
 import { z } from "zod";
 import { ID_PATHS, NONE_FOUND, REMOVED_TEXT, type IdPath } from "../vocab";
 import {
-  AiInfo, Artefacts, BriefSourceId, Count, CorrectionPath, DraftBriefSource, DraftFindingSource, FieldId, Figure, FindingId,
-  FindingKind, FindingSourceId, ID_PATTERNS, IsoDate, IsoTimestamp, NewRef, Reaction, ReportId, Rung, Significance, SourceId,
-  SubfieldId, TERM_ID_MAX, TermId, Who, words,
+  AiInfo, BriefSourceId, Count, CorrectionPath, DraftArtefacts, DraftBriefSource, DraftFindingSource, DraftRungCheck, FieldId, Figure,
+  FindingId, FindingKind, FindingOrBriefSourceId, FindingSourceId, ID_PATTERNS, IsoDate, IsoTimestamp, NewRef, Reaction, ReportId, Rung,
+  RungRoute, Significance, SubfieldId, TERM_ID_MAX, TermId, Who, words,
 } from "./common";
-import { Brief, WhyToday } from "./brief";
-import { Finding } from "./finding";
-import { CorrectionTarget, CorrectionType, DecidedReportStatus, hasOneTarget } from "./misc";
-
-const ONE_TARGET = "Exactly one of finding_id, edition_date and term_id is set";
+import { DayFile, WeekdayBrief, WhyToday } from "./brief";
+import { Finding, postReactionProblems } from "./finding";
+import { Issue } from "./issue";
+import { LearnPiece } from "./learn";
+import { CorrectionType, DecidedReportStatus, DraftCorrectionTarget, ONE_TARGET, hasOneTarget } from "./misc";
 
 // ── Refs ─────────────────────────────────────────────────────────────────────────────────────────
 
@@ -55,17 +59,24 @@ export const FindingRef = z.string().regex(new RegExp(`^${REF_SOURCE}$`), {
 
 // ── Rungs and terms ──────────────────────────────────────────────────────────────────────────────
 
-/** A rung entry as the agent writes it; publish adds `recorded` and `by`. The source is a finding's `s` id or a brief-level `b` id. */
+/**
+ * A rung entry as the agent writes it; publish adds `recorded` and `by`. The source is a finding's `s` id or a brief-level `b`
+ * id. `route` and `checks` are required (SPEC §12.2): the agent names the route on every entry of a draft.
+ */
 export const DraftRung = z.strictObject({
   rung: Rung,
   date: IsoDate.describe("The event's own date, or the edition's date when the entry puts a wrong rung right"),
-  source_id: SourceId.describe("The source that shows the rung: one of the finding's own (s1) or one of this draft's brief-level sources (b1)"),
+  source_id: FindingOrBriefSourceId.describe("The source that shows the rung: one of the finding's own (s1) or one of this draft's brief-level sources (b1)"),
+  route: RungRoute.nullable().describe("checked or confirmed: the route that lifted it to this rung, one of that rung's routes; any other rung: null"),
+  checks: z.array(DraftRungCheck).describe("An experts entry (and a Disputed one citing posts): at least 2 counted posts, each with a quote of at most 25 words of its author's own words of checking; any other entry []"),
   note: words("At most 25 words").nullable(),
 });
 
-/** A new finding's own rung entry: its source is one of its own (`s` ids). */
+/** A new finding's own rung entry: its source is one of its own (`s` ids), and so is each check's. */
 export const DraftFindingRung = DraftRung.extend({
   source_id: FindingSourceId.describe("One of this finding's sources (s1, s2, ...)"),
+  checks: z.array(DraftRungCheck.extend({ source_id: FindingSourceId.describe("A counted post of this finding (s1, s2, ...)") }))
+    .describe("An experts entry (and a Disputed one citing posts): at least 2 counted posts, each with a quote of at most 25 words of its author's own words of checking; any other entry []"),
 });
 
 export const DraftTermNew = z.strictObject({
@@ -108,11 +119,12 @@ export const DraftFindingBase = z.strictObject({
   go_deeper: z.array(FindingSourceId).describe("1 to 3 ids of this finding's primary sources"),
   ai: AiInfo,
   significance: Significance,
+  big_if_holds: words("One or two sentences, at most 30 words: what would settle an unchecked claim that would be Major or a Landmark if it holds; set only while the last rung entry is claimed or preprint; else null").nullable(),
   rung_history: z.array(DraftFindingRung).min(1, { error: "A finding has at least one rung entry" })
     .describe("Oldest first: your view of the record so far"),
   sources: z.array(DraftFindingSource).describe("s1 to sN, in order, no gaps"),
   reactions: z.array(Reaction).describe("At most 4"),
-  artefacts: Artefacts,
+  artefacts: DraftArtefacts,
   figure: DraftFigure.nullable(),
   who: z.array(Who).min(1, { error: "A finding has at least one who entry" }).max(8, { error: "A finding has at most 8 who entries" }),
   terms: z.array(DraftTerm),
@@ -129,6 +141,9 @@ export const DraftFinding = DraftFindingBase.superRefine((f, ctx) => {
       path: ["explainer", "ai_helped"],
     });
   }
+  for (const problem of postReactionProblems(f.reactions, f.sources)) {
+    ctx.addIssue({ code: "custom", message: problem.message, path: ["reactions", problem.index, problem.key] });
+  }
 });
 
 // ── The rest of the draft ────────────────────────────────────────────────────────────────────────
@@ -143,8 +158,9 @@ export const DraftLeadLine = z.strictObject({
 export const DraftReturning = z.strictObject({
   finding_id: FindingId.describe("An existing finding with new facts; it appears in story or items"),
   update: words("At most 60 words: the new facts"),
-  source_ids: z.array(SourceId).describe("The sources that show the new facts, at least one added this run"),
+  source_ids: z.array(FindingOrBriefSourceId).describe("The sources that show the new facts, at least one added this run"),
   rung: DraftRung.nullable().describe("A new dated rung entry, or null"),
+  released: z.array(z.string().min(1)).describe("https URLs of the team's own released code, data or weights that this update adds, each one of the sources above; [] when none (SPEC §12.2)"),
 });
 
 /** The agent's own rung change on a finding that is not in the story or the items. */
@@ -196,24 +212,33 @@ export const DraftReportDecision = z.strictObject({
 
 // ── A correction ─────────────────────────────────────────────────────────────────────────────────
 
-/** The records a correction can name: a finding, an edition's brief-level text, or a glossary term (§4.10). */
-export type CorrectionRecord = "finding" | "edition" | "term";
+/**
+ * The records a correction can name: a finding, an edition's text (a brief or a day file), a glossary term, an issue or a
+ * Learn piece (§4.10, §12.3).
+ */
+export type CorrectionRecord = "finding" | "edition" | "term" | "issue" | "learn";
 
-const RECORD_LABEL: Record<CorrectionRecord, string> = { finding: "a finding", edition: "an edition's brief", term: "a glossary term" };
+const RECORD_LABEL: Record<CorrectionRecord, string> = {
+  finding: "a finding", edition: "an edition's brief", term: "a glossary term", issue: "an issue", learn: "a Learn piece",
+};
 
 /**
  * The paths a `removed` correction may rewrite, by record, each array index written `*` (§4.10): an `L10n`, a plain
  * string of free text, a source's `url` or a figure's `image_url`, never a vocabulary value or an id; on a term only
  * `definition`. Every `L10n` of a finding and of a brief is here (tests/schema-draft.test.ts checks it against the
- * schemas), so the re-check can send a flagged string at any of them.
+ * schemas), so the re-check can send a flagged string at any of them. From R1 (SPEC §12.2, §12.3) a finding also has its
+ * `big_if_holds`, each source's `affiliation` and each check's quote; `edition` serves a day file too (whose paths are the
+ * subset `items.*.update`, `corrections.*.reason`, `status_note` and the sources', since its `note` is a fixed template and
+ * is never removed); an issue and a Learn piece have their own lists.
  */
 export const REMOVABLE_PATHS: Record<CorrectionRecord, readonly string[]> = {
   finding: [
     "title",
     "explainer.found", "explainer.matters", "explainer.ai_helped", "explainer.how_sure", "explainer.background", "explainer.could_lead",
+    "big_if_holds",
     "ai.systems.*.name", "ai.systems.*.maker", "ai.evidence.*.quote",
-    "rung_history.*.note", "since_then.*.text",
-    "sources.*.title", "sources.*.publisher", "sources.*.url",
+    "rung_history.*.note", "rung_history.*.checks.*.quote", "since_then.*.text",
+    "sources.*.title", "sources.*.publisher", "sources.*.affiliation", "sources.*.url",
     "reactions.*.who", "reactions.*.affiliation", "reactions.*.quote",
     "figure.image_url", "figure.licence_quote", "figure.credit", "figure.alt",
     "who.*.name",
@@ -224,6 +249,8 @@ export const REMOVABLE_PATHS: Record<CorrectionRecord, readonly string[]> = {
     "sources.*.title", "sources.*.publisher", "sources.*.url",
   ],
   term: ["definition"],
+  issue: ["week", "developments.*.text", "trend.text", "didnt_hold.*.text", "status_note"],
+  learn: ["title", "text", "sources.*.title", "sources.*.publisher", "sources.*.url"],
 };
 
 const INDEX = /^(?:0|[1-9][0-9]*)$/;
@@ -238,15 +265,19 @@ export function isRemovablePath(record: CorrectionRecord, path: string): boolean
   return REMOVABLE_PATHS[record].includes(genericPath(path));
 }
 
-/** Which record a correction names, or null unless exactly one of its three target keys is set. */
-export function correctionRecord(c: { finding_id: unknown; edition_date: unknown; term_id: unknown }): CorrectionRecord | null {
+/** The keys that name the record a correction or a flag is about; the two newest may be absent on a record stored before R1. */
+interface TargetKeys { finding_id: unknown; edition_date: unknown; term_id: unknown; issue_id?: unknown; learn_id?: unknown }
+
+/** Which record a correction names, or null unless exactly one of its five target keys is set. */
+export function correctionRecord(c: TargetKeys): CorrectionRecord | null {
   if (!hasOneTarget(c)) return null;
-  return c.finding_id !== null ? "finding" : c.edition_date !== null ? "edition" : "term";
+  const set = (x: unknown) => x !== null && x !== undefined;
+  return set(c.finding_id) ? "finding" : set(c.edition_date) ? "edition" : set(c.term_id) ? "term" : set(c.issue_id) ? "issue" : "learn";
 }
 
 const unwrap = (schema: z.ZodType): z.ZodType => {
   let s = schema;
-  while (s instanceof z.ZodNullable || s instanceof z.ZodOptional) s = s.unwrap() as z.ZodType;
+  while (s instanceof z.ZodNullable || s instanceof z.ZodOptional || s instanceof z.ZodDefault) s = s.unwrap() as z.ZodType;
   return s;
 };
 
@@ -282,8 +313,15 @@ function valueProblem(root: z.ZodType, path: string, record: CorrectionRecord): 
   return null;
 }
 
-/** The record schema a correction's path is walked against; a term's paths are `term` and `definition` only. */
-const RECORD_SCHEMA = { finding: Finding, edition: Brief } as const;
+/**
+ * The record schemas a correction's path is walked against; a term's paths are `term` and `definition` only. An edition's text
+ * is a stored brief's or a day file's, and the correction does not say which (it has only the date), so a path that either has
+ * is a value; when neither has it, the message is the brief's (SPEC §12.3: "The §4.5 path walk learns DayFile, Issue and LearnPiece").
+ */
+const RECORD_SCHEMAS = { finding: [Finding], edition: [WeekdayBrief, DayFile], issue: [Issue], learn: [LearnPiece] } as const;
+
+/** The S snapshots of an issue, which a correction never rewrites: the record of its date (SPEC §12.3 "Paths"). */
+const ISSUE_SNAPSHOT_PATH = /^(?:ladder(?:\..+)?|waiting(?:\..+)?|developments\.\*\.(?:rung|route|field|significance))$/;
 
 export interface CorrectionProblem {
   /** Relative to the correction: [] for the whole, ["path"] or ["after"] for a key. */
@@ -292,15 +330,17 @@ export interface CorrectionProblem {
 }
 
 /**
- * SCHEMA's checks of a draft correction beyond its shape (SPEC §4.5). Its `path` must name a value of its record's type
- * (a finding of §4.4, the brief-level text and sources of §4.5's brief, or a term's `term` or `definition`); a
- * `removed` one must name a path §4.10 lets it rewrite and have exactly `REMOVED_TEXT` as its `after`; none may name a
- * rung (`rung`, or a rung entry's `rung`), which changes only through a new dated rung entry (§5.8); one on `field`,
- * `kind`, `significance`, `ai.role` or `ai.confidence` has an id of that vocabulary as its `after` (§4.2; never `idea`
- * for a kind). Whether the stored record has the path (an index past the end, a figure that is null) is `XREF`'s at publish.
+ * SCHEMA's checks of a draft correction beyond its shape (SPEC §4.5, §12.2, §12.3). Its `path` must name a value of its record's
+ * type (a finding of §4.4, the brief-level text and sources of §4.5's brief or a day file, a term's `term` or `definition`, an
+ * issue or a Learn piece); a `removed` one must name a path §4.10 lets it rewrite and have exactly `REMOVED_TEXT` as its
+ * `after`; none may name a rung (`rung`, or a rung entry's `rung` or `route`), which changes only through a new dated rung entry
+ * (§5.8), nor an S snapshot of an issue (`developments.*.rung`, `route`, `field`, `significance`, `ladder`, `waiting`); one on
+ * `field`, `kind`, `significance`, `ai.role` or `ai.confidence` has an id of that vocabulary as its `after` (§4.2; never `idea`
+ * for a kind). Whether the stored record has the path (an index past the end, a figure that is null) and that a correction never
+ * sets a null `big_if_holds` are `XREF`'s and publish's, which see the stored record.
  */
 export function correctionProblems(
-  c: { finding_id: unknown; edition_date: unknown; term_id: unknown; type: string; path: string; after: string },
+  c: TargetKeys & { type: string; path: string; after: string },
 ): CorrectionProblem[] {
   const record = correctionRecord(c);
   if (record === null) return [{ path: [], message: ONE_TARGET }];
@@ -311,15 +351,22 @@ export function correctionProblems(
       return [{ path: ["path"], message: 'On a glossary term a correction names "term" or "definition"' }];
     }
   } else {
-    const problem = valueProblem(RECORD_SCHEMA[record], c.path, record);
-    if (problem !== null) return [{ path: ["path"], message: problem }];
+    const problems = RECORD_SCHEMAS[record].map((schema) => valueProblem(schema, c.path, record));
+    if (!problems.some((p) => p === null)) return [{ path: ["path"], message: problems[0]! }];
   }
 
   const generic = genericPath(c.path);
-  if (record === "finding" && (generic === "rung" || generic === "rung_history.*.rung")) {
+  if (record === "finding" && (generic === "rung" || generic === "rung_history.*.rung" || generic === "rung_history.*.route")) {
+    const what = generic === "rung_history.*.route" ? "A route" : "A rung";
     return [{
       path: ["path"],
-      message: "A rung changes only through a new dated rung entry (rung_changes, or a returning entry's rung), never through a correction",
+      message: `${what} changes only through a new dated rung entry (rung_changes, or a returning entry's rung), never through a correction`,
+    }];
+  }
+  if (record === "issue" && ISSUE_SNAPSHOT_PATH.test(generic)) {
+    return [{
+      path: ["path"],
+      message: "An issue's field, significance, rung, route, ladder and waiting list are the record of its date: a correction names the finding, which refiles on its own page, never the stored issue",
     }];
   }
 
@@ -340,14 +387,14 @@ export function correctionProblems(
 }
 
 export const DraftCorrectionBase = z.strictObject({
-  ...CorrectionTarget,
+  ...DraftCorrectionTarget,
   type: CorrectionType,
   path: CorrectionPath.describe('Dotted, indices from 0: "explainer.how_sure", "title", "lead.1.text"; on a term "term" or "definition"'),
   after: z.string().min(1).max(300).describe("At most 300 characters: the corrected text or value; for removed, exactly the removed-text string"),
   reason: words("At most 40 words"),
   source_url: z.string().min(1).nullable().describe("The primary source that shows the correction is right, or null"),
   report_id: ReportId.nullable().describe("Set only on the correction for a report JL upheld, else null"),
-}).describe(`${ONE_TARGET}: a finding, an edition's brief-level text, or a glossary term`);
+}).describe(`${ONE_TARGET}: a finding, an edition's text, a glossary term, an issue or a Learn piece`);
 
 export const DraftCorrection = DraftCorrectionBase.superRefine((c, ctx) => {
   for (const problem of correctionProblems(c)) ctx.addIssue({ code: "custom", message: problem.message, path: problem.path });
@@ -374,6 +421,24 @@ export const DraftBrief = z.strictObject({
   sources: z.array(DraftBriefSource).describe("b1 to bN, in order, no gaps: what the brief-level text cites"),
 });
 
+/**
+ * The day file's draft (SPEC §12.3 "The draft forms"), `drafts/D.json` from R3: a `DraftBrief` without its reader-facing prose
+ * (no `lead`, `story`, `ideas`, `also`, `deep_dive` or `review`). The schema and its type are R1's; R3 writes it. Publish adds
+ * `breaking`, `note` and the S fields; the agent writes each new entry's `route` in its `DraftRung`.
+ */
+export const DraftDay = z.strictObject({
+  schema_version: z.literal(2),
+  date: IsoDate.describe("The edition date from the context"),
+  generated_at: IsoTimestamp.describe("When you finished: between the context's window end and its deadline"),
+  items: z.array(FindingRef).describe("The findings filed this morning, in your order: new-N or an existing finding id, each once; at most the context's budgets.findings_max"),
+  new_findings: z.array(DraftFinding).describe("One for each new-N ref, in order"),
+  returning: z.array(DraftReturning).describe("One for each existing finding that items shows"),
+  rung_changes: z.array(DraftRungChange).describe("The agent's own rung changes on findings that items does not show"),
+  corrections: z.array(DraftCorrection),
+  report_decisions: z.array(DraftReportDecision).describe("One for each open report of the context"),
+  sources: z.array(DraftBriefSource).describe("b1 to bN, in order, no gaps: cited only by returning entries and rung changes"),
+});
+
 export type FindingRef = z.infer<typeof FindingRef>;
 export type DraftRung = z.infer<typeof DraftRung>;
 export type DraftFindingRung = z.infer<typeof DraftFindingRung>;
@@ -391,3 +456,4 @@ export type DraftReview = z.infer<typeof DraftReview>;
 export type DraftReportDecision = z.infer<typeof DraftReportDecision>;
 export type DraftCorrection = z.infer<typeof DraftCorrection>;
 export type DraftBrief = z.infer<typeof DraftBrief>;
+export type DraftDay = z.infer<typeof DraftDay>;

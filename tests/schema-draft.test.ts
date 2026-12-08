@@ -6,8 +6,10 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
 import { REMOVED_TEXT, type Kind } from "@/lib/vocab";
 import { jsonText } from "@/lib/json";
-import type { Rung } from "@/lib/schema/common";
-import { Brief, BriefBase } from "@/lib/schema/brief";
+import type { Rung, RungRoute } from "@/lib/schema/common";
+import { Brief, BriefBase, DayFile, WeekdayBrief } from "@/lib/schema/brief";
+import { Issue } from "@/lib/schema/issue";
+import { LearnPiece } from "@/lib/schema/learn";
 import { Finding } from "@/lib/schema/finding";
 import {
   DraftAlso, DraftBrief, DraftCorrection, DraftCorrectionBase, DraftDeepDive, DraftExplainer, DraftFigure, DraftFinding, DraftFindingBase,
@@ -26,17 +28,17 @@ const DRAFT_KEYS = [
 ];
 
 const FINDING_KEYS = [
-  "ref", "field", "subfield", "kind", "title", "explainer", "go_deeper", "ai", "significance", "rung_history", "sources", "reactions",
-  "artefacts", "figure", "who", "terms", "related", "first_published",
+  "ref", "field", "subfield", "kind", "title", "explainer", "go_deeper", "ai", "significance", "big_if_holds", "rung_history", "sources",
+  "reactions", "artefacts", "figure", "who", "terms", "related", "first_published",
 ];
 
 const draftSource = (n: number) => ({
-  id: `s${n}`, kind: "paper", title: "A made-up paper", publisher: "Example Journal", url: `https://example.org/paper/${n}`,
+  id: `s${n}`, kind: "paper", title: "A made-up paper", publisher: "Example Journal", affiliation: null, url: `https://example.org/paper/${n}`,
   doi: n === 1 ? "10.1234/example.1" : null, published_at: "2026-11-20",
 });
 
 const briefSource = (n: number) => ({
-  id: `b${n}`, kind: "statement", title: "A made-up statement", publisher: "Example Institute", url: `https://example.org/statement/${n}`,
+  id: `b${n}`, kind: "statement", title: "A made-up statement", publisher: "Example Institute", affiliation: null, url: `https://example.org/statement/${n}`,
   doi: null, published_at: "2026-11-23",
 });
 
@@ -63,10 +65,11 @@ const newFinding = (ref = "new-1") => ({
     evidence: [{ source_id: "s1", quote: "the system solved it", from_claimant: false }],
   },
   significance: "major",
-  rung_history: [{ rung: "checked", date: "2026-11-20", source_id: "s1", note: null }],
+  big_if_holds: null,
+  rung_history: [{ rung: "checked", date: "2026-11-20", source_id: "s1", route: "peer_review", checks: [], note: null }],
   sources: [draftSource(1)],
   reactions: [],
-  artefacts: { doi: ["10.1234/example.1"], arxiv: [], lean: [], trial: [], pdb: [] },
+  artefacts: { doi: ["10.1234/example.1"], arxiv: [], lean: [], trial: [], pdb: [], released: [] },
   figure: null,
   who: [{ name: "Example Lab", ror: null }],
   terms: [{ new: true, term: "protein folding", definition: "How a chain of amino acids curls into a shape." }, { new: false, id: "enzyme" }],
@@ -84,7 +87,7 @@ const noRole = (ref = "new-2") => {
 };
 
 const correction = (over: Record<string, unknown> = {}) => ({
-  finding_id: "chem-2026-0004", edition_date: null, term_id: null, type: "correction", path: "explainer.how_sure",
+  finding_id: "chem-2026-0004", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "explainer.how_sure",
   after: "Checked by Example Journal.", reason: "The wording was wrong.", source_url: null, report_id: null, ...over,
 });
 
@@ -102,9 +105,9 @@ const weekday = () => ({
   new_findings: [newFinding("new-1"), noRole("new-2")],
   returning: [{
     finding_id: "math-2026-0002", update: "A journal published the proof.", source_ids: ["b1"],
-    rung: { rung: "checked", date: "2026-11-23", source_id: "b1", note: null },
+    rung: { rung: "checked", date: "2026-11-23", source_id: "b1", route: "peer_review", checks: [], note: null }, released: [],
   }],
-  rung_changes: [{ finding_id: "phys-2026-0003", rung: { rung: "disputed", date: "2026-11-23", source_id: "b2", note: "The lab posted a notice." } }],
+  rung_changes: [{ finding_id: "phys-2026-0003", rung: { rung: "disputed", date: "2026-11-23", source_id: "b2", route: null, checks: [], note: "The lab posted a notice." } }],
   ideas: [{ text: "A made-up argument about method.", who: "A. Example", source_id: "b2" }],
   also: [{ title: "A made-up soil study", field: "earth", source_id: "b3" }],
   deep_dive: null,
@@ -174,7 +177,7 @@ describe("DraftBrief: the valid drafts", () => {
     expectTypeOf<DraftFindingType["title"]>().toEqualTypeOf<string>();
     expectTypeOf<DraftFindingType["sources"][number]["id"]>().toEqualTypeOf<string>();
     expectTypeOf<DraftTermType>().toEqualTypeOf<{ new: true; term: string; definition: string } | { new: false; id: string }>();
-    expectTypeOf<DraftRungType>().toEqualTypeOf<{ rung: Rung; date: string; source_id: string; note: string | null }>();
+    expectTypeOf<DraftRungType>().toEqualTypeOf<{ rung: Rung; date: string; source_id: string; route: RungRoute | null; checks: { source_id: string; quote: string }[]; note: string | null }>();
     expectTypeOf<DraftReturningType["rung"]>().toEqualTypeOf<DraftRungType | null>();
     expectTypeOf<DraftFigureType["alt"]>().toEqualTypeOf<string>();
     expectTypeOf<DraftCorrectionType["finding_id"]>().toEqualTypeOf<string | null>();
@@ -191,8 +194,8 @@ describe("DraftBrief: the valid drafts", () => {
     expectMutationFails(DraftBrief, weekday(), (d) => { d.lead[0].text = { en: "A sentence.", zh: null }; }, "lead.0.text");
     expectMutationFails(DraftBrief, weekday(), (d) => { d.lead[0].finding_ids = []; }, "lead.0", "Unrecognized key");
     // and the other way round: a draft is not a brief
-    expectIssue(Brief, weekday(), "story");
-    expectIssue(Brief, weekday(), "lead.0.text");
+    expectIssue(WeekdayBrief, weekday(), "story");
+    expectIssue(WeekdayBrief, weekday(), "lead.0.text");
   });
 });
 
@@ -205,7 +208,7 @@ describe("DraftBrief: keys, nulls and unknown keys", () => {
   it("refuses null where the spec has no null", () => {
     const nullable = new Set(["story", "deep_dive", "review"]);
     for (const key of DRAFT_KEYS.filter((k) => !nullable.has(k))) expectMutationFails(DraftBrief, weekday(), (d) => { d[key] = null; }, key);
-    const nullableFinding = new Set(["figure"]);
+    const nullableFinding = new Set(["figure", "big_if_holds"]);
     for (const key of FINDING_KEYS.filter((k) => !nullableFinding.has(k))) {
       expectMutationFails(DraftBrief, weekday(), (d) => { d.new_findings[0][key] = null; }, `new_findings.0.${key}`);
     }
@@ -318,7 +321,7 @@ describe("DraftFinding: a new finding", () => {
     expectMutationFails(DraftFinding, newFinding(), (f) => { f.rung_history[0].rung = "verified"; }, "rung_history.0.rung");
     expectMutationFails(DraftFinding, newFinding(), (f) => { f.rung_history[0].date = "last week"; }, "rung_history.0.date");
     expectMutationFails(DraftFinding, newFinding(), (f) => { f.rung_history[0].note = ""; }, "rung_history.0.note");
-    expectValid(DraftFinding, { ...newFinding(), rung_history: [{ rung: "preprint", date: "2026-10-01", source_id: "s2", note: "Posted first." }, newFinding().rung_history[0]] });
+    expectValid(DraftFinding, { ...newFinding(), rung_history: [{ rung: "preprint", date: "2026-10-01", source_id: "s2", route: null, checks: [], note: "Posted first." }, newFinding().rung_history[0]] });
   });
 
   it("gives its sources s ids, and Go deeper s ids", () => {
@@ -404,7 +407,7 @@ describe("DraftBrief: returning findings and rung changes", () => {
   });
 
   it("takes a rung entry as the agent writes it: no recorded date and no author", () => {
-    const rung = { rung: "preprint", date: "2026-10-01", source_id: "s2", note: "Posted first." };
+    const rung = { rung: "preprint", date: "2026-10-01", source_id: "s2", route: null, checks: [], note: "Posted first." };
     expectValid(DraftRung, rung);
     expectValid(DraftFindingRung, rung);
     expectOnlyIssue(DraftRung, { ...rung, rung: "verified" }, "rung");
@@ -469,7 +472,7 @@ describe("DraftCorrection: the keys and the one target", () => {
 
   it("keeps the keys in the spec's order", () => {
     expect(Object.keys(DraftCorrection.shape)).toEqual(
-      ["finding_id", "edition_date", "term_id", "type", "path", "after", "reason", "source_url", "report_id"],
+      ["finding_id", "edition_date", "term_id", "issue_id", "learn_id", "type", "path", "after", "reason", "source_url", "report_id"],
     );
   });
 
@@ -567,7 +570,7 @@ describe("DraftCorrection: SCHEMA's checks of the path and the after", () => {
     expect(message(correction({ path: "explainer.nope" })))
       .toBe('"explainer" has no key "nope" (its keys: found, matters, ai_helped, how_sure, background, could_lead)');
     expect(message(correction({ path: "ai.systems.0.zzz" }))).toBe('"ai.systems.0" has no key "zzz" (its keys: name, maker)');
-    expect(message(onEdition({ path: "explainer.found" }))).toBe(`an edition's brief has no key "explainer" (its keys: ${Object.keys(Brief.shape).join(", ")})`);
+    expect(message(onEdition({ path: "explainer.found" }))).toBe(`an edition's brief has no key "explainer" (its keys: ${Object.keys(WeekdayBrief.shape).join(", ")})`);
     expect(message(correction({ path: "sources.url" }))).toBe('"sources" is a list: name an entry by its index from 0, not "url"');
     expect(message(correction({ path: "sources.0.nope" }))).toBe(`"sources.0" has no key "nope" (its keys: ${Object.keys(Finding.shape.sources.element.shape).join(", ")})`);
     expect(message(correction({ path: "explainer.found.zh" }))).toBe('"explainer.found" is a text in both languages: name it as a whole, not one language of it ("zh")');
@@ -621,7 +624,7 @@ describe("DraftCorrection: SCHEMA's checks of the path and the after", () => {
   it("reports a problem with its path relative to the correction", () => {
     expect(correctionProblems(correction({ path: "explainer.nope" })).map((p) => p.path.join("."))).toEqual(["path"]);
     expect(correctionProblems(correction({ path: "significance", after: "huge" })).map((p) => p.path.join("."))).toEqual(["after"]);
-    expect(correctionProblems(correction({ finding_id: null }))).toEqual([{ path: [], message: "Exactly one of finding_id, edition_date and term_id is set" }]);
+    expect(correctionProblems(correction({ finding_id: null }))).toEqual([{ path: [], message: "Exactly one of finding_id, edition_date, term_id, issue_id and learn_id is set" }]);
     expect(correctionProblems(removed({ path: "significance", after: "major" })).map((p) => p.path.join("."))).toEqual(["path", "after"]);
     expect(correctionProblems(correction())).toEqual([]);
   });
@@ -638,7 +641,7 @@ describe("DraftCorrection: which paths a removed correction may rewrite", () => 
   /** Every path from a schema's root to a leaf, array indices as 0, with each L10n as one leaf (the walk a correction's path follows). */
   function leaves(schema: z.ZodType, prefix: string[] = []): { path: string; l10n: boolean }[] {
     let at = schema;
-    while (at instanceof z.ZodNullable || at instanceof z.ZodOptional) at = at.unwrap() as z.ZodType;
+    while (at instanceof z.ZodNullable || at instanceof z.ZodOptional || at instanceof z.ZodDefault) at = at.unwrap() as z.ZodType;
     if (at instanceof z.ZodObject) {
       // an L10n is what takes { en, zh: null }; a brief's `languages` has the same two keys and does not
       if (at.safeParse({ en: "x", zh: null }).success) return [{ path: prefix.join("."), l10n: true }];
@@ -649,10 +652,13 @@ describe("DraftCorrection: which paths a removed correction may rewrite", () => 
   }
 
   it("lets every L10n of a finding and of a brief be removed", () => {
-    for (const [record, schema] of [["finding", Finding], ["edition", Brief]] as const) {
+    for (const [record, schema] of [["finding", Finding], ["edition", WeekdayBrief], ["edition", DayFile], ["issue", Issue], ["learn", LearnPiece]] as const) {
       const l10n = leaves(schema).filter((leaf) => leaf.l10n);
-      expect(l10n.length).toBeGreaterThan(8);
-      for (const leaf of l10n) expect(isRemovablePath(record, leaf.path), `${record}: ${leaf.path}`).toBe(true);
+      expect(l10n.length).toBeGreaterThanOrEqual(schema === Finding || schema === WeekdayBrief ? 9 : schema === LearnPiece ? 2 : 4);
+      // a day file's `note` is a fixed template (dayNote()) and is never removed (SPEC §12.3 "Paths")
+      for (const leaf of l10n.filter((l) => !(schema === DayFile && l.path === "note"))) {
+        expect(isRemovablePath(record, leaf.path), `${record}: ${leaf.path}`).toBe(true);
+      }
     }
   });
 
@@ -661,25 +667,36 @@ describe("DraftCorrection: which paths a removed correction may rewrite", () => 
     // idea's author; everything else (an id, a vocabulary value, a date, a DOI, a number, a flag) is refused
     const freeText = {
       finding: [
-        "ai.systems.0.name", "ai.systems.0.maker", "ai.evidence.0.quote", "sources.0.title", "sources.0.publisher", "sources.0.url",
-        "reactions.0.who", "reactions.0.affiliation", "reactions.0.quote", "figure.image_url", "figure.licence_quote", "figure.credit", "who.0.name",
+        "ai.systems.0.name", "ai.systems.0.maker", "ai.evidence.0.quote", "sources.0.title", "sources.0.publisher", "sources.0.affiliation",
+        "sources.0.url", "reactions.0.who", "reactions.0.affiliation", "reactions.0.quote", "rung_history.0.checks.0.quote",
+        "figure.image_url", "figure.licence_quote", "figure.credit", "who.0.name",
       ],
       edition: ["ideas.0.who", "sources.0.title", "sources.0.publisher", "sources.0.url"],
+      day: ["sources.0.title", "sources.0.publisher", "sources.0.url"],
+      issue: [],
+      learn: ["sources.0.title", "sources.0.publisher", "sources.0.url"],
     };
-    for (const [record, schema] of [["finding", Finding], ["edition", Brief]] as const) {
+    const cases = [
+      ["finding", "finding", Finding], ["edition", "edition", WeekdayBrief], ["day", "edition", DayFile], ["issue", "issue", Issue], ["learn", "learn", LearnPiece],
+    ] as const;
+    for (const [label, record, schema] of cases) {
       const all = leaves(schema);
       const removable = all.filter((leaf) => isRemovablePath(record, leaf.path)).map((leaf) => leaf.path).sort();
-      const expected = [...all.filter((leaf) => leaf.l10n).map((leaf) => leaf.path), ...freeText[record]].sort();
-      expect(removable, record).toEqual(expected);
-      for (const path of freeText[record]) expect(all.some((leaf) => leaf.path === path), `${record}: ${path}`).toBe(true);
+      const l10n = all.filter((leaf) => leaf.l10n && !(label === "day" && leaf.path === "note")).map((leaf) => leaf.path);
+      const expected = [...l10n, ...freeText[label]].sort();
+      expect(removable, label).toEqual(expected);
+      for (const path of freeText[label]) expect(all.some((leaf) => leaf.path === path), `${label}: ${path}`).toBe(true);
     }
   });
 
   it("names, in each list, only paths that exist in the record's schema", () => {
-    const target = { finding: { finding_id: "bio-2026-0001" }, edition: { edition_date: "2026-11-20" }, term: { term_id: "enzyme" } } as const;
-    for (const record of ["finding", "edition", "term"] as const) {
+    const target = {
+      finding: { finding_id: "bio-2026-0001" }, edition: { edition_date: "2026-11-20" }, term: { term_id: "enzyme" },
+      issue: { issue_id: "2026-so-far" }, learn: { learn_id: "what-is-a-preprint" },
+    } as const;
+    for (const record of ["finding", "edition", "term", "issue", "learn"] as const) {
       for (const generic of REMOVABLE_PATHS[record]) {
-        const c = { finding_id: null, edition_date: null, term_id: null, ...target[record], type: "update", path: generic.replaceAll("*", "0"), after: "x" };
+        const c = { finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, ...target[record], type: "update", path: generic.replaceAll("*", "0"), after: "x" };
         expect(correctionProblems(c), `${record}: ${generic}`).toEqual([]);
       }
     }

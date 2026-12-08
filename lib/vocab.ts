@@ -13,7 +13,7 @@
 // label, joins the host, host/path and suffix entries (`blockedForm()`); `blockedEntry()` in lib/urls.ts
 // matches all four.
 
-import type { Bilingual, Lang } from "./i18n";
+import type { Bilingual, L10n, Lang } from "./i18n";
 
 // ── Fields (SPEC §4.2, §4.3) ─────────────────────────────────────────────────────────────────────
 
@@ -89,6 +89,52 @@ export const RUNG_INFO: Record<Rung, Bilingual> = {
 export const COUNTED_RUNGS = ["checked", "confirmed", "applied"] as const satisfies readonly LadderRung[];
 export type CountedRung = (typeof COUNTED_RUNGS)[number];
 
+// ── Routes to a rung (SPEC §12.2 "Route vocabulary") ─────────────────────────────────────────────
+
+/** The routes by which a finding reaches Checked: the public outside record that lifted it (`record` is a setback's notice or the publisher's statement). */
+export const CHECKED_ROUTES = ["peer_review", "machine_proof", "rerun", "experts", "curator", "record"] as const;
+/** The routes by which a finding reaches Confirmed. */
+export const CONFIRMED_ROUTES = ["independent_paper", "two_routes", "trial"] as const;
+/** Every route, Checked's first, in this order. Only a `checked` or `confirmed` entry has one; every other rung has `route` null. */
+export const RUNG_ROUTES = [...CHECKED_ROUTES, ...CONFIRMED_ROUTES] as const;
+export type RungRoute = (typeof RUNG_ROUTES)[number];
+/**
+ * The English label of each route; `zh` stays null until P6 (SPEC §12.2: every new English label is set in R1, and its Chinese
+ * comes with the Chinese pass). `independent_paper` keeps the brief's id though its label, "another team", also fits a
+ * statement or a checker's record.
+ */
+export const RUNG_ROUTE_INFO: Record<RungRoute, L10n> = {
+  peer_review: { en: "peer review", zh: null },
+  machine_proof: { en: "machine-checked proof", zh: null },
+  rerun: { en: "rerun by another team", zh: null },
+  experts: { en: "outside experts", zh: null },
+  curator: { en: "curator", zh: null },
+  record: { en: "publisher's record", zh: null },
+  independent_paper: { en: "another team", zh: null },
+  two_routes: { en: "two outside checks", zh: null },
+  trial: { en: "trial result", zh: null },
+};
+
+/** The routes a rung may carry: Checked's, Confirmed's, and none for any other rung (their `route` is null). */
+export function routesOfRung(rung: Rung): readonly RungRoute[] {
+  return rung === "checked" ? CHECKED_ROUTES : rung === "confirmed" ? CONFIRMED_ROUTES : [];
+}
+
+/** The middle dot (U+00B7) that joins a badge's two parts. */
+const BADGE_DOT = "·";
+
+/**
+ * A finding's route badge, derived and never stored (SPEC §12.2): the rung's English label, a space, U+00B7, a space and the
+ * route's English label ("Checked · rerun by another team"); with `route` null the rung's label alone. The site, the chat
+ * edition and the issue all print it, so the words are one.
+ */
+export function routeBadge(rung: Rung, route: RungRoute | null): string {
+  return route === null ? RUNG_INFO[rung].en : `${RUNG_INFO[rung].en} ${BADGE_DOT} ${RUNG_ROUTE_INFO[route].en}`;
+}
+
+/** The Open badge's label (SPEC §12.2): shown when a finding's own code, data or weights are released; derived, never stored. `zh` is null until P6. */
+export const OPEN_BADGE: L10n = { en: "Open", zh: null };
+
 // ── The AI role (SPEC §4.2, §4.3) ────────────────────────────────────────────────────────────────
 
 export const AI_ROLES = ["ai_proposed", "ai_solved", "ai_ran", "ai_tool", "ai_checked", "none"] as const;
@@ -129,7 +175,7 @@ export const SIGNIFICANCE_INFO: Record<Significance, Bilingual & { pips: string;
 // ── Sources (SPEC §4.2, §4.3) ────────────────────────────────────────────────────────────────────
 
 export const SOURCE_KINDS = ["paper", "preprint", "proof", "dataset", "registry", "statement", "lab_post", "checker", "reaction",
-  "notice"] as const;
+  "notice", "post"] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 /**
  * `means` is a short English gloss, lower case with no final period: the spec's own for eight kinds, and one
@@ -146,6 +192,8 @@ export const SOURCE_KIND_INFO: Record<SourceKind, Bilingual & { means: string }>
   checker: { en: "Checker's record", zh: "查核紀錄", means: "a recognised checker's record" },
   reaction: { en: "Reaction", zh: "學者回應", means: "a named scientist's own published reaction" },
   notice: { en: "Notice", zh: "撤稿、更正或關注聲明", means: "a retraction, correction or expression of concern" },
+  // SPEC §12.2 "Researchers' own posts": after `notice` so no index moves; primary only as a record of that person's own view.
+  post: { en: "Researcher's post", zh: "研究人員貼文", means: "a named researcher's own post or page" },
 };
 
 // ── Editions and formats (SPEC §4.2, §4.5) ───────────────────────────────────────────────────────
@@ -160,20 +208,50 @@ export const EDITION_INFO: Record<Edition, Bilingual> = {
 /** The English-only edition is a full or partial one with `languages.zh` false, not a value of `EDITIONS` (SPEC §4.5). */
 export const ENGLISH_ONLY_LABEL: Bilingual = { en: "English-only", zh: "僅英文版" };
 
-export const FORMATS = ["daily", "monday_review", "sunday_deep_dive"] as const;
+export const FORMATS = ["daily", "monday_review", "sunday_deep_dive", "day"] as const;
 export type Format = (typeof FORMATS)[number];
+/**
+ * The three formats a stored brief has, which a date's weekday decides (`formatForWeekday()`); `day` is the day file's
+ * (SPEC §12.3), written from R3 on whatever the weekday.
+ */
+export const BRIEF_FORMATS = ["daily", "monday_review", "sunday_deep_dive"] as const satisfies readonly Format[];
+export type BriefFormat = (typeof BRIEF_FORMATS)[number];
 /** `weekday` is the day a format belongs to, as `weekday()` in lib/dates.ts numbers days (0 is Sunday); null for every other day. */
 export const FORMAT_INFO: Record<Format, Bilingual & { weekday: number | null }> = {
   daily: { en: "Daily brief", zh: "每日簡報", weekday: null },
   monday_review: { en: "Week in review", zh: "一週回顧", weekday: 1 },
   sunday_deep_dive: { en: "Sunday deep dive", zh: "週日深度報導", weekday: 0 },
+  // SPEC §12.3: any weekday, so no day of its own.
+  day: { en: "Day's filing", zh: "當日歸檔", weekday: null },
 };
 
-/** A brief's format from the weekday of its date (0 is Sunday, 6 is Saturday): Monday and Sunday have their own, every other day is daily. */
-export function formatForWeekday(weekday: number): Format {
+/** A stored brief's format from the weekday of its date (0 is Sunday, 6 is Saturday): Monday and Sunday have their own, every other day is daily. Never `day`. */
+export function formatForWeekday(weekday: number): BriefFormat {
   if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) throw new RangeError(`Not a weekday: ${weekday}`);
-  return FORMATS.find((f) => FORMAT_INFO[f].weekday === weekday) ?? "daily";
+  return BRIEF_FORMATS.find((f) => FORMAT_INFO[f].weekday === weekday) ?? "daily";
 }
+
+// ── Issues and Learn pieces (SPEC §12.3) ─────────────────────────────────────────────────────────
+
+/** The two kinds of issue: the weekly one, written on a Saturday, and a special one such as the catch-up's `2026-so-far` (SPEC §12.3). */
+export const ISSUE_FORMATS = ["weekly", "special"] as const;
+export type IssueFormat = (typeof ISSUE_FORMATS)[number];
+export const ISSUE_FORMAT_INFO: Record<IssueFormat, Bilingual> = {
+  weekly: { en: "Weekly issue", zh: "每週專刊" },
+  special: { en: "Special issue", zh: "特刊" },
+};
+
+/** The two kinds of Learn piece: a retold discovery and a short concept card (SPEC §12.3). */
+export const LEARN_KINDS = ["discovery", "concept"] as const;
+export type LearnKind = (typeof LEARN_KINDS)[number];
+export const LEARN_KIND_INFO: Record<LearnKind, Bilingual> = {
+  discovery: { en: "Discovery", zh: "發現故事" },
+  concept: { en: "Concept", zh: "觀念卡" },
+};
+
+/** The charts an issue's trend may name, each drawn from the issue's metrics file (SPEC §12.3 `TrendChart`). */
+export const TREND_CHARTS = ["pace", "check_speed", "landmarks", "hold", "counters"] as const;
+export type TrendChart = (typeof TREND_CHARTS)[number];
 
 // ── Reader reports (SPEC §4.2, §9.2) ─────────────────────────────────────────────────────────────
 
@@ -270,6 +348,30 @@ export const DATA_ONLY_NOTICE: Bilingual = {
   en: "Data-only edition. It has no new findings today. It shows the Pace and any earlier findings whose rung changed.",
   zh: "僅數據版。今天沒有新的發現，這一版顯示進度，以及層級有變動的先前發現。",
 };
+/**
+ * A data-only day file's `status_note` (SPEC §12.3): it files no new findings, and shows only any earlier finding whose rung
+ * changed. `DATA_ONLY_NOTICE` stays as written, true of the stored data-only briefs, which show the Pace.
+ */
+export const DAY_DATA_ONLY_NOTICE: Bilingual = {
+  en: "Data-only edition. No findings were filed today. It shows any earlier findings whose rung changed.",
+  zh: "僅數據版。今天沒有歸檔新的發現，這一版只列出層級有變動的先前發現。",
+};
+
+/**
+ * A day file's `note` (SPEC §12.3), a fixed template in both languages and never model text. `filed` is the length of its
+ * `items`; `screened` is the run record's `candidates.ranked`, or null when the run has none, which leaves out the clause
+ * after the semicolon. "1 finding" for one, and "1 candidate" likewise (the spec gives no singular for a candidate).
+ */
+export function dayNote(filed: number, screened: number | null): Bilingual {
+  const en = filed === 0 ? "Nothing filed today" : `Filed ${filed} ${filed === 1 ? "finding" : "findings"}`;
+  const zh = filed === 0 ? "今天沒有歸檔發現" : `今天歸檔 ${filed} 項發現`;
+  if (screened === null) return { en: `${en}.`, zh: `${zh}。` };
+  return {
+    en: `${en}; ${screened} ${screened === 1 ? "candidate" : "candidates"} screened.`,
+    zh: `${zh}；篩選了 ${screened} 個候選項目。`,
+  };
+}
+
 /**
  * The English-only edition's notice (SPEC §4.5, §6): the edition's own text stays English, because no Chinese pass has run
  * for it (before P6 none exists, and after P6 one may have failed), and a later run's backlog translates its findings
