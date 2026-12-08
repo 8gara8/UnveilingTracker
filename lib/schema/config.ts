@@ -176,7 +176,7 @@ const RunBudgets = z.strictObject({
   deploy_wait_minutes: Count,
 });
 
-/** The seeds of the two check speed settings (SPEC §4.11 "Settings"): what a replay load reads when an older config lacks them. */
+/** The seeds of the two check speed settings (SPEC §5.10 "Settings"): what a replay load reads when an older config lacks them. */
 export const CHECK_SPEED_WEEKS_SEED = 52;
 export const CHECK_SPEED_MIN_CASES_SEED = 5;
 
@@ -583,7 +583,7 @@ export const CheckersFileReplay = z.strictObject({
 // ── post-hosts.json ──────────────────────────────────────────────────────────────────────────────
 
 /**
- * A platform of researchers' posts (SPEC §4.12, "Researchers' own posts"): its `hosts` and `paths` give a URL kind `post` and no other,
+ * A platform of researchers' posts (SPEC §4.11 "post-hosts.json"): its `hosts` and `paths` give a URL kind `post` and no other,
  * and lift the press refusal for those paths; `deny_paths` are the whole-path prefixes of the host it does not list (X's search and
  * home pages, its login, settings and legal pages, a press outlet's account), read at a path-segment boundary as a publisher's are.
  * `exact_hosts` (always written, `[]` when none) narrow `hosts` to the named hosts alone, without their subdomains: X's `help.x.com`,

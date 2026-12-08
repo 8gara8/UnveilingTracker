@@ -166,7 +166,7 @@ export const RUNG_EVIDENCE_V04: Readonly<Record<Rung, readonly LegacyEvidenceRou
 const CHECKED_KINDS: readonly SourceKind[] = ["paper", "proof", "checker", "preprint", "dataset", "post", "notice", "statement"];
 
 /**
- * SPEC §4.12's "What each route needs" as data, keyed by rung and listing, for each, the routes that support it, one row for each kind
+ * SPEC §4.12's "RUNG_EVIDENCE's routes and needs" as data, keyed by rung and listing, for each, the routes that support it, one row for each kind
  * a route takes. A rung entry with a `route` cites a source that fits the row of that route. Disputed's `post` rows (two outside
  * posts of different persons and affiliations) and `rerun`'s widened `independent` are the validator's to compute.
  */
@@ -354,7 +354,7 @@ export const nameKey = (name: string): string => name.normalize("NFKC").toLowerC
 /** True when two names are the same after `nameKey()`. */
 export const sameName = (a: string, b: string): boolean => nameKey(a) === nameKey(b);
 
-// ── Routes: reading stored entries (SPEC §4.4 "Reading stored entries") ────────────────────────
+// ── Routes: reading stored entries (SPEC §4.4 "A rung entry's route") ────────────────────────
 
 /** What a finding's source list shows of a source for the route readers: its id, kind and address. */
 export interface RouteSource {
@@ -407,7 +407,7 @@ export function checkerEntryFor(url: string, checkers: readonly Checker[]): Chec
 }
 
 /**
- * The route of a rung entry recorded before R1 (no `route` key), mapped from what the stored record already holds (SPEC §4.3's table,
+ * The route of a rung entry recorded before R1 (no `route` key), mapped from what the stored record already holds (SPEC §4.4 "A rung entry's route", `legacyRoute()`'s table,
  * the first matching row winning): the entry's rung, the kind of the source it cites, whether the finding is filed as a setback on the
  * entry's `recorded` date, whether `artefacts.trial` is non-empty and, for a `checker` source, the `route` of the `checkers.json` entry
  * that lists its URL. Pure: no network, nothing written. An entry that cites no source of the finding, or fits no row, gets null (row 10).
@@ -448,7 +448,7 @@ export function legacyRoute(
 }
 
 /**
- * The route of a rung entry, the one reader every consumer uses (SPEC §4.12): the stored `route` when the entry has the key (null
+ * The route of a rung entry, the one reader every consumer uses (SPEC §4.4 "A rung entry's route"): the stored `route` when the entry has the key (null
  * included), else `legacyRoute()`. `checkers` is `config/checkers.json`'s entries.
  */
 export function routeOf(
@@ -458,7 +458,7 @@ export function routeOf(
 }
 
 /**
- * The entry that put `finding` on its rung: the newest entry holding that rung, else the last entry (SPEC §4.4, "The route badge").
+ * The entry that put `finding` on its rung: the newest entry holding that rung, else the last entry (SPEC §4.2 "The route badge").
  * The route a finding shows is `routeOf()` of this entry. Moved here from `components/pages/fell-data.ts`, so the site and the metrics share it.
  */
 export function changeEntry<E extends Pick<RungEntry, "rung">>(finding: { readonly rung: Rung; readonly rung_history: readonly E[] }): E {

@@ -316,17 +316,17 @@ function valueProblem(root: z.ZodType, path: string, record: CorrectionRecord): 
 /**
  * The record schemas a correction's path is walked against; a term's paths are `term` and `definition` only. An edition's text
  * is a stored brief's or a day file's, and the correction does not say which (it has only the date), so a path that either has
- * is a value; when neither has it, the message is the brief's (SPEC §4.5: "The §4.5 path walk learns DayFile, Issue and LearnPiece").
+ * is a value; when neither has it, the message is the brief's (SPEC §4.5, the correction path paragraph).
  */
 const RECORD_SCHEMAS = { finding: [Finding], edition: [WeekdayBrief, DayFile], issue: [Issue], learn: [LearnPiece] } as const;
 
-/** The S snapshots of an issue, which a correction never rewrites: the record of its date (SPEC §4.10 "Paths"). */
+/** The S snapshots of an issue, which a correction never rewrites: the record of its date (SPEC §4.10 "A correction never moves a snapshot"). */
 const ISSUE_SNAPSHOT_PATH = /^(?:ladder(?:\..+)?|waiting(?:\..+)?|developments\.\*\.(?:rung|route|field|significance))$/;
 
 /**
  * Why a correction may not touch `generic` (the path with its indices as `*`) of a `record`, or null: a rung and a rung entry's `route`
- * change only through a new dated rung entry, and an issue's snapshots are the record of its date (SPEC §4.5 "Corrections", §4.10
- * "Paths"). `correctionProblems()` returns it with the path walk's problems; the write (`applyDraft()`) refuses on this one alone.
+ * change only through a new dated rung entry, and an issue's snapshots are the record of its date (SPEC §4.5, the correction path paragraph; §4.10
+ * "A correction never moves a snapshot"). `correctionProblems()` returns it with the path walk's problems; the write (`applyDraft()`) refuses on this one alone.
  */
 export function recordedTruthProblem(record: CorrectionRecord, generic: string): string | null {
   if (record === "finding" && (generic === "rung" || generic === "rung_history.*.rung" || generic === "rung_history.*.route")) {

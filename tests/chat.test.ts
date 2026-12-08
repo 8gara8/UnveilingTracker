@@ -2952,6 +2952,13 @@ describe("npm run chat", () => {
     expect(dates).toEqual([...dates].sort());
   });
 
+  it("newestEdition never reports a day file as the edition the site shows (finding 17)", () => {
+    const newest = weekdayBriefs(content).at(-1)!;
+    const day = { ...newest, date: "2999-01-02", format: "day", edition: "partial" } as unknown as Content["briefs"][number];
+    const c = { ...content, briefs: [...content.briefs, day] };
+    expect(newestEdition(c, "2999-12-31")).toEqual({ date: newest.date, edition: newest.edition });
+  });
+
   it("chatFromContent gives a failed day the edition the site carries, as its 'Site shows' line", () => {
     const c = copyOfSample();
     c.status = [...c.status, { schema_version: 1, date: OTHER_DATE, runs: [failedRun()] }];

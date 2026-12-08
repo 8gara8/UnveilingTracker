@@ -208,7 +208,7 @@ export function isBriefable(finding: {
 // ── Open and Big claims waiting (SPEC §4.4) ─────────────────────────────────────────────────────
 
 /**
- * "Open" (SPEC §4.4, "The route badge and the Open badge"): the finding's own released code, data or weights, or a Lean file, can be
+ * "Open" (SPEC §4.4 "Open"): the finding's own released code, data or weights, or a Lean file, can be
  * rerun or checked by anyone. True when `artefacts.released` or `artefacts.lean` is non-empty; a PDB deposit alone does not make a
  * finding Open. Derived and never stored; a stored finding without `released` reads [].
  */

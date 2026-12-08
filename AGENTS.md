@@ -250,7 +250,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   `docs/reports/2026-12-08-p5-closeout.md` in place of a `p5-report` PR; the watch list above moves to the R phases (SPEC
   §10 P5, §12.1 "What keeps running meanwhile"), and the task runs unattended from the day after the Monday 14 December
   morning has been read, or from the day after JL merges R0 if that is later.
-- **R0 on `r0-redesign`, PR #9 (docs only):** after that empty first morning JL asked on 2026-12-08 at 11:12 Taipei for a
+- **R0 on `r0-redesign`, PR #9 (docs only), merged by JL on 2026-12-08 at 15:50 Taipei (07:50 UTC; `main` at `8129789`):** after that empty first morning JL asked on 2026-12-08 at 11:12 Taipei for a
   rethink: scan daily but publish weekly, a front page that is always informative, a curated 2026 catch-up, and evidence
   rules fit for the AI age. A plan (Claude Doc https://claude.ai/artifact/MjYpJSAX3rnNkDgCzyJ7VE) and eight decision cards
   followed; JL answered them from 11:21 to 11:23 and tapped "Go: freeze design, rewrite spec" at 11:31 Taipei (03:31 UTC),
@@ -334,7 +334,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
 | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Merged 2026-12-06, 09:10 Taipei (01:10 UTC; `main` at `aa0c92f`) |
 | P4 Site in English | `p4-site` | #6 | Merged 2026-12-07, 09:26 Taipei (01:26 UTC; `main` at `ec64033`) |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-english-only-notice` | #7, #8 | #7 merged 2026-12-07, 12:42 Taipei (`main` at `0e250f4`); #8 merged 2026-12-08, 07:48 Taipei (`main` at `3d40374`); first real morning 2026-12-08; closed by R0's note `docs/reports/2026-12-08-p5-closeout.md` (no `p5-report` PR) |
-| R0 Design v0.5 and the spec rewrite (docs only) | `r0-redesign` | #9 | Open for review |
+| R0 Design v0.5 and the spec rewrite (docs only) | `r0-redesign` | #9 | Merged 2026-12-08, 15:50 Taipei (07:50 UTC; `main` at `8129789`) |
 | R1 Evidence and records | `r1-evidence` | #10 | Open for review (PR #10) |
 | Catch-up longlist (Kobol, no PR) | | | Not started; JL reviews the shortlist |
 | R2 Site (the front page, issues, Learn) | `r2-site` | | Not started |

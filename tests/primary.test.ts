@@ -959,7 +959,7 @@ describe("publishersFor", () => {
   });
 });
 
-describe("kind post: config/post-hosts.json (SPEC §4.11, \"Researchers' own posts\")", () => {
+describe("kind post: config/post-hosts.json (SPEC §4.11, \"post-hosts.json\")", () => {
   const BSKY = "https://bsky.app/profile/someone.bsky.social/post/3k4duaz5vfs2b";
   const MASTODON = "https://mathstodon.xyz/@someone/111111111111111111";
   const X = "https://x.com/someone/status/1234567890";

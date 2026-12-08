@@ -349,7 +349,7 @@ export function findingOf(item: IdentifiedSeed, config: Pick<LoadedConfig, "labs
 }
 
 /**
- * The file text of a seed's finding: the legacy shape its stored file has (SPEC §4.1 "Stored records"). The stored schema reads the keys R1
+ * The file text of a seed's finding: the legacy shape its stored file has (SPEC §4.1 "A stored record may lack a key that R1 added"). The stored schema reads the keys R1
  * added with defaults (`big_if_holds`, `catch_up`, `artefacts.released`, each source's `affiliation`, each rung entry's `checks`), and
  * printing it as parsed would add them to every seeded file. A seed is never rewritten and publish adds a key only to an entry it
  * writes, so the text leaves those keys out: it is what the script wrote before R1, byte for byte. A rung entry never gets a `route`
@@ -795,7 +795,7 @@ function writeIfChanged(file: string, text: string): boolean {
 
 /**
  * The text of `glossary.json` as the seeder prints it: the stored terms' keys as they were, so a term gets no `first_learn: null` the file
- * did not have (a term's `first_learn` is R3's, and a seed defines none; SPEC §4.1 "Stored records"). `learnKeyed` are the ids that already carry the key.
+ * did not have (a term's `first_learn` is R3's, and a seed defines none; SPEC §4.1 "A stored record may lack a key that R1 added"). `learnKeyed` are the ids that already carry the key.
  */
 function glossaryText(terms: readonly Term[], learnKeyed: ReadonlySet<string>): string {
   const parsed = GlossaryFile.parse({ schema_version: 1, terms });
@@ -832,7 +832,7 @@ function readGlossary(dir: string): { terms: Term[]; learnKeyed: Set<string>; is
   }
   const parsed = GlossaryFile.safeParse(raw);
   if (!parsed.success) return { terms: [], learnKeyed: new Set(), issues: schemaIssues(parsed.error, raw).map((x) => inFile("glossary.json", x)) };
-  // The ids of the stored terms that carry a `first_learn` key: the seeder keeps the key there and leaves it off every other term (SPEC §4.1 "Stored records").
+  // The ids of the stored terms that carry a `first_learn` key: the seeder keeps the key there and leaves it off every other term (SPEC §4.1 "A stored record may lack a key that R1 added").
   const learnKeyed = new Set<string>();
   for (const t of (raw as { terms: { id: string }[] }).terms) if (Object.hasOwn(t, "first_learn")) learnKeyed.add(t.id);
   return { terms: parsed.data.terms, learnKeyed, issues: [] };

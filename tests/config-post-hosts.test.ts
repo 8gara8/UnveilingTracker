@@ -1,6 +1,7 @@
-// R1's config (SPEC §4.12 "Researchers' own posts", "What R1 folds into the main sections", §4.11 "Settings" and "Reading an older
-// config"): config/post-hosts.json and its loader checks, the `route` and `deny_paths` keys of config/checkers.json, `rules_v05_from` and
-// the two check speed settings of config/run.json, Terence Tao's blog moving to the pages list, and `loadConfig(dir, { replay: true })`.
+// R1's config (SPEC §4.11 "post-hosts.json" and "Reading an older config", §5.10 "Settings", and the list of what R1 changed in
+// §0.4 rows 620 to 675): config/post-hosts.json and its loader checks, the `route` and `deny_paths` keys of config/checkers.json,
+// `rules_v05_from` and the two check speed settings of config/run.json, Terence Tao's blog moving to the pages list, and
+// `loadConfig(dir, { replay: true })`.
 // The pre-R1 config tree the replay tests read is built here from the real files (no git at test time).
 
 import fs from "node:fs";
@@ -226,7 +227,7 @@ describe("PostHostsFile", () => {
 
 // ── The loader and its checks ────────────────────────────────────────────────────────────────────
 
-describe("loadConfig() and post-hosts.json (SPEC §4.11, \"The loader\")", () => {
+describe("loadConfig() and post-hosts.json (SPEC §4.11, `loadConfig()`)", () => {
   it("loads the seed, and lists post-hosts.json among the files", () => {
     expect(configIssues(configDir)).toEqual([]);
     expect(CONFIG_FILES.postHosts).toBe("post-hosts.json");

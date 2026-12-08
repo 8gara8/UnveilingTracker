@@ -15,7 +15,7 @@
 // its kinds: a publisher its `kinds` (and `reaction` through its `reaction_paths`), a resolver or registry its `kinds`,
 // a lab `lab_post`, a checker `checker`, and the `statement_suffixes` `statement`; a `reaction_sources` entry makes it
 // `reaction` and no other kind. A URL passes for the kinds so collected; for none it is refused as unlisted.
-// Kind `post` (SPEC §4.12, "Researchers' own posts"): only a `platforms` or `pages` entry of post-hosts.json gives it, and gives no
+// Kind `post` (SPEC §4.11 "post-hosts.json"): only a `platforms` or `pages` entry of post-hosts.json gives it, and gives no
 // other kind. Such an entry also wins over the press list for the paths it lists (x.com, twitter.com and bsky.app stay in
 // `press_hosts`, so every other kind still fails there), except under the platform's own `deny_paths`. A checker's `deny_paths`
 // take a URL out of that checker's listing: it gets no `checker` kind from it (`checkersFor()`).

@@ -569,7 +569,7 @@ const targetName = (t: Target): string =>
 
 /**
  * An edition's row, replacing any row of its date: newest first; `finding_count` is the findings its story and items show, and for a day
- * file (which has no story) its `items` (SPEC §4.5: "a day file's `finding_count` is its `items`").
+ * file (which has no story) its `items` (SPEC §4.5, the day file: `finding_count` is the length of `items`).
  */
 export function withEdition(
   editions: ArchiveIndex["editions"],
@@ -753,7 +753,7 @@ export function issueComputed(issue: Pick<Issue, "languages" | "week" | "develop
  * The S fields of a Monday review: the seven editions D - 7 to D - 1, each counted once, with every finding as corrections file it on
  * `date`. `field_counts` has a row for each field in `FIELDS` order: `reported` the findings (never a history entry) first briefed
  * in the week, `counted` those of them not filed as setbacks whose rung is now counted. `fell` is each finding with a rung entry
- * recorded in the week at disputed or retracted that is no first entry, no seed entry and, for a finding a draft created (`history`
+ * recorded in the week at disputed or retracted that is no first entry, no seed entry, no catch-up entry (`by` "catch_up", SPEC §4.16) and, for a finding a draft created (`history`
  * false), no entry of its own first brief (the lines the week's briefs list in `rung_changes`; a Ledger seed's entry recorded on the
  * day an edition first shows it is a change); `setbacks` the findings first briefed in the week, history entries left out, and filed
  * as setbacks.
@@ -768,7 +768,7 @@ export function weekReview(
   const fell = new Set<string>();
   for (const f of findings) {
     f.rung_history.forEach((r, i) => {
-      if (i === 0 || r.by === "seed" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
+      if (i === 0 || r.by === "seed" || r.by === "catch_up" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
       if (isFellRung(r.rung)) fell.add(f.id);
     });
   }
@@ -817,7 +817,7 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   const englishOnly = true;
   const lt = localize;
   // A correction on a rung entry's route or on an issue's snapshot is the record of its date, put right only by a new dated entry or on the
-  // finding's own page (SPEC §4.5 "Corrections", §4.10 "Paths"): the validator refuses it (SCHEMA), and so does the write, whatever its caller.
+  // finding's own page (SPEC §4.5, the correction path paragraph; §4.10 "A correction never moves a snapshot"): the validator refuses it (SCHEMA), and so does the write, whatever its caller.
   d.corrections.forEach((c, k) => {
     const problem = correctionTruthProblem(c);
     if (problem !== null) throw new ApplyError("SCHEMA", `correction ${k} of the draft is refused: ${problem.slice(0, 160)}`);

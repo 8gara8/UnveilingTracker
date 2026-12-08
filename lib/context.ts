@@ -430,7 +430,7 @@ export const NEED_WORDS: Readonly<Record<EvidenceNeed, string>> = {
 };
 
 /**
- * `config.routes` (SPEC §4.15 "The context", §4.15): the route table, built from `RUNG_EVIDENCE` so it cannot drift from what the validator
+ * `config.routes` (SPEC §4.15): the route table, built from `RUNG_EVIDENCE` so it cannot drift from what the validator
  * takes. One row for each rung and route and set of needs, in the table's order, listing the kinds those routes take once each and the needs
  * in words (`NEED_WORDS`); Applied's two sets of needs and Disputed's post row are separate rows, as the spec's table has them.
  */

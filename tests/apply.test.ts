@@ -1263,6 +1263,16 @@ describe("weekReview", () => {
     expect(weekReview([only, early, today, climbed], [], D).fell).toEqual([]);
   });
 
+  it("excepts a catch-up finding's entries as it excepts the seed's (SPEC §4.16, finding 19)", () => {
+    const shown = "2026-10-15";
+    const entries = [entry("preprint", "2026-03-01", "catch_up"), entry("retracted", shown, "catch_up")];
+    const caught = fnd("bio-2026-5008", { field: "biology", subfield: "drugs", history: false, catch_up: true, first_brief: null, briefs: [], rung_history: entries });
+    expect(weekReview([caught], [], D).fell).toEqual([]);
+    // The same entries written by the script are a fall: only `by` "catch_up" is excepted.
+    const scripted = fnd("bio-2026-5009", { field: "biology", subfield: "drugs", history: false, catch_up: true, first_brief: null, briefs: [], rung_history: [entry("preprint", "2026-03-01", "catch_up"), entry("retracted", shown, "script")] });
+    expect(weekReview([scripted], [], D).fell).toEqual(["bio-2026-5009"]);
+  });
+
   it("is read the same way by the sample builder's weekFacts() on a Ledger seed's first showing: the same fell, setbacks and field counts for each case", () => {
     const seedEntry = entry("checked", "2026-06-01", "seed");
     const shown = "2026-10-15";
