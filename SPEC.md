@@ -1041,7 +1041,7 @@ UnveilingTracker/
 ├── AGENTS.md, CLAUDE.md           # Agent guide, read first; CLAUDE.md imports it (@AGENTS.md). Never published
 ├── SPEC.md, README.md             # This file; overview, data credits, status line
 ├── docs/
-│   ├── DESIGN.md                  # Design v0.4, exported from the Claude Doc in Foundation (frozen; change only by PR)
+│   ├── DESIGN.md                  # Design v0.5 (JL, 2026-12-08), frozen, with v0.4 below it as history; change only by PR
 │   ├── PROVENANCE.md              # The Cyber commit forked; each of Cyber's files as copied, adapted, later (Pn), dropped or replaced
 │   ├── SOURCES.md                 # P2: each feed's terms, rate limits and credit line, in English and Chinese
 │   ├── LEDGER.md                  # P2: how the Landmark history was chosen, and each entry's basis
@@ -1064,13 +1064,16 @@ UnveilingTracker/
 ├── lib/
 │   ├── vocab.ts                   # Every vocabulary, label (both languages), fixed string and safety list (§4.2)
 │   ├── i18n.ts                    # Lang = "en" | "zh"; L10n; t(value, lang); hrefFor(lang, path); the language switch's pairs
-│   ├── schema/                    # Zod schemas (§4.3 to §4.15); index.ts; seed.ts (P2: SeedFinding, §8.13); reference.ts (P2: Appendix D's reference files)
+│   ├── schema/                    # Zod schemas (§4.3 to §4.16); index.ts; seed.ts (P2: SeedFinding, §8.13); reference.ts (P2: Appendix D's reference files);
+│   │                              # issue.ts, learn.ts (R1: Issue and LearnPiece, §4.16); draft-issue.ts (R1: DraftIssue and DraftLearn as types, §12.3; R3 writes them)
 │   ├── rules/                     # Rules by group (§4.12), a file for each part: types.ts (Rule, RuleInput, ValidationIssue, the modes),
 │   │                              # index.ts (RULE_GROUPS, RULES and RULE_CODE_TABLE, every code with the modes it runs in),
 │   │                              # run.ts (the engine: buildDraftInput(), buildPublishedInput(), runRules()), views.ts (the finding and
 │   │                              # brief views: one normal form for a draft and a stored record), strings.ts (the string inventory
 │   │                              # and its selectors), shared.ts (what several groups read alike, shown()), and the nine groups:
-│   │                              # structure.ts, history.ts, ladder-ai.ts, sources.ts, grounding.ts, words.ts, safety.ts, zh.ts, published.ts
+│   │                              # structure.ts, history.ts, ladder-ai.ts, sources.ts, grounding.ts, words.ts, safety.ts, zh.ts, published.ts;
+│   │                              # two files hold parts of those groups: issues.ts (R1: ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS and
+│   │                              # BREAKING, in the structure group; §4.12) and routes.ts (R1: what each route needs, read by ladder-ai.ts, §4.3)
 │   ├── validate.ts                # validateDraft() and what every entry point shares:
 │   │                              # schemaIssues(), toResult() (which bounds the length of each issue's place, message and hint,
 │   │                              # §4.12), and the door that turns back a draft string with an invisible character,
@@ -1104,12 +1107,16 @@ UnveilingTracker/
 │   ├── html-text.ts               # Cyber's: htmlText(), the page text that quote checks and page hashes read
 │   ├── data-only.ts, chat.ts      # data-only.ts (P3): the data-only edition (§8.2); chat.ts (P1): renderChat() and renderReply() (§8.8),
 │   │                              # chatGuard(), and the notes NEXT_STEP and WHAT_HAPPENED with chatInputFor()
-│   ├── rungs.ts                   # The ladder: order, counted rungs, a finding's rung from its history; RUNG_EVIDENCE, the
+│   ├── stored-records.ts          # R1: readIssue(), readLearnPiece(), readIssues(), readLearnPieces(), unreadableRecords(), catchUpDates():
+│   │                              # the readers of `issues/` and `learn/` that publish, the validator's stored-records reader and the re-check share,
+│   │                              # deciding a valid id through classifyPath() (§4.16)
+│   ├── rungs.ts                   # The ladder: order, counted rungs, a finding's rung and route from its history; RUNG_EVIDENCE, the
 │   │                              # table of what may cite each rung, as data (§4.12); the pure parts of the rung watch: its
 │   │                              # order, script change or proposal, and the fixed notes of a script change (§5.8)
 │   ├── items.ts                   # Cyber's, adapted: display order, the fields computed from a finding alone,
 │   │                              # and filedAs(): a finding as corrections refile it (§4.10)
-│   ├── config.ts, content.ts      # loadConfig(); loadContent(): the content folder re-checked (§6)
+│   ├── config.ts, content.ts      # loadConfig() (and its replay mode for `--recompute`, §4.7); loadContent(): the content folder re-checked, with
+│   │                              # its issues and Learn pieces, weekdayBriefs() and issuesNaming() (§6, §4.16)
 │   ├── page-text.ts               # pageText(key, lang): every fixed string of §6 and §7 in both languages, keyed, but not the
 │   │                              # pages' long prose; a string with a part that varies is a typed builder in the same file (§7)
 │   ├── json-schema.ts             # printJson(), renderDraftSchema(), schemaFileStats(): the two agent schema files from Zod, with
@@ -1124,7 +1131,8 @@ UnveilingTracker/
 │   ├── journals.json              # The leading journals with OpenAlex source ids, and which count in Pace A (§4.11, §5.1)
 │   ├── ai-terms.json              # The AI-method phrases, and which the Pace counts, versioned (§4.11, §5.1)
 │   ├── source-tiers.json          # The primary-source allowlist and the press deny list (§4.11)
-│   ├── labs.json, checkers.json   # Labs' own domains; recognised checkers by rung
+│   ├── labs.json, checkers.json   # Labs' own domains; recognised checkers by rung and route (§4.11)
+│   ├── post-hosts.json            # R1: the hosts of researchers' own posts, their platforms and pages (§4.11)
 │   ├── ai-drugs.json              # AI-found drugs with their trial ids, for the counter (§5.7)
 │   ├── counters.json              # The field counters: kind, source, and manual values with dates (§5.7)
 │   ├── markers.json               # Dated chart markers (AlphaFold 2, ChatGPT, the 2024 Nobel, ...)
@@ -1132,8 +1140,10 @@ UnveilingTracker/
 │   ├── jargon.json, hype-words.json, dual-use.json  # Words that need a definition; banned hype words; DUAL_USE word lists
 │   └── standing-stories.json      # Long-running stories that return only on new facts
 ├── content/                       # Published data; on main only scripts/publish.ts pushes here
-│   ├── briefs/YYYY-MM-DD.json     # One edition per Taipei date (§4.5)
+│   ├── briefs/YYYY-MM-DD.json     # One edition per Taipei date: a brief (§4.5), or from R3 a day file (§4.5)
 │   ├── findings/<id>.json         # One file per finding, long-lived (§4.4)
+│   ├── issues/<id>.json           # One weekly issue per Saturday, and the special issues (§4.16)
+│   ├── learn/<id>.json            # One Learn piece per file (§4.16)
 │   ├── metrics/YYYY-MM-DD.json    # That day's Pace and counters (§4.7); metrics/inputs/YYYY-MM-DD.json
 │   ├── state/pace-weekly.json     # The weekly OpenAlex counts from 2015 (§4.7)
 │   ├── status/YYYY-MM-DD.json     # Every run of that day (§4.8)
@@ -1213,11 +1223,13 @@ decisions from design v0.4 as "do not reopen", and is never published on the sit
 their URLs and page hashes in `content/archive-index.json`, only with `--out content` in P2;
 only `scripts/publish.ts` commits to `main` (§8.7). Before go-live, content reaches `main` only inside
 the P2 PR (the Pace history, the Ledger, the glossary seed) and the `p5-golive` PR (a catch-up). Nothing
-reaches `content/briefs/` before the first supervised morning. Never in `content/`: code, raw feed data,
+reaches `content/briefs/` before the first supervised morning, and nothing reaches `content/issues/` or
+`content/learn/` before the 2026 catch-up's PR (§12.7) and R3's first Saturday: FILE_LAYOUT accepts both
+folders from R1's merge (§4.16). Never in `content/`: code, raw feed data,
 page copies (only a cited page's URL and hash), failed drafts, candidate lists, free text from issues.
 
 **Which paths count.** `validateAll()` reads the paths of the tree above and no others (a stray path is FILE_LAYOUT,
-§4.12), but never lists two names: `.DS_Store` anywhere, and a regular file named `README.md` in the folder's root, the
+§4.12, and `classifyPath()` of §4.16 decides each), but never lists two names: `.DS_Store` anywhere, and a regular file named `README.md` in the folder's root, the
 placeholder that keeps an empty content folder in git (`fixtures/empty-content/` holds only that file). A `README.md` in a
 subfolder, a `README.txt`, a `.gitkeep` and a link or folder named `README.md` are strays like any other path.
 
@@ -1955,6 +1967,20 @@ interface MetricsFile {
                baseline: { ai: number; all: number } };
   hold: { cases: number; held: number; fell: number; open: number; too_few: boolean }; // D (§5.6)
   counters: CounterReading[];     // §5.7
+  rules_v05_from?: IsoDate;       // config/run.json's rules_v05_from, copied (§4.11); present exactly when D is
+                                  // on or after it, absent on every earlier file
+  check_speed?: {                 // §5.10; present exactly when rules_v05_from is
+    window: { from: IsoDate; to: IsoDate };        // check_speed_weeks weeks (§4.11), ending D − 1
+    overall: SpeedCell;
+    by_route: Record<CheckSpeedGroup, SpeedCell>;  // every group, in CHECK_SPEED_GROUPS' order (§5.10)
+    waiting: number;              // claims still waiting for a check on D − 1
+  };
+}
+interface SpeedCell {             // one cell of check speed (§5.10)
+  cases: number;
+  median_days: number | null;     // null when too_few, and when there is no case
+  at_first_record: number;        // how many of the cases were 0 days
+  too_few: boolean;               // a config test: check_speed_min_cases (§4.11), never fixed in the schema
 }
 interface PaceSet { pooled: PaceCell; by_field: Record<FieldId, PaceCell> }
 interface PaceCell {
@@ -1978,7 +2004,12 @@ interface CounterReading {
   response SHA-256, the group counts used, and the works the group counts leave out: those of the
   excluded fields (`excluded_n`), of fields `fields.json` does not list (`unmapped_n`) and with no primary
   topic, which `group_by` hides (`ungrouped_n`, §5.4)), each counter's request and value, the finding ids
-  C and D counted, and the config versions. It makes `--recompute` possible (§8.4).
+  C and D counted (`landmark_ids`, `hold_case_ids`), and the config versions. It makes `--recompute`
+  possible (§8.4). It also holds `check_speed_ids` (the cases, in id order) and `check_speed_waiting_ids`
+  (the claims still waiting), present exactly when the file's `check_speed` is. `versions` gains nothing:
+  check speed reads `config/checkers.json` only through `routeOf()`'s checker lookup (`lib/rungs.ts`), and
+  `--recompute` reads that file as it was at the file's own commit; `checkers.json` keeps no `version`
+  (§4.11).
 - **`content/state/pace-weekly.json`:** `{ schema_version, versions, updated, weeks: PaceWeek[] }`
   (`updated: IsoDate`, the Taipei date of the run that wrote it), every ISO week from 2015-01-05 to
   `data_cutoff`, oldest first:
@@ -1999,9 +2030,37 @@ interface CounterReading {
   A `stale` file is the Pace of the reused weekly state (§5.4) as of that state's own newest Sunday, its
   `data_cutoff`, and its sentence has the stale line dated by it (§5.2). A `missing` file has the `pace`
   block that `missingPace()` (`lib/metrics/pace.ts`) builds: the ranges of D's own `data_cutoff`, every
-  `Share` empty (`n` 0, `share` 0, `ci80` [0, 1]), every verdict `too_few`, an empty `quotable` and the
-  sentence "The Pace is not available today." (「今日無法取得進度。」). C, D and the counters are computed
-  as on any morning.
+  `Share` empty (`n` 0, `share` 0, `ci80` [0, 1]), every verdict `too_few`, a `quotable` with no Pace share (empty, or the figures that follow) and the
+  sentence "The Pace is not available today." (「今日無法取得進度。」). C, D, the counters and check speed
+  are computed as on any morning, since they read the findings and not OpenAlex; when D is on or after
+  `rules_v05_from`, a `missing` file's `quotable` holds their figures (C's, D's and check speed's, §5.2,
+  §5.10) and no Pace share, so a weekly issue's trend note can still quote them. A `missing` file dated
+  before `rules_v05_from` keeps the empty `quotable`, so it recomputes unchanged.
+- **The rules date and check speed.** `rules_v05_from` and `check_speed` are written together, whatever
+  the file's `status`, when D is on or after `config/run.json`'s `rules_v05_from` (§4.11): check speed
+  reads only the findings, as C and D do, so a `stale` or `missing` Pace still has it. A file for an
+  earlier D, a dry run's `--date` included, has neither. The schema refuses one without the other, a
+  rules date after the file's own date, and a `check_speed.window.to` that is not D − 1; it leaves the
+  window's length to config. The date never gates the validator. Pages that draw D, the counters or check speed from a file that holds
+  it print the date the rules widened (the note `rulesWidened(date)`, built with the pages, §12.5).
+- **`--recompute` and an older config.** `--recompute` (§8.4) reads `config/` as it was at the commit that
+  added `metrics/D.json`, so the files before `rules_v05_from` recompute byte-identical with no
+  `check_speed`. A pre-R1 config lacks files and keys that R1 made required, so `recomputeWith()`
+  (`scripts/metrics.ts`) reads it only through `loadConfig(dir, { replay: true })`; the checkout's own
+  `config/` is still loaded strictly, so the live run, `npm run check` and CI require every file and key
+  (CONFIG_FILE, CONFIG_SCHEMA). In replay mode the loader fills in what R1 added when an older commit's
+  config lacks it:
+  - an absent `post-hosts.json` reads as `{ schema_version: 1, platforms: [], pages: [] }`;
+  - an absent `rules_v05_from` reads as none, so the file gets no check speed and no note
+    (`MetricsSettings.rules_v05_from` is `IsoDate | null` for that reason);
+  - an absent `pace.check_speed_weeks` or `pace.check_speed_min_cases` reads its seed (52, 5);
+  - a `checkers.json` entry without `route` reads as `curator`, and one without `deny_paths` as `[]`
+    (both keys are required on a strict load, §4.11): `curator` is an old route for C's bar, and v0.4
+    had no deny paths, so neither default moves a pre-R1 count.
+
+  Every other check is unchanged, and a replay load is never cached beside a strict one. Each later phase
+  that adds a config file or a required key adds its replay default to this list, in `lib/config.ts` and
+  here, in the same PR.
 
 ### 4.8 Status
 
@@ -2033,14 +2092,16 @@ interface Recheck {               // §8.9: counts, and the flagged records with
   flagged: FlaggedRecord[];       // records the safety flags sent to the agent
 }
 interface FlaggedRecord {         // a record as a correction names it (§4.10)
-  finding_id: string | null; edition_date: IsoDate | null; term_id: string | null; // exactly one is set
+  finding_id: string | null; edition_date: IsoDate | null; term_id: string | null;
+  issue_id: string | null; learn_id: string | null; // exactly one of the five is set; a stored flag without
+                                  // issue_id and learn_id reads both as null
   path: string;                   // in a correction's form
   code: "DUAL_USE" | "BLOCKED_HOST"; // the safety rule that fired
 }
 interface LinkCheck {
   checked_at: IsoTimestamp; checked: number; ok: number; unknown: number;
   broken: { url: string;
-            ref: string;          // the finding id or `D/brief` that cites url (§4.10)
+            ref: string;          // the finding id, `D/brief` or `learn/<id>` that cites url (§4.10)
             result: "broken" | "changed";
             http: number | null }[]; // 100 to 599; null when no HTTP answer came, never 0
 }
@@ -2063,15 +2124,19 @@ interface Term {
         official: string | null;                // the term in 樂詞網 (terms.naer.edu.tw), when the Chinese pass found it
         official_url: string | null } | null;   // null only while an English-only edition's term awaits the backlog
   fields: FieldId[];
-  first_finding: string; first_date: IsoDate;
+  first_finding: string | null;   // the finding that first defined the term; null when a Learn piece did
+  first_learn: string | null;     // the Learn piece that first defined it (§4.16); a stored term reads null
+  first_date: IsoDate;            // the date of whichever added it
 }
 ```
 
-A term is added the first time a published finding defines it, under the id that §4.3 makes of its
-English term, and never changes after, except by a `removed` correction (§4.10), by the backlog's Chinese
+A term is added the first time a published finding, or a Learn piece's concept card (§4.16), defines it,
+under the id that §4.3 makes of its English term. Exactly one of `first_finding` and `first_learn` is
+non-null (SCHEMA), and a stored term without `first_learn` reads it as null. A term never changes after, except by a `removed` correction (§4.10), by the backlog's Chinese
 while its `zh` is null (§4.6), or by a `--force` rerun of the edition that added it: a term whose
-`first_date` is D can only come from an earlier run of edition D, which the rerun replaces by id and never
-adds twice (§8.7, TERM_DEFINED); a PR deletes one that fails `DUAL_USE` or `BLOCKED_HOST` in its own name
+`first_date` is D and whose `first_finding` is set can only come from an earlier run of edition D, which
+the rerun replaces by id and never adds twice (§8.7, TERM_DEFINED); a term with a `first_learn` is never
+dropped by a rerun; a PR deletes one that fails `DUAL_USE` or `BLOCKED_HOST` in its own name
 (§8.9). A term whose `official` is null keeps an `official_url` of null or an http or https address on
 terms.naer.edu.tw, as written (ZH_OFFICIAL, §4.12); BLOCKED_HOST reads it for the addresses it holds, as
 it reads each of a term's Chinese texts (§4.12).
@@ -2088,7 +2153,10 @@ interface Correction {
   id: string;                     // C-NNNN
   date: IsoDate;                  // the edition that lists it (the banner's date)
   finding_id: string | null; edition_date: IsoDate | null; term_id: string | null;
-                                  // exactly one is non-null: a finding, an edition, or a glossary term
+  issue_id: string | null; learn_id: string | null;
+                                  // exactly one of the five is non-null: a finding, an edition (a brief or a day
+                                  // file), a glossary term, an issue or a Learn piece (§4.16); a stored
+                                  // correction without issue_id and learn_id reads both as null
   type: "correction" | "clarification" | "update" | "removed";
   path: string;
   before: L10n;                   // S: copied by publish; REMOVED_BEFORE for removed
@@ -2114,12 +2182,23 @@ interface Report {                // from the issue form (§9.2); free text is n
   reason: L10n | null;            // ≤ 40 words, shown on the finding page
   correction_id: string | null;
 }
+interface ArchiveIssue {          // one per stored issue, in the archive index's `issues` (below)
+  id: string; format: "weekly" | "special"; date: IsoDate; published_at: IsoTimestamp;
+  development_count: number;      // the issue's `developments`
+  corrected: boolean;             // a stored correction names the issue by issue_id
+}
+interface ArchiveLearn {          // one per stored Learn piece, in the archive index's `learn`
+  id: string; kind: "discovery" | "concept"; published: IsoDate;
+  first_used: IsoDate | null;     // the piece's own, as stored
+  corrected: boolean;             // a stored correction names the piece by learn_id
+}
 ```
 
 - **A correction never silently edits an archived record.** The text stays; the site joins
-  `corrections.json` by finding id, edition date or term id (with the path) and shows a dated banner
-  with the type, what it now says, why and the source, on the finding's page, the edition's page or the
-  Glossary; the next brief lists it, and the chat edition names it. When a correction's `after` is an
+  `corrections.json` by finding id, edition date, term id, issue id or Learn id (with the path) and shows a
+  dated banner with the type, what it now says, why and the source, on the finding's page, the edition's
+  page, the Glossary, the issue's page or the Learn piece's page; the next brief or day file lists it, and
+  the chat edition names it. A correction on a day file names it by `edition_date`, as one on a brief does. When a correction's `after` is an
   id of the vocabulary its `path` holds (§4.6), its `after` and `before` keep the ids in `en`, and the
   site prints each as that id's fixed label in the page's language (`lib/vocab.ts`; a subfield's from
   `config/fields.json`), never as the id. A correction's `after` takes the word budget of the path it
@@ -2191,44 +2270,61 @@ interface Report {                // from the issue form (§9.2); free text is n
   later draft's returning item on that finding fails it; in `tests/rules-structure.test.ts`, a story that
   the draft's own correction lowers to `notable`, beside a Major item, fails `STORY_PICK`; in `tests/publish.test.ts`, the second of
   two corrections of a finding's `significance` copies the first one's `after` as its `before`.
+- **A correction never moves a snapshot.** A rung, and the `route` of a rung entry, change only through a
+  new dated rung entry (§4.3), never through a correction, so `rung`, `rung_history.*.rung` and
+  `rung_history.*.route` of a finding fail SCHEMA as a correction's path; so do an issue's S snapshots
+  (`ladder`, `waiting` and each development's `rung`, `route`, `field` and `significance`), which are the
+  record of the issue's date: a correction names the finding, which refiles on its own page (above), and
+  never the stored issue. `applyDraft()` (§8.7) refuses the same paths with SCHEMA, whatever calls it, so
+  the write holds the rule too. A correction names a `big_if_holds` only when the finding has one: on a
+  null value it has nothing to copy as `before` and fails `NO_VALUE`, as any path with no value does.
 - **The one rewrite: `removed`.** When an upheld report or the editor finds dangerous detail (STYLE.md
   §9), or a re-check safety flag names a record's string (§8.9, STYLE.md §12), publish replaces the
   text at the path with `REMOVED_TEXT` (§4.2) in both languages, in the
-  finding, the edition's brief or the glossary term that the correction names; stores `REMOVED_BEFORE` as
+  finding, the edition's brief or day file, the glossary term, the issue or the Learn piece that the
+  correction names; stores `REMOVED_BEFORE` as
   `before` (never the removed text); and the banner says which part was removed and why, never the
   detail. The path names one string: an `L10n` (on a term, only `definition`, in `en` and `zh`, since the
   term's id holds the term itself), or a plain string of free text such as a quote, a figure's credit or
   a source's title, which gets `REMOVED_TEXT`'s English. When the backlog fills such a term whose `zh`
   was null, its `zh` definition is `REMOVED_TEXT`'s Chinese, never a translation (§4.6). A source's `url`
-  may be removed too: the site then shows that source unlinked (`safeHref()`), and publish takes the
-  record's ref off that URL's archive-index entry, dropping the entry once no ref is left; a removed
+  may be removed too (on a finding, a brief or day file, or a Learn piece): the site then shows that source
+  unlinked (`safeHref()`), and publish takes the record's ref (a Learn piece's is `learn/<id>`) off that
+  URL's archive-index entry, dropping the entry once no ref is left; a removed
   `figure.image_url` or `figure.credit` shows no figure, since a figure is never shown without its
   credit (§7). Publish sets a rewritten finding's `updated` to D and counts a
-  rewritten brief's `computed` again, but not that brief's `disclosure`. A removal rewrites only the string at
+  rewritten brief's or issue's `computed` again, but not its `disclosure`; it sets a rewritten Learn
+  piece's `updated` to D, as `updated` is the last date that changed the file (§4.16). A removal rewrites only the string at
   its own path: an earlier correction at the same record and path keeps its `before` and `after` as stored,
   and a rule judges that copy like any stored correction, so the site leaves it out when `DUAL_USE` or
   `BLOCKED_HOST` matches it in its text (§4.12), and no step rewrites it. `buildZhContext()` (§4.6) reads the
   stored records with the draft's
   `removed` corrections already applied, so the Chinese pass never sees the removed text. XREF checks
-  that the finding, edition or term a correction names exists, and that each `removed` correction's path
-  holds `REMOVED_TEXT` there: a plain string `REMOVED_TEXT`'s English, an `L10n` `REMOVED_TEXT` in both
+  that the finding, edition, term, issue or Learn piece a correction names exists, and that each
+  `removed` correction's path holds `REMOVED_TEXT` there: a plain string `REMOVED_TEXT`'s English, an `L10n` `REMOVED_TEXT` in both
   languages, a term's `definition` its English and, while the term has a Chinese, its Chinese. A path that
   holds other text, or none, is an XREF error, and that string is judged by every rule like any other
   (§4.12, Removed text). Git history keeps the old text; only JL can purge it (as Cyber's §9.2).
 
   A `removed` correction names only a path from these lists (`*` stands for a list index;
-  `REMOVABLE_PATHS` in `lib/schema/draft.ts`; SCHEMA refuses any other, §4.5):
+  `REMOVABLE_PATHS` in `lib/schema/draft.ts`, one list for each of the five records; SCHEMA refuses any
+  other, §4.5):
   - a finding: `title`; `explainer.found`, `explainer.matters`, `explainer.ai_helped`,
-    `explainer.how_sure`, `explainer.background`, `explainer.could_lead`; `ai.systems.*.name`,
-    `ai.systems.*.maker`, `ai.evidence.*.quote`; `rung_history.*.note`; `since_then.*.text`;
-    `sources.*.title`, `sources.*.publisher`, `sources.*.url`; `reactions.*.who`,
-    `reactions.*.affiliation`, `reactions.*.quote`; `figure.image_url`, `figure.licence_quote`,
-    `figure.credit`, `figure.alt`; `who.*.name`;
+    `explainer.how_sure`, `explainer.background`, `explainer.could_lead`; `big_if_holds`;
+    `ai.systems.*.name`, `ai.systems.*.maker`, `ai.evidence.*.quote`; `rung_history.*.note`,
+    `rung_history.*.checks.*.quote`; `since_then.*.text`; `sources.*.title`, `sources.*.publisher`,
+    `sources.*.affiliation`, `sources.*.url`; `reactions.*.who`, `reactions.*.affiliation`,
+    `reactions.*.quote`; `figure.image_url`, `figure.licence_quote`, `figure.credit`, `figure.alt`;
+    `who.*.name`;
   - an edition's brief: `pace.sentence`, `lead.*.text`, `story.update`, `items.*.update`,
     `ideas.*.text`, `ideas.*.who`, `also.*.title`, `deep_dive.text`, `review.big_picture`,
     `review.remarkable.note`, `review.strongest_against.text`, `corrections.*.reason`, `status_note`,
-    `sources.*.title`, `sources.*.publisher`, `sources.*.url`;
-  - a glossary term: `definition`.
+    `sources.*.title`, `sources.*.publisher`, `sources.*.url`; a day file has the subset it holds
+    (`items.*.update`, `corrections.*.reason`, `status_note` and the sources'), and its `note` is a fixed
+    template, never removed;
+  - a glossary term: `definition`;
+  - an issue: `week`, `developments.*.text`, `trend.text`, `didnt_hold.*.text`, `status_note`;
+  - a Learn piece: `title`, `text`, `sources.*.title`, `sources.*.publisher`, `sources.*.url`.
 - **Removed text in a seed file.** `ledger-seed.ts` applies every stored `removed` correction after it
   reads the seed files (§8.13), so a rerun keeps the removal. On a history finding, or on a term that a
   seed file adds, the `seed/ledger/` file still holds the text until a PR writes `REMOVED_TEXT` at that
@@ -2239,13 +2335,26 @@ interface Report {                // from the issue form (§9.2); free text is n
   `reason` and JL's close none, and a rejected report has no `correction_id`. An upheld report that the
   agent decided has the correction that answers it (REPORT_DECISION); one that JL upheld keeps a null
   `correction_id` until a correction with its `report_id` is published (REPORT_UPHELD, §8.9).
-- **The archive index** is Cyber's. `editions` is newest first, one per date, each `{ date, edition,
-  published_at, finding_count, corrected }`. `finding_count` is the findings its story and items show.
-  `corrected` is true when a stored correction names the edition by `edition_date`; a correction that
-  names a finding or a term in it does not mark the edition. `urls` is keyed by `normalizeUrl()`, each
-  with `first_cited`, `refs` (`<finding id>` or `D/brief`, each once, in `compareFindingIds()` order
-  (§4.1), at most 20: past 20 the newest are kept, and a `D/brief` ref sorts after every finding id, so a
-  very old finding's ref drops first), the SHA-256 of the text the run read at that address when it was
+- **Reports stay on findings.** `Report.finding_id` stays required and the report form has no field for an
+  issue or a Learn piece: a reader who finds an error in one reports it on the finding concerned, and the
+  agent's or the editor's correction may name the issue or the piece (§4.16). The re-check's safety flags
+  (§8.9) read the strings of issues and Learn pieces too, and name them by the same targets.
+- **The archive index** is Cyber's, with two lists that R1 adds. `editions` is newest first, one per
+  date (a brief or a day file), each `{ date, edition, published_at, finding_count, corrected }`.
+  `finding_count` is the findings its story and items show (a day file's, its `items`). `corrected` is
+  true when a stored correction names the edition by `edition_date`; a correction that names a finding or
+  a term in it does not mark the edition. `issues` is one `ArchiveIssue` for each stored issue, newest
+  `date` first, then by id, each id once. `learn` is one `ArchiveLearn` for each stored Learn piece, by
+  id. Both lists are exactly the stored records: XREF asks that each stored issue and Learn piece is
+  listed and that no listed one is missing while its file is absent, and checks an entry against its
+  record's `format`, `date`, `published_at`, `development_count` and `corrected` (for an issue) and
+  `kind`, `published`, `first_used` and `corrected` (for a piece); the order of the two lists is the
+  schema's. A stored index without them reads `[]`. `urls` is keyed by `normalizeUrl()`, each
+  with `first_cited`, `refs` (`<finding id>`, `D/brief` or `learn/<id>`, a Learn piece's own source,
+  each once, in `compareFindingIds()` order (§4.1), at most 20: past 20 the newest are kept, and a
+  `D/brief` ref and then a `learn/<id>` ref sort after every finding id, so a very old finding's ref
+  drops first; an issue cites no source and has no ref), the SHA-256 of the text the run read at that
+  address when it was
   first cited, with `hashed_at`, the time it was read (both null when no text was read), and `last_check`,
   `{ date, result, http }` or null before any check. An address new to the index takes the hash of that
   run's snapshot of it when there is one; an address already in the index with no hash takes one only
@@ -2255,7 +2364,8 @@ interface Report {                // from the issue form (§9.2); free text is n
   page, and the link check compares a page's text only with a hash that is of page text (§8.11).
   `result` is one of `ok`, `broken`, `changed` and `unknown`. `http` is the status from 100 to 599, or
   null when no HTTP answer came, such as a failed connection, never 0. The index drives the link check
-  and the re-check's `source_missing` and `source_changed` flags.
+  and the re-check's `source_missing` and `source_changed` flags; the link check reads a Learn piece's
+  sources through its `learn/<id>` ref (§8.11).
 
 ### 4.11 Config files
 
@@ -3748,6 +3858,276 @@ and that a Landmark a correction lowered to `major` ranks and shows as Major, wh
 with no AI role and a Landmark setback refiled with no AI role are left out.
 
 **`drafts/D.zh-context.json`** (Chinese pass): §4.6.
+
+### 4.16 Issues, Learn pieces and the catch-up mark
+
+Two records beside the finding and the brief: the **issue** (`content/issues/<id>.json`) and the **Learn piece**
+(`content/learn/<id>.json`), and a mark on findings, **the catch-up mark**. Publish is the only writer of each
+(§8.7). The day file, which keeps a day's filing where the brief kept its prose, is a member of the `Brief`
+union of §4.5. No stored file of these records exists before the 2026 catch-up (§12.7) and R3's Saturday run
+(§12.6); R1 builds the schemas, the loader, `classifyPath()` and the validator's rules first, so that each is tested
+against sample issues before any real one is written. Their draft forms (`DraftDay`, `DraftIssue`, `DraftLearn`) are
+R3's and stay in §12.3 until R3 folds them. The words the agent writes into them are held to the word budgets and
+the codes of §4.12 (`ISSUE_SECTIONS`, `ISSUE_FIELD_CAP`, `ISSUE_ORDER`, `LEARN_BASIS`, `BREAKING`); this section
+says what the records hold and what XREF asks of them as records.
+
+#### The issue
+
+One file per issue. A **weekly** issue's id is its date, a Saturday; it is published by the run dated D, D a
+Saturday, and covers the briefs and day files dated D − 6 to D (the news of Saturday to Friday, since each
+run's window ends on the morning of its own date, §8.3). A **special** issue (the 2026 catch-up's `2026-so-far`,
+§12.7) has an id that is never date-shaped. The record's `format` is `weekly` or `special` (`ISSUE_FORMATS`,
+§4.2); schemas in `lib/schema/issue.ts`, built from the unrefined `IssueBase`:
+
+```ts
+interface Issue {
+  schema_version: 1;
+  id: string;                     // S: weekly, its date (a Saturday); special, ^\d{4}-[a-z][a-z0-9-]*$, ≤ 40 chars,
+                                  // never a date (2026-so-far)
+  format: "weekly" | "special";   // S
+  date: IsoDate;                  // S: the Taipei date publish wrote it; equals id when weekly
+  covers: { from: IsoDate; to: IsoDate }; // S: weekly, date − 6 to date; special, the catch-up's span as it sets
+                                  // it, { from: 2026-01-01, to: 2026-12-07 } (§12.7), whatever its date
+  languages: { en: true; zh: boolean }; // S: zh false until P6 (an English-only issue, §4.5's notice)
+  published_at: IsoTimestamp; late: boolean; // S: late as a brief's; a special issue's is false
+  week: L10n;                     // M: the week in one paragraph: what moved, and whether it was busy or quiet
+  developments: Development[];    // M then S: ranked, most important first (ISSUE_ORDER)
+  ladder: IssueRungMove[];        // S: the week's rung changes (below); [] in a special issue
+  waiting: string[];              // S: big claims waiting, finding ids (below), ≤ 10
+  waiting_total: number;          // S: how many were waiting on the date, so the page can say "and N more"
+  trend: { text: L10n;            // M: one number or chart and what it means, ≤ 120 words
+           chart: TrendChart | null; // M: the chart the page draws beside the text, or null
+           metrics_file: string }; // S: metrics/<date>.json; a special issue's newest metrics file on or before its date
+  learn: string | null;           // M: the id of one Learn piece; null only in a special issue
+  didnt_hold: { finding_id: string; text: L10n }[]; // M: one per fall of the week, ≤ 40 words each; may be []
+  disclosure: string[];           // S: the paths mentionsAnthropic() matched: week, developments.<i>, trend,
+                                  // didnt_hold.<i> (each once; a development on a finding whose own disclosure
+                                  // is true is listed too, as a deep dive is in §4.4)
+  status_note: L10n | null;       // S: the English-only template while languages.zh is false, else null
+  computed: { word_count: number; zh_chars: number | null; development_count: number }; // S
+  provenance: { run_id: string; code_commit: string; data_cutoff: IsoDate }; // S: data_cutoff is the metrics
+                                  // file's, the Sunday ending the newest full Pace week (§4.1)
+}
+interface Development {
+  finding_id: string;             // M
+  text: L10n;                     // M: 2 or 3 sentences, ≤ 70 words; new words, never the finding's own text
+  field: FieldId; significance: Significance; // S: as filedAs() files the finding on the issue's date
+  rung: Rung; route: RungRoute | null; // S: the finding's rung on the issue's date and the route of the entry it
+                                  // rests on (§4.3), so an archived issue keeps the ladder of its week
+}
+interface IssueRungMove {
+  finding_id: string; from: Rung; to: Rung; date: IsoDate; recorded: IsoDate;
+  by: "script" | "agent"; route: RungRoute | null; // S
+}
+```
+
+`TrendChart` is `"pace" | "check_speed" | "landmarks" | "hold" | "counters"` (`TREND_CHARTS`, §4.2): the Pace
+by field, check speed (§5.10), the Landmark bars (C), the Hold bar (D) and the counters, each drawn from
+`trend.metrics_file` as the Trends page draws it (§6). The agent writes the text and the site draws the figure,
+so the record says which chart.
+
+**The sections, in order** (the page and the chat edition print them so):
+
+1. `week`: at most 150 words, one paragraph. In a week with no development it says plainly that the week was
+   quiet and what was screened, never padded.
+2. `developments`: a weekly issue holds 0 to 12 (`ISSUE_DEVELOPMENTS_MAX`), at most 3 per field as filed on
+   its date (`ISSUE_FIELD_CAP`), unless a field had more Breaking findings in the window, which all stay and fill
+   that field's places. Each is a finding that a brief or day file dated `covers.from` to `covers.to` shows
+   (its story or items) or names in its `rung_changes`, each finding once; every day file's `breaking` finding
+   in the window is one of them. Each `text` is new prose, so §4.5's "A brief never repeats a finding's text"
+   holds for issues too; the page prints the finding's title, its badges from the S fields and a link to its
+   page. The week's first issue after R3 goes live may cover old-format briefs; their story and items count.
+3. `ladder`: every rung entry recorded (`recorded`) from `covers.from` to `covers.to`, on any stored finding, that
+   is a change as §4.5 defines one (not a finding's first entry, not the seed's or the catch-up's, and for a
+   finding a draft created, not recorded in the edition that first showed it), newest `recorded` first, then by
+   `date`, then finding id. The brief's "checked, confirmed, disputed, fell" are groups that the page and the
+   reply print by `rungMove()` (`lib/rungs.ts`: `climbed`, `lowered`, `fell`, `recovered`) and the new rung; the
+   record stores the move, not the group. A fall is in `ladder` and in `didnt_hold`, by design: `ladder` is the
+   record, `didnt_hold` the sentence on it. The schema holds only that `ladder` runs newest `recorded` first.
+4. `waiting`: the stored findings, as on the issue's date, whose `big_if_holds` is set and whose rung is
+   `claimed` or `preprint` (the mark clears when the rung reaches Checked or falls, by reading the rung, never
+   by a rewrite), newest `first_published` first, then finding id; at most 10 (`ISSUE_WAITING_MAX`), and
+   `waiting_total` is how many there were, never fewer than the list. The page prints each one's
+   `big_if_holds` sentence, which is the finding's own text, so the issue writes none.
+5. `trend`: one figure from the Pace, check speed or the counters, at most 120 words, held to the `quotable`
+   values of its metrics file (NUMBER_SOURCED). A weekly issue dated D reads `metrics/D.json`, whose
+   `data_cutoff` is the newest Sunday on or before D − 2: for a Saturday that is D − 6, the Sunday ending the
+   newest full Pace week, so no new definition is needed. A special issue reads the newest metrics file on or
+   before its date.
+6. `learn`: one Learn piece. A weekly issue names a stored piece or one it publishes the same morning
+   (§12.6), and writes a new one only when no stored piece is eligible; never one that any of the 25 weekly
+   issues before it named (`ISSUE_SECTIONS`). The schema asks that a weekly issue names one.
+7. `didnt_hold`: exactly one entry for each `ladder` move to `disputed` or `retracted`, in `ladder`'s order,
+   each at most 40 words saying what fell and who says so; with none, the page prints `NONE_FOUND` (§4.2).
+
+An issue has no `sources` of its own: every string it holds is about findings whose records hold the sources.
+A development's `text` and a `didnt_hold` entry are held to their finding's sources, `week` to the sources of
+every finding in `developments` and `ladder`, and `trend` to its metrics file's `quotable` values ("Which sources
+a string is held to", §4.12). An issue's corrections are not listed in it: the day file of the correction's date
+lists it, and the issue page shows the banner (§4.10). There is no headline field: the front page's headline and
+three lines are the first sentence of `week` and the titles of the first three developments (§6).
+
+What the schema itself checks, beyond the shape: a weekly issue's id is its `date`, a Saturday, with `covers`
+date − 6 to date and a `trend.metrics_file` of its own date; a special issue's id is a year, a hyphen and a word
+(never a date, at most 40 characters), is never late, has no `ladder`, has `covers.from` on or before
+`covers.to` (the span `2026-01-01` to `2026-12-07` for `2026-so-far`), and a `trend.metrics_file` dated on or
+before its date; `disclosure` lists each path once and only a part the issue has; `provenance.data_cutoff` is a
+Sunday no later than the newest Sunday on or before the date minus 2 days. `computed` is the English words of
+`week`, each development's text, the trend text and each `didnt_hold` text (a removed text counts none), the
+Chinese characters over the same strings (null while English-only) and the number of developments. A rewrite by
+a `removed` correction (§4.10) makes it again, `issueComputed()` in `lib/apply.ts`; no rule checks it, as none
+checks a brief's `computed`.
+
+**The special issue** (the 2026 catch-up, §12.7) is the same record with `format: "special"`: `covers` is the
+catch-up's span, whatever the issue's date; `developments` lists every catch-up finding it publishes exactly
+once (1 to 60, `SPECIAL_DEVELOPMENTS_MAX`, no field cap), ranked by ISSUE_ORDER; `ladder` is `[]`; `waiting`
+lists its own findings that are waiting; `didnt_hold` has one entry for each of its findings whose rung is
+`disputed` or `retracted`, so "What didn't hold up" starts with real cases; `learn` may name one of the
+catch-up's Learn pieces or be null; `late` is false. A special issue never starts a week: "since the last
+issue" on the front page counts from the newest weekly issue (§6).
+
+**Frozen at publish.** An issue's M text is frozen when published, as a finding's is (§4.1); errors go into
+corrections (§4.10). Its S snapshots (`field`, `significance`, `rung` and `route` of each development,
+`ladder`, `waiting`) stay as publish wrote them, and no rule recomputes them on a stored issue, as §4.5 "What
+the schema leaves alone" says of a brief's. A later correction on a finding refiles the finding (`filedAs()`,
+§4.10), never the stored issue. A finding carries no list of its issues, so a Saturday never rewrites up to 12
+finding files to add one: every page, context and rule finds a finding's issues by scanning the issues
+(`issuesNaming(content, id)` in `lib/content.ts`).
+
+#### The Learn piece
+
+One file per piece, written only by publish: before R3 by the 2026 catch-up's publish (about twelve, so no
+week starts empty), from R3 also by the Saturday run when no unused piece fits (§12.6). `LEARN_KINDS`
+(§4.2): `discovery` (retells a finding or a Ledger entry, with what has happened since) and `concept` (a short
+card on an idea readers need: what a preprint is, what Lean is, how a benchmark can mislead). The name `kind`
+is kept from the finding's: a Learn piece is no finding, and no existing key fits better. Schema in
+`lib/schema/learn.ts`:
+
+```ts
+interface LearnPiece {
+  schema_version: 1;
+  id: string;                     // S: termIdOf() of the English title (§4.3), ≤ 60 chars; a taken id gets -2, -3, … (LEARN_BASIS keeps the title's id to ≤ 57)
+  kind: "discovery" | "concept";  // M
+  title: L10n;                    // M: en ≤ 12 words, plain words, no hype word
+  text: L10n;                     // M: discovery 400 to 500 words, concept 200 to 300; short paragraphs in one
+                                  // string, a blank line between them (as a deep dive, §4.5)
+  based_on: string[];             // M: finding ids; discovery 1 to 3, the first the finding it retells;
+                                  // concept 0 to 5, the findings it uses as examples (LEARN_BASIS)
+  sources: Source[];              // M then S: l1…lN, primary only (PRIMARY_ONLY), what the text cites beyond
+                                  // the findings it is based on
+  terms: string[];                // S: the glossary term ids the text uses (TERM_DEFINED)
+  disclosure: boolean;            // S: mentionsAnthropic() matched its text, its sources or a based_on finding
+  published: IsoDate;             // S: the date publish wrote it
+  first_used: IsoDate | null;     // S: the date of the first issue whose learn names it; null until one does
+  updated: IsoDate;               // S: the last date that changed the file (first_used set, a removed correction)
+}
+```
+
+- **Sources.** A Learn piece's own sources take the prefix `l`: the source id pattern is `^[sbl][1-9][0-9]*$`
+  (§4.3, `ID_PATTERNS.source`), and `compareSourceIds()` sorts `b`, then `l`, then `s`. Any of the source kinds
+  may be cited, `post` included, each passing the URL test for its kind. A string of the text is held to the
+  piece's own sources and to the sources of every finding in `based_on` (NUMBER_SOURCED, and QUOTE_VERBATIM's
+  tests where it quotes). A concept card that needs a page no allowlist group admits (a proof assistant's own
+  documentation, a benchmark's own site) waits for a config PR that admits it. A piece's sources are listed in
+  the archive index under the ref `learn/<id>` (§4.10).
+- **Terms.** A Learn piece's jargon words are listed terms, as an explainer's are (TERM_DEFINED). A concept
+  card may define a new term, so `Term` (§4.9) has `first_learn` beside `first_finding`, exactly one of the
+  two non-null; `first_date` is the date of whichever added it.
+- **Frozen at publish,** as a finding's text is: `first_used` and `updated` are the only fields publish sets
+  later. What happened to a retold finding after the piece was written shows on the finding's own page,
+  which the piece links.
+- **Use.** `first_used` is set once, by the publish of the first issue whose `learn` names the piece, to that
+  issue's date. A piece may be named by later issues after the 25-issue gap of the weekly issue's section 6.
+  The schema asks that `published` is on or before `first_used` and that `updated` is on or after both.
+
+#### The catch-up mark
+
+The 2026 catch-up publishes findings for results of 2026 that the daily run never reported (§12.7). They are
+ordinary findings, under the same rules, with three differences that the records carry:
+
+- **`catch_up: boolean`** (S) on `Finding` (§4.4): true on each finding the catch-up publishes, false on every
+  other (a stored finding without the key reads false). It never changes after publication.
+- **Rung entries `by: "catch_up"`** (§4.4). Each entry the catch-up writes is dated by its own record (`date`
+  the event's date, `recorded` the special issue's `date`), and sits only on a `catch_up` finding. Every rule
+  and reader that excepts the seed's own entries (§4.5's definition of a change, the context's `news` reason,
+  §5.6) excepts these the same way, since both are records of a result's past written at once. The sources a
+  catch-up finding holds on the special issue's date are excepted as the seed's `seen_as` "seed" sources are;
+  they carry `seen_as` "fetched" (the catch-up read and snapshotted them, §12.7).
+- **First showing and the id.** A catch-up finding is first shown by the special issue, which is no brief, so
+  its `first_brief` is null and its `briefs` `[]` until a day file shows it (a returning finding with new facts,
+  §4.4), and its `history` is false. The `Finding` schema's rule that a finding that is no history entry has a
+  `first_brief` excepts a catch-up finding. Its id takes the year of `first_published`, as a history entry's does
+  (§4.3), so a 2026 result keeps a 2026 id if the catch-up publishes in 2027; the counter runs on across all
+  fields within that year. Its `depth` is `item`, `updated` the special issue's date.
+
+**Duplicates on later mornings.** Because a catch-up finding has no brief date, every reader that dates a stored
+finding by its `briefs` for DUPLICATE also dates a `catch_up` finding by the `date` of the special issue whose
+developments name it (the earliest, if several; `catchUpDates()` in `lib/stored-records.ts`), as if that date
+were a brief date: (a) the context's `recent_findings` (§4.15) lists it while that date is in D − 30 to D − 1,
+and so may `week`; (b) the `stored` set that stage 7 and `validate.ts` pass to `validateDraft()` (§8.2, §8.6)
+holds it while that date is in the 90 days up to D; the reader opens `issues/` only when a finding file has
+`catch_up: true`, and an issue file it cannot read stops the run with an `InputError`, as an unreadable
+finding does; (c) DUPLICATE's sentence "a stored finding counts when any brief that carried it is in them"
+reads "any brief that carried it, or for a `catch_up` finding the special issue that lists it" (§4.12). A
+catch-up finding listed only in `stored` follows DUPLICATE's existing branch for a stored finding the context does
+not list: the `new-N` is taken out. No stored file gains a key.
+
+**What pages print** (§6): "Catch-up: reported on <date>, first record <date>", where the reported date is the
+`date` of the special issue whose developments name the finding and the first record is `first_published` (the
+result's own first public date, from its earliest source, §4.4). The page finds the issue by scanning the
+issues, so no issue list is stored on a finding.
+
+#### Files, ids and the layout
+
+| Path | Written by | Schema (`lib/schema/`) |
+|---|---|---|
+| `content/briefs/D.json` | publish | `Brief` (`brief.ts`): the old formats of §4.5 and the day file |
+| `content/issues/<id>.json` | publish (weekly from R3; the special issue by the catch-up) | `Issue` (`issue.ts`) |
+| `content/learn/<id>.json` | publish (the catch-up; from R3 also the Saturday run) | `LearnPiece` (`learn.ts`) |
+
+`classifyPath()` (`lib/rules/published.ts`) is the one reader of what a path under `content/` is, and
+`validateAll()`, the loader, publish's tree check (`CONTENT_LAYOUT` in `scripts/publish.ts`) and
+`lib/stored-records.ts` all read it, so the layout and the readers agree. It accepts `issues/<id>.json` where
+the id is a real calendar date that is a Saturday, or a special id (a year, a hyphen and a word, at most
+`ISSUE_ID_MAX` = 40 characters, never date-shaped), and `learn/<id>.json` where the id matches the term id
+pattern and has at most 60 characters. `ContentKind` has `"issue"` and `"learn"`; `FILE_LAYOUT`'s message
+(`LAYOUT_LIST`) names `briefs/`, `findings/`, `issues/`, `learn/`, `metrics/`, `metrics/inputs/`, `status/`,
+`state/pace-weekly.json`, `glossary.json`, `corrections.json`, `reports.json` and `archive-index.json`, and it
+also checks that a finding, issue or Learn piece's file is named by the id it holds. `Content` (§6) holds
+`issues`, newest `date` first and then by id, and `learn`, by id. A file under `issues/` or `learn/` that
+`classifyPath()` refuses is a stray (FILE_LAYOUT), and one that cannot be read as its record stops publish:
+it would write over what it cannot read (`PublishError`, SCHEMA, §8.7). Ids: `ID_PATTERNS.issue`,
+`ID_PATTERNS.specialIssue`, `ID_PATTERNS.learn` and `ID_PATTERNS.learnSource` (§4.3).
+
+**The rule of no rewrite.** No stored file is rewritten to gain a key. Where R1 adds a key to a record that is
+already stored (`Finding`, `RungEntry.route`, `Correction`, `FlaggedRecord`, `Term`, `ArchiveIndex`), a stored
+file without it reads the stated default (`false`, `null` or `[]`), and publish writes the key whenever it
+writes such a file again for another reason. `RungEntry.route` has no default, so that its absence is
+detectable (§4.3). The new record types (the day file, `Issue`, `LearnPiece`) have no stored files before R3
+and the catch-up, so their keys are all required from their first file, under §4.1's conventions
+(`z.strictObject`, nulls and `[]` for absent values, M, S and C as there).
+
+**What XREF asks of them** (published mode, a run over a whole folder; each fault is reported at the path that
+holds it):
+
+- an issue's finding ids exist (`developments`, `ladder`, `waiting`, `didnt_hold`), its `learn` names a stored
+  piece, and its `trend.metrics_file` is a regular file;
+- a weekly issue has a stored brief or day file of its own date (and so the day's `status/D.json`, which XREF
+  asks of every brief), and each development's finding is shown, or named in `rung_changes`, by a brief or day
+  file dated in `covers`; the check waits while a brief of the window has not parsed, since that file's own
+  SCHEMA issue speaks;
+- each development of a special issue is a `catch_up` finding, and each `catch_up` finding is a development of
+  exactly one special issue; a special issue needs no brief or status file of its date;
+- a Learn piece's `based_on` ids exist, and its `first_used` is the date of the earliest stored issue whose
+  `learn` names it, or null when none does; a term's `first_learn` names a stored piece;
+- a correction's `issue_id` and `learn_id` name stored records, and each `removed` correction's path on them
+  holds `REMOVED_TEXT` (§4.10);
+- the archive index lists exactly the stored briefs, issues and Learn pieces, each entry agreeing with its
+  record (§4.10);
+- no old-format brief is dated after the earliest day file.
+
+Not checked, as for a brief: the S snapshots of an issue against the findings, `waiting` and `ladder` against
+a recompute, and the `computed` counts.
 
 ---
 ## 5. The Pace and the other metrics
