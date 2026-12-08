@@ -3,7 +3,7 @@
 > Internal AI working notes in a public repo: keep secrets, tokens, personal data and Kobol's security
 > details out. Never publish this file on the site.
 
-Last reviewed 2026-12-07 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
+Last reviewed 2026-12-08 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
 8gara8/UnveilingTracker · Claude project: Geo Tracker
 
 ## 1. Who and what
@@ -12,7 +12,10 @@ The Unveiling Tracker is a daily morning brief, on Taipei time, on what AI is he
 the natural sciences, mathematics, the social sciences, theology and the humanities. Each finding is
 explained so a curious generalist understands it, linked only to primary sources, and marked with how sure
 we are (the Verification Ladder), in English, and from P6 also in Traditional Chinese as used in Taiwan. Measurement is
-secondary: one Pace line a day, and charts on Mondays (SPEC §1).
+secondary: one Pace line a day, and charts on Mondays (SPEC §1). **Design v0.5 (JL, 2026-12-08) changes the rhythm:** the
+morning run still scans every day and files what it finds on the site, but the product becomes one weekly issue on Saturday
+morning (also the chat edition), with a one-line reply on other mornings, a front page that is never empty, five public
+routes to Checked and a curated "2026 so far" catch-up. Until R3 merges the daily brief runs as built (SPEC §12).
 
 - **Owner and main reader:** JL (GitHub `8gara8`), who reads the chat edition in the Claude app and the
   site on a phone before 08:00 Taipei, and shares it. JL distrusts traditional media: the tracker links
@@ -217,8 +220,9 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   project's own domain, so `site.url` holds (`/` and `/feed.xml` answer 200 with the five headers; `/` shows "No edition
   yet" and no sample banner), and Kobol's housekeeping ran at 09:36 Taipei on JL's typed "go": the main checkout is at
   `ec64033`, `/opt/homebrew/bin/npm ci` passed (Next 16.5.0) and the `p4-site` worktree is removed.
-- **P5 on `p5-golive`, PR #7 (JL said "P5 go" on 2026-12-07 at 09:37 Taipei, 01:37 UTC):** the go-live checks, built and
-  run the same morning; the task, Run now and the supervised mornings follow the merge (SPEC §10 P5 items 2 to 4). Kobol's
+- **P5 on `p5-golive`, PR #7 (JL said "P5 go" on 2026-12-07 at 09:37 Taipei, 01:37 UTC), merged by JL on 2026-12-07 at
+  12:42 Taipei (04:42 UTC; `main` at `0e250f4`; Codex round 1 found nothing):** the go-live checks, built and run the same
+  morning (SPEC §10 P5). Kobol's
   steps ran on 2026-12-07 in the worktree `/Users/kobol/Projects/UnveilingTracker-worktrees/p5-golive` (reports in
   `docs/reports/p5-kobol/`): the catch-up (K5a: 2,484 requests, 13,662 credits, 42 minutes, no refusal; the cutoff is
   still 2026-11-29, no week was added, the Pace sentence is the 2026-12-04 edition's, and the counts moved only by
@@ -236,10 +240,45 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
   SPEC §4.13); that a bare domain is not auto-linked in the app's renderer (§8.8); whether AMS article pages still
   read for a snapshot (K5c saw only the feed and the journal page blocked); the rung watch's three erratum proposals
   (`soc-2018-0004`, `earth-2022-0004`, `bio-2023-0004`), which come back each morning until a correction cites the
-  notice; and the English-only notice, which prints on every edition until P6.
-- **Decisions by JL (do not reopen; design v0.4):**
-  - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger. Morning only,
-    everything ready before 08:00 Taipei. No alerts of any kind. No day count.
+  notice; and the English-only notice, which prints on every edition until P6. After the merge: the task "Unveiling
+  morning" runs at 03:15 (the app starts it about 03:22); Run now on 2026-12-07 at 22:59 Taipei skipped as designed. PR #8
+  (`p5-fix-english-only-notice`, row 500) reworded the English-only notice; JL merged it on 2026-12-08 at 07:48 Taipei
+  (`main` at `3d40374`, no package change) and Kobol's main checkout was fast-forwarded at 07:52 on JL's typed "go". The
+  first real morning, 2026-12-08, published a full English edition at 03:25 Taipei (3 min 14 s, 0 errors, the task's
+  reply equal to the summary) with no finding from 194 ranked candidates. P5 closes with R0's note
+  `docs/reports/2026-12-08-p5-closeout.md` in place of a `p5-report` PR; the watch list above moves to the R phases (SPEC
+  §10 P5, §12.1 "What keeps running meanwhile"), and the task runs unattended from the day after the Monday 14 December
+  morning has been read, or from the day after JL merges R0 if that is later.
+- **R0 on `r0-redesign`, PR #9 (docs only):** after that empty first morning JL asked on 2026-12-08 at 11:12 Taipei for a
+  rethink: scan daily but publish weekly, a front page that is always informative, a curated 2026 catch-up, and evidence
+  rules fit for the AI age. A plan (Claude Doc https://claude.ai/artifact/MjYpJSAX3rnNkDgCzyJ7VE) and eight decision cards
+  followed; JL answered them from 11:21 to 11:23 and tapped "Go: freeze design, rewrite spec" at 11:31 Taipei (03:31 UTC),
+  then asked at 11:35 that the PR write no code, only design and spec. The PR freezes design v0.5 in `docs/DESIGN.md` (v0.4
+  below it as history), adds SPEC §12 (R1 to R3 and the catch-up, with pointer lines at the top of each section it will
+  replace), edits the header, §0.1 to §0.3, §1 and §10, adds §0.4 rows 501 to 606, and adds the P5 close-out note. No
+  code, test, config or `content/` file changes; the morning task keeps running v0.4 until R3 merges. The open questions
+  R1's PR puts to JL are in SPEC §12.2 ("Defaults JL may overrule in R1's PR") and the shortlist Doc's Pace C question in
+  §12.7.
+- **Decisions by JL (do not reopen; design v0.5 of 2026-12-08, on cards, over design v0.4):**
+  - Scan every morning, publish weekly: one issue on Saturday morning, ready by about 04:25 Taipei, covering Saturday to
+    Friday; its Pace figures come from the newest full Pace week, which ends the Sunday before. Between issues the chat gets
+    one line a day, plus a Breaking item in full on its morning (about once a month).
+  - The front page is always informative: this week's developments when there are some, else a Learn piece, the trends
+    and the big claims waiting.
+  - Sources are wide: lab reports, model cards, released code and weights, formal proofs, curators' records, and
+    researchers' own posts (their pages, Bluesky, Mastodon, X when readable) as records of their own view. Press stays out.
+  - The ladder keeps five rungs; five public routes to Checked (peer review, machine-checked proof, independent rerun,
+    named outside experts, a curator's record), and a badge names the route.
+  - Numbers count Checked and above, with the wider Checked; big claims that would matter if they hold are shown apart
+    and never counted.
+  - The catch-up covers 2026 so far, about 40 results, written after JL reviews a shortlist.
+  - Learn pieces draw on our findings, the Ledger and short concept cards, all primary-sourced.
+  - P6 (Chinese) comes after the redesign ships.
+  - Defaults JL may still overrule: Pace A stays the headline with check speed beside it; Landmarks made without AI stay in
+    the Ledger, off the front page; Breaking about once a month.
+- **Decisions by JL (do not reopen; design v0.4, except where v0.5 above replaces them):**
+  - A daily brief, a Monday week in review and a Sunday deep dive from the Ledger (replaced by v0.5's weekly issue and
+    Learn pieces, from R3). Morning only, everything ready before 08:00 Taipei. No alerts of any kind. No day count.
   - The Verification Ladder: Claimed, Preprint, Checked, Confirmed, Applied, plus Disputed and
     Retracted; only Checked and above are counted in any number.
   - Seven fields: mathematics; physics; chemistry and materials; biology and medicine; earth and
@@ -275,9 +314,15 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 | P2 Feeds, the Pace from 2015, counters, the Landmark Ledger | `p2-feeds-ledger` | #3 | Merged 2026-12-04, about 08:22 Taipei (00:22 UTC; `main` at `0bd1e36`) |
 | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` | #5 | Merged 2026-12-06, 09:10 Taipei (01:10 UTC; `main` at `aa0c92f`) |
 | P4 Site in English | `p4-site` | #6 | Merged 2026-12-07, 09:26 Taipei (01:26 UTC; `main` at `ec64033`) |
-| P5 Supervised go-live (English) | `p5-golive`, `p5-fix-<topic>`, `p5-report` | #7 | `p5-golive` open for review; the task, Run now and the supervised mornings follow the merge |
-| P6 The Chinese pass and the `/zh/` pages, after go-live | `p6-chinese` | | Not started |
-| Calibration, about four weeks after go-live | `calibration` | | Not started |
+| P5 Supervised go-live (English) | `p5-golive`, `p5-fix-english-only-notice` | #7, #8 | #7 merged 2026-12-07, 12:42 Taipei (`main` at `0e250f4`); #8 merged 2026-12-08, 07:48 Taipei (`main` at `3d40374`); first real morning 2026-12-08; closed by R0's note `docs/reports/2026-12-08-p5-closeout.md` (no `p5-report` PR) |
+| R0 Design v0.5 and the spec rewrite (docs only) | `r0-redesign` | #9 | Open for review |
+| R1 Evidence and records | `r1-evidence` | | Not started |
+| Catch-up longlist (Kobol, no PR) | | | Not started; JL reviews the shortlist |
+| R2 Site (the front page, issues, Learn) | `r2-site` | | Not started |
+| Catch-up publish ("2026 so far") | `catchup-2026` | | Not started |
+| R3 Weekly pipeline | `r3-weekly`, `r3-fix-<topic>` | | Not started |
+| P6 The Chinese pass and the `/zh/` pages, after R3 | `p6-chinese` | | Not started |
+| Calibration, about four weeks after R3 goes live | `calibration` | | Not started |
 
 - **Kobol workspace (2026-11-22):** the repo at `/Users/kobol/Projects/UnveilingTracker`; the Claude
   Code CLI 2.1.316 (arm64, the version CyberTracker pins) in `/Users/kobol/.unveiling/cli`; its config
@@ -298,8 +343,8 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1).
 
 ## 4. Map
 
-- `SPEC.md`: the build spec, and the start-here file for any build work. `docs/DESIGN.md`: the settled
-  design v0.4, frozen. `docs/PROVENANCE.md`: what came from CyberTracker and what each phase still copies.
+- `SPEC.md`: the build spec, and the start-here file for any build work. `docs/DESIGN.md`: design v0.5
+  (approved 2026-12-08), frozen, with v0.4 below it as history. `docs/PROVENANCE.md`: what came from CyberTracker and what each phase still copies.
 - `config/`: `run.json` (site, schedule, budgets, paths), `sources.yaml` (the feed registry) and the
   other configs of SPEC §4.11 (fields, journals, glossary seeds, primary-source hosts, Chinese usage lists,
   hype words); P2 checked the seed values listed in `docs/reports/2026-11-23-p1-seed-verify.md`.
