@@ -878,6 +878,8 @@ in the same PR and is listed here.
 | 604 | #9 | §12.7 (The Landmark Ledger under the new bar), `docs/LEDGER.md` | A kept item filed `landmark` meets §12.2's bar and is a Landmark like any other, but never a seed: `seed/ledger/` stays closed. `docs/LEDGER.md` gains a section "Added by the 2026 catch-up", one entry per catch-up Landmark with its place, its frame entry or "none", its basis and whether C counts it (only with a frame entry and the old bar); one with no frame entry, or that meets only the new bar, is left out of C. | JL's decision of 2026-12-08 (a result that passes the new Landmark bar may join the Ledger; Pace C keeps the old bar). Build reason: row 37 closes `seed/ledger/`, since ids and `unremovedSeeds()` follow its file names. |
 | 605 | #9 | §12.7 (The five 2026 candidates P2 could not write) | The five are named by their P2 cards: `unit-distance-conjecture-disproved`, `erdos-728-factorial-divisibility-ai-lean`, `erdos-1196-primitive-sets-ai-proof`, `gluon-amplitudes-nonzero-ai-conjecture` and `gauss-lean-sphere-packing-formalisation`. They are place 5 of the longlist, every source read again and ranked like any row; three have a first record by month only, which the read must date by day or the item waits. | JL's decision of 2026-12-08 (the plan names them as a longlist source). Build reason: none met v0.4's bar from the records P2 could read (their checks were curator forum threads, Lean files and researchers' own pages), which §12.2's routes may now take; a month is no `IsoDate`. |
 | 606 | #9 | §12.8 (new) | §12.8 lists every main section and feature v0.5 touches with its fate (kept; changed in R0, R1, R2, R3 or the catch-up; retired in R3, stored records kept readable; moved) and the §12 part that replaces or extends it, from the header and §0.1 to Appendix D, the fixed strings, the Ledger and design v0.4's tables. | JL's decision of 2026-12-08 (freeze v0.5 and rewrite the spec in one PR). Build reason: the redesign is folded in over four phases, so a reader needs one table that says which old text still holds and which part of §12 governs each change until then. |
+| 607 | #9 | §12.3 (The day file's schema) | A data-only day file keeps `note` null, and its `breaking` is null or names a script fall that BREAKING allows, as `composeDataOnly()` sets it in stage 5 (§12.6). | Codex round 1: the emptiness test required `breaking` null in a data-only file, which would refuse the very publish that puts a qualifying fall on the front page when the filing fails. |
+| 608 | #9 | §12.7 (`CatchUpRung`) | `CatchUpRung` gains `checks: { source_id; quote }[]`, as `RungEntry.checks` (§12.2): at least 2 on an `experts` entry or a Disputed entry citing a `post`, else []; publish copies it into the rung entry it writes. | Codex round 1: without it a catch-up finding checked by named outside experts, or disputed by posts, could not be written in the catch-up's form or pass RUNG_EVIDENCE's `two_experts` test. |
 
 ---
 ## 1. Project overview
@@ -7805,7 +7807,8 @@ line of §12.6 ("Filed 2: <titles>.") is built from `items` and the finding titl
 has both languages from its first day, whatever `languages.zh` is.
 
 **The day file's schema** keeps the old refinements that still apply: `metrics_file` is `metrics/D.json`, the data-only
-emptiness test (`items`, `corrections`, `sources` empty and `breaking` and `note` null in a data-only day file; the script's
+emptiness test (`items`, `corrections`, `sources` empty and `note` null in a data-only day file, whose `breaking` is null
+or names a script fall that BREAKING allows, as stage 5 of §12.6 sets it; the script's
 `rung_changes`, `reports` and `status_note` as today), and `data_cutoff` a Sunday as §4.5 says. FORMAT_SECTIONS,
 STORY_PICK, WEEK_AGAINST and FIELD_CAP never judge a day file (it has no story, review or deep dive, and the field cap moves
 to the issue); COUNTS judges its `items` against `findings_max` (5) as today; every other code reads it as it reads a brief.
@@ -10032,7 +10035,10 @@ backlog fills them in P6, §4.6):
     first_published: IsoDate;
   }
   interface CatchUpRung { rung: Rung; date: IsoDate; source_id: string; route: RungRoute | null;
-                          note: string | null } // publish writes by "catch_up" and recorded (§12.3)
+                          note: string | null;
+                          checks: { source_id: string; quote: string }[] } // as RungEntry.checks (§12.2): ≥ 2 on an
+                          // `experts` entry or a Disputed entry citing a `post`, else []; publish copies it and writes
+                          // by "catch_up" and recorded (§12.3)
   interface CatchUpLearn {          // seed/catchup/learn/<slug>.json: DraftLearn (§12.3), with refs
     kind: "discovery" | "concept"; title: string; text: string;
     based_on: string[];             // stored finding ids or "cu:<file stem>"
@@ -10050,7 +10056,8 @@ backlog fills them in P6, §4.6):
 ```
 
 File names follow the Ledger's (§3, §0.4 row 37): `<first_published>-<nn>.json`, `nn` 01, 02, … for one date. A file is
-named once and keeps its name. `CatchUpRung` carries `route` itself; `SeedRung` is unchanged (§12.2), so the Ledger's seeds
+named once and keeps its name. `CatchUpRung` carries `route` and `checks` itself, so an `experts` route or a dispute by
+posts is written and validated as on any finding; `SeedRung` is unchanged (§12.2), so the Ledger's seeds
 stay byte-identical.
 
 **Ids and dates publish writes** (the push, below), with D the special issue's `date`:
