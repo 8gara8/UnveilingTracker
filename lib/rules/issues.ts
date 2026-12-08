@@ -29,7 +29,7 @@ import { ISSUE_DEVELOPMENTS_MAX, SPECIAL_DEVELOPMENTS_MAX, type Issue } from "..
 import type { LearnPiece } from "../schema/learn";
 import { isDayFile } from "../schema/brief";
 import { isPublished } from "./shared";
-import { files } from "./strings";
+import { files, removedPaths } from "./strings";
 import { defineRule, error, list, plural, type PublishedInput, type Rule, type ValidationIssue } from "./types";
 
 // ── The constants of the rules ───────────────────────────────────────────────────────────────────
@@ -233,6 +233,8 @@ export interface LearnBasisPiece {
   readonly based_on: readonly string[];
   /** The piece's `published` date (a draft's: the issue's date): the date its first finding is read on. */
   readonly published: IsoDate;
+  /** The title was rewritten by a valid `removed` correction (`removedPaths()`): its words no longer give the id, so the title-to-id checks are skipped. Absent reads as false. */
+  readonly titleRemoved?: boolean;
 }
 
 /** What LEARN_BASIS reads of the first `based_on` finding, as the record stood on the piece's `published` date; null when the run does not know the finding (XREF's, not this rule's). */
@@ -257,7 +259,9 @@ export function learnFirstFacts(finding: Finding, corrections: Parameters<typeof
 export function learnBasisProblems(piece: LearnBasisPiece, first: LearnFirstFacts | null): Problem[] {
   const out: Problem[] = [];
   const base = termIdOf(piece.title);
-  if (base === "") {
+  if (piece.titleRemoved === true) {
+    // A valid `removed` correction keeps the id and replaces the title with REMOVED_TEXT (SPEC §4.12 "Removed text"): the id no longer follows from the title.
+  } else if (base === "") {
     out.push(problem("title", "The title gives no id: it has no letter or digit in English. Write a title of plain words."));
   } else if (base.length > LEARN_TITLE_ID_MAX) {
     out.push(problem("title", `The title's id is ${base.length} characters; the limit is ${LEARN_TITLE_ID_MAX}, so that publish can add a suffix up to -99 and stay within 60. Shorten the title by at least ${base.length - LEARN_TITLE_ID_MAX} characters.`));
@@ -421,13 +425,19 @@ function learnBasisIssues(input: PublishedInput): ValidationIssue[] {
   const folder = input.published.folder;
   if (folder === undefined) return [];
   const findingBy = new Map(input.published.findings.map((f) => [f.id, f]));
+  const removed = removedPaths(input.published.corrections, {
+    findings: input.published.findings, briefs: [], terms: [], issues: folder.issues, learn: folder.learn,
+  });
   const out: ValidationIssue[] = [];
   for (const piece of folder.learn) {
     const firstId = piece.based_on[0];
     const finding = firstId === undefined ? undefined : findingBy.get(firstId);
     const first = finding === undefined ? null : learnFirstFacts(finding, input.filing, piece.published);
     out.push(...asIssues("LEARN_BASIS", (p) => learnAt(piece, p), learnBasisProblems(
-      { id: piece.id, kind: piece.kind, title: piece.title.en, based_on: piece.based_on, published: piece.published }, first,
+      {
+        id: piece.id, kind: piece.kind, title: piece.title.en, based_on: piece.based_on, published: piece.published,
+        titleRemoved: removed.get(`learn:${piece.id}`)?.has("title") === true,
+      }, first,
     )));
   }
   return out;

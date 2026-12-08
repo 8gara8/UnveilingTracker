@@ -9,10 +9,11 @@ import {
   type SectionsContext, type SectionsIssue,
 } from "@/lib/rules/issues";
 import { codeInfo } from "@/lib/rules";
+import { REMOVED_TEXT } from "@/lib/vocab";
 import { buildPublishedInput, runRules } from "@/lib/rules/run";
 import type { PublishedInput, Rule, StoredFile, ValidationIssue } from "@/lib/rules/types";
 import {
-  BILINGUAL, LEARN_ID, LIGHT, PROTEIN, SATURDAY, addBrief, addIssue, addLearn, addWeek, clone, config, contentOf, dayFileOf, findingOf, issueOf,
+  BILINGUAL, LEARN_ID, LIGHT, PROTEIN, SATURDAY, addBrief, addIssue, addLearn, addRemoval, addWeek, clone, config, contentOf, dayFileOf, findingOf, issueOf,
   learnOf, l, storedWorld, worldFiles, type StoredWorld,
 } from "./helpers/stored-world";
 
@@ -316,6 +317,19 @@ describe("the published rules over a folder with a weekly issue", () => {
     addLearn(world, piece);
     const out = run("LEARN_BASIS", world);
     expect(out.every((i) => i.code === "LEARN_BASIS" && i.path.startsWith("learn/a-protein-result.json: "))).toBe(true);
+  });
+
+  it("LEARN_BASIS skips the title-to-id check once a valid removal rewrote the title, and still fails the same title without a correction", () => {
+    const world = week();
+    const piece = world.learn[0]!;
+    piece.title = { ...REMOVED_TEXT };
+    expect(run("LEARN_BASIS", world).map((i) => i.path)).toEqual([`learn/${piece.id}.json: id`]);
+    addRemoval(world, { learn_id: piece.id }, "title");
+    expect(run("LEARN_BASIS", world)).toEqual([]);
+  });
+
+  it("LEARN_BASIS still judges the basis of a piece whose title was removed", () => {
+    expect(learnBasisProblems({ id: "x-y", kind: "concept", title: "[removed]", based_on: ["a", "b", "c", "d", "e", "f"], published: "2026-11-21", titleRemoved: true }, null).map((p) => p.path)).toEqual(["based_on"]);
   });
 
   it("BREAKING reads a day file's breaking finding in a one-brief run and fails a Notable finding", () => {

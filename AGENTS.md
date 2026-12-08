@@ -274,7 +274,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   `classifyPath()`, archive index lists and the 63-code validator (the five issue and Learn codes judge stored records only
   until R3). The prompts teach routes, posts and big claims. The site reads weekday briefs only and looks as before: R2 draws
   the new records. A stored schema reads a default for each key R1 added, so `validate:all` stays at 0 errors on the 57
-  stored findings. Spec changes: §0.4 rows 620 to 690. Checked so far, in the container: the spec-reading tests and
+  stored findings. Spec changes: §0.4 rows 620 to 691. Checked so far, in the container: the spec-reading tests and
   `npx tsc --noEmit -p .` pass on the final tree. The Kobol steps (SPEC §12.1's phase map: `agent:check -- --all`, the dry
   run, the post Verify, `rules_v05_from` moved to the morning after the merge) have not run.
 - **Decisions by JL (do not reopen; design v0.5 of 2026-12-08, on cards, over design v0.4):**
