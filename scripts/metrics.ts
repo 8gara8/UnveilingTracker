@@ -30,7 +30,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { CONFIG_DIR, loadConfig, type LoadedConfig } from "../lib/config";
+import { CONFIG_DIR, loadConfig, rulesV05From, type LoadedConfig } from "../lib/config";
 import { loadContent, contentLogLines, contentDir } from "../lib/content";
 import { addDays, isMonday, isValidDate, taipeiDateOf, taipeiTimestamp, taipeiToday } from "../lib/dates";
 import { cachePaths } from "../lib/feeds/cache";
@@ -38,7 +38,7 @@ import { byCodeUnit } from "../lib/ids";
 import { jsonText } from "../lib/json";
 import {
   MetricsError, applyWeeks, checkStateVersions, computeMetrics, paceVersions, weeksToFetch,
-  type CounterAttempt, type PreviousCounters, type WeeklyInput,
+  type CounterAttempt, type MetricsSettings, type PreviousCounters, type WeeklyInput,
 } from "../lib/metrics/index";
 import { aiDrugs, aiRetractions, countersDue, mathlibTheorems, pdbStructures } from "../lib/metrics/counters";
 import { dataCutoff } from "../lib/metrics/pace";
@@ -299,6 +299,11 @@ async function paceStage(config: LoadedConfig, root: string, state: PaceWeeklyFi
 
 // ── runMetrics ───────────────────────────────────────────────────────────────────────────────────
 
+/** What `computeMetrics()` reads of `config/run.json` (SPEC §12.4): the `pace` settings, which hold check speed's two, and `rules_v05_from` (null for a replayed config older than R1). */
+function metricsSettings(config: LoadedConfig): MetricsSettings {
+  return { ...config.run.pace, rules_v05_from: rulesV05From(config) };
+}
+
 /** The outputs: `metrics/D.json`, `metrics/inputs/D.json` and, when the run built one, the state, each through its schema. */
 function outputs(date: IsoDate, metrics: MetricsFile, manifest: InputsManifest, state: PaceWeeklyFile | null): [string, string][] {
   const files: [string, string][] = [
@@ -339,8 +344,8 @@ export async function runMetrics(o: RunMetricsOptions): Promise<RunMetricsResult
       ? await readApiCounters(config, feedCtx(root, { now: o.now === undefined ? () => Date.now() : () => now.getTime(), deadline: o.deadline ?? Number.POSITIVE_INFINITY, ...o.feedCtx }), taipeiDateOf(computedAt), (l) => lines.push(l))
       : {};
     const result = computeMetrics({
-      date: o.date, computedAt, settings: config.run.pace, versions: config.versions, weekly: stage.weekly,
-      findings: stored.findings, corrections: stored.corrections,
+      date: o.date, computedAt, settings: metricsSettings(config), versions: config.versions, weekly: stage.weekly,
+      findings: stored.findings, corrections: stored.corrections, checkers: config.checkers.checkers,
       counters: { config: config.counters.counters, readToday, attempts, previous: readPrevious(content, o.date) },
     });
 
@@ -469,7 +474,8 @@ async function recomputeWith(o: RunMetricsOptions, root: string, commit: string 
 
   // The findings are read as they are now, with today's config; everything the day's numbers were made with comes from the edition's own commit.
   const current = loadConfig(path.join(root, CONFIG_DIR));
-  const config = replayDir === null ? current : loadConfig(replayDir);
+  // A config from before R1 lacks files and keys R1 made required (SPEC §12.4, "Reading an older config"): read it in replay mode. The checkout's own config stays strict.
+  const config = replayDir === null ? current : loadConfig(replayDir, { replay: true });
   const lines: string[] = [];
   const stored = loadContent(content, { fresh: true, config: current, log: () => {} });
   const after = await stateOf(root, content, commit);
@@ -521,8 +527,8 @@ async function recomputeWith(o: RunMetricsOptions, root: string, commit: string 
   const ledger = committed.counters.find((c) => config.counters.counters.some((k) => k.id === c.id && k.kind === "ledger"));
   const readToday = isMonday(D) || (ledger !== undefined && ledger.as_of === addDays(D, -1));
   const result = computeMetrics({
-    date: D, computedAt: committed.computed_at, settings, versions: config.versions, weekly,
-    findings: stored.findings, corrections: stored.corrections,
+    date: D, computedAt: committed.computed_at, settings: metricsSettings(config), versions: config.versions, weekly,
+    findings: stored.findings, corrections: stored.corrections, checkers: config.checkers.checkers,
     counters: { config: config.counters.counters, readToday, attempts, previous: { readings: committed.counters, inputs: manifest.counters } },
   });
 

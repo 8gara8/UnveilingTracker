@@ -25,6 +25,8 @@ export const COUNTER_KINDS = ["api", "ledger", "manual"] as const;
 export const OPENALEX_REQUESTS = ["leading_total", "leading_ai", "all_total", "all_ai"] as const;
 /** The Pace's baseline weeks, 2015 to 2019 (SPEC §4.7, §5.3). */
 export const PACE_BASELINE = { from: "2015-01-05", to: "2019-12-29" } as const;
+/** Check speed's groups, in the order the metrics file lists them (SPEC §12.4): the route of a case's first counted entry, or `applied` for an Applied entry (route null). */
+export const CHECK_SPEED_GROUPS = ["peer_review", "machine_proof", "rerun", "experts", "curator", "independent_paper", "trial", "applied"] as const;
 /** The first and the last year of the baseline, 2015 and 2019. */
 const BASELINE_FIRST_YEAR = Number(PACE_BASELINE.from.slice(0, 4));
 const BASELINE_LAST_YEAR = Number(PACE_BASELINE.to.slice(0, 4));
@@ -35,6 +37,7 @@ export const VsBaseline = z.enum(VS_BASELINE);
 export const VsYearAgo = z.enum(VS_YEAR_AGO);
 export const CounterKind = z.enum(COUNTER_KINDS);
 export const OpenAlexRequestKind = z.enum(OPENALEX_REQUESTS);
+export const CheckSpeedGroup = z.enum(CHECK_SPEED_GROUPS);
 
 /** A config file's version: a positive integer that increments on every change (SPEC §4.11). */
 const Version = z.int().min(1);
@@ -171,6 +174,39 @@ export const CounterReading = CounterReadingBase.superRefine((c, ctx) => {
   }
 });
 
+// ── Check speed (SPEC §12.4) ─────────────────────────────────────────────────────────────────────
+
+/**
+ * One cell of check speed (SPEC §12.4): the cases, their median days from a result's first public record to its first outside check, and
+ * how many of them were 0 days. `median_days` is null when `too_few` (and when there is no case). Which cases are too few is a config
+ * test (`check_speed_min_cases`), never fixed here.
+ */
+export const SpeedCell = z.strictObject({
+  cases: Count,
+  median_days: z.int().min(0).nullable(),
+  at_first_record: Count,
+  too_few: z.boolean(),
+}).superRefine((c, ctx) => {
+  if (c.at_first_record > c.cases) ctx.addIssue({ code: "custom", message: "at_first_record is at most cases", path: ["at_first_record"] });
+  if (c.too_few && c.median_days !== null) ctx.addIssue({ code: "custom", message: "A cell that is too few has no median", path: ["median_days"] });
+  if (c.cases === 0 && c.median_days !== null) ctx.addIssue({ code: "custom", message: "A cell with no case has no median", path: ["median_days"] });
+  if (c.cases > 0 && !c.too_few && c.median_days === null) ctx.addIssue({ code: "custom", message: "A cell with cases that is not too few has a median", path: ["median_days"] });
+});
+
+/** `check_speed` of a metrics file (SPEC §12.4): the window, the overall cell, a cell for every group, and the claims still waiting. */
+export const CheckSpeed = z.strictObject({
+  window: DateSpan.describe("D - 7 x check_speed_weeks to D - 1"),
+  overall: SpeedCell,
+  by_route: z.record(CheckSpeedGroup, SpeedCell),
+  waiting: Count,
+}).superRefine((c, ctx) => {
+  if (realDates(c.window.from, c.window.to) && c.window.to < c.window.from) {
+    ctx.addIssue({ code: "custom", message: "The window ends after it starts", path: ["window", "to"] });
+  }
+  const grouped = CHECK_SPEED_GROUPS.reduce((n, g) => n + (c.by_route[g]?.cases ?? 0), 0);
+  if (grouped > c.overall.cases) ctx.addIssue({ code: "custom", message: "The groups hold no more cases than overall", path: ["overall", "cases"] });
+});
+
 // ── The metrics file ─────────────────────────────────────────────────────────────────────────────
 
 /** content/metrics/D.json. */
@@ -185,7 +221,18 @@ export const MetricsFile = z.strictObject({
   landmarks: Landmarks,
   hold: Hold,
   counters: z.array(CounterReading),
+  rules_v05_from: IsoDate.optional().describe("config/run.json's rules_v05_from, copied: present exactly when date is on or after it (SPEC §12.4)"),
+  check_speed: CheckSpeed.optional().describe("Present exactly when rules_v05_from is (SPEC §12.4)"),
 }).superRefine((m, ctx) => {
+  if ((m.rules_v05_from === undefined) !== (m.check_speed === undefined)) {
+    ctx.addIssue({ code: "custom", message: "rules_v05_from and check_speed are both present or both absent", path: [m.check_speed === undefined ? "check_speed" : "rules_v05_from"] });
+  }
+  if (m.rules_v05_from !== undefined && realDates(m.date, m.rules_v05_from) && m.date < m.rules_v05_from) {
+    ctx.addIssue({ code: "custom", message: "rules_v05_from is on or before the date of the file", path: ["rules_v05_from"] });
+  }
+  if (m.check_speed !== undefined && realDates(m.date, m.check_speed.window.to) && m.check_speed.window.to !== addDays(m.date, -1)) {
+    ctx.addIssue({ code: "custom", message: "The check speed window ends the day before the date", path: ["check_speed", "window", "to"] });
+  }
   m.counters.forEach((c, i) => {
     if (m.counters.findIndex((o) => o.id === c.id) !== i) {
       ctx.addIssue({ code: "custom", message: "A counter appears once", path: ["counters", i, "id"] });
@@ -254,6 +301,12 @@ export const InputsManifest = z.strictObject({
   counters: z.array(CounterInput),
   landmark_ids: z.array(FindingId).describe("The findings C counted"),
   hold_case_ids: z.array(FindingId).describe("The findings D counted as cases"),
+  check_speed_ids: z.array(FindingId).optional().describe("The cases of check speed, in id order; present exactly when check_speed is (SPEC §12.4)"),
+  check_speed_waiting_ids: z.array(FindingId).optional().describe("The claims still waiting for a check; present exactly when check_speed is (SPEC §12.4)"),
+}).superRefine((m, ctx) => {
+  if ((m.check_speed_ids === undefined) !== (m.check_speed_waiting_ids === undefined)) {
+    ctx.addIssue({ code: "custom", message: "check_speed_ids and check_speed_waiting_ids are both present or both absent", path: [m.check_speed_ids === undefined ? "check_speed_ids" : "check_speed_waiting_ids"] });
+  }
 });
 
 // ── The weekly Pace state ────────────────────────────────────────────────────────────────────────
@@ -297,6 +350,9 @@ export type VsBaseline = z.infer<typeof VsBaseline>;
 export type VsYearAgo = z.infer<typeof VsYearAgo>;
 export type CounterKind = z.infer<typeof CounterKind>;
 export type OpenAlexRequestKind = z.infer<typeof OpenAlexRequestKind>;
+export type CheckSpeedGroup = z.infer<typeof CheckSpeedGroup>;
+export type SpeedCell = z.infer<typeof SpeedCell>;
+export type CheckSpeed = z.infer<typeof CheckSpeed>;
 export type ConfigVersions = z.infer<typeof ConfigVersions>;
 export type PaceVersions = z.infer<typeof PaceVersions>;
 export type Share = z.infer<typeof Share>;

@@ -23,11 +23,15 @@ import { dataCutoff, missingPace, paceRanges } from "@/lib/metrics/pace";
 import { fmtPct1 } from "@/lib/metrics/stats";
 import type { CounterReading, OpenAlexRequest, OpenAlexRequestKind, RequestRecord } from "@/lib/schema/metrics";
 import { InputsManifest, MetricsFile, OPENALEX_REQUESTS, PaceWeeklyFile, type ConfigVersions, type PaceWeek } from "@/lib/schema/metrics";
-import { FIELDS, type FieldId } from "@/lib/vocab";
+import { FIELDS, type FieldId, type Rung } from "@/lib/vocab";
 
 const root = path.join(__dirname, "..");
 const SEED = loadConfig(path.join(root, "config"));
-const SETTINGS: MetricsSettings = { window_weeks: 13, provisional_weeks: 8, min_cases: 30, min_ratio: 1.25, hold_after_days: 182 };
+/** `rules_v05_from` null: a replay of a config older than R1, so a file with no check speed. R1's own settings are `R1_SETTINGS` below. */
+const SETTINGS: MetricsSettings = {
+  window_weeks: 13, provisional_weeks: 8, min_cases: 30, min_ratio: 1.25, hold_after_days: 182, check_speed_weeks: 52, check_speed_min_cases: 5, rules_v05_from: null,
+};
+const CHECKERS = SEED.checkers.checkers;
 const VERSIONS: ConfigVersions = { ai_terms: 2, journals: 2, fields: 1, counters: 2 };
 const read = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
 /** A pattern that matches exactly this message, nothing before it and nothing after. */
@@ -592,17 +596,22 @@ describe("weeksToFetch and applyWeeks over a season of mornings (SPEC §5.4)", (
 
 // ── computeMetrics ───────────────────────────────────────────────────────────────────────────────
 
+/** A history entry with no `route` key (recorded before R1), dated the day it was recorded and citing the finding's one source. */
+const ent = (rung: Rung, recorded: string, over: Partial<LedgerFinding["rung_history"][number]> = {}): LedgerFinding["rung_history"][number] =>
+  ({ rung, date: recorded, recorded, source_id: "s1", ...over });
+
 /** A stored Landmark result at Checked with an AI role, first published and first briefed in March 2026. */
 const lf = (id: string, over: Partial<LedgerFinding> = {}): LedgerFinding => ({
   id, field: "biology", subfield: "proteins", kind: "result", significance: "landmark", ai: { role: "ai_solved", confidence: "confirmed" },
-  rung: "checked", rung_history: [{ rung: "checked", recorded: "2026-05-04" }], first_published: "2026-03-01", first_brief: "2026-03-05", history: false, ...over,
+  rung: "checked", rung_history: [ent("checked", "2026-05-04")], first_published: "2026-03-01", first_brief: "2026-03-05", history: false,
+  sources: [{ id: "s1", kind: "paper", url: "https://example.org/paper" }], artefacts: { trial: [] }, who: [], reactions: [], ...over,
 });
 
 function baseInput(over: Partial<MetricsInput> = {}): MetricsInput {
   return {
     date: "2026-10-14", computedAt: "2026-10-14T03:17:30+08:00", settings: SETTINGS, versions: VERSIONS,
     weekly: { kind: "current", state: FIXTURE_STATE, requests: [] },
-    findings: [], corrections: [],
+    findings: [], corrections: [], checkers: CHECKERS,
     counters: { config: SEED.counters.counters, readToday: false, attempts: {}, previous: null },
     ...over,
   };
@@ -765,9 +774,9 @@ describe("computeMetrics: C, D and their quotable figures", () => {
     lf("bio-2026-0005", { kind: "setback" }), // a setback: out of C
     // two cases of D, first briefed at claimed more than 182 days before 2026-10-14
     lf("bio-2026-0006", {
-      significance: "notable", rung_history: [{ rung: "claimed", recorded: "2026-03-05" }, { rung: "checked", recorded: "2026-06-01" }], first_brief: "2026-03-05",
+      significance: "notable", rung_history: [ent("claimed", "2026-03-05"), ent("checked", "2026-06-01")], first_brief: "2026-03-05",
     }),
-    lf("bio-2026-0007", { significance: "notable", rung: "claimed", rung_history: [{ rung: "claimed", recorded: "2026-03-05" }], first_brief: "2026-03-05" }),
+    lf("bio-2026-0007", { significance: "notable", rung: "claimed", rung_history: [ent("claimed", "2026-03-05")], first_brief: "2026-03-05" }),
   ];
   const r = computeMetrics(baseInput({ findings }));
 
@@ -940,5 +949,179 @@ describe("the files of the three statuses agree in shape", () => {
     const dashes = [String.fromCharCode(0x2014), String.fromCharCode(0x2013)];
     const text = JSON.stringify([computeMetrics(baseInput()), computeMetrics(baseInput({ weekly: { kind: "reused", state: FIXTURE_STATE } })), computeMetrics(baseInput({ weekly: { kind: "none" } }))]);
     for (const d of dashes) expect(text).not.toContain(d);
+  });
+});
+
+// ── R1: check speed, the rules date and the missing Pace's quotable (SPEC §12.4) ─────────────────
+
+describe("computeMetrics: check speed and rules_v05_from (SPEC §12.4 'Where the metrics file holds it')", () => {
+  const FROM = "2026-09-01";
+  const R1_SETTINGS: MetricsSettings = { ...SETTINGS, rules_v05_from: FROM };
+  /** Six results first published on 2026-10-01 and checked 2, 4, 6, 8, 10 and 12 days later (peer review), and a claim still waiting. */
+  const cases = Array.from({ length: 6 }, (_, i) => {
+    const checked = `2026-10-${String(3 + 2 * i).padStart(2, "0")}`;
+    return lf(`bio-2026-${String(i + 1).padStart(4, "0")}`, {
+      significance: "notable", first_published: "2026-10-01", rung_history: [ent("checked", checked)],
+    });
+  });
+  const waiting = lf("bio-2026-0010", { significance: "notable", rung: "preprint", first_published: "2026-10-05", rung_history: [ent("preprint", "2026-10-05")] });
+  const findings = [...cases, waiting];
+  const on = (over: Partial<MetricsInput> = {}) => computeMetrics(baseInput({ settings: R1_SETTINGS, findings, ...over }));
+
+  it("writes rules_v05_from and check_speed after the counters when D is on the date, and the manifest's two id lists", () => {
+    const r = on();
+    expect(r.metrics.rules_v05_from).toBe(FROM);
+    expect(Object.keys(r.metrics).slice(-3)).toEqual(["counters", "rules_v05_from", "check_speed"]);
+    expect(r.metrics.check_speed).toMatchObject({
+      window: { from: "2025-10-15", to: "2026-10-13" },
+      overall: { cases: 6, median_days: 7, at_first_record: 0, too_few: false },
+      waiting: 1,
+    });
+    expect(Object.keys(r.metrics.check_speed!.by_route)).toEqual(["peer_review", "machine_proof", "rerun", "experts", "curator", "independent_paper", "trial", "applied"]);
+    expect(r.metrics.check_speed!.by_route.peer_review).toEqual({ cases: 6, median_days: 7, at_first_record: 0, too_few: false });
+    expect(r.metrics.check_speed!.by_route.rerun).toEqual({ cases: 0, median_days: null, at_first_record: 0, too_few: true });
+    expect(Object.keys(r.manifest).slice(-2)).toEqual(["check_speed_ids", "check_speed_waiting_ids"]);
+    expect(r.manifest.check_speed_ids).toEqual(cases.map((c) => c.id));
+    expect(r.manifest.check_speed_waiting_ids).toEqual(["bio-2026-0010"]);
+    expect(MetricsFile.safeParse(r.metrics).success).toBe(true);
+    expect(InputsManifest.safeParse(r.manifest).success).toBe(true);
+  });
+
+  it("writes both on the date itself, when nothing has been checked yet: the measure starts empty", () => {
+    const r = on({ date: FROM, weekly: { kind: "none" } });
+    expect(r.metrics.rules_v05_from).toBe(FROM);
+    expect(r.metrics.check_speed).toMatchObject({ overall: { cases: 0, median_days: null, too_few: true }, waiting: 0 });
+  });
+
+  it("writes neither the day before the date, and the file is then what it was before R1", () => {
+    const r = on({ date: "2026-08-31", weekly: { kind: "none" } });
+    expect(r.metrics).not.toHaveProperty("rules_v05_from");
+    expect(r.metrics).not.toHaveProperty("check_speed");
+    expect(r.manifest).not.toHaveProperty("check_speed_ids");
+    expect(r.manifest).not.toHaveProperty("check_speed_waiting_ids");
+    expect(Object.keys(r.metrics)).toEqual(Object.keys(computeMetrics(baseInput({ weekly: { kind: "none" } })).metrics));
+  });
+
+  it("writes neither with no date at all (a replayed config older than R1)", () => {
+    const r = computeMetrics(baseInput({ findings }));
+    expect(r.metrics).not.toHaveProperty("check_speed");
+    expect(r.metrics).not.toHaveProperty("rules_v05_from");
+  });
+
+  it("writes both on a later date, with the window moving with it", () => {
+    const r = on({ date: "2026-11-02", weekly: { kind: "none" } });
+    expect(r.metrics.rules_v05_from).toBe(FROM);
+    expect(r.metrics.check_speed!.window).toEqual({ from: "2025-11-03", to: "2026-11-01" });
+  });
+
+  it("writes both in a stale file and in a missing one: check speed reads only the findings", () => {
+    const stale = on({ weekly: { kind: "reused", state: FIXTURE_STATE } });
+    const missing = on({ weekly: { kind: "none" } });
+    expect(stale.metrics.status).toBe("stale");
+    expect(missing.metrics.status).toBe("missing");
+    for (const r of [stale, missing]) {
+      expect(r.metrics.check_speed).toEqual(on().metrics.check_speed);
+      expect(r.metrics.rules_v05_from).toBe(FROM);
+      expect(r.manifest.check_speed_ids).toEqual(cases.map((c) => c.id));
+      expect(MetricsFile.safeParse(r.metrics).success).toBe(true);
+    }
+  });
+
+  it("joins check speed's figures to quotable, beside C's and D's, in an ok and a stale file", () => {
+    const quotable = on().metrics.pace.quotable;
+    expect(quotable["check_speed.overall"]).toBe("7 days (6 results)");
+    expect(quotable["check_speed.peer_review"]).toBe("7 days (6 results)");
+    expect(quotable["check_speed.waiting"]).toBe("1 claim");
+    expect(quotable).not.toHaveProperty("check_speed.at_first_record");
+    expect(quotable).not.toHaveProperty("check_speed.rerun");
+    expect(on({ weekly: { kind: "reused", state: FIXTURE_STATE } }).metrics.pace.quotable["check_speed.overall"]).toBe("7 days (6 results)");
+    expect(Object.keys(quotable).some((k) => k.startsWith("pace."))).toBe(true);
+    expect(Object.keys(computeMetrics(baseInput({ findings })).metrics.pace.quotable).some((k) => k.startsWith("check_speed."))).toBe(false);
+  });
+
+  it("keeps the ledger and check speed figures in a missing file's quotable, and no Pace share", () => {
+    const quotable = on({ weekly: { kind: "none" }, findings: [...findings, lf("bio-2026-0020", { significance: "landmark" })] }).metrics.pace.quotable;
+    expect(quotable).toMatchObject({ "landmarks.this_year": "1 of 1", "check_speed.overall": "7 days (6 results)", "check_speed.waiting": "1 claim" });
+    expect(Object.keys(quotable).filter((k) => k.startsWith("pace."))).toEqual([]);
+    expect(MetricsFile.safeParse(on({ weekly: { kind: "none" } }).metrics).success).toBe(true);
+  });
+
+  it("keeps an empty quotable in a missing file dated before the date, so it recomputes unchanged", () => {
+    const before = on({ date: "2026-08-31", weekly: { kind: "none" }, findings: [...findings, lf("bio-2026-0020", { significance: "landmark" })] });
+    expect(before.metrics.pace.quotable).toEqual({});
+    expect(before.metrics.pace).toEqual(missingPace("2026-08-31", SETTINGS));
+  });
+
+  it("gives missingPace() an extraQuotable only when it is passed one", () => {
+    expect(missingPace("2026-10-14", SETTINGS).quotable).toEqual({});
+    expect(missingPace("2026-10-14", SETTINGS, { "check_speed.waiting": "2 claims" }).quotable).toEqual({ "check_speed.waiting": "2 claims" });
+  });
+
+  it("has too few to judge with no case, a valid file, and the claims still waiting", () => {
+    const r = on({ findings: [waiting] });
+    expect(r.metrics.check_speed).toMatchObject({ overall: { cases: 0, median_days: null, too_few: true }, waiting: 1 });
+    expect(r.manifest.check_speed_ids).toEqual([]);
+    expect(r.metrics.pace.quotable["check_speed.waiting"]).toBe("1 claim");
+    expect(MetricsFile.safeParse(r.metrics).success).toBe(true);
+  });
+
+  it("has the same keys whatever the status, from the date on", () => {
+    const shapes = [on(), on({ weekly: { kind: "reused", state: FIXTURE_STATE } }), on({ weekly: { kind: "none" } })].map((x) => [Object.keys(x.metrics), Object.keys(x.manifest)]);
+    expect(shapes[1]).toEqual(shapes[0]);
+    expect(shapes[2]).toEqual(shapes[0]);
+  });
+
+  it("changes no figure of C, D or the Pace: a file from the date holds what the file before it held, and the new keys", () => {
+    const before = computeMetrics(baseInput({ findings }));
+    const after = on();
+    const { rules_v05_from: _from, check_speed: _speed, ...rest } = after.metrics;
+    expect(rest.landmarks).toEqual(before.metrics.landmarks);
+    expect(rest.hold).toEqual(before.metrics.hold);
+    expect(rest.counters).toEqual(before.metrics.counters);
+    expect(rest.pace.leading).toEqual(before.metrics.pace.leading);
+    expect(paceOnly(rest.pace.quotable)).toEqual(paceOnly(before.metrics.pace.quotable));
+  });
+});
+
+describe("MetricsFile and InputsManifest: the R1 keys are optional and go together (SPEC §12.4)", () => {
+  const base = computeMetrics(baseInput()).metrics;
+  const withKeys = computeMetrics(baseInput({ settings: { ...SETTINGS, rules_v05_from: "2026-09-01" }, findings: [lf("bio-2026-0001", { first_published: "2026-09-02", rung_history: [ent("checked", "2026-09-05")] })] }));
+
+  it("parses a file without them, as every stored file is", () => {
+    expect(MetricsFile.safeParse(base).success).toBe(true);
+    expect(InputsManifest.safeParse(computeMetrics(baseInput()).manifest).success).toBe(true);
+  });
+
+  it("refuses one key without the other", () => {
+    const { check_speed, ...noSpeed } = withKeys.metrics;
+    const { rules_v05_from, ...noDate } = withKeys.metrics;
+    expect(check_speed).toBeDefined();
+    expect(rules_v05_from).toBeDefined();
+    expect(MetricsFile.safeParse(noSpeed).success).toBe(false);
+    expect(MetricsFile.safeParse(noDate).success).toBe(false);
+  });
+
+  it("refuses a rules date after the file's own date, and a window that does not end on D - 1", () => {
+    expect(MetricsFile.safeParse({ ...withKeys.metrics, rules_v05_from: "2026-10-15" }).success).toBe(false);
+    expect(MetricsFile.safeParse({ ...withKeys.metrics, check_speed: { ...withKeys.metrics.check_speed!, window: { from: "2025-10-14", to: "2026-10-14" } } }).success).toBe(false);
+  });
+
+  it("refuses a cell with a median and too few, more checked at first than cases, or groups that hold more cases than overall", () => {
+    const speed = withKeys.metrics.check_speed!;
+    const bad = (over: object) => MetricsFile.safeParse({ ...withKeys.metrics, check_speed: { ...speed, ...over } }).success;
+    expect(bad({ overall: { cases: 3, median_days: 4, at_first_record: 0, too_few: true } })).toBe(false);
+    expect(bad({ overall: { cases: 3, median_days: null, at_first_record: 4, too_few: true } })).toBe(false);
+    expect(bad({ overall: { cases: 0, median_days: 1, at_first_record: 0, too_few: false } })).toBe(false);
+    expect(bad({ by_route: { ...speed.by_route, rerun: { cases: 3, median_days: null, at_first_record: 0, too_few: true } } })).toBe(false);
+    expect(bad({ overall: { cases: 4, median_days: null, at_first_record: 0, too_few: true }, by_route: { ...speed.by_route, rerun: { cases: 3, median_days: null, at_first_record: 0, too_few: true } } })).toBe(true);
+    expect(bad({ by_route: { rerun: speed.by_route.rerun } })).toBe(false); // every group is listed
+  });
+
+  it("refuses one id list of the manifest without the other", () => {
+    const { check_speed_waiting_ids, ...one } = { ...withKeys.manifest, check_speed_ids: [], check_speed_waiting_ids: [] };
+    expect(check_speed_waiting_ids).toEqual([]);
+    expect(InputsManifest.safeParse(one).success).toBe(false);
+    expect(InputsManifest.safeParse({ ...withKeys.manifest, check_speed_ids: [], check_speed_waiting_ids: [] }).success).toBe(true);
+    expect(InputsManifest.safeParse({ ...withKeys.manifest, check_speed_ids: ["not an id"], check_speed_waiting_ids: [] }).success).toBe(false);
   });
 });

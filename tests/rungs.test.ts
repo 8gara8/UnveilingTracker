@@ -6,16 +6,17 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "@/lib/dates";
 import {
-  CHANGE_ORDER, CHANGE_RUNG, climbNote, concernNote, decideRungChange, evidenceFits, evidenceKinds, isClaimedRung, isCountedRung,
+  CHANGE_ORDER, CHANGE_ROUTE, CHANGE_RUNG, climbNote, concernNote, decideRungChange, evidenceFits, evidenceFitsV04, evidenceKinds,
+  evidenceKindsV04, isClaimedRung, isCountedRung,
   isFellRung, independenceClash, isFollowed, isIndependent, ladderIndex, lastRungDate, proposalNote, retractionNote, rungAt, rungDateProblem, rungMove,
-  rungOf, rungOrderProblem, RUNG_EVIDENCE, rungWatchOrder, scriptRungChange, scriptRungEntry,
-  type ChangeKind, type EvidenceFacts, type EvidenceNeed, type JournalRecord, type NoticeRecord, type ProposalReason, type RungMove,
-  type ScriptChange, type WatchCandidate, type WatchedFinding,
+  routeFitsRung, rungOf, rungOrderProblem, RUNG_EVIDENCE, RUNG_EVIDENCE_V04, rungWatchOrder, scriptRungChange, scriptRungEntry,
+  type ChangeKind, type EvidenceFacts, type EvidenceNeed, type JournalRecord, type NoticeRecord, type ProposalReason, type RouteFacts,
+  type RungMove, type ScriptChange, type WatchCandidate, type WatchedFinding,
 } from "@/lib/rungs";
 import { RungChange } from "@/lib/schema/brief";
 import { RungEntry } from "@/lib/schema/common";
 import { RungProposal } from "@/lib/schema/context";
-import { ALL_RUNGS, SOURCE_KINDS, type Rung, type SourceKind } from "@/lib/vocab";
+import { ALL_RUNGS, RUNG_ROUTES, routesOfRung, SOURCE_KINDS, type Rung, type RungRoute, type SourceKind } from "@/lib/vocab";
 
 const EM = String.fromCharCode(0x2014);
 const EN = String.fromCharCode(0x2013);
@@ -24,7 +25,7 @@ const hasDash = (s: string): boolean => s.includes(EM) || s.includes(EN);
 const TODAY = "2026-11-23";
 
 const entry = (rung: Rung, date: string, recorded: string = date): RungEntry => ({
-  rung, date, recorded, source_id: "s1", by: "agent", note: null,
+  rung, date, recorded, source_id: "s1", checks: [], by: "agent", note: null,
 });
 
 // ── The ladder ───────────────────────────────────────────────────────────────────────────────────
@@ -197,8 +198,8 @@ describe("rungOrderProblem", () => {
 
 // ── RUNG_EVIDENCE ────────────────────────────────────────────────────────────────────────────────
 
-describe("RUNG_EVIDENCE", () => {
-  // SPEC §4.12 typed out again, one row per rung: the kind, then the needs the route adds.
+describe("RUNG_EVIDENCE_V04", () => {
+  // SPEC §4.12 as it stood before R1, one row per rung: the kind, then the needs the route adds. It judges an entry stored without a `route`.
   const SPEC_TABLE: Record<Rung, [SourceKind, ...EvidenceNeed[]][]> = {
     claimed: [["statement"], ["lab_post"]],
     preprint: [["preprint"]],
@@ -211,26 +212,87 @@ describe("RUNG_EVIDENCE", () => {
     retracted: [["notice"]],
   };
 
-  it("is the table of SPEC §4.12 for all seven rungs, route by route and in its order", () => {
+  it("is today's table verbatim for all seven rungs, in its order", () => {
     const expected = Object.fromEntries(
       Object.entries(SPEC_TABLE).map(([rung, rows]) => [rung, rows.map(([kind, ...needs]) => ({ kind, needs }))]),
     );
-    expect(RUNG_EVIDENCE).toEqual(expected);
-    expect(Object.keys(RUNG_EVIDENCE)).toEqual([...ALL_RUNGS]);
+    expect(RUNG_EVIDENCE_V04).toEqual(expected);
+    expect(Object.keys(RUNG_EVIDENCE_V04)).toEqual([...ALL_RUNGS]);
   });
 
   it("lists every kind of a rung once, in table order", () => {
-    expect(evidenceKinds("claimed")).toEqual(["statement", "lab_post"]);
-    expect(evidenceKinds("preprint")).toEqual(["preprint"]);
-    expect(evidenceKinds("checked")).toEqual(["paper", "proof", "checker", "notice", "statement"]);
-    expect(evidenceKinds("confirmed")).toEqual(["paper", "statement", "checker"]);
-    expect(evidenceKinds("applied")).toEqual(["checker", "statement"]);
-    expect(evidenceKinds("disputed")).toEqual(["notice", "paper", "statement"]);
-    expect(evidenceKinds("retracted")).toEqual(["notice"]);
+    expect(evidenceKindsV04("claimed")).toEqual(["statement", "lab_post"]);
+    expect(evidenceKindsV04("preprint")).toEqual(["preprint"]);
+    expect(evidenceKindsV04("checked")).toEqual(["paper", "proof", "checker", "notice", "statement"]);
+    expect(evidenceKindsV04("confirmed")).toEqual(["paper", "statement", "checker"]);
+    expect(evidenceKindsV04("applied")).toEqual(["checker", "statement"]);
+    expect(evidenceKindsV04("disputed")).toEqual(["notice", "paper", "statement"]);
+    expect(evidenceKindsV04("retracted")).toEqual(["notice"]);
   });
 });
 
-describe("evidenceFits", () => {
+describe("RUNG_EVIDENCE (SPEC §12.2, what each route needs)", () => {
+  // The spec's table typed out again: rung, route, kinds, needs. Each (route, kind) pair is one row of the code's table.
+  type Row = [Rung, RungRoute | null, SourceKind[], EvidenceNeed[]];
+  const SPEC_TABLE: Row[] = [
+    ["claimed", null, ["statement", "lab_post", "dataset", "proof"], []],
+    ["preprint", null, ["preprint"], []],
+    ["checked", "peer_review", ["paper"], []],
+    ["checked", "machine_proof", ["proof", "checker"], ["accepted"]],
+    ["checked", "rerun", ["paper", "preprint", "dataset", "post"], ["independent", "open"]],
+    ["checked", "experts", ["post"], ["outside", "two_experts"]],
+    ["checked", "curator", ["checker"], ["lists_rung", "outside"]],
+    ["checked", "record", ["notice", "statement"], ["setback"]],
+    ["confirmed", "independent_paper", ["paper", "statement", "checker"], ["independent"]],
+    ["confirmed", "trial", ["paper", "statement"], ["trial"]],
+    ["confirmed", "two_routes", ["paper", "proof", "checker", "preprint", "dataset", "post", "notice", "statement"], ["second_route"]],
+    ["applied", null, ["checker"], ["lists_rung"]],
+    ["applied", null, ["statement"], ["independent"]],
+    ["disputed", null, ["notice", "paper", "statement"], []],
+    ["disputed", null, ["post"], ["outside", "two_experts"]],
+    ["retracted", null, ["notice"], []],
+  ];
+
+  it("is the spec's table for all seven rungs, one row for each route and kind", () => {
+    for (const rung of ALL_RUNGS) {
+      const expected = SPEC_TABLE.filter(([r]) => r === rung).flatMap(([, route, kinds, needs]) => kinds.map((kind) => ({ route, kind, needs })));
+      expect(RUNG_EVIDENCE[rung], rung).toEqual(expected);
+    }
+    expect(Object.keys(RUNG_EVIDENCE)).toEqual([...ALL_RUNGS]);
+  });
+
+  it("gives a route only to a rung that has it, and routes every one of RUNG_ROUTES once", () => {
+    for (const rung of ALL_RUNGS) {
+      for (const row of RUNG_EVIDENCE[rung]) expect(routeFitsRung(rung, row.route), `${rung} ${row.route}`).toBe(true);
+    }
+    const used = new Set(ALL_RUNGS.flatMap((rung) => RUNG_EVIDENCE[rung].map((row) => row.route)));
+    for (const route of RUNG_ROUTES) expect(used.has(route), route).toBe(true);
+  });
+
+  it("lists the kinds of a rung, or of one of its routes, once and in table order", () => {
+    expect(evidenceKinds("claimed")).toEqual(["statement", "lab_post", "dataset", "proof"]);
+    expect(evidenceKinds("checked")).toEqual(["paper", "proof", "checker", "preprint", "dataset", "post", "notice", "statement"]);
+    expect(evidenceKinds("checked", "rerun")).toEqual(["paper", "preprint", "dataset", "post"]);
+    expect(evidenceKinds("checked", "experts")).toEqual(["post"]);
+    expect(evidenceKinds("confirmed", "trial")).toEqual(["paper", "statement"]);
+    expect(evidenceKinds("disputed")).toEqual(["notice", "paper", "statement", "post"]);
+    expect(evidenceKinds("disputed", null)).toEqual(["notice", "paper", "statement", "post"]);
+    expect(evidenceKinds("retracted")).toEqual(["notice"]);
+    expect(evidenceKinds("checked", "trial")).toEqual([]);
+  });
+});
+
+describe("routeFitsRung", () => {
+  it("wants null off Checked and Confirmed, and one of the rung's routes on them", () => {
+    for (const rung of ALL_RUNGS) {
+      const routes = routesOfRung(rung);
+      expect(routeFitsRung(rung, null), `${rung} null`).toBe(routes.length === 0);
+      for (const route of RUNG_ROUTES) expect(routeFitsRung(rung, route), `${rung} ${route}`).toBe(routes.includes(route));
+    }
+  });
+});
+
+describe("evidenceFitsV04 (today's table; the three-argument evidenceFits is the same)", () => {
   const NONE: EvidenceFacts = { setback: false, checkerRungs: null, independent: false, trial: false };
 
   // The same table as an oracle: what each (rung, kind) needs of the facts. A pair that is not here never fits.
@@ -263,66 +325,183 @@ describe("evidenceFits", () => {
     }
   }
 
-  it("agrees with the oracle for every rung, every kind and every combination of facts (3,360 cases)", () => {
+  it("agrees with the oracle for every rung, every kind and every combination of facts (3,696 cases)", () => {
     let cases = 0;
     for (const rung of ALL_RUNGS) {
       for (const kind of SOURCE_KINDS) {
         for (const facts of allFacts) {
           const expected = ORACLE[`${rung}:${kind}`]?.(facts, rung) ?? false;
-          expect(evidenceFits(rung, kind, facts), `${rung} ${kind} ${JSON.stringify(facts)}`).toBe(expected);
+          expect(evidenceFitsV04(rung, kind, facts), `${rung} ${kind} ${JSON.stringify(facts)}`).toBe(expected);
+          expect(evidenceFits(rung, kind, facts), `three-argument ${rung} ${kind} ${JSON.stringify(facts)}`).toBe(expected);
           cases += 1;
         }
       }
     }
-    expect(cases).toBe(7 * 10 * 48);
+    expect(cases).toBe(7 * SOURCE_KINDS.length * 48);
+    expect(SOURCE_KINDS).toHaveLength(11);
   });
 
   it("needs no fact for a claimed, preprint, retracted or plain Checked route", () => {
-    expect(evidenceFits("claimed", "statement", NONE)).toBe(true);
-    expect(evidenceFits("claimed", "lab_post", NONE)).toBe(true);
-    expect(evidenceFits("preprint", "preprint", NONE)).toBe(true);
-    expect(evidenceFits("checked", "paper", NONE)).toBe(true);
-    expect(evidenceFits("checked", "proof", NONE)).toBe(true);
-    expect(evidenceFits("retracted", "notice", NONE)).toBe(true);
+    expect(evidenceFitsV04("claimed", "statement", NONE)).toBe(true);
+    expect(evidenceFitsV04("claimed", "lab_post", NONE)).toBe(true);
+    expect(evidenceFitsV04("preprint", "preprint", NONE)).toBe(true);
+    expect(evidenceFitsV04("checked", "paper", NONE)).toBe(true);
+    expect(evidenceFitsV04("checked", "proof", NONE)).toBe(true);
+    expect(evidenceFitsV04("retracted", "notice", NONE)).toBe(true);
   });
 
   it("lets a setback cite a notice or a statement for Checked, and nothing else does", () => {
-    expect(evidenceFits("checked", "notice", NONE)).toBe(false);
-    expect(evidenceFits("checked", "notice", { ...NONE, setback: true })).toBe(true);
-    expect(evidenceFits("checked", "statement", NONE)).toBe(false);
-    expect(evidenceFits("checked", "statement", { ...NONE, setback: true })).toBe(true);
+    expect(evidenceFitsV04("checked", "notice", NONE)).toBe(false);
+    expect(evidenceFitsV04("checked", "notice", { ...NONE, setback: true })).toBe(true);
+    expect(evidenceFitsV04("checked", "statement", NONE)).toBe(false);
+    expect(evidenceFitsV04("checked", "statement", { ...NONE, setback: true })).toBe(true);
   });
 
   it("lets a checker support a rung only when its entry lists that rung", () => {
-    expect(evidenceFits("checked", "checker", NONE)).toBe(false);
-    expect(evidenceFits("checked", "checker", { ...NONE, checkerRungs: [] })).toBe(false);
-    expect(evidenceFits("checked", "checker", { ...NONE, checkerRungs: ["applied"] })).toBe(false);
-    expect(evidenceFits("checked", "checker", { ...NONE, checkerRungs: ["checked"] })).toBe(true);
-    expect(evidenceFits("applied", "checker", { ...NONE, checkerRungs: ["checked"] })).toBe(false);
-    expect(evidenceFits("applied", "checker", { ...NONE, checkerRungs: ["checked", "applied"] })).toBe(true);
+    expect(evidenceFitsV04("checked", "checker", NONE)).toBe(false);
+    expect(evidenceFitsV04("checked", "checker", { ...NONE, checkerRungs: [] })).toBe(false);
+    expect(evidenceFitsV04("checked", "checker", { ...NONE, checkerRungs: ["applied"] })).toBe(false);
+    expect(evidenceFitsV04("checked", "checker", { ...NONE, checkerRungs: ["checked"] })).toBe(true);
+    expect(evidenceFitsV04("applied", "checker", { ...NONE, checkerRungs: ["checked"] })).toBe(false);
+    expect(evidenceFitsV04("applied", "checker", { ...NONE, checkerRungs: ["checked", "applied"] })).toBe(true);
   });
 
   it("lets Confirmed rest on a paper or statement from a team other than the authors, or on a trial endpoint met", () => {
-    expect(evidenceFits("confirmed", "paper", NONE)).toBe(false);
-    expect(evidenceFits("confirmed", "paper", { ...NONE, independent: true })).toBe(true);
-    expect(evidenceFits("confirmed", "paper", { ...NONE, trial: true })).toBe(true);
-    expect(evidenceFits("confirmed", "statement", { ...NONE, independent: true })).toBe(true);
-    expect(evidenceFits("confirmed", "statement", { ...NONE, trial: true })).toBe(true);
-    expect(evidenceFits("confirmed", "checker", { ...NONE, independent: true })).toBe(true);
-    expect(evidenceFits("confirmed", "checker", { ...NONE, trial: true })).toBe(false);
+    expect(evidenceFitsV04("confirmed", "paper", NONE)).toBe(false);
+    expect(evidenceFitsV04("confirmed", "paper", { ...NONE, independent: true })).toBe(true);
+    expect(evidenceFitsV04("confirmed", "paper", { ...NONE, trial: true })).toBe(true);
+    expect(evidenceFitsV04("confirmed", "statement", { ...NONE, independent: true })).toBe(true);
+    expect(evidenceFitsV04("confirmed", "statement", { ...NONE, trial: true })).toBe(true);
+    expect(evidenceFitsV04("confirmed", "checker", { ...NONE, independent: true })).toBe(true);
+    expect(evidenceFitsV04("confirmed", "checker", { ...NONE, trial: true })).toBe(false);
   });
 
   it("lets Applied rest on a regulator that lists it or on an independent statement of use", () => {
-    expect(evidenceFits("applied", "statement", NONE)).toBe(false);
-    expect(evidenceFits("applied", "statement", { ...NONE, independent: true })).toBe(true);
-    expect(evidenceFits("applied", "paper", { ...NONE, independent: true, trial: true })).toBe(false);
+    expect(evidenceFitsV04("applied", "statement", NONE)).toBe(false);
+    expect(evidenceFitsV04("applied", "statement", { ...NONE, independent: true })).toBe(true);
+    expect(evidenceFitsV04("applied", "paper", { ...NONE, independent: true, trial: true })).toBe(false);
   });
 
   it("lets Disputed cite a notice, a paper or a statement and refuses a preprint, a proof or a reaction", () => {
-    for (const kind of ["notice", "paper", "statement"] as const) expect(evidenceFits("disputed", kind, NONE)).toBe(true);
-    for (const kind of ["preprint", "proof", "reaction", "dataset", "registry", "lab_post", "checker"] as const) {
-      expect(evidenceFits("disputed", kind, { setback: true, checkerRungs: ["checked"], independent: true, trial: true })).toBe(false);
+    for (const kind of ["notice", "paper", "statement"] as const) expect(evidenceFitsV04("disputed", kind, NONE)).toBe(true);
+    for (const kind of ["preprint", "proof", "reaction", "dataset", "registry", "lab_post", "checker", "post"] as const) {
+      expect(evidenceFitsV04("disputed", kind, { setback: true, checkerRungs: ["checked"], independent: true, trial: true })).toBe(false);
     }
+  });
+});
+
+describe("evidenceFits by route (SPEC §12.2)", () => {
+  const NONE: RouteFacts = {
+    setback: false, checkerRungs: null, independent: false, trial: false, outside: false, two_experts: false, accepted: false,
+    open: false, second_route: false,
+  };
+
+  // The table as an oracle: for each (rung, route, kind), what the facts must say. Anything not listed never fits.
+  const need = (f: RouteFacts, rung: Rung) => ({
+    setback: f.setback, lists_rung: f.checkerRungs !== null && f.checkerRungs.includes(rung), independent: f.independent, trial: f.trial,
+    outside: f.outside, two_experts: f.two_experts, accepted: f.accepted, open: f.open, second_route: f.second_route,
+  });
+  const ORACLE: Record<string, (f: RouteFacts, rung: Rung) => boolean> = {};
+  const row = (rung: Rung, route: RungRoute | null, kinds: SourceKind[], test: (n: ReturnType<typeof need>) => boolean): void => {
+    for (const kind of kinds) ORACLE[`${rung}:${route}:${kind}`] = (f, r) => test(need(f, r));
+  };
+  row("claimed", null, ["statement", "lab_post", "dataset", "proof"], () => true);
+  row("preprint", null, ["preprint"], () => true);
+  row("checked", "peer_review", ["paper"], () => true);
+  row("checked", "machine_proof", ["proof", "checker"], (n) => n.accepted);
+  row("checked", "rerun", ["paper", "preprint", "dataset", "post"], (n) => n.independent && n.open);
+  row("checked", "experts", ["post"], (n) => n.outside && n.two_experts);
+  row("checked", "curator", ["checker"], (n) => n.lists_rung && n.outside);
+  row("checked", "record", ["notice", "statement"], (n) => n.setback);
+  row("confirmed", "independent_paper", ["paper", "statement", "checker"], (n) => n.independent);
+  row("confirmed", "trial", ["paper", "statement"], (n) => n.trial);
+  row("confirmed", "two_routes", ["paper", "proof", "checker", "preprint", "dataset", "post", "notice", "statement"], (n) => n.second_route);
+  row("applied", null, ["checker"], (n) => n.lists_rung);
+  row("applied", null, ["statement"], (n) => n.independent);
+  row("disputed", null, ["notice", "paper", "statement"], () => true);
+  row("disputed", null, ["post"], (n) => n.outside && n.two_experts);
+  row("retracted", null, ["notice"], () => true);
+
+  // Every combination of the nine facts that a route reads: 2 x 4 x 2^7 facts would repeat, so the checker rungs take the three that differ.
+  const allFacts: RouteFacts[] = [];
+  for (let bits = 0; bits < 2 ** 8; bits += 1) {
+    for (const checkerRungs of [null, ["checked"], ["applied"]] as (Rung[] | null)[]) {
+      allFacts.push({
+        setback: (bits & 1) !== 0, checkerRungs, independent: (bits & 2) !== 0, trial: (bits & 4) !== 0, outside: (bits & 8) !== 0,
+        two_experts: (bits & 16) !== 0, accepted: (bits & 32) !== 0, open: (bits & 64) !== 0, second_route: (bits & 128) !== 0,
+      });
+    }
+  }
+
+  it("agrees with the oracle for every rung, every route (and none), every kind and every combination of facts", () => {
+    let cases = 0;
+    for (const rung of ALL_RUNGS) {
+      for (const route of [null, ...RUNG_ROUTES] as (RungRoute | null)[]) {
+        for (const kind of SOURCE_KINDS) {
+          const test = ORACLE[`${rung}:${route}:${kind}`];
+          for (const facts of allFacts) {
+            const expected = test?.(facts, rung) ?? false;
+            expect(evidenceFits(rung, route, kind, facts), `${rung} ${route} ${kind} ${JSON.stringify(facts)}`).toBe(expected);
+            cases += 1;
+          }
+        }
+      }
+    }
+    expect(cases).toBe(7 * 10 * 11 * 256 * 3);
+  });
+
+  it("judges an experts entry by two outside posts, and never by one", () => {
+    expect(evidenceFits("checked", "experts", "post", NONE)).toBe(false);
+    expect(evidenceFits("checked", "experts", "post", { ...NONE, outside: true })).toBe(false);
+    expect(evidenceFits("checked", "experts", "post", { ...NONE, two_experts: true })).toBe(false);
+    expect(evidenceFits("checked", "experts", "post", { ...NONE, outside: true, two_experts: true })).toBe(true);
+    expect(evidenceFits("checked", "experts", "paper", { ...NONE, outside: true, two_experts: true })).toBe(false);
+  });
+
+  it("closes the gap of a team's own proof: machine_proof needs `accepted`, Checked by a bare proof does not fit", () => {
+    expect(evidenceFits("checked", "machine_proof", "proof", NONE)).toBe(false);
+    expect(evidenceFits("checked", "machine_proof", "proof", { ...NONE, accepted: true })).toBe(true);
+    expect(evidenceFits("checked", "machine_proof", "checker", { ...NONE, accepted: true })).toBe(true);
+    // the same proof is fine for an entry stored without a route
+    expect(evidenceFitsV04("checked", "proof", { setback: false, checkerRungs: null, independent: false, trial: false })).toBe(true);
+  });
+
+  it("lets a rerun cite a paper, preprint, dataset or post that is independent and Open", () => {
+    for (const kind of ["paper", "preprint", "dataset", "post"] as const) {
+      expect(evidenceFits("checked", "rerun", kind, { ...NONE, independent: true }), `${kind} not open`).toBe(false);
+      expect(evidenceFits("checked", "rerun", kind, { ...NONE, open: true }), `${kind} not independent`).toBe(false);
+      expect(evidenceFits("checked", "rerun", kind, { ...NONE, independent: true, open: true }), kind).toBe(true);
+    }
+    expect(evidenceFits("checked", "rerun", "statement", { ...NONE, independent: true, open: true })).toBe(false);
+  });
+
+  it("gives Claimed the kinds dataset and proof, never a post", () => {
+    for (const kind of ["statement", "lab_post", "dataset", "proof"] as const) expect(evidenceFits("claimed", null, kind, NONE), kind).toBe(true);
+    expect(evidenceFits("claimed", null, "post", { ...NONE, outside: true, two_experts: true })).toBe(false);
+    expect(evidenceFits("preprint", null, "post", NONE)).toBe(false);
+  });
+
+  it("lets Disputed rest on two outside posts, and not on one", () => {
+    expect(evidenceFits("disputed", null, "post", NONE)).toBe(false);
+    expect(evidenceFits("disputed", null, "post", { ...NONE, outside: true })).toBe(false);
+    expect(evidenceFits("disputed", null, "post", { ...NONE, outside: true, two_experts: true })).toBe(true);
+  });
+
+  it("fails closed when a caller leaves out a fact of R1 (the four-fact form meets none of them)", () => {
+    const four = { setback: false, checkerRungs: null, independent: true, trial: false } as unknown as RouteFacts;
+    expect(evidenceFits("checked", "rerun", "paper", four)).toBe(false);
+    expect(evidenceFits("checked", "experts", "post", four)).toBe(false);
+    expect(evidenceFits("checked", "machine_proof", "proof", four)).toBe(false);
+    // a route that reads none of the new facts is still met by the four
+    expect(evidenceFits("checked", "peer_review", "paper", four)).toBe(true);
+  });
+
+  it("wrongly routed entries do not fit: a route off its rung, and the wrong route for a kind", () => {
+    expect(evidenceFits("applied", "peer_review", "checker", { ...NONE, checkerRungs: ["applied"] })).toBe(false);
+    expect(evidenceFits("checked", null, "paper", NONE)).toBe(false);
+    expect(evidenceFits("checked", "peer_review", "post", NONE)).toBe(false);
+    expect(evidenceFits("checked", "peer_review", "paper", NONE)).toBe(true);
+    expect(evidenceFits("confirmed", "peer_review", "paper", { ...NONE, independent: true })).toBe(false);
   });
 });
 
@@ -935,10 +1114,24 @@ describe("scriptRungEntry and scriptRungChange", () => {
   it("writes the rung entry: dated by the record, recorded by the edition, citing the added source, by the script", () => {
     const written = scriptRungEntry(change, "s3", "2026-11-23");
     expect(written).toEqual({
-      rung: "retracted", date: "2026-11-01", recorded: "2026-11-23", source_id: "s3", by: "script",
+      rung: "retracted", date: "2026-11-01", recorded: "2026-11-23", source_id: "s3", route: null, checks: [], by: "script",
       note: { en: "Retracted by Sample Press on 1 Nov 2026.", zh: "Sample Press 於 2026 年 11 月 1 日撤稿。" },
     });
     expect(RungEntry.safeParse(written).success).toBe(true);
+  });
+
+  it("writes the route of each kind of change: peer_review for a journal climb, null for a retraction and a concern", () => {
+    expect(CHANGE_ROUTE).toEqual({ retraction: null, expression_of_concern: null, journal_version: "peer_review" });
+    const kinds: [ChangeKind, Rung, RungRoute | null][] = [
+      ["retraction", "retracted", null], ["expression_of_concern", "disputed", null], ["journal_version", "checked", "peer_review"],
+    ];
+    for (const [kind, to, route] of kinds) {
+      const written = scriptRungEntry({ ...change, kind, to }, "s3", "2026-11-23");
+      expect(written.route, kind).toBe(route);
+      expect(written.checks, kind).toEqual([]);
+      expect(routeFitsRung(written.rung, written.route), kind).toBe(true);
+      expect(Object.keys(written), kind).toEqual(["rung", "date", "recorded", "source_id", "route", "checks", "by", "note"]);
+    }
   });
 
   it("writes the brief's rung change, by the script", () => {

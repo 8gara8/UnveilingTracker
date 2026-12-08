@@ -10,9 +10,12 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setHttpClock } from "@/lib/feeds/http";
-import { loadConfig } from "@/lib/config";
+import { loadConfig, rulesV05From } from "@/lib/config";
+import { loadContent } from "@/lib/content";
 import { addDays } from "@/lib/dates";
 import { jsonText, sha256Hex } from "@/lib/json";
+import { computeMetrics } from "@/lib/metrics/index";
+import { holdRate, landmarkCounts } from "@/lib/metrics/ledger-stats";
 import { paceRanges } from "@/lib/metrics/pace";
 import { InputsManifest, MetricsFile, PaceWeeklyFile, OPENALEX_REQUESTS } from "@/lib/schema/metrics";
 import { FIELDS } from "@/lib/vocab";
@@ -1088,6 +1091,216 @@ describe("--recompute (SPEC §8.4: rebuilds D's file from inputs and the cache, 
     const r = await recompute({ date: next });
     expect(r.firstLine).toBe("Reproduced.");
     expect(r.lines.some((l) => l.startsWith("Counters not read back"))).toBe(false);
+  });
+});
+
+// ── R1: check speed, the rules date and replaying an older config (SPEC §12.4) ─────────────────────
+
+describe("--recompute and the R1 keys (SPEC §12.4 'Where the metrics file holds it', 'Reading an older config')", () => {
+  const edit = (file: string, change: (doc: any) => void): void => {
+    const target = path.join(root, "config", file);
+    const doc = readJson(target);
+    change(doc);
+    fs.writeFileSync(target, `${JSON.stringify(doc, null, 2)}\n`);
+  };
+  /** The R1 date in this root's config/run.json: the morning's metrics then hold check speed from that date on. */
+  const rulesFrom = (date: string): void => edit("run.json", (d) => { d.rules_v05_from = date; });
+  /** The sample's one Landmark (checked on 2026-10-13, 0 days after it was first public), copied into `content/findings/`. */
+  function addLandmark(into = root): void {
+    const source = path.join(repoRoot(), "fixtures", "site-content", "findings", "hum-2026-0148.json");
+    fs.mkdirSync(path.join(into, "content", "findings"), { recursive: true });
+    fs.copyFileSync(source, path.join(into, "content", "findings", "hum-2026-0148.json"));
+  }
+  /** The config tree of a commit before R1 written over this root's config/: no post-hosts.json, no rules_v05_from, no check speed keys, and checkers with neither route nor deny_paths. */
+  function toPreR1(): void {
+    fs.rmSync(path.join(root, "config", "post-hosts.json"));
+    edit("run.json", (d) => { delete d.rules_v05_from; delete d.pace.check_speed_weeks; delete d.pace.check_speed_min_cases; });
+    edit("checkers.json", (d) => { for (const c of d.checkers) { delete c.route; delete c.deny_paths; } });
+    edit("source-tiers.json", (d) => { d.reaction_sources.push({ id: "terence-tao", name: "Terence Tao's blog", hosts: ["terrytao.wordpress.com"], paths: ["/"] }); });
+  }
+  function restoreConfig(): void {
+    fs.cpSync(path.join(repoRoot(), "config"), path.join(root, "config"), { recursive: true });
+  }
+  /** A repository whose first commit holds the root as it is, before the morning's files are adopted. */
+  function ensureRepo(): void {
+    if (fs.existsSync(path.join(root, ".git"))) return;
+    sh(root, "init", "-q", "-b", "main");
+    fs.writeFileSync(path.join(root, ".gitignore"), "/cache/\n/logs/\n");
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "base");
+  }
+  function commitAll(message: string): void {
+    ensureRepo();
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", message);
+  }
+  const committed = (date = D): void => {
+    ensureRepo();
+    adopt(date);
+    commitAll(`data-only: ${date}`);
+  };
+  const recompute = (over: Partial<RunMetricsOptions> = {}) => runMetrics({ date: D, root, recompute: true, now: NOW, apiKey: null, ...over });
+  const stagedMetrics = (date = D) => MetricsFile.parse(readJson(path.join(staged(date), "metrics", `${date}.json`)));
+  const stagedManifest = (date = D) => InputsManifest.parse(readJson(path.join(staged(date), "metrics", "inputs", `${date}.json`)));
+
+  it("writes rules_v05_from and check_speed on a morning on or after the date, and neither before it", async () => {
+    seedState();
+    world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
+    addLandmark();
+    rulesFrom("2026-10-01");
+    expect((await morning()).code).toBe(0);
+    const on = stagedMetrics();
+    expect(on.rules_v05_from).toBe("2026-10-01");
+    expect(on.check_speed).toMatchObject({
+      window: { from: "2025-10-23", to: "2026-10-21" },
+      overall: { cases: 1, median_days: null, at_first_record: 1, too_few: true },
+      waiting: 0,
+    });
+    expect(stagedManifest().check_speed_ids).toEqual(["hum-2026-0148"]);
+    expect(stagedManifest().check_speed_waiting_ids).toEqual([]);
+
+    rulesFrom("2026-10-23");
+    expect((await morning()).code).toBe(0);
+    expect(stagedMetrics()).not.toHaveProperty("rules_v05_from");
+    expect(stagedMetrics()).not.toHaveProperty("check_speed");
+    expect(stagedManifest()).not.toHaveProperty("check_speed_ids");
+  });
+
+  it("reproduces a file that holds check speed, from the config at the edition's own commit, whatever the date says later", async () => {
+    seedState();
+    world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
+    addLandmark();
+    rulesFrom("2026-10-01");
+    expect((await morning()).code).toBe(0);
+    committed();
+    rulesFrom("2026-12-10");
+    commitAll("the date moves");
+    world.refuseAll(500);
+    const r = await recompute();
+    expect(r).toMatchObject({ code: 0, firstLine: "Reproduced.", status: "ok" });
+    expect(read(path.join(root, "logs", "recompute", D, "metrics", `${D}.json`))).toBe(read(path.join(root, "content", "metrics", `${D}.json`)));
+    expect(MetricsFile.parse(readJson(path.join(root, "content", "metrics", `${D}.json`))).rules_v05_from).toBe("2026-10-01");
+  });
+
+  it("reproduces a stale file and a missing one that hold check speed, with the ledger figures in the missing one's quotable", async () => {
+    seedState();
+    addLandmark();
+    rulesFrom("2026-10-01");
+    world.refuseAll(402);
+    expect((await morning()).status).toBe("stale");
+    expect(stagedMetrics().check_speed).toBeDefined();
+    committed();
+    expect(await recompute()).toMatchObject({ code: 0, firstLine: "Reproduced.", status: "stale" });
+
+    const other = "2026-10-29";
+    fs.rmSync(path.join(root, "content", "state"), { recursive: true });
+    commitAll("state removed");
+    const missing = await runMetrics({ date: other, root, now: new Date(`${other}T03:20:00+08:00`), apiKey: null });
+    expect(missing.status).toBe("missing");
+    const file = stagedMetrics(other);
+    expect(file.rules_v05_from).toBe("2026-10-01");
+    expect(file.pace.quotable["landmarks.this_year"]).toBe("1 of 1");
+    expect(Object.keys(file.pace.quotable).some((k) => k.startsWith("pace."))).toBe(false);
+    committed(other);
+    expect(await recompute({ date: other })).toMatchObject({ code: 0, firstLine: "Reproduced.", status: "missing" });
+  });
+
+  it("reproduces a missing file dated before the date, with an empty quotable, though a Landmark exists", async () => {
+    addLandmark();
+    const missing = await morning();
+    expect(missing.status).toBe("missing");
+    const file = stagedMetrics();
+    expect(file).not.toHaveProperty("rules_v05_from");
+    expect(file.pace.quotable).toEqual({});
+    committed();
+    expect(await recompute()).toMatchObject({ code: 0, firstLine: "Reproduced.", status: "missing" });
+  });
+
+  it("reproduces an ok file against a config tree from a commit before R1, which a strict load refuses (replay mode)", async () => {
+    seedState();
+    world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
+    addLandmark();
+    expect((await morning()).code).toBe(0);
+    toPreR1();
+    expect(() => loadConfig(path.join(root, "config"))).toThrow();
+    committed();
+    restoreConfig();
+    world.refuseAll(500);
+    expect(loadConfig(path.join(root, "config")).run.rules_v05_from).toBeDefined();
+    const r = await recompute();
+    expect(r).toMatchObject({ code: 0, firstLine: "Reproduced.", status: "ok" });
+    expect(MetricsFile.parse(readJson(path.join(root, "content", "metrics", `${D}.json`)))).not.toHaveProperty("check_speed");
+  });
+
+  it("reproduces a stale file and a missing one against a pre-R1 config tree", async () => {
+    seedState();
+    addLandmark();
+    world.refuseAll(402);
+    expect((await morning()).status).toBe("stale");
+    toPreR1();
+    committed();
+    restoreConfig();
+    expect(await recompute()).toMatchObject({ code: 0, firstLine: "Reproduced.", status: "stale" });
+    const other = "2026-10-29";
+    fs.rmSync(path.join(root, "content", "state"), { recursive: true });
+    commitAll("state removed");
+    expect((await runMetrics({ date: other, root, now: new Date(`${other}T03:20:00+08:00`), apiKey: null })).status).toBe("missing");
+    toPreR1();
+    committed(other);
+    restoreConfig();
+    expect(await recompute({ date: other })).toMatchObject({ code: 0, firstLine: "Reproduced.", status: "missing" });
+  });
+
+  it("gives a replay load no rules date, so a replayed file never holds check speed", async () => {
+    seedState();
+    world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
+    expect((await morning()).code).toBe(0);
+    toPreR1();
+    expect(rulesV05From(loadConfig(path.join(root, "config"), { replay: true }))).toBeNull();
+  });
+});
+
+describe("the stored editions of 2026-12-04 and 2026-12-08 (SPEC §12.4 'Tests')", () => {
+  const repo = repoRoot();
+  const stored = loadContent(path.join(repo, "content"), { fresh: true, log: () => {} });
+  const replay = loadConfig(path.join(repo, "config"), { replay: true });
+  const fileOf = (date: string): string => read(path.join(repo, "content", "metrics", `${date}.json`));
+
+  it("has no check speed and no rules date in either file, as they were made before R1", () => {
+    for (const date of ["2026-12-04", "2026-12-08"]) {
+      const file = MetricsFile.parse(JSON.parse(fileOf(date)));
+      expect(file, date).not.toHaveProperty("check_speed");
+      expect(file, date).not.toHaveProperty("rules_v05_from");
+      expect(InputsManifest.parse(readJson(path.join(repo, "content", "metrics", "inputs", `${date}.json`))), date).not.toHaveProperty("check_speed_ids");
+    }
+  });
+
+  it("rebuilds the file of 2026-12-08 byte for byte from the stored state, findings and manifest: C under the old bar, D and the counters do not move", () => {
+    const D8 = "2026-12-08";
+    const file = MetricsFile.parse(JSON.parse(fileOf(D8)));
+    const manifest = InputsManifest.parse(readJson(path.join(repo, "content", "metrics", "inputs", `${D8}.json`)));
+    const state = PaceWeeklyFile.parse(readJson(path.join(repo, "content", "state", "pace-weekly.json")));
+    const ledger = file.counters.find((c) => c.id === "ancient_texts_ai");
+    for (const config of [replay, loadConfig(path.join(repo, "config"))]) {
+      const r = computeMetrics({
+        date: D8, computedAt: file.computed_at, settings: { ...config.run.pace, rules_v05_from: rulesV05From(config) }, versions: config.versions,
+        weekly: { kind: "current", state, requests: manifest.openalex },
+        findings: stored.findings, corrections: stored.corrections, checkers: config.checkers.checkers,
+        counters: {
+          config: config.counters.counters, readToday: ledger !== undefined && ledger.as_of === addDays(D8, -1), attempts: {},
+          previous: { readings: file.counters, inputs: manifest.counters },
+        },
+      });
+      expect(jsonText(r.metrics, MetricsFile)).toBe(fileOf(D8));
+      expect(jsonText(r.manifest, InputsManifest)).toBe(read(path.join(repo, "content", "metrics", "inputs", `${D8}.json`)));
+    }
+  });
+
+  it("gives C and D of 2026-12-04 as that file holds them (its Pace is rebuilt by the Kobol check, which has the OpenAlex cache)", () => {
+    const D4 = "2026-12-04";
+    const file = MetricsFile.parse(JSON.parse(fileOf(D4)));
+    expect(landmarkCounts(stored.findings, stored.corrections, replay.checkers.checkers, D4).landmarks).toEqual(file.landmarks);
+    expect(holdRate(stored.findings, stored.corrections, D4, replay.run.pace).hold).toEqual(file.hold);
   });
 });
 

@@ -349,10 +349,13 @@ export function buildPace(input: PaceInput): PaceBlock {
 }
 
 /**
- * The `pace` block of a morning with no Pace data at all (status `missing`, SPEC §4.7): the ranges for D, every share empty,
- * every verdict `too_few`, no `quotable` figure and the sentence `PACE_MISSING`.
+ * The `pace` block of a morning with no Pace data at all (status `missing`, SPEC §4.7, §12.4): the ranges for D, every share empty,
+ * every verdict `too_few`, the sentence `PACE_MISSING` and a `quotable` that holds no Pace share: empty, or `extraQuotable` when the caller
+ * gives it (the ledger and check speed figures, which a file dated on or after `rules_v05_from` keeps; an earlier file passes none).
  */
-export function missingPace(date: IsoDate, settings: Pick<PaceSettings, "window_weeks" | "provisional_weeks">): PaceBlock {
+export function missingPace(
+  date: IsoDate, settings: Pick<PaceSettings, "window_weeks" | "provisional_weeks">, extraQuotable?: Readonly<Record<string, string>>,
+): PaceBlock {
   const ranges = paceRanges(dataCutoff(date), settings);
   const cell = (): PaceCell => ({
     window: shareOf(0, 0), baseline: shareOf(0, 0), year_ago: shareOf(0, 0), vs_baseline: "too_few", vs_year_ago: "too_few",
@@ -366,6 +369,6 @@ export function missingPace(date: IsoDate, settings: Pick<PaceSettings, "window_
     leading: set(),
     all: set(),
     sentence: { ...PACE_MISSING },
-    quotable: {},
+    quotable: { ...extraQuotable },
   };
 }

@@ -6,7 +6,8 @@
 import { describe, expect, it } from "vitest";
 import {
   breaksNonAiLandmarkOnly, breaksSetbackMajor, compareSignificance, derivedFields, displayOrder, draftFilings, exceedsClaimedCap,
-  FILING_PATHS, filedAs, firstOutrankingStory, hasAiRole, isBriefable, isCounted, isFilingPath, significanceAtLeast, significanceRank,
+  FILING_PATHS, filedAs, firstOutrankingStory, hasAiRole, isBigClaimWaiting, isBriefable, isCounted, isFilingPath, isOpen,
+  significanceAtLeast, significanceRank,
   type Filable, type FilingCorrection,
 } from "@/lib/items";
 import { Finding } from "@/lib/schema/finding";
@@ -34,18 +35,19 @@ const STORED: Finding = {
     evidence: [{ source_id: "s1", quote: "a sample quote", from_claimant: false }],
   },
   significance: "major",
+  big_if_holds: null,
   rung: "checked",
   rung_history: [
-    { rung: "preprint", date: "2026-03-01", recorded: "2026-03-05", source_id: "s1", by: "agent", note: null },
-    { rung: "checked", date: "2026-05-01", recorded: "2026-05-04", source_id: "s2", by: "agent", note: null },
+    { rung: "preprint", date: "2026-03-01", recorded: "2026-03-05", source_id: "s1", checks: [], by: "agent", note: null },
+    { rung: "checked", date: "2026-05-01", recorded: "2026-05-04", source_id: "s2", checks: [], by: "agent", note: null },
   ],
   since_then: [],
   sources: [
-    { id: "s1", kind: "preprint", title: "Sample preprint", publisher: "arXiv", url: "https://example.org/sample-1", doi: null, published_at: "2026-03-01", seen_as: "pack", added: "2026-03-05" },
-    { id: "s2", kind: "paper", title: "Sample paper", publisher: "Sample Journal", url: "https://example.org/sample-2", doi: "10.1234/sample", published_at: "2026-05-01", seen_as: "fetched", added: "2026-05-04" },
+    { id: "s1", kind: "preprint", title: "Sample preprint", publisher: "arXiv", affiliation: null, url: "https://example.org/sample-1", doi: null, published_at: "2026-03-01", seen_as: "pack", added: "2026-03-05" },
+    { id: "s2", kind: "paper", title: "Sample paper", publisher: "Sample Journal", affiliation: null, url: "https://example.org/sample-2", doi: "10.1234/sample", published_at: "2026-05-01", seen_as: "fetched", added: "2026-05-04" },
   ],
   reactions: [],
-  artefacts: { doi: [], arxiv: [], lean: [], trial: [], pdb: [] },
+  artefacts: { doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: [] },
   figure: null,
   who: [{ name: "Sample Lab", ror: null }],
   terms: [],
@@ -57,6 +59,7 @@ const STORED: Finding = {
   disclosure: false,
   applications: [],
   updated: "2026-05-04",
+  catch_up: false,
 };
 
 const correction = (id: string, date: string, path: string, after: string, over: Partial<FilingCorrection> = {}): FilingCorrection => ({
@@ -489,5 +492,73 @@ describe("types", () => {
     const f: Filable = STORED;
     const rung: Rung = STORED.rung;
     expect([f.id, rung]).toEqual(["bio-2026-0001", "checked"]);
+  });
+});
+
+// ── isOpen() and isBigClaimWaiting() (SPEC §12.2) ────────────────────────────────────────────────
+
+describe("isOpen() (SPEC §12.2, the Open badge)", () => {
+  const artefacts = (over: Partial<Finding["artefacts"]>): Finding["artefacts"] => ({ ...STORED.artefacts, ...over });
+  const open = (over: Partial<Finding["artefacts"]>): boolean => isOpen({ artefacts: artefacts(over) });
+
+  it("is false for a finding that lists nothing of its own", () => {
+    expect(isOpen(STORED)).toBe(false);
+    expect(open({})).toBe(false);
+  });
+
+  it("is true for released code, data or weights", () => {
+    expect(open({ released: ["https://example.org/sample-code"] })).toBe(true);
+    expect(open({ released: ["https://example.org/a", "https://example.org/b"] })).toBe(true);
+  });
+
+  it("is true for a Lean file", () => {
+    expect(open({ lean: ["https://github.com/example/sample/blob/main/Sample.lean"] })).toBe(true);
+  });
+
+  it("is false for a PDB deposit alone, a DOI, an arXiv id or a trial number", () => {
+    expect(open({ pdb: ["1ABC"] })).toBe(false);
+    expect(open({ doi: ["10.1234/sample"], arxiv: ["2501.01234"], trial: ["NCT00000000"], pdb: ["1ABC", "2XYZ"] })).toBe(false);
+  });
+
+  it("is true when a PDB deposit stands beside released files or a Lean file", () => {
+    expect(open({ pdb: ["1ABC"], released: ["https://example.org/sample-code"] })).toBe(true);
+    expect(open({ pdb: ["1ABC"], lean: ["https://github.com/example/sample/blob/main/Sample.lean"] })).toBe(true);
+  });
+
+  it("reads a stored finding parsed without the key as not Open", () => {
+    const { released: _released, ...old } = STORED.artefacts;
+    const parsed = Finding.parse({ ...STORED, artefacts: old });
+    expect(parsed.artefacts.released).toEqual([]);
+    expect(isOpen(parsed)).toBe(false);
+  });
+});
+
+describe("isBigClaimWaiting() (SPEC §12.2, Big if it holds)", () => {
+  const MARK = { en: "A referee's report or an independent rerun of the released code would settle it.", zh: null };
+
+  it("is true while big_if_holds is set and the rung is preprint", () => {
+    expect(isBigClaimWaiting({ big_if_holds: MARK, rung: "preprint" })).toBe(true);
+  });
+
+  it("is true while big_if_holds is set and the rung is claimed", () => {
+    expect(isBigClaimWaiting({ big_if_holds: MARK, rung: "claimed" })).toBe(true);
+  });
+
+  it("is false once the finding is Checked, Confirmed or Applied: it leaves Big claims waiting and the sentence stays", () => {
+    for (const rung of ["checked", "confirmed", "applied"] as const) expect(isBigClaimWaiting({ big_if_holds: MARK, rung }), rung).toBe(false);
+  });
+
+  it("is false when the finding fell: Disputed or Retracted", () => {
+    for (const rung of ["disputed", "retracted"] as const) expect(isBigClaimWaiting({ big_if_holds: MARK, rung }), rung).toBe(false);
+  });
+
+  it("is false when big_if_holds is null, on every rung", () => {
+    for (const rung of ALL_RUNGS) expect(isBigClaimWaiting({ big_if_holds: null, rung }), rung).toBe(false);
+  });
+
+  it("is true for a stored Finding that carries the mark at a claimed rung, and false for the test finding", () => {
+    expect(isBigClaimWaiting(STORED)).toBe(false);
+    const waiting = { ...STORED, big_if_holds: MARK, rung: "preprint" as const };
+    expect(isBigClaimWaiting(waiting)).toBe(true);
   });
 });
