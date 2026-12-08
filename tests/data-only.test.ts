@@ -340,11 +340,11 @@ describe("the script's rung changes", () => {
     expect(f.sources).toHaveLength(before.sources.length + 1);
     expect(f.sources.at(-1)).toEqual({
       id: `s${before.sources.length + 1}`, kind: s.source.kind, title: s.source.title, publisher: s.source.publisher, url: s.source.url, doi: s.source.doi,
-      published_at: s.source.published_at, seen_as: s.source.seen_as, added: THURSDAY,
+      published_at: s.source.published_at, seen_as: s.source.seen_as, added: THURSDAY, affiliation: null,
     });
     expect(f.rung_history).toHaveLength(before.rung_history.length + 1);
     expect(f.rung_history.at(-1)).toEqual({
-      rung: "retracted", date: "2026-10-08", recorded: THURSDAY, source_id: `s${before.sources.length + 1}`, by: "script", note: s.change.note,
+      rung: "retracted", date: "2026-10-08", recorded: THURSDAY, source_id: `s${before.sources.length + 1}`, route: null, checks: [], by: "script", note: s.change.note,
     });
     expect([f.rung, f.updated]).toEqual(["retracted", THURSDAY]);
     expect(f.title).toEqual(before.title);

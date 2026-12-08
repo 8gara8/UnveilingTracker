@@ -16,7 +16,7 @@ secondary: one Pace line a day, and charts on Mondays (SPEC §1). **Design v0.5 
 morning run still scans every day and files what it finds on the site, but the product becomes one weekly issue on Saturday
 morning (also the chat edition), with a one-line reply on other mornings, a front page that is never empty, five public
 routes to Checked and a curated "2026 so far" catch-up. Until R3 merges the daily brief runs as built, filing under
-the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanwhile").
+the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanwhile"; the rules are SPEC §4.12).
 
 - **Owner and main reader:** JL (GitHub `8gara8`), who reads the chat edition in the Claude app and the
   site on a phone before 08:00 Taipei, and shares it. JL distrusts traditional media: the tracker links
@@ -259,9 +259,24 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   replace), edits the header, §0.1 to §0.3, §1 and §10, adds §0.4 rows 501 to 619, and adds the P5 close-out note. No
   code, test, config or `content/` file changes. The task, `routine/TASK.md` and `scripts/daily.sh` stay unchanged and the
   morning keeps its daily, Monday and Sunday editions and daily chat edition until R3 merges; from R1's merge it files under
-  §12.2's wider evidence rules (SPEC §12.1, "What keeps running meanwhile"). The open questions
+  the wider evidence rules (SPEC §4.12; §12.1, "What keeps running meanwhile"). The open questions
   R1's PR puts to JL are in SPEC §12.2 ("Defaults JL may overrule in R1's PR") and the shortlist Doc's Pace C question in
   §12.7.
+- **R1 on `r1-evidence`, PR #10 (code, tests and spec; the Kobol checks and Codex's rounds follow):** the evidence and the
+  records of design v0.5, built in the cloud container from 2026-12-08 and written into SPEC's main sections as built (the
+  R1 parts of §12.2 to §12.4 are folded and deleted; what is left of them is the Kobol Verify of a post on each platform and
+  the three questions for JL). What it builds: the five routes to Checked (`RUNG_ROUTES`; `route` and `checks` on a rung
+  entry; `legacyRoute()` and `routeOf()` read the stored entries, which no file is rewritten to change; `RUNG_EVIDENCE` keeps
+  the v0.4 table for them), the `post` source kind and `config/post-hosts.json`, `checkers.json` routes and `deny_paths`,
+  `Source.affiliation`, `Artefacts.released` and the derived Open mark, `big_if_holds`, the Landmark bar (Pace C keeps the
+  pre-v0.5 one), check speed and `rules_v05_from` in the metrics file, and the stored records of the day file, the weekly and
+  special issue (`content/issues/`), the Learn piece (`content/learn/`) and `catch_up`, with their schemas, loader,
+  `classifyPath()`, archive index lists and the 63-code validator (the five issue and Learn codes judge stored records only
+  until R3). The prompts teach routes, posts and big claims. The site reads weekday briefs only and looks as before: R2 draws
+  the new records. A stored schema reads a default for each key R1 added, so `validate:all` stays at 0 errors on the 57
+  stored findings. Spec changes: §0.4 rows 620 to 675. Checked so far, in the container: the spec-reading tests and
+  `npx tsc --noEmit -p .` pass on the final tree. The Kobol steps (SPEC §12.1's phase map: `agent:check -- --all`, the dry
+  run, the post Verify, `rules_v05_from` moved to the morning after the merge) have not run.
 - **Decisions by JL (do not reopen; design v0.5 of 2026-12-08, on cards, over design v0.4):**
   - Scan every morning, publish weekly: one issue on Saturday morning, ready by about 04:25 Taipei, covering Saturday to
     Friday; its Pace figures come from the newest full Pace week, which ends the Sunday before. Between issues the chat gets
@@ -320,7 +335,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
 | P4 Site in English | `p4-site` | #6 | Merged 2026-12-07, 09:26 Taipei (01:26 UTC; `main` at `ec64033`) |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-english-only-notice` | #7, #8 | #7 merged 2026-12-07, 12:42 Taipei (`main` at `0e250f4`); #8 merged 2026-12-08, 07:48 Taipei (`main` at `3d40374`); first real morning 2026-12-08; closed by R0's note `docs/reports/2026-12-08-p5-closeout.md` (no `p5-report` PR) |
 | R0 Design v0.5 and the spec rewrite (docs only) | `r0-redesign` | #9 | Open for review |
-| R1 Evidence and records | `r1-evidence` | | Not started |
+| R1 Evidence and records | `r1-evidence` | #10 | Open for review (PR #10) |
 | Catch-up longlist (Kobol, no PR) | | | Not started; JL reviews the shortlist |
 | R2 Site (the front page, issues, Learn) | `r2-site` | | Not started |
 | Catch-up publish ("2026 so far") | `catchup-2026` | | Not started |
@@ -350,10 +365,10 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
 - `SPEC.md`: the build spec, and the start-here file for any build work. `docs/DESIGN.md`: design v0.5
   (approved 2026-12-08), frozen, with v0.4 below it as history. `docs/PROVENANCE.md`: what came from CyberTracker and what each phase still copies.
 - `config/`: `run.json` (site, schedule, budgets, paths), `sources.yaml` (the feed registry) and the
-  other configs of SPEC §4.11 (fields, journals, glossary seeds, primary-source hosts, Chinese usage lists,
-  hype words); P2 checked the seed values listed in `docs/reports/2026-11-23-p1-seed-verify.md`.
-- `content/`: published data (briefs, findings, metrics, status, glossary, corrections, reports, the
-  archive index). Only `scripts/publish.ts` pushes here directly (rule 3).
+  other configs of SPEC §4.11 (fields, journals, glossary seeds, primary-source hosts, `checkers.json` with its routes,
+  `post-hosts.json` for researchers' own posts (R1), Chinese usage lists, hype words); P2 checked the seed values listed in `docs/reports/2026-11-23-p1-seed-verify.md`.
+- `content/`: published data (briefs, findings, `issues/` and `learn/` (R1: stored, empty until the catch-up and R3),
+  metrics, status, glossary, corrections, reports, the archive index). Only `scripts/publish.ts` pushes here directly (rule 3).
 - `lib/`: dates and JSON, and from P1 the vocabularies (`vocab.ts`), the schemas (`schema/`), the rules
   (`rules/`, one file for each group of codes), the validators (`validate.ts`, `validate-zh.ts`,
   `validate-stored.ts`), the primary-source check (`primary.ts`), the Chinese checks (`zh.ts`), the text and
@@ -361,7 +376,9 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   (`content.ts`) and the chat renderer (`chat.ts`); the metrics, the collectors and the URL tests (`urls.ts`) from P2 and P3;
   from P4 the site's settings and address builders (`site.ts`), its selectors (`site-data.ts`), the page metadata
   builder (`site-meta.ts`), the stale-banner rule (`stale.ts`) and the Markdown reader of the Methodology page
-  (`markdown.ts`).
+  (`markdown.ts`). From R1: `rungs.ts` (the ladder, a finding's route and Open mark, `RUNG_EVIDENCE`), the rules
+  `rules/routes.ts` (what each route needs) and `rules/issues.ts` (the five issue and Learn codes), the schemas
+  `schema/issue.ts`, `learn.ts` and `draft-issue.ts`, and `stored-records.ts` (the readers of `issues/` and `learn/`).
 - `app/`, `components/`, `assets/og/` (P4): the static English site, every route static. `app/(en)/` holds the
   pages under the one root layout, `app/og/` the share previews and `app/feed.xml/` the feed; `components/` is
   grouped by `layout/` (the page frame), `finding/`, `brief/`, `charts/`, `pages/` (the page bodies) and `ui/`;
@@ -429,12 +446,12 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
 | One test file | `npx vitest run tests/<file>.test.ts` |
 | Validate a draft | `npm run validate -- drafts/D.json` (English; the flags are in SPEC §8.6); `-- drafts/D.zh.json --zh drafts/D.json` for the Chinese draft; exit 0 valid, 1 invalid, 2 usage or an unreadable input. In fixture runs set `UT_CONTENT_DIR=fixtures/empty-content` (from P1) |
 | Validate stored content | `npm run validate:all` checks `content/` (a root `README.md` is ignored); `npm run validate:sample` checks the sample in `fixtures/site-content/` (from P1) |
-| Chat edition for a date | `npm run chat -- --date D [--reply]` prints D's chat edition from the content folder alone (`UT_CONTENT_DIR`, else `paths.content_dir` of `config/run.json`); `--reply` prints the scheduled task's reply; exit 0 printed, 1 no status file or brief or an unloadable folder, 2 usage. For the sample: `UT_CONTENT_DIR=fixtures/site-content` (SPEC §8.8; from P1) |
+| Chat edition for a date | `npm run chat -- --date D [--reply]` prints D's chat edition from the content folder alone (`UT_CONTENT_DIR`, else `paths.content_dir` of `config/run.json`); `--reply` prints the scheduled task's reply; exit 0 printed, 1 no status file or brief, an unloadable folder or a day file (no chat edition before R3), 2 usage. For the sample: `UT_CONTENT_DIR=fixtures/site-content` (SPEC §8.8; from P1) |
 | Rebuild fixtures | `npm run fixtures:gen` writes every fixture from `fixtures/src/` and validates them; `npm run fixtures:check` compares without writing (from P1) |
 | Draft JSON Schema | `npm run schema:gen` writes `routine/schema/draft-brief.schema.json`; `npm run schema:check` compares it (from P1) |
 | Manual or test run | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --no-deadline` reruns a failed morning (start from 05:30, since a start after 03:15 and before 05:30 would run into CyberTracker's 04:30 to 05:30 run, and by 09:45); without `--no-deadline`, `--trigger manual` keeps the morning's clock and is over by 04:27. Add `--dry-run` to test, `--date D` for a past date (dry runs only), `--force` to replace today's full edition, `--data-only` to stop after the data-only edition, `--no-zh`, `--simulate-failure` to test the failure path. `--simulate-zh-failure` is refused with exit 2 until P6. A run that is not a dry run also refuses a set `UT_CONTENT_DIR` (exit 2). A `--dry-run --no-deadline` run holds `logs/.lock` for up to 77 minutes: start it from 05:30 and by 01:40. Never `npm run daily` for a real run: it is `tsx scripts/daily.ts`, kept for tests, and skips the fixed PATH, `TZ` and `caffeinate`. Exit 0 published, skipped or dry run, 1 failed, 2 usage, 3 data-only (SPEC §8.2, §9.3; from P3) |
 | Publish by hand | `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D` publishes a valid `drafts/D.json` as the full edition, validated against the run's logs, before 11:00 (`E_PUBLISH`'s next step); `--data-only` the data-only edition, `--state` the staged Pace state, `--force` replaces a full edition, `--dry-run` writes into `logs/dry-run/D/`. Refused while `logs/.lock` is held, off arm64 and, but for `--state` and `--dry-run`, after 11:00, and with a set `UT_CONTENT_DIR` unless `--dry-run`; exit 0 published, 1 refused or failed, 2 usage (SPEC §8.7; from P3) |
-| Re-check and links | `npm run recheck -- --date D` runs the rung watch then reader-report intake (`--rungs`, `--intake` or `--links` for one; `--json` prints the result) and writes `logs/D.recheck.json`, refusing while a run holds `logs/.lock` (exit 2); `--dry-run` writes nothing and may run. `npm run links -- --date D` runs the post-publish link check and prints the results, editing no archive index. Exit 0 done, 1 an error or the report intake unavailable, 2 usage or a held lock (SPEC §8.9, §8.11; from P3) |
+| Re-check and links | `npm run recheck -- --date D` runs the rung watch then reader-report intake (`--rungs`, `--intake` or `--links` for one; `--json` prints the result) and writes `logs/D.recheck.json`, refusing while a run holds `logs/.lock` (exit 2); `--dry-run` writes nothing and may run. `npm run links -- --date D` runs the post-publish link check (from R1 it reads a Learn piece's sources too) and prints the results, editing no archive index. Exit 0 done, 1 an error or the report intake unavailable, 2 usage or a held lock (SPEC §8.9, §8.11; from P3) |
 | Agent context | `npm run context -- --date D` writes `drafts/context.json` as the morning builds it (`--deadline HH:MM`, default now + 30 min; `--out FILE`); `--zh` is refused until P6. Exit 0 written, 1 an input missing or a run holds the lock, 2 usage (SPEC §8.5; from P3) |
 | Agent sandbox | `npm run agent:check` runs the smoke tests; `-- --sandbox` adds the sandbox tests, `-- --canary` the planted-instruction test, `-- --all` all three, `-- --json` JSON instead of the table. Needs the keychain token; refused while a run may be in progress. Exit 0 every test passed, 1 a failure, 2 the CLI or token missing, a run in progress or a usage error (SPEC §8.12; from P3) |
 | Preview the site | `npm run dev:sample` (the sample content), or `npm run dev` (`content/`, or the folder `UT_CONTENT_DIR` names); Vercel builds a preview of every pushed branch with the sample data (`UT_CONTENT_DIR=fixtures/site-content`, the Toolbar off; SPEC §9.1; from P4) |

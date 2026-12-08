@@ -55,7 +55,7 @@ The purpose of v0.4 stands: keep JL, and the people JL shares it with, up to dat
 5. The trend note: one number or chart from the Pace and counters, and what it means.
 6. Learn: one explainer (this replaces the Sunday deep dive).
 
-*Spec addition, not in the approved plan:* the issue also ends with "What didn't hold up this week" when anything fell (SPEC §12.3, `didnt_hold`), following the plan's rule that Disputed and Retracted are as prominent as the successes.
+*Spec addition, not in the approved plan:* the issue also ends with "What didn't hold up this week" when anything fell (SPEC §4.16, `didnt_hold`), following the plan's rule that Disputed and Retracted are as prominent as the successes.
 
 **Breaking** is for a development that would be a Landmark or a Major result under the new rules, or a famous result that falls. Expect about one a month at most; JL's own examples, if JL gives some, would set the bar.
 
@@ -115,7 +115,7 @@ A week is **busy** when at least one finding at Notable or above has been filed 
 
 **What stays strict:**
 
-- Primary sources only. No press, magazines or outside explainers; a researcher's own post is a primary record of that researcher's own view. *Spec addition:* a post never lifts the poster's own result (SPEC §12.2).
+- Primary sources only. No press, magazines or outside explainers; a researcher's own post is a primary record of that researcher's own view. *Spec addition:* a post never lifts the poster's own result (SPEC §4.12).
 - A maker's own claim never lifts its own result. For example, in October 2025 a lab said its model had solved ten open Erdős problems, and the list's curator answered that it had found existing solutions in the literature. *(This account is recalled in the plan and not yet cited; the catch-up will cite the records before it is used anywhere on the site.)*
 - Disputed and Retracted lead "What didn't hold up", as prominent as the successes.
 - Every claim says who says so, and the dangerous-detail rule is unchanged.
@@ -494,7 +494,7 @@ The brief degrades in steps: full, then partial (stale feeds named), then a data
 
 #### Other records
 
-- **Brief (one per day):** date, Pace sentence, lead, story of the day, item list (finding ids plus that day's text), status. *(v0.5: from R3 a day file of the findings filed that morning, with no story, lead or Pace sentence, plus a weekly issue and Learn pieces; the spec's §12.3.)*
+- **Brief (one per day):** date, Pace sentence, lead, story of the day, item list (finding ids plus that day's text), status. *(v0.5: from R3 a day file of the findings filed that morning, with no story, lead or Pace sentence, plus a weekly issue and Learn pieces; the spec's §4.5 and §4.16.)*
 - **Metrics (one file per day, script only):** the Pace series, counters, inputs and their versions.
 - **Glossary term:** the term in English and in everyday Taiwan usage, the official Taiwan term (樂詞網), a plain definition in both languages, and the first finding that used it.
 - **Config:** fields, sources and tiers, the leading-journal list, markers, fixed Chinese terms in everyday Taiwan usage, the AI-system list and the banned hype words.

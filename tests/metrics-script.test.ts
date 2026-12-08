@@ -1096,7 +1096,7 @@ describe("--recompute (SPEC §8.4: rebuilds D's file from inputs and the cache, 
 
 // ── R1: check speed, the rules date and replaying an older config (SPEC §4.11) ─────────────────────
 
-describe("--recompute and the R1 keys (SPEC §4.7 'Where the metrics file holds it', 'Reading an older config')", () => {
+describe("--recompute and the R1 keys (SPEC §4.7, and §4.11 'Reading an older config')", () => {
   const edit = (file: string, change: (doc: any) => void): void => {
     const target = path.join(root, "config", file);
     const doc = readJson(target);
