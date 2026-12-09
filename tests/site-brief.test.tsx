@@ -15,7 +15,6 @@ import fs from "node:fs";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BriefRoute, * as briefRoute from "@/app/(en)/brief/[date]/page";
-import TodayRoute, * as todayRoute from "@/app/(en)/page";
 import { AlsoNoted } from "@/components/brief/AlsoNoted";
 import { BriefView } from "@/components/brief/BriefView";
 import {
@@ -36,19 +35,18 @@ import { editionMetadata } from "@/components/pages/edition-meta";
 import { loadContent } from "@/lib/content";
 import { t } from "@/lib/i18n";
 import {
-  editionLabel, editionTarget, editionTime, fieldCount, longDateText, noEditionYet, pageText, readTitle, sourceNumber, sourcesSummary, staleBanner,
+  editionLabel, editionTarget, editionTime, fieldCount, longDateText, pageText, readTitle, sourceNumber, sourcesSummary, staleBanner,
 } from "@/lib/page-text";
 import { isDayFile, type DayFile, type WeekdayBrief } from "@/lib/schema/brief";
 import type { Correction } from "@/lib/schema/misc";
 import { STALE_AFTER } from "@/lib/site";
 import { briefByDate, correctionsForEdition, filedFindingById, termById, termName } from "@/lib/site-data";
-import { briefImage } from "@/lib/site-meta";
 import { countWords } from "@/lib/text";
 import { DAY_DATA_ONLY_NOTICE, DISCLOSURE, FORMAT_INFO, END_LINE, FIELDS, FIELD_INFO, NONE_FOUND, REMOVED_TEXT, RUNG_INFO } from "@/lib/vocab";
 import { R2_IDS } from "@/fixtures/src/site-r2";
 import { BLOCKED_URL, load, patchJson, plant } from "@/tests/helpers/content-folder";
 import {
-  EMPTY_CONTENT_DIR, SITE_CONTENT_DIR, clone, copyContent, dom, html, params, repoPath, restoreSiteEnv,
+  SITE_CONTENT_DIR, clone, copyContent, dom, html, params, repoPath, restoreSiteEnv,
   setSiteEnv, sourceFiles,
 } from "@/tests/helpers/site-render";
 
@@ -871,54 +869,6 @@ describe("FindingCard and FindingLinkList", () => {
 });
 
 // ── The routes ───────────────────────────────────────────────────────────────────────────────────
-
-describe("route /", () => {
-  it("shows the newest edition (a day file) with the stale banner", () => {
-    setSiteEnv({ dir: SITE_CONTENT_DIR });
-    const $ = dom(TodayRoute());
-    expect(text($, "h1")).toBe(longDateText(NEWEST).en);
-    expect(dayIds($)).toEqual(["filed"]);
-    expect($("[data-stub=StaleBanner]")).toHaveLength(1);
-    expect(dom(TodayRoute())("[data-stub=MondayCharts]")).toHaveLength(0);
-  });
-
-  it("says no edition yet, in one line under the page's one h1, when no brief is loaded", () => {
-    setSiteEnv({ dir: EMPTY_CONTENT_DIR });
-    const $ = dom(TodayRoute());
-    expect($("h1")).toHaveLength(1);
-    expect(text($, "h1")).toBe(pageText("nav.today", "en"));
-    expect(flat($("p").last().text())).toBe(noEditionYet(STALE_AFTER).en);
-    expect($("[data-stub]")).toHaveLength(0);
-  });
-
-  it("shows a data-only newest day file with its notice and no Lead line", () => {
-    const { dir, date } = copyDataOnlyDayFile();
-    setSiteEnv({ dir });
-    // The route's own loader reads the copy with the default log, which would print the copy's XREF warnings.
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    try {
-      const $ = dom(TodayRoute());
-      expect(text($, "h1")).toBe(longDateText(date).en);
-      expect(text($, "[role=note]")).toMatch(/^Data-only edition\./);
-      expect($("#lead")).toHaveLength(0);
-      expect(dayIds($)).toEqual([]);
-    } finally {
-      warn.mockRestore();
-    }
-  });
-
-  it("sets the edition's title, description and share image, and no alternates or other tags", () => {
-    setSiteEnv({ dir: SITE_CONTENT_DIR });
-    const meta = todayRoute.generateMetadata();
-    expect(meta.title).toEqual({ absolute: `${longDateText(NEWEST).en} · Unveiling Tracker` });
-    expect(meta.description).toBe((propsOf(NEWEST).brief as DayFile).note!.en);
-    expect(meta.openGraph).toMatchObject({ url: "/", type: "article", images: [{ url: briefImage({ date: NEWEST }) }] });
-    expect(meta).not.toHaveProperty("alternates");
-    expect(meta).not.toHaveProperty("other");
-    setSiteEnv({ dir: EMPTY_CONTENT_DIR });
-    expect(todayRoute.generateMetadata().title).toEqual({ absolute: `${pageText("nav.today", "en")} · Unveiling Tracker` });
-  });
-});
 
 describe("route /brief/[date]", () => {
   it("is static for exactly the loaded editions and refuses every other date", async () => {

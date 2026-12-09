@@ -1,36 +1,20 @@
-// SPEC §6 route table, `/`: the newest valid brief through `BriefView` (which shows `StaleBanner` when `isLatest`), or the empty state
-// `noEditionYet()` when no brief is loaded. "Today" is the newest loaded brief: if today's was skipped, `/` shows yesterday's, and the stale
-// banner appears in the reader's browser after 08:00 Taipei. Static: built from the content folder, nothing per request. The metadata is
-// the edition's (`editionMetadata()`); the layout writes the `ut-edition` meta tag itself.
+// SPEC §12.5 route table, `/`: the front page, `FrontPage` with the props `frontPagePropsFor()` builds, or `noEditionYet()` alone when no brief, day file or issue is
+// loaded. Since R2 `/` is no longer the newest brief: that edition is one click away at `/brief/<date>`. Static: built from the content folder, nothing per request.
+// The metadata is `frontMetadata()` (the title `front.title`, the Lead's first sentence or the newest issue's, the newest issue's share card); the layout writes the
+// `ut-edition` and `ut-issue` meta tags itself.
 //
-// Cyber's app/page.tsx at the fork commit 3ced1fb, adapted: the empty state reads `noEditionYet()` of lib/page-text.ts, the metadata is
-// `editionMetadata()`, and the page's props are `briefPropsFor()`'s, which add the edition's own corrections to `BriefView`'s.
+// Cyber's app/page.tsx at the fork commit 3ced1fb, adapted: the page body is the front page's, and the page's props are `frontPagePropsFor()`'s.
 import type { Metadata } from "next";
-import { BriefView } from "@/components/brief/BriefView";
-import { briefPropsFor } from "@/components/brief/props";
-import { Empty, PageHeader } from "@/components/layout/chrome";
-import { editionMetadata } from "@/components/pages/edition-meta";
+import { frontPagePropsFor } from "@/components/front/props";
+import { frontMetadata } from "@/components/front/meta";
+import { FrontPage } from "@/components/pages/FrontPage";
 import { loadContent } from "@/lib/content";
-import { noEditionYet, pageText } from "@/lib/page-text";
-import { STALE_AFTER } from "@/lib/site";
-import { newestBrief } from "@/lib/site-data";
-import { otherPageMetadata } from "@/lib/site-meta";
 
 export function generateMetadata(): Metadata {
-  const brief = newestBrief(loadContent());
-  return brief === null ? otherPageMetadata(pageText("nav.today", "en"), "/") : editionMetadata(brief, "/");
+  const content = loadContent();
+  return frontMetadata(content, frontPagePropsFor(content));
 }
 
 export default function TodayPage() {
-  const content = loadContent();
-  const brief = newestBrief(content);
-  if (brief === null) {
-    return (
-      <div className="column">
-        <PageHeader title={pageText("nav.today", "en")} />
-        <Empty>{noEditionYet(STALE_AFTER).en}</Empty>
-      </div>
-    );
-  }
-  return <BriefView {...briefPropsFor(content, brief.date)!} />;
+  return <FrontPage props={frontPagePropsFor(loadContent())} lang="en" />;
 }
