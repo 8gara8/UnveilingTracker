@@ -176,8 +176,17 @@ describe("legacyRoute over the stored findings, the seeds and the sample", () =>
     return counts;
   }
 
+  /**
+   * The 57 seeded findings as the Ledger wrote them: a morning files its own findings after them (`recorded` from 2026-12-09), so
+   * the stored folder grows and this tally reads only what the seeds wrote (their entries are recorded on 2026-11-28).
+   */
+  const readSeeded = (): Finding[] =>
+    readFindings("content/findings")
+      .map((fnd) => ({ ...fnd, rung_history: fnd.rung_history.filter((e) => e.recorded <= "2026-11-28") }))
+      .filter((fnd) => fnd.rung_history.length > 0);
+
   it("content/findings: 122 entries, none with a stored route, by the spec's rows", () => {
-    const findings = readFindings("content/findings");
+    const findings = readSeeded();
     expect(findings).toHaveLength(57);
     const entries = findings.flatMap((fnd) => fnd.rung_history);
     expect(entries).toHaveLength(122);
@@ -222,7 +231,7 @@ describe("legacyRoute over the stored findings, the seeds and the sample", () =>
       return { ...seed, id: `seed-${n}`, rung_history: seed.rung_history.map((e) => ({ ...e, recorded: seed.seeded })) };
     });
     expect(seeds).toHaveLength(57);
-    expect(tally(seeds)).toEqual(tally(readFindings("content/findings")));
+    expect(tally(seeds)).toEqual(tally(readSeeded()));
   });
 
   it("the sample: the spec's counts hold for the world's 15 findings, and the four sample-only findings of R1 hold the new routes", () => {

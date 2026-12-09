@@ -688,6 +688,25 @@ const aiConfidence = defineRule({
 
 // ── AI_SYSTEM_NAMED ──────────────────────────────────────────────────────────────────────────────
 
+/**
+ * The words of a role, not of a maker (AI_SYSTEM_NAMED): a maker written only with these names nobody. "Preprint authors" and
+ * "the researchers" are such a maker; "Smith et al.", "Example Lab" and "University of Example" are not, since each holds a word
+ * outside this list. Each is a whole lower-case word of the maker, read in NFKC.
+ */
+export const GENERIC_MAKER_WORDS: readonly string[] = [
+  "a", "an", "the", "this", "that", "these", "those", "of", "and", "or", "by", "from", "al", "et", "n",
+  "paper", "papers", "preprint", "preprints", "study", "studies", "article", "articles", "work", "report", "source", "sources",
+  "author", "authors", "researcher", "researchers", "scientist", "scientists", "team", "teams", "group", "groups", "lab", "labs",
+  "laboratory", "developer", "developers", "creator", "creators", "maker", "makers", "publisher", "institution", "organisation",
+  "organization", "research", "scientific", "academic", "original", "independent", "contributor", "contributors", "unknown", "unnamed", "unspecified", "undisclosed", "anonymous", "various", "multiple", "several", "none", "tbd",
+];
+
+/** True when a maker names nobody: it is blank or made only of `GENERIC_MAKER_WORDS` ("Preprint authors", "the research team", "n/a"). */
+export function genericMaker(maker: string): boolean {
+  const words = maker.normalize("NFKC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w !== "");
+  return words.every((w) => GENERIC_MAKER_WORDS.includes(w));
+}
+
 const aiSystemNamed = defineRule({
   code: "AI_SYSTEM_NAMED",
   scope: ["draft", "published"],
@@ -706,6 +725,19 @@ const aiSystemNamed = defineRule({
           ));
         }
         continue;
+      }
+      // A new finding's maker is a lab, a company, an institution or the authors by name, as its source gives it. A role word such as
+      // "Preprint authors" names nobody and would print as "claimed by Preprint authors". Only a draft is held to this: a stored
+      // finding is frozen, and a maker the agent could not learn is a reason to read the paper's page, not to invent a word.
+      if (input.mode === "draft") {
+        for (const s of ai.systems) {
+          if (s.maker.trim() === "" || !genericMaker(s.maker)) continue; // a blank maker is never named, which the check below reports
+          issues.push(error(
+            "AI_SYSTEM_NAMED", finding.where(`ai.systems.${s.index}.maker`),
+            `The maker of ${quote(s.name)} is ${quote(s.maker)}, which names nobody.`,
+            "Name the maker as the source gives it: the lab, company or institution, or the lead author with et al. If the pack does not show it, fetch the paper's own page.",
+          ));
+        }
       }
       const helped = explainerEntry(input, finding, "ai_helped");
       if (helped === null || helped.removed) continue;

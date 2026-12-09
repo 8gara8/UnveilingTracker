@@ -230,7 +230,10 @@ The rules:
 
 - **Say what the AI did and what people did, and name every system with its maker.** How AI helped gives both
   parts in plain words. List each AI system a cited source names, with its maker, in the source's own words. How
-  AI helped names a system and its maker (`AI_SYSTEM_NAMED`). Never guess a name. Only a Setback, Infrastructure
+  AI helped names a system and its maker (`AI_SYSTEM_NAMED`). A maker is a lab, a company or an institution, or the
+  lead author with "et al." when the paper gives no institution. A word for a role, such as "Preprint authors" or
+  "the researchers", names nobody and fails. When the pack does not show who made the system, fetch the paper's own
+  page for it. Never guess a name. Only a Setback, Infrastructure
   or Policy and people finding may list none, and only when no cited source names one. Its How AI helped then
   says what AI did or was used for.
 - **Quote the evidence.** The role carries at least one quote of at most 25 words, verbatim from a cited source.

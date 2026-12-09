@@ -332,7 +332,7 @@ export const WrittenRungEntry = RungEntry.extend({
 
 export const AiSystem = z.strictObject({
   name: z.string().min(1).max(60).describe("At most 60 characters, e.g. AlphaFold 3"),
-  maker: z.string().min(1).max(60).describe("At most 60 characters, e.g. Google DeepMind"),
+  maker: z.string().min(1).max(60).describe("At most 60 characters, e.g. Google DeepMind. A lab, company or institution, or the lead author with et al.; never a role such as Preprint authors"),
 });
 
 export const AiEvidence = z.strictObject({

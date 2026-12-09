@@ -127,7 +127,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 60,
-                      "description": "At most 60 characters, e.g. Google DeepMind"
+                      "description": "At most 60 characters, e.g. Google DeepMind. A lab, company or institution, or the lead author with et al.; never a role such as Preprint authors"
                     }
                   },
                   "required": ["name","maker"],
