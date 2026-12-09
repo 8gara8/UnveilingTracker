@@ -262,7 +262,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "about.reportKinds": ["The form asks which of these is wrong:", "表單會請你選擇下列哪一種錯誤："],
   "about.noReports": ["No reports yet.", "目前還沒有任何回報。"],
   "notFound.home": ["Back to the home page", "回到首頁"],
-  // R2 (SPEC §12.5 "Page text keys (R2)", §12.4): the front page, the issue and Learn pages, the badges, check speed and the dated sentences.
+  // R2 (SPEC §7 "Page text", "R2's keys and builders", §12.4): the front page, the issue and Learn pages, the badges, check speed and the dated sentences.
   "front.title": ["The week in AI-aided discovery", "本週的 AI 輔助發現"],
   "front.breaking": ["Breaking", "速報"],
   "front.lead": ["The week's biggest result", "本週最重要的成果"],
@@ -423,7 +423,7 @@ sample("reportDates decided", reportDates("2026-11-06", "2026-11-07"));
 
 for (const edition of EDITIONS) sample(`feedItemTitle ${edition}`, feedItemTitle("2026-10-15", edition));
 
-// R2's builders (SPEC §12.5 "Builders", §12.4): each form of each one.
+// R2's builders (SPEC §7 "Page text", "Builders", §12.4): each form of each one.
 const ISSUE_OPEN: WeekLike = { kind: "open", from: "2026-12-13", to: "2026-12-15", issue: { date: "2026-12-12" } };
 const ISSUE_DAY: WeekLike = { kind: "issue", from: "2026-12-06", to: "2026-12-12", issue: { date: "2026-12-12" } };
 const DAYS_WEEK: WeekLike = { kind: "days", from: "2026-12-09", to: "2026-12-15", issue: null };
@@ -701,14 +701,14 @@ describe("the strings the spec quotes", () => {
     expect(["This week", "Issues", "Learn", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"].join(", ")).toBe(
       MAIN_TABS.map((tab) => pageText(tab.key, "en")).join(", "),
     );
-    // §7's Masthead sentence lists the tabs; R2's fold-in rewrites it (SPEC §12.5 "Page frame"), so this fails until then.
+    // §7's Masthead sentence lists the tabs (R2 folded the ten-tab row into "Page frame").
     expect(SPEC).toContain("This week, Issues, Learn, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About, labelled from `lib/page-text.ts`");
   });
 
   it("answer each empty state of the spec's route table, the home page's through noEditionYet()", () => {
     const table = SPEC.slice(SPEC.indexOf("### Route table"), SPEC.indexOf("**Link formats:**"));
     const empties = table.split("| ").filter((cell) => /^"[^"]+" \|?/.test(cell)).map((cell) => /^"([^"]+)"/.exec(cell)![1]);
-    // R2's fold-in writes `empty.issues` and `empty.learn` into the table after the home page's row (SPEC §12.5 "Routes added or changed"), so this fails until then.
+    // The table lists `empty.issues` and `empty.learn` after the home page's row (R2, SPEC §6 "Route table"), then the older rows in their order.
     expect(empties).toEqual([
       noEditionYet(RUN.schedule.stale_after).en,
       pageText("empty.issues", "en"),
@@ -732,16 +732,16 @@ describe("the strings the spec quotes", () => {
 // ── The tab rows ─────────────────────────────────────────────────────────────────────────────────
 
 describe("the tab rows", () => {
-  it("lists the ten main tabs in the spec's order, each with its route (§12.5 \"Page frame\")", () => {
+  it("lists the ten main tabs in the spec's order, each with its route (§7 \"Page frame\")", () => {
     expect(MAIN_TABS.map((tab) => tab.key)).toEqual([
       "nav.today", "nav.issues", "nav.learn", "nav.ledger", "nav.trends", "nav.glossary", "nav.didntHoldUp", "nav.archive", "nav.methodology", "nav.about",
     ]);
     expect(MAIN_TABS.map((tab) => tab.path)).toEqual([
       "/", "/issues", "/learn", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about",
     ]);
-    expect(SPEC).toContain("`MAIN_TABS` becomes: This week (`nav.today`, path `/`), Issues (`nav.issues`, `/issues`), Learn (`nav.learn`, `/learn`), Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About");
-    // The route table of §6 lists every tab's route; the new two are in §12.5's table until the fold-in moves them (this reads both places).
-    const table = SPEC.slice(SPEC.indexOf("### Route table"), SPEC.indexOf("**Link formats:**")) + SPEC.slice(SPEC.indexOf("#### Routes added or changed (R2)"));
+    expect(SPEC).toContain("`MAIN_TABS` lists ten tabs: This week (`nav.today`, path `/`), Issues (`nav.issues`, `/issues`), Learn (`nav.learn`, `/learn`), Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About");
+    // The route table of §6 lists every tab's route.
+    const table = SPEC.slice(SPEC.indexOf("### Route table"), SPEC.indexOf("**Link formats:**"));
     for (const tab of MAIN_TABS) expect(table, tab.path).toContain(`| \`${tab.path}\` |`);
     for (const lang of LANGS) expect(new Set(MAIN_TABS.map((tab) => pageText(tab.key, lang))).size).toBe(MAIN_TABS.length);
   });
@@ -805,12 +805,12 @@ describe("pageTitle and metaDescription", () => {
 // ── The page frame ───────────────────────────────────────────────────────────────────────────────
 
 describe("the page frame's functions", () => {
-  it("noEditionYet: the home page's empty state, with the stale hour of run.json (reworded in R2, §12.5 \"Routes added or changed\")", () => {
+  it("noEditionYet: the home page's empty state, with the stale hour of run.json (reworded in R2, SPEC §6 \"Route table\")", () => {
     expect(noEditionYet(RUN.schedule.stale_after)).toEqual({
       en: "Nothing published yet. The tracker is updated each morning before 08:00 Taipei.",
       zh: "還沒有任何發布的內容。本站每天早上會在台北時間 08:00 前更新。",
     });
-    expect(SPEC).toContain("`noEditionYet()` becomes \"Nothing published yet. The tracker is updated each morning before 08:00 Taipei.\"");
+    expect(SPEC).toContain("\"Nothing published yet. The tracker is updated each morning before 08:00 Taipei.\" (`noEditionYet()`: the hour is `schedule.stale_after`)");
     expect(noEditionYet("07:30").en).toContain("before 07:30 Taipei");
     expect(noEditionYet("07:30").zh).toContain("台北時間 07:30 前");
     for (const good of ["00:00", "04:30", "09:59", "10:00", "12:34", "19:59", "20:00", "23:59"]) {
@@ -1129,7 +1129,7 @@ describe("what every function returns", () => {
   });
 });
 
-// ── R2's keys and builders (SPEC §12.5 "Page text keys (R2)" and "Builders", §12.4) ─────────────────────────────
+// ── R2's keys and builders (SPEC §7 "Page text", "R2's keys and builders" and "Builders", §12.4) ─────────────────────────────
 
 /** The rows of the spec's key tables, `| \`key\` | English |`, by key: the English cell as written, with a trailing note cut off at " (". */
 function specRows(): Map<string, string> {
@@ -1143,7 +1143,7 @@ function specRows(): Map<string, string> {
 
 const R2_KEYS = PAGE_TEXT_KEYS.filter((key) => /^(?:front|issue|learn)\.|^(?:nav\.(?:issues|learn))$|^trend\.counter\./.test(key));
 
-describe("R2's page text keys (SPEC §12.5 \"Page text keys (R2)\")", () => {
+describe("R2's page text keys (SPEC §7 \"Page text\", \"R2's keys and builders\")", () => {
   it("holds every key of the spec's table with the English the spec writes, and both languages", () => {
     const rows = specRows();
     const expected = [
@@ -1183,7 +1183,7 @@ describe("R2's page text keys (SPEC §12.5 \"Page text keys (R2)\")", () => {
     expect(PAGE_TEXT["issue.ladderFell"].en).toBe(`${RUNG_INFO.disputed.en} or ${RUNG_INFO.retracted.en.toLowerCase()}`);
   });
 
-  it("says no text anywhere that a result checked when first public is left out or not timed (SPEC §12.5 \"Builders\", §5.10)", () => {
+  it("says no text anywhere that a result checked when first public is left out or not timed (SPEC §7 \"Page text\", §5.10)", () => {
     for (const { name, text } of ALL) {
       expect(text.en.toLowerCase(), name).not.toContain("not timed");
       expect(text.en.toLowerCase(), name).not.toMatch(/left out of the median|not counted in the median|excluded from the median/);
@@ -1303,7 +1303,7 @@ describe("checkSpeedLine() (SPEC §12.4)", () => {
   });
 });
 
-describe("the front page and issue builders (SPEC §12.5 \"Builders\")", () => {
+describe("the front page and issue builders (SPEC §7 \"Page text\", \"Builders\")", () => {
   it("frontSpan: the three kinds of week, as the spec writes them", () => {
     expect(frontSpan(ISSUE_OPEN).en).toBe("Since the issue of Saturday 12 December 2026");
     expect(frontSpan(ISSUE_DAY).en).toBe("The week of the issue of Saturday 12 December 2026");

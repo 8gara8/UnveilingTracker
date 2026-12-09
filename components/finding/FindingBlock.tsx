@@ -1,4 +1,4 @@
-// A finding in a brief (SPEC §7 "FindingBlock", §12.5 "Route badges"): the kicker row (field code, significance pips, AI role chip, ladder bar
+// A finding in a brief (SPEC §7 "FindingBlock", §7 "Route badges"): the kicker row (field code, significance pips, AI role chip, ladder bar
 // with its route badge, the Open badge when the finding is Open), then, while `isBigClaimWaiting()` is true, the "Big if it holds" line and the
 // sentence, and, on a catch-up finding, the catch-up line; the title as an `h2` for the story of the day and an `h3` for any other finding,
 // then the `Explainer`. The story shows all six parts, then `FigureBlock`

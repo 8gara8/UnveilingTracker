@@ -2,7 +2,7 @@
 // (the edition's long Taipei date, `longDateText()`), the edition's kind and publish time (`editionLabel()` and `editionTime()`: "Full ·
 // Published 03:56 Taipei", with "(late)" for a late edition and "English-only" for an edition whose Chinese is missing), the edition's
 // own Pace sentence when the page is not the newest edition (the site masthead already shows the newest edition's; a day file has none,
-// SPEC §12.5), a day file's one-line `note` as a paragraph under the kind and time ("Nothing filed today; 194 candidates screened."), and the
+// SPEC §7), a day file's one-line `note` as a paragraph under the kind and time ("Nothing filed today; 194 candidates screened."), and the
 // edition's notice, `brief.status_note`, as a `role="note"`: the data-only, English-only or partial notice, all fixed templates of lib/vocab.ts.
 // Nothing here is a model field, so nothing is counted (`data-words`). No `<header>` element: the page's one banner landmark is the site
 // masthead (SPEC §7 Accessibility).
@@ -18,7 +18,7 @@ import { isDayFile, type Brief } from "@/lib/schema/brief";
 import { FORMAT_INFO, statusNote } from "@/lib/vocab";
 
 export interface EditionMastheadProps {
-  /** A stored daily, Monday or Sunday brief, or a day file (SPEC §12.5): the dateline is the format's label, `FORMAT_INFO.day` for a day file. */
+  /** A stored daily, Monday or Sunday brief, or a day file (SPEC §7): the dateline is the format's label, `FORMAT_INFO.day` for a day file. */
   brief: Brief;
   /** True for the newest edition: its Pace sentence is the site masthead's, so it is not printed again here. */
   isLatest: boolean;

@@ -1,4 +1,4 @@
-// The kicker row of a finding (SPEC §7 "FindingBlock", "FindingPage", §12.5 "Route badges"): the field's code, the significance pips, the AI
+// The kicker row of a finding (SPEC §7 "FindingBlock", "FindingPage", §7 "Route badges"): the field's code, the significance pips, the AI
 // role chip, the ladder bar with its route badge and, last, the Open badge when the finding is Open (`isOpen()`), in that order, as
 // `FindingBlock` and `FindingPage` both draw it. It reads the finding as `filedFinding()` files it (SPEC §6), so a correction of the field,
 // the significance or the AI role shows here. Every chip carries words (Appendix A.3). The row wraps between chips and never inside one: each

@@ -1,4 +1,4 @@
-// SPEC §12.5 route table, `/issues`: every issue, newest first, with its format, span, development count and first title; empty state `empty.issues`. The page is
+// SPEC §6 route table, `/issues`: every issue, newest first, with its format, span, development count and first title; empty state `empty.issues`. The page is
 // `IssuesPage` (components/pages/).
 //
 // New for this project; Cyber has no counterpart.

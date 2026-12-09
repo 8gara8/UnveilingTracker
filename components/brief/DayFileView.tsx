@@ -1,4 +1,4 @@
-// A day file's page (SPEC §12.5 "Day files on /brief/[date] and in the Archive", §4.5): the stale banner (the newest edition only) and the masthead
+// A day file's page (SPEC §7 "Day files on /brief/[date] and in the Archive", §4.5): the stale banner (the newest edition only) and the masthead
 // (the dateline `FORMAT_INFO.day`, the long date as the one `h1`, the kind and time line, the `note` as a paragraph and the notice), then, with these ids
 // and in this order, `#breaking` (the Breaking finding as a `FindingBlock` story, with the `ClimbedOrFell` row of a fall above it), `#filed` (the other
 // `items` as `FindingBlock` items, a returning entry as "Back with new facts"), `#climbed-or-fell`, `#corrections` and `#sources` (a collapsed

@@ -1,4 +1,4 @@
-// What `/methodology` reads besides lib/vocab.ts and the STYLE.md sections (SPEC §6 `/methodology`, §12.5 for the routes table): which STYLE.md sections the page renders
+// What `/methodology` reads besides lib/vocab.ts and the STYLE.md sections (SPEC §6 `/methodology`, §7 for the routes table): which STYLE.md sections the page renders
 // and where, the config versions the Pace was built with, the journals it counts (`in_pace` true) and those left out, the
 // primary-source allowlist's groups, the feed-status rows from the last 14 status files and the corrections log. Pure over a loaded
 // `Content` and config: no file, no clock and no Markdown (only MethodologyPage imports lib/markdown, SPEC §7 "Untrusted text").
@@ -113,7 +113,7 @@ export function allowlistRows(config: Pick<LoadedConfig, "sourceTiers">): Allowl
 }
 
 /**
- * What one correction of the log names: a finding, an edition, a glossary term, an issue or a Learn piece (SPEC §12.5: the log's two new targets), with the words to print for it and where it links.
+ * What one correction of the log names: a finding, an edition, a glossary term, an issue or a Learn piece (SPEC §7: the log's two new targets), with the words to print for it and where it links.
  * `label` is null for a record the site does not show (a finding or a term the loader left out, or whose title a `removed` correction took),
  * and then nothing names it: a term the loader hid for its own name has an id that can hold that name (§6), so the log never prints one.
  */
@@ -160,7 +160,7 @@ export function logTarget(
 
 /**
  * What each route means, as the route table of SPEC §4.2 words it (the record that lifted a finding to its rung, public and by someone outside the team); the page
- * prints it beside the route's badge (SPEC §12.5 "Methodology": `methodology.routes`). English only until P6, like the route labels.
+ * prints it beside the route's badge (SPEC §7 "Methodology": `methodology.routes`). English only until P6, like the route labels.
  */
 export const ROUTE_MEANINGS: Record<RungRoute, string> = {
   peer_review: "A paper in a journal or a refereed conference",

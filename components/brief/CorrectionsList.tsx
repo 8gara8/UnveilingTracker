@@ -2,7 +2,7 @@
 // text (`edition_date` is this edition's date: `CorrectionBanner`, newest first), then one line for each other
 // correction the brief lists, `<id> · <type word> · <target> · <reason>`, where the target is the finding's title linked to its page, the
 // glossary term linked to its entry, an issue (`issueTitle()`) or a Learn piece linked to its page (a day file lists the corrections that name them,
-// SPEC §12.5), or an edition (`editionTarget()`), linked only when the site has it, since a link to a skipped
+// SPEC §7), or an edition (`editionTarget()`), linked only when the site has it, since a link to a skipped
 // edition would be a 404. A correction is shown once: one that corrects this edition shows as its banner and not as a line. A line whose
 // finding the loader did not keep is left out, and so is one whose glossary term it did not keep (a hidden term's id holds the name that
 // failed DUAL_USE or BLOCKED_HOST, so `briefPropsFor()` of ./props.ts drops that correction before it gets here). A finding's title

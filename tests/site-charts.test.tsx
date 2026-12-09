@@ -1580,7 +1580,7 @@ describe("the /trends route", () => {
   });
 });
 
-// ── R2: check speed, the dated note, C's old-bar sentence, the trend block and the issue's trend chart (SPEC §12.4, §12.5) ─────────────────
+// ── R2: check speed, the dated note, C's old-bar sentence, the trend block and the issue's trend chart (SPEC §12.4, §7) ─────────────────
 
 const QUIET = loadContent(SITE_QUIET_CONTENT_DIR, quiet);
 /** The busy sample's newest metrics file (check speed, `rules_v05_from` 2026-09-01) and the quiet sample's (neither). */
@@ -1806,7 +1806,7 @@ describe("Pace C's caption (SPEC §12.4 'Pace C's caption')", () => {
   });
 });
 
-describe("TrendsPage, the R2 sections (SPEC §12.4, §12.5)", () => {
+describe("TrendsPage, the R2 sections (SPEC §12.4, §7)", () => {
   const data = busyNewest();
   const $ = dom(<TrendsPage data={data} lang="en" />);
 
@@ -1884,7 +1884,7 @@ describe("TrendsPage, the R2 sections (SPEC §12.4, §12.5)", () => {
   });
 });
 
-describe("TrendBlock (SPEC §12.5 'Trends' row, §12.4)", () => {
+describe("TrendBlock (SPEC §7 'Trends' row, §12.4)", () => {
   const data = busyNewest();
   const $ = dom(<TrendBlock data={data} lang="en" />);
   const block = $("[data-trend-block]");
@@ -1992,7 +1992,7 @@ describe("TrendBlock (SPEC §12.5 'Trends' row, §12.4)", () => {
   });
 });
 
-describe("IssueTrendChart (SPEC §12.5 'Issue page' item 5)", () => {
+describe("IssueTrendChart (SPEC §7 'Issue page' item 5)", () => {
   const data = busyNewest();
   const draw = (chart: TrendChart, d: ChartData = data) => dom(<IssueTrendChart chart={chart} data={d} lang="en" />);
 

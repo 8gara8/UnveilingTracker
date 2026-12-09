@@ -1,4 +1,4 @@
-// The Learn piece's card (SPEC §12.5 "Learn something", "The issue page", "Learn pages"): the kind's label (`LEARN_KIND_INFO`), the title as an `h3` linked
+// The Learn piece's card (SPEC §7 "Learn something", "The issue page", "Learn pages"): the kind's label (`LEARN_KIND_INFO`), the title as an `h3` linked
 // to `/learn/<id>`, and the first sentence of its text. The front page's Learn block, the issue page's `#learn` section and the `/learn` list all draw it, so a
 // piece reads the same everywhere; `front.moreLearn` is the front page's own link and is not part of the card. The words go through `PlainText`: a Learn
 // piece's own text is rewritten by publish (§8.7) and printed as stored, as an edition's own text is. A server component, no state.

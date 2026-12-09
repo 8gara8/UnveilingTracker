@@ -523,7 +523,7 @@ describe("Static only (SPEC §6, §9.1)", () => {
     for (const [f, text] of dynamic) expect(dynamicSegmentProblems(text), f).toEqual([]);
   });
 
-  it("the four routes R2 adds under a dynamic segment (SPEC §12.5 \"Routes added or changed\") are each static: the params, dynamicParams = false, the awaited params, and force-static on the two share previews", () => {
+  it("the four routes R2 adds under a dynamic segment (SPEC §6 \"Routes added or changed\") are each static: the params, dynamicParams = false, the awaited params, and force-static on the two share previews", () => {
     const named = ["app/(en)/issues/[id]/page.tsx", "app/(en)/learn/[id]/page.tsx", "app/og/issues/[id]/route.tsx", "app/og/learn/[id]/route.tsx"];
     for (const file of named) {
       const text = appFiles.find(([f]) => f === file)?.[1];
@@ -969,7 +969,7 @@ describe("Frame props (components/layout/frame.ts)", () => {
     expect(props.siteName).toBe(SITE_NAME);
     expect(props.tagline).toBe(SITE_TAGLINE.en);
     expect(props.edition).toEqual({ dateText: longDateText(NEWEST.date).en, timeText: editionTime(NEWEST.published_at, NEWEST.late).en });
-    // The Pace sentence is the newest metrics file's (a day file has none of its own, SPEC §12.5 "Page frame").
+    // The Pace sentence is the newest metrics file's (a day file has none of its own, SPEC §7 "Page frame").
     expect(props.paceSentence).toBe(t(SAMPLE.metrics.at(-1)!.pace.sentence, "en"));
     expect(props.trackers).toEqual(trackersTabs("en"));
     expect(props.main).toEqual(mainTabs("en"));

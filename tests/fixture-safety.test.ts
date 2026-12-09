@@ -500,7 +500,7 @@ function canaryProblems(texts: readonly FixtureText[]): string[] {
 // ── Size ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const FILE_CAP = 1 * MB;
-const TOTAL_CAP = 10 * MB; // R2 (SPEC §12.5): the quiet sample is a second sample folder, so the cap went from 6 to 10 MB
+const TOTAL_CAP = 10 * MB; // R2 (SPEC §7): the quiet sample is a second sample folder, so the cap went from 6 to 10 MB
 function sizeProblems(sizes: readonly { file: string; bytes: number }[]): string[] {
   const total = sizes.reduce((n, s) => n + s.bytes, 0);
   return [...sizes.filter((s) => s.bytes >= FILE_CAP).map((s) => `${s.file}: ${s.bytes} bytes`), ...(total >= TOTAL_CAP ? [`fixtures/: ${total} bytes in all`] : [])];

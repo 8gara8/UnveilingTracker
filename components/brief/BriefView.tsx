@@ -1,4 +1,4 @@
-// One edition (SPEC §7 "BriefView and section order", §6 `/brief/[date]`; a day file is `DayFileView`, §12.5): the stale banner (the newest edition only) and the
+// One edition (SPEC §7 "BriefView and section order", §6 `/brief/[date]`; a day file is `DayFileView`, §7): the stale banner (the newest edition only) and the
 // masthead, then, with these ids and in this order, `#lead`, `#story`, `#more`, `#climbed-or-fell`, `#ideas`, `#also`, `#deep-dive` (a
 // Sunday's), `#review` (a Monday's), `#corrections` and `#sources` (a collapsed `<details>`), then `END_LINE` and the links to the
 // editions either side. A section with nothing to show is left out, except the Lead, which says so in one line. The story and the items
@@ -39,7 +39,7 @@ import { SourcesList } from "./SourcesList";
 
 export type { BriefViewProps } from "./props";
 
-/** One edition: a day file (`format: "day"`) is `DayFileView`, a stored daily, Monday or Sunday brief is drawn below, exactly as before R2 (SPEC §12.5). */
+/** One edition: a day file (`format: "day"`) is `DayFileView`, a stored daily, Monday or Sunday brief is drawn below, exactly as before R2 (SPEC §7). */
 export function BriefView(props: BriefViewProps) {
   const { brief } = props;
   return isDayFile(brief) ? <DayFileView {...props} brief={brief} /> : <WeekdayBriefView {...props} brief={brief} />;

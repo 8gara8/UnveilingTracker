@@ -1,4 +1,4 @@
-// SPEC §12.5 route table, `/`: the front page, `FrontPage` with the props `frontPagePropsFor()` builds, or `noEditionYet()` alone when no brief, day file or issue is
+// SPEC §6 route table, `/`: the front page, `FrontPage` with the props `frontPagePropsFor()` builds, or `noEditionYet()` alone when no brief, day file or issue is
 // loaded. Since R2 `/` is no longer the newest brief: that edition is one click away at `/brief/<date>`. Static: built from the content folder, nothing per request.
 // The metadata is `frontMetadata()` (the title `front.title`, the Lead's first sentence or the newest issue's, the newest issue's share card); the layout writes the
 // `ut-edition` and `ut-issue` meta tags itself.

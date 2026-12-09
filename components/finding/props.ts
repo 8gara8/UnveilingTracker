@@ -57,7 +57,7 @@ export interface AiChipProps {
 /**
  * `LadderBar`: five steps, Claimed to Applied, filled up to `rung`, the rung's badge beside it (`routeBadge(rung, route)`: "Checked · rerun by
  * another team", the rung's word alone when `route` is null), accessible name `ladderName(rung, route)`; Disputed and Retracted replace the bar
- * with a brick chip and the word (SPEC §12.5 "Route badges").
+ * with a brick chip and the word (SPEC §7 "Route badges").
  */
 export interface LadderBarProps {
   rung: Rung;
@@ -66,7 +66,7 @@ export interface LadderBarProps {
   lang: Lang;
 }
 
-/** `OpenBadge`: the chip with the word `OPEN_BADGE`, accessible name `badge.openName` (SPEC §12.5). `KickerRow` draws it when `isOpen(finding)`. */
+/** `OpenBadge`: the chip with the word `OPEN_BADGE`, accessible name `badge.openName` (SPEC §7). `KickerRow` draws it when `isOpen(finding)`. */
 export interface OpenBadgeProps {
   lang: Lang;
 }
@@ -171,9 +171,9 @@ export interface FindingView {
   maker: string | null;
   /** The related findings the loader kept, each as `{ id, title }` (the title is `REMOVED_TEXT` when a `removed` correction of that finding names `title`), in the finding's order. */
   related: readonly { id: string; title: L10n }[];
-  /** The loaded briefs and day files that reported the finding, newest first, each with its format (SPEC §12.5 "Reported in"). */
+  /** The loaded briefs and day files that reported the finding, newest first, each with its format (SPEC §7 "Reported in"). */
   editions: readonly { date: IsoDate; edition: Edition; format: Format }[];
-  /** The loaded issues whose developments name the finding (`issuesNaming()`), newest first (SPEC §12.5 "Reported in"). */
+  /** The loaded issues whose developments name the finding (`issuesNaming()`), newest first (SPEC §7 "Reported in"). */
   issues: readonly Pick<Issue, "id" | "date" | "format">[];
   /** The route of the entry that put the finding on its rung, as `routeOf()` reads it from the stored finding (`findingRoute()`); null on a rung with no route. */
   route: RungRoute | null;

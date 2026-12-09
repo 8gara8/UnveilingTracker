@@ -1,4 +1,4 @@
-// The three lines R2 adds to a finding (SPEC §12.5 "Route badges, the Open badge and the catch-up line"): "Big if it holds" with its sentence
+// The three lines R2 adds to a finding (SPEC §7 "Route badges, the Open badge and the catch-up line"): "Big if it holds" with its sentence
 // while the claim waits for a check (`isBigClaimWaiting()`), the catch-up line on a finding the catch-up published, and the list of the
 // finding's own released code, data or weights. `FindingBlock` and `FindingPage` both draw the first two under the kicker row; `FindingPage`'s
 // How sure we are draws the third before the AI evidence. A finding's words go through `l10nOrRemoved()` (a `removed` correction on

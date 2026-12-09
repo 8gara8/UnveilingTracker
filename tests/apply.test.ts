@@ -238,7 +238,7 @@ describe("agreement with the sample builder (fixtures/src/site.ts)", () => {
     scratch.push(dir);
     fs.cpSync(path.join(REPO_ROOT, "fixtures", "site-content"), dir, { recursive: true });
     for (const sub of ["briefs", "findings", "issues", "learn"]) fs.rmSync(path.join(dir, sub), { recursive: true, force: true });
-    // R2's sample goes on past the week (SPEC §12.5): its day files' metrics and status, and the one inputs manifest, are not this chain's.
+    // R2's sample goes on past the week (SPEC §7): its day files' metrics and status, and the one inputs manifest, are not this chain's.
     for (const d of R2_IDS.dayFileDates) for (const sub of ["metrics", "status"]) fs.rmSync(path.join(dir, sub, `${d}.json`), { force: true });
     fs.rmSync(path.join(dir, "metrics", "inputs", `${R2_IDS.newestDate}.json`), { force: true });
     const put = (rel: string, value: unknown): void => {
@@ -257,7 +257,7 @@ describe("agreement with the sample builder (fixtures/src/site.ts)", () => {
     // The chain starts from no index, so it holds only what the week cited, and the post-publish link check (not run here) fills `last_check`:
     // for each address it has, the first brief that cited it and the findings that did are the sample's own.
     const stored = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "fixtures", "site-content", "archive-index.json"), "utf8")) as ArchiveIndex;
-    // R2's sample adds day files, issues and Learn pieces to the stored index (SPEC §12.5): compare only what the week's chain could have written.
+    // R2's sample adds day files, issues and Learn pieces to the stored index (SPEC §7): compare only what the week's chain could have written.
     const weekDates = new Set(mine.archive!.editions.map((e) => e.date));
     expect(mine.archive!.editions).toEqual(stored.editions.filter((e) => weekDates.has(e.date)));
     const chainRefs = new Set(Object.values(mine.archive!.urls).flatMap((e) => e.refs));

@@ -1,4 +1,4 @@
-// SPEC §6 route table, `/brief/[date]`, SPEC §12.5: one edition, a stored brief or a day file, through `BriefView` (`StaleBanner` only on the newest, which `BriefView` decides from
+// SPEC §6 route table, `/brief/[date]`, SPEC §7: one edition, a stored brief or a day file, through `BriefView` (`StaleBanner` only on the newest, which `BriefView` decides from
 // `isLatest`). Static params: each loaded brief's or day file's date; `dynamicParams` is false, so any other date renders the 404. Next.js 16 passes
 // `params` as a Promise. Title: the edition's long date ("Sunday 18 October 2026 · Unveiling Tracker"); description, Open Graph and image
 // through `editionMetadata()`. The page's props are `briefPropsFor()`'s: they carry the edition's own corrections, which `BriefView`

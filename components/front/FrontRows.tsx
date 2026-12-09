@@ -1,8 +1,8 @@
-// A list of findings on the front page (SPEC §12.5 "The blocks": This week so far, the quiet line's also-filed list, Big claims waiting and AI landmarks all draw
+// A list of findings on the front page (SPEC §7 "The blocks": This week so far, the quiet line's also-filed list, Big claims waiting and AI landmarks all draw
 // `FindingList` rows): each row is a line of mono text (the date it was filed, the year of a Landmark, or "Waiting since ..."), the finding's title as an `h3`
 // linked to its page, and the kicker row with its badges (field code, pips, AI role, ladder rung with its route badge, the Open badge). `FindingList` is the
 // Ledger's list and writes the title as a link without a heading level; the front page's blocks each hold an `h2`, so the findings inside them are `h3` (SPEC
-// §12.5), which is why the row is drawn here, from the same parts. A title goes through `PlainText` and `l10nOrRemoved()` (a `removed` correction prints
+// §7), which is why the row is drawn here, from the same parts. A title goes through `PlainText` and `l10nOrRemoved()` (a `removed` correction prints
 // `REMOVED_TEXT`), a big claim's sentence likewise. Every row can carry something under the kicker row (`extra`).
 //
 // New for this project; Cyber has no counterpart.

@@ -1,4 +1,4 @@
-// SPEC §12.5 route table, `/issues/[id]`: one issue, weekly or special, through `IssueView`. Static params: each loaded issue's `id` (a Saturday's date or a special id);
+// SPEC §6 route table, `/issues/[id]`: one issue, weekly or special, through `IssueView`. Static params: each loaded issue's `id` (a Saturday's date or a special id);
 // `dynamicParams` is false, so any other id renders the 404, and with no issue loaded there are no params and the build still passes. Next.js 16 passes `params` as a
 // Promise. Title: `issueTitle()` in English; description: the first sentence of the issue's `week`; Open Graph image `/og/issues/<id>`. The props are `issuePropsFor()`'s.
 //

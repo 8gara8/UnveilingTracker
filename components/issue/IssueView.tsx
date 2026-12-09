@@ -1,4 +1,4 @@
-// One issue (SPEC §12.5 "The issue page `/issues/[id]`", §4.16): the masthead (`IssueMasthead`, no `StaleBanner`), then, with these ids and in this order, `#week`,
+// One issue (SPEC §7 "The issue page `/issues/[id]`", §4.16): the masthead (`IssueMasthead`, no `StaleBanner`), then, with these ids and in this order, `#week`,
 // `#developments` (one article for each development, anchored by its finding's id), `#ladder` (four groups by the new rung: Checked, Confirmed or Applied,
 // Disputed or Retracted, and other moves; left out in a special issue, which has no ladder), `#waiting` (the big claims waiting, with "and N more" past the
 // list), `#trend` (the text, the chart in the one dark panel and the link to Trends), `#learn` (the Learn piece's card), `#didnt-hold` (`NONE_FOUND` when
@@ -34,7 +34,7 @@ import type { IssueLink, IssueViewProps } from "./props";
 
 export type { IssueViewProps } from "./props";
 
-/** The four groups of `#ladder` (§12.5), each the label key and the rungs a move to it lands on; a group with no move is left out. */
+/** The four groups of `#ladder` (§7), each the label key and the rungs a move to it lands on; a group with no move is left out. */
 export const LADDER_GROUPS = [
   { key: "issue.ladderChecked", to: ["checked"] },
   { key: "issue.ladderConfirmed", to: ["confirmed", "applied"] },

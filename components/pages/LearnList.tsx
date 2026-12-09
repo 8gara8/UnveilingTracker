@@ -1,4 +1,4 @@
-// The Learn list (SPEC §12.5 "`/learn`"): the `h1` `nav.learn`, the line `learn.intro`, then two groups from `learnByKind()`, `learn.discoveries` and `learn.concepts`,
+// The Learn list (SPEC §7 "`/learn`"): the `h1` `nav.learn`, the line `learn.intro`, then two groups from `learnByKind()`, `learn.discoveries` and `learn.concepts`,
 // each piece a `LearnCard` (the title linked, the first sentence) and under it "First used in" (`glossary.firstUsed`) with the issue's link, or `learn.unused`. A group
 // with no piece is left out; with no piece at all the page says `empty.learn`. A piece whose `first_used` date has no loaded issue prints the date as plain text.
 // A server component.

@@ -1,5 +1,5 @@
 // The sample content (SPEC §3, §4.12 "Fixtures and tests", §10 P1): one week of stored records, 2026-10-12 to 2026-10-18, in the layout of
-// `content/`. R2 (SPEC §12.5) split the writing in two: this file builds the old week and writes it with `sampleWeekOutputs(dir)` (the folder
+// `content/`. R2 (SPEC §7) split the writing in two: this file builds the old week and writes it with `sampleWeekOutputs(dir)` (the folder
 // the older tests read, through `tests/helpers/sample-copy.ts`), and `site-r2.ts` writes that week into both sample folders, `fixtures/site-content/`
 // (busy) and `fixtures/site-quiet/` (quiet), and adds the day files, issues and Learn pieces; `emptyOutputs()` writes the empty folder
 // `fixtures/empty-content/`. Everything is derived from the shared world (`world.ts`) by the one function that does what publish does
@@ -1394,7 +1394,7 @@ const SITE_FILES = sitePathsIn(SITE_DIR);
 
 /**
  * Every file of the sample week, in the layout of SPEC §3 under the content folder `dir` (the builder's generator, byte-stable): the stored
- * records of the seven old briefs. R2 (SPEC §12.5) writes this week into both sample folders and then replaces the three files it extends
+ * records of the seven old briefs. R2 (SPEC §7) writes this week into both sample folders and then replaces the three files it extends
  * (the corrections, the archive index and the Pace state) and adds its day files, issues and Learn pieces (`site-r2.ts`).
  */
 export function sampleWeekOutputs(dir: string): Output[] {

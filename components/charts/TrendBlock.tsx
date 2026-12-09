@@ -1,4 +1,4 @@
-// The trend block (SPEC §12.5 "Front page" row "Trends (`#trends`)", §12.4 "What Trends and the trend block show"): the one block that the front page and
+// The trend block (SPEC §7 "Front page" row "Trends (`#trends`)", §12.4 "What Trends and the trend block show"): the one block that the front page and
 // the issue page's trend note both draw from the newest loaded metrics file, so their words are one. In this order: Pace A's stored sentence (`PaceLine`),
 // the headline, with its meaning sentence `trend.paceMeans`; check speed beside it, `checkSpeedLine()` from the overall cell with `trend.checkSpeedMeans`,
 // then the dated note `rulesWidened()` once (the file holds `rules_v05_from` exactly when it holds `check_speed`); the counters as compact rows (the

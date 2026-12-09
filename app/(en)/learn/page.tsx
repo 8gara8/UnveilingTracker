@@ -1,4 +1,4 @@
-// SPEC §12.5 route table, `/learn`: every Learn piece in two groups, discoveries then concepts, each with its first sentence and the issue that first used it (or "Not yet in
+// SPEC §6 route table, `/learn`: every Learn piece in two groups, discoveries then concepts, each with its first sentence and the issue that first used it (or "Not yet in
 // an issue"); empty state `empty.learn`. The page is `LearnList` (components/pages/), from `learnListPropsFor()`.
 //
 // New for this project; Cyber has no counterpart.

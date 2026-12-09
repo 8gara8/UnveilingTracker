@@ -1,4 +1,4 @@
-// The prose of the R2 sample's issues, Learn pieces and correction (SPEC §12.5 "Site tests (R2)"): the words the R2 sample's stored issues
+// The prose of the R2 sample's issues, Learn pieces and correction (SPEC §7 "Site tests (R2)"): the words the R2 sample's stored issues
 // and Learn pieces hold, kept apart from the builder (`site-r2.ts`) and the findings (`site-r2-data.ts`). English only (`zh` null), plain
 // words, no hype word and no jargon word of `config/jargon.json`, and no outside link. Everything is invented and says so.
 //

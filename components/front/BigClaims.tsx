@@ -1,4 +1,4 @@
-// Big claims waiting (SPEC §12.5 "The blocks", `#big-claims`): `front.bigClaimsIntro`, then `bigClaimsWaiting()`, at most 10: each a row (the "Waiting since" line,
+// Big claims waiting (SPEC §7 "The blocks", `#big-claims`): `front.bigClaimsIntro`, then `bigClaimsWaiting()`, at most 10: each a row (the "Waiting since" line,
 // the title, the kicker row), then `front.bigIfLabel` and the finding's `big_if_holds` sentence, which prints `REMOVED_TEXT` once a `removed` correction took it. Past
 // 10, `andMore(n)`. The intro is shown with the empty line too, so a reader learns what the block is for. Empty state `front.noClaims`.
 //

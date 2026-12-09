@@ -1,4 +1,4 @@
-// SPEC §12.5 route table, `/learn/[id]`: one Learn piece (`LearnPage`). Static params: each loaded piece's id; `dynamicParams` is false, so any other id renders the 404, and with
+// SPEC §6 route table, `/learn/[id]`: one Learn piece (`LearnPage`). Static params: each loaded piece's id; `dynamicParams` is false, so any other id renders the 404, and with
 // no piece loaded there are no params and the build still passes. Next.js 16 passes `params` as a Promise. Title: the piece's English title; description: the first sentence of
 // its text; Open Graph image `/og/learn/<id>`.
 //

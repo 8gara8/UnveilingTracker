@@ -1,4 +1,4 @@
-// The R2 sample (SPEC §12.5 "Site tests (R2)"): `fixtures/site-content/` (busy) and `fixtures/site-quiet/` (quiet), written by fixtures/src/site-r2.ts.
+// The R2 sample (SPEC §7 "Site tests (R2)"): `fixtures/site-content/` (busy) and `fixtures/site-quiet/` (quiet), written by fixtures/src/site-r2.ts.
 // It checks that both folders are the builder's output byte for byte and load without a skipped file; that every fact `R2_IDS` names holds in
 // the stored files (the day files and their dates, the Breaking day, each route, the entry with no `route` key, the Open findings, the big claims,
 // the catch-up findings and the issue that dates them, the finding that fell, the issues and the Learn piece each names, the correction that

@@ -1,4 +1,4 @@
-// The issues list (SPEC §12.5 "`/issues`"): the `h1` `nav.issues`, then every issue, weekly or special, newest first (`issuesNewestFirst()`), one row each: the
+// The issues list (SPEC §7 "`/issues`"): the `h1` `nav.issues`, then every issue, weekly or special, newest first (`issuesNewestFirst()`), one row each: the
 // title linked to the issue, the format's label, the span it covers (`issueCovers()`), the development count (`findingCount()`), "Corrected" when a stored correction
 // names it, the time it was published and the title of its first development (a stored text, through `PlainText`, `REMOVED_TEXT` once a `removed` correction took it).
 // Empty state `empty.issues`. A server component.

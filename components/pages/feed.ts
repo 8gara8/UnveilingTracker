@@ -1,7 +1,7 @@
-// The RSS 2.0 body of `/feed.xml` (SPEC §6 route table, §12.5 "The feed", "Link formats"), kept out of the route file, which may export only what Next.js
+// The RSS 2.0 body of `/feed.xml` (SPEC §6 route table, §6 "The feed", "Link formats"), kept out of the route file, which may export only what Next.js
 // allows. `feedXml()` is called once at build time by app/feed.xml/route.ts over the loaded content and gives a channel (the site's name, its
 // address, its tagline, language `en`, an Atom self link) and the newest `FEED_SIZE` items by `published_at`, newest first. The feed follows the product,
-// not the scan (§12.5): each issue, weekly or special (`issueTitle()`, the issue's address, the first sentence of `week`); each day file with `breaking` set
+// not the scan (§7): each issue, weekly or special (`issueTitle()`, the issue's address, the first sentence of `week`); each day file with `breaking` set
 // (`feedBreakingTitle()` of the finding's title, the day file's address, the finding's "What was found" first sentence through `findingMetaText()`); each
 // other day file that filed at least one finding (`feedDayTitle(date, n)`, the day file's address, the filed findings' titles joined by "; ", at most three,
 // then `andMore()`); and each stored weekday brief as before: `title` the edition's long date (`feedItemTitle()` of lib/page-text.ts, with the kind after
@@ -32,7 +32,7 @@ import { FEED_PATH, editionPath, issuePath } from "@/lib/site";
 import { filedFindingById } from "@/lib/site-data";
 import { firstSentence } from "@/lib/site-meta";
 
-/** The most items a feed holds (SPEC §12.5 "The feed"). */
+/** The most items a feed holds (SPEC §6 "The feed"). */
 export const FEED_SIZE = 30;
 
 /** What XML 1.0 does not allow in text: the C0 controls but tab, line feed and carriage return, DEL, U+FFFE, U+FFFF and an unpaired surrogate. */
@@ -64,7 +64,7 @@ export function rfc822(timestamp: string): string {
   return new Date(ms).toUTCString();
 }
 
-/** What the feed reads of the content (SPEC §12.5 "The feed"): every brief and day file, issue, and the findings and corrections their titles are read through. */
+/** What the feed reads of the content (SPEC §6 "The feed"): every brief and day file, issue, and the findings and corrections their titles are read through. */
 export type FeedContent = Pick<Content, "briefs" | "issues" | "findings" | "corrections">;
 
 /** One feed item before it is written: the page's path, its `published_at` and its title and description as plain text. */
@@ -84,11 +84,11 @@ function itemDescription(brief: Pick<WeekdayBrief, "lead" | "status_note">, tagl
   return metaDescription(lead ?? brief.status_note?.en, tagline);
 }
 
-/** The most titles a day file's description lists before `andMore()` (SPEC §12.5 "The feed"). */
+/** The most titles a day file's description lists before `andMore()` (SPEC §6 "The feed"). */
 const DAY_TITLES_MAX = 3;
 
 /**
- * The item of a day file, or null when it is not an item (SPEC §12.5 "The feed"). One with `breaking` set whose finding loaded is a Breaking item; one
+ * The item of a day file, or null when it is not an item (SPEC §6 "The feed"). One with `breaking` set whose finding loaded is a Breaking item; one
  * that filed at least one finding is a "Filed n findings" item; a day file that filed nothing and has no Breaking is none. A Breaking day file whose
  * finding the loader left out cannot be titled, so it falls back to the filed form when it filed anything, else it is no item.
  */
@@ -112,7 +112,7 @@ function dayFileItem(content: FeedContent, day: DayFile, tagline: string): FeedI
   return { ...base, title: feedDayTitle(day.date, n).en, description: metaDescription(titles.length === 0 ? day.note?.en : list.join("; "), tagline) };
 }
 
-/** Every item of the feed, newest `published_at` first (ties by path), cut to `FEED_SIZE` (SPEC §12.5 "The feed"). Throws on a timestamp that is not real. */
+/** Every item of the feed, newest `published_at` first (ties by path), cut to `FEED_SIZE` (SPEC §6 "The feed"). Throws on a timestamp that is not real. */
 function feedItems(content: FeedContent, tagline: string): FeedItem[] {
   const items: FeedItem[] = [];
   for (const issue of content.issues) {
@@ -144,7 +144,7 @@ function feedItems(content: FeedContent, tagline: string): FeedItem[] {
 
 /**
  * The whole feed for `content`, a site at `siteUrl`, and the channel's title and description (the site's name and tagline): the newest `FEED_SIZE` items of
- * the issues, the day files that filed or have a Breaking finding and the stored weekday briefs, newest `published_at` first (SPEC §12.5 "The feed").
+ * the issues, the day files that filed or have a Breaking finding and the stored weekday briefs, newest `published_at` first (SPEC §6 "The feed").
  */
 export function feedXml(content: FeedContent, siteUrl: string, title: string, description: string): string {
   const base = siteUrl.replace(/\/+$/, "");

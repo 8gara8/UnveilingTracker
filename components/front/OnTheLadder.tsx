@@ -1,4 +1,4 @@
-// On the ladder (SPEC §12.5 "The blocks", `#on-the-ladder`): the rung changes of the week (`movesThisWeek()`, those of a finding with no AI role left out), newest edition
+// On the ladder (SPEC §7 "The blocks", `#on-the-ladder`): the rung changes of the week (`movesThisWeek()`, those of a finding with no AI role left out), newest edition
 // first, at most 10, each a `ClimbedOrFell` row whose new rung carries its route badge; past 10, `andMore(n)` linked to `/archive`. Empty state `front.noMoves`.
 //
 // New for this project; Cyber has no counterpart.

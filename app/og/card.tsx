@@ -1,4 +1,4 @@
-// The share-preview card (SPEC section 7 "Share previews", §12.5): the 1200 x 630 element the four routes under app/og/ (finding, brief, issues, learn)
+// The share-preview card (SPEC section 7 "Share previews", §7): the 1200 x 630 element the four routes under app/og/ (finding, brief, issues, learn)
 // hand to `next/og`'s `ImageResponse`, the two fonts it draws with, and the choice of an edition's lead finding. A route file may export only what
 // Next.js names, so the shared part lives here; this file is not a route. An edition's, an issue's and a Learn piece's card are one drawing.
 //
@@ -132,10 +132,10 @@ export interface BriefPreview {
   lead: { field: FieldId; significance: Significance } | null;
 }
 
-/** An issue's preview (SPEC §12.5 "Share previews"): the same shape as an edition's, its `lead` the first development's snapshot. */
+/** An issue's preview (SPEC §7 "Share previews"): the same shape as an edition's, its `lead` the first development's snapshot. */
 export type IssuePreview = BriefPreview;
 
-/** A Learn piece's preview (SPEC §12.5 "Share previews"): the same shape, its `date` the piece's `published` and its `lead` the first `based_on` finding as filed. */
+/** A Learn piece's preview (SPEC §7 "Share previews"): the same shape, its `date` the piece's `published` and its `lead` the first `based_on` finding as filed. */
 export type LearnPreview = BriefPreview;
 
 /** The preview of a filed finding. */
@@ -145,7 +145,7 @@ export function findingPreview(finding: Pick<Finding, "field" | "significance" |
 
 /**
  * The edition's lead finding, as the newest edition files it (`filedFindingById()`); the first of these ids the loader kept. A stored brief: the story's
- * finding, else the first finding the Lead cites, else the first item. A day file (SPEC §12.5 "Routes added or changed"): the Breaking finding, else the
+ * finding, else the first finding the Lead cites, else the first item. A day file (SPEC §6 "Routes added or changed"): the Breaking finding, else the
  * first of its items. Null for an edition with none (a data-only edition, a day that filed nothing).
  */
 export function leadFinding(content: Pick<Content, "briefs" | "corrections" | "findings">, brief: Brief): Finding | null {
@@ -165,7 +165,7 @@ export function briefPreview(content: Pick<Content, "briefs" | "corrections" | "
   return { date: brief.date, lead: lead === null ? null : { field: lead.field, significance: lead.significance } };
 }
 
-/** The preview of an issue, weekly or special: its `date` and its first development's field and significance from the development's own snapshot (SPEC §12.5 "Share previews"). */
+/** The preview of an issue, weekly or special: its `date` and its first development's field and significance from the development's own snapshot (SPEC §7 "Share previews"). */
 export function issuePreview(issue: Pick<Issue, "date" | "developments">): IssuePreview {
   const first = issue.developments[0];
   return { date: issue.date, lead: first === undefined ? null : { field: first.field, significance: first.significance } };
@@ -173,7 +173,7 @@ export function issuePreview(issue: Pick<Issue, "date" | "developments">): Issue
 
 /**
  * The preview of a Learn piece: its `published` date and its first `based_on` finding's field and significance as `filedFindingById()` files it. A concept
- * card with no `based_on`, or a first finding the loader left out, has none (SPEC §12.5 "Share previews").
+ * card with no `based_on`, or a first finding the loader left out, has none (SPEC §7 "Share previews").
  */
 export function learnPreview(content: Pick<Content, "briefs" | "corrections" | "findings">, piece: Pick<LearnPiece, "published" | "based_on">): LearnPreview {
   const id = piece.based_on[0];
@@ -296,12 +296,12 @@ export function briefCard(preview: BriefPreview): ReactElement {
   ]);
 }
 
-/** An issue's card (SPEC §12.5 "Share previews"): `briefCard()` of the issue's preview, so the wordmark, the date, and the first development's field code and pips. */
+/** An issue's card (SPEC §7 "Share previews"): `briefCard()` of the issue's preview, so the wordmark, the date, and the first development's field code and pips. */
 export function issueCard(preview: IssuePreview): ReactElement {
   return briefCard(preview);
 }
 
-/** A Learn piece's card (SPEC §12.5 "Share previews"): `briefCard()` of the piece's preview, so the wordmark, the published date, and the first `based_on` finding's field code and pips. */
+/** A Learn piece's card (SPEC §7 "Share previews"): `briefCard()` of the piece's preview, so the wordmark, the published date, and the first `based_on` finding's field code and pips. */
 export function learnCard(preview: LearnPreview): ReactElement {
   return briefCard(preview);
 }

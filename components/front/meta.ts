@@ -1,4 +1,4 @@
-// The metadata of `/` (SPEC §12.5 "Metadata of `/`"): the title is `front.title` (`<page> · Unveiling Tracker`); the description is the Lead finding's "What was found"
+// The metadata of `/` (SPEC §7 "Metadata of `/`"): the title is `front.title` (`<page> · Unveiling Tracker`); the description is the Lead finding's "What was found"
 // first sentence (`findingMetaText()`, so a removed sentence gives the tagline), else the first sentence of the newest issue's `week`, else the tagline; the Open Graph
 // image is the newest issue's card (`/og/issues/<id>`), else the newest edition's (`/og/brief/<date>`), else none (`fallbackImage()`). Text only; Next.js escapes every value.
 //

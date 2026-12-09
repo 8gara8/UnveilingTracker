@@ -119,7 +119,7 @@ afterEach(() => {
 
 const content = loadContent(repoPath(SITE_CONTENT_DIR), { fresh: true, log: () => {} });
 const DATES = content.briefs.map((b) => b.date);
-/** The newest edition of the busy sample: a day file (SPEC §12.5); the seven weekday briefs of 2026-10-12 to 2026-10-18 are older than it. */
+/** The newest edition of the busy sample: a day file (SPEC §7); the seven weekday briefs of 2026-10-12 to 2026-10-18 are older than it. */
 const NEWEST = R2_IDS.newestDate;
 
 /** A copy of the sample whose newest day file is data-only: it files nothing, lists no correction or source and carries the day-file notice (SPEC §4.5). */
@@ -1430,7 +1430,7 @@ describe("the page with the real finding and chart components", () => {
   });
 });
 
-// ── Day files (SPEC §12.5 "Day files on /brief/[date] and in the Archive") ───────────────────────────
+// ── Day files (SPEC §7 "Day files on /brief/[date] and in the Archive") ───────────────────────────
 
 describe("day files", () => {
   const day = (date: string): BriefViewProps & { brief: DayFile } => {

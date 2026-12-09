@@ -1,6 +1,6 @@
-// Trends (SPEC §12.5 "The blocks", `#trends`; §12.4 "What Trends and the trend block show"): the trend block of the newest metrics file (`TrendBlock`: Pace A's stored
+// Trends (SPEC §7 "The blocks", `#trends`; §12.4 "What Trends and the trend block show"): the trend block of the newest metrics file (`TrendBlock`: Pace A's stored
 // sentence and its meaning, check speed with its meaning and the dated note, the counters), then the newest weekly issue's trend note under `front.issueTrend`, linked
-// to `/issues/<id>#trend`, and `front.toTrends` linked to `/trends`. §12.5 owns the block's place only: the block's pieces are D's. With no metrics file loaded the block
+// to `/issues/<id>#trend`, and `front.toTrends` linked to `/trends`. §7 owns the block's place only: the block's pieces are D's. With no metrics file loaded the block
 // is the empty state `empty.trends`. The issue's note is the issue's own stored text; no other model text is printed here.
 //
 // New for this project; Cyber has no counterpart.

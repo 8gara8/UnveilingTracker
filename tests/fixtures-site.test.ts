@@ -1359,7 +1359,7 @@ describe("the Chinese of the sample", () => {
     const without = all.filter(({ p }) => p.zh === null);
     // `big_if_holds` has no Chinese until P6 (SPEC §4.4), so the one stored finding that sets it (the erdos preprint) holds it in English alone.
     const bigIf = without.filter(({ p }) => p.at.includes("big_if_holds"));
-    // R2's findings and issues are English only too (SPEC §12.5): leave out their files, and the old week's rest is as before.
+    // R2's findings and issues are English only too (SPEC §7): leave out their files, and the old week's rest is as before.
     const r2 = (file: string): boolean => /^(issues|learn)\//.test(file) || R2_FINDINGS.some((f) => file === `findings/${f.id}.json`) || R2_IDS.dayFileDates.some((d) => /^(briefs|metrics|status)\//.test(file) && file.endsWith(`/${d}.json`));
     const oldWeek = (x: { file: string; p: Pair }): boolean => !r2(x.file) && !(x.file === "corrections.json" && x.p.at.startsWith(`corrections[${F.corrections.length}]`)); // R2's correction comes after the week's
     expect(new Set(bigIf.filter(oldWeek).map(({ file }) => file)), "the finding with a big_if_holds").toEqual(new Set([`findings/${ID("erdos")}.json`]));

@@ -1,4 +1,4 @@
-// The Verification Ladder as a chip (SPEC §7 "LadderBar", §12.5 "Route badges", Appendix A.3): five 10 px steps, Claimed to Applied, filled
+// The Verification Ladder as a chip (SPEC §7 "LadderBar", §7 "Route badges", Appendix A.3): five 10 px steps, Claimed to Applied, filled
 // up to the current rung in `--rung-0` to `--rung-4`, with the rung's word beside it; Disputed and Retracted are off the ladder, so a brick
 // chip with the word replaces the bar. From R2 the word is `routeBadge(rung, route)` ("Checked · rerun by another team") in English, and the
 // rung's word alone when `route` is null (Claimed, Preprint, Applied, Disputed and Retracted). The accessible name is the sentence

@@ -1,4 +1,4 @@
-// The Learn pages' tests (SPEC §12.5 "Learn pages `/learn` and `/learn/[id]`", "Routes added or changed (R2)", "Site tests (R2)", the Learn bullet): `LearnPage`, `LearnList`,
+// The Learn pages' tests (SPEC §7 "Learn pages `/learn` and `/learn/[id]`", "Routes added or changed (R2)", "Site tests (R2)", the Learn bullet): `LearnPage`, `LearnList`,
 // `learnPropsFor()` and `learnListPropsFor()`, the two routes and their metadata. The real components are drawn and the markup is read. The sample is
 // `fixtures/site-content/`, never edited: its three pieces (two discoveries and a concept card, one unused) are read through `R2_IDS`, and each state the sample lacks (a
 // piece with terms, a second finding, a correction, a disclosure, an unsafe source address, a hidden term) is a deep copy made in memory, so each failing case is proved by a

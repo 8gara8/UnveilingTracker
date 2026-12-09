@@ -35,7 +35,7 @@ export function trackersTabs(lang: Lang): TabBarProps {
  */
 const HEAVY_TABS: readonly string[] = ["/trends"];
 
-/** The main row (SPEC §12.5 "Page frame", R2): This week, Issues, Learn, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About. */
+/** The main row (SPEC §7 "Page frame", R2): This week, Issues, Learn, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About. */
 export function mainTabs(lang: Lang): TabBarProps {
   return {
     variant: "main",
@@ -49,7 +49,7 @@ export function mainTabs(lang: Lang): TabBarProps {
 }
 
 /**
- * Everything `Masthead` shows (SPEC §12.5 "Page frame", R2): the date and time of the newest loaded edition, a brief or a day file (none: no date, no time),
+ * Everything `Masthead` shows (SPEC §7 "Page frame", R2): the date and time of the newest loaded edition, a brief or a day file (none: no date, no time),
  * and the Pace sentence of the newest metrics file's `pace.sentence`, since a day file has none (§4.5). The text is the same until R3, as each morning's
  * brief stores that sentence; with no metrics file the line is left out.
  */

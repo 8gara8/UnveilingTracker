@@ -1,4 +1,4 @@
-// The share preview of a Learn piece (SPEC §12.5 "Share previews" and "Routes added or changed"): a 1200 x 630 PNG made with `next/og`, `force-static`
+// The share preview of a Learn piece (SPEC §7 "Share previews" and "Routes added or changed"): a 1200 x 630 PNG made with `next/og`, `force-static`
 // with `generateStaticParams()` over every loaded piece, so each is built once with the site. Language-neutral and wordless: the wordmark, the piece's
 // `published` date in digits, and its first `based_on` finding's field code and pips as `filedFindingById()` files it on the newest edition's date
 // (app/og/card.tsx draws it and holds the colours and fonts); a concept card with no `based_on` shows the wordmark and the date alone.

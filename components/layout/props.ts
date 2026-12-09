@@ -38,7 +38,7 @@ export interface TabBarProps {
 }
 
 /**
- * The href of the main tab that marks `pathname` (SPEC §12.5 "Page frame", R2): This week on `/` only; Issues on `/issues` and the pages under it; Learn
+ * The href of the main tab that marks `pathname` (SPEC §7 "Page frame", R2): This week on `/` only; Issues on `/issues` and the pages under it; Learn
  * likewise; Archive on `/archive` and `/brief/*`, since a brief or day file is an archive record; every other tab on its own route and the pages under it
  * (Ledger on `/ledger/field/biology`); and none on a finding page, the 404 or any other path. A trailing slash is ignored. `items` are the main row's tabs,
  * whose hrefs are English paths (`MAIN_TABS` of lib/page-text.ts).
@@ -59,7 +59,7 @@ export interface MastheadProps {
   tagline: string;
   /** The newest loaded edition's, brief's or day file's, date (`longDateText()`) and time (`editionTime()`), or null with no edition. */
   edition: { dateText: string; timeText: string } | null;
-  /** The newest metrics file's stored Pace sentence in the page's language, or null with no metrics file (SPEC §12.5 "Page frame"). */
+  /** The newest metrics file's stored Pace sentence in the page's language, or null with no metrics file (SPEC §7 "Page frame"). */
   paceSentence: string | null;
   trackers: TabBarProps;
   main: TabBarProps;
@@ -83,7 +83,7 @@ export interface FooterProps {
  * `StaleBanner` (a client component): nothing renders on the server or on the first render; then `isStale(new Date(), lastDate,
  * staleAfter)` of lib/stale.ts (Taipei's clock, never the device's) runs at once, every 60 seconds and on `visibilitychange`.
  * Stale: a full-width `<div role="status">`, inverted, with `text`. `FrontPage` shows it on `/` and `BriefView` on the newest `/brief/[date]`
- * (SPEC §12.5 "Page frame").
+ * (SPEC §7 "Page frame").
  */
 export interface StaleBannerProps {
   /** The newest valid brief's date. */

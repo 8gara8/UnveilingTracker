@@ -50,7 +50,7 @@ const RETRACTED = RUNG_INFO.retracted;
  */
 export const PAGE_TEXT = {
   // The main tab row (§7 Masthead), in the order the spec lists it, and the rows' labels.
-  // R2 (SPEC §12.5 "Page frame"): `nav.today` keeps its key and now reads "This week"; the Issues and Learn tabs are new.
+  // R2 (SPEC §7 "Page frame"): `nav.today` keeps its key and now reads "This week"; the Issues and Learn tabs are new.
   "nav.today": { en: "This week", zh: "本週" },
   "nav.issues": { en: "Issues", zh: "專刊" },
   "nav.learn": { en: "Learn", zh: "學習" },
@@ -374,7 +374,7 @@ export const PAGE_TEXT = {
   // The 404's second link (§6): the front page, beside the archive link `notFound.link`.
   "notFound.home": { en: "Back to the home page", zh: "回到首頁" },
 
-  // R2 (SPEC §12.5 "Page text keys (R2)"): the front page `/`, in the order of its blocks (the busy order and the quiet one use the same blocks).
+  // R2 (SPEC §7 "Page text keys (R2)"): the front page `/`, in the order of its blocks (the busy order and the quiet one use the same blocks).
   "front.title": { en: "The week in AI-aided discovery", zh: "本週的 AI 輔助發現" },
   "front.breaking": { en: "Breaking", zh: "速報" },
   "front.lead": { en: "The week's biggest result", zh: "本週最重要的成果" },
@@ -431,7 +431,7 @@ export const PAGE_TEXT = {
   "learn.unused": { en: "Not yet in an issue", zh: "尚未納入專刊" },
   "learn.report": { en: "How to report an error", zh: "如何回報錯誤" },
 
-  // R2: the finding's new lines (§12.5 "Route badges, the Open badge and the catch-up line"), the Open chip's accessible name and the day file's section.
+  // R2: the finding's new lines (§7 "Route badges, the Open badge and the catch-up line"), the Open chip's accessible name and the day file's section.
   "finding.bigIfHolds": { en: "Big if it holds", zh: "若成立，影響重大" },
   "finding.released": { en: "Released code, data or weights", zh: "已公開的程式碼、資料或權重" },
   "badge.openName": { en: "Open: the team released its code, data or weights", zh: "公開：團隊已釋出程式碼、資料或權重" },
@@ -457,7 +457,7 @@ export const PAGE_TEXT = {
   "log.issue": { en: "Issue", zh: "專刊" },
   "log.learn": { en: "Learn piece", zh: "學習文章" },
 
-  // R2: the sentence under each counter in the front page's trend block (§12.5 "Page text keys (R2)"), one for each counter of
+  // R2: the sentence under each counter in the front page's trend block (§7 "Page text keys (R2)"), one for each counter of
   // config/counters.json but the frozen `erdos_ai`; a counter added later needs its key in the same PR (a test fails on a counter with none).
   "trend.counter.mathlib_theorems": {
     en: "How much mathematics is written so a computer can check it, which is what makes a Lean proof route possible.",
@@ -525,7 +525,7 @@ export function pageText(key: PageTextKey, lang: Lang): string {
   return PAGE_TEXT[key][lang];
 }
 
-/** The main tab row, in order (§12.5 "Page frame", R2: ten tabs, "This week" first): each tab's label key and the English path that `hrefFor(lang, path)` maps. */
+/** The main tab row, in order (§7 "Page frame", R2: ten tabs, "This week" first): each tab's label key and the English path that `hrefFor(lang, path)` maps. */
 export const MAIN_TABS = [
   { key: "nav.today", path: "/" },
   { key: "nav.issues", path: "/issues" },
@@ -603,7 +603,7 @@ export function metaDescription(first: string | null | undefined, tagline: strin
 // ── The page frame (§7) ──────────────────────────────────────────────────────────────────────────
 
 /**
- * The home page's empty state (§12.5 "Routes added or changed", R2): "Nothing published yet. The tracker is updated each morning before 08:00
+ * The home page's empty state (§6 "Routes added or changed", R2): "Nothing published yet. The tracker is updated each morning before 08:00
  * Taipei." `staleAfter` is `config/run.json` `schedule.stale_after` ("HH:MM"); throws on anything else.
  */
 export function noEditionYet(staleAfter: string): Bilingual {
@@ -718,7 +718,7 @@ const REPORT_KEY = {
 // ── Chips and findings (§7) ──────────────────────────────────────────────────────────────────────
 
 /**
- * The LadderBar's accessible name (§7, §12.5 "Route badges"): "Verification: Checked (3 of 5)" and 「查證：已查核（第 3 階，共 5 階）」; for Disputed and
+ * The LadderBar's accessible name (§7, §7 "Route badges"): "Verification: Checked (3 of 5)" and 「查證：已查核（第 3 階，共 5 階）」; for Disputed and
  * Retracted, which are off the ladder, the rung alone: "Verification: Disputed". With a `route` the sentence keeps that first and adds the
  * route: "Verification: Checked (3 of 5), route: rerun by another team". A route's Chinese label is P6's (`RUNG_ROUTE_INFO`'s `zh` is null), so
  * the Chinese sentence leaves the route out until then (a Chinese name with an English label inside breaks the Chinese checks).
@@ -1116,7 +1116,7 @@ export function feedItemTitle(date: string, edition: Edition): Bilingual {
   return { en: `${day.en} · ${kind.en}`, zh: `${day.zh}，${kind.zh}` };
 }
 
-// ── The front page, issues and Learn (R2, SPEC §12.5 "Builders") ───────────────────────────────────
+// ── The front page, issues and Learn (R2, SPEC §7 "Builders") ───────────────────────────────────
 
 /** What `frontSpan()` and `quietWeek()` read of a `FrontWeek` (lib/site-data.ts): its kind, its two dates and the issue that anchors an `open` or `issue` week. */
 export interface WeekLike {
@@ -1141,7 +1141,7 @@ function anchorDate(week: WeekLike): IsoDate {
 }
 
 /**
- * The span line under the front page's heading (§12.5 "The week"): "Since the issue of Saturday 12 December 2026" for an `open` week,
+ * The span line under the front page's heading (§7 "The week"): "Since the issue of Saturday 12 December 2026" for an `open` week,
  * "The week of the issue of Saturday 12 December 2026" for an `issue` week and "The 7 days to Tuesday 15 December 2026" for a `days` week.
  */
 export function frontSpan(week: WeekLike): Bilingual {
@@ -1162,7 +1162,7 @@ export interface ScreenedLike {
 }
 
 /**
- * The quiet week's line (§12.5 "The blocks"): "Nothing at Notable or above has been filed since the issue of 12 Dec." (`open`; "was filed in the week
+ * The quiet week's line (§7 "The blocks"): "Nothing at Notable or above has been filed since the issue of 12 Dec." (`open`; "was filed in the week
  * of the issue of 12 Dec." for `issue`, "has been filed in the 7 days to 15 Dec." for `days`), then, when `ranked` is not null, "Over 4 mornings the
  * run ranked 780 candidates; a candidate can be ranked on more than one morning." The sum counts a candidate once for each morning it was ranked, so the
  * sentence says so.
@@ -1196,7 +1196,7 @@ export function quietWeek(week: WeekLike, screened: ScreenedLike): Bilingual {
 const SO_FAR = /^(\d{4})-so-far$/;
 
 /**
- * A special issue's title (§12.5 "Builders"): "2026 so far" for an id `<yyyy>-so-far`. Another special id needs its own title in the PR that adds it, so
+ * A special issue's title (§7 "Builders"): "2026 so far" for an id `<yyyy>-so-far`. Another special id needs its own title in the PR that adds it, so
  * this throws on one (a test fails on a loaded special id it cannot title).
  */
 export function specialIssueTitle(id: string): Bilingual {
@@ -1205,7 +1205,7 @@ export function specialIssueTitle(id: string): Bilingual {
   return { en: `${year} so far`, zh: `${year} 年至今` };
 }
 
-/** An issue's title (§12.5 "Builders"): "Issue of Saturday 12 December 2026" for a weekly issue, `specialIssueTitle()` for a special one. */
+/** An issue's title (§7 "Builders"): "Issue of Saturday 12 December 2026" for a weekly issue, `specialIssueTitle()` for a special one. */
 export function issueTitle(issue: Pick<IssueLike, "format" | "id" | "date">): Bilingual {
   if (issue.format === "special") return specialIssueTitle(issue.id);
   const day = longDateText(issue.date);
@@ -1231,7 +1231,7 @@ function spanZh(from: IsoDate, to: IsoDate, weekdays: boolean): string {
 }
 
 /**
- * The span an issue covers, long form (§12.5 "Builders"): "News of Saturday 5 to Friday 11 December 2026" for a weekly issue, which names the days before
+ * The span an issue covers, long form (§7 "Builders"): "News of Saturday 5 to Friday 11 December 2026" for a weekly issue, which names the days before
  * `covers.from` and `covers.to`, since each run reads the day before its date (§4.16); "Results of 1 January to 7 December 2026" for a special issue,
  * `covers` as stored.
  */
@@ -1259,13 +1259,13 @@ export function issueCoversShort(issue: Pick<IssueLike, "format" | "covers">): B
   };
 }
 
-/** A finding's first record in an issue's development of a special issue (§12.5 "Builders"): "First record 14 Mar 2026". */
+/** A finding's first record in an issue's development of a special issue (§7 "Builders"): "First record 14 Mar 2026". */
 export function firstRecord(date: IsoDate): Bilingual {
   return { en: `First record ${shortDate(date)}`, zh: `首次紀錄：${zhDate(date)}` };
 }
 
 /**
- * A Learn piece's dates (§12.5 "Learn pages"): "Published 12 Dec 2026 · First used in the issue of 19 Dec 2026", or "Published 12 Dec 2026 · Not yet in an
+ * A Learn piece's dates (§7 "Learn pages"): "Published 12 Dec 2026 · First used in the issue of 19 Dec 2026", or "Published 12 Dec 2026 · Not yet in an
  * issue" while `firstUsed` is null (the date of the first issue whose `learn` names the piece).
  */
 export function learnDates(published: IsoDate, firstUsed: IsoDate | null): Bilingual {
@@ -1275,17 +1275,17 @@ export function learnDates(published: IsoDate, firstUsed: IsoDate | null): Bilin
     : { en: `Published ${shortDate(published)} · First used in the issue of ${shortDate(firstUsed)}`, zh: `發布於 ${zhDate(published)} · 首次用於 ${zhDate(firstUsed)}的專刊` };
 }
 
-/** How long a big claim has waited (§12.5 "Builders"): "Waiting since 3 Oct 2026", from its `first_published`. */
+/** How long a big claim has waited (§7 "Builders"): "Waiting since 3 Oct 2026", from its `first_published`. */
 export function waitingSince(date: IsoDate): Bilingual {
   return { en: `Waiting since ${shortDate(date)}`, zh: `自 ${zhDate(date)}起等待查證` };
 }
 
-/** What a list says of the rows it cut off (§12.5 "Builders"): "and 3 more". */
+/** What a list says of the rows it cut off (§7 "Builders"): "and 3 more". */
 export function andMore(n: number): Bilingual {
   return { en: `and ${count(n)} more`, zh: `另有 ${count(n)} 項` };
 }
 
-/** A catch-up finding's line (§12.5 "Route badges"): "Catch-up: reported on 20 Dec 2026, first record 14 Mar 2026". `reported` is the special issue's date, `first` the finding's `first_published`. */
+/** A catch-up finding's line (§7 "Route badges"): "Catch-up: reported on 20 Dec 2026, first record 14 Mar 2026". `reported` is the special issue's date, `first` the finding's `first_published`. */
 export function catchUpLine(reported: IsoDate, first: IsoDate): Bilingual {
   return {
     en: `Catch-up: reported on ${shortDate(reported)}, first record ${shortDate(first)}`,
@@ -1293,13 +1293,13 @@ export function catchUpLine(reported: IsoDate, first: IsoDate): Bilingual {
   };
 }
 
-/** The feed's title for a day file with a Breaking finding (§12.5 "The feed"): "Breaking: <the finding's title>". The title stays as written; throws on a blank one. */
+/** The feed's title for a day file with a Breaking finding (§6 "The feed"): "Breaking: <the finding's title>". The title stays as written; throws on a blank one. */
 export function feedBreakingTitle(title: string): Bilingual {
   const name = needText(title, "A title");
   return { en: `${PAGE_TEXT["front.breaking"].en}: ${name}`, zh: `${PAGE_TEXT["front.breaking"].zh}：${name}` };
 }
 
-/** The feed's title for a day file that filed findings (§12.5 "The feed"): "Filed 2 findings: Tuesday 15 December 2026" ("1 finding" for one). */
+/** The feed's title for a day file that filed findings (§6 "The feed"): "Filed 2 findings: Tuesday 15 December 2026" ("1 finding" for one). */
 export function feedDayTitle(date: IsoDate, n: number): Bilingual {
   const day = longDateText(date);
   const filed = findingCount(n);

@@ -1977,7 +1977,7 @@ describe("the route /findings/[id]", () => {
 
 // ── Route badges, the Open badge, Big if it holds, the catch-up line (R2) ────────────────────────
 
-describe("route badges (SPEC §12.5)", () => {
+describe("route badges (SPEC §7)", () => {
   it("every route has a finding in the sample whose view reads that route", () => {
     for (const route of RUNG_ROUTES) {
       expect(viewOf(R2_IDS.routes[route]).finding.rung_history.length, route).toBeGreaterThan(0);
@@ -2062,7 +2062,7 @@ describe("route badges (SPEC §12.5)", () => {
   });
 });
 
-describe("the Open badge (SPEC §12.5)", () => {
+describe("the Open badge (SPEC §7)", () => {
   it("is drawn after the ladder, on a finding that lists released code or a Lean file, and on no other", () => {
     for (const id of [R2_IDS.open, R2_IDS.openAlso]) {
       const view = viewOf(id);
@@ -2108,7 +2108,7 @@ describe("the Open badge (SPEC §12.5)", () => {
   });
 });
 
-describe("Big if it holds (SPEC §12.5)", () => {
+describe("Big if it holds (SPEC §7)", () => {
   it("shows the line and the sentence on a waiting claim, in the block and on the page", () => {
     const view = viewOf(R2_IDS.waitingBigClaim);
     expect(view.finding.big_if_holds).not.toBeNull();
@@ -2141,7 +2141,7 @@ describe("Big if it holds (SPEC §12.5)", () => {
   });
 });
 
-describe("the catch-up line (SPEC §12.5)", () => {
+describe("the catch-up line (SPEC §7)", () => {
   it("is on a catch-up finding's block and page, with the special issue's date as reported and the first record's date", () => {
     for (const id of R2_IDS.catchUp) {
       const view = viewOf(id);
@@ -2172,7 +2172,7 @@ describe("the catch-up line (SPEC §12.5)", () => {
   });
 });
 
-describe("Reported in lists briefs, day files and issues (SPEC §12.5)", () => {
+describe("Reported in lists briefs, day files and issues (SPEC §7)", () => {
   it("prints an issue before the brief of its morning, and a day file with its format label", () => {
     const view = viewOf(R2_IDS.climbedBigClaim);
     const $ = dom(<EditionsList editions={view.editions} issues={view.issues} lang="en" />);
@@ -2191,7 +2191,7 @@ describe("Reported in lists briefs, day files and issues (SPEC §12.5)", () => {
   });
 });
 
-describe("the lists draw the same badges (SPEC §12.5)", () => {
+describe("the lists draw the same badges (SPEC §7)", () => {
   it("FindingList's rows carry the route badge and the Open badge, and no catch-up line", () => {
     const ids = [R2_IDS.open, R2_IDS.routes.curator, R2_IDS.catchUp[0], R2_IDS.noRoute];
     const findings = ids.map((id) => viewOf(id).finding);

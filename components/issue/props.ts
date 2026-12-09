@@ -1,4 +1,4 @@
-// The contract of the issue page and the issues list (SPEC §12.5 "The issue page `/issues/[id]` and the list `/issues`"): `IssueViewProps`, which
+// The contract of the issue page and the issues list (SPEC §7 "The issue page `/issues/[id]` and the list `/issues`"): `IssueViewProps`, which
 // `/issues/[id]` spreads into `<IssueView>`, `issuePropsFor(content, id)`, the one builder for the page and its tests, and `issueRowsFor(content)`,
 // which builds the rows of `/issues`. `IssueView` and its parts are written against these props (a sample issue, or a literal with `findings` resolved
 // by hand). Nothing here reads a clock, a network or a file but through the `Content` it is given and `config/` (`chartDataFor()`).
@@ -27,7 +27,7 @@ export interface IssueLink {
 }
 
 /**
- * `IssueView` (SPEC §12.5): the masthead, then in this order, with these ids, `#week`, `#developments`, `#ladder` (a weekly issue's), `#waiting`, `#trend`,
+ * `IssueView` (SPEC §7): the masthead, then in this order, with these ids, `#week`, `#developments`, `#ladder` (a weekly issue's), `#waiting`, `#trend`,
  * `#learn`, `#didnt-hold` and `#corrections`, then the links to the older and newer issue. A section with nothing to show is left out, except `#week`,
  * `#trend` and `#didnt-hold` (which says `NONE_FOUND`). A finding the loader did not keep is left out wherever the issue names it.
  */
@@ -118,7 +118,7 @@ export function issuePropsFor(content: Content, id: string, lang: Lang = "en", l
 
 // ── The list ─────────────────────────────────────────────────────────────────────────────────────
 
-/** One row of `/issues` (SPEC §12.5): the title, the format label's issue, the span, the development count, whether a correction names it, the time and the first title. */
+/** One row of `/issues` (SPEC §7): the title, the format label's issue, the span, the development count, whether a correction names it, the time and the first title. */
 export interface IssueRow {
   issue: Pick<Issue, "id" | "format" | "date">;
   /** `issueTitle()`. */

@@ -1,4 +1,4 @@
-// The Archive's rows (SPEC §6 `/archive`, §12.5 "Day files"): one for every brief and day file the site loaded, newest first (never `archive-index.json`,
+// The Archive's rows (SPEC §6 `/archive`, §7 "Day files"): one for every brief and day file the site loaded, newest first (never `archive-index.json`,
 // so a brief the loader skipped is never linked), each with the edition's kind, its finding count, whether a stored correction names the edition (the
 // archive index's `corrected`, §4.10), the time it was published and a title: a stored brief's story of the day when that finding is loaded; for a day
 // file the Breaking finding's title, else the first filed finding's title (a finding the loader kept), else the day file's `note`. Issues are listed on

@@ -1,4 +1,4 @@
-// The front page's tests (SPEC §12.5 "The front page `/`", "Site tests (R2)": the front page, its non-AI Landmark cases (a) to (d), its Trends block and its Learn
+// The front page's tests (SPEC §7 "The front page `/`", "Site tests (R2)": the front page, its non-AI Landmark cases (a) to (d), its Trends block and its Learn
 // rotation; the selectors themselves are in tests/site-data-front.test.ts): `frontPagePropsFor()`, `FrontPage` and its eight blocks, the route's metadata, the heading
 // levels and links of the page in both orders, and the client components it reaches. The page is rendered whole with the real finding, chart and Learn components
 // over the busy sample (`fixtures/site-content/`, whose open week 2026-11-01 to 2026-11-04 is busy), the quiet sample (`fixtures/site-quiet/`, whose same week holds one

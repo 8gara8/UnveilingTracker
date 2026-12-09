@@ -297,7 +297,7 @@ export const WeekdayBrief = BriefBase.superRefine((b, ctx) => {
 
 // ── The day file (SPEC §4.5) ────────────────────────────────────────────────────────────────────
 
-/** The Pace as a day file points at it: the status and the metrics file, with no sentence (the masthead reads the newest metrics file, §12.5). */
+/** The Pace as a day file points at it: the status and the metrics file, with no sentence (the masthead reads the newest metrics file, §7). */
 export const DayPace = BriefPace.omit({ sentence: true });
 
 export const DayFileBase = z.strictObject({

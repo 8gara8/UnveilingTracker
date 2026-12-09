@@ -1,4 +1,4 @@
-// The front page's selectors against the R2 sample and copies of it (SPEC §12.5 "Selectors", "The front page `/`", "Site tests (R2)": the front page, its non-AI Landmark
+// The front page's selectors against the R2 sample and copies of it (SPEC §7 "Selectors", "The front page `/`", "Site tests (R2)": the front page, its non-AI Landmark
 // cases (a) to (d) and the Learn rotation): `frontWeek()`, `filedThisWeek()`, `isBusyWeek()`, `frontLead()`, `movesThisWeek()`, `bigClaimsWaiting()`, `aiLandmarks()`,
 // `frontLearn()` with `learnRotation()`, `screenedThisWeek()`, `issuesNaming()` and the issue selectors. Every case that picks one thing over another is proved by a
 // copy where the next rule would pick differently. The sample (busy) and `fixtures/site-quiet/` are read through tests/helpers; a copy is made in memory, since a

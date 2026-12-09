@@ -57,7 +57,7 @@ export function namedLink(key: "finding.readFull" | "finding.report", name: stri
 }
 
 /**
- * A rung as a page writes it with its route (SPEC §12.5 "Route badges"): `routeBadge(rung, route)` in English ("Checked · rerun by another team"), the rung's word
+ * A rung as a page writes it with its route (SPEC §7 "Route badges"): `routeBadge(rung, route)` in English ("Checked · rerun by another team"), the rung's word
  * alone with `route` null. A route's Chinese label is P6's (`RUNG_ROUTE_INFO` has none), so a Chinese page names the rung alone until then.
  */
 export function rungBadge(rung: Rung, route: RungRoute | null, lang: Lang): string {

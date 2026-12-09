@@ -443,7 +443,7 @@ describe("Facet pages (SPEC §6 /ledger/[facet]/[value])", () => {
     const meta = await facetRoute.generateMetadata(params({ facet: "rung", value: "disputed" }));
     expect(meta.title).toEqual({ absolute: expect.stringContaining(facetHeading("rung", facetLabel("rung", "disputed")!).en) });
     expect(meta.openGraph?.url).toBe("/ledger/rung/disputed");
-    // Every other page's description is the tagline (config/run.json), and its preview the newest issue's card (`fallbackImage()`, SPEC §12.5).
+    // Every other page's description is the tagline (config/run.json), and its preview the newest issue's card (`fallbackImage()`, SPEC §7).
     expect(meta.description).toBe("What AI is helping us discover, explained");
     expect(meta.openGraph?.description).toBe("What AI is helping us discover, explained");
     expect(meta.openGraph?.images).toEqual([{ url: fallbackImage(SAMPLE), width: 1200, height: 630 }]);
@@ -776,7 +776,7 @@ describe("What didn't hold up (SPEC §6 /didnt-hold-up)", () => {
 
 describe("Archive (SPEC §6 /archive)", () => {
   const $ = dom(<ArchivePage content={SAMPLE} lang="en" />);
-  // Every loaded brief and day file (SPEC §12.5 "Day files"): the seven weekday briefs of 2026-10-12 to 2026-10-18 and the day files after them.
+  // Every loaded brief and day file (SPEC §7 "Day files"): the seven weekday briefs of 2026-10-12 to 2026-10-18 and the day files after them.
   const newestFirst = [...SAMPLE.briefs].reverse();
 
   it("says how many editions, then lists each loaded edition newest first as its long date linking to its page", () => {
@@ -859,7 +859,7 @@ describe("Archive (SPEC §6 /archive)", () => {
 
 // ── /methodology ──────────────────────────────────────────────────────────────────────────────────
 
-/** The sections of the page over the busy sample, whose newest metrics file holds `rules_v05_from`: check speed after the Pace and the routes after the ladder (SPEC §12.4, §12.5). */
+/** The sections of the page over the busy sample, whose newest metrics file holds `rules_v05_from`: check speed after the Pace and the routes after the ladder (SPEC §12.4, §7). */
 const METHODOLOGY_SECTIONS = [
   "written", "pace", "check-speed", "versions", "journals", "phrases", "ladder", "routes", "roles", "primary", "allowlist", "feeds", "corrections",
 ];
@@ -1107,7 +1107,7 @@ describe("Methodology (SPEC §6 /methodology)", () => {
   });
 });
 
-describe("Methodology, the routes, check speed and the rules date (SPEC §12.4, §12.5)", () => {
+describe("Methodology, the routes, check speed and the rules date (SPEC §12.4, §7)", () => {
   const $ = dom(<MethodologyPage content={SAMPLE} lang="en" />);
   const RULES_FROM = SAMPLE.metrics.at(-1)!.rules_v05_from!;
 
@@ -1508,7 +1508,7 @@ describe("The routes of these pages (SPEC §6 route table)", () => {
     const meta = await (module as { generateMetadata: () => Promise<Meta> | Meta }).generateMetadata();
     expect(meta.title).toEqual({ absolute: `${pageText(key, "en")} · Unveiling Tracker` });
     expect(meta.openGraph?.url).toBe(route);
-    // These pages have no sentence of their own, so the description is the tagline, and the preview is the newest issue's card (`fallbackImage()`, SPEC §12.5).
+    // These pages have no sentence of their own, so the description is the tagline, and the preview is the newest issue's card (`fallbackImage()`, SPEC §7).
     expect(meta.description).toBe("What AI is helping us discover, explained");
     expect(meta.openGraph?.description).toBe("What AI is helping us discover, explained");
     expect(fallbackImage(SAMPLE)).toBe("/og/issues/2026-10-31");

@@ -1,4 +1,4 @@
-// A Learn piece (SPEC §12.5 "Learn pages `/learn/[id]`", §4.16): the dateline with the kind's label (`LEARN_KIND_INFO`), the title as the page's one `h1`, the line
+// A Learn piece (SPEC §7 "Learn pages `/learn/[id]`", §4.16): the dateline with the kind's label (`LEARN_KIND_INFO`), the title as the page's one `h1`, the line
 // `learnDates()` ("Published 12 Dec 2026 · First used in the issue of 19 Dec 2026", the first-used phrase linked to the issue; "Not yet in an issue" while no issue has used
 // it), the text in `.prose-serif` with a paragraph at each blank line (as `DeepDive` does), `DISCLOSURE` when `disclosure` is true, then, with these ids, `#based-on`
 // (each `based_on` finding as a `FindingList` row with its badges; in a discovery the first, the finding it retells, is headed `learn.retells`), `#terms` (each term

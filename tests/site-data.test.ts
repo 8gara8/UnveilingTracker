@@ -486,9 +486,9 @@ describe("The sample the selectors are tried on", () => {
   });
 });
 
-// ── A day file is an edition (SPEC §12.5 "Selectors") ───────────────────────────────────────────────
+// ── A day file is an edition (SPEC §7 "Selectors") ───────────────────────────────────────────────
 
-describe("A content folder that holds a day file (SPEC §12.5: the edition selectors read every brief and day file)", () => {
+describe("A content folder that holds a day file (SPEC §7: the edition selectors read every brief and day file)", () => {
   const date = "2026-10-19";
   const withDay = (): Content => withWeek({ days: [dayFile(date)] });
 
@@ -515,7 +515,7 @@ describe("A content folder that holds a day file (SPEC §12.5: the edition selec
   });
 });
 
-// ── Issues, Learn pieces and the front page's selectors (SPEC §12.5 "Selectors", "The front page") ─────────────────
+// ── Issues, Learn pieces and the front page's selectors (SPEC §7 "Selectors", "The front page") ─────────────────
 
 /** A development of an issue, with a snapshot that no selector reads. */
 const development = (id: string) => ({ finding_id: id, text: { en: "Words.", zh: null }, field: "physics", significance: "notable", rung: "checked", route: null });
@@ -595,7 +595,7 @@ describe("Issues, Learn pieces and the metrics file (lib/site-data.ts)", () => {
   });
 });
 
-describe("frontWeek() (SPEC §12.5 \"The week\")", () => {
+describe("frontWeek() (SPEC §7 \"The week\")", () => {
   it("is null with no brief or day file loaded", () => {
     expect(frontWeek(EMPTY)).toBeNull();
     expect(frontWeek({ briefs: [], issues: [weeklyIssue(SAT_INSIDE)] })).toBeNull();
@@ -627,7 +627,7 @@ describe("frontWeek() (SPEC §12.5 \"The week\")", () => {
   });
 });
 
-describe("filedThisWeek() and isBusyWeek() (SPEC §12.5 \"Filed this week\", \"The busy test\")", () => {
+describe("filedThisWeek() and isBusyWeek() (SPEC §7 \"Filed this week\", \"The busy test\")", () => {
   const week = { from: "2026-10-12", to: "2026-10-18" };
 
   it("lists the findings first shown in the week that have an AI role, none of a history entry, a catch-up finding or a Landmark made without AI", () => {
@@ -670,7 +670,7 @@ describe("filedThisWeek() and isBusyWeek() (SPEC §12.5 \"Filed this week\", \"T
   });
 });
 
-describe("frontLead() (SPEC §12.5 \"The blocks\", the Lead rule)", () => {
+describe("frontLead() (SPEC §7 \"The blocks\", the Lead rule)", () => {
   it("is null in a quiet week", () => {
     const content = withWeek({ edit: (f) => { f.first_brief = null; } });
     expect(frontLead(content, frontWeek(content)!)).toBeNull();
@@ -731,7 +731,7 @@ describe("frontLead() (SPEC §12.5 \"The blocks\", the Lead rule)", () => {
   });
 });
 
-describe("movesThisWeek() and the other front-page lists (SPEC §12.5 \"The blocks\")", () => {
+describe("movesThisWeek() and the other front-page lists (SPEC §7 \"The blocks\")", () => {
   it("lists the rung changes of the briefs and day files in the week, newest edition first, leaving out a finding with no AI role or not loaded", () => {
     const content = withWeek({ days: [
       dayFile("2026-10-19", { rung_changes: [move("math-2026-0140", "2026-10-19"), move("phys-2026-0147", "2026-10-19"), move("bio-2026-9999", "2026-10-19")] }),
@@ -781,7 +781,7 @@ describe("movesThisWeek() and the other front-page lists (SPEC §12.5 \"The bloc
   });
 });
 
-describe("learnRotation() and frontLearn() (SPEC §12.5 \"Learn something\")", () => {
+describe("learnRotation() and frontLearn() (SPEC §7 \"Learn something\")", () => {
   const cards = [learnPiece("a-card"), learnPiece("b-card", "concept", { published: "2026-12-13", updated: "2026-12-13" }), learnPiece("c-card", "concept", { published: "2026-12-14", updated: "2026-12-14" })];
 
   it("is null with no piece loaded", () => {

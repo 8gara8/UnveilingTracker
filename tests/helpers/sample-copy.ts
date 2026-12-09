@@ -23,15 +23,15 @@ import { validateAll, type AllOptions, type AllResult } from "../../lib/validate
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** The R2 sample, busy variant (SPEC §12.5): the old week, 17 day files, issues, Learn pieces and more. Tests never write to it. */
+/** The R2 sample, busy variant (SPEC §7): the old week, 17 day files, issues, Learn pieces and more. Tests never write to it. */
 export const SITE_BUSY_DIR = path.join(REPO_ROOT, "fixtures", "site-content");
-/** The R2 sample, quiet variant (SPEC §12.5): the same folder with no development in the newest week. Tests never write to it. */
+/** The R2 sample, quiet variant (SPEC §7): the same folder with no development in the newest week. Tests never write to it. */
 export const SITE_QUIET_DIR = path.join(REPO_ROOT, "fixtures", "site-quiet");
 
 /**
  * The old sample week as a folder of its own, written once per test process under the system's temporary folder and removed at exit:
  * the seven weekday briefs of 2026-10-12 to 2026-10-18 and what they stored, with no day file, issue or Learn piece. The tests of the
- * rules, the re-check, the status and the readers were written on that week, so `SAMPLE_DIR` is this folder (SPEC §12.5: the week is
+ * rules, the re-check, the status and the readers were written on that week, so `SAMPLE_DIR` is this folder (SPEC §7: the week is
  * built by `sampleWeekOutputs()`, the same code that writes it into the R2 sample).
  */
 function writeWeek(): string {

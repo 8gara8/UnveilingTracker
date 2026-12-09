@@ -21,7 +21,7 @@ import type { StaleBannerProps } from "@/components/layout/props";
 import { briefByDate, correctionsForEdition, isNewestEdition, issueById, learnById, neighbours, termById, termName } from "@/lib/site-data";
 
 /**
- * `BriefView` (SPEC §7, §12.5 "Day files") renders a day file (`format: "day"`) as: the masthead with the dateline `FORMATS.day` and its `note`, `#breaking`
+ * `BriefView` (SPEC §7, §7 "Day files") renders a day file (`format: "day"`) as: the masthead with the dateline `FORMATS.day` and its `note`, `#breaking`
  * (the Breaking finding as a story block, a fall with its `ClimbedOrFell` row above it), `#filed` (the other `items`), `#climbed-or-fell`, `#corrections`,
  * `#sources` and the older and newer links: no `#lead`, no `END_LINE` and no Pace sentence. A stored daily, Monday or Sunday brief it renders, with these section ids: `#lead`, `#story`, `#more`, `#climbed-or-fell`, `#ideas`, `#also`,
  * `#deep-dive` (Sunday), `#review` (Monday: big picture, remarkable, the charts, field counts, What didn't hold up this week,
@@ -58,7 +58,7 @@ export interface BriefViewProps {
   editionCorrections: readonly Correction[];
   /** The dates of the loaded editions, newest first: the corrections list links only an edition the site has. */
   editionDates: readonly IsoDate[];
-  /** `issueTitle()` of each loaded issue a listed correction names (`issue_id`), by issue id: a day file lists such a correction (SPEC §12.5). */
+  /** `issueTitle()` of each loaded issue a listed correction names (`issue_id`), by issue id: a day file lists such a correction (SPEC §7). */
   issueTitles: Readonly<Record<string, Bilingual>>;
   /** The title of each loaded Learn piece a listed correction names (`learn_id`), by id. */
   learnTitles: Readonly<Record<string, L10n>>;

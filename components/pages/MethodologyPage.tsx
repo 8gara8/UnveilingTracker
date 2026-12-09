@@ -1,4 +1,4 @@
-// Methodology (SPEC §6 `/methodology`; R2 adds the routes table, check speed and the rules-widened paragraph, §12.4 and §12.5): the rules the site keeps, rendered from the same files the validator enforces, in this order (R2 puts check speed after the Pace and the routes table after the ladder):
+// Methodology (SPEC §6 `/methodology`; R2 adds the routes table, check speed and the rules-widened paragraph, §12.4 and §7): the rules the site keeps, rendered from the same files the validator enforces, in this order (R2 puts check speed after the Pace and the routes table after the ladder):
 // routine/STYLE.md's "What counts" and "Dangerous detail" (How the brief is written), the Pace method with its config versions, the journals
 // and AI phrases it counts (`in_pace` true), named plainly ("16 leading journals", with the 14 left out and why) and how it treats a week's
 // uneven counts (§5.4), the ladder and the AI role (STYLE.md sections 3 and 4), the primary-source rule (section 7) with a summary of the

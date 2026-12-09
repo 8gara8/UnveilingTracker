@@ -1,4 +1,4 @@
-// Content for the front page's selectors and pages (R2, SPEC §12.5): a minimal valid weekly issue, special issue, day file and Learn piece,
+// Content for the front page's selectors and pages (R2, SPEC §7): a minimal valid weekly issue, special issue, day file and Learn piece,
 // built through the schemas of lib/schema/ with the builders of stored-world.ts, and `withFront()`, which attaches them to a copy of the
 // sample (`copyOfSample()`), so a case can have a week that the sample's seven weekday briefs lack. The sample runs from Monday 2026-10-12 to
 // Sunday 2026-10-18 (its newest edition is 2026-10-18); the Saturday 2026-10-17 and the Saturday 2026-10-10 sit inside and just before it.

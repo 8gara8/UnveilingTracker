@@ -27,11 +27,11 @@ export function editionMarker(brief: Pick<Brief, "date" | "edition" | "published
   return `${brief.date} ${brief.edition} ${brief.published_at}`;
 }
 
-/** The `name` of the layout's second marker meta (SPEC §12.5 "Page frame", R2): R3's deploy check reads it on Saturdays, beside `EDITION_META_NAME`. */
+/** The `name` of the layout's second marker meta (SPEC §7 "Page frame", R2): R3's deploy check reads it on Saturdays, beside `EDITION_META_NAME`. */
 export const ISSUE_META_NAME = "ut-issue";
 
 /**
- * The `ut-issue` marker's content (SPEC §12.5 "Page frame"): the newest weekly issue's date, its id, one word; null when no weekly issue is loaded, so the
+ * The `ut-issue` marker's content (SPEC §7 "Page frame"): the newest weekly issue's date, its id, one word; null when no weekly issue is loaded, so the
  * layout writes no tag. A special issue never sets it, however new it is.
  */
 export function issueMarker(content: Pick<Content, "issues">): string | null {
@@ -80,13 +80,13 @@ export function briefImage(brief: Pick<Brief, "date">): string {
   return ogPath("brief", brief.date);
 }
 
-/** The share preview path of an issue, `/og/issues/<id>` (SPEC §12.5 "Share previews"). */
+/** The share preview path of an issue, `/og/issues/<id>` (SPEC §7 "Share previews"). */
 export function issueImage(issue: Pick<Issue, "id">): string {
   return ogPath("issues", issue.id);
 }
 
 /**
- * The image of a page with no card of its own (SPEC §12.5 "Share previews", R2): the newest issue's card (weekly or special), else the newest edition's
+ * The image of a page with no card of its own (SPEC §7 "Share previews", R2): the newest issue's card (weekly or special), else the newest edition's
  * (a brief or a day file), else none.
  */
 export function fallbackImage(content: Pick<Content, "briefs" | "issues">): string | null {
@@ -97,7 +97,7 @@ export function fallbackImage(content: Pick<Content, "briefs" | "issues">): stri
 }
 
 /**
- * The metadata of a page that has no edition, finding, issue or Learn piece of its own (SPEC §12.5 "Share previews"): `page` and `path` as `pageMetadata()`
+ * The metadata of a page that has no edition, finding, issue or Learn piece of its own (SPEC §7 "Share previews"): `page` and `path` as `pageMetadata()`
  * takes them, and `fallbackImage()`'s image (the newest issue's card, else the newest edition's, none with neither). Reads the content folder when
  * called, never at import, so a test sets `UT_CONTENT_DIR` first.
  */

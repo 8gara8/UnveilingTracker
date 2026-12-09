@@ -1,4 +1,4 @@
-// The R2 sample (SPEC §12.5 "Site tests (R2)"): the seven old briefs of 2026-10-12 to 2026-10-18 stay, and this file adds, in the layout of
+// The R2 sample (SPEC §7 "Site tests (R2)"): the seven old briefs of 2026-10-12 to 2026-10-18 stay, and this file adds, in the layout of
 // `content/`, a day file for every date from 2026-10-19 to 2026-11-04, two weekly issues (2026-10-24 and 2026-10-31), the special issue
 // `2026-so-far`, three Learn pieces, one correction naming an issue, the findings of `site-r2-data.ts` and a metrics file and status file for
 // every new date. It writes TWO folders: `fixtures/site-content/` (the busy sample: a Breaking finding before the newest weekly issue, and
@@ -52,7 +52,7 @@ import { morningLeavesIt } from "./state";
 
 // ── The ids the other packages read ──────────────────────────────────────────────────────────────
 
-/** The second generated folder: the sample with a quiet open week (SPEC §12.5). */
+/** The second generated folder: the sample with a quiet open week (SPEC §7). */
 export const QUIET_DIR = "fixtures/site-quiet";
 
 export interface R2Ids {
@@ -118,7 +118,7 @@ const LEARN_IDS = {
   preprint: termIdOf(LEARN_TEXT.preprint.title),
 };
 
-/** SPEC §12.5 "Site tests (R2)": every id of the R2 sample, with its role (the FIXTURES note says what each is for). */
+/** SPEC §7 "Site tests (R2)": every id of the R2 sample, with its role (the FIXTURES note says what each is for). */
 export const R2_IDS: R2Ids = {
   newestDate: "2026-11-04",
   firstDayFile: "2026-10-19",
@@ -498,7 +498,7 @@ export function buildR2(): { busy: Built; quiet: Built } {
 }
 
 /**
- * The builder's generator for the sample site (SPEC §12.5, byte-stable): `fixtures/site-content/` (the busy sample), `fixtures/site-quiet/` (the
+ * The builder's generator for the sample site (SPEC §7, byte-stable): `fixtures/site-content/` (the busy sample), `fixtures/site-quiet/` (the
  * quiet one) and the empty folder. It replaces `site.ts`'s generator of the old week alone.
  */
 export function siteOutputs(): Output[] {

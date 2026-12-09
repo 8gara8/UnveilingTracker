@@ -1,4 +1,4 @@
-// The metadata `/brief/[date]` sets for an edition (SPEC §6 "Metadata", §12.5 "Day files"): the title is the edition's long date, the description
+// The metadata `/brief/[date]` sets for an edition (SPEC §6 "Metadata", §7 "Day files"): the title is the edition's long date, the description
 // its Lead's first sentence for a stored brief, and for a day file the "What was found" first sentence of its lead finding (the Breaking one, else the
 // first of its `items`, as `findingMetaText()` reads it, so a removed sentence is never printed), else the day file's own `note`; the site's tagline when
 // there is none, as on a data-only edition. The Open Graph block names its `/og/brief/<date>` image. The layout writes the `ut-edition` meta itself

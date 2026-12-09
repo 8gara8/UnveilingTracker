@@ -1,4 +1,4 @@
-// The chart of an issue's trend section (SPEC §12.5 "Issue page" item 5 `#trend`, §12.4 "The issue's trend section"): the chart the issue's `trend.chart` names,
+// The chart of an issue's trend section (SPEC §7 "Issue page" item 5 `#trend`, §12.4 "The issue's trend section"): the chart the issue's `trend.chart` names,
 // drawn from the issue's own metrics file inside the one dark panel (`night night-panel column`, Appendix A.6), as the Monday review draws its charts. `pace`
 // is `PaceSmallMultiples` (monthly), `landmarks` is `LandmarkBars`, `hold` is `HoldBar`, `counters` is `CounterRows` without `erdos_ai` and `check_speed` is
 // `CheckSpeedTable`. After a Hold, counters or check speed chart the dated note follows once, when the file holds `rules_v05_from` (never after Pace A, B or C).

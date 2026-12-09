@@ -1,5 +1,5 @@
 // The ladder history as a dated list (SPEC §7 "FindingPage", How sure we are, in full): one entry for each time the finding's rung was
-// recorded, oldest first, each with its date, its rung in words with its route (`routeBadge()`, SPEC §12.5: a finding Confirmed through two
+// recorded, oldest first, each with its date, its rung in words with its route (`routeBadge()`, SPEC §7: a finding Confirmed through two
 // routes shows both checks), who recorded it and when (`rungRecorded()`), its note when it has one and
 // the source that shows it (`sourceLine()`, through `ExternalLink` and `safeHref()`). A fall to Disputed or Retracted is written in the
 // brick colour, with its word. Every piece of text goes through `PlainText`. Props: components/finding/props.ts, with the three optional

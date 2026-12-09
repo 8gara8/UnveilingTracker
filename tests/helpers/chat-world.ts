@@ -16,7 +16,7 @@ import { CANARY_TOKEN } from "../../lib/vocab";
 
 /** The sample folder (R2's busy variant: it holds day files, which have no chat edition before R3, so this world reads `weekdayBriefs()` only), from the repository root. */
 export const SAMPLE_DIR = path.join(__dirname, "..", "..", "fixtures", "site-content");
-/** The quiet sample folder (SPEC §12.5). */
+/** The quiet sample folder (SPEC §7). */
 export const SAMPLE_QUIET_DIR = path.join(__dirname, "..", "..", "fixtures", "site-quiet");
 
 /** Twenty letters of A, C, G and T: the shortest run DUAL_USE reads as a nucleotide sequence. Made up and meaningless. */

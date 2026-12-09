@@ -1,4 +1,4 @@
-// Climbed or fell (SPEC §7 "ClimbedOrFell", §12.5 "Route badges", `#climbed-or-fell`): one row for each rung change the brief lists, newest first as the
+// Climbed or fell (SPEC §7 "ClimbedOrFell", §7 "Route badges", `#climbed-or-fell`): one row for each rung change the brief lists, newest first as the
 // brief stores them: the finding's title (linked to its page), the change in words with the new rung's route badge ("Preprint → Checked · machine-checked
 // proof"; the route is the change's own when it has one, as a day file's and an issue's moves do, else `routeOf()` of the finding's entry), the note that
 // the finding's own rung history recorded for that change, the date, and "(script)" when the re-check script found it, not the agent

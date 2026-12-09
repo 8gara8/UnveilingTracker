@@ -918,9 +918,9 @@ describe("The 404 body (SPEC §6 \"The 404\")", () => {
   });
 });
 
-// ── The R2 frame (SPEC §12.5 "Page frame") ─────────────────────────────────────────────────────────
+// ── The R2 frame (SPEC §7 "Page frame") ─────────────────────────────────────────────────────────
 
-describe("The frame of R2 (SPEC §12.5 \"Page frame\")", () => {
+describe("The frame of R2 (SPEC §7 \"Page frame\")", () => {
   it("MAIN_TABS holds ten tabs, This week first and on /, then Issues and Learn, with the old ones after them in their old order", () => {
     expect(MAIN_TABS.map((tab) => tab.path)).toEqual(["/", "/issues", "/learn", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about"]);
     expect(MAIN_TABS.map((tab) => tab.key)).toEqual([
@@ -988,7 +988,7 @@ describe("The frame of R2 (SPEC §12.5 \"Page frame\")", () => {
   });
 });
 
-describe("LearnCard (SPEC §12.5 \"Learn something\")", () => {
+describe("LearnCard (SPEC §7 \"Learn something\")", () => {
   const piece = { id: "what-is-a-preprint", kind: "concept", title: { en: "What is a preprint", zh: null }, text: { en: "A preprint is a paper shared early. It has not been checked.", zh: null } } as const;
 
   it("is one article: the kind's label, the title as an h3 linked to /learn/<id>, and the text's first sentence only", () => {
@@ -1153,7 +1153,7 @@ describe("escapeXml and rfc822 (components/pages/feed.ts)", () => {
 
 // ── The feed ──────────────────────────────────────────────────────────────────────────────────────
 
-describe("The RSS feed (SPEC §6 route table, `/feed.xml`, §12.5 \"The feed\")", () => {
+describe("The RSS feed (SPEC §6 route table, `/feed.xml`, §6 \"The feed\")", () => {
   const BASE = "https://made-up.example";
   /** The feed of `briefs` alone, or with the rest of a content folder's parts named in `rest`. */
   const xmlOf = (briefs: readonly Brief[], title = SITE_NAME, description = SITE_TAGLINE.en, rest: Partial<FeedContent> = {}) =>

@@ -210,7 +210,10 @@ describe("the usage text and the package scripts", () => {
     const own = JSON.parse(read("package.json")).scripts as Record<string, string>;
     expect(own.validate).toBe("tsx scripts/validate.ts");
     expect(own["validate:all"]).toBe("tsx scripts/validate.ts --all");
-    expect(own["validate:sample"]).toBe("UT_CONTENT_DIR=fixtures/site-content tsx scripts/validate.ts --all");
+    // R2's sample is two folders, the busy one and the quiet one, so the script judges both, one after the other.
+    expect(own["validate:sample"]).toBe(
+      "UT_CONTENT_DIR=fixtures/site-content tsx scripts/validate.ts --all && UT_CONTENT_DIR=fixtures/site-quiet tsx scripts/validate.ts --all",
+    );
     for (const name of ["validate", "validate:all", "validate:sample"]) expect(own[name]).toBe(scripts[name]);
   });
 
@@ -2182,8 +2185,13 @@ describe("the script run as a process", () => {
     expect(npm(["validate", "--", "fixtures/drafts/valid-weekday.json", ...WEEKDAY_FLAGS, "--json"])).toEqual({ code: 0, out: "[]\n", err: "" });
     expect(npm(["validate:all"], { UT_CONTENT_DIR: path.join(QUIET, "missing") })).toEqual({ code: 0, out: `${path.join(QUIET, "missing")}: 0 errors, 0 warnings.\n`, err: "" });
     const sample = path.join(ROOT, "fixtures", "site-content");
-    if (fs.existsSync(sample) && fs.readdirSync(sample).length > 0) {
-      expect(npm(["validate:sample"])).toEqual({ code: 0, out: "fixtures/site-content: 0 errors, 0 warnings.\n", err: "" });
+    const quiet = path.join(ROOT, "fixtures", "site-quiet");
+    if (fs.existsSync(sample) && fs.readdirSync(sample).length > 0 && fs.existsSync(quiet) && fs.readdirSync(quiet).length > 0) {
+      expect(npm(["validate:sample"])).toEqual({
+        code: 0,
+        out: "fixtures/site-content: 0 errors, 0 warnings.\nfixtures/site-quiet: 0 errors, 0 warnings.\n",
+        err: "",
+      });
     }
   });
 

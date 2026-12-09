@@ -21,7 +21,7 @@ export const ROOT = path.resolve(__dirname, "..", "..");
 
 /**
  * The sample content, busy variant (the briefs of 2026-10-12 to 2026-10-18, then R2's day files 2026-10-19 to 2026-11-04, issues and Learn pieces,
- * all marked as a sample), the quiet variant (the same with no development in the newest week; SPEC §12.5) and the empty content folder, relative to the root.
+ * all marked as a sample), the quiet variant (the same with no development in the newest week; SPEC §7) and the empty content folder, relative to the root.
  */
 export const SITE_CONTENT_DIR = "fixtures/site-content";
 export const SITE_QUIET_CONTENT_DIR = "fixtures/site-quiet";
@@ -105,7 +105,7 @@ const DAY_DATA_ONLY_NULLS = ["note"] as const;
 
 /**
  * A temporary copy of the sample whose newest edition is a data-only edition: `edition` is `data_only` and every field a data-only edition
- * leaves empty is emptied. The newest edition of the busy sample is the day file of 2026-11-04 (SPEC §12.5), so it gets the day file's empty
+ * leaves empty is emptied. The newest edition of the busy sample is the day file of 2026-11-04 (SPEC §7), so it gets the day file's empty
  * fields (`items`, `corrections`, `sources`, `note`), not the weekday brief's (a strict day file refuses those keys); a folder whose newest
  * edition is a weekday brief gets the weekday ones. The loader may warn about the findings that edition no longer lists (XREF); the copy loads.
  * Removed when the file's tests end.

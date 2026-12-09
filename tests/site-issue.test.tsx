@@ -1,4 +1,4 @@
-// The issue page and the issues list's tests (SPEC §12.5 "The issue page `/issues/[id]` and the list `/issues`", "Routes added or changed (R2)", "Site tests (R2)",
+// The issue page and the issues list's tests (SPEC §7 "The issue page `/issues/[id]` and the list `/issues`", "Routes added or changed (R2)", "Site tests (R2)",
 // the Issue page bullet): `IssueView` and its parts, `issuePropsFor()`, the list `IssuesPage`, the three routes that render them and the metadata. Everything is drawn by the
 // real components and read from the markup. The sample is `fixtures/site-content/`, never edited: its two weekly issues (2026-10-24 and 2026-10-31) and its special
 // issue `2026-so-far` are read through `R2_IDS`, and each state the sample lacks (a finding that moved since, more waiting than the list, a skipped metrics file, a
@@ -88,7 +88,7 @@ afterEach(() => vi.restoreAllMocks());
 
 // ── The sections, in order, with their ids ───────────────────────────────────────────────────────
 
-describe("The sections of an issue, in SPEC §12.5's order and with its ids", () => {
+describe("The sections of an issue, in SPEC §7's order and with its ids", () => {
   it("the newest weekly issue has all eight, in order (the sample's correction names it)", () => {
     expect(sectionIds(page(WEEK_2))).toEqual(["week", "developments", "ladder", "waiting", "trend", "learn", "didnt-hold", "corrections"]);
   });
@@ -383,7 +383,7 @@ describe("#ladder", () => {
     ]);
   });
 
-  it("has the four groups in order, each holding the rungs SPEC §12.5 names", () => {
+  it("has the four groups in order, each holding the rungs SPEC §7 names", () => {
     expect(LADDER_GROUPS.map((g) => g.key)).toEqual(["issue.ladderChecked", "issue.ladderConfirmed", "issue.ladderFell", "issue.ladderOther"]);
     expect(LADDER_GROUPS.map((g) => [...g.to])).toEqual([["checked"], ["confirmed", "applied"], ["disputed", "retracted"], ["claimed", "preprint"]]);
     const ids = ["phys-2026-0135", "chem-2026-0142", "bio-2026-0143", "soc-2026-0144", "earth-2026-0136", "math-2026-0132", "phys-2026-0157"];

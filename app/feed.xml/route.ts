@@ -1,4 +1,4 @@
-// SPEC §6 route table, `/feed.xml`, §12.5 "The feed": RSS 2.0 of the newest 30 items (issues, Breaking and filing day files, stored weekday briefs), in English,
+// SPEC §6 route table, `/feed.xml`, §6 "The feed": RSS 2.0 of the newest 30 items (issues, Breaking and filing day files, stored weekday briefs), in English,
 // built once at build time (`force-static`; nothing runs per request) and answered as `application/rss+xml; charset=utf-8`. The body is `feedXml()` of
 // components/pages/feed.ts over the loaded content, with the site's name and tagline as the channel's title and description; with nothing loaded, a valid
 // channel with no items. English only (`/zh/feed.xml` is P6's).

@@ -1,4 +1,4 @@
-// The latest issue (SPEC §12.5 "The blocks", `#latest-issue`): the newest issue, weekly or special: its format label (`ISSUE_FORMAT_INFO`), its title (`issueTitle()`,
+// The latest issue (SPEC §7 "The blocks", `#latest-issue`): the newest issue, weekly or special: its format label (`ISSUE_FORMAT_INFO`), its title (`issueTitle()`,
 // an `h3` linked to `/issues/<id>`), the first sentence of its `week` (the headline, as the issue stores it), then the titles of its first three developments whose
 // findings have an AI role as filed, each linked to its finding, and the link `front.readIssue`. The issue's own words print as stored (publish rewrites them,
 // §8.7); a development's title is the finding's, `REMOVED_TEXT` once a `removed` correction took it. Empty state `front.noIssue`.

@@ -1,4 +1,4 @@
-// The contract of the Learn pages (SPEC §12.5 "Learn pages `/learn` and `/learn/[id]`"): `LearnPageProps`, which `/learn/[id]` spreads into `<LearnPage>`,
+// The contract of the Learn pages (SPEC §7 "Learn pages `/learn` and `/learn/[id]`"): `LearnPageProps`, which `/learn/[id]` spreads into `<LearnPage>`,
 // `learnPropsFor(content, id)`, its one builder, and `LearnListProps` with `learnListPropsFor(content)` for `/learn`. The components are written against these
 // props (a sample piece, or a literal with the findings resolved by hand). Pure over a loaded `Content`: no clock, no file, no network.
 //
@@ -22,7 +22,7 @@ export function firstUsedIssue(content: Pick<Content, "issues">, piece: Pick<Lea
   return issue === undefined ? null : issueLinkOf(issue);
 }
 
-/** `LearnPage` (SPEC §12.5): one piece with what its sections need. */
+/** `LearnPage` (SPEC §7): one piece with what its sections need. */
 export interface LearnPageProps {
   lang: Lang;
   piece: LearnPiece;
@@ -66,7 +66,7 @@ export interface LearnRow {
   issue: IssueLink | null;
 }
 
-/** `LearnList` (SPEC §12.5 "`/learn`"): the two groups in `learnByKind()`'s order. */
+/** `LearnList` (SPEC §7 "`/learn`"): the two groups in `learnByKind()`'s order. */
 export interface LearnListProps {
   lang: Lang;
   discovery: readonly LearnRow[];
