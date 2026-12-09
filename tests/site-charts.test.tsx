@@ -15,16 +15,21 @@ import path from "node:path";
 import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import RootLayout from "@/app/(en)/layout";
+import { R2_IDS } from "@/fixtures/src/site-r2";
 import TrendsRoute, * as trendsRoute from "@/app/(en)/trends/page";
+import { CheckSpeedTable } from "@/components/charts/CheckSpeedTable";
 import { CounterRows } from "@/components/charts/CounterRows";
 import { HoldBar } from "@/components/charts/HoldBar";
+import { IssueTrendChart } from "@/components/charts/IssueTrendChart";
 import { LandmarkBars, landmarkRows } from "@/components/charts/LandmarkBars";
 import { MondayCharts } from "@/components/charts/MondayCharts";
 import { PaceSmallMultiples, PaceStaleNote } from "@/components/charts/PaceSmallMultiples";
 import { BaselineBand, HoverColumns } from "@/components/charts/parts";
+import { RulesNote } from "@/components/charts/RulesNote";
+import { TrendBlock } from "@/components/charts/TrendBlock";
 import { chartDataFor, type ChartData } from "@/components/charts/props";
 import {
-  bucketHover, bucketLabel, figureOf, figureParts, holdAlt, landmarkRow, landmarkSummary, paceDataLine, paceSummary, say,
+  bucketHover, bucketLabel, checkSpeedSince, checkSpeedWindow, figureOf, figureParts, holdAlt, landmarkRow, landmarkSummary, paceDataLine, paceSummary, say,
   FROZEN_COUNTERS, type PanelFacts,
 } from "@/components/charts/labels";
 import { PLOT_BOTTOM, PLOT_RIGHT, PLOT_W, M, dayIndex, fmtShareTick, letter, niceMax, r2, runs, ticks, timeAxis, yScale } from "@/components/charts/scale";
@@ -37,12 +42,13 @@ import { loadContent } from "@/lib/content";
 import { addDays } from "@/lib/dates";
 import type { Bilingual } from "@/lib/i18n";
 import { fmtInt, fmtPct1 } from "@/lib/metrics/stats";
-import { PAGE_TEXT_KEYS, breakdownLabel, frozenCounterLine, holdSummary, landmarkCompare, pageText, shortDateText } from "@/lib/page-text";
-import type { PaceCell } from "@/lib/schema/metrics";
-import { FIELDS, FIELD_INFO, type FieldId } from "@/lib/vocab";
+import { PAGE_TEXT_KEYS, breakdownLabel, checkSpeedLine, frozenCounterLine, holdSummary, landmarkCompare, pageText, rulesWidened, shortDateText } from "@/lib/page-text";
+import { CHECK_SPEED_GROUPS, type PaceCell } from "@/lib/schema/metrics";
+import type { TrendChart } from "@/lib/schema/common";
+import { FIELDS, FIELD_INFO, TREND_CHARTS, routeBadge, type FieldId } from "@/lib/vocab";
 import { avoidHits, dashHits, fixedMissing, parityProblems, traditionalHits } from "@/lib/zh";
 import {
-  EMPTY_CONTENT_DIR, ROOT, SITE_CONTENT_DIR, clone, copyContent, dom, html, inLayout, repoPath, restoreSiteEnv, setSiteEnv, sourceFiles,
+  EMPTY_CONTENT_DIR, ROOT, SITE_CONTENT_DIR, SITE_QUIET_CONTENT_DIR, clone, copyContent, dom, html, inLayout, repoPath, restoreSiteEnv, setSiteEnv, sourceFiles,
 } from "@/tests/helpers/site-render";
 
 // next/font/google's functions exist only under Next's compiler; the layout gets plain class names here.
@@ -59,10 +65,12 @@ const EMPTY = loadContent(EMPTY_CONTENT_DIR, quiet);
 const REAL = loadContent("content", quiet);
 const CONFIG = loadConfig(path.join(ROOT, "config"));
 
-/** The chart data of the sample's newest edition (a Sunday, 2026-10-18), or of the edition `date`. */
-const sampleData = (date: string | null = null): ChartData => chartDataFor(SAMPLE, date)!;
+/** The newest weekday edition of the sample (a Sunday): the old week's pins read its metrics file; R2's day files add newer files (R2_IDS.newestMetrics). */
+const OLD_EDITION = "2026-10-18";
+/** The chart data of the old week's newest edition (2026-10-18), or of the edition `date`; `null` is the newest metrics file of all (R2_IDS.newestMetrics). */
+const sampleData = (date: string | null = OLD_EDITION): ChartData => chartDataFor(SAMPLE, date)!;
 /** A copy of the sample's chart data, edited by the caller. */
-function copyData(edit: (d: ChartData) => void, date: string | null = null): ChartData {
+function copyData(edit: (d: ChartData) => void, date: string | null = OLD_EDITION): ChartData {
   const d = clone(sampleData(date));
   edit(d);
   return d;
@@ -284,6 +292,7 @@ function allLabels(): { name: string; text: Bilingual }[] {
       windowTo: "2026-08-16", windowWeeks: 13, provisionalWeeks: 8,
     }, paceSeries(data, "monthly")!));
   }
+  add("check speed window", checkSpeedWindow("2025-11-05", "2026-11-03"));
   add("summary window with no papers", paceSummary({
     field: "humanities", leading: cell([0, 0], [0, 0], "too_few"), all: cell([5, 1000], [1, 1000], "higher"),
     windowTo: "2026-08-16", windowWeeks: 13, provisionalWeeks: 8,
@@ -317,7 +326,7 @@ function gapSummaries(): Record<string, Bilingual> {
   };
   const some = copyData((d) => { empty(d, "leading", ["2020-04", "2020-05", "2021-08"]); empty(d, "all", ["2020-04"]); });
   const many = copyData((d) => { empty(d, "leading", ["2018-01", "2018-03", "2018-05", "2018-07", "2018-09", "2018-11", "2019-01", "2019-03"]); });
-  const blocks = copyData((d) => { for (const w of d.weeks!.weeks.slice(-32, -28)) w.leading.humanities = [0, 0]; });
+  const blocks = copyData((d) => { for (const w of usedWeeks(d).slice(-32, -28)) w.leading.humanities = [0, 0]; });
   return {
     "summary monthly gaps": paceSummary(facts(some), paceSeries(some, "monthly")!),
     "summary monthly many gaps": paceSummary(facts(many), paceSeries(many, "monthly")!),
@@ -464,7 +473,7 @@ describe("components/charts/labels.ts", () => {
     const text = gapSummaries();
     expect(text["summary monthly many gaps"]!.en).toContain("No papers: Leading journals in 8 months.");
     expect(text["summary monthly many gaps"]!.zh).toContain("沒有論文：主要期刊 8 個月。");
-    const blocks = paceSeries(copyData((d) => { for (const w of d.weeks!.weeks.slice(-32, -28)) w.leading.humanities = [0, 0]; }), "blocks")!;
+    const blocks = paceSeries(copyData((d) => { for (const w of usedWeeks(d).slice(-32, -28)) w.leading.humanities = [0, 0]; }), "blocks")!;
     const empty = blocks.buckets.find((b) => b.leading.humanities.n === 0)!;
     expect(text["summary blocks gap"]!.en).toContain(`No papers: Leading journals in ${bucketLabel(empty, "blocks").en}.`);
   });
@@ -775,7 +784,7 @@ describe("PaceSmallMultiples, the newest 52 weeks", () => {
     const hatch = panels.eq(0).find("rect[fill^='url(#pace-blocks-mathematics-hatch)']");
     expect(hatch).toHaveLength(1);
     const gap = copyData((d) => {
-      for (const w of d.weeks!.weeks.slice(-32, -28)) {
+      for (const w of usedWeeks(d).slice(-32, -28)) {
         w.leading.physics = [0, 0];
         w.all.physics = [0, 0];
       }
@@ -1431,9 +1440,10 @@ describe("TrendsPage", () => {
   const data = sampleData();
   const $ = dom(<TrendsPage data={data} lang="en" />);
 
-  it("shows one h1, then the four sections as ruled h2s in order", () => {
+  it("shows one h1, then the five sections as ruled h2s in order, check speed after the Pace and before C", () => {
     expect($("h1").map((_, h) => $(h).text()).toArray()).toEqual(["Trends"]);
-    expect($("h2").map((_, h) => $(h).text()).toArray()).toEqual(["The Pace by field", "AI's share of the Landmarks", "The Hold rate", "Counters"]);
+    expect($("h2").map((_, h) => $(h).text()).toArray()).toEqual(["The Pace by field", "Check speed", "AI's share of the Landmarks", "The Hold rate", "Counters"]);
+    expect($("section").map((_, el) => $(el).attr("id")).toArray()).toEqual(["pace", "check-speed", "landmarks-section", "hold-section", "counters-section"]);
     expect($("div.wide")).toHaveLength(1);
     expect($("section.night")).toHaveLength(0);
   });
@@ -1484,7 +1494,7 @@ describe("TrendsPage", () => {
       const $m = dom(<TrendsPage data={missing} lang="en" />);
       expect($m("p").filter((_, p) => $m(p).text() === "The Pace history is not available yet.")).toHaveLength(1);
       expect($m("#pace-monthly, #pace-blocks")).toHaveLength(0);
-      expect($m("h2")).toHaveLength(4);
+      expect($m("h2")).toHaveLength(5);
       expect($m("#landmarks svg[role='img'], #hold svg[role='img']")).toHaveLength(2);
       expect($m("li[data-counter]")).toHaveLength(6);
     }
@@ -1493,7 +1503,7 @@ describe("TrendsPage", () => {
   it("shows a stale Pace as both views from the reused weeks with its note printed once, above them, and a stale counter with its own", () => {
     const stale = copyData((d) => { d.metrics.status = "stale"; d.metrics.counters[1]!.status = "stale"; });
     const $s = dom(<TrendsPage data={stale} lang="en" />);
-    expect($s("[role='note']").map((_, n) => $s(n).text()).toArray()).toEqual([
+    expect($s("[role='note']:not([data-rules-note])").map((_, n) => $s(n).text()).toArray()).toEqual([
       "Today's Pace figures are not available. These are the latest ones we have.",
       "too few to judge yet",
       "Showing the last reading",
@@ -1531,7 +1541,7 @@ describe("TrendsPage", () => {
   it("draws in Chinese: the heading, the sections and the frozen line", () => {
     const $z = dom(<TrendsPage data={data} lang="zh" />);
     expect($z("h1").text()).toBe("趨勢");
-    expect($z("h2").map((_, h) => $z(h).text()).toArray()).toEqual(["各領域的進度", "里程碑發現中的 AI 比例", "經得起檢驗的比率", "累計數字"]);
+    expect($z("h2").map((_, h) => $z(h).text()).toArray()).toEqual(["各領域的進度", "查核速度", "里程碑發現中的 AI 比例", "經得起檢驗的比率", "累計數字"]);
     expect($z("p[data-counter='erdos_ai']").text()).toContain("69 個問題，截至 2026-06-30；其資料來源已不再更新");
   });
 });
@@ -1567,6 +1577,469 @@ describe("the /trends route", () => {
     const meta = trendsRoute.generateMetadata();
     expect(JSON.stringify(meta)).toContain("Trends");
     expect(Object.keys(trendsRoute).sort()).toEqual(["default", "generateMetadata"]);
+  });
+});
+
+// ── R2: check speed, the dated note, C's old-bar sentence, the trend block and the issue's trend chart (SPEC §12.4, §12.5) ─────────────────
+
+const QUIET = loadContent(SITE_QUIET_CONTENT_DIR, quiet);
+/** The busy sample's newest metrics file (check speed, `rules_v05_from` 2026-09-01) and the quiet sample's (neither). */
+const busyNewest = (): ChartData => chartDataFor(SAMPLE, R2_IDS.newestMetrics)!;
+const quietNewest = (): ChartData => chartDataFor(QUIET, null)!;
+/** A copy of the busy newest file's chart data, edited by the caller. */
+function copyBusy(edit: (d: ChartData) => void): ChartData {
+  const d = clone(busyNewest());
+  edit(d);
+  return d;
+}
+/** A text read from markup with its white space made single. */
+const squash = (text: string): string => text.replace(/\s+/g, " ").trim();
+const RULES_FROM = "2026-09-01";
+const NOTE = rulesWidened(RULES_FROM).en;
+
+describe("the R2 sample's metrics files", () => {
+  it("has check speed and the rules date in the busy newest file, and neither in the quiet one", () => {
+    expect(busyNewest().metrics.rules_v05_from).toBe(RULES_FROM);
+    expect(busyNewest().metrics.check_speed).toBeDefined();
+    expect(quietNewest().metrics.date).toBe(R2_IDS.newestMetrics);
+    expect(quietNewest().metrics.rules_v05_from).toBeUndefined();
+    expect(quietNewest().metrics.check_speed).toBeUndefined();
+  });
+});
+
+describe("CheckSpeedTable (SPEC §12.4)", () => {
+  const data = busyNewest();
+  const $ = dom(<CheckSpeedTable data={data} lang="en" />);
+  const rows = $("tbody tr");
+  const cells = (group: string): string[] => $(`tbody tr[data-group='${group}']`).children().map((_, c) => squash($(c).text())).toArray();
+
+  it("is a captioned table of text, not an svg, with its caption's title, the caption key and four column headers", () => {
+    expect($("table")).toHaveLength(1);
+    expect($("svg")).toHaveLength(0);
+    expect($("caption span").map((_, sp) => $(sp).text()).toArray()).toEqual([pageText("charts.checkSpeed", "en"), pageText("charts.checkSpeedCaption", "en")]);
+    expect($("thead th").map((_, th) => $(th).text()).toArray()).toEqual(["Route", "Results", "Median days", "Already checked when first public"]);
+    expect($("thead th").map((_, th) => $(th).attr("scope")).toArray()).toEqual(["col", "col", "col", "col"]);
+    expect($("tbody th").map((_, th) => $(th).attr("scope")).toArray().every((s) => s === "row")).toBe(true);
+  });
+
+  it("puts the overall row first, then one row for each group in CHECK_SPEED_GROUPS order, each labelled by its route badge, `applied` by its rung", () => {
+    expect(rows.map((_, tr) => $(tr).attr("data-group")).toArray()).toEqual(["overall", ...CHECK_SPEED_GROUPS]);
+    expect(rows.map((_, tr) => squash($(tr).children().first().text())).toArray()).toEqual([
+      "All routes", "Checked · peer review", "Checked · machine-checked proof", "Checked · rerun by another team", "Checked · outside experts",
+      "Checked · curator", "Confirmed · another team", "Confirmed · trial result", "Applied",
+    ]);
+    // Each label is routeBadge() of the group's rung and route, the words the finding's badge prints.
+    expect(routeBadge("checked", "peer_review")).toBe("Checked · peer review");
+    expect(routeBadge("applied", null)).toBe("Applied");
+  });
+
+  it("keeps CHECK_SPEED_GROUPS order whatever order the stored cells are in", () => {
+    const shuffled = copyBusy((d) => {
+      const speed = d.metrics.check_speed!;
+      speed.by_route = Object.fromEntries(Object.entries(speed.by_route).reverse()) as typeof speed.by_route;
+    });
+    const rev = dom(<CheckSpeedTable data={shuffled} lang="en" />);
+    expect(rev("tbody tr").map((_, tr) => rev(tr).attr("data-group")).toArray()).toEqual(["overall", ...CHECK_SPEED_GROUPS]);
+  });
+
+  it("prints each row's results, median and cases already checked when first public, from the file", () => {
+    expect(cells("overall")).toEqual(["All routes", "17", "0", "11"]);
+    expect(cells("peer_review")).toEqual(["Checked · peer review", "12", "0", "11"]);
+    const speed = data.metrics.check_speed!;
+    for (const group of CHECK_SPEED_GROUPS) {
+      const cell = speed.by_route[group]!;
+      const [, n, median, first] = cells(group);
+      expect(n, group).toBe(String(cell.cases));
+      expect(first, group).toBe(String(cell.at_first_record));
+      expect(median, group).toBe(cell.too_few ? "too few to judge yet" : String(cell.median_days));
+    }
+  });
+
+  it("prints a too_few cell's results and 'too few to judge yet' in place of its median, and only a too_few one", () => {
+    expect(cells("machine_proof")).toEqual(["Checked · machine-checked proof", "1", "too few to judge yet", "0"]);
+    expect(cells("applied")).toEqual(["Applied", "0", "too few to judge yet", "0"]);
+    expect(cells("peer_review")[2]).toBe("0");
+    // The other rule would pick differently: a cell with enough results prints its median, one made too few loses it.
+    const flipped = copyBusy((d) => {
+      const speed = d.metrics.check_speed!;
+      speed.by_route.machine_proof = { cases: 6, median_days: 9, at_first_record: 2, too_few: false };
+      speed.by_route.peer_review = { cases: 3, median_days: null, at_first_record: 3, too_few: true };
+    });
+    const f = dom(<CheckSpeedTable data={flipped} lang="en" />);
+    const row = (g: string) => f(`tbody tr[data-group='${g}']`).children().map((_, c) => squash(f(c).text())).toArray();
+    expect(row("machine_proof")).toEqual(["Checked · machine-checked proof", "6", "9", "2"]);
+    expect(row("peer_review")).toEqual(["Checked · peer review", "3", "too few to judge yet", "3"]);
+  });
+
+  it("prints a result checked when first public as 0 days in the median and counts it in its own column", () => {
+    expect(data.metrics.check_speed!.overall.median_days).toBe(0);
+    expect(cells("overall").slice(2)).toEqual(["0", "11"]);
+  });
+
+  it("puts, under the table, checkSpeedLine() with its waiting sentence, the window and the dated note once", () => {
+    const speed = data.metrics.check_speed!;
+    const line = checkSpeedLine(speed.overall, speed.waiting, speed.overall.at_first_record, RULES_FROM).en;
+    expect(line).toBe("Check speed: a median of 0 days from a result's first public record to its first outside check, over 17 results in the past year. 11 of them were already checked when first public. 2 claims from the past year are still waiting for a check.");
+    const under = $("#check-speed-table > p").map((_, p) => squash($(p).text())).toArray();
+    expect(under).toEqual([line, "52 weeks to 3 Nov 2026", NOTE]);
+    expect($("[data-rules-note]")).toHaveLength(1);
+    expect($("#check-speed-table > *").last().attr("role")).toBe("note");
+  });
+
+  it("dates the dated note from the file: a copy with another date prints that date, a copy with none prints no note", () => {
+    const other = dom(<CheckSpeedTable data={copyBusy((d) => { d.metrics.rules_v05_from = "2026-09-15"; })} lang="en" />);
+    expect(other("[data-rules-note]").text()).toBe(rulesWidened("2026-09-15").en);
+    const none = dom(<CheckSpeedTable data={copyBusy((d) => { delete d.metrics.rules_v05_from; })} lang="en" />);
+    expect(none("[data-rules-note]")).toHaveLength(0);
+    expect(none("table")).toHaveLength(1);
+    expect(dom(<CheckSpeedTable data={data} lang="en" note={false} />)("[data-rules-note]")).toHaveLength(0);
+  });
+
+  it("reads the waiting sentence from the file's count: singular for 1 and none for 0", () => {
+    const one = dom(<CheckSpeedTable data={copyBusy((d) => { d.metrics.check_speed!.waiting = 1; })} lang="en" />);
+    expect(squash(one("#check-speed-table > p").first().text())).toContain("1 claim from the past year is still waiting for a check.");
+    const zero = dom(<CheckSpeedTable data={copyBusy((d) => { d.metrics.check_speed!.waiting = 0; })} lang="en" />);
+    expect(zero("#check-speed-table > p").first().text()).not.toContain("waiting");
+  });
+
+  it("dates the too-few line from the later of the window's start and the rules date", () => {
+    const few = (rulesFrom: string) => copyBusy((d) => {
+      d.metrics.rules_v05_from = rulesFrom;
+      d.metrics.check_speed!.overall = { cases: 3, median_days: null, at_first_record: 0, too_few: true };
+    });
+    const late = squash(dom(<CheckSpeedTable data={few("2026-09-01")} lang="en" />)("#check-speed-table > p").first().text());
+    expect(late).toContain("Check speed: too few to judge yet, with 3 results checked since 1 Sep 2026.");
+    const early = squash(dom(<CheckSpeedTable data={few("2025-01-01")} lang="en" />)("#check-speed-table > p").first().text());
+    expect(early).toContain("with 3 results checked since 5 Nov 2025.");
+  });
+
+  it("prints checkSpeedLine()'s too-few form alone, with no table, when the overall has no result", () => {
+    const empty = dom(<CheckSpeedTable data={copyBusy((d) => {
+      const speed = d.metrics.check_speed!;
+      speed.overall = { cases: 0, median_days: null, at_first_record: 0, too_few: true };
+      for (const g of CHECK_SPEED_GROUPS) speed.by_route[g] = { cases: 0, median_days: null, at_first_record: 0, too_few: true };
+    })} lang="en" />);
+    expect(empty("table")).toHaveLength(0);
+    expect(empty("#check-speed-table > p").map((_, p) => squash(empty(p).text())).toArray()).toEqual([
+      "Check speed", "Check speed: too few to judge yet, with no results checked since 1 Sep 2026. 2 claims from the past year are still waiting for a check.", NOTE,
+    ]);
+  });
+
+  it("is left out of a file with no check speed", () => {
+    expect(html(<CheckSpeedTable data={quietNewest()} lang="en" />)).toBe("");
+    expect(html(<CheckSpeedTable data={sampleData("2026-10-18")} lang="en" />)).not.toBe("");
+  });
+
+  it("takes a title of null for a page whose own heading says it, and names its region", () => {
+    const bare = dom(<CheckSpeedTable data={data} lang="en" title={null} />);
+    expect(bare("caption span").map((_, sp) => bare(sp).text()).toArray()).toEqual([pageText("charts.checkSpeedCaption", "en")]);
+    expect($("[role='region']").attr("aria-label")).toBe("Check speed");
+    expect($("[role='region']").attr("tabindex")).toBe("0");
+  });
+
+  it("draws in Chinese, with the route badge in an English-language span", () => {
+    const z = dom(<CheckSpeedTable data={data} lang="zh" />);
+    expect(z("thead th").map((_, th) => z(th).text()).toArray()).toEqual(["查核途徑", "成果數", "中位天數", "首次公開時已查核"]);
+    expect(squash(z("tbody tr").first().children().first().text())).toBe("所有途徑");
+    expect(z("tbody tr[data-group='peer_review'] th span[lang='en']").text()).toBe("Checked · peer review");
+    expect(z("tbody tr[data-group='machine_proof'] td").eq(1).text()).toBe("案例太少，尚無法判斷");
+    expect(z("#check-speed-table > p").first().text()).toContain("查核速度：過去一年有 17 項成果");
+    expect(z("#check-speed-table > p").last().text()).toBe(rulesWidened(RULES_FROM).zh);
+  });
+});
+
+describe("check speed's labels (SPEC §12.4)", () => {
+  it("writes the window as its length in whole weeks and its last day, in both languages", () => {
+    expect(checkSpeedWindow("2025-11-05", "2026-11-03")).toEqual({ en: "52 weeks to 3 Nov 2026", zh: "2026 年 11 月 3 日為止的 52 週" });
+    expect(checkSpeedWindow("2026-10-28", "2026-11-03").en).toBe("1 week to 3 Nov 2026");
+  });
+
+  it("dates the too-few line from the later of the window's start and the rules date", () => {
+    const window = { from: "2025-11-05", to: "2026-11-03" };
+    expect(checkSpeedSince({ window }, "2026-09-01")).toBe("2026-09-01");
+    expect(checkSpeedSince({ window }, "2025-01-01")).toBe("2025-11-05");
+    expect(checkSpeedSince({ window }, undefined)).toBe("2025-11-05");
+  });
+});
+
+describe("the dated note (SPEC §12.4 'The dated note')", () => {
+  it("prints rulesWidened() with the file's own date as one role=note line, and nothing for a file without the date", () => {
+    const $ = dom(<RulesNote data={busyNewest()} lang="en" />);
+    expect($("p[role='note']").text()).toBe("Rules widened on 1 Sep 2026: since then a result can reach Checked through any of five public outside checks, not mostly peer review.");
+    expect(html(<RulesNote data={quietNewest()} lang="en" />)).toBe("");
+    expect(dom(<RulesNote data={copyBusy((d) => { d.metrics.rules_v05_from = "2026-12-21"; })} lang="en" />)("p").text()).toContain("21 Dec 2026");
+  });
+
+  it("never prints on the Monday panel of any brief, even for a file that holds the date", () => {
+    expect(busyNewest().metrics.rules_v05_from).toBeDefined();
+    expect(dom(<MondayCharts data={busyNewest()} lang="en" />)("[data-rules-note]")).toHaveLength(0);
+    expect(dom(<MondayCharts data={sampleData()} lang="en" />)("[data-rules-note]")).toHaveLength(0);
+  });
+});
+
+describe("Pace C's caption (SPEC §12.4 'Pace C's caption')", () => {
+  it("adds charts.landmarksOldBar, dated from the file, after landmarkCompare()'s sentence", () => {
+    const $ = dom(<LandmarkBars data={busyNewest()} lang="en" />);
+    const lines = $("figcaption > span").map((_, s) => squash($(s).text())).toArray();
+    expect(lines).toHaveLength(4);
+    expect(lines[1]).toBe(pageText("charts.landmarksCaption", "en"));
+    expect(lines[2]).toMatch(/ in 2026 so far, against /);
+    expect(lines[3]).toBe("Counted by the Landmark bar in force before 1 Sep 2026, so the years compare fairly with 2015 to 2019.");
+    expect($("figcaption [data-old-bar]").text()).toBe(lines[3]);
+  });
+
+  it("takes its date from the file and prints no sentence for a file with no date", () => {
+    const other = dom(<LandmarkBars data={copyBusy((d) => { d.metrics.rules_v05_from = "2026-09-15"; })} lang="en" />);
+    expect(other("[data-old-bar]").text()).toContain("before 15 Sep 2026,");
+    const none = dom(<LandmarkBars data={quietNewest()} lang="en" />);
+    expect(none("[data-old-bar]")).toHaveLength(0);
+    expect(none("figcaption").text()).not.toContain("Counted by the Landmark bar");
+    expect(dom(<LandmarkBars data={busyNewest()} lang="zh" />)("[data-old-bar]").text()).toBe("依 2026 年 9 月 1 日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。");
+  });
+
+  it("keeps the compare sentence as it was", () => {
+    const $ = dom(<LandmarkBars data={busyNewest()} lang="en" />);
+    const { landmarks } = busyNewest().metrics;
+    const last = landmarks.by_year.at(-1)!;
+    const expected = landmarkCompare({ year: last.year, ai: last.ai, all: last.all }, landmarks.baseline).en;
+    expect(squash($("figcaption > span").eq(2).text()).toLowerCase()).toBe(squash(expected).toLowerCase());
+  });
+});
+
+describe("TrendsPage, the R2 sections (SPEC §12.4, §12.5)", () => {
+  const data = busyNewest();
+  const $ = dom(<TrendsPage data={data} lang="en" />);
+
+  it("runs #pace, #check-speed, #landmarks-section, #hold-section and #counters-section, check speed drawn as the table", () => {
+    expect($("main section, section").map((_, s) => $(s).attr("id")).toArray()).toEqual(["pace", "check-speed", "landmarks-section", "hold-section", "counters-section"]);
+    expect($("#check-speed h2").text()).toBe("Check speed");
+    expect($("#check-speed table")).toHaveLength(1);
+    expect($("#check-speed caption").text()).toBe(pageText("charts.checkSpeedCaption", "en"));
+    expect($("#check-speed tbody tr")).toHaveLength(1 + CHECK_SPEED_GROUPS.length);
+  });
+
+  it("prints the dated note once under the heading, under check speed, under the Hold rate and under the counters, and never under C", () => {
+    const notes = $("[data-rules-note]");
+    expect(notes).toHaveLength(4);
+    notes.each((_, n) => expect($(n).text()).toBe(NOTE));
+    expect($("h1").parent().find("[data-rules-note]")).toHaveLength(1);
+    expect($("#pace [data-rules-note]")).toHaveLength(0);
+    expect($("#check-speed [data-rules-note]")).toHaveLength(1);
+    expect($("#landmarks-section [data-rules-note]")).toHaveLength(0);
+    expect($("#hold-section [data-rules-note]")).toHaveLength(1);
+    expect($("#counters-section [data-rules-note]")).toHaveLength(1);
+    // The heading's note comes before the first section; each other note is the last thing in its section's body.
+    expect($("h1").parent().nextAll().first().attr("id")).toBe("pace");
+    expect($("#hold-section > *").last().attr("role")).toBe("note");
+    expect($("#counters-section > *").last().attr("role")).toBe("note");
+  });
+
+  it("puts C's old-bar sentence in its caption, dated from the file", () => {
+    expect($("#landmarks-section [data-old-bar]").text()).toBe("Counted by the Landmark bar in force before 1 Sep 2026, so the years compare fairly with 2015 to 2019.");
+  });
+
+  it("prints the file's own date everywhere: a copy with another date prints it in all four notes and in C's sentence", () => {
+    const other = dom(<TrendsPage data={copyBusy((d) => { d.metrics.rules_v05_from = "2026-09-15"; })} lang="en" />);
+    other("[data-rules-note]").each((_, n) => expect(other(n).text()).toBe(rulesWidened("2026-09-15").en));
+    expect(other("[data-rules-note]")).toHaveLength(4);
+    expect(other("#landmarks-section [data-old-bar]").text()).toContain("before 15 Sep 2026");
+  });
+
+  it("leaves out check speed, every note and C's sentence for the file with neither (the quiet sample's)", () => {
+    const q = dom(<TrendsPage data={quietNewest()} lang="en" />);
+    expect(q("section").map((_, s) => q(s).attr("id")).toArray()).toEqual(["pace", "landmarks-section", "hold-section", "counters-section"]);
+    expect(q("#check-speed")).toHaveLength(0);
+    expect(q("[data-rules-note]")).toHaveLength(0);
+    expect(q("[data-old-bar]")).toHaveLength(0);
+  });
+
+  it("prints the notes only for a file that holds the date, whatever else it holds: no date and a table gives a table and no note", () => {
+    const noDate = dom(<TrendsPage data={copyBusy((d) => { delete d.metrics.rules_v05_from; })} lang="en" />);
+    expect(noDate("#check-speed table")).toHaveLength(1);
+    expect(noDate("[data-rules-note]")).toHaveLength(0);
+    expect(noDate("[data-old-bar]")).toHaveLength(0);
+  });
+
+  it("is the page of an older edition too: that edition's file decides what it shows", () => {
+    const older = dom(<TrendsPage data={sampleData("2026-10-12")} lang="en" />);
+    expect(older("#check-speed")).toHaveLength(1);
+    expect(older("#check-speed [data-rules-note]").text()).toBe(NOTE);
+  });
+
+  it("draws the notes in Chinese", () => {
+    const z = dom(<TrendsPage data={data} lang="zh" />);
+    expect(z("[data-rules-note]")).toHaveLength(4);
+    expect(z("[data-rules-note]").first().text()).toBe(rulesWidened(RULES_FROM).zh);
+  });
+
+  it("shows the sample's /trends route with check speed", () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    const r = dom(TrendsRoute());
+    expect(r("#check-speed table")).toHaveLength(1);
+    expect(r("[data-rules-note]")).toHaveLength(4);
+    setSiteEnv({ dir: SITE_QUIET_CONTENT_DIR });
+    const q = dom(TrendsRoute());
+    expect(q("#check-speed")).toHaveLength(0);
+    expect(q("[data-rules-note]")).toHaveLength(0);
+  });
+});
+
+describe("TrendBlock (SPEC §12.5 'Trends' row, §12.4)", () => {
+  const data = busyNewest();
+  const $ = dom(<TrendBlock data={data} lang="en" />);
+  const block = $("[data-trend-block]");
+  /** The block's text lines, in order, one for each paragraph and row. */
+  const lines = (c: ReturnType<typeof dom>): string[] => c("[data-trend-block] p").map((_, p) => squash(c(p).text())).toArray();
+  const speed = data.metrics.check_speed!;
+  const speedLine = checkSpeedLine(speed.overall, speed.waiting, speed.overall.at_first_record, RULES_FROM).en;
+
+  it("opens with Pace A's stored sentence, then trend.paceMeans, then check speed, its meaning and the note once, then the counters", () => {
+    const all = lines($);
+    expect(all.slice(0, 5)).toEqual([data.metrics.pace.sentence.en, pageText("trend.paceMeans", "en"), speedLine, pageText("trend.checkSpeedMeans", "en"), NOTE]);
+    expect(block.children().length).toBe(3);
+    expect($("[data-rules-note]")).toHaveLength(1);
+    expect($("[data-trend='check-speed'] [data-rules-note]")).toHaveLength(1);
+  });
+
+  it("draws the counters as compact rows without erdos_ai, each followed by its trend.counter sentence, and nothing of C or D", () => {
+    const rows = $("li[data-counter]");
+    const live = data.counters.filter((c) => c.id !== "erdos_ai").map((c) => c.id);
+    expect(rows.map((_, li) => $(li).attr("data-counter")).toArray()).toEqual(live);
+    expect($("[data-counter='erdos_ai']")).toHaveLength(0);
+    for (const id of live) {
+      const row = $(`li[data-counter='${id}']`);
+      const key = `trend.counter.${id}` as Parameters<typeof pageText>[0];
+      expect(squash(row.children().last().text()), id).toBe(pageText(key, "en"));
+      expect(row.find("a"), `${id}: no source link in the compact row`).toHaveLength(0);
+      const reading = data.metrics.counters.find((c) => c.id === id);
+      if (reading?.value !== null && reading !== undefined) expect(row.text(), id).toContain("as of ");
+      else expect(row.text(), id).toContain(pageText("counters.missing", "en"));
+    }
+    expect(squash($("li[data-counter='mathlib_theorems']").text())).toBe(
+      `Theorems formalised in Lean's mathlib109,740 theoremsas of 2 Nov 2026${pageText("trend.counter.mathlib_theorems", "en")}`,
+    );
+    expect($("svg, figure, table")).toHaveLength(0);
+    expect($("li[data-counter='ai_drugs']").text()).not.toContain("Phase 1");
+  });
+
+  it("has none of the front page's own pieces: no issue trend note, no link to Trends", () => {
+    expect($.html()).not.toContain(pageText("front.issueTrend", "en"));
+    expect($.html()).not.toContain(pageText("front.toTrends", "en"));
+    expect($("a[href='/trends']")).toHaveLength(0);
+  });
+
+  it("leaves out check speed, its meaning and the note for a file without check speed, and keeps Pace A and the counters", () => {
+    const q = dom(<TrendBlock data={quietNewest()} lang="en" />);
+    const all = lines(q);
+    expect(all[0]).toBe(quietNewest().metrics.pace.sentence.en);
+    expect(all[1]).toBe(pageText("trend.paceMeans", "en"));
+    expect(all.join("\n")).not.toContain("Check speed");
+    expect(all.join("\n")).not.toContain(pageText("trend.checkSpeedMeans", "en"));
+    expect(q("[data-rules-note]")).toHaveLength(0);
+    expect(q("li[data-counter]")).toHaveLength(6);
+  });
+
+  it("prints the note from the file's own date, under check speed and nowhere else", () => {
+    const other = dom(<TrendBlock data={copyBusy((d) => { d.metrics.rules_v05_from = "2026-09-15"; })} lang="en" />);
+    expect(other("[data-rules-note]").text()).toBe(rulesWidened("2026-09-15").en);
+    const noDate = dom(<TrendBlock data={copyBusy((d) => { delete d.metrics.rules_v05_from; })} lang="en" />);
+    expect(noDate("[data-rules-note]")).toHaveLength(0);
+    expect(lines(noDate)).toContain(speedLine);
+  });
+
+  it("drops Pace A and its meaning when the Pace is missing, and keeps check speed and the counters", () => {
+    const missing = dom(<TrendBlock data={copyBusy((d) => { d.metrics.status = "missing"; })} lang="en" />);
+    const all = lines(missing);
+    expect(all).not.toContain(pageText("trend.paceMeans", "en"));
+    expect(all.join("\n")).not.toContain(data.metrics.pace.sentence.en);
+    expect(all[0]).toBe(speedLine);
+    expect(missing("li[data-counter]")).toHaveLength(6);
+  });
+
+  it("says a stale Pace is stale once and keeps its sentence", () => {
+    const stale = dom(<TrendBlock data={copyBusy((d) => { d.metrics.status = "stale"; })} lang="en" />);
+    expect(stale("[role='note']:not([data-rules-note])").map((_, n) => stale(n).text()).toArray()).toEqual([pageText("charts.paceStale", "en")]);
+    expect(lines(stale)).toContain(data.metrics.pace.sentence.en);
+  });
+
+  it("is the empty state alone with no metrics file", () => {
+    const e = dom(<TrendBlock data={null} lang="en" />);
+    expect(e("p").text()).toBe(pageText("empty.trends", "en"));
+    expect(e("[data-trend-block], svg, li")).toHaveLength(0);
+    expect(chartDataFor(EMPTY, null)).toBeNull();
+  });
+
+  it("shows a counter with no reading as 'No reading yet' and still gives its sentence", () => {
+    const d = copyBusy((x) => { x.metrics.counters = x.metrics.counters.filter((c) => c.id !== "ai_drugs"); });
+    const row = dom(<TrendBlock data={d} lang="en" />)("li[data-counter='ai_drugs']");
+    expect(squash(row.text())).toBe(`AI-found drugs, by the highest stage reached${pageText("counters.missing", "en")}${pageText("trend.counter.ai_drugs", "en")}`);
+  });
+
+  it("gives a counter with no trend sentence no sentence", () => {
+    const d = copyBusy((x) => { x.counters = [...x.counters, { ...x.counters[0]!, id: "no_such_counter" }]; });
+    const row = dom(<TrendBlock data={d} lang="en" />)("li[data-counter='no_such_counter']");
+    expect(row).toHaveLength(1);
+    expect(row.find("p").map((_, p) => squash(row.find(p).text())).toArray()).toEqual([data.counters[0]!.label.en, pageText("counters.missing", "en")]);
+  });
+
+  it("draws in Chinese", () => {
+    const z = dom(<TrendBlock data={data} lang="zh" />);
+    const all = lines(z);
+    expect(all[1]).toBe(pageText("trend.paceMeans", "zh"));
+    expect(all[2]).toContain("查核速度：過去一年有 17 項成果");
+    expect(all[3]).toBe(pageText("trend.checkSpeedMeans", "zh"));
+    expect(all[4]).toBe(rulesWidened(RULES_FROM).zh);
+  });
+});
+
+describe("IssueTrendChart (SPEC §12.5 'Issue page' item 5)", () => {
+  const data = busyNewest();
+  const draw = (chart: TrendChart, d: ChartData = data) => dom(<IssueTrendChart chart={chart} data={d} lang="en" />);
+
+  it("draws each chart named by the issue inside one dark panel", () => {
+    const expected: Record<TrendChart, string> = { pace: "#pace-monthly", landmarks: "#landmarks", hold: "#hold", counters: "#counters", check_speed: "table" };
+    for (const chart of TREND_CHARTS) {
+      const $ = draw(chart);
+      expect($("section.night.night-panel.column"), chart).toHaveLength(1);
+      expect($("section").attr("aria-label"), chart).toBe("The charts");
+      expect($(expected[chart]), chart).not.toHaveLength(0);
+      for (const other of TREND_CHARTS.filter((c) => c !== chart)) expect($(expected[other]), `${chart} has no ${other}`).toHaveLength(0);
+    }
+  });
+
+  it("draws the Pace monthly, C as bars, D as the stacked bar, the counters without erdos_ai and check speed as the table", () => {
+    expect(draw("pace")("#pace-monthly svg[role='img']")).toHaveLength(7);
+    expect(draw("landmarks")("#landmarks svg[role='img']")).toHaveLength(1);
+    expect(draw("hold")("#hold svg[role='img']")).toHaveLength(1);
+    expect(draw("counters")("li[data-counter]")).toHaveLength(6);
+    expect(draw("counters")("[data-counter='erdos_ai']")).toHaveLength(0);
+    expect(draw("check_speed")("tbody tr")).toHaveLength(1 + CHECK_SPEED_GROUPS.length);
+  });
+
+  it("prints the dated note once after a Hold, counters or check speed chart and after no other, when the file holds the date", () => {
+    for (const chart of TREND_CHARTS) {
+      const $ = draw(chart);
+      const want = chart === "hold" || chart === "counters" || chart === "check_speed" ? 1 : 0;
+      expect($("[data-rules-note]"), chart).toHaveLength(want);
+      if (want === 1) expect($("[data-rules-note]").text(), chart).toBe(NOTE);
+    }
+    expect(draw("hold")("section > *").last().attr("role")).toBe("note");
+    expect(draw("counters")("section > *").last().attr("role")).toBe("note");
+  });
+
+  it("prints no note for a file without the date, and draws nothing for check speed over a file without it", () => {
+    const q = quietNewest();
+    for (const chart of ["hold", "counters", "landmarks", "pace"] as const) expect(draw(chart, q)("[data-rules-note]"), chart).toHaveLength(0);
+    expect(draw("hold", q)("#hold")).toHaveLength(1);
+    expect(html(<IssueTrendChart chart="check_speed" data={q} lang="en" />)).toBe("");
+  });
+
+  it("dates the note from the issue's own metrics file", () => {
+    expect(draw("hold", copyBusy((d) => { d.metrics.rules_v05_from = "2026-09-15"; }))("[data-rules-note]").text()).toBe(rulesWidened("2026-09-15").en);
+  });
+
+  it("is server code with no client script", () => {
+    expect(fs.readFileSync(repoPath("components/charts/IssueTrendChart.tsx"), "utf8")).not.toMatch(/use client/);
   });
 });
 
@@ -1628,8 +2101,9 @@ describe("the chart files", () => {
   it("lists the chart files", () => {
     expect(CHART_FILES.map(([f]) => f).sort()).toEqual([
       "app/(en)/trends/page.tsx",
-      "components/charts/CounterRows.tsx", "components/charts/HoldBar.tsx", "components/charts/LandmarkBars.tsx", "components/charts/MondayCharts.tsx",
-      "components/charts/PaceSmallMultiples.tsx", "components/charts/labels.ts", "components/charts/parts.tsx", "components/charts/scale.ts",
+      "components/charts/CheckSpeedTable.tsx", "components/charts/CounterRows.tsx", "components/charts/HoldBar.tsx", "components/charts/IssueTrendChart.tsx",
+      "components/charts/LandmarkBars.tsx", "components/charts/MondayCharts.tsx", "components/charts/PaceSmallMultiples.tsx", "components/charts/RulesNote.tsx",
+      "components/charts/TrendBlock.tsx", "components/charts/labels.ts", "components/charts/parts.tsx", "components/charts/scale.ts",
       "components/charts/series.ts", "components/charts/ticks.ts", "components/pages/TrendsPage.tsx",
     ]);
   });

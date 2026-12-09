@@ -1,4 +1,4 @@
-// Methodology (SPEC §6 `/methodology`): the rules the site keeps, rendered from the same files the validator enforces, in this order:
+// Methodology (SPEC §6 `/methodology`; R2 adds the routes table, check speed and the rules-widened paragraph, §12.4 and §12.5): the rules the site keeps, rendered from the same files the validator enforces, in this order (R2 puts check speed after the Pace and the routes table after the ladder):
 // routine/STYLE.md's "What counts" and "Dangerous detail" (How the brief is written), the Pace method with its config versions, the journals
 // and AI phrases it counts (`in_pace` true), named plainly ("16 leading journals", with the 14 left out and why) and how it treats a week's
 // uneven counts (§5.4), the ladder and the AI role (STYLE.md sections 3 and 4), the primary-source rule (section 7) with a summary of the
@@ -18,7 +18,7 @@ import { Markdown } from "@/components/Markdown";
 import { dateIn } from "@/components/finding/text";
 import { PageHeader, Section } from "@/components/layout/chrome";
 import {
-  allowlistRows, configVersionRows, FEED_DAYS, feedRows, journalSplit, lastStatusDays, logTarget, STYLE_SECTIONS,
+  allowlistRows, configVersionRows, FEED_DAYS, feedRows, journalSplit, lastStatusDays, logTarget, routeRows, STYLE_SECTIONS,
 } from "@/components/pages/methodology-data";
 import { ZhRuns } from "@/components/pages/ZhRuns";
 import { PlainText } from "@/components/ui/PlainText";
@@ -28,7 +28,7 @@ import { t, type Lang } from "@/lib/i18n";
 import { parseBlocks, section } from "@/lib/markdown";
 import {
   allowlistGroup, correctionWord, feedDaysOk, feedsNote, feedStatusLabel, fewerStatusDays, journalsCounted, longDateText, paceVerdicts,
-  paceWindows, pageText,
+  paceWindows, pageText, rulesDated,
 } from "@/lib/page-text";
 import { correctionsNewestFirst } from "@/lib/site-data";
 
@@ -81,6 +81,8 @@ export function MethodologyPage({ content, lang, config = loadConfig(), style = 
   const log = correctionsNewestFirst(content.corrections);
   const counts = styleSection(style, STYLE_SECTIONS.counts);
   const dangerous = styleSection(style, STYLE_SECTIONS.dangerous);
+  // The date the rules widened is the newest metrics file's own `rules_v05_from` (SPEC §12.4 "Methodology"); with none, the two paragraphs that carry it are left out.
+  const rulesFrom = content.metrics.at(-1)?.rules_v05_from;
 
   return (
     <div className="column">
@@ -99,6 +101,12 @@ export function MethodologyPage({ content, lang, config = loadConfig(), style = 
         <p className={prose}>{paceVerdicts(pace.min_cases, pace.min_ratio)[lang]}</p>
         <p className={prose}>{pageText("methodology.paceUneven", lang)}</p>
       </Section>
+
+      {rulesFrom === undefined ? null : (
+        <Section id="check-speed" title={pageText("methodology.checkSpeedTitle", lang)}>
+          <p className={prose.replace("mt-3 ", "")}>{rulesDated("methodology.checkSpeed", rulesFrom)[lang]}</p>
+        </Section>
+      )}
 
       <Section id="versions" title={pageText("methodology.versions", lang)} note={pageText("methodology.versionsNote", lang)}>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-[14px]">
@@ -124,6 +132,22 @@ export function MethodologyPage({ content, lang, config = loadConfig(), style = 
 
       <Section id="ladder" title={pageText("methodology.ladder", lang)}>
         <StyleBody md={style} n={STYLE_SECTIONS.ladder} />
+      </Section>
+
+      <Section id="routes" title={pageText("methodology.routes", lang)}>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={pageText("methodology.routes", lang)}>
+          <table className="w-full">
+            <tbody>
+              {routeRows().map((row) => (
+                <tr key={row.route} data-route={row.route}>
+                  <th scope="row" className={`${td} whitespace-nowrap text-left font-semibold`}>{lang === "en" ? row.badge : <span lang="en">{row.badge}</span>}</th>
+                  <td className={td}>{lang === "en" ? row.meaning : <span lang="en">{row.meaning}</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {rulesFrom === undefined ? null : <p className={prose}>{rulesDated("methodology.rulesWidened", rulesFrom)[lang]}</p>}
       </Section>
 
       <Section id="roles" title={pageText("methodology.roles", lang)}>

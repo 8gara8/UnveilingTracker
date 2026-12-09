@@ -109,7 +109,7 @@ export function FindingCard({ view, lang, as: Heading = "h3", children }: { view
   const f = view.finding;
   return (
     <div className="card">
-      <KickerRow finding={f} maker={makerShown(view)} lang={lang} />
+      <KickerRow finding={f} route={view.route} maker={makerShown(view)} lang={lang} />
       <Heading className="display mt-3 text-[20px] leading-[1.25]">
         <Link href={findingPath(f.id)}><PlainText text={findingTitle(view, lang)} /></Link>
       </Heading>

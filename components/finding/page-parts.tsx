@@ -1,6 +1,6 @@
 // The parts only the finding page has (SPEC §7 "FindingPage"): the AI evidence quotes, the reactions with who and where, the dated notes of
 // Since then, the reader reports with their status and reason, the finding's terms, its related findings, who did the work, the editions
-// that reported it and the share address. Each takes the finding or its resolved lists from `FindingView` and its `removedPaths`, so a path
+// that reported it (briefs, day files and issues) and the share address. Each takes the finding or its resolved lists from `FindingView` and its `removedPaths`, so a path
 // a `removed` correction names shows `REMOVED_TEXT` whatever the stored text holds (SPEC §4.10). Every piece of text goes through
 // `PlainText`; every address through `ExternalLink` and `safeHref()`; no evidence link of a report is printed (SPEC §7). The three lists that
 // cite sources carry the source's anchor `src-<finding id>-<source id>` at the first place the page prints it (./source-anchors.ts).
@@ -9,10 +9,10 @@
 import Link from "next/link";
 import { PlainText } from "@/components/ui/PlainText";
 import { t, type Lang } from "@/lib/i18n";
-import { editionLabel, longDateText, pageText, reactionLine, reportStatus } from "@/lib/page-text";
-import { editionPath, findingPath, glossaryPath } from "@/lib/site";
+import { issueTitle, longDateText, pageText, reactionLine, reportStatus } from "@/lib/page-text";
+import { editionPath, findingPath, glossaryPath, issuePath } from "@/lib/site";
 import { termName } from "@/lib/site-data";
-import { REPORT_KIND_INFO } from "@/lib/vocab";
+import { FORMAT_INFO, ISSUE_FORMAT_INFO, REPORT_KIND_INFO } from "@/lib/vocab";
 import { L10nText, SourceRef } from "./parts";
 import type { FindingView } from "./props";
 import { claimSourceAnchor } from "./source-anchors";
@@ -156,14 +156,31 @@ export function WhoList({ finding, removedPaths, lang }: View & { lang: Lang }) 
   );
 }
 
-/** The editions that reported the finding, newest first, each linked, with its kind in words. */
-export function EditionsList({ editions, lang }: Pick<FindingView, "editions"> & { lang: Lang }) {
+/**
+ * Where the finding was reported (SPEC §12.5 "Reported in"): the briefs and day files that show it and the issues that name it, newest first, each
+ * linked: a brief or day file by its long date and its format label, an issue by `issueTitle()` and its format label. On one date an issue comes
+ * before the brief or day file of that morning, since the issue is the product.
+ */
+export function EditionsList({ editions, issues, lang }: Pick<FindingView, "editions" | "issues"> & { lang: Lang }) {
+  const rows = [
+    ...issues.map((issue) => ({ key: `issue-${issue.id}`, date: issue.date, rank: 0, issue, edition: null })),
+    ...editions.map((edition) => ({ key: `brief-${edition.date}`, date: edition.date, rank: 1, issue: null, edition })),
+  ].sort((a, b) => (a.date === b.date ? a.rank - b.rank : a.date < b.date ? 1 : -1));
   return (
     <ul className="space-y-1.5 text-[15px] leading-[24px]">
-      {editions.map((e) => (
-        <li key={e.date}>
-          <Link href={editionPath(e.date)}>{longDateText(e.date)[lang]}</Link>
-          <span className="text-muted">{" · "}{editionLabel(e.edition, false)[lang]}</span>
+      {rows.map((row) => (
+        <li key={row.key}>
+          {row.issue === null ? (
+            <>
+              <Link href={editionPath(row.edition.date)}>{longDateText(row.edition.date)[lang]}</Link>
+              <span className="text-muted">{" · "}{FORMAT_INFO[row.edition.format][lang]}</span>
+            </>
+          ) : (
+            <>
+              <Link href={issuePath(row.issue.id)}>{issueTitle(row.issue)[lang]}</Link>
+              <span className="text-muted">{" · "}{ISSUE_FORMAT_INFO[row.issue.format][lang]}</span>
+            </>
+          )}
         </li>
       ))}
     </ul>

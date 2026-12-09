@@ -28,24 +28,27 @@ import { EditionMasthead, editionNotice } from "@/components/brief/EditionMasthe
 import { briefPropsFor, findingIdsOf, type BriefViewProps } from "@/components/brief/props";
 import { Disclosure } from "@/components/finding/parts";
 import { findingViewFor } from "@/components/finding/props";
+import { findingMetaText, rungBadge } from "@/components/finding/text";
 import { againstIds } from "@/components/brief/StrongestAgainst";
 import type { ChartData } from "@/components/charts/props";
+import { archiveRows } from "@/components/pages/archive-text";
 import { editionMetadata } from "@/components/pages/edition-meta";
 import { loadContent } from "@/lib/content";
 import { t } from "@/lib/i18n";
 import {
   editionLabel, editionTarget, editionTime, fieldCount, longDateText, noEditionYet, pageText, readTitle, sourceNumber, sourcesSummary, staleBanner,
 } from "@/lib/page-text";
-import type { WeekdayBrief } from "@/lib/schema/brief";
+import { isDayFile, type DayFile, type WeekdayBrief } from "@/lib/schema/brief";
 import type { Correction } from "@/lib/schema/misc";
 import { STALE_AFTER } from "@/lib/site";
-import { briefByDate, correctionsForEdition, termById, termName } from "@/lib/site-data";
+import { briefByDate, correctionsForEdition, filedFindingById, termById, termName } from "@/lib/site-data";
 import { briefImage } from "@/lib/site-meta";
 import { countWords } from "@/lib/text";
-import { DISCLOSURE, END_LINE, FIELDS, FIELD_INFO, NONE_FOUND, REMOVED_TEXT, RUNG_INFO } from "@/lib/vocab";
+import { DAY_DATA_ONLY_NOTICE, DISCLOSURE, FORMAT_INFO, END_LINE, FIELDS, FIELD_INFO, NONE_FOUND, REMOVED_TEXT, RUNG_INFO } from "@/lib/vocab";
+import { R2_IDS } from "@/fixtures/src/site-r2";
 import { BLOCKED_URL, load, patchJson, plant } from "@/tests/helpers/content-folder";
 import {
-  EMPTY_CONTENT_DIR, SITE_CONTENT_DIR, clone, copyContent, copyContentDataOnlyNewest, dom, html, params, repoPath, restoreSiteEnv,
+  EMPTY_CONTENT_DIR, SITE_CONTENT_DIR, clone, copyContent, dom, html, params, repoPath, restoreSiteEnv,
   setSiteEnv, sourceFiles,
 } from "@/tests/helpers/site-render";
 
@@ -118,7 +121,26 @@ afterEach(() => {
 
 const content = loadContent(repoPath(SITE_CONTENT_DIR), { fresh: true, log: () => {} });
 const DATES = content.briefs.map((b) => b.date);
+/** The newest edition of the busy sample: a day file (SPEC §12.5); the seven weekday briefs of 2026-10-12 to 2026-10-18 are older than it. */
+const NEWEST = R2_IDS.newestDate;
+
+/** A copy of the sample whose newest day file is data-only: it files nothing, lists no correction or source and carries the day-file notice (SPEC §4.5). */
+function copyDataOnlyDayFile(): { dir: string; date: string } {
+  const dir = copyContent();
+  const file = `${dir}/briefs/${NEWEST}.json`;
+  const brief = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+  Object.assign(brief, { edition: "data_only", items: [], corrections: [], sources: [], note: null, breaking: null, status_note: DAY_DATA_ONLY_NOTICE });
+  fs.writeFileSync(file, `${JSON.stringify(brief, null, 2)}\n`);
+  return { dir, date: NEWEST };
+}
 const propsOf = (date: string): BriefViewProps => briefPropsFor(content, date)!;
+/** The props of a weekday brief (the seven old dates), whose `brief` is narrowed to `WeekdayBrief`; a day file's are `propsOf()`'s. */
+type WeekdayProps = BriefViewProps & { brief: WeekdayBrief };
+const weekdayProps = (date: string): WeekdayProps => {
+  const props = propsOf(date);
+  if (isDayFile(props.brief)) throw new Error(`${date} is a day file`);
+  return props as WeekdayProps;
+};
 const render = (props: BriefViewProps): CheerioAPI => dom(createElement(BriefView, props));
 const flat = (s: string): string => s.replace(/\s+/g, " ").trim();
 const text = ($: CheerioAPI, selector: string): string => flat($(selector).text());
@@ -126,6 +148,8 @@ const attrs = ($: CheerioAPI, selector: string, name: string): string[] => $(sel
 
 /** The ids of the page's sections, in page order. */
 const SECTION_IDS = ["lead", "story", "more", "climbed-or-fell", "ideas", "also", "deep-dive", "review", "corrections", "sources"] as const;
+const DAY_SECTION_IDS = ["breaking", "filed", "climbed-or-fell", "corrections", "sources"] as const;
+const dayIds = ($: CheerioAPI): string[] => attrs($, "article section[id], article details[id]", "id").filter((id) => (DAY_SECTION_IDS as readonly string[]).includes(id));
 const sectionIds = ($: CheerioAPI): string[] => attrs($, "article section[id], article details[id]", "id").filter((id) => (SECTION_IDS as readonly string[]).includes(id));
 
 /** Every finding of the sample, resolved as the loader keeps them (`findingViewFor()`). */
@@ -148,10 +172,10 @@ const correctionOf = (id: string, target: Partial<Pick<Correction, "finding_id" 
  * the deep dive, a review whose remarkable finding is set, corrections of every target, and its sources. Every model string carries a
  * Chinese text, which an English page must not show.
  */
-function sink(): BriefViewProps {
-  const base = propsOf("2026-10-18");
+function sink(): WeekdayProps {
+  const base = weekdayProps("2026-10-18");
   const brief = clone(base.brief) as WeekdayBrief;
-  const review = clone(propsOf("2026-10-12").brief.review!);
+  const review = clone(weekdayProps("2026-10-12").brief.review!);
   brief.lead = [
     { text: l("First sentence <b>not bold</b> with hxxps://example[.]org inside."), finding_ids: ["earth-2026-0141", "hum-2026-0152", "math-2026-0140", "math-2026-0140", "gone-2026-0001"] },
     { text: l("Second sentence cites nothing."), finding_ids: [] },
@@ -219,7 +243,8 @@ describe("BriefView: sections", () => {
     expect(at(end)).toBeGreaterThan(at($("details#sources")));
     expect(at($("nav[aria-label='Other editions']"))).toBeGreaterThan(at(end));
     expect($("p").filter((_, e) => flat($(e).text()) === END_LINE.en)).toHaveLength(1);
-    expect($("nav[aria-label='Other editions'] a")).toHaveLength(1);
+    // 2026-10-18 has an older edition (2026-10-17) and, since the day files, a newer one (2026-10-19).
+    expect($("nav[aria-label='Other editions'] a")).toHaveLength(2);
   });
 
   it("labels each section from lib/page-text.ts, in an h2 that is the section's own", () => {
@@ -237,7 +262,7 @@ describe("BriefView: sections", () => {
   });
 
   it("leaves out every section with nothing to show, but never the Lead", () => {
-    const base = propsOf("2026-10-15");
+    const base = weekdayProps("2026-10-15");
     const $ = render(base);
     expect(base.brief.edition).toBe("data_only");
     expect($("#lead")).toHaveLength(1);
@@ -263,20 +288,20 @@ describe("BriefView: sections", () => {
   });
 
   it("says in one fixed line that the Lead has nothing, on a data-only edition and on a day whose lead is empty", () => {
-    const $ = render(propsOf("2026-10-15"));
+    const $ = render(weekdayProps("2026-10-15"));
     expect(text($, "#lead p")).toBe(pageText("brief.leadNone", "en"));
     expect($("#lead [data-words]")).toHaveLength(0);
-    const quiet = propsOf("2026-10-16");
+    const quiet = weekdayProps("2026-10-16");
     const brief = clone(quiet.brief) as WeekdayBrief;
     brief.lead = [];
     expect(text(render({ ...quiet, brief }), "#lead p")).toBe(pageText("brief.leadNone", "en"));
   });
 
   it("shows the sample's real editions: a Monday's review, the English-only Tuesday, a Friday's Climbed or fell and a Sunday's deep dive", () => {
-    expect(sectionIds(render(propsOf("2026-10-12")))).toEqual(["lead", "story", "more", "review"]);
-    expect(sectionIds(render(propsOf("2026-10-13")))).toEqual(["lead", "story", "more"]);
-    expect(sectionIds(render(propsOf("2026-10-16")))).toEqual(["lead", "climbed-or-fell", "sources"]);
-    expect(sectionIds(render(propsOf("2026-10-18")))).toEqual(["lead", "more", "deep-dive", "sources"]);
+    expect(sectionIds(render(weekdayProps("2026-10-12")))).toEqual(["lead", "story", "more", "review"]);
+    expect(sectionIds(render(weekdayProps("2026-10-13")))).toEqual(["lead", "story", "more"]);
+    expect(sectionIds(render(weekdayProps("2026-10-16")))).toEqual(["lead", "climbed-or-fell", "sources"]);
+    expect(sectionIds(render(weekdayProps("2026-10-18")))).toEqual(["lead", "more", "deep-dive", "sources"]);
   });
 
   it("puts the story at depth story and every other finding at depth item, with each update, and leaves out a finding the loader did not keep", () => {
@@ -286,7 +311,7 @@ describe("BriefView: sections", () => {
     expect($("#more [data-stub=FindingBlock]").map((_, e) => `${$(e).attr("data-id")}:${$(e).attr("data-depth")}:${$(e).attr("data-update")}`).get())
       .toEqual(["hum-2026-0152:item:", "phys-2026-0147:item:The item is back too."]);
     expect(attrs($, "[data-stub=FindingBlock]", "data-lang")).toEqual(["en", "en", "en"]);
-    const lost = clone(propsOf("2026-10-12"));
+    const lost = clone(weekdayProps("2026-10-12"));
     lost.findings = {};
     expect(sectionIds(render(lost))).toEqual(["lead", "review"]);
   });
@@ -298,7 +323,7 @@ describe("BriefView: sections", () => {
       expect(levels.filter((n) => n === 1)).toHaveLength(1);
       levels.forEach((n, i) => { if (i > 0) expect(n, `heading ${i} of ${levels.join("")}`).toBeLessThanOrEqual(levels[i - 1]! + 1); });
     }
-    expect(text(render(propsOf("2026-10-18")), "h1")).toBe("Sunday 18 October 2026");
+    expect(text(render(weekdayProps("2026-10-18")), "h1")).toBe("Sunday 18 October 2026");
   });
 });
 
@@ -313,11 +338,11 @@ describe("EditionMasthead and the notices", () => {
       expect($("h1").prev().text().trim()).toMatch(/\S/);
       expect(text($, "h1 + p")).toBe(`${editionLabel(brief.edition, !brief.languages.zh).en} · ${editionTime(brief.published_at, brief.late).en}`);
     }
-    expect(text(render(propsOf("2026-10-13")), "h1 + p")).toBe("Full, English-only · Published 03:54 Taipei");
+    expect(text(render(weekdayProps("2026-10-13")), "h1 + p")).toBe("Full, English-only · Published 03:54 Taipei");
   });
 
   it("marks a late edition in its time line", () => {
-    const base = propsOf("2026-10-16");
+    const base = weekdayProps("2026-10-16");
     const brief = clone(base.brief) as WeekdayBrief;
     brief.late = true;
     expect(text(render({ ...base, brief }), "h1 + p")).toContain("(late)");
@@ -325,14 +350,14 @@ describe("EditionMasthead and the notices", () => {
   });
 
   it("prints the edition's notice as a note: its status_note, else the template its kind calls for, and none for a full edition with its Chinese", () => {
-    const tuesday = propsOf("2026-10-13");
+    const tuesday = weekdayProps("2026-10-13");
     expect(text(render(tuesday), "[role=note]")).toBe(tuesday.brief.status_note!.en);
-    expect(render(propsOf("2026-10-16"))("[role=note]")).toHaveLength(0);
-    const partial = clone(propsOf("2026-10-16"));
+    expect(render(weekdayProps("2026-10-16"))("[role=note]")).toHaveLength(0);
+    const partial = clone(weekdayProps("2026-10-16"));
     partial.brief.edition = "partial";
     partial.brief.status_note = null;
     expect(text(render(partial), "[role=note]")).toMatch(/^Partial edition\./);
-    const dataOnly = clone(propsOf("2026-10-15"));
+    const dataOnly = clone(weekdayProps("2026-10-15"));
     dataOnly.brief.status_note = null;
     expect(text(render(dataOnly), "[role=note]")).toMatch(/^Data-only edition\./);
     expect(editionNotice({ edition: "full", languages: { en: true, zh: true }, status_note: null }, "en")).toBeNull();
@@ -341,16 +366,17 @@ describe("EditionMasthead and the notices", () => {
   });
 
   it("prints the edition's own Pace sentence on an edition that is not the newest, and leaves it to the site masthead on the newest", () => {
-    const older = propsOf("2026-10-16");
-    const newest = propsOf("2026-10-18");
+    const older = weekdayProps("2026-10-16");
+    // A weekday brief marked newest (a site whose newest edition is a weekday brief): the masthead owns the Pace sentence.
+    const newest = { ...weekdayProps("2026-10-18"), isLatest: true };
     expect(older.isLatest).toBe(false);
-    expect(newest.isLatest).toBe(true);
+    expect(propsOf(NEWEST).isLatest).toBe(true);
     expect(text(render(older), "article")).toContain(older.brief.pace.sentence.en);
     expect(text(render(newest), "article")).not.toContain(newest.brief.pace.sentence.en);
   });
 
   it("is a masthead with no banner landmark of its own", () => {
-    const $ = dom(createElement(EditionMasthead, { brief: propsOf("2026-10-16").brief, isLatest: false, lang: "en" }));
+    const $ = dom(createElement(EditionMasthead, { brief: weekdayProps("2026-10-16").brief, isLatest: false, lang: "en" }));
     expect($("header, [role=banner]")).toHaveLength(0);
     expect($("h1")).toHaveLength(1);
   });
@@ -358,27 +384,27 @@ describe("EditionMasthead and the notices", () => {
 
 describe("StaleBanner", () => {
   it("shows on the newest edition only, with the newest edition's date and its words (staleBanner() in the page's language)", () => {
-    const newest = propsOf("2026-10-18");
+    const newest = propsOf(NEWEST);
     const $ = render(newest);
-    expect(attrs($, "[data-stub=StaleBanner]", "data-last")).toEqual(["2026-10-18"]);
+    expect(attrs($, "[data-stub=StaleBanner]", "data-last")).toEqual([NEWEST]);
     expect(attrs($, "[data-stub=StaleBanner]", "data-text")).toEqual([staleBanner(newest.brief.date, newest.brief.published_at).en]);
     expect(attrs($, "[data-stub=StaleBanner]", "data-after")).toEqual([STALE_AFTER]);
-    for (const date of DATES.filter((d) => d !== "2026-10-18")) {
+    for (const date of DATES.filter((d) => d !== NEWEST)) {
       expect(propsOf(date).isLatest, date).toBe(false);
       expect(render(propsOf(date))("[data-stub=StaleBanner]"), date).toHaveLength(0);
     }
   });
 
   it("is given the words in the page's language: briefPropsFor() passes its `lang` on, so a second language needs no change to the client file", () => {
-    const newest = propsOf("2026-10-18").brief;
-    expect(briefPropsFor(content, "2026-10-18", "zh")!.stale!.text).toBe(staleBanner(newest.date, newest.published_at).zh);
-    expect(briefPropsFor(content, "2026-10-18", "zh")!.stale!.text).not.toBe(propsOf("2026-10-18").stale!.text);
+    const newest = propsOf(NEWEST).brief;
+    expect(briefPropsFor(content, NEWEST, "zh")!.stale!.text).toBe(staleBanner(newest.date, newest.published_at).zh);
+    expect(briefPropsFor(content, NEWEST, "zh")!.stale!.text).not.toBe(propsOf(NEWEST).stale!.text);
     expect(briefPropsFor(content, "2026-10-16", "zh")!.stale).toBeNull();
   });
 
   it("is left out when the page is marked newest but has no banner props", () => {
-    expect(render({ ...propsOf("2026-10-18"), stale: null })("[data-stub=StaleBanner]")).toHaveLength(0);
-    expect(render({ ...propsOf("2026-10-16"), isLatest: false, stale: propsOf("2026-10-18").stale })("[data-stub=StaleBanner]")).toHaveLength(0);
+    expect(render({ ...propsOf(NEWEST), stale: null })("[data-stub=StaleBanner]")).toHaveLength(0);
+    expect(render({ ...weekdayProps("2026-10-16"), isLatest: false, stale: propsOf(NEWEST).stale })("[data-stub=StaleBanner]")).toHaveLength(0);
   });
 });
 
@@ -398,7 +424,7 @@ describe("Lead", () => {
   });
 
   it("links a finding the page shows as a block with the arrow down, and any other with the arrow to its page, named for its title", () => {
-    const $ = render(propsOf("2026-10-12"));
+    const $ = render(weekdayProps("2026-10-12"));
     const hrefs = attrs($, "#lead a", "href");
     expect(hrefs).toEqual(["#earth-2026-0141", "#phys-2026-0147"]);
     expect(attrs($, "#lead a", "aria-label")[0]).toBe("Read: SAMPLE: An AI model forecasts the weather ten days ahead");
@@ -406,7 +432,7 @@ describe("Lead", () => {
   });
 
   it("has no link for a sentence that cites nothing", () => {
-    expect(render(propsOf("2026-10-16"))("#lead a")).toHaveLength(0);
+    expect(render(weekdayProps("2026-10-16"))("#lead a")).toHaveLength(0);
   });
 });
 
@@ -449,7 +475,7 @@ describe("ClimbedOrFell", () => {
   });
 
   it("shows the data-only Thursday's script retraction as the only content under its Lead", () => {
-    const $ = render(propsOf("2026-10-15"));
+    const $ = render(weekdayProps("2026-10-15"));
     expect(text($, "#climbed-or-fell")).toContain("Checked → Retracted");
     expect(text($, "#climbed-or-fell")).toContain("(script)");
   });
@@ -625,7 +651,7 @@ describe("ReviewBlock and StrongestAgainst", () => {
     const none = render({ ...sink(), charts: null });
     expect(none("[data-stub=MondayCharts]")).toHaveLength(0);
     expect(parts(none)).not.toContain(pageText("review.charts", "en"));
-    expect(render(propsOf("2026-10-16"))("[data-stub=MondayCharts]")).toHaveLength(0);
+    expect(render(weekdayProps("2026-10-16"))("[data-stub=MondayCharts]")).toHaveLength(0);
   });
 
   it("lists each field's counts in the order of FIELDS as `<n> reported, <m> counted`, with the note that says what they mean", () => {
@@ -643,7 +669,7 @@ describe("ReviewBlock and StrongestAgainst", () => {
       `${t(ALL_FINDINGS["math-2026-0131"]!.finding.title, "en")} ${RUNG_INFO.disputed.en}`,
     ]);
     expect(block.find(".text-fell")).toHaveLength(2);
-    const monday = render(propsOf("2026-10-12"));
+    const monday = render(weekdayProps("2026-10-12"));
     const none = monday("#review h3").filter((_, e) => flat(monday(e).text()) === pageText("review.fell", "en")).parent();
     expect(flat(none.text())).toBe(`${pageText("review.fell", "en")}${NONE_FOUND.en}`);
   });
@@ -664,7 +690,7 @@ describe("ReviewBlock and StrongestAgainst", () => {
   });
 
   it("reads NONE_FOUND as its text on a week with no setback and no fall, with no links and no sources after it", () => {
-    const $ = render(propsOf("2026-10-12"));
+    const $ = render(weekdayProps("2026-10-12"));
     const block = $("#strongest-against");
     expect(flat(block.text())).toBe(`${pageText("review.against", "en")}${NONE_FOUND.en}`);
     expect(block.find("a, li")).toHaveLength(0);
@@ -714,8 +740,8 @@ describe("CorrectionsList", () => {
   });
 
   it("is left out when the brief lists none and the edition has none, and shows with only a banner or only lines", () => {
-    expect(sectionIds(render(propsOf("2026-10-12")))).not.toContain("corrections");
-    const base = propsOf("2026-10-12");
+    expect(sectionIds(render(weekdayProps("2026-10-12")))).not.toContain("corrections");
+    const base = weekdayProps("2026-10-12");
     const banner = correctionOf("C-0007", { edition_date: "2026-10-12" });
     expect(sectionIds(render({ ...base, editionCorrections: [banner] }))).toContain("corrections");
     expect(render({ ...base, editionCorrections: [banner] })("#corrections li")).toHaveLength(0);
@@ -729,7 +755,7 @@ describe("CorrectionsList", () => {
 
 describe("SourcesList", () => {
   it("is a collapsed details with the count in its summary and the numbered list under it, each source with the anchor src-b<k>", () => {
-    const $ = render(propsOf("2026-10-18"));
+    const $ = render(weekdayProps("2026-10-18"));
     const details = $("details#sources");
     expect(details).toHaveLength(1);
     expect(details.attr("open")).toBeUndefined();
@@ -748,8 +774,8 @@ describe("SourcesList", () => {
   });
 
   it("is left out when the brief has no source", () => {
-    expect(render(propsOf("2026-10-12"))("#sources")).toHaveLength(0);
-    expect(render(propsOf("2026-10-15"))("details")).toHaveLength(0);
+    expect(render(weekdayProps("2026-10-12"))("#sources")).toHaveLength(0);
+    expect(render(weekdayProps("2026-10-15"))("details")).toHaveLength(0);
   });
 
   it("numbers sources from 1 in the brief's order and names a link by its number", () => {
@@ -847,11 +873,11 @@ describe("FindingCard and FindingLinkList", () => {
 // ── The routes ───────────────────────────────────────────────────────────────────────────────────
 
 describe("route /", () => {
-  it("shows the newest edition with the stale banner", () => {
+  it("shows the newest edition (a day file) with the stale banner", () => {
     setSiteEnv({ dir: SITE_CONTENT_DIR });
     const $ = dom(TodayRoute());
-    expect(text($, "h1")).toBe(longDateText("2026-10-18").en);
-    expect(sectionIds($)).toEqual(["lead", "more", "deep-dive", "sources"]);
+    expect(text($, "h1")).toBe(longDateText(NEWEST).en);
+    expect(dayIds($)).toEqual(["filed"]);
     expect($("[data-stub=StaleBanner]")).toHaveLength(1);
     expect(dom(TodayRoute())("[data-stub=MondayCharts]")).toHaveLength(0);
   });
@@ -865,8 +891,8 @@ describe("route /", () => {
     expect($("[data-stub]")).toHaveLength(0);
   });
 
-  it("shows a data-only newest edition with its notice and its Lead line", () => {
-    const { dir, date } = copyContentDataOnlyNewest();
+  it("shows a data-only newest day file with its notice and no Lead line", () => {
+    const { dir, date } = copyDataOnlyDayFile();
     setSiteEnv({ dir });
     // The route's own loader reads the copy with the default log, which would print the copy's XREF warnings.
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -874,22 +900,23 @@ describe("route /", () => {
       const $ = dom(TodayRoute());
       expect(text($, "h1")).toBe(longDateText(date).en);
       expect(text($, "[role=note]")).toMatch(/^Data-only edition\./);
-      expect(text($, "#lead")).toContain(pageText("brief.leadNone", "en"));
+      expect($("#lead")).toHaveLength(0);
+      expect(dayIds($)).toEqual([]);
     } finally {
       warn.mockRestore();
     }
   });
 
-  it("sets the edition's title, description and share image, and no alternates or other tags", async () => {
+  it("sets the edition's title, description and share image, and no alternates or other tags", () => {
     setSiteEnv({ dir: SITE_CONTENT_DIR });
     const meta = todayRoute.generateMetadata();
-    expect(meta.title).toEqual({ absolute: "Sunday 18 October 2026 · Unveiling Tracker" });
-    expect(meta.description).toBe("A university says its AI drafted a Bible translation for a small language group.");
-    expect(meta.openGraph).toMatchObject({ url: "/", type: "article", images: [{ url: briefImage({ date: "2026-10-18" }) }] });
+    expect(meta.title).toEqual({ absolute: `${longDateText(NEWEST).en} · Unveiling Tracker` });
+    expect(meta.description).toBe((propsOf(NEWEST).brief as DayFile).note!.en);
+    expect(meta.openGraph).toMatchObject({ url: "/", type: "article", images: [{ url: briefImage({ date: NEWEST }) }] });
     expect(meta).not.toHaveProperty("alternates");
     expect(meta).not.toHaveProperty("other");
     setSiteEnv({ dir: EMPTY_CONTENT_DIR });
-    expect(todayRoute.generateMetadata().title).toEqual({ absolute: "Today · Unveiling Tracker" });
+    expect(todayRoute.generateMetadata().title).toEqual({ absolute: `${pageText("nav.today", "en")} · Unveiling Tracker` });
   });
 });
 
@@ -898,9 +925,9 @@ describe("route /brief/[date]", () => {
     setSiteEnv({ dir: SITE_CONTENT_DIR });
     expect(briefRoute.generateStaticParams()).toEqual(DATES.map((date) => ({ date })));
     expect(briefRoute.dynamicParams).toBe(false);
-    await expect(BriefRoute(params({ date: "2026-10-20" }))).rejects.toThrow();
+    await expect(BriefRoute(params({ date: "2026-09-01" }))).rejects.toThrow();
     await expect(BriefRoute(params({ date: "not-a-date" }))).rejects.toThrow();
-    expect(await briefRoute.generateMetadata(params({ date: "2026-10-20" }))).toEqual({});
+    expect(await briefRoute.generateMetadata(params({ date: "2026-09-01" }))).toEqual({});
   });
 
   it("renders each loaded edition, the review's charts on the Monday only and the stale banner on the newest only", async () => {
@@ -908,7 +935,7 @@ describe("route /brief/[date]", () => {
     for (const date of DATES) {
       const $ = dom(await BriefRoute(params({ date })));
       expect(text($, "h1"), date).toBe(longDateText(date).en);
-      expect($("[data-stub=StaleBanner]").length, date).toBe(date === "2026-10-18" ? 1 : 0);
+      expect($("[data-stub=StaleBanner]").length, date).toBe(date === NEWEST ? 1 : 0);
       expect($("[data-stub=MondayCharts]").length, date).toBe(date === "2026-10-12" ? 1 : 0);
     }
   });
@@ -921,8 +948,8 @@ describe("route /brief/[date]", () => {
     expect(meta.description).toBe("An AI weather model forecasts ten days ahead.");
     expect(meta).not.toHaveProperty("alternates");
     expect(meta).not.toHaveProperty("other");
-    expect(editionMetadata(propsOf("2026-10-16").brief, "/brief/2026-10-16").description).toBe(propsOf("2026-10-16").brief.lead[0]!.text.en);
-    expect(editionMetadata(propsOf("2026-10-15").brief, "/x").description).toBeTruthy();
+    expect(editionMetadata(weekdayProps("2026-10-16").brief, "/brief/2026-10-16").description).toBe(weekdayProps("2026-10-16").brief.lead[0]!.text.en);
+    expect(editionMetadata(weekdayProps("2026-10-15").brief, "/x").description).toBeTruthy();
   });
 
   it("shows a correction of the edition's own text as a banner on that edition's page and on no other", async () => {
@@ -951,21 +978,24 @@ describe("briefPropsFor, as BriefView reads it", () => {
       const props = propsOf(date);
       for (const id of findingIdsOf(props.brief)) expect(Object.hasOwn(props.findings, id), `${date} ${id}`).toBe(true);
     }
-    expect(propsOf("2026-10-12").charts).not.toBeNull();
-    expect(propsOf("2026-10-13").charts).toBeNull();
-    expect(propsOf("2026-10-18").editionDates).toEqual([...DATES].reverse());
-    expect(propsOf("2026-10-12").prevDate).toBeNull();
-    expect(propsOf("2026-10-18").nextDate).toBeNull();
+    expect(weekdayProps("2026-10-12").charts).not.toBeNull();
+    expect(weekdayProps("2026-10-13").charts).toBeNull();
+    expect(weekdayProps("2026-10-18").editionDates).toEqual([...DATES].reverse());
+    expect(weekdayProps("2026-10-12").prevDate).toBeNull();
+    expect(weekdayProps("2026-10-18").nextDate).toBe("2026-10-19");
+    expect(propsOf(NEWEST).nextDate).toBeNull();
+    expect(propsOf(NEWEST).prevDate).toBe("2026-11-03");
   });
 
   it("links the editions either side in the page's nav, with the older one on the left", () => {
-    const $ = render(propsOf("2026-10-14"));
+    const $ = render(weekdayProps("2026-10-14"));
     const links = $("nav[aria-label='Other editions'] a");
     expect(links.map((_, e) => $(e).attr("href")).get()).toEqual(["/brief/2026-10-13", "/brief/2026-10-15"]);
     expect(flat($(links[0]).text())).toBe(`← ${pageText("brief.older", "en")}${longDateText("2026-10-13").en}`);
     expect(flat($(links[1]).text())).toBe(`${pageText("brief.newer", "en")} →${longDateText("2026-10-15").en}`);
-    expect(render(propsOf("2026-10-12"))("nav a")).toHaveLength(1);
-    expect(render(propsOf("2026-10-18"))("nav a")).toHaveLength(1);
+    expect(render(weekdayProps("2026-10-12"))("nav a")).toHaveLength(1);
+    expect(render(weekdayProps("2026-10-18"))("nav a")).toHaveLength(2);
+    expect(render(propsOf(NEWEST))("nav a")).toHaveLength(1);
   });
 });
 
@@ -1324,7 +1354,7 @@ describe("branches of the sections", () => {
     brief.review!.strongest_against.source_ids = ["b2", "b2", "b3", "b2"];
     expect(render({ ...base, brief })("#strongest-against li a[rel]").map((_, e) => e.attribs["href"]).get())
       .toEqual(["https://clinicaltrials.gov/study/NCT09999001", "https://www.coldwater-sample.edu/news/ut-sample-new-antibiotic"]);
-    const monday = render(propsOf("2026-10-12"));
+    const monday = render(weekdayProps("2026-10-12"));
     expect(monday("#strongest-against").children().map((_, e) => e.tagName).get()).toEqual(["h3", "p"]);
   });
 
@@ -1362,7 +1392,7 @@ describe("branches of the sections", () => {
   });
 
   it("has no list in the Corrections section when the edition has a banner and the brief lists no line, and sets the disclosure line in italics", () => {
-    const base = propsOf("2026-10-12");
+    const base = weekdayProps("2026-10-12");
     const $ = render({ ...base, editionCorrections: [correctionOf("C-0007", { edition_date: "2026-10-12" })] });
     expect($("#corrections [data-stub=CorrectionBanner]")).toHaveLength(1);
     expect($("#corrections ol, #corrections ul")).toHaveLength(0);
@@ -1387,7 +1417,7 @@ describe("briefPropsFor", () => {
   it("supplies the edition's own corrections and the hidden-term filter itself, so what a route spreads into BriefView is what BriefView takes (tsc runs over the tests)", () => {
     const props: BriefViewProps = briefPropsFor(content, "2026-10-18")!;
     expect(props.editionCorrections).toEqual([]);
-    expect(propsOf("2026-10-18")).toEqual(props);
+    expect(weekdayProps("2026-10-18")).toEqual(props);
   });
 
   it("gives each edition the loaded corrections of its own date, in the file's order, and the brief's listed corrections in the brief's order", () => {
@@ -1398,14 +1428,14 @@ describe("briefPropsFor", () => {
         briefByDate(content, date)!.corrections.map((c) => c.id).filter((id) => content.corrections.some((c) => c.id === id)),
       );
     }
-    expect(briefPropsFor(content, "2026-10-20")).toBeNull();
+    expect(briefPropsFor(content, "2026-09-01")).toBeNull();
     expect(briefPropsFor(content, "not-a-date")).toBeNull();
   });
 });
 
 describe("the page with the real finding and chart components", () => {
   beforeEach(() => { real.on = true; });
-  const whole = (): BriefViewProps => ({ ...sink(), charts: propsOf("2026-10-12").charts });
+  const whole = (): BriefViewProps => ({ ...sink(), charts: weekdayProps("2026-10-12").charts });
   const levels = ($: CheerioAPI): number[] => $("h1, h2, h3, h4, h5, h6").map((_, e) => Number(e.tagName.slice(1))).get();
 
   it("renders them: the stubs are off", () => {
@@ -1447,6 +1477,150 @@ describe("the page with the real finding and chart components", () => {
     expect($("#corrections [role=note]").first().attr("id")).toBe("C-0005");
     expect($("#deep-dive .card").text()).toMatch(/BIO/);
     expect($("#deep-dive .card [aria-label^='Verification']").length).toBeGreaterThan(0);
+  });
+});
+
+// ── Day files (SPEC §12.5 "Day files on /brief/[date] and in the Archive") ───────────────────────────
+
+describe("day files", () => {
+  const day = (date: string): BriefViewProps & { brief: DayFile } => {
+    const props = propsOf(date);
+    if (!isDayFile(props.brief)) throw new Error(`${date} is not a day file`);
+    return props as BriefViewProps & { brief: DayFile };
+  };
+  const DAY_DATES = DATES.filter((d) => d >= R2_IDS.firstDayFile);
+
+  it("the sample holds the day files of 2026-10-19 on, and the seven weekday briefs before them", () => {
+    expect(DAY_DATES).toEqual([...R2_IDS.dayFileDates]);
+    expect(DATES.filter((d) => d < R2_IDS.firstDayFile)).toHaveLength(7);
+  });
+
+  it("is a masthead with the day dateline, the long date as the one h1, the time line and the note, and no Lead, no END_LINE and no Pace sentence", () => {
+    for (const date of DAY_DATES) {
+      const props = day(date);
+      const $ = render(props);
+      expect(text($, "h1"), date).toBe(longDateText(date).en);
+      expect(flat($("h1").prev().text()), date).toContain(FORMAT_INFO.day.en);
+      expect(text($, "h1 + p"), date).toBe(`${editionLabel(props.brief.edition, !props.brief.languages.zh).en} · ${editionTime(props.brief.published_at, props.brief.late).en}`);
+      expect($("#lead"), date).toHaveLength(0);
+      expect($("p").filter((_, e) => flat($(e).text()) === END_LINE.en), date).toHaveLength(0);
+      expect(text($, "article"), date).toContain(props.brief.note!.en);
+      expect(text($, "article"), date).not.toContain(weekdayProps("2026-10-18").brief.pace.sentence.en);
+    }
+  });
+
+  it("holds its sections in the order breaking, filed, climbed-or-fell, corrections, sources, and leaves out a section with nothing in it", () => {
+    for (const date of DAY_DATES) {
+      const props = day(date);
+      const ids = dayIds(render(props));
+      expect([...ids].sort((a, b) => DAY_SECTION_IDS.indexOf(a as never) - DAY_SECTION_IDS.indexOf(b as never)), date).toEqual(ids);
+      expect(ids.includes("breaking"), date).toBe(props.brief.breaking !== null);
+      expect(ids.includes("filed"), date).toBe(props.brief.items.some((i) => i.finding_id !== props.brief.breaking));
+      expect(ids.includes("climbed-or-fell"), date).toBe(props.brief.rung_changes.length > 0);
+      expect(ids.includes("sources"), date).toBe(props.brief.sources.length > 0);
+    }
+  });
+
+  it("draws the Breaking finding as a story under #breaking and not again under #filed", () => {
+    const props = day(R2_IDS.breakingDate);
+    const $ = render(props);
+    expect(props.brief.breaking).toBe(R2_IDS.breaking);
+    expect(text($, "#breaking h2")).toBe(pageText("front.breaking", "en"));
+    expect($("#breaking [data-stub=FindingBlock]").map((_, e) => `${$(e).attr("data-id")}:${$(e).attr("data-depth")}`).get()).toEqual([`${R2_IDS.breaking}:story`]);
+    expect($("#filed")).toHaveLength(0);
+  });
+
+  it("draws a filed finding as an item, and a returning one with its update", () => {
+    const $ = render(day("2026-11-03"));
+    expect(text($, "#filed h2")).toBe(pageText("brief.filed", "en"));
+    expect($("#filed [data-stub=FindingBlock]").map((_, e) => `${$(e).attr("data-id")}:${$(e).attr("data-depth")}:${$(e).attr("data-update") ? "update" : ""}`).get())
+      .toEqual([`${R2_IDS.rungChangeOpenWeek}:item:update`, `${R2_IDS.nonAiLandmark}:item:`]);
+  });
+
+  it("names a climb with its route in the arrow form, and a fall in words", () => {
+    const climb = render(day("2026-10-29"));
+    expect(text(climb, "#climbed-or-fell")).toContain(`${RUNG_INFO.preprint.en} → ${rungBadge("checked", "curator", "en")}`);
+    const fall = render(day("2026-10-30"));
+    expect(text(fall, "#climbed-or-fell")).toContain(`${RUNG_INFO.checked.en} → ${RUNG_INFO.disputed.en}`);
+    const confirmed = render(day("2026-11-03"));
+    expect(text(confirmed, "#climbed-or-fell")).toContain(`${RUNG_INFO.checked.en} → ${rungBadge("confirmed", "independent_paper", "en")}`);
+  });
+
+  it("draws a Breaking finding's fall above its block and not again in the list of moves", () => {
+    const props = clone(day("2026-10-30"));
+    props.brief.breaking = R2_IDS.fell;
+    const $ = render(props);
+    expect($("#breaking #climbed-or-fell, #breaking ul")).toHaveLength(1);
+    expect(text($, "#breaking")).toContain(`${RUNG_INFO.checked.en} → ${RUNG_INFO.disputed.en}`);
+    expect($("#climbed-or-fell")).toHaveLength(0);
+  });
+
+  it("lists the corrections of the day, an issue's correction linking to the issue", () => {
+    const $ = render(day(R2_IDS.correction.date));
+    expect(text($, "#corrections h2")).toBe(pageText("brief.corrections", "en"));
+    expect(attrs($, "#corrections li a", "href")).toContain(`/issues/${R2_IDS.correction.issue}`);
+  });
+
+  it("holds the day's sources in a closed details, and is left with no sources section when it has none", () => {
+    const $ = render(day("2026-10-29"));
+    expect($("details#sources")).toHaveLength(1);
+    expect($("details#sources").attr("open")).toBeUndefined();
+    expect(render(day("2026-10-24"))("details#sources")).toHaveLength(0);
+  });
+
+  it("links the editions either side across briefs and day files", () => {
+    const $ = render(day(R2_IDS.firstDayFile));
+    expect(attrs($, "nav[aria-label='Other editions'] a", "href")).toEqual(["/brief/2026-10-18", "/brief/2026-10-20"]);
+  });
+
+  it("shows no Chinese text on an English page and keeps one h1 and no skipped heading level, with the real components", () => {
+    real.on = true;
+    for (const date of DAY_DATES) {
+      const $ = render(day(date));
+      const levels = $("h1, h2, h3, h4, h5, h6").map((_, e) => Number(e.tagName.slice(1))).get();
+      expect(levels.filter((n) => n === 1), date).toHaveLength(1);
+      levels.forEach((n, i) => { if (i > 0) expect(n, `${date}: ${levels.join("")}`).toBeLessThanOrEqual(levels[i - 1]! + 1); });
+      expect(html(createElement(BriefView, day(date))), date).not.toMatch(/\p{Script=Han}/u);
+      const ids = $("[id]").map((_, e) => $(e).attr("id")!).get();
+      expect(new Set(ids).size, date).toBe(ids.length);
+    }
+  });
+
+  it("is rendered by the route for each day file, with the stale banner on the newest only and no charts", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    for (const date of DAY_DATES) {
+      const $ = dom(await BriefRoute(params({ date })));
+      expect($("[data-stub=MondayCharts]"), date).toHaveLength(0);
+      expect($("[data-stub=StaleBanner]").length, date).toBe(date === NEWEST ? 1 : 0);
+    }
+  });
+
+  it("titles a day file by its date and describes it by its Breaking finding, else its first filed finding, else its note", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    const first = (id: string) => findingMetaText({ finding: filedFindingById(content, id)!, removedPaths: [] }).first;
+    const breaking = await briefRoute.generateMetadata(params({ date: R2_IDS.breakingDate }));
+    expect(breaking.title).toEqual({ absolute: `${longDateText(R2_IDS.breakingDate).en} · Unveiling Tracker` });
+    expect(first(R2_IDS.breaking)).toBeTruthy();
+    expect(first(R2_IDS.breaking)!.startsWith(breaking.description!.replace(/…$/, ""))).toBe(true);
+    // The page's description is the lead finding's first sentence (the item that comes first), cut as `pageMetadata()` cuts it.
+    const filed = (await briefRoute.generateMetadata(params({ date: "2026-11-03" }))).description!;
+    expect(first(R2_IDS.rungChangeOpenWeek)!.startsWith(filed.replace(/…$/, ""))).toBe(true);
+    expect(filed.length).toBeGreaterThan(40);
+    expect((await briefRoute.generateMetadata(params({ date: "2026-10-24" }))).description).toBe(day("2026-10-24").brief.note!.en);
+  });
+});
+
+describe("the Archive's title column for a day file", () => {
+  it("is the Breaking finding's title, else the first filed finding's, else the note, and null on a data-only day file", () => {
+    const rows = new Map(archiveRows(content, "en").map((r) => [r.date, r]));
+    const finding = (id: string) => content.findings.find((f) => f.id === id)!;
+    expect(rows.get(R2_IDS.breakingDate)!.story).toEqual(finding(R2_IDS.breaking).title);
+    expect(rows.get("2026-11-03")!.story).toEqual(finding(R2_IDS.rungChangeOpenWeek).title);
+    expect(rows.get("2026-10-24")!.story).toEqual((propsOf("2026-10-24").brief as DayFile).note);
+    expect(archiveRows(content, "en").map((r) => r.date)).toEqual([...DATES].reverse());
+    const { dir } = copyDataOnlyDayFile();
+    const only = loadContent(dir, { fresh: true, log: () => {} });
+    expect(archiveRows(only, "en")[0]!.story).toBeNull();
   });
 });
 

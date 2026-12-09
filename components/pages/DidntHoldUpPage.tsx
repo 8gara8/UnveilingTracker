@@ -12,6 +12,7 @@ import Link from "next/link";
 import { KickerRow } from "@/components/finding/KickerRow";
 import { removedPathsByFinding } from "@/components/finding/props";
 import { RungHistory } from "@/components/finding/RungHistory";
+import { checkerEntries, entryRoutes, findingRoute } from "@/components/finding/route";
 import { goDeeperShown, l10nOrRemoved } from "@/components/finding/text";
 import { Empty, PageHeader } from "@/components/layout/chrome";
 import { fellCases } from "@/components/pages/fell-data";
@@ -33,6 +34,7 @@ export function DidntHoldUpPage({ content, lang }: DidntHoldUpPageProps) {
   const cases = fellCases(content);
   const makers = chipMakers(cases.map((c) => c.finding), content.corrections);
   const removed = removedPathsByFinding(content.corrections);
+  const checkers = checkerEntries();
   return (
     <div className="column">
       <PageHeader title={pageText("nav.didntHoldUp", lang)}>{cases.length > 0 ? pageText("fell.intro", lang) : null}</PageHeader>
@@ -52,7 +54,7 @@ export function DidntHoldUpPage({ content, lang }: DidntHoldUpPageProps) {
                     <PlainText text={t(l10nOrRemoved(finding.title, "title", removedPaths), lang)} />
                   </Link>
                 </h2>
-                <KickerRow finding={finding} maker={makers.get(finding.id) ?? null} lang={lang} className="mt-2" />
+                <KickerRow finding={finding} route={findingRoute(finding, content.corrections, checkers)} maker={makers.get(finding.id) ?? null} lang={lang} className="mt-2" />
                 <div className="mt-4">
                   <h3 className="explainer-label">{pageText("fell.happened", lang)}</h3>
                   {note === null ? null : <p className="prose-serif mt-1"><PlainText text={t(note, lang)} /></p>}
@@ -66,7 +68,7 @@ export function DidntHoldUpPage({ content, lang }: DidntHoldUpPageProps) {
                 </div>
                 <div className="mt-4">
                   <h3 className="explainer-label">{pageText("finding.ladderHistory", lang)}</h3>
-                  <RungHistory finding={finding} lang={lang} removedPaths={removedPaths} />
+                  <RungHistory finding={finding} routes={entryRoutes(finding, content.corrections, checkers)} lang={lang} removedPaths={removedPaths} />
                 </div>
               </li>
             );

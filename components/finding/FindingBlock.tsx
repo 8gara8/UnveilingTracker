@@ -1,5 +1,7 @@
-// A finding in a brief (SPEC §7 "FindingBlock"): the kicker row (field code, significance pips, AI role chip, ladder bar), the title as an
-// `h2` for the story of the day and an `h3` for any other finding, then the `Explainer`. The story shows all six parts, then `FigureBlock`
+// A finding in a brief (SPEC §7 "FindingBlock", §12.5 "Route badges"): the kicker row (field code, significance pips, AI role chip, ladder bar
+// with its route badge, the Open badge when the finding is Open), then, while `isBigClaimWaiting()` is true, the "Big if it holds" line and the
+// sentence, and, on a catch-up finding, the catch-up line; the title as an `h2` for the story of the day and an `h3` for any other finding,
+// then the `Explainer`. The story shows all six parts, then `FigureBlock`
 // and Go deeper; an item shows the first four parts and a "Read the full explainer" link to its page. A returning finding (one whose brief
 // entry has an `update`) is not explained again (STYLE.md §2, SPEC §4.4): it shows "Back with new facts", the update and the link, and
 // neither the parts nor the figure. `DISCLOSURE` follows when the finding's `disclosure` is true; "Report an error" is at the foot. The
@@ -17,6 +19,7 @@ import { Explainer } from "./Explainer";
 import { FigureBlock } from "./FigureBlock";
 import { KickerRow } from "./KickerRow";
 import { ReportErrorLink } from "./ReportErrorLink";
+import { BigIfHolds, CatchUpLine } from "./page-lines";
 import { Disclosure, L10nText } from "./parts";
 import { termRefs, type FindingBlockProps } from "./props";
 import { findingLinkName, goDeeperShown, l10nOrRemoved, makerShown, namedLink } from "./text";
@@ -37,7 +40,9 @@ export function FindingBlock({ view, depth, update, lang }: FindingBlockProps) {
   const name = findingLinkName(view, lang);
   return (
     <article id={finding.id} className="border-t border-line pt-5 pb-6 first:border-t-0 first:pt-0">
-      <KickerRow finding={finding} maker={makerShown(view)} lang={lang} />
+      <KickerRow finding={finding} route={view.route} maker={makerShown(view)} lang={lang} />
+      <BigIfHolds finding={finding} removedPaths={removedPaths} lang={lang} />
+      <CatchUpLine finding={finding} reported={view.reported} lang={lang} />
       <Heading className={TITLE_CLASS[depth]}>
         <L10nText value={l10nOrRemoved(finding.title, "title", removedPaths)} lang={lang} />
       </Heading>

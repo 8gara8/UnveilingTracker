@@ -8,19 +8,22 @@
 // (everything BriefView needs for one date, or null when no loaded brief has it); its gap and region fields give way to
 // this project's resolved findings, corrections, charts and stale banner.
 
-import { weekdayBriefs, type Content } from "@/lib/content";
-import type { L10n, Lang } from "@/lib/i18n";
-import type { WeekdayBrief } from "@/lib/schema/brief";
+import type { Content } from "@/lib/content";
+import type { Bilingual, L10n, Lang } from "@/lib/i18n";
+import { issueTitle } from "@/lib/page-text";
+import { isDayFile, type Brief } from "@/lib/schema/brief";
 import type { IsoDate } from "@/lib/schema/common";
 import type { Correction } from "@/lib/schema/misc";
 import { chartDataFor, type ChartData } from "@/components/charts/props";
 import { findingViewFor, type FindingView } from "@/components/finding/props";
 import { staleBannerPropsFor } from "@/components/layout/frame";
 import type { StaleBannerProps } from "@/components/layout/props";
-import { briefByDate, correctionsForEdition, isNewestEdition, neighbours, termById, termName } from "@/lib/site-data";
+import { briefByDate, correctionsForEdition, isNewestEdition, issueById, learnById, neighbours, termById, termName } from "@/lib/site-data";
 
 /**
- * `BriefView` (SPEC §7) renders, in order, with these section ids: `#lead`, `#story`, `#more`, `#climbed-or-fell`, `#ideas`, `#also`,
+ * `BriefView` (SPEC §7, §12.5 "Day files") renders a day file (`format: "day"`) as: the masthead with the dateline `FORMATS.day` and its `note`, `#breaking`
+ * (the Breaking finding as a story block, a fall with its `ClimbedOrFell` row above it), `#filed` (the other `items`), `#climbed-or-fell`, `#corrections`,
+ * `#sources` and the older and newer links: no `#lead`, no `END_LINE` and no Pace sentence. A stored daily, Monday or Sunday brief it renders, with these section ids: `#lead`, `#story`, `#more`, `#climbed-or-fell`, `#ideas`, `#also`,
  * `#deep-dive` (Sunday), `#review` (Monday: big picture, remarkable, the charts, field counts, What didn't hold up this week,
  * `StrongestAgainst`), `#corrections`, `#sources` (a collapsed `<details>`), then `END_LINE`. A section with nothing to show is left out,
  * except the Lead. The edition's own notices (`status_note`, the data-only and English-only notices, a late or partial edition) and
@@ -28,7 +31,7 @@ import { briefByDate, correctionsForEdition, isNewestEdition, neighbours, termBy
  */
 export interface BriefViewProps {
   lang: Lang;
-  brief: WeekdayBrief;
+  brief: Brief;
   /**
    * Every finding the brief names that the loader kept, by id, each resolved as `findingViewFor()` builds it: the story, the items,
    * the deep dive's finding, the rung changes' findings, the Lead's citations, the review's remarkable, fell, setbacks and strongest
@@ -55,6 +58,10 @@ export interface BriefViewProps {
   editionCorrections: readonly Correction[];
   /** The dates of the loaded editions, newest first: the corrections list links only an edition the site has. */
   editionDates: readonly IsoDate[];
+  /** `issueTitle()` of each loaded issue a listed correction names (`issue_id`), by issue id: a day file lists such a correction (SPEC §12.5). */
+  issueTitles: Readonly<Record<string, Bilingual>>;
+  /** The title of each loaded Learn piece a listed correction names (`learn_id`), by id. */
+  learnTitles: Readonly<Record<string, L10n>>;
   /** The edition's charts for the Monday review (`brief.review` set and its metrics file loaded), else null. */
   charts: ChartData | null;
   /** True for the newest loaded brief: `BriefView` then shows `StaleBanner` (SPEC §6: on `/` and the newest `/brief/[date]`). */
@@ -66,9 +73,16 @@ export interface BriefViewProps {
   nextDate: IsoDate | null;
 }
 
-/** The ids of every finding a brief names (see `BriefViewProps.findings`), each once, in the order they are met. */
-export function findingIdsOf(brief: WeekdayBrief): string[] {
+/** The ids of every finding a brief or a day file names (see `BriefViewProps.findings`), each once, in the order they are met. */
+export function findingIdsOf(brief: Brief): string[] {
   const ids: string[] = [];
+  if (isDayFile(brief)) {
+    if (brief.breaking !== null) ids.push(brief.breaking);
+    for (const item of brief.items) ids.push(item.finding_id);
+    for (const change of brief.rung_changes) ids.push(change.finding_id);
+    for (const c of brief.corrections) if (c.finding_id !== null) ids.push(c.finding_id);
+    return [...new Set(ids)];
+  }
   if (brief.story) ids.push(brief.story.finding_id);
   for (const item of brief.items) ids.push(item.finding_id);
   for (const line of brief.lead) ids.push(...line.finding_ids);
@@ -103,6 +117,14 @@ export function briefPropsFor(content: Content, date: IsoDate, lang: Lang = "en"
     if (term !== undefined) termNames[term.id] = termName(term);
   }
   const isLatest = isNewestEdition(content, date);
+  const issueTitles: Record<string, Bilingual> = {};
+  const learnTitles: Record<string, L10n> = {};
+  for (const c of corrections) {
+    const issue = c.issue_id === null ? undefined : issueById(content, c.issue_id);
+    if (issue !== undefined) issueTitles[issue.id] = issueTitle(issue);
+    const piece = c.learn_id === null ? undefined : learnById(content, c.learn_id);
+    if (piece !== undefined) learnTitles[piece.id] = piece.title;
+  }
   return {
     lang,
     brief,
@@ -110,8 +132,10 @@ export function briefPropsFor(content: Content, date: IsoDate, lang: Lang = "en"
     corrections,
     termNames,
     editionCorrections: correctionsForEdition(content, date),
-    editionDates: weekdayBriefs(content).map((b) => b.date).reverse(),
-    charts: brief.review === null ? null : chartDataFor(content, date),
+    editionDates: content.briefs.map((b) => b.date).reverse(),
+    issueTitles,
+    learnTitles,
+    charts: isDayFile(brief) || brief.review === null ? null : chartDataFor(content, date),
     isLatest,
     stale: isLatest ? staleBannerPropsFor(content, lang) : null,
     prevDate: prev,

@@ -1,5 +1,6 @@
 // The ladder history as a dated list (SPEC §7 "FindingPage", How sure we are, in full): one entry for each time the finding's rung was
-// recorded, oldest first, each with its date, its rung in words, who recorded it and when (`rungRecorded()`), its note when it has one and
+// recorded, oldest first, each with its date, its rung in words with its route (`routeBadge()`, SPEC §12.5: a finding Confirmed through two
+// routes shows both checks), who recorded it and when (`rungRecorded()`), its note when it has one and
 // the source that shows it (`sourceLine()`, through `ExternalLink` and `safeHref()`). A fall to Disputed or Retracted is written in the
 // brick colour, with its word. Every piece of text goes through `PlainText`. Props: components/finding/props.ts, with the three optional
 // ones: `findingId` and `anchoredElsewhere`, so that each source this list is the first to print on the page gets its anchor
@@ -10,13 +11,12 @@
 // New for this project; Cyber has no counterpart.
 import { rungRecorded } from "@/lib/page-text";
 import { isFellRung } from "@/lib/rungs";
-import { RUNG_INFO } from "@/lib/vocab";
 import { L10nText, SourceRef } from "./parts";
 import { claimSourceAnchor } from "./source-anchors";
-import { dateIn, l10nOrRemoved } from "./text";
+import { dateIn, l10nOrRemoved, rungBadge } from "./text";
 import type { RungHistoryProps } from "./props";
 
-export function RungHistory({ finding, lang, findingId, anchoredElsewhere, removedPaths = [] }: RungHistoryProps) {
+export function RungHistory({ finding, routes, lang, findingId, anchoredElsewhere, removedPaths = [] }: RungHistoryProps) {
   const anchored = new Set<string>(anchoredElsewhere ?? []);
   return (
     <ol className="space-y-4">
@@ -30,7 +30,7 @@ export function RungHistory({ finding, lang, findingId, anchoredElsewhere, remov
             <p>
               <time dateTime={entry.date} className="font-mono text-[12px] tracking-[0.04em] text-muted">{dateIn(entry.date, lang)}</time>
               {" · "}
-              <span className={`font-mono text-[12px] uppercase tracking-[0.08em] ${isFellRung(entry.rung) ? "text-fell" : "text-fg"}`}>{RUNG_INFO[entry.rung][lang]}</span>
+              <span className={`font-mono text-[12px] uppercase tracking-[0.08em] ${isFellRung(entry.rung) ? "text-fell" : "text-fg"}`}>{rungBadge(entry.rung, routes[i] ?? null, lang)}</span>
             </p>
             {entry.note === null ? null : (
               <p className="mt-0.5 text-soft"><L10nText value={l10nOrRemoved(entry.note, `rung_history.${i}.note`, removedPaths)} lang={lang} /></p>
