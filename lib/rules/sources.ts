@@ -7,8 +7,11 @@
 //
 //   PRIMARY_ONLY    draft + published   the URL test (`primaryProblem()`, §4.11) on the sources being published (a returning finding's new ones only), since it reads `config/`; in draft mode also the
 //                                       type check (`articleTypeFits()`), which reads the evidence: the rule `uses` it, so the engine says when it ran without.
-//                                       A correction's `source_url` names no kind, so it passes when it does for some kind (`primaryKindsFor()`)
-//   SOURCE_SEEN     draft               each source URL and each correction's `source_url` is in the run's evidence (pack, search result or fetch); the engine
+//                                       A correction's `source_url` names no kind, so it passes when it does for some kind but `post` (`primaryKindsFor()`): a post is its author's own view, not a record to correct a finding by.
+//                                       A `post` source passes `isPrimary(url, "post")` (config/post-hosts.json alone, lib/primary.ts), so a post on a press host
+//                                       that is no platform or page entry, a denied path or an unlisted institution page fails
+//   SOURCE_SEEN     draft               each source URL and each correction's `source_url` is in the run's evidence (pack, search result or fetch), and each
+//                                       cited `post` URL has a page snapshot with page text in it (fetched, text not empty; SPEC §4.11); the engine
 //                                       skips it with no evidence
 //   SOURCE_URL      draft + published   https, no user info, no redirect or archive entry of BLOCKED_HOSTS, unique in its list (a correction's `source_url`
 //                                       is judged on the first three; two corrections may cite one page); every record, and the engine
@@ -33,7 +36,7 @@ import type { SourceKind } from "../vocab";
 import { articleTypeFits, primaryKindsFor, primaryProblem } from "../primary";
 import { goDeeperKinds } from "../sources";
 import { blockedEntry, hostOf, isHttpsUrl, normalizeUrl } from "../urls";
-import { extendPath, inEvidence, isDraft, resolveSource, shown, sourceContainers, type SourceContainer } from "./shared";
+import { evidenceOf, extendPath, inEvidence, isDraft, resolveSource, seenText, shown, sourceContainers, type SourceContainer } from "./shared";
 import { defineRule, error, list, type Rule, type RuleInput, type ValidationIssue } from "./types";
 import type { CorrectionView, SourceView } from "./views";
 
@@ -161,14 +164,15 @@ const PRIMARY_HINT = "Cite a page that the allowlist in your context lists for t
 /**
  * PRIMARY_ONLY's finding for one URL, or null: it passes `isPrimary(url, kind)` (§4.11's URL test) and, in draft mode, its article type
  * fits (`articleTypeFits()`, §4.11's type check), once the URL test has passed. A source has a `kind`. A correction's `source_url` has
- * none (`kind` null): it passes the URL test when it does for some kind (`primaryKindsFor()`), and the type check when its type fits
+ * none (`kind` null): it passes the URL test when it does for some kind but `post` (`primaryKindsFor()`), and the type check when its type fits
  * some kind that admitted it; a page that no kind admits is refused for the same reason whichever kind is asked, so the message is that
  * of `"paper"`. The type check reads the evidence, so with none it is `skipped`, which is no failure: the engine reports that the rule
  * ran without it (`uses`).
  */
 function primaryIssue(url: string, kind: SourceKind | null, label: string, path: string, input: RuleInput): ValidationIssue | null {
   const evidence = isDraft(input) ? input.draft.evidence : null;
-  const kinds = kind === null ? primaryKindsFor(url, input.config) : [kind];
+  // a correction's page is judged by the kinds that name a record: `post` is a researcher's own view, so a post alone never admits it (SPEC §4.12)
+  const kinds = kind === null ? primaryKindsFor(url, input.config).filter((k) => k !== "post") : [kind];
   const problem = kind === null && kinds.length > 0 ? null : primaryProblem(url, kind ?? "paper", input.config);
   if (problem !== null) return error("PRIMARY_ONLY", path, `${label}: ${problem.message}`, PRIMARY_HINT);
   const failures = kinds.flatMap((k) => {
@@ -207,9 +211,19 @@ const primaryOnly = defineRule({
 
 const SEEN_HINT = "Copy the URL exactly as the pack, the fetch or the search result gave it, or open the page first.";
 
+/** True when this run's evidence holds a page snapshot of the URL with page text: the URL is among the pages fetched and its text is not empty. */
+function snapshotWithText(input: RuleInput, url: string): boolean {
+  const fetched = evidenceOf(input)?.fetched ?? [];
+  const key = normalizeUrl(url);
+  return fetched.some((u) => normalizeUrl(u) === key) && seenText(input, url).trim() !== "";
+}
+
 /**
  * SOURCE_SEEN: each source URL and each draft correction's `source_url` was in the pack, a search result or a fetch of this run
- * (`evidence.urls`, by `normalizeUrl()`). The rule runs on a draft alone, so the corrections it reads are the draft's own.
+ * (`evidence.urls`, by `normalizeUrl()`), and each cited `post` URL has, in this run's evidence, a page snapshot with page text: it is among
+ * the pages fetched and its text is not empty. A login wall, a challenge page or an empty script shell is no text: the snapshot step keeps none
+ * for it (`isEmptyPage()`, scripts/lib/snapshot.ts), so a post that cannot be read without a login never counts (SPEC §4.11 "Read and snapshotted,
+ * or it does not count"). The rule runs on a draft alone, so the corrections it reads are the draft's own.
  */
 const sourceSeen = defineRule({
   code: "SOURCE_SEEN",
@@ -221,6 +235,11 @@ const sourceSeen = defineRule({
       .map(({ source, path }) => error("SOURCE_SEEN", path,
         `${source.id}'s URL ${shown(source.url)} is not in the source pack, a page you fetched or a search result you saw. Cite only URLs you actually saw, or remove ${source.id}.`,
         SEEN_HINT)),
+    ...citedSources(input)
+      .filter(({ source }) => source.kind === "post" && !judgedElsewhere(source.url) && inEvidence(input, source.url) && !snapshotWithText(input, source.url))
+      .map(({ source, path }) => error("SOURCE_SEEN", path,
+        `${source.id} is a post (${shown(source.url)}) with no page text in this run's snapshots: the page was not fetched, or it showed a login wall, a challenge page or an empty shell. A post counts only when you read its text. Open the post and cite it only if the page gives its words, or remove ${source.id}.`,
+        "Cite a post only when its page was fetched and gave text; a post that asks for a login never counts.")),
     ...citedCorrections(input)
       .filter(({ url }) => !judgedElsewhere(url) && !inEvidence(input, url))
       .map(({ correction, url, path }) => error("SOURCE_SEEN", path,

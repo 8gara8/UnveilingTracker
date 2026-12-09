@@ -30,7 +30,12 @@ import { NONE_FOUND } from "@/lib/vocab";
 
 type Json = Record<string, unknown>;
 
-const MINE = codesOfGroup("structure");
+/**
+ * The group's codes a draft can show. R1's five issue and Learn codes (ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS and BREAKING, SPEC
+ * §4.16) run on stored records only until R3 and the catch-up wire them into the draft passes, so a mutation of a draft cannot reach them: their
+ * named cases are in tests/rules-issues.test.ts.
+ */
+const MINE = codesOfGroup("structure").filter((code) => RULE_CODE_TABLE.find((r) => r.code === code)!.scopes.includes("draft"));
 const EM = String.fromCharCode(0x2014);
 const EN = String.fromCharCode(0x2013);
 const I = WEEKDAY_ITEMS;
@@ -208,7 +213,7 @@ describe("the structure group's T cases", () => {
     for (const code of MINE) {
       expect(structureCases.some((c) => c.code === code) || structureNamed.some((c) => c.code === code), code).toBe(true);
     }
-    for (const row of RULE_CODE_TABLE.filter((r) => r.group === "structure")) {
+    for (const row of RULE_CODE_TABLE.filter((r) => r.group === "structure" && r.scopes.includes("draft"))) {
       if (row.tests.includes("F")) expect(structureCases.some((c) => c.code === row.code), `F ${row.code}`).toBe(true);
       if (row.tests.includes("T")) expect(structureNamed.some((c) => c.code === row.code), `T ${row.code}`).toBe(true);
     }

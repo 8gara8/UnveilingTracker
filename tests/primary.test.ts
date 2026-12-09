@@ -13,11 +13,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "@/lib/config";
 import {
-  articleTypeFits, candidateRefusal, checkerRungsFor, checkersFor, isPrimary, primaryKindsFor, primaryProblem, primaryTest, publishersFor,
+  articleTypeFits, candidateRefusal, checkerFor, checkerRungsFor, checkersFor, isPrimary, primaryKindsFor, primaryProblem, primaryTest, publishersFor,
   refusedPubtype, typeFieldFor, typePlanFor,
 } from "@/lib/primary";
 import type { PrimaryConfig, PrimaryTest } from "@/lib/primary";
-import { CheckersFile, LabsFile, SourceTiersFile } from "@/lib/schema/config";
+import { CheckersFile, LabsFile, PostHostsFile, SourceTiersFile } from "@/lib/schema/config";
 import { Evidence } from "@/lib/schema/misc";
 import { blockedEntry, hostMatches, normalizeUrl } from "@/lib/urls";
 import { BLOCKED_HOSTS, blockedForm, COUNTED_RUNGS, SOURCE_KINDS } from "@/lib/vocab";
@@ -27,7 +27,7 @@ const configDir = path.join(__dirname, "..", "config");
 /** The loaded seed, read only. */
 const SEED = loadConfig(configDir);
 const readJson = (file: string): any => JSON.parse(fs.readFileSync(path.join(configDir, file), "utf8"));
-const RAW = { tiers: readJson("source-tiers.json"), labs: readJson("labs.json"), checkers: readJson("checkers.json") };
+const RAW = { tiers: readJson("source-tiers.json"), labs: readJson("labs.json"), checkers: readJson("checkers.json"), posts: readJson("post-hosts.json") };
 
 /** The two dashes the spec bans (NO_EM_DASH): built from their code points, so no source line holds one. */
 const EM = String.fromCharCode(0x2014);
@@ -37,17 +37,25 @@ interface Edit {
   tiers?: (t: any) => void;
   labs?: (l: any) => void;
   checkers?: (c: any) => void;
+  posts?: (p: any) => void;
 }
 
-/** A copy of the seed's three files, changed by `edit` and parsed by their schemas. */
+/** A copy of the seed's four files, changed by `edit` and parsed by their schemas. */
 function variant(edit: Edit = {}): PrimaryConfig {
   const t = structuredClone(RAW.tiers);
   const l = structuredClone(RAW.labs);
   const c = structuredClone(RAW.checkers);
+  const p = structuredClone(RAW.posts);
   edit.tiers?.(t);
   edit.labs?.(l);
   edit.checkers?.(c);
-  return { sourceTiers: SourceTiersFile.parse(t), labs: LabsFile.parse(l), checkers: CheckersFile.parse(c) };
+  // an entry a test adds by its old keys gets the two keys R1 requires (§4.12)
+  for (const k of c.checkers) {
+    k.deny_paths ??= [];
+    k.route ??= k.rungs.includes("checked") ? "curator" : null;
+  }
+  edit.posts?.(p);
+  return { sourceTiers: SourceTiersFile.parse(t), labs: LabsFile.parse(l), checkers: CheckersFile.parse(c), postHosts: PostHostsFile.parse(p) };
 }
 
 const kinds = (url: string, config: PrimaryConfig = SEED): SourceKind[] => primaryKindsFor(url, config);
@@ -168,7 +176,8 @@ describe("the spec's Tests paragraph (§4.11)", () => {
   });
 
   it("a reaction_sources entry on a press host passes, and a press URL fails for every kind", () => {
-    expect(kinds(TAO)).toEqual(["reaction"]);
+    expect(kinds(SMC)).toEqual(["reaction"]);
+    expect(kinds(TAO)).toEqual(["post"]);
     expect(primaryTest("https://someone.wordpress.com/2025/03/14/a-post/", SEED)).toEqual({ kinds: [], refusal: "press_host", by: "wordpress.com" });
     for (const url of [QUANTA, "https://www.newscientist.com/article/x/", "https://www.scientificamerican.com/article/x/", "https://phys.org/news/x.html"]) {
       expect(kinds(url), url).toEqual([]);
@@ -199,7 +208,7 @@ describe("the allowlist's examples", () => {
     ["https://pubmed.ncbi.nlm.nih.gov/12345678/", ["paper", "notice"]],
     [PMC, ["paper", "notice"]],
     [PMC_LEGACY, ["paper", "notice"]],
-    ["https://terrytao.wordpress.com/2025/01/01/a-post/", ["reaction"]],
+    ["https://terrytao.wordpress.com/2025/01/01/a-post/", ["post"]],
     ["https://example.wordpress.com/2025/01/01/a-post/", []],
     ["https://scrollprize.substack.com/p/an-update", ["statement", "checker"]],
     ["https://other.substack.com/p/an-update", []],
@@ -482,9 +491,15 @@ describe("every seed entry passes for its own kinds", () => {
     }
   });
 
-  it("every press host, and every subdomain of one, fails for every kind", () => {
+  it("every press host, and every subdomain of one, fails for every kind, but where a post-hosts.json entry lists the path (kind post and no other)", () => {
+    const postHosts = new Set([...SEED.postHosts.platforms, ...SEED.postHosts.pages].flatMap((e) => e.hosts));
     for (const press of T.press_hosts) {
       for (const host of [press, `www.${press}`]) {
+        if ([...postHosts].some((h) => hostMatches(host, h))) {
+          const got = kinds(`https://${host}/x`);
+          expect(got.length === 0 || (got.length === 1 && got[0] === "post"), host).toBe(true);
+          continue;
+        }
         const t = primaryTest(`https://${host}/x`, SEED);
         expect(t.kinds, host).toEqual([]);
         expect(t.refusal, host).toBe("press_host");
@@ -753,8 +768,14 @@ describe("a registry's deny_hosts and deny_paths (K1b: documentation, forum and 
 
 describe("the press list and the entries that win over it", () => {
   it("a reaction source on a press host passes for reaction only", () => {
-    expect(kinds(TAO)).toEqual(["reaction"]);
-    for (const k of SOURCE_KINDS) expect(primaryProblem(TAO, k, SEED)?.code ?? null, k).toBe(k === "reaction" ? null : "wrong_kind");
+    expect(kinds(SMC)).toEqual(["reaction"]);
+    for (const k of SOURCE_KINDS) expect(primaryProblem(SMC, k, SEED)?.code ?? null, k).toBe(k === "reaction" ? null : "wrong_kind");
+  });
+
+  it("a post page on a press host passes for post only, and no longer for reaction (Terence Tao's blog moved to pages)", () => {
+    expect(kinds(TAO)).toEqual(["post"]);
+    for (const k of SOURCE_KINDS) expect(primaryProblem(TAO, k, SEED)?.code ?? null, k).toBe(k === "post" ? null : "wrong_kind");
+    expect(SEED.sourceTiers.reaction_sources.map((r) => r.id)).toEqual(["smc", "scimex"]);
   });
 
   it("a reaction source's pages are kind reaction and no other, whatever else lists them", () => {
@@ -849,7 +870,7 @@ describe("the result of the URL test", () => {
 describe("primaryProblem", () => {
   it("is null when the URL passes for the kind", () => {
     expect(primaryProblem(NATURE_PAPER, "paper", SEED)).toBeNull();
-    expect(primaryProblem(TAO, "reaction", SEED)).toBeNull();
+    expect(primaryProblem(TAO, "post", SEED)).toBeNull();
   });
 
   it("names the refusal, what refused it, and what to cite", () => {
@@ -938,6 +959,273 @@ describe("publishersFor", () => {
   });
 });
 
+describe("kind post: config/post-hosts.json (SPEC §4.11, \"post-hosts.json\")", () => {
+  const BSKY = "https://bsky.app/profile/someone.bsky.social/post/3k4duaz5vfs2b";
+  const MASTODON = "https://mathstodon.xyz/@someone/111111111111111111";
+  const X = "https://x.com/someone/status/1234567890";
+
+  it("a bsky.app profile post passes for post only, and bsky.app outside /profile/ fails for every kind", () => {
+    expect(kinds(BSKY)).toEqual(["post"]);
+    expect(isPrimary(BSKY, "post", SEED)).toBe(true);
+    for (const k of SOURCE_KINDS) if (k !== "post") expect(isPrimary(BSKY, k, SEED), k).toBe(false);
+    expect(primaryTest("https://bsky.app/", SEED)).toEqual({ kinds: [], refusal: "press_host", by: "bsky.app" });
+    expect(primaryTest("https://bsky.app/search?q=ai", SEED).refusal).toBe("press_host");
+    expect(primaryTest("https://bsky.app/profile", SEED).refusal).toBe("press_host");
+  });
+
+  it("an x.com or twitter.com status passes for post only; X's own pages and a denied account fail for every kind", () => {
+    expect(kinds(X)).toEqual(["post"]);
+    expect(kinds("https://twitter.com/someone/status/1234567890")).toEqual(["post"]);
+    for (const url of [
+      "https://x.com/i/flow/login", "https://x.com/search?q=ai", "https://x.com/hashtag/ai", "https://x.com/intent/tweet", "https://x.com/home", "https://x.com/explore",
+      "https://twitter.com/i/web/status/1", "https://x.com/%69/flow/login",
+    ]) {
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: [], refusal: "press_host", by: url.includes("twitter") ? "twitter.com" : "x.com" });
+    }
+    expect(primaryProblem("https://x.com/home", "post", SEED)?.code).toBe("press_host");
+    expect(primaryProblem("https://x.com/home", "post", SEED)?.message).toContain("config/post-hosts.json");
+  });
+
+  it("finding 5: only an account's own pages and status posts pass for post on X: no subdomain of x.com or twitter.com, no site page, no bare root", () => {
+    for (const url of [
+      "https://help.x.com/en/rules", "https://developer.x.com/en/docs", "https://business.x.com/en/advertising", "https://ads.x.com/", "https://support.x.com/a",
+      "https://api.x.com/2/tweets", "https://pic.x.com/abc", "https://help.twitter.com/en/rules",
+    ]) {
+      expect(primaryTest(url, SEED), url).toMatchObject({ kinds: [], refusal: "press_host" });
+    }
+    for (const url of [
+      "https://x.com/", "https://x.com", "https://twitter.com/", "https://x.com/login", "https://x.com/logout", "https://x.com/signup", "https://x.com/messages",
+      "https://x.com/settings", "https://x.com/settings/account", "https://x.com/compose/post", "https://x.com/notifications", "https://x.com/share?text=a", "https://x.com/tos",
+      "https://x.com/privacy", "https://x.com/intent", "https://x.com/intent/tweet", "https://x.com/i", "https://x.com/search", "https://x.com/home", "https://x.com/explore", "https://x.com/hashtag",
+    ]) {
+      expect(isPrimary(url, "post", SEED), url).toBe(false);
+    }
+    // the www and mobile hosts, an account's profile and an account whose name starts with a denied word still pass
+    for (const url of [
+      "https://www.x.com/someone/status/1", "https://mobile.twitter.com/someone/status/1", "https://x.com/someone", "https://x.com/homer/status/1", "https://x.com/searchlight/status/1",
+      "https://x.com/settingsfan/status/1",
+    ]) {
+      expect(isPrimary(url, "post", SEED), url).toBe(true);
+    }
+  });
+
+  it("finding 5: terrytao.wordpress.com's login and admin pages are no post, his posts and pages are", () => {
+    for (const url of ["https://terrytao.wordpress.com/wp-login.php", "https://terrytao.wordpress.com/wp-login.php?action=register", "https://terrytao.wordpress.com/wp-admin/", "https://terrytao.wordpress.com/wp-admin"]) {
+      expect(isPrimary(url, "post", SEED), url).toBe(false);
+    }
+    expect(isPrimary(TAO, "post", SEED)).toBe(true);
+    expect(isPrimary("https://terrytao.wordpress.com/about/", "post", SEED)).toBe(true);
+  });
+
+  it("finding 2: a platform never lists its own bare root, and a host in exact_hosts excludes its subdomains alone", () => {
+    expect(isPrimary("https://x.com/", "post", SEED)).toBe(false);
+    const config = variant({ posts: (p) => p.platforms.push({ id: "a-forum", name: "A forum", hosts: ["forum.example.org"], paths: ["/"], exact_hosts: [], deny_paths: [] }) });
+    // a platform without exact_hosts keeps its subdomains and still has no root
+    expect(isPrimary("https://forum.example.org/", "post", config)).toBe(false);
+    expect(isPrimary("https://forum.example.org/someone/1", "post", config)).toBe(true);
+    expect(isPrimary("https://sub.forum.example.org/someone/1", "post", config)).toBe(true);
+    const exact = variant({ posts: (p) => p.platforms.push({ id: "a-forum", name: "A forum", hosts: ["forum.example.org"], paths: ["/"], exact_hosts: ["forum.example.org"], deny_paths: [] }) });
+    expect(isPrimary("https://forum.example.org/someone/1", "post", exact)).toBe(true);
+    expect(isPrimary("https://sub.forum.example.org/someone/1", "post", exact)).toBe(false);
+  });
+
+  it("a mathstodon.xyz account's post passes for post only; a path without the @ fails", () => {
+    expect(kinds(MASTODON)).toEqual(["post"]);
+    expect(kinds("https://mathstodon.xyz/@someone")).toEqual(["post"]);
+    expect(primaryTest("https://mathstodon.xyz/explore", SEED)).toEqual({ kinds: [], refusal: "unlisted", by: null });
+    expect(primaryTest("https://mathstodon.xyz/", SEED).refusal).toBe("unlisted");
+    expect(primaryProblem("https://mathstodon.xyz/explore", "post", SEED)?.message).toContain("config/post-hosts.json");
+    // mastodon.social is a press host and no platform: it stays refused
+    expect(primaryTest("https://mastodon.social/@someone/1", SEED).refusal).toBe("press_host");
+  });
+
+  it("a post URL fails for every other kind, with wrong_kind", () => {
+    for (const url of [BSKY, MASTODON, X, TAO]) {
+      for (const k of SOURCE_KINDS) {
+        if (k === "post") continue;
+        expect(isPrimary(url, k, SEED), `${url} ${k}`).toBe(false);
+        expect(primaryProblem(url, k, SEED)?.code, `${url} ${k}`).toBe("wrong_kind");
+      }
+    }
+  });
+
+  it("terrytao.wordpress.com passes for post and no longer for reaction; another wordpress.com blog stays refused", () => {
+    expect(isPrimary(TAO, "post", SEED)).toBe(true);
+    expect(isPrimary(TAO, "reaction", SEED)).toBe(false);
+    expect(primaryTest("https://someone.wordpress.com/2025/03/14/a-post/", SEED).refusal).toBe("press_host");
+  });
+
+  it("a university page passes for statement and fails for post", () => {
+    const page = "https://www.math.example.edu/~someone/notes.html";
+    expect(kinds(page)).toEqual(["statement"]);
+    expect(isPrimary(page, "post", SEED)).toBe(false);
+    expect(kinds("https://mpg.de/research/x")).toEqual(["statement"]);
+  });
+
+  it("a news office or a press-release path is never a post", () => {
+    for (const url of ["https://news.example.edu/2025/ai-result", "https://www.eurekalert.org/news-releases/1234567", "https://www.cell.com/newsroom/x"]) {
+      expect(isPrimary(url, "post", SEED), url).toBe(false);
+    }
+  });
+
+  it("a pages entry on a .edu host with a person's path passes for post (and statement); a sibling path on the same host fails for post", () => {
+    const config = variant({ posts: (p) => p.pages.push({ id: "a-mathematician", name: "A mathematician's pages", hosts: ["www.math.example.edu"], paths: ["/~someone/"], deny_paths: [] }) });
+    expect(kinds("https://www.math.example.edu/~someone/notes.html", config)).toEqual(["statement", "post"]);
+    expect(isPrimary("https://www.math.example.edu/~someone/notes.html", "post", config)).toBe(true);
+    expect(isPrimary("https://www.math.example.edu/~other/notes.html", "post", config)).toBe(false);
+    expect(kinds("https://www.math.example.edu/~other/notes.html", config)).toEqual(["statement"]);
+    expect(kinds("https://www.math.example.edu/news/x", config)).toEqual(["statement"]);
+  });
+
+  it("a post entry gives post and no other kind, even beside a lab or a publisher that lists the host", () => {
+    const config = variant({ posts: (p) => p.platforms.push({ id: "a-forum", name: "A forum", hosts: ["deepmind.google", "www.science.org"], paths: ["/people/"], exact_hosts: [], deny_paths: ["/people/anon/"] }) });
+    expect(kinds("https://deepmind.google/people/x", config)).toEqual(["lab_post", "post"]);
+    expect(kinds("https://deepmind.google/blog/x", config)).toEqual(["lab_post"]);
+    expect(kinds("https://deepmind.google/people/anon/x", config)).toEqual(["lab_post"]);
+    // the deny path takes the URL out of the platform alone
+    expect(kinds("https://www.science.org/people/x", config)).toEqual(["post"]);
+  });
+
+  it("no publisher, resolver or registry entry may list kind post: only post-hosts.json gives it, and a hand-built config that lists it still gives none", () => {
+    expect(() => variant({ tiers: (t) => { t.publishers[0].kinds.push("post"); } })).toThrow();
+    const config = variant();
+    (config.sourceTiers.publishers[0]!.kinds as string[]).push("post");
+    const host = config.sourceTiers.publishers[0]!.hosts[0]!;
+    const path = config.sourceTiers.publishers[0]!.paths[0]!;
+    expect(kinds(`https://${host}${path}x`, config)).not.toContain("post");
+  });
+
+  it("a post platform lifts the press refusal for its listed paths only, and BLOCKED_HOSTS is still read first (t.co is blocked)", () => {
+    expect(primaryTest("https://t.co/abc123", SEED)).toEqual({ kinds: [], refusal: "blocked_host", by: "t.co" });
+    const config = variant({ posts: (p) => p.platforms.push({ id: "a-link-wrapper", name: "A wrapper", hosts: ["t.co"], paths: ["/"], exact_hosts: [], deny_paths: [] }) });
+    expect(primaryTest("https://t.co/abc123", config).refusal).toBe("blocked_host");
+  });
+
+  it("is judged on the host as the URL names it: case, a trailing dot and the path's case and escapes", () => {
+    expect(kinds("https://BSKY.APP/profile/Someone.bsky.social/post/3K")).toEqual(["post"]);
+    expect(kinds("https://bsky.app./profile/someone.bsky.social/post/3k")).toEqual(["post"]);
+    expect(kinds("https://x.com//someone/status/1")).toEqual(["post"]);
+    expect(isPrimary("http://x.com/someone/status/1", "post", SEED)).toBe(false);
+    expect(isPrimary("https://x.com:8443/someone/status/1", "post", SEED)).toBe(false);
+    expect(isPrimary("https://user@x.com/someone/status/1", "post", SEED)).toBe(false);
+  });
+
+  it("a candidate from a feed that yields posts keeps a post URL, and a feed that yields papers drops it", () => {
+    expect(candidateRefusal({ url: BSKY, types: [], post: true }, SEED)).toBeNull();
+    expect(candidateRefusal({ url: BSKY, types: [] }, SEED)).toBe("wrong_kind");
+    expect(candidateRefusal({ url: NATURE_PAPER, types: [], post: true }, SEED)).toBe("wrong_kind");
+    expect(candidateRefusal({ url: X, types: [], reaction: true }, SEED)).toBe("wrong_kind");
+  });
+});
+
+describe("a checker's deny_paths (SPEC §4.11): a URL under one is listed by no checker entry", () => {
+  const FORUM = "https://www.erdosproblems.com/forum/thread/728";
+  const PAGE = "https://www.erdosproblems.com/728";
+  const ISSUE = "https://github.com/teorth/erdosproblems/issues/123";
+  const WIKI = "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems";
+  const PULL = "https://github.com/leanprover-community/mathlib4/pull/12345";
+
+  it("an erdosproblems.com forum thread, a teorth/erdosproblems issue and a mathlib4 pull request get no checker kind", () => {
+    for (const url of [FORUM, ISSUE, PULL]) {
+      expect(kinds(url), url).not.toContain("checker");
+      expect(checkersFor(url, SEED), url).toEqual([]);
+      expect(checkerFor(url, SEED), url).toBeNull();
+      expect(checkerRungsFor(url, SEED), url).toBeNull();
+      expect(isPrimary(url, "checker", SEED), url).toBe(false);
+    }
+    // the forum is no source of any kind; the repository pages still pass for the registry kinds they always did
+    expect(kinds(FORUM)).toEqual([]);
+    expect(kinds(ISSUE)).toEqual(["proof", "dataset"]);
+    expect(kinds(PULL)).toEqual(["proof", "dataset"]);
+  });
+
+  it("the problem pages, the wiki page the nine stored citations use and a mathlib4 blob on master keep the checker kind", () => {
+    expect(kinds(PAGE)).toContain("checker");
+    expect(checkerFor(PAGE, SEED)?.id).toBe("erdosproblems");
+    expect(checkerFor(WIKI, SEED)?.id).toBe("erdosproblems-data");
+    expect(kinds(WIKI)).toContain("checker");
+    expect(checkerRungsFor(WIKI, SEED)).toEqual(["checked"]);
+    const blob = "https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Basic.lean";
+    expect(checkerFor(blob, SEED)).toMatchObject({ id: "lean-mathlib-repo", route: "machine_proof" });
+    expect(checkerFor("https://leanprover-community.github.io/mathlib4_docs/Mathlib/Order/Basic.html", SEED)).toMatchObject({ id: "lean-mathlib-docs", route: "machine_proof" });
+    expect(checkerFor("https://www.nobelprize.org/prizes/x", SEED)).toMatchObject({ id: "nobel-prize", route: "curator" });
+    expect(checkerFor("https://www.fda.gov/drugs/x", SEED)).toMatchObject({ id: "fda", route: null });
+    expect(checkerFor(TRIAL, SEED)).toMatchObject({ id: "clinicaltrials-gov-results", route: null });
+  });
+
+  it("every seed deny path refuses a page under its entry, whichever of the entry's paths it follows", () => {
+    for (const c of SEED.checkers.checkers) {
+      for (const d of c.deny_paths) {
+        const base = c.paths[0]!.replace(/\/$/, "");
+        const url = `https://${c.hosts[0]}${base}${d}x`;
+        expect(checkersFor(url, SEED).map((k) => k.id), `${c.id} ${d}`).not.toContain(c.id);
+        // the entry's own page, outside the deny paths, is listed
+        expect(checkersFor(`https://${c.hosts[0]}${base}/not-denied`, SEED).map((k) => k.id), c.id).toContain(c.id);
+      }
+    }
+  });
+
+  it("finding 6: a deny prefix ending in a slash also denies the bare listing path, at a path-segment boundary", () => {
+    for (const url of [
+      "https://github.com/teorth/erdosproblems/issues", "https://github.com/teorth/erdosproblems/pulls", "https://github.com/teorth/erdosproblems/pull",
+      "https://github.com/teorth/erdosproblems/discussions", "https://github.com/teorth/erdosproblems/compare", "https://github.com/teorth/erdosproblems/commit",
+      "https://github.com/teorth/erdosproblems/tree", "https://github.com/teorth/erdosproblems/Issues", "https://www.erdosproblems.com/forum",
+      "https://github.com/leanprover-community/mathlib4/issues", "https://github.com/leanprover-community/mathlib4/pulls",
+      "https://github.com/leanprover-community/mathlib4/pull", "https://github.com/leanprover-community/mathlib4/discussions", "https://github.com/leanprover-community/mathlib4/compare/a...b",
+    ]) {
+      expect(checkersFor(url, SEED), url).toEqual([]);
+      expect(kinds(url), url).not.toContain("checker");
+    }
+    // a name that only starts with a denied word is another page, listed as before
+    expect(checkersFor("https://github.com/teorth/erdosproblems/issues-archive", SEED).map((k) => k.id)).toEqual(["erdosproblems-data"]);
+    expect(checkersFor("https://www.erdosproblems.com/forum-rules", SEED).map((k) => k.id)).toEqual(["erdosproblems"]);
+    expect(checkersFor("https://www.erdosproblems.com/728", SEED).map((k) => k.id)).toEqual(["erdosproblems"]);
+  });
+
+  it("finding 6: a publisher's and a registry's deny path ending in a slash denies the bare path, and one without a slash stays a plain prefix", () => {
+    const config = variant({ tiers: (t) => {
+      t.publishers.find((p: any) => p.id === "science").deny_paths = ["/news/", "/articles/d"];
+      t.registries.find((r: any) => r.id === "github").deny_paths = ["/features/"];
+    } });
+    const science = SEED.sourceTiers.publishers.find((p) => p.id === "science")!.hosts[0]!;
+    expect(primaryTest(`https://${science}/news`, config)).toMatchObject({ refusal: "denied_path", by: "/news/" });
+    expect(primaryTest(`https://${science}/newsroom`, config).refusal).not.toBe("denied_path");
+    expect(primaryTest(`https://${science}/articles/dx`, config)).toMatchObject({ refusal: "denied_path", by: "/articles/d" });
+    expect(primaryTest("https://github.com/features", config)).toMatchObject({ refusal: "denied_registry", by: "/features/" });
+    expect(primaryTest("https://github.com/featuresx/y", config).refusal).not.toBe("denied_registry");
+  });
+
+  it("a deny path is read after the entry's own path and as a whole path on the host, in matchPath() form", () => {
+    expect(checkersFor("https://github.com/teorth/erdosproblems/ISSUES/1", SEED)).toEqual([]);
+    expect(checkersFor("https://github.com/teorth/erdosproblems//issues/1", SEED)).toEqual([]);
+    expect(checkersFor("https://www.erdosproblems.com/%66orum/thread/1", SEED)).toEqual([]);
+    const config = variant({ checkers: (c) => { c.checkers.find((k: any) => k.id === "nobel-prize").deny_paths = ["/nobelprize.org/"]; } });
+    // a deny path that is written as the whole path on the host works too
+    const whole = variant({ checkers: (c) => { c.checkers.find((k: any) => k.id === "erdosproblems-data").deny_paths = ["/teorth/erdosproblems/issues/"]; } });
+    expect(checkersFor("https://github.com/teorth/erdosproblems/issues/1", whole)).toEqual([]);
+    expect(checkersFor("https://github.com/teorth/erdosproblems/wiki/x", whole).map((k) => k.id)).toEqual(["erdosproblems-data"]);
+    expect(checkersFor("https://www.nobelprize.org/prizes/x", config).map((k) => k.id)).toEqual(["nobel-prize"]);
+  });
+
+  it("an entry with no deny_paths lists every path it names; one with several paths denies after the path that matched", () => {
+    const config = variant({
+      checkers: (c) => c.checkers.push({ id: "two-paths", name: "Two paths", hosts: ["checks.example.org"], paths: ["/a/", "/b/"], deny_paths: ["/x/"], rungs: ["checked"], route: "curator" }),
+    });
+    expect(checkersFor("https://checks.example.org/a/page", config).map((k) => k.id)).toEqual(["two-paths"]);
+    expect(checkersFor("https://checks.example.org/a/x/page", config)).toEqual([]);
+    expect(checkersFor("https://checks.example.org/b/x/page", config)).toEqual([]);
+    expect(checkersFor("https://checks.example.org/c/page", config)).toEqual([]);
+  });
+
+  it("a checker URL under a deny path does not lift the press refusal either", () => {
+    const config = variant({
+      checkers: (c) => c.checkers.push({ id: "a-prize", name: "A prize", hosts: ["aprize.substack.com"], paths: ["/p/"], deny_paths: ["/comments/"], rungs: ["checked"], route: "curator" }),
+    });
+    expect(kinds("https://aprize.substack.com/p/winners", config)).toEqual(["checker"]);
+    expect(primaryTest("https://aprize.substack.com/p/comments/12", config).refusal).toBe("press_host");
+  });
+});
+
 describe("checkersFor and checkerRungsFor (RUNG_EVIDENCE's checker rungs)", () => {
   it("give the checkers.json entries that list a URL and the rungs they can give", () => {
     expect(checkersFor("https://www.fda.gov/drugs/x", SEED).map((c) => c.id)).toEqual(["fda"]);
@@ -999,7 +1287,9 @@ describe("candidateRefusal (collect and ranking)", () => {
     expect(candidateRefusal({ url: ARXIV, types: [] }, SEED)).toBeNull();
     expect(candidateRefusal({ url: NATURE_NV, types: [] }, SEED)).toBe("wrong_kind");
     expect(candidateRefusal({ url: SMC, types: [], reaction: false }, SEED)).toBe("wrong_kind");
+    // a post passes for post only, so no feed that yields papers keeps one, and the links a lab page carries to social accounts never become candidates
     expect(candidateRefusal({ url: TAO, types: [] }, SEED)).toBe("wrong_kind");
+    expect(candidateRefusal({ url: "https://bsky.app/profile/someone.bsky.social/post/3k4duaz5vfs2b", types: [] }, SEED)).toBe("wrong_kind");
   });
 
   it("from a feed that yields reactions, keeps a candidate that passes for reaction", () => {

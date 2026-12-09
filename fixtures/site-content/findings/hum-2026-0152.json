@@ -57,6 +57,7 @@
     ]
   },
   "significance": "notable",
+  "big_if_holds": null,
   "rung": "claimed",
   "rung_history": [
     {
@@ -64,6 +65,8 @@
       "date": "2026-10-17",
       "recorded": "2026-10-18",
       "source_id": "s1",
+      "route": null,
+      "checks": [],
       "by": "agent",
       "note": null
     }
@@ -75,6 +78,7 @@
       "kind": "statement",
       "title": "SAMPLE: Quillon lab says its AI drafted a Bible translation",
       "publisher": "Quillon University",
+      "affiliation": null,
       "url": "https://www.quillon-sample.edu/news/ut-sample-bible-translation-draft",
       "doi": null,
       "published_at": "2026-10-17T15:00:00+08:00",
@@ -86,6 +90,7 @@
       "kind": "dataset",
       "title": "SAMPLE: Draft verses released for review",
       "publisher": "Hugging Face",
+      "affiliation": null,
       "url": "https://huggingface.co/datasets/ut-sample/quillon-bible-draft",
       "doi": null,
       "published_at": "2026-10-17T15:30:00+08:00",
@@ -99,7 +104,8 @@
     "arxiv": [],
     "lean": [],
     "trial": [],
-    "pdb": []
+    "pdb": [],
+    "released": []
   },
   "figure": null,
   "who": [
@@ -116,6 +122,7 @@
     "2026-10-18"
   ],
   "history": false,
+  "catch_up": false,
   "disclosure": false,
   "applications": [],
   "updated": "2026-10-18"

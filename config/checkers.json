@@ -13,7 +13,11 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [
+        "/forum/"
+      ],
+      "route": "curator"
     },
     {
       "id": "erdosproblems-data",
@@ -26,7 +30,17 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [
+        "/issues/",
+        "/pull/",
+        "/pulls/",
+        "/discussions/",
+        "/compare/",
+        "/tree/",
+        "/commit/"
+      ],
+      "route": "curator"
     },
     {
       "id": "lean-mathlib-repo",
@@ -39,7 +53,15 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [
+        "/issues/",
+        "/pull/",
+        "/pulls/",
+        "/discussions/",
+        "/compare/"
+      ],
+      "route": "machine_proof"
     },
     {
       "id": "lean-mathlib-docs",
@@ -54,7 +76,9 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [],
+      "route": "machine_proof"
     },
     {
       "id": "nobel-prize",
@@ -68,7 +92,9 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [],
+      "route": "curator"
     },
     {
       "id": "breakthrough-prize",
@@ -82,7 +108,9 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [],
+      "route": "curator"
     },
     {
       "id": "fields-medal",
@@ -96,7 +124,9 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [],
+      "route": "curator"
     },
     {
       "id": "abel-prize",
@@ -110,7 +140,9 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [],
+      "route": "curator"
     },
     {
       "id": "wolf-prize",
@@ -124,7 +156,9 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [],
+      "route": "curator"
     },
     {
       "id": "kavli-prize",
@@ -138,7 +172,9 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [],
+      "route": "curator"
     },
     {
       "id": "lasker-awards",
@@ -152,7 +188,9 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [],
+      "route": "curator"
     },
     {
       "id": "vesuvius-challenge",
@@ -167,7 +205,9 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [],
+      "route": "curator"
     },
     {
       "id": "casp",
@@ -181,7 +221,9 @@
       ],
       "rungs": [
         "checked"
-      ]
+      ],
+      "deny_paths": [],
+      "route": "curator"
     },
     {
       "id": "fda",
@@ -197,7 +239,9 @@
       ],
       "rungs": [
         "applied"
-      ]
+      ],
+      "deny_paths": [],
+      "route": null
     },
     {
       "id": "ema",
@@ -211,7 +255,9 @@
       ],
       "rungs": [
         "applied"
-      ]
+      ],
+      "deny_paths": [],
+      "route": null
     },
     {
       "id": "taiwan-fda",
@@ -226,7 +272,9 @@
       ],
       "rungs": [
         "applied"
-      ]
+      ],
+      "deny_paths": [],
+      "route": null
     },
     {
       "id": "pmda",
@@ -240,7 +288,9 @@
       ],
       "rungs": [
         "applied"
-      ]
+      ],
+      "deny_paths": [],
+      "route": null
     },
     {
       "id": "clinicaltrials-gov-results",
@@ -254,7 +304,9 @@
       ],
       "rungs": [
         "confirmed"
-      ]
+      ],
+      "deny_paths": [],
+      "route": null
     }
   ]
 }

@@ -6,7 +6,7 @@
 // Cyber's components/pages/archive-text.ts at the fork commit 3ced1fb, adapted: the rows are this project's (an edition's kind and its
 // finding count in place of Cyber's kicker with its AI-linked count); `editionsLine()` moved into lib/page-text.ts, which both languages read.
 import { filedFindingById } from "@/lib/site-data";
-import type { Content } from "@/lib/content";
+import { weekdayBriefs, type Content } from "@/lib/content";
 import type { Bilingual, L10n, Lang } from "@/lib/i18n";
 import { editionLabel, editionTime } from "@/lib/page-text";
 import type { Edition } from "@/lib/schema/common";
@@ -34,7 +34,7 @@ export interface ArchiveRow {
  * page for an edition whose `languages.zh` is false (§6), never on the English page, where it says nothing.
  */
 export function archiveRows(content: Pick<Content, "briefs" | "corrections" | "findings">, lang: Lang): ArchiveRow[] {
-  return [...content.briefs].reverse().map((brief) => {
+  return weekdayBriefs(content).reverse().map((brief) => {
     const finding = brief.story === null ? undefined : filedFindingById(content, brief.story.finding_id);
     const titleRemoved = finding !== undefined && isRemoved("title", removedPathsForFinding(content, finding.id));
     return {

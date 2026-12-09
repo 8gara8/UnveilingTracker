@@ -1,6 +1,6 @@
 // `tsx scripts/build-context.ts --date D [--deadline HH:MM] [--out drafts/context.json]` (SPEC §8.5): for manual and dry runs, writes what
 // the morning builds in memory for the English pass (§4.15, lib/context.ts), from packs/D.json, the day's metrics (committed, else
-// staged), every stored finding, the stored corrections, the briefs dated D − 182 to D − 1, the stored reports, config/ and
+// staged), every stored finding, the stored corrections, the briefs dated D − 182 to D − 1, the stored issues, the stored reports, config/ and
 // logs/D.recheck.json when it exists. `--deadline` is HH:MM Taipei on D and defaults to now + 30 min. `--date` is required. Exit 0
 // written, 1 error (a missing or unusable input, or a live run holding logs/.lock while the file named is one that run reads its context
 // from: drafts/context.json or logs/D.context.json), 2 usage. `--zh`, the Chinese context (SPEC §4.6), is P6's: it is refused as a
@@ -21,6 +21,7 @@ import { DEEP_DIVE_LOOKBACK_DAYS, buildContext, type ContextInput } from "../lib
 import { at, isValidDate } from "../lib/dates";
 import { metricsFor, readCorrections, readFindings, readHistory, readReports } from "../lib/run-inputs";
 import { Pack } from "../lib/schema/pack";
+import { readIssues } from "../lib/stored-records";
 import { MIN, hhmm, type Clock } from "./lib/clock";
 import { STALE_AFTER_MS } from "./lib/lock";
 import { runPaths } from "./lib/paths";
@@ -108,6 +109,8 @@ export function readContextInput(o: { root: string; date: string; deadline: numb
     findings: readFindings(p.content, log),
     corrections: readCorrections(p.content)?.corrections ?? [],
     briefs: readHistory(p.content, o.date, DEEP_DIVE_LOOKBACK_DAYS, log),
+    // The stored issues date a catch-up finding for `recent_findings` (SPEC §4.16 "Duplicates on later mornings"); [] until the catch-up publishes one.
+    issues: readIssues(p.content, log),
     reports: recheck?.reports ?? readReports(p.content)?.reports ?? [],
     recheck: recheck === null ? null : { proposals: recheck.proposals, flagged: recheck.flagged },
   };

@@ -19,7 +19,7 @@ import type { Evidence } from "@/lib/schema/misc";
 import { normalizeUrl } from "@/lib/urls";
 import {
   ARTICLE_TYPE_MAX, ARTICLE_TYPES_MAX, LOGGED_URL_MAX, SNAPSHOT_HEADERS, SNAPSHOT_LIMITS, articleTypesOf, citedUntyped, citedUnseen, citedUrls,
-  fetchRefusal, loggedUrl, readSnapshot, snapshotFile, snapshotHashes, snapshotTargets, snapshotUrls, type Snapshot,
+  fetchRefusal, isEmptyPage, isLoginWall, loggedUrl, readSnapshot, snapshotFile, snapshotHashes, snapshotTargets, snapshotUrls, type Snapshot,
 } from "@/scripts/lib/snapshot";
 import { landingFor } from "@/scripts/lib/snapshot";
 import { crossrefWorkUrl, europePmcUrl, pmcFetchUrl } from "@/scripts/lib/abstracts";
@@ -1491,5 +1491,102 @@ describe("snapshotHashes", () => {
       [normalizeUrl(ARXIV)]: { sha256: b, fetched_at: "2026-11-20T09:01:00+08:00" },
     });
     expect(Object.keys(out)).toEqual([normalizeUrl(NATURE), normalizeUrl(ARXIV)]);
+  });
+});
+
+describe("a post on a post host: a login wall is no text (SPEC §4.11 'Read and snapshotted, or it does not count')", () => {
+  const X_POST = "https://x.com/ut_sample/status/9990001";
+  const BSKY_POST = "https://bsky.app/profile/ut-sample.bsky.social/post/3kut0sample1";
+  const MASTO_POST = "https://mathstodon.xyz/@ut_sample/9990001";
+  const BLOG_POST = "https://terrytao.wordpress.com/2026/10/20/ut-sample/";
+  const WALL = "<html><body><p>Don't miss what's happening</p><p>People on X are the first to know.</p><a>Log in</a><a>Sign up</a></body></html>";
+  const SHELL = "<html><body><div>JavaScript is not available. We've detected that JavaScript is disabled in this browser.</div></body></html>";
+  const POST_PAGE = "<html><body><article><p>I reran the released code on the held-out set and the reported accuracy holds up for me.</p></article></body></html>";
+
+  it("isEmptyPage() takes a short page of a post host that holds a wall phrase for empty, and a page that is no post for what it was", () => {
+    for (const html of [WALL, SHELL]) {
+      expect(isEmptyPage(htmlText(html), true)).toBe(true);
+      expect(isEmptyPage(htmlText(html))).toBe(false);
+      expect(isLoginWall(htmlText(html))).toBe(true);
+    }
+    for (const text of ["Log in to X to continue", "Sign in to Bluesky", "Log in or sign up to view this post", "To use the Mastodon web application, please enable JavaScript."]) {
+      expect(isEmptyPage(text, true), text).toBe(true);
+    }
+    // A post that holds words is no wall, and neither is a long page that happens to carry a phrase in its footer.
+    expect(isEmptyPage(htmlText(POST_PAGE), true)).toBe(false);
+    expect(isEmptyPage(`${"A real post about a result. ".repeat(80)} Log in to X to reply.`, true)).toBe(false);
+    // The browser check and the empty text stay empty, on any host.
+    expect(isEmptyPage("", true)).toBe(true);
+    expect(isEmptyPage("Just a moment...", true)).toBe(true);
+    expect(isEmptyPage("Just a moment...")).toBe(true);
+  });
+
+  it("isLoginWall() reads X's curly apostrophes, no part of a longer word, and a loose phrase only on a page too short to hold a post besides", () => {
+    const curly = String.fromCharCode(0x2019);
+    expect(isLoginWall(`Something went wrong, but don${curly}t fret. Let${curly}s give it another shot.`)).toBe(true);
+    expect(isLoginWall(`Don${curly}t miss what${curly}s happening`)).toBe(true);
+    expect(isLoginWall(`We${curly}ve detected that JavaScript is disabled in this browser.`)).toBe(true);
+    // A word that merely starts like a platform, or a post that says a thing in passing, is no wall.
+    expect(isLoginWall("Log in to xarray docs for the example notebook.")).toBe(false);
+    const passing = "I reran the released code on the held-out set and got the same accuracy. You must be logged in to download the data, but the code runs offline. " + "Details of the rerun are in the thread. ".repeat(4);
+    expect(passing.length).toBeGreaterThan(300);
+    expect(isLoginWall(passing)).toBe(false);
+    expect(isEmptyPage(passing, true)).toBe(false);
+    // The same words alone on a page are a wall.
+    expect(isLoginWall("You must be logged in to view this.")).toBe(true);
+  });
+
+  it("a post URL is requested like any other (the run's user agent, the page headers, no credentials) and a readable post is kept", async () => {
+    // Bluesky and Mathstodon posts are read from the platforms' public data instead (tests/posts.test.ts); `abstracts: false` asks for their pages alone.
+    const f = fakeFetch({ [X_POST]: { html: POST_PAGE }, [BLOG_POST]: { html: POST_PAGE }, [BSKY_POST]: { html: POST_PAGE }, [MASTO_POST]: { html: POST_PAGE } });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [X_POST, BLOG_POST], deadline: soon(), config, fetch: f.fn, now: NOW });
+    expect(r.failed).toEqual([]);
+    expect(r.skipped).toEqual([]);
+    expect(r.taken.map((x) => x.url).sort()).toEqual([BLOG_POST, X_POST].sort());
+    const pages = await snapshotUrls({ root: tmpRoot(), urls: [BSKY_POST, MASTO_POST], deadline: soon(), config, fetch: f.fn, now: NOW, abstracts: false });
+    expect(pages.taken.map((x) => x.url).sort()).toEqual([BSKY_POST, MASTO_POST].sort());
+    for (const call of f.calls) {
+      expect(call.options).toMatchObject({ userAgent: config.run.user_agent, accept: SNAPSHOT_HEADERS.accept, acceptLanguage: SNAPSHOT_HEADERS.acceptLanguage });
+      expect(Object.keys(call.options).filter((k) => /cookie|auth|token|credential|header/i.test(k))).toEqual([]);
+    }
+    expect(r.taken[0]!.text).toContain("reported accuracy holds up");
+  });
+
+  it("an X page that answers a login wall or a script shell gives no snapshot, is asked once, and leaves its URL in `failed`", async () => {
+    for (const html of [WALL, SHELL]) {
+      const f = fakeFetch({ [X_POST]: { html } });
+      const lines: string[] = [];
+      const root = tmpRoot();
+      const r = await snapshotUrls({ root, urls: [X_POST], deadline: soon(), config, fetch: f.fn, challengeRetryMs: 0, log: (l) => void lines.push(l) });
+      expect(r.taken).toEqual([]);
+      expect(r.failed).toEqual([X_POST]);
+      expect(f.calls).toHaveLength(1);
+      expect(readSnapshot(root, X_POST)).toBeNull();
+      expect(lines.some((l) => l.includes("still answers a page with no text; no snapshot"))).toBe(true);
+    }
+  });
+
+  it("a post host's empty page that holds no wall phrase is asked again, as any empty page is, before it is refused", async () => {
+    const f = fakeFetch({ [X_POST]: { html: "<html><body></body></html>" } });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [X_POST], deadline: soon(), config, fetch: f.fn, challengeRetryMs: 0 });
+    expect(r.failed).toEqual([X_POST]);
+    expect(f.calls).toHaveLength(4);
+  });
+
+  it("the wall test reads post hosts only: the same words on a journal page are a snapshot, as they were", async () => {
+    const f = fakeFetch({ [NATURE]: { html: WALL } });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [NATURE], deadline: soon(), config, fetch: f.fn, now: NOW });
+    expect(r.failed).toEqual([]);
+    expect(r.taken).toHaveLength(1);
+    expect(r.taken[0]!.text).toContain("Don't miss what's happening");
+  });
+
+  it("a post that passes the wall is evidence with text (SOURCE_SEEN's test), and a wall leaves the URL tried but with no text", async () => {
+    const f = fakeFetch({ [BLOG_POST]: { html: POST_PAGE }, [X_POST]: { html: WALL } });
+    const r = await snapshotUrls({ root: tmpRoot(), urls: [BLOG_POST, X_POST], deadline: soon(), config, fetch: f.fn, now: NOW, challengeRetryMs: 0 });
+    const ev = buildEvidence({ snapshots: r.taken, resolved: r.resolved });
+    expect(ev.fetched.map(normalizeUrl)).toEqual([normalizeUrl(BLOG_POST)]);
+    expect(ev.texts[normalizeUrl(BLOG_POST)]).toContain("reported accuracy");
+    expect(Object.keys(ev.texts)).not.toContain(normalizeUrl(X_POST));
   });
 });

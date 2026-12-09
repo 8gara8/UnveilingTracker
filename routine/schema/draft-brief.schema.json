@@ -161,6 +161,16 @@
             "additionalProperties": false
           },
           "significance": {"type":"string","enum":["landmark","major","notable","watch"]},
+          "big_if_holds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "One or two sentences, at most 30 words: what would settle an unchecked claim that would be Major or a Landmark if it holds; set only while the last rung entry is claimed or preprint; else null"
+              },
+              {"type":"null"}
+            ]
+          },
           "rung_history": {
             "minItems": 1,
             "type": "array",
@@ -181,9 +191,50 @@
                   "pattern": "^s[1-9][0-9]*$",
                   "description": "One of this finding's sources (s1, s2, ...)"
                 },
+                "route": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "peer_review",
+                        "machine_proof",
+                        "rerun",
+                        "experts",
+                        "curator",
+                        "record",
+                        "independent_paper",
+                        "two_routes",
+                        "trial"
+                      ]
+                    },
+                    {"type":"null"}
+                  ],
+                  "description": "checked or confirmed: the route that lifted it to this rung, one of that rung's routes; any other rung: null"
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source_id": {
+                        "type": "string",
+                        "pattern": "^s[1-9][0-9]*$",
+                        "description": "A counted post of this finding (s1, s2, ...)"
+                      },
+                      "quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "At most 25 words, verbatim from that post: its author says they checked, reran or verified the result (never praise)"
+                      }
+                    },
+                    "required": ["source_id","quote"],
+                    "additionalProperties": false
+                  },
+                  "description": "An experts entry (and a Disputed one citing posts): at least 2 counted posts, each with a quote of at most 25 words of its author's own words of checking; any other entry []"
+                },
                 "note": {"anyOf":[{"type":"string","minLength":1,"description":"At most 25 words"},{"type":"null"}]}
               },
-              "required": ["rung","date","source_id","note"],
+              "required": ["rung","date","source_id","route","checks","note"],
               "additionalProperties": false
             },
             "description": "Oldest first: your view of the record so far"
@@ -196,7 +247,7 @@
                 "id": {
                   "type": "string",
                   "pattern": "^s[1-9][0-9]*$",
-                  "description": "s1, s2, ... in a finding and b1, b2, ... in a brief, in array order, no gaps"
+                  "description": "s1, s2, ... in a finding, b1, b2, ... in a brief or day file and l1, l2, ... in a Learn piece, in array order, no gaps"
                 },
                 "kind": {
                   "type": "string",
@@ -210,7 +261,8 @@
                     "lab_post",
                     "checker",
                     "reaction",
-                    "notice"
+                    "notice",
+                    "post"
                   ]
                 },
                 "title": {
@@ -223,7 +275,11 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 80,
-                  "description": "At most 80 characters, e.g. \"Nature\", \"arXiv\", \"ClinicalTrials.gov\""
+                  "description": "At most 80 characters, e.g. \"Nature\", \"arXiv\", \"ClinicalTrials.gov\"; for a post, the person's name from their own page"
+                },
+                "affiliation": {
+                  "anyOf": [{"type":"string","minLength":1,"maxLength":100},{"type":"null"}],
+                  "description": "A post's person's institution, 1 to 100 characters, from the person's own page only; null on every other kind"
                 },
                 "url": {
                   "type": "string",
@@ -250,7 +306,7 @@
                   "description": "ISO 8601 timestamp with offset when the source gives a time, YYYY-MM-DD when it gives only the day, else null. Never invent a time"
                 }
               },
-              "required": ["id","kind","title","publisher","url","doi","published_at"],
+              "required": ["id","kind","title","publisher","affiliation","url","doi","published_at"],
               "additionalProperties": false
             },
             "description": "s1 to sN, in order, no gaps"
@@ -285,9 +341,14 @@
                 "description": "https URLs of Lean files on github.com"
               },
               "trial": {"type":"array","items":{"type":"string","minLength":1},"description":"NCT numbers"},
-              "pdb": {"type":"array","items":{"type":"string","minLength":1},"description":"Protein Data Bank ids"}
+              "pdb": {"type":"array","items":{"type":"string","minLength":1},"description":"Protein Data Bank ids"},
+              "released": {
+                "type": "array",
+                "items": {"type":"string","minLength":1},
+                "description": "https URLs of the team's own released code, data or model weights: each is the URL of one of this finding's own sources of kind dataset or proof; [] when none"
+              }
             },
-            "required": ["doi","arxiv","lean","trial","pdb"],
+            "required": ["doi","arxiv","lean","trial","pdb","released"],
             "additionalProperties": false
           },
           "figure": {
@@ -407,6 +468,7 @@
           "go_deeper",
           "ai",
           "significance",
+          "big_if_holds",
           "rung_history",
           "sources",
           "reactions",
@@ -456,17 +518,63 @@
                     "pattern": "^[sb][1-9][0-9]*$",
                     "description": "The source that shows the rung: one of the finding's own (s1) or one of this draft's brief-level sources (b1)"
                   },
+                  "route": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "peer_review",
+                          "machine_proof",
+                          "rerun",
+                          "experts",
+                          "curator",
+                          "record",
+                          "independent_paper",
+                          "two_routes",
+                          "trial"
+                        ]
+                      },
+                      {"type":"null"}
+                    ],
+                    "description": "checked or confirmed: the route that lifted it to this rung, one of that rung's routes; any other rung: null"
+                  },
+                  "checks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "source_id": {
+                          "type": "string",
+                          "pattern": "^[sb][1-9][0-9]*$",
+                          "description": "A counted post: one of the finding's own (s1) or of this draft's brief-level sources (b1)"
+                        },
+                        "quote": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "At most 25 words, verbatim from that post: its author says they checked, reran or verified the result (never praise)"
+                        }
+                      },
+                      "required": ["source_id","quote"],
+                      "additionalProperties": false
+                    },
+                    "description": "An experts entry (and a Disputed one citing posts): at least 2 counted posts, each with a quote of at most 25 words of its author's own words of checking; any other entry []"
+                  },
                   "note": {"anyOf":[{"type":"string","minLength":1,"description":"At most 25 words"},{"type":"null"}]}
                 },
-                "required": ["rung","date","source_id","note"],
+                "required": ["rung","date","source_id","route","checks","note"],
                 "additionalProperties": false
               },
               {"type":"null"}
             ],
             "description": "A new dated rung entry, or null"
+          },
+          "released": {
+            "type": "array",
+            "items": {"type":"string","minLength":1},
+            "description": "https URLs of the team's own released code, data or weights that this update adds, each one of the sources above; [] when none (SPEC §4.5)"
           }
         },
-        "required": ["finding_id","update","source_ids","rung"],
+        "required": ["finding_id","update","source_ids","rung","released"],
         "additionalProperties": false
       }
     },
@@ -497,9 +605,50 @@
                 "pattern": "^[sb][1-9][0-9]*$",
                 "description": "The source that shows the rung: one of the finding's own (s1) or one of this draft's brief-level sources (b1)"
               },
+              "route": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "peer_review",
+                      "machine_proof",
+                      "rerun",
+                      "experts",
+                      "curator",
+                      "record",
+                      "independent_paper",
+                      "two_routes",
+                      "trial"
+                    ]
+                  },
+                  {"type":"null"}
+                ],
+                "description": "checked or confirmed: the route that lifted it to this rung, one of that rung's routes; any other rung: null"
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source_id": {
+                      "type": "string",
+                      "pattern": "^[sb][1-9][0-9]*$",
+                      "description": "A counted post: one of the finding's own (s1) or of this draft's brief-level sources (b1)"
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "At most 25 words, verbatim from that post: its author says they checked, reran or verified the result (never praise)"
+                    }
+                  },
+                  "required": ["source_id","quote"],
+                  "additionalProperties": false
+                },
+                "description": "An experts entry (and a Disputed one citing posts): at least 2 counted posts, each with a quote of at most 25 words of its author's own words of checking; any other entry []"
+              },
               "note": {"anyOf":[{"type":"string","minLength":1,"description":"At most 25 words"},{"type":"null"}]}
             },
-            "required": ["rung","date","source_id","note"],
+            "required": ["rung","date","source_id","route","checks","note"],
             "additionalProperties": false
           }
         },
@@ -631,6 +780,13 @@
           },
           "edition_date": {"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"},{"type":"null"}]},
           "term_id": {"anyOf":[{"type":"string","maxLength":60,"pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},{"type":"null"}]},
+          "issue_id": {
+            "anyOf": [
+              {"type":"string","maxLength":40,"pattern":"^(?:\\d{4}-\\d{2}-\\d{2}|\\d{4}-[a-z][a-z0-9-]*)$"},
+              {"type":"null"}
+            ]
+          },
+          "learn_id": {"anyOf":[{"type":"string","maxLength":60,"pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},{"type":"null"}]},
           "type": {"type":"string","enum":["correction","clarification","update","removed"]},
           "path": {
             "type": "string",
@@ -654,9 +810,21 @@
             "description": "Set only on the correction for a report JL upheld, else null"
           }
         },
-        "required": ["finding_id","edition_date","term_id","type","path","after","reason","source_url","report_id"],
+        "required": [
+          "finding_id",
+          "edition_date",
+          "term_id",
+          "issue_id",
+          "learn_id",
+          "type",
+          "path",
+          "after",
+          "reason",
+          "source_url",
+          "report_id"
+        ],
         "additionalProperties": false,
-        "description": "Exactly one of finding_id, edition_date and term_id is set: a finding, an edition's brief-level text, or a glossary term"
+        "description": "Exactly one of finding_id, edition_date, term_id, issue_id and learn_id is set: a finding, an edition's text, a glossary term, an issue or a Learn piece"
       }
     },
     "report_decisions": {
@@ -685,7 +853,7 @@
           "id": {
             "type": "string",
             "pattern": "^b[1-9][0-9]*$",
-            "description": "s1, s2, ... in a finding and b1, b2, ... in a brief, in array order, no gaps"
+            "description": "s1, s2, ... in a finding, b1, b2, ... in a brief or day file and l1, l2, ... in a Learn piece, in array order, no gaps"
           },
           "kind": {
             "type": "string",
@@ -699,7 +867,8 @@
               "lab_post",
               "checker",
               "reaction",
-              "notice"
+              "notice",
+              "post"
             ]
           },
           "title": {
@@ -712,7 +881,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "At most 80 characters, e.g. \"Nature\", \"arXiv\", \"ClinicalTrials.gov\""
+            "description": "At most 80 characters, e.g. \"Nature\", \"arXiv\", \"ClinicalTrials.gov\"; for a post, the person's name from their own page"
+          },
+          "affiliation": {
+            "anyOf": [{"type":"string","minLength":1,"maxLength":100},{"type":"null"}],
+            "description": "A post's person's institution, 1 to 100 characters, from the person's own page only; null on every other kind"
           },
           "url": {
             "type": "string",
@@ -739,7 +912,7 @@
             "description": "ISO 8601 timestamp with offset when the source gives a time, YYYY-MM-DD when it gives only the day, else null. Never invent a time"
           }
         },
-        "required": ["id","kind","title","publisher","url","doi","published_at"],
+        "required": ["id","kind","title","publisher","affiliation","url","doi","published_at"],
         "additionalProperties": false
       },
       "description": "b1 to bN, in order, no gaps: what the brief-level text cites"

@@ -28,7 +28,7 @@ import { Correction, Evidence } from "@/lib/schema/misc";
 import { blockedEntry, normalizeUrl } from "@/lib/urls";
 import { REMOVED_BEFORE, REMOVED_TEXT } from "@/lib/vocab";
 import { validateDraft } from "@/lib/validate";
-import { D, config, deepFreeze, draftInputs, l, storedWorld, weekdayDraft, type Json } from "./helpers/rule-world";
+import { D, config, deepFreeze, draftInputs, l, parseDraft, storedWorld, weekdayDraft, type Json } from "./helpers/rule-world";
 
 // ── Addresses, on the seed allowlist ─────────────────────────────────────────────────────────────
 
@@ -60,7 +60,7 @@ const rule =(code: string): Rule => sourcesRules.find((r) => r.codes[0] === code
 // ── The draft world ──────────────────────────────────────────────────────────────────────────────
 
 const src = (id: string, kind: string, url: string, over: Json = {}): Json => ({
-  id, kind, title: `A made-up source ${id}`, publisher: "Example Publisher", url, doi: null, published_at: "2026-11-20", ...over,
+  id, kind, title: `A made-up source ${id}`, publisher: "Example Publisher", url, affiliation: null, doi: null, published_at: "2026-11-20", ...over,
 });
 
 /** The Tuesday draft with its sources on the allowlist: new-1 cites a paper and a preprint, new-2 a paper, the brief three statements. */
@@ -106,7 +106,7 @@ function draftIssues(edit: Edit = () => {}, over: Partial<DraftInputs> = {}, rul
   const ev = evidenceJson();
   edit(d, ev);
   const inputs: DraftInputs = { ...draftInputs(), evidence: Evidence.parse(ev), ...over };
-  return runRules(buildDraftInput(DraftBrief.parse(d), inputs), rules);
+  return runRules(buildDraftInput(parseDraft(d), inputs), rules);
 }
 
 /** The issues of a run that must not hold a RULE_ERROR, which the engine reports for a rule that threw and a filter by code would hide. */
@@ -223,7 +223,7 @@ describe("the sources group", () => {
   });
 
   it.each(EDITION_NAMES.map((name) => [name]))("finds nothing in the %s sample draft", (name) => {
-    const draft = DraftBrief.parse(editionDraft(name));
+    const draft = parseDraft(editionDraft(name));
     expect(runRules(buildDraftInput(draft, sampleInputs(name)), sourcesRules)).toEqual([]);
   });
 
@@ -231,7 +231,7 @@ describe("the sources group", () => {
     const fetch = vi.spyOn(globalThis, "fetch");
     const d = draftJson();
     d.new_findings[0].figure = { source_id: "s1", image_url: FIGURE, licence: "CC-BY-4.0", licence_quote: QUOTE_BY, credit: "Figure 2 from a made-up paper", alt: "A made-up figure." };
-    const draftInput = deepFreeze(buildDraftInput(DraftBrief.parse(d), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) }));
+    const draftInput = deepFreeze(buildDraftInput(parseDraft(d), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) }));
     const w = storedWorld();
     const content = { findings: w.findings, terms: w.terms, corrections: w.corrections, reports: w.reports };
     const publishedInput = deepFreeze(buildPublishedInput(w.brief, content, { config: w.config, publishing: D }));
@@ -307,7 +307,7 @@ describe("a stored finding that the draft only names", () => {
     });
     return { stored: { findings: [record], corrections: [], terms: [] } };
   };
-  const inputOf = (over: Partial<DraftInputs>): RuleInput => buildDraftInput(DraftBrief.parse(draftJson()), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()), ...over });
+  const inputOf = (over: Partial<DraftInputs>): RuleInput => buildDraftInput(parseDraft(draftJson()), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()), ...over });
   const forMath = (issues: readonly ValidationIssue[]): ValidationIssue[] => issues.filter((i) => i.path.includes("math-2026-0002"));
 
   it("reaches the rules as a full view that is not the draft's own", () => {
@@ -473,7 +473,7 @@ describe("SOURCE_URL in draft mode", () => {
   });
 
   it("skips a finding whose sources the run does not know, instead of failing", () => {
-    const d = DraftBrief.parse(draftJson());
+    const d = parseDraft(draftJson());
     const input = buildDraftInput(d, { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) });
     const views = { ...input.views, findings: input.views.findings.map((f) => (f.key === "new-1" ? { ...f, sources: null } : f)) };
     expect(runRules({ ...input, views }, [rule("SOURCE_URL")])).toEqual([]);
@@ -644,11 +644,19 @@ describe("PRIMARY_ONLY's URL test in draft mode", () => {
   });
 
   it("lets a reaction source, a lab or a checker that names a press host win, as the list says", () => {
-    const press = configWith((t) => { t.press_hosts.push("deepmind.google", "www.erdosproblems.com", "terrytao.wordpress.com"); });
+    const press = configWith((t) => { t.press_hosts.push("deepmind.google", "www.erdosproblems.com", "terrytao.wordpress.com", "www.sciencemediacentre.org"); });
     const run = (kind: string, url: string) => draftOf("PRIMARY_ONLY", (d, ev) => { first(d, 1, { kind, url }); see(ev, url); }, { config: press });
     expect(run("lab_post", "https://deepmind.google/discover/blog/a-made-up-post/")).toEqual([]);
     expect(run("checker", "https://www.erdosproblems.com/1")).toEqual([]);
-    expect(run("reaction", "https://terrytao.wordpress.com/2026/11/20/a-made-up-post/")).toEqual([]);
+    expect(run("reaction", "https://www.sciencemediacentre.org/expert-reaction-to-a-made-up-result/")).toEqual([]);
+    // a researcher's own page is a post now (SPEC §4.12), no longer a reaction
+    const post = (url: string) => draftOf("PRIMARY_ONLY", (d, ev) => {
+      first(d, 1, { kind: "post", url, affiliation: "Example University" });
+      Object.assign(d.new_findings[0].reactions[0], { who: d.new_findings[0].sources[1].publisher, affiliation: "Example University" });
+      see(ev, url);
+    }, { config: press });
+    expect(post("https://terrytao.wordpress.com/2026/11/20/a-made-up-post/")).toEqual([]);
+    expect(run("reaction", "https://terrytao.wordpress.com/2026/11/20/a-made-up-post/")[0]!.message).toContain('This page can be cited as "post", not as "reaction".');
     // the entry that wins admits its own kind only
     expect(run("paper", "https://deepmind.google/discover/blog/a-made-up-post/")[0]!.message).toContain('This page can be cited as "lab_post", not as "paper".');
     expect(run("statement", "https://www.erdosproblems.com/1")[0]!.message).toContain('This page can be cited as "checker", not as "statement".');
@@ -779,7 +787,7 @@ describe("PRIMARY_ONLY's type check in draft mode", () => {
     const edit: Edit = (d) => { first(d, 1, { url: UNLISTED }); d.sources[0] = { ...d.sources[0], kind: "paper", url: NO_TYPE }; };
     const draft = draftJson();
     edit(draft, {});
-    const input = buildDraftInput(DraftBrief.parse(draft), { ...draftInputs(), evidence: null });
+    const input = buildDraftInput(parseDraft(draft), { ...draftInputs(), evidence: null });
     const issues = runRules(input, [rule("PRIMARY_ONLY")]);
     expect(issues.map((i) => [i.code, i.severity, i.path])).toEqual([
       ["INPUT_MISSING", "warning", "(evidence)"],
@@ -792,7 +800,7 @@ describe("PRIMARY_ONLY's type check in draft mode", () => {
   });
 
   it("says one warning for the checks it did not run and the checks it ran without the evidence", () => {
-    const input = buildDraftInput(DraftBrief.parse(draftJson()), { ...draftInputs(), evidence: null });
+    const input = buildDraftInput(parseDraft(draftJson()), { ...draftInputs(), evidence: null });
     const issues = runRules(input, sourcesRules);
     expect(issues).toHaveLength(1);
     expect(issues[0]!.message).toBe(`No evidence for ${D}, so 1 check did not run: SOURCE_SEEN, and 1 check ran without it: PRIMARY_ONLY.`);
@@ -933,6 +941,47 @@ describe("SOURCE_SEEN", () => {
     expect(unseen((d) => { first(d, 0, { url: `${NATURE}?page=2` }); })).toHaveLength(1);
   });
 
+  describe("a cited post (SPEC §4.11: read and snapshotted, or it does not count)", () => {
+    const POST = "https://bsky.app/profile/example.bsky.social/post/3kmadeup";
+    const cite = (url = POST) => (d: Json): void => {
+      first(d, 1, { kind: "post", url, affiliation: "Example University" });
+      Object.assign(d.new_findings[0].reactions[0], { who: d.new_findings[0].sources[1].publisher, affiliation: "Example University" });
+    };
+    const read = (text: string, fetched = true) => (d: Json, ev: Json): void => {
+      cite()(d);
+      ev.urls.push(POST);
+      ev.texts[key(POST)] = text;
+      ev.seen_as[key(POST)] = fetched ? "fetched" : "search";
+      if (fetched) ev.fetched.push(POST);
+    };
+
+    it("passes a post whose page was fetched and gave text", () => {
+      expect(unseen(read("A researcher writes that they reran the result and it held."))).toEqual([]);
+    });
+
+    it("fails a post seen only as a search result: its page was never fetched", () => {
+      const issues = unseen(read("A search snippet about the post.", false));
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatchObject({ code: "SOURCE_SEEN", severity: "error", path: "new_findings[0].sources[1].url" });
+      expect(issues[0]!.message).toContain(`s2 is a post (${POST}) with no page text in this run's snapshots`);
+      expect(issues[0]!.hint).toBe("Cite a post only when its page was fetched and gave text; a post that asks for a login never counts.");
+    });
+
+    it("fails a post whose fetched page held no text, a login wall or an empty shell", () => {
+      for (const text of ["", "   \n  "]) expect(unseen(read(text)), JSON.stringify(text)).toHaveLength(1);
+    });
+
+    it("tells a post the run never saw once, as any other source, with no second issue about its text", () => {
+      const issues = unseen(cite());
+      expect(issues).toHaveLength(1);
+      expect(issues[0]!.message).toContain("is not in the source pack, a page you fetched or a search result you saw");
+    });
+
+    it("leaves the text of every other kind alone: a paper seen as a search result passes", () => {
+      expect(unseen((d, ev) => { first(d, 1, { url: "https://example.org/paper/search-only" }); see(ev, "https://example.org/paper/search-only"); })).toEqual([]);
+    });
+  });
+
   it("judges only the evidence's list of addresses, not the pages it holds text for", () => {
     const url = "https://arxiv.org/abs/2611.00099";
     expect(unseen((d, ev) => { first(d, 1, { url }); ev.texts[key(url)] = "Page text."; })).toHaveLength(1);
@@ -976,7 +1025,7 @@ describe("SOURCE_SEEN", () => {
   it("is skipped with one warning when the run has no evidence, and no URL is judged", () => {
     const d = draftJson();
     first(d, 1, { url: "https://arxiv.org/abs/2611.00099" });
-    const input = buildDraftInput(DraftBrief.parse(d), { ...draftInputs(), evidence: null });
+    const input = buildDraftInput(parseDraft(d), { ...draftInputs(), evidence: null });
     const issues = runRules(input, [rule("SOURCE_SEEN")]);
     expect(issues.map((i) => [i.code, i.severity, i.path])).toEqual([["INPUT_MISSING", "warning", "(evidence)"]]);
     expect(issues[0]!.message).toBe(`No evidence for ${D}, so 1 check did not run: SOURCE_SEEN.`);
@@ -1016,6 +1065,18 @@ describe("GO_DEEPER in draft mode", () => {
   it.each(KINDS.map((k) => [k]))("takes a source of kind %s", (kind) => {
     expect(run([kind], ["s1"])).toEqual([]);
     expect(run([kind], ["s1"], "setback")).toEqual([]);
+  });
+
+  it("never takes a post: a researcher's post is no place to read more, for a result or a setback", () => {
+    for (const kind of ["result", "setback"]) {
+      const issues = draftOf("GO_DEEPER", (d, ev) => {
+        goDeeperDraft(["paper", "post"], ["s1", "s2"], kind)(d, ev);
+        d.new_findings[0].sources[1].affiliation = "Example University";
+        d.new_findings[0].reactions = [];
+      });
+      expect(issues, kind).toHaveLength(1);
+      expect(issues[0], kind).toMatchObject({ code: "GO_DEEPER", path: "new_findings[0].go_deeper[1]" });
+    }
   });
 
   it("fails no id, at the list, saying to list one", () => {
@@ -1082,7 +1143,7 @@ describe("GO_DEEPER in draft mode", () => {
   });
 
   it("skips a finding whose Go deeper the run does not know, instead of failing", () => {
-    const input = buildDraftInput(DraftBrief.parse(draftJson()), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) });
+    const input = buildDraftInput(parseDraft(draftJson()), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) });
     const views = { ...input.views, findings: input.views.findings.map((f) => ({ ...f, go_deeper: null })) };
     expect(runRules({ ...input, views }, [rule("GO_DEEPER")])).toEqual([]);
   });
@@ -1334,8 +1395,8 @@ describe("FIGURE_LICENCE in draft mode", () => {
   });
 
   it("falls back to the licence's own name when it has no example, for a licence that is none of the four", () => {
-    const input = buildDraftInput(DraftBrief.parse(draftJson()), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) });
-    const withFigure = buildDraftInput(DraftBrief.parse((() => { const d = draftJson(); figure()(d, {}); return d; })()), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) });
+    const input = buildDraftInput(parseDraft(draftJson()), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) });
+    const withFigure = buildDraftInput(parseDraft((() => { const d = draftJson(); figure()(d, {}); return d; })()), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) });
     const views = { ...withFigure.views, findings: withFigure.views.findings.map((f) => (f.figure === null ? f : { ...f, figure: { ...f.figure, licence: "MIT" } })) };
     const issues = runRules({ ...withFigure, views }, [rule("FIGURE_LICENCE")]);
     expect(issues).toHaveLength(1);
@@ -1508,6 +1569,15 @@ describe("a correction's source_url in draft mode: PRIMARY_ONLY", () => {
     expect(draftOf("PRIMARY_ONLY", (d, ev) => { first(d, 1, { kind: "paper", url: GITHUB_REPO }); see(ev, GITHUB_REPO); })).toHaveLength(1);
   });
 
+  it("finding 3: a correction's source_url is judged by the kinds that name a record, so a post alone never admits it", () => {
+    for (const url of ["https://x.com/anyone/status/1", "https://bsky.app/profile/anyone.bsky.social/post/3k4duaz5vfs2b", "https://mathstodon.xyz/@anyone/111111111111111111", "https://terrytao.wordpress.com/2026/11/20/a-made-up-post/"]) {
+      const issues = cite(url);
+      expect(issues, url).toHaveLength(1);
+      expect(issues[0], url).toMatchObject({ code: "PRIMARY_ONLY", severity: "error", path: CORRECTION });
+      expect(issues[0]!.message, url).toContain('This page can be cited as "post"');
+    }
+  });
+
   it("fails an address that no list names, at the correction's source_url, in the words a source gets", () => {
     const issues = cite(UNLISTED);
     expect(issues).toHaveLength(1);
@@ -1656,7 +1726,7 @@ describe("a correction's source_url in draft mode: PRIMARY_ONLY", () => {
     const edit: Edit = (d) => { d.corrections[0].source_url = NO_TYPE; d.corrections[1].source_url = UNLISTED; };
     const draft = draftJson();
     edit(draft, {});
-    const input = buildDraftInput(DraftBrief.parse(draft), { ...draftInputs(), evidence: null });
+    const input = buildDraftInput(parseDraft(draft), { ...draftInputs(), evidence: null });
     const issues = runRules(input, [rule("PRIMARY_ONLY")]);
     expect(issues.map((i) => [i.code, i.severity, i.path])).toEqual([
       ["INPUT_MISSING", "warning", "(evidence)"],
@@ -1727,7 +1797,7 @@ describe("a correction's source_url in draft mode: SOURCE_SEEN", () => {
   it("is skipped with one warning when the run has no evidence, and no address is judged", () => {
     const d = draftJson();
     d.corrections[0].source_url = NEW;
-    const input = buildDraftInput(DraftBrief.parse(d), { ...draftInputs(), evidence: null });
+    const input = buildDraftInput(parseDraft(d), { ...draftInputs(), evidence: null });
     const issues = runRules(input, [rule("SOURCE_SEEN")]);
     expect(issues.map((i) => [i.code, i.severity, i.path])).toEqual([["INPUT_MISSING", "warning", "(evidence)"]]);
   });
@@ -1816,7 +1886,7 @@ describe("a correction's source_url: purity and bounds", () => {
     const ev = evidenceJson();
     citing(url)(d, ev);
     citing(url === null ? null : `${url}?b=2`, { index: 1 })(d, ev);
-    return buildDraftInput(DraftBrief.parse(d), { ...draftInputs(), evidence: Evidence.parse(ev) });
+    return buildDraftInput(parseDraft(d), { ...draftInputs(), evidence: Evidence.parse(ev) });
   };
   /** The stored Tuesday whose corrections all cite `url`: C-0002 is being published when D is, C-0001 is not. */
   const publishedInput = (url: string | null, publishing: string | null) => {
@@ -1878,7 +1948,7 @@ describe("a correction's source_url: purity and bounds", () => {
       ...[
         "http://arxiv.org/abs/2611.00002", "https://news.google.com/rss/articles/abc", "https://bit.ly/abc", UNLISTED, "https://www.quantamagazine.org/a-story/",
         "https://arxiv.org/abs/2611.00099",
-      ].flatMap((url) => runRules(buildDraftInput(DraftBrief.parse(((d: Json) => { d.corrections[0].source_url = url; return d; })(draftJson())), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) }), group)),
+      ].flatMap((url) => runRules(buildDraftInput(parseDraft(((d: Json) => { d.corrections[0].source_url = url; return d; })(draftJson())), { ...draftInputs(), evidence: Evidence.parse(evidenceJson()) }), group)),
       ...runRules(publishedInput(UNLISTED, D), group), ...runRules(publishedInput("http://arxiv.org/abs/2611.00002", null), group),
     ].filter((i) => /corrections.*source_url/.test(i.path)).map((i) => `${i.message} ${i.hint ?? ""}`).join(" ");
     expect(text.length).toBeGreaterThan(600);
@@ -1912,7 +1982,7 @@ describe("one code for each problem", () => {
       const d = draftJson();
       const ev = evidenceJson();
       citing(url, { seen })(d, ev);
-      return threwNothing(runRules(buildDraftInput(DraftBrief.parse(d), { ...draftInputs(), evidence: Evidence.parse(ev) }), [...sourcesRules, ...safetyRules]));
+      return threwNothing(runRules(buildDraftInput(parseDraft(d), { ...draftInputs(), evidence: Evidence.parse(ev) }), [...sourcesRules, ...safetyRules]));
     };
 
     it.each([
@@ -2075,7 +2145,7 @@ describe("the fixtures of the sources group", () => {
   };
   /** The group's own rules on a draft with its edition's inputs, and the whole validator on it. */
   const own = (draft: unknown, edition: EditionName): ValidationIssue[] =>
-    threwNothing(runRules(buildDraftInput(DraftBrief.parse(draft), sampleInputs(edition)), sourcesRules));
+    threwNothing(runRules(buildDraftInput(parseDraft(draft as Json), sampleInputs(edition)), sourcesRules));
   const whole = (draft: unknown, edition: EditionName): ValidationIssue[] => validateDraft(draft, sampleInputs(edition)).issues;
   const tell = (issues: readonly ValidationIssue[]): string[] => issues.map((i) => `${i.severity} ${i.code}`);
   const codesOf = (issues: readonly ValidationIssue[], severity: string): string[] =>

@@ -36,17 +36,21 @@ import { at, isValidDate, taipeiTimestamp } from "../lib/dates";
 import { cachePaths } from "../lib/feeds/cache";
 import { byCodeUnit } from "../lib/ids";
 import { jsonText } from "../lib/json";
+import { readIssues, readLearnPieces, unreadableRecords } from "../lib/stored-records";
 import { dataCutoff } from "../lib/metrics/pace";
 import { classifyPath } from "../lib/rules/published";
 import { contextFindingIds } from "../lib/rules/views";
 import {
   metricsFor, readArchiveIndex, readBrief, readCorrections, readFindings, readGlossary, readReports, readStatus,
 } from "../lib/run-inputs";
+import type { WeekdayBrief } from "../lib/schema/brief";
 import { Brief } from "../lib/schema/brief";
 import { ID_PATTERNS } from "../lib/schema/common";
 import { AgentContext } from "../lib/schema/context";
 import type { DraftBrief } from "../lib/schema/draft";
 import { Finding } from "../lib/schema/finding";
+import { Issue } from "../lib/schema/issue";
+import { LearnPiece } from "../lib/schema/learn";
 import { PaceWeeklyFile } from "../lib/schema/metrics";
 import { ArchiveIndex, CorrectionsFile, Evidence, ReportsFile, type Report } from "../lib/schema/misc";
 import { GlossaryFile } from "../lib/schema/glossary";
@@ -81,10 +85,10 @@ export class PublishError extends Error {
 export type Layout = GitLayout;
 
 /**
- * SPEC §3: content/briefs/D.json, content/findings/<id>.json, content/metrics/D.json, content/metrics/inputs/D.json,
- * content/status/D.json, content/state/pace-weekly.json, content/glossary.json, content/corrections.json, content/reports.json and
- * content/archive-index.json. Nothing else. `classifyPath()` (lib/rules/published.ts) is the one list, so the validator's
- * FILE_LAYOUT and this refusal cannot differ.
+ * SPEC §3 and §4.5: content/briefs/D.json (a brief or a day file), content/findings/<id>.json, content/issues/<id>.json,
+ * content/learn/<id>.json, content/metrics/D.json, content/metrics/inputs/D.json, content/status/D.json, content/state/pace-weekly.json,
+ * content/glossary.json, content/corrections.json, content/reports.json and content/archive-index.json. Nothing else. `classifyPath()`
+ * (lib/rules/published.ts) is the one list, so the validator's FILE_LAYOUT and this refusal cannot differ.
  */
 export const CONTENT_LAYOUT: Layout = (repoRelativePath: string): boolean =>
   repoRelativePath.startsWith("content/") && classifyPath(repoRelativePath.slice("content/".length)) !== null;
@@ -568,6 +572,19 @@ function readableFindings(ctx: Ctx): Finding[] {
   return findings;
 }
 
+/**
+ * The stored issues and Learn pieces (SPEC §4.16), every one: a file of `issues/` or `learn/` that names a record but cannot be read as one is
+ * a validation refusal, as `readableFindings()` makes it for a finding, since the archive index lists exactly the stored records and a list
+ * made without it would drop its row.
+ */
+function readableIssuesAndLearn(ctx: Ctx): { issues: Issue[]; learn: LearnPiece[] } {
+  for (const rel of unreadableRecords(ctx.dir)) {
+    ctx.log(`Validation: SCHEMA at ${rel}: the stored file cannot be read.`);
+    throw new PublishError("validation", ["SCHEMA"]);
+  }
+  return { issues: readIssues(ctx.dir, ctx.log), learn: readLearnPieces(ctx.dir, ctx.log) };
+}
+
 /** Every stored record of the synced tree (or the dry run's copy), as `applyDraft()` and `composeDataOnly()` take them. */
 function readWorld(ctx: Ctx): StoredWorld {
   const briefs: Brief[] = [];
@@ -582,6 +599,7 @@ function readWorld(ctx: Ctx): StoredWorld {
     reports: readable(ctx, "reports.json", () => readReports(ctx.dir))?.reports ?? [],
     briefs,
     archive: readable(ctx, "archive-index.json", () => readArchiveIndex(ctx.dir)),
+    ...readableIssuesAndLearn(ctx),
   };
 }
 
@@ -614,11 +632,20 @@ function composed<T>(ctx: Ctx, edition: string, compose: () => T): T {
   }
 }
 
-/** The files a composer's result writes: the brief, the findings written, and the lists it changed (each only when it did). */
-function changeFiles(brief: Brief, findings: readonly Finding[], more: { glossary?: GlossaryFile | null; corrections?: CorrectionsFile | null; reports?: ReportsFile | null }, archive: ArchiveIndex): Files {
+/**
+ * The files a composer's result writes: the brief, the findings written, the issues and Learn pieces a removal rewrote, and the lists it
+ * changed (each only when it did). A file is written through its schema, so a stored record without a key R1 added gains its default.
+ */
+function changeFiles(
+  brief: WeekdayBrief, findings: readonly Finding[],
+  more: { glossary?: GlossaryFile | null; corrections?: CorrectionsFile | null; reports?: ReportsFile | null; issues?: readonly Issue[]; learn?: readonly LearnPiece[] },
+  archive: ArchiveIndex,
+): Files {
   const out: Files = new Map();
   out.set(`briefs/${brief.date}.json`, jsonText(brief, Brief));
   for (const f of findings) out.set(`findings/${f.id}.json`, jsonText(f, Finding));
+  for (const x of more.issues ?? []) out.set(`issues/${x.id}.json`, jsonText(x, Issue));
+  for (const x of more.learn ?? []) out.set(`learn/${x.id}.json`, jsonText(x, LearnPiece));
   if (more.glossary) out.set("glossary.json", jsonText(more.glossary, GlossaryFile));
   if (more.corrections) out.set("corrections.json", jsonText(more.corrections, CorrectionsFile));
   if (more.reports) out.set("reports.json", jsonText(more.reports, ReportsFile));
@@ -735,7 +762,7 @@ export async function publishStatus(o: PublishOptions & {
   const publishedAt = taipeiTimestamp(new Date(o.now()));
   const files: Files = new Map([[statusRel(D), statusText(ctx.dir, D, o.records)]]);
   if (o.updateArchive) {
-    const ix = readable(ctx, "archive-index.json", () => readArchiveIndex(ctx.dir)) ?? { schema_version: 1 as const, editions: [], urls: {} };
+    const ix = readable(ctx, "archive-index.json", () => readArchiveIndex(ctx.dir)) ?? { schema_version: 1 as const, editions: [], issues: [], learn: [], urls: {} };
     files.set("archive-index.json", jsonText(o.updateArchive(structuredClone(ix)), ArchiveIndex));
   }
   const sha = await runPlan(ctx, { files, title, validate: {} }, deps);

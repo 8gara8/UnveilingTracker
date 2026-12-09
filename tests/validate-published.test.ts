@@ -205,12 +205,28 @@ describe("validatePublished(): a brief that fails the schema", () => {
     expect(result.issues[0]!.message).toBe(`Invalid input: expected object, received ${received}`);
   });
 
-  it("names every missing key of an empty object, in the engine's order", () => {
-    const result = validatePublished({}, inputsOf(storedWorld()));
+  it("names every missing key of a weekday brief that holds only its format, in the engine's order", () => {
+    // The brief is a union on `format` (SPEC §4.16): the format picks the shape, so only a brief that has one has keys to miss.
+    const result = validatePublished({ format: "daily" }, inputsOf(storedWorld()));
     expect(result.issues.every((i) => i.code === "SCHEMA" && i.message.startsWith("Missing key"))).toBe(true);
     expect(pathsOf(result.issues)).toEqual([...pathsOf(result.issues)].sort());
-    expect(pathsOf(result.issues)).toEqual(expect.arrayContaining(["also", "computed", "corrections", "date", "deep_dive", "disclosure", "edition", "format"]));
-    expect(result.issues).toHaveLength(23);
+    expect(pathsOf(result.issues)).toEqual(expect.arrayContaining(["also", "computed", "corrections", "date", "deep_dive", "disclosure", "edition"]));
+    expect(result.issues).toHaveLength(22);
+  });
+
+  it("names the format of an empty object, the one key that tells which shape to read", () => {
+    const result = validatePublished({}, inputsOf(storedWorld()));
+    expect(result.brief).toBeNull();
+    expect(pathsOf(result.issues)).toEqual(["format"]);
+    expect(result.issues[0]!.code).toBe("SCHEMA");
+  });
+
+  it("reads a day file by its format, and names the keys a day file lacks", () => {
+    const result = validatePublished({ format: "day" }, inputsOf(storedWorld()));
+    expect(result.brief).toBeNull();
+    expect(pathsOf(result.issues)).toEqual(expect.arrayContaining(["breaking", "items", "note", "pace", "rung_changes", "schema_version"]));
+    expect(pathsOf(result.issues)).not.toContain("lead");
+    expect(result.issues.every((i) => i.code === "SCHEMA")).toBe(true);
   });
 });
 

@@ -2191,7 +2191,7 @@ describe("daily.ts end to end", () => {
   it("D94 a safety flag the re-check raises reaches the re-check log and the agent's context", async () => {
     const h = harness();
     okAgent(h);
-    const flag = { finding_id: findingId("tilings"), edition_date: null, term_id: null, path: "explainer.found", code: "DUAL_USE" } as const;
+    const flag = { finding_id: findingId("tilings"), edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.found", code: "DUAL_USE" } as const;
     vi.mocked(safetyFlags).mockReturnValueOnce([flag]);
     await run(h, ["--trigger", "schedule"]);
     const log = JSON.parse(fs.readFileSync(path.join(h.root, "logs", `${D}.recheck.json`), "utf8")) as { flagged: unknown[] };

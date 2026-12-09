@@ -13,7 +13,7 @@ import * as schemaIndex from "@/lib/schema";
 import type { Rung } from "@/lib/schema/common";
 import {
   AgentContext, ContextBudgets, ContextCandidate, ContextConfig, ContextField, ContextPace, ContextPack, ContextPublisher,
-  ContextReport, ContextSourceKind, ContextStory, LEDGER_CANDIDATES_MAX, LedgerCandidate, PROPOSAL_KINDS, RecentFinding,
+  ContextReport, ContextRoute, ContextRungEntry, ContextSourceKind, ContextStory, LEDGER_CANDIDATES_MAX, LedgerCandidate, PROPOSAL_KINDS, RecentFinding,
   RungProposal, StoredFinding, WeekContext, WeekFinding,
   type AgentContext as AgentContextType, type ContextBudgets as ContextBudgetsType, type ContextReport as ContextReportType,
   type LedgerCandidate as LedgerCandidateType, type ProposalKind, type RungProposal as RungProposalType,
@@ -39,7 +39,7 @@ const CONTEXT_KEYS = [
   "rung_proposals", "corrections", "reports", "standing_stories", "pack", "config",
 ];
 const STORED_KEYS = [
-  "id", "title", "field", "kind", "significance", "explainer", "ai", "rung_history", "since_then", "sources", "first_published",
+  "id", "title", "field", "kind", "significance", "explainer", "ai", "big_if_holds", "released", "rung_history", "since_then", "sources", "first_published",
 ];
 
 // ── The pack ─────────────────────────────────────────────────────────────────────────────────────
@@ -427,7 +427,7 @@ describe("RungWatchFile (SPEC §5.8)", () => {
 
 // ── The context ──────────────────────────────────────────────────────────────────────────────────
 
-const artefacts = () => ({ doi: [] as string[], arxiv: [] as string[], lean: [] as string[], trial: [] as string[], pdb: [] as string[] });
+const artefacts = () => ({ doi: [] as string[], arxiv: [] as string[], lean: [] as string[], trial: [] as string[], pdb: [] as string[], released: [] as string[] });
 
 /** A finding as the agent reads it: English only, with the stored sources. */
 const stored = () => ({
@@ -450,10 +450,15 @@ const stored = () => ({
     systems: [{ name: "Example Prover", maker: "Example Lab" }],
     evidence: [{ source_id: "s1", quote: "The system found the proof.", from_claimant: false }],
   },
-  rung_history: [{ rung: "preprint", date: "2026-10-01", recorded: "2026-10-02", source_id: "s1", by: "agent", note: null as string | null }],
+  big_if_holds: null as string | null,
+  released: [] as string[],
+  rung_history: [{
+    rung: "preprint", date: "2026-10-01", recorded: "2026-10-02", source_id: "s1", route: null as string | null, checks: [] as { source_id: string; quote: string }[],
+    by: "agent", note: null as string | null,
+  }],
   since_then: [{ date: "2026-10-20", text: "A journal accepted the paper.", source_ids: ["s1"] }],
   sources: [{
-    id: "s1", kind: "preprint", title: "A made-up proof", publisher: "arXiv", url: "https://example.org/preprint/1", doi: null,
+    id: "s1", kind: "preprint", title: "A made-up proof", publisher: "arXiv", affiliation: null as string | null, url: "https://example.org/preprint/1", doi: null,
     published_at: "2026-10-01", seen_as: "pack", added: "2026-10-02",
   }],
   first_published: "2026-10-02",
@@ -466,7 +471,8 @@ const report = () => ({
 });
 
 const recent = () => ({
-  id: "bio-2026-0001", title: "A made-up protein result", field: "biology", rung: "checked", significance: "major", artefacts: artefacts(),
+  id: "bio-2026-0001", title: "A made-up protein result", field: "biology", rung: "checked", route: "peer_review" as string | null, significance: "major",
+  big_if_holds: null as string | null, artefacts: artefacts(),
 });
 
 const budgets = () => ({
@@ -501,9 +507,14 @@ const contextConfig = () => ({
   fields: [{ id: "mathematics", subfields: [{ id: "proofs", name: "Proofs" }] }],
   source_kinds: [{ id: "paper", label: "Paper", means: "a peer-reviewed paper" }],
   allowlist: [{ id: "arxiv", name: "arXiv", hosts: ["arxiv.org"], kinds: ["preprint"] }],
+  routes: [
+    { rung: "preprint", route: null as string | null, kinds: ["preprint"], needs: [] as string[] },
+    { rung: "checked", route: "peer_review", kinds: ["paper"], needs: [] },
+    { rung: "checked", route: "experts", kinds: ["post"], needs: ["the source's person or checker is not the finding's own team"] },
+  ],
 });
 
-const flagged = () => ({ finding_id: "math-2026-0002", edition_date: null, term_id: null, path: "explainer.found", code: "DUAL_USE" });
+const flagged = () => ({ finding_id: "math-2026-0002", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.found", code: "DUAL_USE" });
 
 /** A Tuesday's context: no week, no Sunday candidates. */
 const context = () => ({
@@ -634,7 +645,7 @@ describe("RecentFinding", () => {
     for (const rung of ["claimed", "preprint", "checked", "confirmed", "applied", "disputed", "retracted"]) {
       expectValid(RecentFinding, { ...recent(), rung });
     }
-    expect(Object.keys(RecentFinding.shape)).toEqual(["id", "title", "field", "rung", "significance", "artefacts"]);
+    expect(Object.keys(RecentFinding.shape)).toEqual(["id", "title", "field", "rung", "route", "significance", "big_if_holds", "artefacts"]);
   });
 
   it("needs every key, and the five artefact lists", () => {
@@ -642,6 +653,10 @@ describe("RecentFinding", () => {
     for (const key of ["doi", "arxiv", "lean", "trial", "pdb"]) {
       expectMutationFails(RecentFinding, recent(), (r) => delete r.artefacts[key], `artefacts.${key}`);
     }
+    // A stored finding before R1 has no `released`: the stored form reads [].
+    const old = recent();
+    delete (old.artefacts as Record<string, unknown>).released;
+    expect(RecentFinding.parse(old).artefacts.released).toEqual([]);
     expectMutationFails(RecentFinding, recent(), (r) => { r.artefacts.extra = []; }, "artefacts", "Unrecognized key");
     expectMutationFails(RecentFinding, recent(), (r) => { r.extra = 1; }, "", "Unrecognized key");
   });
@@ -649,9 +664,45 @@ describe("RecentFinding", () => {
   it("takes the vocabulary and the id format", () => {
     expectMutationFails(RecentFinding, recent(), (r) => { r.field = "biology_and_medicine"; }, "field");
     expectMutationFails(RecentFinding, recent(), (r) => { r.rung = "proven"; }, "rung");
+    expectMutationFails(RecentFinding, recent(), (r) => { r.route = "magic"; }, "route");
     expectMutationFails(RecentFinding, recent(), (r) => { r.significance = "huge"; }, "significance");
     expectMutationFails(RecentFinding, recent(), (r) => { r.id = "new-1"; }, "id");
     expectMutationFails(RecentFinding, recent(), (r) => { r.title = ""; }, "title");
+  });
+});
+
+describe("RecentFinding: the route and the big claim (SPEC §4.15 'Copies', 'Big if it holds')", () => {
+  it("takes a route of any of the nine, or null, and a big_if_holds sentence or null", () => {
+    for (const route of ["peer_review", "machine_proof", "rerun", "experts", "curator", "record", "independent_paper", "two_routes", "trial", null]) {
+      expectValid(RecentFinding, { ...recent(), route });
+    }
+    expectValid(RecentFinding, { ...recent(), rung: "claimed", route: null, big_if_holds: "A referee's report or a rerun would settle it." });
+    expectMutationFails(RecentFinding, recent(), (r) => { r.big_if_holds = ""; }, "big_if_holds");
+    expectMutationFails(RecentFinding, recent(), (r) => { r.big_if_holds = { en: "x", zh: null }; }, "big_if_holds");
+  });
+});
+
+describe("StoredFinding: what the agent sees of a record's route, checks, affiliation, release and big claim", () => {
+  it("shows each rung entry's route (always present) and its checks, and reads a stored entry's absent checks as []", () => {
+    expect(Object.keys(ContextRungEntry.shape)).toEqual(["rung", "date", "recorded", "source_id", "route", "checks", "by", "note"]);
+    const withChecks = { ...stored(), rung_history: [{ ...stored().rung_history[0], rung: "checked", route: "experts", checks: [{ source_id: "s1", quote: "I reran it and it matches." }] }] };
+    expectValid(StoredFinding, withChecks);
+    expectMutationFails(StoredFinding, stored(), (f) => delete f.rung_history[0].route, "rung_history.0.route");
+    expectMutationFails(StoredFinding, stored(), (f) => { f.rung_history[0].route = "magic"; }, "rung_history.0.route");
+    const noChecks = stored();
+    delete (noChecks.rung_history[0] as Record<string, unknown>).checks;
+    expect(StoredFinding.parse(noChecks).rung_history[0]!.checks).toEqual([]);
+  });
+
+  it("shows a post's person's affiliation on its source, null on every other kind, and the released URLs and big_if_holds", () => {
+    const post = stored();
+    Object.assign(post.sources[0]!, { kind: "post", publisher: "A. Researcher", affiliation: "Example University" });
+    expectValid(StoredFinding, post);
+    expectMutationFails(StoredFinding, post, (f) => { f.sources[0].affiliation = null; }, "sources.0.affiliation");
+    expectMutationFails(StoredFinding, stored(), (f) => { f.sources[0].affiliation = "Example University"; }, "sources.0.affiliation");
+    expectValid(StoredFinding, { ...stored(), released: ["https://github.com/example-lab/model"], big_if_holds: "A rerun would settle it." });
+    expectMutationFails(StoredFinding, stored(), (f) => { f.released = [""]; }, "released.0");
+    expectMutationFails(StoredFinding, stored(), (f) => { f.big_if_holds = ""; }, "big_if_holds");
   });
 });
 
@@ -684,10 +735,11 @@ describe("StoredFinding", () => {
     expectValid(StoredFinding, { ...stored(), rung_history: [{ ...stored().rung_history[0], note: "Posted as a preprint." }] });
   });
 
-  it("needs every key, and allows null only for ai_helped, confidence and a rung note", () => {
+  it("needs every key, and allows null only for ai_helped, confidence, big_if_holds and a rung note", () => {
     for (const key of STORED_KEYS) {
       expectMutationFails(StoredFinding, stored(), (s) => delete s[key], key);
-      expectMutationFails(StoredFinding, stored(), (s) => { s[key] = null; }, key);
+      // big_if_holds is null on a finding with no big claim.
+      if (key !== "big_if_holds") expectMutationFails(StoredFinding, stored(), (s) => { s[key] = null; }, key);
     }
     for (const key of ["found", "matters", "how_sure", "background", "could_lead"]) {
       expectMutationFails(StoredFinding, stored(), (s) => { s.explainer[key] = null; }, `explainer.${key}`);
@@ -932,10 +984,28 @@ describe("The config a context copies", () => {
     expectOnlyIssue(ContextPublisher, { ...publisher, id: "arXiv" }, "id");
   });
 
+  it("accepts a route row: a rung, its route or null, at least one source kind and the needs in words (SPEC §4.15 'The context')", () => {
+    const row = contextConfig().routes[1]!;
+    expectValid(ContextRoute, row);
+    expectValid(ContextRoute, contextConfig().routes[0]!);
+    expect(Object.keys(ContextRoute.shape)).toEqual(["rung", "route", "kinds", "needs"]);
+    expectOnlyIssue(ContextRoute, { ...row, rung: "proven" }, "rung");
+    expectOnlyIssue(ContextRoute, { ...row, route: "magic" }, "route");
+    expectOnlyIssue(ContextRoute, { ...row, kinds: [] }, "kinds", "at least one source kind");
+    expectOnlyIssue(ContextRoute, { ...row, kinds: ["article"] }, "kinds.0");
+    expectOnlyIssue(ContextRoute, { ...row, needs: [""] }, "needs.0");
+    expectOnlyIssue(ContextRoute, { ...row, extra: 1 }, "", "Unrecognized key");
+  });
+
+  it("takes the kind post in an allowlist entry and in the source kinds", () => {
+    expectValid(ContextPublisher, { id: "bluesky", name: "Bluesky", hosts: ["bsky.app"], kinds: ["post"] });
+    expectValid(ContextSourceKind, { id: "post", label: "Researcher's post", means: "a named researcher's own post or page" });
+  });
+
   it("accepts the whole config, with every list possibly empty", () => {
     expectValid(ContextConfig, contextConfig());
-    expectValid(ContextConfig, { hype_words: [], jargon: [], field_cap: 0, fields: [], source_kinds: [], allowlist: [] });
-    expect(Object.keys(ContextConfig.shape)).toEqual(["hype_words", "jargon", "field_cap", "fields", "source_kinds", "allowlist"]);
+    expectValid(ContextConfig, { hype_words: [], jargon: [], field_cap: 0, fields: [], source_kinds: [], allowlist: [], routes: [] });
+    expect(Object.keys(ContextConfig.shape)).toEqual(["hype_words", "jargon", "field_cap", "fields", "source_kinds", "allowlist", "routes"]);
   });
 
   it("describes field_cap as an informational copy that the rule does not read (F-64)", () => {
@@ -977,7 +1047,7 @@ describe("AgentContext", () => {
     expectValid(AgentContext, {
       ...context(), candidates: [], recent_findings: [], rung_proposals: [], corrections: { flagged: [] }, reports: [],
       standing_stories: [], pace: { ...context().pace, quotable: {} },
-      config: { hype_words: [], jargon: [], field_cap: 2, fields: [], source_kinds: [], allowlist: [] },
+      config: { hype_words: [], jargon: [], field_cap: 2, fields: [], source_kinds: [], allowlist: [], routes: [] },
     });
   });
 

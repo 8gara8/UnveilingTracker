@@ -38,7 +38,7 @@ const MINE = codesOfGroup("ladder-ai");
 /** A correction of a stored finding's own filing (SPEC §4.10), as the draft writes it. */
 function refile(finding_id: string, path: string, after: string, type: DraftCorrection["type"] = "correction"): DraftCorrection {
   return {
-    finding_id, edition_date: null, term_id: null, type, path, after, reason: `SAMPLE: the record was filed with the wrong ${path}.`, source_url: null,
+    finding_id, edition_date: null, term_id: null, issue_id: null, learn_id: null, type, path, after, reason: `SAMPLE: the record was filed with the wrong ${path}.`, source_url: null,
     report_id: null,
   };
 }
@@ -53,6 +53,7 @@ const WHERE: Readonly<Record<string, RegExp>> = {
   RUNG_EVIDENCE: /^new_findings\[\d+\]\.rung_history\[\d+\]\.source_id$/,
   RUNG_ORDER: /^new_findings\[\d+\]\.rung_history\[\d+\]\.date$/,
   CLAIMED_CAP: /^new_findings\[\d+\]\.significance$/,
+  BIG_IF_HOLDS: /^new_findings\[\d+\]\.big_if_holds(?:\.en)?$/,
   LANDMARK_BASIS: /^new_findings\[\d+\]\.significance$/,
   NON_AI_LANDMARK_ONLY: /^new_findings\[\d+\]\.ai\.role$/,
   SETBACK_MAJOR: /^new_findings\[\d+\]\.significance$/,
@@ -153,7 +154,7 @@ describe("the ladder and AI group's F cases", () => {
   it("has one F case for each code that the rule table lists an F fixture for, in the table's order, each filed as invalid--CODE.json", () => {
     const listed = RULE_CODE_TABLE.filter((r) => r.group === "ladder-ai" && r.tests.includes("F")).map((r) => r.code);
     expect(listed).toEqual([
-      "RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "AI_CONFIDENCE", "AI_SYSTEM_NAMED",
+      "RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "BIG_IF_HOLDS", "LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "AI_CONFIDENCE", "AI_SYSTEM_NAMED",
       "WHO_SAYS", "POSSIBILITY",
     ]);
     expect(ladderAiCases.map((c) => c.code)).toEqual(listed);
@@ -199,7 +200,7 @@ describe("the ladder and AI group's S list", () => {
   it("is empty, because every code of the group is hard and the table lists no S fixture for any", () => {
     expect(ladderAiSoft).toEqual([]);
     expect(MINE).toEqual([
-      "RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "AI_CONFIDENCE", "AI_SYSTEM_NAMED",
+      "RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "BIG_IF_HOLDS", "LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "AI_CONFIDENCE", "AI_SYSTEM_NAMED",
       "WHO_SAYS", "POSSIBILITY",
     ]);
     for (const code of MINE) {
@@ -349,7 +350,12 @@ describe("the boundary of each case", () => {
     },
     {
       of: "RUNG_EVIDENCE: a Confirmed paper from a publisher the finding's who names", name: "a paper in the same journal as the original, which names no team", edition: "weekday",
-      mutate: (d) => { newFindingOf(d, I.result).sources[0]!.publisher = "PNAS"; newFindingOf(d, I.result).artefacts.trial = []; },
+      mutate: (d) => {
+        const f = newFindingOf(d, I.result);
+        f.sources[0]!.publisher = "PNAS";
+        f.artefacts.trial = [];
+        f.rung_history.at(-1)!.route = "independent_paper";
+      },
     },
     {
       of: "RUNG_EVIDENCE: a Confirmed paper that is the same paper as the original's", name: "another paper's DOI, with a trial named in artefacts.trial", edition: "weekday",
@@ -357,26 +363,27 @@ describe("the boundary of each case", () => {
     },
     {
       of: "RUNG_EVIDENCE: a Confirmed entry cites the paper of the story's own Checked entry", name: "a second Confirmed entry on the independent paper that showed Confirmed", edition: "weekday",
-      mutate: (d) => { newFindingOf(d, I.result).rung_history.push({ rung: "confirmed", date: "2026-10-14", source_id: "s2", note: null }); },
+      mutate: (d) => { newFindingOf(d, I.result).rung_history.push({ rung: "confirmed", date: "2026-10-14", source_id: "s2", route: "independent_paper", checks: [], note: null }); },
     },
     {
       of: "RUNG_EVIDENCE: an Applied entry for a stored finding cites a paper", name: "an Applied entry that cites a statement", edition: "weekday",
-      mutate: (d) => { d.rung_changes[0]!.rung = { rung: "applied", date: "2026-10-13", source_id: "b1", note: null }; },
+      mutate: (d) => { d.rung_changes[0]!.rung = { rung: "applied", date: "2026-10-13", source_id: "b1", route: null, checks: [], note: null }; },
     },
     {
       of: "RUNG_EVIDENCE: a Disputed entry cites a reaction", name: "a Disputed entry that cites a paper", edition: "weekday",
-      mutate: (d) => { d.rung_changes[0]!.rung.rung = "disputed"; },
+      mutate: (d) => { d.rung_changes[0]!.rung.rung = "disputed"; d.rung_changes[0]!.rung.route = null; },
     },
     {
       of: "RUNG_EVIDENCE: a Retracted entry cites a paper", name: "a Retracted entry that cites a notice", edition: "weekday",
       mutate: (d) => {
         d.rung_changes[0]!.rung.rung = "retracted";
+        d.rung_changes[0]!.rung.route = null;
         d.sources[1]!.kind = "notice";
       },
     },
     {
       of: "RUNG_EVIDENCE: a returning entry's new rung cites a reaction", name: "a returning Disputed entry that cites a paper", edition: "weekday",
-      mutate: (d) => { d.returning[0]!.rung = { rung: "disputed", date: "2026-10-13", source_id: "b2", note: null }; },
+      mutate: (d) => { d.returning[0]!.rung = { rung: "disputed", date: "2026-10-13", source_id: "b2", route: null, checks: [], note: null }; },
     },
     {
       of: "RUNG_ORDER: a second entry is dated before the first", name: "two entries on one date", edition: "weekday",
@@ -392,7 +399,7 @@ describe("the boundary of each case", () => {
     },
     {
       of: "RUNG_ORDER: a returning entry's rung is dated the day after the edition", name: "a returning entry dated D", edition: "weekday",
-      mutate: (d) => { d.returning[0]!.rung = { rung: "checked", date: "2026-10-14", source_id: "b2", note: null }; },
+      mutate: (d) => { d.returning[0]!.rung = { rung: "checked", date: "2026-10-14", source_id: "b2", route: "peer_review", checks: [], note: null }; },
     },
     {
       of: "RUNG_ORDER: the Sunday's entry is dated the day after the Sunday", name: "the Sunday's entry dated the Sunday", edition: "sunday",
@@ -404,7 +411,15 @@ describe("the boundary of each case", () => {
     },
     {
       of: "CLAIMED_CAP: a rung entry moves a Major finding to Claimed", name: "a rung entry that moves it to Checked", edition: "weekday",
-      mutate: (d) => { d.rung_changes.push({ finding_id: "bio-2026-0143", rung: { rung: "checked", date: "2026-10-13", source_id: "b2", note: null } }); },
+      mutate: (d) => { d.rung_changes.push({ finding_id: "bio-2026-0143", rung: { rung: "checked", date: "2026-10-13", source_id: "b2", route: "peer_review", checks: [], note: null } }); },
+    },
+    {
+      of: "F BIG_IF_HOLDS", name: "a note on a Preprint finding", edition: "weekday",
+      mutate: (d) => { newFindingOf(d, I.claimed).big_if_holds = "SAMPLE: An outside check of the Lean file would settle the claim."; },
+    },
+    {
+      of: "BIG_IF_HOLDS: a Preprint finding's note runs to three sentences", name: "a note of two sentences", edition: "weekday",
+      mutate: (d) => { newFindingOf(d, I.claimed).big_if_holds = "SAMPLE: A Lean file that checks would settle the claim. An outside reader could confirm it."; },
     },
     {
       of: "CLAIMED_CAP: a new Preprint finding filed as a Landmark also lacks its basis", name: "a Major result raised to a Landmark on a Confirmed rung", edition: "weekday",

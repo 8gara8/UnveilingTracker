@@ -12,11 +12,14 @@ const spec = fs.readFileSync(path.join(__dirname, "..", "SPEC.md"), "utf8");
 const section = spec.slice(spec.indexOf("### 4.2 Vocabularies"), spec.indexOf("### 4.3 Shared types"));
 const flat = section.replace(/\s+/g, " ");
 
-/** The values cell of each row of the vocabulary table, by the vocabulary's name. */
+/** The values cell of each row of the vocabulary table (the first table of the section; the route table below it is read apart), by the vocabulary's name. */
 const cells = new Map<string, string>();
+let inTable = false;
 for (const line of section.split("\n")) {
+  if (line.startsWith("| Vocabulary |")) inTable = true;
+  else if (inTable && !line.startsWith("|")) inTable = false;
   const row = /^\| `(\w+)`[^|]*\| (.+) \|$/.exec(line);
-  if (row) cells.set(row[1]!, row[2]!);
+  if (inTable && row) cells.set(row[1]!, row[2]!);
 }
 
 interface Entry { id: string; en: string; zh: string; gloss: string | null }
@@ -55,17 +58,19 @@ const vocabularies: Vocabulary[] = [
   { name: "SOURCE_KINDS", ids: vocab.SOURCE_KINDS, info: vocab.SOURCE_KIND_INFO },
   { name: "EDITIONS", ids: vocab.EDITIONS, info: vocab.EDITION_INFO },
   { name: "FORMATS", ids: vocab.FORMATS, info: vocab.FORMAT_INFO },
+  { name: "ISSUE_FORMATS", ids: vocab.ISSUE_FORMATS, info: vocab.ISSUE_FORMAT_INFO },
+  { name: "LEARN_KINDS", ids: vocab.LEARN_KINDS, info: vocab.LEARN_KIND_INFO },
   { name: "REPORT_KINDS", ids: vocab.REPORT_KINDS, info: vocab.REPORT_KIND_INFO },
   { name: "EXPLAINER_PARTS", ids: vocab.EXPLAINER_PARTS, info: vocab.EXPLAINER_PART_INFO },
 ];
 
 describe("SPEC §4.2's table and lib/vocab", () => {
-  it("reads the table's rows and its twelve labelled vocabularies", () => {
+  it("reads the table's rows and its fourteen labelled vocabularies", () => {
     expect([...cells.keys()]).toEqual([
       "FIELDS", "FIELD_CODES", "KINDS", "RUNGS", "FELL_RUNGS", "COUNTED_RUNGS", "AI_ROLES", "AI_CONFIDENCE", "SIGNIFICANCE",
-      "SOURCE_KINDS", "EDITIONS", "FORMATS", "REPORT_KINDS", "EXPLAINER_PARTS",
+      "SOURCE_KINDS", "EDITIONS", "FORMATS", "ISSUE_FORMATS", "LEARN_KINDS", "REPORT_KINDS", "EXPLAINER_PARTS",
     ]);
-    expect(vocabularies).toHaveLength(12);
+    expect(vocabularies).toHaveLength(14);
     expect(entries(cell("FIELDS")).map((e) => e.id)).toEqual(["mathematics", "physics", "chemistry", "biology", "earth", "social", "humanities"]);
   });
 
@@ -98,7 +103,7 @@ describe("SPEC §4.2's table and lib/vocab", () => {
 
   it("glosses each source kind as the table does, where the table gives one", () => {
     const spec = entries(cell("SOURCE_KINDS"));
-    expect(spec.filter((e) => e.gloss !== null).map((e) => e.id)).toEqual(["paper", "preprint", "proof", "dataset", "registry", "statement", "lab_post", "checker", "reaction", "notice"]);
+    expect(spec.filter((e) => e.gloss !== null).map((e) => e.id)).toEqual(["paper", "preprint", "proof", "dataset", "registry", "statement", "lab_post", "checker", "reaction", "notice", "post"]);
     for (const e of spec) {
       const means = vocab.SOURCE_KIND_INFO[e.id as vocab.SourceKind].means;
       // the table's reference to §4.11 after "checker" is a pointer, not part of the gloss
@@ -114,7 +119,7 @@ describe("SPEC §4.2's table and lib/vocab", () => {
       const expected = e.gloss === null ? null : weekday[e.gloss.replace(/^\(|\)$/g, "") as keyof typeof weekday];
       expect(vocab.FORMAT_INFO[e.id as vocab.Format].weekday, e.id).toBe(expected);
     }
-    expect(entries(cell("FORMATS")).map((e) => e.gloss)).toEqual([null, "Mondays", "Sundays"]);
+    expect(entries(cell("FORMATS")).map((e) => e.gloss)).toEqual([null, "Mondays", "Sundays", null]);
   });
 
   it("lists the report kinds as the form's options, `en · zh` in the table's order", () => {
@@ -147,6 +152,32 @@ describe("SPEC §4.2's table and lib/vocab", () => {
     expect(vocab.ENGLISH_ONLY_LABEL).toEqual({ en, zh });
     const [goEn, goZh] = /then (.+?) · (.+)$/.exec(cell("EXPLAINER_PARTS"))!.slice(1, 3);
     expect(vocab.GO_DEEPER_LABEL).toEqual({ en: goEn, zh: goZh });
+  });
+});
+
+describe("SPEC §4.2's route table and lib/vocab (R1)", () => {
+  /** The rows of the route table: id, rung, English label. */
+  const rows = section.split("\n").flatMap((line) => {
+    const m = /^\| `(\w+)` \| (\w+) \| ([^|]+?) \| .+ \|$/.exec(line);
+    return m && vocab.RUNG_ROUTES.includes(m[1] as vocab.RungRoute) ? [{ id: m[1]!, rung: m[2]!, label: m[3]! }] : [];
+  });
+
+  it("lists the nine routes in the order of RUNG_ROUTES, each under the rung it lifts to, with the English label of RUNG_ROUTE_INFO", () => {
+    expect(rows.map((r) => r.id)).toEqual([...vocab.RUNG_ROUTES]);
+    for (const r of rows) {
+      expect(vocab.routesOfRung(r.rung as vocab.Rung), r.id).toContain(r.id);
+      expect(vocab.RUNG_ROUTE_INFO[r.id as vocab.RungRoute], r.id).toEqual({ en: r.label, zh: null });
+    }
+  });
+
+  it("gives the type block the same ids, and the badge the middle dot, the Open badge its words and the Chinese its limit", () => {
+    const block = /type RungRoute = ([^;]+);/.exec(section)![1]!;
+    expect([...block.matchAll(/"(\w+)"/g)].map((m) => m[1])).toEqual([...vocab.RUNG_ROUTES]);
+    expect(flat).toContain('("Checked \u00b7 rerun by another team")');
+    expect(vocab.routeBadge("checked", "rerun")).toBe("Checked \u00b7 rerun by another team");
+    expect(flat).toContain('**`OPEN_BADGE`** is one more derived label: en "Open", zh null until P6');
+    expect(vocab.OPEN_BADGE).toEqual({ en: "Open", zh: null });
+    expect(flat).toContain("the `post` source kind, `day`, `ISSUE_FORMATS` and `LEARN_KINDS`");
   });
 });
 

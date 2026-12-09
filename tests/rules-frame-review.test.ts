@@ -10,9 +10,9 @@
 
 import { describe, expect, it } from "vitest";
 import { REMOVABLE_PATHS } from "@/lib/schema/draft";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief as Brief } from "@/lib/schema/brief";
 import type { DraftBrief } from "@/lib/schema/draft";
-import { Brief as BriefSchema } from "@/lib/schema/brief";
+import { WeekdayBrief as BriefSchema } from "@/lib/schema/brief";
 import { DraftZh, ZhContext } from "@/lib/schema/draft-zh";
 import { Finding } from "@/lib/schema/finding";
 import { Correction } from "@/lib/schema/misc";
@@ -147,7 +147,7 @@ describe("a rule that reads everything, on a draft", () => {
     const draft = weekdayDraft();
     draft.lead[0]!.refs.push("new-9");
     draft.items = ["math-2026-0002", "new-2", "bio-2026-0999"];
-    draft.returning.push({ finding_id: "bio-2026-0999", update: "A made-up update.", source_ids: ["b1"], rung: null });
+    draft.returning.push({ finding_id: "bio-2026-0999", update: "A made-up update.", source_ids: ["b1"], rung: null, released: [] });
     expect(readDraft(draft)).toEqual({ codes: [], ran: 1 });
     // refs the schema would refuse reach the rules only through the builders, and must not throw there either
     draft.items.push("not-a-ref");
@@ -204,10 +204,10 @@ describe("a rule that reads everything, on stored records", () => {
   it("reads the stored Tuesday, whichever date is being published, and frozen", () => {
     for (const publishing of [D, null, "2026-11-10", "2020-01-01"]) {
       const world = storedWorld();
-      expect(readStored(world.brief, content(world), publishing), String(publishing)).toEqual({ codes: [], ran: 1 });
+      expect(readStored(world.brief as Brief, content(world), publishing), String(publishing)).toEqual({ codes: [], ran: 1 });
     }
     const frozen = deepFreeze(storedWorld());
-    expect(readStored(frozen.brief, content(frozen), D)).toEqual({ codes: [], ran: 1 });
+    expect(readStored(frozen.brief as Brief, content(frozen), D)).toEqual({ codes: [], ran: 1 });
   });
 
   it("reads records no brief names, on the date given", () => {
@@ -219,7 +219,7 @@ describe("a rule that reads everything, on stored records", () => {
 
   it("reads a data-only stored brief with no findings", () => {
     const world = storedWorld();
-    const brief = clone(world.brief);
+    const brief = clone(world.brief) as Brief;
     Object.assign(brief, { edition: "data_only", lead: [], story: null, items: [], rung_changes: [], ideas: [], also: [], deep_dive: null, review: null, corrections: [], reports: [], sources: [], disclosure: [] });
     expect(readStored(brief, { ...content(world), findings: [] }, D)).toEqual({ codes: [], ran: 1 });
     expect(publishedInputOf({ ...world, brief }).edition).toBe("data-only");
@@ -227,13 +227,13 @@ describe("a rule that reads everything, on stored records", () => {
 
   it("reads a stored brief that names findings the content lacks", () => {
     const world = storedWorld();
-    expect(readStored(world.brief, { ...content(world), findings: [] }, D)).toEqual({ codes: [], ran: 1 });
-    expect(readStored(world.brief, { ...content(world), findings: [], corrections: [], reports: [], terms: [] }, D)).toEqual({ codes: [], ran: 1 });
+    expect(readStored(world.brief as Brief, { ...content(world), findings: [] }, D)).toEqual({ codes: [], ran: 1 });
+    expect(readStored(world.brief as Brief, { ...content(world), findings: [], corrections: [], reports: [], terms: [] }, D)).toEqual({ codes: [], ran: 1 });
   });
 
   it("reads a stored Monday whose week has findings and no deep dive", () => {
     const world = storedWorld();
-    const brief = clone(world.brief);
+    const brief = clone(world.brief) as Brief;
     brief.date = MONDAY;
     brief.format = "monday_review";
     brief.pace.metrics_file = `metrics/${MONDAY}.json`;
@@ -352,6 +352,13 @@ describe("the places a stored removed correction rewrote", () => {
     const finding = world.findings[0]!;
     const brief = world.brief as any;
     if (target === "finding" && path === "rung_history.0.note") finding.rung_history[0]!.note = lz("A made-up note.", "範例註記。");
+    if (target === "finding" && path === "big_if_holds") finding.big_if_holds = lz("A made-up sentence on what would settle it.", "範例一句話。");
+    if (target === "finding" && path === "sources.0.affiliation") {
+      finding.sources[0] = { ...finding.sources[0]!, kind: "post", affiliation: "A made-up institute" };
+    }
+    if (target === "finding" && path === "rung_history.0.checks.0.quote") {
+      finding.rung_history[0] = { ...finding.rung_history[0]!, route: "experts", checks: [{ source_id: "s1", quote: "A made-up check by its author." }] };
+    }
     if (target === "finding" && path.startsWith("figure.")) {
       finding.figure = { source_id: "s1", image_url: "https://example.org/figure.png", licence: "CC-BY-4.0", licence_quote: "Licensed under CC BY.", credit: "Figure 1, made up", alt: lz("A made-up figure.", "範例圖。") };
     }
@@ -574,7 +581,7 @@ describe("the stored records a draft run may be given", () => {
 
   it("marks a stored finding the context does not list as unknown, though the record is given", () => {
     const draft = weekdayDraft();
-    draft.returning.push({ finding_id: "bio-2026-0999", update: "A made-up update.", source_ids: ["b1"], rung: null });
+    draft.returning.push({ finding_id: "bio-2026-0999", update: "A made-up update.", source_ids: ["b1"], rung: null, released: [] });
     const stored = given({ findings: [...storedWorld().findings, storedFinding("bio-2026-0999")] });
     const view = draftInputOf(draft, { stored }).views.find("bio-2026-0999")!;
     expect(view).toMatchObject({ known: false, basis: "context", detail: "full" });
@@ -595,7 +602,7 @@ describe("the stored records a draft run may be given", () => {
 
   it("names a stored finding's terms by the glossary it is given, and by their ids read as words without it", () => {
     const draft = weekdayDraft();
-    draft.returning.push({ finding_id: "bio-2026-0001", update: "A made-up update.", source_ids: ["b1"], rung: null });
+    draft.returning.push({ finding_id: "bio-2026-0001", update: "A made-up update.", source_ids: ["b1"], rung: null, released: [] });
     const named = draftInputOf(draft, { stored: given() }).views.find("bio-2026-0001")!.terms!;
     expect(named.map((t) => [t.id, t.name, t.definition?.en])).toEqual([["protein-folding", "protein folding", storedTerm().en.definition]]);
     const bare = draftInputOf(draft, { stored: given({ terms: [] }) }).views.find("bio-2026-0001")!.terms!;
@@ -645,7 +652,7 @@ describe("the English side of an L10n with no Chinese", () => {
   it("follows the record: a finding's title with no Chinese is marked, and a brief's text", () => {
     const world = storedWorld();
     world.findings[0] = storedFinding("bio-2026-0001", { title: l("An English-only title") });
-    const brief = clone(world.brief);
+    const brief = clone(world.brief) as Brief;
     brief.lead[0]!.text = l("A made-up lead.");
     brief.ideas[0]!.text = l("A made-up idea.");
     const inv = publishedInputOf({ ...world, brief }).inventory;

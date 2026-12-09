@@ -25,6 +25,8 @@ export interface SourceSpec {
   readonly title: string;
   readonly publisher: string;
   readonly doi: string | null;
+  /** A `post` source's person's institution (SPEC §4.12); left out on every other kind, read as null. */
+  readonly affiliation?: string;
   /** A timestamp when the page gives a time, else a bare date (`PublishedAt`). */
   readonly published_at: string;
   readonly seen: SeenHow;

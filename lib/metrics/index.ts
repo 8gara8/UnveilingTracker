@@ -1,5 +1,6 @@
 // The metrics run, as pure functions (SPEC §5, §4.7, §8.4): `computeMetrics()` joins the Pace (A and B, pace.ts), C and D
-// (ledger-stats.ts), the counters (counters.ts) and the quotable figures into the metrics file and its inputs manifest, with the
+// (ledger-stats.ts), check speed (ledger-stats.ts, written exactly when D is on or after `rules_v05_from`, SPEC §5.10), the counters
+// (counters.ts) and the quotable figures into the metrics file and its inputs manifest, with the
 // status `ok`, `stale` or `missing`; and the weekly state's own logic of §5.4: which weeks a morning or a backfill fetches
 // (`weeksToFetch()`), how fetched weeks join the state (`applyWeeks()`), the refusal to mix config versions
 // (`checkStateVersions()`) and a week's last morning (`lastMorning()`). Pure: no file, no clock, no network, no randomness; the
@@ -20,14 +21,14 @@
 import { addDays, taipeiDateOf, weekday } from "../dates";
 import type { FilingCorrection } from "../items";
 import { IsoTimestamp, type IsoDate } from "../schema/common";
-import type { Counter } from "../schema/config";
+import type { Checker, Counter } from "../schema/config";
 import {
   InputsManifest, MetricsFile, OPENALEX_REQUESTS, PACE_BASELINE, PaceWeeklyFile,
   type ConfigVersions, type OpenAlexRequest, type PaceBlock, type PaceVersions, type PaceWeek,
 } from "../schema/metrics";
 import { FIELDS, type FieldId } from "../vocab";
 import { computeCounters, type CounterAttempt, type PreviousCounters } from "./counters";
-import { holdRate, landmarkCounts, ledgerQuotable, type HoldSettings, type LedgerFinding } from "./ledger-stats";
+import { checkSpeed, checkSpeedQuotable, holdRate, landmarkCounts, ledgerQuotable, type HoldSettings, type LedgerFinding } from "./ledger-stats";
 import { buildPace, dataCutoff, missingPace, paceRanges, type PaceSettings } from "./pace";
 
 export type { CounterAttempt, PreviousCounters } from "./counters";
@@ -35,8 +36,15 @@ export type { CounterAttempt, PreviousCounters } from "./counters";
 /** The first week of the state: the Monday the baseline starts, 2015-01-05 (SPEC §4.7). */
 export const FIRST_WEEK: IsoDate = PACE_BASELINE.from;
 
-/** `config/run.json`'s `pace` settings (SPEC §4.11): the Pace's four and the Hold rate's `hold_after_days`. */
-export type MetricsSettings = PaceSettings & Pick<HoldSettings, "hold_after_days">;
+/**
+ * `config/run.json`'s `pace` settings (SPEC §4.11): the Pace's four, the Hold rate's `hold_after_days` and check speed's two, and the
+ * file's top-level `rules_v05_from` (null for a replay of a config older than R1, which has none: such a file gets no check speed and no note).
+ */
+export type MetricsSettings = PaceSettings & Pick<HoldSettings, "hold_after_days"> & {
+  readonly check_speed_weeks: number;
+  readonly check_speed_min_cases: number;
+  readonly rules_v05_from: IsoDate | null;
+};
 
 // ── The config versions (§5.4) ───────────────────────────────────────────────────────────────────
 
@@ -261,6 +269,8 @@ export interface MetricsInput {
   /** Every stored finding and correction: C, D and the ledger counter read them as `filedAs()` files them on D - 1 (§4.10). */
   readonly findings: readonly LedgerFinding[];
   readonly corrections: readonly FilingCorrection[];
+  /** `config/checkers.json`'s entries: C's old bar and check speed's groups read them through `routeOf()` (SPEC §4.11). */
+  readonly checkers: readonly Checker[];
   readonly counters: {
     /** `config/counters.json`'s `counters`, in its order. */
     readonly config: readonly Counter[];
@@ -320,13 +330,19 @@ export function computeMetrics(input: MetricsInput): MetricsResult {
   const { date, settings, weekly } = input;
   const log: string[] = [];
   const newest = dataCutoff(date);
-  const { landmarks, ids: landmarkIds } = landmarkCounts(input.findings, input.corrections, date);
+  const { landmarks, ids: landmarkIds } = landmarkCounts(input.findings, input.corrections, input.checkers, date);
   const { hold, case_ids: holdCaseIds } = holdRate(input.findings, input.corrections, date, settings);
-  const extraQuotable = ledgerQuotable(landmarks, hold, date);
+  // Check speed and the rules date are written exactly when D is on or after `rules_v05_from`, whatever the file's status (SPEC §5.10).
+  const rulesFrom = settings.rules_v05_from !== null && date >= settings.rules_v05_from ? settings.rules_v05_from : null;
+  const speed = rulesFrom === null
+    ? null
+    : checkSpeed(input.findings, input.corrections, input.checkers, date, { ...settings, rules_v05_from: rulesFrom });
+  const extraQuotable = { ...ledgerQuotable(landmarks, hold, date), ...(speed === null ? {} : checkSpeedQuotable(speed.check_speed)) };
 
   let status: MetricsFile["status"] = "missing";
   let cutoff = newest;
-  let pace: PaceBlock = missingPace(date, settings);
+  // A missing Pace keeps the ledger figures in `quotable` from `rules_v05_from` on; an earlier file keeps it empty so it recomputes unchanged (SPEC §5.2).
+  let pace: PaceBlock = missingPace(date, settings, rulesFrom === null ? undefined : extraQuotable);
   let requests: readonly OpenAlexRequest[] = [];
   if (weekly.kind !== "none") {
     checkStateVersions(weekly.state, input.versions);
@@ -360,10 +376,12 @@ export function computeMetrics(input: MetricsInput): MetricsResult {
   const metrics = MetricsFile.parse({
     schema_version: 1, date, computed_at: input.computedAt, data_cutoff: cutoff, versions: input.versions, status, pace, landmarks, hold,
     counters: counters.readings,
+    ...(speed === null ? {} : { rules_v05_from: rulesFrom, check_speed: speed.check_speed }),
   });
   const manifest = InputsManifest.parse({
     schema_version: 1, date, computed_at: input.computedAt, data_cutoff: cutoff, versions: input.versions,
     openalex: manifestRequests(requests), counters: counters.inputs, landmark_ids: landmarkIds, hold_case_ids: holdCaseIds,
+    ...(speed === null ? {} : { check_speed_ids: speed.case_ids, check_speed_waiting_ids: speed.waiting_ids }),
   });
   return { metrics, manifest, log };
 }

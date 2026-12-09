@@ -25,8 +25,8 @@ import { z } from "zod";
 import { weekday } from "../dates";
 import { formatForWeekday } from "../vocab";
 import {
-  AiInfo, Artefacts, ConfigId, Count, FieldId, FindingId, FindingKind, FindingSource, Format, IsoDate, IsoTimestamp, MetricPath,
-  ReportId, ReportKind, Rung, RungEntry, Significance, SourceKind, SubfieldId, realDates,
+  AiInfo, Artefacts, BriefFormat, ConfigId, Count, FieldId, FindingId, FindingKind, FindingSource, IsoDate, IsoTimestamp, MetricPath,
+  ReportId, ReportKind, Rung, RungEntry, RungRoute, Significance, SourceKind, SubfieldId, realDates,
 } from "./common";
 import { FieldCounts, RungChange, WhyToday } from "./brief";
 import { SinceThen } from "./finding";
@@ -72,13 +72,19 @@ export const ContextPace = z.strictObject({
 
 // ── Stored findings ──────────────────────────────────────────────────────────────────────────────
 
-/** A finding in the last 30 days, as filed on D (§4.15). */
+/**
+ * A finding in the last 30 days, as filed on D (§4.15). From R1 it also carries what it stands on (SPEC §4.3 "RungEntry.route", "Copies"): `route` is
+ * `routeOf()` of the entry that put it on its rung (null on a rung with no route), `big_if_holds` its English sentence or null, and `artefacts` hold
+ * its `released` URLs, so the agent sees whether it is Open and which claims wait for a check.
+ */
 export const RecentFinding = z.strictObject({
   id: FindingId,
   title: Text,
   field: FieldId,
   rung: Rung,
+  route: RungRoute.nullable().describe("The route of the entry that put the finding on its rung, as routeOf() reads it; null on a rung with no route"),
   significance: Significance,
+  big_if_holds: Text.nullable().describe("What would settle a big claim, in English, or null"),
   artefacts: Artefacts,
 });
 
@@ -92,9 +98,19 @@ const StoredExplainer = z.strictObject({
 });
 
 /**
+ * One rung entry of a stored finding as the context shows it: the stored entry with its `route` always present, as `routeOf()` reads it
+ * (a stored route, else `legacyRoute()`), so an entry recorded before R1 shows the route the old rules gave it (SPEC §4.15).
+ */
+export const ContextRungEntry = RungEntry.extend({
+  route: RungRoute.nullable(),
+  note: Text.nullable(),
+});
+
+/**
  * A stored finding's record in English (§4.15): what a Sunday candidate and an open or upheld report carry, since the agent
  * cannot read `content/`. Its field, kind and significance are as `filedAs()` files it on D. `ai` is here beyond §4.15's
- * list because a report of kind `rung` is about the rung or the AI role, and a deep dive explains the AI part.
+ * list because a report of kind `rung` is about the rung or the AI role, and a deep dive explains the AI part. From R1 it carries
+ * each rung entry's route and checks, each source's affiliation (a post's person's institution), the `released` URLs and `big_if_holds`.
  */
 export const StoredFinding = z.strictObject({
   id: FindingId,
@@ -104,7 +120,9 @@ export const StoredFinding = z.strictObject({
   significance: Significance,
   explainer: StoredExplainer,
   ai: AiInfo,
-  rung_history: z.array(RungEntry.extend({ note: Text.nullable() })).min(1, { error: "A finding has at least one rung entry" }),
+  big_if_holds: Text.nullable().describe("What would settle a big claim, in English, or null"),
+  released: z.array(z.string().min(1)).describe("The https URLs of the team's own released code, data or model weights (artefacts.released)"),
+  rung_history: z.array(ContextRungEntry).min(1, { error: "A finding has at least one rung entry" }),
   since_then: z.array(SinceThen.extend({ text: Text })),
   sources: z.array(FindingSource),
   first_published: IsoDate,
@@ -198,6 +216,18 @@ export const ContextPublisher = z.strictObject({
   kinds: z.array(SourceKind).min(1, { error: "A publisher has at least one source kind" }),
 });
 
+/**
+ * One row of the route table the agent follows (SPEC §4.12 "RUNG_EVIDENCE's routes and needs", §4.15): the routes a rung may carry, the source kinds a
+ * route takes and what it needs, in words. Rows of one rung and route with different needs are separate rows (Applied's two). The validator
+ * reads `RUNG_EVIDENCE` (lib/rungs.ts), which this table is built from.
+ */
+export const ContextRoute = z.strictObject({
+  rung: Rung,
+  route: RungRoute.nullable().describe("The route an entry at this rung names; null on a rung with no route"),
+  kinds: z.array(SourceKind).min(1, { error: "A route takes at least one source kind" }),
+  needs: z.array(Text).describe("What the route needs besides the kind, in words; [] when it needs nothing more"),
+});
+
 /** The config the rules read and the agent follows (§4.15). */
 export const ContextConfig = z.strictObject({
   hype_words: z.array(Text).describe("English words that may not appear (HYPE_WORDS)"),
@@ -206,6 +236,7 @@ export const ContextConfig = z.strictObject({
   fields: z.array(ContextField),
   source_kinds: z.array(ContextSourceKind),
   allowlist: z.array(ContextPublisher).describe("A summary of the primary-source allowlist: where a source of each kind may be"),
+  routes: z.array(ContextRoute).describe("The route table: for each rung and route the source kinds it takes and what it needs, so you pick a route the validator takes"),
 });
 
 /** The pack's paths and state: Cyber's block. */
@@ -221,7 +252,7 @@ export const ContextPack = z.strictObject({
 /** `drafts/context.json`. */
 export const AgentContext = z.strictObject({
   date: IsoDate.describe("Taipei edition date"),
-  format: Format,
+  format: BriefFormat,
   window: TimeWindow.describe("As the pack's"),
   deadline: IsoTimestamp.describe("By which the draft must be written"),
   budgets: ContextBudgets,
@@ -276,6 +307,8 @@ export type ContextStory = z.infer<typeof ContextStory>;
 export type ContextField = z.infer<typeof ContextField>;
 export type ContextSourceKind = z.infer<typeof ContextSourceKind>;
 export type ContextPublisher = z.infer<typeof ContextPublisher>;
+export type ContextRoute = z.infer<typeof ContextRoute>;
+export type ContextRungEntry = z.infer<typeof ContextRungEntry>;
 export type ContextConfig = z.infer<typeof ContextConfig>;
 export type ContextPack = z.infer<typeof ContextPack>;
 export type AgentContext = z.infer<typeof AgentContext>;

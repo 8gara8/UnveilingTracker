@@ -62,6 +62,7 @@
     ]
   },
   "significance": "landmark",
+  "big_if_holds": null,
   "rung": "checked",
   "rung_history": [
     {
@@ -69,6 +70,8 @@
       "date": "2026-10-13",
       "recorded": "2026-10-14",
       "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
       "by": "agent",
       "note": null
     }
@@ -80,6 +83,7 @@
       "kind": "paper",
       "title": "SAMPLE: Reading a sealed Herculaneum scroll with machine learning",
       "publisher": "Nature",
+      "affiliation": null,
       "url": "https://www.nature.com/articles/nature-ut-sample-0001",
       "doi": "10.1038/nature-ut-sample-0001",
       "published_at": "2026-10-13T23:00:00+08:00",
@@ -91,6 +95,7 @@
       "kind": "reaction",
       "title": "SAMPLE: News and Views: A scroll gives up its text",
       "publisher": "Nature",
+      "affiliation": null,
       "url": "https://www.nature.com/articles/d41586-ut-sample-0002",
       "doi": null,
       "published_at": "2026-10-13T23:00:00+08:00",
@@ -102,6 +107,7 @@
       "kind": "reaction",
       "title": "SAMPLE: Expert reaction to a sealed scroll read without unrolling",
       "publisher": "Science Media Centre",
+      "affiliation": null,
       "url": "https://www.sciencemediacentre.org/expert-reaction-to-ut-sample-sealed-scroll-text/",
       "doi": null,
       "published_at": "2026-10-13T22:30:00+08:00",
@@ -113,6 +119,7 @@
       "kind": "statement",
       "title": "SAMPLE: Eastvale team reads a sealed scroll without opening it",
       "publisher": "Eastvale University",
+      "affiliation": null,
       "url": "https://www.eurekalert.org/news-releases/ut-sample-0003",
       "doi": null,
       "published_at": "2026-10-13T20:00:00+08:00",
@@ -141,7 +148,8 @@
     "arxiv": [],
     "lean": [],
     "trial": [],
-    "pdb": []
+    "pdb": [],
+    "released": []
   },
   "figure": {
     "source_id": "s1",
@@ -171,6 +179,7 @@
     "2026-10-14"
   ],
   "history": false,
+  "catch_up": false,
   "disclosure": false,
   "applications": [],
   "updated": "2026-10-14"

@@ -3,20 +3,27 @@
 // cite a rung (RUNG_EVIDENCE) with its extra conditions as plain-value facts, and the pure parts of the rung watch: the
 // order findings are checked in, the fixed notes of a script change in both languages, and the decision between a script
 // change and a proposal to the agent. Pure: no file, no network, no clock; every date, setting and fact is an argument.
-// Never here: fetching a Crossref record, reading `checkers.json` or matching a URL against it (the caller does, and passes
-// what it found), the RUNG_EVIDENCE, RUNG_ORDER and WHO_SAYS rules themselves (lib/rules/), and the files the watch writes.
+// Never here: fetching a Crossref record, the RUNG_EVIDENCE, RUNG_ORDER and WHO_SAYS rules themselves (lib/rules/, which compute
+// the facts a route needs), and the files the watch writes.
+// From R1 (SPEC §4.12, §5.10) it also holds the routes: the RUNG_EVIDENCE table keyed by rung and route (with today's table kept as
+// RUNG_EVIDENCE_V04 for entries stored before R1), `legacyRoute()` and `routeOf()`, `changeEntry()`, and Pace C's old Landmark bar.
+// The one lookup that reads a `checkers.json` entry from a URL is `checkerEntryFor()`, over the entries the caller passes.
 // New for this project: the ladder, the evidence table and the rung watch have no counterpart in Cyber's lib/.
 
 import { addDays } from "./dates";
 import { shortDate, zhDate } from "./format";
 import type { L10n } from "./i18n";
 import { byCodeUnit, compareFindingIds } from "./ids";
-import { normalizeDoi, normalizeUrl } from "./urls";
+// A cycle with ./items: that file reads the rung helpers below and this one reads `filedAs()`, each only inside a function.
+import { filedAs, type Filable, type FilingCorrection } from "./items";
+import { hostMatches, matchPath, normalizeDoi, normalizeUrl, underDenyPath } from "./urls";
 import type { RungChange } from "./schema/brief";
-import type { IsoDate, RungEntry } from "./schema/common";
+import type { IsoDate, RungEntry, WrittenRungEntry } from "./schema/common";
 import type { RungProposal } from "./schema/context";
+import type { Checker } from "./schema/config";
 import {
-  COUNTED_RUNGS, FELL_RUNGS, RUNGS, type CountedRung, type FellRung, type LadderRung, type Rung, type SourceKind,
+  COUNTED_RUNGS, FELL_RUNGS, RUNGS, routesOfRung, type CountedRung, type FellRung, type LadderRung, type Rung, type RungRoute,
+  type SourceKind,
 } from "./vocab";
 
 // ── The ladder ───────────────────────────────────────────────────────────────────────────────────
@@ -106,39 +113,96 @@ export function rungOrderProblem(
 // ── What may cite a rung (RUNG_EVIDENCE) ─────────────────────────────────────────────────────────
 
 /**
- * What a route needs besides the source's kind: `setback` (the finding is filed as one), `lists_rung` (the source is on a
- * `checkers.json` entry that lists the rung), `independent` (the source is from a team other than the original's: a paper's publisher differs from the finding's `who`
- * names and the paper is not an original source; another kind's publisher differs from the original sources' publishers and the `who` names), `trial` (the finding names a trial, so its paper or statement may report the endpoint met).
+ * What a route needs besides the source's kind (SPEC §4.12): `setback` (the finding is filed as one), `lists_rung` (the source
+ * is on a `checkers.json` entry that lists the rung), `independent` (the source is from a team other than the original's: a paper's
+ * publisher differs from the finding's `who` names and the paper is not an original source; another kind's publisher differs from the
+ * original sources' publishers and the `who` names; widened in §4.12 for a preprint, dataset, post), `trial` (the finding names a
+ * trial, so its paper or statement may report the endpoint met), and from R1:
+ * - `outside`: the source is not the finding's own team (a post's person and affiliation, a checker's name, none a name in `who`);
+ * - `two_experts`: a second outside post, with the entry's `checks`, from another person and affiliation, dated no later than the entry;
+ * - `accepted`: a proof was accepted outside the team (a mathlib page or `master` path, a curator's record or an outside post);
+ * - `open`: the finding is Open (`isOpen()`, lib/items.ts) on the entry's `recorded` date;
+ * - `second_route`: a different Checked route from a different party than an earlier Checked entry (`two_routes` only).
+ * This file holds only the table and the names; the validator computes each fact (lib/rules/ladder-ai.ts) and passes it in `RouteFacts`.
  */
-export type EvidenceNeed = "setback" | "lists_rung" | "independent" | "trial";
+export type EvidenceNeed =
+  | "setback" | "lists_rung" | "independent" | "trial"
+  | "outside" | "two_experts" | "accepted" | "open" | "second_route";
 
-/** One way to support a rung: a source of this kind, with every need met. */
-export interface EvidenceRoute {
+/** One way to support a rung under today's table (RUNG_EVIDENCE_V04): a source of this kind, with every need met. */
+export interface LegacyEvidenceRoute {
   readonly kind: SourceKind;
   readonly needs: readonly EvidenceNeed[];
 }
 
-const route = (kind: SourceKind, ...needs: EvidenceNeed[]): EvidenceRoute => ({ kind, needs });
+/** One way to support a rung (SPEC §4.12): an entry with this `route` cites a source of this kind, with every need met. */
+export interface EvidenceRoute extends LegacyEvidenceRoute {
+  /** The entry's `route`: one of the rung's routes on checked and confirmed, null on every other rung. */
+  readonly route: RungRoute | null;
+}
+
+const legacy = (kind: SourceKind, ...needs: EvidenceNeed[]): LegacyEvidenceRoute => ({ kind, needs });
+const route = (route: RungRoute | null, kind: SourceKind, ...needs: EvidenceNeed[]): EvidenceRoute => ({ route, kind, needs });
 
 /**
- * §4.12 RUNG_EVIDENCE as data: the routes that support each rung, the rule's row in its own order. A new rung entry cites a
- * source that fits one route. Only the source's kind and these facts are checked, never what the source says (STYLE.md §3
- * has the agent cite only the publisher's own statement for a setback, and a paper or statement that reports the endpoint).
+ * §4.12 RUNG_EVIDENCE as it stood before R1, verbatim: the kinds that support each rung, with no route. It judges every stored rung
+ * entry that has no `route` key, in both modes, so nothing stored can start to fail (SPEC §4.3). Only the source's kind and these
+ * facts are checked, never what the source says (STYLE.md §3).
  */
-export const RUNG_EVIDENCE: Readonly<Record<Rung, readonly EvidenceRoute[]>> = {
-  claimed: [route("statement"), route("lab_post")],
-  preprint: [route("preprint")],
-  checked: [route("paper"), route("proof"), route("checker", "lists_rung"), route("notice", "setback"), route("statement", "setback")],
+export const RUNG_EVIDENCE_V04: Readonly<Record<Rung, readonly LegacyEvidenceRoute[]>> = {
+  claimed: [legacy("statement"), legacy("lab_post")],
+  preprint: [legacy("preprint")],
+  checked: [legacy("paper"), legacy("proof"), legacy("checker", "lists_rung"), legacy("notice", "setback"), legacy("statement", "setback")],
   confirmed: [
-    route("paper", "independent"), route("statement", "independent"), route("checker", "independent"),
-    route("paper", "trial"), route("statement", "trial"),
+    legacy("paper", "independent"), legacy("statement", "independent"), legacy("checker", "independent"),
+    legacy("paper", "trial"), legacy("statement", "trial"),
   ],
-  applied: [route("checker", "lists_rung"), route("statement", "independent")],
-  disputed: [route("notice"), route("paper"), route("statement")],
-  retracted: [route("notice")],
+  applied: [legacy("checker", "lists_rung"), legacy("statement", "independent")],
+  disputed: [legacy("notice"), legacy("paper"), legacy("statement")],
+  retracted: [legacy("notice")],
 };
 
-/** The facts about a cited source and its finding that a route may need; the caller reads them from the record and `checkers.json`. */
+/** The kinds a Checked route takes, in the table's order and without repeats: what a `two_routes` entry may cite (its second route decides which). */
+const CHECKED_KINDS: readonly SourceKind[] = ["paper", "proof", "checker", "preprint", "dataset", "post", "notice", "statement"];
+
+/**
+ * SPEC §4.12's "RUNG_EVIDENCE's routes and needs" as data, keyed by rung and listing, for each, the routes that support it, one row for each kind
+ * a route takes. A rung entry with a `route` cites a source that fits the row of that route. Disputed's `post` rows (two outside
+ * posts of different persons and affiliations) and `rerun`'s widened `independent` are the validator's to compute.
+ */
+export const RUNG_EVIDENCE: Readonly<Record<Rung, readonly EvidenceRoute[]>> = {
+  claimed: [route(null, "statement"), route(null, "lab_post"), route(null, "dataset"), route(null, "proof")],
+  preprint: [route(null, "preprint")],
+  checked: [
+    route("peer_review", "paper"),
+    route("machine_proof", "proof", "accepted"), route("machine_proof", "checker", "accepted"),
+    route("rerun", "paper", "independent", "open"), route("rerun", "preprint", "independent", "open"),
+    route("rerun", "dataset", "independent", "open"), route("rerun", "post", "independent", "open"),
+    route("experts", "post", "outside", "two_experts"),
+    route("curator", "checker", "lists_rung", "outside"),
+    route("record", "notice", "setback"), route("record", "statement", "setback"),
+  ],
+  confirmed: [
+    route("independent_paper", "paper", "independent"), route("independent_paper", "statement", "independent"),
+    route("independent_paper", "checker", "independent"),
+    route("trial", "paper", "trial"), route("trial", "statement", "trial"),
+    ...CHECKED_KINDS.map((kind) => route("two_routes", kind, "second_route")),
+  ],
+  applied: [route(null, "checker", "lists_rung"), route(null, "statement", "independent")],
+  disputed: [
+    route(null, "notice"), route(null, "paper"), route(null, "statement"),
+    route(null, "post", "outside", "two_experts"),
+  ],
+  retracted: [route(null, "notice")],
+};
+
+/** True when `route` is a value an entry at `rung` may carry: null off Checked and Confirmed, else one of that rung's routes (RUNG_EVIDENCE's first condition). */
+export function routeFitsRung(rung: Rung, route: RungRoute | null): boolean {
+  const routes = routesOfRung(rung);
+  return routes.length === 0 ? route === null : route !== null && routes.includes(route);
+}
+
+/** The facts about a cited source and its finding that today's table needs; the caller reads them from the record and `checkers.json`. */
 export interface EvidenceFacts {
   /** The finding is filed as a setback (`filedAs()`, §4.10). */
   readonly setback: boolean;
@@ -150,7 +214,21 @@ export interface EvidenceFacts {
   readonly trial: boolean;
 }
 
-function needMet(need: EvidenceNeed, rung: Rung, facts: EvidenceFacts): boolean {
+/** The facts the routes of R1 add (SPEC §4.12): each computed by the validator from the record, the checkers and the entry's dates, never read from a page. */
+export interface RouteFacts extends EvidenceFacts {
+  /** The source is not the finding's own team (`outside`). */
+  readonly outside: boolean;
+  /** The entry's `checks` hold two counted outside posts of two persons and two affiliations, dated on or before the entry (`two_experts`). */
+  readonly two_experts: boolean;
+  /** The proof was accepted outside the team (`accepted`). */
+  readonly accepted: boolean;
+  /** The finding is Open on the entry's `recorded` date (`open`). */
+  readonly open: boolean;
+  /** The source is a second, different Checked route from a different party than an earlier Checked entry (`second_route`). */
+  readonly second_route: boolean;
+}
+
+function needMet(need: EvidenceNeed, rung: Rung, facts: EvidenceFacts | RouteFacts): boolean {
   switch (need) {
     case "setback":
       return facts.setback;
@@ -160,17 +238,43 @@ function needMet(need: EvidenceNeed, rung: Rung, facts: EvidenceFacts): boolean 
       return facts.independent;
     case "trial":
       return facts.trial;
+    // The facts R1 adds: a caller that passes today's four facts alone meets none of them, so a route that needs one fails closed.
+    case "outside":
+    case "two_experts":
+    case "accepted":
+    case "open":
+    case "second_route":
+      return (facts as Partial<RouteFacts>)[need] === true;
   }
 }
 
-/** True when a source of `kind` supports `rung` for a finding with these facts: some route of RUNG_EVIDENCE has that kind and every need met. */
-export function evidenceFits(rung: Rung, kind: SourceKind, facts: EvidenceFacts): boolean {
-  return RUNG_EVIDENCE[rung].some((r) => r.kind === kind && r.needs.every((need) => needMet(need, rung, facts)));
+/**
+ * True when an entry at `rung` with this `route` fits a source of `kind` with these facts: some row of `RUNG_EVIDENCE[rung]` has that
+ * route and kind and every need met (SPEC §4.12). The old three-argument form, `evidenceFits(rung, kind, facts)`, reads
+ * RUNG_EVIDENCE_V04 and stays for the entries stored without a `route` (`evidenceFitsV04()`).
+ */
+export function evidenceFits(rung: Rung, route: RungRoute | null, kind: SourceKind, facts: RouteFacts): boolean;
+export function evidenceFits(rung: Rung, kind: SourceKind, facts: EvidenceFacts): boolean;
+export function evidenceFits(rung: Rung, ...rest: [RungRoute | null, SourceKind, RouteFacts] | [SourceKind, EvidenceFacts]): boolean {
+  if (rest.length === 2) return evidenceFitsV04(rung, rest[0], rest[1]);
+  const [route, kind, facts] = rest;
+  return RUNG_EVIDENCE[rung].some((r) => r.route === route && r.kind === kind && r.needs.every((need) => needMet(need, rung, facts)));
 }
 
-/** Every kind some route of `rung` takes, in table order and without repeats, for a rule's message. */
-export function evidenceKinds(rung: Rung): SourceKind[] {
-  return [...new Set(RUNG_EVIDENCE[rung].map((r) => r.kind))];
+/** True when a source of `kind` supports `rung` for a finding with these facts under RUNG_EVIDENCE_V04, today's table: the judge of an entry stored without `route`. */
+export function evidenceFitsV04(rung: Rung, kind: SourceKind, facts: EvidenceFacts): boolean {
+  return RUNG_EVIDENCE_V04[rung].some((r) => r.kind === kind && r.needs.every((need) => needMet(need, rung, facts)));
+}
+
+/** Every kind some row of `rung` takes, in table order and without repeats, for a rule's message: those of one `route` when it is given (RUNG_EVIDENCE), else of the whole rung. */
+export function evidenceKinds(rung: Rung, route?: RungRoute | null): SourceKind[] {
+  const rows = route === undefined ? RUNG_EVIDENCE[rung] : RUNG_EVIDENCE[rung].filter((r) => r.route === route);
+  return [...new Set(rows.map((r) => r.kind))];
+}
+
+/** Every kind some row of RUNG_EVIDENCE_V04 takes for `rung`, in table order and without repeats. */
+export function evidenceKindsV04(rung: Rung): SourceKind[] {
+  return [...new Set(RUNG_EVIDENCE_V04[rung].map((r) => r.kind))];
 }
 
 /** One source of the original claim's record, as the same-paper test reads it. */
@@ -200,11 +304,6 @@ export type IndependenceClash =
   | { readonly by: "publisher"; readonly name: string }
   | { readonly by: "who"; readonly name: string }
   | { readonly by: "same_paper"; readonly id: string };
-
-/** A name as compared: Unicode compatibility form, lower case, runs of space collapsed. */
-function nameKey(name: string): string {
-  return name.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
-}
 
 /** The addresses a paper is known by: its normal URL and its DOI (given, or read from a doi.org URL). */
 function paperKeys(url: string, doi: string | null): string[] {
@@ -247,6 +346,216 @@ export function isIndependent(
   publisher: string, kind: SourceKind, original: OriginalRecord, confirming?: ConfirmingPaper,
 ): boolean {
   return independenceClash(publisher, kind, original, confirming) === null;
+}
+
+/** A name as other lanes compare it too: Unicode compatibility form, lower case, runs of space collapsed (SPEC §4.12, `outside`). Exported so a rule and this file compare alike. */
+export const nameKey = (name: string): string => name.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+
+/** True when two names are the same after `nameKey()`. */
+export const sameName = (a: string, b: string): boolean => nameKey(a) === nameKey(b);
+
+// ── Routes: reading stored entries (SPEC §4.4 "A rung entry's route") ────────────────────────
+
+/** What a finding's source list shows of a source for the route readers: its id, kind and address. */
+export interface RouteSource {
+  readonly id: string;
+  readonly kind: SourceKind;
+  readonly url: string;
+}
+
+/** What `legacyRoute()` and `routeOf()` read of a finding: the six values `filedAs()` refiles, its sources and the trials it names. A stored `Finding` fits. */
+export interface RouteFinding extends Filable {
+  readonly sources: readonly RouteSource[];
+  readonly artefacts: { readonly trial: readonly string[] };
+}
+
+/** What they read of a rung entry; a stored `RungEntry` fits, with `route` absent when it was recorded before R1. */
+export type RouteEntry = Pick<RungEntry, "rung" | "recorded" | "source_id" | "route">;
+
+/** The https address a `checkers.json` entry compares: the host in lower case without a trailing dot, and `matchPath()` of the path. Null for anything but an https URL with no user info and no port. */
+function checkerAddress(url: string): { host: string; path: string } | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || u.username !== "" || u.password !== "" || u.port !== "") return null;
+  return { host: u.hostname.replace(/\.$/, ""), path: matchPath(u.pathname) };
+}
+
+/**
+ * The first `checkers.json` entry that lists `url`, in file order, after the entry's `deny_paths` (SPEC §4.11, "What R1 folds into the
+ * main sections"), or null. It is `checkerFor()` (lib/primary.ts) over the entries alone, so a metrics run needs no other config: the
+ * host, one of the entry's `paths` as a prefix, and no `deny_paths` prefix of the rest of the path (read after the entry's own prefix,
+ * and also as a whole path). A URL under a deny prefix is listed by no entry, so it gets neither `legacyRoute()` row 4 nor row 5.
+ */
+export function checkerEntryFor(url: string, checkers: readonly Checker[]): Checker | null {
+  const a = checkerAddress(url);
+  if (a === null) return null;
+  for (const c of checkers) {
+    if (!c.hosts.some((h) => hostMatches(a.host, h))) continue;
+    const listed = c.paths.some((p) => {
+      const prefix = matchPath(p);
+      if (!a.path.startsWith(prefix)) return false;
+      const rest = (prefix.endsWith("/") ? "/" : "") + a.path.slice(prefix.length);
+      return !c.deny_paths.some((d) => underDenyPath(rest, d) || underDenyPath(a.path, d));
+    });
+    if (listed) return c;
+  }
+  return null;
+}
+
+/**
+ * The route of a rung entry recorded before R1 (no `route` key), mapped from what the stored record already holds (SPEC §4.4 "A rung entry's route", `legacyRoute()`'s table,
+ * the first matching row winning): the entry's rung, the kind of the source it cites, whether the finding is filed as a setback on the
+ * entry's `recorded` date, whether `artefacts.trial` is non-empty and, for a `checker` source, the `route` of the `checkers.json` entry
+ * that lists its URL. Pure: no network, nothing written. An entry that cites no source of the finding, or fits no row, gets null (row 10).
+ *
+ * Rows: 1 claimed, preprint: null. 2 checked + paper: peer_review. 3 checked + proof: machine_proof. 4 checked + checker whose entry's
+ * route is machine_proof: machine_proof. 5 checked + checker, any other entry that lists it: curator (a URL no entry lists, which `deny_paths`
+ * make of a thread, an issue or a pull request, gets neither row and so null). 6 checked + notice or
+ * statement, filed as a setback: record. 7 confirmed + paper or statement, with a trial: trial. 8 confirmed + paper, statement or
+ * checker: independent_paper. 9 applied, disputed, retracted: null. 10 anything else: null.
+ */
+export function legacyRoute(
+  entry: RouteEntry, finding: RouteFinding, corrections: readonly FilingCorrection[], checkers: readonly Checker[],
+): RungRoute | null {
+  const source = finding.sources.find((s) => s.id === entry.source_id);
+  if (source === undefined) return null;
+  switch (entry.rung) {
+    case "checked":
+      if (source.kind === "paper") return "peer_review";
+      if (source.kind === "proof") return "machine_proof";
+      if (source.kind === "checker") {
+        // Rows 4 and 5 read an entry after its deny_paths: a URL no entry lists (a thread, an issue, a pull request) gets neither row, so row 10's null.
+        const listed = checkerEntryFor(source.url, checkers);
+        if (listed === null) return null;
+        return listed.route === "machine_proof" ? "machine_proof" : "curator";
+      }
+      if (source.kind === "notice" || source.kind === "statement") {
+        return filedAs(finding, corrections, entry.recorded).kind === "setback" ? "record" : null;
+      }
+      return null;
+    case "confirmed":
+      // Row 7 before row 8: the validator cannot see authors, so a team's own trial paper must not read "another team".
+      if ((source.kind === "paper" || source.kind === "statement") && finding.artefacts.trial.length > 0) return "trial";
+      if (source.kind === "paper" || source.kind === "statement" || source.kind === "checker") return "independent_paper";
+      return null;
+    default:
+      return null;
+  }
+}
+
+/**
+ * The route of a rung entry, the one reader every consumer uses (SPEC §4.4 "A rung entry's route"): the stored `route` when the entry has the key (null
+ * included), else `legacyRoute()`. `checkers` is `config/checkers.json`'s entries.
+ */
+export function routeOf(
+  entry: RouteEntry, finding: RouteFinding, corrections: readonly FilingCorrection[], checkers: readonly Checker[],
+): RungRoute | null {
+  return entry.route !== undefined ? entry.route : legacyRoute(entry, finding, corrections, checkers);
+}
+
+/**
+ * The entry that put `finding` on its rung: the newest entry holding that rung, else the last entry (SPEC §4.2 "The route badge").
+ * The route a finding shows is `routeOf()` of this entry. Moved here from `components/pages/fell-data.ts`, so the site and the metrics share it.
+ */
+export function changeEntry<E extends Pick<RungEntry, "rung">>(finding: { readonly rung: Rung; readonly rung_history: readonly E[] }): E {
+  const history = finding.rung_history;
+  for (let i = history.length - 1; i >= 0; i -= 1) if (history[i]!.rung === finding.rung) return history[i]!;
+  return history[history.length - 1]!;
+}
+
+// ── Reactions and Pace C's old bar (SPEC §4.12 "The Landmark bar", §5.5) ───────────────────────
+
+/** A reaction as `independentAffiliations()` reads it; the two flags are set when a `removed` correction rewrote that field's text. */
+export interface AffiliationReaction {
+  readonly who: string;
+  readonly affiliation: string;
+  readonly whoRemoved?: boolean;
+  readonly affiliationRemoved?: boolean;
+}
+
+/**
+ * How many different affiliations stand behind the reactions that are not the finding's own people (LANDMARK_BASIS, SPEC §4.12): a
+ * reaction whose `who` or `affiliation` is a name of `team` (the finding's `who` names, those a removal rewrote left out) does not
+ * count, and one whose affiliation a removal rewrote counts as an affiliation of its own, each by itself, since it cannot be compared.
+ * Names are compared as `nameKey()` reads them. Moved here from lib/rules/ladder-ai.ts so the metrics need not import the rules.
+ */
+export function independentAffiliations(team: readonly string[], reactions: readonly AffiliationReaction[]): number {
+  const found = new Set<string>();
+  reactions.forEach((r, index) => {
+    if (r.affiliationRemoved === true) {
+      found.add(`removed:${index}`);
+    } else if (!team.some((name) => (r.whoRemoved !== true && sameName(name, r.who)) || sameName(name, r.affiliation))) {
+      found.add(nameKey(r.affiliation));
+    }
+  });
+  return found.size;
+}
+
+/** The 18 `checkers.json` ids of v0.4, frozen: Pace C's bar never reads the growing file (SPEC §5, "What counts in the numbers"). */
+export const V04_CHECKER_IDS: readonly string[] = [
+  "erdosproblems", "erdosproblems-data", "lean-mathlib-repo", "lean-mathlib-docs", "nobel-prize", "breakthrough-prize", "fields-medal",
+  "abel-prize", "wolf-prize", "kavli-prize", "lasker-awards", "vesuvius-challenge", "casp", "fda", "ema", "taiwan-fda", "pmda",
+  "clinicaltrials-gov-results",
+];
+
+/** What `meetsOldLandmarkBar()` reads of a Landmark: what `routeOf()` reads, its history, its `who` and its reactions. A stored `Finding` fits. */
+export interface OldBarFinding extends RouteFinding {
+  readonly rung_history: readonly (RouteEntry & { readonly checks?: readonly unknown[] })[];
+  readonly who: readonly { readonly name: string }[];
+  readonly reactions: readonly { readonly source_id: string; readonly who: string; readonly affiliation: string }[];
+}
+
+/**
+ * True when the entry has an old route, one Pace C counted before v0.5 (SPEC §4.12): an entry without `route`, or whose route is
+ * `peer_review`, `machine_proof`, `record`, `independent_paper` or `trial`, or `curator` on a checker in `V04_CHECKER_IDS`, or an
+ * `applied` entry, in each case citing no `post`. `rerun`, `experts` and `two_routes` are never old.
+ */
+export function hasOldRoute(entry: RouteEntry, finding: RouteFinding, checkers: readonly Checker[]): boolean {
+  const source = finding.sources.find((s) => s.id === entry.source_id);
+  if (source?.kind === "post") return false;
+  if (entry.route === undefined) return true;
+  switch (entry.route) {
+    case "peer_review":
+    case "machine_proof":
+    case "record":
+    case "independent_paper":
+    case "trial":
+      return true;
+    case "curator": {
+      const checker = source === undefined ? null : checkerEntryFor(source.url, checkers);
+      return checker !== null && V04_CHECKER_IDS.includes(checker.id);
+    }
+    case null:
+      return entry.rung === "applied";
+    default:
+      return false;
+  }
+}
+
+/**
+ * Pace C's record-level test, the pre-v0.5 Landmark bar (SPEC §5 "What counts in the numbers", §5.5). `finding` is as `filedAs()`
+ * files it; `date` is D - 1, and only entries recorded on or before it are read. It is an exclusion, so a Landmark that C counted before
+ * R1 stays counted: true unless (a) none of its entries at a counted rung has an old route (`hasOldRoute()`), or (b) its basis needs a
+ * post: it has no confirmed or applied entry with an old route, at least one reaction cites a `post`, and the reactions that cite no
+ * `post` come from fewer than 2 outside affiliations. Reactions are frozen at first publication, so all are read. `_corrections` is in the
+ * signature SPEC §5.10 names and is not read: the entries' own `route` keys, or their absence, decide, and `finding` is already filed. `checkers` is
+ * `config/checkers.json`'s entries, for a `curator` entry's checker id; left out, no checker is found, so a `curator` entry is not old.
+ */
+export function meetsOldLandmarkBar(
+  finding: OldBarFinding, _corrections: readonly FilingCorrection[], date: IsoDate, checkers: readonly Checker[] = [],
+): boolean {
+  const counted = finding.rung_history.filter((e) => e.recorded <= date && isCountedRung(e.rung));
+  if (!counted.some((e) => hasOldRoute(e, finding, checkers))) return false;
+  const high = counted.some((e) => (e.rung === "confirmed" || e.rung === "applied") && hasOldRoute(e, finding, checkers));
+  if (high) return true;
+  const isPost = (r: { readonly source_id: string }): boolean => finding.sources.find((s) => s.id === r.source_id)?.kind === "post";
+  const posts = finding.reactions.filter(isPost);
+  if (posts.length === 0) return true;
+  return independentAffiliations(finding.who.map((w) => w.name), finding.reactions.filter((r) => !isPost(r))) >= 2;
 }
 
 // ── The rung watch: which findings, in what order (§5.8) ─────────────────────────────────────────
@@ -470,9 +779,22 @@ export function decideRungChange(finding: WatchedFinding, records: readonly Watc
   return { action: "none" };
 }
 
-/** The rung entry a script change writes into `rung_history`: dated by the record, recorded by the edition, citing the source the change added. */
-export function scriptRungEntry(change: ScriptChange, sourceId: string, recorded: IsoDate): RungEntry {
-  return { rung: change.to, date: change.date, recorded, source_id: sourceId, by: "script", note: change.note };
+/** The route a script change's entry carries (SPEC §5.8): a journal version of a preprint is `peer_review`; a retraction and an expression of concern are null. */
+export const CHANGE_ROUTE: Readonly<Record<ChangeKind, RungRoute | null>> = {
+  retraction: null,
+  expression_of_concern: null,
+  journal_version: "peer_review",
+};
+
+/**
+ * The rung entry a script change writes into `rung_history`: dated by the record, recorded by the edition, citing the source the change
+ * added. From R1 it carries `route` (`CHANGE_ROUTE`) and `checks` [] as every entry publish writes does (`WrittenRungEntry`, SPEC §4.3).
+ */
+export function scriptRungEntry(change: ScriptChange, sourceId: string, recorded: IsoDate): WrittenRungEntry {
+  return {
+    rung: change.to, date: change.date, recorded, source_id: sourceId, route: CHANGE_ROUTE[change.kind], checks: [],
+    by: "script", note: change.note,
+  };
 }
 
 /** The brief's `rung_changes` entry for a script change (§4.5). */

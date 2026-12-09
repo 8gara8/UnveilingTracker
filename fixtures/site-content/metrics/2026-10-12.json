@@ -580,7 +580,9 @@
       "pace.all.by_field.social.year_ago": "0.8%",
       "pace.all.by_field.humanities.window": "1.3%",
       "pace.all.by_field.humanities.baseline": "0.1%",
-      "pace.all.by_field.humanities.year_ago": "0.9%"
+      "pace.all.by_field.humanities.year_ago": "0.9%",
+      "check_speed.overall": "6 days (6 results)",
+      "check_speed.at_first_record": "3 of 6"
     }
   },
   "landmarks": {
@@ -757,5 +759,69 @@
       "source_url": "https://github.com/8gara8/UnveilingTracker/tree/main/content/findings",
       "status": "ok"
     }
-  ]
+  ],
+  "rules_v05_from": "2026-09-01",
+  "check_speed": {
+    "window": {
+      "from": "2025-10-13",
+      "to": "2026-10-11"
+    },
+    "overall": {
+      "cases": 6,
+      "median_days": 6,
+      "at_first_record": 3,
+      "too_few": false
+    },
+    "by_route": {
+      "peer_review": {
+        "cases": 3,
+        "median_days": null,
+        "at_first_record": 3,
+        "too_few": true
+      },
+      "machine_proof": {
+        "cases": 1,
+        "median_days": null,
+        "at_first_record": 0,
+        "too_few": true
+      },
+      "rerun": {
+        "cases": 1,
+        "median_days": null,
+        "at_first_record": 0,
+        "too_few": true
+      },
+      "experts": {
+        "cases": 1,
+        "median_days": null,
+        "at_first_record": 0,
+        "too_few": true
+      },
+      "curator": {
+        "cases": 0,
+        "median_days": null,
+        "at_first_record": 0,
+        "too_few": true
+      },
+      "independent_paper": {
+        "cases": 0,
+        "median_days": null,
+        "at_first_record": 0,
+        "too_few": true
+      },
+      "trial": {
+        "cases": 0,
+        "median_days": null,
+        "at_first_record": 0,
+        "too_few": true
+      },
+      "applied": {
+        "cases": 0,
+        "median_days": null,
+        "at_first_record": 0,
+        "too_few": true
+      }
+    },
+    "waiting": 0
+  }
 }

@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import {
   blockedEntry, doiUrl, DOI_RE, extractUrls, hostMatches, hostOf, isHttpsUrl, localTarget, matchPath, normalizeDoi, normalizeUrl, SAFE_HREF_MAX,
-  safeHref, stripArchivePrefix,
+  safeHref, stripArchivePrefix, underDenyPath,
 } from "@/lib/urls";
 import { BLOCKED_HOSTS, blockedForm, blockedHostEntries } from "@/lib/vocab";
 
@@ -197,6 +197,33 @@ describe("matchPath (SPEC §4.2: the one form every path rule compares)", () => 
     expect(matchPath("/caf%C3%A9")).toBe("/caf%c3%a9");
     expect(matchPath("/a%20b")).toBe("/a%20b");
     expect(matchPath("")).toBe("");
+  });
+});
+
+describe("underDenyPath (SPEC §4.11: a deny prefix is read at a path-segment boundary)", () => {
+  it("denies the path equal to a slash-ended prefix without its slash, and everything below it", () => {
+    expect(underDenyPath("/issues", "/issues/")).toBe(true);
+    expect(underDenyPath("/issues/", "/issues/")).toBe(true);
+    expect(underDenyPath("/issues/12", "/issues/")).toBe(true);
+    expect(underDenyPath("/a/b", "/a/b/")).toBe(true);
+    expect(underDenyPath("/intent", "/intent/")).toBe(true);
+  });
+
+  it("keeps a prefix with no trailing slash a plain string prefix, and never denies a sibling that only starts with the word", () => {
+    expect(underDenyPath("/articles/d41586-026-1", "/articles/d41586-")).toBe(true);
+    expect(underDenyPath("/docsx", "/docs")).toBe(true);
+    expect(underDenyPath("/issues-archive", "/issues/")).toBe(false);
+    expect(underDenyPath("/pulls", "/pull/")).toBe(false);
+    expect(underDenyPath("/homer", "/home/")).toBe(false);
+    expect(underDenyPath("/", "/issues/")).toBe(false);
+    expect(underDenyPath("/x/issues", "/issues/")).toBe(false);
+  });
+
+  it("puts the prefix in matchPath() form, and a lone slash denies what it prefixes and no more", () => {
+    expect(underDenyPath("/issues", "/ISSUES/")).toBe(true);
+    expect(underDenyPath("/issues", "//issues//")).toBe(true);
+    expect(underDenyPath("/anything", "/")).toBe(true);
+    expect(underDenyPath("", "/")).toBe(false);
   });
 });
 

@@ -34,6 +34,7 @@ import { HTML_LANG } from "@/lib/i18n";
 import { PACE_MISSING, paceSentence, shareOf } from "@/lib/metrics/pace";
 import { readingGrade } from "@/lib/readability";
 import { quoteWords } from "@/lib/rules/grounding";
+import { isMathlibMasterPath } from "@/lib/rules/routes";
 import { BriefSourceId, FindingSourceId, Who } from "@/lib/schema/common";
 import { DraftCorrectionBase, correctionProblems } from "@/lib/schema/draft";
 import { DraftZhTerm, ZhContext, ZhString } from "@/lib/schema/draft-zh";
@@ -46,9 +47,10 @@ import { normalizeUrl } from "@/lib/urls";
 import { invisibleIssues, validateDraft } from "@/lib/validate";
 import {
   ABBREVIATIONS, AI_CONFIDENCE_INFO, AI_ROLES, AI_ROLE_INFO, ALL_RUNGS, COUNTED_RUNGS, DISCLOSURE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FELL_RUNGS, FIELDS,
-  FIELD_INFO, GO_DEEPER_LABEL, ID_PATHS, ITEM_PARTS, KINDS, KIND_INFO, NONE_FOUND, NO_AI_PART, REMOVED_TEXT, RUNG_INFO, RUNGS, SIGNIFICANCE,
-  SIGNIFICANCE_INFO, SOURCE_KINDS, SOURCE_KIND_INFO, REPORT_KIND_INFO, type ExplainerPart, type FieldId,
+  FIELD_INFO, GO_DEEPER_LABEL, ID_PATHS, ITEM_PARTS, KINDS, KIND_INFO, NONE_FOUND, NO_AI_PART, REMOVED_TEXT, RUNG_INFO, RUNG_ROUTES, RUNG_ROUTE_INFO, RUNGS,
+  SIGNIFICANCE, SIGNIFICANCE_INFO, SOURCE_KINDS, SOURCE_KIND_INFO, REPORT_KIND_INFO, routesOfRung, type ExplainerPart, type FieldId,
 } from "@/lib/vocab";
+import { goDeeperKinds } from "@/lib/sources";
 import { avoidHits as zhAvoidHits, countZhChars, dashHits, englishOnceProblems, fixedMissing as zhFixedMissing, hypeHits as zhHypeHits, nameRuns, parityGaps as zhParityGaps, traditionalHits } from "@/lib/zh";
 import { editionDraft } from "../fixtures/src/drafts";
 import { draftInputs as sampleInputs } from "../fixtures/src/inputs";
@@ -640,7 +642,7 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
     }));
     // Each kind the spec names for a rung, in the words the guide's record clause uses for it.
     const words: Record<string, RegExp> = {
-      statement: /statement/, lab_post: /lab's own post/, preprint: /preprint/, paper: /paper/, proof: /proof/, checker: /checker/, notice: /notice/,
+      statement: /statement/, lab_post: /lab's own post/, preprint: /preprint/, paper: /paper/, proof: /proof/, checker: /checker/, notice: /notice/, dataset: /dataset/,
     };
     const rungs = bulletsAfter(body(EN, 3), "shows the rung is cited.");
     ALL_RUNGS.forEach((r, i) => {
@@ -650,11 +652,123 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
         if (new RegExp(`\\b${kind}\\b`).test(cells.get(r)!.replace(/for a setback.*$/, ""))) expect(re.test(record!), `${r}: ${kind}`).toBe(true);
       }
     });
-    expect(cells.get("claimed")).toBe("statement, lab_post");
+    // R1: Claimed also takes a dataset and a proof ("Admit early", SPEC §11); §4.12's RUNG_EVIDENCE row says the same in its claimed cell.
+    expect(cells.get("claimed")).toBe("statement, lab_post, dataset, proof");
     expect(cells.get("preprint")).toBe("preprint");
     expect(cells.get("retracted")).toBe("notice");
     expect(mentions(cells.get("applied")!, "a regulator in `checkers.json` or a statement of use outside the lab")).toBe(true);
     expect(mentions(rungs[ALL_RUNGS.indexOf("applied")]![1], "a regulator's record, or a statement of use outside the lab")).toBe(true);
+  });
+
+  it("§3 has one row for each route of the vocabulary, in order, with its rung, its label and the way to write it", () => {
+    const rows = tableRows(body(EN, 3), "| Route | Rung | What it means | The record to cite | What the validator needs |");
+    expect(rows.map((r) => /^`([a-z_]+)`/.exec(r[0]!)?.[1])).toEqual([...RUNG_ROUTES]);
+    const rungOf = (route: (typeof RUNG_ROUTES)[number]): string => (["checked", "confirmed"] as const).find((r) => routesOfRung(r).includes(route))!;
+    rows.forEach((r, i) => {
+      const route = RUNG_ROUTES[i]!;
+      expect(r, route).toHaveLength(5);
+      expect(r[0], route).toBe(`\`${route}\` (${RUNG_ROUTE_INFO[route].en})`);
+      expect(r[1], route).toBe(RUNG_INFO[rungOf(route) as "checked" | "confirmed"].en);
+    });
+    // A route belongs to a rung that counts and to no other: the three that confirm, the six that check.
+    expect(rows.filter((r) => r[1] === RUNG_INFO.checked.en)).toHaveLength(6);
+    expect(rows.filter((r) => r[1] === RUNG_INFO.confirmed.en)).toHaveLength(3);
+    const text = flatBody(EN, 3);
+    expect(text).toContain("A Checked or Confirmed entry names its `route`");
+    expect(text).toContain("An entry on any other rung has `route` null.");
+    expect(text).toContain("Write `route` on every rung entry you add");
+    expect(text).toContain("A wrong route is put right the same way.");
+    // The spec's words for the same facts (SPEC §4.3, §4.5, §4.12 and §11).
+    specHolds("The agent writes `route` on each `DraftRung`");
+    specHolds("`claimed`, `preprint`, `applied`, `disputed` and `retracted` entries have `route` null");
+  });
+
+  it("§3 holds the author check for every outside check and the three duties the Known limit gives the agent", () => {
+    const text = flatBody(EN, 3);
+    expect(text).toContain("**Check the authors of every outside check.**");
+    expect(text).toContain("open the finding's own record and the cited one and compare the author lists and institutions (for a repository, its owners and contributors)");
+    expect(text).toContain("Before you cite a Researcher's post for `experts`, for a proof's outside confirmation or for a dispute");
+    expect(text).toContain("Cite it only when the person or team is not among the original's authors or their lab");
+    expect(text).toContain("Otherwise record nothing new: a team's own rerun, follow-up or post leaves the rung where it is.");
+    expect(text).toContain("never when two experts come from one group");
+    // Duty one: a post is cited for a route only when its author says they checked, reran or verified the result; praise is a reaction.
+    expect(text).toContain("cite it for a route only when its author says they checked, reran or verified the result. A reaction that only praises is a reaction, not a check.");
+    // The spec's three duties, in its words.
+    specHolds("open every post and cite it for a route only when its author says they checked, reran or verified the result");
+    specHolds("compare the author lists and institutions (for a repository, its owners and contributors); cite it only when the person or team is not among the original's authors or");
+    specHolds("otherwise record nothing new, since a team's own rerun or post leaves the rung where it is");
+  });
+
+  it("§3 has each expert's words of checking quoted in `checks`, at most 25 words, never praise, and the entry cites the later post", () => {
+    const text = flatBody(EN, 3);
+    expect(text).toContain("list in `checks` at least two posts of the finding, none repeated and one of them the entry's own source");
+    expect(text).toContain(`Each has a quote of at most ${B.quote} words, verbatim from that post: the words in which its author says they checked the result, or on a Disputed entry dispute it, never praise.`);
+    expect(text).toContain("The entry cites the later post and is dated on or after both.");
+    specHolds("tells the agent to quote each expert's words of checking, never praise");
+    specHolds("a quote of at most 25 words, verbatim from that post");
+    // The worked example's two quotes are checking, not praise, and each is inside the limit.
+    const right = bulletsAfter(body(EN, 3), "**Example (invented): Checked by two outside experts.**").find(([label]) => label === "Right")![1];
+    const quotes = [...right.matchAll(/"([^"]+)"/g)].map((m) => m[1]!);
+    expect(quotes).toHaveLength(3);
+    for (const q of quotes.slice(0, 2)) expect(countWords(q), q).toBeLessThanOrEqual(B.quote);
+    expect(countWords(quotes[2]!), "the rung note").toBeLessThanOrEqual(B.rungNote);
+    for (const q of quotes) expect(wordsIn(q, HYPE.en), q).toEqual([]);
+  });
+
+  it("§3 admits early, as SPEC §11 says: Claimed takes a dataset and a proof, and a researcher's post never supports Claimed or Preprint", () => {
+    const text = flatBody(EN, 3);
+    expect(text).toContain("**Admit early.** Claimed takes a statement, the lab's own post, a dataset or a proof");
+    expect(text).toContain("A lab's technical report or model card on its own site is a Lab post, and one on arXiv is a Preprint.");
+    expect(text).toContain("A Researcher's post never supports Claimed or Preprint");
+    const claimed = bulletsAfter(body(EN, 3), "shows the rung is cited.").find(([label]) => label === "Claimed")![1];
+    expect(claimed).toContain("The record: a statement, the lab's own post, a dataset or a proof.");
+    specHolds("Claimed gains `dataset` and `proof`");
+    specHolds("A `post` never supports Claimed or Preprint");
+  });
+
+  it("§3 has the earlier record recorded, so that a result is not 0 days only because it was left out, and the Open badge's two facts", () => {
+    const text = flatBody(EN, 3);
+    expect(text).toContain("When a result has a preprint or another earlier public record, record it, as a source or as a Claimed or Preprint entry, with its own date.");
+    specHolds("when a result has a preprint or another earlier public record, record it, as a source or as a Claimed or Preprint entry, with its own date");
+    // `released` lists the team's own code, data or weights only; a structure deposit alone does not make a finding Open.
+    expect(text).toContain("the addresses of the code, data or model weights its team released (`released`). Never list one it only cites.");
+    expect(text).toContain("A structure deposit alone does not make a finding Open");
+    specHolds("A PDB deposit alone does not make a finding Open");
+    expect(text).toContain("An Open finding lists released code, data or weights, or a Lean file, among its artefacts");
+  });
+
+  it("§5 has the big claim's line: set only at first publication, at most 30 words in one or two sentences, a route in plain words, and the finding stays Notable and uncounted", () => {
+    const text = flatBody(EN, 5);
+    expect(text).toContain("**Big if it holds.** When you first file a Claimed or Preprint finding");
+    expect(text).toContain("set `big_if_holds` to one or two sentences, at most 30 words, that name what would settle it, a route in plain words");
+    expect(text).toContain("never whether it will hold (`BIG_IF_HOLDS`)");
+    expect(text).toContain("Set it only when the finding is first published: a returning entry cannot add it, a correction may change or remove it but never add it");
+    expect(text).toContain("The finding stays at most Notable (`CLAIMED_CAP`), counts in no number");
+    specHolds("tells the agent to weigh the mark whenever it first files a claimed or preprint finding");
+    specHolds("en ≤ 30 words, one or two sentences");
+    // Its worked example is within the limits the validator holds it to.
+    const example = /For example \(invented\): "([^"]+)"/.exec(text)?.[1];
+    expect(example, "the example sentence").toBeDefined();
+    expect(countWords(example!)).toBeLessThanOrEqual(30);
+    expect(splitSentences(example!).length).toBeLessThanOrEqual(2);
+    expect(wordsIn(example!, HYPE.en)).toEqual([]);
+    expect(example).toMatch(/would settle it\.$/);
+  });
+
+  it("§7 has the Researcher's post row, the one phrase that bars press accounts, and the person and affiliation rules", () => {
+    const row = tableRows(body(EN, 7), "| Kind | What it is |").find((r) => r[0] === SOURCE_KIND_INFO.post.en);
+    expect(row, "the row for the post kind").toBeDefined();
+    expect(row![1]).toBe("A named researcher's own post or page");
+    const text = flatBody(EN, 7);
+    // The phrase STYLE.md §7 carries for every morning, and the spec's.
+    expect(text).toContain("A post is cited, for a route, for Disputed or as a reaction, only when its author is a named researcher whose own page gives a research affiliation; never a journalist's, an outlet's, a press office's or an explainer's account.");
+    specHolds("cite a `post` (for a route, for Disputed or as a reaction) only when its author is a named researcher whose own page gives a research affiliation; never a journalist's, an outlet's, a press office's or an explainer's account");
+    // Where the person and the institution come from, in the spec's words and the guide's.
+    expect(flatBody(EN, 3)).toContain("Both come from the person's own page (their profile on the platform, or their page on an institution's own site) and from nothing else, never from press or a third party's list. A person whose own page names no institution gets no post source.");
+    specHolds("a person whose own page names no institution gets no `post` source");
+    expect(text).toContain("A post counts only if you opened it and it showed text");
+    expect(text).toContain("A reaction may cite a Researcher's post: its person and affiliation are then the post's.");
+    expect(text).toContain("It never supports Claimed or Preprint.");
   });
 
   it("§4 lists the six AI roles by their labels in order, and names the confidence words, the disclosure and the line for no role", () => {
@@ -761,7 +875,8 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
     expect(specBudget("Returning update")).toBe(`≤ ${B.update}`);
     expect(RUN.budgets.words_target).toBe(1000);
     expect(RUN.budgets.words_max).toBe(1300);
-    expect(SPEC_BUDGETS.size).toBe(16);
+    // the 16 rows of P1 and the 9 that R1 adds (big_if_holds, the issue and the Learn piece)
+    expect(SPEC_BUDGETS.size).toBe(25);
   });
 
   it("§6 has the counts of COUNTS, GO_DEEPER and the schemas: five related, four reactions, five also noted, one to three sources, one to eight who", () => {
@@ -832,7 +947,12 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
     // The guide lists the kinds in its own order, so they are compared as a set: the eight a Go deeper may hold, and Notice only for a setback.
     const listed = /They are of kind (.+?), and for a setback also (.+?) \(`GO_DEEPER`\)/.exec(flatBody(EN, 6));
     expect(listed, "the sentence that lists the kinds").not.toBeNull();
-    const allowed = SOURCE_KINDS.filter((k) => k !== "reaction" && k !== "notice");
+    // Computed from the code: the eight kinds Go deeper takes leave out reaction and notice (a setback's adds the notice) and, from R1, the researcher's post.
+    const allowed = SOURCE_KINDS.filter((k) => k !== "reaction" && k !== "notice" && k !== "post");
+    expect(new Set(goDeeperKinds("result"))).toEqual(new Set(allowed));
+    expect(goDeeperKinds("result")).not.toContain("post");
+    expect(goDeeperKinds("setback")).not.toContain("post");
+    expect(flatBody(EN, 6)).toContain("A Researcher's post is never one.");
     const label = (k: (typeof SOURCE_KINDS)[number]): string => SOURCE_KIND_INFO[k].en;
     const labels = listed![1]!.split(/, | or /);
     expect(labels).toHaveLength(allowed.length);
@@ -1142,7 +1262,7 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
     const run = (add: Json, only = false): string[] => {
       const d = structuredClone(sample) as Json;
       if (only) d.corrections = [];
-      d.corrections.push({ finding_id: "math-2026-0140", edition_date: null, term_id: null, type: "correction", path: "title", after: "Ok", reason: "The text was wrong.", source_url: null, report_id: null, ...add });
+      d.corrections.push({ finding_id: "math-2026-0140", edition_date: null, term_id: null, type: "correction", path: "title", after: "Ok", reason: "The text was wrong.", source_url: null, report_id: null, issue_id: null, learn_id: null, ...add });
       return validateDraft(d, sampleInputs("weekday")).issues.map((i) => `${i.code} ${i.path}`);
     };
     // n words in sentences of ten at most, so that no other rule has a say.
@@ -1718,8 +1838,12 @@ describe("routine/STYLE-ZH.md: what a Chinese guide may print", () => {
 describe("the rule codes the guides name", () => {
   const spec = new Set(SPEC_RULES.keys());
   const ZH_CODES_ALL = [...spec].filter((c) => c.startsWith("ZH_"));
-  /** The three rules of the table that bind no drafting agent: they check stored records and seeds. */
-  const UNNAMED = ["LANG_PARITY", "FILE_LAYOUT", "SEED_SOURCES"];
+  /**
+   * The rules of the table that bind no drafting agent: they check stored records and seeds, and (from R1, SPEC §4.12) the weekly issue and the Learn piece,
+   * which the issue pass of R3 writes under its own prompt.
+   */
+  const UNNAMED = ["LANG_PARITY", "FILE_LAYOUT", "SEED_SOURCES", "ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"];
+  const unnamedInSpec = UNNAMED.filter((c) => spec.has(c));
 
   it("reads SPEC §4.12's table: its first column, with a row that holds two codes", () => {
     expect(spec.size).toBeGreaterThan(50);
@@ -1740,7 +1864,7 @@ describe("the rule codes the guides name", () => {
     const missing = [...spec].filter((c) => !c.startsWith("ZH_") && !UNNAMED.includes(c) && !named.has(c));
     expect(missing, `codes of SPEC §4.12 that STYLE.md leaves out: ${missing.join(", ")}`).toEqual([]);
     expect([...named].filter((c) => c.startsWith("ZH_") || UNNAMED.includes(c))).toEqual([]);
-    expect(named.size).toBe(spec.size - ZH_CODES_ALL.length - UNNAMED.length);
+    expect(named.size).toBe(spec.size - ZH_CODES_ALL.length - unnamedInSpec.length);
   });
 
   it("names its codes section by section as pinned, each code beside the rule it checks", () => {
@@ -2554,9 +2678,9 @@ const EN_CODES: Record<number, string[]> = {
   0: ["WORDS", "READING_LEVEL", "WORDS", "REPORT_UPHELD"],
   1: [],
   2: ["SUBFIELD_UNKNOWN", "FIELD_CAP", "SETBACK_MAJOR", "NON_AI_LANDMARK_ONLY", "COUNTS", "DUPLICATE", "RETURN_NEW_FACT"],
-  3: ["RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "ARTEFACT_FORMAT", "RUNG_EVIDENCE", "GO_DEEPER"],
+  3: ["RUNG_EVIDENCE", "RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "ARTEFACT_FORMAT", "RUNG_EVIDENCE", "GO_DEEPER"],
   4: ["AI_SYSTEM_NAMED", "QUOTE_VERBATIM", "AI_CONFIDENCE", "AI_CONFIDENCE", "WHO_SAYS", "AI_CONFIDENCE", "LANDMARK_BASIS"],
-  5: ["LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "CLAIMED_CAP", "FIELD_CAP", "STORY_PICK", "FORMAT_SECTIONS", "FORMAT_SECTIONS", "CLAIMED_CAP", "LANDMARK_BASIS"],
+  5: ["LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "CLAIMED_CAP", "FIELD_CAP", "BIG_IF_HOLDS", "CLAIMED_CAP", "STORY_PICK", "FORMAT_SECTIONS", "FORMAT_SECTIONS", "CLAIMED_CAP", "LANDMARK_BASIS"],
   6: ["WORDS", "WHO_SAYS", "POSSIBILITY", "GO_DEEPER", "COUNTS", "COUNTS", "SCHEMA", "DATE_MISMATCH", "REF_UNKNOWN", "REF_UNKNOWN", "SOURCE_IDS", "WHO_SAYS"],
   7: ["PRIMARY_ONLY", "SOURCE_SEEN", "SOURCE_URL", "BLOCKED_HOST", "SOURCE_IDS", "QUOTE_VERBATIM", "COUNTS", "FIGURE_LICENCE"],
   8: ["SENTENCE_LENGTH", "TERM_DEFINED", "HYPE_WORDS", "HYPE_WORDS", "READING_LEVEL", "NO_EM_DASH", "BLOCKED_HOST", "SCHEMA"],
@@ -2587,3 +2711,18 @@ const ZH_CODES: Record<number, string[]> = {
   14: [],
   15: ["ZH_KEYS", "ZH_PARITY", "ZH_TRADITIONAL", "ZH_AVOID", "ZH_TERMS", "ZH_RUNG_LABEL", "ZH_ENGLISH_ONCE", "ZH_CHARS", "ZH_OFFICIAL", "ZH_NO_DASH", "ZH_HYPE", "DUAL_USE", "CANARY"],
 };
+
+// ── The machine_proof row names the branch the validator reads (finding 14 of R1's review) ──────────
+
+describe("STYLE.md section 3's machine_proof row and the mathlib branch", () => {
+  const row = EN.split("\n").find((line) => line.startsWith("| `machine_proof`"))!;
+
+  it("finding 14: says master, as isMathlibMasterPath() and SPEC §4.12 do, and never main", () => {
+    expect(row).toBeDefined();
+    expect(row).toContain("mathlib's master branch");
+    expect(row).not.toMatch(/mathlib's main branch/);
+    const base = "https://github.com/leanprover-community/mathlib4/blob";
+    expect(isMathlibMasterPath(`${base}/master/Mathlib/A.lean`)).toBe(true);
+    expect(isMathlibMasterPath(`${base}/main/Mathlib/A.lean`)).toBe(false);
+  });
+});

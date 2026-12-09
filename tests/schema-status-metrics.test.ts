@@ -7,8 +7,8 @@ import { z } from "zod";
 import { FIELDS } from "@/lib/vocab";
 import {
   COUNTER_KINDS, ConfigVersions, CounterBreakdownRow, CounterInput, CounterKind, CounterReading, CounterReadingBase, Hold,
-  InputsManifest, LandmarkBaseline, LandmarkYear, Landmarks, MetricsFile, OPENALEX_REQUESTS, OpenAlexRequest, OpenAlexRequestKind,
-  PACE_BASELINE, PaceBlock, PaceBlockBase, PaceCell, PaceSet, PaceVersions, PaceWeek, PaceWeeklyFile, RequestRecord, Share, ShareBase,
+  CHECK_SPEED_GROUPS, CheckSpeed, CheckSpeedGroup, InputsManifest, LandmarkBaseline, LandmarkYear, Landmarks, MetricsFile, OPENALEX_REQUESTS, OpenAlexRequest, OpenAlexRequestKind,
+  PACE_BASELINE, PaceBlock, PaceBlockBase, PaceCell, PaceSet, PaceVersions, PaceWeek, PaceWeeklyFile, RequestRecord, Share, ShareBase, SpeedCell,
   VS_BASELINE, VS_YEAR_AGO, VsBaseline, VsYearAgo,
 } from "@/lib/schema/metrics";
 import type { MetricsFile as MetricsFileT, PaceWeeklyFile as PaceWeeklyFileT } from "@/lib/schema/metrics";
@@ -159,7 +159,7 @@ describe("ZhRecord", () => {
 
 describe("Recheck and LinkCheck", () => {
   const recheck = () => run().recheck!;
-  const flagged = () => ({ finding_id: "bio-2026-0001", edition_date: null, term_id: null, path: "explainer.found", code: "DUAL_USE" });
+  const flagged = () => ({ finding_id: "bio-2026-0001", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.found", code: "DUAL_USE" });
 
   it("Recheck counts the rung watch and the reports, and lists the flagged records", () => {
     expectValid(Recheck, recheck());
@@ -187,6 +187,9 @@ describe("Recheck and LinkCheck", () => {
     expectValid(LinkCheck, links());
     expectValid(LinkCheck, { ...links(), broken: [] });
     expectValid(LinkCheck, { ...links(), broken: [{ url: "https://example.org/y", ref: "2026-11-22/brief", result: "changed", http: null }] });
+    // a Learn piece's link is named learn/<id> (SPEC §4.16)
+    expectValid(LinkCheck, { ...links(), broken: [{ url: "https://example.org/z", ref: "learn/what-is-a-preprint", result: "broken", http: 404 }] });
+    expectMutationFails(LinkCheck, links(), (c) => { c.broken[0].ref = "learn/What Is"; }, "broken.0.ref");
     expect(Object.keys(LinkCheck.shape)).toEqual(["checked_at", "checked", "ok", "unknown", "broken"]);
     expect(Object.keys(LinkCheck.shape.broken.element.shape)).toEqual(["url", "ref", "result", "http"]);
     expect(LinkCheck.shape.broken.element.shape.result.options).toEqual(["broken", "changed"]);
@@ -692,8 +695,9 @@ describe("MetricsFile", () => {
     expectValid(MetricsFile, metrics());
     expect(Object.keys(MetricsFile.shape)).toEqual([
       "schema_version", "date", "computed_at", "data_cutoff", "versions", "status", "pace", "landmarks", "hold", "counters",
+      "rules_v05_from", "check_speed",
     ]);
-    expect(Object.keys(MetricsFile.parse(Object.fromEntries(Object.entries(metrics()).reverse())))).toEqual(Object.keys(MetricsFile.shape));
+    expect(Object.keys(MetricsFile.parse(Object.fromEntries(Object.entries(metrics()).reverse())))).toEqual(Object.keys(metrics()));
   });
 
   it("needs every key and refuses null, an unknown key and a bad version", () => {
@@ -833,6 +837,7 @@ describe("RequestRecord, OpenAlexRequest, CounterInput and InputsManifest", () =
     expectValid(InputsManifest, { ...manifest(), openalex: [], counters: [], landmark_ids: [], hold_case_ids: [] });
     expect(Object.keys(InputsManifest.shape)).toEqual([
       "schema_version", "date", "computed_at", "data_cutoff", "versions", "openalex", "counters", "landmark_ids", "hold_case_ids",
+      "check_speed_ids", "check_speed_waiting_ids",
     ]);
   });
 
@@ -931,5 +936,105 @@ describe("the stored files as JSON Schema", () => {
       expect(json.type).toBe("object");
       expect(json.additionalProperties).toBe(false);
     }
+  });
+});
+
+// ── R1: check speed and the rules date (SPEC §4.7 'Where the metrics file holds it') ────────────
+
+const speedCell = (over: object = {}) => ({ cases: 7, median_days: 12, at_first_record: 2, too_few: false, ...over });
+const tooFew = (over: object = {}) => speedCell({ cases: 0, median_days: null, at_first_record: 0, too_few: true, ...over });
+const checkSpeed = () => ({
+  window: { from: "2025-11-24", to: "2026-11-22" },
+  overall: speedCell({ cases: 8 }),
+  by_route: Object.fromEntries(CHECK_SPEED_GROUPS.map((g) => [g, g === "peer_review" ? speedCell() : tooFew()])),
+  waiting: 9,
+});
+const withSpeed = () => ({ ...metrics(), rules_v05_from: "2026-11-01", check_speed: checkSpeed() });
+
+describe("CHECK_SPEED_GROUPS, SpeedCell and CheckSpeed", () => {
+  it("lists the eight groups in the spec's order", () => {
+    expect([...CHECK_SPEED_GROUPS]).toEqual(["peer_review", "machine_proof", "rerun", "experts", "curator", "independent_paper", "trial", "applied"]);
+    for (const g of CHECK_SPEED_GROUPS) expectValid(CheckSpeedGroup, g);
+    for (const bad of ["record", "two_routes", "overall", "", null]) expect(CheckSpeedGroup.safeParse(bad).success, String(bad)).toBe(false);
+  });
+
+  it("accepts a cell with a median, a too few cell with none, and keeps its keys in the spec's order", () => {
+    expectValid(SpeedCell, speedCell());
+    expectValid(SpeedCell, tooFew({ cases: 4, at_first_record: 1 }));
+    expectValid(SpeedCell, speedCell({ median_days: 0 }));
+    expect(Object.keys(SpeedCell.parse(Object.fromEntries(Object.entries(speedCell()).reverse())))).toEqual(["cases", "median_days", "at_first_record", "too_few"]);
+  });
+
+  it("refuses a median on a too few cell, on no cases, a negative or fractional median, and more checked at first than cases", () => {
+    expectMutationFails(SpeedCell, speedCell(), (c) => { c.too_few = true; }, "median_days");
+    expectMutationFails(SpeedCell, speedCell(), (c) => { c.cases = 0; c.at_first_record = 0; }, "median_days");
+    expectMutationFails(SpeedCell, speedCell(), (c) => { c.median_days = -1; }, "median_days");
+    expectMutationFails(SpeedCell, speedCell(), (c) => { c.median_days = 1.5; }, "median_days");
+    expectMutationFails(SpeedCell, speedCell(), (c) => { c.at_first_record = 8; }, "at_first_record");
+    expectMutationFails(SpeedCell, speedCell(), (c) => { c.extra = 1; }, "", "Unrecognized key");
+  });
+
+  it("accepts check speed whole and needs every group, the overall cell and waiting", () => {
+    expectValid(CheckSpeed, checkSpeed());
+    expect(Object.keys(CheckSpeed.parse(checkSpeed()))).toEqual(["window", "overall", "by_route", "waiting"]);
+    for (const g of CHECK_SPEED_GROUPS) expectMutationFails(CheckSpeed, checkSpeed(), (c) => { delete c.by_route[g]; }, `by_route.${g}`);
+    expectMutationFails(CheckSpeed, checkSpeed(), (c) => { c.by_route.record = tooFew(); }, "by_route");
+    expectMutationFails(CheckSpeed, checkSpeed(), (c) => { delete c.waiting; }, "waiting");
+    expectMutationFails(CheckSpeed, checkSpeed(), (c) => { c.waiting = -1; }, "waiting");
+    expectMutationFails(CheckSpeed, checkSpeed(), (c) => { delete c.overall; }, "overall");
+  });
+
+  it("holds the groups to no more cases than overall, and the window to run forward", () => {
+    expectMutationFails(CheckSpeed, checkSpeed(), (c) => { c.by_route.rerun = speedCell({ cases: 5 }); }, "overall.cases");
+    expectValid(CheckSpeed, { ...checkSpeed(), by_route: { ...checkSpeed().by_route, rerun: speedCell({ cases: 1, median_days: 3, at_first_record: 0 }) } });
+    expectMutationFails(CheckSpeed, checkSpeed(), (c) => { c.window = { from: "2026-11-22", to: "2025-11-24" }; }, "window.to");
+    expectMutationFails(CheckSpeed, checkSpeed(), (c) => { c.window.from = "2026-02-30"; }, "window.from");
+  });
+});
+
+describe("MetricsFile with rules_v05_from and check_speed (SPEC §4.7)", () => {
+  it("still accepts a stored file without either key", () => {
+    expectValid(MetricsFile, metrics());
+  });
+
+  it("accepts both keys together, after the counters, and in the spec's order whatever the order given", () => {
+    expectValid(MetricsFile, withSpeed());
+    expect(Object.keys(MetricsFile.parse(Object.fromEntries(Object.entries(withSpeed()).reverse()))).slice(-3)).toEqual(["counters", "rules_v05_from", "check_speed"]);
+  });
+
+  it("accepts the rules date as the file's own date", () => {
+    expectValid(MetricsFile, { ...withSpeed(), rules_v05_from: "2026-11-23" });
+  });
+
+  it("refuses one key without the other, a rules date after the file's date, and a window that does not end the day before", () => {
+    expectMutationFails(MetricsFile, withSpeed(), (m) => { delete m.check_speed; }, "check_speed");
+    expectMutationFails(MetricsFile, withSpeed(), (m) => { delete m.rules_v05_from; }, "rules_v05_from");
+    expectMutationFails(MetricsFile, withSpeed(), (m) => { m.rules_v05_from = "2026-11-24"; }, "rules_v05_from");
+    expectMutationFails(MetricsFile, withSpeed(), (m) => { m.rules_v05_from = "2026-02-30"; }, "rules_v05_from");
+    expectMutationFails(MetricsFile, withSpeed(), (m) => { m.check_speed.window.to = "2026-11-23"; }, "check_speed.window.to");
+    expectMutationFails(MetricsFile, withSpeed(), (m) => { m.check_speed.overall.median_days = null; }, "check_speed.overall.median_days");
+  });
+
+  it("types the new keys as optional", () => {
+    expectTypeOf<MetricsFileT["rules_v05_from"]>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<MetricsFileT["check_speed"]>().not.toBeAny();
+  });
+});
+
+describe("InputsManifest with check_speed_ids and check_speed_waiting_ids (SPEC §5.10)", () => {
+  const manifest = () => ({
+    schema_version: 1, date: "2026-11-23", computed_at: "2026-11-23T03:20:00+08:00", data_cutoff: "2026-11-15",
+    versions: { ai_terms: 1, journals: 1, fields: 1, counters: 1 }, openalex: [], counters: [], landmark_ids: ["bio-2026-0001"], hold_case_ids: [],
+  });
+
+  it("accepts both lists together and a stored manifest without them", () => {
+    expectValid(InputsManifest, manifest());
+    expectValid(InputsManifest, { ...manifest(), check_speed_ids: ["bio-2026-0001"], check_speed_waiting_ids: [] });
+  });
+
+  it("refuses one list without the other, and a bad finding id", () => {
+    expectMutationFails(InputsManifest, { ...manifest(), check_speed_ids: [], check_speed_waiting_ids: [] }, (m) => { delete m.check_speed_ids; }, "check_speed_ids");
+    expectMutationFails(InputsManifest, { ...manifest(), check_speed_ids: [], check_speed_waiting_ids: [] }, (m) => { delete m.check_speed_waiting_ids; }, "check_speed_waiting_ids");
+    expectMutationFails(InputsManifest, { ...manifest(), check_speed_ids: ["bio-2026-0001"], check_speed_waiting_ids: [] }, (m) => { m.check_speed_ids = ["not an id"]; }, "check_speed_ids.0");
   });
 });

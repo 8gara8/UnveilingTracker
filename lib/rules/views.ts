@@ -20,12 +20,13 @@
 
 import { latestFilings, type FilingCorrection } from "../items";
 import type { Lang, L10n } from "../i18n";
-import type { Brief } from "../schema/brief";
-import { ID_PATTERNS, type AiConfidence, type AiRole, type Artefacts, type FieldId, type FindingKind, type IsoDate, type Rung, type RungBy, type SeenAs, type Significance, type SourceKind } from "../schema/common";
+import { isDayFile, type Brief, type WeekdayBrief } from "../schema/brief";
+import { ID_PATTERNS, type AiConfidence, type AiRole, type Artefacts, type FieldId, type FindingKind, type IsoDate, type IssueFormat, type LearnKind, type Rung, type RungBy, type RungRoute, type SeenAs, type Significance, type SourceKind, type TrendChart } from "../schema/common";
 import type { AgentContext, LedgerCandidate, RecentFinding, StoredFinding, WeekFinding } from "../schema/context";
 import type { DraftBrief, DraftFinding } from "../schema/draft";
 import type { Finding } from "../schema/finding";
 import type { Term } from "../schema/glossary";
+import type { IssueRungMove } from "../schema/issue";
 import type { Correction } from "../schema/misc";
 import { compareFindingIds } from "../ids";
 import { files, judgedOf, judgesPart, removedPaths, type Judged, type PublishedStrings } from "./strings";
@@ -71,6 +72,8 @@ export interface SourceView {
   readonly title: string;
   readonly publisher: string;
   readonly url: string;
+  /** A post's person's institution (SPEC §4.12); null on every other kind, and on a source stored before R1. A name, never read for hype. */
+  readonly affiliation: string | null;
   readonly doi: string | null;
   readonly published_at: string | null;
   /** How the run saw the URL; null in a draft. */
@@ -92,6 +95,13 @@ export interface RungView {
   /** The edition that recorded the entry; null in a draft, where it is D. */
   readonly recorded: IsoDate | null;
   readonly source_id: string;
+  /**
+   * The route the entry reached its rung by (SPEC §4.12): a rung's route, null for a rung with none, and `undefined` for a stored entry
+   * recorded before R1, whose key is absent (it is judged by `RUNG_EVIDENCE_V04`). A draft's entry always has the key.
+   */
+  readonly route: RungRoute | null | undefined;
+  /** The counted posts of an `experts` entry (SPEC §4.3 `checks`), each with its author's quoted words of checking; [] on any other entry. */
+  readonly checks: readonly { readonly source_id: string; readonly quote: string }[];
   readonly by: RungBy | null;
   readonly note: L10n | null;
   /** True in draft mode, and in a stored finding for an entry the date being published recorded or of a finding first briefed on it: `checkers.json` is read for it. */
@@ -222,6 +232,10 @@ export interface FindingView {
    */
   readonly removed: ReadonlySet<string>;
   readonly title: L10n | null;
+  /** What would settle an unchecked claim (SPEC §4.12): as first published, whatever the rung is now; null where the record has none or the run does not know it. */
+  readonly big_if_holds: L10n | null;
+  /** True on a finding the 2026 catch-up published (SPEC §4.16); false on any other; null where the run does not know it (a finding seen through the context). */
+  readonly catch_up: boolean | null;
   /** How the finding was first published: `story` or `item`. A draft's new finding is the story when `story` is its ref. */
   readonly depth: "story" | "item" | null;
   readonly explainer: ExplainerView | null;
@@ -262,6 +276,8 @@ export interface ReturningView {
   readonly update: L10n;
   readonly source_ids: readonly string[];
   readonly rung: RungView | null;
+  /** The https URLs of the team's own released code, data or weights that the update adds (SPEC §4.3); [] when none. */
+  readonly released: readonly string[];
   readonly where: string;
 }
 
@@ -290,6 +306,8 @@ export interface RungChangeView {
   readonly to: Rung;
   readonly date: IsoDate;
   readonly by: "script" | "agent";
+  /** A day file's change carries the route of the entry it reports (SPEC §4.5); `undefined` on a change of the old formats. */
+  readonly route: RungRoute | null | undefined;
   /** The draft's rung entry, with its note. */
   readonly rung: RungView | null;
   readonly where: string;
@@ -338,6 +356,9 @@ export interface CorrectionLine {
   readonly finding_id: string | null;
   readonly edition_date: IsoDate | null;
   readonly term_id: string | null;
+  /** The issue or Learn piece the correction names (SPEC §4.10); null on a record that names none. */
+  readonly issue_id: string | null;
+  readonly learn_id: string | null;
   readonly type: "correction" | "clarification" | "update" | "removed";
   readonly reason: L10n;
   readonly where: string;
@@ -384,6 +405,8 @@ export interface CorrectionView {
   readonly finding_id: string | null;
   readonly edition_date: IsoDate | null;
   readonly term_id: string | null;
+  readonly issue_id: string | null;
+  readonly learn_id: string | null;
   readonly type: "correction" | "clarification" | "update" | "removed";
   /** In a correction's dotted form, indices from 0. */
   readonly path: string;
@@ -398,11 +421,72 @@ export interface CorrectionView {
   readonly where: string;
 }
 
+/** A stored issue's development (SPEC §4.16): the finding, the new words, and the snapshot of how it stood on the issue's date. */
+export interface DevelopmentView {
+  readonly index: number;
+  readonly finding_id: string;
+  readonly text: L10n;
+  readonly field: FieldId;
+  readonly significance: Significance;
+  readonly rung: Rung;
+  readonly route: RungRoute | null;
+  readonly where: string;
+}
+
+export interface DidntHoldView {
+  readonly index: number;
+  readonly finding_id: string;
+  readonly text: L10n;
+  readonly where: string;
+}
+
+/** A stored issue, weekly or special, as the rules read it (SPEC §4.12). Published mode only: a Saturday draft is read through `draftIssueInventory()`. */
+export interface IssueView {
+  readonly id: string;
+  readonly format: IssueFormat;
+  readonly date: IsoDate;
+  readonly covers: { readonly from: IsoDate; readonly to: IsoDate };
+  /** True for an issue being published on the run's date (`BeingPublished.issues`). */
+  readonly publishing: boolean;
+  /** The places a stored `removed` correction rewrote (`week`, `developments.0.text`), as `FindingView.removed`. */
+  readonly removed: ReadonlySet<string>;
+  readonly file: string;
+  readonly where: (rel?: string, lang?: Lang) => string;
+  readonly week: L10n;
+  readonly developments: readonly DevelopmentView[];
+  readonly ladder: readonly IssueRungMove[];
+  readonly waiting: readonly string[];
+  readonly waiting_total: number;
+  readonly trend: { readonly text: L10n; readonly chart: TrendChart | null; readonly metrics_file: string };
+  readonly learn: string | null;
+  readonly didnt_hold: readonly DidntHoldView[];
+}
+
+/** A stored Learn piece, as the rules read it (SPEC §4.12); its `l` sources are `SourceView`s, read as a finding's own. */
+export interface LearnView {
+  readonly id: string;
+  readonly kind: LearnKind;
+  readonly publishing: boolean;
+  readonly removed: ReadonlySet<string>;
+  readonly file: string;
+  readonly where: (rel?: string, lang?: Lang) => string;
+  readonly title: L10n;
+  readonly text: L10n;
+  readonly based_on: readonly string[];
+  readonly sources: readonly SourceView[];
+  readonly terms: readonly string[];
+  readonly published: IsoDate;
+  readonly first_used: IsoDate | null;
+}
+
 export interface Views {
   /** Every finding named or visible: new findings first, then the others in the order the edition names them. */
   readonly findings: readonly FindingView[];
   readonly find: (key: string) => FindingView | null;
   readonly brief: BriefView;
+  /** The stored issues and Learn pieces a published run holds (SPEC §4.16); [] in a draft and in a run that holds none. */
+  readonly issues: readonly IssueView[];
+  readonly learn: readonly LearnView[];
   /** The corrections in force: the draft's own (draft mode) or every stored one (published mode). */
   readonly corrections: readonly CorrectionView[];
 }
@@ -448,11 +532,11 @@ interface Common {
 }
 
 function sourceViews(
-  sources: readonly { id: string; kind: SourceKind; title: string; publisher: string; url: string; doi: string | null; published_at: string | null; seen_as?: SeenAs; added?: IsoDate }[],
+  sources: readonly { id: string; kind: SourceKind; title: string; publisher: string; affiliation?: string | null; url: string; doi: string | null; published_at: string | null; seen_as?: SeenAs; added?: IsoDate }[],
   where: Where, publishing: (index: number) => boolean,
 ): SourceView[] {
   return sources.map((s, index) => ({
-    id: s.id, index, kind: s.kind, title: s.title, publisher: s.publisher, url: s.url, doi: s.doi, published_at: s.published_at,
+    id: s.id, index, kind: s.kind, title: s.title, publisher: s.publisher, affiliation: s.affiliation ?? null, url: s.url, doi: s.doi, published_at: s.published_at,
     seen_as: s.seen_as ?? null, added: s.added ?? null, publishing: publishing(index), where: where(`sources.${index}`),
   }));
 }
@@ -484,15 +568,16 @@ function newFindingView(
   const published = factsOf(f);
   return {
     key: f.ref, id: null, ref: f.ref, origin: "new", known: true, basis: "draft", detail: "full", roles: common.roles, isNew: true, publishing: true,
-    file: null, where, published, filedOn: () => published, latest: published, current: published, removed: new Set(), title: text(f.title), depth,
+    file: null, where, published, filedOn: () => published, latest: published, current: published, removed: new Set(), title: text(f.title),
+    big_if_holds: f.big_if_holds === null ? null : text(f.big_if_holds), catch_up: false, depth,
     explainer: {
       found: text(f.explainer.found), matters: text(f.explainer.matters), ai_helped: f.explainer.ai_helped === null ? null : text(f.explainer.ai_helped),
       how_sure: text(f.explainer.how_sure), background: text(f.explainer.background), could_lead: text(f.explainer.could_lead),
     },
     go_deeper: f.go_deeper, ai: aiView(f.ai, where), rung: f.rung_history[f.rung_history.length - 1]?.rung ?? null,
     rung_history: f.rung_history.map((r, i) => ({
-      index: i, rung: r.rung, date: r.date, recorded: date, source_id: r.source_id, by: "agent", note: r.note === null ? null : text(r.note), publishing: true,
-      where: where(`rung_history.${i}`),
+      index: i, rung: r.rung, date: r.date, recorded: date, source_id: r.source_id, route: r.route, checks: r.checks, by: "agent",
+      note: r.note === null ? null : text(r.note), publishing: true, where: where(`rung_history.${i}`),
     })),
     since_then: [], sources: sourceViews(f.sources, where, () => true),
     reactions: f.reactions.map((r, i) => ({ index: i, source_id: r.source_id, who: r.who, affiliation: r.affiliation, quote: r.quote, where: where(`reactions.${i}`) })),
@@ -528,11 +613,12 @@ function recordView(
   return {
     key: f.id, id: f.id, ref: null, origin: "stored", known: context?.known ?? true, basis: context === null ? "record" : "context", detail: "full",
     roles: common.roles, isNew: context === null && f.first_brief === date,
-    publishing: judged === "whole", file, where, published, filedOn, latest: filedOn(date), current: filedOn(END_OF_TIME), removed, title: f.title, depth: f.depth,
+    publishing: judged === "whole", file, where, published, filedOn, latest: filedOn(date), current: filedOn(END_OF_TIME), removed, title: f.title,
+    big_if_holds: f.big_if_holds, catch_up: f.catch_up, depth: f.depth,
     explainer: f.explainer, go_deeper: f.go_deeper, ai: aiView(f.ai, where), rung: f.rung,
     rung_history: f.rung_history.map((r, i) => ({
-      index: i, rung: r.rung, date: r.date, recorded: r.recorded, source_id: r.source_id, by: r.by, note: r.note, publishing: judgesPart(judged, "rung_history", i),
-      where: where(`rung_history.${i}`),
+      index: i, rung: r.rung, date: r.date, recorded: r.recorded, source_id: r.source_id, route: r.route, checks: r.checks, by: r.by, note: r.note,
+      publishing: judgesPart(judged, "rung_history", i), where: where(`rung_history.${i}`),
     })),
     since_then: f.since_then.map((s, i) => ({ index: i, date: s.date, text: s.text, source_ids: s.source_ids, where: where(`since_then.${i}`) })),
     sources: sourceViews(f.sources, where, (i) => judgesPart(judged, "sources", i)),
@@ -550,6 +636,10 @@ function recordView(
     related: f.related, first_published: f.first_published, first_brief: f.first_brief, briefs: f.briefs, history: f.history, updated: f.updated,
   };
 }
+
+/** The route and checks of a context's rung entry, whichever form the context gives (an entry recorded before R1 has no route key). */
+const contextRoute = (r: object): RungRoute | null | undefined => (r as { route?: RungRoute | null }).route;
+const contextChecks = (r: object): readonly { source_id: string; quote: string }[] => (r as { checks?: { source_id: string; quote: string }[] }).checks ?? [];
 
 interface ContextParts {
   recent?: RecentFinding;
@@ -602,15 +692,15 @@ function contextView(id: string, parts: ContextParts, known: boolean, common: Co
   return {
     key: id, id, ref: null, origin: "stored", known, basis: "context", detail: s === undefined ? "partial" : "full", roles: common.roles,
     isNew: false, publishing: true, file: null, where, published, filedOn, latest: filedOn(date), current: filedOn(END_OF_TIME), removed: new Set(),
-    title: title === null ? null : text(title), depth: null,
+    title: title === null ? null : text(title), big_if_holds: null, catch_up: null, depth: null,
     explainer: s === undefined ? null : {
       found: text(s.explainer.found), matters: text(s.explainer.matters), ai_helped: s.explainer.ai_helped === null ? null : text(s.explainer.ai_helped),
       how_sure: text(s.explainer.how_sure), background: text(s.explainer.background), could_lead: text(s.explainer.could_lead),
     },
     go_deeper: null, ai: s === undefined ? null : aiView(s.ai, where), rung: last ?? parts.week?.rung ?? parts.recent?.rung ?? null,
     rung_history: s === undefined ? null : s.rung_history.map((r, i) => ({
-      index: i, rung: r.rung, date: r.date, recorded: r.recorded, source_id: r.source_id, by: r.by, note: r.note === null ? null : text(r.note), publishing: true,
-      where: where(`rung_history.${i}`),
+      index: i, rung: r.rung, date: r.date, recorded: r.recorded, source_id: r.source_id, route: contextRoute(r), checks: contextChecks(r), by: r.by,
+      note: r.note === null ? null : text(r.note), publishing: true, where: where(`rung_history.${i}`),
     })),
     since_then: s === undefined ? null : s.since_then.map((x, i) => ({ index: i, date: x.date, text: text(x.text), source_ids: x.source_ids, where: where(`since_then.${i}`) })),
     sources: s === undefined ? null : sourceViews(s.sources, where, () => true),
@@ -676,8 +766,14 @@ class Roster {
   }
 }
 
-function rungView(r: { rung: Rung; date: IsoDate; source_id: string; note: string | null }, index: number, date: IsoDate, where: string): RungView {
-  return { index, rung: r.rung, date: r.date, recorded: date, source_id: r.source_id, by: "agent", note: r.note === null ? null : text(r.note), publishing: true, where };
+function rungView(
+  r: { rung: Rung; date: IsoDate; source_id: string; route: RungRoute | null; checks: readonly { source_id: string; quote: string }[]; note: string | null },
+  index: number, date: IsoDate, where: string,
+): RungView {
+  return {
+    index, rung: r.rung, date: r.date, recorded: date, source_id: r.source_id, route: r.route, checks: r.checks, by: "agent",
+    note: r.note === null ? null : text(r.note), publishing: true, where,
+  };
 }
 
 function buildDraftViews(src: ViewSourceDraft): Views {
@@ -734,7 +830,7 @@ function buildDraftViews(src: ViewSourceDraft): Views {
 
   const returning: ReturningView[] = draft.returning.map((r, i) => ({
     index: i, finding_id: r.finding_id, update: text(r.update), source_ids: r.source_ids,
-    rung: r.rung === null ? null : rungView(r.rung, 0, date, root(`returning.${i}.rung`)), where: root(`returning.${i}`),
+    rung: r.rung === null ? null : rungView(r.rung, 0, date, root(`returning.${i}.rung`)), released: r.released, where: root(`returning.${i}`),
   }));
   // Indexed once, the first entry of a finding first: a draft that names thousands of findings is read in linear time.
   const returningBy = new Map<string, ReturningView>();
@@ -758,7 +854,8 @@ function buildDraftViews(src: ViewSourceDraft): Views {
     items: draft.items.map((k, i) => item(k, "item", i)),
     returning,
     rung_changes: draft.rung_changes.map((c, i) => ({
-      index: i, finding_id: c.finding_id, from: null, to: c.rung.rung, date: c.rung.date, by: "agent", rung: rungView(c.rung, 0, date, root(`rung_changes.${i}.rung`)),
+      index: i, finding_id: c.finding_id, from: null, to: c.rung.rung, date: c.rung.date, by: "agent", route: c.rung.route,
+      rung: rungView(c.rung, 0, date, root(`rung_changes.${i}.rung`)),
       where: root(`rung_changes.${i}`),
     })),
     ideas: draft.ideas.map((x, i) => ({ index: i, text: text(x.text), who: x.who, source_id: x.source_id, where: root(`ideas.${i}`) })),
@@ -776,7 +873,8 @@ function buildDraftViews(src: ViewSourceDraft): Views {
       field_counts: null, fell: null, setbacks: null, where: root("review"),
     },
     corrections: draft.corrections.map((c, i) => ({
-      index: i, id: null, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, type: c.type, reason: text(c.reason), where: root(`corrections.${i}`),
+      index: i, id: null, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, issue_id: c.issue_id, learn_id: c.learn_id,
+      type: c.type, reason: text(c.reason), where: root(`corrections.${i}`),
     })),
     report_decisions: draft.report_decisions.map((r, i) => ({
       index: i, report_id: r.report_id, outcome: r.outcome, reason: text(r.reason), correction: r.correction, where: root(`report_decisions.${i}`),
@@ -785,11 +883,11 @@ function buildDraftViews(src: ViewSourceDraft): Views {
   };
 
   const corrections: CorrectionView[] = draft.corrections.map((c, i) => ({
-    index: i, id: null, date, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, type: c.type, path: c.path,
-    before: null, after: text(c.after), reason: text(c.reason), source_url: c.source_url, trigger: null, report_id: c.report_id,
+    index: i, id: null, date, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, issue_id: c.issue_id, learn_id: c.learn_id,
+    type: c.type, path: c.path, before: null, after: text(c.after), reason: text(c.reason), source_url: c.source_url, trigger: null, report_id: c.report_id,
     draft: true, publishing: true, where: root(`corrections.${i}`),
   }));
-  return { findings, find, brief, corrections };
+  return { findings, find, brief, issues: [], learn: [], corrections };
 }
 
 function buildPublishedViews(src: ViewSourcePublished): Views {
@@ -798,20 +896,26 @@ function buildPublishedViews(src: ViewSourcePublished): Views {
   const file = brief === null ? null : files.brief(brief.date);
   const root = whereOf(file, [], true);
   const roster = new Roster();
+  // A day file (SPEC §4.5) has items, rung changes and corrections only; the other parts belong to the three old formats.
+  const old: WeekdayBrief | null = brief === null || isDayFile(brief) ? null : brief;
 
   if (brief !== null) {
-    roster.add(brief.story?.finding_id ?? null, "story");
+    if (old !== null) roster.add(old.story?.finding_id ?? null, "story");
     for (const it of brief.items) roster.add(it.finding_id, "item");
-    for (const it of [...(brief.story === null ? [] : [brief.story]), ...brief.items]) if (!it.new) roster.add(it.finding_id, "returning");
+    for (const it of [...(old?.story == null ? [] : [old.story]), ...brief.items]) if (!it.new) roster.add(it.finding_id, "returning");
     for (const r of brief.rung_changes) roster.add(r.finding_id, "rung_change");
-    roster.add(brief.deep_dive?.finding_id ?? null, "deep_dive");
-    roster.add(brief.review?.remarkable?.finding_id ?? null, "remarkable");
-    for (const id of brief.review?.strongest_against.finding_ids ?? []) roster.add(id, "against");
-    for (const l of brief.lead) for (const id of l.finding_ids) roster.add(id, "lead");
+    if (old !== null) {
+      roster.add(old.deep_dive?.finding_id ?? null, "deep_dive");
+      roster.add(old.review?.remarkable?.finding_id ?? null, "remarkable");
+      for (const id of old.review?.strongest_against.finding_ids ?? []) roster.add(id, "against");
+      for (const l of old.lead) for (const id of l.finding_ids) roster.add(id, "lead");
+    }
     for (const c of brief.corrections) roster.add(c.finding_id, "correction");
   }
+  const issues = src.issues ?? [];
+  const learn = src.learn ?? [];
   const termById = new Map(src.terms.map((t) => [t.id, t]));
-  const removed = removedPaths(src.corrections, { findings: src.findings, briefs: brief === null ? [] : [brief], terms: src.terms });
+  const removed = removedPaths(src.corrections, { findings: src.findings, briefs: brief === null ? [] : [brief], terms: src.terms, issues, learn });
   const removedOf = (key: string): ReadonlySet<string> => new Set(removed.get(key) ?? []);
   const named = new Map(src.findings.map((f) => [f.id, f]));
   const ordered = [
@@ -826,41 +930,76 @@ function buildPublishedViews(src: ViewSourcePublished): Views {
     slot, index, key: it.finding_id, finding: find(it.finding_id), new: it.new, update: it.update, returning: null,
     where: slot === "story" ? root("story") : root(`items.${index}`),
   });
+  const listed = (c: Brief["corrections"][number], i: number): CorrectionLine => ({
+    index: i, id: c.id, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, issue_id: c.issue_id ?? null,
+    learn_id: c.learn_id ?? null, type: c.type, reason: c.reason, where: root(`corrections.${i}`),
+  });
 
-  const view: BriefView = brief === null ? emptyBriefView(root) : {
-    file,
-    publishing: being.brief,
-    removed: removedOf(`brief:${brief.date}`),
-    where: root,
-    lead: brief.lead.map((l, i) => ({ index: i, text: l.text, refs: l.finding_ids, where: root(`lead.${i}`) })),
-    story: brief.story === null ? null : item(brief.story, "story", null),
-    items: brief.items.map((it, i) => item(it, "item", i)),
-    returning: [],
-    rung_changes: brief.rung_changes.map((c, i) => ({
-      index: i, finding_id: c.finding_id, from: c.from, to: c.to, date: c.date, by: c.by, rung: null, where: root(`rung_changes.${i}`),
-    })),
-    ideas: brief.ideas.map((x, i) => ({ index: i, text: x.text, who: x.who, source_id: x.source_id, where: root(`ideas.${i}`) })),
-    also: brief.also.map((x, i) => ({ index: i, title: x.title, field: x.field, source_id: x.source_id, where: root(`also.${i}`) })),
-    deep_dive: brief.deep_dive === null ? null : {
-      finding_id: brief.deep_dive.finding_id, text: brief.deep_dive.text, source_ids: brief.deep_dive.source_ids, why_today: brief.deep_dive.why_today, where: root("deep_dive"),
-    },
-    review: brief.review === null ? null : {
-      big_picture: brief.review.big_picture, remarkable: brief.review.remarkable, strongest_against: brief.review.strongest_against,
-      field_counts: brief.review.field_counts, fell: brief.review.fell, setbacks: brief.review.setbacks, where: root("review"),
-    },
-    corrections: brief.corrections.map((c, i) => ({
-      index: i, id: c.id, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, type: c.type, reason: c.reason, where: root(`corrections.${i}`),
-    })),
-    report_decisions: [],
-    sources: sourceViews(brief.sources, root, () => being.brief),
-  };
+  let view: BriefView = emptyBriefView(root);
+  if (brief !== null) {
+    const common = {
+      file, publishing: being.brief, removed: removedOf(`brief:${brief.date}`), where: root, returning: [] as ReturningView[],
+      items: brief.items.map((it, i) => item(it, "item", i)),
+      corrections: brief.corrections.map(listed),
+      report_decisions: [] as DecisionView[],
+      sources: sourceViews(brief.sources, root, () => being.brief),
+    };
+    view = old === null
+      ? {
+        ...common, lead: [], story: null, ideas: [], also: [], deep_dive: null, review: null,
+        rung_changes: (brief as Extract<Brief, { format: "day" }>).rung_changes.map((c, i) => ({
+          index: i, finding_id: c.finding_id, from: c.from, to: c.to, date: c.date, by: c.by, route: c.route, rung: null, where: root(`rung_changes.${i}`),
+        })),
+      }
+      : {
+        ...common,
+        lead: old.lead.map((l, i) => ({ index: i, text: l.text, refs: l.finding_ids, where: root(`lead.${i}`) })),
+        story: old.story === null ? null : item(old.story, "story", null),
+        rung_changes: old.rung_changes.map((c, i) => ({
+          index: i, finding_id: c.finding_id, from: c.from, to: c.to, date: c.date, by: c.by, route: undefined, rung: null, where: root(`rung_changes.${i}`),
+        })),
+        ideas: old.ideas.map((x, i) => ({ index: i, text: x.text, who: x.who, source_id: x.source_id, where: root(`ideas.${i}`) })),
+        also: old.also.map((x, i) => ({ index: i, title: x.title, field: x.field, source_id: x.source_id, where: root(`also.${i}`) })),
+        deep_dive: old.deep_dive === null ? null : {
+          finding_id: old.deep_dive.finding_id, text: old.deep_dive.text, source_ids: old.deep_dive.source_ids, why_today: old.deep_dive.why_today, where: root("deep_dive"),
+        },
+        review: old.review === null ? null : {
+          big_picture: old.review.big_picture, remarkable: old.review.remarkable, strongest_against: old.review.strongest_against,
+          field_counts: old.review.field_counts, fell: old.review.fell, setbacks: old.review.setbacks, where: root("review"),
+        },
+      };
+  }
+
+  const issueViews: IssueView[] = issues.map((issue) => {
+    const where = whereOf(files.issue(issue.id), [], true);
+    return {
+      id: issue.id, format: issue.format, date: issue.date, covers: issue.covers, publishing: being.issues?.has(issue.id) ?? false,
+      removed: removedOf(`issue:${issue.id}`), file: files.issue(issue.id), where, week: issue.week,
+      developments: issue.developments.map((d, i) => ({
+        index: i, finding_id: d.finding_id, text: d.text, field: d.field, significance: d.significance, rung: d.rung, route: d.route,
+        where: where(`developments.${i}`),
+      })),
+      ladder: issue.ladder, waiting: issue.waiting, waiting_total: issue.waiting_total,
+      trend: { text: issue.trend.text, chart: issue.trend.chart, metrics_file: issue.trend.metrics_file }, learn: issue.learn,
+      didnt_hold: issue.didnt_hold.map((d, i) => ({ index: i, finding_id: d.finding_id, text: d.text, where: where(`didnt_hold.${i}`) })),
+    };
+  });
+  const learnViews: LearnView[] = learn.map((piece) => {
+    const where = whereOf(files.learn(piece.id), [], true);
+    const publishing = being.learn?.has(piece.id) ?? false;
+    return {
+      id: piece.id, kind: piece.kind, publishing, removed: removedOf(`learn:${piece.id}`), file: files.learn(piece.id), where,
+      title: piece.title, text: piece.text, based_on: piece.based_on, sources: sourceViews(piece.sources, where, () => publishing),
+      terms: piece.terms, published: piece.published, first_used: piece.first_used,
+    };
+  });
 
   const corrections: CorrectionView[] = src.corrections.map((c: Correction, i) => ({
-    index: i, id: c.id, date: c.date, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, type: c.type, path: c.path,
-    before: c.before, after: c.after, reason: c.reason, source_url: c.source_url, trigger: c.trigger, report_id: c.report_id,
+    index: i, id: c.id, date: c.date, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, issue_id: c.issue_id, learn_id: c.learn_id,
+    type: c.type, path: c.path, before: c.before, after: c.after, reason: c.reason, source_url: c.source_url, trigger: c.trigger, report_id: c.report_id,
     draft: false, publishing: being.corrections.has(c.id), where: `${files.corrections}: ${formatPath(["corrections", i])}`,
   }));
-  return { findings, find, brief: view, corrections };
+  return { findings, find, brief: view, issues: issueViews, learn: learnViews, corrections };
 }
 
 function emptyBriefView(where: Where): BriefView {

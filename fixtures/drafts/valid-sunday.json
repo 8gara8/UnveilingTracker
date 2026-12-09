@@ -57,11 +57,14 @@
         ]
       },
       "significance": "notable",
+      "big_if_holds": null,
       "rung_history": [
         {
           "rung": "claimed",
           "date": "2026-10-17",
           "source_id": "s1",
+          "route": null,
+          "checks": [],
           "note": null
         }
       ],
@@ -71,6 +74,7 @@
           "kind": "statement",
           "title": "SAMPLE: Quillon lab says its AI drafted a Bible translation",
           "publisher": "Quillon University",
+          "affiliation": null,
           "url": "https://www.quillon-sample.edu/news/ut-sample-bible-translation-draft",
           "doi": null,
           "published_at": "2026-10-17T15:00:00+08:00"
@@ -80,6 +84,7 @@
           "kind": "dataset",
           "title": "SAMPLE: Draft verses released for review",
           "publisher": "Hugging Face",
+          "affiliation": null,
           "url": "https://huggingface.co/datasets/ut-sample/quillon-bible-draft",
           "doi": null,
           "published_at": "2026-10-17T15:30:00+08:00"
@@ -91,7 +96,8 @@
         "arxiv": [],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       },
       "figure": null,
       "who": [
@@ -129,6 +135,7 @@
       "kind": "paper",
       "title": "SAMPLE: An AI model proposes a new antibiotic that clears resistant infections in mice",
       "publisher": "Cell",
+      "affiliation": null,
       "url": "https://www.cell.com/cell/abstract/ut-sample-0014",
       "doi": "10.1016/ut-sample-0014",
       "published_at": "2026-10-07T22:00:00+08:00"
@@ -138,6 +145,7 @@
       "kind": "registry",
       "title": "SAMPLE: First safety trial of a new antibiotic",
       "publisher": "ClinicalTrials.gov",
+      "affiliation": null,
       "url": "https://clinicaltrials.gov/study/NCT09999001",
       "doi": null,
       "published_at": "2026-10-07"
@@ -147,6 +155,7 @@
       "kind": "statement",
       "title": "SAMPLE: Coldwater team tests an AI-proposed antibiotic",
       "publisher": "Coldwater Institute",
+      "affiliation": null,
       "url": "https://www.coldwater-sample.edu/news/ut-sample-new-antibiotic",
       "doi": null,
       "published_at": "2026-10-07T21:00:00+08:00"
@@ -156,6 +165,7 @@
       "kind": "paper",
       "title": "SAMPLE: A second lab repeats tests of an AI-proposed antibiotic in mice",
       "publisher": "Cell Reports Medicine",
+      "affiliation": null,
       "url": "https://www.cell.com/cell-reports-medicine/fulltext/ut-sample-0015",
       "doi": "10.1016/ut-sample-0015",
       "published_at": "2026-10-15T22:00:00+08:00"

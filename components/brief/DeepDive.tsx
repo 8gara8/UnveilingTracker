@@ -13,12 +13,12 @@ import { findingLinkName, namedLink } from "@/components/finding/text";
 import { Counted } from "@/components/ui/Counted";
 import { t, type Lang } from "@/lib/i18n";
 import { pageText, whyToday } from "@/lib/page-text";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import { findingPath } from "@/lib/site";
 import { FindingCard, paragraphsOf, SourceRefs, type SourceIndex } from "./brief-parts";
 
 export interface DeepDiveProps {
-  dive: NonNullable<Brief["deep_dive"]>;
+  dive: NonNullable<WeekdayBrief["deep_dive"]>;
   /** The deep dive's finding. */
   view: FindingView;
   index: SourceIndex;

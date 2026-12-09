@@ -21,9 +21,10 @@ describe("GO_DEEPER_KINDS, SETBACK_GO_DEEPER_KINDS and goDeeperKinds (SPEC §4.1
     expect(new Set(SETBACK_GO_DEEPER_KINDS).size).toBe(SETBACK_GO_DEEPER_KINDS.length);
   });
 
-  it("SETBACK_GO_DEEPER_KINDS adds the notice, and a reaction is the one kind neither list may point to", () => {
+  it("SETBACK_GO_DEEPER_KINDS adds the notice, and a reaction and a researcher's post are the two kinds neither list may point to (SPEC §4.12: GO_DEEPER's eight kinds are unchanged)", () => {
     expect(SETBACK_GO_DEEPER_KINDS).toEqual([...GO_DEEPER_KINDS, "notice"]);
-    expect(SOURCE_KINDS.filter((kind) => !SETBACK_GO_DEEPER_KINDS.includes(kind))).toEqual(["reaction"]);
+    expect(SOURCE_KINDS.filter((kind) => !SETBACK_GO_DEEPER_KINDS.includes(kind))).toEqual(["reaction", "post"]);
+    expect(GO_DEEPER_KINDS).not.toContain("post");
     expect(GO_DEEPER_KINDS).not.toContain("notice");
   });
 
@@ -148,6 +149,7 @@ describe("sourceLine (SPEC §7: a source's kind and publisher as Go deeper print
     ["checker", "Retraction Watch", "Checker's record, Retraction Watch", "查核紀錄，Retraction Watch"],
     ["reaction", "Example University", "Reaction, Example University", "學者回應，Example University"],
     ["notice", "Example Journal", "Notice, Example Journal", "撤稿、更正或關注聲明，Example Journal"],
+    ["post", "Example Researcher", "Researcher's post, Example Researcher", "研究人員貼文，Example Researcher"],
   ];
 
   it("covers every source kind, in the vocabulary's order", () => {

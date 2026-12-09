@@ -7,9 +7,9 @@ import { FIELDS } from "@/lib/vocab";
 import { jsonText } from "@/lib/json";
 import type { L10n, Rung } from "@/lib/schema/common";
 import {
-  AlsoLine, Brief, BriefBase, BriefComputed, BriefCorrection, BriefDeepDive, BriefItem, BriefLanguages, BriefPace, BriefProvenance,
+  AlsoLine, Brief, BriefBase, BriefComputed, BriefCorrection, DayCorrection, DayFile, DayFileBase, DayPace, DayRungChange, WeekdayBrief, isDayFile, BriefDeepDive, BriefItem, BriefLanguages, BriefPace, BriefProvenance,
   BriefReport, FieldCount, FieldCountBase, FieldCounts, IdeaLine, LeadLine, RUNG_CHANGE_BY, RemarkableFinding, RungChange, StrongestAgainst, WHY_TODAY,
-  WeekReview, type Brief as BriefType, type BriefItem as BriefItemType, type RungChange as RungChangeType, type WeekReview as WeekReviewType,
+  WeekReview, type WeekdayBrief as BriefType, type DayFile as DayFileType, type Brief as AnyBriefType, type BriefItem as BriefItemType, type RungChange as RungChangeType, type WeekReview as WeekReviewType,
 } from "@/lib/schema/brief";
 import { copy, expectIssue, expectMutationFails, expectOnlyIssue, expectValid, issuesOf } from "./helpers/zod-issues";
 
@@ -126,14 +126,15 @@ describe("Brief: the valid editions", () => {
   });
 
   it("keeps the keys in the spec's order, so a file printed through the schema is stable", () => {
-    expect(Object.keys(Brief.shape)).toEqual(KEYS);
+    expect(Object.keys(WeekdayBrief.shape)).toEqual(KEYS);
+    expect(Object.keys(BriefBase.shape)).toEqual(KEYS);
     const shuffled = Object.fromEntries(Object.entries(weekday()).reverse());
     expect(Object.keys(Brief.parse(shuffled))).toEqual(KEYS);
     expect(JSON.parse(jsonText(shuffled, Brief)).date).toBe("2026-11-24");
   });
 
   it("has none of the draft's own keys", () => {
-    for (const key of ["generated_at", "new_findings", "returning", "report_decisions"]) expect(Object.keys(Brief.shape)).not.toContain(key);
+    for (const key of ["generated_at", "new_findings", "returning", "report_decisions"]) expect(Object.keys(WeekdayBrief.shape)).not.toContain(key);
   });
 
   it("has the types the spec gives: L10n strings, ids, and the S fields", () => {
@@ -500,5 +501,171 @@ describe("WeekReview: the Monday review", () => {
     expectValid(StrongestAgainst, week().strongest_against);
     expectOnlyIssue(StrongestAgainst, { ...week().strongest_against, source_ids: ["s1"] }, "source_ids.0");
     expectOnlyIssue(StrongestAgainst, { ...week().strongest_against, finding_ids: ["x"] }, "finding_ids.0");
+  });
+});
+
+// ── R1: the union on format and the day file (SPEC §4.5) ────────────────────────────────────────
+
+const DAY_KEYS = [
+  "schema_version", "date", "edition", "format", "languages", "published_at", "late", "pace", "items", "rung_changes", "breaking", "note",
+  "corrections", "reports", "sources", "status_note", "computed", "provenance",
+];
+
+/** A Wednesday day file: two findings filed, one of them Breaking, with the fixed note and no prose. */
+const dayFile = () => ({
+  schema_version: 2,
+  date: "2026-12-16",
+  edition: "full",
+  format: "day",
+  languages: { en: true, zh: false },
+  published_at: "2026-12-16T03:24:10+08:00",
+  late: false,
+  pace: { status: "ok", metrics_file: "metrics/2026-12-16.json" },
+  items: [
+    { finding_id: "math-2026-0002", new: true, update: null },
+    { finding_id: "phys-2026-0003", new: false, update: l("A journal published the paper.") },
+  ],
+  rung_changes: [{ finding_id: "phys-2026-0003", from: "preprint", to: "checked", date: "2026-12-15", by: "script", route: "peer_review" }],
+  breaking: "math-2026-0002",
+  note: lz("Filed 2 findings; 194 candidates screened.", "今天歸檔 2 項發現；篩選了 194 個候選項目。"),
+  corrections: [{
+    id: "C-0001", finding_id: null, edition_date: "2026-12-15", term_id: null, issue_id: null, learn_id: null,
+    type: "clarification", reason: l("The wording was unclear."),
+  }],
+  reports: [{ id: "R-0001", finding_id: "chem-2026-0004", status: "rejected" }],
+  sources: [source(1)],
+  status_note: l("English-only edition."),
+  computed: { word_count: 120, zh_chars: null, finding_count: 2, source_count: 1 },
+  provenance: { run_id: "20261216-031500", code_commit: "a".repeat(40), data_cutoff: "2026-12-13" },
+});
+
+describe("Brief: a union on format (SPEC §4.16)", () => {
+  it("reads each stored format by its own schema, and a day file by DayFile", () => {
+    for (const b of [weekday(), monday(), sunday(), englishOnly(), dataOnly()]) expectValid(Brief, b);
+    expectValid(Brief, dayFile());
+    expect(isDayFile(Brief.parse(dayFile()))).toBe(true);
+    expect(isDayFile(Brief.parse(weekday()))).toBe(false);
+    expectTypeOf<AnyBriefType>().toEqualTypeOf<BriefType | DayFileType>();
+  });
+
+  it("keeps today's schema unchanged for the three old formats, whatever the union", () => {
+    expectValid(WeekdayBrief, weekday());
+    expectIssue(WeekdayBrief, dayFile(), "format");
+    expectIssue(Brief, { ...weekday(), format: "weekly" }, "format");
+    expectMutationFails(Brief, weekday(), (b) => { b.format = "monday_review"; }, "format", "The format of an edition on this weekday is daily");
+    expectMutationFails(Brief, weekday(), (b) => { b.schema_version = 2; }, "schema_version");
+    expectMutationFails(Brief, weekday(), (b) => { b.format = "day"; }, "schema_version");
+  });
+
+  it("refuses a day file with a schema version of 1 or an old format's keys", () => {
+    expectMutationFails(Brief, dayFile(), (b) => { b.schema_version = 1; }, "schema_version");
+    expectMutationFails(Brief, dayFile(), (b) => { b.lead = []; }, "", "Unrecognized key");
+    expectMutationFails(Brief, dayFile(), (b) => { b.story = null; }, "", "Unrecognized key");
+    expectMutationFails(Brief, dayFile(), (b) => { b.disclosure = []; }, "", "Unrecognized key");
+    expectMutationFails(Brief, dayFile(), (b) => { b.pace.sentence = lz("x", "y"); }, "pace", "Unrecognized key");
+  });
+
+  it("keeps the old brief's correction readable without the two new targets, and takes them when present", () => {
+    expectValid(BriefCorrection, weekday().corrections[0]);
+    expect(BriefCorrection.parse(weekday().corrections[0]).issue_id).toBeNull();
+    expectValid(BriefCorrection, { ...weekday().corrections[0], finding_id: null, issue_id: "2026-so-far" });
+    expectOnlyIssue(BriefCorrection, { ...weekday().corrections[0], learn_id: "what-is-a-preprint" }, "", "Exactly one of finding_id, edition_date, term_id, issue_id and learn_id");
+  });
+});
+
+describe("DayFile: the filing of one morning", () => {
+  it("accepts a full, a partial and a data-only day file", () => {
+    expectValid(DayFile, dayFile());
+    expectValid(DayFileBase, dayFile());
+    expectValid(DayFile, { ...dayFile(), edition: "partial", status_note: l("Partial edition.") });
+    expectValid(DayFile, { ...dayFile(), languages: { en: true, zh: true } });
+    expectValid(DayFile, {
+      ...dayFile(), edition: "data_only", items: [], corrections: [], sources: [], note: null, breaking: null,
+      status_note: l("Data-only edition. No findings were filed today."),
+    });
+  });
+
+  it("keeps the keys in the spec's order, so a file printed through the schema is stable", () => {
+    expect(Object.keys(DayFile.shape)).toEqual(DAY_KEYS);
+    const shuffled = Object.fromEntries(Object.entries(dayFile()).reverse());
+    expect(Object.keys(DayFile.parse(shuffled))).toEqual(DAY_KEYS);
+    expect(JSON.parse(jsonText(shuffled, DayFile)).date).toBe("2026-12-16");
+    expect(Object.keys(DayPace.shape)).toEqual(["status", "metrics_file"]);
+  });
+
+  it("has no prose written to be read through: none of the old format's own keys", () => {
+    for (const key of ["lead", "story", "ideas", "also", "deep_dive", "review", "disclosure"]) {
+      expect(Object.keys(DayFile.shape), key).not.toContain(key);
+    }
+    expect(Object.keys(DayFile.shape.pace.shape)).not.toContain("sentence");
+  });
+
+  it("needs every key, and refuses null where the spec has none", () => {
+    for (const key of DAY_KEYS) expectMutationFails(DayFile, dayFile(), (b) => delete b[key], key);
+    const nullable = new Set(["breaking", "note", "status_note"]);
+    for (const key of DAY_KEYS.filter((k) => !nullable.has(k))) expectMutationFails(DayFile, dayFile(), (b) => { b[key] = null; }, key);
+    expectMutationFails(DayFile, dayFile(), (b) => { b.format = "daily"; }, "format");
+  });
+
+  it("names its metrics file by its date", () => {
+    expectMutationFails(DayFile, dayFile(), (b) => { b.pace.metrics_file = "metrics/2026-12-15.json"; }, "pace.metrics_file", "metrics/2026-12-16.json");
+  });
+
+  it("is valid on any weekday: a Monday and a Sunday are day files too", () => {
+    for (const [date, cutoff] of [["2026-12-14", "2026-12-06"], ["2026-12-20", "2026-12-13"], ["2026-12-19", "2026-12-13"]]) {
+      expectValid(DayFile, { ...dayFile(), date, pace: { ...dayFile().pace, metrics_file: `metrics/${date}.json` }, provenance: { ...dayFile().provenance, data_cutoff: cutoff } });
+    }
+  });
+
+  it("holds its rung changes newest first, each with a route or null", () => {
+    const second = { finding_id: "bio-2026-0001", from: "claimed", to: "preprint", date: "2026-12-14", by: "agent", route: null };
+    expectValid(DayFile, { ...dayFile(), rung_changes: [...dayFile().rung_changes, second] });
+    expectIssue(DayFile, { ...dayFile(), rung_changes: [second, ...dayFile().rung_changes] }, "rung_changes.1.date", "newest first");
+    expectMutationFails(DayFile, dayFile(), (b) => delete b.rung_changes[0].route, "rung_changes.0.route");
+    expectMutationFails(DayFile, dayFile(), (b) => { b.rung_changes[0].route = "peer"; }, "rung_changes.0.route");
+    expectValid(DayRungChange, { finding_id: "bio-2026-0001", from: "checked", to: "confirmed", date: "2026-12-14", by: "script", route: "independent_paper" });
+    expectOnlyIssue(DayRungChange, { finding_id: "bio-2026-0001", from: "checked", to: "confirmed", date: "2026-12-14", by: "model", route: null }, "by");
+  });
+
+  it("holds nothing a script did not compose when data-only", () => {
+    const base = { ...dayFile(), edition: "data_only", items: [], corrections: [], sources: [], note: null };
+    expectValid(DayFile, base);
+    expectMutationFails(DayFile, base, (b) => { b.items = dayFile().items; }, "items", "A data-only day file has no items");
+    expectMutationFails(DayFile, base, (b) => { b.corrections = dayFile().corrections; }, "corrections");
+    expectMutationFails(DayFile, base, (b) => { b.sources = [source(1)]; }, "sources");
+    expectMutationFails(DayFile, base, (b) => { b.note = l("Filed 0 findings."); }, "note");
+    // its script rung changes, reports and status note stay, and breaking may name a script fall
+    expectValid(DayFile, { ...base, breaking: "phys-2026-0003" });
+  });
+
+  it("takes the data cutoff as a Sunday and the newest the date allows when the Pace is ok", () => {
+    expectMutationFails(DayFile, dayFile(), (b) => { b.provenance.data_cutoff = "2026-12-14"; }, "provenance.data_cutoff", "a Sunday");
+    expectMutationFails(DayFile, dayFile(), (b) => { b.provenance.data_cutoff = "2026-12-06"; }, "provenance.data_cutoff", "newest Sunday");
+    expectValid(DayFile, { ...dayFile(), pace: { status: "stale", metrics_file: "metrics/2026-12-16.json" }, provenance: { ...dayFile().provenance, data_cutoff: "2026-12-06" } });
+    expectMutationFails(DayFile, { ...dayFile(), pace: { status: "stale", metrics_file: "metrics/2026-12-16.json" } }, (b) => { b.provenance.data_cutoff = "2026-12-20"; }, "provenance.data_cutoff");
+  });
+
+  it("checks a new item against its update, as a brief does", () => {
+    expectMutationFails(DayFile, dayFile(), (b) => { b.items[0].update = l("x"); }, "items.0.update", "A new finding has no update");
+    expectMutationFails(DayFile, dayFile(), (b) => { b.items[1].update = null; }, "items.1.update", "A returning finding has an update");
+  });
+
+  it("names a finding as Breaking by id, or null", () => {
+    expectMutationFails(DayFile, dayFile(), (b) => { b.breaking = "not-an-id"; }, "breaking");
+    expectValid(DayFile, { ...dayFile(), breaking: null });
+  });
+
+  it("lists a correction with all five targets written and exactly one set", () => {
+    expectValid(DayCorrection, dayFile().corrections[0]);
+    expectValid(DayCorrection, { ...dayFile().corrections[0], edition_date: null, issue_id: "2026-12-12" });
+    expectValid(DayCorrection, { ...dayFile().corrections[0], edition_date: null, learn_id: "what-is-a-preprint" });
+    expectOnlyIssue(DayCorrection, { ...dayFile().corrections[0], learn_id: "what-is-a-preprint" }, "", "Exactly one of finding_id");
+    expectOnlyIssue(DayCorrection, { ...dayFile().corrections[0], edition_date: null }, "", "Exactly one of finding_id");
+    expectMutationFails(DayCorrection, dayFile().corrections[0], (c) => delete c.issue_id, "issue_id");
+    expectMutationFails(DayCorrection, dayFile().corrections[0], (c) => delete c.learn_id, "learn_id");
+    expectMutationFails(DayCorrection, dayFile().corrections[0], (c) => { c.type = "fix"; }, "type");
+    expect(Object.keys(DayCorrection.shape ?? DayFile.shape.corrections.element.shape)).toEqual(
+      ["id", "finding_id", "edition_date", "term_id", "issue_id", "learn_id", "type", "reason"],
+    );
   });
 });

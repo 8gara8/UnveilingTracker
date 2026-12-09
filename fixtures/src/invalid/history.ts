@@ -43,19 +43,19 @@ const CHEMISTRY = findingId("catalyst");
 
 /** A draft correction on a stored finding, by default a `correction` of the biology finding's subfield to `genomics`, with a plain SAMPLE reason. */
 const correction = (over: Partial<DraftCorrection>): DraftCorrection => ({
-  finding_id: BIOLOGY, edition_date: null, term_id: null, type: "correction", path: "subfield", after: "genomics",
+  finding_id: BIOLOGY, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "subfield", after: "genomics",
   reason: "SAMPLE: the finding was filed under the wrong place.", source_url: null, report_id: null, ...over,
 });
 
 /** A source of the sample world as a draft carries it, under the id it is given. */
 function worldSource(key: SourceKey, id: string): DraftSource {
   const s = sourceSpec(key);
-  return { id, kind: s.kind, title: s.title, publisher: s.publisher, url: s.url, doi: s.doi, published_at: s.published_at };
+  return { id, kind: s.kind, title: s.title, publisher: s.publisher, affiliation: s.affiliation ?? null, url: s.url, doi: s.doi, published_at: s.published_at };
 }
 
 /** The medRxiv page of a trial protocol that is a candidate of the weekday's pack (kept, not deep read), with a trial id a stored finding lists. */
 const PROTOCOL: DraftSource = {
-  id: "s5", kind: "preprint", title: "SAMPLE: Protocol for a first safety trial of an AI-proposed antibiotic", publisher: "medRxiv",
+  id: "s5", kind: "preprint", title: "SAMPLE: Protocol for a first safety trial of an AI-proposed antibiotic", publisher: "medRxiv", affiliation: null,
   url: "https://www.medrxiv.org/content/10.1101/2026.10.12.990021v1", doi: "10.1101/2026.10.12.990021", published_at: "2026-10-13",
 };
 

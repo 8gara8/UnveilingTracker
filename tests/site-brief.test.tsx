@@ -36,7 +36,7 @@ import { t } from "@/lib/i18n";
 import {
   editionLabel, editionTarget, editionTime, fieldCount, longDateText, noEditionYet, pageText, readTitle, sourceNumber, sourcesSummary, staleBanner,
 } from "@/lib/page-text";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import type { Correction } from "@/lib/schema/misc";
 import { STALE_AFTER } from "@/lib/site";
 import { briefByDate, correctionsForEdition, termById, termName } from "@/lib/site-data";
@@ -150,7 +150,7 @@ const correctionOf = (id: string, target: Partial<Pick<Correction, "finding_id" 
  */
 function sink(): BriefViewProps {
   const base = propsOf("2026-10-18");
-  const brief = clone(base.brief) as Brief;
+  const brief = clone(base.brief) as WeekdayBrief;
   const review = clone(propsOf("2026-10-12").brief.review!);
   brief.lead = [
     { text: l("First sentence <b>not bold</b> with hxxps://example[.]org inside."), finding_ids: ["earth-2026-0141", "hum-2026-0152", "math-2026-0140", "math-2026-0140", "gone-2026-0001"] },
@@ -242,7 +242,7 @@ describe("BriefView: sections", () => {
     expect(base.brief.edition).toBe("data_only");
     expect($("#lead")).toHaveLength(1);
     expect(sectionIds($)).toEqual(["lead", "climbed-or-fell"]);
-    const bare = clone(base.brief) as Brief;
+    const bare = clone(base.brief) as WeekdayBrief;
     bare.rung_changes = [];
     expect(sectionIds(render({ ...base, brief: bare }))).toEqual(["lead"]);
   });
@@ -250,7 +250,7 @@ describe("BriefView: sections", () => {
   it("shows each of Ideas and debate, Also noted, Climbed or fell, the story and More on its own list, whatever the others hold", () => {
     const base = sink();
     const without = (key: "ideas" | "also" | "rung_changes" | "items" | "story"): string[] => {
-      const brief = clone(base.brief) as Brief;
+      const brief = clone(base.brief) as WeekdayBrief;
       (brief[key] as unknown) = key === "story" ? null : [];
       return sectionIds(render({ ...base, brief }));
     };
@@ -267,7 +267,7 @@ describe("BriefView: sections", () => {
     expect(text($, "#lead p")).toBe(pageText("brief.leadNone", "en"));
     expect($("#lead [data-words]")).toHaveLength(0);
     const quiet = propsOf("2026-10-16");
-    const brief = clone(quiet.brief) as Brief;
+    const brief = clone(quiet.brief) as WeekdayBrief;
     brief.lead = [];
     expect(text(render({ ...quiet, brief }), "#lead p")).toBe(pageText("brief.leadNone", "en"));
   });
@@ -318,7 +318,7 @@ describe("EditionMasthead and the notices", () => {
 
   it("marks a late edition in its time line", () => {
     const base = propsOf("2026-10-16");
-    const brief = clone(base.brief) as Brief;
+    const brief = clone(base.brief) as WeekdayBrief;
     brief.late = true;
     expect(text(render({ ...base, brief }), "h1 + p")).toContain("(late)");
     expect(text(render(base), "h1 + p")).not.toContain("(late)");
@@ -495,7 +495,7 @@ describe("IdeasAndDebate and AlsoNoted", () => {
 
   it("shows at most five also-noted lines", () => {
     const base = sink();
-    const brief = clone(base.brief) as Brief;
+    const brief = clone(base.brief) as WeekdayBrief;
     brief.also = Array.from({ length: 7 }, (_, i) => ({ title: l(`Line ${i}.`), field: "physics" as const, source_id: "b2" }));
     const $ = render({ ...base, brief });
     expect($("#also li")).toHaveLength(5);
@@ -518,10 +518,10 @@ describe("IdeasAndDebate and AlsoNoted", () => {
 
   it("prints no DISCLOSURE where the brief lists none, and one for each listed path", () => {
     const base = sink();
-    const none = clone(base.brief) as Brief;
+    const none = clone(base.brief) as WeekdayBrief;
     none.disclosure = [];
     expect(html(createElement(BriefView, { ...base, brief: none }))).not.toContain(DISCLOSURE.en);
-    const all = clone(base.brief) as Brief;
+    const all = clone(base.brief) as WeekdayBrief;
     all.disclosure = ["ideas.0", "ideas.1", "also.0", "also.1", "deep_dive", "review"];
     expect(html(createElement(BriefView, { ...base, brief: all })).split(DISCLOSURE.en)).toHaveLength(7);
   });
@@ -539,7 +539,7 @@ describe("DeepDive", () => {
     expect($("#deep-dive i")).toHaveLength(0);
     for (const [why, label] of [["news", "New this week"], ["rotation", "From the Ledger"]] as const) {
       const base = sink();
-      const brief = clone(base.brief) as Brief;
+      const brief = clone(base.brief) as WeekdayBrief;
       brief.deep_dive!.why_today = why;
       expect(text(render({ ...base, brief }), "#deep-dive > div > p:first-child")).toContain(label);
     }
@@ -605,7 +605,7 @@ describe("ReviewBlock and StrongestAgainst", () => {
     expect(card.find("h4 a").attr("href")).toBe("/findings/bio-2026-0143");
     expect(card.find("[data-words]").text()).toBe("The note about the remarkable finding.");
     const base = sink();
-    const brief = clone(base.brief) as Brief;
+    const brief = clone(base.brief) as WeekdayBrief;
     brief.review!.remarkable = null;
     const without = render({ ...base, brief });
     expect(without("#review .card")).toHaveLength(0);
@@ -1053,7 +1053,7 @@ describe("a glossary term that the loader did not keep", () => {
 describe("a name or a title with nothing in it", () => {
   it("does not fail the page: the Argued-by part and the link's own name are left out, not thrown on", () => {
     const base = sink();
-    const brief = clone(base.brief) as Brief;
+    const brief = clone(base.brief) as WeekdayBrief;
     brief.ideas[0]!.who = " \n\t ";
     const findings = clone(base.findings) as BriefViewProps["findings"];
     for (const id of ["earth-2026-0141", "phys-2026-0134", "bio-2026-0143"]) findings[id]!.finding.title = l("   ");
@@ -1163,7 +1163,7 @@ describe("hostile text in every model string", () => {
 
   function hostile(): BriefViewProps {
     const base = sink();
-    const brief = clone(base.brief) as Brief;
+    const brief = clone(base.brief) as WeekdayBrief;
     brief.lead[0]!.text = m("lead");
     brief.status_note = m("notice");
     brief.pace.sentence = m("pace");
@@ -1256,7 +1256,7 @@ describe("an id that names a property every object has", () => {
 
   it("is an id the page does not know, wherever the brief names one: no link, no section, no throw", () => {
     const base = sink();
-    const brief = clone(base.brief) as Brief;
+    const brief = clone(base.brief) as WeekdayBrief;
     brief.lead[0]!.finding_ids = [PROTO[0], PROTO[1]];
     brief.story = { finding_id: PROTO[0], new: false, update: null };
     brief.items = [{ finding_id: PROTO[2], new: true, update: null }];
@@ -1320,7 +1320,7 @@ describe("branches of the sections", () => {
 
   it("shows each source of the strongest evidence once, and leaves out a block with nothing in it", () => {
     const base = sink();
-    const brief = clone(base.brief) as Brief;
+    const brief = clone(base.brief) as WeekdayBrief;
     brief.review!.strongest_against.source_ids = ["b2", "b2", "b3", "b2"];
     expect(render({ ...base, brief })("#strongest-against li a[rel]").map((_, e) => e.attribs["href"]).get())
       .toEqual(["https://clinicaltrials.gov/study/NCT09999001", "https://www.coldwater-sample.edu/news/ut-sample-new-antibiotic"]);
@@ -1336,7 +1336,7 @@ describe("branches of the sections", () => {
 
   it("names no source for a deep dive that rests on none the brief has", () => {
     const base = sink();
-    const brief = clone(base.brief) as Brief;
+    const brief = clone(base.brief) as WeekdayBrief;
     brief.deep_dive!.source_ids = ["b9", "b8"];
     expect(render({ ...base, brief })("#deep-dive .kicker")).toHaveLength(0);
     expect(render(sink())("#deep-dive .kicker")).toHaveLength(1);
@@ -1344,7 +1344,7 @@ describe("branches of the sections", () => {
 
   it("leaves Climbed or fell out when every change names a finding the loader did not keep, and writes no note for a rung entry with none", () => {
     const base = sink();
-    const brief = clone(base.brief) as Brief;
+    const brief = clone(base.brief) as WeekdayBrief;
     brief.rung_changes = [{ finding_id: "gone-2026-0003", from: "claimed", to: "preprint", date: "2026-10-09", by: "script" }];
     expect(sectionIds(render({ ...base, brief }))).not.toContain("climbed-or-fell");
     const changes = [{ finding_id: "bio-2026-0143", from: "claimed" as const, to: "checked" as const, date: "2026-10-07", by: "agent" as const }];

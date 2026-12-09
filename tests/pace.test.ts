@@ -962,6 +962,18 @@ describe("missingPace", () => {
     expect(block.quotable).toEqual({});
   });
 
+  it("keeps the ledger and check speed figures in quotable when it is given them, and still no Pace share (SPEC §5.2)", () => {
+    const extra = { "landmarks.this_year": "5 of 9", hold: "15 of 23", "check_speed.overall": "41 days (12 results)", "check_speed.waiting": "9 claims" };
+    const kept = missingPace("2026-11-23", SETTINGS, extra);
+    expect(kept.quotable).toEqual(extra);
+    expect(kept.quotable).not.toBe(extra);
+    expect(Object.keys(kept.quotable).some((k) => k.startsWith("pace."))).toBe(false);
+    expect({ ...kept, quotable: {} }).toEqual(block);
+    expect(PaceBlock.safeParse(kept).success).toBe(true);
+    expect(missingPace("2026-11-23", SETTINGS, {}).quotable).toEqual({});
+    expect(missingPace("2026-11-23", SETTINGS, undefined).quotable).toEqual({});
+  });
+
   it("gives a block the PaceBlock schema accepts", () => {
     const parsed = PaceBlock.safeParse(block);
     expect(parsed.success, parsed.success ? "" : JSON.stringify(parsed.error.issues)).toBe(true);

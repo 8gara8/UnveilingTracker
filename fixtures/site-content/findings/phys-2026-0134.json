@@ -56,6 +56,7 @@
     ]
   },
   "significance": "major",
+  "big_if_holds": null,
   "rung": "retracted",
   "rung_history": [
     {
@@ -63,6 +64,7 @@
       "date": "2026-09-21",
       "recorded": "2026-10-09",
       "source_id": "s1",
+      "checks": [],
       "by": "seed",
       "note": null
     },
@@ -71,6 +73,8 @@
       "date": "2026-10-08",
       "recorded": "2026-10-15",
       "source_id": "s2",
+      "route": null,
+      "checks": [],
       "by": "script",
       "note": {
         "en": "Retracted by Sample Physics Letters on 8 Oct 2026.",
@@ -85,6 +89,7 @@
       "kind": "paper",
       "title": "SAMPLE: A robot lab reports a new magnetic material",
       "publisher": "Sample Physics Letters",
+      "affiliation": null,
       "url": "https://link.springer.com/article/10.1007/ut-sample-0016",
       "doi": "10.1007/ut-sample-0016",
       "published_at": "2026-09-21T23:00:00+08:00",
@@ -96,6 +101,7 @@
       "kind": "notice",
       "title": "SAMPLE: Retraction: A robot lab reports a new magnetic material",
       "publisher": "Sample Physics Letters",
+      "affiliation": null,
       "url": "https://doi.org/10.1007/ut-sample-0017",
       "doi": "10.1007/ut-sample-0017",
       "published_at": "2026-10-08",
@@ -111,7 +117,8 @@
     "arxiv": [],
     "lean": [],
     "trial": [],
-    "pdb": []
+    "pdb": [],
+    "released": []
   },
   "figure": null,
   "who": [
@@ -126,6 +133,7 @@
   "first_brief": null,
   "briefs": [],
   "history": true,
+  "catch_up": false,
   "disclosure": false,
   "applications": [],
   "updated": "2026-10-15"

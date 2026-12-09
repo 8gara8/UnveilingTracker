@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { chatInputFor, lastRunRecords, renderChat, renderReply } from "../lib/chat";
 import { loadConfig } from "../lib/config";
-import { loadContent, type Content } from "../lib/content";
+import { loadContent, weekdayBriefs, type Content } from "../lib/content";
 import { isValidDate } from "../lib/dates";
 import type { Edition } from "../lib/schema/common";
 import { contentDir, siteUrl } from "../lib/site";
@@ -40,14 +40,17 @@ const DEFAULT_IO: Io = { out: (text) => process.stdout.write(text), err: (line) 
 
 const USAGE = "Usage: npm run chat -- --date YYYY-MM-DD [--reply]";
 
-/** The newest loaded brief dated on or before `date`: what the site shows for the failed format's "Site shows" line. Null when none. */
+/** The newest loaded weekday brief dated on or before `date` (a day file is not one: the site draws weekday briefs only): what the site shows for the failed format's "Site shows" line. Null when none. */
 export function newestEdition(content: Pick<Content, "briefs">, date: string): { date: string; edition: Edition } | null {
-  const dated = content.briefs.filter((b) => b.date <= date);
+  const dated = weekdayBriefs(content).filter((b) => b.date <= date);
   const newest = dated.at(-1);
   return newest === undefined ? null : { date: newest.date, edition: newest.edition };
 }
 
-/** D's chat edition from the loaded content. Throws an Error with a plain message when it can't. */
+/**
+ * D's chat edition from the loaded content. Throws an Error with a plain message when it can't, and when D's brief is a day file:
+ * "day files have no chat edition before R3" (SPEC §8.8 "Before R3 a day file has no chat edition"; lib/chat.ts `DAY_FILE_NO_CHAT`), which `main()` prints and exits 1 on.
+ */
 export function chatFromContent(content: Content, date: string, site: string = siteUrl()): string {
   const status = content.status.find((s) => s.date === date);
   if (status === undefined) throw new Error(`No status file for ${date} in ${content.dir}.`);
@@ -56,7 +59,7 @@ export function chatFromContent(content: Content, date: string, site: string = s
   return renderChat(chatInputFor({ date, content, runs, siteShows: newestEdition(content, date), siteUrl: site }), site);
 }
 
-/** D's reply file from the loaded content. Throws an Error with a plain message when D has no brief. */
+/** D's reply file from the loaded content. Throws an Error with a plain message when D has no brief, and when it is a day file (as above). */
 export function replyFromContent(content: Content, date: string, site: string = siteUrl()): string {
   const brief = content.briefs.find((b) => b.date === date);
   if (brief === undefined) throw new Error(`No brief for ${date} in ${content.dir}.`);

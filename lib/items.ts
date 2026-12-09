@@ -1,7 +1,7 @@
 // Finding helpers (SPEC §3 `lib/items.ts`): `filedAs()`, a finding as corrections refile it (§4.10); the display order of a
 // brief's findings (§4.5); the two fields a finding's own record fixes (§4.4); and the predicates the rules, the metrics and
 // the pages share: "a finding counts" (§4.4), the significance order (§4.2), STORY_PICK, CLAIMED_CAP, NON_AI_LANDMARK_ONLY and
-// SETBACK_MAJOR (§4.12) and the ledger candidates' exclusions (§4.15). Pure: no file, no clock, no network, and a date is
+// SETBACK_MAJOR (§4.12) and the ledger candidates' exclusions (§4.15), and from R1 isOpen() and isBigClaimWaiting() (§4.4). Pure: no file, no clock, no network, and a date is
 // always an argument; the stored finding and the corrections are never changed.
 // Cyber's lib/items.ts at the fork commit 3ced1fb, adapted: its severity rank, kind heads, ITEM_ORDER sort and the fields
 // that only a Cyber item has go with Cyber's domain parts. A finding's significance rank (SIGNIFICANCE_INFO) takes the place
@@ -203,4 +203,23 @@ export function isBriefable(finding: {
   readonly ai: { readonly role: AiRole };
 }): boolean {
   return !breaksNonAiLandmarkOnly(finding) && !breaksSetbackMajor(finding);
+}
+
+// ── Open and Big claims waiting (SPEC §4.4) ─────────────────────────────────────────────────────
+
+/**
+ * "Open" (SPEC §4.4 "Open"): the finding's own released code, data or weights, or a Lean file, can be
+ * rerun or checked by anyone. True when `artefacts.released` or `artefacts.lean` is non-empty; a PDB deposit alone does not make a
+ * finding Open. Derived and never stored; a stored finding without `released` reads [].
+ */
+export function isOpen(finding: { readonly artefacts: { readonly released: readonly string[]; readonly lean: readonly string[] } }): boolean {
+  return finding.artefacts.released.length > 0 || finding.artefacts.lean.length > 0;
+}
+
+/**
+ * "Big if it holds" (SPEC §4.4): true while `big_if_holds` is set and the finding's `rung` is Claimed or Preprint. When the finding
+ * reaches Checked or falls, it leaves Big claims waiting and the stored sentence stays as published.
+ */
+export function isBigClaimWaiting(finding: { readonly big_if_holds: { readonly en: string } | null; readonly rung: Rung }): boolean {
+  return finding.big_if_holds !== null && isClaimedRung(finding.rung);
 }

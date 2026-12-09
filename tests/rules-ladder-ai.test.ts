@@ -28,7 +28,7 @@ import {
   type SourceKind,
 } from "@/lib/vocab";
 import {
-  D, MONDAY, SUNDAY, config, deepFreeze, draftInputs, holdRemoved, l, storedFinding, storedWorld, sundayContext, weekdayContext, weekdayDraft, type Json,
+  D, MONDAY, SUNDAY, config, deepFreeze, draftInputs, holdRemoved, l, storedFinding, storedWorld, sundayContext, weekdayContext, weekdayDraft, parseDraft, type Json,
 } from "./helpers/rule-world";
 
 const ROOT = path.join(__dirname, "..");
@@ -36,7 +36,7 @@ const EM = String.fromCharCode(0x2014);
 const EN = String.fromCharCode(0x2013);
 
 const GROUP_CODES = [
-  "RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "AI_CONFIDENCE", "AI_SYSTEM_NAMED",
+  "RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "BIG_IF_HOLDS", "LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR", "AI_CONFIDENCE", "AI_SYSTEM_NAMED",
   "WHO_SAYS", "POSSIBILITY",
 ];
 
@@ -46,7 +46,7 @@ const rule = (code: string): Rule => ladderAiRules.find((r) => r.codes[0] === co
 
 /** A source of a new finding or of the brief. */
 const src = (id: string, kind: string, publisher: string, over: Json = {}): Json => ({
-  id, kind, title: `A made-up ${kind} ${id}`, publisher, url: `https://example.org/${kind}/${id}`, doi: null, published_at: "2026-11-20", ...over,
+  id, kind, title: `A made-up ${kind} ${id}`, publisher, url: `https://example.org/${kind}/${id}`, affiliation: null, doi: null, published_at: "2026-11-20", ...over,
 });
 
 /**
@@ -72,10 +72,19 @@ function baseDraft(): Json {
 type Edit = (d: Json) => void;
 
 /** The group's issues for the base draft after `edit`, with `over` replacing run inputs. */
-function draftRun(edit: Edit = () => {}, over: Partial<DraftInputs> = {}, rules: readonly Rule[] = ladderAiRules): ValidationIssue[] {
+function draftRun(edit: Edit = () => {}, over: Partial<DraftInputs> = {}, rules: readonly Rule[] = ladderAiRules, legacy = false): ValidationIssue[] {
   const d = baseDraft();
   edit(d);
-  return runRules(buildDraftInput(DraftBrief.parse(d), { ...draftInputs(), ...over }), rules);
+  const parsed = parseDraft(d);
+  if (legacy) withoutRoutes(parsed);
+  return runRules(buildDraftInput(parsed, { ...draftInputs(), ...over }), rules);
+}
+
+/** Takes the `route` off every rung entry a draft adds, as a stored record of before R1 reads (SPEC §4.12, RUNG_EVIDENCE_V04). Returns the draft. */
+function withoutRoutes(draft: DraftBrief): DraftBrief {
+  const entries = [...draft.new_findings.flatMap((f) => f.rung_history), ...draft.returning.map((r) => r.rung), ...draft.rung_changes.map((c) => c.rung)];
+  for (const entry of entries) delete (entry as { route?: unknown }).route;
+  return draft;
 }
 
 /**
@@ -91,6 +100,10 @@ function ownIssues(code: string, issues: readonly ValidationIssue[]): Validation
 /** The issues of one code, from that code's own rule. */
 const draftOf = (code: string, edit: Edit = () => {}, over: Partial<DraftInputs> = {}): ValidationIssue[] =>
   ownIssues(code, draftRun(edit, over, [rule(code)]));
+
+/** The issues of one code for a draft whose rung entries carry no `route`, so the rule reads them against RUNG_EVIDENCE_V04. */
+const legacyOf = (code: string, edit: Edit = () => {}, over: Partial<DraftInputs> = {}): ValidationIssue[] =>
+  ownIssues(code, draftRun(edit, over, [rule(code)], true));
 
 const codesOf = (issues: readonly ValidationIssue[]): string[] => [...new Set(issues.map((i) => i.code))];
 const pathsOf = (issues: readonly ValidationIssue[]): string[] => issues.map((i) => i.path);
@@ -156,7 +169,7 @@ const PHYS = "phys-2026-0003";
 // ── The group ────────────────────────────────────────────────────────────────────────────────────
 
 describe("the group", () => {
-  it("holds the ten rules of the table's ladder-ai group, one code each, errors in draft and published mode, reading no run input", () => {
+  it("holds the eleven rules of the table's ladder-ai group, one code each, errors in draft and published mode, reading no run input", () => {
     expect(ladderAiRules.map((r) => r.codes)).toEqual(GROUP_CODES.map((c) => [c]));
     expect([...codesOfGroup("ladder-ai")].sort()).toEqual([...GROUP_CODES].sort());
     for (const r of ladderAiRules) {
@@ -180,7 +193,7 @@ describe("the group", () => {
   });
 
   it("is a pure function of its input: the same issues twice, and a frozen input is never changed", () => {
-    const input = buildDraftInput(DraftBrief.parse(baseDraft()), draftInputs());
+    const input = buildDraftInput(parseDraft(baseDraft()), draftInputs());
     const once = runRules(input, ladderAiRules);
     deepFreeze(input);
     expect(runRules(input, ladderAiRules)).toEqual(once);
@@ -192,7 +205,7 @@ describe("the group", () => {
 
   it("holds no em dash and no en dash outside a number range, in the rules or in this file", () => {
     const rangeless = new RegExp(`(?<!\\d)${EN}|${EN}(?!\\d)`);
-    for (const file of ["lib/rules/ladder-ai.ts", "tests/rules-ladder-ai.test.ts"]) {
+    for (const file of ["lib/rules/ladder-ai.ts", "lib/rules/routes.ts", "tests/rules-ladder-ai.test.ts"]) {
       const text = fs.readFileSync(path.join(ROOT, file), "utf8");
       expect(text.includes(EM), `${file} holds an em dash`).toBe(false);
       expect(rangeless.test(text), `${file} holds an en dash outside a range`).toBe(false);
@@ -293,7 +306,7 @@ function entryFails(rung: Rung, kind: SourceKind, f: Cell): boolean {
 
 const BOOLS = [false, true] as const;
 
-describe("RUNG_EVIDENCE in draft mode", () => {
+describe("RUNG_EVIDENCE_V04 in draft mode, for entries with no route", () => {
   it("knows the checkers the tests list: Nobel for Checked, ClinicalTrials.gov for Confirmed, the FDA for Applied, an unknown address for none", () => {
     const c = config();
     expect(checkerRungsFor(NOBEL, c)).toEqual(["checked"]);
@@ -327,7 +340,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
       n.rung_history = [{ rung: "checked", date: "2026-11-20", source_id: "s1", note: null }, { rung: "checked", date: "2026-11-21", source_id: "s2", note: null }];
     };
     expect(draftRun(setback)).toEqual([]);
-    const result = draftOf("RUNG_EVIDENCE", (d) => {
+    const result = legacyOf("RUNG_EVIDENCE", (d) => {
       setback(d);
       d.new_findings[0].kind = "result";
     });
@@ -339,7 +352,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
   });
 
   it("reads the checker list for a source whose address a checkers.json entry lists, and the rung that entry gives", () => {
-    const checked = (url: string) => draftOf("RUNG_EVIDENCE", (d) => {
+    const checked = (url: string) => legacyOf("RUNG_EVIDENCE", (d) => {
       d.new_findings[0].sources[0] = src("s1", "checker", "The Committee", { url });
       d.new_findings[0].rung_history[0].source_id = "s1";
     });
@@ -352,7 +365,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
   });
 
   it("asks a paper for a team other than the original's: a journal names no team, so only a who name of the finding is the original's own, whatever the case or spacing", () => {
-    const confirmed = (publisher: string, edit: Edit = () => {}) => draftOf("RUNG_EVIDENCE", (d) => {
+    const confirmed = (publisher: string, edit: Edit = () => {}) => legacyOf("RUNG_EVIDENCE", (d) => {
       const n = d.new_findings[0];
       n.sources = [src("s1", "paper", publisher), src("s2", "paper", "Example Journal"), src("s3", "reaction", "Reacting Society")];
       n.rung_history = [{ rung: "confirmed", date: "2026-11-20", source_id: "s1", note: null }];
@@ -373,7 +386,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
   });
 
   it("takes a paper with the URL or the DOI of another source of the finding for the same paper, not a confirmation", () => {
-    const confirmed = (over: Json) => draftOf("RUNG_EVIDENCE", (d) => {
+    const confirmed = (over: Json) => legacyOf("RUNG_EVIDENCE", (d) => {
       const n = d.new_findings[0];
       n.sources = [src("s1", "paper", "Confirming Journal", over), src("s2", "paper", "Example Journal", { url: "https://example.org/paper/2", doi: "10.1000/orig.2" })];
       n.rung_history = [{ rung: "confirmed", date: "2026-11-20", source_id: "s1", note: null }];
@@ -386,7 +399,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
     expect(sameUrl[0]!.message).toContain("and here s1 is the same paper as s2, a source the finding already has, so it is the original's own");
     expect(pathsOf(confirmed({ url: "https://example.org/paper/9", doi: "10.1000/orig.2" }))).toEqual(["new_findings[0].rung_history[0].source_id"]);
     // A reaction's page is no paper of the original's.
-    expect(draftOf("RUNG_EVIDENCE", (d) => {
+    expect(legacyOf("RUNG_EVIDENCE", (d) => {
       const n = d.new_findings[0];
       n.sources = [src("s1", "paper", "Confirming Journal", { url: "https://example.org/paper/5" }), src("s2", "reaction", "First University", { url: "https://example.org/paper/5" })];
       n.rung_history = [{ rung: "confirmed", date: "2026-11-20", source_id: "s1", note: null }];
@@ -394,7 +407,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
   });
 
   it("keeps the old test for every other kind: a statement or checker from the publisher of another source or a who name is the original's own", () => {
-    const run = (kind: string, publisher: string) => draftOf("RUNG_EVIDENCE", (d) => {
+    const run = (kind: string, publisher: string) => legacyOf("RUNG_EVIDENCE", (d) => {
       const n = d.new_findings[0];
       n.sources = [src("s1", kind, publisher, kind === "checker" ? { url: UNLISTED } : {}), src("s2", "paper", "Example Journal")];
       n.rung_history = [{ rung: "confirmed", date: "2026-11-20", source_id: "s1", note: null }];
@@ -411,7 +424,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
   });
 
   it("takes the source an earlier entry below Confirmed cites for the original's own: citing it again for Confirmed or Applied fails, whoever else the finding lists", () => {
-    const run = (entries: [Rung, string][], kinds: [string, string] = ["paper", "paper"]) => draftOf("RUNG_EVIDENCE", (d) => {
+    const run = (entries: [Rung, string][], kinds: [string, string] = ["paper", "paper"]) => legacyOf("RUNG_EVIDENCE", (d) => {
       const n = d.new_findings[0];
       n.sources = [src("s1", kinds[0], "Example Journal"), src("s2", kinds[1], "Confirming Journal")];
       n.who = [{ name: "Example Lab", ror: null }];
@@ -435,7 +448,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
     expect(run([["claimed", "s1"], ["applied", "s2"]], ["statement", "statement"])).toEqual([]);
     // A checker is no exception, though it is a third party: the record that showed Checked is the evidence Confirmed goes beyond
     // (docs/DESIGN.md: reproduced or verified by a team other than the authors), so a prize or a registry page cannot show both.
-    const prize = (second: string) => draftOf("RUNG_EVIDENCE", (d) => {
+    const prize = (second: string) => legacyOf("RUNG_EVIDENCE", (d) => {
       const n = d.new_findings[0];
       n.sources = [src("s1", "checker", "The Committee", { url: NOBEL }), src("s2", "checker", "Another Committee", { url: TRIALS })];
       n.rung_history = [{ rung: "checked", date: "2026-11-18", source_id: "s1", note: null }, { rung: "confirmed", date: "2026-11-19", source_id: second, note: null }];
@@ -452,7 +465,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
     // A source of the wrong kind is told by its kind, as before.
     expect(run([["preprint", "s1"], ["confirmed", "s1"]], ["preprint", "paper"])[0]!.message).toContain("A preprint cannot show Confirmed.");
     // A trial endpoint is its own route: the finding that names a trial may confirm with the paper it was checked on.
-    expect(draftOf("RUNG_EVIDENCE", (d) => {
+    expect(legacyOf("RUNG_EVIDENCE", (d) => {
       const n = d.new_findings[0];
       n.sources = [src("s1", "paper", "Example Journal")];
       n.rung_history = [{ rung: "checked", date: "2026-11-18", source_id: "s1", note: null }, { rung: "confirmed", date: "2026-11-19", source_id: "s1", note: null }];
@@ -463,7 +476,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
   describe("on a stored finding the draft moves", () => {
     const sources = (): Json[] => [src("b1", "paper", "Confirming Journal"), src("b2", "paper", "Another Journal"), src("b3", "statement", "Example Institute")];
     const given = stored([storedFinding(MATH, { title: l("A made-up proof"), depth: "item" })]);
-    const both = (first: [Rung, string], second: [Rung, string], over: Partial<DraftInputs> = {}) => draftOf("RUNG_EVIDENCE", (d) => {
+    const both = (first: [Rung, string], second: [Rung, string], over: Partial<DraftInputs> = {}) => legacyOf("RUNG_EVIDENCE", (d) => {
       d.sources = sources();
       d.returning[0].rung = { rung: first[0], date: "2026-11-23", source_id: first[1], note: null };
       d.rung_changes = [{ finding_id: MATH, rung: { rung: second[0], date: "2026-11-23", source_id: second[1], note: null } }];
@@ -479,7 +492,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
     });
 
     it("takes the source the stored record's own Checked entry cites for the original's own, when the run is given the record", () => {
-      const confirm = (sid: string, over: Partial<DraftInputs> = { stored: given }) => draftOf("RUNG_EVIDENCE", (d) => {
+      const confirm = (sid: string, over: Partial<DraftInputs> = { stored: given }) => legacyOf("RUNG_EVIDENCE", (d) => {
         d.sources = sources();
         d.returning[0].rung = { rung: "confirmed", date: "2026-11-23", source_id: sid, note: null };
       }, over);
@@ -494,7 +507,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
   });
 
   it("accepts a trial endpoint met in a paper or a statement when the finding names a trial, with the same publisher as the original", () => {
-    const run = (kind: string, trial: string[]) => draftOf("RUNG_EVIDENCE", (d) => {
+    const run = (kind: string, trial: string[]) => legacyOf("RUNG_EVIDENCE", (d) => {
       const n = d.new_findings[0];
       n.sources = [src("s1", kind, "Example Journal"), src("s2", "paper", "Example Journal")];
       n.rung_history = [{ rung: "confirmed", date: "2026-11-20", source_id: "s1", note: null }];
@@ -510,7 +523,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
   });
 
   it("judges every entry of a new finding, each at its own index", () => {
-    const issues = draftOf("RUNG_EVIDENCE", (d) => {
+    const issues = legacyOf("RUNG_EVIDENCE", (d) => {
       const n = d.new_findings[0];
       n.sources = [src("s1", "preprint", "arXiv"), src("s2", "paper", "Example Journal"), src("s3", "preprint", "arXiv")];
       n.rung_history = [
@@ -532,12 +545,12 @@ describe("RUNG_EVIDENCE in draft mode", () => {
         { finding_id: "chem-2026-0004", rung: { rung: "retracted", date: "2026-11-23", source_id: "b3", note: null } },
       ];
     };
-    const issues = draftOf("RUNG_EVIDENCE", bad);
+    const issues = legacyOf("RUNG_EVIDENCE", bad);
     expect(pathsOf(issues)).toEqual(["returning[0].rung.source_id", "rung_changes[1].rung.source_id"]);
     expect(issues[0]!.message).toContain("The Checked entry cites b1, a preprint from \"arXiv\"");
     expect(issues[1]!.message).toContain("A statement cannot show Retracted. Retracted is shown by a notice.");
     // The stored math finding holds a Preprint entry of its own; a draft that adds a fitting one is judged on that alone.
-    const ok = draftOf("RUNG_EVIDENCE", (d) => {
+    const ok = legacyOf("RUNG_EVIDENCE", (d) => {
       bad(d);
       d.returning[0].rung.source_id = "b2";
       d.rung_changes[1].rung.rung = "disputed";
@@ -547,7 +560,7 @@ describe("RUNG_EVIDENCE in draft mode", () => {
 
   it("cites the brief's source for a stored finding's entry by the b id and the finding's own by the s id", () => {
     const given = stored([storedFinding(MATH, { title: l("A made-up proof"), depth: "item" })]);
-    const own = (sid: string) => draftOf("RUNG_EVIDENCE", (d) => {
+    const own = (sid: string) => legacyOf("RUNG_EVIDENCE", (d) => {
       d.returning[0].rung = { rung: "checked", date: "2026-11-23", source_id: sid, note: null };
     }, { stored: given });
     expect(own("s1")).toEqual([]); // the stored math finding's s1 is a paper
@@ -556,10 +569,10 @@ describe("RUNG_EVIDENCE in draft mode", () => {
   });
 
   it("leaves an id its container does not hold, and a container the context does not show, to SOURCE_IDS", () => {
-    expect(draftOf("RUNG_EVIDENCE", (d) => { d.new_findings[0].rung_history[0].source_id = "s9"; })).toEqual([]);
-    expect(draftOf("RUNG_EVIDENCE", (d) => { d.returning[0].rung.source_id = "b9"; })).toEqual([]);
+    expect(legacyOf("RUNG_EVIDENCE", (d) => { d.new_findings[0].rung_history[0].source_id = "s9"; })).toEqual([]);
+    expect(legacyOf("RUNG_EVIDENCE", (d) => { d.returning[0].rung.source_id = "b9"; })).toEqual([]);
     // The stored finding's s id with no stored record and no ledger entry for it: the context does not show its sources.
-    expect(draftOf("RUNG_EVIDENCE", (d) => {
+    expect(legacyOf("RUNG_EVIDENCE", (d) => {
       d.rung_changes[0].rung.source_id = "s1";
       d.rung_changes[0].rung.rung = "retracted";
     })).toEqual([]);
@@ -570,16 +583,16 @@ describe("RUNG_EVIDENCE in draft mode", () => {
     const statement = (d: Json): void => {
       d.sources[0].kind = "statement";
     };
-    expect(draftOf("RUNG_EVIDENCE", statement, { stored: stored([math]) })).toHaveLength(1);
-    expect(draftOf("RUNG_EVIDENCE", (d) => {
+    expect(legacyOf("RUNG_EVIDENCE", statement, { stored: stored([math]) })).toHaveLength(1);
+    expect(legacyOf("RUNG_EVIDENCE", (d) => {
       statement(d);
       d.corrections = [draftCorrection(MATH, "kind", "setback")];
     }, { stored: stored([math]) })).toEqual([]);
     // A stored correction that refiled it earlier counts too.
     const refiled = Correction.parse(correctionJson("C-0001", "2026-11-01", MATH, "kind", "setback"));
-    expect(draftOf("RUNG_EVIDENCE", statement, { stored: stored([math], [refiled]) })).toEqual([]);
+    expect(legacyOf("RUNG_EVIDENCE", statement, { stored: stored([math], [refiled]) })).toEqual([]);
     // Neither the context nor a stored record gives the kind of phys-2026-0003: the setback need is met.
-    expect(draftOf("RUNG_EVIDENCE", (d) => { d.rung_changes[0].rung = { rung: "checked", date: "2026-11-23", source_id: "b3", note: null }; d.sources[2].kind = "statement"; })).toEqual([]);
+    expect(legacyOf("RUNG_EVIDENCE", (d) => { d.rung_changes[0].rung = { rung: "checked", date: "2026-11-23", source_id: "b3", note: null }; d.sources[2].kind = "statement"; })).toEqual([]);
   });
 
   it("takes the trial route as missing where the run shows artefacts that name no trial, and as met where it shows no artefacts", () => {
@@ -589,46 +602,46 @@ describe("RUNG_EVIDENCE in draft mode", () => {
       d.sources[0].publisher = "arXiv";
       d.returning[0].rung = { rung: "confirmed", date: "2026-11-23", source_id: "b1", note: null };
     };
-    expect(draftOf("RUNG_EVIDENCE", sameLab)).toHaveLength(1);
+    expect(legacyOf("RUNG_EVIDENCE", sameLab)).toHaveLength(1);
     // Out of the context's list of recent findings, math-2026-0002 is seen through its report alone, which holds its sources and no artefacts.
     const reportOnly = contextWith((c) => { c.recent_findings = c.recent_findings.filter((f: Json) => f.id !== MATH); });
-    expect(draftOf("RUNG_EVIDENCE", sameLab, { context: reportOnly })).toEqual([]);
+    expect(legacyOf("RUNG_EVIDENCE", sameLab, { context: reportOnly })).toEqual([]);
   });
 
   it("reads the checker list for a draft whatever the record, so a stored finding's new entry is judged against it", () => {
     const checker = (d: Json, url: string): void => {
       d.sources[0] = src("b1", "checker", "The Committee", { url });
     };
-    expect(draftOf("RUNG_EVIDENCE", (d) => checker(d, NOBEL))).toEqual([]);
-    expect(draftOf("RUNG_EVIDENCE", (d) => checker(d, UNLISTED))).toHaveLength(1);
+    expect(legacyOf("RUNG_EVIDENCE", (d) => checker(d, NOBEL))).toEqual([]);
+    expect(legacyOf("RUNG_EVIDENCE", (d) => checker(d, UNLISTED))).toHaveLength(1);
   });
 
   it("takes a removal in a stored finding's own source list for that list's, never for a brief source of the same index", () => {
     const math = storedFinding(MATH, { title: l("A made-up proof"), depth: "item" });
     const removed = Correction.parse(correctionJson("C-0001", "2026-11-12", MATH, "sources.0.url", REMOVED_TEXT.en, "removed"));
     const checker = (d: Json): void => { d.sources[0] = src("b1", "checker", "The Committee", { url: UNLISTED }); };
-    expect(draftOf("RUNG_EVIDENCE", checker, { stored: stored([math]) })).toHaveLength(1);
-    expect(draftOf("RUNG_EVIDENCE", checker, { stored: stored([math], [removed]) })).toHaveLength(1);
+    expect(legacyOf("RUNG_EVIDENCE", checker, { stored: stored([math]) })).toHaveLength(1);
+    expect(legacyOf("RUNG_EVIDENCE", checker, { stored: stored([math], [removed]) })).toHaveLength(1);
   });
 
   it("skips an unknown finding, and reports its path as the entry's source_id", () => {
-    const issues = draftOf("RUNG_EVIDENCE", (d) => { d.new_findings[0].sources[0].kind = "dataset"; });
+    const issues = legacyOf("RUNG_EVIDENCE", (d) => { d.new_findings[0].sources[0].kind = "dataset"; });
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({ code: "RUNG_EVIDENCE", severity: "error", path: "new_findings[0].rung_history[0].source_id" });
     expect(issues[0]!.message).toContain("A dataset cannot show Checked. Checked is shown by a paper; a proof; a checker's record (that config/checkers.json lists for that rung); a notice (for a setback); a statement (for a setback).");
     // new-3 is a ref the draft never defines: REF_UNKNOWN's, not a finding to judge.
-    expect(draftOf("RUNG_EVIDENCE", (d) => { d.rung_changes[0].finding_id = "bio-2099-0001"; d.rung_changes[0].rung.source_id = "b1"; d.rung_changes[0].rung.rung = "retracted"; })).toEqual([]);
+    expect(legacyOf("RUNG_EVIDENCE", (d) => { d.rung_changes[0].finding_id = "bio-2099-0001"; d.rung_changes[0].rung.source_id = "b1"; d.rung_changes[0].rung.rung = "retracted"; })).toEqual([]);
   });
 });
 
-describe("RUNG_EVIDENCE: what each unmet need says", () => {
+describe("RUNG_EVIDENCE_V04: what each unmet need says, for entries with no route", () => {
   const entry = (rung: Rung, kind: SourceKind, publisher: string, over: Json = {}, kindOfFinding: string = "result") => (d: Json): void => {
     const n = d.new_findings[0];
     n.kind = kindOfFinding;
     n.sources[0] = src("s1", kind, publisher, over);
     n.rung_history = [{ rung, date: "2026-11-20", source_id: "s1", note: null }];
   };
-  const say = (edit: Edit): string[] => draftOf("RUNG_EVIDENCE", edit).map((i) => i.message);
+  const say = (edit: Edit): string[] => legacyOf("RUNG_EVIDENCE", edit).map((i) => i.message);
 
   it("says which checkers.json entry lists the address for another rung only: the address and the rung asked", () => {
     expect(say(entry("checked", "checker", "The Committee", { url: FDA }))).toEqual([
@@ -1214,7 +1227,7 @@ describe("LANDMARK_BASIS in draft mode", () => {
     const one = draftOf("LANDMARK_BASIS", landmark([two[0]!]));
     expect(one[0]).toMatchObject({ code: "LANDMARK_BASIS", severity: "error", path: sigPath });
     expect(one[0]!.message).toBe("new-2 is a Landmark with rung Checked, which is not Confirmed or Applied, and its reactions come from 1 affiliation outside its who list (2 or more are needed).");
-    expect(one[0]!.hint).toBe("Lower significance to major, or add reactions from 2 different affiliations, or cite the record that shows Confirmed or Applied.");
+    expect(one[0]!.hint).toBe("Lower significance to major, or add reactions from 2 different affiliations and an entry at Checked or above, or cite the record that shows Confirmed or Applied.");
     expect(draftOf("LANDMARK_BASIS", landmark([]))[0]!.message).toContain("its reactions come from 0 affiliations outside its who list");
   });
 
@@ -1414,7 +1427,7 @@ describe("LANDMARK_BASIS in published mode", () => {
     const issues = pubOf("LANDMARK_BASIS", landmark([two[0]!], ["checked", "disputed"]));
     expect(issues[0]).toMatchObject({ code: "LANDMARK_BASIS", severity: "error", path: `findings/${BIO}.json: significance` });
     expect(issues[0]!.message).toBe(`${BIO} is a Landmark with rung Disputed, which is not Confirmed or Applied, and its reactions come from 1 affiliation outside its who list (2 or more are needed).`);
-    expect(issues[0]!.hint).toBe("Lower significance to major with a correction, or add the reactions or the record that holds it up.");
+    expect(issues[0]!.hint).toBe("Lower significance to major with a correction, or add the reactions and an entry at Checked or above, or the record that holds it up.");
   });
 
   it("judges every record, the ones being published and the others, and counts reactions outside the who list alone", () => {
@@ -1438,6 +1451,199 @@ describe("LANDMARK_BASIS in published mode", () => {
 
   it("judges a Major record never, whatever its reactions and rung", () => {
     expect(pubOf("LANDMARK_BASIS", (w) => { landmark([], ["claimed"])(w); findingJson(w, BIO).significance = "major"; })).toEqual([]);
+  });
+});
+
+/** A researcher's post: the person is the publisher, the institution its affiliation (SPEC §4.11 `post`). */
+const postSrc = (id: string, person: string, affiliation: string, over: Json = {}): Json =>
+  src(id, "post", person, { affiliation, url: `https://example.net/post/${id}`, ...over });
+
+/** A reaction that cites a post repeats the post's person and affiliation (SCHEMA, SPEC §4.3). */
+const postReaction = (sid: string, person: string, affiliation: string): Json => reaction(sid, person, affiliation);
+
+describe("LANDMARK_BASIS with posts and the entry at Checked or above (draft)", () => {
+  const landmark = (rungs: Rung[], posts: [string, string][], who: string[] = ["Example Lab"]) => (d: Json): void => {
+    const n = d.new_findings[1];
+    n.sources = [src("s1", "paper", "Example Journal", { url: "https://example.org/paper/7" }), ...posts.map(([person, affiliation], i) => postSrc(`s${i + 2}`, person, affiliation))];
+    n.reactions = posts.map(([person, affiliation], i) => postReaction(`s${i + 2}`, person, affiliation));
+    n.rung_history = rungs.map((rung, i) => ({ rung, date: `2026-11-${10 + i}`, source_id: "s1", note: null }));
+    n.who = who.map((name) => ({ name, ror: null }));
+  };
+  const TWO: [string, string][] = [["Dr A. Alder", "First University"], ["Dr B. Birch", "Second University"]];
+
+  it("passes a Landmark whose two reactions cite posts of two affiliations, with an entry at Checked", () => {
+    expect(draftOf("LANDMARK_BASIS", landmark(["checked"], TWO))).toEqual([]);
+  });
+
+  it("fails two post reactions from one affiliation, and a post by one of the finding's own people", () => {
+    expect(draftOf("LANDMARK_BASIS", landmark(["checked"], [["Dr A. Alder", "First University"], ["Dr B. Birch", "first university"]]))).toHaveLength(1);
+    expect(draftOf("LANDMARK_BASIS", landmark(["checked"], [["Example Lab", "First University"], ["Dr B. Birch", "Second University"]]))).toHaveLength(1);
+  });
+
+  it("fails reactions and no entry at Checked or above, whatever else the history holds", () => {
+    for (const rungs of [["claimed"], ["preprint"], ["claimed", "preprint"]] as Rung[][]) {
+      const issues = draftOf("LANDMARK_BASIS", landmark(rungs, TWO));
+      expect(issues, rungs.join()).toHaveLength(1);
+      expect(issues[0]!.message, rungs.join()).toContain("and its history has no entry at Checked or above, which the reactions need beside them.");
+      expect(issues[0]!.message, rungs.join()).not.toContain("its reactions come from");
+    }
+  });
+
+  it("passes a Landmark with a Confirmed or Applied entry and no reaction, as before", () => {
+    expect(draftOf("LANDMARK_BASIS", landmark(["checked", "confirmed"], []))).toEqual([]);
+    expect(draftOf("LANDMARK_BASIS", landmark(["preprint", "applied"], []))).toEqual([]);
+  });
+
+  it("counts an entry at Checked or above anywhere in the history: Checked, then Disputed", () => {
+    expect(draftOf("LANDMARK_BASIS", landmark(["checked", "disputed"], TWO))).toEqual([]);
+  });
+});
+
+describe("LANDMARK_BASIS with posts and the entry at Checked or above (published)", () => {
+  const landmark = (rungs: string[], reactions: Json[], sources: Json[] = []) => (w: WorldJson): void => {
+    const f = findingJson(w, BIO);
+    f.significance = "landmark";
+    f.who = [{ name: "Example Lab", ror: null }];
+    f.reactions = reactions;
+    f.sources = [...f.sources.slice(0, 2), ...sources];
+    f.rung_history = rungs.map((rung, i) => ({ rung, date: `2026-11-${10 + i}`, recorded: D, source_id: "s1", by: "agent", note: null }));
+    f.rung = rungs[rungs.length - 1];
+  };
+  const stored = (id: string, person: string, affiliation: string): Json => ({
+    id, kind: "post", title: `A made-up post ${id}`, publisher: person, affiliation, url: `https://example.net/post/${id}`, doi: null, published_at: "2026-11-12", seen_as: "pack", added: D,
+  });
+  const reacts = (a: string, b: string): Json[] => [
+    { source_id: "s3", who: a, affiliation: "First University", quote: "a careful result" },
+    { source_id: "s4", who: b, affiliation: "Second University", quote: "a clean result" },
+  ];
+  const posts = [stored("s3", "Dr A. Alder", "First University"), stored("s4", "Dr B. Birch", "Second University")];
+
+  it("passes two post reactions of two affiliations with an entry at Checked in the history", () => {
+    expect(pubOf("LANDMARK_BASIS", landmark(["checked"], reacts("Dr A. Alder", "Dr B. Birch"), posts))).toEqual([]);
+    expect(pubOf("LANDMARK_BASIS", landmark(["checked"], reacts("Dr A. Alder", "Dr B. Birch"), posts), null)).toEqual([]);
+  });
+
+  it("fails two post reactions when the history holds no entry at Checked or above", () => {
+    const issues = pubOf("LANDMARK_BASIS", landmark(["preprint"], reacts("Dr A. Alder", "Dr B. Birch"), posts));
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.message).toContain("no entry at Checked or above");
+  });
+
+  it("passes the shape of soc-2021-0006: Checked before it was Disputed, its reactions citing two papers", () => {
+    const papers = [
+      { ...stored("s3", "Example Journal", "First University"), kind: "paper", affiliation: null, url: "https://example.org/paper/31" },
+      { ...stored("s4", "Second Journal", "Second University"), kind: "paper", affiliation: null, url: "https://example.org/paper/32" },
+    ];
+    expect(pubOf("LANDMARK_BASIS", landmark(["checked", "disputed"], reacts("R. One", "R. Two"), papers))).toEqual([]);
+  });
+});
+
+describe("BIG_IF_HOLDS in draft mode", () => {
+  const TEXT = "If the result holds, it would settle a long question. A rerun by another team would show it.";
+  const claimedBy = (kind: string, rung: Rung, text: string | null = TEXT) => (d: Json): void => {
+    const n = d.new_findings[0];
+    n.sources[0] = src("s1", kind, "Example Journal", { url: "https://example.org/paper/1" });
+    n.rung_history = [{ rung, date: "2026-11-20", source_id: "s1", note: null }];
+    n.big_if_holds = text;
+  };
+
+  it("passes null on every rung, and a note on a finding that is Preprint or Claimed", () => {
+    expect(draftOf("BIG_IF_HOLDS")).toEqual([]);
+    expect(draftOf("BIG_IF_HOLDS", claimedBy("preprint", "preprint"))).toEqual([]);
+    expect(draftOf("BIG_IF_HOLDS", claimedBy("statement", "claimed"))).toEqual([]);
+  });
+
+  it("fails a note on a finding whose last entry is Checked, or any rung above Preprint", () => {
+    for (const rung of ["checked", "confirmed", "applied", "disputed", "retracted"] as Rung[]) {
+      const issues = draftOf("BIG_IF_HOLDS", claimedBy("paper", rung));
+      expect(issues, rung).toHaveLength(1);
+      expect(issues[0], rung).toMatchObject({ code: "BIG_IF_HOLDS", severity: "error", path: "new_findings[0].big_if_holds" });
+      expect(issues[0]!.message, rung).toBe(`new-1 has big_if_holds but its rung at first publication is ${RUNG_INFO[rung].en}. The mark stands only on a finding that is Claimed or Preprint when first published.`);
+    }
+    expect(draftOf("BIG_IF_HOLDS", claimedBy("paper", "checked"))[0]!.hint).toBe("Set big_if_holds to null, or cite the record that shows the finding at Claimed or Preprint.");
+  });
+
+  it("reads a new finding's last entry as its rung at first publication, whatever it climbed through", () => {
+    const climbed = (d: Json): void => {
+      claimedBy("preprint", "preprint")(d);
+      d.new_findings[0].sources.push(src("s9", "paper", "Example Journal", { url: "https://example.org/paper/9" }));
+      d.new_findings[0].rung_history.push({ rung: "checked", date: "2026-11-21", source_id: "s9", note: null });
+    };
+    expect(draftOf("BIG_IF_HOLDS", climbed)).toHaveLength(1);
+  });
+
+  it("passes one and two sentences and fails three, and fails an empty note", () => {
+    expect(draftOf("BIG_IF_HOLDS", claimedBy("preprint", "preprint", "One sentence says what would settle it."))).toEqual([]);
+    const three = draftOf("BIG_IF_HOLDS", claimedBy("preprint", "preprint", `${TEXT} A third sentence is too many.`));
+    expect(three).toHaveLength(1);
+    expect(three[0]).toMatchObject({ path: "new_findings[0].big_if_holds" });
+    expect(three[0]!.message).toBe("big_if_holds of new-1 has 3 sentences; the limit is 2.");
+    expect(draftOf("BIG_IF_HOLDS", claimedBy("preprint", "preprint", "   "))[0]!.message).toBe("new-1 has an empty big_if_holds.");
+  });
+
+  it("judges only the draft's new findings: a stored finding is the published mode's", () => {
+    expect(draftOf("BIG_IF_HOLDS", (d) => { d.returning[0].finding_id = "math-2026-0002"; })).toEqual([]);
+  });
+});
+
+describe("BIG_IF_HOLDS in published mode", () => {
+  const TEXT = "If the result holds, it would settle a long question. A rerun by another team would show it.";
+  const entries = (...list: [string, string][]): Json[] => list.map(([rung, recorded], i) => ({ rung, date: `2026-11-${10 + i}`, recorded, source_id: "s1", by: "agent", note: null }));
+  const set = (history: Json[], text: Json | null = l(TEXT)) => (w: WorldJson): void => {
+    const f = findingJson(w, BIO);
+    f.rung_history = history;
+    f.rung = history[history.length - 1].rung;
+    f.big_if_holds = text;
+  };
+
+  it("passes null, and a note on a record first published at Preprint or Claimed", () => {
+    expect(pubOf("BIG_IF_HOLDS")).toEqual([]);
+    expect(pubOf("BIG_IF_HOLDS", set(entries(["preprint", D])))).toEqual([]);
+    expect(pubOf("BIG_IF_HOLDS", set(entries(["claimed", D])))).toEqual([]);
+  });
+
+  it("passes a record that climbed after its first edition: the note is read at first publication", () => {
+    expect(pubOf("BIG_IF_HOLDS", set(entries(["preprint", "2026-11-05"], ["checked", D])), null)).toEqual([]);
+    expect(pubOf("BIG_IF_HOLDS", set(entries(["preprint", "2026-11-05"], ["checked", D])))).toEqual([]);
+  });
+
+  it("fails a record first published at Checked or above, and one whose first edition recorded a climb to Checked", () => {
+    const first = pubOf("BIG_IF_HOLDS", set(entries(["checked", D])));
+    expect(first).toHaveLength(1);
+    expect(first[0]).toMatchObject({ code: "BIG_IF_HOLDS", path: `findings/${BIO}.json: big_if_holds` });
+    expect(pubOf("BIG_IF_HOLDS", set(entries(["preprint", D], ["checked", D])))).toHaveLength(1);
+    expect(pubOf("BIG_IF_HOLDS", set(entries(["checked", D])), null)).toHaveLength(1);
+  });
+
+  it("fails a note of three sentences or an empty note on a record", () => {
+    expect(pubOf("BIG_IF_HOLDS", set(entries(["preprint", D]), l(`${TEXT} A third sentence is too many.`)))).toHaveLength(1);
+    expect(pubOf("BIG_IF_HOLDS", set(entries(["preprint", D]), l("  ")))).toHaveLength(1);
+  });
+
+  it("leaves a note a stored removed correction rewrote alone", () => {
+    const removed = (w: WorldJson): void => {
+      set(entries(["preprint", D]), l(REMOVED_TEXT.en))(w);
+      w.corrections.push(correctionJson("C-0003", "2026-11-20", BIO, "big_if_holds", REMOVED_TEXT.en, "removed"));
+    };
+    expect(pubOf("BIG_IF_HOLDS", removed)).toEqual([]);
+  });
+});
+
+describe("WHO_SAYS on an experts entry that cites a post", () => {
+  const experts = (text: string) => (d: Json): void => {
+    const n = d.new_findings[0];
+    n.sources = [src("s1", "paper", "Example Journal"), postSrc("s2", "Dr A. Alder", "First University"), postSrc("s3", "Dr B. Birch", "Second University")];
+    n.reactions = [];
+    n.rung_history = [{
+      rung: "checked", date: "2026-11-20", source_id: "s3", route: "experts", note: "Two researchers checked it.",
+      checks: [{ source_id: "s2", quote: "I checked it" }, { source_id: "s3", quote: "I reran it" }],
+    }];
+    n.explainer.how_sure = text;
+  };
+
+  it("wants the person whose post the entry cites, as the publisher it names", () => {
+    expect(draftOf("WHO_SAYS", experts("Checked. Dr B. Birch says so, as does Dr A. Alder."))).toEqual([]);
+    expect(draftOf("WHO_SAYS", experts("Checked by Example Journal."))).toHaveLength(1);
   });
 });
 

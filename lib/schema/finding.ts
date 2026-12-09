@@ -16,6 +16,28 @@ import {
   RungEntry, Significance, SubfieldId, TermId, Who,
 } from "./common";
 
+/**
+ * The sources a reaction may cite are the finding's own; one that cites a `post` repeats that source's person (`publisher`) and
+ * affiliation as its `who` and `affiliation` (SPEC §4.3, SCHEMA). Shared by `Finding` and `DraftFinding`.
+ */
+export function postReactionProblems(
+  reactions: readonly { source_id: string; who: string; affiliation: string }[],
+  sources: readonly { id: string; kind: string; publisher: string; affiliation: string | null }[],
+): { index: number; key: "who" | "affiliation"; message: string }[] {
+  const out: { index: number; key: "who" | "affiliation"; message: string }[] = [];
+  reactions.forEach((reaction, index) => {
+    const source = sources.find((s) => s.id === reaction.source_id);
+    if (source === undefined || source.kind !== "post") return;
+    if (reaction.who !== source.publisher) {
+      out.push({ index, key: "who", message: `A reaction that cites a post repeats the post's person: who is ${JSON.stringify(source.publisher)}` });
+    }
+    if (reaction.affiliation !== source.affiliation) {
+      out.push({ index, key: "affiliation", message: `A reaction that cites a post repeats the post's affiliation: affiliation is ${JSON.stringify(source.affiliation)}` });
+    }
+  });
+  return out;
+}
+
 /** `story` when the finding was the story of the day on its first publication, else `item` (§4.4). */
 export const DEPTHS = ["story", "item"] as const;
 export const Depth = z.enum(DEPTHS);
@@ -49,6 +71,7 @@ export const FindingBase = z.strictObject({
   go_deeper: z.array(FindingSourceId),
   ai: AiInfo,
   significance: Significance,
+  big_if_holds: L10n.nullable().default(null).describe("One or two sentences, at most 30 words, on what would settle an unchecked claim that would matter if it holds; null otherwise and on a finding stored before R1 (SPEC §4.4)"),
   rung: Rung,
   rung_history: z.array(RungEntry).min(1, { error: "A finding has at least one rung entry" }),
   since_then: z.array(SinceThen),
@@ -63,6 +86,7 @@ export const FindingBase = z.strictObject({
   first_brief: IsoDate.nullable(),
   briefs: z.array(IsoDate),
   history: z.boolean(),
+  catch_up: z.boolean().default(false).describe("true on each finding the 2026 catch-up publishes (SPEC §4.16); a stored finding without the key reads false"),
   disclosure: z.boolean(),
   applications: z.tuple([]),
   updated: IsoDate,
@@ -93,19 +117,28 @@ export const Finding = FindingBase.superRefine((f, ctx) => {
   if (f.first_brief !== (f.briefs[0] ?? null)) {
     ctx.addIssue({ code: "custom", message: "first_brief is the first of briefs, or null when briefs is empty", path: ["first_brief"] });
   }
-  if (!f.history && f.first_brief === null) {
-    ctx.addIssue({ code: "custom", message: "Only a history entry may have no first brief", path: ["first_brief"] });
+  if (!f.history && !f.catch_up && f.first_brief === null) {
+    ctx.addIssue({ code: "custom", message: "Only a history entry or a catch-up finding may have no first brief", path: ["first_brief"] });
+  }
+  // A `by: "catch_up"` entry is a record of a result's past that the catch-up wrote at once (§4.16), so it sits only on its own finding.
+  f.rung_history.forEach((entry, i) => {
+    if (entry.by === "catch_up" && !f.catch_up) {
+      ctx.addIssue({ code: "custom", message: "A catch_up entry sits only on a catch_up finding", path: ["rung_history", i, "by"] });
+    }
+  });
+  for (const problem of postReactionProblems(f.reactions, f.sources)) {
+    ctx.addIssue({ code: "custom", message: problem.message, path: ["reactions", problem.index, problem.key] });
   }
   // The id keeps the field and the year it was given, whatever a later correction says (§4.3).
   if (f.id.split("-")[0] !== FIELD_CODE_OF[f.field]) {
     ctx.addIssue({ code: "custom", message: `The id of a ${f.field} finding starts with ${FIELD_CODE_OF[f.field]}-`, path: ["id"] });
   }
   const year = idYear(f.id);
-  const dated = f.history ? f.first_published : f.first_brief;
+  const dated = f.history || f.catch_up ? f.first_published : f.first_brief;
   if (year !== null && dated !== null && dated.slice(0, 4) !== year) {
     ctx.addIssue({
       code: "custom",
-      message: f.history ? "A history entry's id carries the year of first_published" : "The id carries the year of the first brief",
+      message: f.history || f.catch_up ? "A history entry's or a catch-up finding's id carries the year of first_published" : "The id carries the year of the first brief",
       path: ["id"],
     });
   }

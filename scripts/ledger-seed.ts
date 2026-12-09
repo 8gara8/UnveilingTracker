@@ -37,6 +37,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { ZodError } from "zod";
 import { ConfigError, loadConfig, type LoadedConfig } from "../lib/config";
+import { contextRoutes } from "../lib/context";
 import { addDays, weekday } from "../lib/dates";
 import { byCodeUnit, compareFindingIds, termIdOf } from "../lib/ids";
 import { jsonText } from "../lib/json";
@@ -49,6 +50,7 @@ import { TermId } from "../lib/schema/common";
 import { AgentContext } from "../lib/schema/context";
 import { DraftBrief, isRemovablePath } from "../lib/schema/draft";
 import { DraftZh, ZhContext, type ZhString, type ZhTerm } from "../lib/schema/draft-zh";
+import type { RungRoute } from "../lib/vocab";
 import { Finding } from "../lib/schema/finding";
 import { GlossaryFile, type Term } from "../lib/schema/glossary";
 import { ArchiveIndex, CorrectionsFile, type Correction } from "../lib/schema/misc";
@@ -347,6 +349,25 @@ export function findingOf(item: IdentifiedSeed, config: Pick<LoadedConfig, "labs
 }
 
 /**
+ * The file text of a seed's finding: the legacy shape its stored file has (SPEC §4.1 "A stored record may lack a key that R1 added"). The stored schema reads the keys R1
+ * added with defaults (`big_if_holds`, `catch_up`, `artefacts.released`, each source's `affiliation`, each rung entry's `checks`), and
+ * printing it as parsed would add them to every seeded file. A seed is never rewritten and publish adds a key only to an entry it
+ * writes, so the text leaves those keys out: it is what the script wrote before R1, byte for byte. A rung entry never gets a `route`
+ * (`routeOf()` reads an entry without one by the earlier rules). The result still reads as a `Finding`.
+ */
+export function seedFindingText(f: Finding): string {
+  const { big_if_holds: _b, catch_up: _c, ...rest } = f;
+  const legacy = {
+    ...rest,
+    artefacts: (({ released: _r, ...a }) => a)(f.artefacts),
+    sources: f.sources.map(({ affiliation: _a, ...src }) => src),
+    rung_history: f.rung_history.map(({ checks: _k, route: _o, ...r }) => r),
+  };
+  Finding.parse(legacy);
+  return jsonText(legacy);
+}
+
+/**
  * What a stored finding holds that its seed does not, or null when the file is absent or still what the seed makes. A file that does not read as a
  * finding is reported too, since what it held may be history. Reported are: a brief that shows it, a later step, a source or rung added after seeding, an application, or a later `updated`. Writing the
  * seed over such a finding would erase its publication history.
@@ -438,6 +459,7 @@ function termsOf(items: readonly IdentifiedSeed[], table: ReadonlyMap<string, Te
     zh: { term: e.zh.term, definition: e.zh.definition, official: e.zh.official, official_url: e.zh.official_url },
     fields: FIELDS.filter((f) => fields.get(e.id)!.has(f)),
     first_finding: first.get(e.id)!.id,
+    first_learn: null,
     first_date: first.get(e.id)!.seed.seeded,
   }));
 }
@@ -523,8 +545,22 @@ function contextFor(config: LoadedConfig, date: string): AgentContext {
       fields: FIELDS.map((id) => ({ id, subfields: config.index.subfields[id].map((s) => ({ id: s.id, name: s.en })) })),
       source_kinds: (Object.keys(SOURCE_KIND_INFO) as (keyof typeof SOURCE_KIND_INFO)[]).map((id) => ({ id, label: SOURCE_KIND_INFO[id].en, means: SOURCE_KIND_INFO[id].means })),
       allowlist: [],
+      routes: contextRoutes(),
     },
   });
+}
+
+/**
+ * The route a seed's rung entry is judged with in its English draft (SPEC §4.3: a draft names the route on every entry). The stored entry
+ * carries none, and this is not written: it is the route the entry's own source kind would have named, so the rules that read a draft see a
+ * well-formed entry. A paper lifts Checked by peer review, a proof by machine check, a checker by its record, and any other source (a notice or
+ * a publisher's statement, a setback's record) by the publisher's record; Confirmed is a trial result when the finding names a trial and else
+ * another team's paper. Any other rung has none.
+ */
+function draftRouteOf(rung: SeedFinding["rung_history"][number]["rung"], kind: string | undefined, trial: boolean): RungRoute | null {
+  if (rung === "checked") return kind === "paper" ? "peer_review" : kind === "proof" ? "machine_proof" : kind === "checker" ? "curator" : "record";
+  if (rung === "confirmed") return trial ? "trial" : "independent_paper";
+  return null;
 }
 
 /** The English draft of one seed: its finding as `new-1`, an item, with the English side of every string. */
@@ -550,10 +586,14 @@ function englishDraftOf(seed: SeedFinding, date: string): DraftBrief {
       go_deeper: f.go_deeper,
       ai: f.ai,
       significance: f.significance,
-      rung_history: f.rung_history.map((r) => ({ rung: r.rung, date: r.date, source_id: r.source_id, note: r.note?.en ?? null })),
-      sources: f.sources,
+      big_if_holds: null,
+      rung_history: f.rung_history.map((r) => ({
+        rung: r.rung, date: r.date, source_id: r.source_id, route: draftRouteOf(r.rung, f.sources.find((x) => x.id === r.source_id)?.kind, f.artefacts.trial.length > 0),
+        checks: [], note: r.note?.en ?? null,
+      })),
+      sources: f.sources.map((x) => ({ ...x, affiliation: null })),
       reactions: f.reactions,
-      artefacts: f.artefacts,
+      artefacts: { ...f.artefacts, released: [] },
       figure: f.figure === null ? null : { ...f.figure, alt: f.figure.alt.en },
       who: f.who,
       terms: f.terms.map((t) => (t.new ? { new: true, term: t.term, definition: t.definition } : { new: false, id: t.id })),
@@ -753,35 +793,67 @@ function writeIfChanged(file: string, text: string): boolean {
   return true;
 }
 
+/**
+ * The text of `glossary.json` as the seeder prints it: the stored terms' keys as they were, so a term gets no `first_learn: null` the file
+ * did not have (a term's `first_learn` is R3's, and a seed defines none; SPEC §4.1 "A stored record may lack a key that R1 added"). `learnKeyed` are the ids that already carry the key.
+ */
+function glossaryText(terms: readonly Term[], learnKeyed: ReadonlySet<string>): string {
+  const parsed = GlossaryFile.parse({ schema_version: 1, terms });
+  const out = parsed.terms.map((t) => {
+    if (t.first_learn !== null || learnKeyed.has(t.id)) return t;
+    const { first_learn: _l, ...rest } = t;
+    return rest;
+  });
+  return jsonText({ ...parsed, terms: out });
+}
+
+/** The text of `archive-index.json`: `issues` and `learn` are printed only when they hold entries or the stored file already has the key (the stored file is never given a key it lacked). */
+function archiveText(index: ArchiveIndex, keyed: ReadonlySet<string>): string {
+  const parsed = ArchiveIndex.parse(index);
+  const { issues, learn, ...rest } = parsed;
+  return jsonText({
+    schema_version: rest.schema_version,
+    editions: rest.editions,
+    ...(issues.length > 0 || keyed.has("issues") ? { issues } : {}),
+    ...(learn.length > 0 || keyed.has("learn") ? { learn } : {}),
+    urls: rest.urls,
+  });
+}
+
 /** The glossary file of the content folder: [] when there is none; a file that does not parse is an issue and reads as none. */
-function readGlossary(dir: string): { terms: Term[]; issues: ValidationIssue[] } {
+function readGlossary(dir: string): { terms: Term[]; learnKeyed: Set<string>; issues: ValidationIssue[] } {
   const file = path.join(dir, "glossary.json");
-  if (!fs.existsSync(file)) return { terms: [], issues: [] };
+  if (!fs.existsSync(file)) return { terms: [], learnKeyed: new Set(), issues: [] };
   let raw: unknown;
   try {
     raw = JSON.parse(fs.readFileSync(file, "utf8"));
   } catch {
-    return { terms: [], issues: [error("SCHEMA", "glossary.json", "glossary.json is not valid JSON.")] };
+    return { terms: [], learnKeyed: new Set(), issues: [error("SCHEMA", "glossary.json", "glossary.json is not valid JSON.")] };
   }
   const parsed = GlossaryFile.safeParse(raw);
-  if (!parsed.success) return { terms: [], issues: schemaIssues(parsed.error, raw).map((x) => inFile("glossary.json", x)) };
-  return { terms: parsed.data.terms, issues: [] };
+  if (!parsed.success) return { terms: [], learnKeyed: new Set(), issues: schemaIssues(parsed.error, raw).map((x) => inFile("glossary.json", x)) };
+  // The ids of the stored terms that carry a `first_learn` key: the seeder keeps the key there and leaves it off every other term (SPEC §4.1 "A stored record may lack a key that R1 added").
+  const learnKeyed = new Set<string>();
+  for (const t of (raw as { terms: { id: string }[] }).terms) if (Object.hasOwn(t, "first_learn")) learnKeyed.add(t.id);
+  return { terms: parsed.data.terms, learnKeyed, issues: [] };
 }
 
 /** The archive index of the content folder: an empty one when there is none; a file that does not parse is an issue. */
-function readArchive(dir: string): { index: ArchiveIndex; issues: ValidationIssue[] } {
-  const empty: ArchiveIndex = { schema_version: 1, editions: [], urls: {} };
+function readArchive(dir: string): { index: ArchiveIndex; keyed: Set<string>; issues: ValidationIssue[] } {
+  const empty: ArchiveIndex = { schema_version: 1, editions: [], issues: [], learn: [], urls: {} };
   const file = path.join(dir, "archive-index.json");
-  if (!fs.existsSync(file)) return { index: empty, issues: [] };
+  if (!fs.existsSync(file)) return { index: empty, keyed: new Set(), issues: [] };
   let raw: unknown;
   try {
     raw = JSON.parse(fs.readFileSync(file, "utf8"));
   } catch {
-    return { index: empty, issues: [error("SCHEMA", "archive-index.json", "archive-index.json is not valid JSON.")] };
+    return { index: empty, keyed: new Set(), issues: [error("SCHEMA", "archive-index.json", "archive-index.json is not valid JSON.")] };
   }
   const parsed = ArchiveIndex.safeParse(raw);
-  if (!parsed.success) return { index: empty, issues: schemaIssues(parsed.error, raw).map((x) => inFile("archive-index.json", x)) };
-  return { index: parsed.data, issues: [] };
+  if (!parsed.success) return { index: empty, keyed: new Set(), issues: schemaIssues(parsed.error, raw).map((x) => inFile("archive-index.json", x)) };
+  // Which of the keys R1 added the stored file holds: the seeder prints `issues` and `learn` only where the file already has them.
+  const keyed = new Set(["issues", "learn"].filter((k) => Object.hasOwn(raw as object, k)));
+  return { index: parsed.data, keyed, issues: [] };
 }
 
 /** The pages `--verify` reads: each seed's source URLs and each term's `official_url` that has an `official` and passes the host test (a stray address is never fetched). */
@@ -919,17 +991,17 @@ export async function ledgerSeed(o: SeedOptions): Promise<SeedResult> {
   const seeds = items.map((s) => ({ id: s.id, file: s.name }));
   const written: string[] = [];
   if (errors.length === 0 && o.outDir !== null) {
-    for (const f of findings) if (writeIfChanged(path.join(folder, "findings", `${f.id}.json`), jsonText(f, Finding))) written.push(`findings/${f.id}.json`);
+    for (const f of findings) if (writeIfChanged(path.join(folder, "findings", `${f.id}.json`), seedFindingText(f))) written.push(`findings/${f.id}.json`);
     const mine = new Map(termsOf(items, table).map((t) => [t.id, t]));
     const merged = [...stored.terms.filter((t) => !mine.has(t.id)), ...mine.values()].sort((a, b) => byCodeUnit(a.id, b.id));
-    if (writeIfChanged(path.join(folder, "glossary.json"), jsonText({ schema_version: 1, terms: merged }, GlossaryFile))) written.push("glossary.json");
+    if (writeIfChanged(path.join(folder, "glossary.json"), glossaryText(merged, stored.learnKeyed))) written.push("glossary.json");
     const hashes = snapshotHashes(items.flatMap((s) => s.seed.sources.flatMap((x) => snapshotOf(x.url) ?? [])));
     const mineUrls = archiveUrls(items, hashes);
     const urls: ArchiveIndex["urls"] = {};
     for (const key of [...Object.keys(archive.index.urls), ...Object.keys(mineUrls)].sort(byCodeUnit)) {
       urls[key] = Object.hasOwn(mineUrls, key) ? mineUrls[key]! : archive.index.urls[key]!;
     }
-    if (writeIfChanged(path.join(folder, "archive-index.json"), jsonText({ ...archive.index, urls }, ArchiveIndex))) written.push("archive-index.json");
+    if (writeIfChanged(path.join(folder, "archive-index.json"), archiveText({ ...archive.index, urls }, archive.keyed))) written.push("archive-index.json");
   }
   return { ok: errors.length === 0, issues, seeds, written };
 }

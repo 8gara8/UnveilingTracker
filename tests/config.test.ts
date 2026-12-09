@@ -151,8 +151,8 @@ function crossFile(edit: (c: ConfigFiles) => void): ConfigIssue[] {
 // ═══ Part one: the real files ════════════════════════════════════════════════════════════════════
 
 describe("the files of config/", () => {
-  it("are the sixteen files the loader names, and no file that no schema covers", () => {
-    expect(CONFIG_KEYS).toHaveLength(16);
+  it("are the seventeen files the loader names, and no file that no schema covers", () => {
+    expect(CONFIG_KEYS).toHaveLength(17);
     expect(Object.keys(CONFIG_SCHEMAS)).toEqual(CONFIG_KEYS);
     expect(fs.readdirSync(configDir).sort(byCodeUnit)).toEqual(Object.values(CONFIG_FILES).sort(byCodeUnit));
     // a key is the camel-case of its kebab-case file name
@@ -265,6 +265,7 @@ describe("config/run.json", () => {
     const { siblings, ...rest } = raw("run");
     expect(rest).toEqual({
       schema_version: 1,
+      rules_v05_from: "2026-12-10",
       site: {
         name: "Unveiling Tracker",
         tagline: { en: "What AI is helping us discover, explained", zh: "AI 正在幫我們發現什麼，說清楚、講明白" },
@@ -282,7 +283,7 @@ describe("config/run.json", () => {
         publish_reserve_minutes: 4, deploy_wait_minutes: 8,
       },
       pack: { window_end: "03:15", window_hours: 24, lookback_hours: 48 },
-      pace: { window_weeks: 13, provisional_weeks: 8, min_cases: 30, min_ratio: 1.25, hold_after_days: 182 },
+      pace: { window_weeks: 13, provisional_weeks: 8, min_cases: 30, min_ratio: 1.25, hold_after_days: 182, check_speed_weeks: 52, check_speed_min_cases: 5 },
       paths: { content_dir: "content", cache: "cache", packs: "packs", drafts: "drafts", logs: "logs", needs_review: "needs-review" },
       user_agent: "UnveilingTracker/1.0 (+https://github.com/8gara8/UnveilingTracker)",
       task_name: "Unveiling morning",
@@ -460,7 +461,9 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
     expect(t.registries.map((r) => r.id)).toEqual(expect.arrayContaining(["clinicaltrials-gov", "rcsb", "ebi", "zenodo", "github", "huggingface"]));
     expect(t.registries.find((r) => r.id === "github")?.kinds).toEqual(["dataset", "proof"]);
     expect(t.registries.find((r) => r.id === "huggingface")?.kinds).toEqual(["dataset"]);
-    expect(t.reaction_sources.map((r) => r.id)).toEqual(expect.arrayContaining(["smc", "terence-tao"]));
+    expect(t.reaction_sources.map((r) => r.id)).toEqual(["smc", "scimex"]);
+    // Terence Tao's blog moved from reaction_sources to post-hosts.json pages (SPEC section 4.11)
+    expect(SEED.postHosts.pages.map((p) => p.id)).toEqual(["terence-tao"]);
     expect(t.statement_suffixes).toEqual(expect.arrayContaining([".edu", ".gov", ".int", ".europa.eu", "mpg.de", "cnrs.fr", "riken.jp", "sinica.edu.tw", "wycliffe.net",
       "unitedbiblesocieties.org", "sil.org", "vatican.va", "eurekalert.org/news-releases/"]));
     // K1b (pass D): the hosts that serve figures, each read on Kobol (section 4.11, figure_hosts)
@@ -495,7 +498,7 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
   });
 
   it("keeps the two live exceptions to the press list by name", () => {
-    const wins = [...SEED.sourceTiers.reaction_sources, ...SEED.labs.labs, ...SEED.checkers.checkers].flatMap((e) => e.hosts);
+    const wins = [...SEED.sourceTiers.reaction_sources, ...SEED.labs.labs, ...SEED.checkers.checkers, ...SEED.postHosts.platforms, ...SEED.postHosts.pages].flatMap((e) => e.hosts);
     expect(SEED.index.pressHosts.has("wordpress.com") && SEED.index.pressHosts.has("substack.com")).toBe(true);
     expect(wins).toEqual(expect.arrayContaining(["terrytao.wordpress.com", "scrollprize.substack.com"]));
   });
@@ -919,7 +922,7 @@ describe("RunFile", () => {
 
   it("takes the seed, with its keys in the order of SPEC section 4.11", () => {
     expectValid(RunFile, run());
-    expect(Object.keys(RunFile.shape)).toEqual(["schema_version", "site", "repos", "siblings", "schedule", "budgets", "pack", "pace", "paths", "user_agent", "task_name"]);
+    expect(Object.keys(RunFile.shape)).toEqual(["schema_version", "rules_v05_from", "site", "repos", "siblings", "schedule", "budgets", "pack", "pace", "paths", "user_agent", "task_name"]);
     expect(Object.keys(RunFile.shape.schedule.shape)).toEqual([
       "timezone", "start", "data_only_target", "full_target", "retry_cutoff", "zh_start_by", "hard_stop", "stale_after", "publish_until",
     ]);
@@ -1559,7 +1562,7 @@ describe("LabsFile and CheckersFile", () => {
   it("CheckersFile takes the seed, with the keys in file order, and each id once", () => {
     expectStrictAndComplete(CheckersFile, checkers());
     expect(Object.keys(CheckersFile.shape)).toEqual(["schema_version", "checkers"]);
-    expect(Object.keys(CheckersFile.shape.checkers.element.shape)).toEqual(["id", "name", "hosts", "paths", "rungs"]);
+    expect(Object.keys(CheckersFile.shape.checkers.element.shape)).toEqual(["id", "name", "hosts", "paths", "rungs", "deny_paths", "route"]);
     expectMutationFails(CheckersFile, checkers(), (f) => { f.checkers[1].id = f.checkers[0].id; }, "checkers.1.id", "already used at index 0");
     expectMutationFails(CheckersFile, checkers(), (f) => { f.checkers = []; }, "checkers");
     expectMutationFails(CheckersFile, checkers(), (f) => { f.checkers[0].hosts = []; }, "checkers.0.hosts");
@@ -1571,6 +1574,7 @@ describe("LabsFile and CheckersFile", () => {
     for (const rungs of [["checked"], ["confirmed"], ["applied"], ["checked", "confirmed"], ["checked", "confirmed", "applied"]]) {
       const f = checkers();
       f.checkers[0].rungs = rungs;
+      f.checkers[0].route = rungs.includes("checked") ? "curator" : null;
       expectValid(CheckersFile, f);
     }
     for (const [bad, where] of [
@@ -2241,7 +2245,7 @@ describe("the cross-file checks of validateConfig()", () => {
 
     it("needs a checker's or lab's name that holds a hype word to be one HYPE_WORDS masks first (listed names, case included)", () => {
       const checker = (name: string) => crossFile((c) => {
-        c.checkers.checkers.push({ id: "sample-awards", name, hosts: ["example.org"], paths: ["/"], rungs: ["checked"] });
+        c.checkers.checkers.push({ id: "sample-awards", name, hosts: ["example.org"], paths: ["/"], rungs: ["checked"], deny_paths: [], route: "curator" });
       });
       const lab = (name: string) => crossFile((c) => { c.labs.labs.push({ id: "sample-lab", name, hosts: ["example.org"], paths: ["/"] }); });
       const checkerAt = here("checkers", `checkers[${parsedSeed().checkers.checkers.length}].name`);
@@ -2259,7 +2263,7 @@ describe("the cross-file checks of validateConfig()", () => {
       // adding the name to hype-words.json is the fix
       expect(crossFile((c) => {
         c.hypeWords.names.push({ en: "Revolutionary Awards", zh: null });
-        c.checkers.checkers.push({ id: "sample-awards", name: "Revolutionary Awards", hosts: ["example.org"], paths: ["/"], rungs: ["checked"] });
+        c.checkers.checkers.push({ id: "sample-awards", name: "Revolutionary Awards", hosts: ["example.org"], paths: ["/"], rungs: ["checked"], deny_paths: [], route: "curator" });
       })).toEqual([]);
     });
 
@@ -2615,7 +2619,7 @@ describe("the cross-file checks of validateConfig()", () => {
 
     it("sees the two live exceptions rest on their names: take the name away and the host conflicts", () => {
       const taoGone = crossFile((c) => {
-        c.sourceTiers.reaction_sources = c.sourceTiers.reaction_sources.filter((r) => r.id !== "terence-tao");
+        c.postHosts.pages = c.postHosts.pages.filter((r) => r.id !== "terence-tao");
         c.sourceTiers.publishers[0]!.hosts.push("terrytao.wordpress.com");
       }).filter((i) => i.code === "CONFIG_CONFLICT");
       expect(taoGone).toHaveLength(1);
@@ -2831,12 +2835,12 @@ describe("loadConfig() over folders", () => {
       }
       expect(error).toBeInstanceOf(ConfigError);
       const lines = error!.message.split("\n");
-      expect(lines[0]).toBe("config: 16 problems");
+      expect(lines[0]).toBe("config: 17 problems");
       expect(lines).toHaveLength(7);
       expect(lines[1]).toBe(`CONFIG_FILE ${here("run")}: File is missing.`);
       expect(lines[5]).toBe(`CONFIG_FILE ${here("aiTerms")}: File is missing.`);
-      expect(lines[6]).toBe("and 11 more");
-      expect(error!.issues).toHaveLength(16);
+      expect(lines[6]).toBe("and 12 more");
+      expect(error!.issues).toHaveLength(17);
       expect(new ConfigError(error!.issues.slice(0, 5)).message.split("\n")).toHaveLength(6);
       expect(new ConfigError(error!.issues.slice(0, 6)).message.split("\n").slice(-1)).toEqual(["and 1 more"]);
       expect(new ConfigError(error!.issues.slice(0, 1)).message.split("\n")[0]).toBe("config: 1 problem");
@@ -3075,17 +3079,17 @@ describe("the lookups of loadConfig().index", () => {
 
   it("lists every host a source entry allows, the hosts of the statement entries that name one, and no suffix, press or figure host", () => {
     for (const host of [
-      "www.nature.com", "doi.org", "dx.doi.org", "pubmed.ncbi.nlm.nih.gov", "clinicaltrials.gov", "www.sciencemediacentre.org", "terrytao.wordpress.com", "deepmind.google",
+      "www.nature.com", "doi.org", "dx.doi.org", "pubmed.ncbi.nlm.nih.gov", "clinicaltrials.gov", "www.sciencemediacentre.org", "terrytao.wordpress.com", "bsky.app", "mathstodon.xyz", "x.com", "twitter.com", "deepmind.google",
       "www.erdosproblems.com", "scrollprize.substack.com", "www.fda.gov", "arxiv.org", "mpg.de", "cell.com", "eurekalert.org", "group.springernature.com", "elsevier.com",
     ]) expect(idx.allowedHosts.has(host), host).toBe(true);
     for (const not of [".edu", "edu", "phys.org", "media.springernature.com", "cdn.rcsb.org", "wordpress.com", "substack.com"]) expect(idx.allowedHosts.has(not), not).toBe(false);
     // every host the six lists name, and the statement entries' hosts, and nothing else
     const t = SEED.sourceTiers;
-    const named = [...t.publishers, ...t.resolvers, ...t.registries, ...t.reaction_sources, ...SEED.labs.labs, ...SEED.checkers.checkers].flatMap((e) => e.hosts);
+    const named = [...t.publishers, ...t.resolvers, ...t.registries, ...t.reaction_sources, ...SEED.labs.labs, ...SEED.checkers.checkers, ...SEED.postHosts.platforms, ...SEED.postHosts.pages].flatMap((e) => e.hosts);
     const statementHosts = t.statement_suffixes.filter((e) => !e.startsWith(".")).map((e) => (e.includes("/") ? e.slice(0, e.indexOf("/")) : e));
     expect([...idx.allowedHosts].sort(byCodeUnit)).toEqual([...new Set([...named, ...statementHosts])].sort(byCodeUnit));
     // a host only a registry lists is allowed too
-    const onlyRegistry = t.registries.flatMap((r) => r.hosts).filter((h) => ![...t.publishers, ...t.resolvers, ...t.reaction_sources, ...SEED.labs.labs, ...SEED.checkers.checkers].some((e) => e.hosts.includes(h)));
+    const onlyRegistry = t.registries.flatMap((r) => r.hosts).filter((h) => ![...t.publishers, ...t.resolvers, ...t.reaction_sources, ...SEED.labs.labs, ...SEED.checkers.checkers, ...SEED.postHosts.platforms, ...SEED.postHosts.pages].some((e) => e.hosts.includes(h)));
     expect(onlyRegistry.length).toBeGreaterThan(0);
     for (const h of onlyRegistry) expect(idx.allowedHosts.has(h), h).toBe(true);
     for (const host of idx.allowedHosts) expect(HostName.safeParse(host).success, host).toBe(true);

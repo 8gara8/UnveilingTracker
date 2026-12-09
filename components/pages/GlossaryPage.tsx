@@ -27,7 +27,7 @@ export interface GlossaryPageProps {
 
 /** One term: its name as a heading with the anchor, the definition, its fields, where it was first used and the banners of its corrections. */
 function TermEntry({ content, term, lang }: { content: Content; term: Term; lang: Lang }) {
-  const first = filedFindingById(content, term.first_finding);
+  const first = term.first_finding === null ? undefined : filedFindingById(content, term.first_finding);
   const corrections = correctionsForTerm(content, term.id);
   return (
     <article id={term.id} className="border-t border-line py-4">

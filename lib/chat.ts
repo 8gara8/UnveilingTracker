@@ -23,7 +23,7 @@ import run from "../config/run.json";
 import type { Content } from "./content";
 import { dayMonth, taipeiTime } from "./format";
 import { filedAs } from "./items";
-import type { Brief, BriefItem, WeekReview } from "./schema/brief";
+import { isDayFile, type Brief, type BriefItem, type WeekdayBrief, type WeekReview } from "./schema/brief";
 import type { Edition } from "./schema/common";
 import type { Finding } from "./schema/finding";
 import type { RunRecord, RunStage } from "./schema/status";
@@ -36,6 +36,18 @@ import type { ExplainerPart } from "./vocab";
 
 /** The most lines a chat edition may have (§8.8). The reply file has no cap. */
 export const CHAT_MAX_LINES = 32;
+
+/**
+ * What a day file's chat edition is, until R3 writes one (SPEC §12.1, §12.6): the chat edition and the reply file read the three
+ * weekday formats only, and a day file reaching either is an error, never a guess at a format.
+ */
+export const DAY_FILE_NO_CHAT = "day files have no chat edition before R3";
+
+/** The weekday brief itself, or the clear error of `DAY_FILE_NO_CHAT` when `brief` is a day file. */
+export function weekdayBrief(brief: Brief): WeekdayBrief {
+  if (isDayFile(brief)) throw new Error(DAY_FILE_NO_CHAT);
+  return brief;
+}
 
 /** What the chat edition and the reply file read of the loaded content (`loadContent()`'s `Content` fits). */
 export type ChatContent = Pick<Content, "briefs" | "findings" | "corrections" | "reports" | "terms" | "hiddenTerms">;
@@ -344,8 +356,8 @@ function windowWord(window: string): string {
 // ── Chat input ───────────────────────────────────────────────────────────────────────────────────
 
 export type ChatInput =
-  | { kind: "published"; brief: Brief; content: ChatContent; runs: RunRecord[]; notes: string[]; dryRun: boolean }
-  | { kind: "data_only"; brief: Brief; content: ChatContent; runs: RunRecord[]; code: string | null; what: string;
+  | { kind: "published"; brief: WeekdayBrief; content: ChatContent; runs: RunRecord[]; notes: string[]; dryRun: boolean }
+  | { kind: "data_only"; brief: WeekdayBrief; content: ChatContent; runs: RunRecord[]; code: string | null; what: string;
       nextStep: string | null; notes: string[]; dryRun: boolean }
   | { kind: "failed"; date: string; code: string; what: string; errors: { code: string; path: string }[];
       siteShows: { date: string; edition: Edition } | null; nextStep: string; runs: RunRecord[];
@@ -460,7 +472,7 @@ function rebuiltNotes(
 
   // A term whose own name fails a safety code is not loaded; its first finding stands for it (§8.9). One note for each code.
   for (const hidden of content.hiddenTerms) {
-    for (const code of hidden.codes) out.push(CHAT_NOTES.termHidden(hidden.first_finding, code));
+    for (const code of hidden.codes) out.push(CHAT_NOTES.termHidden(hidden.first_finding ?? `the Learn piece ${hidden.first_learn}`, code));
   }
   for (const report of content.reports) {
     if (report.status === "upheld" && report.decided_by === "jl" && report.correction_id === null) out.push(CHAT_NOTES.reportUpheld(report.id));
@@ -497,7 +509,8 @@ export function chatInputFor(src: ChatSource): ChatInput {
   const last = runs.at(-1) ?? null;
   const schedule = src.schedule ?? SCHEDULE;
   const site = (src.siteUrl ?? configuredSiteUrl()).replace(/\/+$/, "");
-  const brief = content.briefs.find((b) => b.date === date) ?? null;
+  const stored = content.briefs.find((b) => b.date === date);
+  const brief = stored === undefined ? null : weekdayBrief(stored);
   const dryRun = src.dryRun === true || runs.some((r) => r.trigger === "dry_run" || r.outcome === "dry_run");
   const notes = allStageNotes(runs);
   const extra = [...(src.notes ?? []), ...(src.unremovedSeeds ?? []).map(CHAT_NOTES.seedRemoved)];
@@ -1116,6 +1129,7 @@ export function chatGuard(line: string, siteUrl: string): string {
  * with a trailing newline.
  */
 export function renderChat(input: ChatInput, siteUrl: string): string {
+  if (input.kind === "published" || input.kind === "data_only") weekdayBrief(input.brief);
   const site = siteUrl.replace(/\/+$/, "");
   const lines = input.kind === "published" ? fitLines(input, site)
     : input.kind === "data_only" ? dataOnlyLines(input, site)
@@ -1186,7 +1200,8 @@ const namedOnly = (id: string, find: (id: string) => Finding | undefined): Shown
  * of each Also noted line, the Climbed or fell entries, and the reasons of the corrections and report decisions the brief lists, with
  * `DISCLOSURE` under each part that carries it. Never a source's title, publisher or URL, a quote, a `who` name or a reaction.
  */
-export function renderReply(brief: Brief, content: ChatContent, siteUrl: string): string {
+export function renderReply(stored: Brief, content: ChatContent, siteUrl: string): string {
+  const brief = weekdayBrief(stored);
   const site = siteUrl.replace(/\/+$/, "");
   const D = brief.date;
   const find = filedLookup(content, D);

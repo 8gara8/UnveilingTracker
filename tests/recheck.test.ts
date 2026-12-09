@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import type { LoadedConfig } from "../lib/config";
-import { isMonday } from "../lib/dates";
+import { addDays, isMonday } from "../lib/dates";
 import { compareFindingIds } from "../lib/ids";
 import { jsonText, sha256Hex } from "../lib/json";
 import { ReportsFile, type Report } from "../lib/schema/misc";
@@ -55,8 +55,14 @@ const T0 = Date.parse(`${MONDAY}T03:20:00+08:00`);
 const config = sampleConfig();
 
 let copies: SampleCopy[] = [];
-const copyOf = (): SampleCopy => {
+/**
+ * The sample's four sample-only seeds of R1 (fixtures/src/site-extra.ts): the rung watch's tests below pin the order, the counts and the
+ * budget cuts of the world's fifteen findings, so a copy leaves these four out unless a test asks for the whole sample (`copyOf(true)`).
+ */
+const SAMPLE_ONLY = ["math-2026-0132", "phys-2026-0135", "earth-2026-0136", "chem-2026-0137"];
+const copyOf = (whole = false): SampleCopy => {
   const c = new SampleCopy();
+  if (!whole) for (const id of SAMPLE_ONLY) fs.rmSync(c.abs(`findings/${id}.json`));
   copies.push(c);
   return c;
 };
@@ -219,6 +225,12 @@ describe("the report form: parseReportForm()", () => {
     expect(edge.length).toBe(500);
     expect(parse(formBody({ evidence: edge }))?.evidence_url).toBe(edge);
     expect(parse(formBody({ evidence: `${edge}a` }))?.evidence_url).toBeNull();
+  });
+
+  it("finding 3: a report's evidence link is a record, so a post alone is no evidence link", () => {
+    for (const post of ["https://x.com/anyone/status/1", "https://bsky.app/profile/anyone.bsky.social/post/3k4duaz5vfs2b", "https://mathstodon.xyz/@anyone/111111111111111111"]) {
+      expect(parse(formBody({ evidence: post })), post).toEqual({ finding_id: "phys-2026-0147", kind: "fact", evidence_url: null });
+    }
   });
 
   it("stores the evidence link in its normal form", () => {
@@ -649,8 +661,8 @@ interface Rig {
 }
 
 /** A sample copy, an empty repo root for `cache/` and `logs/`, a test clock at 03:20 on `date` and a log. */
-function rig(date = TUESDAY): Rig {
-  return { copy: copyOf(), root: tempDir("ut-recheck-"), clock: testClock(Date.parse(`${date}T03:20:00+08:00`)), lines: [] };
+function rig(date = TUESDAY, whole = false): Rig {
+  return { copy: copyOf(whole), root: tempDir("ut-recheck-"), clock: testClock(Date.parse(`${date}T03:20:00+08:00`)), lines: [] };
 }
 
 /** A copy of the config with one change: `rung_watch_max`, a feed's budget. */
@@ -1187,6 +1199,14 @@ describe("the rung watch: the morning's list and the state file", () => {
     expect(config.run.budgets.rung_watch_max).toBe(300);
   });
 
+  it("follows the whole sample too: the four sample-only seeds of R1 are listed with the world's fourteen followed findings, and none is retracted", async () => {
+    const r = rig(TUESDAY, true);
+    const w = await watch(r, quiet());
+    expect(w.listed).toBe(18);
+    for (const id of SAMPLE_ONLY) expect(Object.keys(w.checked), id).toContain(id);
+    expect(w.script).toEqual([]);
+  });
+
   it("puts the findings first briefed in the last 14 days first, newest first, then the others, never-checked before checked, by last check", async () => {
     // On 2026-10-27 the window is 2026-10-13 to 2026-10-26: the findings first briefed on the 12th are no longer recent.
     const r = rig("2026-10-27");
@@ -1365,6 +1385,8 @@ function mondayWorld(r: Rig, csv: string | Buffer | null, o: { date?: string; fe
   }
   const metrics = r.copy.read("metrics/2026-10-18.json");
   metrics.date = date;
+  // Check speed (R1) is a window that ends the day before the file's date.
+  metrics.check_speed.window = { from: addDays(date, -7 * config.run.pace.check_speed_weeks), to: addDays(date, -1) };
   r.copy.write(`metrics/${date}.json`, metrics);
   const inputs = r.copy.read("metrics/inputs/2026-10-18.json");
   inputs.date = date;
@@ -1831,7 +1853,7 @@ describe("the safety flags", () => {
   it("flags a finding's text that the site skips, by the path a correction names it and the code, never the matched text", () => {
     const c = copyOf();
     found(c, "phys-2026-0147", (f) => { f.explainer.found.en += ` ${SEQUENCE}`; });
-    expect(flags(c)).toEqual([{ finding_id: "phys-2026-0147", edition_date: null, term_id: null, path: "explainer.found", code: "DUAL_USE" }]);
+    expect(flags(c)).toEqual([{ finding_id: "phys-2026-0147", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.found", code: "DUAL_USE" }]);
     expect(JSON.stringify(flags(c))).not.toContain(SEQUENCE);
   });
 
@@ -1858,15 +1880,15 @@ describe("the safety flags", () => {
     const c = copyOf();
     found(c, "phys-2026-0147", (f) => { f.explainer.matters.en += ` See ${BLOCKED_URL}.`; });
     found(c, "chem-2026-0142", (f) => { f.sources[0].url = BLOCKED_URL; });
-    expect(flags(c)).toEqual([{ finding_id: "phys-2026-0147", edition_date: null, term_id: null, path: "explainer.matters", code: "BLOCKED_HOST" }]);
+    expect(flags(c)).toEqual([{ finding_id: "phys-2026-0147", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.matters", code: "BLOCKED_HOST" }]);
   });
 
   it("flags the text of an edition, by its date and the path of the brief", () => {
     const c = copyOf();
     c.editJson("briefs/2026-10-18.json", (b) => { b.lead[0].text.en += ` ${SEQUENCE}`; b.pace.sentence.en += ` ${SEQUENCE}`; });
     expect(flags(c)).toEqual([
-      { finding_id: null, edition_date: "2026-10-18", term_id: null, path: "lead.0.text", code: "DUAL_USE" },
-      { finding_id: null, edition_date: "2026-10-18", term_id: null, path: "pace.sentence", code: "DUAL_USE" },
+      { finding_id: null, edition_date: "2026-10-18", term_id: null, issue_id: null, learn_id: null, path: "lead.0.text", code: "DUAL_USE" },
+      { finding_id: null, edition_date: "2026-10-18", term_id: null, issue_id: null, learn_id: null, path: "pace.sentence", code: "DUAL_USE" },
     ]);
   });
 
@@ -1875,8 +1897,8 @@ describe("the safety flags", () => {
     c.editJson("glossary.json", (g) => { g.terms[2].en.definition += ` ${SEQUENCE}`; g.terms[3].zh.definition += ` ${SEQUENCE}`; });
     const ids = copyOf().read("glossary.json").terms.map((t: any) => t.id);
     expect(flags(c)).toEqual([
-      { finding_id: null, edition_date: null, term_id: ids[2], path: "definition", code: "DUAL_USE" },
-      { finding_id: null, edition_date: null, term_id: ids[3], path: "definition", code: "DUAL_USE" },
+      { finding_id: null, edition_date: null, term_id: ids[2], issue_id: null, learn_id: null, path: "definition", code: "DUAL_USE" },
+      { finding_id: null, edition_date: null, term_id: ids[3], issue_id: null, learn_id: null, path: "definition", code: "DUAL_USE" },
     ].sort((a, b) => (a.term_id! < b.term_id! ? -1 : 1)));
   });
 
@@ -1897,7 +1919,7 @@ describe("the safety flags", () => {
     found(c, "phys-2026-0147", (f) => { f.explainer.found.en += ` the ${SEQUENCE} term`; });
     const out = flags(c)!;
     expect(out.filter((x) => x.term_id !== null)).toEqual([]);
-    expect(out).toEqual([{ finding_id: "phys-2026-0147", edition_date: null, term_id: null, path: "explainer.found", code: "DUAL_USE" }]);
+    expect(out).toEqual([{ finding_id: "phys-2026-0147", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.found", code: "DUAL_USE" }]);
   });
 
   it("never sends a hit at a path no correction may rewrite: a DOI, say", () => {
@@ -2078,7 +2100,7 @@ describe("deleting a hidden glossary term (the PR's recipe)", () => {
 const EMPTY_LOG: RecheckLog = { date: TUESDAY, script: [], proposals: [], flagged: [], reports: null, rungs: null, intake: null, links: null };
 const logFile = (root: string, date = TUESDAY): string => runPaths(root, date).recheck;
 const INTAKE_PART = { ok: true, added: 2, decided: 1, ignored: [14], duplicates: [15], requests: 3 };
-const FLAG = { finding_id: "phys-2026-0147", edition_date: null, term_id: null, path: "title", code: "DUAL_USE" as const };
+const FLAG = { finding_id: "phys-2026-0147", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "title", code: "DUAL_USE" as const };
 const rungProposalOf = (id: string): RungProposal => ({ finding_id: id, kind: "correction", to: null, date: null, url: null, note: PROPOSAL_NOTES.correction });
 
 describe("the run log: logs/D.recheck.json", () => {
@@ -2174,7 +2196,7 @@ describe("the status file's recheck record: recheckRecord()", () => {
     expect(recheckRecord(parsed({ intake: { ok: false, added: 0, decided: 0, ignored: [], duplicates: [], requests: 1 } }))).toEqual({ findings_checked: 0, rung_changes: 0, proposals: 0, reports_new: 0, reports_decided: 0, flagged: [] });
     expect(recheckRecord(parsed({ intake: { ok: true, added: 1, decided: 0, ignored: [], duplicates: [], requests: 1 } }))!.reports_new).toBe(1);
     expect(recheckRecord(parsed(withScript(1)))).toEqual({ findings_checked: 0, rung_changes: 1, proposals: 0, reports_new: 0, reports_decided: 0, flagged: [] });
-    const flagged = [{ finding_id: null, edition_date: null, term_id: "lattice", path: "definition", code: "DUAL_USE" as const }];
+    const flagged = [{ finding_id: null, edition_date: null, term_id: "lattice", issue_id: null, learn_id: null, path: "definition", code: "DUAL_USE" as const }];
     expect(recheckRecord(parsed({ flagged }))).toEqual({ findings_checked: 0, rung_changes: 0, proposals: 0, reports_new: 0, reports_decided: 0, flagged });
   });
 });
@@ -2289,7 +2311,7 @@ describe("the command line: scripts/recheck.ts", () => {
     const r = await cli(["--date", TUESDAY, "--rungs"], { setup: (_root, copy) => { patchFinding(copy, "phys-2026-0147", (f) => { f.explainer.found.en += ` ${SEQUENCE}`; }); } });
     expect(r.code).toBe(0);
     expect(r.out).toContain("Flags: 1 flagged.");
-    const flag = { finding_id: "phys-2026-0147", edition_date: null, term_id: null, path: "explainer.found", code: "DUAL_USE" };
+    const flag = { finding_id: "phys-2026-0147", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.found", code: "DUAL_USE" };
     const log = readRecheckLog(r.root, TUESDAY)!;
     expect(log.flagged).toEqual([flag]);
     expect(recheckRecord(log)!.flagged).toEqual([flag]);

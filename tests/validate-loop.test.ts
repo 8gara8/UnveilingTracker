@@ -715,7 +715,7 @@ describe("beforeEarlierRun(): the stored world as it stood before an earlier run
     const f = base.findings.find((x) => x.id === "soc-2026-0146")!;
     Object.assign(f, { first_brief: D, briefs: [D], history: false });
     const s: StoredRecords = {
-      ...base, corrections: [{ id: "C-0001" } as never], terms: [...base.terms, { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: f.id, first_date: D }],
+      ...base, corrections: [{ id: "C-0001" } as never], terms: [...base.terms, { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: f.id, first_learn: null, first_date: D }],
     };
     const before = clone(s);
     const out = beforeEarlierRun(s, D)!;

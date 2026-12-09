@@ -15,7 +15,7 @@
 import { loadConfig, type LoadedConfig } from "../../lib/config";
 import { addDays } from "../../lib/dates";
 import { FIELDS, REMOVED_TEXT } from "../../lib/vocab";
-import { Brief } from "../../lib/schema/brief";
+import { Brief, WeekdayBrief } from "../../lib/schema/brief";
 import { AgentContext } from "../../lib/schema/context";
 import { DraftBrief } from "../../lib/schema/draft";
 import { Finding } from "../../lib/schema/finding";
@@ -59,15 +59,15 @@ export function config(): LoadedConfig {
 
 const draftSource = (n: number, extra: Json = {}): Json => ({
   id: `s${n}`, kind: "paper", title: `A made-up paper ${n}`, publisher: "Example Journal", url: `https://example.org/paper/${n}`,
-  doi: n === 1 ? "10.1234/example.1" : null, published_at: "2026-11-20", ...extra,
+  affiliation: null, doi: n === 1 ? "10.1234/example.1" : null, published_at: "2026-11-20", ...extra,
 });
 
 const briefSource = (n: number): Json => ({
   id: `b${n}`, kind: "statement", title: `A made-up statement ${n}`, publisher: "Example Institute", url: `https://example.org/statement/${n}`,
-  doi: null, published_at: "2026-11-23",
+  affiliation: null, doi: null, published_at: "2026-11-23",
 });
 
-const artefacts = (doi: string[] = []): Json => ({ doi, arxiv: [], lean: [], trial: [], pdb: [] });
+const artefacts = (doi: string[] = []): Json => ({ doi, arxiv: [], lean: [], trial: [], pdb: [], released: [] });
 
 // ── The draft ────────────────────────────────────────────────────────────────────────────────────
 
@@ -93,7 +93,8 @@ const newFinding = (ref: string, over: Json = {}): Json => ({
     evidence: [{ source_id: "s1", quote: "the system solved it", from_claimant: false }],
   },
   significance: "major",
-  rung_history: [{ rung: "checked", date: "2026-11-20", source_id: "s1", note: null }],
+  big_if_holds: null,
+  rung_history: [{ rung: "checked", date: "2026-11-20", source_id: "s1", route: "peer_review", checks: [], note: null }],
   sources: [draftSource(1), draftSource(2)],
   reactions: [{ source_id: "s2", who: "A. Reviewer", affiliation: "Example University", quote: "a careful result" }],
   artefacts: artefacts(["10.1234/example.1"]),
@@ -109,7 +110,7 @@ const noRoleFinding = (ref: string): Json => {
   const f = newFinding(ref, {
     field: "earth", subfield: "ecology", kind: "check", title: "A sample soil check", significance: "notable",
     ai: { role: "none", confidence: null, systems: [], evidence: [] },
-    go_deeper: ["s1"], rung_history: [{ rung: "checked", date: "2026-11-19", source_id: "s1", note: "Posted by Example Journal." }],
+    go_deeper: ["s1"], rung_history: [{ rung: "checked", date: "2026-11-19", source_id: "s1", route: "peer_review", checks: [], note: "Posted by Example Journal." }],
     sources: [draftSource(1, { url: "https://example.org/paper/7", doi: null })], reactions: [], artefacts: artefacts(), terms: [],
     related: [], first_published: "2026-11-19",
   });
@@ -132,19 +133,20 @@ export function weekdayDraft(): DraftBrief {
     new_findings: [newFinding("new-1"), noRoleFinding("new-2")],
     returning: [{
       finding_id: "math-2026-0002", update: "A journal published the proof.", source_ids: ["b1"],
-      rung: { rung: "checked", date: "2026-11-23", source_id: "b1", note: "Published by Example Journal." },
+      rung: { rung: "checked", date: "2026-11-23", source_id: "b1", route: "peer_review", checks: [], note: "Published by Example Journal." },
+      released: [],
     }],
-    rung_changes: [{ finding_id: "phys-2026-0003", rung: { rung: "disputed", date: "2026-11-23", source_id: "b2", note: "The lab posted a notice." } }],
+    rung_changes: [{ finding_id: "phys-2026-0003", rung: { rung: "disputed", date: "2026-11-23", source_id: "b2", route: null, checks: [], note: "The lab posted a notice." } }],
     ideas: [{ text: "A made-up argument about method.", who: "A. Example", source_id: "b2" }],
     also: [{ title: "A made-up soil study", field: "earth", source_id: "b3" }],
     deep_dive: null,
     review: null,
     corrections: [
-      { finding_id: "math-2026-0002", edition_date: null, term_id: null, type: "correction", path: "significance", after: "major",
+      { finding_id: "math-2026-0002", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "significance", after: "major",
         reason: "The result is Major.", source_url: null, report_id: "R-0002" },
-      { finding_id: "phys-2026-0003", edition_date: null, term_id: null, type: "correction", path: "field", after: "chemistry",
+      { finding_id: "phys-2026-0003", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "field", after: "chemistry",
         reason: "The field was wrong.", source_url: null, report_id: null },
-      { finding_id: "phys-2026-0003", edition_date: null, term_id: null, type: "correction", path: "subfield", after: "catalysis",
+      { finding_id: "phys-2026-0003", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "subfield", after: "catalysis",
         reason: "The subfield was wrong.", source_url: null, report_id: null },
     ],
     report_decisions: [
@@ -166,6 +168,58 @@ export function landmarkDraft(): DraftBrief {
   draft.corrections[0].reason = "The result is a Landmark.";
   return DraftBrief.parse(draft);
 }
+
+// ── Drafts built before R1 ───────────────────────────────────────────────────────────────────────
+
+/** The route an old-form rung entry reads as, so a test that builds a draft by hand keeps the fault it means to show: one whose route table row takes the cited kind where a row can. */
+function routeForOld(rung: string, kind: string | null, trial: boolean): string | null {
+  if (rung === "checked") {
+    if (kind === "proof") return "machine_proof";
+    if (kind === "checker") return "curator";
+    if (kind === "notice" || kind === "statement") return "record";
+    return "peer_review";
+  }
+  if (rung === "confirmed") return trial && (kind === "paper" || kind === "statement") ? "trial" : "independent_paper";
+  return null;
+}
+
+/**
+ * Fills the keys R1 added to a hand-built draft JSON, each with the value that says nothing new (a draft requires them all, SPEC §4.12, §4.16):
+ * `big_if_holds` null, `artefacts.released` [], a source's `affiliation` null, a rung entry's `route` (as `routeForOld()` reads it) and `checks` [],
+ * a returning entry's `released` [], and a correction's `issue_id` and `learn_id` null. A key already there stays, so it is safe on a draft that has them.
+ * Returns the same object. Tests that build drafts by hand call it through `parseDraft()`; the generated fixtures of fixtures/src carry the keys themselves.
+ */
+export function withR1Keys(draft: Json): Json {
+  const fix = (sources: Json[] | undefined): void => {
+    for (const source of sources ?? []) source.affiliation ??= null;
+  };
+  const entry = (rung: Json | null | undefined, sources: Json[] | undefined, trial: boolean): void => {
+    if (rung === null || rung === undefined) return;
+    const kind = (sources ?? []).find((x) => x.id === rung.source_id)?.kind ?? null;
+    if (!("route" in rung)) rung.route = routeForOld(rung.rung, kind, trial);
+    rung.checks ??= [];
+  };
+  for (const f of draft.new_findings ?? []) {
+    f.big_if_holds ??= null;
+    if (f.artefacts !== undefined && f.artefacts !== null) f.artefacts.released ??= [];
+    fix(f.sources);
+    for (const r of f.rung_history ?? []) entry(r, [...(f.sources ?? []), ...(draft.sources ?? [])], (f.artefacts?.trial ?? []).length > 0);
+  }
+  fix(draft.sources);
+  for (const r of draft.returning ?? []) {
+    r.released ??= [];
+    entry(r.rung, draft.sources, false);
+  }
+  for (const c of draft.rung_changes ?? []) entry(c.rung, draft.sources, false);
+  for (const c of draft.corrections ?? []) {
+    c.issue_id ??= null;
+    c.learn_id ??= null;
+  }
+  return draft;
+}
+
+/** `DraftBrief.parse()` of a hand-built draft JSON after `withR1Keys()`. */
+export const parseDraft = (draft: Json): DraftBrief => DraftBrief.parse(withR1Keys(draft));
 
 // ── The context ──────────────────────────────────────────────────────────────────────────────────
 
@@ -189,10 +243,12 @@ const storedForContext = (id: string, over: Json = {}): Json => ({
     systems: [{ name: "Example Prover", maker: "Example Lab" }],
     evidence: [{ source_id: "s1", quote: "The system found the proof.", from_claimant: false }],
   },
-  rung_history: [{ rung: "preprint", date: "2026-10-01", recorded: "2026-10-02", source_id: "s1", by: "agent", note: null }],
+  big_if_holds: null,
+  released: [],
+  rung_history: [{ rung: "preprint", date: "2026-10-01", recorded: "2026-10-02", source_id: "s1", route: null, checks: [], by: "agent", note: null }],
   since_then: [{ date: "2026-10-20", text: "A journal accepted the paper.", source_ids: ["s1"] }],
   sources: [{
-    id: "s1", kind: "preprint", title: "A made-up proof", publisher: "arXiv", url: "https://example.org/preprint/1", doi: null,
+    id: "s1", kind: "preprint", title: "A made-up proof", publisher: "arXiv", affiliation: null, url: "https://example.org/preprint/1", doi: null,
     published_at: "2026-10-01", seen_as: "pack", added: "2026-10-02",
   }],
   first_published: "2026-10-02",
@@ -200,7 +256,7 @@ const storedForContext = (id: string, over: Json = {}): Json => ({
 });
 
 const recent = (id: string, field: string, rung: string, significance: string): Json => ({
-  id, title: `A made-up result of ${id}`, field, rung, significance, artefacts: artefacts(),
+  id, title: `A made-up result of ${id}`, field, rung, route: routeForOld(rung, null, false), significance, big_if_holds: null, artefacts: artefacts(),
 });
 
 const contextBase = (): Json => ({
@@ -244,6 +300,7 @@ const contextBase = (): Json => ({
     ],
     source_kinds: [{ id: "paper", label: "Paper", means: "a peer-reviewed paper" }],
     allowlist: [{ id: "arxiv", name: "arXiv", hosts: ["arxiv.org"], kinds: ["preprint"] }],
+    routes: [{ rung: "preprint", route: null, kinds: ["preprint"], needs: [] }],
   },
 });
 
@@ -425,7 +482,7 @@ export function storedTerm(): Term {
 /** Stored corrections: an older one that made `math-2026-0002` Major, and one dated D that refiles `phys-2026-0003`'s field. */
 export function storedCorrections(): Correction[] {
   const make = (id: string, date: string, finding: string, path: string, after: string): Correction => Correction.parse({
-    id, date, finding_id: finding, edition_date: null, term_id: null, type: "correction", path,
+    id, date, finding_id: finding, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path,
     before: l("before"), after: l(after), reason: l("The record was wrong."), source_url: null, trigger: "editor", report_id: null,
   });
   return [
@@ -471,8 +528,8 @@ export function storedReports(): Report[] {
 }
 
 /** The stored Tuesday: a full edition in both languages with the story, one new item and one returning item. */
-export function storedBrief(): Brief {
-  return Brief.parse({
+export function storedBrief(): WeekdayBrief {
+  return WeekdayBrief.parse({
     schema_version: 1,
     date: D,
     edition: "full",
@@ -492,7 +549,7 @@ export function storedBrief(): Brief {
     also: [{ title: lz("A made-up soil study", "一項範例土壤研究"), field: "earth", source_id: "b2" }],
     deep_dive: null,
     review: null,
-    corrections: [{ id: "C-0002", finding_id: "phys-2026-0003", edition_date: null, term_id: null, type: "correction", reason: lz("The field was wrong.", "領域有誤。") }],
+    corrections: [{ id: "C-0002", finding_id: "phys-2026-0003", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", reason: lz("The field was wrong.", "領域有誤。") }],
     reports: [{ id: "R-0001", finding_id: "bio-2026-0001", status: "rejected" }],
     sources: [
       { id: "b1", kind: "statement", title: "A made-up statement", publisher: "Example Institute", url: "https://example.org/statement/1", doi: null, published_at: "2026-11-23", seen_as: "pack", added: D },
@@ -506,7 +563,7 @@ export function storedBrief(): Brief {
 }
 
 /** The stored records of the Tuesday: three findings (a biology story, a new maths item, a returning physics item), the glossary term, the corrections and the report. */
-export function storedWorld(): { brief: Brief; findings: Finding[]; terms: Term[]; corrections: Correction[]; reports: Report[]; config: LoadedConfig } {
+export function storedWorld(): { brief: WeekdayBrief; findings: Finding[]; terms: Term[]; corrections: Correction[]; reports: Report[]; config: LoadedConfig } {
   const math = storedFinding("math-2026-0002", { depth: "item", title: l("A made-up proof"), first_brief: D, briefs: [D], terms: [] });
   // Last changed the day before D, so the Tuesday adds no text to it: a stored finding that is not being published (a finding whose
   // `updated` is D and that holds an entry dated D is, F-17; a test of a returning finding sets `updated: D`).

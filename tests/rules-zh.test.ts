@@ -16,7 +16,7 @@ import { formatPath, type RuleInput, type ValidationIssue } from "@/lib/rules/ty
 import { CORRECTION_AFTER_CHARS, NAER_HOST, around, excerpt, officialUrlProblem, rungLabelProblem, zhCap, zhPageTotal, zhRules } from "@/lib/rules/zh";
 import { ALL_RUNGS, RUNG_INFO } from "@/lib/vocab";
 import { countZhChars } from "@/lib/zh";
-import { BriefDeepDive, WeekReview } from "@/lib/schema/brief";
+import { BriefDeepDive, WeekReview, type WeekdayBrief } from "@/lib/schema/brief";
 import { Figure } from "@/lib/schema/common";
 import { DraftBrief } from "@/lib/schema/draft";
 import { DraftZh, ZhContext } from "@/lib/schema/draft-zh";
@@ -27,8 +27,8 @@ import { FIELDS, type FieldId } from "@/lib/vocab";
 import { normalizeUrl } from "@/lib/urls";
 import { D, config, deepFreeze, l, lz, storedFinding, storedWorld } from "./helpers/rule-world";
 import {
-  OFFICIAL_PAGE, OFFICIAL_TERM, OFFICIAL_URL, addString, dropKey, publishedIssues, publishedRun, publishedZhWorld, refreshFixed, setEn, setPair, setZh,
-  zhInputOf, zhIssues, zhRun, zhWorld, type PublishedZhWorld, type ZhWorld,
+  OFFICIAL_PAGE, OFFICIAL_TERM, OFFICIAL_URL, addString, dropKey, publishedIssues, publishedRun, publishedZhWorld as publishedZhWorldAny, refreshFixed, setEn, setPair, setZh,
+  zhInputOf, zhIssues, zhRun, zhWorld, type PublishedZhWorld as PublishedZhWorldAny, type ZhWorld,
 } from "./helpers/zh-world";
 import { oldAround, oldExcerpt } from "./helpers/zh-reference";
 
@@ -38,6 +38,10 @@ const HAN = (n: number): string => "字".repeat(n);
 
 const codesOf = (issues: readonly ValidationIssue[]): string[] => [...new Set(issues.map((i) => i.code))].sort();
 const errorCodes = (w: ZhWorld): string[] => codesOf(zhRun(w).filter((i) => i.severity === "error"));
+/** The stored Chinese world with its brief as the weekday brief it is (the helper types it as the union of both formats). */
+type PublishedZhWorld = Omit<PublishedZhWorldAny, "brief"> & { brief: WeekdayBrief };
+const publishedZhWorld = (): PublishedZhWorld => publishedZhWorldAny() as PublishedZhWorld;
+
 const published = (w: PublishedZhWorld, code: string, publishing: string | null = D): ValidationIssue[] => publishedIssues(w, code, publishing);
 
 /** The paths of the issues of one code in zh mode. */
@@ -1724,11 +1728,14 @@ describe("ZH_CHARS on the records being published: the word budgets of SPEC §4.
   ];
 
   it("has every row of the table in SPEC §4.12 and no other", () => {
-    expect([...specRows().keys()]).toEqual([
+    const rows = [...specRows().keys()];
+    // The rows R1 adds (SPEC §4.12 "Budgets") follow these; tests/rules-zh-r1.test.ts holds their caps by number.
+    expect(rows.slice(0, 16)).toEqual([
       "Title", "Lead", "Story of the day, six parts", "Other findings, first four parts", "Returning update, `since_then`", "Rung note", "Idea line",
       "Also noted title", "Deep dive", "Big picture", "Remarkable note", "Strongest evidence against", "Term definition", "Correction reason, report reason",
       "Figure alt text", expect.stringMatching(/^Page total/),
     ]);
+    for (const row of rows.slice(16)) expect(row, row).toMatch(/^(Big if it holds|Issue week|Development|Trend note|Didn't hold|Learn title|Learn discovery|Learn concept|Issue page total)/);
     expect(new Set(CASES.map((c) => c.row)).size).toBe(15);
   });
 

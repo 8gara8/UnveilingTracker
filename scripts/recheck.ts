@@ -38,6 +38,7 @@ import { FindingId, ID_PATTERNS, IsoDate, L10n, PublishedAt, Rung, SeenAs } from
 import { RungProposal } from "../lib/schema/context";
 import type { Finding } from "../lib/schema/finding";
 import type { GlossaryFile } from "../lib/schema/glossary";
+import type { LearnPiece } from "../lib/schema/learn";
 import {
   FlaggedRecord, Report, type ArchiveIndex, type ArchiveRef, type Correction, type CorrectionsFile, type ReportsFile,
 } from "../lib/schema/misc";
@@ -48,6 +49,7 @@ import { contentDir as contentDirSetting } from "../lib/site";
 import {
   readArchiveIndex, readBrief, readCorrections, readFinding, readFindings, readGlossary, readReports, metricsFor,
 } from "../lib/run-inputs";
+import { readLearnPiece } from "../lib/stored-records";
 import { blockedEntry, doiUrl, isHttpsUrl, localTarget, normalizeDoi, normalizeUrl } from "../lib/urls";
 import { leavesOut } from "../lib/content";
 import { validateAll } from "../lib/validate-stored";
@@ -146,7 +148,7 @@ function formBlocks(body: string): Partial<Record<FieldKey, string>> | null {
 
 /**
  * An evidence link as §8.9 keeps it: https, at most 500 characters, no whitespace, not on BLOCKED_HOSTS as given and again once
- * normalised, and (unlike Cyber's) passing `isPrimary()` for some source kind; stored normalised, else null. There is no exploit-path
+ * normalised, and (unlike Cyber's) passing `isPrimary()` for some source kind but `post` (a post is its author's own view, not a record a report can point to); stored normalised, else null. There is no exploit-path
  * test here (§2).
  */
 function evidenceUrl(value: string, config: PrimaryConfig): string | null {
@@ -156,7 +158,7 @@ function evidenceUrl(value: string, config: PrimaryConfig): string | null {
   if (normal.length > EVIDENCE_MAX || !isHttpsUrl(normal) || blockedEntry(normal) !== null) return null;
   // A primary host's address can still carry up to 500 characters a reporter chose: words aimed at an AI are data, so such a link is not kept.
   if (readsAsInstruction(value) || readsAsInstruction(normal)) return null;
-  return primaryKindsFor(normal, config).length > 0 ? normal : null;
+  return primaryKindsFor(normal, config).some((k) => k !== "post") ? normal : null;
 }
 
 /** True when an address, percent-decoded, matches one of `injectionLike()`'s phrasings as it reads, or with every mark between its words made a space. */
@@ -1107,9 +1109,9 @@ function correctionPath(inside: string): string {
 }
 
 /**
- * `validateAll()` over the content folder, reading the current lists (§4.12 "Stored records"): each stored finding, brief or term that the
- * site skips for `DUAL_USE`, or for `BLOCKED_HOST` on a URL in its text (`leavesOut()`), as the record a correction names, the path in a
- * correction's form and the code, never the matched text. A hit counts only at a path a `removed` correction may rewrite
+ * `validateAll()` over the content folder, reading the current lists (§4.12 "Stored records"): each stored finding, brief (or day file), issue,
+ * Learn piece or term that the site skips for `DUAL_USE`, or for `BLOCKED_HOST` on a URL in its text (`leavesOut()`), as the record a
+ * correction names (one of its five targets, SPEC §4.10), the path in a correction's form and the code, never the matched text. A hit counts only at a path a `removed` correction may rewrite
  * (`isRemovablePath()`), so one in an id is never sent, and a term that fails either code in its own name is not sent at all (§8.9). Sorted
  * by record, path and code, each once. Null when the validator could not run (a bad config, say): the caller says so in the notes.
  */
@@ -1126,14 +1128,15 @@ export function safetyFlags(o: { contentDir: string; config: LoadedConfig; log?:
   const glossary = result.files.find((f) => f.file === "glossary.json");
   const hidden = hiddenTermIds((glossary?.issues ?? []).map((i) => ({ ...i, path: `glossary.json: ${i.path}` })), terms);
   const out = new Map<string, FlaggedRecord>();
-  const add = (target: Pick<FlaggedRecord, "finding_id" | "edition_date" | "term_id">, inside: string, code: string): void => {
-    const record = correctionRecord(target);
+  const add = (target: Partial<Pick<FlaggedRecord, "finding_id" | "edition_date" | "term_id" | "issue_id" | "learn_id">>, inside: string, code: string): void => {
+    const keys = { finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, ...target };
+    const record = correctionRecord(keys);
     if (record === null) return;
     const path = correctionPath(inside);
     if (!isRemovablePath(record, path)) return;
-    const flagged = FlaggedRecord.safeParse({ ...target, path, code });
+    const flagged = FlaggedRecord.safeParse({ ...keys, path, code });
     if (!flagged.success) return;
-    out.set(JSON.stringify([target.finding_id, target.edition_date, target.term_id, path, code]), flagged.data);
+    out.set(JSON.stringify([keys.finding_id, keys.edition_date, keys.term_id, keys.issue_id, keys.learn_id, path, code]), flagged.data);
   };
   for (const file of result.files) {
     for (const issue of file.issues) {
@@ -1141,21 +1144,28 @@ export function safetyFlags(o: { contentDir: string; config: LoadedConfig; log?:
       if (!leavesOut(file.file, issue)) continue;
       const finding = /^findings\/(.+)\.json$/.exec(file.file)?.[1];
       const edition = /^briefs\/(\d{4}-\d{2}-\d{2})\.json$/.exec(file.file)?.[1];
+      const issueFile = /^issues\/(.+)\.json$/.exec(file.file)?.[1];
+      const learnFile = /^learn\/(.+)\.json$/.exec(file.file)?.[1];
       if (finding !== undefined) {
-        add({ finding_id: finding, edition_date: null, term_id: null }, issue.path, issue.code);
+        add({ finding_id: finding }, issue.path, issue.code);
       } else if (edition !== undefined) {
-        add({ finding_id: null, edition_date: edition, term_id: null }, issue.path, issue.code);
+        add({ edition_date: edition }, issue.path, issue.code);
+      } else if (issueFile !== undefined) {
+        add({ issue_id: issueFile }, issue.path, issue.code);
+      } else if (learnFile !== undefined) {
+        add({ learn_id: learnFile }, issue.path, issue.code);
       } else if (file.file === "glossary.json") {
         const m = /^terms\[(0|[1-9][0-9]*)\]\.(.+)$/.exec(issue.path);
         const term = m === null ? undefined : terms[Number(m[1])];
         if (term === undefined || hidden.has(term.id)) continue;
-        add({ finding_id: null, edition_date: null, term_id: term.id }, m![2]!.replace(/^(?:en|zh)\./, ""), issue.code);
+        add({ term_id: term.id }, m![2]!.replace(/^(?:en|zh)\./, ""), issue.code);
       }
     }
   }
   return [...out.values()].sort((a, b) =>
     compareFindingIds(a.finding_id ?? "~", b.finding_id ?? "~") || byCodeUnit(a.edition_date ?? "~", b.edition_date ?? "~")
-    || byCodeUnit(a.term_id ?? "~", b.term_id ?? "~") || byCodeUnit(a.path, b.path) || byCodeUnit(a.code, b.code));
+    || byCodeUnit(a.term_id ?? "~", b.term_id ?? "~") || byCodeUnit(a.issue_id ?? "~", b.issue_id ?? "~") || byCodeUnit(a.learn_id ?? "~", b.learn_id ?? "~")
+    || byCodeUnit(a.path, b.path) || byCodeUnit(a.code, b.code));
 }
 
 // ── Deleting a hidden term (§8.9) ────────────────────────────────────────────────────────────────
@@ -1167,6 +1177,8 @@ export interface TermWorld {
   corrections: CorrectionsFile;
   briefs: readonly BriefType[];
   reports: ReportsFile;
+  /** The stored Learn pieces, when the PR changes them: each loses the deleted terms from its `terms` as a finding does (SPEC §4.16). Absent leaves them out of the world. */
+  learn?: readonly LearnPiece[];
 }
 
 export interface WithoutTerms {
@@ -1215,6 +1227,7 @@ export function withoutTerms(world: TermWorld, ids: Iterable<string>): WithoutTe
         corrections: b.corrections.filter((l) => !dropped.has(l.id)).map((l) => ({ ...l, id: map.get(l.id) ?? l.id })),
       })),
       reports: { ...world.reports, reports: world.reports.reports.map((r) => ({ ...r, correction_id: r.correction_id === null ? null : map.get(r.correction_id) ?? null })) },
+      ...(world.learn === undefined ? {} : { learn: world.learn.map((p) => ({ ...p, terms: p.terms.filter((t) => !gone.has(t)) })) }),
     },
     removed,
     renumbered,
@@ -1262,6 +1275,8 @@ export function linkTargets(o: { contentDir: string; date: string; archive?: Arc
       if (!briefs.has(date)) briefs.set(date, readBrief(o.contentDir, date));
       return briefs.get(date)?.sources ?? [];
     }
+    // A Learn piece's own source is read as a brief's (SPEC §4.16: the ref is `learn/<id>`).
+    if (ref.startsWith("learn/")) return readLearnPiece(o.contentDir, ref.slice("learn/".length))?.sources ?? [];
     return readFinding(o.contentDir, ref)?.sources ?? [];
   };
   const all: LinkTarget[] = [];
@@ -1311,7 +1326,7 @@ function pageHash(r: FetchResult): string | null {
   return text === "" ? null : textSha256(text);
 }
 
-/** True when the hash stored for `url` is of the paper's own abstract and not of its page: a PubMed record page (never requested by a snapshot), or a snapshot kept with a `via`. */
+/** True when the hash stored for `url` is of the paper's own abstract and not of its page: a PubMed record page (never requested by a snapshot), or a snapshot kept with a `via` (an abstract, or a Bluesky or Mathstodon post read from its platform's public data). */
 function holdsAbstractHash(root: string | undefined, url: string): boolean {
   return identifiersOf(url).pmid !== null || (root !== undefined && readSnapshot(root, url)?.via !== undefined);
 }
@@ -1322,7 +1337,7 @@ function holdsAbstractHash(root: string | undefined, url: string): boolean {
  * the run's user agent), 8 at a time, and a redirect into a blocked host is not followed. An answer of HTML whose text hash differs from
  * the stored one is `changed`; a stored null hash is filled with this read's. A URL not started before the stop, or cut by it, is not
  * reached: counted and left as it was. The `broken` list holds one entry for each record that cites a `broken` or `changed` URL.
- * A stored hash is the page's only when the snapshot read the page: where the paper's own abstract stood in (`via` on its snapshot in
+ * A stored hash is the page's only when the snapshot read the page: where the paper's own abstract stood in, or a Bluesky or Mathstodon post was read from its platform's data (`via` on its snapshot in
  * `<root>/cache/snapshots/`, or a PubMed record page, which a snapshot never requests), the stored hash is the abstract's, so the page's
  * text is neither compared with it nor stored over it.
  */

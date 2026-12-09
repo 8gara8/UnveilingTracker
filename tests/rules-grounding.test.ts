@@ -28,7 +28,7 @@ import { normalizeUrl } from "../lib/urls";
 import { REMOVED_TEXT } from "../lib/vocab";
 import {
   D, clone, config, deepFreeze, l, lz, metrics, mondayContext, pack, storedCorrections, storedFinding, storedWorld, sundayContext,
-  weekdayContext, weekdayDraft, type Json,
+  weekdayContext, weekdayDraft, parseDraft, type Json,
 } from "./helpers/rule-world";
 
 // Characters built from their code points, so that no source line holds a dash or a quotation mark of its own.
@@ -137,7 +137,7 @@ function draftInputs(scene: Scene): DraftInputs {
 function draftRun(scene: Scene = {}): { issues: ValidationIssue[]; draft: DraftBrief } {
   const json = baseDraft();
   scene.edit?.(json);
-  const draft = DraftBrief.parse(json);
+  const draft = parseDraft(json);
   return { issues: runRules(buildDraftInput(draft, draftInputs(scene)), groundingRules), draft };
 }
 
@@ -161,7 +161,7 @@ function rawIssues(raw: Json[], scene: Scene = {}): ValidationIssue[] {
   scene.edit?.(json);
   json.corrections = [];
   json.report_decisions = [];
-  const draft = DraftBrief.parse(json);
+  const draft = parseDraft(json);
   draft.corrections.push(...(raw as DraftBrief["corrections"]));
   return runRules(buildDraftInput(draft, draftInputs(scene)), groundingRules);
 }
@@ -201,7 +201,7 @@ function publishedIssues(
 }
 
 /** The stored finding's artefacts, with `kind` holding `values` and the rest empty. */
-const artefactsOf = (kind: string, values: string[]): Json => ({ doi: [], arxiv: [], lean: [], trial: [], pdb: [], [kind]: values });
+const artefactsOf = (kind: string, values: string[]): Json => ({ doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: [], [kind]: values });
 
 /** A removed correction of a finding's text at `path`, as publish stores it. */
 const removal = (id: string, path: string): Correction => Correction.parse({
@@ -282,7 +282,7 @@ describe("the grounding rules", () => {
     json.new_findings[0].explainer.found = "It had 4,812 parts.";
     json.new_findings[0].artefacts.pdb = ["zzz"];
     json.new_findings[0].ai.evidence[0].quote = "no such words";
-    const input = deepFreeze(buildDraftInput(DraftBrief.parse(json), draftInputs({})));
+    const input = deepFreeze(buildDraftInput(parseDraft(json), draftInputs({})));
     const first = runRules(input, groundingRules);
     expect(first.length).toBeGreaterThanOrEqual(3);
     expect(runRules(input, groundingRules)).toEqual(first);
@@ -297,7 +297,7 @@ const withArtefacts = (kind: string, values: string[], urls: string[] = []) => (
   const f = d.new_findings[0];
   f.artefacts = artefactsOf(kind, values);
   urls.forEach((url, i) => {
-    f.sources.push({ id: `s${3 + i}`, kind: "registry", title: "A made-up record", publisher: "Example Registry", url, doi: null, published_at: "2026-11-20" });
+    f.sources.push({ id: `s${3 + i}`, kind: "registry", title: "A made-up record", publisher: "Example Registry", url, affiliation: null, doi: null, published_at: "2026-11-20" });
   });
 };
 
@@ -711,6 +711,85 @@ describe("ARTEFACT_FORMAT, draft mode", () => {
   });
 });
 
+describe("ARTEFACT_FORMAT, released URLs (SPEC §4.3)", () => {
+  const CODE = "https://github.com/example-lab/code";
+  const DATA = "https://zenodo.org/records/1234567";
+  /** A finding that lists `released` and the dataset or proof sources `own` give. */
+  const released = (values: string[], own: [string, string][] = [["dataset", CODE]]) => (d: Json): void => {
+    const f = d.new_findings[0];
+    f.artefacts = artefactsOf("released", values);
+    own.forEach(([kind, url], i) => {
+      f.sources.push({ id: `s${3 + i}`, kind, title: "A made-up release", publisher: "Example Lab", url, affiliation: null, doi: null, published_at: "2026-11-20" });
+    });
+  };
+  const AT = (i = 0): string => `new_findings[0].artefacts.released[${i}]`;
+
+  it("passes a URL that is the address of one of the finding's dataset or proof sources", () => {
+    expect(only(draftIssues({ edit: released([CODE]) }), "ARTEFACT_FORMAT")).toEqual([]);
+    expect(only(draftIssues({ edit: released([DATA], [["dataset", DATA]]) }), "ARTEFACT_FORMAT")).toEqual([]);
+    expect(only(draftIssues({ edit: released([CODE], [["proof", CODE]]) }), "ARTEFACT_FORMAT")).toEqual([]);
+    // the same page by its normal form: a trailing slash and a fragment
+    expect(only(draftIssues({ edit: released([`${CODE}/#readme`]) }), "ARTEFACT_FORMAT")).toEqual([]);
+  });
+
+  it("is not looked for in a page: the URL is its source's, so it needs no text of its own", () => {
+    expect(only(draftIssues({ edit: released([CODE]), texts: { [P1]: "Page one." } }), "ARTEFACT_FORMAT")).toEqual([]);
+  });
+
+  it("fails a URL no source of the finding has, naming the dataset and proof sources it does have", () => {
+    const issue = expectIssue(draftIssues({ edit: released(["https://github.com/example-lab/other"]) }), "ARTEFACT_FORMAT", AT(), ["is the URL of none of the finding's own dataset or proof sources", CODE]);
+    expect(issue.hint).toContain("copy its address exactly");
+  });
+
+  it("fails a URL when the finding has no dataset or proof source at all", () => {
+    expectIssue(draftIssues({ edit: released([CODE], []) }), "ARTEFACT_FORMAT", AT(), ["it has no source of kind dataset or proof"]);
+  });
+
+  it("fails a source of another kind at that address: a paper is no release", () => {
+    expectIssue(draftIssues({ edit: released([CODE], [["paper", CODE]]) }), "ARTEFACT_FORMAT", AT(), ["no source of kind dataset or proof"]);
+  });
+
+  it("fails a form that is no whole https address, with user info or with a space, and the value is not matched to a source", () => {
+    for (const value of ["http://github.com/example-lab/code", "github.com/example-lab/code", "https://user:pw@github.com/example-lab/code", "https://github.com/example lab/code"]) {
+      const issues = only(draftIssues({ edit: released([value], [["dataset", value]]) }), "ARTEFACT_FORMAT");
+      expect(issues.map((i) => i.path), value).toEqual([AT()]);
+      expect(issues[0]!.message, value).not.toContain("is the URL of none");
+    }
+  });
+
+  it("fails an address that passes the URL test for neither dataset nor proof, though a source has it", () => {
+    const press = "https://www.quantamagazine.org/a-made-up-code-release";
+    expectIssue(draftIssues({ edit: released([press], [["dataset", press]]) }), "ARTEFACT_FORMAT", AT(), ["passes the URL test for neither dataset nor proof"]);
+  });
+
+  it("judges each released URL at its own index", () => {
+    const issues = only(draftIssues({ edit: released([CODE, "https://github.com/example-lab/other"]) }), "ARTEFACT_FORMAT");
+    expect(issues.map((i) => i.path)).toEqual([AT(1)]);
+  });
+
+  describe("a returning entry's released URLs", () => {
+    const returningReleased = (value: string, kind: string, url: string) => (d: Json): void => {
+      d.sources[0] = { ...d.sources[0], kind, url };
+      d.returning[0].released = [value];
+    };
+    const RET = "returning[0].released[0]";
+
+    it("passes a URL that is the address of a dataset or proof source the entry cites", () => {
+      expect(only(draftIssues({ edit: returningReleased(CODE, "dataset", CODE) }), "ARTEFACT_FORMAT")).toEqual([]);
+    });
+
+    it("fails a URL of none of the sources the entry cites, in the entry's own words", () => {
+      const issue = expectIssue(draftIssues({ edit: returningReleased("https://github.com/example-lab/other", "dataset", CODE) }), "ARTEFACT_FORMAT", RET, ["of the dataset or proof sources this entry cites"]);
+      expect(issue.message).toContain("is the URL of none");
+      expect(issue.message).not.toContain("the finding's own");
+    });
+
+    it("fails a URL when the source the entry cites is a statement", () => {
+      expectIssue(draftIssues({ edit: returningReleased(CODE, "statement", CODE) }), "ARTEFACT_FORMAT", RET, ["of the sources this entry cites: it has no source of kind dataset or proof"]);
+    });
+  });
+});
+
 describe("ARTEFACT_FORMAT, published mode", () => {
   const BADS: [string, string][] = [
     ["doi", "https://doi.org/10.1234/example.1"], ["arxiv", "arXiv:2610.99001"], ["trial", "nct01234567"], ["pdb", "1ABC"],
@@ -844,6 +923,8 @@ const PLACES = {
   evidence: { path: "new_findings[0].ai.evidence[0].quote", source: "s1", page: P1, set: (d: Json, q: string) => { d.new_findings[0].ai.evidence[0].quote = q; } },
   reaction: { path: "new_findings[0].reactions[0].quote", source: "s2", page: P2, set: (d: Json, q: string) => { d.new_findings[0].reactions[0].quote = q; } },
   figure: { path: "new_findings[0].figure.licence_quote", source: "s1", page: P1, set: (d: Json, q: string) => { d.new_findings[0].figure.licence_quote = q; } },
+  // R1 (SPEC §4.12): a rung entry's check, the words of an outside post's author about their own checking.
+  checks: { path: "new_findings[0].rung_history[0].checks[0].quote", source: "s2", page: P2, set: (d: Json, q: string) => { d.new_findings[0].rung_history[0].checks = [{ source_id: "s2", quote: q }]; } },
 } as const;
 type Place = keyof typeof PLACES;
 const PLACE_NAMES = Object.keys(PLACES) as Place[];
@@ -1146,6 +1227,34 @@ describe("QUOTE_VERBATIM, draft mode", () => {
       const issues = draftIssues(quoting("reaction", "exactly the words that only the page itself holds", `${pack}\n${snapshot}`));
       expect(only(issues, "QUOTE_VERBATIM")).toEqual([]);
     });
+  });
+});
+
+describe("QUOTE_VERBATIM on the checks a draft adds to a stored finding (SPEC §4.3)", () => {
+  const RET = "returning[0].rung.checks[0].quote";
+  const CHG = "rung_changes[0].rung.checks[0].quote";
+  const returning = (quote: string) => (d: Json): void => { d.returning[0].rung.checks = [{ source_id: "b1", quote }]; };
+  const change = (quote: string) => (d: Json): void => { d.rung_changes[0].rung.checks = [{ source_id: "b1", quote }]; };
+
+  it("passes a check quote that the cited brief source's page holds, on the returning entry and on a rung change", () => {
+    expect(only(draftIssues({ edit: returning("Statement one"), texts: { [B1]: "Statement one." } }), "QUOTE_VERBATIM")).toEqual([]);
+    expect(only(draftIssues({ edit: change("Statement one"), texts: { [B1]: "Statement one." } }), "QUOTE_VERBATIM")).toEqual([]);
+  });
+
+  it("fails a check quote its source's page does not hold, at the check, on both", () => {
+    expectIssue(draftIssues({ edit: returning("words nobody wrote") }), "QUOTE_VERBATIM", RET, ["not in the fetched text of b1", "word for word"]);
+    expectIssue(draftIssues({ edit: change("words nobody wrote") }), "QUOTE_VERBATIM", CHG, ["not in the fetched text of b1"]);
+  });
+
+  it("fails a check quote of more than 25 words, and one whose page has no text", () => {
+    expect(only(draftIssues({ edit: returning(words(26)), texts: { [B1]: words(26) } }), "QUOTE_VERBATIM")).toHaveLength(1);
+    expectIssue(draftIssues({ edit: returning("any words"), texts: { [B1]: null } }), "QUOTE_VERBATIM", RET, ["whose page has no fetched text"]);
+  });
+
+  it("judges a new finding's own checks by the same test, at rung_history", () => {
+    const own = (quote: string) => (d: Json): void => { d.new_findings[0].rung_history[0].checks = [{ source_id: "s2", quote }]; };
+    expect(only(draftIssues({ edit: own("a careful result") }), "QUOTE_VERBATIM")).toEqual([]);
+    expectIssue(draftIssues({ edit: own("words nobody wrote") }), "QUOTE_VERBATIM", "new_findings[0].rung_history[0].checks[0].quote", ["not in the fetched text of s2"]);
   });
 });
 
@@ -1688,7 +1797,7 @@ describe("NUMBER_SOURCED, draft mode", () => {
     });
 
     it("leaves the Chinese side alone: a draft is English, and the rule reads English prose only", () => {
-      const input = buildDraftInput(DraftBrief.parse(baseDraft()), draftInputs({}));
+      const input = buildDraftInput(parseDraft(baseDraft()), draftInputs({}));
       expect(input.inventory.entries.every((e) => e.lang === "en" || e.kind !== "prose")).toBe(true);
     });
   });

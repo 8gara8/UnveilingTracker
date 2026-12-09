@@ -56,10 +56,12 @@ import { byCodeUnit, compareFindingIds } from "./ids";
 import { filedAs, type Filable } from "./items";
 import { classifyPath, hiddenTermIds, type ContentKind } from "./rules/published";
 import type { Rule, ValidationIssue } from "./rules/types";
-import { Brief } from "./schema/brief";
+import { Brief, isDayFile, type WeekdayBrief } from "./schema/brief";
 import type { IsoDate } from "./schema/common";
 import { Finding } from "./schema/finding";
 import { GlossaryFile, type Term } from "./schema/glossary";
+import { Issue } from "./schema/issue";
+import { LearnPiece } from "./schema/learn";
 import { MetricsFile, PaceWeeklyFile } from "./schema/metrics";
 import { ArchiveIndex, CorrectionsFile, ReportsFile, type Correction, type Report } from "./schema/misc";
 import { StatusFile } from "./schema/status";
@@ -92,6 +94,7 @@ const isRecordCode = (code: string): boolean => (RECORD_CODES as readonly string
  */
 const ADDRESS_FIELDS: Readonly<Partial<Record<ContentKind, RegExp>>> = {
   brief: /^sources\[\d+\]\.url$/,
+  learn: /^sources\[\d+\]\.url$/,
   finding: /^(?:sources\[\d+\]\.url|figure\.image_url|artefacts\.lean\[\d+\])$/,
   corrections: /^corrections\[\d+\]\.source_url$/,
 };
@@ -142,11 +145,12 @@ export interface FileCodes {
 
 /**
  * A glossary term left out for `DUAL_USE` or `BLOCKED_HOST` in its own name (its `id`, either `term`, `official` or `official_url`;
- * SPEC §8.9). The term itself is not kept, since its id holds the name: `first_finding` is the finding that first used it, and the
- * chat edition's Note names that.
+ * SPEC §8.9). The term itself is not kept, since its id holds the name: `first_finding` is the finding that first used it (null when a
+ * Learn piece's concept card did, SPEC §4.9: `first_learn` is then that piece), and the chat edition's Note names that.
  */
 export interface HiddenTerm {
-  first_finding: string;
+  first_finding: string | null;
+  first_learn: string | null;
   /** The codes it fails in its name, `DUAL_USE` before `BLOCKED_HOST`. */
   codes: ("DUAL_USE" | "BLOCKED_HOST")[];
 }
@@ -155,8 +159,12 @@ export interface HiddenTerm {
 export interface Content {
   /** The folder as given (not resolved). */
   dir: string;
-  /** Oldest first. */
+  /** Oldest first: the old weekday formats and, from R3, day files (`weekdayBriefs()` keeps the first kind alone). */
   briefs: readonly Brief[];
+  /** Newest `date` first, then by id (SPEC §4.16). An issue left out is not here. */
+  issues: readonly Issue[];
+  /** By id (SPEC §4.16). A Learn piece left out is not here. */
+  learn: readonly LearnPiece[];
   /** In `compareFindingIds()` order (year, then the counter). A skipped finding is not here. */
   findings: readonly Finding[];
   /** `metrics/D.json`, oldest first. The inputs manifests under `metrics/inputs/` are checked and reported but not loaded. */
@@ -281,7 +289,7 @@ function entriesOf(result: AllResult): Entry[] {
 
 /** The schema that reads each kind of file; the inputs manifests are checked by the validator and not loaded. */
 const SCHEMAS: Readonly<Partial<Record<ContentKind, ZodType>>> = {
-  brief: Brief, finding: Finding, metrics: MetricsFile, status: StatusFile, pace: PaceWeeklyFile,
+  brief: Brief, finding: Finding, issue: Issue, learn: LearnPiece, metrics: MetricsFile, status: StatusFile, pace: PaceWeeklyFile,
   glossary: GlossaryFile, corrections: CorrectionsFile, reports: ReportsFile, archive: ArchiveIndex,
 };
 
@@ -320,9 +328,12 @@ function hiddenTermsOf(issues: readonly ValidationIssue[], terms: readonly Term[
   return terms
     .flatMap((term) => {
       const codes = named.filter((n) => n.ids.has(term.id)).map((n) => n.code);
-      return codes.length === 0 ? [] : [{ first_finding: term.first_finding, codes }];
+      return codes.length === 0 ? [] : [{ first_finding: term.first_finding, first_learn: term.first_learn, codes }];
     })
-    .sort((a, b) => compareFindingIds(a.first_finding, b.first_finding));
+    // A term a finding first used comes first, by that finding; one a Learn piece first defined follows, by the piece's id.
+    .sort((a, b) =>
+      a.first_finding !== null && b.first_finding !== null ? compareFindingIds(a.first_finding, b.first_finding)
+        : a.first_finding !== null ? -1 : b.first_finding !== null ? 1 : byCodeUnit(a.first_learn!, b.first_learn!));
 }
 
 function readContent(dir: string, root: string, opts: LoadContentOptions): Content {
@@ -330,6 +341,8 @@ function readContent(dir: string, root: string, opts: LoadContentOptions): Conte
   const skipped: FileCodes[] = [];
   const warnings: FileCodes[] = [];
   const briefs: Brief[] = [];
+  const storedIssues: Issue[] = [];
+  const storedLearn: LearnPiece[] = [];
   const findings: Finding[] = [];
   const metrics: MetricsFile[] = [];
   const status: StatusFile[] = [];
@@ -360,6 +373,8 @@ function readContent(dir: string, root: string, opts: LoadContentOptions): Conte
       // A list file keeps each record the validator did not drop.
       const keep = <T>(all: readonly T[]): T[] => all.filter((_, i) => !verdict.dropped.has(i));
       if (kind === "brief") briefs.push(data as Brief);
+      else if (kind === "issue") storedIssues.push(data as Issue);
+      else if (kind === "learn") storedLearn.push(data as LearnPiece);
       else if (kind === "finding") findings.push(data as Finding);
       else if (kind === "metrics") metrics.push(data as MetricsFile);
       else if (kind === "status") status.push(data as StatusFile);
@@ -386,6 +401,8 @@ function readContent(dir: string, root: string, opts: LoadContentOptions): Conte
   return {
     dir,
     briefs,
+    issues: storedIssues.sort((a, b) => (a.date === b.date ? byCodeUnit(a.id, b.id) : a.date < b.date ? 1 : -1)),
+    learn: storedLearn.sort((a, b) => byCodeUnit(a.id, b.id)),
     findings: findings.sort((a, b) => compareFindingIds(a.id, b.id)),
     metrics,
     pace,
@@ -431,7 +448,20 @@ export function findingById(content: Pick<Content, "findings">, id: string): Fin
   return content.findings.find((f) => f.id === id);
 }
 
-/** The newest loaded edition's date, or null when no brief loaded. Every page files its findings on this date (SPEC §6). */
+/** The weekday briefs alone (the three old formats), oldest first: what a page that reads a story, a lead or a review must be given (SPEC §4.5). */
+export function weekdayBriefs(content: Pick<Content, "briefs">): WeekdayBrief[] {
+  return content.briefs.filter((b): b is WeekdayBrief => !isDayFile(b));
+}
+
+/**
+ * The loaded issues whose `developments` name the finding, newest `date` first, then by id (SPEC §4.16): a finding carries no list of
+ * its issues, so a page, a context or a rule finds them by scanning. Pure: it reads `content.issues` only.
+ */
+export function issuesNaming(content: Pick<Content, "issues">, id: string): Issue[] {
+  return content.issues.filter((issue) => issue.developments.some((d) => d.finding_id === id));
+}
+
+/** The newest loaded edition's date, or null when no brief or day file loaded. Every page files its findings on this date (SPEC §6). */
 export function newestDate(content: Pick<Content, "briefs">): IsoDate | null {
   return content.briefs.reduce<IsoDate | null>((newest, b) => (newest === null || b.date > newest ? b.date : newest), null);
 }

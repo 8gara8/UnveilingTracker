@@ -18,7 +18,7 @@ import { at, taipeiTimestamp } from "@/lib/dates";
 import { jsonText } from "@/lib/json";
 import { dataCutoff } from "@/lib/metrics/pace";
 import { classifyPath } from "@/lib/rules/published";
-import { Brief } from "@/lib/schema/brief";
+import { Brief, type WeekdayBrief } from "@/lib/schema/brief";
 import { GlossaryFile } from "@/lib/schema/glossary";
 import { ArchiveIndex, CorrectionsFile, ReportsFile } from "@/lib/schema/misc";
 import { Finding } from "@/lib/schema/finding";
@@ -308,10 +308,10 @@ describe("the status commit", () => {
         return ix;
       },
     }, allowAll);
-    expect(seen).toEqual({ schema_version: 1, editions: [], urls: {} });
+    expect(seen).toEqual({ schema_version: 1, editions: [], issues: [], learn: [], urls: {} });
     expect(r.files).toEqual(["content/status/2026-10-14.json", "content/archive-index.json"]);
     const written = fs.readFileSync(path.join(runPaths(w.h.root, D).dryRunCopy, "archive-index.json"), "utf8");
-    expect(JSON.parse(written)).toEqual({ schema_version: 1, editions: [], urls: {} });
+    expect(JSON.parse(written)).toEqual({ schema_version: 1, editions: [], issues: [], learn: [], urls: {} });
   }, T);
 
   it("T5c an archive-index.json that is there and cannot be read is a validation refusal, not an empty index that replaces it", async () => {
@@ -649,13 +649,13 @@ describe("the full commit", () => {
     a.draft.items = a.draft.items.filter((i) => i !== gone);
     a.draft.new_findings = a.draft.new_findings.filter((f) => f.ref !== gone);
     w.h.clock.jump(2 * 60_000);
-    const first = Brief.parse(parse(w.remote(`content/briefs/${D}.json`)));
+    const first = Brief.parse(parse(w.remote(`content/briefs/${D}.json`))) as WeekdayBrief;
     const newIds = (b: typeof first): string[] => [b.story, ...b.items].filter((x) => x !== null && x.new).map((x) => x!.finding_id);
     const firstNew = newIds(first);
     expect(firstNew.length).toBeGreaterThan(1);
     const r = await w.run(() => publishFull({ ...w.opts({ records: [rec] }), ...a, force: true }));
     expect(w.subjects()).toEqual([`edition: ${D} (full, English-only)`, `edition: ${D} (full, English-only)`]);
-    const second = Brief.parse(parse(w.remote(`content/briefs/${D}.json`)));
+    const second = Brief.parse(parse(w.remote(`content/briefs/${D}.json`))) as WeekdayBrief;
     expect(second.published_at).not.toBe(first.published_at);
     const secondNew = newIds(second);
     expect(secondNew).toHaveLength(firstNew.length - 1);
@@ -686,7 +686,7 @@ describe("the full commit", () => {
     const r = await w.run(() => publishFull({ ...w.opts(), ...a }));
     expect(r.files).toContain("content/briefs/2026-10-13.json");
     expect(w.h.remoteLog()[0]!.files).toContain("content/briefs/2026-10-13.json");
-    const rewritten = Brief.parse(parse(w.remote("content/briefs/2026-10-13.json")));
+    const rewritten = Brief.parse(parse(w.remote("content/briefs/2026-10-13.json"))) as WeekdayBrief;
     expect(rewritten.lead[0]!.text.en).toBe(REMOVED_TEXT.en);
     expect(w.remote("content/briefs/2026-10-12.json")).toBe(fs.readFileSync(path.join(w.h.root, "content", "briefs", "2026-10-12.json"), "utf8"));
   }, T);

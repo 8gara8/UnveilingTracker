@@ -55,9 +55,10 @@ import {
 import {
   EDITIONS, EDITION_NAMES, FINDING_KEYS, FINDING_SPECS, REPO_ROOT, SOURCE_KEYS, SOURCE_TABLE, WEEKDAY_CORRECTIONS, WEEKDAY_DECISION,
   draftFinding, draftSources, findingId, findingKeyOfId, firstBrief, keysFirstShownOn, keysStoredBefore, reportsAfterWeekday,
-  reportsBeforeWeekday, returningFact, rungEntryOf, seenText, seenTextOfUrl, sourceIds, sourceKeyOfUrl, sourceSpec, storedFinding, storedFindingsBefore,
+  ROUTES_FROM, reportsBeforeWeekday, returningFact, routeOfSpec, rungEntryOf, seenText, seenTextOfUrl, sourceIds, sourceKeyOfUrl, sourceSpec, storedFinding, storedFindingsBefore,
   storedGlossary, storedWeekdayCorrections, termId, type EditionName, type FindingKey, type SourceKey,
 } from "../fixtures/src/world";
+import { changeEntry, routeOf } from "../lib/rungs";
 
 const EM = String.fromCharCode(0x2014);
 const spec = (k: FindingKey) => FINDING_SPECS[k];
@@ -231,7 +232,7 @@ describe("the findings of the world, taken together", () => {
     expect(new Set(terms.map((t) => t.id)).size).toBe(terms.length);
     const glossary = storedGlossary();
     expect(glossary.terms.map((t) => t.id)).toEqual(terms.map((t) => t.id).sort());
-    for (const t of glossary.terms) expect(findingKeyOfId(t.first_finding)).toBeDefined();
+    for (const t of glossary.terms) expect(findingKeyOfId(t.first_finding!)).toBeDefined();
     // What the glossary held before an edition is what its earlier findings defined.
     expect(storedGlossary(EDITIONS.weekday.date).terms.map((t) => t.id)).toEqual(["antimicrobial-resistance", "numerical-weather-prediction", "plasma"]);
     expect(storedGlossary("2026-09-01").terms).toEqual([]);
@@ -682,7 +683,7 @@ describe("the weekday draft", () => {
     expect(kinds.filter((k) => k === "notice").length).toBeGreaterThanOrEqual(2);
     expect(f.rung_history).toHaveLength(1);
     expect(f.rung_history[0]!.rung).toBe("checked");
-    expect(f.artefacts).toEqual({ doi: [], arxiv: [], lean: [], trial: [], pdb: [] });
+    expect(f.artefacts).toEqual({ doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: [] });
   });
 
   it("holds a claimed finding that names its maker in how_sure, with an arXiv id and a Lean file", () => {
@@ -714,7 +715,9 @@ describe("the weekday draft", () => {
     expect(c.finding_id).toBe(WEEKDAY_ITEMS.rungChange);
     expect([d.story, ...d.items]).not.toContain(c.finding_id);
     const entry = rungEntryOf("catalyst", "confirmed", d.date);
-    expect(c.rung).toEqual({ rung: "confirmed", date: entry.date, source_id: briefSourceId("weekday", entry.source), note: entry.note });
+    expect(c.rung).toEqual({
+      rung: "confirmed", date: entry.date, source_id: briefSourceId("weekday", entry.source), route: routeOfSpec("catalyst", entry), checks: [], note: entry.note,
+    });
     expect(c.rung.date <= d.date).toBe(true);
   });
 
@@ -758,6 +761,58 @@ describe("the weekday draft", () => {
   it("leaves headroom under the page-total ceiling, so a soft mutation can pass the target and stay under the limit", () => {
     expect(pageWords(d)).toBeGreaterThanOrEqual(600);
     expect(pageWords(d)).toBeLessThanOrEqual(900);
+  });
+});
+
+describe("the keys R1 adds (SPEC §4.12)", () => {
+  it("writes route and checks on every rung entry of every valid draft, a route only on Checked and Confirmed, and no checks", () => {
+    for (const name of EDITION_NAMES) {
+      const d = editionDraft(name);
+      const entries = [
+        ...d.new_findings.flatMap((f) => f.rung_history), ...d.returning.flatMap((r) => (r.rung === null ? [] : [r.rung])),
+        ...d.rung_changes.map((c) => c.rung),
+      ];
+      for (const e of entries) {
+        expect(e.route !== null, `${name} ${e.rung}`).toBe(e.rung === "checked" || e.rung === "confirmed");
+        expect(e.checks, `${name} ${e.rung}`).toEqual([]);
+      }
+    }
+  });
+
+  it("writes artefacts.released, a source's affiliation, a returning entry's released and a correction's two new targets, all empty", () => {
+    for (const name of EDITION_NAMES) {
+      const d = editionDraft(name);
+      for (const f of d.new_findings) {
+        expect(f.artefacts.released, name).toEqual([]);
+        for (const src of f.sources) expect(src.affiliation, name).toBeNull();
+      }
+      for (const src of d.sources) expect(src.affiliation, name).toBeNull();
+      for (const r of d.returning) expect(r.released, name).toEqual([]);
+      for (const c of d.corrections) expect([c.issue_id, c.learn_id], name).toEqual([null, null]);
+    }
+  });
+
+  it("sets big_if_holds on one preprint finding of the weekday draft and on no other finding of any valid draft", () => {
+    const set = EDITION_NAMES.flatMap((name) => editionDraft(name).new_findings.filter((f) => f.big_if_holds !== null).map((f) => [name, f] as const));
+    expect(set.map(([name]) => name)).toEqual(["weekday"]);
+    const f = set[0]![1];
+    expect(f.rung_history.at(-1)!.rung).toBe("preprint");
+    expect(f.ref).toBe(WEEKDAY_ITEMS.claimed);
+  });
+
+  it("stores a route on each entry recorded from the world's first edition on, and none on an earlier one (a record stored before R1)", () => {
+    for (const key of FINDING_KEYS) {
+      for (const e of storedFinding(key).rung_history) {
+        expect("route" in e && e.route !== undefined, `${key} ${e.rung} recorded ${e.recorded}`).toBe(e.recorded >= ROUTES_FROM);
+      }
+    }
+  });
+
+  it("keeps the stored route the one routeOf() reads for an entry with no route: a stored finding shows the same route either way", () => {
+    for (const key of FINDING_KEYS) {
+      const f = storedFinding(key);
+      for (const e of f.rung_history) expect(routeOf(e, f, [], []), `${key} ${e.rung}`).toBe(routeOfSpec(key, FINDING_SPECS[key].rung_history.find((r) => r.rung === e.rung && r.recorded === e.recorded)!));
+    }
   });
 });
 
@@ -1381,7 +1436,10 @@ describe("the contexts of the editions", () => {
       expect(ids).toEqual([...ids].sort(compareFindingIds));
       for (const r of recent(name)) {
         const s = storedFinding(findingKeyOfId(r.id)!, EDITIONS[name].date);
-        expect(r).toEqual({ id: s.id, title: s.title.en, field: s.field, rung: s.rung, significance: s.significance, artefacts: s.artefacts });
+        expect(r).toEqual({
+          id: s.id, title: s.title.en, field: s.field, rung: s.rung, route: routeOf(changeEntry(s), s, [], []),
+          significance: s.significance, big_if_holds: s.big_if_holds === null ? null : s.big_if_holds.en, artefacts: s.artefacts,
+        });
       }
     }
   });

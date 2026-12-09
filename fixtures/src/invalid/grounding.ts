@@ -97,7 +97,7 @@ function proofLean(d: DraftBrief, lean: string): void {
 
 /** A correction of a stored finding's text at `path`, with no source page and no reader report behind it. */
 function correctionAt(finding: string, path: string, after: string, reason: string): DraftCorrection {
-  return { finding_id: finding, edition_date: null, term_id: null, type: "correction", path, after, reason, source_url: null, report_id: null };
+  return { finding_id: finding, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path, after, reason, source_url: null, report_id: null };
 }
 
 /** Fifty Han characters from U+4E00 on, built from code points: a made-up run of text that no one wrote, which counts as 25 words of a quote. */

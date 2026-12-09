@@ -20,6 +20,8 @@ import type { AgentContext } from "../schema/context";
 import type { DraftBrief } from "../schema/draft";
 import type { Finding } from "../schema/finding";
 import type { Term } from "../schema/glossary";
+import type { Issue } from "../schema/issue";
+import type { LearnPiece } from "../schema/learn";
 import type { MetricsFile } from "../schema/metrics";
 import type { Correction, Evidence, Report } from "../schema/misc";
 import type { Pack } from "../schema/pack";
@@ -99,6 +101,9 @@ export interface PublishedContent {
   readonly terms: readonly Term[];
   readonly corrections: readonly Correction[];
   readonly reports: readonly Report[];
+  /** The stored issues and Learn pieces the run judges (SPEC §4.16); absent reads as none. */
+  readonly issues?: readonly Issue[];
+  readonly learn?: readonly LearnPiece[];
 }
 
 export interface PublishedOptions {
@@ -144,7 +149,7 @@ export function beingPublishedOf(brief: Brief | null, content: PublishedContent,
   const findings = new Set<string>();
   const parts = new Map<string, NewParts>();
   if (publishing === null) {
-    return { brief: false, findings, parts, terms: new Set(), corrections: new Set(), reports: new Set() };
+    return { brief: false, findings, parts, terms: new Set(), corrections: new Set(), reports: new Set(), issues: new Set(), learn: new Set() };
   }
   for (const f of content.findings) {
     if (f.first_brief === publishing && !f.history) {
@@ -164,6 +169,9 @@ export function beingPublishedOf(brief: Brief | null, content: PublishedContent,
     terms: new Set(content.terms.filter((t) => t.first_date === publishing).map((t) => t.id)),
     corrections: new Set(content.corrections.filter((c) => c.date === publishing).map((c) => c.id)),
     reports: new Set(content.reports.filter((r) => r.resolved_on === publishing).map((r) => r.id)),
+    // An issue is being published on its date and a Learn piece on the day it was published (SPEC §4.16).
+    issues: new Set((content.issues ?? []).filter((i) => i.date === publishing).map((i) => i.id)),
+    learn: new Set((content.learn ?? []).filter((l) => l.published === publishing).map((l) => l.id)),
   };
 }
 
@@ -177,7 +185,10 @@ export function buildPublishedInput(brief: Brief | null, content: PublishedConte
   const date = brief === null ? options.date : brief.date;
   if (date === undefined) throw new Error("buildPublishedInput: records no brief names need `options.date`");
   const being = beingPublishedOf(brief, content, options.publishing ?? null);
-  const strings = { brief, findings: content.findings, terms: content.terms, corrections: content.corrections, reports: content.reports, being };
+  const strings = {
+    brief, findings: content.findings, terms: content.terms, corrections: content.corrections, reports: content.reports, being,
+    issues: content.issues ?? [], learn: content.learn ?? [],
+  };
   const filing = content.corrections;
   return {
     mode: "published",

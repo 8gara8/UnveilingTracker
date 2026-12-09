@@ -57,6 +57,10 @@
     ]
   },
   "significance": "notable",
+  "big_if_holds": {
+    "en": "A Lean file that checks, or an outside mathematician who confirms the argument, would settle the claim.",
+    "zh": null
+  },
   "rung": "preprint",
   "rung_history": [
     {
@@ -64,6 +68,8 @@
       "date": "2026-10-13",
       "recorded": "2026-10-14",
       "source_id": "s1",
+      "route": null,
+      "checks": [],
       "by": "agent",
       "note": null
     }
@@ -75,6 +81,7 @@
       "kind": "preprint",
       "title": "SAMPLE: A proof of an open problem on sums of sets of whole numbers",
       "publisher": "arXiv",
+      "affiliation": null,
       "url": "https://arxiv.org/abs/2610.99001",
       "doi": null,
       "published_at": "2026-10-13T08:00:00+08:00",
@@ -86,6 +93,7 @@
       "kind": "proof",
       "title": "SAMPLE: SumSets.lean, the Lean proof file",
       "publisher": "GitHub",
+      "affiliation": null,
       "url": "https://github.com/marlow-labs-sample/sumsets-proof/blob/main/SumSets.lean",
       "doi": null,
       "published_at": "2026-10-13",
@@ -103,7 +111,8 @@
       "https://github.com/marlow-labs-sample/sumsets-proof/blob/main/SumSets.lean"
     ],
     "trial": [],
-    "pdb": []
+    "pdb": [],
+    "released": []
   },
   "figure": null,
   "who": [
@@ -125,6 +134,7 @@
     "2026-10-14"
   ],
   "history": false,
+  "catch_up": false,
   "disclosure": false,
   "applications": [],
   "updated": "2026-10-14"

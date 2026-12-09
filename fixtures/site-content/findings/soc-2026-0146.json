@@ -57,6 +57,7 @@
     ]
   },
   "significance": "watch",
+  "big_if_holds": null,
   "rung": "preprint",
   "rung_history": [
     {
@@ -64,6 +65,8 @@
       "date": "2026-10-05",
       "recorded": "2026-10-13",
       "source_id": "s1",
+      "route": null,
+      "checks": [],
       "by": "agent",
       "note": null
     }
@@ -75,6 +78,7 @@
       "kind": "preprint",
       "title": "SAMPLE: An open dataset of AI-run survey interviews",
       "publisher": "SSRN",
+      "affiliation": null,
       "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=9990001",
       "doi": null,
       "published_at": "2026-10-05T09:00:00+08:00",
@@ -86,6 +90,7 @@
       "kind": "dataset",
       "title": "SAMPLE: Dataset of 40,000 AI-run survey interviews",
       "publisher": "Zenodo",
+      "affiliation": null,
       "url": "https://zenodo.org/records/99900002",
       "doi": "10.5281/zenodo.99900002",
       "published_at": "2026-10-05T09:30:00+08:00",
@@ -101,7 +106,8 @@
     "arxiv": [],
     "lean": [],
     "trial": [],
-    "pdb": []
+    "pdb": [],
+    "released": []
   },
   "figure": null,
   "who": [
@@ -118,6 +124,7 @@
     "2026-10-13"
   ],
   "history": false,
+  "catch_up": false,
   "disclosure": false,
   "applications": [],
   "updated": "2026-10-14"

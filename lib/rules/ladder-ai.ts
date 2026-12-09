@@ -1,10 +1,11 @@
-// The ladder and AI group (SPEC §4.12): the Verification Ladder and the AI role. Ten rules, one code each: RUNG_EVIDENCE,
-// RUNG_ORDER, CLAIMED_CAP, LANDMARK_BASIS, NON_AI_LANDMARK_ONLY, SETBACK_MAJOR, AI_CONFIDENCE, AI_SYSTEM_NAMED, WHO_SAYS and
+// The ladder and AI group (SPEC §4.12): the Verification Ladder and the AI role. Eleven rules, one code each: RUNG_EVIDENCE,
+// RUNG_ORDER, CLAIMED_CAP, BIG_IF_HOLDS, LANDMARK_BASIS, NON_AI_LANDMARK_ONLY, SETBACK_MAJOR, AI_CONFIDENCE, AI_SYSTEM_NAMED, WHO_SAYS and
 // POSSIBILITY. All are hard (H) and run in draft and published mode; none reads the run's evidence, metrics or pack.
 //
 // What each judges, and where (SPEC §4.10 "filedAs()", §4.12 "Stored records" and "Removed text"):
 //   RUNG_EVIDENCE   each new rung entry (a draft's: a new finding's own, and those it adds to a stored finding; published mode:
-//                   every entry of every record) against the table of lib/rungs.ts `RUNG_EVIDENCE`. The only config read, the
+//                   every entry of every record): an entry with a `route` against the route table of lib/rungs.ts `RUNG_EVIDENCE`
+//                   (lib/rules/routes.ts), an entry without the key, recorded before R1, against `RUNG_EVIDENCE_V04`. The only config read, the
 //                   `checkers.json` list a route may need, is read for a draft and for the entries being published: those of a
 //                   finding first briefed on the date being published (a Ledger seed excepted, which is a returning finding from its
 //                   first brief, `beingPublishedOf()`), and those the date recorded on a returning finding.
@@ -13,8 +14,10 @@
 //   CLAIMED_CAP     a Claimed or Preprint finding is at most Notable: a new finding, a stored finding a draft correction on
 //                   `significance` refiles or a draft rung entry moves, and in published mode a record whose history has no
 //                   entry above Preprint (the rung changes after publication, so the history is read).
-//   LANDMARK_BASIS  a Landmark has 2 or more reactions from different affiliations, none in its `who`, or a rung of Confirmed or
-//                   Applied: a new finding, a stored finding a draft correction refiles as one or a draft rung entry moves from
+//   BIG_IF_HOLDS    `big_if_holds` stands only on a finding that is Claimed or Preprint when first published, in one or two sentences
+//                   (a new finding, or each record; no config read).
+//   LANDMARK_BASIS  a Landmark has, with an entry at Checked or above, 2 or more reactions from different affiliations, none in its `who`
+//                   (a reaction may cite a post), or a rung of Confirmed or Applied: a new finding, a stored finding a draft correction refiles as one or a draft rung entry moves from
 //                   Confirmed or Applied to Checked, and in published mode every record (any such entry in its history).
 //   NON_AI_LANDMARK_ONLY, SETBACK_MAJOR
 //                   a finding's own record as published (a new finding, or each record), and a stored finding in a brief's
@@ -37,14 +40,17 @@
 import { breaksNonAiLandmarkOnly, exceedsClaimedCap, significanceAtLeast } from "../items";
 import { checkerRungsFor, checkersFor } from "../primary";
 import {
-  evidenceFits, evidenceKinds, independenceClash, isClaimedRung, rungDateProblem, RUNG_EVIDENCE, type EvidenceFacts, type EvidenceNeed, type IndependenceClash,
+  evidenceFitsV04, evidenceKindsV04, independenceClash, independentAffiliations, isClaimedRung, isCountedRung, nameKey, rungDateProblem, RUNG_EVIDENCE_V04,
+  sameName, type EvidenceFacts, type EvidenceNeed, type IndependenceClash,
 } from "../rungs";
 import { ID_PATTERNS, type IsoDate } from "../schema/common";
 import { wordRe } from "../text";
 import {
   ALL_RUNGS, RUNG_INFO, SIGNIFICANCE_INFO, SOURCE_KIND_INFO, type AiRole, type FindingKind, type Rung, type Significance, type SourceKind,
 } from "../vocab";
+import { splitSentences } from "../text";
 import { draftRungEntries, extendPath, resolveSource, shownItems } from "./shared";
+import { entriesBefore, gone, kindName, originalCitation, orList, rungName, routeEvidenceIssues, sourceGone } from "./routes";
 import { isRemovedText, type Inventory, type StringEntry } from "./strings";
 import { defineRule, error, list, plural, type Rule, type RuleInput, type ValidationIssue } from "./types";
 import type { CorrectionView, Facts, FindingView, RungView, SourceView } from "./views";
@@ -62,21 +68,9 @@ export const PROMISES: readonly string[] = ["will cure", "will solve"];
 
 const quote = (text: string): string => `"${text}"`;
 
-/** "a", "a or b", "a, b or c". */
-function orList(items: readonly string[]): string {
-  if (items.length < 2) return items.join("");
-  return `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`;
-}
-
-/** A name as compared (the same normal form as lib/rungs.ts `independenceClash()`): NFKC, lower case, runs of space collapsed. */
-const nameKey = (name: string): string => name.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
-const sameName = (a: string, b: string): boolean => nameKey(a) === nameKey(b);
-
 /** True when `text` holds `name` as whole words in any case, both read in NFKC as `nameKey()` reads a name (an empty name is never held). */
 const names = (text: string, name: string): boolean => name.trim() !== "" && wordRe(name.normalize("NFKC")).test(text.normalize("NFKC"));
 
-const kindName = (kind: SourceKind): string => SOURCE_KIND_INFO[kind].en.toLowerCase();
-const rungName = (rung: Rung): string => RUNG_INFO[rung].en;
 const sigName = (significance: Significance): string => SIGNIFICANCE_INFO[significance].en;
 
 /**
@@ -142,19 +136,6 @@ function explainerEntry(input: RuleInput, finding: FindingView, part: ExplainerP
 /** The finding's last rung entry (the one that gives its rung), or null. */
 const lastEntry = (entries: readonly RungView[] | null): RungView | null => (entries === null ? null : entries[entries.length - 1] ?? null);
 
-/**
- * True when a stored `removed` correction rewrote the string at `place` of the finding's record (a correction's dotted form,
- * `sources.0.url`): a rule that reads such a value from the view leaves it out (SPEC §4.12 "Removed text"), so a removal never
- * makes a stored finding fail a rule it passed.
- */
-const gone = (finding: FindingView, place: string): boolean => finding.removed.has(place);
-
-/** `gone()` for one field of a cited source: an `s` id sits in the finding's own list, a `b` id in the brief's (`resolveSource()`). */
-function sourceGone(input: RuleInput, owner: FindingView, source: SourceView, field: "url" | "publisher"): boolean {
-  const removed = ID_PATTERNS.briefSource.test(source.id) ? input.views.brief.removed : owner.removed;
-  return removed.has(`sources.${source.index}.${field}`);
-}
-
 // ── RUNG_EVIDENCE ────────────────────────────────────────────────────────────────────────────────
 
 /** What a route needs, worded for the message; the `independent` need reads differently for a paper, whose publisher is a journal. */
@@ -170,6 +151,13 @@ function needText(need: EvidenceNeed, kind: SourceKind): string {
         : "from a team other than the authors: its publisher and the finding's who differ from the original's";
     case "trial":
       return "that reports a trial endpoint met, on a finding that names a trial in artefacts.trial";
+    // The needs of R1's routes (lib/rules/routes.ts): today's table has none of them.
+    case "outside":
+    case "two_experts":
+    case "accepted":
+    case "open":
+    case "second_route":
+      return "";
   }
 }
 
@@ -192,12 +180,18 @@ function unmetReason(
         : `${quote(source.publisher)} is the publisher of another source or a who name of the finding`;
     case "trial":
       return facts.trial ? "" : "the finding names no trial in artefacts.trial";
+    case "outside":
+    case "two_experts":
+    case "accepted":
+    case "open":
+    case "second_route":
+      return "";
   }
 }
 
-/** Every way a rung may be shown, as the table has it: "a paper; a proof; a notice (for a setback)". */
+/** Every way a rung may be shown under today's table (`RUNG_EVIDENCE_V04`, the judge of an entry stored without `route`): "a paper; a proof; a notice (for a setback)". */
 function routesText(rung: Rung): string {
-  return RUNG_EVIDENCE[rung]
+  return RUNG_EVIDENCE_V04[rung]
     .map((r) => `a ${kindName(r.kind)}${r.needs.length === 0 ? "" : ` (${r.needs.map((n) => needText(n, r.kind)).join(", ")})`}`)
     .join("; ");
 }
@@ -219,30 +213,6 @@ function entriesJudged(input: RuleInput): JudgedEntry[] {
     for (const entry of entries) out.push({ finding, entry });
   }
   return out;
-}
-
-/** The rungs below Confirmed on the ladder: an entry at one of them cites the original claim's own evidence. */
-const BELOW_CONFIRMED: readonly Rung[] = ["claimed", "preprint", "checked"];
-
-/**
- * The entries of `finding` ahead of `entry`, oldest first: those before it in its own history, and for a stored finding in a draft
- * its stored history then the draft's earlier entries (`draftRungEntries()`).
- */
-function entriesBefore(input: RuleInput, finding: FindingView, entry: RungView): RungView[] {
-  if (input.mode === "draft" && finding.origin === "stored") {
-    const added = draftRungEntries(input.views, finding.key);
-    return [...(finding.rung_history ?? []), ...added.slice(0, Math.max(0, added.indexOf(entry)))];
-  }
-  return (finding.rung_history ?? []).filter((e) => e.index < entry.index);
-}
-
-/**
- * The earlier entry below Confirmed (Claimed, Preprint or Checked) that cites the same source as `entry`, or null. That source
- * is the original claim's own evidence, so citing it again is no confirmation from a team other than the authors, whoever else the
- * finding lists (SPEC §4.12 RUNG_EVIDENCE: the publisher and `who` "differ from the original's").
- */
-function originalCitation(input: RuleInput, finding: FindingView, entry: RungView): RungView | null {
-  return entriesBefore(input, finding, entry).find((e) => e.source_id === entry.source_id && BELOW_CONFIRMED.includes(e.rung)) ?? null;
 }
 
 /**
@@ -280,29 +250,32 @@ function evidenceFacts(
   return { facts, kind, own, clash };
 }
 
-function evidenceIssue(input: RuleInput, finding: FindingView, entry: RungView): ValidationIssue | null {
+/** The RUNG_EVIDENCE issue of an entry with no `route` key, judged by today's table (`RUNG_EVIDENCE_V04`); null when it fits. */
+function evidenceIssueV04(input: RuleInput, finding: FindingView, entry: RungView): ValidationIssue | null {
   // An id its container lacks is SOURCE_IDS's, and a container the context does not show cannot be read.
   const { source } = resolveSource(input.views, finding, entry.source_id);
   if (source === null) return null;
   const { facts, kind, own, clash } = evidenceFacts(input, finding, entry, source);
-  if (evidenceFits(entry.rung, source.kind, facts)) return null;
+  if (evidenceFitsV04(entry.rung, source.kind, facts)) return null;
   const rung = rungName(entry.rung);
   const cited = `The ${rung} entry cites ${source.id}, a ${kindName(source.kind)} from ${quote(source.publisher)}`;
-  const routes = RUNG_EVIDENCE[entry.rung].filter((r) => r.kind === source.kind);
+  const routes = RUNG_EVIDENCE_V04[entry.rung].filter((r) => r.kind === source.kind);
   const why = routes.length === 0
     ? `A ${kindName(source.kind)} cannot show ${rung}. ${rung} is shown by ${routesText(entry.rung)}.`
     : `A ${kindName(source.kind)} shows ${rung} only as ${routes.map((r) => `a ${kindName(r.kind)}${r.needs.length === 0 ? "" : ` ${r.needs.map((n) => needText(n, r.kind)).join(", ")}`}`).join(" or ")}, and here ${
       routes.map((r) => orList(r.needs.map((n) => unmetReason(n, entry.rung, facts, source, kind, own, clash)).filter((t) => t !== ""))).join(", or ")}.`;
   return error(
     "RUNG_EVIDENCE", extendPath(entry.where, "source_id"), `${cited}. ${why}`,
-    `Cite a source of a kind that fits (${orList(evidenceKinds(entry.rung).map(kindName))}), or give the entry the rung its source shows.`,
+    `Cite a source of a kind that fits (${orList(evidenceKindsV04(entry.rung).map(kindName))}), or give the entry the rung its source shows.`,
   );
 }
 
 const rungEvidence = defineRule({
   code: "RUNG_EVIDENCE",
   scope: ["draft", "published"],
-  check: (input) => entriesJudged(input).flatMap(({ finding, entry }) => evidenceIssue(input, finding, entry) ?? []),
+  // An entry with a `route` key is judged by the route table (lib/rules/routes.ts); one without it, recorded before R1, by today's table.
+  check: (input) => entriesJudged(input).flatMap(({ finding, entry }) =>
+    (entry.route === undefined ? evidenceIssueV04(input, finding, entry) ?? [] : routeEvidenceIssues(input, finding, entry))),
 });
 
 // ── RUNG_ORDER ───────────────────────────────────────────────────────────────────────────────────
@@ -425,40 +398,105 @@ const claimedCap = defineRule({
   },
 });
 
+// ── BIG_IF_HOLDS ─────────────────────────────────────────────────────────────────────────────────
+
+/** `big_if_holds` is one or two sentences (SPEC §4.4 "Big if it holds"). */
+const BIG_IF_HOLDS_SENTENCES = 2;
+
+/**
+ * The rung a finding held when it was first published: in a draft, its last entry's (a new finding's whole history is the draft's); on a stored
+ * record, the last of the entries recorded in the edition that first published it, the earliest `recorded` of its history. A later climb never
+ * changes it. Null when the finding has no entry to read.
+ */
+function rungAtFirstPublication(finding: FindingView): Rung | null {
+  const history = finding.rung_history ?? [];
+  if (history.length === 0) return null;
+  if (finding.basis === "draft") return history[history.length - 1]!.rung;
+  const first = history.reduce((min, e) => ((e.recorded ?? "") < min ? e.recorded ?? "" : min), history[0]!.recorded ?? "");
+  const entries = history.filter((e) => (e.recorded ?? "") === first);
+  return entries[entries.length - 1]!.rung;
+}
+
+/**
+ * BIG_IF_HOLDS: `big_if_holds` is set only on a finding whose rung at first publication is Claimed or Preprint, and its English is not empty
+ * and holds at most two sentences. Draft and published modes, on a finding's own record; it reads no config, so it runs on every record. A later
+ * climb never makes a stored record fail, and a text a stored `removed` correction rewrote is not read.
+ */
+const bigIfHolds = defineRule({
+  code: "BIG_IF_HOLDS",
+  scope: ["draft", "published"],
+  check: (input) => {
+    const issues: ValidationIssue[] = [];
+    for (const finding of ownRecords(input)) {
+      const note = finding.big_if_holds;
+      if (note === null) continue;
+      const rung = rungAtFirstPublication(finding);
+      if (rung !== null && !isClaimedRung(rung)) {
+        issues.push(error(
+          "BIG_IF_HOLDS", finding.where("big_if_holds"),
+          `${finding.key} has big_if_holds but its rung at first publication is ${rungName(rung)}. The mark stands only on a finding that is Claimed or Preprint when first published.`,
+          "Set big_if_holds to null, or cite the record that shows the finding at Claimed or Preprint.",
+        ));
+      }
+      if (gone(finding, "big_if_holds") || isRemovedText(note.en)) continue;
+      const at = finding.where("big_if_holds", "en");
+      if (note.en.trim() === "") {
+        issues.push(error("BIG_IF_HOLDS", at, `${finding.key} has an empty big_if_holds.`, "Write one or two sentences on what would settle the claim, or set it to null."));
+      } else if (splitSentences(note.en).length > BIG_IF_HOLDS_SENTENCES) {
+        issues.push(error(
+          "BIG_IF_HOLDS", at, `big_if_holds of ${finding.key} has ${plural(splitSentences(note.en).length, "sentence")}; the limit is ${BIG_IF_HOLDS_SENTENCES}.`,
+          "Say in one or two sentences what would settle the claim, naming a route in plain words.",
+        ));
+      }
+    }
+    return issues;
+  },
+});
+
 // ── LANDMARK_BASIS ───────────────────────────────────────────────────────────────────────────────
 
 /**
- * How many different affiliations stand behind the reactions that are not the finding's own people: a reaction whose `who` or
- * `affiliation` is a name of the finding's `who` list does not count, and one whose affiliation a removal rewrote counts as an
- * affiliation of its own, each by itself, since it cannot be compared (SPEC §4.12 "Removed text"). Null when the run cannot see
- * the reactions (a stored finding it was not given), which leaves the test unrun, as every rule leaves what it cannot know.
+ * How many different affiliations stand behind the reactions that are not the finding's own people (`independentAffiliations()`, lib/rungs.ts):
+ * a reaction whose `who` or `affiliation` is a name of the finding's `who` list does not count, and one whose affiliation a removal rewrote
+ * counts as an affiliation of its own, each by itself, since it cannot be compared (SPEC §4.12 "Removed text"). A reaction may cite a `post`:
+ * it holds the post's person and affiliation, so it is counted as any other. Null when the run cannot see the reactions (a stored finding it was
+ * not given), which leaves the test unrun, as every rule leaves what it cannot know.
  */
-function independentAffiliations(finding: FindingView): number | null {
+function affiliationsOf(finding: FindingView): number | null {
   if (finding.reactions === null) return null;
   const team = (finding.who ?? []).filter((w) => !gone(finding, `who.${w.index}.name`)).map((w) => w.name);
-  const found = new Set<string>();
-  for (const r of finding.reactions) {
-    if (gone(finding, `reactions.${r.index}.affiliation`)) {
-      found.add(`removed:${r.index}`);
-    } else if (!team.some((name) => (!gone(finding, `reactions.${r.index}.who`) && sameName(name, r.who)) || sameName(name, r.affiliation))) {
-      found.add(nameKey(r.affiliation));
-    }
-  }
-  return found.size;
+  return independentAffiliations(team, finding.reactions.map((r) => ({
+    who: r.who, affiliation: r.affiliation, whoRemoved: gone(finding, `reactions.${r.index}.who`), affiliationRemoved: gone(finding, `reactions.${r.index}.affiliation`),
+  })));
+}
+
+/**
+ * Whether the finding has an entry at Checked or above, which the reactions need beside them (SPEC §4.12 "The Landmark bar"): any entry of its
+ * history, the entries a draft adds included (`extra`). Null when the run shows no history and no rung for it, which leaves the test unrun.
+ */
+function reachedChecked(finding: FindingView, extra: readonly RungView[]): boolean | null {
+  const entries = [...(finding.rung_history ?? []), ...extra];
+  if (entries.length === 0) return finding.rung === null ? null : isCountedRung(finding.rung);
+  return entries.some((e) => isCountedRung(e.rung));
 }
 
 const isHighRung = (rung: Rung): boolean => rung === "confirmed" || rung === "applied";
 
 /**
- * The issue for a Landmark with no basis, or null when it has one: `high` says a rung of Confirmed or Applied holds it up. A rung the
- * run does not show, like the reactions it cannot see, leaves the test unrun.
+ * The issue for a Landmark with no basis, or null when it has one: `high` says a rung of Confirmed or Applied holds it up; else it needs 2 or
+ * more reactions from different affiliations outside its who list AND an entry at Checked or above (`checked`). A rung the run does not show, like the
+ * reactions it cannot see, leaves the test unrun.
  */
-function landmarkIssue(finding: FindingView, rung: Rung | null, high: boolean, path: string, fix: string): ValidationIssue | null {
-  const affiliations = independentAffiliations(finding);
-  if (rung === null || high || affiliations === null || affiliations >= 2) return null;
+function landmarkIssue(finding: FindingView, rung: Rung | null, high: boolean, checked: boolean | null, path: string, fix: string): ValidationIssue | null {
+  const affiliations = affiliationsOf(finding);
+  if (rung === null || high || affiliations === null || (affiliations >= 2 && checked !== false)) return null;
+  const lacks = [
+    ...(affiliations >= 2 ? [] : [`its reactions come from ${plural(affiliations, "affiliation")} outside its who list (2 or more are needed)`]),
+    ...(checked === false ? ["its history has no entry at Checked or above, which the reactions need beside them"] : []),
+  ];
   return error(
     "LANDMARK_BASIS", path,
-    `${finding.key} is a Landmark with rung ${rungName(rung)}, which is not Confirmed or Applied, and its reactions come from ${plural(affiliations, "affiliation")} outside its who list (2 or more are needed).`,
+    `${finding.key} is a Landmark with rung ${rungName(rung)}, which is not Confirmed or Applied, and ${lacks.join(" and ")}.`,
     fix,
   );
 }
@@ -471,7 +509,7 @@ const landmarkBasis = defineRule({
     if (input.mode === "draft") {
       for (const finding of ownRecords(input)) {
         if (finding.published.significance !== "landmark") continue;
-        const issue = landmarkIssue(finding, finding.rung, finding.rung !== null && isHighRung(finding.rung), finding.where("significance"), "Lower significance to major, or add reactions from 2 different affiliations, or cite the record that shows Confirmed or Applied.");
+        const issue = landmarkIssue(finding, finding.rung, finding.rung !== null && isHighRung(finding.rung), reachedChecked(finding, []), finding.where("significance"), "Lower significance to major, or add reactions from 2 different affiliations and an entry at Checked or above, or cite the record that shows Confirmed or Applied.");
         if (issue !== null) issues.push(issue);
       }
       for (const finding of namedStored(input)) {
@@ -483,7 +521,7 @@ const landmarkBasis = defineRule({
         const fell = moved !== null && before !== null && isHighRung(before) && moved.rung === "checked";
         if (refiles.length === 0 && !fell) continue;
         const at = refiles.length > 0 ? afterPath(refiles[refiles.length - 1]!) : extendPath(moved!.where, "rung");
-        const issue = landmarkIssue(finding, after, after !== null && isHighRung(after), at, "Add a correction of significance to major, or drop the rung entry that moves it to Checked.");
+        const issue = landmarkIssue(finding, after, after !== null && isHighRung(after), reachedChecked(finding, draftRungEntries(input.views, finding.key)), at, "Add a correction of significance to major, or drop the rung entry that moves it to Checked.");
         if (issue !== null) issues.push(issue);
       }
       return issues;
@@ -492,7 +530,7 @@ const landmarkBasis = defineRule({
     for (const finding of ownRecords(input)) {
       if (finding.filedOn(input.date).significance !== "landmark") continue;
       const history = finding.rung_history ?? [];
-      const issue = landmarkIssue(finding, finding.rung, history.some((e) => isHighRung(e.rung)), finding.where("significance"), "Lower significance to major with a correction, or add the reactions or the record that holds it up.");
+      const issue = landmarkIssue(finding, finding.rung, history.some((e) => isHighRung(e.rung)), reachedChecked(finding, []), finding.where("significance"), "Lower significance to major with a correction, or add the reactions and an entry at Checked or above, or the record that holds it up.");
       if (issue !== null) issues.push(issue);
     }
     return issues;
@@ -833,5 +871,5 @@ const possibility = defineRule({
 });
 
 export const ladderAiRules: Rule[] = [
-  rungEvidence, rungOrder, claimedCap, landmarkBasis, nonAiLandmarkOnly, setbackMajor, aiConfidence, aiSystemNamed, whoSays, possibility,
+  rungEvidence, rungOrder, claimedCap, bigIfHolds, landmarkBasis, nonAiLandmarkOnly, setbackMajor, aiConfidence, aiSystemNamed, whoSays, possibility,
 ];

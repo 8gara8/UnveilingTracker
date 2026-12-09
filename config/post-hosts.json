@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "platforms": [
+    {
+      "id": "bluesky",
+      "name": "Bluesky",
+      "hosts": [
+        "bsky.app"
+      ],
+      "paths": [
+        "/profile/"
+      ],
+      "exact_hosts": [],
+      "deny_paths": []
+    },
+    {
+      "id": "mathstodon",
+      "name": "Mathstodon",
+      "hosts": [
+        "mathstodon.xyz"
+      ],
+      "paths": [
+        "/@"
+      ],
+      "exact_hosts": [],
+      "deny_paths": []
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "hosts": [
+        "x.com",
+        "twitter.com"
+      ],
+      "paths": [
+        "/"
+      ],
+      "exact_hosts": [
+        "x.com",
+        "www.x.com",
+        "mobile.x.com",
+        "twitter.com",
+        "www.twitter.com",
+        "mobile.twitter.com"
+      ],
+      "deny_paths": [
+        "/i/",
+        "/search/",
+        "/hashtag/",
+        "/intent/",
+        "/home/",
+        "/explore/",
+        "/login/",
+        "/logout/",
+        "/signup/",
+        "/messages/",
+        "/settings/",
+        "/compose/",
+        "/notifications/",
+        "/share/",
+        "/tos/",
+        "/privacy/"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "terence-tao",
+      "name": "Terence Tao's blog",
+      "hosts": [
+        "terrytao.wordpress.com"
+      ],
+      "paths": [
+        "/"
+      ],
+      "deny_paths": [
+        "/wp-login.php",
+        "/wp-admin/"
+      ]
+    }
+  ]
+}

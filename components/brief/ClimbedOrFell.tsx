@@ -14,13 +14,13 @@ import { PlainText } from "@/components/ui/PlainText";
 import { t, type Lang } from "@/lib/i18n";
 import { pageText, rungChange } from "@/lib/page-text";
 import { isFellRung } from "@/lib/rungs";
-import type { Brief, RungChange } from "@/lib/schema/brief";
+import type { RungChange, WeekdayBrief } from "@/lib/schema/brief";
 import type { RungEntry } from "@/lib/schema/common";
 import { findingPath } from "@/lib/site";
 import { findingTitle, viewOf } from "./brief-parts";
 
 export interface ClimbedOrFellProps {
-  changes: Brief["rung_changes"];
+  changes: WeekdayBrief["rung_changes"];
   findings: Readonly<Record<string, FindingView>>;
   lang: Lang;
 }

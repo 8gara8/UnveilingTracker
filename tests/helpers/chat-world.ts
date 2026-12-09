@@ -9,7 +9,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect } from "vitest";
-import { loadContent, type Content } from "../../lib/content";
+import { loadContent, weekdayBriefs, type Content } from "../../lib/content";
+import type { WeekdayBrief } from "../../lib/schema/brief";
 import { RunRecord, RUN_STAGES, type RunStage, type StageRecord } from "../../lib/schema/status";
 import { CANARY_TOKEN } from "../../lib/vocab";
 
@@ -46,20 +47,22 @@ const must = <T>(value: T | undefined, what: string): T => {
   return value;
 };
 
-type Brief = Content["briefs"][number];
+type Brief = WeekdayBrief;
 
 /** The editions of the sample, each picked by what it holds. */
 export function picks(content: Content = sample()): {
   monday: Brief; sunday: Brief; busiest: Brief; englishOnly: Brief; dataOnly: Brief; noFindings: Brief; alsoOnly: Brief;
 } {
-  const daily = content.briefs.filter((b) => b.format === "daily" && b.edition === "full");
+  // The sample holds weekday briefs only; a day file has no chat edition before R3 (SPEC §4.5).
+  const briefs = weekdayBriefs(content);
+  const daily = briefs.filter((b) => b.format === "daily" && b.edition === "full");
   const size = (b: Brief) => b.items.length + (b.story === null ? 0 : 1) + b.corrections.length + b.reports.length + b.ideas.length + b.also.length;
   return {
-    monday: must(content.briefs.find((b) => b.format === "monday_review"), "Monday edition"),
-    sunday: must(content.briefs.find((b) => b.format === "sunday_deep_dive"), "Sunday edition"),
+    monday: must(briefs.find((b) => b.format === "monday_review"), "Monday edition"),
+    sunday: must(briefs.find((b) => b.format === "sunday_deep_dive"), "Sunday edition"),
     busiest: must([...daily].sort((a, b) => size(b) - size(a))[0], "busy daily"),
     englishOnly: must(daily.find((b) => !b.languages.zh), "English-only daily"),
-    dataOnly: must(content.briefs.find((b) => b.edition === "data_only"), "data-only edition"),
+    dataOnly: must(briefs.find((b) => b.edition === "data_only"), "data-only edition"),
     noFindings: must(daily.find((b) => b.story === null && b.items.length === 0 && b.rung_changes.length > 0), "daily with no finding and a rung change"),
     alsoOnly: must(daily.find((b) => b.story === null && b.items.length === 0 && b.also.length > 0), "daily with Also noted lines only"),
   };

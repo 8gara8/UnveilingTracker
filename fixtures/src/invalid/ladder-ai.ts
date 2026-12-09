@@ -1,5 +1,5 @@
 // F, S and T fixtures for the ladder and AI rule group (SPEC §4.12 "Fixtures and tests"): RUNG_EVIDENCE, RUNG_ORDER, CLAIMED_CAP,
-// LANDMARK_BASIS, NON_AI_LANDMARK_ONLY, SETBACK_MAJOR, AI_CONFIDENCE, AI_SYSTEM_NAMED, WHO_SAYS and POSSIBILITY. Every code of the
+// BIG_IF_HOLDS, LANDMARK_BASIS, NON_AI_LANDMARK_ONLY, SETBACK_MAJOR, AI_CONFIDENCE, AI_SYSTEM_NAMED, WHO_SAYS and POSSIBILITY. Every code of the
 // group is hard (H), so `ladderAiSoft` is empty: no code of the group has a soft gate.
 //
 //   F (`ladderAiCases`)  one mutation of the weekday draft per code, written to fixtures/drafts/invalid--<CODE>.json. Each fails
@@ -63,18 +63,25 @@ function replaced(text: string, from: string, to: string): string {
 /** A correction of a stored finding's own filing (SPEC §4.10), from the draft: a `correction` of one of the values a correction refiles. */
 function refile(finding_id: string, path: string, after: string): DraftCorrection {
   return {
-    finding_id, edition_date: null, term_id: null, type: "correction", path, after,
+    finding_id, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path, after,
     reason: `SAMPLE: the record was filed with the wrong ${path}.`, source_url: null, report_id: null,
   };
 }
 
+/** The route a plain entry at `rung` names: a journal paper for Checked, another team's paper for Confirmed, none on any other rung (SPEC §4.12). */
+const routeFor = (rung: DraftRungChange["rung"]["rung"]): DraftRungChange["rung"]["route"] =>
+  rung === "checked" ? "peer_review" : rung === "confirmed" ? "independent_paper" : null;
+
 /** A rung entry of a stored finding that the draft adds in `rung_changes`, citing one of the brief's own sources. */
 function rungChange(finding_id: string, rung: DraftRungChange["rung"]["rung"], source_id: string, date: string = "2026-10-13"): DraftRungChange {
-  return { finding_id, rung: { rung, date, source_id, note: null } };
+  return { finding_id, rung: { rung, date, source_id, route: routeFor(rung), checks: [], note: null } };
 }
 
 /** Two sentences of 26 words in all, plain and marked SAMPLE: the words a finding loses with its `ai_helped`. */
 const NO_AI_NOTE = "This SAMPLE note shows what is claimed and who made the claim. It also shows how far the checking of the claim has gone so far.";
+
+/** One sentence that says what would settle a claim: the text of a `big_if_holds` that is allowed where it stands. */
+const BIG_IF_NOTE = "SAMPLE: A second sealed scroll read the same way by an outside team would settle the claim.";
 
 /** Gives a new finding no AI role, with the `ai_helped` it then lacks and the words that keep the first four parts of the explainer in budget. */
 function withoutAi(f: DraftFinding): void {
@@ -100,6 +107,11 @@ export const ladderAiCases: readonly InvalidCase[] = [
     // The Notable claimed proof is raised to Major while its rung is still Preprint: a Claimed or Preprint finding is at most Notable.
     code: "CLAIMED_CAP", file: "invalid--CLAIMED_CAP.json",
     mutate: (d) => { proof(d).significance = "major"; },
+  },
+  {
+    // The story's last rung entry is Checked, and it carries a big_if_holds: the mark stands only on a finding that is Claimed or Preprint.
+    code: "BIG_IF_HOLDS", file: "invalid--BIG_IF_HOLDS.json",
+    mutate: (d) => { scroll(d).big_if_holds = BIG_IF_NOTE; },
   },
   {
     // The story is a Landmark at Checked with one reaction left: it needs two from different affiliations, or a Confirmed or Applied rung.
@@ -255,7 +267,7 @@ export const ladderAiNamed: readonly NamedCase[] = [
     code: "RUNG_EVIDENCE", edition: "weekday",
     mutate: (d) => {
       const f = scroll(d);
-      f.rung_history.push({ rung: "confirmed", date: "2026-10-14", source_id: "s1", note: null });
+      f.rung_history.push({ rung: "confirmed", date: "2026-10-14", source_id: "s1", route: "independent_paper", checks: [], note: null });
       f.explainer.how_sure = replaced(f.explainer.how_sure, "Checked.", "Confirmed.");
     },
     expect: only("RUNG_EVIDENCE"),
@@ -264,7 +276,7 @@ export const ladderAiNamed: readonly NamedCase[] = [
     name: "RUNG_EVIDENCE: a returning entry's new rung cites a reaction",
     code: "RUNG_EVIDENCE", edition: "weekday",
     mutate: (d) => {
-      at(d.returning, 0, "returning entry").rung = { rung: "applied", date: "2026-10-13", source_id: "b3", note: null };
+      at(d.returning, 0, "returning entry").rung = { rung: "applied", date: "2026-10-13", source_id: "b3", route: null, checks: [], note: null };
     },
     expect: only("RUNG_EVIDENCE"),
   },
@@ -286,7 +298,7 @@ export const ladderAiNamed: readonly NamedCase[] = [
     name: "RUNG_ORDER: a returning entry's rung is dated the day after the edition",
     code: "RUNG_ORDER", edition: "weekday",
     mutate: (d) => {
-      at(d.returning, 0, "returning entry").rung = { rung: "checked", date: "2026-10-15", source_id: "b2", note: null };
+      at(d.returning, 0, "returning entry").rung = { rung: "checked", date: "2026-10-15", source_id: "b2", route: "peer_review", checks: [], note: null };
     },
     expect: only("RUNG_ORDER"),
   },
@@ -321,6 +333,28 @@ export const ladderAiNamed: readonly NamedCase[] = [
     code: "CLAIMED_CAP", edition: "weekday",
     mutate: (d) => { proof(d).significance = "landmark"; },
     expect: these("CLAIMED_CAP", "LANDMARK_BASIS"),
+  },
+
+  // BIG_IF_HOLDS: set only on a finding that is Claimed or Preprint when first published, in one or two sentences.
+  {
+    name: "BIG_IF_HOLDS: a Confirmed result has one",
+    code: "BIG_IF_HOLDS", edition: "weekday",
+    mutate: (d) => { protein(d).big_if_holds = BIG_IF_NOTE; },
+    expect: only("BIG_IF_HOLDS"),
+  },
+  {
+    name: "BIG_IF_HOLDS: a Preprint finding's note runs to three sentences",
+    code: "BIG_IF_HOLDS", edition: "weekday",
+    mutate: (d) => {
+      proof(d).big_if_holds = "SAMPLE: A Lean file that checks would settle the claim. An outside mathematician could read the argument. Either one is enough.";
+    },
+    expect: only("BIG_IF_HOLDS"),
+  },
+  {
+    name: "BIG_IF_HOLDS: an empty note on a Preprint finding",
+    code: "BIG_IF_HOLDS", edition: "weekday",
+    mutate: (d) => { proof(d).big_if_holds = " "; },
+    expect: only("BIG_IF_HOLDS"),
   },
 
   // LANDMARK_BASIS: two reactions from different affiliations, none in `who`, or a Confirmed or Applied rung.

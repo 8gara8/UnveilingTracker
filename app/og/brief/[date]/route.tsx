@@ -4,7 +4,7 @@
 // no lead finding shows the wordmark and the date alone. The lead finding is the story's, else the first the Lead cites, else the first item.
 //
 // New for this project; Cyber has no counterpart.
-import { loadContent } from "@/lib/content";
+import { loadContent, weekdayBriefs } from "@/lib/content";
 import { briefByDate } from "@/lib/site-data";
 import { briefCard, briefPreview, cardResponse } from "@/app/og/card";
 
@@ -12,7 +12,7 @@ export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams(): { date: string }[] {
-  return loadContent().briefs.map((b) => ({ date: b.date }));
+  return weekdayBriefs(loadContent()).map((b) => ({ date: b.date }));
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ date: string }> }): Promise<Response> {

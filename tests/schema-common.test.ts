@@ -7,7 +7,9 @@ import type { L10n as I18nL10n } from "@/lib/i18n";
 import * as vocab from "@/lib/vocab";
 import {
   AiConfidence, AiInfo, AiInfoBase, AiRole, Artefacts, BriefSource, BriefSourceId, CommitSha, ConfigId, CorrectionId, CorrectionPath,
-  CounterId, Count, DATA_STATUS, DataStatus, Doi, DraftBriefSource, DraftFindingSource, DraftSource, Edition, ErrorCode,
+  CounterId, Count, DATA_STATUS, DataStatus, Doi, DraftArtefacts, DraftBriefSource, DraftFindingSource, DraftLearnSource, DraftRungCheck,
+  DraftSource, DraftSourceBase, Edition, ErrorCode, FindingOrBriefSourceId, ISSUE_ID_MAX, IssueId, LearnId, LearnSource, LearnSourceId,
+  LegacyDraftFindingSource, RungCheck, RungRoute, SourceBase, WrittenRungEntry,
   FIGURE_LICENCES, FieldId, Figure, FigureLicence, FindingId, FindingKind, FindingSource, FindingSourceId, Format, Fraction,
   FractionInterval, HttpsUrl, ID_PATTERNS, Interval, IsoDate, IsoTimestamp, L10n, MetricPath, NewRef, PATH_MAX, PublishedAt,
   Reaction, ReportId, ReportKind, RorId, RUNG_BY, Rung, RungBy, RungEntry, RuleCode, RunId, SEEN_AS, SeenAs, Sha256,
@@ -28,7 +30,12 @@ describe("id and code formats", () => {
       ["Virtual-Unwrapping", "virtual--unwrapping", "-x", "x-", "virtual_unwrapping", "a".repeat(TERM_ID_MAX + 1), ""]],
     ["CorrectionId", CorrectionId, ["C-0001", "C-9999"], ["C-001", "c-0001", "C-00001", "R-0001"]],
     ["ReportId", ReportId, ["R-0001", "R-0420"], ["R-1", "D-0001", "r-0001"]],
-    ["SourceId", SourceId, ["s1", "b12", "s10"], ["s0", "s01", "x1", "S1", "s", "1s"]],
+    ["SourceId", SourceId, ["s1", "b12", "s10", "l3"], ["s0", "s01", "x1", "S1", "s", "1s", "l0", "L1"]],
+    ["LearnSourceId", LearnSourceId, ["l1", "l23"], ["s1", "b1", "l0", "l"]],
+    ["FindingOrBriefSourceId", FindingOrBriefSourceId, ["s1", "b23"], ["l1", "s0", "x1"]],
+    ["IssueId", IssueId, ["2026-12-12", "2026-so-far", "2027-the-year-in-review", `2026-${"a".repeat(ISSUE_ID_MAX - 5)}`],
+      ["so-far", "2026-1-so-far", "2026-So-Far", "2026_so_far", `2026-${"a".repeat(ISSUE_ID_MAX - 4)}`, "2026-12-1", ""]],
+    ["LearnId", LearnId, ["what-is-a-preprint", "lean", "a".repeat(TERM_ID_MAX)], ["What-Is", "what--is", "-x", "a".repeat(TERM_ID_MAX + 1), ""]],
     ["FindingSourceId", FindingSourceId, ["s1", "s23"], ["b1", "s0", "s"]],
     ["BriefSourceId", BriefSourceId, ["b1", "b23"], ["s1", "b0", "b"]],
     ["ConfigId", ConfigId, ["nature", "ancient-texts", "a1", "0x"], ["-a", "A", "a_b", "a b", ""]],
@@ -222,7 +229,7 @@ describe("vocabulary enums", () => {
 
   it("the run vocabularies of this file are fixed", () => {
     expect([...SEEN_AS]).toEqual(["pack", "fetched", "search", "seed"]);
-    expect([...RUNG_BY]).toEqual(["agent", "script", "seed"]);
+    expect([...RUNG_BY]).toEqual(["agent", "script", "seed", "catch_up"]);
     expect([...FIGURE_LICENCES]).toEqual(["CC-BY-4.0", "CC-BY-SA-4.0", "CC0-1.0", "public-domain"]);
     expect([...DATA_STATUS]).toEqual(["ok", "stale", "missing"]);
   });
@@ -238,7 +245,7 @@ describe("vocabulary enums", () => {
     expectTypeOf<z.infer<typeof Edition>>().toEqualTypeOf<vocab.Edition>();
     expectTypeOf<z.infer<typeof Format>>().toEqualTypeOf<vocab.Format>();
     expectTypeOf<z.infer<typeof ReportKind>>().toEqualTypeOf<vocab.ReportKind>();
-    expectTypeOf<RungEntryType["by"]>().toEqualTypeOf<"agent" | "script" | "seed">();
+    expectTypeOf<RungEntryType["by"]>().toEqualTypeOf<"agent" | "script" | "seed" | "catch_up">();
     expectTypeOf<SourceType["seen_as"]>().toEqualTypeOf<"pack" | "fetched" | "search" | "seed">();
     expectTypeOf<FigureType["licence"]>().toEqualTypeOf<"CC-BY-4.0" | "CC-BY-SA-4.0" | "CC0-1.0" | "public-domain">();
   });
@@ -274,7 +281,7 @@ describe("L10n", () => {
 
 describe("sources", () => {
   const source = () => ({
-    id: "s1", kind: "paper", title: "A made-up paper", publisher: "Example Journal", url: "https://example.org/paper/1",
+    id: "s1", kind: "paper", title: "A made-up paper", publisher: "Example Journal", affiliation: null, url: "https://example.org/paper/1",
     doi: "10.1234/example.1", published_at: "2026-10-01", seen_as: "pack", added: "2026-11-23",
   });
   const draftSource = () => {
@@ -285,7 +292,7 @@ describe("sources", () => {
   it("Source holds the agent's fields and the two that publish adds", () => {
     expectValid(Source, source());
     expectValid(DraftSource, draftSource());
-    expect(Object.keys(Source.shape)).toEqual(["id", "kind", "title", "publisher", "url", "doi", "published_at", "seen_as", "added"]);
+    expect(Object.keys(Source.shape)).toEqual(["id", "kind", "title", "publisher", "affiliation", "url", "doi", "published_at", "seen_as", "added"]);
   });
 
   it("a draft source has no seen_as and no added, a stored one needs both", () => {
@@ -297,7 +304,9 @@ describe("sources", () => {
   });
 
   it("every key is required, null where the spec gives null", () => {
-    for (const key of Object.keys(source())) expectMutationFails(Source, source(), (s) => delete s[key], key);
+    // a stored source may lack `affiliation` (it reads null), so only a draft source needs the key
+    for (const key of Object.keys(source()).filter((k) => k !== "affiliation")) expectMutationFails(Source, source(), (s) => delete s[key], key);
+    expectMutationFails(DraftSource, draftSource(), (s) => delete s.affiliation, "affiliation");
     expectValid(Source, { ...source(), doi: null, published_at: null });
     for (const key of ["id", "kind", "title", "publisher", "url", "seen_as", "added"]) {
       expectMutationFails(Source, source(), (s) => { s[key] = null; }, key);
@@ -322,7 +331,7 @@ describe("sources", () => {
   });
 
   it("every source kind and every way of seeing a URL is accepted", () => {
-    for (const kind of vocab.SOURCE_KINDS) expectValid(Source, { ...source(), kind });
+    for (const kind of vocab.SOURCE_KINDS) expectValid(Source, { ...source(), kind, affiliation: kind === "post" ? "Example University" : null });
     for (const seen_as of SEEN_AS) expectValid(Source, { ...source(), seen_as });
   });
 
@@ -344,12 +353,14 @@ describe("sources", () => {
 });
 
 describe("rung entries", () => {
-  const entry = () => ({ rung: "checked", date: "2026-11-20", recorded: "2026-11-23", source_id: "s1", by: "agent", note: { en: "A sample note", zh: null } });
+  const entry = () => ({
+    rung: "checked", date: "2026-11-20", recorded: "2026-11-23", source_id: "s1", route: "peer_review", checks: [], by: "agent", note: { en: "A sample note", zh: null },
+  });
 
   it("holds the event's date, the recording edition, the source and who wrote it", () => {
     expectValid(RungEntry, entry());
     expectValid(RungEntry, { ...entry(), note: null });
-    expect(Object.keys(RungEntry.shape)).toEqual(["rung", "date", "recorded", "source_id", "by", "note"]);
+    expect(Object.keys(RungEntry.shape)).toEqual(["rung", "date", "recorded", "source_id", "route", "checks", "by", "note"]);
   });
 
   it("refuses a bad rung, date, source id, author or note", () => {
@@ -424,7 +435,7 @@ describe("the AI role", () => {
 
 describe("reactions, artefacts, figures and people", () => {
   const reaction = () => ({ source_id: "s2", who: "A. Scientist", affiliation: "Example University", quote: "a careful result" });
-  const artefacts = () => ({ doi: ["10.1234/example.1"], arxiv: ["2501.01234"], lean: [], trial: ["NCT01234567"], pdb: ["1abc"] });
+  const artefacts = () => ({ doi: ["10.1234/example.1"], arxiv: ["2501.01234"], lean: [], trial: ["NCT01234567"], pdb: ["1abc"], released: ["https://example.org/data/1"] });
   const figure = () => ({
     source_id: "s1", image_url: "https://example.org/fig2.png", licence: "CC-BY-4.0",
     licence_quote: "This article is licensed under a Creative Commons Attribution 4.0 licence",
@@ -443,11 +454,14 @@ describe("reactions, artefacts, figures and people", () => {
     expectValid(Reaction, { ...reaction(), quote: Array(40).fill("word").join(" ") });
   });
 
-  it("Artefacts has five lists, each required, and leaves their formats to ARTEFACT_FORMAT", () => {
+  it("Artefacts has six lists, each required in a draft, and leaves their formats to ARTEFACT_FORMAT", () => {
     expectValid(Artefacts, artefacts());
-    expectValid(Artefacts, { doi: [], arxiv: [], lean: [], trial: [], pdb: [] });
-    expect(Object.keys(Artefacts.shape)).toEqual(["doi", "arxiv", "lean", "trial", "pdb"]);
-    for (const key of Object.keys(artefacts())) expectMutationFails(Artefacts, artefacts(), (a) => delete a[key], key);
+    expectValid(DraftArtefacts, artefacts());
+    expectValid(Artefacts, { doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: [] });
+    expect(Object.keys(Artefacts.shape)).toEqual(["doi", "arxiv", "lean", "trial", "pdb", "released"]);
+    expect(Object.keys(DraftArtefacts.shape)).toEqual(["doi", "arxiv", "lean", "trial", "pdb", "released"]);
+    for (const key of Object.keys(artefacts())) expectMutationFails(DraftArtefacts, artefacts(), (a) => delete a[key], key);
+    for (const key of Object.keys(artefacts()).filter((k) => k !== "released")) expectMutationFails(Artefacts, artefacts(), (a) => delete a[key], key);
     expectMutationFails(Artefacts, artefacts(), (a) => { a.doi = null; }, "doi");
     expectMutationFails(Artefacts, artefacts(), (a) => { a.pdb = ["1abc", ""]; }, "pdb.1");
     expectMutationFails(Artefacts, artefacts(), (a) => { a.extra = []; }, "", "Unrecognized key");
@@ -491,7 +505,7 @@ describe("reactions, artefacts, figures and people", () => {
 
 describe("the JSON Schema the agent reads", () => {
   it("converts the shared draft-visible schemas with every key required and no extra keys", () => {
-    for (const schema of [DraftSource, DraftFindingSource, DraftBriefSource, AiInfo, Reaction, Artefacts, Figure, Who, RungEntry]) {
+    for (const schema of [DraftSource, DraftFindingSource, DraftBriefSource, DraftLearnSource, AiInfo, Reaction, DraftArtefacts, Figure, Who, RungCheck, DraftRungCheck]) {
       const json = z.toJSONSchema(schema) as { required: string[]; additionalProperties: boolean; properties: Record<string, unknown> };
       expect(json.additionalProperties).toBe(false);
       expect(json.required.sort()).toEqual(Object.keys(json.properties).sort());
@@ -504,6 +518,120 @@ describe("the JSON Schema the agent reads", () => {
     expect(json.properties.publisher!.description).toContain("80");
     expect(json.properties.url!.description).toContain("primary");
     expect(json.properties.doi!.description).toContain("Lower case");
+  });
+});
+
+describe("R1: a post's affiliation (SPEC §4.3)", () => {
+  const post = () => ({
+    id: "s2", kind: "post", title: "A made-up post", publisher: "A. Scientist", affiliation: "Example University",
+    url: "https://example.org/post/1", doi: null, published_at: "2026-11-20", seen_as: "fetched", added: "2026-11-23",
+  });
+  const draftPost = () => {
+    const { seen_as: _a, added: _b, ...rest } = post();
+    return rest;
+  };
+
+  it("gives a post an affiliation of 1 to 100 characters, and every other kind none", () => {
+    expectValid(Source, post());
+    expectValid(DraftSource, draftPost());
+    expectValid(Source, { ...post(), affiliation: "a".repeat(100) });
+    expectMutationFails(Source, post(), (s) => { s.affiliation = "a".repeat(101); }, "affiliation");
+    expectMutationFails(Source, post(), (s) => { s.affiliation = ""; }, "affiliation");
+    expectMutationFails(Source, post(), (s) => { s.affiliation = null; }, "affiliation", "names its person's affiliation");
+    expectMutationFails(DraftSource, draftPost(), (s) => { s.affiliation = null; }, "affiliation", "names its person's affiliation");
+    for (const kind of vocab.SOURCE_KINDS.filter((k) => k !== "post")) {
+      expectIssue(Source, { ...post(), kind }, "affiliation", "Only a post has an affiliation");
+      expectIssue(DraftSource, { ...draftPost(), kind }, "affiliation", "Only a post has an affiliation");
+    }
+  });
+
+  it("reads an absent affiliation on a stored source as null, and never on a draft source", () => {
+    const { affiliation: _gone, ...stored } = post();
+    expectIssue(Source, stored, "affiliation", "names its person's affiliation");
+    const { affiliation: _a, ...paper } = { ...post(), kind: "paper" };
+    expect(Source.parse(paper).affiliation).toBeNull();
+    expect(FindingSource.parse({ ...paper, id: "s1" }).affiliation).toBeNull();
+    expect(BriefSource.parse({ ...paper, id: "b1" }).affiliation).toBeNull();
+    expectIssue(DraftSource, paper, "affiliation");
+    expect(Object.keys(Source.parse(paper))).toEqual(Object.keys(Source.shape));
+  });
+
+  it("keeps the refinement on every id form, and has a Learn piece's l ids", () => {
+    expectMutationFails(FindingSource, { ...post(), id: "s1" }, (s) => { s.affiliation = null; }, "affiliation");
+    expectMutationFails(BriefSource, { ...post(), id: "b1" }, (s) => { s.affiliation = null; }, "affiliation");
+    expectMutationFails(LearnSource, { ...post(), id: "l1" }, (s) => { s.affiliation = null; }, "affiliation");
+    expectMutationFails(DraftFindingSource, { ...draftPost(), id: "s1" }, (s) => { s.affiliation = null; }, "affiliation");
+    expectMutationFails(DraftBriefSource, { ...draftPost(), id: "b1" }, (s) => { s.affiliation = null; }, "affiliation");
+    expectMutationFails(DraftLearnSource, { ...draftPost(), id: "l1" }, (s) => { s.affiliation = null; }, "affiliation");
+    expectValid(LearnSource, { ...post(), id: "l1" });
+    expectValid(DraftLearnSource, { ...draftPost(), id: "l12" });
+    expectMutationFails(LearnSource, { ...post(), id: "l1" }, (s) => { s.id = "s1"; }, "id");
+    expectMutationFails(FindingSource, post(), (s) => { s.id = "l1"; }, "id");
+    expectMutationFails(BriefSource, { ...post(), id: "b1" }, (s) => { s.id = "l1"; }, "id");
+  });
+
+  it("keeps the unrefined bases for .extend() and .shape, and the seed's legacy source without the key", () => {
+    expect(Object.keys(DraftSourceBase.shape)).toEqual(["id", "kind", "title", "publisher", "affiliation", "url", "doi", "published_at"]);
+    expect(Object.keys(SourceBase.shape)).toEqual(["id", "kind", "title", "publisher", "affiliation", "url", "doi", "published_at", "seen_as", "added"]);
+    expect(() => DraftSourceBase.pick({ id: true })).not.toThrow();
+    expect(Object.keys(LegacyDraftFindingSource.shape)).toEqual(["id", "kind", "title", "publisher", "url", "doi", "published_at"]);
+    const { affiliation: _a, ...legacy } = { ...draftPost(), kind: "paper", id: "s1" };
+    expectValid(LegacyDraftFindingSource, legacy);
+  });
+});
+
+describe("R1: the route and the checks of a rung entry (SPEC §4.3)", () => {
+  const entry = () => ({ rung: "checked", date: "2026-11-20", recorded: "2026-11-23", source_id: "s1", by: "agent", note: null });
+  const check = () => ({ source_id: "s2", quote: "I reran their code and got the same numbers" });
+
+  it("names the nine routes", () => {
+    for (const route of vocab.RUNG_ROUTES) expectValid(RungRoute, route);
+    expect(RungRoute.safeParse("peer").success).toBe(false);
+    expect(RungRoute.safeParse(null).success).toBe(false);
+    expect([...RungRoute.options]).toEqual([...vocab.RUNG_ROUTES]);
+  });
+
+  it("lets a stored entry lack route and checks, and reads them as absent and []", () => {
+    const parsed = RungEntry.parse(entry());
+    expect("route" in parsed).toBe(false);
+    expect(parsed.route).toBeUndefined();
+    expect(parsed.checks).toEqual([]);
+    expectValid(RungEntry, { ...entry(), route: "peer_review" });
+    expectValid(RungEntry, { ...entry(), route: null });
+    expect(RungEntry.parse({ ...entry(), route: null }).route).toBeNull();
+    expectMutationFails(RungEntry, entry(), (e) => { e.route = "peer"; }, "route");
+  });
+
+  it("holds the checks of an experts entry: a source and a quote", () => {
+    expectValid(RungEntry, { ...entry(), route: "experts", checks: [check(), { ...check(), source_id: "s3" }] });
+    expectMutationFails(RungEntry, entry(), (e) => { e.checks = [{ source_id: "s2" }]; }, "checks.0.quote");
+    expectMutationFails(RungEntry, entry(), (e) => { e.checks = [{ ...check(), quote: "" }]; }, "checks.0.quote");
+    expectMutationFails(RungEntry, entry(), (e) => { e.checks = [{ ...check(), source_id: "b1" }]; }, "checks.0.source_id");
+    expectMutationFails(RungEntry, entry(), (e) => { e.checks = [{ ...check(), extra: 1 }]; }, "checks.0", "Unrecognized key");
+    expectValid(DraftRungCheck, { ...check(), source_id: "b2" });
+    expectMutationFails(DraftRungCheck, check(), (c) => { c.source_id = "l1"; }, "source_id");
+  });
+
+  it("makes a written entry carry both keys", () => {
+    expectValid(WrittenRungEntry, { ...entry(), route: "peer_review", checks: [] });
+    expectValid(WrittenRungEntry, { ...entry(), route: null, checks: [] });
+    expectMutationFails(WrittenRungEntry, { ...entry(), route: "peer_review", checks: [] }, (e) => delete e.route, "route");
+    expectMutationFails(WrittenRungEntry, { ...entry(), route: "peer_review", checks: [] }, (e) => delete e.checks, "checks");
+    expect(Object.keys(WrittenRungEntry.shape)).toEqual(Object.keys(RungEntry.shape));
+  });
+
+  it("allows the catch-up as an author", () => {
+    expectValid(RungEntry, { ...entry(), by: "catch_up" });
+  });
+});
+
+describe("R1: the stored artefacts' released list (SPEC §4.3)", () => {
+  it("reads an absent released as []", () => {
+    const { released: _r, ...old } = { doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: [] };
+    expect(Artefacts.parse(old).released).toEqual([]);
+    expect(Object.keys(Artefacts.parse(old))).toEqual(["doi", "arxiv", "lean", "trial", "pdb", "released"]);
+    expectIssue(DraftArtefacts, old, "released");
+    expectIssue(Artefacts, { ...old, released: [""] }, "released.0");
   });
 });
 

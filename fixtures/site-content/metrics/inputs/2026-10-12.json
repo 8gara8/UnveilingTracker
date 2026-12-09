@@ -721,5 +721,14 @@
     }
   ],
   "landmark_ids": [],
-  "hold_case_ids": []
+  "hold_case_ids": [],
+  "check_speed_ids": [
+    "math-2026-0132",
+    "phys-2026-0134",
+    "phys-2026-0135",
+    "earth-2026-0136",
+    "chem-2026-0137",
+    "bio-2026-0143"
+  ],
+  "check_speed_waiting_ids": []
 }

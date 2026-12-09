@@ -23,7 +23,7 @@ import {
   type OgColour,
 } from "@/app/og/card";
 import { LADDER_BAR_WIDTH_PX, LADDER_GAP_PX, LADDER_STEP_COUNT, LADDER_STEP_PX } from "@/components/finding/ladder-geometry";
-import { loadContent } from "@/lib/content";
+import { loadContent, weekdayBriefs } from "@/lib/content";
 import { SITE_NAME } from "@/lib/site";
 import { briefByDate, filedFindingById } from "@/lib/site-data";
 import { FIELD_CODE_OF, RUNGS, SIGNIFICANCE_INFO } from "@/lib/vocab";
@@ -330,7 +330,7 @@ describe("the routes are static (SPEC section 6: force-static, generateStaticPar
     setSiteEnv({ dir: SITE_CONTENT_DIR });
     expect(ogFindingRoute.generateStaticParams()).toEqual(SAMPLE.findings.map((f) => ({ id: f.id })));
     expect(ogBriefRoute.generateStaticParams()).toEqual(SAMPLE.briefs.map((b) => ({ date: b.date })));
-    expect(SAMPLE.findings).toHaveLength(15);
+    expect(SAMPLE.findings).toHaveLength(19);
     expect(SAMPLE.briefs).toHaveLength(7);
   });
 
@@ -498,7 +498,7 @@ describe("a finding's card holds only the wordmark, the field code, the pips, th
 describe("an edition's card holds only the wordmark, the date and the lead finding's field code and pips", () => {
   it("each edition of the sample: the date, the lead's code and pips, no ladder, no other text", async () => {
     setSiteEnv({ dir: SITE_CONTENT_DIR });
-    for (const brief of SAMPLE.briefs) {
+    for (const brief of weekdayBriefs(SAMPLE)) {
       const lead = leadFinding(SAMPLE, brief);
       const { elements, texts } = await drawn("brief", brief.date);
       const want = [SITE_NAME, brief.date, ...(lead === null ? [] : [FIELD_CODE_OF[lead.field].toUpperCase()])];

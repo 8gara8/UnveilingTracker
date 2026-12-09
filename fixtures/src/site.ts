@@ -49,6 +49,12 @@
 // Finding ids are the world's, so the unchanged world drafts (weekday, Sunday) name them as they are; they are not in display order
 // across the week (a counter assigned by publish would be), and no rule reads their order.
 //
+// R1 (SPEC §4.3, §5.10) adds FOUR sample-only seeds, built by `site-extra.ts` (so the sample holds 19 findings), that no edition shows and
+// that exist for R2's pages to draw: math-2026-0132 (Checked by machine_proof, then Confirmed by two_routes), phys-2026-0135 (Checked by
+// experts: two posts, each quoted), earth-2026-0136 (Checked by rerun, with released code: an Open finding) and chem-2026-0137 (a Landmark
+// whose basis needs a post, which the old Landmark bar leaves out of C). The preprint with `big_if_holds` is the world's erdos. The metrics
+// use `SAMPLE_RULES_FROM` as the rules date, so check speed shows a median cell (peer review) and too_few cells (the routes of one case each).
+//
 // Reader-visible strings are marked as the world marks them: every finding, source and Also noted title starts with SAMPLE, every `who`
 // and idea person carries (SAMPLE), a figure's credit does too. The folder is a sample by where it lives, as Cyber's `isSampleData` reads it.
 //
@@ -61,9 +67,9 @@ import { addDays, at, dataCutoffFor, isoWeekStart, lastSunday, weekday } from ".
 import { byCodeUnit, compareFindingIds } from "../../lib/ids";
 import { filedAs, isCounted } from "../../lib/items";
 import { jsonText, sha256Hex } from "../../lib/json";
-import { holdRate, landmarkCounts } from "../../lib/metrics/ledger-stats";
+import { checkSpeed, holdRate, landmarkCounts } from "../../lib/metrics/ledger-stats";
 import { isCountedRung, isFellRung, retractionNote, scriptRungChange, scriptRungEntry, type ScriptChange } from "../../lib/rungs";
-import { Brief, type RungChange } from "../../lib/schema/brief";
+import { Brief, WeekdayBrief, type RungChange } from "../../lib/schema/brief";
 import { L10n as L10nSchema, type DraftSource, type Rung, type SeenAs } from "../../lib/schema/common";
 import { DraftBrief, type DraftRung } from "../../lib/schema/draft";
 import { DraftZh, ZhContext, type DraftZhTerm } from "../../lib/schema/draft-zh";
@@ -79,11 +85,12 @@ import { countZhChars } from "../../lib/zh";
 import type { Output } from "./build";
 import { editionDraft, PLANS, refOf } from "./drafts";
 import { editionContext, fixtureConfig, metricsFor, paceState, paceWeeks } from "./inputs";
+import { EXTRA_IDS, EXTRA_KEYS, extraSeedFinding } from "./site-extra";
 import {
   FRIDAY_LEAD, MONDAY_BIG_PICTURE, MONDAY_LEAD, SATURDAY_ALSO, SATURDAY_LEAD, SATURDAY_SOURCES, TUESDAY_LEAD, zhOf,
 } from "./site-text";
 import {
-  EDITIONS, FINDING_KEYS, FINDING_TABLE, SOURCE_TABLE, draftFinding, draftSources, findingId, keysStoredBefore, rungEntryOf, reportsAfterWeekday,
+  EDITIONS, FINDING_KEYS, FINDING_TABLE, SOURCE_TABLE, draftFinding, draftSources, findingId, keysStoredBefore, rungEntryOf, routeOfSpec, reportsAfterWeekday,
   reportsBeforeWeekday, sourceKeyOfUrl, storedFinding, storedGlossary, storedWeekdayCorrections, termId, type EditionName, type FindingKey,
 } from "./world";
 import { morningLeavesIt } from "./state";
@@ -99,6 +106,11 @@ export const STATE_FILE = "fixtures/state/pace-weekly.json";
 
 /** The day the Ledger seeded its entries: before the first edition of the week. */
 export const SEEDED = "2026-10-09";
+/**
+ * The sample's own `rules_v05_from` (SPEC §4.7): a date before the sample's first edition, so every metrics file of the week holds check
+ * speed and the rules date, whatever the real config says (its date is after the sample). `metricsFor()` reads it as its third argument.
+ */
+export const SAMPLE_RULES_FROM = "2026-09-01";
 /** The code commit every sample run names: 40 lower-case hex characters, belonging to no repository. */
 export const SAMPLE_COMMIT = "0123456789abcdef0123456789abcdef01234567";
 
@@ -216,10 +228,12 @@ export const SAMPLE_WEEK = {
   alsoDisclosure: "2026-10-17",
   /** The English-only edition (`languages.zh` false): four findings, none translated until Wednesday's backlog. */
   englishOnly: "2026-10-13",
-  /** The reports and corrections of the week, and the four seeds (history entries). */
+  /** The reports and corrections of the week, the four seeds of the world (history entries) and `extra`, the four sample-only seeds of site-extra.ts (R1: one for each route and the post-based Landmark). */
   reports: ["R-0001", "R-0002"],
   corrections: ["C-0001", "C-0002"],
-  seeds: [id("disputedOld"), id("fellW0"), id("antibiotic"), id("policy")],
+  seeds: [id("disputedOld"), id("fellW0"), id("antibiotic"), id("policy"), ...EXTRA_KEYS.map((k) => EXTRA_IDS[k])],
+  /** The four findings that only the sample draws, each a seed no edition shows (`site-extra.ts`): Checked by `machine_proof` and Confirmed by `two_routes`; by `experts`; by `rerun` and Open; a Landmark whose basis needs a post. */
+  extra: EXTRA_IDS,
 } as const;
 
 // ── Small helpers ────────────────────────────────────────────────────────────────────────────────
@@ -251,7 +265,7 @@ const dateOnly = (timestamp: string): string => timestamp.slice(0, 10);
 const clone = <T>(v: T): T => structuredClone(v);
 const idNum = (prefix: "C" | "R", n: number): string => `${prefix}-${String(n).padStart(4, "0")}`;
 
-type BriefType = Brief;
+type BriefType = WeekdayBrief;
 type L10n = L10nSchema;
 type FindingSourceRow = Finding["sources"][number];
 type BriefSourceRow = BriefType["sources"][number];
@@ -320,7 +334,7 @@ export interface ZhPass {
 /** A script rung change (SPEC §5.8) with the notice source it adds to its finding. */
 export interface ScriptInput {
   readonly change: ScriptChange;
-  readonly source: { readonly kind: DraftSource["kind"]; readonly title: string; readonly publisher: string; readonly url: string; readonly doi: string | null; readonly published_at: DraftSource["published_at"] };
+  readonly source: { readonly kind: DraftSource["kind"]; readonly title: string; readonly publisher: string; readonly affiliation: string | null; readonly url: string; readonly doi: string | null; readonly published_at: DraftSource["published_at"] };
 }
 
 export interface PublishInput {
@@ -385,7 +399,7 @@ export function weekFacts(findings: readonly Finding[], corrections: readonly Co
   const fell = new Set<string>();
   for (const f of findings) {
     f.rung_history.forEach((r, i) => {
-      if (i === 0 || r.by === "seed" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
+      if (i === 0 || r.by === "seed" || r.by === "catch_up" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
       if (isFellRung(r.rung)) fell.add(f.id);
     });
   }
@@ -446,7 +460,8 @@ export function publishDraft(input: PublishInput): Published {
   const addRung = (f: Finding, r: DraftRung, key: string): void => {
     const from = f.rung;
     f.rung_history.push({
-      rung: r.rung, date: r.date, recorded: date, source_id: ownSource(f, r.source_id), by: "agent", note: r.note === null ? null : lt(key, r.note),
+      rung: r.rung, date: r.date, recorded: date, source_id: ownSource(f, r.source_id), route: r.route,
+      checks: r.checks.map((c) => ({ source_id: ownSource(f, c.source_id), quote: c.quote })), by: "agent", note: r.note === null ? null : lt(key, r.note),
     });
     f.rung = r.rung;
     changes.push({ finding_id: f.id, from, to: r.rung, date: r.date, by: "agent" });
@@ -491,9 +506,12 @@ export function publishDraft(input: PublishInput): Published {
       go_deeper: nf.go_deeper,
       ai: nf.ai,
       significance: nf.significance,
+      // `big_if_holds` has no Chinese until P6 (SPEC §4.4), so the Chinese pass has no key for it and its `zh` stays null.
+      big_if_holds: nf.big_if_holds === null ? null : { en: nf.big_if_holds, zh: null },
       rung: nf.rung_history.at(-1)!.rung,
       rung_history: nf.rung_history.map((r, i) => ({
-        rung: r.rung, date: r.date, recorded: date, source_id: r.source_id, by: "agent", note: r.note === null ? null : lt(`${key}.rung.${i}`, r.note),
+        rung: r.rung, date: r.date, recorded: date, source_id: r.source_id, route: r.route, checks: r.checks.map((c) => ({ source_id: c.source_id, quote: c.quote })),
+        by: "agent", note: r.note === null ? null : lt(`${key}.rung.${i}`, r.note),
       })),
       since_then: [],
       sources: nf.sources.map((s) => ({ ...s, seen_as: seenOfUrl(s.url), added: date })),
@@ -507,6 +525,7 @@ export function publishDraft(input: PublishInput): Published {
       first_brief: date,
       briefs: [date],
       history: false,
+      catch_up: false,
       disclosure: false,
       applications: [],
       updated: date,
@@ -527,6 +546,9 @@ export function publishDraft(input: PublishInput): Published {
     const f = get(r.finding_id);
     if (r.rung !== null) addRung(f, r.rung, `returning.${f.id}.rung`);
     f.since_then.push({ date, text: lt(`returning.${f.id}.update`, r.update), source_ids: r.source_ids.map((sid) => ownSource(f, sid)) });
+    for (const url of r.released) {
+      if (!f.artefacts.released.some((held) => normalizeUrl(held) === normalizeUrl(url))) f.artefacts.released.push(url);
+    }
     touched.add(f.id);
   }
   for (const c of draft.rung_changes) {
@@ -676,7 +698,7 @@ export function publishDraft(input: PublishInput): Published {
   const charTotal = proseParts().reduce((n, v) => n + countZhChars(v.zh ?? ""), 0);
   const newSources = draft.new_findings.reduce((n, nf) => n + nf.sources.length, 0);
   const englishOnly = zh === null;
-  const brief = Brief.parse({
+  const brief = WeekdayBrief.parse({
     schema_version: 1,
     date,
     edition: "full",
@@ -752,7 +774,7 @@ export function publishDataOnly(input: Omit<PublishInput, "draft" | "ids" | "zh"
   const named = [...new Set([...changes.map((c) => c.finding_id), ...decided.map((r) => r.finding_id)])].map((id) => must(findings.get(id), id));
   const zhOk = input.pace.sentence.zh !== null
     && named.every((f) => f.title.zh !== null && f.rung_history.every((r) => r.recorded !== date || r.note === null || r.note.zh !== null));
-  const brief = Brief.parse({
+  const brief = WeekdayBrief.parse({
     schema_version: 1, date, edition: "data_only", format: formatForWeekday(weekday(date)), languages: { en: true, zh: zhOk },
     published_at: input.publishedAt, late: lateOn(date, input.publishedAt),
     pace: { sentence: input.pace.sentence, status: input.pace.status, metrics_file: `metrics/${date}.json` },
@@ -866,7 +888,8 @@ const SEED_CUT: Readonly<Record<(typeof SEED_KEYS)[number], string | undefined>>
 };
 
 function seedState(): SampleState {
-  const findings = SEED_KEYS.map((k) => seedOf(k, SEED_CUT[k]));
+  // The four seeds of the world, and the four findings that only the sample draws (`site-extra.ts`): Ledger-style history entries too.
+  const findings = [...SEED_KEYS.map((k) => seedOf(k, SEED_CUT[k])), ...EXTRA_KEYS.map((k) => extraSeedFinding(k, SEEDED))];
   const terms = SEED_KEYS.flatMap((k) => FINDING_TABLE[k].terms.map((t) => termWithZh(Term.parse({
     id: termId(t.term), en: { term: t.term, definition: t.definition }, zh: null, fields: [FINDING_TABLE[k].field], first_finding: id(k), first_date: SEEDED,
   }))));
@@ -909,7 +932,7 @@ function fridayDraft(): DraftBrief {
   return DraftBrief.parse({
     ...baseDraft("2026-10-16", "03:38:30"),
     lead: [{ text: FRIDAY_LEAD, refs: [] }],
-    rung_changes: [{ finding_id: id("antibiotic"), rung: { rung: entry.rung, date: entry.date, source_id: "b1", note } }],
+    rung_changes: [{ finding_id: id("antibiotic"), rung: { rung: entry.rung, date: entry.date, source_id: "b1", route: routeOfSpec("antibiotic", entry), checks: [], note } }],
     sources: draftSources(["antibiotic-second"], "b"),
   });
 }
@@ -919,7 +942,7 @@ function saturdayDraft(): DraftBrief {
     ...baseDraft("2026-10-17", "03:39:05"),
     lead: [{ text: SATURDAY_LEAD, refs: [] }],
     also: SATURDAY_ALSO.map((a, i) => ({ title: a.title, field: a.field, source_id: `b${i + 1}` })),
-    sources: SATURDAY_SOURCES.map((s, i) => ({ id: `b${i + 1}`, kind: s.kind, title: s.title, publisher: s.publisher, url: s.url, doi: s.doi, published_at: s.published_at })),
+    sources: SATURDAY_SOURCES.map((s, i) => ({ id: `b${i + 1}`, kind: s.kind, title: s.title, publisher: s.publisher, affiliation: null, url: s.url, doi: s.doi, published_at: s.published_at })),
   });
 }
 
@@ -962,8 +985,12 @@ function manifestOf(date: string, metrics: MetricsFile, state: SampleState): Inp
     };
   }));
   const corrections = state.corrections;
-  const { ids } = landmarkCounts(state.findings, corrections, date);
+  const { ids } = landmarkCounts(state.findings, corrections, c.checkers.checkers, date);
   const hold = holdRate(state.findings, corrections, date, { min_cases: c.run.pace.min_cases, hold_after_days: c.run.pace.hold_after_days });
+  // The cases and the waiting claims behind check speed (SPEC §5.10), present exactly when the metrics file carries it.
+  const speed = metrics.rules_v05_from === undefined ? null : checkSpeed(state.findings, corrections, c.checkers.checkers, date, {
+    check_speed_weeks: c.run.pace.check_speed_weeks, check_speed_min_cases: c.run.pace.check_speed_min_cases, rules_v05_from: metrics.rules_v05_from,
+  });
   return InputsManifest.parse({
     schema_version: 1,
     date,
@@ -978,6 +1005,7 @@ function manifestOf(date: string, metrics: MetricsFile, state: SampleState): Inp
     })),
     landmark_ids: ids,
     hold_case_ids: hold.case_ids,
+    ...(speed === null ? {} : { check_speed_ids: speed.case_ids, check_speed_waiting_ids: speed.waiting_ids }),
   });
 }
 
@@ -1208,7 +1236,7 @@ export function buildSample(): Sample {
 
   plans.forEach((plan, index) => {
     const date = plan.date;
-    const metrics = metricsFor(date, { findings: state.findings, corrections: state.corrections });
+    const metrics = metricsFor(date, { findings: state.findings, corrections: state.corrections }, SAMPLE_RULES_FROM);
     const inputs = manifestOf(date, metrics, state);
     const intake = intakeOn(date);
     state = { ...state, reports: [...state.reports.filter((r) => !intake.some((i) => i.id === r.id)), ...clone(intake)].sort((a, b) => byCodeUnit(a.id, b.id)) };
@@ -1216,7 +1244,7 @@ export function buildSample(): Sample {
     const pace = { sentence: metrics.pace.sentence, status: metrics.status };
     const runId = runIdOf(date, index);
     const script = date === "2026-10-15"
-      ? [{ change: fellChange, source: { kind: fellNotice.kind, title: fellNotice.title, publisher: fellNotice.publisher, url: fellNotice.url, doi: fellNotice.doi, published_at: fellNotice.published_at } }]
+      ? [{ change: fellChange, source: { kind: fellNotice.kind, title: fellNotice.title, publisher: fellNotice.publisher, affiliation: null, url: fellNotice.url, doi: fellNotice.doi, published_at: fellNotice.published_at } }]
       : [];
 
     let published: Published;

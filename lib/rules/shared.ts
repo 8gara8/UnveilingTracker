@@ -49,6 +49,7 @@ export const SHORT_WEEK = 3;
 export function editionKindOf(args: { format: Format | null; dataOnly?: boolean; weekFindings?: number | null }): EditionKind {
   if (args.format === null) return "none";
   if (args.dataOnly === true) return "data-only";
+  if (args.format === "day") return "day";
   if (args.format === "daily") return "weekday";
   if (args.format === "sunday_deep_dive") return "sunday";
   return args.weekFindings !== undefined && args.weekFindings !== null && args.weekFindings < SHORT_WEEK ? "short-monday" : "monday";

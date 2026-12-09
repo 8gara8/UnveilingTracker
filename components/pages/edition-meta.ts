@@ -7,10 +7,10 @@
 // the title is `longDateText()` and the description the Lead's first line, read as the English text.
 import type { Metadata } from "next";
 import { longDateText } from "@/lib/page-text";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import { briefImage, pageMetadata } from "@/lib/site-meta";
 
 /** Title, description and Open Graph of an edition's page at `path` (`/` or `/brief/<date>`). */
-export function editionMetadata(brief: Brief, path: string): Metadata {
+export function editionMetadata(brief: WeekdayBrief, path: string): Metadata {
   return pageMetadata({ page: longDateText(brief.date).en, path, first: brief.lead[0]?.text.en ?? null, image: briefImage(brief), type: "article" });
 }

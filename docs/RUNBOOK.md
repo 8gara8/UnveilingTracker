@@ -545,6 +545,9 @@ the line "UT_FIXTURE_FEEDS needs --dry-run.".
 **When a dry run may start.** A dry run with `--no-deadline` may hold `logs/.lock` for up to 77 minutes
 and run the agent, so it starts from 05:30 and by 01:40, to end before 03:00. A morning that finds the
 lock held does nothing, and from 04:30 to 05:30 its agent would meet CyberTracker's run.
+From midnight to 03:15 a dry run without `--date` is for the date whose news window has not closed, so
+it ends `E_VALIDATION` (a `generated_at` cannot be after the deadline and before the window's end): start it
+before midnight, or give `--date` the day before (add `--force` when that day's full edition is published).
 
 **P3's dry-run chain** (SPEC §10 P3 step 4; English-only editions). Pick a recent weekday (Tuesday to
 Saturday), the Sunday after it and the Monday after that, all before today. They run in date order on top

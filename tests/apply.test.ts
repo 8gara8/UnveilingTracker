@@ -22,7 +22,7 @@ import { addDays, dataCutoffFor, lastSunday } from "@/lib/dates";
 import { byCodeUnit, compareFindingIds, termIdOf } from "@/lib/ids";
 import { buildPublishedInput } from "@/lib/rules/run";
 import { pageProseOf } from "@/lib/rules/shared";
-import type { Brief } from "@/lib/schema/brief";
+import type { WeekdayBrief as Brief } from "@/lib/schema/brief";
 import type { SeenAs } from "@/lib/schema/common";
 import type { DraftBrief } from "@/lib/schema/draft";
 import { Finding } from "@/lib/schema/finding";
@@ -338,12 +338,12 @@ describe("new findings", () => {
     const unwrapping = m.glossary!.terms.find((t) => t.id === "virtual-unwrapping")!;
     expect(unwrapping).toEqual({
       id: "virtual-unwrapping", en: { term: "virtual unwrapping", definition: expect.stringContaining("Scanning a rolled scroll") }, zh: null, fields: ["humanities"],
-      first_finding: "hum-2026-0148", first_date: "2026-10-14",
+      first_finding: "hum-2026-0148", first_learn: null, first_date: "2026-10-14",
     });
     // A known term: the draft names an id already in the glossary, which is then not added again.
     const k = setup("weekday");
     k.world.glossary.push({
-      id: "virtual-unwrapping", en: { term: "virtual unwrapping", definition: "Defined on an earlier day." }, zh: null, fields: ["physics"], first_finding: "phys-2026-0134", first_date: "2026-10-01",
+      id: "virtual-unwrapping", en: { term: "virtual unwrapping", definition: "Defined on an earlier day." }, zh: null, fields: ["physics"], first_finding: "phys-2026-0134", first_learn: null, first_date: "2026-10-01",
     });
     k.world.glossary.sort((a, b) => byCodeUnit(a.id, b.id));
     k.draft.new_findings[0]!.terms = [{ new: false, id: "virtual-unwrapping" }, k.draft.new_findings[0]!.terms[1]!];
@@ -355,7 +355,7 @@ describe("new findings", () => {
   it("replaces a term whose first_date is D by id (an earlier run of this edition wrote it) and never adds it twice; a term of another date is an ApplyError", () => {
     const s = setup("weekday");
     s.world.glossary.push({
-      id: "papyrus", en: { term: "papyrus", definition: "An older definition an earlier run wrote." }, zh: null, fields: ["humanities"], first_finding: "hum-2026-0999", first_date: "2026-10-14",
+      id: "papyrus", en: { term: "papyrus", definition: "An older definition an earlier run wrote." }, zh: null, fields: ["humanities"], first_finding: "hum-2026-0999", first_learn: null, first_date: "2026-10-14",
     });
     s.world.glossary.sort((a, b) => byCodeUnit(a.id, b.id));
     const m = run(s);
@@ -364,7 +364,7 @@ describe("new findings", () => {
     expect(rows[0]!.en.definition).toBe("A writing sheet made from the papyrus plant, used in the ancient Mediterranean world.");
     expect(rows[0]!.first_finding).toBe("hum-2026-0148");
     const other = setup("weekday");
-    other.world.glossary.push({ id: "papyrus", en: { term: "papyrus", definition: "Defined on another day." }, zh: null, fields: ["humanities"], first_finding: "phys-2026-0134", first_date: "2026-10-01" });
+    other.world.glossary.push({ id: "papyrus", en: { term: "papyrus", definition: "Defined on another day." }, zh: null, fields: ["humanities"], first_finding: "phys-2026-0134", first_learn: null, first_date: "2026-10-01" });
     other.world.glossary.sort((a, b) => byCodeUnit(a.id, b.id));
     expect(fail(() => run(other)).code).toBe("TERM_EXISTS");
   });
@@ -392,7 +392,7 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
     const b1 = s.draft.sources[0]!;
     expect(f.sources).toHaveLength(2);
     expect(f.sources[1]).toEqual({
-      id: "s2", kind: b1.kind, title: b1.title, publisher: b1.publisher, url: b1.url, doi: b1.doi, published_at: b1.published_at,
+      id: "s2", kind: b1.kind, title: b1.title, publisher: b1.publisher, affiliation: null, url: b1.url, doi: b1.doi, published_at: b1.published_at,
       seen_as: s.input.evidence!.seen_as[normalizeUrl(b1.url)], added: "2026-10-14",
     });
     const note = s.draft.returning[0]!.update;
@@ -416,12 +416,12 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
   it("continues the id list across the sources a note and a rung entry add, the rung entry's source first and each address once", () => {
     const s = setup("weekday");
     const r = s.draft.returning[0]!;
-    r.rung = { rung: "checked", date: "2026-10-13", source_id: "b2", note: "A second record shows the rule is final." };
+    r.rung = { rung: "checked", date: "2026-10-13", source_id: "b2", route: "peer_review", checks: [], note: "A second record shows the rule is final." };
     r.source_ids = ["b1", "b2"];
     const m = run(s);
     const f = finding(m.world, "soc-2026-0145");
     expect(f.sources.map((x) => [x.id, x.url])).toEqual([["s1", f.sources[0]!.url], ["s2", s.draft.sources[1]!.url], ["s3", s.draft.sources[0]!.url]]);
-    expect(f.rung_history.at(-1)).toEqual({ rung: "checked", date: "2026-10-13", recorded: "2026-10-14", source_id: "s2", by: "agent", note: { en: "A second record shows the rule is final.", zh: null } });
+    expect(f.rung_history.at(-1)).toEqual({ rung: "checked", date: "2026-10-13", recorded: "2026-10-14", source_id: "s2", by: "agent", route: "peer_review", checks: [], note: { en: "A second record shows the rule is final.", zh: null } });
     expect(f.rung).toBe("checked");
     // The note cites b1 (new, s3) and b2 (already added for the rung entry, s2): each address is held once.
     expect(f.since_then[0]!.source_ids).toEqual(["s3", "s2"]);
@@ -468,7 +468,7 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
     const m = run(s, { script: [script] });
     const f = finding(m.world, "soc-2026-0144");
     expect(f.sources.at(-1)).toMatchObject({ id: "s3", url: script.source.url, seen_as: "fetched", added: "2026-10-14" });
-    expect(f.rung_history.at(-1)).toEqual({ rung: "retracted", date: "2026-10-13", recorded: "2026-10-14", source_id: "s3", by: "script", note: script.change.note });
+    expect(f.rung_history.at(-1)).toEqual({ rung: "retracted", date: "2026-10-13", recorded: "2026-10-14", source_id: "s3", by: "script", route: null, checks: [], note: script.change.note });
     expect([f.rung, f.updated]).toEqual(["retracted", "2026-10-14"]);
     expect(m.brief.rung_changes.map((c) => [c.finding_id, c.by, c.date])).toEqual([["soc-2026-0144", "script", "2026-10-13"], ["chem-2026-0142", "agent", "2026-10-13"]]);
     // The notice's own seen_as is kept when the run gives one.
@@ -564,8 +564,8 @@ describe("briefs and first_brief", () => {
 
 type DraftCorrection = DraftBrief["corrections"][number];
 const corr = (over: Partial<DraftCorrection>): DraftCorrection => ({
-  finding_id: null, edition_date: null, term_id: null, type: "correction", path: "", after: "", reason: "A reader reported it, and the source page says so.", source_url: null,
-  report_id: null, ...over,
+  finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "", after: "", reason: "A reader reported it, and the source page says so.",
+  source_url: null, report_id: null, ...over,
 });
 
 /** The Sunday world with no new finding, so that the same edition can be applied again over what it wrote without a second set of new findings. */
@@ -593,8 +593,8 @@ describe("corrections: ids, before, after and what each answers", () => {
     expect(m.world.corrections.map((c) => c.id)).toEqual(["C-0001", "C-0002", "C-0003", "C-0004"]);
     expect(m.corrections!.corrections).toEqual(m.world.corrections);
     expect(m.brief.corrections).toEqual([
-      { id: "C-0003", finding_id: "earth-2026-0141", edition_date: null, term_id: null, type: "clarification", reason: { en: s.draft.corrections[0]!.reason, zh: null } },
-      { id: "C-0004", finding_id: "math-2026-0140", edition_date: null, term_id: null, type: "update", reason: { en: s.draft.corrections[1]!.reason, zh: null } },
+      { id: "C-0003", finding_id: "earth-2026-0141", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "clarification", reason: { en: s.draft.corrections[0]!.reason, zh: null } },
+      { id: "C-0004", finding_id: "math-2026-0140", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "update", reason: { en: s.draft.corrections[1]!.reason, zh: null } },
     ]);
     const stored = m.world.corrections.at(-2)!;
     expect(stored).toMatchObject({ id: "C-0003", date: SUNDAY, path: "explainer.matters", source_url: null, trigger: "editor", report_id: null, after: { en: MATTERS, zh: null } });
@@ -692,7 +692,7 @@ describe("corrections: ids, before, after and what each answers", () => {
 
   it("corrects an edition's brief: before is that brief's text, the edition is the correction's target, and the archive index marks the edition corrected", () => {
     const s = plainSunday();
-    const weekday = worldPublished("weekday").brief;
+    const weekday = worldPublished("weekday").brief as Brief;
     s.world.briefs = [clone(weekday)];
     s.draft.corrections = [corr({ edition_date: "2026-10-14", type: "clarification", path: "ideas.0.text", after: "The idea is the speaker's own view, not a finding." })];
     const m = run(s);
@@ -741,8 +741,8 @@ describe("corrections: ids, before, after and what each answers", () => {
       corr({ finding_id: "earth-2026-0141", type: "clarification", path: "explainer.background", after: MATTERS }),
     ];
     const flagged = [
-      { finding_id: "earth-2026-0141", edition_date: null, term_id: null, path: "explainer.matters", code: "DUAL_USE" as const },
-      { finding_id: "earth-2026-0141", edition_date: null, term_id: null, path: "explainer.background", code: "DUAL_USE" as const },
+      { finding_id: "earth-2026-0141", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.matters", code: "DUAL_USE" as const },
+      { finding_id: "earth-2026-0141", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.background", code: "DUAL_USE" as const },
     ];
     const f = run(s, { flagged });
     expect(f.world.corrections.slice(2).map((c) => c.trigger)).toEqual(["recheck", "editor", "editor"]);
@@ -832,7 +832,7 @@ describe("reports: decisions and the corrections that answer them", () => {
 
 /** The Sunday world with its weekday brief stored and an archive index built over it. */
 function withArchive(s: Setup): ArchiveIndex {
-  const weekday = worldPublished("weekday").brief;
+  const weekday = worldPublished("weekday").brief as Brief;
   s.world.briefs = [clone(weekday)];
   return updateArchiveIndex(null, { brief: weekday, findings: s.world.findings, rewritten: [], snapshots: {}, corrections: s.world.corrections, briefs: [] });
 }
@@ -931,11 +931,11 @@ describe("a removed correction rewrites its path (SPEC §4.10)", () => {
   it("rewrites an earlier brief: it joins the result, its computed is counted again, and its own edition is marked corrected", () => {
     const s = plainSunday();
     const prev = withArchive(s);
-    const weekday = clone(s.world.briefs[0]!);
+    const weekday = clone(s.world.briefs[0]!) as Brief;
     s.draft.corrections = [removal({ edition_date: "2026-10-14", path: "ideas.0.text" })];
     const m = run(s, { world: { ...s.world, archive: prev } });
     expect(m.rewritten).toHaveLength(1);
-    const rb = m.rewritten[0]!;
+    const rb = m.rewritten[0]! as Brief;
     expect(rb.date).toBe("2026-10-14");
     expect(rb.ideas[0]!.text).toEqual(REMOVED_TEXT);
     expect(rb.ideas[1]).toEqual(weekday.ideas[1]);
@@ -1053,7 +1053,7 @@ describe("disclosure", () => {
   });
 
   const BSRC = (id: string, url = "https://example.org/a", title = "A title", publisher = "A publisher"): Brief["sources"][number] => ({
-    id, kind: "paper", title, publisher, url, doi: null, published_at: "2026-10-01", seen_as: "search", added: "2026-10-14",
+    id, kind: "paper", title, publisher, affiliation: null, url, doi: null, published_at: "2026-10-01", seen_as: "search", added: "2026-10-14",
   });
   const L = (en: string): { en: string; zh: null } => ({ en, zh: null });
   const mini = (over: Partial<Pick<Brief, "ideas" | "also" | "deep_dive" | "review" | "sources">>): Pick<Brief, "ideas" | "also" | "deep_dive" | "review" | "sources"> => ({
@@ -1141,7 +1141,7 @@ describe("computed", () => {
 
   it("counts the findings the story and items show, and the brief's sources with those that its new findings added that day, not later ones", () => {
     const day = sample.days.find((d) => d.date === "2026-10-14")!;
-    const b = day.brief;
+    const b = day.brief as Brief;
     const c = briefComputed(b, findingBy);
     expect(c.finding_count).toBe(1 + b.items.length);
     const newIds = [b.story!, ...b.items].filter((i) => i.new).map((i) => i.finding_id);
@@ -1156,13 +1156,13 @@ describe("computed", () => {
 
   it("counts a removed text as none, and a brief with no Chinese as zh_chars null", () => {
     const day = sample.days.find((d) => d.date === "2026-10-14")!;
-    const b = clone(day.brief);
+    const b = clone(day.brief) as Brief;
     const full = briefComputed(b, findingBy);
     const gone = b.lead[0]!.text.en;
     b.lead[0]!.text = { ...REMOVED_TEXT };
     const less = briefComputed(b, findingBy);
     expect(less.word_count).toBe(full.word_count - countWords(gone));
-    expect(less.zh_chars).toBe(full.zh_chars! - countZhChars(day.brief.lead[0]!.text.zh!));
+    expect(less.zh_chars).toBe(full.zh_chars! - countZhChars((day.brief as Brief).lead[0]!.text.zh!));
     b.languages = { en: true, zh: false };
     expect(briefComputed(b, findingBy).zh_chars).toBeNull();
   });
@@ -1263,6 +1263,16 @@ describe("weekReview", () => {
     expect(weekReview([only, early, today, climbed], [], D).fell).toEqual([]);
   });
 
+  it("excepts a catch-up finding's entries as it excepts the seed's (SPEC §4.16, finding 19)", () => {
+    const shown = "2026-10-15";
+    const entries = [entry("preprint", "2026-03-01", "catch_up"), entry("retracted", shown, "catch_up")];
+    const caught = fnd("bio-2026-5008", { field: "biology", subfield: "drugs", history: false, catch_up: true, first_brief: null, briefs: [], rung_history: entries });
+    expect(weekReview([caught], [], D).fell).toEqual([]);
+    // The same entries written by the script are a fall: only `by` "catch_up" is excepted.
+    const scripted = fnd("bio-2026-5009", { field: "biology", subfield: "drugs", history: false, catch_up: true, first_brief: null, briefs: [], rung_history: [entry("preprint", "2026-03-01", "catch_up"), entry("retracted", shown, "script")] });
+    expect(weekReview([scripted], [], D).fell).toEqual(["bio-2026-5009"]);
+  });
+
   it("is read the same way by the sample builder's weekFacts() on a Ledger seed's first showing: the same fell, setbacks and field counts for each case", () => {
     const seedEntry = entry("checked", "2026-06-01", "seed");
     const shown = "2026-10-15";
@@ -1329,7 +1339,7 @@ describe("weekReview", () => {
     const a = fnd("phys-2026-3001", { field: "physics", subfield: "quantum", first_brief: "2026-10-13", rung_history: [entry("checked", "2026-10-13")] });
     const b = fnd("math-2026-3002", { first_brief: "2026-10-14", rung_history: [entry("checked", "2026-10-14")] });
     const refile = (id: string, finding_id: string, p: string, after: string, date = "2026-10-15"): Correction =>
-      ({ id, date, finding_id, edition_date: null, term_id: null, type: "update", path: p, before: { en: "x", zh: null }, after: { en: after, zh: null }, reason: { en: "r", zh: null }, source_url: null, trigger: "editor", report_id: null });
+      ({ id, date, finding_id, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "update", path: p, before: { en: "x", zh: null }, after: { en: after, zh: null }, reason: { en: "r", zh: null }, source_url: null, trigger: "editor", report_id: null });
     expect(counts(weekReview([a, b], [], D))).toEqual({ mathematics: [1, 1], physics: [1, 1] });
     const cs = [refile("C-0001", "phys-2026-3001", "field", "chemistry"), refile("C-0002", "math-2026-3002", "kind", "setback")];
     const r = weekReview([a, b], cs, D);
@@ -1475,7 +1485,7 @@ describe("the archive index", () => {
   const AT = "2026-10-14T03:50:00+08:00";
   const SHA = "a".repeat(64);
   const SHA2 = "b".repeat(64);
-  const base = worldPublished("weekday");
+  const base = worldPublished("weekday") as unknown as { brief: Brief; [k: string]: unknown };
   const baseFinding = finding(worldState("weekday"), "math-2026-0131");
   const okCheck = { date: "2026-10-13", result: "ok", http: 200 } as const;
   const fsrc = (id: string, url: string, added: string): Finding["sources"][number] => ({ ...clone(baseFinding.sources[0]!), id, url, added });
@@ -1484,7 +1494,7 @@ describe("the archive index", () => {
   const bf = (sources: Brief["sources"], date = D): Brief => ({ ...clone(base.brief), date, sources });
   const entry = (over: Partial<ArchiveIndex["urls"][string]> = {}): ArchiveIndex["urls"][string] =>
     ({ first_cited: "2026-10-01", refs: ["math-2026-0131"], sha256: null, hashed_at: null, last_check: null, ...over });
-  const idx = (urls: ArchiveIndex["urls"], editions: ArchiveIndex["editions"] = []): ArchiveIndex => ({ schema_version: 1, editions, urls });
+  const idx = (urls: ArchiveIndex["urls"], editions: ArchiveIndex["editions"] = []): ArchiveIndex => ({ schema_version: 1, editions, issues: [], learn: [], urls });
   type Opts = Parameters<typeof updateArchiveIndex>[1];
   const upd = (prev: ArchiveIndex | null, o: Partial<Opts> = {}): ArchiveIndex =>
     updateArchiveIndex(prev, { brief: bf([]), findings: [], rewritten: [], snapshots: {}, corrections: [], briefs: [], ...o });
@@ -1726,7 +1736,7 @@ describe("purity and determinism", () => {
     const before = clone(s.world);
     const m = run(s);
     for (const f of m.world.findings) f.title.en = "changed";
-    for (const b of m.world.briefs) b.lead = [];
+    for (const b of m.world.briefs as Brief[]) b.lead = [];
     m.brief.sources.length = 0;
     expect(s.world).toEqual(before);
   });
@@ -1768,7 +1778,7 @@ describe("readings that stand on their own", () => {
     const brief = {
       ideas: [{ text: { en: "A plain idea.", zh: null }, who: "A. Person", source_id: "b1" }], also: [], deep_dive: null, review: null,
       sources: [{ id: "b1", kind: "paper", title: "A title", publisher: "A publisher", url: `https://${LAB_HOST}/ut-sample/x`, doi: null, published_at: "2026-10-01", seen_as: "search", added: "2026-10-14" }],
-    } as Pick<Brief, "ideas" | "also" | "deep_dive" | "review" | "sources">;
+    } as unknown as Pick<Brief, "ideas" | "also" | "deep_dive" | "review" | "sources">;
     expect(briefDisclosure(brief, new Map(), labConfig)).toEqual(["ideas.0"]);
     expect(briefDisclosure(brief, new Map(), config)).toEqual([]);
   });
@@ -2079,9 +2089,9 @@ describe("rollbackEdition: what an earlier run of edition D wrote", () => {
     const f = findings.get("soc-2026-0146")!;
     Object.assign(f, { first_brief: D, briefs: [D], history: false });
     const kept = [...glossary.values()].find((t) => t.first_finding !== f.id)!;
-    glossary.set("a-new-term", { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: f.id, first_date: D });
-    glossary.set("an-old-term", { id: "an-old-term", en: { term: "An old term", definition: "A word." }, zh: null, fields: ["social"], first_finding: f.id, first_date: "2026-10-01" });
-    glossary.set("another-new-term", { id: "another-new-term", en: { term: "Another new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: "soc-2026-0145", first_date: D });
+    glossary.set("a-new-term", { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: f.id, first_learn: null, first_date: D });
+    glossary.set("an-old-term", { id: "an-old-term", en: { term: "An old term", definition: "A word." }, zh: null, fields: ["social"], first_finding: f.id, first_learn: null, first_date: "2026-10-01" });
+    glossary.set("another-new-term", { id: "another-new-term", en: { term: "Another new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: "soc-2026-0145", first_learn: null, first_date: D });
     const r = rollbackEdition(findings, glossary, D);
     expect(r.dropped).toEqual(["soc-2026-0146"]);
     expect(findings.has("soc-2026-0146")).toBe(false);
@@ -2122,8 +2132,8 @@ describe("rollbackEdition: what an earlier run of edition D wrote", () => {
     const src = (id: string): Finding["sources"][number] => ({ ...clone(f.sources[0]!), id, url: `https://example.org/ut-sample/${id}`, added: D, seen_as: "fetched" });
     f.sources.push(src("s3"), src("s4"));
     f.rung_history.push(
-      { rung: "disputed", date: "2026-10-13", recorded: D, source_id: "s3", by: "script", note: null },
-      { rung: "retracted", date: "2026-10-13", recorded: D, source_id: "s4", by: "agent", note: null },
+      { rung: "disputed", date: "2026-10-13", recorded: D, source_id: "s3", route: null, checks: [], by: "script", note: null },
+      { rung: "retracted", date: "2026-10-13", recorded: D, source_id: "s4", route: null, checks: [], by: "agent", note: null },
     );
     f.rung = "retracted";
     f.since_then.push({ date: D, text: { en: "A note.", zh: null }, source_ids: ["s4"] });

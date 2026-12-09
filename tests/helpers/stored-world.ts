@@ -14,6 +14,10 @@
 //                           the report R-0001 that the correction answers.
 //   2026-11-20 (Friday)     A data-only edition with `languages.zh` true: the Pace and one script rung change on `phys-2026-0003`.
 //   `math-2026-0002` and `proof-assistant` stay English-only for good, and R-0002 is an open report no brief lists.
+// R1 (SPEC §4.5) adds the day file, the issue and the Learn piece: `dayFileOf()`, `issueOf()` and `learnOf()` build one each, and
+// `addIssue()` and `addLearn()` put one in a copy of the world (with the archive index rebuilt). The world's issues and Learn pieces
+// are [] until a test adds one. `addWeek()` adds the Saturday 2026-11-21 (a brief, its status and metrics files) and a weekly issue on
+// it that ranks `bio-2026-0001` and `phys-2026-0003`, with the concept card `what-is-a-preprint`.
 // `addSunday()` and `addMonday()` add a Sunday deep dive (on `bio-2026-0001`) and a Monday review to a copy of the world.
 // Every edition has a metrics file and a status file (a whole-folder run's XREF checks that a brief's two files exist); only the
 // data-only edition has an inputs manifest.
@@ -25,9 +29,11 @@ import os from "node:os";
 import path from "node:path";
 import { loadConfig, type LoadedConfig } from "../../lib/config";
 import { addDays, dataCutoffFor, lastSunday, weekday } from "../../lib/dates";
-import { Brief } from "../../lib/schema/brief";
+import { Brief, DayFile, WeekdayBrief, isDayFile } from "../../lib/schema/brief";
 import { Finding } from "../../lib/schema/finding";
 import { Term } from "../../lib/schema/glossary";
+import { Issue } from "../../lib/schema/issue";
+import { LearnPiece } from "../../lib/schema/learn";
 import { InputsManifest, MetricsFile, PaceWeeklyFile } from "../../lib/schema/metrics";
 import { ArchiveIndex, Correction, Report } from "../../lib/schema/misc";
 import { StatusFile } from "../../lib/schema/status";
@@ -80,8 +86,12 @@ export function config(): LoadedConfig {
 // ── The records ──────────────────────────────────────────────────────────────────────────────────
 
 export interface StoredWorld {
-  /** Oldest first. */
+  /** Oldest first: weekday briefs and day files. */
   briefs: Brief[];
+  /** Newest `date` first, then by id (SPEC §4.16); [] in the base world. */
+  issues: Issue[];
+  /** By id; [] in the base world. */
+  learn: LearnPiece[];
   /** In id order (`compareFindingIds`). */
   findings: Finding[];
   /** In id order (code units). */
@@ -380,9 +390,9 @@ function reports(): Report[] {
 
 // ── The briefs ───────────────────────────────────────────────────────────────────────────────────
 
-/** A brief with nothing in it but what every brief has; `over` says the rest. */
-export function briefOf(date: string, over: Json = {}): Brief {
-  return Brief.parse({
+/** A weekday brief with nothing in it but what every brief has; `over` says the rest. */
+export function briefOf(date: string, over: Json = {}): WeekdayBrief {
+  return WeekdayBrief.parse({
     schema_version: 1,
     date,
     edition: "full",
@@ -406,6 +416,85 @@ export function briefOf(date: string, over: Json = {}): Brief {
     status_note: null,
     computed: { word_count: 150, zh_chars: 260, finding_count: 0, source_count: 0 },
     provenance: { run_id: `${date.replaceAll("-", "")}-031500`, code_commit: SAMPLE_COMMIT, data_cutoff: lastSunday(dataCutoffFor(date)) },
+    ...over,
+  });
+}
+
+/** A day file (SPEC §4.5) with nothing in it but what every one has; `over` says the rest. */
+export function dayFileOf(date: string, over: Json = {}): DayFile {
+  return DayFile.parse({
+    schema_version: 2,
+    date,
+    edition: "full",
+    format: "day",
+    languages: { en: true, zh: false },
+    published_at: `${date}T04:12:30+08:00`,
+    late: false,
+    pace: { status: "ok", metrics_file: `metrics/${date}.json` },
+    items: [],
+    rung_changes: [],
+    breaking: null,
+    note: l("Nothing new this morning."),
+    corrections: [],
+    reports: [],
+    sources: [],
+    status_note: null,
+    computed: { word_count: 20, zh_chars: null, finding_count: 0, source_count: 0 },
+    provenance: { run_id: `${date.replaceAll("-", "")}-031500`, code_commit: SAMPLE_COMMIT, data_cutoff: lastSunday(dataCutoffFor(date)) },
+    ...over,
+  });
+}
+
+/** The Saturday of the world's weekly issue, and the week it covers (a Sunday to a Saturday). */
+export const SATURDAY = "2026-11-21";
+export const WEEK_FROM = "2026-11-15";
+export const LEARN_ID = "what-is-a-preprint";
+
+/** A weekly issue dated `SATURDAY` that ranks `bio-2026-0001` and `phys-2026-0003` and names the concept card `LEARN_ID`; `over` says the rest. */
+export function issueOf(over: Json = {}): Issue {
+  return Issue.parse({
+    schema_version: 1,
+    id: SATURDAY,
+    format: "weekly",
+    date: SATURDAY,
+    covers: { from: WEEK_FROM, to: SATURDAY },
+    languages: { en: true, zh: false },
+    published_at: `${SATURDAY}T04:05:00+08:00`,
+    late: false,
+    week: l("A quiet week: a protein result and a light result moved."),
+    developments: [
+      { finding_id: PROTEIN, text: l("The protein result held up."), field: "biology", significance: "major", rung: "checked", route: null },
+      { finding_id: LIGHT, text: l("The light result moved to a paper."), field: "physics", significance: "notable", rung: "checked", route: null },
+    ],
+    ladder: [],
+    waiting: [],
+    waiting_total: 0,
+    trend: { text: l("The share of papers that name AI methods is higher."), chart: "pace", metrics_file: `metrics/${SATURDAY}.json` },
+    learn: LEARN_ID,
+    didnt_hold: [],
+    disclosure: [],
+    status_note: null,
+    computed: { word_count: 120, zh_chars: null, development_count: 2 },
+    provenance: { run_id: `${SATURDAY.replaceAll("-", "")}-031500`, code_commit: SAMPLE_COMMIT, data_cutoff: lastSunday(dataCutoffFor(SATURDAY)) },
+    ...over,
+  });
+}
+
+/** A concept card `LEARN_ID`, published on `SATURDAY` and first used by the issue of that date; `over` says the rest. */
+export function learnOf(over: Json = {}): LearnPiece {
+  return LearnPiece.parse({
+    schema_version: 1,
+    id: LEARN_ID,
+    kind: "concept",
+    title: l("What is a preprint"),
+    text: l("A preprint is a paper shared before a journal has checked it."),
+    based_on: [],
+    sources: [],
+    terms: [],
+    disclosure: false,
+    published: SATURDAY,
+    first_used: SATURDAY,
+    updated: SATURDAY,
     ...over,
   });
 }
@@ -500,7 +589,7 @@ function statusFor(date: string): StatusFile {
  * The archive index of a world: its briefs newest first with their edition, publish time and finding count, and each URL the findings
  * and the briefs cite with the findings and editions that cite it (SPEC §4.10).
  */
-export function archiveOf(world: Pick<StoredWorld, "briefs" | "findings" | "corrections">): ArchiveIndex {
+export function archiveOf(world: Pick<StoredWorld, "briefs" | "findings" | "corrections"> & Partial<Pick<StoredWorld, "issues" | "learn">>): ArchiveIndex {
   const urls = new Map<string, { first: string; refs: string[] }>();
   const cite = (url: string, added: string, ref: string): void => {
     const key = normalizeUrl(url);
@@ -512,15 +601,23 @@ export function archiveOf(world: Pick<StoredWorld, "briefs" | "findings" | "corr
   for (const finding of world.findings) for (const s of finding.sources) cite(s.url, s.added, finding.id);
   for (const brief of world.briefs) for (const s of brief.sources) cite(s.url, s.added, `${brief.date}/brief`);
   const listed = new Set(world.corrections.map((c) => c.date));
+  const named = (key: "issue_id" | "learn_id"): Set<string> => new Set(world.corrections.flatMap((c) => (c[key] === null || c[key] === undefined ? [] : [c[key]])));
+  const issues = world.issues ?? [];
+  const learn = world.learn ?? [];
+  for (const piece of learn) for (const s of piece.sources) cite(s.url, s.added, `learn/${piece.id}`);
   return ArchiveIndex.parse({
     schema_version: 1,
     editions: [...world.briefs].sort((a, b) => (a.date < b.date ? 1 : -1)).map((b) => ({
       date: b.date,
       edition: b.edition,
       published_at: b.published_at,
-      finding_count: (b.story === null ? 0 : 1) + b.items.length,
+      finding_count: isDayFile(b) ? b.items.length : (b.story === null ? 0 : 1) + b.items.length,
       corrected: listed.has(b.date),
     })),
+    issues: issues.map((i) => ({
+      id: i.id, format: i.format, date: i.date, published_at: i.published_at, development_count: i.developments.length, corrected: named("issue_id").has(i.id),
+    })),
+    learn: learn.map((p) => ({ id: p.id, kind: p.kind, published: p.published, first_used: p.first_used, corrected: named("learn_id").has(p.id) })),
     urls: Object.fromEntries([...urls].sort(([a], [b]) => (a < b ? -1 : 1)).map(([url, e]) => [url, {
       first_cited: e.first, refs: e.refs, sha256: null, hashed_at: null, last_check: null,
     }])),
@@ -533,6 +630,8 @@ export function archiveOf(world: Pick<StoredWorld, "briefs" | "findings" | "corr
 export function storedWorld(): StoredWorld {
   const world: StoredWorld = {
     briefs: briefs(),
+    issues: [],
+    learn: [],
     findings: [protein(), proof(), light()],
     terms: terms(),
     corrections: corrections(),
@@ -553,10 +652,40 @@ const must = <T>(value: T | undefined): T => {
   return value;
 };
 
+/** Adds an issue to the world, keeping the issues newest first (then by id), and rebuilds the archive index. */
+export function addIssue(world: StoredWorld, issue: Issue): void {
+  world.issues.push(issue);
+  world.issues.sort((a, b) => (a.date === b.date ? (a.id < b.id ? -1 : 1) : a.date < b.date ? 1 : -1));
+  world.archive = archiveOf(world);
+}
+
+/** Adds a Learn piece to the world, keeping the pieces by id, and rebuilds the archive index. */
+export function addLearn(world: StoredWorld, piece: LearnPiece): void {
+  world.learn.push(piece);
+  world.learn.sort((a, b) => (a.id < b.id ? -1 : 1));
+  world.archive = archiveOf(world);
+}
+
+/**
+ * Adds the Saturday 2026-11-21 to the world: a brief (the weekday format of its date, empty but for what every brief has) with its
+ * metrics and status files, the weekly issue `issueOf()` and its Learn piece `learnOf()`. The two developments are findings the
+ * base world's editions of 11-18 and 11-19 showed, both inside the week the issue covers.
+ */
+export function addWeek(world: StoredWorld): StoredWorld {
+  addBrief(world, briefOf(SATURDAY, { computed: { word_count: 40, zh_chars: 60, finding_count: 0, source_count: 0 } }));
+  addLearn(world, learnOf());
+  addIssue(world, issueOf());
+  return world;
+}
+
 /** A record of the world by its id. */
 export const findingOf = (world: StoredWorld, id: string): Finding => must(world.findings.find((f) => f.id === id));
 export const termOf = (world: StoredWorld, id: string): Term => must(world.terms.find((t) => t.id === id));
-export const briefOn = (world: StoredWorld, date: string): Brief => must(world.briefs.find((b) => b.date === date));
+export const briefOn = (world: StoredWorld, date: string): WeekdayBrief => {
+  const brief = must(world.briefs.find((b) => b.date === date));
+  if (isDayFile(brief)) throw new Error(`stored-world: ${date} is a day file`);
+  return brief;
+};
 
 /**
  * Adds a brief with the metrics file and the status file of its date (every edition has both: publish writes the status file before any
@@ -607,11 +736,13 @@ export function addMonday(world: StoredWorld): StoredWorld {
   return world;
 }
 
-/** The record a correction names: exactly one of the three. */
+/** The record a correction names: exactly one of the five. */
 export interface CorrectionTarget {
   finding_id?: string;
   edition_date?: string;
   term_id?: string;
+  issue_id?: string;
+  learn_id?: string;
 }
 
 /**
@@ -626,6 +757,8 @@ export function addRemoval(world: StoredWorld, target: CorrectionTarget, path: s
     finding_id: target.finding_id ?? null,
     edition_date: target.edition_date ?? null,
     term_id: target.term_id ?? null,
+    issue_id: target.issue_id ?? null,
+    learn_id: target.learn_id ?? null,
     type: "removed",
     path,
     before: { en: "[removed text]", zh: "〔已移除的文字〕" },
@@ -647,8 +780,10 @@ export function removedHowSure(world: StoredWorld): StoredWorld {
 }
 
 /** The records of a world as `buildPublishedInput()` takes them. */
-export function contentOf(world: StoredWorld): { findings: Finding[]; terms: Term[]; corrections: Correction[]; reports: Report[] } {
-  return { findings: world.findings, terms: world.terms, corrections: world.corrections, reports: world.reports };
+export function contentOf(world: StoredWorld): {
+  findings: Finding[]; terms: Term[]; corrections: Correction[]; reports: Report[]; issues: Issue[]; learn: LearnPiece[];
+} {
+  return { findings: world.findings, terms: world.terms, corrections: world.corrections, reports: world.reports, issues: world.issues, learn: world.learn };
 }
 
 // ── Files ────────────────────────────────────────────────────────────────────────────────────────
@@ -658,6 +793,8 @@ export function worldFiles(world: StoredWorld): [string, unknown][] {
   const files: [string, unknown][] = [];
   for (const b of world.briefs) files.push([`briefs/${b.date}.json`, b]);
   for (const f of world.findings) files.push([`findings/${f.id}.json`, f]);
+  for (const i of world.issues) files.push([`issues/${i.id}.json`, i]);
+  for (const p of world.learn) files.push([`learn/${p.id}.json`, p]);
   for (const m of world.metrics) files.push([`metrics/${m.date}.json`, m]);
   for (const i of world.inputs) files.push([`metrics/inputs/${i.date}.json`, i]);
   for (const s of world.status) files.push([`status/${s.date}.json`, s]);

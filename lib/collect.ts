@@ -218,7 +218,8 @@ export function storedFindingOf(c: { doi: string | null; arxiv: string | null; t
 /** What a feed reader gives collect for one candidate (`FeedItem` of scripts/lib/feeds.ts): the raw item and the two facts the feed's identity adds. */
 export interface CollectItem extends RawItem {
   journal_id: string | null;
-  kind: "reaction" | null;
+  /** "reaction" for a feed that yields scientists' reactions, "post" for one that yields researchers' own posts (none is built yet), else null. */
+  kind: "reaction" | "post" | null;
 }
 
 /** A draft with what the field mapping still needs; `fields` is [] until `mapFields()` runs, unless the feed gave fields. */
@@ -245,7 +246,7 @@ export interface FeedStats {
 export interface DraftContext {
   window: TimeWindow;
   lookbackHours: number;
-  config: Pick<LoadedConfig, "journals" | "sourceTiers" | "labs" | "checkers"> & { index: Pick<LoadedConfig["index"], "aiPhrases"> };
+  config: Pick<LoadedConfig, "journals" | "sourceTiers" | "labs" | "checkers" | "postHosts"> & { index: Pick<LoadedConfig["index"], "aiPhrases"> };
 }
 
 /** A feed's link as the pack keeps it: an https address with no space, control character, quote, backtick, angle bracket or backslash, within `URL_MAX`; else null. */
@@ -303,8 +304,10 @@ export function toDrafts(entry: Pick<FeedEntry, "id" | "must_match" | "fields">,
       continue;
     }
     const types = [...new Set(raw.types.map((t) => sanitize(t, { max: TYPE_MAX })).filter((t) => t !== ""))];
-    const reaction = raw.kind === "reaction";
-    if (candidateRefusal({ url, types, reaction }, ctx.config) !== null) {
+    // A post from a feed that yields posts is a reaction too (it earns the +2 of a covering reaction), but its URL is judged for `post` (SPEC §4.12).
+    const post = raw.kind === "post";
+    const reaction = raw.kind === "reaction" || post;
+    if (candidateRefusal({ url, types, reaction: reaction && !post, post }, ctx.config) !== null) {
       stats.refused += 1;
       continue;
     }
@@ -316,7 +319,7 @@ export function toDrafts(entry: Pick<FeedEntry, "id" | "must_match" | "fields">,
       source_id: entry.id, title: title.text, abstract: abstract.text, url, doi, arxiv: arxivOf(raw, doi),
       trial: trialNumbers(`${title.text}\n${abstract.text}`), published_at: published,
       journal: journalName === null || journalName === "" ? (journal?.name ?? null) : journalName, fields: [...entry.fields],
-      ai_terms_matched: matched, journal_leading: journal !== null, types, stored_finding: null, flags: [...flags], reaction,
+      ai_terms_matched: matched, journal_leading: journal !== null, types, stored_finding: null, flags: [...flags], reaction, ...(post ? { post } : {}),
       categories: [...new Set(raw.categories.map((c) => sanitize(c, { max: TYPE_MAX })).filter((c) => c !== ""))],
       journal_id: raw.journal_id, own_fields: entry.fields.length > 0,
     });

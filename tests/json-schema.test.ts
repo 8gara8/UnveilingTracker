@@ -27,6 +27,7 @@ import { DraftZh } from "@/lib/schema/draft-zh";
 import { CORRECTION_TYPES, DECIDED_REPORT_STATUS } from "@/lib/schema/misc";
 import { AI_CONFIDENCE, AI_ROLES, ALL_RUNGS, FIELDS, FIELD_CODES, FINDING_KINDS, SIGNIFICANCE, SOURCE_KINDS } from "@/lib/vocab";
 import { modelRe } from "./helpers/model-names";
+import { withR1Keys } from "./helpers/rule-world";
 
 const root = path.join(__dirname, "..");
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -192,7 +193,7 @@ const correction = (over: Record<string, unknown>): any => ({
 });
 
 /** Every part of the draft in use at once (a Monday review and a Sunday deep dive both): a kitchen sink, not a real edition. */
-const fullDraft = (): any => ({
+const fullDraft = (): any => withR1Keys({
   schema_version: 1,
   date: "2026-11-24",
   generated_at: "2026-11-24T04:10:00+08:00",
@@ -521,7 +522,7 @@ describe("the English file shows what the agent must produce", () => {
     expect(nodeAt(parsed, "properties.sources.items.properties.id.pattern")).toBe(ID_PATTERNS.briefSource.source);
     expect(nodeAt(parsed, "properties.ideas.items.properties.source_id.pattern")).toBe(ID_PATTERNS.briefSource.source);
     expect(finding.properties.rung_history.items.properties.source_id.pattern).toBe(ID_PATTERNS.findingSource.source);
-    expect(nodeAt(parsed, "properties.returning.items.properties.source_ids.items.pattern")).toBe(ID_PATTERNS.source.source);
+    expect(nodeAt(parsed, "properties.returning.items.properties.source_ids.items.pattern")).toBe(ID_PATTERNS.findingOrBriefSource.source);
     expect(finding.properties.terms.items.oneOf[1].properties.id.pattern).toBe(ID_PATTERNS.term.source);
     expect(finding.properties.terms.items.oneOf[1].properties.id.maxLength).toBe(TERM_ID_MAX);
     expect(nodeAt(parsed, "properties.report_decisions.items.properties.report_id.pattern")).toBe(ID_PATTERNS.report.source);
@@ -537,8 +538,8 @@ describe("the English file shows what the agent must produce", () => {
       "deep_dive", "review", "corrections", "report_decisions", "sources",
     ]);
     expect(finding.required).toEqual([
-      "ref", "field", "subfield", "kind", "title", "explainer", "go_deeper", "ai", "significance", "rung_history", "sources", "reactions",
-      "artefacts", "figure", "who", "terms", "related", "first_published",
+      "ref", "field", "subfield", "kind", "title", "explainer", "go_deeper", "ai", "significance", "big_if_holds", "rung_history", "sources",
+      "reactions", "artefacts", "figure", "who", "terms", "related", "first_published",
     ]);
   });
 
@@ -548,7 +549,7 @@ describe("the English file shows what the agent must produce", () => {
     for (const k of ["id", "depth", "first_brief", "briefs", "since_then", "updated", "rung", "seen_as", "added"]) {
       expect(Object.keys(finding.properties), k).not.toContain(k);
     }
-    expect(Object.keys(finding.properties.sources.items.properties)).toEqual(["id", "kind", "title", "publisher", "url", "doi", "published_at"]);
+    expect(Object.keys(finding.properties.sources.items.properties)).toEqual(["id", "kind", "title", "publisher", "affiliation", "url", "doi", "published_at"]);
   });
 
   it("shows the caps that are plain lengths and counts, and the one-or-more lists", () => {

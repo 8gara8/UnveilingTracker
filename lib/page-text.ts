@@ -755,7 +755,7 @@ export function holdSummary(hold: HoldTally, afterDays: number): Bilingual {
  * Who recorded a rung history entry and on which edition's date (§7 FindingPage, How sure we are in full): "Recorded 9 Oct 2026 by Claude"
  * for the writing agent, "Recorded 9 Oct 2026 by script" for a change a script found (§5.8) and "Recorded 9 Oct 2026 in the Ledger" for
  * an entry the Ledger's seed wrote (§8.13). `recorded` is the entry's `recorded` date; throws on a date that does not exist and on a
- * `by` that is none of the three.
+ * `by` that is none of the four.
  */
 export function rungRecorded(by: RungEntry["by"], recorded: string): Bilingual {
   const en = shortDate(recorded);
@@ -764,6 +764,8 @@ export function rungRecorded(by: RungEntry["by"], recorded: string): Bilingual {
     case "agent": return { en: `Recorded ${en} by Claude`, zh: `${zh}由 Claude 記錄` };
     case "script": return { en: `Recorded ${en} by script`, zh: `${zh}由程式記錄` };
     case "seed": return { en: `Recorded ${en} in the Ledger`, zh: `${zh}記錄於發現紀錄` };
+    // The 2026 catch-up's own entries (SPEC §4.16): R2 words them; until then they read as the seed's do, so a page never throws on one.
+    case "catch_up": return { en: `Recorded ${en} in the Ledger`, zh: `${zh}記錄於發現紀錄` };
     default: throw new RangeError(`Unknown rung entry source: ${String(by)}`);
   }
 }

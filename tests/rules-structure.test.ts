@@ -17,7 +17,7 @@ import { buildDraftInput, buildPublishedInput, runRules, type DraftInputs } from
 import { isNewRef, shownItems } from "@/lib/rules/shared";
 import { structureRules } from "@/lib/rules/structure";
 import type { DraftInput, PublishedInput, Rule, RuleInput, ValidationIssue } from "@/lib/rules/types";
-import { Brief } from "@/lib/schema/brief";
+import { WeekdayBrief as Brief } from "@/lib/schema/brief";
 import { AgentContext } from "@/lib/schema/context";
 import { DraftBrief } from "@/lib/schema/draft";
 import { Correction } from "@/lib/schema/misc";
@@ -36,6 +36,8 @@ import { zhInputOf, zhWorld, type ZhWorld } from "./helpers/zh-world";
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────
 
 const CODES = ["DATE_MISMATCH", "REF_UNKNOWN", "FORMAT_SECTIONS", "WEEK_AGAINST", "COUNTS", "FIELD_CAP", "STORY_PICK", "SOURCE_IDS"] as const;
+/** R1's five issue and Learn rules (lib/rules/issues.ts, SPEC §4.12), which the group holds after its eight; tests/rules-issues.test.ts judges them. */
+const ISSUE_CODES = ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"] as const;
 const OTHER_DAY = "2026-11-10";
 /** What REF_UNKNOWN's message says the context lists (`contextFindingIds()`). */
 const CONTEXT_LISTS = "recent_findings, the week, the Sunday candidates, the open reports, the rung proposals, the standing stories, the flagged corrections or a pack candidate's stored_finding";
@@ -65,7 +67,7 @@ const withContext = (context: AgentContext, change: (c: Json) => void): AgentCon
 const draftIn = (draft: DraftBrief, over: Partial<DraftInputs> = {}): DraftInput => buildDraftInput(draft, { ...draftInputs(), ...over });
 
 const correction = (finding: string, path: string, after: string): Json => ({
-  finding_id: finding, edition_date: null, term_id: null, type: "correction", path, after, reason: "The record was wrong.", source_url: null, report_id: null,
+  finding_id: finding, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path, after, reason: "The record was wrong.", source_url: null, report_id: null,
 });
 
 /** The frame's Tuesday draft, which every structure rule passes: its new findings relate to a finding the contexts list, and the item it refiles is Major, as the story is. */
@@ -202,7 +204,7 @@ const worldWith = (extra: string[] = [], corrections: Correction[] = []): World 
   return { ...world, findings: [...world.findings, ...extra.map((id) => stored(id))], corrections: [...world.corrections, ...corrections] };
 };
 const filing = (id: string, date: string, finding: string, path: string, after: string): Correction => Correction.parse({
-  id, date, finding_id: finding, edition_date: null, term_id: null, type: "correction", path,
+  id, date, finding_id: finding, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path,
   before: l("before"), after: l(after), reason: l("The record was wrong."), source_url: null, trigger: "editor", report_id: null,
 });
 
@@ -216,12 +218,12 @@ const RECORD_SETS: [string, (brief: Brief) => string | null][] = [
 // ── The group ────────────────────────────────────────────────────────────────────────────────────
 
 describe("the structure group", () => {
-  it("exports one rule for each of its eight codes, in the table's order, as the registry holds them", () => {
-    expect(structureRules.map((r) => r.codes)).toEqual(CODES.map((c) => [c]));
-    expect(codesOfGroup("structure")).toEqual([...CODES]);
-    expect(RULE_CODE_TABLE.filter((r) => r.group === "structure")).toHaveLength(8);
+  it("exports one rule for each of its thirteen codes, in the table's order, as the registry holds them: the eight of §4.12, then R1's five", () => {
+    expect(structureRules.map((r) => r.codes)).toEqual([...CODES, ...ISSUE_CODES].map((c) => [c]));
+    expect(codesOfGroup("structure")).toEqual([...CODES, ...ISSUE_CODES]);
+    expect(RULE_CODE_TABLE.filter((r) => r.group === "structure")).toHaveLength(13);
     expect(RULE_GROUPS.find((g) => g.group === "structure")!.rules).toBe(structureRules);
-    expect(RULES.filter((r) => structureRules.includes(r))).toHaveLength(8);
+    expect(RULES.filter((r) => structureRules.includes(r))).toHaveLength(13);
   });
 
   it("makes each rule hard, with no run input it cannot work without, in exactly the modes the table gives it", () => {
@@ -233,7 +235,9 @@ describe("the structure group", () => {
       expect(rule.needs, rule.codes[0]).toEqual([]);
       expect(rule.uses ?? [], rule.codes[0]).toEqual([]);
     }
-    expect(structureRules.filter((r) => r.scope.length === 1).map((r) => r.codes[0])).toEqual(["REF_UNKNOWN"]);
+    // REF_UNKNOWN reads the draft's own refs; R1's five read the stored records of a folder (their draft checks are pure functions of lib/rules/issues.ts)
+    expect(structureRules.filter((r) => r.scope.length === 1).map((r) => r.codes[0])).toEqual(["REF_UNKNOWN", ...ISSUE_CODES]);
+    for (const code of ISSUE_CODES) expect(ruleOf(code).scope).toEqual(["published"]);
     expect(ruleOf("REF_UNKNOWN").scope).toEqual(["draft"]);
   });
 
@@ -248,7 +252,7 @@ describe("the structure group", () => {
     expect(issues.length).toBeGreaterThan(1);
     for (const issue of issues) {
       expect(issue.severity).toBe("error");
-      expect(CODES).toContain(issue.code);
+      expect([...CODES, ...ISSUE_CODES]).toContain(issue.code);
     }
   });
 
@@ -528,10 +532,10 @@ describe("REF_UNKNOWN: every ref is a `new-N` in `new_findings` or a finding id 
       return unknown(run(draftIn(weekdayBase(), { context })));
     };
     expect(codesOf(listed("math-2026-0002", () => undefined))).toContain("REF_UNKNOWN");
-    const entry = { id: "math-2026-0002", title: "t", field: "mathematics", rung: "preprint", significance: "notable", artefacts: weekdayContext().recent_findings[0]!.artefacts };
+    const entry = { id: "math-2026-0002", title: "t", field: "mathematics", rung: "preprint", route: null, significance: "notable", big_if_holds: null, artefacts: weekdayContext().recent_findings[0]!.artefacts };
     expect(listed("math-2026-0002", (c) => { c.recent_findings.push(entry); })).toEqual([]);
     expect(listed("math-2026-0002", (c) => { c.standing_stories = [{ id: "erdos-problems", finding_ids: ["math-2026-0002"], rule: "r" }]; })).toEqual([]);
-    expect(listed("math-2026-0002", (c) => { c.corrections.flagged = [{ finding_id: "math-2026-0002", edition_date: null, term_id: null, path: "title", code: "DUAL_USE" }]; })).toEqual([]);
+    expect(listed("math-2026-0002", (c) => { c.corrections.flagged = [{ finding_id: "math-2026-0002", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "title", code: "DUAL_USE" }]; })).toEqual([]);
     expect(listed("math-2026-0002", (c) => { c.rung_proposals = [{ finding_id: "math-2026-0002", kind: "journal_version", to: "confirmed", date: "2026-11-20", url: "https://example.org/journal/1", note: "n" }]; })).toEqual([]);
   });
 
@@ -609,7 +613,7 @@ describe("REF_UNKNOWN: every ref is a `new-N` in `new_findings` or a finding id 
       d.returning[0].finding_id = "math-2026-9001";
       d.rung_changes[0].finding_id = "phys-2026-9002";
       d.corrections[1].finding_id = "phys-2026-9003";
-      d.corrections.push({ finding_id: null, edition_date: "2026-11-23", term_id: null, type: "correction", path: "lead.0.text", after: "A made-up lead.", reason: "r", source_url: null, report_id: null });
+      d.corrections.push({ finding_id: null, edition_date: "2026-11-23", term_id: null, issue_id: null, learn_id: null, type: "correction", path: "lead.0.text", after: "A made-up lead.", reason: "r", source_url: null, report_id: null });
     });
     const issues = unknown(refs(draft));
     const unlisted = (path: string, id: string): string => `${path} is ${id}, which the context does not list (${CONTEXT_LISTS}). Name a finding id from the context; never invent an id.`;
@@ -671,8 +675,8 @@ describe("REF_UNKNOWN: every ref is a `new-N` in `new_findings` or a finding id 
   describe("the existing findings a draft shows and holds (SPEC §4.5: `returning` is findings with new facts in the story or items; `rung_changes` is findings they do not show)", () => {
     const X = "math-2026-0002";
     const OTHER = "phys-2026-0003";
-    const entry = (finding: string, over: Json = {}): Json => ({ finding_id: finding, update: "A made-up update.", source_ids: ["b1"], rung: null, ...over });
-    const RUNG: Json = { rung: "checked", date: "2026-11-23", source_id: "b1", note: "A made-up note." };
+    const entry = (finding: string, over: Json = {}): Json => ({ finding_id: finding, update: "A made-up update.", source_ids: ["b1"], rung: null, released: [], ...over });
+    const RUNG: Json = { rung: "checked", date: "2026-11-23", source_id: "b1", route: "peer_review", checks: [], note: "A made-up note." };
     const rungChangeOf = (finding: string): Json => ({ finding_id: finding, rung: RUNG });
     /** A draft that shows no existing finding and holds no returning entry and no rung change, whatever its edition. */
     const bare = (draft: DraftBrief): DraftBrief => revise(draft, (d) => { d.returning = []; d.rung_changes = []; d.items = d.items.filter((k: string) => k !== X); });

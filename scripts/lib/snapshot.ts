@@ -22,12 +22,13 @@ import { taipeiTimestamp } from "../../lib/dates";
 import { fetchFeed as realFetchFeed, pool } from "../../lib/feeds/http";
 import { htmlText, textSha256 } from "../../lib/html-text";
 import { jsonText, sha256Hex } from "../../lib/json";
-import { primaryTest, typeFieldFor, typePlanFor, type PrimaryConfig } from "../../lib/primary";
+import { isPrimary, primaryTest, typeFieldFor, typePlanFor, type PrimaryConfig } from "../../lib/primary";
 import { sanitizeChars } from "../../lib/sanitize";
 import { typeFieldKind } from "../../lib/schema/config";
 import type { Evidence } from "../../lib/schema/misc";
 import { blockedEntry, localTarget, normalizeUrl } from "../../lib/urls";
 import { abstractByDoi, identifiersOf, pmcArticleType, pubmedRecord, recordText, ABSTRACT_VIA, type AbstractEnv, type AbstractVia, type Identifiers } from "./abstracts";
+import { POST_VIA, postRecordOf, postRefOf, postText, type PostVia } from "./posts";
 import type { Clock } from "./clock";
 
 /** §4.12: 15 s per GET, 5 redirects, the body cut at 3 MB, 6 at a time, 3 minutes per round (`P3_LIMITS.snapshotRoundMs` is the morning's). */
@@ -35,6 +36,10 @@ export const SNAPSHOT_LIMITS = { timeoutMs: 15_000, redirects: 5, maxBytes: 3 * 
 
 /** The browser-like Accept and Accept-Language a snapshot GET sends (§4.12), with run.json `user_agent`. */
 export const SNAPSHOT_HEADERS = { accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8", acceptLanguage: "en-US,en;q=0.9" } as const;
+
+/** Where a snapshot's text came from when it is not the page: an open API's abstract, or a post platform's public data. */
+export const SNAPSHOT_VIA = [...ABSTRACT_VIA, ...POST_VIA] as const;
+export type SnapshotVia = AbstractVia | PostVia;
 
 /** At most this many article types a snapshot keeps, each at most `ARTICLE_TYPE_MAX` characters (a page is data: it cannot make a long list). */
 export const ARTICLE_TYPES_MAX = 8;
@@ -53,8 +58,11 @@ export interface Snapshot {
    * shows none. For a PMC page, E-utilities' article type; for a PubMed record, its `pubtype` strings.
    */
   article_types: string[];
-  /** Absent for a page read by GET. Set when `text` is the paper's own title and abstract from an open API instead of the page (SPEC §4.11). */
-  via?: AbstractVia;
+  /**
+   * Absent for a page read by GET. Set when `text` is the paper's own title and abstract from an open API instead of the page, or a Bluesky or
+   * Mathstodon post's words from the platform's public data (SPEC §4.11).
+   */
+  via?: SnapshotVia;
   text: string;
 }
 
@@ -80,7 +88,7 @@ const isSnapshot = (x: unknown): x is Omit<Snapshot, "article_types" | "via"> & 
 
 /**
  * The stored snapshot of `url` (matched on the normalised URL); null when absent, unreadable or not a snapshot. A file with no
- * `article_types` (or one that is no list of strings) reads as having none, and one with no `via`, or one that names none of ABSTRACT_VIA, as a page.
+ * `article_types` (or one that is no list of strings) reads as having none, and one with no `via`, or one that names none of SNAPSHOT_VIA, as a page.
  */
 export function readSnapshot(root: string, url: string): Snapshot | null {
   let raw: unknown;
@@ -91,7 +99,7 @@ export function readSnapshot(root: string, url: string): Snapshot | null {
   }
   if (!isSnapshot(raw) || normalizeUrl(raw.url) !== normalizeUrl(url)) return null;
   const types = Array.isArray(raw.article_types) && raw.article_types.every((t) => typeof t === "string") ? (raw.article_types as string[]) : [];
-  const via = (ABSTRACT_VIA as readonly unknown[]).includes(raw.via) ? (raw.via as AbstractVia) : undefined;
+  const via = (SNAPSHOT_VIA as readonly unknown[]).includes(raw.via) ? (raw.via as SnapshotVia) : undefined;
   return {
     url: raw.url, final_url: raw.final_url, status: raw.status, fetched_at: raw.fetched_at, content_type: raw.content_type,
     text_sha256: raw.text_sha256, article_types: [...types], ...(via === undefined ? {} : { via }), text: raw.text,
@@ -301,7 +309,7 @@ export interface SnapshotOptions {
   roundMs?: number;
   /**
    * Read the paper's own abstract when the page is refused, and E-utilities for a PubMed or PMC URL (SPEC §4.11). Default true; false
-   * gives the plain GET of Cyber's step (a page that is refused is a failure) for a caller that must not call the three API hosts.
+   * gives the plain GET of Cyber's step (a page that is refused is a failure) for a caller that must not call the three API hosts or the post platforms' public data.
    */
   abstracts?: boolean;
   /** Ms before each of the three further asks of a page that answered a browser check or had no text (default 2, 6 and 12 s); tests pass 0. */
@@ -339,11 +347,57 @@ const REFUSED_STATUSES: ReadonlySet<number> = new Set([401, 403, 429, 451]);
  * be found in it and its type would be read from a page nobody can read.
  */
 const CHALLENGE_TEXT = /checking your browser|just a moment|verify(?:ing)? you are (?:a )?human|enable javascript and cookies|attention required/i;
+/**
+ * The phrases of a login wall or an empty script shell on a post host (SPEC §4.11 "Read and snapshotted, or it does not count"): what X, Bluesky
+ * and Mastodon answer a plain GET with when the post is not readable without a login or a script. Only a short page is judged (a post page that
+ * holds a real post is longer than a wall), and only for a URL that passes the URL test for `post`, so another page that says "log in" is never
+ * taken for a wall. A short list on purpose: a Kobol read (SPEC §12.2 "Verify in R1") adds the phrases a platform really serves.
+ */
+// `'` below stands for a straight or a curly apostrophe: X prints "don\u2019t" and "let\u2019s" in its own pages.
+const APOS = "['\u2019]";
+const LOGIN_WALL_TEXT = new RegExp([
+  "log in to (?:x|twitter|bluesky)\\b",
+  "sign in to (?:x|twitter|bluesky)\\b",
+  "log in or sign up",
+  "sign in or sign up",
+  `don${APOS}t miss what${APOS}s happening`,
+  "people on x are the first to know",
+  `something went wrong, but don${APOS}t fret`,
+  "javascript is (?:not available|required|disabled)\\b",
+  `we${APOS}ve detected that javascript is disabled`,
+  `this (?:post|account|content) (?:isn${APOS}t|is not) available`,
+].join("|"), "i");
+/**
+ * Phrases that read like a wall on a short page but can also sit in a real post's own words ("you must be logged in to download the data"), so they
+ * count only on a page too short to hold a post besides: a post is up to 500 characters on the three platforms, and a wall is a few lines.
+ */
+const LOGIN_WALL_LOOSE_TEXT = new RegExp([
+  "(?:log|sign) in to (?:continue|view|see)\\b",
+  "you(?:'ll| will|\u2019ll)? need to (?:log|sign) in\\b",
+  "you must be (?:logged|signed) in\\b",
+  "(?:login|sign-in) (?:is )?required",
+  "(?:please )?enable javascript\\b",
+].join("|"), "i");
+/** A login wall is a short page: a page longer than this is judged as any other page. */
+const LOGIN_WALL_MAX = 1500;
+/** The loose phrases count only below this length (see `LOGIN_WALL_LOOSE_TEXT`). */
+const LOGIN_WALL_LOOSE_MAX = 300;
 /** The pauses before each further ask of a page that answered a browser check or had no text. */
 const CHALLENGE_DELAYS_MS = [2_000, 6_000, 12_000] as const;
-export function isEmptyPage(text: string): boolean {
+/**
+ * True when a page holds no page text: none at all, a short browser check, or, with `post` true (the URL passes the URL test for the kind
+ * `post`), a short login wall or script shell (`LOGIN_WALL_TEXT`). An X page that cannot be read without a login therefore gives no
+ * snapshot, and SOURCE_SEEN never counts a post that has none.
+ */
+export function isEmptyPage(text: string, post = false): boolean {
   const t = text.trim();
-  return t === "" || (t.length < 1000 && CHALLENGE_TEXT.test(t));
+  return t === "" || (t.length < 1000 && CHALLENGE_TEXT.test(t)) || (post && isLoginWall(t));
+}
+
+/** True when a short page of a post host holds a phrase of a login wall or a script shell (`LOGIN_WALL_TEXT`). Another asking would not change it. */
+export function isLoginWall(text: string): boolean {
+  const t = text.trim();
+  return (t.length < LOGIN_WALL_MAX && LOGIN_WALL_TEXT.test(t)) || (t.length < LOGIN_WALL_LOOSE_MAX && LOGIN_WALL_LOOSE_TEXT.test(t));
 }
 
 /**
@@ -371,7 +425,7 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
   const log = o.log ?? (() => {});
   const env: AbstractEnv = { fetch, userAgent: o.config.run.user_agent, deadline: o.deadline, log };
   /** Writes a snapshot file (atomically) and returns it. */
-  const keep = (url: string, finalUrl: string, status: number, contentType: string, text: string, types: string[], via?: AbstractVia): Snapshot => {
+  const keep = (url: string, finalUrl: string, status: number, contentType: string, text: string, types: string[], via?: SnapshotVia): Snapshot => {
     const snap: Snapshot = {
       url, final_url: finalUrl, status, fetched_at: taipeiTimestamp(new Date(now())), content_type: contentType, text_sha256: textSha256(text),
       article_types: types, ...(via === undefined ? {} : { via }), text,
@@ -394,6 +448,18 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
         return { url, snap: null, started: true, final: null };
       }
       return { url, snap: keep(url, url, 200, "text/plain; charset=utf-8", recordText(record), record.types, "pubmed"), started: true, final: null };
+    }
+    // A Bluesky or Mathstodon post is a script shell as a page: its words are read from the platform's public data (SPEC §4.11), and a post that data
+    // does not give is no snapshot (the page has no text to fall back on). `abstracts: false` asks for the page alone, so it skips this too.
+    const postRef = o.abstracts === false || !isPrimary(url, "post", o.config) ? null : postRefOf(url);
+    if (postRef !== null) {
+      const record = await postRecordOf(postRef, env);
+      if (record === null) {
+        log(`snapshot: ${loggedUrl(url)} not read (the platform's public data gave no such post).`);
+        return { url, snap: null, started: true, final: null };
+      }
+      log(`snapshot: ${loggedUrl(url)} read as a post from the platform's public data (${record.via}).`);
+      return { url, snap: keep(url, url, 200, "text/plain; charset=utf-8", postText(record), [], record.via), started: true, final: null };
     }
     const get = (): ReturnType<typeof realFetchFeed> => fetch(url, {
       accept: SNAPSHOT_HEADERS.accept,
@@ -432,10 +498,13 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
     }
     let source = decode(r.body!, r.contentType);
     let text = htmlText(source);
-    if (isEmptyPage(text)) {
+    // A post host's login wall is no text (SPEC §4.11): the snapshot step requests a post URL like any other, and keeps nothing of a wall.
+    const post = isPrimary(url, "post", o.config);
+    if (isEmptyPage(text, post)) {
       // A browser check or an empty shell: ask once more after a pause, and then treat the page as refused (the abstract stands in for a DOI).
       // Up to three more asks, after 2, 6 and 12 s (K1e: PMC's check passed on a second ask for 2 of 4 pages, and 2 stayed).
-      for (const delay of CHALLENGE_DELAYS_MS) {
+      // A login wall is asked only once: a second ask of the same post gives the same wall.
+      for (const delay of post && isLoginWall(text) ? [] : CHALLENGE_DELAYS_MS) {
         // A pause that would end at or past the deadline is not taken: the asks after it would fail at once, so the loop ends and the page is refused.
         const wait = o.challengeRetryMs ?? delay;
         if (Date.now() + wait >= o.deadline) {
@@ -448,9 +517,9 @@ async function oneRound(o: SnapshotOptions, queue: readonly string[], deadline: 
         const again = r.ok && r.body !== null && r.status !== null && HTML_TYPE.test(r.contentType ?? "");
         source = again ? decode(r.body!, r.contentType) : "";
         text = again ? htmlText(source) : "";
-        if (!isEmptyPage(text)) break;
+        if (!isEmptyPage(text, post)) break;
       }
-      if (isEmptyPage(text)) {
+      if (isEmptyPage(text, post)) {
         log(`snapshot: ${loggedUrl(url)} still answers a page with no text; no snapshot.`);
         if (ids.doi !== null) {
           const record = await abstractByDoi(ids.doi, env);

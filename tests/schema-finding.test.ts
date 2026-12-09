@@ -5,9 +5,9 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import type { z } from "zod";
 import { FIELD_CODE_OF, FIELDS, type Kind } from "@/lib/vocab";
 import { jsonText } from "@/lib/json";
-import { DEPTHS, Depth, Explainer, Finding, FindingBase, SinceThen, type Finding as FindingType } from "@/lib/schema/finding";
-import { GlossaryFile, Term, TermEn, TermZh } from "@/lib/schema/glossary";
-import { expectMutationFails, expectOnlyIssue, expectValid } from "./helpers/zod-issues";
+import { DEPTHS, Depth, Explainer, Finding, FindingBase, SinceThen, postReactionProblems, type Finding as FindingType } from "@/lib/schema/finding";
+import { GlossaryFile, Term, TermBase, TermEn, TermZh } from "@/lib/schema/glossary";
+import { expectIssue, expectMutationFails, expectOnlyIssue, expectValid } from "./helpers/zod-issues";
 
 const l = (en: string) => ({ en, zh: null });
 
@@ -35,18 +35,19 @@ const finding = () => ({
     evidence: [{ source_id: "s1", quote: "the system solved it", from_claimant: false }],
   },
   significance: "major",
+  big_if_holds: null,
   rung: "checked",
   rung_history: [
-    { rung: "preprint", date: "2026-10-01", recorded: "2026-10-05", source_id: "s2", by: "agent", note: null },
-    { rung: "checked", date: "2026-11-20", recorded: "2026-11-23", source_id: "s1", by: "agent", note: l("Published in Example Journal.") },
+    { rung: "preprint", date: "2026-10-01", recorded: "2026-10-05", source_id: "s2", route: null, checks: [], by: "agent", note: null },
+    { rung: "checked", date: "2026-11-20", recorded: "2026-11-23", source_id: "s1", route: "peer_review", checks: [], by: "agent", note: l("Published in Example Journal.") },
   ],
   since_then: [{ date: "2026-11-23", text: l("A later sample fact."), source_ids: ["s1"] }],
   sources: [
-    { id: "s1", kind: "paper", title: "A made-up paper", publisher: "Example Journal", url: "https://example.org/paper/1", doi: "10.1234/example.1", published_at: "2026-11-20", seen_as: "pack", added: "2026-11-23" },
-    { id: "s2", kind: "preprint", title: "A made-up preprint", publisher: "arXiv", url: "https://example.org/preprint/1", doi: null, published_at: "2026-10-01", seen_as: "search", added: "2026-11-23" },
+    { id: "s1", kind: "paper", title: "A made-up paper", publisher: "Example Journal", affiliation: null, url: "https://example.org/paper/1", doi: "10.1234/example.1", published_at: "2026-11-20", seen_as: "pack", added: "2026-11-23" },
+    { id: "s2", kind: "preprint", title: "A made-up preprint", publisher: "arXiv", affiliation: null, url: "https://example.org/preprint/1", doi: null, published_at: "2026-10-01", seen_as: "search", added: "2026-11-23" },
   ],
   reactions: [],
-  artefacts: { doi: ["10.1234/example.1"], arxiv: [], lean: [], trial: [], pdb: [] },
+  artefacts: { doi: ["10.1234/example.1"], arxiv: [], lean: [], trial: [], pdb: [], released: [] },
   figure: null,
   who: [{ name: "Example Lab", ror: null }],
   terms: ["protein-folding"],
@@ -55,6 +56,7 @@ const finding = () => ({
   first_brief: "2026-11-23",
   briefs: ["2026-11-23"],
   history: false,
+  catch_up: false,
   disclosure: false,
   applications: [],
   updated: "2026-11-23",
@@ -71,7 +73,7 @@ const noRole = () => {
 /** A history entry of the Ledger: seeded, in no brief yet, its id carrying the year of its first publication. */
 const historyEntry = () => ({
   ...finding(), id: "bio-2020-0001", first_published: "2020-03-01", first_brief: null, briefs: [], history: true,
-  rung: "preprint", rung_history: [{ rung: "preprint", date: "2020-03-01", recorded: "2026-11-22", source_id: "s2", by: "seed", note: null }],
+  rung: "preprint", rung_history: [{ rung: "preprint", date: "2020-03-01", recorded: "2026-11-22", source_id: "s2", route: null, checks: [], by: "seed", note: null }],
 });
 
 describe("Finding: the valid record", () => {
@@ -82,9 +84,9 @@ describe("Finding: the valid record", () => {
 
   it("keeps the keys in the spec's order, so a file printed through the schema is stable", () => {
     const keys = [
-      "schema_version", "id", "field", "subfield", "kind", "title", "depth", "explainer", "go_deeper", "ai", "significance", "rung",
-      "rung_history", "since_then", "sources", "reactions", "artefacts", "figure", "who", "terms", "related", "first_published",
-      "first_brief", "briefs", "history", "disclosure", "applications", "updated",
+      "schema_version", "id", "field", "subfield", "kind", "title", "depth", "explainer", "go_deeper", "ai", "significance",
+      "big_if_holds", "rung", "rung_history", "since_then", "sources", "reactions", "artefacts", "figure", "who", "terms", "related",
+      "first_published", "first_brief", "briefs", "history", "catch_up", "disclosure", "applications", "updated",
     ];
     expect(Object.keys(Finding.shape)).toEqual(keys);
     const shuffled = Object.fromEntries(Object.entries(finding()).reverse());
@@ -116,11 +118,13 @@ describe("Finding: the valid record", () => {
 
 describe("Finding: keys, nulls and unknown keys", () => {
   it("needs every key", () => {
-    for (const key of Object.keys(finding())) expectMutationFails(Finding, finding(), (f) => delete f[key], key);
+    // `big_if_holds` and `catch_up` are the two keys a finding stored before R1 lacks: each reads its default (SPEC §4.4, §4.16)
+    const readsDefault = new Set(["big_if_holds", "catch_up"]);
+    for (const key of Object.keys(finding()).filter((k) => !readsDefault.has(k))) expectMutationFails(Finding, finding(), (f) => delete f[key], key);
   });
 
   it("refuses null where the spec has no null", () => {
-    const nullable = new Set(["figure", "first_brief"]);
+    const nullable = new Set(["figure", "first_brief", "big_if_holds"]);
     for (const key of Object.keys(finding()).filter((k) => !nullable.has(k))) {
       expectMutationFails(Finding, finding(), (f) => { f[key] = null; }, key);
     }
@@ -173,7 +177,7 @@ describe("Finding: ids, vocabularies and formats", () => {
     // A paper from December 2025 first briefed in November 2026 keeps the year of the brief.
     expectValid(Finding, { ...finding(), first_published: "2025-12-15" });
     expectValid(Finding, { ...historyEntry(), first_published: "2020-12-31" });
-    expectOnlyIssue(Finding, { ...historyEntry(), first_published: "2021-01-01" }, "id", "A history entry's id carries the year of first_published");
+    expectOnlyIssue(Finding, { ...historyEntry(), first_published: "2021-01-01" }, "id", "A history entry's or a catch-up finding's id carries the year of first_published");
     expectOnlyIssue(Finding, { ...finding(), first_brief: "2027-01-02", briefs: ["2027-01-02"] }, "id", "The id carries the year of the first brief");
   });
 
@@ -317,6 +321,7 @@ const term = () => ({
   zh: { term: "蛋白質摺疊", definition: "胺基酸長鏈捲成有功能形狀的過程。", official: "蛋白質摺疊", official_url: "https://terms.naer.edu.tw/detail/1/" },
   fields: ["biology"],
   first_finding: "bio-2026-0001",
+  first_learn: null,
   first_date: "2026-11-23",
 });
 
@@ -325,14 +330,14 @@ describe("Term", () => {
     expectValid(Term, term());
     expectValid(Term, { ...term(), zh: null });
     expectValid(Term, { ...term(), zh: { ...term().zh, official: null, official_url: null } });
-    expect(Object.keys(Term.shape)).toEqual(["id", "en", "zh", "fields", "first_finding", "first_date"]);
+    expect(Object.keys(Term.shape)).toEqual(["id", "en", "zh", "fields", "first_finding", "first_learn", "first_date"]);
     expect(Object.keys(TermEn.shape)).toEqual(["term", "definition"]);
     expect(Object.keys(TermZh.shape)).toEqual(["term", "definition", "official", "official_url"]);
   });
 
   it("needs every key, and refuses null where the spec has none", () => {
-    for (const key of Object.keys(term())) expectMutationFails(Term, term(), (t) => delete t[key], key);
-    for (const key of ["id", "en", "fields", "first_finding", "first_date"]) expectMutationFails(Term, term(), (t) => { t[key] = null; }, key);
+    for (const key of Object.keys(term()).filter((k) => k !== "first_learn")) expectMutationFails(Term, term(), (t) => delete t[key], key);
+    for (const key of ["id", "en", "fields", "first_date"]) expectMutationFails(Term, term(), (t) => { t[key] = null; }, key);
     for (const key of ["term", "definition"]) {
       expectMutationFails(Term, term(), (t) => { t.en[key] = null; }, `en.${key}`);
       expectMutationFails(Term, term(), (t) => { t.zh[key] = null; }, `zh.${key}`);
@@ -401,5 +406,116 @@ describe("GlossaryFile", () => {
     expectMutationFails(GlossaryFile, file(), (g) => { g.extra = 1; }, "", "Unrecognized key");
     expectMutationFails(GlossaryFile, file(), (g) => { g.terms[0].extra = 1; }, "terms.0", "Unrecognized key");
     expectMutationFails(GlossaryFile, file(), (g) => { g.terms = null; }, "terms");
+  });
+});
+
+// ── R1 (SPEC §4.12, §4.16) ───────────────────────────────────────────────────────────────────────
+
+/** A stored finding as it was before R1: none of the keys R1 adds, and no `route` or `checks` on its entries. */
+const storedBeforeR1 = () => {
+  const f: any = finding();
+  delete f.big_if_holds;
+  delete f.catch_up;
+  delete f.artefacts.released;
+  for (const e of f.rung_history) { delete e.route; delete e.checks; }
+  for (const src of f.sources) delete src.affiliation;
+  return f;
+};
+
+/** A post source with its person and affiliation, as the agent writes it. */
+const postSource = (id = "s3") => ({
+  id, kind: "post", title: "A made-up post", publisher: "A. Scientist", affiliation: "Example University", url: "https://example.org/post/1",
+  doi: null, published_at: "2026-11-21", seen_as: "fetched", added: "2026-11-23",
+});
+
+describe("Finding: a record stored before R1 reads the defaults (SPEC §4.12, §4.16)", () => {
+  it("parses with no big_if_holds, catch_up, released, affiliation, route or checks", () => {
+    expectValid(Finding, storedBeforeR1());
+    const parsed = Finding.parse(storedBeforeR1());
+    expect(parsed.big_if_holds).toBeNull();
+    expect(parsed.catch_up).toBe(false);
+    expect(parsed.artefacts.released).toEqual([]);
+    expect(parsed.sources.map((x) => x.affiliation)).toEqual([null, null]);
+    expect(parsed.rung_history.map((e) => e.checks)).toEqual([[], []]);
+    // the entry's route stays absent: its absence is what tells routeOf() to judge it by the old table
+    expect(parsed.rung_history.map((e) => "route" in e)).toEqual([false, false]);
+    expectTypeOf<FindingType["big_if_holds"]>().toEqualTypeOf<{ en: string; zh: string | null } | null>();
+    expectTypeOf<FindingType["catch_up"]>().toEqualTypeOf<boolean>();
+    expectTypeOf<FindingType["rung_history"][number]["route"]>().toEqualTypeOf<
+      "peer_review" | "machine_proof" | "rerun" | "experts" | "curator" | "record" | "independent_paper" | "two_routes" | "trial" | null | undefined
+    >();
+  });
+
+  it("holds the sentence of a big claim as an L10n and nothing else", () => {
+    expectValid(Finding, { ...finding(), big_if_holds: l("A referee's report or an independent rerun would settle it.") });
+    expectMutationFails(Finding, finding(), (f) => { f.big_if_holds = "A sentence."; }, "big_if_holds");
+    expectMutationFails(Finding, finding(), (f) => { f.big_if_holds = { en: "", zh: null }; }, "big_if_holds.en");
+  });
+});
+
+describe("Finding: the catch-up mark (SPEC §4.16)", () => {
+  /** A catch-up finding: no first brief and no brief yet, its id carrying the year of first_published. */
+  const catchUp = () => ({
+    ...finding(), id: "bio-2026-0003", catch_up: true, first_brief: null, briefs: [], first_published: "2026-03-01",
+    rung_history: [{ rung: "checked", date: "2026-03-01", recorded: "2026-12-12", source_id: "s1", route: "peer_review", checks: [], by: "catch_up", note: null }],
+  });
+
+  it("needs no first brief, which another finding that is no history entry does", () => {
+    expectValid(Finding, catchUp());
+    expectIssue(Finding, { ...catchUp(), catch_up: false }, "first_brief", "Only a history entry or a catch-up finding");
+  });
+
+  it("dates its id by first_published, as a history entry's is", () => {
+    expectValid(Finding, { ...catchUp(), id: "bio-2026-0003", first_published: "2026-12-31" });
+    expectOnlyIssue(Finding, { ...catchUp(), first_published: "2027-01-01" }, "id", "catch-up finding's id carries the year of first_published");
+    // a later day file may show it, and its id keeps the year of first_published even when the brief is in the next year
+    expectValid(Finding, { ...catchUp(), first_brief: "2027-01-05", briefs: ["2027-01-05"] });
+  });
+
+  it("lets a catch_up entry sit only on a catch_up finding", () => {
+    expectValid(Finding, catchUp());
+    expectOnlyIssue(Finding, { ...finding(), rung_history: catchUp().rung_history }, "rung_history.0.by", "catch_up");
+    expectOnlyIssue(Finding, { ...historyEntry(), rung_history: catchUp().rung_history, history: true }, "rung_history.0.by");
+  });
+});
+
+describe("Finding: a reaction that cites a post repeats its person and affiliation (SPEC §4.3)", () => {
+  const withPost = () => ({
+    ...finding(),
+    sources: [...finding().sources, postSource("s3")],
+    reactions: [{ source_id: "s3", who: "A. Scientist", affiliation: "Example University", quote: "I reran it and the numbers match" }],
+  });
+
+  it("passes when the reaction names the source's person and institution", () => {
+    expectValid(Finding, withPost());
+    expect(postReactionProblems(withPost().reactions, withPost().sources)).toEqual([]);
+  });
+
+  it("fails a different person or institution, each at its own key", () => {
+    expectMutationFails(Finding, withPost(), (f) => { f.reactions[0].who = "B. Scientist"; }, "reactions.0.who", "repeats the post's person");
+    expectMutationFails(Finding, withPost(), (f) => { f.reactions[0].affiliation = "Other University"; }, "reactions.0.affiliation", "repeats the post's affiliation");
+    expect(postReactionProblems([{ source_id: "s3", who: "x", affiliation: "y" }], withPost().sources).map((p) => p.key)).toEqual(["who", "affiliation"]);
+  });
+
+  it("leaves a reaction that cites any other kind of source alone", () => {
+    expectValid(Finding, { ...finding(), reactions: [{ source_id: "s1", who: "Anyone", affiliation: "Anywhere", quote: "a careful result" }] });
+    expect(postReactionProblems([{ source_id: "s9", who: "x", affiliation: "y" }], withPost().sources)).toEqual([]);
+  });
+});
+
+describe("Term: a Learn piece may define it first (SPEC §4.9)", () => {
+  it("has exactly one of first_finding and first_learn", () => {
+    expectValid(Term, term());
+    expectValid(Term, { ...term(), first_finding: null, first_learn: "what-is-a-preprint" });
+    expectOnlyIssue(Term, { ...term(), first_learn: "what-is-a-preprint" }, "first_learn", "Exactly one of first_finding and first_learn");
+    expectOnlyIssue(Term, { ...term(), first_finding: null }, "first_learn", "Exactly one of first_finding and first_learn");
+    expectMutationFails(Term, term(), (t) => { t.first_learn = "What Is"; }, "first_learn");
+  });
+
+  it("reads first_learn as null on a stored term, and keeps its place beside first_finding", () => {
+    const { first_learn: _gone, ...stored } = term();
+    expect(Term.parse(stored).first_learn).toBeNull();
+    expect(Object.keys(TermBase.shape).slice(-3)).toEqual(["first_finding", "first_learn", "first_date"]);
+    expectTypeOf<z.infer<typeof Term>["first_finding"]>().toEqualTypeOf<string | null>();
   });
 });

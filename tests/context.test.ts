@@ -10,15 +10,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  ANNIVERSARY_DAYS, DEEP_DIVE_LOOKBACK_DAYS, NEWS_DAYS, RECENT_DAYS, ROTATION_DAYS, WEEK_DAYS, allowlistSummary, buildContext, contextConfig,
-  contextReports, ledgerForSunday, recentFindings, storedFindingOf, weekOf, weekShownIds, type ContextBrief, type ContextInput,
+  ANNIVERSARY_DAYS, DEEP_DIVE_LOOKBACK_DAYS, NEED_WORDS, NEWS_DAYS, RECENT_DAYS, ROTATION_DAYS, WEEK_DAYS, allowlistSummary, buildContext, contextConfig,
+  contextReports, contextRoutes, ledgerForSunday, recentFindings, storedFindingOf, weekOf, weekShownIds, type ContextBrief, type ContextInput,
 } from "../lib/context";
 import { loadConfig } from "../lib/config";
 import { weekReview } from "../lib/apply";
 import { addDays, weekday } from "../lib/dates";
 import { compareFindingIds } from "../lib/ids";
 import { printJson } from "../lib/json-schema";
-import { isFellRung } from "../lib/rungs";
+import { RUNG_EVIDENCE, isFellRung } from "../lib/rungs";
 import { FIELD_CAP } from "../lib/rules/structure";
 import { contextFindingIds } from "../lib/rules/views";
 import {
@@ -141,14 +141,15 @@ describe("storedFindingOf()", () => {
       since_then: [{ date: "2026-02-01", text: { en: "A later fact.", zh: "後來的事實。" }, source_ids: ["s1"] }],
     });
     const s = storedFindingOf(f, [], SUN);
-    expect(Object.keys(s)).toEqual(["id", "title", "field", "kind", "significance", "explainer", "ai", "rung_history", "since_then", "sources", "first_published"]);
+    expect(Object.keys(s)).toEqual(["id", "title", "field", "kind", "significance", "explainer", "ai", "big_if_holds", "released", "rung_history", "since_then", "sources", "first_published"]);
     expect(s.title).toBe(f.title.en);
     expect(s.explainer).toEqual({
       found: f.explainer.found.en, matters: f.explainer.matters.en, ai_helped: f.explainer.ai_helped!.en, how_sure: f.explainer.how_sure.en,
       background: f.explainer.background.en, could_lead: f.explainer.could_lead.en,
     });
     expect(s.rung_history.map((r) => r.note)).toEqual([null, "Published after peer review."]);
-    expect(s.rung_history[1]).toEqual({ rung: "checked", date: "2026-01-20", recorded: "2026-01-20", source_id: "s1", by: "agent", note: "Published after peer review." });
+    // A stored entry with no route shows the route `legacyRoute()` gives it: a Checked entry on a paper is peer review (SPEC §4.15).
+    expect(s.rung_history[1]).toEqual({ rung: "checked", date: "2026-01-20", recorded: "2026-01-20", source_id: "s1", route: "peer_review", checks: [], by: "agent", note: "Published after peer review." });
     expect(s.since_then).toEqual([{ date: "2026-02-01", text: "A later fact.", source_ids: ["s1"] }]);
     expect(s.sources).toEqual(f.sources);
     expect(s.first_published).toBe(f.first_published);
@@ -227,15 +228,85 @@ describe("recent_findings (SPEC §4.15)", () => {
     for (const order of [[a, b, c, d], [d, c, b, a], [b, d, a, c]]) expect(idsOf(recentFindings(order, [], SUN))).toEqual(expected);
   });
 
-  it("holds the id, English title, field, rung, significance and artefacts, and nothing else", () => {
+  it("holds the id, English title, field, rung, its route, significance, big_if_holds and artefacts, and nothing else", () => {
     const f = mk("bio-2026-0100", {
       briefs: [addDays(SUN, -1)], first_brief: addDays(SUN, -1),
       artefacts: { doi: ["10.1038/nature-ut-store-0100"], arxiv: ["2610.00100"], lean: [], trial: ["NCT01234567"], pdb: ["1ABC"] },
     });
     const [r] = recentFindings([f], [], SUN);
-    expect(r).toEqual({ id: f.id, title: f.title.en, field: "biology", rung: "checked", significance: "major", artefacts: f.artefacts });
-    expect(Object.keys(r!)).toEqual(["id", "title", "field", "rung", "significance", "artefacts"]);
+    // The entry has no stored route and cites a paper: `legacyRoute()` reads peer review. The artefacts are the stored ones, `released` reading [].
+    expect(r).toEqual({ id: f.id, title: f.title.en, field: "biology", rung: "checked", route: "peer_review", significance: "major", big_if_holds: null, artefacts: { ...f.artefacts, released: [] } });
+    expect(Object.keys(r!)).toEqual(["id", "title", "field", "rung", "route", "significance", "big_if_holds", "artefacts"]);
     expect(RecentFinding.parse(r)).toEqual(r);
+  });
+
+  describe("the route and the big claim (SPEC §4.15 'Copies', 'Big if it holds')", () => {
+    const recent = (over: Json) => recentFindings([mk("bio-2026-0100", { briefs: [addDays(SUN, -1)], first_brief: addDays(SUN, -1), ...over })], [], SUN)[0]!;
+
+    it("shows the route a stored entry names, over the one the old rules would read", () => {
+      const r = recent({
+        rung: "checked",
+        rung_history: [entry("preprint", "2026-01-12"), entry("checked", "2026-01-12", { route: "rerun", note: { en: "Reran the released code and matched the reported accuracy.", zh: null } })],
+      });
+      expect(r.route).toBe("rerun");
+    });
+
+    it("shows null on a rung with no route, and the route of the entry that put the finding on its rung, not of a later one", () => {
+      expect(recent({ rung: "preprint", rung_history: [entry("preprint", "2026-01-12")] }).route).toBeNull();
+      // Checked by peer review, then disputed: the finding's rung is disputed, so the route is that of the disputed entry (none).
+      const r = recent({ rung: "disputed", rung_history: [entry("checked", "2026-01-12", { route: "peer_review" }), entry("disputed", "2026-02-01", { route: null })] });
+      expect([r.rung, r.route]).toEqual(["disputed", null]);
+    });
+
+    it("reads the route of an entry recorded before R1 from the checkers when it cites a checker, so an old curator entry shows curator", () => {
+      const checker = config.checkers.checkers.find((c) => c.route === "machine_proof")!;
+      const f = mk("bio-2026-0100", {
+        briefs: [addDays(SUN, -1)], first_brief: addDays(SUN, -1), rung: "checked",
+        sources: [{ ...source("s1", "2026-01-12"), kind: "checker", url: `https://${checker.hosts[0]}${checker.paths[0]}x`, publisher: checker.name, doi: null }],
+        rung_history: [entry("checked", "2026-01-12")],
+      });
+      expect(recentFindings([f], [], SUN)[0]!.route).toBeNull();
+      expect(recentFindings([f], [], SUN, { checkers: config.checkers.checkers })[0]!.route).toBe("machine_proof");
+    });
+
+    it("carries big_if_holds in English, and artefacts.released", () => {
+      const r = recent({
+        rung: "claimed", rung_history: [entry("claimed", "2026-01-12")],
+        big_if_holds: { en: "A referee's report or an independent rerun would settle it.", zh: null },
+        artefacts: { doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: ["https://github.com/example-lab/model"] },
+      });
+      expect(r.big_if_holds).toBe("A referee's report or an independent rerun would settle it.");
+      expect(r.artefacts.released).toEqual(["https://github.com/example-lab/model"]);
+      expect(RecentFinding.parse(r)).toEqual(r);
+    });
+  });
+
+  describe("a catch-up finding (SPEC §4.16 'Duplicates on later mornings', part (a))", () => {
+    const CATCH = mk("bio-2026-0200", { catch_up: true, first_brief: null, briefs: [], rung_history: [entry("checked", "2026-12-01", { by: "catch_up" })] });
+    const dates = (d: string) => new Map([[CATCH.id, d]]);
+
+    it("is listed while the date of the special issue that lists it is in D - 30 to D - 1, both ends in", () => {
+      for (const n of [-30, -1]) expect(idsOf(recentFindings([CATCH], [], SUN, { catchUp: dates(addDays(SUN, n)) })), String(n)).toEqual([CATCH.id]);
+      for (const n of [-31, 0]) expect(recentFindings([CATCH], [], SUN, { catchUp: dates(addDays(SUN, n)) }), String(n)).toEqual([]);
+    });
+
+    it("is not listed when no special issue names it, or when the finding is no catch-up finding", () => {
+      expect(recentFindings([CATCH], [], SUN)).toEqual([]);
+      expect(recentFindings([CATCH], [], SUN, { catchUp: new Map() })).toEqual([]);
+      const plain = mk("bio-2026-0201");
+      expect(recentFindings([plain], [], SUN, { catchUp: new Map([[plain.id, addDays(SUN, -3)]]) })).toEqual([]);
+    });
+
+    it("reaches the built context from the stored issues, by the earliest special issue that names it", () => {
+      // The reader takes the format, date and developments only, so the hand-built issues need not parse as whole ones.
+      const issue = (id: string, date: string, ids: string[]) => ({ format: "special" as const, date, developments: ids.map((finding_id) => ({ finding_id })) }) as unknown as NonNullable<ContextInput["issues"]>[number];
+      const input = worldInput("weekday", {});
+      const day = input.date;
+      const withIssues = (issues: ContextInput["issues"]) => buildContext({ ...input, findings: [...input.findings, CATCH], issues }).context.recent_findings.map((f) => f.id);
+      expect(withIssues([issue("2026-so-far", addDays(day, -5), [CATCH.id])])).toContain(CATCH.id);
+      expect(withIssues([issue("2026-so-far", addDays(day, -40), [CATCH.id])])).not.toContain(CATCH.id);
+      expect(withIssues([])).not.toContain(CATCH.id);
+    });
   });
 
   it("gives the stored rung, the last entry of the history, which a correction cannot refile", () => {
@@ -395,6 +466,47 @@ describe("ledger_for_sunday: the reasons", () => {
     expect(ledgerCovered([seedEntryOnly])).toEqual([]);
     const seedSourceOnly = A({ sources: [source("s1", "2026-01-12"), source("s2", addDays(SUN, -2), { seen_as: "seed" })] });
     expect(ledgerCovered([seedSourceOnly])).toEqual([]);
+  });
+
+  it("the catch-up's exception (SPEC §4.16 'The catch-up mark'): an entry `by` catch_up and a source added on the catch-up's date are no news, as the seed's are", () => {
+    const day = addDays(SUN, -3);
+    const caught = A({
+      catch_up: true, first_brief: null, briefs: [], history: true,
+      rung_history: [entry("checked", day, { by: "catch_up" })],
+      sources: [source("s1", day, { seen_as: "fetched" }), source("s2", day, { seen_as: "fetched" })],
+    });
+    expect(ledgerCovered([caught])).toEqual([]);
+    expect(ledger([caught])[0]!.reasons).toEqual(["rotation"]);
+    // Without the exception the entry and the sources would read as this week's news.
+    const asAgent = A({
+      rung_history: [entry("checked", day, { by: "agent" })], sources: [source("s1", day, { seen_as: "fetched" }), source("s2", day, { seen_as: "fetched" })],
+    });
+    expect(ledgerCovered([asAgent])[0]?.reasons).toEqual(["news"]);
+    // A fact the morning adds later is news: a source added after the catch-up's date, or an entry by the agent.
+    const later = A({
+      catch_up: true, first_brief: null, briefs: [], history: true,
+      rung_history: [entry("preprint", day, { by: "catch_up" }), entry("checked", addDays(SUN, -1), { by: "script" })],
+      sources: [source("s1", day, { seen_as: "fetched" }), source("s2", addDays(SUN, -2), { seen_as: "pack" })],
+    });
+    expect(ledgerCovered([later])[0]?.reasons).toEqual(["news"]);
+    // The same entry and sources on a finding that is no catch-up finding are news.
+    const plain = A({ rung_history: [entry("checked", day, { by: "agent" })], sources: [source("s1", "2026-01-12"), source("s2", "2026-01-12")] });
+    expect(ledgerCovered([plain])[0]?.reasons).toEqual(["news"]);
+  });
+
+  it("a Sunday candidate carries each rung entry's route, its checks, the sources' affiliation, the released URLs and big_if_holds (SPEC §4.15 'Copies')", () => {
+    const f = A({
+      rung_history: [entry("preprint", "2026-01-12"), entry("checked", "2026-01-12", { route: "rerun", note: { en: "Reran the released code and matched the accuracy.", zh: null } })],
+      artefacts: { doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: ["https://github.com/example-lab/model"] },
+      big_if_holds: { en: "An independent rerun would settle it.", zh: null },
+    });
+    const [row] = ledger([f]);
+    expect(row!.rung_history.map((r) => r.route)).toEqual([null, "rerun"]);
+    expect(row!.rung_history.map((r) => r.checks)).toEqual([[], []]);
+    expect(row!.released).toEqual(["https://github.com/example-lab/model"]);
+    expect(row!.big_if_holds).toBe("An independent rerun would settle it.");
+    expect(row!.sources.every((x) => x.affiliation === null)).toBe(true);
+    expect(LedgerCandidate.parse(row)).toEqual(row);
   });
 
   it("`anniversary`: first_published falls on the month and day of a date from D - 3 to D + 3, in an earlier year", () => {
@@ -688,7 +800,7 @@ describe("week (SPEC §4.5, §4.15)", () => {
 
   it("does not list a finding only a deep dive shows, or one a brief only names in its lead", () => {
     const a = hist("bio-2025-0100", "2025-05-05", { first_brief: TO, briefs: [TO] });
-    const brief: ContextBrief = { ...dive(TO, a.id), story: null, items: [] };
+    const brief: ContextBrief = { date: TO, story: null, items: [], deep_dive: dive(TO, a.id).deep_dive ?? null };
     expect(week([a], [brief]).findings).toEqual([]);
   });
 
@@ -812,6 +924,13 @@ describe("week (SPEC §4.5, §4.15)", () => {
     it("is one on a finding no brief has shown yet (a history entry), for an entry that is not the seed's", () => {
       const f = changed([entry("preprint", "2026-01-12", { by: "seed" }), entry("retracted", addDays(MON, -2), { by: "script" })], { history: true, first_brief: null, briefs: [], first_published: "2026-01-05" });
       expect(changes(f)).toEqual([{ finding_id: f.id, from: "preprint", to: "retracted", date: addDays(MON, -2), by: "script" }]);
+    });
+
+    it("is not an entry the catch-up wrote: an entry `by` catch_up records a result's past, so it is no change whatever its date", () => {
+      const f = changed([entry("preprint", addDays(MON, -3), { by: "catch_up" }), entry("checked", addDays(MON, -3), { by: "catch_up" })], {
+        catch_up: true, history: false, first_brief: null, briefs: [], first_published: "2026-01-05",
+      });
+      expect(changes(f)).toEqual([]);
     });
 
     it("is not an entry the seed wrote, even when dated in the week", () => {
@@ -1122,8 +1241,8 @@ describe("config (SPEC §4.15)", () => {
   const file = <T = Json>(name: string): T => JSON.parse(fs.readFileSync(path.join(configDir, name), "utf8")) as T;
   const built = contextConfig(config);
 
-  it("has exactly the keys the spec names: hype_words, jargon, field_cap, fields, source_kinds and allowlist", () => {
-    expect(Object.keys(built)).toEqual(["hype_words", "jargon", "field_cap", "fields", "source_kinds", "allowlist"]);
+  it("has exactly the keys the spec names: hype_words, jargon, field_cap, fields, source_kinds, allowlist and routes", () => {
+    expect(Object.keys(built)).toEqual(["hype_words", "jargon", "field_cap", "fields", "source_kinds", "allowlist", "routes"]);
   });
 
   it("field_cap is 2, the constant of FIELD_CAP that no config file holds", () => {
@@ -1159,6 +1278,53 @@ describe("config (SPEC §4.15)", () => {
     expect(built.source_kinds.find((k) => k.id === "notice")!.label).toBe("Notice");
   });
 
+  describe("the route table (SPEC §4.15 'The context', 'What each route needs')", () => {
+    const routes = built.routes;
+    const row = (rung: string, route: string | null, needs: string[] = []) => routes.find((r) => r.rung === rung && r.route === route && r.needs.join("|") === needs.join("|"));
+
+    it("is one row for each rung, route and set of needs in the spec's table order, read from RUNG_EVIDENCE", () => {
+      expect(routes.map((r) => [r.rung, r.route, r.kinds])).toEqual([
+        ["claimed", null, ["statement", "lab_post", "dataset", "proof"]],
+        ["preprint", null, ["preprint"]],
+        ["checked", "peer_review", ["paper"]],
+        ["checked", "machine_proof", ["proof", "checker"]],
+        ["checked", "rerun", ["paper", "preprint", "dataset", "post"]],
+        ["checked", "experts", ["post"]],
+        ["checked", "curator", ["checker"]],
+        ["checked", "record", ["notice", "statement"]],
+        ["confirmed", "independent_paper", ["paper", "statement", "checker"]],
+        ["confirmed", "trial", ["paper", "statement"]],
+        ["confirmed", "two_routes", ["paper", "proof", "checker", "preprint", "dataset", "post", "notice", "statement"]],
+        ["applied", null, ["checker"]],
+        ["applied", null, ["statement"]],
+        ["disputed", null, ["notice", "paper", "statement"]],
+        ["disputed", null, ["post"]],
+        ["retracted", null, ["notice"]],
+      ]);
+      // Every kind of every row of RUNG_EVIDENCE is in the table, under its rung and route.
+      for (const [rung, list] of Object.entries(RUNG_EVIDENCE)) {
+        for (const r of list) expect(routes.some((t) => t.rung === rung && t.route === r.route && t.kinds.includes(r.kind)), `${rung} ${r.route} ${r.kind}`).toBe(true);
+      }
+    });
+
+    it("says each need in words and has none to say for a rung that needs nothing", () => {
+      expect(row("claimed", null)!.needs).toEqual([]);
+      expect(row("checked", "experts", [NEED_WORDS.outside, NEED_WORDS.two_experts])).toBeDefined();
+      expect(row("checked", "rerun", [NEED_WORDS.independent, NEED_WORDS.open])).toBeDefined();
+      expect(row("checked", "machine_proof", [NEED_WORDS.accepted])).toBeDefined();
+      expect(row("checked", "record", [NEED_WORDS.setback])).toBeDefined();
+      expect(row("applied", null, [NEED_WORDS.lists_rung])!.kinds).toEqual(["checker"]);
+      expect(row("applied", null, [NEED_WORDS.independent])!.kinds).toEqual(["statement"]);
+      expect(row("disputed", null, [NEED_WORDS.outside, NEED_WORDS.two_experts])!.kinds).toEqual(["post"]);
+      for (const words of Object.values(NEED_WORDS)) expect(words).not.toMatch(/[\u2013\u2014]/);
+    });
+
+    it("builds the same table each time, and parses with the context's schema", () => {
+      expect(contextRoutes()).toEqual(routes);
+      expect(AgentContext.shape.config.shape.routes.parse(routes)).toEqual(routes);
+    });
+  });
+
   describe("the allowlist summary", () => {
     const tiers = file<{
       publishers: { id: string; name: string; hosts: string[]; kinds: SourceKind[]; reaction_paths: string[] }[];
@@ -1169,13 +1335,15 @@ describe("config (SPEC §4.15)", () => {
     }>("source-tiers.json");
     const labs = file<{ labs: { id: string; name: string; hosts: string[] }[] }>("labs.json").labs;
     const checkers = file<{ checkers: { id: string; name: string; hosts: string[] }[] }>("checkers.json").checkers;
+    const posts = file<{ platforms: { id: string; name: string; hosts: string[] }[]; pages: { id: string; name: string; hosts: string[] }[] }>("post-hosts.json");
     const byId = (id: string) => built.allowlist.find((e) => e.id === id)!;
 
-    it("has one entry for each publisher, resolver, registry, reaction source, lab and checker, then the institutions, in that order", () => {
-      const n = tiers.publishers.length + tiers.resolvers.length + tiers.registries.length + tiers.reaction_sources.length + labs.length + checkers.length + 1;
+    it("has one entry for each publisher, resolver, registry, reaction source, lab and checker, then each platform and page of post-hosts.json, then the institutions, in that order", () => {
+      const n = tiers.publishers.length + tiers.resolvers.length + tiers.registries.length + tiers.reaction_sources.length + labs.length + checkers.length
+        + posts.platforms.length + posts.pages.length + 1;
       expect(built.allowlist).toHaveLength(n);
       expect(built.allowlist.map((e) => e.id)).toEqual([
-        ...tiers.publishers, ...tiers.resolvers, ...tiers.registries, ...tiers.reaction_sources, ...labs, ...checkers,
+        ...tiers.publishers, ...tiers.resolvers, ...tiers.registries, ...tiers.reaction_sources, ...labs, ...checkers, ...posts.platforms, ...posts.pages,
       ].map((e) => e.id).concat("institutions"));
       expect(built.allowlist.at(-1)!.id).toBe("institutions");
       expect(built.allowlist[0]!.id).toBe(tiers.publishers[0]!.id);
@@ -1207,6 +1375,20 @@ describe("config (SPEC §4.15)", () => {
       checkers.forEach((c, k) => expect([at(offset, k).id, at(offset, k).name, at(offset, k).hosts, at(offset, k).kinds], c.id).toEqual([c.id, c.name, c.hosts, ["checker"]]));
     });
 
+    it("gives each platform and page of post-hosts.json one entry of the kind post, and the institutions the kind statement alone (SPEC §4.15 'The context')", () => {
+      for (const e of [...posts.platforms, ...posts.pages]) expect(byId(e.id), e.id).toEqual({ id: e.id, name: e.name, hosts: e.hosts, kinds: ["post"] });
+      expect(byId("x").hosts).toEqual(["x.com", "twitter.com"]);
+      expect(byId("bluesky").hosts).toEqual(["bsky.app"]);
+      expect(byId("terence-tao").kinds).toEqual(["post"]);
+      expect(byId("institutions").kinds).toEqual(["statement"]);
+      // terence-tao left reaction_sources for the pages: it is no reaction source now.
+      expect(built.allowlist.filter((e) => e.id === "terence-tao")).toHaveLength(1);
+    });
+
+    it("lists the kind post among the source kinds", () => {
+      expect(built.source_kinds.find((k) => k.id === "post")).toEqual({ id: "post", label: "Researcher's post", means: expect.stringContaining("researcher") });
+    });
+
     it("adds reaction once: to a publisher with reaction paths and no such kind, and not again when it has it; none to one with no paths", () => {
       const base = clone(config.sourceTiers) as unknown as { publishers: { kinds: string[]; reaction_paths: string[]; id: string }[] };
       const [a, b, c] = base.publishers;
@@ -1214,7 +1396,7 @@ describe("config (SPEC §4.15)", () => {
       b!.kinds = ["paper", "reaction"]; b!.reaction_paths = ["/news/"];
       c!.kinds = ["paper"]; c!.reaction_paths = [];
       // The summary reads these fields only, so the hand-built tiers need not pass the config's own checks.
-      const got = allowlistSummary({ sourceTiers: base as never, labs: config.labs, checkers: config.checkers });
+      const got = allowlistSummary({ sourceTiers: base as never, labs: config.labs, checkers: config.checkers, postHosts: config.postHosts });
       expect([got[0]!.kinds, got[1]!.kinds, got[2]!.kinds]).toEqual([["paper", "reaction"], ["paper", "reaction"], ["paper"]]);
     });
 
@@ -1439,7 +1621,7 @@ describe("buildContext(): the keys and the parts", () => {
   });
 
   it("holds the rung proposals and the flagged records the re-check left, and nothing when it did not run", () => {
-    const flagged = [{ finding_id: "bio-2026-0001", edition_date: null, term_id: null, path: "explainer.found", code: "DUAL_USE" as const }];
+    const flagged = [{ finding_id: "bio-2026-0001", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.found", code: "DUAL_USE" as const }];
     const proposals: RungProposal[] = [WEEKDAY_PROPOSAL, { ...WEEKDAY_PROPOSAL, finding_id: "math-2026-0002", kind: "retraction", to: "retracted", date: null, url: null }];
     const { context } = buildContext(worldInput("weekday", { recheck: { proposals, flagged } }));
     expect(context.rung_proposals).toEqual(proposals);
@@ -1572,7 +1754,10 @@ describe("buildContext(): the finding ids a context lists (REF_UNKNOWN, SPEC §4
       reports: [Report.parse({ id: "R-0001", received: "2026-12-01T10:00:00+08:00", issue_number: 1, finding_id: reported.id, kind: "fact", evidence_url: null, status: "open", decided_by: null, resolved_on: null, reason: null, correction_id: null })],
       recheck: {
         proposals: [{ ...WEEKDAY_PROPOSAL, finding_id: proposed.id }],
-        flagged: [{ finding_id: flaggedOne.id, edition_date: null, term_id: null, path: "explainer.found", code: "DUAL_USE" }, { finding_id: null, edition_date: "2026-12-01", term_id: null, path: "deep_dive.text", code: "BLOCKED_HOST" }],
+        flagged: [
+          { finding_id: flaggedOne.id, edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.found", code: "DUAL_USE" },
+          { finding_id: null, edition_date: "2026-12-01", term_id: null, issue_id: null, learn_id: null, path: "deep_dive.text", code: "BLOCKED_HOST" },
+        ],
       },
       config: loadConfig(undefined, { overrides: { standingStories: { schema_version: 1, stories: [{ id: "a-story", finding_ids: [storyOf.id], rule: "Only on new facts." }] } } }),
     });
@@ -1749,7 +1934,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     finding_id: "bio-2026-0143", kind: "trial_change", to: null, date: "2026-10-16", url: "https://clinicaltrials.gov/study/NCT09999002",
     note: "A change to this finding's trial was found on ClinicalTrials.gov. A rung change needs a paper or a statement. The script left the rung to you.",
   };
-  const FLAGGED = { finding_id: "bio-2026-0143", edition_date: null, term_id: null, path: "explainer.background", code: "BLOCKED_HOST" } as const;
+  const FLAGGED = { finding_id: "bio-2026-0143", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.background", code: "BLOCKED_HOST" } as const;
   const recheckLog = (over: Json = {}): Json => ({ date: D, script: [], proposals: [], flagged: [], reports: null, rungs: null, intake: null, links: null, ...over });
 
   it("writes drafts/context.json: the file parses with AgentContext and is the context of the files in the folder, byte for byte", async () => {
@@ -1768,7 +1953,8 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     expect(parsed.deadline).toBe("2026-10-18T03:45:00+08:00");
     expect(parsed.pack.json).toBe(`packs/${D}.json`);
     expect(parsed.pace.sentence).toBe(MetricsFile.parse(json(at$(root, "content", "metrics", `${D}.json`))).pace.sentence.en);
-    expect(ledgerIds(parsed)).toEqual(["bio-2026-0143", "phys-2026-0134", "soc-2026-0145", "math-2026-0131"]);
+    // The four sample-only seeds of R1 (fixtures/src/site-extra.ts) are Ledger candidates too.
+    expect(ledgerIds(parsed)).toEqual(["bio-2026-0143", "phys-2026-0134", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
     expect(parsed.recent_findings.length).toBeGreaterThan(0);
     expect(parsed.week).toBeNull();
     expect(parsed.rung_proposals).toEqual([]);
@@ -1955,12 +2141,12 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r).toMatchObject({ code: 0, err: "" });
     const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
-    expect(ledgerIds(out)).toEqual(["phys-2026-0134", "soc-2026-0145", "math-2026-0131"]);
+    expect(ledgerIds(out)).toEqual(["phys-2026-0134", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
     expect(out).toEqual(buildContext(inputsOf(root)).context);
     const week = addDays(D, -7);
     put(at$(root, "content", "briefs", `${week}.json`), sundayBriefOn(sunday, week, "phys-2026-0134"));
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    expect(ledgerIds(AgentContext.parse(json(at$(root, "drafts", "context.json"))))).toEqual(["soc-2026-0145", "math-2026-0131"]);
+    expect(ledgerIds(AgentContext.parse(json(at$(root, "drafts", "context.json"))))).toEqual(["soc-2026-0145", "chem-2026-0137", "math-2026-0131", "earth-2026-0136", "math-2026-0132"]);
     // A brief that does not parse is left out and logged, on D - 182 and D - 1; one a day further back is never read.
     fs.writeFileSync(at$(root, "content", "briefs", `${first}.json`), "{ broken");
     const back = addDays(D, -(DEEP_DIVE_LOOKBACK_DAYS + 1));
@@ -1979,14 +2165,14 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
   it("a finding that cannot be read is left out and logged on standard error; the context is still written", async () => {
     const root = world();
     const all = readContextInput({ root, date: D, deadline: at(D, "03:45") }).findings.map((f) => f.id);
-    expect(all).toHaveLength(15);
+    expect(all).toHaveLength(19);
     fs.writeFileSync(at$(root, "content", "findings", "phys-2026-0134.json"), "{ broken");
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r.code).toBe(0);
     expect(r.err).toContain("run-inputs: left out findings/phys-2026-0134.json (not JSON)\n");
     const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
     expect(ledgerIds(out)).not.toContain("phys-2026-0134");
-    expect(ledgerIds(out)).toEqual(["bio-2026-0143", "soc-2026-0145", "math-2026-0131"]);
+    expect(ledgerIds(out)).toEqual(["bio-2026-0143", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
   });
 
   it("the stored corrections and reports are read; a missing corrections.json or reports.json is none", async () => {

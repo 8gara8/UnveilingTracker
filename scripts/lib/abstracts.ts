@@ -272,6 +272,12 @@ async function get(env: AbstractEnv, url: string, over: Partial<FetchOptions> = 
 }
 
 /**
+ * One GET of an open API's JSON through the shared fetch (the same 429 retry, deadline and body cap as every abstract read); null when it gave no
+ * body. Another reader of public data (`posts.ts`) calls it with its own `over` (a redirect rule). Never throws.
+ */
+export const fetchApiBody = get;
+
+/**
  * The abstract of the paper a DOI names: Crossref first, then Europe PMC, each only when the one before gave no usable abstract (Europe PMC first
  * for a Science or PNAS DOI, where Crossref often holds an editor's summary or a Significance statement, K2f). Null
  * when neither did. Never throws.

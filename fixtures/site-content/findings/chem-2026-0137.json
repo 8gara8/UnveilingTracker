@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "id": "chem-2026-0137",
+  "field": "chemistry",
+  "subfield": "materials",
+  "kind": "result",
+  "title": {
+    "en": "SAMPLE: AI-designed material captures carbon dioxide with less energy",
+    "zh": "SAMPLE：AI 設計的材料以較少能量捕捉二氧化碳"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Tamarind Chemistry Lab used an AI system to propose a porous material that pulls carbon dioxide from air. In tests it used about 40 per cent less energy than the best earlier material.",
+      "zh": "Tamarind Chemistry Lab 利用 AI 系統提出一種能從空氣中吸附二氧化碳的多孔材料。在測試中，它所用的能量比先前最好的材料少約 40%。"
+    },
+    "matters": {
+      "en": "Capturing carbon dioxide from air costs much energy today. A material that needs less makes the method cheaper.",
+      "zh": "目前從空氣中捕捉二氧化碳要耗費大量能量。需要較少能量的材料，讓這個方法更便宜。"
+    },
+    "ai_helped": {
+      "en": "Tamarind Chemistry Lab built Tamarind Designer, which proposed the material. People made it and ran every test.",
+      "zh": "Tamarind Chemistry Lab 開發了 Tamarind Designer，由它提出這個材料。材料由人製作，每項測試也由人執行。"
+    },
+    "how_sure": {
+      "en": "Checked. Science published the paper after peer review. Tamarind Chemistry Lab, which built the system, wrote it. Hana Fictional (SAMPLE) and Lars Specimen (SAMPLE), outside chemists, call it important.",
+      "zh": "已查核。Science 在同儕審查後刊登了這篇論文，作者是開發該系統的 Tamarind Chemistry Lab。外部化學家 Hana Fictional (SAMPLE) 與 Lars Specimen (SAMPLE) 認為這項結果很重要。"
+    },
+    "background": {
+      "en": "Some materials have tiny holes that catch gas molecules. Heating the material releases the gas again, and that heat is most of the cost.",
+      "zh": "有些材料有細小的孔洞，能抓住氣體分子。加熱材料就能再把氣體放出來，而這些熱就是成本的大宗。"
+    },
+    "could_lead": {
+      "en": "If other labs repeat the tests, plants that capture carbon dioxide could use less energy. A larger test would come next.",
+      "zh": "如果其他實驗室重複這些測試，捕捉二氧化碳的工廠就能少用一些能量。接下來會是更大規模的測試。"
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Tamarind Designer",
+        "maker": "Tamarind Chemistry Lab"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Tamarind Designer proposed the material from a list of thousands of candidates",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "landmark",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-09-17",
+      "recorded": "2026-10-09",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "by": "seed",
+      "note": null
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "SAMPLE: An AI-designed porous material that captures carbon dioxide with less energy",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://www.science.org/doi/10.1126/ut-sample.0021",
+      "doi": "10.1126/ut-sample.0021",
+      "published_at": "2026-09-17T23:00:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    },
+    {
+      "id": "s2",
+      "kind": "post",
+      "title": "SAMPLE: Post by Hana Fictional on the carbon capture material",
+      "publisher": "Hana Fictional (SAMPLE)",
+      "affiliation": "Fernhill University",
+      "url": "https://bsky.app/profile/ut-sample-hana.bsky.social/post/3sample00000c",
+      "doi": null,
+      "published_at": "2026-09-18T09:30:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    },
+    {
+      "id": "s3",
+      "kind": "post",
+      "title": "SAMPLE: Post by Lars Specimen on the carbon capture material",
+      "publisher": "Lars Specimen (SAMPLE)",
+      "affiliation": "Ravenhurst University",
+      "url": "https://mathstodon.xyz/@ut_sample_lars/115100000000000003",
+      "doi": null,
+      "published_at": "2026-09-18T15:00:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    }
+  ],
+  "reactions": [
+    {
+      "source_id": "s2",
+      "who": "Hana Fictional (SAMPLE)",
+      "affiliation": "Fernhill University",
+      "quote": "This is the clearest case yet of a computer proposal that held up in a real lab"
+    },
+    {
+      "source_id": "s3",
+      "who": "Lars Specimen (SAMPLE)",
+      "affiliation": "Ravenhurst University",
+      "quote": "The energy figure is the part that will matter to plant builders"
+    }
+  ],
+  "artefacts": {
+    "doi": [
+      "10.1126/ut-sample.0021"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Tamarind Chemistry Lab (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-09-17",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "catch_up": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-10-09"
+}

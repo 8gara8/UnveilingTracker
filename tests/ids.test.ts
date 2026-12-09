@@ -107,7 +107,7 @@ describe("compareFindingIds (SPEC §4.3: field code, year, a counter across all 
   });
 });
 
-describe("compareSourceIds (SPEC §4.3: s1 to sN in a finding, b1 to bN in a brief)", () => {
+describe("compareSourceIds (SPEC §4.3: s1 to sN in a finding, b1 to bN in a brief, l1 to lN in a Learn piece)", () => {
   it("orders by the number, so s2 comes before s10, where code-unit order would not", () => {
     expect(byCodeUnit("s10", "s2")).toBe(-1);
     expect(compareSourceIds("s2", "s10")).toBe(-1);
@@ -117,6 +117,15 @@ describe("compareSourceIds (SPEC §4.3: s1 to sN in a finding, b1 to bN in a bri
 
   it("puts a brief's b ids before a finding's s ids, each in numeric order", () => {
     expect(["s1", "b10", "b2", "s2"].sort(compareSourceIds)).toEqual(["b2", "b10", "s1", "s2"]);
+  });
+
+  it("puts a Learn piece's l ids between the b ids and the s ids, each in numeric order (SPEC §4.16)", () => {
+    expect(["s1", "l10", "b2", "l2", "s2", "b10"].sort(compareSourceIds)).toEqual(["b2", "b10", "l2", "l10", "s1", "s2"]);
+    expect(compareSourceIds("l9", "l10")).toBe(-1);
+    expect(compareSourceIds("l1", "s1")).toBe(-1);
+    expect(compareSourceIds("b9", "l1")).toBe(-1);
+    expect(compareSourceIds("l7", "l7")).toBe(0);
+    for (const notAnId of ["l0", "l01", "L1", "l", "l1a"]) expect(compareSourceIds("l999", notAnId), notAnId).toBe(-1);
   });
 
   it("compares the numbers as digit strings, exactly, past the largest integer a double holds", () => {
@@ -138,7 +147,7 @@ describe("compareSourceIds (SPEC §4.3: s1 to sN in a finding, b1 to bN in a bri
   it("is an order on a mixed sample of source ids and other strings (no cycles)", () => {
     const random = lcg(1123);
     const sample = new Set<string>(["", "s0", "s01", "new-1", "s1a", "b", "S2"]);
-    while (sample.size < 40) sample.add(`${random() < 0.5 ? "s" : "b"}${Math.floor(random() * 120) + 1}`);
+    while (sample.size < 40) sample.add(`${["s", "b", "l"][Math.floor(random() * 3)]}${Math.floor(random() * 120) + 1}`);
     expectOrder(compareSourceIds, [...sample]);
   });
 });

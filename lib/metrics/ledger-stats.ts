@@ -1,19 +1,27 @@
-// C and D, computed from the stored findings alone (SPEC §5.5, §5.6, §4.7): C, AI's share of the Landmarks by calendar year from
-// 2015, and D, the Hold rate. Both read each finding as `filedAs()` files it on D - 1 (§4.10), since stage 3 computes the metrics
+// C, D and check speed, computed from the stored findings alone (SPEC §5.5, §5.6, §4.7, §5.10): C, AI's share of the Landmarks by
+// calendar year from 2015 (under the pre-v0.5 Landmark bar), D, the Hold rate, and check speed, the days from a result's first public
+// record to its first outside check. All three read each finding as `filedAs()` files it on D - 1 (§4.10), since stage 3 computes the metrics
 // of D before publish writes D's corrections: a correction dated D counts from the next morning's file and not in D's. Pure: no
 // file, no clock, no network; the findings, the corrections, the date and the settings are arguments, and the result holds the
-// ids it counted for the inputs manifest (`landmark_ids`, `hold_case_ids`). The two Landmark counts and the Hold rate are shown
+// ids it counted for the inputs manifest (`landmark_ids`, `hold_case_ids`, `check_speed_ids`, `check_speed_waiting_ids`). The two Landmark counts and the Hold rate are shown
 // as counts, never as a verdict (§5.5); `ledgerQuotable()` gives their `quotable` figures.
 // Cyber's lib/metrics/ has no counterpart: its metrics read exploit and flaw data, not findings.
 
 import { addDays, daysBetween } from "../dates";
-import { compareFindingIds } from "../ids";
-import { filedAs, hasAiRole, isCounted, type Filable, type FilingCorrection } from "../items";
-import { isClaimedRung, isCountedRung, isFellRung, rungAt } from "../rungs";
+import { byCodeUnit, compareFindingIds } from "../ids";
+import { filedAs, hasAiRole, isCounted, type FilingCorrection } from "../items";
+import {
+  isClaimedRung, isCountedRung, isFellRung, meetsOldLandmarkBar, routeOf, rungAt, type OldBarFinding, type RouteEntry,
+} from "../rungs";
 import type { IsoDate } from "../schema/common";
-import { PACE_BASELINE, type Hold, type LandmarkYear, type Landmarks } from "../schema/metrics";
+import type { Checker } from "../schema/config";
+import {
+  CHECK_SPEED_GROUPS, PACE_BASELINE, type CheckSpeed, type CheckSpeedGroup, type Hold, type LandmarkYear, type Landmarks, type SpeedCell,
+} from "../schema/metrics";
 import type { FindingKind, Rung } from "../vocab";
 import { fmtInt } from "./stats";
+
+export { CHECK_SPEED_GROUPS, type CheckSpeedGroup, type SpeedCell };
 
 /** The first calendar year of C: 2015, the baseline's first year and the Ledger's. */
 export const FIRST_YEAR = Number(PACE_BASELINE.from.slice(0, 4));
@@ -24,10 +32,13 @@ export const BASELINE_LAST_YEAR = Number(PACE_BASELINE.to.slice(0, 4));
 /** The kinds D takes as cases (§5.6): a setback, an infrastructure item or a policy and people item is never one. */
 export const HOLD_KINDS = ["result", "capability", "check"] as const satisfies readonly FindingKind[];
 
-/** What C and D read of a stored finding; a `Finding` fits. */
-export interface LedgerFinding extends Filable {
+/**
+ * What C, D and check speed read of a stored finding; a `Finding` fits. `OldBarFinding` brings what `routeOf()` and `meetsOldLandmarkBar()`
+ * read (the six filed values, the sources, `artefacts.trial`, `who` and `reactions`); each history entry also carries its `date`.
+ */
+export interface LedgerFinding extends OldBarFinding {
   readonly rung: Rung;
-  readonly rung_history: readonly { readonly rung: Rung; readonly recorded: IsoDate }[];
+  readonly rung_history: readonly (RouteEntry & { readonly date: IsoDate })[];
   readonly first_published: IsoDate;
   readonly first_brief: IsoDate | null;
   readonly history: boolean;
@@ -45,11 +56,14 @@ export interface LandmarkCount {
 /**
  * C (SPEC §5.5) for the metrics of `date`: each calendar year from 2015 to the year of `date` (a row for every one, oldest
  * first, even with no Landmark), by the year of `first_published`, counts the findings that `filedAs()` files on `date` - 1 as
- * Landmarks of a kind other than `setback` whose stored rung is counted (`all`), and of those the ones with an AI role (`ai`).
- * A finding first published before 2015 or after the year of `date` is in no row. The baseline is the rows of 2015 to 2019
- * added up.
+ * Landmarks of a kind other than `setback` whose stored rung is counted and that meet the pre-v0.5 Landmark bar
+ * (`meetsOldLandmarkBar()`, read as of `date` - 1; `checkers` is `config/checkers.json`'s entries) (`all`), and of those the ones
+ * with an AI role (`ai`). A finding first published before 2015 or after the year of `date` is in no row. The baseline is the rows
+ * of 2015 to 2019 added up.
  */
-export function landmarkCounts(findings: readonly LedgerFinding[], corrections: readonly FilingCorrection[], date: IsoDate): LandmarkCount {
+export function landmarkCounts(
+  findings: readonly LedgerFinding[], corrections: readonly FilingCorrection[], checkers: readonly Checker[], date: IsoDate,
+): LandmarkCount {
   const asOf = addDays(date, -1);
   const rows = new Map<number, { ai: number; all: number }>();
   for (let year = FIRST_YEAR; year <= Number(date.slice(0, 4)); year += 1) rows.set(year, { ai: 0, all: 0 });
@@ -57,6 +71,7 @@ export function landmarkCounts(findings: readonly LedgerFinding[], corrections: 
   for (const finding of findings) {
     const filed = filedAs(finding, corrections, asOf);
     if (filed.significance !== "landmark" || !isCounted(filed)) continue;
+    if (!meetsOldLandmarkBar(filed, corrections, asOf, checkers)) continue;
     const row = rows.get(Number(filed.first_published.slice(0, 4)));
     if (row === undefined) continue;
     row.all += 1;
@@ -131,6 +146,105 @@ export function holdRate(
   return { hold: { cases, held, fell, open, too_few: cases < settings.min_cases }, case_ids: ids.sort(compareFindingIds) };
 }
 
+// ── Check speed (§5.10) ──────────────────────────────────────────────────────────────────────────
+
+/** The settings check speed reads (SPEC §4.11): `config/run.json`'s `pace.check_speed_weeks` and `check_speed_min_cases`, and its `rules_v05_from`. */
+export interface CheckSpeedSettings {
+  readonly check_speed_weeks: number;
+  readonly check_speed_min_cases: number;
+  readonly rules_v05_from: IsoDate;
+}
+
+/** Check speed as the metrics file holds it, and the ids behind it. */
+export interface CheckSpeedResult {
+  readonly check_speed: CheckSpeed;
+  /** The cases, in id order. */
+  readonly case_ids: string[];
+  /** The claims still waiting for a check, in id order. */
+  readonly waiting_ids: string[];
+}
+
+/** The median of whole numbers (SPEC §5.10): the middle value of the sorted days, or for an even count the mean of the two middle values rounded half up. Null for no value. */
+export function medianDays(days: readonly number[]): number | null {
+  if (days.length === 0) return null;
+  const sorted = [...days].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 === 1 ? sorted[mid]! : Math.floor((sorted[mid - 1]! + sorted[mid]! + 1) / 2);
+}
+
+/** One cell from the days of its cases: `too_few` below `minCases`, and then with no median, but with its `cases` and `at_first_record` (SPEC §5.10). */
+function speedCell(days: readonly number[], minCases: number): SpeedCell {
+  const tooFew = days.length < minCases;
+  return {
+    cases: days.length,
+    median_days: tooFew ? null : medianDays(days),
+    at_first_record: days.filter((d) => d === 0).length,
+    too_few: tooFew,
+  };
+}
+
+/** Compares two history entries as the "first counted entry" does: by `date`, then `recorded`; a tie keeps the history's order (a stable sort). */
+function compareEntries(a: { readonly date: IsoDate; readonly recorded: IsoDate }, b: { readonly date: IsoDate; readonly recorded: IsoDate }): number {
+  return byCodeUnit(a.date, b.date) || byCodeUnit(a.recorded, b.recorded);
+}
+
+/** The group of a case by the route of its first counted entry (SPEC §5.10): an Applied entry is `applied`; a route with no group (a setback's `record`, `two_routes`, a null route on another rung) is in `overall` only. */
+function groupOf(rung: Rung, route: string | null): CheckSpeedGroup | null {
+  if (route === null) return rung === "applied" ? "applied" : null;
+  return (CHECK_SPEED_GROUPS as readonly string[]).includes(route) ? (route as CheckSpeedGroup) : null;
+}
+
+/**
+ * Check speed (SPEC §5.10) for the metrics of `date`: the findings as `filedAs()` files them on `date` - 1. A case is a `result`,
+ * `capability` or `check` with an AI role whose first counted entry (the earliest `date` among its entries at Checked, Confirmed or
+ * Applied recorded on or before `date` - 1) is dated in the window, `date` - 7 x `check_speed_weeks` to `date` - 1, and which passes the rules
+ * gate (first published on or after `rules_v05_from`, or checked on or after it). Its days run from its first public record, the earlier of
+ * `first_published` and the earliest entry date, to that entry, on Taipei dates. A group is the route of that entry as `routeOf()` reads it
+ * (`checkers` is `config/checkers.json`'s entries). `waiting` counts the claims at Claimed or Preprint on `date` - 1 whose first public
+ * record is in the window, with no rules gate. Pure: the stored findings and corrections are not changed.
+ */
+export function checkSpeed(
+  findings: readonly LedgerFinding[], corrections: readonly FilingCorrection[], checkers: readonly Checker[], date: IsoDate,
+  settings: CheckSpeedSettings,
+): CheckSpeedResult {
+  const asOf = addDays(date, -1);
+  const from = addDays(date, -7 * settings.check_speed_weeks);
+  const days: number[] = [];
+  const byGroup = new Map<CheckSpeedGroup, number[]>(CHECK_SPEED_GROUPS.map((g) => [g, []]));
+  const caseIds: string[] = [];
+  const waitingIds: string[] = [];
+  for (const finding of findings) {
+    const filed = filedAs(finding, corrections, asOf);
+    if (!(HOLD_KINDS as readonly string[]).includes(filed.kind) || !hasAiRole(filed)) continue;
+    const seen = finding.rung_history.filter((e) => e.recorded <= asOf);
+    if (seen.length === 0) continue;
+    const earliest = seen.reduce((min, e) => (e.date < min ? e.date : min), seen[0]!.date);
+    const firstPublic = filed.first_published < earliest ? filed.first_published : earliest;
+    const standing = rungAt(finding.rung_history, asOf);
+    if (standing !== null && isClaimedRung(standing) && firstPublic >= from && firstPublic <= asOf) waitingIds.push(filed.id);
+    const first = [...seen.filter((e) => isCountedRung(e.rung))].sort(compareEntries)[0];
+    if (first === undefined) continue;
+    if (first.date < from || first.date > asOf) continue;
+    if (filed.first_published < settings.rules_v05_from && first.date < settings.rules_v05_from) continue;
+    const n = daysBetween(firstPublic, first.date);
+    days.push(n);
+    caseIds.push(filed.id);
+    const group = groupOf(first.rung, routeOf(first, finding, corrections, checkers));
+    if (group !== null) byGroup.get(group)!.push(n);
+  }
+  const min = settings.check_speed_min_cases;
+  return {
+    check_speed: {
+      window: { from, to: asOf },
+      overall: speedCell(days, min),
+      by_route: Object.fromEntries(CHECK_SPEED_GROUPS.map((g) => [g, speedCell(byGroup.get(g)!, min)])) as Record<CheckSpeedGroup, SpeedCell>,
+      waiting: waitingIds.length,
+    },
+    case_ids: caseIds.sort(compareFindingIds),
+    waiting_ids: waitingIds.sort(compareFindingIds),
+  };
+}
+
 // ── quotable (§5.2) ──────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -144,5 +258,31 @@ export function ledgerQuotable(landmarks: Landmarks, hold: Hold, date: IsoDate):
   if (year !== null && year.all > 0) out["landmarks.this_year"] = `${fmtInt(year.ai)} of ${fmtInt(year.all)}`;
   if (landmarks.baseline.all > 0) out["landmarks.baseline"] = `${fmtInt(landmarks.baseline.ai)} of ${fmtInt(landmarks.baseline.all)}`;
   if (hold.cases > 0) out.hold = `${fmtInt(hold.held)} of ${fmtInt(hold.cases)}`;
+  return out;
+}
+
+/** "1 day", "12 days": a count and its noun, singular for 1 (SPEC §5.10). */
+function plural(n: number, one: string, many: string): string {
+  return `${fmtInt(n)} ${n === 1 ? one : many}`;
+}
+
+/**
+ * The figures of check speed that the agent may quote, by path (SPEC §5.10, §5.2), to join through `buildPace()`'s `extraQuotable` as
+ * `ledgerQuotable()`'s are: `check_speed.overall` ("41 days (12 results)") when overall is not too few, `check_speed.<group>`
+ * ("63 days (7 results)") for each group that is not, `check_speed.at_first_record` ("5 of 12") when overall is not too few and some
+ * case had 0 days, and `check_speed.waiting` ("9 claims") when any claim waits. A too few cell has no entry.
+ */
+export function checkSpeedQuotable(speed: CheckSpeed): Record<string, string> {
+  const out: Record<string, string> = {};
+  const cell = (c: SpeedCell): string => `${plural(c.median_days as number, "day", "days")} (${plural(c.cases, "result", "results")})`;
+  if (!speed.overall.too_few && speed.overall.median_days !== null) {
+    out["check_speed.overall"] = cell(speed.overall);
+    if (speed.overall.at_first_record > 0) out["check_speed.at_first_record"] = `${fmtInt(speed.overall.at_first_record)} of ${fmtInt(speed.overall.cases)}`;
+  }
+  for (const group of CHECK_SPEED_GROUPS) {
+    const c = speed.by_route[group];
+    if (!c.too_few && c.median_days !== null) out[`check_speed.${group}`] = cell(c);
+  }
+  if (speed.waiting > 0) out["check_speed.waiting"] = plural(speed.waiting, "claim", "claims");
   return out;
 }

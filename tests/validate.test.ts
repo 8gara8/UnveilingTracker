@@ -594,7 +594,7 @@ const LADDER_CASES: PubCase[] = [
   { name: "RUNG_ORDER: a stored brief's rung change is dated after the brief", edit: (c) => c.editJson(B("2026-10-14"), (b) => { b.rung_changes[0].date = "2026-10-20"; }), expect: [
       "E RUNG_ORDER briefs/2026-10-14.json: rung_changes[0].date",
     ] },
-  { name: "RUNG_EVIDENCE: a Confirmed entry whose source is a notice (WHO_SAYS also reads the Confirmed record's how_sure)", edit: (c) => c.editJson(F("chem-2026-0150"), (f) => { f.rung = "confirmed"; f.rung_history[0].rung = "confirmed"; f.rung_history[0].source_id = "s2"; }), expect: [
+  { name: "RUNG_EVIDENCE: a Confirmed entry whose source is a notice (WHO_SAYS also reads the Confirmed record's how_sure)", edit: (c) => c.editJson(F("chem-2026-0150"), (f) => { f.rung = "confirmed"; f.rung_history[0].rung = "confirmed"; f.rung_history[0].route = "independent_paper"; f.rung_history[0].source_id = "s2"; }), expect: [
       "E RUNG_EVIDENCE findings/chem-2026-0150.json: rung_history[0].source_id",
       "E WHO_SAYS findings/chem-2026-0150.json: explainer.how_sure.en",
     ] },
@@ -1006,6 +1006,8 @@ const noNobel = (base: LoadedConfig): LoadedConfig =>
 /** The earth finding's first source, as a checker's page: the entry that RUNG_EVIDENCE reads against `checkers.json`. */
 const asChecker: Edit = (c) => c.editJson(EARTH, (f) => {
   Object.assign(f.sources[0], { kind: "checker", url: "https://www.nobelprize.org/prizes/ut-sample/earth/", publisher: "Nobel Prize", doi: null });
+  // The sample stores the entry's route (R1, SPEC §4.12): a checker's record is the curator route, whatever the paper's was.
+  f.rung_history[0].route = "curator";
 });
 /** A Chinese phrase of the earth finding's `matters` replaced by one of its own length or less, so only the rule under test is tripped. */
 const swapZh = (from: string, to: string): Edit => (c) => c.editJson(EARTH, (f) => {
@@ -1094,6 +1096,7 @@ const RUNG_STORED_CASES: PubCase[] = [
       f.significance = "landmark";
       f.rung = "disputed";
       f.rung_history[1].rung = "disputed";
+      f.rung_history[1].route = null; // a Disputed entry has no route (the sample stores them, SPEC §4.3)
     }), expect: [
       "E LANDMARK_BASIS findings/bio-2026-0149.json: significance",
       "E WHO_SAYS findings/bio-2026-0149.json: explainer.how_sure.en",
@@ -1356,10 +1359,13 @@ const runPublished = (c: PubCase): Outcome => runPublishedFull(c).outcome;
 type Kind = "F" | "S" | "T" | "Z";
 
 /**
- * The rows the table lists a kind of test for that nothing in P1 can run: SEED_SOURCES is reported by the Landmark Ledger seeder (SPEC 8.13),
- * which P2 writes, and its T cases are that seeder's. Any other row without its case is a missing case, and the test below lists it.
+ * The rows the table lists a kind of test for that nothing here can run: SEED_SOURCES is reported by the Landmark Ledger seeder (SPEC 8.13),
+ * which P2 writes, and its T cases are that seeder's. R1's five issue and Learn codes (SPEC §4.16) run on stored issues and Learn pieces only,
+ * until R3 and the catch-up wire them into the draft passes, so no draft or brief of this file can show them: their T cases are in
+ * tests/rules-issues.test.ts. Any other row without its case is a missing case, and the test below lists it.
  */
-const EXEMPT: readonly string[] = ["T:SEED_SOURCES"];
+const ISSUE_CODES: readonly string[] = ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"];
+const EXEMPT: readonly string[] = ["T:SEED_SOURCES", ...ISSUE_CODES.map((code) => `T:${code}`)];
 
 /** The codes that every case of one kind and code passes, from running them: `kind:CODE` for each code with at least one case and no failing one. */
 function codesCovered(): Map<string, string[]> {
@@ -1393,9 +1399,9 @@ function codesCovered(): Map<string, string[]> {
 }
 
 describe("the code table is covered by cases that run", () => {
-  it("lists the 57 codes of SPEC 4.12, each once", () => {
-    expect(RULE_CODE_TABLE).toHaveLength(57);
-    expect(new Set(RULE_CODE_TABLE.map((r) => r.code)).size).toBe(57);
+  it("lists the 63 codes of SPEC 4.12 as R1 leaves it, each once", () => {
+    expect(RULE_CODE_TABLE).toHaveLength(63);
+    expect(new Set(RULE_CODE_TABLE.map((r) => r.code)).size).toBe(63);
   });
 
   it("gives each code, for each kind of test it lists, a case that runs and passes (the exempt row aside)", () => {
@@ -1415,8 +1421,13 @@ describe("the code table is covered by cases that run", () => {
     expect(failing, `cases that do not pass: ${failing.join(" | ")}`).toEqual([]);
   }, 120_000);
 
-  it("pins the exempt rows: the Ledger seeder's code, which only the seeder reports", () => {
-    expect(EXEMPT).toEqual(["T:SEED_SOURCES"]);
+  it("pins the exempt rows: the Ledger seeder's code, which only the seeder reports, and the five issue and Learn codes, whose cases are rules-issues.test.ts's", () => {
+    expect(EXEMPT).toEqual(["T:SEED_SOURCES", "T:ISSUE_SECTIONS", "T:ISSUE_FIELD_CAP", "T:ISSUE_ORDER", "T:LEARN_BASIS", "T:BREAKING"]);
+    for (const code of ISSUE_CODES) {
+      const issue = RULE_CODE_TABLE.find((r) => r.code === code)!;
+      expect(issue.scopes, code).toEqual(["published"]);
+      expect(issue.tests, code).toEqual(["T"]);
+    }
     const row = RULE_CODE_TABLE.find((r) => r.code === "SEED_SOURCES")!;
     expect(row.group).toBe("seed");
     expect(row.scopes).toEqual(["seed"]);
@@ -1489,7 +1500,7 @@ describe("the code table is covered by cases that run", () => {
     for (const c of ZH_INVALID_CASES) for (const l of runZ(c).issues) seen.add(l.split(" ")[1]!);
     for (const c of NAMED_CASES) for (const l of runT(c).issues) seen.add(l.split(" ")[1]!);
     for (const c of PUBLISHED) for (const l of runPublished(c).issues) seen.add(l.split(" ")[1]!);
-    expect(ruleCodes(RULES).filter((code) => !seen.has(code))).toEqual([]);
+    expect(ruleCodes(RULES).filter((code) => !seen.has(code) && !ISSUE_CODES.includes(code))).toEqual([]);
   }, 120_000);
 });
 
@@ -1691,7 +1702,7 @@ describe("the sample content (fixtures/site-content)", () => {
 
   it("holds seven editions, one for each day of a week, in the formats of the calendar", () => {
     const counts = fixtureCounts().sample;
-    expect(counts).toMatchObject({ briefs: 7, findings: 15, metrics: 7, inputs: 7, status: 7, fixed: 5 });
+    expect(counts).toMatchObject({ briefs: 7, findings: 19, metrics: 7, inputs: 7, status: 7, fixed: 5 });
     const formats = SAMPLE_DATES.map((d) => (readJson(`fixtures/site-content/briefs/${d}.json`) as { format: string; edition: string }));
     expect(formats.map((b) => b.format)).toEqual(["monday_review", "daily", "daily", "daily", "daily", "daily", "sunday_deep_dive"]);
     expect(formats.map((b) => b.edition)).toEqual(["full", "full", "full", "data_only", "full", "full", "full"]);
@@ -1881,17 +1892,17 @@ describe("the sample copy helper (tests/helpers/sample-copy.ts)", () => {
 describe("fixtureCounts()", () => {
   it("counts the codes of the table by severity and by group", () => {
     const counts = fixtureCounts();
-    expect(counts.codes.total).toBe(57);
+    expect(counts.codes.total).toBe(63);
     const severities = counts.codes.bySeverity;
     expect(severities.H + severities.S + severities["H/S"]).toBe(severities.total);
-    expect(severities.total).toBe(57);
+    expect(severities.total).toBe(63);
     for (const kind of ["H", "S", "H/S"] as const) expect(severities[kind]).toBe(RULE_CODE_TABLE.filter((r: RuleCodeInfo) => r.severity === kind).length);
     let sum = 0;
     for (const [group, count] of Object.entries(counts.codes.byGroup)) {
       expect(count.total, group).toBe(RULE_CODE_TABLE.filter((r) => r.group === group).length);
       sum += count.total;
     }
-    expect(sum).toBe(57);
+    expect(sum).toBe(63);
   });
 
   it("counts the kinds of test the table lists, the fixtures on disk and the cases of the builder", () => {

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { draftFilings, filedAs, type FilingCorrection } from "@/lib/items";
 import { buildDraftInput, buildPublishedInput, beingPublishedOf } from "@/lib/rules/run";
 import type { StoredRecords } from "@/lib/rules/types";
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import { Term } from "@/lib/schema/glossary";
 import { Correction } from "@/lib/schema/misc";
 import { REMOVED_BEFORE, REMOVED_TEXT } from "@/lib/vocab";
@@ -28,6 +29,12 @@ function publishedViews(world = storedWorld(), publishing: string | null = D): V
 }
 
 const keysOf = (v: object): string[] => Object.keys(v).sort();
+
+/** The stored world with its brief as the weekday brief it is (the helper's type is the union of both formats). */
+const weekdayWorld = (): Omit<ReturnType<typeof storedWorld>, "brief"> & { brief: WeekdayBrief } => {
+  const w = storedWorld();
+  return { ...w, brief: w.brief as WeekdayBrief };
+};
 
 describe("filedFacts() and filedOn(): SPEC §4.10", () => {
   const base = (over: Partial<Facts> = {}): Facts => ({
@@ -169,7 +176,7 @@ describe("the views of a draft", () => {
     expect(partial).toMatchObject({ basis: "context", detail: "partial", explainer: null, ai: null, rung_history: null, sources: null, rung: "preprint" });
     expect(partial.title).toEqual({ en: "A made-up result of phys-2026-0003", zh: null });
     expect(partial.published).toEqual({ field: "physics", subfield: null, kind: null, significance: "major", role: null, confidence: null });
-    expect(partial.artefacts).toEqual({ doi: [], arxiv: [], lean: [], trial: [], pdb: [] });
+    expect(partial.artefacts).toEqual({ doi: [], arxiv: [], lean: [], trial: [], pdb: [], released: [] });
   });
 
   it("files a stored finding with the draft's own corrections, dated D", () => {
@@ -186,12 +193,12 @@ describe("the views of a draft", () => {
   it("a later draft correction at a path beats an earlier one, and a removed one refiles nothing", () => {
     const draft = weekdayDraft();
     draft.corrections.push({
-      finding_id: "math-2026-0002", edition_date: null, term_id: null, type: "correction", path: "significance", after: "major",
+      finding_id: "math-2026-0002", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "significance", after: "major",
       reason: "The rating was changed again.", source_url: null, report_id: null,
     });
     expect(draftViews(draft).find("math-2026-0002")!.latest.significance).toBe("major");
     draft.corrections.push({
-      finding_id: "math-2026-0002", edition_date: null, term_id: null, type: "removed", path: "explainer.how_sure", after: "[text removed]",
+      finding_id: "math-2026-0002", edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "removed", path: "explainer.how_sure", after: "[text removed]",
       reason: "Removed.", source_url: null, report_id: null,
     });
     expect(draftViews(draft).find("math-2026-0002")!.latest.significance).toBe("major");
@@ -352,7 +359,7 @@ describe("the views of a stored brief", () => {
   });
 
   it("lists the findings no brief names after those it does, by id", () => {
-    const more = storedWorld();
+    const more = weekdayWorld();
     more.brief.story = null;
     more.brief.items = [];
     more.brief.lead = [];
@@ -388,7 +395,7 @@ describe("the views of a stored brief", () => {
   });
 
   it("names a term that is not in the glossary by its id read as words", () => {
-    const more = storedWorld();
+    const more = weekdayWorld();
     more.terms = [];
     expect(publishedViews(more).find("bio-2026-0001")!.terms).toEqual([expect.objectContaining({ id: "protein-folding", name: "protein folding", definition: null })]);
   });
@@ -403,7 +410,7 @@ describe("the views of a stored brief", () => {
   });
 
   it("files a stored finding by the stored corrections, by date and then id", () => {
-    const more = storedWorld();
+    const more = weekdayWorld();
     more.findings[1].significance = "notable";
     const math = publishedViews(more).find("math-2026-0002")!;
     expect(math.published.significance).toBe("notable");
@@ -434,7 +441,7 @@ describe("the views of a stored brief", () => {
   });
 
   it("builds a stored Monday's review with its computed counts, falls and setbacks", () => {
-    const more = storedWorld();
+    const more = weekdayWorld();
     more.brief.format = "monday_review";
     more.brief.date = MONDAY;
     more.brief.review = {
@@ -450,7 +457,7 @@ describe("the views of a stored brief", () => {
   });
 
   it("builds the views of records no brief names, on the date given", () => {
-    const more = storedWorld();
+    const more = weekdayWorld();
     const records = buildViews({ mode: "published", date: D, filing: more.corrections, being: beingPublishedOf(null, more, null), ...more, brief: null });
     expect(records.brief).toMatchObject({ file: null, lead: [], story: null, items: [], returning: [], rung_changes: [], ideas: [], also: [], deep_dive: null, review: null, corrections: [], report_decisions: [], sources: [] });
     expect(records.findings.map((f) => f.key)).toEqual(["bio-2026-0001", "math-2026-0002", "phys-2026-0003"]);
@@ -693,7 +700,7 @@ describe("the views of a large draft are built in linear time (F-57)", () => {
   const large = (): any => {
     const draft: any = weekdayDraft();
     draft.items = ids;
-    draft.returning = ids.map((id) => ({ finding_id: id, update: `A made-up update for ${id.slice(-6)}.`, source_ids: [], rung: null }));
+    draft.returning = ids.map((id) => ({ finding_id: id, update: `A made-up update for ${id.slice(-6)}.`, source_ids: [], rung: null, released: [] }));
     return draft;
   };
 
@@ -718,9 +725,9 @@ describe("the views of a large draft are built in linear time (F-57)", () => {
     const draft = weekdayDraft();
     draft.items = ["math-2026-0002", "phys-2026-0003", "chem-2026-0004"];
     draft.returning = [
-      { finding_id: "phys-2026-0003", update: "The first update.", source_ids: [], rung: null },
-      { finding_id: "math-2026-0002", update: "The only update.", source_ids: [], rung: null },
-      { finding_id: "phys-2026-0003", update: "The second update.", source_ids: [], rung: null },
+      { finding_id: "phys-2026-0003", update: "The first update.", source_ids: [], rung: null, released: [] },
+      { finding_id: "math-2026-0002", update: "The only update.", source_ids: [], rung: null, released: [] },
+      { finding_id: "phys-2026-0003", update: "The second update.", source_ids: [], rung: null, released: [] },
     ];
     const views = buildViews({ mode: "draft", date: D, draft, context: weekdayContext(), filing: [] });
     const [math, phys, chem] = views.brief.items;
@@ -792,5 +799,92 @@ describe("storedFinding() sanity", () => {
     expect(storedFinding("phys-2026-0003").field).toBe("physics");
     expect(storedFinding("chem-2026-0004").field).toBe("chemistry");
     expect(storedFinding().field).toBe("biology");
+  });
+});
+
+// ── The views of a day file, an issue and a Learn piece (SPEC §4.5) ─────────────────────────────
+
+import { DayFileBase } from "@/lib/schema/brief";
+import { IssueBase, type Issue } from "@/lib/schema/issue";
+import { LearnPieceBase, type LearnPiece } from "@/lib/schema/learn";
+import { make } from "./helpers/schema-synth";
+
+describe("views of the new records", () => {
+  const issue = (): Issue => make<Issue>(IssueBase).value;
+  const piece = (): LearnPiece => make<LearnPiece>(LearnPieceBase).value;
+  const dayFile = () => make<any>(DayFileBase).value;
+  const run = (over: { brief?: any; issues?: Issue[]; learn?: LearnPiece[]; publishing?: string | null }) => {
+    const world = storedWorld();
+    const content = { ...world, brief: over.brief ?? null, issues: over.issues, learn: over.learn };
+    const date = over.brief?.date ?? D;
+    const being = beingPublishedOf(over.brief ?? null, content, over.publishing ?? null);
+    return buildViews({ mode: "published", date, filing: world.corrections, being, ...content });
+  };
+
+  it("shows a draft no issue and no Learn piece, and a stored run that holds none the same", () => {
+    expect(draftViews().issues).toEqual([]);
+    expect(draftViews().learn).toEqual([]);
+    expect(publishedViews().issues).toEqual([]);
+    expect(publishedViews().learn).toEqual([]);
+  });
+
+  it("builds an issue's view with its places in its file, in both languages, and whether it is being published", () => {
+    const i = issue();
+    const views = run({ issues: [i], publishing: i.date });
+    const v = views.issues[0]!;
+    expect(v).toMatchObject({ id: i.id, format: i.format, date: i.date, publishing: true, file: `issues/${i.id}.json`, learn: i.learn });
+    expect(v.where("week", "en")).toBe(`issues/${i.id}.json: week.en`);
+    expect(v.developments.map((d) => [d.index, d.finding_id, d.where])).toEqual(
+      i.developments.map((d, k) => [k, d.finding_id, `issues/${i.id}.json: developments[${k}]`]),
+    );
+    expect(v.didnt_hold.map((d) => d.finding_id)).toEqual(i.didnt_hold.map((d) => d.finding_id));
+    expect(v.didnt_hold[1]!.where).toBe(`issues/${i.id}.json: didnt_hold[1]`);
+    expect(v.removed.size).toBe(0);
+    expect(run({ issues: [i], publishing: null }).issues[0]!.publishing).toBe(false);
+  });
+
+  it("marks the places a stored removed correction rewrote in an issue and a Learn piece", () => {
+    const i = { ...issue(), id: "2026-12-12" };
+    const p = { ...piece(), id: "what-a-preprint-is" };
+    (i.week as any).en = REMOVED_TEXT.en;
+    (i.week as any).zh = REMOVED_TEXT.zh;
+    p.title = { ...REMOVED_TEXT };
+    const world = storedWorld();
+    const corrections = [
+      Correction.parse({ id: "C-0001", date: D, finding_id: null, edition_date: null, term_id: null, learn_id: null, issue_id: i.id, type: "removed", path: "week", before: { ...REMOVED_BEFORE }, after: { ...REMOVED_TEXT }, reason: { en: "r", zh: "r" }, source_url: null, trigger: "editor", report_id: null }),
+      Correction.parse({ id: "C-0002", date: D, finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: p.id, type: "removed", path: "title", before: { ...REMOVED_BEFORE }, after: { ...REMOVED_TEXT }, reason: { en: "r", zh: "r" }, source_url: null, trigger: "editor", report_id: null }),
+    ];
+    const content = { ...world, corrections, issues: [i], learn: [p], brief: null };
+    const views = buildViews({ mode: "published", date: D, filing: corrections, being: beingPublishedOf(null, content, null), ...content });
+    expect([...views.issues[0]!.removed]).toEqual(["week"]);
+    expect([...views.learn[0]!.removed]).toEqual(["title"]);
+    expect(views.corrections.map((c) => [c.issue_id, c.learn_id])).toEqual([[i.id, null], [null, p.id]]);
+  });
+
+  it("builds a Learn piece's view, with its sources read as a finding's own", () => {
+    const p = piece();
+    const v = run({ learn: [p], publishing: p.published }).learn[0]!;
+    expect(v).toMatchObject({ id: p.id, kind: p.kind, publishing: true, file: `learn/${p.id}.json`, based_on: p.based_on, terms: p.terms, first_used: p.first_used });
+    expect(v.sources.map((s) => s.id)).toEqual(p.sources.map((s) => s.id));
+    expect(v.where("text", "zh")).toBe(`learn/${p.id}.json: text.zh`);
+    expect(run({ learn: [p], publishing: null }).learn[0]!.publishing).toBe(false);
+  });
+
+  it("reads a day file as a brief with items, rung changes and corrections only, and none of the old formats' parts", () => {
+    const day = dayFile();
+    const v = run({ brief: day, publishing: day.date }).brief;
+    expect(v.file).toBe(`briefs/${day.date}.json`);
+    expect(v.publishing).toBe(true);
+    expect(v.items.map((i) => i.key)).toEqual(day.items.map((i: any) => i.finding_id));
+    expect(v.rung_changes.map((c) => [c.finding_id, c.route])).toEqual(day.rung_changes.map((c: any) => [c.finding_id, c.route]));
+    expect(v.corrections.map((c) => c.id)).toEqual(day.corrections.map((c: any) => c.id));
+    expect([v.lead, v.ideas, v.also]).toEqual([[], [], []]);
+    expect([v.story, v.deep_dive, v.review]).toEqual([null, null, null]);
+  });
+
+  it("builds the same views for a weekday brief as it did, so no stored weekday output changes", () => {
+    const v = publishedViews().brief;
+    expect(v.rung_changes.every((c) => c.route === undefined)).toBe(true);
+    expect(v.lead.length).toBeGreaterThan(0);
   });
 });

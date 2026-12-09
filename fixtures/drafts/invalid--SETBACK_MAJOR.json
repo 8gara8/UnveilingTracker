@@ -72,11 +72,14 @@
         ]
       },
       "significance": "landmark",
+      "big_if_holds": null,
       "rung_history": [
         {
           "rung": "checked",
           "date": "2026-10-13",
           "source_id": "s1",
+          "route": "peer_review",
+          "checks": [],
           "note": null
         }
       ],
@@ -86,6 +89,7 @@
           "kind": "paper",
           "title": "SAMPLE: Reading a sealed Herculaneum scroll with machine learning",
           "publisher": "Nature",
+          "affiliation": null,
           "url": "https://www.nature.com/articles/nature-ut-sample-0001",
           "doi": "10.1038/nature-ut-sample-0001",
           "published_at": "2026-10-13T23:00:00+08:00"
@@ -95,6 +99,7 @@
           "kind": "reaction",
           "title": "SAMPLE: News and Views: A scroll gives up its text",
           "publisher": "Nature",
+          "affiliation": null,
           "url": "https://www.nature.com/articles/d41586-ut-sample-0002",
           "doi": null,
           "published_at": "2026-10-13T23:00:00+08:00"
@@ -104,6 +109,7 @@
           "kind": "reaction",
           "title": "SAMPLE: Expert reaction to a sealed scroll read without unrolling",
           "publisher": "Science Media Centre",
+          "affiliation": null,
           "url": "https://www.sciencemediacentre.org/expert-reaction-to-ut-sample-sealed-scroll-text/",
           "doi": null,
           "published_at": "2026-10-13T22:30:00+08:00"
@@ -113,6 +119,7 @@
           "kind": "statement",
           "title": "SAMPLE: Eastvale team reads a sealed scroll without opening it",
           "publisher": "Eastvale University",
+          "affiliation": null,
           "url": "https://www.eurekalert.org/news-releases/ut-sample-0003",
           "doi": null,
           "published_at": "2026-10-13T20:00:00+08:00"
@@ -139,7 +146,8 @@
         "arxiv": [],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       },
       "figure": {
         "source_id": "s1",
@@ -211,17 +219,22 @@
         ]
       },
       "significance": "major",
+      "big_if_holds": null,
       "rung_history": [
         {
           "rung": "preprint",
           "date": "2026-09-02",
           "source_id": "s1",
+          "route": null,
+          "checks": [],
           "note": null
         },
         {
           "rung": "confirmed",
           "date": "2026-10-13",
           "source_id": "s2",
+          "route": "trial",
+          "checks": [],
           "note": "A second lab measured the structure and found the prediction correct."
         }
       ],
@@ -231,6 +244,7 @@
           "kind": "preprint",
           "title": "SAMPLE: Predicted structure of a protein complex from Halden Fold",
           "publisher": "bioRxiv",
+          "affiliation": null,
           "url": "https://www.biorxiv.org/content/10.1101/2026.09.02.990011v1",
           "doi": "10.1101/2026.09.02.990011",
           "published_at": "2026-09-02T10:00:00+08:00"
@@ -240,6 +254,7 @@
           "kind": "paper",
           "title": "SAMPLE: A measured structure tests an AI prediction of a protein complex",
           "publisher": "PNAS",
+          "affiliation": null,
           "url": "https://www.pnas.org/doi/10.1073/ut-sample.0003",
           "doi": "10.1073/ut-sample.0003",
           "published_at": "2026-10-13T05:00:00+08:00"
@@ -249,6 +264,7 @@
           "kind": "registry",
           "title": "SAMPLE: Structure entry pdb_00009zz1",
           "publisher": "RCSB Protein Data Bank",
+          "affiliation": null,
           "url": "https://www.rcsb.org/structure/pdb_00009zz1",
           "doi": null,
           "published_at": "2026-10-13"
@@ -258,6 +274,7 @@
           "kind": "registry",
           "title": "SAMPLE: First safety trial of a drug that binds a protein complex",
           "publisher": "ClinicalTrials.gov",
+          "affiliation": null,
           "url": "https://clinicaltrials.gov/study/NCT09999002",
           "doi": null,
           "published_at": "2026-10-12"
@@ -276,7 +293,8 @@
         ],
         "pdb": [
           "pdb_00009zz1"
-        ]
+        ],
+        "released": []
       },
       "figure": null,
       "who": [
@@ -328,11 +346,14 @@
         ]
       },
       "significance": "notable",
+      "big_if_holds": null,
       "rung_history": [
         {
           "rung": "checked",
           "date": "2026-10-13",
           "source_id": "s1",
+          "route": "record",
+          "checks": [],
           "note": null
         }
       ],
@@ -342,6 +363,7 @@
           "kind": "statement",
           "title": "SAMPLE: Example Press retracts papers with AI-made text and images",
           "publisher": "Example Press",
+          "affiliation": null,
           "url": "https://www.eurekalert.org/news-releases/ut-sample-ai-retractions",
           "doi": null,
           "published_at": "2026-10-13T17:00:00+08:00"
@@ -351,6 +373,7 @@
           "kind": "notice",
           "title": "SAMPLE: Retraction Note: A study of alloy coatings",
           "publisher": "Example Press",
+          "affiliation": null,
           "url": "https://link.springer.com/article/10.1007/ut-sample-0005",
           "doi": "10.1007/ut-sample-0005",
           "published_at": "2026-10-13T16:00:00+08:00"
@@ -360,6 +383,7 @@
           "kind": "notice",
           "title": "SAMPLE: Retraction Note: Wear tests of a new steel",
           "publisher": "Example Press",
+          "affiliation": null,
           "url": "https://link.springer.com/article/10.1007/ut-sample-0006",
           "doi": "10.1007/ut-sample-0006",
           "published_at": "2026-10-13T16:05:00+08:00"
@@ -371,7 +395,8 @@
         "arxiv": [],
         "lean": [],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       },
       "figure": null,
       "who": [
@@ -422,11 +447,14 @@
         ]
       },
       "significance": "notable",
+      "big_if_holds": "A Lean file that checks, or an outside mathematician who confirms the argument, would settle the claim.",
       "rung_history": [
         {
           "rung": "preprint",
           "date": "2026-10-13",
           "source_id": "s1",
+          "route": null,
+          "checks": [],
           "note": null
         }
       ],
@@ -436,6 +464,7 @@
           "kind": "preprint",
           "title": "SAMPLE: A proof of an open problem on sums of sets of whole numbers",
           "publisher": "arXiv",
+          "affiliation": null,
           "url": "https://arxiv.org/abs/2610.99001",
           "doi": null,
           "published_at": "2026-10-13T08:00:00+08:00"
@@ -445,6 +474,7 @@
           "kind": "proof",
           "title": "SAMPLE: SumSets.lean, the Lean proof file",
           "publisher": "GitHub",
+          "affiliation": null,
           "url": "https://github.com/marlow-labs-sample/sumsets-proof/blob/main/SumSets.lean",
           "doi": null,
           "published_at": "2026-10-13"
@@ -460,7 +490,8 @@
           "https://github.com/marlow-labs-sample/sumsets-proof/blob/main/SumSets.lean"
         ],
         "trial": [],
-        "pdb": []
+        "pdb": [],
+        "released": []
       },
       "figure": null,
       "who": [
@@ -490,7 +521,8 @@
       "source_ids": [
         "b1"
       ],
-      "rung": null
+      "rung": null,
+      "released": []
     }
   ],
   "rung_changes": [
@@ -500,6 +532,8 @@
         "rung": "confirmed",
         "date": "2026-10-13",
         "source_id": "b2",
+        "route": "independent_paper",
+        "checks": [],
         "note": "An independent lab repeated the work and got a matching result."
       }
     }
@@ -535,6 +569,8 @@
       "finding_id": "math-2026-0140",
       "edition_date": null,
       "term_id": null,
+      "issue_id": null,
+      "learn_id": null,
       "type": "clarification",
       "path": "explainer.background",
       "after": "A tiling covers a surface with copies of shapes and leaves no gaps. A floor of square tiles repeats one pattern. This proof is about tiles that never do that, on the flat plane only.",
@@ -546,6 +582,8 @@
       "finding_id": "earth-2026-0141",
       "edition_date": null,
       "term_id": null,
+      "issue_id": null,
+      "learn_id": null,
       "type": "correction",
       "path": "explainer.how_sure",
       "after": "Applied. The Meridian Weather Service says it runs the model alongside its own system and has not replaced that system. Science published the paper after peer review, and Larch Weather Systems, the maker, helped write it. The tests used past weather only, so live forecasts may differ.",
@@ -568,6 +606,7 @@
       "kind": "statement",
       "title": "SAMPLE: Final rule on AI use in grant proposals",
       "publisher": "Aldgate Research Council",
+      "affiliation": null,
       "url": "https://www.aldgate-council-sample.gov/ut-sample/ai-disclosure-final-rule",
       "doi": null,
       "published_at": "2026-10-13T10:00:00+08:00"
@@ -577,6 +616,7 @@
       "kind": "paper",
       "title": "SAMPLE: An independent repeat of a robot-found metal mixture",
       "publisher": "Applied Catalysis Letters",
+      "affiliation": null,
       "url": "https://onlinelibrary.wiley.com/doi/10.1002/ut-sample-0007",
       "doi": "10.1002/ut-sample-0007",
       "published_at": "2026-10-13T12:00:00+08:00"
@@ -586,6 +626,7 @@
       "kind": "reaction",
       "title": "SAMPLE: Expert reaction to AI proof checking",
       "publisher": "Science Media Centre",
+      "affiliation": null,
       "url": "https://www.sciencemediacentre.org/expert-reaction-to-ut-sample-ai-proof-checking/",
       "doi": null,
       "published_at": "2026-10-12T10:00:00+08:00"
@@ -595,6 +636,7 @@
       "kind": "reaction",
       "title": "SAMPLE: Expert reaction to reviewers and AI tools",
       "publisher": "Science Media Centre",
+      "affiliation": null,
       "url": "https://www.sciencemediacentre.org/expert-reaction-to-ut-sample-reviewers-and-ai-tools/",
       "doi": null,
       "published_at": "2026-10-12T14:00:00+08:00"
@@ -604,6 +646,7 @@
       "kind": "preprint",
       "title": "SAMPLE: A model that predicts monsoon rainfall weeks ahead",
       "publisher": "arXiv",
+      "affiliation": null,
       "url": "https://arxiv.org/abs/2610.99002",
       "doi": null,
       "published_at": "2026-10-13T08:00:00+08:00"
@@ -613,6 +656,7 @@
       "kind": "dataset",
       "title": "SAMPLE: Inscriptions read with machine help, a public dataset",
       "publisher": "Zenodo",
+      "affiliation": null,
       "url": "https://zenodo.org/records/99900003",
       "doi": "10.5281/zenodo.99900003",
       "published_at": "2026-10-13T12:00:00+08:00"

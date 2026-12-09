@@ -8,6 +8,7 @@
 // editions and of reading the result back through the validator is kept; its domain-specific rows, headline templates and blocks
 // are Cyber's domain parts and are not here.
 
+import type { WeekdayBrief } from "@/lib/schema/brief";
 import { describe, expect, it } from "vitest";
 import { ApplyError, applyDraft, correctionId, missingPaceInput, nextCorrectionNumber, paceInputOf, type ScriptInput, type StoredWorld } from "@/lib/apply";
 import { composeDataOnly, type DataOnlyInput } from "@/lib/data-only";
@@ -339,11 +340,11 @@ describe("the script's rung changes", () => {
     expect(f.sources).toHaveLength(before.sources.length + 1);
     expect(f.sources.at(-1)).toEqual({
       id: `s${before.sources.length + 1}`, kind: s.source.kind, title: s.source.title, publisher: s.source.publisher, url: s.source.url, doi: s.source.doi,
-      published_at: s.source.published_at, seen_as: s.source.seen_as, added: THURSDAY,
+      published_at: s.source.published_at, seen_as: s.source.seen_as, added: THURSDAY, affiliation: null,
     });
     expect(f.rung_history).toHaveLength(before.rung_history.length + 1);
     expect(f.rung_history.at(-1)).toEqual({
-      rung: "retracted", date: "2026-10-08", recorded: THURSDAY, source_id: `s${before.sources.length + 1}`, by: "script", note: s.change.note,
+      rung: "retracted", date: "2026-10-08", recorded: THURSDAY, source_id: `s${before.sources.length + 1}`, route: null, checks: [], by: "script", note: s.change.note,
     });
     expect([f.rung, f.updated]).toEqual(["retracted", THURSDAY]);
     expect(f.title).toEqual(before.title);
@@ -602,7 +603,7 @@ describe("the archive index", () => {
     const prior = sample.days.filter((d) => d.date < THURSDAY).map((d) => clone(d.brief));
     const m = composeDataOnly(withInput(c, { world: { ...clone(c.input.world), briefs: prior } }));
     expect(m.archiveIndex.editions.map((e) => e.date)).toEqual([THURSDAY, ...prior.map((b) => b.date).sort(byCodeUnit).reverse()]);
-    const weekdayBrief = prior.find((b) => b.date === "2026-10-14")!;
+    const weekdayBrief = prior.find((b) => b.date === "2026-10-14")! as WeekdayBrief;
     const edition = Correction.parse({
       id: correctionId(nextCorrectionNumber(c.input.world.corrections)), date: "2026-10-14", finding_id: null, edition_date: "2026-10-14", term_id: null, type: "clarification",
       path: "lead.0.text", before: weekdayBrief.lead[0]!.text, after: { en: "The lead, worded more plainly.", zh: null }, reason: { en: "A plainer wording.", zh: null },

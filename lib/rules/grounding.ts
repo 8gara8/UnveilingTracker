@@ -1,4 +1,4 @@
-// Grounding (SPEC §4.12): ARTEFACT_FORMAT, QUOTE_VERBATIM and NUMBER_SOURCED, the hard rules that tie what the model wrote to what
+// Grounding (SPEC §4.12; from R1 §4.3: `released` artefacts and the quotes of a rung entry's `checks`): ARTEFACT_FORMAT, QUOTE_VERBATIM and NUMBER_SOURCED, the hard rules that tie what the model wrote to what
 // the run saw. A code goes in one rule only, so each row is one rule with two parts. The fixed limits and formats read the record
 // alone and run in every mode: an artefact's form (§4.3) and a quote of at most 25 words judge every stored finding too, the
 // records being published and the others, and the text a correction puts at an artefact or a quote path (`rewritesAt()`: the
@@ -24,13 +24,14 @@
 // gates: a pool of the numbers of the seen text, `numberMatches()`'s rounding rule with units, a quote folded before it is searched
 // for), which were soft gates there and are hard here; the artefact tests have no counterpart in Cyber.
 
+import { isPrimary } from "../primary";
 import { ID_PATTERNS } from "../schema/common";
 import { blankUrls, countWords, escapeRegExp, foldQuote, numberMatches, numbersIn, quoteInText, type NumberToken } from "../text";
-import { normalizeDoi, normalizeUrl } from "../urls";
+import { isHttpsUrl, normalizeDoi, normalizeUrl } from "../urls";
 import { evidenceOf, extendPath, isDraft, resolveSource, seenText, shown } from "./shared";
 import { isRemovedText, modelProse, type StringEntry } from "./strings";
 import { defineRule, error, list, plural, type DraftInput, type Rule, type RuleInput, type ValidationIssue } from "./types";
-import type { FindingView, Views } from "./views";
+import type { FindingView, RungView, Views } from "./views";
 
 /** A quote is at most this many words: an evidence quote, a reaction's and a `licence_quote` (§4.3). */
 const QUOTE_MAX_WORDS = 25;
@@ -72,10 +73,10 @@ function standalone(core: string, before: string, after: string, prefix?: string
 
 // ── Artefacts ────────────────────────────────────────────────────────────────────────────────────
 
-type ArtefactKind = "doi" | "arxiv" | "lean" | "trial" | "pdb";
+type ArtefactKind = "doi" | "arxiv" | "lean" | "trial" | "pdb" | "released";
 
 /** The kinds of `Artefacts`, in the order of the schema. */
-const ARTEFACT_KINDS: readonly ArtefactKind[] = ["doi", "arxiv", "lean", "trial", "pdb"];
+const ARTEFACT_KINDS: readonly ArtefactKind[] = ["doi", "arxiv", "lean", "trial", "pdb", "released"];
 
 interface ArtefactSpec {
   /** The kind as a message names it. */
@@ -120,6 +121,17 @@ const ARXIV_LINKED = /^(?:arxiv:\s*|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)
 
 /** What stands just ahead of the id in an arXiv paper's own DOI (`10.48550/arXiv.2501.01234`), which SPEC §5.9 reads as the id's carrier too. */
 const ARXIV_DOI_PREFIX = "10\\.48550/arxiv\\.";
+
+/** True for a whole https address with no user name, password or space (a `released` URL, SPEC §4.3). */
+function isReleasedForm(value: string): boolean {
+  if (/\s/.test(value) || !isHttpsUrl(value)) return false;
+  try {
+    const u = new URL(value);
+    return u.username === "" && u.password === "";
+  } catch {
+    return false;
+  }
+}
 
 const ARTEFACTS: Readonly<Record<ArtefactKind, ArtefactSpec>> = {
   doi: {
@@ -173,7 +185,18 @@ const ARTEFACTS: Readonly<Record<ArtefactKind, ArtefactSpec>> = {
       return re.test(url) || re.test(text);
     },
   },
+  // R1 (SPEC §4.3): the URL of the team's own released code, data or weights. Its other tests (it is one of the finding's own dataset or proof
+  // sources, and passes the URL test) are `releasedProblem()`'s; it is never looked for in a page, since the source it equals is.
+  released: {
+    label: "released URL",
+    form: "an https address with no user name or password",
+    valid: isReleasedForm,
+    fixed: (v) => (/^http:\/\//i.test(v.trim()) && isReleasedForm(v.trim().replace(/^http:/i, "https:")) ? v.trim().replace(/^http:/i, "https:") : null),
+    appearsIn: () => true,
+  },
 };
+
+const RELEASED_HINT = "A released URL is the address of the team's own released code, data or weights, and is one of the finding's dataset or proof sources (SPEC §4.3); cite that source and copy its address exactly, or leave released empty.";
 
 /** The ids of a list of sources for a message. */
 const idsOf = (sources: readonly { readonly id: string }[]): string => (sources.length === 0 ? "none" : list(sources.map((s) => s.id)));
@@ -196,8 +219,8 @@ function formIssue(kind: ArtefactKind, value: string, path: string): ValidationI
 /** The path of a correction that rewrites an artefact (`artefacts.doi.0`), with its kind captured. */
 const ARTEFACT_PATH = new RegExp(`^artefacts\\.(${ARTEFACT_KINDS.join("|")})\\.(?:0|[1-9][0-9]*)$`);
 
-/** The path of a correction that rewrites a quote: an evidence quote, a reaction's or the figure's `licence_quote`. */
-const QUOTE_PATH = /^(?:ai\.evidence\.(?:0|[1-9][0-9]*)\.quote|reactions\.(?:0|[1-9][0-9]*)\.quote|figure\.licence_quote)$/;
+/** The path of a correction that rewrites a quote: an evidence quote, a reaction's, a rung entry's check or the figure's `licence_quote`. */
+const QUOTE_PATH = /^(?:ai\.evidence\.(?:0|[1-9][0-9]*)\.quote|reactions\.(?:0|[1-9][0-9]*)\.quote|rung_history\.(?:0|[1-9][0-9]*)\.checks\.(?:0|[1-9][0-9]*)\.quote|figure\.licence_quote)$/;
 
 /** One text that a correction puts at a path: the match of the pattern, the English text and the issue path of that text. */
 interface Rewrite {
@@ -223,6 +246,30 @@ function rewritesAt(views: Views, pattern: RegExp): Rewrite[] {
   return out;
 }
 
+/** The kinds of source a `released` URL may equal: the team's own released code, data or weights are a dataset or a proof (SPEC §4.3). */
+const RELEASED_SOURCE_KINDS: readonly string[] = ["dataset", "proof"];
+
+/**
+ * Why a `released` URL of a finding, or of a returning entry's update, is not the URL of one of its own sources, or fails the URL test, or null
+ * (SPEC §4.12, ARTEFACT_FORMAT): it equals, after `normalizeUrl()`, the URL of one of `candidates`, a source of kind dataset or proof, and, when `urlTest` is
+ * set (a record being judged against `config/`), it passes `isPrimary()` for dataset or proof. A candidate whose URL a stored `removed` correction rewrote
+ * cannot be compared, so it counts as the match.
+ */
+function releasedProblem(
+  input: RuleInput, value: string, candidates: readonly { readonly kind: string; readonly url: string; readonly urlRemoved: boolean }[], urlTest: boolean,
+): string | null {
+  const own = candidates.filter((s) => RELEASED_SOURCE_KINDS.includes(s.kind));
+  if (!own.some((s) => s.urlRemoved || normalizeUrl(s.url) === normalizeUrl(value))) {
+    return own.length === 0
+      ? `The released URL "${shown(value)}" is the URL of none of the finding's own sources: it has no source of kind dataset or proof. List the released code, data or weights as a dataset or proof source, or take the URL out.`
+      : `The released URL "${shown(value)}" is the URL of none of the finding's own dataset or proof sources (${list(own.map((s) => shown(s.url)))}). Write it exactly as one of them, or take it out.`;
+  }
+  if (urlTest && !RELEASED_SOURCE_KINDS.some((kind) => isPrimary(value, kind as "dataset" | "proof", input.config))) {
+    return `The released URL "${shown(value)}" passes the URL test for neither dataset nor proof (a registry, a repository host or a lab's own page). Release only what a source of that kind names.`;
+  }
+  return null;
+}
+
 /**
  * ARTEFACT_FORMAT: each artefact of a finding is in its stored form (§4.3), in every mode and on every stored record; in draft mode,
  * with the run's evidence, each also appears in the URL or the fetched text of a source the finding cites. An artefact is the
@@ -242,12 +289,18 @@ const artefactFormat = defineRule({
       const pages = sources.map((s) => ({ url: s.url, text: seenText(input, s.url) }));
       for (const kind of ARTEFACT_KINDS) {
         const spec = ARTEFACTS[kind];
-        f.artefacts![kind].forEach((value, i) => {
+        (f.artefacts![kind] ?? []).forEach((value, i) => {
           const at = `artefacts.${kind}.${i}`;
           if (f.removed.has(at)) return;
           const wrong = formIssue(kind, value, f.where(at));
           if (wrong !== null) {
             out.push(wrong);
+            return;
+          }
+          if (kind === "released") {
+            const candidates = sources.map((s) => ({ kind: s.kind, url: s.url, urlRemoved: f.removed.has(`sources.${s.index}.url`) }));
+            const problem = releasedProblem(input, value, candidates, f.publishing);
+            if (problem !== null) out.push(error("ARTEFACT_FORMAT", f.where(at), problem, RELEASED_HINT));
             return;
           }
           if (!judgeAppearance || pages.some((p) => spec.appearsIn(value, p.url, p.text))) return;
@@ -261,6 +314,21 @@ const artefactFormat = defineRule({
     for (const r of rewritesAt(input.views, ARTEFACT_PATH)) {
       const wrong = formIssue(r.match[1] as ArtefactKind, r.text, r.path);
       if (wrong !== null) out.push(wrong);
+    }
+    // A draft's returning entry adds released URLs among the sources it cites (SPEC §4.3): each is the URL of one of them, of kind dataset or proof.
+    for (const r of input.views.brief.returning) {
+      const owner = input.views.find(r.finding_id);
+      r.released.forEach((value, i) => {
+        const path = extendPath(r.where, "released", i);
+        const wrong = formIssue("released", value, path);
+        if (wrong !== null) {
+          out.push(wrong);
+          return;
+        }
+        const cited = r.source_ids.flatMap((id) => resolveSource(input.views, owner, id).source ?? []);
+        const problem = releasedProblem(input, value, cited.map((s) => ({ kind: s.kind, url: s.url, urlRemoved: false })), true);
+        if (problem !== null) out.push(error("ARTEFACT_FORMAT", path, problem.replace("of the finding's own sources", "of the sources this entry cites").replace("of the finding's own dataset or proof sources", "of the dataset or proof sources this entry cites"), RELEASED_HINT));
+      });
     }
     return out;
   },
@@ -276,23 +344,25 @@ interface Quote {
 }
 
 /**
- * The quotes a finding's record holds, in the order of its record: each evidence quote, each reaction's and the figure's
- * `licence_quote`, leaving out a place that a stored `removed` correction rewrote. A finding view holds them in full, so each
- * finding is held to its own sources. A correction's text at one of these paths is judged by `rewritesAt()`, for its length alone.
+ * The quotes a finding's record holds, in the order of its record: each evidence quote, each reaction's, the figure's `licence_quote` and, from
+ * R1, each rung entry's `checks` quote (the author's words of checking, verbatim from its post, SPEC §4.3), leaving out a place that a stored
+ * `removed` correction rewrote. A finding view holds them in full, so each finding is held to its own sources. A correction's text at one of
+ * these paths is judged by `rewritesAt()`, for its length alone.
  */
 function quotesOf(f: FindingView): Quote[] {
   const quotes: Quote[] = [
     ...f.ai!.evidence.map((e) => ({ at: `ai.evidence.${e.index}.quote`, text: e.quote, source_id: e.source_id })),
     ...f.reactions!.map((r) => ({ at: `reactions.${r.index}.quote`, text: r.quote, source_id: r.source_id })),
     ...(f.figure === null ? [] : [{ at: "figure.licence_quote", text: f.figure.licence_quote, source_id: f.figure.source_id }]),
+    ...(f.rung_history ?? []).flatMap((e) => e.checks.map((c, i) => ({ at: `rung_history.${e.index}.checks.${i}.quote`, text: c.quote, source_id: c.source_id }))),
   ];
   return quotes.filter((q) => !f.removed.has(q.at));
 }
 
-/** The issue for a quote of `f` at `path` that is not in the fetched text of the source it cites, or null when it is, or cites no source that exists. */
-function quoteNotFound(input: RuleInput, f: FindingView, quote: Quote, path: string): ValidationIssue | null {
+/** The issue for a quote of `owner` at `path` that is not in the fetched text of the source it cites, or null when it is, or cites no source that exists. */
+function quoteNotFound(input: RuleInput, owner: FindingView | null, quote: Quote, path: string): ValidationIssue | null {
   const id = quote.source_id;
-  const { source } = resolveSource(input.views, f, id);
+  const { source } = resolveSource(input.views, owner, id);
   if (source === null) return null;
   const text = seenText(input, source.url);
   if (quoteInText(quote.text, text)) return null;
@@ -304,7 +374,7 @@ function quoteNotFound(input: RuleInput, f: FindingView, quote: Quote, path: str
     return error("QUOTE_VERBATIM", path,
       `The quote cites ${id} (${shown(source.url)}), whose page has no fetched text, so the quote cannot be checked. Cite a source the run could read, or take the quote out.`, hint);
   }
-  const elsewhere = f.sources!.filter((s) => quoteInText(quote.text, seenText(input, s.url)));
+  const elsewhere = (owner?.sources ?? []).filter((s) => quoteInText(quote.text, seenText(input, s.url)));
   return error("QUOTE_VERBATIM", path,
     `The quote is not in the fetched text of ${id} (${shown(source.url)}). Copy it word for word from that page, or cite the source it comes from${elsewhere.length > 0 ? `; it is in the text of ${idsOf(elsewhere)}` : ""}.`,
     hint);
@@ -317,6 +387,14 @@ function tooLong(text: string, path: string): ValidationIssue | null {
   return error("QUOTE_VERBATIM", path,
     `The quote has ${plural(words, "word")}; the limit is ${QUOTE_MAX_WORDS}. Quote a shorter passage, still word for word.`,
     "Quotes are the source's own words and at most 25 words (SPEC §4.3); a Chinese, Japanese or Korean character counts as half a word. Cut the quote to the words that carry the point.");
+}
+
+/** The rung entries a draft adds to a stored finding (a returning entry's and the rung changes'), each with the finding that owns it (null for an id the run does not show). */
+function addedRungEntries(views: Views): { rung: RungView; owner: FindingView | null }[] {
+  const out: { rung: RungView; owner: FindingView | null }[] = [];
+  for (const r of views.brief.returning) if (r.rung !== null) out.push({ rung: r.rung, owner: views.find(r.finding_id) });
+  for (const c of views.brief.rung_changes) if (c.rung !== null) out.push({ rung: c.rung, owner: views.find(c.finding_id) });
+  return out;
 }
 
 /**
@@ -341,6 +419,17 @@ const quoteVerbatim = defineRule({
         const missing = judgeMatch ? quoteNotFound(input, f, quote, path) : null;
         if (missing !== null) out.push(missing);
       }
+    }
+    // The checks of the rung entries a draft adds to a stored finding (the returning entry's and the rung changes'): the finding's own record
+    // is the context's, so each is judged by the entry that carries it, against the source it cites (a `b` source of the brief, or the finding's own).
+    for (const entry of input.mode === "draft" ? addedRungEntries(input.views) : []) {
+      entry.rung.checks.forEach((c, i) => {
+        const path = extendPath(entry.rung.where, "checks", i, "quote");
+        const long = tooLong(c.quote, path);
+        if (long !== null) out.push(long);
+        const missing = judgeMatch ? quoteNotFound(input, entry.owner, { at: path, text: c.quote, source_id: c.source_id }, path) : null;
+        if (missing !== null) out.push(missing);
+      });
     }
     for (const r of rewritesAt(input.views, QUOTE_PATH)) {
       const long = tooLong(r.text, r.path);

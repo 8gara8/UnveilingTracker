@@ -30,6 +30,14 @@
 //   - a script climb to a journal version adds the published paper's DOI to the finding's `artefacts.doi` (§5.8, §4.4), so that the
 //     notice checks follow the paper.
 //
+// From R1 (SPEC §4.3, §4.16) it also: writes `route` and `checks` on every rung entry it adds (an agent's from the draft, a script's from
+// `scriptRungEntry()`) and never adds `route` to an older entry; writes `big_if_holds`, `catch_up` false and each source's `affiliation`
+// on a new finding and appends a returning entry's `released` URLs to `artefacts.released`; files a correction under any of its five
+// targets (a finding, an edition's brief or day file, a term, an issue, a Learn piece) and rewrites a removed text in an issue or a Learn
+// piece as in a brief; refuses a correction on a rung entry's `route` or on an issue's snapshot (`correctionTruthProblem()`); and keeps the
+// archive index's `issues` and `learn` lists (and a Learn piece's `learn/<id>` refs) as it keeps the editions. It writes weekday briefs
+// only: the day file, the issue and the Learn piece are written by R3 and the catch-up, whose records this module reads and corrects.
+//
 // The Chinese join (the Chinese draft's strings and terms by key, the backlog's findings and terms, `zh_chars`) is P6's (SPEC §10
 // P6). The input `zh` exists so that P6 adds the join without changing this file's shape: P3 always passes null, a non-null join
 // is an `ApplyError` ("ZH_NOT_BUILT"), every `L10n` this module makes goes through `localize()` with the key §4.6 gives it, and
@@ -52,14 +60,16 @@ import type { MetricsFile } from "./schema/metrics";
 import { PACE_MISSING } from "./metrics/pace";
 import { isL10nShape } from "./rules/published";
 import { isCountedRung, isFellRung, rungOf, scriptRungChange, scriptRungEntry, type ScriptChange } from "./rungs";
-import { Brief, type BriefComputed, type RungChange, type WeekReview } from "./schema/brief";
+import { Brief, WeekdayBrief, isDayFile, type BriefComputed, type DayFile, type RungChange, type WeekReview } from "./schema/brief";
 import type { DataStatus, DraftSource, IsoDate, L10n, SeenAs } from "./schema/common";
 import { ID_PATTERNS } from "./schema/common";
-import type { DraftBrief, DraftRung } from "./schema/draft";
+import { correctionTruthProblem, type DraftBrief, type DraftRung } from "./schema/draft";
 import { Finding } from "./schema/finding";
 import { GlossaryFile, Term } from "./schema/glossary";
+import { Issue } from "./schema/issue";
+import { LearnPiece } from "./schema/learn";
 import {
-  ARCHIVE_REFS_MAX, ArchiveIndex, Correction, CorrectionsFile, Report, ReportsFile, type Evidence, type FlaggedRecord,
+  ARCHIVE_REFS_MAX, ArchiveIndex, Correction, CorrectionsFile, Report, ReportsFile, type ArchiveIssue, type ArchiveLearn, type Evidence, type FlaggedRecord,
 } from "./schema/misc";
 import { countWords, mentionsAnthropicText } from "./text";
 import { hostMatches, hostOf, normalizeUrl } from "./urls";
@@ -82,7 +92,7 @@ import { countZhChars } from "./zh";
  */
 export type ApplyErrorCode =
   | "DATE" | "ZH_NOT_BUILT" | "NO_FINDING" | "NO_SOURCE" | "NO_REF" | "NO_VALUE" | "NO_EDITION" | "NO_REPORT" | "REPORT_STATE"
-  | "TERM_EXISTS" | "ID_RANGE" | "SCHEMA" | "STORED_INVALID";
+  | "NO_ISSUE" | "NO_LEARN" | "TERM_EXISTS" | "ID_RANGE" | "SCHEMA" | "STORED_INVALID";
 
 export class ApplyError extends Error {
   readonly code: ApplyErrorCode;
@@ -125,11 +135,16 @@ export interface StoredWorld {
   /**
    * The stored briefs. At least each brief the draft's corrections name by `edition_date`, and brief D itself when a data-only
    * edition stands (its script rung changes are carried into the full edition's `rung_changes`, which a resumed or forced run
-   * would otherwise lose). Any other brief is only carried into the archive index's edition list when there is no index yet.
+   * would otherwise lose). Any other brief is only carried into the archive index's edition list when there is no index yet. A stored brief
+   * is a weekday brief or, from R3, a day file (SPEC §4.5).
    */
   readonly briefs: readonly Brief[];
   /** `archive-index.json`; null before the first publish. */
   readonly archive: ArchiveIndex | null;
+  /** The stored issues (SPEC §4.10), for the archive index and the corrections that name one; absent reads as none (no issue is stored before the catch-up). */
+  readonly issues?: readonly Issue[];
+  /** The stored Learn pieces (SPEC §4.16), as `issues`. */
+  readonly learn?: readonly LearnPiece[];
 }
 
 /** Normalised URL to the text hash and fetch time of its snapshot, for the archive index (§4.10). `scripts/lib/snapshot.ts` has the same type. */
@@ -158,7 +173,7 @@ export const missingPaceInput = (date: IsoDate): PaceInput => ({
  */
 export interface ScriptInput {
   readonly change: ScriptChange;
-  readonly source: Pick<DraftSource, "kind" | "title" | "publisher" | "url" | "doi" | "published_at"> & { readonly seen_as?: SeenAs };
+  readonly source: Pick<DraftSource, "kind" | "title" | "publisher" | "url" | "doi" | "published_at"> & { readonly affiliation?: string | null; readonly seen_as?: SeenAs };
 }
 
 /**
@@ -200,10 +215,14 @@ export interface ApplyInput {
 
 /** What an edition writes. A file's field is null when the edition leaves it as it was. */
 export interface ContentChanges {
-  /** briefs/D.json */
-  readonly brief: Brief;
-  /** Earlier briefs a `removed` correction rewrote, oldest first: they join the full commit. */
+  /** briefs/D.json: a weekday brief (the day file is R3's writer, SPEC §4.5). */
+  readonly brief: WeekdayBrief;
+  /** Earlier briefs (weekday briefs or day files) a `removed` correction rewrote, oldest first: they join the full commit. */
   readonly rewritten: readonly Brief[];
+  /** The stored issues a `removed` correction rewrote, by date then id: they join the full commit (SPEC §4.10). */
+  readonly issues: readonly Issue[];
+  /** The stored Learn pieces a `removed` correction rewrote, by id: they join the full commit; each has `updated` D (SPEC §4.10). */
+  readonly learn: readonly LearnPiece[];
   /** The findings written (new, returning, rung-changed, deep-dived, rewritten by a removal), in id order. */
   readonly findings: readonly Finding[];
   /**
@@ -304,7 +323,7 @@ const sourceMentions = (s: { readonly title: string; readonly publisher: string;
  * evidence, or its remarkable finding's `disclosure`), in that order.
  */
 export function briefDisclosure(
-  brief: Pick<Brief, "ideas" | "also" | "deep_dive" | "review" | "sources">,
+  brief: Pick<WeekdayBrief, "ideas" | "also" | "deep_dive" | "review" | "sources">,
   findingBy: ReadonlyMap<string, Pick<Finding, "disclosure">>,
   config: Pick<LoadedConfig, "labs">,
 ): string[] {
@@ -371,7 +390,8 @@ export function seenAsOf(evidence: Pick<Evidence, "seen_as"> | null | undefined,
   return evidence?.seen_as[normalizeUrl(url)] ?? "search";
 }
 
-type SourceFields = Pick<DraftSource, "kind" | "title" | "publisher" | "url" | "doi" | "published_at">;
+/** A source as a draft or a script gives it; `affiliation` is a post's person's institution and absent (null) on every other kind (SPEC §4.3). */
+type SourceFields = Pick<DraftSource, "kind" | "title" | "publisher" | "url" | "doi" | "published_at"> & { readonly affiliation?: string | null };
 
 /**
  * The id, in the finding, of a source: the finding's own when it already holds the address (by `normalizeUrl()`), else the source
@@ -382,7 +402,8 @@ function citeSource(f: Finding, src: SourceFields, seen: SeenAs, date: IsoDate):
   if (held !== undefined) return held.id;
   const id = `s${f.sources.length + 1}`;
   f.sources.push({
-    id, kind: src.kind, title: src.title, publisher: src.publisher, url: src.url, doi: src.doi, published_at: src.published_at, seen_as: seen, added: date,
+    id, kind: src.kind, title: src.title, publisher: src.publisher, affiliation: src.affiliation ?? null, url: src.url, doi: src.doi,
+    published_at: src.published_at, seen_as: seen, added: date,
   });
   return id;
 }
@@ -447,7 +468,8 @@ export function rollbackEdition(
     const rungs = f.rung_history.filter((r) => !(r.by === "agent" && r.recorded === date));
     const notes = shown ? f.since_then.filter((n) => n.date !== date) : f.since_then;
     const cited = new Set<string>([
-      ...rungs.map((r) => r.source_id), ...notes.flatMap((n) => n.source_ids), ...f.go_deeper, ...f.ai.evidence.map((e) => e.source_id),
+      ...rungs.map((r) => r.source_id), ...rungs.flatMap((r) => r.checks.map((c) => c.source_id)), ...notes.flatMap((n) => n.source_ids), ...f.go_deeper,
+      ...f.ai.evidence.map((e) => e.source_id),
       ...f.reactions.map((r) => r.source_id), ...(f.figure === null ? [] : [f.figure.source_id]),
     ]);
     let sources = f.sources;
@@ -457,10 +479,14 @@ export function rollbackEdition(
       sources = sources.slice(0, -1);
     }
     const briefs = f.briefs.filter((b) => b !== date);
+    // A release the earlier run appended names a source it added (§4.12): once that source is gone the release goes with it.
+    const held = new Set(sources.map((x) => normalizeUrl(x.url)));
+    const released = sources.length === f.sources.length ? f.artefacts.released : f.artefacts.released.filter((u) => held.has(normalizeUrl(u)));
     if (rungs.length === f.rung_history.length && notes.length === f.since_then.length && sources.length === f.sources.length && briefs.length === f.briefs.length) continue;
     f.rung_history = rungs;
     f.since_then = notes;
     f.sources = sources;
+    f.artefacts.released = released;
     f.briefs = briefs;
     f.rung = rungOf(rungs);
     f.first_brief = briefs[0] ?? null;
@@ -469,7 +495,7 @@ export function rollbackEdition(
   const gone = new Set(dropped);
   let termsDropped = false;
   for (const t of [...glossary.values()]) {
-    if (t.first_date === date && gone.has(t.first_finding)) {
+    if (t.first_date === date && t.first_finding !== null && gone.has(t.first_finding)) {
       glossary.delete(t.id);
       termsDropped = true;
     }
@@ -529,17 +555,28 @@ function l10nOfValue(value: unknown, where: string): L10n {
   throw new ApplyError("NO_VALUE", `${where} holds no single value to copy as before`);
 }
 
-type Target = Pick<Correction, "finding_id" | "edition_date" | "term_id">;
-const sameTarget = (a: Target, b: Target): boolean => a.finding_id === b.finding_id && a.edition_date === b.edition_date && a.term_id === b.term_id;
-const targetName = (t: Target): string => (t.finding_id !== null ? t.finding_id : t.edition_date !== null ? `the ${t.edition_date} edition` : `the term ${t.term_id}`);
+/** The five keys that name the record a correction is about; exactly one is set (SPEC §4.10). */
+type Target = Pick<Correction, "finding_id" | "edition_date" | "term_id" | "issue_id" | "learn_id">;
+const sameTarget = (a: Target, b: Target): boolean =>
+  a.finding_id === b.finding_id && a.edition_date === b.edition_date && a.term_id === b.term_id && a.issue_id === b.issue_id && a.learn_id === b.learn_id;
+const targetName = (t: Target): string =>
+  t.finding_id !== null ? t.finding_id
+    : t.edition_date !== null ? `the ${t.edition_date} edition`
+      : t.term_id !== null ? `the term ${t.term_id}`
+        : t.issue_id !== null ? `the issue ${t.issue_id}` : `the Learn piece ${t.learn_id}`;
 
 // ── The archive index (§4.10) ────────────────────────────────────────────────────────────────────
 
-/** An edition's row, replacing any row of its date: newest first; `finding_count` is the findings its story and items show. */
+/**
+ * An edition's row, replacing any row of its date: newest first; `finding_count` is the findings its story and items show, and for a day
+ * file (which has no story) its `items` (SPEC §4.5, the day file: `finding_count` is the length of `items`).
+ */
 export function withEdition(
-  editions: ArchiveIndex["editions"], b: Pick<Brief, "date" | "edition" | "published_at" | "story" | "items">,
+  editions: ArchiveIndex["editions"],
+  b: Pick<WeekdayBrief, "date" | "edition" | "published_at" | "story" | "items"> | Pick<DayFile, "date" | "edition" | "published_at" | "items">,
 ): ArchiveIndex["editions"] {
-  const row = { date: b.date, edition: b.edition, published_at: b.published_at, finding_count: (b.story === null ? 0 : 1) + b.items.length, corrected: false };
+  const story = "story" in b ? b.story : null;
+  const row = { date: b.date, edition: b.edition, published_at: b.published_at, finding_count: (story === null ? 0 : 1) + b.items.length, corrected: false };
   return [...editions.filter((e) => e.date !== b.date), row].sort((a, c) => byCodeUnit(c.date, a.date));
 }
 
@@ -569,6 +606,11 @@ function citedBy(sources: readonly { readonly url: string; readonly added: strin
  * reference is a finding id or `D/brief`; an address left with none is dropped (a removed address, a rerun's old citation); the
  * references of one address are in `compareFindingIds()` order and at most 20, the newest kept. The edition's row replaces any row of
  * its date, and `corrected` is set on every edition. Keys are in code-unit order.
+ *
+ * From R1 (SPEC §4.16) the index also lists `issues` (newest date first, then by id) and `learn` (by id): the lists given in `o.issues` and
+ * `o.learn` (every stored one after the edition), else the previous index's own with `corrected` set again; a Learn piece in
+ * `o.learnWritten` (written or rewritten by the call) has its sources registered under the ref `learn/<id>`, as a brief's under `D/brief`.
+ * An issue cites no source, so it has no ref. A brief may be a day file.
  */
 export function updateArchiveIndex(
   prev: ArchiveIndex | null,
@@ -577,15 +619,22 @@ export function updateArchiveIndex(
     readonly findings: readonly Finding[];
     readonly rewritten: readonly Brief[];
     readonly snapshots: SnapshotHashes;
-    readonly corrections: readonly Pick<Correction, "edition_date">[];
+    readonly corrections: readonly (Pick<Correction, "edition_date"> & { readonly issue_id?: string | null; readonly learn_id?: string | null })[];
     /** The stored briefs, for the edition rows of an index that does not exist yet. */
     readonly briefs: readonly Brief[];
+    /** Every stored issue after the call; absent keeps the previous index's list. */
+    readonly issues?: readonly Issue[];
+    /** Every stored Learn piece after the call; absent keeps the previous index's list. */
+    readonly learn?: readonly LearnPiece[];
+    /** The Learn pieces the call wrote or rewrote: their sources are registered under `learn/<id>`. */
+    readonly learnWritten?: readonly LearnPiece[];
   },
 ): ArchiveIndex {
   const entries = new Map(Object.entries(prev?.urls ?? {}).map(([k, e]) => [k, { ...clone(e), refs: [...e.refs] }]));
   const records: { ref: string; cited: Map<string, string> }[] = [
     ...o.findings.map((f) => ({ ref: f.id, cited: citedBy(f.sources) })),
     ...[o.brief, ...o.rewritten].map((b) => ({ ref: `${b.date}/brief`, cited: citedBy(b.sources) })),
+    ...(o.learnWritten ?? []).map((p) => ({ ref: `learn/${p.id}`, cited: citedBy(p.sources) })),
   ];
   const refs = new Set(records.map((r) => r.ref));
   for (const e of entries.values()) e.refs = e.refs.filter((r) => !refs.has(r));
@@ -616,8 +665,30 @@ export function updateArchiveIndex(
     urls[key] = { ...e, refs: [...new Set(e.refs)].sort(compareFindingIds).slice(-ARCHIVE_REFS_MAX) };
   }
   const base = prev?.editions ?? o.briefs.filter((b) => b.date !== o.brief.date).reduce<ArchiveIndex["editions"]>((rows, b) => withEdition(rows, b), []);
-  return parsed(ArchiveIndex, { schema_version: 1, editions: markCorrected(withEdition(base, o.brief), o.corrections), urls }, "archive-index.json");
+  const issueIds = new Set(o.corrections.map((c) => c.issue_id ?? null));
+  const learnIds = new Set(o.corrections.map((c) => c.learn_id ?? null));
+  const issues = o.issues === undefined
+    ? (prev?.issues ?? []).map((e) => ({ ...e, corrected: issueIds.has(e.id) }))
+    : sortIssueRows(o.issues.map((i) => issueRow(i, issueIds.has(i.id))));
+  const learn = o.learn === undefined
+    ? (prev?.learn ?? []).map((e) => ({ ...e, corrected: learnIds.has(e.id) }))
+    : sortLearnRows(o.learn.map((p) => learnRow(p, learnIds.has(p.id))));
+  return parsed(ArchiveIndex, { schema_version: 1, editions: markCorrected(withEdition(base, o.brief), o.corrections), issues, learn, urls }, "archive-index.json");
 }
+
+/** An issue's row of the archive index (SPEC §4.10): `corrected` is true when a stored correction names it by `issue_id`. */
+export const issueRow = (i: Pick<Issue, "id" | "format" | "date" | "published_at" | "developments">, corrected: boolean): ArchiveIssue =>
+  ({ id: i.id, format: i.format, date: i.date, published_at: i.published_at, development_count: i.developments.length, corrected });
+
+/** A Learn piece's row of the archive index (SPEC §4.10): `corrected` is true when a stored correction names it by `learn_id`. */
+export const learnRow = (p: Pick<LearnPiece, "id" | "kind" | "published" | "first_used">, corrected: boolean): ArchiveLearn =>
+  ({ id: p.id, kind: p.kind, published: p.published, first_used: p.first_used, corrected });
+
+/** The index's issue rows: newest `date` first, then by id (SPEC §4.16). */
+export const sortIssueRows = (rows: readonly ArchiveIssue[]): ArchiveIssue[] => [...rows].sort((a, b) => byCodeUnit(b.date, a.date) || byCodeUnit(a.id, b.id));
+
+/** The index's Learn rows: by id (SPEC §4.16). */
+export const sortLearnRows = (rows: readonly ArchiveLearn[]): ArchiveLearn[] => [...rows].sort((a, b) => byCodeUnit(a.id, b.id));
 
 // ── The page total (§4.12 WORDS, ZH_CHARS) ───────────────────────────────────────────────────────
 
@@ -628,26 +699,26 @@ const isRemoved = (v: L10n): boolean => v.en === REMOVED_TEXT.en && v.zh === REM
  * an Also noted title, the deep dive, the big picture, the remarkable note and the strongest evidence against, and the title and
  * first four explainer parts of each finding it shows as new, with the story's background and could-lead too; a removed text counts
  * none); `zh_chars` the Chinese characters over the same strings, null for an English-only brief; `finding_count` the findings its
- * story and items show; `source_count` its own sources and those that its new findings added.
+ * story and items show; `source_count` its own sources and those that its new findings added. A day file (SPEC §4.5) has no Lead, ideas,
+ * also-noted lines, deep dive or review, and no story: its words are the updates and the new findings' parts, its `finding_count` its `items`.
  */
 export function briefComputed(brief: Brief, findingBy: ReadonlyMap<string, Finding>): BriefComputed {
-  const shown = [...(brief.story === null ? [] : [brief.story]), ...brief.items];
-  const parts: L10n[] = [
-    ...brief.lead.map((x) => x.text),
-    ...shown.flatMap((x) => (x.update === null ? [] : [x.update])),
-    ...brief.ideas.map((x) => x.text),
-    ...brief.also.map((x) => x.title),
-    ...(brief.deep_dive === null ? [] : [brief.deep_dive.text]),
-  ];
-  const review = brief.review;
-  if (review !== null) parts.push(review.big_picture, review.strongest_against.text, ...(review.remarkable === null ? [] : [review.remarkable.note]));
+  const story = isDayFile(brief) ? null : brief.story;
+  const shown = [...(story === null ? [] : [story]), ...brief.items];
+  const parts: L10n[] = [...shown.flatMap((x) => (x.update === null ? [] : [x.update]))];
+  if (!isDayFile(brief)) {
+    parts.unshift(...brief.lead.map((x) => x.text));
+    parts.push(...brief.ideas.map((x) => x.text), ...brief.also.map((x) => x.title), ...(brief.deep_dive === null ? [] : [brief.deep_dive.text]));
+    const review = brief.review;
+    if (review !== null) parts.push(review.big_picture, review.strongest_against.text, ...(review.remarkable === null ? [] : [review.remarkable.note]));
+  }
   let newSources = 0;
   for (const item of shown) {
     if (!item.new) continue;
     const f = must(findingBy.get(item.finding_id), "NO_FINDING", `${item.finding_id} is shown as new but is not stored`);
     const e = f.explainer;
     parts.push(f.title, e.found, e.matters, ...(e.ai_helped === null ? [] : [e.ai_helped]), e.how_sure);
-    if (brief.story?.finding_id === f.id) parts.push(e.background, e.could_lead);
+    if (story?.finding_id === f.id) parts.push(e.background, e.could_lead);
     newSources += f.sources.filter((s) => s.added === brief.date).length;
   }
   const counted = parts.filter((p) => !isRemoved(p));
@@ -659,13 +730,30 @@ export function briefComputed(brief: Brief, findingBy: ReadonlyMap<string, Findi
   };
 }
 
+// ── The issue's computed counts (§4.16) ──────────────────────────────────────────────────────────
+
+/**
+ * An issue's `computed` after a `removed` correction rewrote a text of it: `word_count` is the English words of its model prose (the week, each
+ * development's text, the trend note and each `didnt_hold` entry; a removed text counts none), `zh_chars` the Chinese characters over the same
+ * strings (null while the issue is English-only), `development_count` the length of `developments`. SPEC §4.16 does not say how an issue's
+ * counts are made (they are not checked, as a brief's are not); this is the brief's own reading applied to the issue's page total.
+ */
+export function issueComputed(issue: Pick<Issue, "languages" | "week" | "developments" | "trend" | "didnt_hold">): Issue["computed"] {
+  const parts = [issue.week, ...issue.developments.map((d) => d.text), issue.trend.text, ...issue.didnt_hold.map((d) => d.text)].filter((p) => !isRemoved(p));
+  return {
+    word_count: parts.reduce((n, p) => n + countWords(p.en), 0),
+    zh_chars: issue.languages.zh ? parts.reduce((n, p) => n + countZhChars(p.zh ?? ""), 0) : null,
+    development_count: issue.developments.length,
+  };
+}
+
 // ── The week in review (§4.5) ────────────────────────────────────────────────────────────────────
 
 /**
  * The S fields of a Monday review: the seven editions D - 7 to D - 1, each counted once, with every finding as corrections file it on
  * `date`. `field_counts` has a row for each field in `FIELDS` order: `reported` the findings (never a history entry) first briefed
  * in the week, `counted` those of them not filed as setbacks whose rung is now counted. `fell` is each finding with a rung entry
- * recorded in the week at disputed or retracted that is no first entry, no seed entry and, for a finding a draft created (`history`
+ * recorded in the week at disputed or retracted that is no first entry, no seed entry, no catch-up entry (`by` "catch_up", SPEC §4.16) and, for a finding a draft created (`history`
  * false), no entry of its own first brief (the lines the week's briefs list in `rung_changes`; a Ledger seed's entry recorded on the
  * day an edition first shows it is a change); `setbacks` the findings first briefed in the week, history entries left out, and filed
  * as setbacks.
@@ -680,7 +768,7 @@ export function weekReview(
   const fell = new Set<string>();
   for (const f of findings) {
     f.rung_history.forEach((r, i) => {
-      if (i === 0 || r.by === "seed" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
+      if (i === 0 || r.by === "seed" || r.by === "catch_up" || !inWeek(r.recorded) || (r.recorded === f.first_brief && !f.history)) return;
       if (isFellRung(r.rung)) fell.add(f.id);
     });
   }
@@ -696,13 +784,19 @@ export function weekReview(
 
 // ── applyDraft() ─────────────────────────────────────────────────────────────────────────────────
 
-export const sortedWorld = (w: { findings: Iterable<Finding>; glossary: Iterable<Term>; corrections: readonly Correction[]; reports: readonly Report[]; briefs: Iterable<Brief>; archive: ArchiveIndex | null }): StoredWorld => ({
+export const sortedWorld = (w: {
+  findings: Iterable<Finding>; glossary: Iterable<Term>; corrections: readonly Correction[]; reports: readonly Report[]; briefs: Iterable<Brief>; archive: ArchiveIndex | null;
+  issues?: Iterable<Issue>; learn?: Iterable<LearnPiece>;
+}): StoredWorld => ({
   findings: [...w.findings].sort((a, b) => compareFindingIds(a.id, b.id)),
   glossary: [...w.glossary].sort((a, b) => byCodeUnit(a.id, b.id)),
   corrections: sortCorrections(w.corrections),
   reports: [...w.reports].sort((a, b) => byCodeUnit(a.id, b.id)),
   briefs: [...w.briefs].sort((a, b) => byCodeUnit(a.date, b.date)),
   archive: w.archive,
+  // Issues newest date first and Learn pieces by id, as the loader and the archive index order them (SPEC §4.10); absent stays absent.
+  ...(w.issues === undefined ? {} : { issues: [...w.issues].sort((a, b) => byCodeUnit(b.date, a.date) || byCodeUnit(a.id, b.id)) }),
+  ...(w.learn === undefined ? {} : { learn: [...w.learn].sort((a, b) => byCodeUnit(a.id, b.id)) }),
 });
 
 /** The rules' verdict as an error: the codes and places only, never a message (a message may name text). */
@@ -722,9 +816,17 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   const d = clone(draft);
   const englishOnly = true;
   const lt = localize;
+  // A correction on a rung entry's route or on an issue's snapshot is the record of its date, put right only by a new dated entry or on the
+  // finding's own page (SPEC §4.5, the correction path paragraph; §4.10 "A correction never moves a snapshot"): the validator refuses it (SCHEMA), and so does the write, whatever its caller.
+  d.corrections.forEach((c, k) => {
+    const problem = correctionTruthProblem(c);
+    if (problem !== null) throw new ApplyError("SCHEMA", `correction ${k} of the draft is refused: ${problem.slice(0, 160)}`);
+  });
 
   const findings = new Map(world.findings.map((f) => [f.id, clone(f)]));
   const glossary = new Map(world.glossary.map((t) => [t.id, clone(t)]));
+  const storedIssues = new Map((world.issues ?? []).map((x) => [x.id, x]));
+  const storedLearn = new Map((world.learn ?? []).map((x) => [x.id, x]));
   const storedDay = world.briefs.find((b) => b.date === date) ?? null;
   const touched = new Set<string>();
   const get = (id: string): Finding => must(findings.get(id), "NO_FINDING", `${id} is named but is not stored`);
@@ -748,8 +850,12 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   const changes: RungChange[] = [];
   const addRung = (f: Finding, r: DraftRung, key: string): void => {
     const from = f.rung;
+    // `route` and `checks` are written on every entry from R1 (§4.3); each counted post of `checks` is one of the finding's own sources, or a
+    // brief-level one copied in, as the entry's own source is.
+    const source_id = ownSource(f, r.source_id);
     f.rung_history.push({
-      rung: r.rung, date: r.date, recorded: date, source_id: ownSource(f, r.source_id), by: "agent", note: r.note === null ? null : lt(key, r.note),
+      rung: r.rung, date: r.date, recorded: date, source_id, route: r.route, checks: r.checks.map((c) => ({ source_id: ownSource(f, c.source_id), quote: c.quote })),
+      by: "agent", note: r.note === null ? null : lt(key, r.note),
     });
     f.rung = r.rung;
     changes.push({ finding_id: f.id, from, to: r.rung, date: r.date, by: "agent" });
@@ -757,7 +863,8 @@ export function applyDraft(i: ApplyInput): ContentChanges {
 
   // 1. The morning's script rung changes (§5.8), applied where the findings do not hold them yet, listed either way, with those a
   // stored data-only edition of D already lists.
-  const carried = (storedDay?.rung_changes ?? []).filter((c) => c.by === "script");
+  const carried: RungChange[] = (storedDay?.rung_changes ?? []).filter((c) => c.by === "script")
+    .map((c) => ({ finding_id: c.finding_id, from: c.from, to: c.to, date: c.date, by: c.by }));
   const scriptLines = applyScriptChanges(findings, i.script ?? [], date, touched);
   const lines = [...carried];
   for (const l of scriptLines) {
@@ -789,9 +896,11 @@ export function applyDraft(i: ApplyInput): ContentChanges {
       go_deeper: nf.go_deeper,
       ai: nf.ai,
       significance: nf.significance,
+      big_if_holds: nf.big_if_holds === null ? null : lt(`${key}.big_if_holds`, nf.big_if_holds),
       rung: nf.rung_history.at(-1)!.rung,
       rung_history: nf.rung_history.map((r, k) => ({
-        rung: r.rung, date: r.date, recorded: date, source_id: r.source_id, by: "agent", note: r.note === null ? null : lt(`${key}.rung.${k}`, r.note),
+        rung: r.rung, date: r.date, recorded: date, source_id: r.source_id, route: r.route, checks: r.checks.map((c) => ({ source_id: c.source_id, quote: c.quote })),
+        by: "agent", note: r.note === null ? null : lt(`${key}.rung.${k}`, r.note),
       })),
       since_then: [],
       sources: nf.sources.map((s) => ({ ...s, seen_as: seen(s.url), added: date })),
@@ -805,6 +914,7 @@ export function applyDraft(i: ApplyInput): ContentChanges {
       first_brief: date,
       briefs: [date],
       history: false,
+      catch_up: false,
       disclosure: false,
       applications: [],
       updated: date,
@@ -826,6 +936,10 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     const f = get(r.finding_id);
     if (r.rung !== null) addRung(f, r.rung, `returning.${f.id}.rung`);
     f.since_then.push({ date, text: lt(`returning.${f.id}.update`, r.update), source_ids: r.source_ids.map((sid) => ownSource(f, sid)) });
+    // The team's own released code, data or weights that this update adds join the finding's `artefacts.released` (§4.3), none twice.
+    for (const url of r.released) {
+      if (!f.artefacts.released.some((held) => normalizeUrl(held) === normalizeUrl(url))) f.artefacts.released.push(url);
+    }
     touched.add(f.id);
   }
   for (const c of d.rung_changes) {
@@ -868,7 +982,8 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     }
     const recheck = c.type === "removed" && flagged.some((x) => sameTarget(x, c) && x.path === c.path);
     const made = parsed(Correction, {
-      id: correctionId(nextNo++), date, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, type: c.type, path: c.path,
+      id: correctionId(nextNo++), date, finding_id: c.finding_id, edition_date: c.edition_date, term_id: c.term_id, issue_id: c.issue_id, learn_id: c.learn_id,
+      type: c.type, path: c.path,
       before: { ...REMOVED_BEFORE }, after, reason, source_url: c.source_url, trigger: reportId !== null ? "reader_report" : recheck ? "recheck" : "editor", report_id: reportId,
     }, `the correction ${k}`);
     correctionIds.push(made.id);
@@ -914,7 +1029,7 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   const dayCorrections = sortCorrections(all.filter((x) => x.date === date));
   const dive = d.deep_dive;
   const rv = d.review;
-  const b: Brief = {
+  const b: WeekdayBrief = {
     schema_version: 1,
     date,
     edition: i.edition,
@@ -938,7 +1053,9 @@ export function applyDraft(i: ApplyInput): ContentChanges {
       },
       field_counts: [], fell: [], setbacks: [],
     },
-    corrections: dayCorrections.map((x) => ({ id: x.id, finding_id: x.finding_id, edition_date: x.edition_date, term_id: x.term_id, type: x.type, reason: clone(x.reason) })),
+    corrections: dayCorrections.map((x) => ({
+      id: x.id, finding_id: x.finding_id, edition_date: x.edition_date, term_id: x.term_id, issue_id: x.issue_id, learn_id: x.learn_id, type: x.type, reason: clone(x.reason),
+    })),
     reports: finalReports.filter((r) => r.resolved_on === date && r.status !== "open")
       .sort((a, c) => byCodeUnit(a.id, c.id)).map((r) => ({ id: r.id, finding_id: r.finding_id, status: r.status as "upheld" | "rejected" })),
     sources: briefSources,
@@ -949,8 +1066,29 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   };
   if (b.review !== null) Object.assign(b.review, weekReview([...findings.values()], all, date));
 
-  // 8. Each new correction's `before`, then each `removed` one's rewrite (the finding, the edition's brief or the term it names).
+  // 8. Each new correction's `before`, then each `removed` one's rewrite (the finding, the edition's brief or day file, the term, the issue or
+  // the Learn piece it names).
   const rewritten = new Map<string, Brief>();
+  const rewrittenIssues = new Map<string, Issue>();
+  const rewrittenLearn = new Map<string, LearnPiece>();
+  const readIssue = (id: string): Issue =>
+    rewrittenIssues.get(id) ?? must(storedIssues.get(id), "NO_ISSUE", `the issue ${id} is not stored`);
+  const writeIssue = (id: string): Issue => {
+    const held = rewrittenIssues.get(id);
+    if (held !== undefined) return held;
+    const copy = clone(must(storedIssues.get(id), "NO_ISSUE", `the issue ${id} is not stored`));
+    rewrittenIssues.set(id, copy);
+    return copy;
+  };
+  const readLearn = (id: string): LearnPiece =>
+    rewrittenLearn.get(id) ?? must(storedLearn.get(id), "NO_LEARN", `the Learn piece ${id} is not stored`);
+  const writeLearn = (id: string): LearnPiece => {
+    const held = rewrittenLearn.get(id);
+    if (held !== undefined) return held;
+    const copy = clone(must(storedLearn.get(id), "NO_LEARN", `the Learn piece ${id} is not stored`));
+    rewrittenLearn.set(id, copy);
+    return copy;
+  };
   const readBrief = (on: IsoDate): Brief => {
     if (on === date) return b;
     return rewritten.get(on) ?? must(world.briefs.find((x) => x.date === on), "NO_EDITION", `the ${on} edition is not stored`);
@@ -976,6 +1114,8 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     if (earlier !== undefined) return clone(earlier.after);
     if (c.finding_id !== null) return l10nOfValue(valueAt(get(c.finding_id), c.path)?.value, where);
     if (c.edition_date !== null) return l10nOfValue(valueAt(readBrief(c.edition_date), c.path)?.value, where);
+    if (c.issue_id !== null) return l10nOfValue(valueAt(readIssue(c.issue_id), c.path)?.value, where);
+    if (c.learn_id !== null) return l10nOfValue(valueAt(readLearn(c.learn_id), c.path)?.value, where);
     const t = must(glossary.get(c.term_id!), "NO_VALUE", `the term ${c.term_id} is not in the glossary`);
     return c.path === "term" ? { en: t.en.term, zh: t.zh?.term ?? null } : { en: t.en.definition, zh: t.zh?.definition ?? null };
   };
@@ -993,6 +1133,12 @@ export function applyDraft(i: ApplyInput): ContentChanges {
       touched.add(c.finding_id);
     } else if (c.edition_date !== null) {
       rewriteText(writeBrief(c.edition_date), c);
+    } else if (c.issue_id !== null) {
+      rewriteText(writeIssue(c.issue_id), c);
+    } else if (c.learn_id !== null) {
+      const piece = writeLearn(c.learn_id);
+      rewriteText(piece, c);
+      piece.updated = date; // `updated` is the last date that changed the file: a removed correction is one (SPEC §4.10)
     } else {
       const t = must(glossary.get(c.term_id!), "NO_VALUE", `the term ${c.term_id} is not in the glossary`);
       if (c.path !== "definition") throw new ApplyError("NO_VALUE", `${c.path} of the term ${c.term_id} cannot be removed`);
@@ -1015,11 +1161,15 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   }
   b.disclosure = briefDisclosure(b, finalFindings, config);
   b.computed = briefComputed(b, finalFindings);
-  const brief = parsed(Brief, b, "the brief");
+  const brief = parsed(WeekdayBrief, b, "the brief");
   const rewrittenBriefs = [...rewritten.values()].sort((x, y) => byCodeUnit(x.date, y.date)).map((rb) => {
     rb.computed = briefComputed(rb, finalFindings);
     return parsed(Brief, rb, `the ${rb.date} brief`);
   });
+  // An issue or a Learn piece a removal rewrote: its counts again (an issue), the schema's check, and the Learn piece's `updated` (set above).
+  const rewrittenIssueList = [...rewrittenIssues.values()].map((x) => parsed(Issue, { ...x, computed: issueComputed(x) }, `the issue ${x.id}`))
+    .sort((x, y) => byCodeUnit(y.date, x.date) || byCodeUnit(x.id, y.id));
+  const rewrittenLearnList = [...rewrittenLearn.values()].map((x) => parsed(LearnPiece, x, `the Learn piece ${x.id}`)).sort((x, y) => byCodeUnit(x.id, y.id));
 
   // 10. The world after the edition, the archive index, and the stored-record rules over all of it.
   const touchedFindings = [...touched].sort(compareFindingIds).map((id) => finalFindings.get(id)!);
@@ -1028,15 +1178,22 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   const archiveBefore = world.archive === null || gone.size === 0 ? world.archive : {
     ...world.archive, urls: Object.fromEntries(Object.entries(world.archive.urls).map(([k, e]) => [k, { ...e, refs: e.refs.filter((r) => !gone.has(r)) }])),
   };
+  // The issues and Learn pieces after the call: the stored ones with the rewritten ones in place (absent when the world holds none to list).
+  const issuesAfter = world.issues === undefined ? undefined : [...world.issues.filter((x) => !rewrittenIssues.has(x.id)), ...rewrittenIssueList];
+  const learnAfter = world.learn === undefined ? undefined : [...world.learn.filter((x) => !rewrittenLearn.has(x.id)), ...rewrittenLearnList];
   const archiveIndex = updateArchiveIndex(archiveBefore, {
     brief, findings: touchedFindings, rewritten: rewrittenBriefs, snapshots: i.snapshots ?? {}, corrections: finalCorrections, briefs: world.briefs,
+    ...(issuesAfter === undefined ? {} : { issues: issuesAfter }), ...(learnAfter === undefined ? {} : { learn: learnAfter }), learnWritten: rewrittenLearnList,
   });
   const keptBriefs = world.briefs.filter((x) => x.date !== date && !rewritten.has(x.date));
   const after = sortedWorld({
     findings: finalFindings.values(), glossary: glossary.values(), corrections: finalCorrections, reports: finalReports,
     briefs: [...keptBriefs, ...rewrittenBriefs, brief], archive: archiveIndex,
+    ...(issuesAfter === undefined ? {} : { issues: issuesAfter }), ...(learnAfter === undefined ? {} : { learn: learnAfter }),
   });
-  const inputs = { findings: after.findings, terms: after.glossary, corrections: after.corrections, reports: after.reports, config };
+  const inputs = {
+    findings: after.findings, terms: after.glossary, corrections: after.corrections, reports: after.reports, issues: after.issues ?? [], learn: after.learn ?? [], config,
+  };
   const validation = validatePublished(brief, { ...inputs, publishing: date, fileDate: date });
   if (!validation.ok) throw invalid(`the ${date} brief and its records`, validation);
   for (const rb of rewrittenBriefs) {
@@ -1047,6 +1204,8 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   return {
     brief,
     rewritten: rewrittenBriefs,
+    issues: rewrittenIssueList,
+    learn: rewrittenLearnList,
     findings: touchedFindings,
     dropped: undone.dropped,
     glossary: glossaryChanged ? parsed(GlossaryFile, { schema_version: 1, terms: after.glossary }, "glossary.json") : null,
