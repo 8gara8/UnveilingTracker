@@ -274,7 +274,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   schemas, loader, `classifyPath()`, archive index lists and the 63-code validator (the five issue and Learn codes judge stored
   records only until R3). The prompts teach routes, posts and big claims. The site reads weekday briefs only and looks as
   before: R2 draws the new records. A stored schema reads a default for each key R1 added, so `validate:all` stays at 0 errors
-  on the 57 stored findings. Spec changes: §0.4 rows 620 to 693. Checked in the container: `npm run check` and `npx tsc
+  on the 57 stored findings. Spec changes: §0.4 rows 620 to 693 (rows 694 and 695, `p5-fix-maker-placeholder`, PR #11: a new finding's maker may not be a role word such as "Preprint authors", and two tests no longer pin `content/` to 2026-12-08). Checked in the container: `npm run check` and `npx tsc
   --noEmit -p .`. **Kobol (JL's "go" at 2026-12-08 23:55 Taipei, report `docs/reports/r1-kobol/K-R1-checks.md`):** `npm run
   check` 16,314 tests, `agent:check -- --all` 16 of 16 with the canary safe, `validate:all` 0 errors with no stored file
   changed, `metrics --recompute` reproduced for 2026-12-04 and 2026-12-08, and a dry run of 2026-12-08 on that night's feeds

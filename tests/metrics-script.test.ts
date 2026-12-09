@@ -1275,24 +1275,15 @@ describe("the stored editions of 2026-12-04 and 2026-12-08 (SPEC §5.10 'Tests')
     }
   });
 
-  it("rebuilds the file of 2026-12-08 byte for byte from the stored state, findings and manifest: C under the old bar, D and the counters do not move", () => {
+  // The Pace of a stored edition is rebuilt only while `content/state/pace-weekly.json` is the state of that day: every later morning
+  // rewrites it (a new week, refreshed provisional weeks), and `computeMetrics()` then refuses the old requests. The Kobol check
+  // rebuilds the Pace from its cache; here C and D, which read findings and corrections by date, must still give the file's values.
+  it("gives C and D of 2026-12-08 as that file holds them, whatever later mornings stored (C under the old bar)", () => {
     const D8 = "2026-12-08";
     const file = MetricsFile.parse(JSON.parse(fileOf(D8)));
-    const manifest = InputsManifest.parse(readJson(path.join(repo, "content", "metrics", "inputs", `${D8}.json`)));
-    const state = PaceWeeklyFile.parse(readJson(path.join(repo, "content", "state", "pace-weekly.json")));
-    const ledger = file.counters.find((c) => c.id === "ancient_texts_ai");
     for (const config of [replay, loadConfig(path.join(repo, "config"))]) {
-      const r = computeMetrics({
-        date: D8, computedAt: file.computed_at, settings: { ...config.run.pace, rules_v05_from: rulesV05From(config) }, versions: config.versions,
-        weekly: { kind: "current", state, requests: manifest.openalex },
-        findings: stored.findings, corrections: stored.corrections, checkers: config.checkers.checkers,
-        counters: {
-          config: config.counters.counters, readToday: ledger !== undefined && ledger.as_of === addDays(D8, -1), attempts: {},
-          previous: { readings: file.counters, inputs: manifest.counters },
-        },
-      });
-      expect(jsonText(r.metrics, MetricsFile)).toBe(fileOf(D8));
-      expect(jsonText(r.manifest, InputsManifest)).toBe(read(path.join(repo, "content", "metrics", "inputs", `${D8}.json`)));
+      expect(landmarkCounts(stored.findings, stored.corrections, config.checkers.checkers, D8).landmarks).toEqual(file.landmarks);
+      expect(holdRate(stored.findings, stored.corrections, D8, config.run.pace).hold).toEqual(file.hold);
     }
   });
 
