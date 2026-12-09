@@ -15,7 +15,7 @@ import { draftInputs as sampleInputs } from "@/fixtures/src/inputs";
 import { EDITION_NAMES } from "@/fixtures/src/world";
 import { checkerRungsFor } from "@/lib/primary";
 import { RULE_CODE_TABLE, codesOfGroup } from "@/lib/rules";
-import { POSSIBILITY_WORDS, PROMISES, ladderAiRules, rungLabelAtStart, startsWithRungLabel } from "@/lib/rules/ladder-ai";
+import { POSSIBILITY_WORDS, PROMISES, genericMaker, ladderAiRules, rungLabelAtStart, startsWithRungLabel } from "@/lib/rules/ladder-ai";
 import { buildDraftInput, buildPublishedInput, runRules, type DraftInputs } from "@/lib/rules/run";
 import type { Rule, StoredRecords, ValidationIssue } from "@/lib/rules/types";
 import { Brief } from "@/lib/schema/brief";
@@ -2303,6 +2303,32 @@ describe("AI_SYSTEM_NAMED in draft mode", () => {
     const text = "Sample System 3, from Example Lab, did the work.";
     expect(draftOf("AI_SYSTEM_NAMED", helped(text, ["Sample System 3", " "]))).toHaveLength(1);
     expect(draftOf("AI_SYSTEM_NAMED", helped(text, [" ", "Example Lab"]))).toHaveLength(1);
+  });
+
+  it("refuses a maker that names nobody, such as a role word, and only in a draft", () => {
+    const text = "Sample System 3, from Example Lab, did the work.";
+    const makerPath = "new_findings[0].ai.systems[0].maker";
+    for (const maker of ["Preprint authors", "the authors", "Authors", "The research team", "researchers", "N/A", "unknown", "et al.", "Study authors"]) {
+      const issues = draftOf("AI_SYSTEM_NAMED", helped(`Sample System 3, from ${maker}, did the work.`, ["Sample System 3", maker]));
+      expect(issues, maker).toHaveLength(1);
+      expect(issues[0], maker).toMatchObject({ code: "AI_SYSTEM_NAMED", severity: "error", path: makerPath });
+      expect(issues[0]!.message, maker).toBe(`The maker of "Sample System 3" is "${maker}", which names nobody.`);
+      expect(issues[0]!.hint, maker).toBe("Name the maker as the source gives it: the lab, company or institution, or the lead author with et al. If the pack does not show it, fetch the paper's own page.");
+    }
+    for (const maker of ["Example Lab", "Smith et al.", "University of Example", "Google DeepMind", "Lab Ninety", "Zhang group"]) {
+      expect(draftOf("AI_SYSTEM_NAMED", helped(`Sample System 3, from ${maker}, did the work.`, ["Sample System 3", maker])), maker).toEqual([]);
+    }
+    expect(draftOf("AI_SYSTEM_NAMED", helped(text, ["Sample System 3", "Example Lab"]))).toEqual([]);
+  });
+
+  it("holds each maker of several systems to it, and reads the placeholder only in a new finding", () => {
+    const two: [string, string][] = [["Alpha Prover", "First Lab"], ["Beta Prover", "Preprint authors"]];
+    const issues = draftOf("AI_SYSTEM_NAMED", helped("Alpha Prover, from First Lab, did the work.", ...two));
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({ code: "AI_SYSTEM_NAMED", path: "new_findings[0].ai.systems[1].maker" });
+    expect(genericMaker("")).toBe(true);
+    expect(genericMaker("  ")).toBe(true);
+    expect(genericMaker("Preprint\u00a0authors")).toBe(true);
   });
 
   it("reads a name's words as the word lists do: a hyphen and a space are one gap", () => {
