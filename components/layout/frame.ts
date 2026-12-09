@@ -11,7 +11,7 @@ import { MAIN_TABS, SIBLING_TABS, editionTime, lastUpdated, longDateText, pageTe
 import {
   SITE_NAME, SITE_TAGLINE, STALE_AFTER, contentDir, repoUrl, siblingLinks,
 } from "@/lib/site";
-import { newestBrief } from "@/lib/site-data";
+import { newestBrief, newestMetrics } from "@/lib/site-data";
 import { t } from "@/lib/i18n";
 import type { FooterProps, MastheadProps, SampleBannerProps, StaleBannerProps, TabBarProps } from "./props";
 
@@ -35,7 +35,7 @@ export function trackersTabs(lang: Lang): TabBarProps {
  */
 const HEAVY_TABS: readonly string[] = ["/trends"];
 
-/** The main row: Today, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About. */
+/** The main row (SPEC §7 "Page frame", R2): This week, Issues, Learn, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About. */
 export function mainTabs(lang: Lang): TabBarProps {
   return {
     variant: "main",
@@ -48,14 +48,19 @@ export function mainTabs(lang: Lang): TabBarProps {
   };
 }
 
-/** Everything `Masthead` shows, from the newest loaded edition (none: no date, no time, no Pace line). */
-export function mastheadPropsFor(content: Pick<Content, "briefs">, lang: Lang = "en"): MastheadProps {
+/**
+ * Everything `Masthead` shows (SPEC §7 "Page frame", R2): the date and time of the newest loaded edition, a brief or a day file (none: no date, no time),
+ * and the Pace sentence of the newest metrics file's `pace.sentence`, since a day file has none (§4.5). The text is the same until R3, as each morning's
+ * brief stores that sentence; with no metrics file the line is left out.
+ */
+export function mastheadPropsFor(content: Pick<Content, "briefs" | "metrics">, lang: Lang = "en"): MastheadProps {
   const brief = newestBrief(content);
+  const metrics = newestMetrics(content);
   return {
     siteName: SITE_NAME,
     tagline: SITE_TAGLINE[lang],
     edition: brief === null ? null : { dateText: longDateText(brief.date)[lang], timeText: editionTime(brief.published_at, brief.late)[lang] },
-    paceSentence: brief === null ? null : t(brief.pace.sentence, lang),
+    paceSentence: metrics === null ? null : t(metrics.pace.sentence, lang),
     trackers: trackersTabs(lang),
     main: mainTabs(lang),
   };

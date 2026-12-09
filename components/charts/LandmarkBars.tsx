@@ -1,9 +1,11 @@
-// C of the Pace (SPEC §5.5, §7 "Charts"): one bar for every calendar year from 2015 to the edition's year, oldest first, each as the
+// C of the Pace (SPEC §5.5, §7 "Charts", §7 "Charts"): one bar for every calendar year from 2015 to the edition's year, oldest first, each as the
 // Landmarks of that year with an AI role (filled) among all the year's Landmarks (the bar's whole length), the counts printed beside
 // it ("5 of 9"). A year with no Landmark reads "0 of 0" and has no bar (§0.4 row 130), and a year the stored file lacks is drawn as
 // such a year. The bars share one scale, the busiest year's count of all Landmarks, so that two years compare by eye. The caption
 // under the chart is `landmarkCompare()`: this year's count against the 2015 to 2019 total, as two counts and never as a verdict
-// (the page prints no figure the scripts did not compute: every number here is a count that `metrics.landmarks` holds). The svg is
+// (the page prints no figure the scripts did not compute: every number here is a count that `metrics.landmarks` holds). From R2 the
+// caption adds one more sentence, `charts.landmarksOldBar`, dated from the file's `rules_v05_from` ("Counted by the Landmark bar in force before 21 Dec 2026,
+// so the years compare fairly with 2015 to 2019."); a file with no `rules_v05_from` has none. The svg is
 // `role="img"` with the same rows as its text summary. Filled against outlined tells the two parts apart without colour, and every
 // colour is a semantic token, so the chart draws the same on paper and on the Monday panel.
 //
@@ -11,7 +13,7 @@
 // printed and one caption is Cyber's; the yearly rows, the 0 of 0 years, the filled and outlined parts and the text summary are new
 // for this project.
 import type { Lang } from "@/lib/i18n";
-import { landmarkCompare, pageText, yearLabel } from "@/lib/page-text";
+import { landmarkCompare, pageText, rulesDated, yearLabel } from "@/lib/page-text";
 import { PACE_BASELINE, type LandmarkYear } from "@/lib/schema/metrics";
 import { landmarkRow, landmarkSummary, say } from "./labels";
 import { ChartFigure, ChartSvg, KeySwatch } from "./parts";
@@ -48,7 +50,7 @@ export function landmarkRows(by_year: readonly LandmarkYear[], editionYear: numb
 
 /** C: the Landmarks with an AI role among all Landmarks, a bar for each year. */
 export function LandmarkBars({ data, lang, title }: LandmarkBarsProps) {
-  const { landmarks, date } = data.metrics;
+  const { landmarks, date, rules_v05_from: rulesFrom } = data.metrics;
   const year = yearOf(date);
   const rows = landmarkRows(landmarks.by_year, year);
   const busiest = Math.max(0, ...rows.map((r) => r.all));
@@ -65,6 +67,7 @@ export function LandmarkBars({ data, lang, title }: LandmarkBarsProps) {
         <>
           <span className="mt-1 block text-[13px] text-soft">{pageText("charts.landmarksCaption", lang)}</span>
           <span className="mt-1 block font-mono text-[12px] text-fg">{compare}</span>
+          {rulesFrom === undefined ? null : <span data-old-bar className="mt-1 block text-[13px] text-soft">{say(rulesDated("charts.landmarksOldBar", rulesFrom), lang)}</span>}
         </>
       )}
     >

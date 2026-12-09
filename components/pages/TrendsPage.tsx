@@ -7,12 +7,19 @@
 // and each panel has a closed table of its figures, since a month's or block's figure is otherwise a hover title only. A page's
 // sections are ruled `h2`s; each chart has its caption and a text summary for a screen reader (components/charts/).
 //
+// R2 (SPEC §7 "Charts", §7): the sections run `#pace`, `#check-speed` (new: `CheckSpeedTable`, left out for a file
+// with no `check_speed`), `#landmarks-section` (C, whose caption gains the old-bar sentence), `#hold-section` and `#counters-section`. The dated note
+// (`rulesWidened()`) prints once under the page's heading, under check speed, under D and under the counters, and never under C; it prints only when the
+// metrics file shown holds `rules_v05_from`, with that file's date.
+//
 // New for this project; Cyber has no counterpart (its Trends page does not exist).
+import { CheckSpeedTable } from "@/components/charts/CheckSpeedTable";
 import { CounterRows } from "@/components/charts/CounterRows";
 import { HoldBar } from "@/components/charts/HoldBar";
 import { LandmarkBars } from "@/components/charts/LandmarkBars";
 import { PaceSmallMultiples, PaceStaleNote } from "@/components/charts/PaceSmallMultiples";
 import type { TrendsPageProps } from "@/components/charts/props";
+import { RulesNote } from "@/components/charts/RulesNote";
 import { paceAvailable } from "@/components/charts/series";
 import { Empty, PageHeader, Section } from "@/components/layout/chrome";
 import { pageText } from "@/lib/page-text";
@@ -20,7 +27,7 @@ import { pageText } from "@/lib/page-text";
 export function TrendsPage({ data, lang }: TrendsPageProps) {
   return (
     <div className="wide">
-      <PageHeader title={pageText("nav.trends", lang)} />
+      <PageHeader title={pageText("nav.trends", lang)}>{data?.metrics.rules_v05_from === undefined ? null : <RulesNote data={data} lang={lang} />}</PageHeader>
       {data === null
         ? <Empty>{pageText("empty.trends", lang)}</Empty>
         : (
@@ -36,14 +43,23 @@ export function TrendsPage({ data, lang }: TrendsPageProps) {
                 )
                 : <Empty>{pageText("empty.trends", lang)}</Empty>}
             </Section>
+            {data.metrics.check_speed === undefined
+              ? null
+              : (
+                <Section id="check-speed" title={pageText("charts.checkSpeed", lang)}>
+                  <CheckSpeedTable data={data} lang={lang} title={null} />
+                </Section>
+              )}
             <Section id="landmarks-section" title={pageText("charts.c", lang)}>
               <LandmarkBars data={data} lang={lang} title={null} />
             </Section>
             <Section id="hold-section" title={pageText("charts.d", lang)}>
               <HoldBar data={data} lang={lang} title={null} />
+              <RulesNote data={data} lang={lang} />
             </Section>
             <Section id="counters-section" title={pageText("charts.counters", lang)}>
               <CounterRows data={data} lang={lang} frozen="line" title={null} />
+              <RulesNote data={data} lang={lang} />
             </Section>
           </>
         )}

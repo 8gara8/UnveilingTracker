@@ -1,0 +1,61 @@
+{
+  "schema_version": 2,
+  "date": "2026-11-03",
+  "edition": "full",
+  "format": "day",
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-11-03T03:35:51+08:00",
+  "late": false,
+  "pace": {
+    "status": "ok",
+    "metrics_file": "metrics/2026-11-03.json"
+  },
+  "items": [
+    {
+      "finding_id": "hum-2026-0163",
+      "new": true,
+      "update": null
+    }
+  ],
+  "rung_changes": [],
+  "breaking": null,
+  "note": {
+    "en": "Filed 1 finding; 43 candidates screened.",
+    "zh": "今天歸檔 1 項發現；篩選了 43 個候選項目。"
+  },
+  "corrections": [
+    {
+      "id": "C-0003",
+      "finding_id": null,
+      "edition_date": null,
+      "term_id": null,
+      "issue_id": "2026-10-31",
+      "learn_id": null,
+      "type": "correction",
+      "reason": {
+        "en": "The first text left out that the lab reported the doubling for one laser only.",
+        "zh": null
+      }
+    }
+  ],
+  "reports": [],
+  "sources": [],
+  "status_note": {
+    "en": "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 6,
+    "zh_chars": null,
+    "finding_count": 1,
+    "source_count": 0
+  },
+  "provenance": {
+    "run_id": "20261103-031547",
+    "code_commit": "0123456789abcdef0123456789abcdef01234567",
+    "data_cutoff": "2026-11-01"
+  }
+}

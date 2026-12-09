@@ -3,7 +3,7 @@
 > Internal AI working notes in a public repo: keep secrets, tokens, personal data and Kobol's security
 > details out. Never publish this file on the site.
 
-Last reviewed 2026-12-08 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
+Last reviewed 2026-12-09 · Folder: /Users/kobol/Projects/UnveilingTracker (Kobol) · Repo
 8gara8/UnveilingTracker · Claude project: Geo Tracker
 
 ## 1. Who and what
@@ -262,7 +262,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   the wider evidence rules (SPEC §4.12; §12.1, "What keeps running meanwhile"). The open questions
   R1's PR puts to JL are in SPEC §12.2 ("Defaults JL may overrule in R1's PR") and the shortlist Doc's Pace C question in
   §12.7.
-- **R1 on `r1-evidence`, PR #10 (code, tests and spec; Codex rounds 1 and 2 found one P1, fixed; round 3 on bc93cec found nothing):** the evidence and the
+- **R1 on `r1-evidence`, PR #10, merged by JL on 2026-12-09 at 11:15 Taipei (03:15 UTC; `main` at `7bea8c1`; code, tests and spec; Codex rounds 1 and 2 found one P1, fixed; round 3 on bc93cec found nothing), then PR #11 (`p5-fix-maker-placeholder`), merged on 2026-12-09 at 19:09 Taipei (11:09 UTC; `main` at `d02ea3d`):** the evidence and the
   records of design v0.5, built in the cloud container from 2026-12-08 and written into SPEC's main sections as built (the
   R1 parts of §12.2 to §12.4 are folded and deleted; §12.2 keeps the record of the Kobol Verify and the three questions for
   JL, which JL answered on 2026-12-08 by taking the defaults). What it builds: the five routes to Checked (`RUNG_ROUTES`;
@@ -272,8 +272,8 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   bar (Pace C keeps the pre-v0.5 one), check speed and `rules_v05_from` in the metrics file, and the stored records of the day
   file, the weekly and special issue (`content/issues/`), the Learn piece (`content/learn/`) and `catch_up`, with their
   schemas, loader, `classifyPath()`, archive index lists and the 63-code validator (the five issue and Learn codes judge stored
-  records only until R3). The prompts teach routes, posts and big claims. The site reads weekday briefs only and looks as
-  before: R2 draws the new records. A stored schema reads a default for each key R1 added, so `validate:all` stays at 0 errors
+  records only until R3). The prompts teach routes, posts and big claims. The site read weekday briefs only and looked as
+  before until R2, which draws the new records. A stored schema reads a default for each key R1 added, so `validate:all` stays at 0 errors
   on the 57 stored findings. Spec changes: §0.4 rows 620 to 693 (rows 694 and 695, `p5-fix-maker-placeholder`, PR #11: a new finding's maker may not be a role word such as "Preprint authors", and two tests no longer pin `content/` to 2026-12-08). Checked in the container: `npm run check` and `npx tsc
   --noEmit -p .`. **Kobol (JL's "go" at 2026-12-08 23:55 Taipei, report `docs/reports/r1-kobol/K-R1-checks.md`):** `npm run
   check` 16,314 tests, `agent:check -- --all` 16 of 16 with the canary safe, `validate:all` 0 errors with no stored file
@@ -282,12 +282,28 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   found two things: a dry run started after midnight takes the date whose window has not closed and ends `E_VALIDATION`
   (row 693, a note in the runbook), and **Bluesky and Mathstodon posts gave no page text** (X did), so R1 now reads those two from
   each platform's public data in `scripts/lib/posts.ts` (row 692; the real answers Kobol saved are in
-  `docs/reports/r1-kobol/post-json/`, and the two readers still need Kobol to re-run the Verify on the final commit). Left:
-  `rules_v05_from` (provisional 2026-12-10 in `config/run.json`) moves to the morning after JL merges, and the Kobol main
-  checkout is fast-forwarded then (`package-lock.json` is unchanged). Seen by the Verify for later config PRs: the Archive of
+  `docs/reports/r1-kobol/post-json/`, and the two readers still need Kobol to re-run the Verify on the final commit). After the
+  merge: `rules_v05_from` stands at 2026-12-10 in `config/run.json`, the morning after JL merged, and the Kobol main
+  checkout's fast-forward is Kobol's housekeeping (rule 4; `package-lock.json` is unchanged, so no `npm ci`). Seen by the Verify for later config PRs: the Archive of
   Formal Proofs has no `checkers.json` entry yet (an entry page reads fine, on `isa-afp.org` and `www.isa-afp.org`, path
   `/entries/`), and a concept card's proof-assistant documentation, AFP entry and benchmark site take the kinds `lab_post`,
   `proof` and `dataset`.
+- **R2 on `r2-site`, PR #12 (code, tests, sample and spec; Codex's rounds, the Kobol milestone and JL's merge follow):** the site of design v0.5,
+  built in the cloud container from 2026-12-09 in four waves (the sample and the page text, the badges and the charts, the front,
+  issue and Learn pages, then the feed, share previews, screenshots tool and test pins) and then folded into SPEC as built. What it
+  builds: `/` is the front page (`components/front/`, `frontPagePropsFor()`: a busy order and a quiet order of the same blocks, from
+  the selectors of `lib/site-data.ts`), the new routes `/issues`, `/issues/[id]`, `/learn`, `/learn/[id]` (`components/issue/`,
+  `components/learn/`) with their share previews, the route and Open badges, "Big if it holds" and the catch-up line, day files at
+  `/brief/<date>`, check speed, the dated note and Pace C's old-bar sentence on Trends and Methodology, ten tabs, the feed's issue
+  and day-file items, and the `ut-issue` meta that R3's deploy check reads. The sample is two folders, the busy
+  `fixtures/site-content/` and the quiet `fixtures/site-quiet/` (342 generated files in all; `validate:sample` judges both). No
+  pipeline, config, rule or `content/` file changed, so the morning runs as before (SPEC §12.1, "What keeps running meanwhile"). The
+  fold-in deletes SPEC §12.5's target text and §12.4's R2 display parts into §3, §4.12, §6 and §7 (spec changes: §0.4 rows 696 to 730; version 1.3) and keeps §12.5's
+  Kobol milestone. An independent review of eight lenses then found problems, which a fix pass repaired (code, tests and docs: rows 725 to 730). The container ran every step of `npm run check`, both site builds included, in a separate checkout with a real install, since the `r2-site` worktree's `node_modules` is a symlink and Turbopack refuses to build with one; so the Kobol milestone runs them again from its own real install. Codex's rounds are still to come (none has run yet). Still to do: Codex (PR #12), then on Kobol in the worktree
+  `/Users/kobol/Projects/UnveilingTracker-worktrees/r2-site` (a real `/opt/homebrew/bin/npm ci` there, since Turbopack refuses a
+  symlinked `node_modules`) the three builds and their screenshots (the busy sample, the quiet sample and `content/`), the looks and the
+  Vercel preview (SPEC §12.5). The comments in code and tests that cited SPEC §12.5's and §12.4's old headings now name the heading in §6 or §7
+  that holds the text (row 730); `docs/DESIGN.md` is frozen and still points at §12.5.
 - **Decisions by JL (do not reopen; design v0.5 of 2026-12-08, on cards, over design v0.4):**
   - Scan every morning, publish weekly: one issue on Saturday morning, ready by about 04:25 Taipei, covering Saturday to
     Friday; its Pace figures come from the newest full Pace week, which ends the Sunday before. Between issues the chat gets
@@ -346,9 +362,9 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
 | P4 Site in English | `p4-site` | #6 | Merged 2026-12-07, 09:26 Taipei (01:26 UTC; `main` at `ec64033`) |
 | P5 Supervised go-live (English) | `p5-golive`, `p5-fix-english-only-notice` | #7, #8 | #7 merged 2026-12-07, 12:42 Taipei (`main` at `0e250f4`); #8 merged 2026-12-08, 07:48 Taipei (`main` at `3d40374`); first real morning 2026-12-08; closed by R0's note `docs/reports/2026-12-08-p5-closeout.md` (no `p5-report` PR) |
 | R0 Design v0.5 and the spec rewrite (docs only) | `r0-redesign` | #9 | Merged 2026-12-08, 15:50 Taipei (07:50 UTC; `main` at `8129789`) |
-| R1 Evidence and records | `r1-evidence` | #10 | Open for JL's merge (PR #10; Codex round 3 found nothing; Kobol checks passed) |
+| R1 Evidence and records | `r1-evidence`, `p5-fix-maker-placeholder` | #10, #11 | #10 merged 2026-12-09, 11:15 Taipei (03:15 UTC; `main` at `7bea8c1`); #11 merged 2026-12-09, 19:09 Taipei (11:09 UTC; `main` at `d02ea3d`) |
 | Catch-up longlist (Kobol, no PR) | | | Not started; JL reviews the shortlist |
-| R2 Site (the front page, issues, Learn) | `r2-site` | | Not started |
+| R2 Site (the front page, issues, Learn) | `r2-site` | #12 | Open for JL's merge (PR #12); built and folded into SPEC (version 1.3); Codex rounds still to come; Kobol milestone pending (SPEC §12.5) |
 | Catch-up publish ("2026 so far") | `catchup-2026` | | Not started |
 | R3 Weekly pipeline | `r3-weekly`, `r3-fix-<topic>` | | Not started |
 | P6 The Chinese pass and the `/zh/` pages, after R3 | `p6-chinese` | | Not started |
@@ -357,7 +373,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
 - **Kobol workspace (2026-11-22):** the repo at `/Users/kobol/Projects/UnveilingTracker`; the Claude
   Code CLI 2.1.316 (arm64, the version CyberTracker pins) in `/Users/kobol/.unveiling/cli`; its config
   dir `/Users/kobol/.unveiling/claude` (mode 700); the token helper `/Users/kobol/.unveiling/store-token.zsh`
-  (SPEC §9.6). JL created the keychain item `unveiling-claude-oauth` with the helper on 2026-12-05; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored. The main checkout was fast-forwarded to `aa0c92f` on 2026-12-06 and holds the P3 dry-run tree in `logs/dry-run/tree`. The main checkout was at `ec64033` after the P4 housekeeping of 2026-12-07 (09:36 Taipei; `npm ci` passed, Next 16.5.0, the `p4-site` worktree is removed), and it is at `3d40374` after PR #8's fast-forward on 2026-12-08 at 07:52 Taipei (`package-lock.json` unchanged since then, so no `npm ci`); each morning's publish commits move `main` on from there. `playwright-core` is in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3). PR #7 is merged, so the P5 worktree `/Users/kobol/Projects/UnveilingTracker-worktrees/p5-golive` is no longer needed; no removal is recorded, so check `git worktree list` before R1, whose Kobol steps work in `/Users/kobol/Projects/UnveilingTracker-worktrees/r1-evidence` (rule 4).
+  (SPEC §9.6). JL created the keychain item `unveiling-claude-oauth` with the helper on 2026-12-05; `npm run agent:check` proves it, and `security find-generic-password -s unveiling-claude-oauth` without `-w` says whether it is stored. The main checkout was fast-forwarded to `aa0c92f` on 2026-12-06 and holds the P3 dry-run tree in `logs/dry-run/tree`. The main checkout was at `ec64033` after the P4 housekeeping of 2026-12-07 (09:36 Taipei; `npm ci` passed, Next 16.5.0, the `p4-site` worktree is removed), and it is at `3d40374` after PR #8's fast-forward on 2026-12-08 at 07:52 Taipei (`package-lock.json` unchanged since then, so no `npm ci`); each morning's publish commits move `main` on from there. `playwright-core` is in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3). PR #7 is merged, so the P5 worktree `/Users/kobol/Projects/UnveilingTracker-worktrees/p5-golive` is no longer needed. After R1's merge the main checkout was fast-forwarded to `7bea8c1` on 2026-12-09 at 18:32 Taipei (no `npm ci`); PR #11 (`main` at `d02ea3d`) merged at 19:09 Taipei and the checkout is not yet at it. R2's Kobol steps work in `/Users/kobol/Projects/UnveilingTracker-worktrees/r2-site` (rule 4).
 - **Ids** (not secrets; kept here and in no code or config file): Vercel project `unveilingtracker`
   `prj_dRr7vgiehjobHBM3IhUuF1Uu0I2V`, team "8gara8's projects" `team_xxXFmwmVsAfTU86OFG8fcX3S` (the
   siblings' team). The fork base is 8gara8/CyberTracker at
@@ -387,12 +403,12 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   (`content.ts`) and the chat renderer (`chat.ts`); the metrics, the collectors and the URL tests (`urls.ts`) from P2 and P3;
   from P4 the site's settings and address builders (`site.ts`), its selectors (`site-data.ts`), the page metadata
   builder (`site-meta.ts`), the stale-banner rule (`stale.ts`) and the Markdown reader of the Methodology page
-  (`markdown.ts`). From R1: `rungs.ts` (the ladder, a finding's route and Open mark, `RUNG_EVIDENCE`), the rules
+  (`markdown.ts`); from R2 `site-data.ts` also holds the selectors of the front page, the issues and the Learn pieces. From R1: `rungs.ts` (the ladder, a finding's route and Open mark, `RUNG_EVIDENCE`), the rules
   `rules/routes.ts` (what each route needs) and `rules/issues.ts` (the five issue and Learn codes), the schemas
   `schema/issue.ts`, `learn.ts` and `draft-issue.ts`, and `stored-records.ts` (the readers of `issues/` and `learn/`).
 - `app/`, `components/`, `assets/og/` (P4): the static English site, every route static. `app/(en)/` holds the
   pages under the one root layout, `app/og/` the share previews and `app/feed.xml/` the feed; `components/` is
-  grouped by `layout/` (the page frame), `finding/`, `brief/`, `charts/`, `pages/` (the page bodies) and `ui/`;
+  grouped by `layout/` (the page frame), `finding/`, `brief/`, `charts/`, `pages/` (the page bodies) and `ui/`, and from R2 `front/` (the front page's blocks and `props.ts`), `issue/` (the issue page and its props) and `learn/` (the Learn card and its props);
   `assets/og/` holds the share previews' two fonts and their licences. The `/zh/` routes and the second root layout
   are P6.
 - `routine/` (P1, P3): `TASK.md` (the scheduled task's prompt), `PROMPT.md` and `REPAIR.md` (the English
@@ -403,7 +419,8 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   `preflight.ts`, `publish.ts`, `recheck.ts`, `build-context.ts`) and `agent-check.ts`; from P4 `color-check.ts`
   and `screenshots.mjs`.
 - `fixtures/`, `tests/`: `fixtures/src/` builds every fixture (`npm run fixtures:gen`; never edit a
-  generated file by hand), `fixtures/site-content/` is the sample site (marked as a sample), and
+  generated file by hand), `fixtures/site-content/` is the sample site (marked as a sample; from R2 the busy one: the old week, day files,
+  issues and Learn pieces), `fixtures/site-quiet/` is its quiet twin (R2), and
   `fixtures/empty-content/` is an empty content folder for runs that must see no stored record. Vitest
   tests are in `tests/`, with their helpers in `tests/helpers/`.
 - `cache/`, `packs/`, `drafts/`, `logs/`, `needs-review/`: local runtime folders, gitignored.
@@ -456,7 +473,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
 | Install | `/opt/homebrew/bin/npm ci` on Kobol; `npm ci` elsewhere |
 | One test file | `npx vitest run tests/<file>.test.ts` |
 | Validate a draft | `npm run validate -- drafts/D.json` (English; the flags are in SPEC §8.6); `-- drafts/D.zh.json --zh drafts/D.json` for the Chinese draft; exit 0 valid, 1 invalid, 2 usage or an unreadable input. In fixture runs set `UT_CONTENT_DIR=fixtures/empty-content` (from P1) |
-| Validate stored content | `npm run validate:all` checks `content/` (a root `README.md` is ignored); `npm run validate:sample` checks the sample in `fixtures/site-content/` (from P1) |
+| Validate stored content | `npm run validate:all` checks `content/` (a root `README.md` is ignored); `npm run validate:sample` checks the sample in `fixtures/site-content/` and, from R2, the quiet sample in `fixtures/site-quiet/`, one line each (from P1) |
 | Chat edition for a date | `npm run chat -- --date D [--reply]` prints D's chat edition from the content folder alone (`UT_CONTENT_DIR`, else `paths.content_dir` of `config/run.json`); `--reply` prints the scheduled task's reply; exit 0 printed, 1 no status file or brief, an unloadable folder or a day file (no chat edition before R3), 2 usage. For the sample: `UT_CONTENT_DIR=fixtures/site-content` (SPEC §8.8; from P1) |
 | Rebuild fixtures | `npm run fixtures:gen` writes every fixture from `fixtures/src/` and validates them; `npm run fixtures:check` compares without writing (from P1) |
 | Draft JSON Schema | `npm run schema:gen` writes `routine/schema/draft-brief.schema.json`; `npm run schema:check` compares it (from P1) |
@@ -465,10 +482,10 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
 | Re-check and links | `npm run recheck -- --date D` runs the rung watch then reader-report intake (`--rungs`, `--intake` or `--links` for one; `--json` prints the result) and writes `logs/D.recheck.json`, refusing while a run holds `logs/.lock` (exit 2); `--dry-run` writes nothing and may run. `npm run links -- --date D` runs the post-publish link check (from R1 it reads a Learn piece's sources too) and prints the results, editing no archive index. Exit 0 done, 1 an error or the report intake unavailable, 2 usage or a held lock (SPEC §8.9, §8.11; from P3) |
 | Agent context | `npm run context -- --date D` writes `drafts/context.json` as the morning builds it (`--deadline HH:MM`, default now + 30 min; `--out FILE`); `--zh` is refused until P6. Exit 0 written, 1 an input missing or a run holds the lock, 2 usage (SPEC §8.5; from P3) |
 | Agent sandbox | `npm run agent:check` runs the smoke tests; `-- --sandbox` adds the sandbox tests, `-- --canary` the planted-instruction test, `-- --all` all three, `-- --json` JSON instead of the table. Needs the keychain token; refused while a run may be in progress. Exit 0 every test passed, 1 a failure, 2 the CLI or token missing, a run in progress or a usage error (SPEC §8.12; from P3) |
-| Preview the site | `npm run dev:sample` (the sample content), or `npm run dev` (`content/`, or the folder `UT_CONTENT_DIR` names); Vercel builds a preview of every pushed branch with the sample data (`UT_CONTENT_DIR=fixtures/site-content`, the Toolbar off; SPEC §9.1; from P4) |
-| Build the site | `npm run build:sample` and `npm run build:empty` build it from `fixtures/site-content/` and `fixtures/empty-content/` (both are steps of `check`); `npm run build` reads `content/` or `UT_CONTENT_DIR`, then `npm run start` serves it; `next build` type-checks `tests/` too, so run `npx tsc --noEmit -p .` before a build of a changed tree (SPEC §6, §9.7, §10 P4; from P4) |
+| Preview the site | `npm run dev:sample` (the busy sample), or `npm run dev` (`content/`, or the folder `UT_CONTENT_DIR` names, such as `UT_CONTENT_DIR=fixtures/site-quiet npm run dev` for the quiet front page); Vercel builds a preview of every pushed branch with the busy sample (`UT_CONTENT_DIR=fixtures/site-content`, the Toolbar off; SPEC §9.1; from P4) |
+| Build the site | `npm run build:sample` and `npm run build:empty` build it from `fixtures/site-content/` and `fixtures/empty-content/` (both are steps of `check`); `npm run build` reads `content/` or `UT_CONTENT_DIR`, then `npm run start` serves it; `UT_CONTENT_DIR=fixtures/site-quiet npm run build` builds the quiet sample; `next build` type-checks `tests/` too, so run `npx tsc --noEmit -p .` before a build of a changed tree; a worktree needs its own real `/opt/homebrew/bin/npm ci`, since Turbopack refuses a `node_modules` that is a symlink to another checkout's (SPEC §6, §9.7, §10 P4, §12.5; from P4) |
 | Colour check | `npm run color:check` checks every colour pair of `app/globals.css` against Appendix A.5 on the paper page and in the Monday panel, and the accent against the text colours under three colour-vision simulations (`-- --css FILE` for another file); exit 0 passed, 1 a failed pair or an unreadable stylesheet, 2 usage; a step of `check` (from P4) |
-| Screenshots | On Kobol, with the site built from the dry-run tree and served by pid (`/opt/homebrew/bin/node node_modules/.bin/next start -p 3000 & srv=$!`, rule 2; Next retitles its process, so stop it by pid, never by name, and not through `npm run start`, whose `$!` is npm: `kill $srv; wait $srv`, then check that `lsof -nP -iTCP:3000 -sTCP:LISTEN` prints nothing before the next start): `/opt/homebrew/bin/node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/p4/gold --finding <id>` writes `<page>-<width>.png` for five pages (`today`, `finding`, `ledger`, `trends`, `glossary`) at 375 and 1280 px, English only; `--finding` is optional (else the first finding the Ledger links to), `--wait S`, `--playwright FILE`, `--channel NAME`; exit 0 written, 1 setup missing or a page failing (not 200, or an uncaught page error), 2 usage. Needs `playwright-core` in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3, §10 P4 item 2; from P4) |
+| Screenshots | On Kobol, with the site built from the dry-run tree and served by pid (`/opt/homebrew/bin/node node_modules/.bin/next start -p 3000 & srv=$!`, rule 2; Next retitles its process, so stop it by pid, never by name, and not through `npm run start`, whose `$!` is npm: `kill $srv; wait $srv`, then check that `lsof -nP -iTCP:3000 -sTCP:LISTEN` prints nothing before the next start): `/opt/homebrew/bin/node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/r2/busy` writes `<page>-<width>.png` for seven pages (`today`, `finding`, `ledger`, `trends`, `glossary`, and from R2 `issue` and `learn`; a default run is 14 images) at 375 and 1280 px, English only; `--finding`, `--issue` (a date or `2026-so-far`) and `--learn` are optional (else the first finding the Ledger links to, the newest weekly issue `/issues` links to, the first piece `/learn` links to), `--pages today,trends` shoots only those pages, `--wait S`, `--playwright FILE`, `--channel NAME`; exit 0 written, 1 setup missing or a page failing (not 200, or an uncaught page error), 2 usage. Needs `playwright-core` in `/Users/kobol/.unveiling/tools` (SPEC §9.9 item 3, §10 P4 item 2, §12.5; from P4, R2's pages and options from R2) |
 | Rebuild the Pace state | `npm run backfill -- --pace --refresh --push` in the main checkout, started before 02:00 or from 04:30, rebuilds the Pace state and commits `state: pace to <cutoff>` alone (it refuses a worktree, off `main`, a dirty checkout, a set `UT_CONTENT_DIR` and a held lock); `-- --pace` alone stages into `cache/staged/backfill/` and `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D --state` publishes it. `-- --save-reference DIR` writes the reference files from `content/` (SPEC §5.4, §8.4, §8.7; from P2, `--push` from P3) |
 
 Each phase adds its rows here as its scripts land (SPEC §8.1).

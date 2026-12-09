@@ -20,7 +20,7 @@
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import type { Lang } from "@/lib/i18n";
 import { fmtInt } from "@/lib/metrics/stats";
-import { breakdownLabel, counterAsOf, frozenCounterLine, pageText } from "@/lib/page-text";
+import { breakdownLabel, counterAsOf, frozenCounterLine, PAGE_TEXT_KEYS, pageText, type PageTextKey } from "@/lib/page-text";
 import type { Counter } from "@/lib/schema/config";
 import type { CounterReading } from "@/lib/schema/metrics";
 import { safeHref } from "@/lib/urls";
@@ -34,6 +34,11 @@ export interface CounterRowsProps {
   frozen?: "omit" | "line";
   /** The block's title line (the default is "Counters"); pass `null` where the page's own heading says it. */
   title?: string | null;
+  /**
+   * `full` (the default) is the rows above. `trend` (SPEC §7 "FrontPage and the front blocks" (the Trends row) row, the front page's and the issue page's trend block) is each row compact (the label, the
+   * value and unit and the date, with no breakdown and no source link) followed by the counter's fixed sentence `trend.counter.<id>`; the frozen counter is left out.
+   */
+  variant?: "full" | "trend";
 }
 
 /** The reading of a counter in the metrics file, or undefined when the file holds none. */
@@ -63,13 +68,16 @@ function breakdownPairs(reading: CounterReading, lang: Lang): string[] {
 }
 
 /** One counter's row. */
-function Row({ counter, reading, lang }: { counter: Counter; reading: CounterReading | undefined; lang: Lang }) {
+function Row({ counter, reading, lang, variant }: { counter: Counter; reading: CounterReading | undefined; lang: Lang; variant: "full" | "trend" }) {
   const value = reading?.value ?? null;
   const missing = reading === undefined || reading.status === "missing" || value === null;
   const stale = reading?.status === "stale";
-  const pairs = reading === undefined || missing ? [] : breakdownPairs(reading, lang);
+  const trend = variant === "trend";
+  const pairs = trend || reading === undefined || missing ? [] : breakdownPairs(reading, lang);
   const asOf = reading?.as_of ?? null;
-  const source = sourceOf(reading, counter);
+  const source = trend ? null : sourceOf(reading, counter);
+  const meaningKey = `trend.counter.${counter.id}`;
+  const meaning = trend && (PAGE_TEXT_KEYS as readonly string[]).includes(meaningKey) ? pageText(meaningKey as PageTextKey, lang) : null;
   return (
     <li className="border-t border-line py-3" data-counter={counter.id}>
       <p className="font-sans text-[13px] text-soft">{say(counter.label, lang)}</p>
@@ -90,6 +98,7 @@ function Row({ counter, reading, lang }: { counter: Counter; reading: CounterRea
           {source === null ? null : <span>{pageText("counters.source", lang)}: <ExternalLink href={source.url}>{source.host}</ExternalLink></span>}
         </p>
       )}
+      {meaning === null ? null : <p className="mt-1 max-w-[60ch] text-[13px] leading-6 text-soft">{meaning}</p>}
     </li>
   );
 }
@@ -110,15 +119,15 @@ function FrozenLine({ counter, reading, lang }: { counter: Counter; reading: Cou
 }
 
 /** The counters: a row for each, and, on the Trends page, the frozen figure as a dated line under them. */
-export function CounterRows({ data, lang, frozen = "omit", title }: CounterRowsProps) {
+export function CounterRows({ data, lang, frozen = "omit", title, variant = "full" }: CounterRowsProps) {
   const live = data.counters.filter((c) => !FROZEN_COUNTERS.includes(c.id));
-  const dated = frozen === "line" ? data.counters.filter((c) => FROZEN_COUNTERS.includes(c.id)) : [];
+  const dated = frozen === "line" && variant === "full" ? data.counters.filter((c) => FROZEN_COUNTERS.includes(c.id)) : [];
   const heading = title === undefined ? pageText("charts.counters", lang) : title;
   return (
     <div id="counters" className="mt-7">
       {heading === null ? null : <p className="mb-1 font-sans text-[14px] font-semibold text-fg">{heading}</p>}
       <ul className="max-w-[40rem] border-b border-line">
-        {live.map((counter) => <Row key={counter.id} counter={counter} reading={readingOf(data, counter.id)} lang={lang} />)}
+        {live.map((counter) => <Row key={counter.id} counter={counter} reading={readingOf(data, counter.id)} lang={lang} variant={variant} />)}
       </ul>
       {dated.map((counter) => <FrozenLine key={counter.id} counter={counter} reading={readingOf(data, counter.id)} lang={lang} />)}
     </div>

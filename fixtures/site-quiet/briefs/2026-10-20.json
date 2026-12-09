@@ -1,0 +1,69 @@
+{
+  "schema_version": 2,
+  "date": "2026-10-20",
+  "edition": "full",
+  "format": "day",
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-10-20T03:32:18+08:00",
+  "late": false,
+  "pace": {
+    "status": "ok",
+    "metrics_file": "metrics/2026-10-20.json"
+  },
+  "items": [
+    {
+      "finding_id": "math-2026-0153",
+      "new": true,
+      "update": null
+    }
+  ],
+  "rung_changes": [
+    {
+      "finding_id": "soc-2026-0162",
+      "from": "checked",
+      "to": "disputed",
+      "date": "2026-08-30",
+      "by": "agent",
+      "route": null
+    }
+  ],
+  "breaking": null,
+  "note": {
+    "en": "Filed 1 finding; 37 candidates screened.",
+    "zh": "今天歸檔 1 項發現；篩選了 37 個候選項目。"
+  },
+  "corrections": [],
+  "reports": [],
+  "sources": [
+    {
+      "id": "b1",
+      "kind": "notice",
+      "title": "SAMPLE: Expression of concern about the hiring ads study",
+      "publisher": "Sample Labour Review",
+      "affiliation": null,
+      "url": "https://link.springer.com/article/10.1007/ut-sample-0163",
+      "doi": "10.1007/ut-sample-0163",
+      "published_at": "2026-08-30T10:00:00+08:00",
+      "seen_as": "fetched",
+      "added": "2026-10-20"
+    }
+  ],
+  "status_note": {
+    "en": "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 6,
+    "zh_chars": null,
+    "finding_count": 1,
+    "source_count": 1
+  },
+  "provenance": {
+    "run_id": "20261020-031505",
+    "code_commit": "0123456789abcdef0123456789abcdef01234567",
+    "data_cutoff": "2026-10-18"
+  }
+}

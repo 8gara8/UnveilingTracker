@@ -17,10 +17,11 @@ import type { Bilingual, Lang } from "@/lib/i18n";
 import { dayMonth, monthShort, shortDate, zhDate, zhDayMonth } from "@/lib/format";
 import { fmtInt, fmtPct1 } from "@/lib/metrics/stats";
 import { holdSummary, landmarkCompare, pageText, weeksText, yearLabel, type HoldTally } from "@/lib/page-text";
-import type { LandmarkYear } from "@/lib/schema/metrics";
+import type { CheckSpeed, CheckSpeedGroup, LandmarkYear } from "@/lib/schema/metrics";
 import type { PaceCell, Share } from "@/lib/schema/metrics";
 import type { IsoDate } from "@/lib/schema/common";
-import { FIELD_INFO, type FieldId } from "@/lib/vocab";
+import { FIELD_INFO, type FieldId, type RungRoute } from "@/lib/vocab";
+import { dayIndex } from "./scale";
 import type { Bucket, Counts, PaceSeries, PaceView } from "./series";
 
 /** The text of a two-language string in `lang`. */
@@ -272,3 +273,34 @@ export function holdAlt(hold: HoldTally & { too_few: boolean }, afterDays: numbe
 
 /** The counters whose source is frozen, shown as a dated line (`frozenCounterLine()` of lib/page-text.ts) and left out of the Monday panel (SPEC §5.7, §7). */
 export const FROZEN_COUNTERS: readonly string[] = ["erdos_ai"];
+
+// ── Check speed (R2, SPEC §7 Charts and Page text, §5.10) ─────────────────────────────────────────────────────────────────
+
+/**
+ * The window line under the check speed table (§7 Charts: "52 weeks to 20 Dec 2026"): the window's length in whole weeks, from the stored `from` and `to`
+ * (a 52-week window is 364 days, so `to` less `from` plus one is a multiple of 7), then its last day.
+ */
+export function checkSpeedWindow(from: IsoDate, to: IsoDate): Bilingual {
+  const weeks = weeksText(Math.round((dayIndex(to) - dayIndex(from) + 1) / 7));
+  return { en: `${weeks.en} to ${shortDate(to)}`, zh: `${zhDate(to)}為止的 ${weeks.zh}` };
+}
+
+/**
+ * The rung and route a check speed group is labelled by (§7 Charts): `routeBadge(rung, route)` of the group's first counted entry, so "Checked · peer review"
+ * and "Confirmed · another team"; `applied` has no route and reads the rung's own label, "Applied".
+ */
+export const CHECK_SPEED_BADGE: Record<CheckSpeedGroup, { rung: "checked" | "confirmed" | "applied"; route: RungRoute | null }> = {
+  peer_review: { rung: "checked", route: "peer_review" },
+  machine_proof: { rung: "checked", route: "machine_proof" },
+  rerun: { rung: "checked", route: "rerun" },
+  experts: { rung: "checked", route: "experts" },
+  curator: { rung: "checked", route: "curator" },
+  independent_paper: { rung: "confirmed", route: "independent_paper" },
+  trial: { rung: "confirmed", route: "trial" },
+  applied: { rung: "applied", route: null },
+};
+
+/** `checkSpeedLine()`'s `since` (§7 Page text): the later of the window's `from` and the file's `rules_v05_from`, whose first date counts for a result first published before it. */
+export function checkSpeedSince(speed: Pick<CheckSpeed, "window">, rulesFrom: IsoDate | undefined): IsoDate {
+  return rulesFrom !== undefined && rulesFrom > speed.window.from ? rulesFrom : speed.window.from;
+}

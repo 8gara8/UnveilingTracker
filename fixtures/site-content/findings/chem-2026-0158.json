@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "id": "chem-2026-0158",
+  "field": "chemistry",
+  "subfield": "energy-materials",
+  "kind": "result",
+  "title": {
+    "en": "SAMPLE: AI picks a material that stores more charge",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Tamarind Materials Lab used an AI system to pick a new material for a small battery. The battery held more charge than the lab's best earlier one.",
+      "zh": null
+    },
+    "matters": {
+      "en": "A battery that holds more charge lets a phone or a car run longer before it needs power.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Tamarind Materials Lab built Tamarind Picker, which ranked thousands of mixes. People made the best one and ran every test.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. Eastvale Journal of Materials published the paper after peer review. Tamarind Materials Lab, which built the system, makes the claim.",
+      "zh": null
+    },
+    "background": {
+      "en": "A battery stores charge in its materials. Tiny changes in the mix can change how much charge it holds.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "A larger test could show whether the material lasts through many charges.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Tamarind Picker",
+        "maker": "Tamarind Materials Lab"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Tamarind Picker ranked thousands of candidate mixes",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-11-01",
+      "recorded": "2026-11-02",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "by": "agent",
+      "note": null
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "SAMPLE: An AI-picked material that stores more charge in a small battery",
+      "publisher": "Eastvale Journal of Materials",
+      "affiliation": null,
+      "url": "https://link.springer.com/article/10.1007/ut-sample-0158",
+      "doi": "10.1007/ut-sample-0158",
+      "published_at": "2026-11-01T23:00:00+08:00",
+      "seen_as": "pack",
+      "added": "2026-11-02"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Tamarind Materials Lab (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-11-01",
+  "first_brief": "2026-11-02",
+  "briefs": [
+    "2026-11-02"
+  ],
+  "history": false,
+  "catch_up": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-02"
+}

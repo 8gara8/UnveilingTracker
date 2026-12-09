@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "id": "soc-2026-0155",
+  "field": "social",
+  "subfield": "surveys-experiments",
+  "kind": "result",
+  "title": {
+    "en": "SAMPLE: AI tool finds a reading policy lifted test scores",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Hartwell University used an AI tool to study school records from eleven districts. It found that a new reading policy raised test scores.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Schools spend money on policies that may not work. A clear test of one policy helps leaders decide.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Hartwell University built Hartwell Matcher, a tool that matched students across the years and sorted the records. People chose the question and wrote the paper.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. Sample Education Review published the paper after peer review. Hartwell University, which built the tool, makes the claim.",
+      "zh": null
+    },
+    "background": {
+      "en": "Test scores can rise for many reasons. A fair study compares schools that tried the policy with similar schools that did not.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If other studies agree, more districts may adopt the policy.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Hartwell Matcher",
+        "maker": "Hartwell University"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "We built a tool that matches students across school years and sorts the records",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "disputed",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-10-21",
+      "recorded": "2026-10-22",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "by": "agent",
+      "note": null
+    },
+    {
+      "rung": "disputed",
+      "date": "2026-10-30",
+      "recorded": "2026-10-30",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "by": "agent",
+      "note": {
+        "en": "The journal says the data may be wrong.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [
+    {
+      "date": "2026-10-30",
+      "text": {
+        "en": "Back. The journal has posted an expression of concern about the data, so the finding is now Disputed.",
+        "zh": null
+      },
+      "source_ids": [
+        "s2"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "SAMPLE: A new reading policy and test scores in eleven school districts",
+      "publisher": "Sample Education Review",
+      "affiliation": null,
+      "url": "https://link.springer.com/article/10.1007/ut-sample-0156",
+      "doi": "10.1007/ut-sample-0156",
+      "published_at": "2026-10-21T23:00:00+08:00",
+      "seen_as": "pack",
+      "added": "2026-10-22"
+    },
+    {
+      "id": "s2",
+      "kind": "notice",
+      "title": "SAMPLE: Expression of concern about a reading policy study",
+      "publisher": "Sample Education Review",
+      "affiliation": null,
+      "url": "https://link.springer.com/article/10.1007/ut-sample-0157",
+      "doi": "10.1007/ut-sample-0157",
+      "published_at": "2026-10-30T10:00:00+08:00",
+      "seen_as": "fetched",
+      "added": "2026-10-30"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Hartwell University (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-10-21",
+  "first_brief": "2026-10-22",
+  "briefs": [
+    "2026-10-22",
+    "2026-10-30"
+  ],
+  "history": false,
+  "catch_up": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-10-30"
+}

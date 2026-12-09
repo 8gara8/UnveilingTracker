@@ -1,4 +1,4 @@
-// The contract of the finding components (SPEC §7 "FindingBlock", "Explainer", "LadderBar", "AiChip", "SignificancePips", "FigureBlock",
+// The contract of the finding components (SPEC §7 "BriefView and section order" (FindingBlock), "Explainer", "LadderBar", "AiChip", "SignificancePips", "FigureBlock",
 // "FindingPage"): the typed plain-data props of every finding component, and the pure selectors that build them from a loaded
 // `Content`. The brief page renders `FindingBlock` from a `FindingView`, and `FindingPage` renders it too. Each side is written and
 // tested against these props alone (a finding of the sample, or a literal). The optional props `Explainer` takes (`findingId` and
@@ -16,13 +16,15 @@ import type { ReactNode } from "react";
 import type { Content } from "@/lib/content";
 import type { Lang } from "@/lib/i18n";
 import type { AiConfidence, AiRole, Edition, FieldId, Figure, FindingSource, IsoDate, L10n, Rung, Significance } from "@/lib/schema/common";
+import type { Issue } from "@/lib/schema/issue";
 import type { Finding } from "@/lib/schema/finding";
 import type { Term } from "@/lib/schema/glossary";
 import type { Correction, Report } from "@/lib/schema/misc";
-import type { ExplainerPart } from "@/lib/vocab";
+import type { ExplainerPart, Format, RungRoute } from "@/lib/vocab";
+import { entryRoutes, findingRoute } from "./route";
 import { l10nOrRemoved } from "./text";
 import {
-  claimedMaker, correctionsForFinding, editionsOfFinding, filedFindingById, relatedFindings, reportsForFinding, termName, termsOfFinding,
+  claimedMaker, correctionsForFinding, editionsOfFinding, filedFindingById, issuesNaming, relatedFindings, reportsForFinding, termName, termsOfFinding,
 } from "@/lib/site-data";
 
 // ── The small components ─────────────────────────────────────────────────────────────────────────
@@ -53,11 +55,19 @@ export interface AiChipProps {
 }
 
 /**
- * `LadderBar`: five steps, Claimed to Applied, filled up to `rung`, the rung's word beside it, accessible name `ladderName(rung)`;
- * Disputed and Retracted replace the bar with a brick chip and the word.
+ * `LadderBar`: five steps, Claimed to Applied, filled up to `rung`, the rung's badge beside it (`routeBadge(rung, route)`: "Checked · rerun by
+ * another team", the rung's word alone when `route` is null), accessible name `ladderName(rung, route)`; Disputed and Retracted replace the bar
+ * with a brick chip and the word (SPEC §7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge)).
  */
 export interface LadderBarProps {
   rung: Rung;
+  /** The route of the entry that put the finding on its rung, read through `routeOf()` (`findingRoute()`); null on a rung with no route. */
+  route: RungRoute | null;
+  lang: Lang;
+}
+
+/** `OpenBadge`: the chip with the word `OPEN_BADGE`, accessible name `badge.openName` (SPEC §7). `KickerRow` draws it when `isOpen(finding)`. */
+export interface OpenBadgeProps {
   lang: Lang;
 }
 
@@ -93,6 +103,8 @@ export interface CorrectionBannerProps {
 /** `RungHistory`: the ladder history as a dated list, each entry with its rung, date, who recorded it, note and source. */
 export interface RungHistoryProps {
   finding: Pick<Finding, "rung_history" | "sources">;
+  /** The route of each entry, in the history's order (`entryRoutes()`, or `FindingView.routes`); an entry's badge is `routeBadge(rung, route)`. */
+  routes: readonly (RungRoute | null)[];
   lang: Lang;
   /**
    * The finding's id: with it each source this list is the first on the page to print gets its anchor `sourceAnchor(id, sourceId)` (SPEC §6
@@ -159,8 +171,19 @@ export interface FindingView {
   maker: string | null;
   /** The related findings the loader kept, each as `{ id, title }` (the title is `REMOVED_TEXT` when a `removed` correction of that finding names `title`), in the finding's order. */
   related: readonly { id: string; title: L10n }[];
-  /** The loaded editions that reported the finding, newest first. */
-  editions: readonly { date: IsoDate; edition: Edition }[];
+  /** The loaded briefs and day files that reported the finding, newest first, each with its format (SPEC §7 "FindingPage"). */
+  editions: readonly { date: IsoDate; edition: Edition; format: Format }[];
+  /** The loaded issues whose developments name the finding (`issuesNaming()`), newest first (SPEC §7 "FindingPage"). */
+  issues: readonly Pick<Issue, "id" | "date" | "format">[];
+  /** The route of the entry that put the finding on its rung, as `routeOf()` reads it from the stored finding (`findingRoute()`); null on a rung with no route. */
+  route: RungRoute | null;
+  /** The route of each entry of `finding.rung_history`, in its order (`entryRoutes()`): `RungHistory` and `ClimbedOrFell` print them. */
+  routes: readonly (RungRoute | null)[];
+  /**
+   * For a finding whose `catch_up` is true, the date of the special issue that names it (`issuesNaming()`): the "reported" date of
+   * `catchUpLine()`; null for any other finding, and for a catch-up finding no loaded special issue names.
+   */
+  reported: IsoDate | null;
 }
 
 /**
@@ -234,8 +257,17 @@ export function findingViewFor(content: Content, id: string): FindingView | null
   if (finding === undefined) return null;
   const corrections = correctionsForFinding(content, id);
   const sources = new Map(finding.sources.map((s) => [s.id, s]));
+  const named = issuesNaming(content, id);
+  // The oldest special issue that names a catch-up finding is where it was first reported.
+  const special = named.filter((issue) => issue.format === "special").at(-1);
+  // The route is read from the stored finding, as the context and the metrics read it, so that a correction that refiles a finding later does not change which setback rule maps an old entry.
+  const stored = content.findings.find((f) => f.id === id) ?? finding;
   return {
     finding,
+    route: findingRoute(stored, content.corrections),
+    routes: entryRoutes(stored, content.corrections),
+    issues: named.map(({ id: issueId, date, format }) => ({ id: issueId, date, format })),
+    reported: finding.catch_up && special !== undefined ? special.date : null,
     goDeeper: finding.go_deeper.flatMap((sid) => sources.get(sid) ?? []),
     terms: termsOfFinding(content, finding),
     corrections,
@@ -243,6 +275,6 @@ export function findingViewFor(content: Content, id: string): FindingView | null
     removedPaths: removedPathsOf(corrections),
     maker: claimedMaker(finding),
     related: relatedFindings(content, finding).map((f) => ({ id: f.id, title: l10nOrRemoved(f.title, "title", removedPathsForFinding(content, f.id)) })),
-    editions: editionsOfFinding(content, finding).map((b) => ({ date: b.date, edition: b.edition })),
+    editions: editionsOfFinding(content, finding).map((b) => ({ date: b.date, edition: b.edition, format: b.format })),
   };
 }

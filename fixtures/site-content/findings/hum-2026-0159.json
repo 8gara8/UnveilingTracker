@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "id": "hum-2026-0159",
+  "field": "humanities",
+  "subfield": "ancient-texts",
+  "kind": "result",
+  "title": {
+    "en": "SAMPLE: New tests date a lost manuscript to the ninth century",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A team at Fernhill University dated a long-lost manuscript to the ninth century. They ran a new test on a tiny scrap of one page.",
+      "zh": null
+    },
+    "matters": {
+      "en": "The date changes the story of how the text travelled between two great libraries, and who copied it first.",
+      "zh": null
+    },
+    "ai_helped": null,
+    "how_sure": {
+      "en": "Checked. Nature published the paper after peer review. The team that ran the tests wrote it, and the paper lists each step of the test. Two outside scholars call it careful.",
+      "zh": null
+    },
+    "background": {
+      "en": "Scholars date old books by the ink, the writing and the page. A new test can add a date from the page itself.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "The same test could date other manuscripts that scholars have argued about for years.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "none",
+    "confidence": null,
+    "systems": [],
+    "evidence": []
+  },
+  "significance": "landmark",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-11-02",
+      "recorded": "2026-11-03",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "by": "agent",
+      "note": null
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "SAMPLE: New tests date a long-lost manuscript to the ninth century",
+      "publisher": "Nature",
+      "affiliation": null,
+      "url": "https://www.nature.com/articles/nature-ut-sample-0159",
+      "doi": "10.1038/nature-ut-sample-0159",
+      "published_at": "2026-11-02T23:00:00+08:00",
+      "seen_as": "pack",
+      "added": "2026-11-03"
+    },
+    {
+      "id": "s2",
+      "kind": "post",
+      "title": "SAMPLE: Post by Anselm Placeholder on the manuscript dating",
+      "publisher": "Anselm Placeholder (SAMPLE)",
+      "affiliation": "Ravenhurst University",
+      "url": "https://bsky.app/profile/ut-sample-anselm.bsky.social/post/3sample00000d",
+      "doi": null,
+      "published_at": "2026-11-03T09:00:00+08:00",
+      "seen_as": "pack",
+      "added": "2026-11-03"
+    },
+    {
+      "id": "s3",
+      "kind": "post",
+      "title": "SAMPLE: Post by Ines Example on the manuscript dating",
+      "publisher": "Ines Example (SAMPLE)",
+      "affiliation": "Coldwater Institute",
+      "url": "https://mathstodon.xyz/@ut_sample_ines/115100000000000004",
+      "doi": null,
+      "published_at": "2026-11-03T11:00:00+08:00",
+      "seen_as": "pack",
+      "added": "2026-11-03"
+    }
+  ],
+  "reactions": [
+    {
+      "source_id": "s2",
+      "who": "Anselm Placeholder (SAMPLE)",
+      "affiliation": "Ravenhurst University",
+      "quote": "The test is careful, and the date changes how we read the whole library"
+    },
+    {
+      "source_id": "s3",
+      "who": "Ines Example (SAMPLE)",
+      "affiliation": "Coldwater Institute",
+      "quote": "A clear case of a new test settling an old argument"
+    }
+  ],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Fernhill University (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-11-02",
+  "first_brief": "2026-11-03",
+  "briefs": [
+    "2026-11-03"
+  ],
+  "history": false,
+  "catch_up": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-03"
+}

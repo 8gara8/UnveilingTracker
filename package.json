@@ -16,7 +16,7 @@
     "check": "npm run typecheck && npm test && npm run schema:check && npm run fixtures:check && npm run validate:sample && npm run validate:all && npm run color:check && npm run build:sample && npm run build:empty",
     "validate": "tsx scripts/validate.ts",
     "validate:all": "tsx scripts/validate.ts --all",
-    "validate:sample": "UT_CONTENT_DIR=fixtures/site-content tsx scripts/validate.ts --all",
+    "validate:sample": "UT_CONTENT_DIR=fixtures/site-content tsx scripts/validate.ts --all && UT_CONTENT_DIR=fixtures/site-quiet tsx scripts/validate.ts --all",
     "schema:gen": "tsx scripts/gen-json-schema.ts",
     "schema:check": "tsx scripts/gen-json-schema.ts --check",
     "fixtures:gen": "tsx fixtures/src/build.ts",

@@ -1,0 +1,72 @@
+{
+  "schema_version": 2,
+  "date": "2026-10-23",
+  "edition": "full",
+  "format": "day",
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-10-23T03:32:54+08:00",
+  "late": false,
+  "pace": {
+    "status": "ok",
+    "metrics_file": "metrics/2026-10-23.json"
+  },
+  "items": [
+    {
+      "finding_id": "bio-2026-0154",
+      "new": false,
+      "update": {
+        "en": "Back. A journal has published the paper after peer review, so the claim is now Checked.",
+        "zh": null
+      }
+    }
+  ],
+  "rung_changes": [
+    {
+      "finding_id": "bio-2026-0154",
+      "from": "preprint",
+      "to": "checked",
+      "date": "2026-10-22",
+      "by": "agent",
+      "route": "peer_review"
+    }
+  ],
+  "breaking": null,
+  "note": {
+    "en": "Filed 1 finding; 35 candidates screened.",
+    "zh": "今天歸檔 1 項發現；篩選了 35 個候選項目。"
+  },
+  "corrections": [],
+  "reports": [],
+  "sources": [
+    {
+      "id": "b1",
+      "kind": "paper",
+      "title": "SAMPLE: An AI-designed protein breaks down a common plastic",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://www.science.org/doi/10.1126/ut-sample.0154",
+      "doi": "10.1126/ut-sample.0154",
+      "published_at": "2026-10-22T23:00:00+08:00",
+      "seen_as": "fetched",
+      "added": "2026-10-23"
+    }
+  ],
+  "status_note": {
+    "en": "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 22,
+    "zh_chars": null,
+    "finding_count": 1,
+    "source_count": 1
+  },
+  "provenance": {
+    "run_id": "20261023-031514",
+    "code_commit": "0123456789abcdef0123456789abcdef01234567",
+    "data_cutoff": "2026-10-18"
+  }
+}

@@ -1,6 +1,8 @@
 // The sample content (SPEC §3, §4.12 "Fixtures and tests", §10 P1): one week of stored records, 2026-10-12 to 2026-10-18, in the layout of
-// `content/`, written to `fixtures/site-content/` (the folder the loader, the chat edition and the site read as a sample), plus the empty
-// folder `fixtures/empty-content/`. Everything is derived from the shared world (`world.ts`) by the one function that does what publish does
+// `content/`. R2 (SPEC §7) split the writing in two: this file builds the old week and writes it with `sampleWeekOutputs(dir)` (the folder
+// the older tests read, through `tests/helpers/sample-copy.ts`), and `site-r2.ts` writes that week into both sample folders, `fixtures/site-content/`
+// (busy) and `fixtures/site-quiet/` (quiet), and adds the day files, issues and Learn pieces; `emptyOutputs()` writes the empty folder
+// `fixtures/empty-content/`. Everything is derived from the shared world (`world.ts`) by the one function that does what publish does
 // to a draft (`publishDraft()`, SPEC §8.7 `applyDraft()`), so a stored brief, a finding, a glossary term, a correction and a report are the
 // ones the drafts and the Chinese pass would leave, and the validator's stored-record rules (`validateAll()`) find nothing in them.
 //
@@ -243,15 +245,15 @@ export const SAMPLE_WEEK = {
  * Taipei on the edition's date, compared as instants, so 08:00:00 is on time. The sample's own clock stamps every edition before 04:00, so
  * no fixture is late; `tests/data-only.test.ts` holds this to `lateOf()` (lib/apply.ts) at the edges.
  */
-const lateOn = (date: string, publishedAt: string): boolean => Date.parse(publishedAt) > at(date, fixtureConfig().run.schedule.stale_after);
+export const lateOn = (date: string, publishedAt: string): boolean => Date.parse(publishedAt) > at(date, fixtureConfig().run.schedule.stale_after);
 
-const must = <T>(value: T | undefined | null, what: string): T => {
+export const must = <T>(value: T | undefined | null, what: string): T => {
   if (value === undefined || value === null) throw new Error(`site.ts: ${what}`);
   return value;
 };
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
-const clock = (date: string, hms: string): string => `${date}T${hms}+08:00`;
+export const clock = (date: string, hms: string): string => `${date}T${hms}+08:00`;
 /** The seconds since midnight of an `HH:MM:SS` time, and an `HH:MM:SS` time that many seconds after midnight (a run stays inside one Taipei morning). */
 const secondsOf = (hms: string): number => {
   const [h, m, s] = hms.split(":").map(Number) as [number, number, number];
@@ -260,9 +262,9 @@ const secondsOf = (hms: string): number => {
 const hmsOf = (seconds: number): string =>
   `${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 /** An `HH:MM:SS` time moved by `seconds`. */
-const after = (hms: string, seconds: number): string => hmsOf(secondsOf(hms) + seconds);
+export const after = (hms: string, seconds: number): string => hmsOf(secondsOf(hms) + seconds);
 const dateOnly = (timestamp: string): string => timestamp.slice(0, 10);
-const clone = <T>(v: T): T => structuredClone(v);
+export const clone = <T>(v: T): T => structuredClone(v);
 const idNum = (prefix: "C" | "R", n: number): string => `${prefix}-${String(n).padStart(4, "0")}`;
 
 type BriefType = WeekdayBrief;
@@ -965,7 +967,7 @@ function openAlexUrl(request: "leading_total" | "leading_ai" | "all_total" | "al
  * The inputs manifest of a metrics file (SPEC §4.7): every OpenAlex request of the weeks the morning fetched (the provisional weeks and the
  * newest firm one), each with the group counts it gave for our fields, the counters' requests and values, and the ids C and D counted.
  */
-function manifestOf(date: string, metrics: MetricsFile, state: SampleState): InputsManifest {
+export function manifestOf(date: string, metrics: MetricsFile, state: SampleState): InputsManifest {
   const c = fixtureConfig();
   const weeks = paceWeeks(metrics.data_cutoff, date);
   const newestFirm = weeks.filter((w) => !w.provisional).at(-1);
@@ -1011,15 +1013,16 @@ function manifestOf(date: string, metrics: MetricsFile, state: SampleState): Inp
 
 // ── The status of a run (SPEC §4.8) ──────────────────────────────────────────────────────────────
 
-interface RunFacts {
+export interface RunFacts {
   readonly index: number;
   readonly date: string;
-  readonly brief: BriefType;
+  /** The edition the run published: a weekday brief or, from R2, a day file (only these keys are read). */
+  readonly brief: Pick<BriefType, "edition" | "languages" | "provenance" | "published_at" | "reports">;
   /** The stage windows of the run (`morningOf()`). */
   readonly morning: Morning;
   /** The number of URLs first cited that day, for the link check. */
   readonly newUrls: number;
-  readonly zhRecord: { attempted: boolean; repair_rounds: number; strings: number; backlog: number; outcome: "ok" | "failed" | "not_run" };
+  readonly zhRecord: { attempted: boolean; repair_rounds: number; strings: number; backlog: number; outcome: "ok" | "failed" | "not_run" | "skipped_flag" };
   readonly reportsNew: number;
   readonly scriptChanges: number;
   /** The rung proposals the re-check sent to the agent's context. */
@@ -1053,12 +1056,12 @@ export interface Morning {
 export type MorningKind = "full" | "english_only" | "failed_validation";
 
 /** The Taipei start time of the run of the `index`th edition of the week (the task starts within a minute of 03:15, SPEC §8.2). */
-function startOf(index: number): string {
+export function startOf(index: number): string {
   return after("03:15:00", 2 + 3 * index);
 }
 
 /** The run id of the `index`th edition: `YYYYMMDD-HHMMSS`, the Taipei start time (SPEC §4.8), so it always agrees with the run record's `started_at`. */
-function runIdOf(date: string, index: number): string {
+export function runIdOf(date: string, index: number): string {
   return `${date.replaceAll("-", "")}-${startOf(index).replaceAll(":", "")}`;
 }
 
@@ -1111,7 +1114,7 @@ export function morningOf(index: number, kind: MorningKind, generated: string | 
   };
 }
 
-function runOf(f: RunFacts): RunRecord {
+export function runOf(f: RunFacts): RunRecord {
   const { date, brief, index, morning } = f;
   const dataOnly = brief.edition === "data_only";
   const englishOnly = !brief.languages.zh && !dataOnly;
@@ -1204,7 +1207,7 @@ function intakeOn(date: string): Report[] {
 
 const WORLD_IDS = (name: EditionName): Record<string, string> => Object.fromEntries(PLANS[name].newFindings.map((k) => [refOf(name, k), id(k)]));
 
-function ordered<T extends { id: string }>(rows: readonly T[]): T[] {
+export function ordered<T extends { id: string }>(rows: readonly T[]): T[] {
   return [...rows].sort((a, b) => byCodeUnit(a.id, b.id));
 }
 
@@ -1370,40 +1373,52 @@ export function worldPublished(name: EditionName): Published {
 
 // ── The generator ────────────────────────────────────────────────────────────────────────────────
 
-const SITE_FILES = {
-  brief: (d: string) => `${SITE_DIR}/briefs/${d}.json`,
-  finding: (fid: string) => `${SITE_DIR}/findings/${fid}.json`,
-  metrics: (d: string) => `${SITE_DIR}/metrics/${d}.json`,
-  inputs: (d: string) => `${SITE_DIR}/metrics/inputs/${d}.json`,
-  status: (d: string) => `${SITE_DIR}/status/${d}.json`,
-  glossary: `${SITE_DIR}/glossary.json`,
-  corrections: `${SITE_DIR}/corrections.json`,
-  reports: `${SITE_DIR}/reports.json`,
-  archive: `${SITE_DIR}/archive-index.json`,
-  pace: `${SITE_DIR}/state/pace-weekly.json`,
-} as const;
+/** The paths of the sample's files inside a content folder `dir` (the busy sample's, or the quiet one's, R2); each is relative to the repo root. */
+export function sitePathsIn(dir: string) {
+  return {
+    brief: (d: string) => `${dir}/briefs/${d}.json`,
+    finding: (fid: string) => `${dir}/findings/${fid}.json`,
+    metrics: (d: string) => `${dir}/metrics/${d}.json`,
+    inputs: (d: string) => `${dir}/metrics/inputs/${d}.json`,
+    status: (d: string) => `${dir}/status/${d}.json`,
+    issue: (id: string) => `${dir}/issues/${id}.json`,
+    learn: (id: string) => `${dir}/learn/${id}.json`,
+    glossary: `${dir}/glossary.json`,
+    corrections: `${dir}/corrections.json`,
+    reports: `${dir}/reports.json`,
+    archive: `${dir}/archive-index.json`,
+    pace: `${dir}/state/pace-weekly.json`,
+  } as const;
+}
+const SITE_FILES = sitePathsIn(SITE_DIR);
 
 /**
- * Every file of the sample content (the builder's generator, byte-stable): the stored records of the week in the layout of SPEC §3 under
- * `fixtures/site-content/`, and the one file of `fixtures/empty-content/`.
+ * Every file of the sample week, in the layout of SPEC §3 under the content folder `dir` (the builder's generator, byte-stable): the stored
+ * records of the seven old briefs. R2 (SPEC §7) writes this week into both sample folders and then replaces the three files it extends
+ * (the corrections, the archive index and the Pace state) and adds its day files, issues and Learn pieces (`site-r2.ts`).
  */
-export function siteOutputs(): Output[] {
+export function sampleWeekOutputs(dir: string): Output[] {
   const s = buildSample();
+  const P = sitePathsIn(dir);
   const out: Output[] = [];
   for (const d of s.days) {
-    out.push({ path: SITE_FILES.brief(d.date), text: jsonText(d.brief, Brief) });
-    out.push({ path: SITE_FILES.metrics(d.date), text: jsonText(d.metrics, MetricsFile) });
-    out.push({ path: SITE_FILES.inputs(d.date), text: jsonText(d.inputs, InputsManifest) });
-    out.push({ path: SITE_FILES.status(d.date), text: jsonText(d.status, StatusFile) });
+    out.push({ path: P.brief(d.date), text: jsonText(d.brief, Brief) });
+    out.push({ path: P.metrics(d.date), text: jsonText(d.metrics, MetricsFile) });
+    out.push({ path: P.inputs(d.date), text: jsonText(d.inputs, InputsManifest) });
+    out.push({ path: P.status(d.date), text: jsonText(d.status, StatusFile) });
   }
-  for (const f of s.state.findings) out.push({ path: SITE_FILES.finding(f.id), text: jsonText(f, Finding) });
-  out.push({ path: SITE_FILES.glossary, text: jsonText({ schema_version: 1, terms: s.state.glossary }, GlossaryFile) });
-  out.push({ path: SITE_FILES.corrections, text: jsonText({ schema_version: 1, corrections: s.state.corrections }, CorrectionsFile) });
-  out.push({ path: SITE_FILES.reports, text: jsonText({ schema_version: 1, reports: s.state.reports }, ReportsFile) });
-  out.push({ path: SITE_FILES.archive, text: jsonText(s.archive, ArchiveIndex) });
-  out.push({ path: SITE_FILES.pace, text: jsonText(s.pace, PaceWeeklyFile) });
-  out.push({ path: `${EMPTY_DIR}/README.md`, text: EMPTY_README });
+  for (const f of s.state.findings) out.push({ path: P.finding(f.id), text: jsonText(f, Finding) });
+  out.push({ path: P.glossary, text: jsonText({ schema_version: 1, terms: s.state.glossary }, GlossaryFile) });
+  out.push({ path: P.corrections, text: jsonText({ schema_version: 1, corrections: s.state.corrections }, CorrectionsFile) });
+  out.push({ path: P.reports, text: jsonText({ schema_version: 1, reports: s.state.reports }, ReportsFile) });
+  out.push({ path: P.archive, text: jsonText(s.archive, ArchiveIndex) });
+  out.push({ path: P.pace, text: jsonText(s.pace, PaceWeeklyFile) });
   return out;
+}
+
+/** The one file of the empty content folder (`fixtures/empty-content/`). */
+export function emptyOutputs(): Output[] {
+  return [{ path: `${EMPTY_DIR}/README.md`, text: EMPTY_README }];
 }
 
 /** The path of an edition's brief, a finding and the other files of the sample, relative to the repo root (for the tests that read them). */

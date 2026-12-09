@@ -19,8 +19,12 @@ import { afterAll } from "vitest";
 /** The repository root: tests run from it. */
 export const ROOT = path.resolve(__dirname, "..", "..");
 
-/** The sample content (the briefs of 2026-10-12 to 2026-10-18, marked as a sample) and the empty content folder, relative to the root. */
+/**
+ * The sample content, busy variant (the briefs of 2026-10-12 to 2026-10-18, then R2's day files 2026-10-19 to 2026-11-04, issues and Learn pieces,
+ * all marked as a sample), the quiet variant (the same with no development in the newest week; SPEC §7) and the empty content folder, relative to the root.
+ */
 export const SITE_CONTENT_DIR = "fixtures/site-content";
+export const SITE_QUIET_CONTENT_DIR = "fixtures/site-quiet";
 export const EMPTY_CONTENT_DIR = "fixtures/empty-content";
 
 /** The absolute path of a repository file. */
@@ -92,13 +96,18 @@ afterAll(() => {
   for (const dir of copies.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
 });
 
-/** A brief's fields that a data-only edition leaves empty (`DATA_ONLY_EMPTY` of lib/schema/brief.ts, SPEC §4.5), as lists and as nulls. */
+/** A weekday brief's fields that a data-only edition leaves empty (`DATA_ONLY_EMPTY` of lib/schema/brief.ts, SPEC §4.5), as lists and as nulls. */
 const DATA_ONLY_LISTS = ["lead", "items", "ideas", "also", "corrections", "sources", "disclosure"] as const;
 const DATA_ONLY_NULLS = ["story", "deep_dive", "review"] as const;
+/** A day file's (`DAY_DATA_ONLY_EMPTY` of lib/schema/brief.ts, SPEC §4.5): it files nothing and holds no note, correction or source. */
+const DAY_DATA_ONLY_LISTS = ["items", "corrections", "sources"] as const;
+const DAY_DATA_ONLY_NULLS = ["note"] as const;
 
 /**
- * A temporary copy of the sample whose newest brief (2026-10-18) is a data-only edition: `edition` is `data_only` and every field a
- * data-only edition leaves empty is emptied. The loader may warn about the findings that edition no longer lists (XREF); the copy loads.
+ * A temporary copy of the sample whose newest edition is a data-only edition: `edition` is `data_only` and every field a data-only edition
+ * leaves empty is emptied. The newest edition of the busy sample is the day file of 2026-11-04 (SPEC §7), so it gets the day file's empty
+ * fields (`items`, `corrections`, `sources`, `note`), not the weekday brief's (a strict day file refuses those keys); a folder whose newest
+ * edition is a weekday brief gets the weekday ones. The loader may warn about the findings that edition no longer lists (XREF); the copy loads.
  * Removed when the file's tests end.
  */
 export function copyContentDataOnlyNewest(): { dir: string; date: string } {
@@ -107,8 +116,9 @@ export function copyContentDataOnlyNewest(): { dir: string; date: string } {
   const file = path.join(dir, "briefs", briefs.at(-1)!);
   const brief = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
   brief.edition = "data_only";
-  for (const key of DATA_ONLY_LISTS) brief[key] = [];
-  for (const key of DATA_ONLY_NULLS) brief[key] = null;
+  const day = brief.format === "day";
+  for (const key of day ? DAY_DATA_ONLY_LISTS : DATA_ONLY_LISTS) brief[key] = [];
+  for (const key of day ? DAY_DATA_ONLY_NULLS : DATA_ONLY_NULLS) brief[key] = null;
   fs.writeFileSync(file, `${JSON.stringify(brief, null, 2)}\n`);
   return { dir, date: brief.date as string };
 }

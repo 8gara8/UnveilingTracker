@@ -40,7 +40,7 @@ export function FacetPage({ content, facet, value, lang }: FacetPageProps) {
           <Section id="browse" title={pageText("ledger.browse", lang)}>
             <FacetNav groups={group} current={{ facet, value }} lang={lang} />
           </Section>
-          <div className="mt-6"><FindingList findings={findings} corrections={content.corrections} lang={lang} /></div>
+          <div className="mt-6"><FindingList findings={findings} corrections={content.corrections} stored={content.findings} lang={lang} /></div>
         </>
       )}
     </div>

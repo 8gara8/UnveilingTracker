@@ -1861,6 +1861,7 @@ import { MetricsFile } from "../lib/schema/metrics";
 import { Pack } from "../lib/schema/pack";
 import { CorrectionsFile, ReportsFile } from "../lib/schema/misc";
 import { main as buildContextCli, readContextInput } from "../scripts/build-context";
+import { R2_FINDINGS } from "../fixtures/src/site-r2-data";
 
 describe("scripts/build-context.ts (SPEC §8.5)", () => {
   const REPO = path.resolve(__dirname, "..");
@@ -2165,7 +2166,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
   it("a finding that cannot be read is left out and logged on standard error; the context is still written", async () => {
     const root = world();
     const all = readContextInput({ root, date: D, deadline: at(D, "03:45") }).findings.map((f) => f.id);
-    expect(all).toHaveLength(19);
+    expect(all).toHaveLength(19 + R2_FINDINGS.filter((f) => f.variant !== "quiet").length); // R1's sample, plus the findings R2's sample adds
     fs.writeFileSync(at$(root, "content", "findings", "phys-2026-0134.json"), "{ broken");
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r.code).toBe(0);

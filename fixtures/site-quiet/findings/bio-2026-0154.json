@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "id": "bio-2026-0154",
+  "field": "biology",
+  "subfield": "proteins",
+  "kind": "result",
+  "title": {
+    "en": "SAMPLE: AI-designed protein breaks down plastic much faster",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Larkspur Lab used an AI system, Larkspur Designer, to propose a protein that breaks down a common plastic. In tests it worked far faster than earlier proteins.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Plastic waste lasts for centuries. A faster way to break it down could help clean it up.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Larkspur Lab built Larkspur Designer, which proposed the protein. People made it and ran every test.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Preprint. Larkspur Lab makes the claim on bioRxiv, and no journal or outside lab has checked it yet.",
+      "zh": null
+    },
+    "background": {
+      "en": "Plastic is made of long chains of small units. A protein can cut a chain at its links.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If the tests hold at a larger scale, factories could use it to recycle plastic.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Larkspur Designer",
+        "maker": "Larkspur Lab"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Larkspur Designer proposed the protein from a list of thousands of candidates",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-10-20",
+      "recorded": "2026-10-21",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "agent",
+      "note": null
+    },
+    {
+      "rung": "checked",
+      "date": "2026-10-22",
+      "recorded": "2026-10-23",
+      "source_id": "s2",
+      "route": "peer_review",
+      "checks": [],
+      "by": "agent",
+      "note": {
+        "en": "A journal published the paper after peer review.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [
+    {
+      "date": "2026-10-23",
+      "text": {
+        "en": "Back. A journal has published the paper after peer review, so the claim is now Checked.",
+        "zh": null
+      },
+      "source_ids": [
+        "s2"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "SAMPLE: An AI-designed protein that breaks down a common plastic",
+      "publisher": "bioRxiv",
+      "affiliation": null,
+      "url": "https://www.biorxiv.org/content/10.1101/2026.10.20.990154v1",
+      "doi": "10.1101/2026.10.20.990154",
+      "published_at": "2026-10-20T08:00:00+08:00",
+      "seen_as": "pack",
+      "added": "2026-10-21"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "SAMPLE: An AI-designed protein breaks down a common plastic",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://www.science.org/doi/10.1126/ut-sample.0154",
+      "doi": "10.1126/ut-sample.0154",
+      "published_at": "2026-10-22T23:00:00+08:00",
+      "seen_as": "fetched",
+      "added": "2026-10-23"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Larkspur Lab (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-10-20",
+  "first_brief": "2026-10-21",
+  "briefs": [
+    "2026-10-21",
+    "2026-10-23"
+  ],
+  "history": false,
+  "catch_up": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-10-23"
+}

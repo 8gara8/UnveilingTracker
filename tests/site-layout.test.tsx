@@ -12,6 +12,7 @@
 // four-sibling masthead, footer, two tab rows, `staleBanner()` text and feed; the effect, Markdown and header-convention cases are new.
 
 import fs from "node:fs";
+import path from "node:path";
 import { load } from "cheerio";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import Parser from "rss-parser";
@@ -22,24 +23,31 @@ import GlobalNotFound, { metadata as globalNotFoundMetadata } from "@/app/global
 import NotFound, { metadata as notFoundMetadata } from "@/app/(en)/not-found";
 import * as feedRoute from "@/app/feed.xml/route";
 import { Footer } from "@/components/layout/Footer";
+import { LearnCard } from "@/components/learn/LearnCard";
 import { Masthead } from "@/components/layout/Masthead";
 import { SampleBanner } from "@/components/layout/SampleBanner";
 import { StaleBanner } from "@/components/layout/StaleBanner";
 import { TabBar } from "@/components/layout/TabBar";
 import { footerPropsFor, mainTabs, mastheadPropsFor, sampleBannerProps, staleBannerPropsFor, trackersTabs } from "@/components/layout/frame";
-import type { TabBarProps } from "@/components/layout/props";
+import { activeHref, type TabBarProps } from "@/components/layout/props";
 import { Markdown } from "@/components/Markdown";
 import { editionMetadata } from "@/components/pages/edition-meta";
-import { FEED_SIZE, escapeXml, feedXml, htmlText, rfc822 } from "@/components/pages/feed";
+import { FEED_SIZE, escapeXml, feedXml, htmlText, rfc822, type FeedContent } from "@/components/pages/feed";
 import { loadContent, weekdayBriefs } from "@/lib/content";
 import { addDays } from "@/lib/dates";
-import { feedItemTitle, lastUpdated, longDateText, MAIN_TABS, pageText, staleBanner } from "@/lib/page-text";
+import { andMore, feedBreakingTitle, feedDayTitle, feedItemTitle, issueTitle, lastUpdated, longDateText, MAIN_TABS, pageText, staleBanner } from "@/lib/page-text";
 import { parseBlocks, section } from "@/lib/markdown";
-import type { WeekdayBrief } from "@/lib/schema/brief";
+import { isDayFile, type Brief, type DayFile, type WeekdayBrief } from "@/lib/schema/brief";
+import type { Correction } from "@/lib/schema/misc";
 import { FEED_PATH, SITE_NAME, SITE_TAGLINE, STALE_AFTER, repoUrl, siblingLinks, siteUrl } from "@/lib/site";
-import { newestBrief } from "@/lib/site-data";
+import { newestBrief, newestMetrics } from "@/lib/site-data";
+import { ISSUE_META_NAME, issueMarker } from "@/lib/site-meta";
+import { splitSentences } from "@/lib/text";
+import { REMOVED_TEXT } from "@/lib/vocab";
+import { R2_IDS } from "@/fixtures/src/site-r2";
+import { SAT_BEFORE, SAT_INSIDE, specialIssue, weeklyIssue, withFront } from "@/tests/helpers/front-content";
 import {
-  EMPTY_CONTENT_DIR, SITE_CONTENT_DIR, clone, copyContent, copyContentDataOnlyNewest, dom, html, inLayout, repoPath, restoreSiteEnv, setSiteEnv,
+  EMPTY_CONTENT_DIR, SITE_CONTENT_DIR, clone, copyContent, dom, html, inLayout, repoPath, restoreSiteEnv, setSiteEnv,
 } from "@/tests/helpers/site-render";
 
 // next/font/google's functions exist only under Next's compiler; the layout gets plain class names here.
@@ -91,7 +99,9 @@ vi.mock("next/link", async (importOriginal) => {
 const quiet = { fresh: true, log: () => {} } as const;
 const SAMPLE = loadContent(SITE_CONTENT_DIR, quiet);
 const EMPTY = loadContent(EMPTY_CONTENT_DIR, quiet);
-const NEWEST = newestBrief(SAMPLE)!;
+const NEWEST = newestBrief(SAMPLE)! as WeekdayBrief; // the sample holds weekday briefs only
+/** The newest weekday brief of the sample: the old week's Sunday (2026-10-18). The newest edition of the busy sample is a day file (2026-11-04), `NEWEST`. */
+const NEWEST_WEEKDAY = weekdayBriefs(SAMPLE).at(-1)!;
 
 afterEach(restoreSiteEnv);
 
@@ -144,13 +154,18 @@ describe("TabBar (SPEC §7 Page frame)", () => {
     expect($("nav").length).toBe(1);
     expect($("nav").attr("aria-label")).toBe("Main");
     expect(anchors($)).toEqual(MAIN_TABS.map((tab) => [pageText(tab.key, "en"), tab.path]));
-    expect(anchors($).map(([text]) => text)).toEqual(["Today", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"]);
+    expect(anchors($).map(([text]) => text)).toEqual(["This week", "Issues", "Learn", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"]);
   });
 
-  it("marks the main tab of the page's path with aria-current=page: Today on / and /brief/*, Ledger on its facet pages", () => {
-    expect(markedAt("/")).toEqual(["Today"]);
-    expect(markedAt("/brief/2026-10-18")).toEqual(["Today"]);
-    expect(markedAt("/brief/2026-10-18/")).toEqual(["Today"]);
+  it("marks the main tab of the page's path with aria-current=page: This week on / alone, Archive on /brief/*, Issues and Learn on their pages, Ledger on its facet pages", () => {
+    expect(markedAt("/")).toEqual(["This week"]);
+    expect(markedAt("/brief/2026-10-18")).toEqual(["Archive"]);
+    expect(markedAt("/brief/2026-10-18/")).toEqual(["Archive"]);
+    expect(markedAt("/issues")).toEqual(["Issues"]);
+    expect(markedAt("/issues/2026-12-12")).toEqual(["Issues"]);
+    expect(markedAt("/issues/2026-so-far")).toEqual(["Issues"]);
+    expect(markedAt("/learn")).toEqual(["Learn"]);
+    expect(markedAt("/learn/what-is-a-preprint")).toEqual(["Learn"]);
     expect(markedAt("/ledger")).toEqual(["Ledger"]);
     expect(markedAt("/ledger/field/biology")).toEqual(["Ledger"]);
     expect(markedAt("/ledger/year/2026")).toEqual(["Ledger"]);
@@ -163,7 +178,7 @@ describe("TabBar (SPEC §7 Page frame)", () => {
   });
 
   it("marks no tab on a finding page, the 404 or a path that only looks like a tab's", () => {
-    for (const pathname of ["/findings/bio-2026-0001", "/no-such-page", "/ledgers", "/aboutus", "/brief", "/feed.xml", "/og/brief/2026-10-18", "/zh/ledger"]) {
+    for (const pathname of ["/findings/bio-2026-0001", "/no-such-page", "/ledgers", "/aboutus", "/issuesx", "/learned", "/brief", "/feed.xml", "/og/brief/2026-10-18", "/og/issues/2026-12-12", "/zh/ledger"]) {
       expect(markedAt(pathname), pathname).toEqual([]);
     }
   });
@@ -177,7 +192,7 @@ describe("TabBar (SPEC §7 Page frame)", () => {
     expect(marked(withRoute("/glossary", "/about"))).toEqual(["About"]);
   });
 
-  it("marks no tab at all when the path cannot be read (never a wrong Today)", () => {
+  it("marks no tab at all when the path cannot be read (never a wrong This week)", () => {
     expect(markedAt("")).toEqual([]);
     const $ = dom(<TabBar {...main} />);
     expect($("[aria-current]").length).toBe(0);
@@ -257,7 +272,7 @@ describe("TabBar (SPEC §7 Page frame)", () => {
       return Object.fromEntries($("a").toArray().map((a) => [$(a).text(), $(a).attr("data-prefetch")]));
     };
 
-    it("the server marks the Trends tab alone as heavy (prefetch: false); the other seven tabs carry no setting", () => {
+    it("the server marks the Trends tab alone as heavy (prefetch: false); the other nine tabs carry no setting", () => {
       expect(main.items.filter((item) => item.prefetch === false).map((item) => item.href)).toEqual(["/trends"]);
       expect(main.items.filter((item) => item.prefetch !== undefined && item.prefetch !== false)).toEqual([]);
       expect(trackers.items.filter((item) => item.prefetch !== undefined)).toEqual([]);
@@ -265,13 +280,16 @@ describe("TabBar (SPEC §7 Page frame)", () => {
 
     it("a heavy tab is not prefetched, and neither is the tab of the page the reader is on; every other tab keeps the default", () => {
       expect(prefetchAt("/about")).toEqual({
-        Today: undefined, Ledger: undefined, Trends: "false", Glossary: undefined, "What didn't hold up": undefined, Archive: undefined, Methodology: undefined, About: "false",
+        "This week": undefined, Issues: undefined, Learn: undefined, Ledger: undefined, Trends: "false", Glossary: undefined, "What didn't hold up": undefined, Archive: undefined,
+        Methodology: undefined, About: "false",
       });
       expect(prefetchAt("/trends")).toEqual({
-        Today: undefined, Ledger: undefined, Trends: "false", Glossary: undefined, "What didn't hold up": undefined, Archive: undefined, Methodology: undefined, About: undefined,
+        "This week": undefined, Issues: undefined, Learn: undefined, Ledger: undefined, Trends: "false", Glossary: undefined, "What didn't hold up": undefined, Archive: undefined,
+        Methodology: undefined, About: undefined,
       });
       expect(prefetchAt("/ledger/field/biology").Ledger).toBe("false");
-      expect(prefetchAt("/brief/2026-10-18").Today).toBe("false");
+      expect(prefetchAt("/brief/2026-10-18").Archive).toBe("false");
+      expect(prefetchAt("/")["This week"]).toBe("false");
       expect(Object.values(prefetchAt("/findings/bio-2026-0001")).filter((v) => v === "false")).toHaveLength(1); // no tab is current: Trends alone
     });
 
@@ -392,7 +410,9 @@ describe("TabBar (SPEC §7 Page frame)", () => {
     it("runs once for a page and again when the marked tab changes: it depends on the marked tab's address", () => {
       expect(mountRow(main, "/about", null).deps).toEqual(["/about"]);
       expect(mountRow(main, "/glossary", null).deps).toEqual(["/glossary"]);
-      expect(mountRow(main, "/brief/2026-10-18", null).deps).toEqual(["/"]);
+      expect(mountRow(main, "/brief/2026-10-18", null).deps).toEqual(["/archive"]);
+      expect(mountRow(main, "/", null).deps).toEqual(["/"]);
+      expect(mountRow(main, "/issues/2026-12-12", null).deps).toEqual(["/issues"]);
       expect(mountRow(main, "/no-such-page", null).deps).toEqual([null]);
       expect(mountRow(trackers, "/", null).deps).toEqual([null]);
     });
@@ -656,7 +676,7 @@ describe("Masthead (SPEC §7 Page frame)", () => {
   });
 
   it("gives every link of the masthead a 44 px tap target, the wordmark's included", () => {
-    expect($("header a").length).toBe(4 + 8 + 1);
+    expect($("header a").length).toBe(4 + 10 + 1);
     for (const a of $("header a").toArray()) expect($(a).attr("class")!.split(/\s+/), $(a).text()).toContain("min-h-11");
     const wordmark = $("header p a[href='/']");
     expect(wordmark.attr("class")!.split(/\s+/)).toEqual(expect.arrayContaining(["inline-flex", "min-h-11", "items-center"]));
@@ -665,11 +685,20 @@ describe("Masthead (SPEC §7 Page frame)", () => {
   it("shows the tagline, the newest edition's Taipei date and time, and its Pace sentence", () => {
     const text = $("header").text();
     expect(text).toContain(SITE_TAGLINE.en);
-    expect($("p.kicker").text()).toBe(`${longDateText(NEWEST.date).en} · Published 03:55 Taipei`);
-    expect($("p.kicker").text()).toBe("Sunday 18 October 2026 · Published 03:55 Taipei");
-    const pace = $("header p").toArray().map((el) => $(el).text()).filter((p) => p === NEWEST.pace.sentence.en);
+    // The newest edition of the busy sample is the day file of 2026-11-04 (a day file has no Pace sentence; the masthead reads the newest metrics file's).
+    expect(NEWEST.date).toBe(R2_IDS.newestDate);
+    expect($("p.kicker").text()).toBe(`${longDateText(NEWEST.date).en} · Published 03:36 Taipei`);
+    expect($("p.kicker").text()).toBe("Wednesday 4 November 2026 · Published 03:36 Taipei");
+    const sentence = newestMetrics(SAMPLE)!.pace.sentence.en;
+    const pace = $("header p").toArray().map((el) => $(el).text()).filter((p) => p === sentence);
     expect(pace).toHaveLength(1);
-    expect(NEWEST.pace.sentence.en).toMatch(/^The Pace: /);
+    expect(sentence).toMatch(/^The Pace: /);
+  });
+
+  it("reads a weekday brief as the newest edition when no day file is loaded: the old week's Sunday and its time", () => {
+    const week = mastheadPropsFor({ briefs: weekdayBriefs(SAMPLE), metrics: SAMPLE.metrics });
+    expect(dom(<Masthead {...week} />)("p.kicker").text()).toBe(`${longDateText(NEWEST_WEEKDAY.date).en} · Published 03:55 Taipei`);
+    expect(dom(<Masthead {...week} />)("p.kicker").text()).toBe("Sunday 18 October 2026 · Published 03:55 Taipei");
   });
 
   it("has no language switch, no Chinese text and no day count", () => {
@@ -683,7 +712,7 @@ describe("Masthead (SPEC §7 Page frame)", () => {
   });
 
   it("marks late editions in the time line, through editionTime()", () => {
-    const late = mastheadPropsFor({ briefs: [{ ...clone(NEWEST), late: true, published_at: "2026-10-18T09:40:00+08:00" }] });
+    const late = mastheadPropsFor({ briefs: [{ ...clone(NEWEST_WEEKDAY), late: true, published_at: "2026-10-18T09:40:00+08:00" }], metrics: SAMPLE.metrics });
     expect(dom(<Masthead {...late} />)("p.kicker").text()).toBe("Sunday 18 October 2026 · Published 09:40 Taipei (late)");
   });
 
@@ -772,7 +801,9 @@ describe("Footer (SPEC §7 Page frame)", () => {
 
   it("shows the last-updated time of the newest edition, in Taipei's time with the zone named, and none with no edition", () => {
     expect($("footer").text()).toContain(lastUpdated(NEWEST.date, NEWEST.published_at).en);
-    expect($("footer").text()).toContain("Last updated: 18 Oct 2026, 03:55 Taipei");
+    expect($("footer").text()).toContain("Last updated: 4 Nov 2026, 03:36 Taipei");
+    const week = dom(<Footer {...footerPropsFor({ briefs: weekdayBriefs(SAMPLE) })} />);
+    expect(week("footer").text()).toContain("Last updated: 18 Oct 2026, 03:55 Taipei");
     const none = dom(<Footer {...footerPropsFor(EMPTY)} />);
     expect(none("footer").text()).not.toContain("Last updated");
     expect(none("footer p")).toHaveLength(1);
@@ -881,9 +912,111 @@ describe("The 404 body (SPEC §6 \"The 404\")", () => {
       return inLayout(RootLayout, route, <NotFound />)('nav[aria-label="Main"] [aria-current="page"]').toArray().map((el) => el.children.map((c) => ("data" in c ? c.data : "")).join(""));
     };
     expect(marked("/no-such-page")).toEqual([]);
-    expect(marked("/brief/2020-01-01")).toEqual(["Today"]);
+    expect(marked("/brief/2020-01-01")).toEqual(["Archive"]);
     expect(marked("/ledger/field/nope")).toEqual(["Ledger"]);
     expect(marked("/about/x")).toEqual(["About"]);
+  });
+});
+
+// ── The R2 frame (SPEC §7 "Page frame") ─────────────────────────────────────────────────────────
+
+describe("The frame of R2 (SPEC §7 \"Page frame\")", () => {
+  it("MAIN_TABS holds ten tabs, This week first and on /, then Issues and Learn, with the old ones after them in their old order", () => {
+    expect(MAIN_TABS.map((tab) => tab.path)).toEqual(["/", "/issues", "/learn", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about"]);
+    expect(MAIN_TABS.map((tab) => tab.key)).toEqual([
+      "nav.today", "nav.issues", "nav.learn", "nav.ledger", "nav.trends", "nav.glossary", "nav.didntHoldUp", "nav.archive", "nav.methodology", "nav.about",
+    ]);
+    expect(mainTabs("en").items.map((item) => item.label)).toEqual(["This week", "Issues", "Learn", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"]);
+    expect(mainTabs("zh").items.map((item) => item.label)[0]).toBe("本週");
+    expect(mainTabs("en").items.filter((item) => item.prefetch === false).map((item) => item.href)).toEqual(["/trends"]);
+  });
+
+  it("activeHref() marks This week on / only, Archive on /archive and /brief/*, Issues and Learn on the pages under them, and nothing else", () => {
+    const items = mainTabs("en").items;
+    const at = (path: string) => activeHref(path, items);
+    expect(at("/")).toBe("/");
+    expect(at("/brief/2026-10-18")).toBe("/archive");
+    expect(at("/brief/2026-10-18/")).toBe("/archive");
+    expect(at("/archive")).toBe("/archive");
+    expect(at("/issues")).toBe("/issues");
+    expect(at("/issues/2026-12-12")).toBe("/issues");
+    expect(at("/issues/2026-so-far/")).toBe("/issues");
+    expect(at("/learn/what-is-a-preprint")).toBe("/learn");
+    expect(at("/ledger/field/biology")).toBe("/ledger");
+    for (const path of ["/findings/bio-2026-0001", "/no-such-page", "/issuesx", "/learned", "/brief", "/og/issues/2026-12-12", "/zh/issues", ""]) expect(at(path), path).toBeNull();
+    // Without a This week tab the root marks nothing, and `/brief/*` marks nothing without an Archive tab.
+    expect(activeHref("/", items.filter((item) => item.href !== "/"))).toBeNull();
+    expect(activeHref("/brief/2026-10-18", items.filter((item) => item.href !== "/archive"))).toBeNull();
+  });
+
+  it("the masthead's Pace sentence is the newest metrics file's, not a brief's, and is left out with no metrics file", () => {
+    const newest = newestMetrics(SAMPLE)!;
+    expect(mastheadPropsFor(SAMPLE).paceSentence).toBe(newest.pace.sentence.en);
+    expect(mastheadPropsFor(SAMPLE, "zh").paceSentence).toBe(newest.pace.sentence.zh ?? newest.pace.sentence.en);
+    const withOther = clone(SAMPLE);
+    withOther.metrics = withOther.metrics.map((m) => (m.date === newest.date ? { ...m, pace: { ...m.pace, sentence: { en: "The Pace: a made-up sentence.", zh: null } } } : m));
+    expect(mastheadPropsFor(withOther).paceSentence).toBe("The Pace: a made-up sentence.");
+    expect(mastheadPropsFor({ briefs: SAMPLE.briefs, metrics: [] }).paceSentence).toBeNull();
+    const bare = dom(<Masthead {...mastheadPropsFor({ briefs: SAMPLE.briefs, metrics: [] })} />);
+    expect(bare("header p").toArray().map((el) => bare(el).text())).not.toContain(newest.pace.sentence.en);
+    expect(bare("p.kicker").length).toBe(1);
+  });
+
+  it("the masthead reads a day file as the newest edition", () => {
+    // A day file dated after the sample's newest one (2026-11-04) is the newest edition.
+    const day = "2026-11-05";
+    const content = withFront({ days: [{ ...clone(withFront().briefs[0]!), date: day, format: "day", schema_version: 2 } as never] });
+    expect(mastheadPropsFor(content).edition!.dateText).toBe(longDateText(day).en);
+  });
+
+  it("the ut-issue meta is the newest weekly issue's date, one word, and never a special issue's", () => {
+    expect(ISSUE_META_NAME).toBe("ut-issue");
+    // The busy sample holds two weekly issues and a special one dated before them: the marker is the newest weekly issue's date.
+    expect(issueMarker(SAMPLE)).toBe(R2_IDS.issues.weekly[1]);
+    expect(issueMarker({ ...SAMPLE, issues: [] })).toBeNull();
+    expect(issueMarker(withFront({ issues: [weeklyIssue(SAT_BEFORE), weeklyIssue(SAT_INSIDE)] }))).toBe(SAT_INSIDE);
+    expect(issueMarker(withFront({ issues: [specialIssue("2026-12-20")] }))).toBeNull();
+    expect(issueMarker(withFront({ issues: [specialIssue("2026-12-20"), weeklyIssue(SAT_BEFORE)] }))).toBe(SAT_BEFORE);
+    expect(issueMarker(withFront({ issues: [weeklyIssue(SAT_INSIDE)] }))).toMatch(/^\S+$/);
+  });
+
+  it("the root layout writes the ut-issue beside the ut-edition and nothing when neither exists", () => {
+    const code = read("app/(en)/layout.tsx");
+    expect(code).toContain("ISSUE_META_NAME");
+    expect(code).toContain("issueMarker(content)");
+    expect(code).toContain("EDITION_META_NAME");
+  });
+});
+
+describe("LearnCard (SPEC §7 \"LearnPage and the Learn pages\", \"FrontPage and the front blocks\")", () => {
+  const piece = { id: "what-is-a-preprint", kind: "concept", title: { en: "What is a preprint", zh: null }, text: { en: "A preprint is a paper shared early. It has not been checked.", zh: null } } as const;
+
+  it("is one article: the kind's label, the title as an h3 linked to /learn/<id>, and the text's first sentence only", () => {
+    const $ = dom(<LearnCard piece={piece} lang="en" />);
+    expect($("article")).toHaveLength(1);
+    expect($("p.kicker").text()).toBe("Concept");
+    expect($("h3 a").attr("href")).toBe("/learn/what-is-a-preprint");
+    expect($("h3").text()).toBe("What is a preprint");
+    expect($("article > p").last().text()).toBe("A preprint is a paper shared early.");
+    expect($("article").text()).not.toContain("It has not been checked");
+  });
+
+  it("prints its children under the sentence, the discovery's label, and the English where the Chinese is null", () => {
+    const $ = dom(<LearnCard piece={{ ...piece, kind: "discovery" }} lang="zh"><p className="extra">First used.</p></LearnCard>);
+    expect($("p.kicker").text()).toBe("發現故事");
+    expect($("h3").text()).toBe("What is a preprint");
+    expect($("article > p.extra").text()).toBe("First used.");
+  });
+
+  it("goes through PlainText: markup in a title or text stays text", () => {
+    const $ = dom(<LearnCard piece={{ ...piece, title: { en: "<b>Bold</b>", zh: null }, text: { en: "<i>x</i> one.", zh: null } }} lang="en" />);
+    expect($("h3 b, article i")).toHaveLength(0);
+    expect($("h3").text()).toBe("<b>Bold</b>");
+  });
+
+  it("leaves out the sentence for a blank text", () => {
+    const $ = dom(<LearnCard piece={{ ...piece, text: { en: "   ", zh: null } }} lang="en" />);
+    expect($("article > p")).toHaveLength(1);
   });
 });
 
@@ -1020,28 +1153,56 @@ describe("escapeXml and rfc822 (components/pages/feed.ts)", () => {
 
 // ── The feed ──────────────────────────────────────────────────────────────────────────────────────
 
-describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
+describe("The RSS feed (SPEC §6 route table, `/feed.xml`, §6 \"The feed\")", () => {
   const BASE = "https://made-up.example";
-  const xmlOf = (briefs: readonly WeekdayBrief[], title = SITE_NAME, description = SITE_TAGLINE.en) => feedXml(briefs, BASE, title, description);
+  /** The feed of `briefs` alone, or with the rest of a content folder's parts named in `rest`. */
+  const xmlOf = (briefs: readonly Brief[], title = SITE_NAME, description = SITE_TAGLINE.en, rest: Partial<FeedContent> = {}) =>
+    feedXml({ briefs, issues: [], findings: [], corrections: [], ...rest }, BASE, title, description);
   const $of = (xml: string) => load(xml, { xml: true });
-  /** A brief on `date`, from the sample's newest, with the fields the feed reads. */
-  const briefOn = (date: string, over: Partial<WeekdayBrief> = {}): WeekdayBrief => ({ ...clone(NEWEST), date, published_at: `${date}T03:55:26+08:00`, ...over });
-  const dates = (xml: string) => {
+  /** The sample's newest stored weekday brief, whose fields the cases below copy (the sample's newest edition is a day file now). */
+  const NEWEST_WEEKDAY = weekdayBriefs(SAMPLE).at(-1)!;
+  /** A weekday brief on `date`, from the sample's newest, with the fields the feed reads. */
+  const briefOn = (date: string, over: Partial<WeekdayBrief> = {}): WeekdayBrief => ({ ...clone(NEWEST_WEEKDAY), date, published_at: `${date}T03:55:26+08:00`, ...over });
+  /** Each item's link with the address stripped: `/brief/2026-10-18`, `/issues/2026-10-31`. */
+  const paths = (xml: string) => {
     const $ = $of(xml);
-    return $("channel > item > link").toArray().map((el) => $(el).text().replace(`${BASE}/brief/`, ""));
+    return $("channel > item > link").toArray().map((el) => $(el).text().replace(BASE, ""));
   };
+  const dates = (xml: string) => paths(xml).map((p) => p.replace("/brief/", ""));
+  /** The independent reading of the sample: every issue, each day file that filed or has a Breaking finding, and each weekday brief, newest `published_at` first. */
+  const expectedPaths = (content: typeof SAMPLE): string[] => {
+    const rows: { path: string; at: string }[] = [
+      ...content.issues.map((i) => ({ path: `/issues/${i.id}`, at: i.published_at })),
+      ...content.briefs.filter((b) => !isDayFile(b) || b.breaking !== null || b.items.length > 0).map((b) => ({ path: `/brief/${b.date}`, at: b.published_at })),
+    ];
+    return rows.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).map((r) => r.path);
+  };
+  const find = (id: string) => SAMPLE.findings.find((f) => f.id === id)!;
+  /** A copy of the sample's parts that a case may edit (the sample itself is never written). */
+  const copy = () => structuredClone({ briefs: SAMPLE.briefs, issues: SAMPLE.issues, findings: SAMPLE.findings, corrections: SAMPLE.corrections }) as FeedContent & { briefs: Brief[] };
+  const dayOn = (content: FeedContent, date: string) => content.briefs.find((b): b is DayFile => isDayFile(b) && b.date === date)!;
 
   describe("with the sample", () => {
-    const xml = xmlOf(weekdayBriefs(SAMPLE));
+    const xml = feedXml(SAMPLE, BASE, SITE_NAME, SITE_TAGLINE.en);
     const $ = $of(xml);
+    const item = (path: string) => $("item").filter((_, el) => $(el).find("> link").text() === `${BASE}${path}`);
+    const filers = SAMPLE.briefs.filter((b): b is DayFile => isDayFile(b) && b.breaking === null && b.items.length > 0);
+    const silent = SAMPLE.briefs.filter((b): b is DayFile => isDayFile(b) && b.breaking === null && b.items.length === 0);
 
-    it("is RSS 2.0 with an XML declaration first, one channel and one item for each loaded brief, newest first", () => {
+    it("is RSS 2.0 with an XML declaration first, one channel and one item for each issue, each day file that filed or is Breaking and each weekday brief, newest published_at first", () => {
       expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"')).toBe(true);
       expect($("rss").attr("version")).toBe("2.0");
       expect($("rss > channel")).toHaveLength(1);
-      expect($("item")).toHaveLength(weekdayBriefs(SAMPLE).length);
-      expect(dates(xml)).toEqual(weekdayBriefs(SAMPLE).map((b) => b.date).reverse());
-      expect(weekdayBriefs(SAMPLE).length).toBe(7);
+      expect(paths(xml)).toEqual(expectedPaths(SAMPLE));
+      expect($("item")).toHaveLength(SAMPLE.issues.length + weekdayBriefs(SAMPLE).length + SAMPLE.briefs.filter(isDayFile).filter((b) => b.breaking !== null || b.items.length > 0).length);
+      expect(SAMPLE.issues).toHaveLength(3);
+      expect(weekdayBriefs(SAMPLE)).toHaveLength(7);
+      expect($("item").length).toBeLessThanOrEqual(FEED_SIZE);
+      // The order is by published_at, whatever the kind: an issue sits among the day files and the old briefs sit last.
+      const stamps = $("item > pubDate").toArray().map((el) => Date.parse($(el).text()));
+      expect(stamps).toEqual([...stamps].sort((a, b) => b - a));
+      expect(paths(xml)[0]).toBe(`/brief/${R2_IDS.newestDate}`);
+      expect(paths(xml).at(-1)).toBe(`/brief/${weekdayBriefs(SAMPLE)[0]!.date}`);
     });
 
     it("has the channel's required elements: the site's name, its address and its tagline, in English", () => {
@@ -1053,46 +1214,180 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
       expect($("channel > atom\\:link").attr("rel")).toBe("self");
     });
 
-    it("gives each item the edition's address as its link and as its permalink guid, and its published_at as an RFC 822 date", () => {
-      for (const [i, brief] of [...weekdayBriefs(SAMPLE)].reverse().entries()) {
-        const item = $("item").eq(i);
-        expect(item.find("> link").text()).toBe(`${BASE}/brief/${brief.date}`);
-        expect(item.find("> guid").text()).toBe(`${BASE}/brief/${brief.date}`);
-        expect(item.find("> guid").attr("isPermaLink")).toBe("true");
-        const pub = item.find("> pubDate").text();
+    it("gives each item its page's address as its link and as its permalink guid, and its published_at as an RFC 822 date", () => {
+      const stored = new Map<string, string>([...SAMPLE.issues.map((i) => [`/issues/${i.id}`, i.published_at] as const), ...SAMPLE.briefs.map((b) => [`/brief/${b.date}`, b.published_at] as const)]);
+      for (const el of $("item").toArray()) {
+        const link = $(el).find("> link").text();
+        expect($(el).find("> guid").text()).toBe(link);
+        expect($(el).find("> guid").attr("isPermaLink")).toBe("true");
+        const pub = $(el).find("> pubDate").text();
         expect(pub).toMatch(/^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/);
-        expect(Date.parse(pub)).toBe(Date.parse(brief.published_at));
+        expect(Date.parse(pub)).toBe(Date.parse(stored.get(link.replace(BASE, ""))!));
       }
-      expect($("item").first().find("> pubDate").text()).toBe("Sat, 17 Oct 2026 19:55:26 GMT");
+      expect(item("/brief/2026-10-18").find("> pubDate").text()).toBe("Sat, 17 Oct 2026 19:55:26 GMT");
     });
 
-    it("titles an item by the edition's long date, with the kind after it for a data-only edition", () => {
-      const titles = $("item > title").toArray().map((el) => $(el).text());
-      expect(titles[0]).toBe("Sunday 18 October 2026");
-      expect(titles).toContain("Thursday 15 October 2026 · Data-only");
-      expect(titles.filter((t) => / · /.test(t))).toHaveLength(1);
-      expect(titles).toEqual([...weekdayBriefs(SAMPLE)].reverse().map((b) => feedItemTitle(b.date, b.edition).en));
+    it("titles an issue by issueTitle(), the special issue by its own title, and links each to its page", () => {
+      for (const issue of SAMPLE.issues) {
+        const el = item(`/issues/${issue.id}`);
+        expect(el).toHaveLength(1);
+        expect(el.find("> title").text()).toBe(issueTitle(issue).en);
+      }
+      expect(item("/issues/2026-10-31").find("> title").text()).toBe("Issue of Saturday 31 October 2026");
+      expect(item(`/issues/${R2_IDS.issues.special}`).find("> title").text()).toBe("2026 so far");
     });
 
-    it("describes an item by its Lead's first sentence, and a data-only edition, which has no Lead, by its own notice", () => {
-      const descriptions = $("item > description").toArray().map((el) => $(el).text());
-      expect(descriptions[0]).toBe(NEWEST.lead[0]!.text.en);
-      expect(descriptions[0]).toBe("A university says its AI drafted a Bible translation for a small language group.");
+    it("describes an issue by the first sentence of its week", () => {
+      for (const issue of SAMPLE.issues) {
+        const first = splitSentences(issue.week.en)[0]!;
+        expect(item(`/issues/${issue.id}`).find("> description").text()).toBe(first);
+      }
+      expect(SAMPLE.issues.some((i) => splitSentences(i.week.en).length > 1 || i.week.en !== splitSentences(i.week.en)[0])).toBe(true);
+    });
+
+    it("gives the one Breaking day file the title \"Breaking: <the finding's title>\" and the finding's first \"What was found\" sentence", () => {
+      const breaking = SAMPLE.briefs.filter((b): b is DayFile => isDayFile(b) && b.breaking !== null);
+      expect(breaking.map((b) => b.date)).toEqual([R2_IDS.breakingDate]);
+      const el = item(`/brief/${R2_IDS.breakingDate}`);
+      expect(el).toHaveLength(1);
+      expect(el.find("> title").text()).toBe(feedBreakingTitle(find(R2_IDS.breaking).title.en).en);
+      expect(el.find("> title").text()).toMatch(/^Breaking: SAMPLE: /);
+      expect(el.find("> description").text()).toBe(splitSentences(find(R2_IDS.breaking).explainer.found.en)[0]);
+    });
+
+    it("gives each other day file that filed a finding \"Filed n findings: <long date>\" and lists the filed titles joined by \"; \"", () => {
+      expect(filers.length).toBeGreaterThan(3);
+      for (const day of filers) {
+        const el = item(`/brief/${day.date}`);
+        expect(el, day.date).toHaveLength(1);
+        expect(el.find("> title").text()).toBe(feedDayTitle(day.date, day.items.length).en);
+        expect(el.find("> description").text()).toBe(day.items.map((i) => find(i.finding_id).title.en).join("; "));
+      }
+      expect(item("/brief/2026-11-03").find("> title").text()).toBe("Filed 2 findings: Tuesday 3 November 2026");
+      expect(item("/brief/2026-11-04").find("> title").text()).toBe("Filed 1 finding: Wednesday 4 November 2026");
+      expect(item("/brief/2026-11-03").find("> description").text()).toContain("; ");
+    });
+
+    it("leaves out every day file that filed nothing and has no Breaking finding", () => {
+      expect(silent.length).toBeGreaterThan(3);
+      for (const day of silent) expect(item(`/brief/${day.date}`), day.date).toHaveLength(0);
+      expect($("item > title").toArray().map((el) => $(el).text()).join("\n")).not.toMatch(/Nothing filed/);
+    });
+
+    it("titles a weekday brief by the edition's long date, with the kind after it for a data-only edition, as before R2", () => {
+      const titles = (b: WeekdayBrief) => item(`/brief/${b.date}`).find("> title").text();
+      for (const brief of weekdayBriefs(SAMPLE)) expect(titles(brief)).toBe(feedItemTitle(brief.date, brief.edition).en);
+      expect(item("/brief/2026-10-18").find("> title").text()).toBe("Sunday 18 October 2026");
+      expect(item("/brief/2026-10-15").find("> title").text()).toBe("Thursday 15 October 2026 · Data-only");
+    });
+
+    it("describes a weekday brief by its Lead's first sentence, and a data-only edition, which has no Lead, by its own notice", () => {
+      const newest = weekdayBriefs(SAMPLE).at(-1)!;
+      expect(item(`/brief/${newest.date}`).find("> description").text()).toBe(newest.lead[0]!.text.en);
+      expect(item("/brief/2026-10-18").find("> description").text()).toBe("A university says its AI drafted a Bible translation for a small language group.");
       const dataOnly = weekdayBriefs(SAMPLE).find((b) => b.edition === "data_only")!;
       expect(dataOnly.lead).toEqual([]);
-      const i = [...weekdayBriefs(SAMPLE)].reverse().indexOf(dataOnly);
-      expect(descriptions[i]).toBe(dataOnly.status_note!.en);
-      expect(descriptions[i]).toMatch(/^Data-only edition\./);
-      for (const d of descriptions) expect(d).toMatch(/\S/);
+      expect(item(`/brief/${dataOnly.date}`).find("> description").text()).toBe(dataOnly.status_note!.en);
+      expect(item(`/brief/${dataOnly.date}`).find("> description").text()).toMatch(/^Data-only edition\./);
+      for (const d of $("item > description").toArray()) expect($(d).text()).toMatch(/\S/);
     });
 
     it("is read without complaint by rss-parser, with the same items", async () => {
       const feed = await new Parser().parseString(xml);
       expect(feed.title).toBe(SITE_NAME);
-      expect(feed.items).toHaveLength(7);
-      expect(feed.items.map((item) => item.link)).toEqual([...weekdayBriefs(SAMPLE)].reverse().map((b) => `${BASE}/brief/${b.date}`));
-      expect(feed.items[0]!.isoDate).toBe(new Date(NEWEST.published_at).toISOString());
-      expect(feed.items[0]!.guid).toBe(`${BASE}/brief/${NEWEST.date}`);
+      expect(feed.items).toHaveLength(expectedPaths(SAMPLE).length);
+      expect(feed.items.map((i) => i.link)).toEqual(expectedPaths(SAMPLE).map((p) => `${BASE}${p}`));
+      const newest = SAMPLE.briefs.at(-1)!;
+      expect(feed.items[0]!.isoDate).toBe(new Date(newest.published_at).toISOString());
+      expect(feed.items[0]!.guid).toBe(`${BASE}/brief/${newest.date}`);
+    });
+  });
+
+  describe("the kinds, in copies of the sample", () => {
+    it("gives a Saturday two items, its day file when it filed and its issue, and each issue by its own date", () => {
+      const content = copy();
+      const sat = dayOn(content, "2026-10-31");
+      expect(sat.items).toHaveLength(0);
+      const other = dayOn(content, "2026-11-04");
+      sat.items = clone(other.items);
+      const out = paths(feedXml(content, BASE, SITE_NAME, SITE_TAGLINE.en));
+      expect(out).toContain("/issues/2026-10-31");
+      expect(out).toContain("/brief/2026-10-31");
+      const stamps = (path: string) => Date.parse(path.startsWith("/issues") ? content.issues.find((i) => `/issues/${i.id}` === path)!.published_at : content.briefs.find((b) => `/brief/${b.date}` === path)!.published_at);
+      expect(stamps(out[out.indexOf("/brief/2026-10-31")]!)).toBeGreaterThan(stamps(out[out.indexOf("/issues/2026-10-31")]!));
+      expect(out.indexOf("/brief/2026-10-31")).toBeLessThan(out.indexOf("/issues/2026-10-31"));
+      // The failing twin: with no filing the day file is not an item and only the issue stays.
+      const quiet = copy();
+      expect(paths(feedXml(quiet, BASE, SITE_NAME, SITE_TAGLINE.en))).not.toContain("/brief/2026-10-31");
+    });
+
+    it("lists at most three titles and then `and N more` for a day file that filed more, and no tail for exactly three", () => {
+      const content = copy();
+      const day = dayOn(content, "2026-11-04");
+      const pool = SAMPLE.briefs.filter(isDayFile).flatMap((b) => b.items).slice(0, 5);
+      const entry = () => {
+        const $ = $of(feedXml(content, BASE, SITE_NAME, SITE_TAGLINE.en));
+        return $("item").filter((_, e) => $(e).find("> link").text() === `${BASE}/brief/2026-11-04`);
+      };
+      day.items = clone(pool);
+      expect(entry().find("> title").text()).toBe("Filed 5 findings: Wednesday 4 November 2026");
+      expect(entry().find("> description").text()).toBe([...pool.slice(0, 3).map((i) => find(i.finding_id).title.en), andMore(2).en].join("; "));
+      expect(entry().find("> description").text()).toMatch(/; and 2 more$/);
+      day.items = clone(pool.slice(0, 3));
+      expect(entry().find("> description").text()).toBe(pool.slice(0, 3).map((i) => find(i.finding_id).title.en).join("; "));
+      expect(entry().find("> description").text()).not.toMatch(/more$/);
+    });
+
+    it("prints a removed title as the removal text and never the stored one, in the Breaking title (the filed list has its own case)", () => {
+      const content = copy();
+      const id = R2_IDS.breaking;
+      const sampleCorrection = content.corrections[0]!;
+      content.corrections = [...content.corrections, { ...clone(sampleCorrection), id: "C-0099", type: "removed", path: "title", finding_id: id, edition_date: null, term_id: null, issue_id: null, learn_id: null, after: { ...REMOVED_TEXT } } as Correction];
+      const xml = feedXml(content, BASE, SITE_NAME, SITE_TAGLINE.en);
+      const $ = $of(xml);
+      const el = $("item").filter((_, e) => $(e).find("> link").text() === `${BASE}/brief/${R2_IDS.breakingDate}`);
+      expect(el.find("> title").text()).toBe(`Breaking: ${REMOVED_TEXT.en}`);
+      expect(xml).not.toContain(escapeXml(find(id).title.en));
+      // Without the correction the stored title shows: the case is not vacuous.
+      expect(feedXml(SAMPLE, BASE, SITE_NAME, SITE_TAGLINE.en)).toContain(escapeXml(find(id).title.en));
+    });
+
+    it("prints a removed title as the removal text in the filed list of a day file that is not a Breaking one, and never the stored title", () => {
+      const content = copy();
+      const date = "2026-11-04";
+      const day = dayOn(content, date);
+      expect(day.breaking).toBeNull();
+      const pool = SAMPLE.briefs.filter(isDayFile).flatMap((b) => b.items);
+      day.items = clone(pool.filter((item, i) => pool.findIndex((o) => o.finding_id === item.finding_id) === i).slice(0, 3));
+      expect(day.items).toHaveLength(3);
+      const id = day.items[0]!.finding_id;
+      const stored = find(id).title.en;
+      const entry = (c: typeof content) => {
+        const $ = $of(feedXml(c, BASE, SITE_NAME, SITE_TAGLINE.en));
+        return $("item").filter((_, e) => $(e).find("> link").text() === `${BASE}/brief/${date}`);
+      };
+      // Without the correction the stored title heads the list: the case is not vacuous.
+      expect(entry(content).find("> title").text()).toBe(feedDayTitle(date, day.items.length).en);
+      expect(entry(content).find("> description").text().split("; ")[0]).toBe(stored);
+      const sampleCorrection = content.corrections[0]!;
+      content.corrections = [...content.corrections, { ...clone(sampleCorrection), id: "C-0098", type: "removed", path: "title", finding_id: id, edition_date: null, term_id: null, issue_id: null, learn_id: null, after: { ...REMOVED_TEXT } } as Correction];
+      const description = entry(content).find("> description").text();
+      expect(description.split("; ")[0]).toBe(REMOVED_TEXT.en);
+      expect(description).not.toContain(stored);
+      // The other titles of the list are as they were.
+      expect(description.split("; ").slice(1)[0]).toBe(find(day.items[1]!.finding_id).title.en);
+    });
+
+    it("falls back to the filed form for a Breaking day file whose finding is not loaded, and drops it when it filed nothing", () => {
+      const content = copy();
+      const day = dayOn(content, R2_IDS.breakingDate);
+      day.items = [];
+      content.findings = content.findings.filter((f) => f.id !== R2_IDS.breaking);
+      expect(paths(feedXml(content, BASE, SITE_NAME, SITE_TAGLINE.en))).not.toContain(`/brief/${R2_IDS.breakingDate}`);
+      day.items = clone(dayOn(content, "2026-11-04").items);
+      const $ = $of(feedXml(content, BASE, SITE_NAME, SITE_TAGLINE.en));
+      const el = $("item").filter((_, e) => $(e).find("> link").text() === `${BASE}/brief/${R2_IDS.breakingDate}`);
+      expect(el.find("> title").text()).toBe(feedDayTitle(R2_IDS.breakingDate, 1).en);
     });
   });
 
@@ -1113,6 +1408,16 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
     expect(dates(xmlOf(shuffled))).toEqual(["2026-09-04", "2026-09-03", "2026-09-02", "2026-09-01"]);
   });
 
+  it("breaks a tie of `published_at` by the item's path, whichever order the briefs come in", () => {
+    const at = "2026-09-05T03:55:26+08:00";
+    const tied = ["2026-09-03", "2026-09-01", "2026-09-02"].map((d) => briefOn(d, { published_at: at }));
+    const later = briefOn("2026-09-06");
+    // The input is given in both directions, so a sort that leaves ties as they came cannot pass both: the path decides.
+    expect(dates(xmlOf([...tied, later]))).toEqual(["2026-09-06", "2026-09-01", "2026-09-02", "2026-09-03"]);
+    expect(dates(xmlOf([later, ...[...tied].reverse()]))).toEqual(["2026-09-06", "2026-09-01", "2026-09-02", "2026-09-03"]);
+    expect(dates(xmlOf([...[...tied].sort((a, b) => (a.date < b.date ? -1 : 1)), later]))).toEqual(["2026-09-06", "2026-09-01", "2026-09-02", "2026-09-03"]);
+  });
+
   it("does not change the briefs it is given", () => {
     const briefs = [briefOn("2026-09-02"), briefOn("2026-09-01")];
     const before = JSON.stringify(briefs);
@@ -1121,8 +1426,9 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
   });
 
   it("is a valid channel with no items for no briefs, and rss-parser reads it", async () => {
-    const xml = xmlOf(weekdayBriefs(EMPTY));
-    expect(weekdayBriefs(EMPTY)).toHaveLength(0);
+    const xml = feedXml(EMPTY, BASE, SITE_NAME, SITE_TAGLINE.en);
+    expect(EMPTY.briefs).toHaveLength(0);
+    expect(EMPTY.issues).toHaveLength(0);
     const $ = $of(xml);
     expect($("rss > channel > title").text()).toBe(SITE_NAME);
     expect($("rss > channel > link").text()).toBe(`${BASE}/`);
@@ -1216,7 +1522,7 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
   });
 
   it("gives an item the same description as its page's metadata for every edition with a Lead, and the notice where the page gives the tagline", () => {
-    const $ = $of(feedXml(weekdayBriefs(SAMPLE), BASE, SITE_NAME, SITE_TAGLINE.en));
+    const $ = $of(feedXml(SAMPLE, BASE, SITE_NAME, SITE_TAGLINE.en));
     const byLink = new Map($("item").toArray().map((el) => [$(el).find("> link").text(), $(el).find("> description").text()]));
     let withLead = 0;
     let withoutLead = 0;
@@ -1257,7 +1563,7 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
   });
 
   it("strips trailing slashes from the site's address and escapes it", () => {
-    const xml = feedXml([briefOn("2026-09-01")], "https://made-up.example/a?x=1&y=2//", SITE_NAME, SITE_TAGLINE.en);
+    const xml = feedXml({ briefs: [briefOn("2026-09-01")], issues: [], findings: [], corrections: [] }, "https://made-up.example/a?x=1&y=2//", SITE_NAME, SITE_TAGLINE.en);
     const $ = $of(xml);
     expect($("channel > link").text()).toBe("https://made-up.example/a?x=1&y=2/");
     expect($("item > link").text()).toBe("https://made-up.example/a?x=1&y=2/brief/2026-09-01");
@@ -1270,6 +1576,34 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
     expect(() => xmlOf([briefOn("not-a-date")])).toThrow();
   });
 
+  it("gives a Breaking day file the same description as its page's metadata, and names a filing day file's titles where the page gives its lead finding's sentence", () => {
+    const $ = $of(feedXml(SAMPLE, BASE, SITE_NAME, SITE_TAGLINE.en));
+    const descriptionOf = (date: string) => $("item").filter((_, e) => $(e).find("> link").text() === `${BASE}/brief/${date}`).find("> description").text();
+    const day = (date: string) => SAMPLE.briefs.find((b) => b.date === date)!;
+    const page = (date: string) => editionMetadata(day(date), `/brief/${date}`, SAMPLE).description;
+    expect(descriptionOf(R2_IDS.breakingDate)).toBe(page(R2_IDS.breakingDate));
+    expect(page(R2_IDS.breakingDate)).toBe(splitSentences(find(R2_IDS.breaking).explainer.found.en)[0]);
+    // The failing twin: a filing day's item lists titles, which is not what its page says.
+    expect(descriptionOf("2026-11-04")).not.toBe(page("2026-11-04"));
+    expect(descriptionOf("2026-11-04")).toBe(find((day("2026-11-04") as DayFile).items[0]!.finding_id).title.en);
+  });
+
+  it("holds the newest 30 items of every kind together, and drops the oldest, whatever the kind", () => {
+    const content = copy();
+    expect(paths(feedXml(content, BASE, SITE_NAME, SITE_TAGLINE.en)).length).toBe(expectedPaths(SAMPLE).length);
+    const extra = Array.from({ length: 12 }, (_, i) => briefOn(addDays("2026-11-05", i)));
+    const loaded = [...content.briefs, ...extra];
+    const out = paths(feedXml({ ...content, briefs: loaded }, BASE, SITE_NAME, SITE_TAGLINE.en));
+    expect(out).toHaveLength(FEED_SIZE);
+    expect(out).toEqual(expectedPaths({ ...SAMPLE, briefs: loaded } as typeof SAMPLE).slice(0, FEED_SIZE));
+    // Twelve newer items push out the three oldest of all (the old week's first three briefs); the issues and day files stay.
+    const [oldest, second, third, fourth] = weekdayBriefs(SAMPLE);
+    for (const brief of [oldest!, second!, third!]) expect(out).not.toContain(`/brief/${brief.date}`);
+    expect(out).toContain(`/brief/${fourth!.date}`);
+    expect(out).toContain("/issues/2026-10-31");
+    expect(out[0]).toBe(`/brief/${extra.at(-1)!.date}`);
+  });
+
   describe("the route", () => {
     it("is force-static and answers application/rss+xml with the sample's items, newest first", async () => {
       setSiteEnv({ dir: SITE_CONTENT_DIR });
@@ -1278,10 +1612,11 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
       expect(res.status).toBe(200);
       expect(res.headers.get("Content-Type")).toBe("application/rss+xml; charset=utf-8");
       const xml = await res.text();
-      expect(xml).toBe(feedXml(weekdayBriefs(SAMPLE), siteUrl(), SITE_NAME, SITE_TAGLINE.en));
-      expect($of(xml)("item")).toHaveLength(7);
+      expect(xml).toBe(feedXml(SAMPLE, siteUrl(), SITE_NAME, SITE_TAGLINE.en));
+      expect($of(xml)("item")).toHaveLength(expectedPaths(SAMPLE).length);
       expect($of(xml)("channel > link").text()).toBe(`${siteUrl()}/`);
-      expect($of(xml)("item > link").first().text()).toBe(`${siteUrl()}/brief/${NEWEST.date}`);
+      expect($of(xml)("item > link").first().text()).toBe(`${siteUrl()}/brief/${R2_IDS.newestDate}`);
+      expect($of(xml)("item > link").toArray().map((el) => $of(xml)(el).text())).toContain(`${siteUrl()}/issues/2026-10-31`);
     });
 
     it("answers a valid channel with no item for the empty folder", async () => {
@@ -1293,8 +1628,14 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
       expect((await new Parser().parseString(xml)).items).toEqual([]);
     });
 
-    it("lists a copy of the sample's newest edition as data-only with its kind in the title, and the tagline when it has no Lead and no notice", async () => {
-      const { dir, date } = copyContentDataOnlyNewest();
+    it("lists a copy's data-only weekday brief with its kind in the title, and the tagline when it has no Lead and no notice", async () => {
+      const dir = copyContent();
+      const file = path.join(dir, "briefs", "2026-10-18.json");
+      const brief = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+      brief.edition = "data_only";
+      for (const key of ["lead", "items", "ideas", "also", "corrections", "sources", "disclosure"]) brief[key] = [];
+      for (const key of ["story", "deep_dive", "review", "status_note"]) brief[key] = null;
+      fs.writeFileSync(file, `${JSON.stringify(brief, null, 2)}\n`);
       setSiteEnv({ dir });
       // The feed's own loader reads the copy with the default log, which would print the copy's XREF warnings.
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -1304,10 +1645,11 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`)", () => {
       } finally {
         warn.mockRestore();
       }
-      const first = $of(xml)("item").first();
-      expect(first.find("> link").text()).toBe(`${siteUrl()}/brief/${date}`);
-      expect(first.find("> title").text()).toBe("Sunday 18 October 2026 · Data-only");
-      expect(first.find("> description").text()).toBe(SITE_TAGLINE.en);
+      const $ = $of(xml);
+      const own = $("item").filter((_, el) => $(el).find("> link").text() === `${siteUrl()}/brief/2026-10-18`);
+      expect(own).toHaveLength(1);
+      expect(own.find("> title").text()).toBe("Sunday 18 October 2026 · Data-only");
+      expect(own.find("> description").text()).toBe(SITE_TAGLINE.en);
     });
   });
 });

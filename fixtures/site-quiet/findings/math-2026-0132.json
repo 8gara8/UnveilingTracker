@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "id": "math-2026-0132",
+  "field": "mathematics",
+  "subfield": "formal-proof",
+  "kind": "result",
+  "title": {
+    "en": "SAMPLE: AI prover settles a graph colouring problem, mathematicians confirm",
+    "zh": "SAMPLE：AI 證明器解決圖著色問題，數學家確認結果"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Quillon Labs says its AI prover solved an open problem about colouring the points of a graph. A computer checks the proof, line by line, in a Lean file.",
+      "zh": "Quillon Labs 表示，旗下的 AI 證明器解決了一個關於圖上各點著色的懸而未決問題。電腦會在 Lean 檔案中逐行檢查這份證明。"
+    },
+    "matters": {
+      "en": "A computer-checked proof leaves little room for hidden mistakes. Two outside mathematicians also read the argument and agree.",
+      "zh": "電腦檢查過的證明，幾乎沒有藏錯的空間。兩位外部數學家也讀過這個論證，並表示同意。"
+    },
+    "ai_helped": {
+      "en": "Quillon Labs built the Quillon Prover, which found the proof with no human step. People wrote the paper.",
+      "zh": "Quillon Labs 開發了 Quillon Prover，它在沒有任何人工步驟的情況下找到了這個證明。論文由人撰寫。"
+    },
+    "how_sure": {
+      "en": "Confirmed. Quillon Labs makes the claim. The mathlib library now holds the result. Ravi Example (SAMPLE) and Dara Placeholder (SAMPLE), outside mathematicians, say they checked it.",
+      "zh": "已證實。這項說法出自 Quillon Labs。mathlib 函式庫現已收錄這項結果。外部數學家 Ravi Example (SAMPLE) 與 Dara Placeholder (SAMPLE) 表示，他們檢查過。"
+    },
+    "background": {
+      "en": "A graph is a set of points joined by lines. A colouring gives each point a colour so that joined points never share one.",
+      "zh": "圖是由線連起來的一組點。著色是替每個點塗上一種顏色，讓相連的點不會同色。"
+    },
+    "could_lead": {
+      "en": "Other proofs of this kind could also be checked by a computer, which would make long arguments easier to trust.",
+      "zh": "同類的其他證明也可以交給電腦檢查，長篇論證會因此更容易讓人信任。"
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Quillon Prover",
+        "maker": "Quillon Labs"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "The proof was found by the Quillon Prover with no human step in the argument",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "confirmed",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-08-18",
+      "recorded": "2026-10-09",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "seed",
+      "note": null
+    },
+    {
+      "rung": "checked",
+      "date": "2026-09-08",
+      "recorded": "2026-10-09",
+      "source_id": "s3",
+      "route": "machine_proof",
+      "checks": [],
+      "by": "seed",
+      "note": null
+    },
+    {
+      "rung": "confirmed",
+      "date": "2026-09-30",
+      "recorded": "2026-10-09",
+      "source_id": "s5",
+      "route": "two_routes",
+      "checks": [
+        {
+          "source_id": "s4",
+          "quote": "Every step of the argument holds"
+        },
+        {
+          "source_id": "s5",
+          "quote": "The proof is correct and the Lean file builds"
+        }
+      ],
+      "by": "seed",
+      "note": {
+        "en": "Two outside mathematicians read the argument and confirmed each step, after the mathlib merge.",
+        "zh": "兩位外部數學家讀過這個論證，在 mathlib 收錄之後確認了每一步。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "SAMPLE: A proof of a graph colouring problem found by the Quillon Prover",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2608.99101",
+      "doi": null,
+      "published_at": "2026-08-18T08:00:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    },
+    {
+      "id": "s2",
+      "kind": "proof",
+      "title": "SAMPLE: Colouring.lean, the Lean proof file",
+      "publisher": "GitHub",
+      "affiliation": null,
+      "url": "https://github.com/quillon-labs-sample/colouring-proof/blob/main/Colouring.lean",
+      "doi": null,
+      "published_at": "2026-08-18",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    },
+    {
+      "id": "s3",
+      "kind": "checker",
+      "title": "SAMPLE: Mathlib documentation, the colouring theorem",
+      "publisher": "Lean mathlib documentation",
+      "affiliation": null,
+      "url": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/UtSampleColouring.html",
+      "doi": null,
+      "published_at": "2026-09-08",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    },
+    {
+      "id": "s4",
+      "kind": "post",
+      "title": "SAMPLE: Post by Dara Placeholder on the colouring proof",
+      "publisher": "Dara Placeholder (SAMPLE)",
+      "affiliation": "Kestrel College",
+      "url": "https://mathstodon.xyz/@ut_sample_dara/115100000000000001",
+      "doi": null,
+      "published_at": "2026-09-27T21:00:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    },
+    {
+      "id": "s5",
+      "kind": "post",
+      "title": "SAMPLE: Post by Ravi Example on the colouring proof",
+      "publisher": "Ravi Example (SAMPLE)",
+      "affiliation": "Northgate University",
+      "url": "https://bsky.app/profile/ut-sample-ravi.bsky.social/post/3sample00000a",
+      "doi": null,
+      "published_at": "2026-09-29T10:00:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2608.99101"
+    ],
+    "lean": [
+      "https://github.com/quillon-labs-sample/colouring-proof/blob/main/Colouring.lean"
+    ],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Quillon Labs (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-08-18",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "catch_up": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-10-09"
+}

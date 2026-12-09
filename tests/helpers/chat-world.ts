@@ -14,8 +14,10 @@ import type { WeekdayBrief } from "../../lib/schema/brief";
 import { RunRecord, RUN_STAGES, type RunStage, type StageRecord } from "../../lib/schema/status";
 import { CANARY_TOKEN } from "../../lib/vocab";
 
-/** The sample folder, from the repository root. */
+/** The sample folder (R2's busy variant: it holds day files, which have no chat edition before R3, so this world reads `weekdayBriefs()` only), from the repository root. */
 export const SAMPLE_DIR = path.join(__dirname, "..", "..", "fixtures", "site-content");
+/** The quiet sample folder (SPEC §7). */
+export const SAMPLE_QUIET_DIR = path.join(__dirname, "..", "..", "fixtures", "site-quiet");
 
 /** Twenty letters of A, C, G and T: the shortest run DUAL_USE reads as a nucleotide sequence. Made up and meaningless. */
 export const SEQUENCE: string = ["ACGT", "ACGT", "ACGT", "ACGT", "ACGT"].join("");
@@ -119,7 +121,7 @@ export function runRecord(date: string, over: Partial<RunRecord> = {}): RunRecor
 }
 
 /** A date that no sample edition has: the runs of a failed, skipped or dry-run case are on it. */
-export const OTHER_DATE = "2026-10-21";
+export const OTHER_DATE = "2026-11-05";
 
 // ── Planted text ─────────────────────────────────────────────────────────────────────────────────
 

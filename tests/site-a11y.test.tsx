@@ -42,6 +42,7 @@ import { ReadLink, SourceRefs } from "@/components/brief/brief-parts";
 import { briefPropsFor } from "@/components/brief/props";
 import { FindingBlock } from "@/components/finding/FindingBlock";
 import { KickerRow } from "@/components/finding/KickerRow";
+import { isDayFile, type WeekdayBrief } from "@/lib/schema/brief";
 import { ReportErrorLink } from "@/components/finding/ReportErrorLink";
 import { findingViewFor, type FindingView } from "@/components/finding/props";
 import { findingLinkName, namedLink } from "@/components/finding/text";
@@ -125,7 +126,7 @@ describe("No Tailwind class is glued to an interpolation", () => {
 
   it("KickerRow and Section write each of their own classes as a whole token, with and without the caller's class", () => {
     const finding = viewOf("bio-2026-0143").finding;
-    const row = (className?: string) => dom(<KickerRow finding={finding} maker={null} lang="en" className={className} />)("body > div").attr("class");
+    const row = (className?: string) => dom(<KickerRow finding={finding} route={null} maker={null} lang="en" className={className} />)("body > div").attr("class");
     expect(row()).toBe("flex flex-wrap items-center gap-x-2 gap-y-2");
     expect(row("mt-3")).toBe("flex flex-wrap items-center gap-x-2 gap-y-2 mt-3");
     const section = (className?: string) => dom(<Section title="x" className={className}>y</Section>)("section").attr("class");
@@ -455,10 +456,10 @@ describe("Links with the same words are named for their finding", () => {
   });
 
   it("names the deep dive's link for its finding too", () => {
-    const date = DATES.find((d) => briefPropsFor(SAMPLE, d)!.brief.deep_dive !== null)!;
+    const date = DATES.find((d) => { const b = briefPropsFor(SAMPLE, d)!.brief; return !isDayFile(b) && b.deep_dive !== null; })!;
     const props = briefPropsFor(SAMPLE, date)!;
     const $ = dom(createElement(BriefView, props));
-    const id = props.brief.deep_dive!.finding_id;
+    const id = (props.brief as WeekdayBrief).deep_dive!.finding_id;
     const link = $(`#deep-dive a[href="/findings/${id}"]`).filter((_, a) => flat($(a).text()) === pageText("finding.readFull", "en"));
     expect(link).toHaveLength(1);
     expect(link.attr("aria-label")).toBe(`${pageText("finding.readFull", "en")}: ${t(props.findings[id]!.finding.title, "en")}`);

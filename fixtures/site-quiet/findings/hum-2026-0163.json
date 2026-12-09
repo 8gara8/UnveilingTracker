@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "id": "hum-2026-0163",
+  "field": "humanities",
+  "subfield": "literature-arts",
+  "kind": "result",
+  "title": {
+    "en": "SAMPLE: AI tool sorts a large archive of old letters",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Fernhill University says an AI tool sorted its archive of old letters by date and by writer. The university shared no tests of how well it works.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Letters sorted by date and writer are easier for scholars to search. Few archives have the staff to do this by hand.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Fernhill University built the tool, Fernhill Sorter. It read the letters and proposed a date and a writer for each one.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Claimed. Fernhill University makes the claim in a statement. Nobody outside the university has checked it.",
+      "zh": null
+    },
+    "background": {
+      "en": "Old letters often lack dates. Scholars guess them from the paper, the hand and the events the letters mention.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If the tool proves accurate, other archives could sort their letters the same way.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Fernhill Sorter",
+        "maker": "Fernhill University"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Fernhill Sorter proposed a date and a writer for each letter",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "watch",
+  "big_if_holds": null,
+  "rung": "claimed",
+  "rung_history": [
+    {
+      "rung": "claimed",
+      "date": "2026-11-02",
+      "recorded": "2026-11-03",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "agent",
+      "note": null
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "statement",
+      "title": "SAMPLE: Fernhill University says an AI tool sorted its archive of old letters",
+      "publisher": "Fernhill University",
+      "affiliation": null,
+      "url": "https://www.fernhill-sample.edu/news/ut-sample-letters-archive",
+      "doi": null,
+      "published_at": "2026-11-02T21:00:00+08:00",
+      "seen_as": "pack",
+      "added": "2026-11-03"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Fernhill University (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-11-02",
+  "first_brief": "2026-11-03",
+  "briefs": [
+    "2026-11-03"
+  ],
+  "history": false,
+  "catch_up": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-11-03"
+}

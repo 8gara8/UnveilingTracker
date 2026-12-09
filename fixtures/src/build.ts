@@ -33,7 +33,7 @@ import {
   safetyCases, safetyNamed, safetySoft, sourcesCases, sourcesNamed, sourcesSoft, structureCases, structureNamed, structureSoft,
   wordsCases, wordsNamed, wordsSoft, zhCases, zhNamed, zhSoft, type ZhInvalidCase, type ZhNamedCase, type ZhSoftCase,
 } from "./invalid";
-import { siteOutputs } from "./site";
+import { siteOutputs } from "./site-r2";
 import { stateOutputs } from "./state";
 import { EDITION_NAMES, REPO_ROOT, type EditionName } from "./world";
 import { zhDraft, zhOutputs } from "./zh-drafts";
@@ -281,7 +281,7 @@ export const GENERATORS: readonly (() => Output[])[] = [
  */
 export const FIXTURE_DIRS: readonly string[] = [
   "fixtures/drafts", "fixtures/drafts-zh", "fixtures/context", "fixtures/evidence", "fixtures/metrics", "fixtures/packs",
-  "fixtures/injection", "fixtures/site-content", "fixtures/empty-content", "fixtures/state",
+  "fixtures/injection", "fixtures/site-content", "fixtures/site-quiet", "fixtures/empty-content", "fixtures/state",
 ];
 
 const underOwnedFolder = (p: string): boolean => FIXTURE_DIRS.some((d) => p.startsWith(`${d}/`));

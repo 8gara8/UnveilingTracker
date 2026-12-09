@@ -984,7 +984,7 @@ describe("step 6: idempotency", () => {
 
   it("PF7 none: a normal run, forced or not, after the hard stop too", () => {
     for (const [clock, force] of [["normal", false], ["normal", true], ["after_hard_stop", false], ["after_hard_stop", true]] as const) {
-      expect(states("2026-10-19", clock, force)).toEqual({ state: "new", existing: null, note: null });
+      expect(states("2026-11-05", clock, force)).toEqual({ state: "new", existing: null, note: null });
     }
   });
 
@@ -1017,18 +1017,18 @@ describe("step 6: idempotency", () => {
   });
 
   it("PF7 Too late skips whatever GitHub holds, --force or not, with its note", () => {
-    for (const date of ["2026-10-19", "2026-10-15", "2026-10-14"]) {
+    for (const date of ["2026-11-05", "2026-10-15", "2026-10-14"]) {
       for (const force of [false, true]) {
         const r = states(date, "too_late", force);
         expect(r.state, `${date} ${force}`).toBe("skip_late");
         expect(r.note).toBe("Too late: nothing is published after 11:00.");
-        expect(r.existing?.date ?? null).toBe(date === "2026-10-19" ? null : date);
+        expect(r.existing?.date ?? null).toBe(date === "2026-11-05" ? null : date);
       }
     }
   });
 
   it("PF7 Too early skips the same way, a data-only edition included", () => {
-    for (const date of ["2026-10-19", "2026-10-15", "2026-10-14"]) {
+    for (const date of ["2026-11-05", "2026-10-15", "2026-10-14"]) {
       for (const force of [false, true]) {
         const r = states(date, "too_early", force);
         expect(r.state, `${date} ${force}`).toBe("skip_early");
@@ -1038,13 +1038,13 @@ describe("step 6: idempotency", () => {
   });
 
   it("PF7 Cyber's run skips the same way: --force or not, with no edition, a data-only edition or a full one on GitHub", () => {
-    for (const date of ["2026-10-19", "2026-10-15", "2026-10-14"]) {
+    for (const date of ["2026-11-05", "2026-10-15", "2026-10-14"]) {
       for (const force of [false, true]) {
         for (const dataOnly of [false, true]) {
           const r = states(date, "cyber_run", force, dataOnly);
           expect(r.state, `${date} ${force} ${dataOnly}`).toBe("skip_cyber_run");
           expect(r.note).toBe("Cyber's morning run is from 04:30 to 05:30: start the rerun from 05:30.");
-          expect(r.existing?.date ?? null).toBe(date === "2026-10-19" ? null : date);
+          expect(r.existing?.date ?? null).toBe(date === "2026-11-05" ? null : date);
         }
       }
     }
@@ -1068,7 +1068,7 @@ describe("step 6: idempotency", () => {
 describe("the clock table, start by start: what a start does, composed from step 3 and step 6", () => {
   /** What a run started at `start` does: the clock state, the step 6 state and the wait, as daily.ts sequences them. */
   function decide(start: string, o: { noDeadline?: boolean; dryRun?: boolean; force?: boolean; date?: string } = {}) {
-    const date = o.date ?? "2026-10-19";   // no brief on GitHub
+    const date = o.date ?? "2026-11-05";   // no brief on GitHub
     const noDeadline = o.noDeadline ?? false;
     const dryRun = o.dryRun ?? false;
     const schedule = scheduleFor({ date, start: at(date, start), config, noDeadline, dryRun });
@@ -1115,7 +1115,7 @@ describe("the clock table, start by start: what a start does, composed from step
 
 describe("the skipped record's note, read back as the chat edition's reason (SPEC §8.2, §8.8)", () => {
   const content = sample();
-  const SKIP_DATE = "2026-10-21";   // no brief stored
+  const SKIP_DATE = "2026-11-05";   // no brief stored
   const site = siteUrl();
 
   /** The record a skipped run closes with: one preflight stage carrying the notes, as daily.ts writes it. */

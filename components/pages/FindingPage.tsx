@@ -1,9 +1,10 @@
-// A finding in full (SPEC §7 "FindingPage", §6 route `/findings/[id]`), in the spec's order: the title (`h1`) with its kind, the kicker
-// row (field code, significance, AI role, ladder), all six explainer parts, the figure when it may be shown, Go deeper, `DISCLOSURE` when the
-// finding mentions Anthropic or Claude; then How sure we are, in full (the ladder history as a dated list with each source, the AI evidence
-// quotes, the reactions with who and where); Since then (the dated notes); Corrections (a banner each, newest first); Reports (status and
+// A finding in full (SPEC §7 "FindingPage", §7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge), §6 route `/findings/[id]`), in the spec's order: the title (`h1`) with its kind
+// and, on a catch-up finding, the catch-up line, the kicker row (field code, significance, AI role, ladder with its route badge, the Open badge), the
+// "Big if it holds" line while the claim waits, all six explainer parts, the figure when it may be shown, Go deeper, `DISCLOSURE` when the
+// finding mentions Anthropic or Claude; then How sure we are, in full (the ladder history as a dated list with each entry's route and source, the
+// finding's released code, data or weights, the AI evidence quotes, the reactions with who and where); Since then (the dated notes); Corrections (a banner each, newest first); Reports (status and
 // reason, no evidence link); the finding's terms; related findings; who did the work (names only, no country labels); the editions that
-// reported it; "Report an error"; and the share address as plain text, not a link. A section with nothing to show is left out. The finding
+// reported it (briefs, day files and issues); "Report an error"; and the share address as plain text, not a link. A section with nothing to show is left out. The finding
 // is read as `findingViewFor()` files it (SPEC §6: a correction of the field, significance, kind or AI role shows in the kicker). Every
 // piece of text goes through `PlainText`; every fixed word through lib/page-text.ts or lib/vocab.ts. The page has no `header`, `footer` or `main`
 // of its own: the frame (components/layout/PageFrame.tsx) has the one of each. Props: components/finding/props.ts.
@@ -16,6 +17,7 @@ import { Explainer } from "@/components/finding/Explainer";
 import { FigureBlock } from "@/components/finding/FigureBlock";
 import { CorrectionBanner } from "@/components/finding/CorrectionBanner";
 import { KickerRow } from "@/components/finding/KickerRow";
+import { BigIfHolds, CatchUpLine, ReleasedList } from "@/components/finding/page-lines";
 import { ReportErrorLink } from "@/components/finding/ReportErrorLink";
 import { RungHistory } from "@/components/finding/RungHistory";
 import { Disclosure, L10nText } from "@/components/finding/parts";
@@ -41,8 +43,10 @@ export function FindingPage({ view, shareUrl, lang }: FindingPageProps) {
     <article className="column">
       <div className="mb-6">
         <Dateline>{KIND_INFO[finding.kind][lang]}</Dateline>
+        <CatchUpLine finding={finding} reported={view.reported} lang={lang} className="mt-2" />
         <h1 className="brief-h1 mt-2"><L10nText value={l10nOrRemoved(finding.title, "title", removedPaths)} lang={lang} /></h1>
-        <KickerRow finding={finding} maker={makerShown(view)} lang={lang} className="mt-3" />
+        <KickerRow finding={finding} route={view.route} maker={makerShown(view)} lang={lang} className="mt-3" />
+        <BigIfHolds finding={finding} removedPaths={removedPaths} lang={lang} />
       </div>
       <Explainer
         explainer={finding.explainer}
@@ -58,7 +62,8 @@ export function FindingPage({ view, shareUrl, lang }: FindingPageProps) {
 
       <Section id="how-sure" title={pageText("finding.howSureFull", lang)}>
         <SubHeading>{pageText("finding.ladderHistory", lang)}</SubHeading>
-        <RungHistory finding={finding} lang={lang} findingId={finding.id} anchoredElsewhere={anchored.rungHistory} removedPaths={removedPaths} />
+        <RungHistory finding={finding} routes={view.routes} lang={lang} findingId={finding.id} anchoredElsewhere={anchored.rungHistory} removedPaths={removedPaths} />
+        <ReleasedList finding={finding} removedPaths={removedPaths} lang={lang} />
         {finding.ai.evidence.length === 0 ? null : (
           <>
             <SubHeading>{pageText("finding.aiEvidence", lang)}</SubHeading>
@@ -109,9 +114,9 @@ export function FindingPage({ view, shareUrl, lang }: FindingPageProps) {
         <WhoList finding={finding} removedPaths={removedPaths} lang={lang} />
       </Section>
 
-      {view.editions.length === 0 ? null : (
+      {view.editions.length === 0 && view.issues.length === 0 ? null : (
         <Section id="editions" title={pageText("finding.briefs", lang)}>
-          <EditionsList editions={view.editions} lang={lang} />
+          <EditionsList editions={view.editions} issues={view.issues} lang={lang} />
         </Section>
       )}
 

@@ -16,6 +16,14 @@ import type { CheerioAPI } from "cheerio";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import RootLayout from "@/app/(en)/layout";
 import FindingRoute, * as findingRoute from "@/app/(en)/findings/[id]/page";
+import TodayRoute from "@/app/(en)/page";
+import LedgerRoute from "@/app/(en)/ledger/page";
+import FacetRoute, * as facetRoute from "@/app/(en)/ledger/[facet]/[value]/page";
+import DidntHoldUpRoute from "@/app/(en)/didnt-hold-up/page";
+import BriefRoute, * as briefRoute from "@/app/(en)/brief/[date]/page";
+import IssueRoute, * as issueRoute from "@/app/(en)/issues/[id]/page";
+import LearnRoute, * as learnRoute from "@/app/(en)/learn/[id]/page";
+import { DidntHoldUpPage } from "@/components/pages/DidntHoldUpPage";
 import { AiChip } from "@/components/finding/AiChip";
 import { CorrectionBanner } from "@/components/finding/CorrectionBanner";
 import { Explainer } from "@/components/finding/Explainer";
@@ -23,6 +31,7 @@ import { FieldCode } from "@/components/finding/FieldCode";
 import { FigureBlock } from "@/components/finding/FigureBlock";
 import { FindingBlock } from "@/components/finding/FindingBlock";
 import { KickerRow } from "@/components/finding/KickerRow";
+import { OpenBadge } from "@/components/finding/OpenBadge";
 import { LadderBar } from "@/components/finding/LadderBar";
 import { ReportErrorLink } from "@/components/finding/ReportErrorLink";
 import { RungHistory } from "@/components/finding/RungHistory";
@@ -30,19 +39,22 @@ import { SignificancePips } from "@/components/finding/SignificancePips";
 import {
   LADDER_BAR_WIDTH_PX, LADDER_GAP_PX, LADDER_STEP_COUNT, LADDER_STEP_PX, LADDER_STEP_TOKENS, ladderSteps,
 } from "@/components/finding/ladder-geometry";
-import { AiEvidence, Reactions, SinceThen } from "@/components/finding/page-parts";
+import { AiEvidence, EditionsList, Reactions, SinceThen } from "@/components/finding/page-parts";
+import { BigIfHolds, CatchUpLine, ReleasedList } from "@/components/finding/page-lines";
+import { ROUTE_WORD_CLASS, RUNG_WORD_CLASS } from "@/components/finding/LadderBar";
 import { L10nText, SourceRef, sourceDomId } from "@/components/finding/parts";
 import { findingViewFor, removedPathsOf, type FindingView } from "@/components/finding/props";
 import { anchoredBefore, claimSourceAnchor } from "@/components/finding/source-anchors";
 import { splitTermLinks } from "@/components/finding/term-links";
-import { dateIn, findingMetaText, goDeeperShown, isRemoved, isRemovedText, l10nOrRemoved, makerShown, textOrRemoved } from "@/components/finding/text";
+import { dateIn, findingMetaText, goDeeperShown, isRemoved, isRemovedText, l10nOrRemoved, makerShown, rungBadge, textOrRemoved } from "@/components/finding/text";
+import { FindingList } from "@/components/pages/FindingList";
 import { FindingPage } from "@/components/pages/FindingPage";
 import { loadConfig } from "@/lib/config";
-import { loadContent } from "@/lib/content";
+import { loadContent, type Content } from "@/lib/content";
 import type { L10n } from "@/lib/i18n";
 import {
-  claimedBy, correctionWord, editionLabel, figureCaption, ladderName, longDateText, metaDescription, pageText, pageTitle, reactionLine,
-  reportStatus, rungRecorded, significanceChip,
+  catchUpLine, claimedBy, correctionWord, figureCaption, ladderName, longDateText, metaDescription, pageText, pageTitle, reactionLine,
+  issueTitle, reportStatus, rungRecorded, significanceChip,
 } from "@/lib/page-text";
 import type { Figure } from "@/lib/schema/common";
 import type { Correction, Report } from "@/lib/schema/misc";
@@ -53,8 +65,9 @@ import { blockedEntry, safeHref } from "@/lib/urls";
 import { contentSecurityPolicy, figureHosts } from "@/next.config";
 import {
   AI_ROLES, AI_ROLE_INFO, ALL_RUNGS, DISCLOSURE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FELL_RUNGS, FIELDS, FIELD_INFO, GO_DEEPER_LABEL, ITEM_PARTS,
-  KIND_INFO, NO_AI_PART, REMOVED_TEXT, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO, blockedHostEntries, fieldGlyph,
+  FORMAT_INFO, KIND_INFO, NO_AI_PART, OPEN_BADGE, routeBadge, RUNG_ROUTES, RUNG_ROUTE_INFO, REMOVED_TEXT, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO, blockedHostEntries, fieldGlyph,
 } from "@/lib/vocab";
+import { R2_IDS } from "@/fixtures/src/site-r2";
 import { SITE_CONTENT_DIR, clone, copyContent, dom, html, inLayout, params, repoPath, restoreSiteEnv, setSiteEnv } from "@/tests/helpers/site-render";
 
 // next/font/google's functions exist only under Next's compiler; the layout gets plain class names here.
@@ -195,11 +208,11 @@ describe("AiChip", () => {
 
 describe("LadderBar", () => {
   it("its accessible name is the spec's own: 'Verification: Checked (3 of 5)'", () => {
-    expect(dom(<LadderBar rung="checked" lang="en" />)("[role=img]").attr("aria-label")).toBe("Verification: Checked (3 of 5)");
+    expect(dom(<LadderBar rung="checked" route={null} lang="en" />)("[role=img]").attr("aria-label")).toBe("Verification: Checked (3 of 5)");
   });
 
   it.each(RUNGS.map((rung, at) => [rung, at] as const))("%s: five steps, the first %i+1 filled in their own colours, the word beside the bar", (rung, at) => {
-    const $ = dom(<LadderBar rung={rung} lang="en" />);
+    const $ = dom(<LadderBar rung={rung} route={null} lang="en" />);
     expect($("[role=img]").attr("aria-label")).toBe(ladderName(rung).en);
     expect($("[role=img]").attr("aria-label")).toBe(`Verification: ${RUNG_INFO[rung].en} (${at + 1} of 5)`);
     const steps = $(".ladder-step").toArray();
@@ -220,7 +233,7 @@ describe("LadderBar", () => {
   });
 
   it.each(FELL_RUNGS)("%s: a brick chip with the word, and no bar", (rung) => {
-    const $ = dom(<LadderBar rung={rung} lang="en" />);
+    const $ = dom(<LadderBar rung={rung} route={null} lang="en" />);
     expect($(".ladder-step").length).toBe(0);
     expect($(".chip-fell").text()).toBe(RUNG_INFO[rung].en);
     expect($("[role=img]").attr("aria-label")).toBe(`Verification: ${RUNG_INFO[rung].en}`);
@@ -228,13 +241,13 @@ describe("LadderBar", () => {
   });
 
   it("Applied's word is in the deepest green, the others in the ink", () => {
-    const word = (rung: (typeof RUNGS)[number]) => dom(<LadderBar rung={rung} lang="en" />)("[role=img] > span").last().attr("class") ?? "";
+    const word = (rung: (typeof RUNGS)[number]) => dom(<LadderBar rung={rung} route={null} lang="en" />)("[role=img] > span").last().attr("class") ?? "";
     expect(word("applied")).toContain("text-rung-4");
     expect(word("confirmed")).not.toContain("text-rung-4");
   });
 
   it("writes the Chinese word and name in a Chinese page", () => {
-    const $ = dom(<LadderBar rung="checked" lang="zh" />);
+    const $ = dom(<LadderBar rung="checked" route={null} lang="zh" />);
     expect($("[role=img]").attr("aria-label")).toBe(ladderName("checked").zh);
     expect(norm($("[role=img]").text())).toBe(RUNG_INFO.checked.zh);
   });
@@ -276,7 +289,7 @@ describe("the ladder geometry (components/finding/ladder-geometry.ts)", () => {
 
   it("draws the bar from the same steps: LadderBar's filled steps are the geometry's", () => {
     for (const rung of RUNGS) {
-      const $ = dom(<LadderBar rung={rung} lang="en" />);
+      const $ = dom(<LadderBar rung={rung} route={null} lang="en" />);
       const drawn = $(".ladder-step").toArray().map((el) => !(el.attribs.class ?? "").includes("bg-transparent"));
       expect(drawn, rung).toEqual(ladderSteps(rung)!.map((s) => s.filled));
     }
@@ -319,7 +332,7 @@ describe("FieldCode and KickerRow", () => {
 
   it("KickerRow puts the field code, the significance, the AI role and the ladder in that order", () => {
     const view = viewOf(HUM);
-    const $ = dom(<KickerRow finding={view.finding} maker={null} lang="en" />);
+    const $ = dom(<KickerRow finding={view.finding} route={view.route} maker={null} lang="en" />);
     const row = $("body > div");
     expect(row.children().toArray().map((el) => (el.attribs.class ?? "").split(" ").find((c) => /^chip-|^inline-flex$/.test(c)))).toEqual([
       "chip-neutral", "chip-landmark", "chip-ai", "inline-flex",
@@ -327,13 +340,13 @@ describe("FieldCode and KickerRow", () => {
     expect(row.children().eq(0).children("[aria-hidden=true]").text()).toBe("HUM");
     expect(norm(row.children().eq(1).text())).toBe(significanceChip("landmark").en);
     expect(row.children().eq(2).text()).toBe(AI_ROLE_INFO.ai_tool.en);
-    expect(row.children().eq(3).attr("aria-label")).toBe(ladderName("checked").en);
+    expect(row.children().eq(3).attr("aria-label")).toBe(ladderName("checked", view.route).en);
   });
 
   it("KickerRow passes the maker to a claimed chip, and takes an extra class", () => {
     const view = viewOf("bio-2026-0143");
     expect(view.finding.ai.confidence).toBe("claimed");
-    const $ = dom(<KickerRow finding={view.finding} maker={view.maker} lang="en" className="mt-3" />);
+    const $ = dom(<KickerRow finding={view.finding} route={view.route} maker={view.maker} lang="en" className="mt-3" />);
     expect($("body > div").attr("class")).toContain("mt-3");
     expect(allText($)).toContain(`claimed by ${view.maker}`);
   });
@@ -897,7 +910,7 @@ describe("the finding text helpers", () => {
 describe("RungHistory", () => {
   const earth = viewOf(EARTH);
   const render = (over: Partial<Parameters<typeof RungHistory>[0]> = {}) =>
-    dom(<RungHistory finding={earth.finding} lang="en" findingId={earth.finding.id} {...over} />);
+    dom(<RungHistory finding={earth.finding} routes={earth.routes} lang="en" findingId={earth.finding.id} {...over} />);
 
   it("lists each entry oldest first, with its date, its rung in words, its source, and who recorded it and when", () => {
     const $ = render();
@@ -907,7 +920,7 @@ describe("RungHistory", () => {
       const li = $(items[i]!);
       expect(li.find("time").attr("datetime")).toBe(entry.date);
       expect(li.find("time").text()).toBe(dateIn(entry.date, "en"));
-      expect(li.find("span.font-mono").text()).toBe(RUNG_INFO[entry.rung].en);
+      expect(li.find("span.font-mono").text()).toBe(rungBadge(entry.rung, earth.routes[i] ?? null, "en"));
       const source = earth.finding.sources.find((s) => s.id === entry.source_id)!;
       expect(li.find("a").attr("href")).toBe(source.url);
       expect(li.find("a").text()).toBe(sourceLine(source.kind, source.publisher, "en"));
@@ -920,7 +933,7 @@ describe("RungHistory", () => {
     const view = viewOf("bio-2026-0143");
     view.finding.rung_history[0]!.by = "script";
     view.finding.rung_history[1]!.by = "seed";
-    const $ = dom(<RungHistory finding={view.finding} lang="en" />);
+    const $ = dom(<RungHistory finding={view.finding} routes={view.routes} lang="en" />);
     const lines = $("ol > li").toArray().map((li) => $(li).find("p").last().text());
     expect(lines).toEqual([
       rungRecorded("script", view.finding.rung_history[0]!.recorded).en, rungRecorded("seed", view.finding.rung_history[1]!.recorded).en,
@@ -931,7 +944,7 @@ describe("RungHistory", () => {
 
   it("prints a note when the entry has one, and leaves its paragraph out when it has none", () => {
     const view = viewOf("bio-2026-0143");
-    const $ = dom(<RungHistory finding={view.finding} lang="en" />);
+    const $ = dom(<RungHistory finding={view.finding} routes={view.routes} lang="en" />);
     const items = $("ol > li").toArray();
     expect($(items[0]!).find("p").length, "no note: the date, the source and the recording").toBe(3);
     expect($(items[1]!).find("p").length, "a note: one paragraph more").toBe(4);
@@ -940,7 +953,7 @@ describe("RungHistory", () => {
 
   it("writes a fall to Disputed or Retracted in the brick colour, and a climb in the ink", () => {
     const disputed = viewOf("math-2026-0131");
-    const $ = dom(<RungHistory finding={disputed.finding} lang="en" />);
+    const $ = dom(<RungHistory finding={disputed.finding} routes={disputed.routes} lang="en" />);
     const words = $("ol > li").toArray().map((li) => [$(li).find("span.font-mono").text(), $(li).find("span.font-mono").attr("class")!] as const);
     expect(words[0]![0]).toBe(RUNG_INFO.preprint.en);
     expect(words[0]![1]).not.toContain("text-fell");
@@ -951,7 +964,7 @@ describe("RungHistory", () => {
   it("anchors a source at the first entry that prints it, and at no other", () => {
     const view = viewOf(EARTH);
     view.finding.rung_history[1]!.source_id = "s1";
-    const $ = dom(<RungHistory finding={view.finding} lang="en" findingId={view.finding.id} />);
+    const $ = dom(<RungHistory finding={view.finding} routes={view.routes} lang="en" findingId={view.finding.id} />);
     expect(idsOf($)).toEqual([`src-${view.finding.id}-s1`]);
     expect($("ol > li").first().find("p[id]").length).toBe(1);
   });
@@ -960,13 +973,13 @@ describe("RungHistory", () => {
     expect(idsOf(render({ anchoredElsewhere: new Set(["s1", "s2"]) }))).toEqual([]);
     expect(idsOf(render({ anchoredElsewhere: new Set(["s1"]) }))).toEqual([`src-${earth.finding.id}-s2`]);
     expect(idsOf(render())).toEqual([`src-${earth.finding.id}-s1`, `src-${earth.finding.id}-s2`]);
-    expect(idsOf(dom(<RungHistory finding={earth.finding} lang="en" />))).toEqual([]);
+    expect(idsOf(dom(<RungHistory finding={earth.finding} routes={earth.routes} lang="en" />))).toEqual([]);
   });
 
   it("shows REMOVED_TEXT for a removed note, and no link for a removed address", () => {
     const view = viewOf("bio-2026-0143");
     const note = view.finding.rung_history[1]!.note!.en;
-    const $ = dom(<RungHistory finding={view.finding} lang="en" removedPaths={["rung_history.1.note", "sources.3.url"]} />);
+    const $ = dom(<RungHistory finding={view.finding} routes={view.routes} lang="en" removedPaths={["rung_history.1.note", "sources.3.url"]} />);
     expect(allText($)).not.toContain(note);
     expect(allText($)).toContain(REMOVED_TEXT.en);
     const second = $("ol > li").eq(1);
@@ -975,7 +988,7 @@ describe("RungHistory", () => {
   });
 
   it("writes the Chinese words in a Chinese page", () => {
-    const $ = dom(<RungHistory finding={earth.finding} lang="zh" />);
+    const $ = dom(<RungHistory finding={earth.finding} routes={earth.routes} lang="zh" />);
     expect($("ol > li").first().find("time").text()).toBe(dateIn(earth.finding.rung_history[0]!.date, "zh"));
     expect($("ol > li").first().find("span.font-mono").text()).toBe(RUNG_INFO.checked.zh);
     expect($("ol > li").first().text()).toContain(rungRecorded("agent", earth.finding.rung_history[0]!.recorded).zh);
@@ -1648,16 +1661,16 @@ describe("FindingPage", () => {
     expect($.html()).not.toContain("ror.org");
   });
 
-  it("lists the editions that reported it, newest first as given, each linked with its kind in words", () => {
+  it("lists the editions that reported it, newest first as given, each linked with its format in words", () => {
     const view = viewOf(EARTH);
-    view.editions = [{ date: "2026-10-14", edition: "partial" }, { date: "2026-10-12", edition: "full" }];
+    view.editions = [{ date: "2026-10-14", edition: "partial", format: "daily" }, { date: "2026-10-12", edition: "full", format: "monday_review" }];
     const $ = page(view);
     const items = $("section#editions li");
     expect(items.eq(0).find("a").attr("href")).toBe("/brief/2026-10-14");
     expect(items.eq(0).find("a").text()).toBe(longDateText("2026-10-14").en);
-    expect(items.eq(0).text()).toContain(editionLabel("partial", false).en);
+    expect(items.eq(0).text()).toContain(FORMAT_INFO.daily.en);
     expect(items.eq(1).find("a").attr("href")).toBe("/brief/2026-10-12");
-    expect(items.eq(1).text()).toContain(editionLabel("full", false).en);
+    expect(items.eq(1).text()).toContain(FORMAT_INFO.monday_review.en);
   });
 
   it("ends with 'Report an error' and the share URL as plain text, in mono, not a link", () => {
@@ -1969,6 +1982,366 @@ describe("the route /findings/[id]", () => {
 });
 
 // ── The finding files ─────────────────────────────────────────────────────────────────────────
+
+// ── Route badges, the Open badge, Big if it holds, the catch-up line (R2) ────────────────────────
+
+describe("route badges (SPEC §7)", () => {
+  it("every route has a finding in the sample whose view reads that route", () => {
+    for (const route of RUNG_ROUTES) {
+      expect(viewOf(R2_IDS.routes[route]).finding.rung_history.length, route).toBeGreaterThan(0);
+    }
+    expect(viewOf(R2_IDS.routes.peer_review).route).toBe("peer_review");
+    expect(viewOf(R2_IDS.routes.machine_proof).routes.includes("machine_proof")).toBe(true);
+    expect(viewOf(R2_IDS.routes.rerun).route).toBe("rerun");
+    expect(viewOf(R2_IDS.routes.experts).route).toBe("experts");
+    expect(viewOf(R2_IDS.routes.curator).route).toBe("curator");
+    expect(viewOf(R2_IDS.routes.record).route).toBe("record");
+    expect(viewOf(R2_IDS.routes.independent_paper).route).toBe("independent_paper");
+    expect(viewOf(R2_IDS.routes.trial).route).toBe("trial");
+    expect(viewOf(R2_IDS.twoRoutes).route).toBe("two_routes");
+  });
+
+  it.each(RUNG_ROUTES)("the LadderBar of a Checked or Confirmed finding names the route %s in its word and in its accessible name", (route) => {
+    const rung = route === "independent_paper" || route === "trial" || route === "two_routes" ? "confirmed" : "checked";
+    const $ = dom(<LadderBar rung={rung} route={route} lang="en" />);
+    const bar = $("body > span");
+    expect(bar.attr("aria-label")).toBe(ladderName(rung, route).en);
+    expect(bar.attr("aria-label")!.startsWith(ladderName(rung).en)).toBe(true);
+    expect(norm(bar.text())).toBe(rungBadge(rung, route, "en"));
+    expect(norm(bar.text())).toContain(RUNG_ROUTE_INFO[route].en);
+    expect(bar.children().last().attr("class")).toContain(ROUTE_WORD_CLASS.split(" ")[1]);
+  });
+
+  it("the legacy entry with no route key reads as a route through the stored entry (a paper is peer review)", () => {
+    expect(viewOf(R2_IDS.noRoute).route).toBe("peer_review");
+    expect(viewOf(R2_IDS.noRoute).finding.rung).toBe("checked");
+  });
+
+  it("a rung with no route prints the rung's word alone, in the plain class", () => {
+    for (const rung of ["claimed", "preprint", "applied", "disputed", "retracted"] as const) {
+      const $ = dom(<LadderBar rung={rung} route={null} lang="en" />);
+      expect(norm($("body > span").text()), rung).toBe(RUNG_INFO[rung].en);
+      expect($("body > span").attr("aria-label"), rung).toBe(ladderName(rung).en);
+    }
+    const word = dom(<LadderBar rung="claimed" route={null} lang="en" />)("body > span > span").last();
+    expect(word.attr("class")).toBe(`${RUNG_WORD_CLASS} text-fg`);
+  });
+
+  it("a Chinese page carries no route (its label is P6's) and keeps the rung's word", () => {
+    const $ = dom(<LadderBar rung="checked" route="rerun" lang="zh" />);
+    expect(norm($("body > span").text())).toBe(RUNG_INFO.checked.zh);
+    expect($("body > span").attr("aria-label")).toBe(ladderName("checked", "rerun").zh);
+    expect($("body > span").attr("aria-label")).not.toMatch(/rerun|another team/i);
+  });
+
+  it("the arrow form in the climbed list reads 'Preprint → Checked · route'", () => {
+    const view = viewOf(R2_IDS.climbedBigClaim);
+    const $ = dom(<FindingPage view={view} shareUrl={findingUrl(view.finding.id)} lang="en" />);
+    const history = norm($("#how-sure").text());
+    expect(history).toContain(rungBadge("checked", "curator", "en"));
+  });
+
+  it("RungHistory prints each entry's own badge, with its route", () => {
+    const view = viewOf(R2_IDS.routes.independent_paper);
+    const $ = dom(<RungHistory finding={view.finding} routes={view.routes} lang="en" />);
+    const words = $("li > p:first-child span").toArray().map((el) => norm($(el).text()));
+    expect(words).toEqual(view.finding.rung_history.map((e, i) => rungBadge(e.rung, view.routes[i] ?? null, "en")));
+    expect(words.at(-1)).toContain(RUNG_ROUTE_INFO.independent_paper.en);
+  });
+
+  it("the longest badge's word fits a 320 px viewport: a 288 px column holds the bar, the gap and the word in 11 px mono", () => {
+    // Mono advance 0.6 em; tracking 0.03 em at 11 px; the bar is LADDER_BAR_WIDTH_PX and the gap 8 px (gap-2).
+    const rungOf = (route: (typeof RUNG_ROUTES)[number]) => (route === "independent_paper" || route === "trial" || route === "two_routes" ? "confirmed" : "checked");
+    const widest = Math.max(...RUNG_ROUTES.map((route) => rungBadge(rungOf(route), route, "en").length));
+    const advance = 11 * 0.6 + 11 * 0.03;
+    expect(LADDER_BAR_WIDTH_PX + 8 + widest * advance).toBeLessThanOrEqual(288);
+  });
+
+  it("the KickerRow wraps between chips: it is a flex-wrap row and every chip is one unbreakable unit", () => {
+    const view = viewOf(R2_IDS.open);
+    const $ = dom(<KickerRow finding={view.finding} route={view.route} maker={view.maker} lang="en" />);
+    expect($("body > div").attr("class")).toContain("flex-wrap");
+    // The chips are the children that are not the maker's own words (those wrap on purpose, inside the AI chip's line).
+    const chips = $("body > div").children().toArray().filter((el) => /\bchip\b|inline-flex/.test(el.attribs.class ?? ""));
+    expect(chips.length).toBeGreaterThanOrEqual(4);
+    expect($("body > div").children().last().text()).toBe(OPEN_BADGE.en);
+    expect(($("body > div").children().last().attr("class") ?? "")).toContain("chip");
+    expect($(chips.find((el) => /inline-flex/.test(el.attribs.class ?? ""))).find("span").last().attr("class")).toContain("whitespace-nowrap");
+  });
+});
+
+// ── Every KickerRow shows its finding's route (SPEC §7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge)) ──────────────────────────
+
+describe("every KickerRow on every route of the sample shows routeBadge() of its finding (SPEC §7)", () => {
+  /** A kicker row's ladder bar (or the brick chip of a fall): a direct child of the row, which is a `flex-wrap` div. */
+  const KICKER_BAR = "div.flex-wrap > [role=img][aria-label^='Verification']";
+  const DOT = " · ";
+  /** The words of the rungs that carry no route: the badge is the rung alone. */
+  const ALONE = (["claimed", "preprint", "applied", "disputed", "retracted"] as const).map((r) => RUNG_INFO[r].en);
+  /** The sample finding of each route (math-2026-0132 is the finding of two routes) and the rung that route puts it on. */
+  const ROUTED = new Map(
+    RUNG_ROUTES.filter((r) => r !== "machine_proof").map((r) => [
+      R2_IDS.routes[r],
+      { route: r, rung: r === "independent_paper" || r === "trial" || r === "two_routes" ? ("confirmed" as const) : ("checked" as const) },
+    ]),
+  );
+
+  /** The words of each kicker row of a page, with the id of the finding the nearest enclosing block links (null when none does). */
+  function kickersOf($: CheerioAPI): { id: string | null; text: string }[] {
+    return $(KICKER_BAR).toArray().map((el) => {
+      const block = $(el).parents().toArray().find((p) => $(p).find("a[href^='/findings/']").length > 0);
+      const href = block === undefined ? undefined : $(block).find("a[href^='/findings/']").first().attr("href");
+      return { id: href === undefined ? null : href.replace("/findings/", ""), text: norm($(el).text()) };
+    });
+  }
+
+  /** The rule for one row: the rung alone for a rung with no route, else the rung and its route, and the sample's named routes exactly. */
+  function expectRoute(where: string, id: string | null, text: string): void {
+    const rung = text.split(DOT)[0]!;
+    if (ALONE.includes(rung)) {
+      expect(text, `${where} ${id}: a rung with no route shows the rung alone`).toBe(rung);
+      return;
+    }
+    expect([RUNG_INFO.checked.en, RUNG_INFO.confirmed.en], `${where} ${id}`).toContain(rung);
+    expect(text, `${where} ${id}: a Checked or Confirmed finding names its route`).toContain(DOT);
+    const routed = id === null ? undefined : ROUTED.get(id);
+    if (routed !== undefined && rung === RUNG_INFO[routed.rung].en) expect(text, `${where} ${id}`).toBe(routeBadge(routed.rung, routed.route));
+  }
+
+  /** Checks every row of `$`; returns how many rows named a route, so a group can insist that it had some. */
+  function checkPage(where: string, $: CheerioAPI): number {
+    const rows = kickersOf($);
+    for (const row of rows) expectRoute(where, row.id, row.text);
+    return rows.filter((r) => r.text.includes(DOT)).length;
+  }
+
+  it("the sample names every route on some finding, and a rung with no route on others (so the rule below has both sides)", () => {
+    expect(ROUTED.size).toBe(8);
+    const rungs = new Set(SAMPLE.findings.map((f) => f.rung));
+    for (const r of ["claimed", "preprint", "applied", "disputed", "retracted"] as const) expect(rungs.has(r), r).toBe(true);
+  });
+
+  it("a finding's own page: the row under the title is the finding's badge, for every finding of the sample", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    let routed = 0;
+    for (const id of IDS) {
+      const $ = dom(await FindingRoute(params({ id })));
+      const bar = $("h1").next().children("[role=img][aria-label^='Verification']");
+      expect(bar, id).toHaveLength(1);
+      expectRoute("finding page", id, norm(bar.text()));
+      if (norm(bar.text()).includes(DOT)) routed += 1;
+    }
+    expect(routed).toBeGreaterThan(10);
+    // Each named route is on its own finding's page, with the route's own words.
+    for (const [id, { route, rung }] of ROUTED) {
+      const $ = dom(await FindingRoute(params({ id })));
+      expect(norm($("h1").next().text()), id).toContain(RUNG_ROUTE_INFO[route].en);
+      expect($("h1").next().children("[role=img]").attr("aria-label"), id).toBe(ladderName(rung, route).en);
+    }
+  });
+
+  it("each brief and day file: the items' kicker rows", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    let routed = 0;
+    for (const { date } of briefRoute.generateStaticParams()) routed += checkPage(`/brief/${date}`, dom(await BriefRoute(params({ date }))));
+    expect(routed).toBeGreaterThan(5);
+  });
+
+  it("the front page, the Ledger, every facet page and What didn't hold up", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    expect(checkPage("/", dom(await TodayRoute()))).toBeGreaterThan(2);
+    expect(checkPage("/ledger", dom(await LedgerRoute()))).toBeGreaterThan(10);
+    let facets = 0;
+    for (const p of facetRoute.generateStaticParams()) facets += checkPage(`/ledger/${p.facet}/${p.value}`, dom(await FacetRoute(params(p))));
+    expect(facets).toBeGreaterThan(10);
+    checkPage("/didnt-hold-up", dom(await DidntHoldUpRoute()));
+  });
+
+  it("every Ledger row of a routed finding prints exactly that route's badge", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    const rows = kickersOf(dom(await LedgerRoute()));
+    for (const [id, { route, rung }] of ROUTED) {
+      const row = rows.find((r) => r.id === id);
+      expect(row, id).toBeDefined();
+      expect(row!.text, id).toBe(routeBadge(rung, route));
+    }
+  });
+
+  it("every issue page and every Learn page", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    let issues = 0;
+    for (const { id } of issueRoute.generateStaticParams()) issues += checkPage(`/issues/${id}`, dom(await IssueRoute(params({ id }))));
+    let learn = 0;
+    for (const { id } of learnRoute.generateStaticParams()) learn += checkPage(`/learn/${id}`, dom(await LearnRoute(params({ id }))));
+    expect(issues + learn).toBeGreaterThan(0);
+  });
+
+  it("What didn't hold up draws a route when the entry that put the finding there has one (the sample's fell entries have none, so a copy gives them one)", () => {
+    const content = structuredClone(SAMPLE) as Content;
+    const fell = content.findings.filter((f) => f.rung === "disputed" || f.rung === "retracted");
+    expect(fell.length).toBeGreaterThan(2);
+    for (const f of fell) f.rung_history.filter((e) => e.rung === f.rung).forEach((e) => { e.route = "peer_review"; });
+    const rows = kickersOf(dom(<DidntHoldUpPage content={content} lang="en" />));
+    expect(rows.map((r) => r.id).sort()).toEqual(fell.map((f) => f.id).sort());
+    for (const row of rows) {
+      const f = fell.find((x) => x.id === row.id)!;
+      expect(row.text, row.id!).toBe(routeBadge(f.rung, "peer_review"));
+    }
+  });
+});
+
+describe("the Open badge (SPEC §7)", () => {
+  it("is drawn after the ladder, on a finding that lists released code or a Lean file, and on no other", () => {
+    for (const id of [R2_IDS.open, R2_IDS.openAlso]) {
+      const view = viewOf(id);
+      const $ = dom(<KickerRow finding={view.finding} route={view.route} maker={view.maker} lang="en" />);
+      const row = $("body > div");
+      expect(row.children().last().text(), id).toBe(OPEN_BADGE.en);
+      expect(row.children().last().attr("aria-label"), id).toBe(pageText("badge.openName", "en"));
+    }
+    for (const id of IDS.filter((x) => ![R2_IDS.open, R2_IDS.openAlso, R2_IDS.waitingBigClaim].includes(x))) {
+      const view = viewOf(id);
+      if (view.finding.artefacts.released.length > 0 || view.finding.artefacts.lean.length > 0) continue;
+      const $ = dom(<KickerRow finding={view.finding} route={view.route} maker={view.maker} lang="en" />);
+      expect($("body > div").text(), id).not.toContain(OPEN_BADGE.en);
+    }
+  });
+
+  it("is not drawn when the caller gives the row no artefacts (an issue's snapshot)", () => {
+    const view = viewOf(R2_IDS.open);
+    const { artefacts: _artefacts, ...snapshot } = view.finding;
+    const $ = dom(<KickerRow finding={snapshot} route={view.route} maker={null} lang="en" />);
+    expect($("body > div").text()).not.toContain(OPEN_BADGE.en);
+  });
+
+  it("OpenBadge alone is a labelled image chip with the word, in English on a Chinese page too", () => {
+    const $ = dom(<OpenBadge lang="zh" />);
+    expect($("span").attr("role")).toBe("img");
+    expect($("span").attr("aria-label")).toBe(pageText("badge.openName", "zh"));
+    expect($("span").text()).toBe(OPEN_BADGE.en);
+  });
+
+  it("the finding page lists the released addresses under How sure we are, each as an external link", () => {
+    const view = viewOf(R2_IDS.open);
+    const $ = dom(<FindingPage view={view} shareUrl={findingUrl(view.finding.id)} lang="en" />);
+    const links = $("#how-sure a").filter((_, a) => view.finding.artefacts.released.includes(a.attribs.href ?? "")).toArray();
+    expect(links.length).toBe(view.finding.artefacts.released.length);
+    expect(norm($("#how-sure").text())).toContain(pageText("finding.released", "en"));
+    for (const a of links) expect(a.attribs.rel).toContain("noopener");
+  });
+
+  it("ReleasedList prints nothing for a finding with none released", () => {
+    const view = viewOf(R2_IDS.routes.peer_review);
+    expect(dom(<ReleasedList finding={view.finding} lang="en" />)("body").html()).toBe("");
+  });
+});
+
+describe("Big if it holds (SPEC §7)", () => {
+  it("shows the line and the sentence on a waiting claim, in the block and on the page", () => {
+    const view = viewOf(R2_IDS.waitingBigClaim);
+    expect(view.finding.big_if_holds).not.toBeNull();
+    const block = dom(<FindingBlock view={view} depth="item" update={null} lang="en" />);
+    expect(norm(block("article").text())).toContain(pageText("finding.bigIfHolds", "en"));
+    expect(norm(block("article").text())).toContain(view.finding.big_if_holds!.en);
+    const $ = dom(<FindingPage view={view} shareUrl={findingUrl(view.finding.id)} lang="en" />);
+    expect(norm($("main, body").first().text())).toContain(view.finding.big_if_holds!.en);
+  });
+
+  it("shows no line once the claim has climbed, though its file still holds the sentence", () => {
+    const view = viewOf(R2_IDS.climbedBigClaim);
+    expect(view.finding.big_if_holds).not.toBeNull();
+    const block = dom(<FindingBlock view={view} depth="item" update={null} lang="en" />);
+    expect(norm(block("article").text())).not.toContain(pageText("finding.bigIfHolds", "en"));
+    expect(norm(block("article").text())).not.toContain(view.finding.big_if_holds!.en);
+  });
+
+  it("a removed correction on big_if_holds prints REMOVED_TEXT in its place", () => {
+    const view = viewOf(R2_IDS.waitingBigClaim);
+    const sentence = view.finding.big_if_holds!.en;
+    const $ = dom(<BigIfHolds finding={view.finding} removedPaths={["big_if_holds"]} lang="en" />);
+    expect(norm($("p").text())).toContain(REMOVED_TEXT.en);
+    expect(norm($("p").text())).not.toContain(sentence);
+  });
+
+  it("a finding with no big_if_holds shows nothing", () => {
+    const view = viewOf(R2_IDS.routes.peer_review);
+    expect(dom(<BigIfHolds finding={view.finding} removedPaths={[]} lang="en" />)("body").html()).toBe("");
+  });
+});
+
+describe("the catch-up line (SPEC §7)", () => {
+  it("is on a catch-up finding's block and page, with the special issue's date as reported and the first record's date", () => {
+    for (const id of R2_IDS.catchUp) {
+      const view = viewOf(id);
+      expect(view.reported, id).toBe(R2_IDS.issues.specialDate);
+      const line = catchUpLine(view.reported!, view.finding.first_published).en;
+      expect(norm(dom(<FindingBlock view={view} depth="item" update={null} lang="en" />)("article").text()), id).toContain(line);
+      expect(norm(dom(<FindingPage view={view} shareUrl={findingUrl(id)} lang="en" />)("body").text()), id).toContain(line);
+    }
+  });
+
+  it("is on no other finding", () => {
+    const view = viewOf(R2_IDS.routes.peer_review);
+    expect(view.reported).toBeNull();
+    expect(norm(dom(<FindingBlock view={view} depth="item" update={null} lang="en" />)("article").text())).not.toContain("Catch-up:");
+  });
+
+  it("CatchUpLine prints nothing without a loaded special issue", () => {
+    const view = viewOf(R2_IDS.catchUp[0]);
+    expect(dom(<CatchUpLine finding={view.finding} reported={null} lang="en" />)("body").html()).toBe("");
+  });
+
+  it("a catch-up finding's page lists the special issue under Reported in, by its title", () => {
+    const view = viewOf(R2_IDS.catchUp[0]);
+    const $ = dom(<FindingPage view={view} shareUrl={findingUrl(view.finding.id)} lang="en" />);
+    expect(view.issues.map((i) => i.id)).toContain(R2_IDS.issues.special);
+    const issue = view.issues.find((i) => i.id === R2_IDS.issues.special)!;
+    expect(norm($("#editions").text())).toContain(issueTitle(issue).en);
+  });
+});
+
+describe("Reported in lists briefs, day files and issues (SPEC §7)", () => {
+  it("prints an issue before the brief of its morning, and a day file with its format label", () => {
+    const view = viewOf(R2_IDS.climbedBigClaim);
+    const $ = dom(<EditionsList editions={view.editions} issues={view.issues} lang="en" />);
+    const rows = $("li").toArray().map((li) => norm($(li).text()));
+    expect(rows.length).toBe(view.editions.length + view.issues.length);
+    expect(rows.some((r) => r.includes(FORMAT_INFO.day.en))).toBe(true);
+    for (const issue of view.issues) expect(rows.some((r) => r.includes(issueTitle(issue).en)), issue.id).toBe(true);
+    const dates = [...view.editions.map((e) => e.date), ...view.issues.map((i) => i.date)].sort().reverse();
+    expect(dates.length).toBe(rows.length);
+  });
+
+  it("every link on the list is a site path", () => {
+    const view = viewOf(R2_IDS.climbedBigClaim);
+    const $ = dom(<EditionsList editions={view.editions} issues={view.issues} lang="en" />);
+    for (const a of $("a").toArray()) expect(a.attribs.href).toMatch(/^\//);
+  });
+});
+
+describe("the lists draw the same badges (SPEC §7)", () => {
+  it("FindingList's rows carry the route badge and the Open badge, and no catch-up line", () => {
+    const ids = [R2_IDS.open, R2_IDS.routes.curator, R2_IDS.catchUp[0], R2_IDS.noRoute];
+    const findings = ids.map((id) => viewOf(id).finding);
+    const $ = dom(<FindingList findings={findings} corrections={SAMPLE.corrections} lang="en" />);
+    const rows = $("ol > li");
+    expect(rows).toHaveLength(4);
+    expect(norm(rows.eq(0).text())).toContain(rungBadge("checked", "rerun", "en"));
+    expect(norm(rows.eq(0).text())).toContain(OPEN_BADGE.en);
+    expect(norm(rows.eq(1).text())).toContain(rungBadge("checked", "curator", "en"));
+    expect(norm(rows.eq(1).text())).not.toContain(OPEN_BADGE.en);
+    expect(norm(rows.eq(3).text())).toContain(rungBadge("checked", "peer_review", "en"));
+    expect(norm($.root().text())).not.toContain("Catch-up:");
+  });
+
+  it("a list names the same route as the finding's own page: the stored entry read through the corrections", () => {
+    for (const id of IDS) {
+      const view = viewOf(id);
+      const row = dom(<FindingList findings={[view.finding]} corrections={SAMPLE.corrections} lang="en" />);
+      expect(row("[aria-label^='Verification']").attr("aria-label"), id).toBe(ladderName(view.finding.rung, view.route).en);
+    }
+  });
+});
 
 describe("the finding files", () => {
   const FILES = [

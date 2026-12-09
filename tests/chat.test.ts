@@ -21,6 +21,7 @@ import {
   lastRunRecords, nextStepFor, orderNotes, renderChat, renderReply, runCounts, runSpan, safePath, whatHappened, withForce,
   type ChatSource, type ErrorCode, type WhatFacts,
 } from "../lib/chat";
+import { addDays } from "../lib/dates";
 import { weekdayBriefs, type Content } from "../lib/content";
 import type { WeekdayBrief } from "../lib/schema/brief";
 import { filedAs } from "../lib/items";
@@ -178,7 +179,7 @@ const budgets = (date: string, over: Partial<RunRecord["budgets"]>): RunRecord["
 
 describe("every sample edition", () => {
   const content = sample();
-  for (const brief of content.briefs) {
+  for (const brief of weekdayBriefs(content)) {
     it(`${brief.date} (${brief.format}, ${brief.edition}): chat edition and reply file hold §8.8's invariants`, () => {
       const chat = chatFor(content, brief.date);
       const ls = checkChat(chat, SITE, { cap: CHAT_MAX_LINES });
@@ -1677,7 +1678,7 @@ describe("lastRunRecords, runCounts and runSpan", () => {
   });
 
   it("runSpan ends an unfinished record at its latest stage end, by time and not by text, else at its start", () => {
-    const stamps = { early: `${D}T03:50:00+08:00`, late: "2026-10-20T20:10:00Z" }; // 19:50 UTC the day before, and 04:10 Taipei: the second is later
+    const stamps = { early: `${D}T03:50:00+08:00`, late: `${addDays(D, -1)}T20:10:00Z` }; // 19:50 UTC the day before, and 04:10 Taipei: the second is later
     const open = rec("schedule", 1, {
       started_at: at(D, "03:15"), finished_at: null,
       stages: stages({ draft: { ended_at: stamps.early, status: "ok" }, validate: { ended_at: stamps.late, status: "ok" }, preflight: { ended_at: null } }),
@@ -1984,7 +1985,7 @@ describe("chatGuard: HTML in model text, and a second pass", () => {
 
   it("changes no line of any sample chat edition or reply file: they hold no HTML, and every line is already guarded", () => {
     const content = sample();
-    for (const brief of content.briefs) {
+    for (const brief of weekdayBriefs(content)) {
       for (const text of [chatFor(content, brief.date), replyFromContent(content, brief.date, SITE)]) {
         expect(text, brief.date).not.toContain("\\<");
         for (const line of lines(text)) expect(g(line), `${brief.date}: ${line}`).toBe(line);
@@ -2610,7 +2611,7 @@ describe("the reply file", () => {
     c.reports = c.reports.map((r, i) => ({ ...r, evidence_url: mark("evidence-url", i, true) }));
     c.corrections = c.corrections.map((x, i) => ({ ...x, source_url: mark("source-url", i, true) }));
     expect(markers.length).toBeGreaterThan(20);
-    for (const b of c.briefs) {
+    for (const b of weekdayBriefs(c)) {
       const reply = renderReply(b, c, SITE);
       const chat = chatFor(c, b.date);
       for (const m of markers) {
@@ -2675,7 +2676,7 @@ describe("records the loader skips", () => {
     const c = loadFolder(dir);
     expect(c.findings.some((f) => f.id === id)).toBe(false);
     expect(c.skipped.some((s) => JSON.stringify(s).includes(id) && JSON.stringify(s).includes("DUAL_USE"))).toBe(true);
-    for (const b of c.briefs) {
+    for (const b of weekdayBriefs(c)) {
       const chat = chatFor(c, b.date);
       const reply = renderReply(b, c, SITE);
       checkChat(chat, SITE, { cap: CHAT_MAX_LINES });
@@ -2686,7 +2687,7 @@ describe("records the loader skips", () => {
       }
     }
     // The finding is named in at least one edition of the unplanted sample, so the check above had something to leave out.
-    expect(content.briefs.some((b) => chatFor(content, b.date).includes(id))).toBe(true);
+    expect(weekdayBriefs(content).some((b) => chatFor(content, b.date).includes(id))).toBe(true);
   });
 
   it("names a term whose own name fails a safety code by its first finding, and never prints the name", () => {
@@ -2696,7 +2697,7 @@ describe("records the loader skips", () => {
     const c = loadFolder(dir);
     expect(c.terms.some((t) => t.id === term.id)).toBe(false);
     expect(c.hiddenTerms).toContainEqual({ first_finding: term.first_finding, first_learn: null, codes: ["DUAL_USE"] });
-    for (const b of c.briefs) {
+    for (const b of weekdayBriefs(c)) {
       const chat = chatFor(c, b.date);
       const reply = renderReply(b, c, SITE);
       expect(chat, b.date).toContain(`term first used in ${term.first_finding} hidden: DUAL_USE in its name; a PR removes it`);
@@ -2760,7 +2761,7 @@ describe("purity: no clock, no network, nothing changed, the same text each time
   it("renders every edition of the sample and its reply file from frozen inputs, twice the same", () => {
     const frozen = deepFreeze(copyOfSample());
     const before = JSON.stringify(frozen);
-    for (const b of frozen.briefs) {
+    for (const b of weekdayBriefs(frozen)) {
       const text = chatFor(frozen, b.date);
       expect(chatFor(frozen, b.date)).toBe(text);
       const reply = renderReply(b, frozen, SITE);
@@ -2832,7 +2833,7 @@ describe("the negative list: only the fields §8.8 names reach the chat edition 
         for (const step of path.slice(0, -1)) record = record[step] as Record<string | number, unknown>;
         record[path[path.length - 1]!] = marker;
       }
-      for (const b of c.briefs) {
+      for (const b of weekdayBriefs(c)) {
         // A marker in a field the loader would have checked can leave a record unrenderable; that prints nothing, so it counts as not shown.
         try { if (chatFor(c, b.date).includes(marker)) inChat.add(key); } catch { /* not renderable */ }
         try { if (renderReply(b, c, SITE).includes(marker)) inReply.add(key); } catch { /* not renderable */ }
@@ -2940,13 +2941,13 @@ describe("npm run chat", () => {
   });
 
   it("newestEdition gives the newest brief on or before the date, or null", () => {
-    const dates = content.briefs.map((b) => b.date);
-    const oldest = content.briefs[0]!;
-    const newest = content.briefs.at(-1)!;
+    const dates = weekdayBriefs(content).map((b) => b.date);
+    const oldest = weekdayBriefs(content)[0]!;
+    const newest = weekdayBriefs(content).at(-1)!;
     expect(newestEdition(content, "2000-01-01")).toBeNull();
     expect(newestEdition(content, oldest.date)).toEqual({ date: oldest.date, edition: oldest.edition });
     expect(newestEdition(content, "2999-01-01")).toEqual({ date: newest.date, edition: newest.edition });
-    const second = content.briefs[1]!;
+    const second = weekdayBriefs(content)[1]!;
     const between = `${second.date.slice(0, 8)}${String(Number(second.date.slice(8)) + 0).padStart(2, "0")}`;
     expect(newestEdition(content, between)).toEqual({ date: second.date, edition: second.edition });
     expect(dates).toEqual([...dates].sort());

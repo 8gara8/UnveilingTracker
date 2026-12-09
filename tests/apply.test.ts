@@ -39,6 +39,7 @@ import { editionDraft } from "@/fixtures/src/drafts";
 import { editionMetrics, fixtureConfig, metricsFor } from "@/fixtures/src/inputs";
 import { SAMPLE_COMMIT, buildSample, publishDataOnly, publishDraft, weekFacts, worldPublished, worldState, type SampleState } from "@/fixtures/src/site";
 import { EDITION_NAMES, REPO_ROOT, reportsBeforeWeekday, type EditionName } from "@/fixtures/src/world";
+import { R2_IDS } from "@/fixtures/src/site-r2";
 import { deepFreeze } from "./helpers/stored-world";
 
 const config = fixtureConfig();
@@ -236,7 +237,10 @@ describe("agreement with the sample builder (fixtures/src/site.ts)", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ut-apply-tree-"));
     scratch.push(dir);
     fs.cpSync(path.join(REPO_ROOT, "fixtures", "site-content"), dir, { recursive: true });
-    for (const sub of ["briefs", "findings"]) fs.rmSync(path.join(dir, sub), { recursive: true, force: true });
+    for (const sub of ["briefs", "findings", "issues", "learn"]) fs.rmSync(path.join(dir, sub), { recursive: true, force: true });
+    // R2's sample goes on past the week (SPEC §7): its day files' metrics and status, and the one inputs manifest, are not this chain's.
+    for (const d of R2_IDS.dayFileDates) for (const sub of ["metrics", "status"]) fs.rmSync(path.join(dir, sub, `${d}.json`), { force: true });
+    fs.rmSync(path.join(dir, "metrics", "inputs", `${R2_IDS.newestDate}.json`), { force: true });
     const put = (rel: string, value: unknown): void => {
       fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
       fs.writeFileSync(path.join(dir, rel), `${JSON.stringify(value, null, 2)}\n`);
@@ -253,9 +257,15 @@ describe("agreement with the sample builder (fixtures/src/site.ts)", () => {
     // The chain starts from no index, so it holds only what the week cited, and the post-publish link check (not run here) fills `last_check`:
     // for each address it has, the first brief that cited it and the findings that did are the sample's own.
     const stored = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "fixtures", "site-content", "archive-index.json"), "utf8")) as ArchiveIndex;
-    expect(mine.archive!.editions).toEqual(stored.editions);
-    const cited = (e: { first_cited: string; refs: readonly string[] } | undefined): unknown => (e === undefined ? null : { first_cited: e.first_cited, refs: e.refs });
-    for (const [url, entry] of Object.entries(mine.archive!.urls)) expect({ url, ...(cited(entry) as object) }).toEqual({ url, ...(cited(stored.urls[url]) as object) });
+    // R2's sample adds day files, issues and Learn pieces to the stored index (SPEC §7): compare only what the week's chain could have written.
+    const weekDates = new Set(mine.archive!.editions.map((e) => e.date));
+    expect(mine.archive!.editions).toEqual(stored.editions.filter((e) => weekDates.has(e.date)));
+    const chainRefs = new Set(Object.values(mine.archive!.urls).flatMap((e) => e.refs));
+    const cited = (e: { first_cited: string; refs: readonly string[] } | undefined, keep: (r: string) => boolean): unknown =>
+      (e === undefined ? null : { first_cited: e.first_cited, refs: e.refs.filter(keep) });
+    for (const [url, entry] of Object.entries(mine.archive!.urls)) {
+      expect({ url, ...(cited(entry, () => true) as object) }).toEqual({ url, ...(cited(stored.urls[url], (r) => chainRefs.has(r)) as object) });
+    }
   });
 });
 

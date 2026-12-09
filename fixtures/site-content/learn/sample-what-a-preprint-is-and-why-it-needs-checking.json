@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "sample-what-a-preprint-is-and-why-it-needs-checking",
+  "kind": "concept",
+  "title": {
+    "en": "SAMPLE: What a preprint is and why it needs checking",
+    "zh": null
+  },
+  "text": {
+    "en": "A preprint is a paper that a team puts online before any journal has read it. Scientists post preprints so that others can see their work quickly. Many good ideas first appear this way.\n\nNobody has checked a preprint. A journal asks other experts to read a paper and look for mistakes before it prints it. That step is called peer review. A preprint skips it, so a preprint can be right, or wrong, or half right.\n\nThat is why we give each finding a place on a ladder. A claim that comes only from the team that made it sits on the lowest rungs, Claimed or Preprint. A finding moves up when someone outside the team checks it. There are several ways to do that. A journal can review the paper. A computer can check a proof line by line. Another lab can rerun the work. A group of named experts can say they checked it. Or a curator of a public list can record that the problem is solved.\n\nHere is an example. In October, Corvid Labs posted a preprint that claimed to settle a fifty-year-old problem about prime numbers. An AI system found the proof, the lab said. At first the claim sat on the Preprint rung, because nobody outside the lab had read it. We also marked it as a big claim, one that would matter a great deal if it holds. Nine days later a curator's list of open problems marked the problem as solved, and the finding moved up to Checked.\n\nWhat should you do when you read about a preprint? Look at who says it, and ask whether anyone else has checked it. A preprint is a first look, not a verdict.",
+    "zh": null
+  },
+  "based_on": [
+    "math-2026-0153"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "preprint",
+      "title": "SAMPLE: A preprint that later changed after review",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2610.99302",
+      "doi": null,
+      "published_at": "2026-10-12T08:00:00+08:00",
+      "seen_as": "fetched",
+      "added": "2026-10-20"
+    }
+  ],
+  "terms": [],
+  "disclosure": false,
+  "published": "2026-10-20",
+  "first_used": null,
+  "updated": "2026-10-20"
+}

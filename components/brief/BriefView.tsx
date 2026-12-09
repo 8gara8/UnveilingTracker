@@ -1,4 +1,4 @@
-// One edition (SPEC §7 "BriefView and section order", §6 `/` and `/brief/[date]`): the stale banner (the newest edition only) and the
+// One edition (SPEC §7 "BriefView and section order", §6 `/brief/[date]`; a day file is `DayFileView`, §7): the stale banner (the newest edition only) and the
 // masthead, then, with these ids and in this order, `#lead`, `#story`, `#more`, `#climbed-or-fell`, `#ideas`, `#also`, `#deep-dive` (a
 // Sunday's), `#review` (a Monday's), `#corrections` and `#sources` (a collapsed `<details>`), then `END_LINE` and the links to the
 // editions either side. A section with nothing to show is left out, except the Lead, which says so in one line. The story and the items
@@ -16,19 +16,20 @@
 // Cyber's components/brief/BriefView.tsx at the fork commit 3ced1fb, adapted: the article of sections in a fixed order, `StaleBanner` and the
 // masthead first, the foot blocks, the closing line and the previous and next links are Cyber's; the sections, the section ids, the
 // numbering (none here) and every part of the content are this project's.
-import Link from "next/link";
 import { FindingBlock } from "@/components/finding/FindingBlock";
 import { Section } from "@/components/layout/chrome";
 import { StaleBanner } from "@/components/layout/StaleBanner";
-import { longDateText, pageText } from "@/lib/page-text";
-import { editionPath } from "@/lib/site";
+import { pageText } from "@/lib/page-text";
+import { isDayFile, type WeekdayBrief } from "@/lib/schema/brief";
 import { indexBy } from "@/lib/site-data";
 import { END_LINE } from "@/lib/vocab";
 import { AlsoNoted } from "./AlsoNoted";
 import { sourceIndex } from "./brief-parts";
 import { ClimbedOrFell } from "./ClimbedOrFell";
 import { correctionLines, CorrectionsList } from "./CorrectionsList";
+import { DayFileView } from "./DayFileView";
 import { DeepDive } from "./DeepDive";
+import { EditionLinks } from "./EditionLinks";
 import { EditionMasthead } from "./EditionMasthead";
 import { IdeasAndDebate } from "./IdeasAndDebate";
 import { Lead } from "./Lead";
@@ -38,9 +39,17 @@ import { SourcesList } from "./SourcesList";
 
 export type { BriefViewProps } from "./props";
 
-export function BriefView({
-  lang, brief, findings, corrections, termNames, editionDates, charts, isLatest, stale, prevDate, nextDate, editionCorrections,
-}: BriefViewProps) {
+/** One edition: a day file (`format: "day"`) is `DayFileView`, a stored daily, Monday or Sunday brief is drawn below, exactly as before R2 (SPEC §7). */
+export function BriefView(props: BriefViewProps) {
+  const { brief } = props;
+  return isDayFile(brief) ? <DayFileView {...props} brief={brief} /> : <WeekdayBriefView {...props} brief={brief} />;
+}
+
+type WeekdayBriefViewProps = Omit<BriefViewProps, "brief"> & { brief: WeekdayBrief };
+
+function WeekdayBriefView({
+  lang, brief, findings, corrections, termNames, editionDates, issueTitles, learnTitles, charts, isLatest, stale, prevDate, nextDate, editionCorrections,
+}: WeekdayBriefViewProps) {
   const has = (id: string): boolean => Object.hasOwn(findings, id);
   const index = sourceIndex(brief.sources);
   const sourcesById = indexBy(brief.sources);
@@ -49,7 +58,8 @@ export function BriefView({
   const shown = new Set([...(story === null ? [] : [story.finding_id]), ...items.map((item) => item.finding_id)]);
   const changes = brief.rung_changes.filter((change) => has(change.finding_id));
   const dive = brief.deep_dive !== null && has(brief.deep_dive.finding_id) ? brief.deep_dive : null;
-  const showCorrections = editionCorrections.length > 0 || correctionLines(corrections, editionCorrections, findings, termNames).length > 0;
+  const showCorrections = editionCorrections.length > 0
+    || correctionLines(corrections, editionCorrections, findings, termNames, issueTitles, learnTitles).length > 0;
   const label = (key: Parameters<typeof pageText>[0]): string => pageText(key, lang);
 
   return (
@@ -110,7 +120,8 @@ export function BriefView({
       {showCorrections ? (
         <Section id="corrections" title={label("brief.corrections")} className="column">
           <CorrectionsList
-            corrections={corrections} editionCorrections={editionCorrections} findings={findings} termNames={termNames} editionDates={editionDates} lang={lang}
+            corrections={corrections} editionCorrections={editionCorrections} findings={findings} termNames={termNames} editionDates={editionDates}
+            issueTitles={issueTitles} learnTitles={learnTitles} lang={lang}
           />
         </Section>
       ) : null}
@@ -123,23 +134,7 @@ export function BriefView({
 
       <div className="column">
         <p className="mt-10 font-display text-[19px] italic text-soft">{END_LINE[lang]}</p>
-        <nav
-          aria-label={label("brief.otherEditions")}
-          className="mt-6 flex flex-wrap justify-between gap-3 border-t border-rule pt-3 font-mono text-[12px] uppercase tracking-[0.08em]"
-        >
-          {prevDate === null ? <span /> : (
-            <Link href={editionPath(prevDate)} className="tap inline-flex flex-col justify-center">
-              <span className="text-muted">← {label("brief.older")}</span>
-              <span>{longDateText(prevDate)[lang]}</span>
-            </Link>
-          )}
-          {nextDate === null ? null : (
-            <Link href={editionPath(nextDate)} className="tap inline-flex flex-col justify-center text-right">
-              <span className="text-muted">{label("brief.newer")} →</span>
-              <span>{longDateText(nextDate)[lang]}</span>
-            </Link>
-          )}
-        </nav>
+        <EditionLinks prevDate={prevDate} nextDate={nextDate} lang={lang} />
       </div>
     </article>
   );

@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "date": "2026-10-28",
+  "edition": "full",
+  "format": "day",
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-10-28T03:34:09+08:00",
+  "late": false,
+  "pace": {
+    "status": "ok",
+    "metrics_file": "metrics/2026-10-28.json"
+  },
+  "items": [
+    {
+      "finding_id": "phys-2026-0157",
+      "new": true,
+      "update": null
+    }
+  ],
+  "rung_changes": [],
+  "breaking": null,
+  "note": {
+    "en": "Filed 1 finding; 47 candidates screened.",
+    "zh": "今天歸檔 1 項發現；篩選了 47 個候選項目。"
+  },
+  "corrections": [],
+  "reports": [],
+  "sources": [],
+  "status_note": {
+    "en": "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 6,
+    "zh_chars": null,
+    "finding_count": 1,
+    "source_count": 0
+  },
+  "provenance": {
+    "run_id": "20261028-031529",
+    "code_commit": "0123456789abcdef0123456789abcdef01234567",
+    "data_cutoff": "2026-10-25"
+  }
+}

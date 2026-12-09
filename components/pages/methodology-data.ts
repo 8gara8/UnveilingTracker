@@ -1,4 +1,4 @@
-// What `/methodology` reads besides lib/vocab.ts and the STYLE.md sections (SPEC §6 `/methodology`): which STYLE.md sections the page renders
+// What `/methodology` reads besides lib/vocab.ts and the STYLE.md sections (SPEC §6 `/methodology`, §7 for the routes table): which STYLE.md sections the page renders
 // and where, the config versions the Pace was built with, the journals it counts (`in_pace` true) and those left out, the
 // primary-source allowlist's groups, the feed-status rows from the last 14 status files and the corrections log. Pure over a loaded
 // `Content` and config: no file, no clock and no Markdown (only MethodologyPage imports lib/markdown, SPEC §7 "Untrusted text").
@@ -15,8 +15,10 @@ import type { FeedRecord, StatusFile } from "@/lib/schema/status";
 import type { JournalEntry } from "@/lib/schema/config";
 import { removedPathsForFinding } from "@/components/finding/props";
 import { isRemoved } from "@/components/finding/text";
-import { editionPath, findingPath, glossaryPath } from "@/lib/site";
-import { briefByDate, filedFindingById, termById, termName } from "@/lib/site-data";
+import { issueTitle } from "@/lib/page-text";
+import { editionPath, findingPath, glossaryPath, issuePath, learnPath } from "@/lib/site";
+import { briefByDate, filedFindingById, issueById, learnById, termById, termName } from "@/lib/site-data";
+import { CHECKED_ROUTES, RUNG_ROUTES, routeBadge, type RungRoute } from "@/lib/vocab";
 
 /**
  * The routine/STYLE.md section numbers (§11) that Methodology renders through `section(md, n)`: "What counts" and "Dangerous detail" under
@@ -111,13 +113,13 @@ export function allowlistRows(config: Pick<LoadedConfig, "sourceTiers">): Allowl
 }
 
 /**
- * What one correction of the log names: a finding, an edition or a glossary term, with the words to print for it and where it links.
+ * What one correction of the log names: a finding, an edition, a glossary term, an issue or a Learn piece (SPEC §7: the log's two new targets), with the words to print for it and where it links.
  * `label` is null for a record the site does not show (a finding or a term the loader left out, or whose title a `removed` correction took),
  * and then nothing names it: a term the loader hid for its own name has an id that can hold that name (§6), so the log never prints one.
  */
 export interface LogTarget {
-  kind: "finding" | "edition" | "term";
-  /** The finding's title (an `L10n`), the term's English name, or the edition's date; null when the record is not shown. */
+  kind: "finding" | "edition" | "term" | "issue" | "learn";
+  /** The finding's title (an `L10n`), the term's English name, the issue's title (`issueTitle()`), the Learn piece's title or the edition's date; null when the record is not shown. */
   label: L10n | null;
   /** The edition's date, when the target is an edition (printed as its long date). */
   date: string | null;
@@ -126,7 +128,10 @@ export interface LogTarget {
 }
 
 /** The target of a correction, resolved against what the site loaded. */
-export function logTarget(content: Pick<Content, "briefs" | "corrections" | "findings" | "terms">, c: Pick<Correction, "finding_id" | "edition_date" | "term_id">): LogTarget {
+export function logTarget(
+  content: Pick<Content, "briefs" | "corrections" | "findings" | "terms" | "issues" | "learn">,
+  c: Pick<Correction, "finding_id" | "edition_date" | "term_id" | "issue_id" | "learn_id">,
+): LogTarget {
   if (c.finding_id !== null) {
     const finding = filedFindingById(content, c.finding_id);
     if (finding === undefined) return { kind: "finding", label: null, date: null, href: null };
@@ -137,7 +142,50 @@ export function logTarget(content: Pick<Content, "briefs" | "corrections" | "fin
     const loaded = briefByDate(content, c.edition_date) !== undefined;
     return { kind: "edition", label: null, date: c.edition_date, href: loaded ? editionPath(c.edition_date) : null };
   }
+  if (c.issue_id !== null) {
+    const issue = issueById(content, c.issue_id);
+    return issue === undefined ? { kind: "issue", label: null, date: null, href: null } : { kind: "issue", label: issueTitle(issue), date: null, href: issuePath(issue.id) };
+  }
+  if (c.learn_id !== null) {
+    const piece = learnById(content, c.learn_id);
+    if (piece === undefined) return { kind: "learn", label: null, date: null, href: null };
+    // A `removed` correction that took the piece's title leaves it unnamed, as a finding's is (SPEC §4.10).
+    const titleRemoved = content.corrections.some((x) => x.learn_id === piece.id && x.type === "removed" && x.path === "title");
+    return { kind: "learn", label: titleRemoved ? null : piece.title, date: null, href: learnPath(piece.id) };
+  }
   const term = c.term_id === null ? undefined : termById(content, c.term_id);
   if (term === undefined) return { kind: "term", label: null, date: null, href: null };
   return { kind: "term", label: termName(term), date: null, href: glossaryPath(term.id) };
+}
+
+/**
+ * What each route means, as the route table of SPEC §4.2 words it (the record that lifted a finding to its rung, public and by someone outside the team); the page
+ * prints it beside the route's badge (SPEC §7 "Charts" (Methodology, as R2 left it): `methodology.routes`). English only until P6, like the route labels.
+ */
+export const ROUTE_MEANINGS: Record<RungRoute, string> = {
+  peer_review: "A paper in a journal or a refereed conference",
+  machine_proof: "A Lean, Coq or Isabelle proof accepted outside the team: merged into mathlib, recorded by a curator, or confirmed by a named outside mathematician to state the right theorem",
+  rerun: "Another team reports reproducing the result with the released code, data or weights",
+  experts: "Two or more named researchers from different institutions, outside the finding's team, each say in their own post or page that they checked it",
+  curator: "A problem-list curator, a competition or benchmark organizer, or a prize body records the result",
+  record: "A setback only: a retraction notice, or a statement from the publisher of the papers it reports",
+  independent_paper: "A paper, statement or checker's record from a team other than the authors",
+  two_routes: "Two Checked routes from different parties",
+  trial: "A trial endpoint met, in a paper or statement",
+};
+
+/** One row of the routes table: the route's id, its badge ("Checked · peer review") and what it means. */
+export interface RouteRow {
+  route: RungRoute;
+  badge: string;
+  meaning: string;
+}
+
+/** A row for every route of `RUNG_ROUTES`, in its order (Checked's six, then Confirmed's three), each with `routeBadge()` of its rung and route. */
+export function routeRows(): RouteRow[] {
+  return RUNG_ROUTES.map((route) => ({
+    route,
+    badge: routeBadge((CHECKED_ROUTES as readonly string[]).includes(route) ? "checked" : "confirmed", route),
+    meaning: ROUTE_MEANINGS[route],
+  }));
 }

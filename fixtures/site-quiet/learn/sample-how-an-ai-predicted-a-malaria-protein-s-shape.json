@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "sample-how-an-ai-predicted-a-malaria-protein-s-shape",
+  "kind": "discovery",
+  "title": {
+    "en": "SAMPLE: How an AI predicted a malaria protein's shape",
+    "zh": null
+  },
+  "text": {
+    "en": "Malaria is caused by a tiny parasite that lives in the blood. It makes people very ill, and it still kills many children each year. Drugs against it work by sticking to parts of the parasite. To design such a drug, chemists need to know the shape of the part they want to hit.\n\nEvery part of a living thing is built from proteins. A protein starts as a long chain. The chain folds up into a shape, much like a sheet of paper folded into a bird. The shape decides what the protein does. If two proteins fit together like a key and a lock, they can work as a pair. A drug works the same way. It must fit the lock.\n\nFor many years, finding a protein's shape was slow. Scientists grew crystals of the protein, or froze it and took images with a special microscope. Each protein could take months or years. For some parasite proteins, nobody succeeded at all.\n\nIn March, a team at Ravenhurst University tried a different way. The team built an AI model, Ravenhurst Shaper, and fed it the chain of a malaria protein. The model had learned from many proteins whose shapes were already known. It guessed how the new chain would fold, and it gave a shape within minutes.\n\nA guess is not a result. So the team took lab images of the real protein and laid the picture over the model's shape. The two matched closely. A journal then published the paper after peer review. That is why we count this finding as Checked.\n\nWhat did the AI do, and what did people do? The AI proposed the shape. People took the images, compared them and wrote the paper. This split is common in science today. A model gives a fast first answer. A lab test tells us whether the answer is right.\n\nWhat has happened since? The shape gives chemists a place to start when they search for drugs that might fit. Nobody has shown that a drug found this way works in a patient. That is still far off, and many drugs fail on the way. But the first step, knowing the shape, took far less time than before.\n\nWhat can you take from this story? When you read that an AI found something, ask who checked it and how. Here, a lab image decided the matter, not the model's own word. Look for that kind of test in other stories too. A claim that has no such test is only a claim, however clever the model.",
+    "zh": null
+  },
+  "based_on": [
+    "bio-2026-0161"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "statement",
+      "title": "SAMPLE: Ravenhurst University explains how its AI model read a malaria protein",
+      "publisher": "Ravenhurst University",
+      "affiliation": null,
+      "url": "https://www.ravenhurst-sample.edu/news/ut-sample-malaria-protein",
+      "doi": null,
+      "published_at": "2026-03-12T21:00:00+08:00",
+      "seen_as": "fetched",
+      "added": "2026-10-20"
+    }
+  ],
+  "terms": [],
+  "disclosure": false,
+  "published": "2026-10-20",
+  "first_used": "2026-10-20",
+  "updated": "2026-10-20"
+}
