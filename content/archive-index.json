@@ -375,7 +375,11 @@
       ],
       "sha256": "92885b0683875bb485fe3722b93529ce79be0962320a14dffe07ee6586328109",
       "hashed_at": "2026-12-10T03:26:02+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-10",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://arxiv.org/abs/2612.06740": {
       "first_cited": "2026-12-08",
@@ -567,7 +571,11 @@
       ],
       "sha256": "83bb81292837680ed079cfb7363622214d9a4e05a1c53969178c3c273b145475",
       "hashed_at": "2026-12-10T03:26:05+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-10",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://doi.org/10.1063/5.0172755": {
       "first_cited": "2026-11-28",
