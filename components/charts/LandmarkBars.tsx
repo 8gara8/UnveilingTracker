@@ -1,4 +1,4 @@
-// C of the Pace (SPEC §5.5, §7 "Charts", §12.4 "Pace C's caption"): one bar for every calendar year from 2015 to the edition's year, oldest first, each as the
+// C of the Pace (SPEC §5.5, §7 "Charts", §7 "Charts"): one bar for every calendar year from 2015 to the edition's year, oldest first, each as the
 // Landmarks of that year with an AI role (filled) among all the year's Landmarks (the bar's whole length), the counts printed beside
 // it ("5 of 9"). A year with no Landmark reads "0 of 0" and has no bar (§0.4 row 130), and a year the stored file lacks is drawn as
 // such a year. The bars share one scale, the busiest year's count of all Landmarks, so that two years compare by eye. The caption

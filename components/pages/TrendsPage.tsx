@@ -7,7 +7,7 @@
 // and each panel has a closed table of its figures, since a month's or block's figure is otherwise a hover title only. A page's
 // sections are ruled `h2`s; each chart has its caption and a text summary for a screen reader (components/charts/).
 //
-// R2 (SPEC §12.4 "What Trends and the trend block show", §7): the sections run `#pace`, `#check-speed` (new: `CheckSpeedTable`, left out for a file
+// R2 (SPEC §7 "Charts", §7): the sections run `#pace`, `#check-speed` (new: `CheckSpeedTable`, left out for a file
 // with no `check_speed`), `#landmarks-section` (C, whose caption gains the old-bar sentence), `#hold-section` and `#counters-section`. The dated note
 // (`rulesWidened()`) prints once under the page's heading, under check speed, under D and under the counters, and never under C; it prints only when the
 // metrics file shown holds `rules_v05_from`, with that file's date.

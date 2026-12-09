@@ -1,4 +1,4 @@
-// The contract of the issue page and the issues list (SPEC §7 "The issue page `/issues/[id]` and the list `/issues`"): `IssueViewProps`, which
+// The contract of the issue page and the issues list (SPEC §7 "IssueView and the issue pages"): `IssueViewProps`, which
 // `/issues/[id]` spreads into `<IssueView>`, `issuePropsFor(content, id)`, the one builder for the page and its tests, and `issueRowsFor(content)`,
 // which builds the rows of `/issues`. `IssueView` and its parts are written against these props (a sample issue, or a literal with `findings` resolved
 // by hand). Nothing here reads a clock, a network or a file but through the `Content` it is given and `config/` (`chartDataFor()`).

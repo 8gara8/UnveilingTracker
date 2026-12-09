@@ -1,4 +1,4 @@
-// An issue's masthead (SPEC §7 "The issue page", built like `EditionMasthead`): the dateline with the format's label (`ISSUE_FORMAT_INFO`), the page's
+// An issue's masthead (SPEC §7 "IssueView and the issue pages", built like `EditionMasthead`): the dateline with the format's label (`ISSUE_FORMAT_INFO`), the page's
 // one `h1` (`issueTitle()`), the span the issue covers (`issueCovers()`), the time it was published (`editionTime()`, "(late)" after the hour) and the issue's
 // own `status_note` as a `role="note"` when it has one. No `StaleBanner`: an issue is a weekly record, and staleness is the front page's. The notice is a
 // stored text, through `PlainText`; every fixed word comes from lib/page-text.ts and lib/vocab.ts. No `<header>` element: the page's one banner landmark is

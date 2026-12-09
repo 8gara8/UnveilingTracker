@@ -1,4 +1,4 @@
-// The Open badge (SPEC §7 "Route badges, the Open badge and the catch-up line", §4.4 "Open"): a chip with the word `OPEN_BADGE` ("Open"),
+// The Open badge (SPEC §7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge) and "FindingPage" (the catch-up line), §4.4 "Open"): a chip with the word `OPEN_BADGE` ("Open"),
 // drawn after `LadderBar` in `KickerRow` when `isOpen(finding)` is true, that is when the finding's own released code, data or weights or a
 // Lean file can be rerun by anyone. Its accessible name is `badge.openName`, which says what the word means. Derived, never stored: it reads
 // the finding as stored, so an archived page shows a finding Open once its code is out, and Open only ever turns on. A dashed ink outline,

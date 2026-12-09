@@ -1,4 +1,4 @@
-// Learn something (SPEC §7 "The blocks", `#learn`): `frontLearn()`'s piece as the Learn card (the kind label, the title as an `h3` linked to `/learn/<id>`, the first
+// Learn something (SPEC §7 "FrontPage and the front blocks", `#learn`): `frontLearn()`'s piece as the Learn card (the kind label, the title as an `h3` linked to `/learn/<id>`, the first
 // sentence of its text), then `front.moreLearn` linked to `/learn`. Empty state `empty.learn`.
 //
 // New for this project; Cyber has no counterpart.

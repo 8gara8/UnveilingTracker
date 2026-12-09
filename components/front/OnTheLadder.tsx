@@ -1,5 +1,5 @@
-// On the ladder (SPEC §7 "The blocks", `#on-the-ladder`): the rung changes of the week (`movesThisWeek()`, those of a finding with no AI role left out), newest edition
-// first, at most 10, each a `ClimbedOrFell` row whose new rung carries its route badge; past 10, `andMore(n)` linked to `/archive`. Empty state `front.noMoves`.
+// On the ladder (SPEC §7 "FrontPage and the front blocks", `#on-the-ladder`): the rung changes of the week (`movesThisWeek()`, those of a finding with no AI role left out), newest edition
+// first, at most 10, each a `ClimbedOrFell` row whose new rung carries its route badge; past 10, `andMore(n)` linked to `/archive` (its visually hidden tail, `front.allMoves`, makes the link's name "and 2 more rung changes, in the Archive"). Empty state `front.noMoves`.
 //
 // New for this project; Cyber has no counterpart.
 import Link from "next/link";
@@ -19,7 +19,7 @@ export function OnTheLadder({ moves, lang }: { moves: FrontPageProps["moves"]; l
           <ClimbedOrFell changes={moves.changes} findings={moves.findings} lang={lang} />
           {moves.more === 0 ? null : (
             <p className="mt-3">
-              <Link href="/archive" className="tap inline-flex items-center text-[14px] font-semibold text-fg">{andMore(moves.more)[lang]}</Link>
+              <Link href="/archive" className="tap inline-flex items-center text-[14px] font-semibold text-fg">{andMore(moves.more)[lang]}<span className="sr-only">{lang === "en" ? " " : ""}{pageText("front.allMoves", lang)}</span></Link>
             </p>
           )}
         </>

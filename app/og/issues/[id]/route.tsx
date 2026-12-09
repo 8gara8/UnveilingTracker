@@ -1,4 +1,4 @@
-// The share preview of an issue (SPEC §7 "Share previews" and "Routes added or changed"): a 1200 x 630 PNG made with `next/og`, `force-static` with
+// The share preview of an issue (SPEC §7 "Share previews" and §6 "Route table"): a 1200 x 630 PNG made with `next/og`, `force-static` with
 // `generateStaticParams()` over every loaded issue, weekly or special, so each is built once with the site. Language-neutral and wordless: the wordmark,
 // the issue's `date` in digits, and its first development's field code and pips from the development's own snapshot (app/og/card.tsx draws it and holds
 // the colours and fonts); an issue with no development shows the wordmark and the date alone. A special issue's card is the same, with its publish date.

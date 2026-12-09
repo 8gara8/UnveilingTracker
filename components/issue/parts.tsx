@@ -1,6 +1,6 @@
-// The two parts of the issue page that draw findings (SPEC §7 "The issue page"): `DevelopmentArticle` and `WaitingRows`.
+// The two parts of the issue page that draw findings (SPEC §7 "IssueView and the issue pages"): `DevelopmentArticle` and `WaitingRows`.
 //
-// A development is an `<article id="<finding id>">` (the anchor `#<finding id>` of §6 "Links") with the kicker row built from the development's own snapshot
+// A development is an `<article id="<finding id>">` (the anchor `#<finding id>` of §6 "Link formats") with the kicker row built from the development's own snapshot
 // (`field`, `significance`, `rung`, `route`, as the issue stored them on its date) and the finding's AI chip as filed on that date, with no Open badge (a
 // snapshot has no artefacts); the finding's title (an `h3`, linked to its page, `REMOVED_TEXT` when a `removed` correction took it); the development's own
 // words; in a special issue the finding's first record; and, when the finding's rung or route today differs from the snapshot, "Now:" and today's badge

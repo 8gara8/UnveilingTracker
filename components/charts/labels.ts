@@ -274,10 +274,10 @@ export function holdAlt(hold: HoldTally & { too_few: boolean }, afterDays: numbe
 /** The counters whose source is frozen, shown as a dated line (`frozenCounterLine()` of lib/page-text.ts) and left out of the Monday panel (SPEC §5.7, §7). */
 export const FROZEN_COUNTERS: readonly string[] = ["erdos_ai"];
 
-// ── Check speed (R2, SPEC §12.4) ─────────────────────────────────────────────────────────────────
+// ── Check speed (R2, SPEC §7 Charts and Page text, §5.10) ─────────────────────────────────────────────────────────────────
 
 /**
- * The window line under the check speed table (§12.4: "52 weeks to 20 Dec 2026"): the window's length in whole weeks, from the stored `from` and `to`
+ * The window line under the check speed table (§7 Charts: "52 weeks to 20 Dec 2026"): the window's length in whole weeks, from the stored `from` and `to`
  * (a 52-week window is 364 days, so `to` less `from` plus one is a multiple of 7), then its last day.
  */
 export function checkSpeedWindow(from: IsoDate, to: IsoDate): Bilingual {
@@ -286,7 +286,7 @@ export function checkSpeedWindow(from: IsoDate, to: IsoDate): Bilingual {
 }
 
 /**
- * The rung and route a check speed group is labelled by (§12.4): `routeBadge(rung, route)` of the group's first counted entry, so "Checked · peer review"
+ * The rung and route a check speed group is labelled by (§7 Charts): `routeBadge(rung, route)` of the group's first counted entry, so "Checked · peer review"
  * and "Confirmed · another team"; `applied` has no route and reads the rung's own label, "Applied".
  */
 export const CHECK_SPEED_BADGE: Record<CheckSpeedGroup, { rung: "checked" | "confirmed" | "applied"; route: RungRoute | null }> = {
@@ -300,7 +300,7 @@ export const CHECK_SPEED_BADGE: Record<CheckSpeedGroup, { rung: "checked" | "con
   applied: { rung: "applied", route: null },
 };
 
-/** `checkSpeedLine()`'s `since` (§12.4): the later of the window's `from` and the file's `rules_v05_from`, whose first date counts for a result first published before it. */
+/** `checkSpeedLine()`'s `since` (§7 Page text): the later of the window's `from` and the file's `rules_v05_from`, whose first date counts for a result first published before it. */
 export function checkSpeedSince(speed: Pick<CheckSpeed, "window">, rulesFrom: IsoDate | undefined): IsoDate {
   return rulesFrom !== undefined && rulesFrom > speed.window.from ? rulesFrom : speed.window.from;
 }

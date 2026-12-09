@@ -1,4 +1,4 @@
-// A finding in full (SPEC §7 "FindingPage", §7 "Route badges", §6 route `/findings/[id]`), in the spec's order: the title (`h1`) with its kind
+// A finding in full (SPEC §7 "FindingPage", §7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge), §6 route `/findings/[id]`), in the spec's order: the title (`h1`) with its kind
 // and, on a catch-up finding, the catch-up line, the kicker row (field code, significance, AI role, ladder with its route badge, the Open badge), the
 // "Big if it holds" line while the claim waits, all six explainer parts, the figure when it may be shown, Go deeper, `DISCLOSURE` when the
 // finding mentions Anthropic or Claude; then How sure we are, in full (the ladder history as a dated list with each entry's route and source, the
@@ -63,7 +63,7 @@ export function FindingPage({ view, shareUrl, lang }: FindingPageProps) {
       <Section id="how-sure" title={pageText("finding.howSureFull", lang)}>
         <SubHeading>{pageText("finding.ladderHistory", lang)}</SubHeading>
         <RungHistory finding={finding} routes={view.routes} lang={lang} findingId={finding.id} anchoredElsewhere={anchored.rungHistory} removedPaths={removedPaths} />
-        <ReleasedList finding={finding} lang={lang} />
+        <ReleasedList finding={finding} removedPaths={removedPaths} lang={lang} />
         {finding.ai.evidence.length === 0 ? null : (
           <>
             <SubHeading>{pageText("finding.aiEvidence", lang)}</SubHeading>

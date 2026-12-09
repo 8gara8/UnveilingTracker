@@ -1,4 +1,4 @@
-// Small pure helpers the finding components share (SPEC §4.10 "The one rewrite: removed", §7 "FindingBlock", "FindingPage"): the date as
+// Small pure helpers the finding components share (SPEC §4.10 "The one rewrite: `removed`", §7 "BriefView and section order" (FindingBlock), "FindingPage"): the date as
 // a page writes it in a language, the text a `removed` correction takes the place of (a string, a pair of strings, the Go deeper sources), and the finding's own title
 // and description as the route's metadata reads them. No JSX, no React, no file and no clock. Server code: it imports lib/vocab.ts and lib/page-text.ts only.
 //
@@ -57,7 +57,7 @@ export function namedLink(key: "finding.readFull" | "finding.report", name: stri
 }
 
 /**
- * A rung as a page writes it with its route (SPEC §7 "Route badges"): `routeBadge(rung, route)` in English ("Checked · rerun by another team"), the rung's word
+ * A rung as a page writes it with its route (SPEC §7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge)): `routeBadge(rung, route)` in English ("Checked · rerun by another team"), the rung's word
  * alone with `route` null. A route's Chinese label is P6's (`RUNG_ROUTE_INFO` has none), so a Chinese page names the rung alone until then.
  */
 export function rungBadge(rung: Rung, route: RungRoute | null, lang: Lang): string {

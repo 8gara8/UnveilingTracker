@@ -21,7 +21,7 @@ import type { StaleBannerProps } from "@/components/layout/props";
 import { briefByDate, correctionsForEdition, isNewestEdition, issueById, learnById, neighbours, termById, termName } from "@/lib/site-data";
 
 /**
- * `BriefView` (SPEC §7, §7 "Day files") renders a day file (`format: "day"`) as: the masthead with the dateline `FORMATS.day` and its `note`, `#breaking`
+ * `BriefView` (SPEC §7, §7 "BriefView and section order" (A day file's page)) renders a day file (`format: "day"`) as: the masthead with the dateline `FORMATS.day` and its `note`, `#breaking`
  * (the Breaking finding as a story block, a fall with its `ClimbedOrFell` row above it), `#filed` (the other `items`), `#climbed-or-fell`, `#corrections`,
  * `#sources` and the older and newer links: no `#lead`, no `END_LINE` and no Pace sentence. A stored daily, Monday or Sunday brief it renders, with these section ids: `#lead`, `#story`, `#more`, `#climbed-or-fell`, `#ideas`, `#also`,
  * `#deep-dive` (Sunday), `#review` (Monday: big picture, remarkable, the charts, field counts, What didn't hold up this week,

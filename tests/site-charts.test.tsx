@@ -1580,7 +1580,7 @@ describe("the /trends route", () => {
   });
 });
 
-// ── R2: check speed, the dated note, C's old-bar sentence, the trend block and the issue's trend chart (SPEC §12.4, §7) ─────────────────
+// ── R2: check speed, the dated note, C's old-bar sentence, the trend block and the issue's trend chart (SPEC §7 Charts, Page text and Trends, as R2 left it) ─────────────────
 
 const QUIET = loadContent(SITE_QUIET_CONTENT_DIR, quiet);
 /** The busy sample's newest metrics file (check speed, `rules_v05_from` 2026-09-01) and the quiet sample's (neither). */
@@ -1607,7 +1607,7 @@ describe("the R2 sample's metrics files", () => {
   });
 });
 
-describe("CheckSpeedTable (SPEC §12.4)", () => {
+describe("CheckSpeedTable (SPEC §7 Charts)", () => {
   const data = busyNewest();
   const $ = dom(<CheckSpeedTable data={data} lang="en" />);
   const rows = $("tbody tr");
@@ -1748,7 +1748,7 @@ describe("CheckSpeedTable (SPEC §12.4)", () => {
   });
 });
 
-describe("check speed's labels (SPEC §12.4)", () => {
+describe("check speed's labels (SPEC §7 Charts and Page text)", () => {
   it("writes the window as its length in whole weeks and its last day, in both languages", () => {
     expect(checkSpeedWindow("2025-11-05", "2026-11-03")).toEqual({ en: "52 weeks to 3 Nov 2026", zh: "2026 年 11 月 3 日為止的 52 週" });
     expect(checkSpeedWindow("2026-10-28", "2026-11-03").en).toBe("1 week to 3 Nov 2026");
@@ -1762,7 +1762,7 @@ describe("check speed's labels (SPEC §12.4)", () => {
   });
 });
 
-describe("the dated note (SPEC §12.4 'The dated note')", () => {
+describe("the dated note (SPEC §7 'Charts')", () => {
   it("prints rulesWidened() with the file's own date as one role=note line, and nothing for a file without the date", () => {
     const $ = dom(<RulesNote data={busyNewest()} lang="en" />);
     expect($("p[role='note']").text()).toBe("Rules widened on 1 Sep 2026: since then a result can reach Checked through any of five public outside checks, not mostly peer review.");
@@ -1777,7 +1777,7 @@ describe("the dated note (SPEC §12.4 'The dated note')", () => {
   });
 });
 
-describe("Pace C's caption (SPEC §12.4 'Pace C's caption')", () => {
+describe("Pace C's caption (SPEC §7 'Charts')", () => {
   it("adds charts.landmarksOldBar, dated from the file, after landmarkCompare()'s sentence", () => {
     const $ = dom(<LandmarkBars data={busyNewest()} lang="en" />);
     const lines = $("figcaption > span").map((_, s) => squash($(s).text())).toArray();
@@ -1806,7 +1806,7 @@ describe("Pace C's caption (SPEC §12.4 'Pace C's caption')", () => {
   });
 });
 
-describe("TrendsPage, the R2 sections (SPEC §12.4, §7)", () => {
+describe("TrendsPage, the R2 sections (SPEC §7 Charts, Page text and Trends, as R2 left it)", () => {
   const data = busyNewest();
   const $ = dom(<TrendsPage data={data} lang="en" />);
 
@@ -1884,7 +1884,7 @@ describe("TrendsPage, the R2 sections (SPEC §12.4, §7)", () => {
   });
 });
 
-describe("TrendBlock (SPEC §7 'Trends' row, §12.4)", () => {
+describe("TrendBlock (SPEC §7 'FrontPage and the front blocks', the Trends row, and Charts)", () => {
   const data = busyNewest();
   const $ = dom(<TrendBlock data={data} lang="en" />);
   const block = $("[data-trend-block]");
@@ -1992,7 +1992,7 @@ describe("TrendBlock (SPEC §7 'Trends' row, §12.4)", () => {
   });
 });
 
-describe("IssueTrendChart (SPEC §7 'Issue page' item 5)", () => {
+describe("IssueTrendChart (SPEC §7 'IssueView and the issue pages' item 5)", () => {
   const data = busyNewest();
   const draw = (chart: TrendChart, d: ChartData = data) => dom(<IssueTrendChart chart={chart} data={d} lang="en" />);
 

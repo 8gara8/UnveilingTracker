@@ -2,12 +2,13 @@
 // The masthead's two tab rows (SPEC §7 "Page frame" `Masthead`, and §7's opening paragraph: `TabBar` is one of the two client components,
 // because `usePathname()` is the only way to learn the page's path in a layout). The sibling row (`variant="trackers"`) lists ME, Europe,
 // Cyber and this site; this site's own tab (`current`) is filled and marked `aria-current="true"`, a sibling's is a plain `<a>` to its own
-// address. The main row (`variant="main"`) lists Today, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology and About; the
-// tab that `activeHref(pathname, items)` names is filled and marked `aria-current="page"`: Today on `/` and `/brief/*`, Ledger on its facet
+// address. The main row (`variant="main"`) lists the ten tabs of `MAIN_TABS` (This week, Issues, Learn, Ledger, Trends, Glossary, What didn't hold
+// up, Archive, Methodology and About); the tab that `activeHref(pathname, items)` names is filled and marked `aria-current="page"`: This week on `/` only,
+// Issues on `/issues/*`, Learn on `/learn/*`, Archive on `/archive` and `/brief/*` (a brief or a day file is an archive record), Ledger on its facet
 // pages, none on a finding page or on a URL that matches no route (a 404 under a tab's own path, such as an unknown `/brief/<date>`, has
 // that path in the browser and marks that tab: tests/site-layout.test.tsx pins the limit). The two rows are separate `<nav>` landmarks
 // with the distinct names of their `label` props. Mono 11 px caps, 44 px tall, scrolling sideways on a phone with the scroll bar hidden.
-// The main row is wider than a phone (an estimate of about 760 px against 343 px), so once the page has drawn, and again when the marked
+// The main row, with its ten tabs, is far wider than a phone (343 px of room), so once the page has drawn, and again when the marked
 // tab changes, an effect scrolls the row until the marked tab is wholly in view, centred; a row that already shows it is left where the
 // reader put it. Keyboard focus does the same for the tab it lands on: a tab that is only partly in view (the browser's own focus scroll
 // leaves a partly visible target where it is, so Tab and Shift+Tab could stop on a tab with a sliver showing) is brought wholly in, by the

@@ -219,7 +219,7 @@ describe("the quiet sample", () => {
     expect(rungOn(Q, R2_IDS.rungChangeOpenWeek, R2_IDS.newestDate)).toBe("checked");
   });
 
-  it("holds the same issues and the same first 15 days as the busy sample", () => {
+  it("holds the same issues as the busy sample, and the same Breaking finding on each day file up to four days before the newest", () => {
     expect(Q.issues.map((i) => i.id)).toEqual(B.issues.map((i) => i.id));
     const lastShared = addDays(R2_IDS.newestDate, -4);
     for (const d of R2_IDS.dayFileDates.filter((x) => x <= lastShared)) {

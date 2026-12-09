@@ -1,4 +1,4 @@
-// Check speed (SPEC §12.4 "What Trends and the trend block show", §5.10): a captioned table, not an svg, so that its text is its own summary for a
+// Check speed (SPEC §7 "Charts", §5.10): a captioned table, not an svg, so that its text is its own summary for a
 // screen reader. The overall row comes first ("All routes"), then one row for each group of `CHECK_SPEED_GROUPS` in that order, each labelled by
 // `routeBadge()` of the group's rung and route ("Checked · peer review", "Confirmed · another team") and `applied` by the rung's label "Applied"; each row
 // holds the results, the median days and the results already checked when first public (`at_first_record`, which stay in the median as 0 days). A cell
@@ -74,7 +74,7 @@ export function CheckSpeedTable({ data, lang, title, note = true }: CheckSpeedTa
         )
         : (
           <>
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={heading ?? pageText("charts.checkSpeed", lang)}>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={heading ?? pageText("charts.checkSpeedTableName", lang)}>
               <table className="w-full max-w-[44rem]">
                 <caption className="mb-3 max-w-[72ch] text-left">
                   {heading === null ? null : <span className="block font-sans text-[14px] font-semibold text-fg">{heading}</span>}

@@ -1,4 +1,4 @@
-// One issue (SPEC §7 "The issue page `/issues/[id]`", §4.16): the masthead (`IssueMasthead`, no `StaleBanner`), then, with these ids and in this order, `#week`,
+// One issue (SPEC §7 "IssueView and the issue pages", §4.16): the masthead (`IssueMasthead`, no `StaleBanner`), then, with these ids and in this order, `#week`,
 // `#developments` (one article for each development, anchored by its finding's id), `#ladder` (four groups by the new rung: Checked, Confirmed or Applied,
 // Disputed or Retracted, and other moves; left out in a special issue, which has no ladder), `#waiting` (the big claims waiting, with "and N more" past the
 // list), `#trend` (the text, the chart in the one dark panel and the link to Trends), `#learn` (the Learn piece's card), `#didnt-hold` (`NONE_FOUND` when
@@ -55,7 +55,7 @@ export const TREND_ANCHORS: Record<TrendChart, string> = {
 function IssueNav({ older, newer, lang }: { older: IssueLink | null; newer: IssueLink | null; lang: Lang }) {
   return (
     <nav
-      aria-label={pageText("nav.issues", lang)}
+      aria-label={pageText("issue.otherIssues", lang)}
       className="mt-6 flex flex-wrap justify-between gap-3 border-t border-rule pt-3 font-mono text-[12px] uppercase tracking-[0.08em]"
     >
       {older === null ? <span /> : (
@@ -173,7 +173,7 @@ export function IssueView({ lang, issue, findings, filed, corrections, chart, le
         </Section>
       )}
 
-      <Section id="didnt-hold" title={label("review.fell")} className="column">
+      <Section id="didnt-hold" title={label(special ? "issue.didntHold" : "review.fell")} className="column">
         {fell.length === 0 ? (
           <p className="text-[15px] leading-[24px] text-soft">{NONE_FOUND[lang]}</p>
         ) : (

@@ -1,4 +1,4 @@
-// The share preview of an edition (SPEC section 6 route table, section 7 "Share previews", §6 "Routes added or changed"): a 1200 x 630 PNG made with
+// The share preview of an edition (SPEC section 6 route table, section 7 "Share previews", §6 "Route table"): a 1200 x 630 PNG made with
 // `next/og`, `force-static` with `generateStaticParams()` over every valid brief and day file, so each is built once with the site. Language-neutral: the
 // wordmark, the date in digits and the edition's lead finding's field code and significance pips (app/og/card.tsx draws it and holds the colours and
 // fonts); an edition with no lead finding shows the wordmark and the date alone. The lead finding of a stored brief is the story's, else the first the

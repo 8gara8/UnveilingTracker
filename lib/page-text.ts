@@ -374,7 +374,7 @@ export const PAGE_TEXT = {
   // The 404's second link (§6): the front page, beside the archive link `notFound.link`.
   "notFound.home": { en: "Back to the home page", zh: "回到首頁" },
 
-  // R2 (SPEC §7 "Page text keys (R2)"): the front page `/`, in the order of its blocks (the busy order and the quiet one use the same blocks).
+  // R2 (SPEC §7 "Page text", R2 keys and builders): the front page `/`, in the order of its blocks (the busy order and the quiet one use the same blocks).
   "front.title": { en: "The week in AI-aided discovery", zh: "本週的 AI 輔助發現" },
   "front.breaking": { en: "Breaking", zh: "速報" },
   "front.lead": { en: "The week's biggest result", zh: "本週最重要的成果" },
@@ -386,6 +386,8 @@ export const PAGE_TEXT = {
   "front.readIssue": { en: "Read the issue", zh: "閱讀本期專刊" },
   "front.noIssue": { en: "No weekly issue yet.", zh: "目前還沒有每週專刊。" },
   "front.onTheLadder": { en: "On the ladder", zh: "查證階梯上的變動" },
+  // The words after "and N more" that a screen reader hears (visually hidden), so the link's name starts with its visible words and says where it goes.
+  "front.allMoves": { en: "rung changes, in the Archive", zh: "層級變動，見往期簡報" },
   "front.noMoves": { en: "No rung changes this week.", zh: "本週沒有層級變動。" },
   "front.bigClaims": { en: "Big claims waiting", zh: "等待查證的重大說法" },
   "front.bigClaimsIntro": {
@@ -416,6 +418,8 @@ export const PAGE_TEXT = {
   "issue.learn": { en: "Learn", zh: "學習" },
   "issue.nowAt": { en: "Now:", zh: "現況：" },
   "issue.toTrends": { en: "More on Trends", zh: "更多趨勢" },
+  "issue.didntHold": { en: "What didn't hold up", zh: "經不起檢驗的發現" },
+  "issue.otherIssues": { en: "Other issues", zh: "其他專刊" },
   "issue.older": { en: "Older issue", zh: "較舊的一期專刊" },
   "issue.newer": { en: "Newer issue", zh: "較新的一期專刊" },
 
@@ -428,17 +432,19 @@ export const PAGE_TEXT = {
   "learn.concepts": { en: "Concepts", zh: "觀念卡" },
   "learn.basedOn": { en: "Based on these findings", zh: "本篇依據的發現" },
   "learn.retells": { en: "The finding it retells", zh: "本篇重述的發現" },
+  "learn.alsoBasedOn": { en: "Also based on", zh: "另外依據的發現" },
   "learn.unused": { en: "Not yet in an issue", zh: "尚未納入專刊" },
   "learn.report": { en: "How to report an error", zh: "如何回報錯誤" },
 
-  // R2: the finding's new lines (§7 "Route badges, the Open badge and the catch-up line"), the Open chip's accessible name and the day file's section.
+  // R2: the finding's new lines (§7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge) and "FindingPage" (the catch-up line)), the Open chip's accessible name and the day file's section.
   "finding.bigIfHolds": { en: "Big if it holds", zh: "若成立，影響重大" },
   "finding.released": { en: "Released code, data or weights", zh: "已公開的程式碼、資料或權重" },
   "badge.openName": { en: "Open: the team released its code, data or weights", zh: "公開：團隊已釋出程式碼、資料或權重" },
   "brief.filed": { en: "Filed today", zh: "今日歸檔" },
 
-  // R2: check speed's table (§12.4 `CheckSpeedTable`) and its caption. The dated sentences are below, under `RULES_DATED_KEYS`.
+  // R2: check speed's table (§7 Charts, `CheckSpeedTable`) and its caption. The dated sentences are below, under `RULES_DATED_KEYS`.
   "charts.checkSpeed": { en: "Check speed", zh: "查核速度" },
+  "charts.checkSpeedTableName": { en: "Check speed table", zh: "查核速度表" },
   "charts.checkSpeedCaption": {
     en: "The median days from a result's first public record to its first outside check, over the past 52 weeks.",
     zh: "從成果首次公開紀錄到首次外部查核的天數中位數，涵蓋過去 52 週。",
@@ -457,7 +463,7 @@ export const PAGE_TEXT = {
   "log.issue": { en: "Issue", zh: "專刊" },
   "log.learn": { en: "Learn piece", zh: "學習文章" },
 
-  // R2: the sentence under each counter in the front page's trend block (§7 "Page text keys (R2)"), one for each counter of
+  // R2: the sentence under each counter in the front page's trend block (§7 "Page text", R2 keys and builders), one for each counter of
   // config/counters.json but the frozen `erdos_ai`; a counter added later needs its key in the same PR (a test fails on a counter with none).
   "trend.counter.mathlib_theorems": {
     en: "How much mathematics is written so a computer can check it, which is what makes a Lean proof route possible.",
@@ -484,7 +490,7 @@ export const PAGE_TEXT = {
     zh: `我們自己統計的古代文本發現，只計有 AI 角色、且達「${CHECKED.zh}」或更高層級者。`,
   },
 
-  // R2: §12.4's meaning sentences (the front page's trend block prints one beside Pace A and one beside check speed).
+  // R2: §7 Page text's meaning sentences (the front page's trend block prints one beside Pace A and one beside check speed).
   "trend.paceMeans": {
     en: "A rising share means more of the leading journals' papers use AI methods. It does not say the work is better.",
     zh: "比例上升，代表主要期刊中有更多論文使用 AI 方法；這不代表研究變得更好。",
@@ -494,7 +500,7 @@ export const PAGE_TEXT = {
     zh: "時間愈短，代表外部查核跟得上 AI 輔助的成果；這不代表成果一定正確。",
   },
 
-  // R2: §12.4's three sentences that carry the date the rules widened. Each holds the token `<date>`, which `rulesDated()` replaces with
+  // R2: §7 Page text's three sentences that carry the date the rules widened. Each holds the token `<date>`, which `rulesDated()` replaces with
   // the metrics file's `rules_v05_from` in `shortDate()`'s form; a page never prints one of these keys unreplaced.
   "charts.landmarksOldBar": {
     en: "Counted by the Landmark bar in force before <date>, so the years compare fairly with 2015 to 2019.",
@@ -603,7 +609,7 @@ export function metaDescription(first: string | null | undefined, tagline: strin
 // ── The page frame (§7) ──────────────────────────────────────────────────────────────────────────
 
 /**
- * The home page's empty state (§6 "Routes added or changed", R2): "Nothing published yet. The tracker is updated each morning before 08:00
+ * The home page's empty state (§6 "Route table", R2): "Nothing published yet. The tracker is updated each morning before 08:00
  * Taipei." `staleAfter` is `config/run.json` `schedule.stale_after` ("HH:MM"); throws on anything else.
  */
 export function noEditionYet(staleAfter: string): Bilingual {
@@ -718,7 +724,7 @@ const REPORT_KEY = {
 // ── Chips and findings (§7) ──────────────────────────────────────────────────────────────────────
 
 /**
- * The LadderBar's accessible name (§7, §7 "Route badges"): "Verification: Checked (3 of 5)" and 「查證：已查核（第 3 階，共 5 階）」; for Disputed and
+ * The LadderBar's accessible name (§7, §7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge)): "Verification: Checked (3 of 5)" and 「查證：已查核（第 3 階，共 5 階）」; for Disputed and
  * Retracted, which are off the ladder, the rung alone: "Verification: Disputed". With a `route` the sentence keeps that first and adds the
  * route: "Verification: Checked (3 of 5), route: rerun by another team". A route's Chinese label is P6's (`RUNG_ROUTE_INFO`'s `zh` is null), so
  * the Chinese sentence leaves the route out until then (a Chinese name with an English label inside breaks the Chinese checks).
@@ -1162,7 +1168,7 @@ export interface ScreenedLike {
 }
 
 /**
- * The quiet week's line (§7 "The blocks"): "Nothing at Notable or above has been filed since the issue of 12 Dec." (`open`; "was filed in the week
+ * The quiet week's line (§7 "FrontPage and the front blocks"): "Nothing at Notable or above has been filed since the issue of 12 Dec." (`open`; "was filed in the week
  * of the issue of 12 Dec." for `issue`, "has been filed in the 7 days to 15 Dec." for `days`), then, when `ranked` is not null, "Over 4 mornings the
  * run ranked 780 candidates; a candidate can be ranked on more than one morning." The sum counts a candidate once for each morning it was ranked, so the
  * sentence says so.
@@ -1265,7 +1271,7 @@ export function firstRecord(date: IsoDate): Bilingual {
 }
 
 /**
- * A Learn piece's dates (§7 "Learn pages"): "Published 12 Dec 2026 · First used in the issue of 19 Dec 2026", or "Published 12 Dec 2026 · Not yet in an
+ * A Learn piece's dates (§7 "LearnPage and the Learn pages"): "Published 12 Dec 2026 · First used in the issue of 19 Dec 2026", or "Published 12 Dec 2026 · Not yet in an
  * issue" while `firstUsed` is null (the date of the first issue whose `learn` names the piece).
  */
 export function learnDates(published: IsoDate, firstUsed: IsoDate | null): Bilingual {
@@ -1285,7 +1291,7 @@ export function andMore(n: number): Bilingual {
   return { en: `and ${count(n)} more`, zh: `另有 ${count(n)} 項` };
 }
 
-/** A catch-up finding's line (§7 "Route badges"): "Catch-up: reported on 20 Dec 2026, first record 14 Mar 2026". `reported` is the special issue's date, `first` the finding's `first_published`. */
+/** A catch-up finding's line (§7 "FindingPage", Three lines that R2 adds to a finding): "Catch-up: reported on 20 Dec 2026, first record 14 Mar 2026". `reported` is the special issue's date, `first` the finding's `first_published`. */
 export function catchUpLine(reported: IsoDate, first: IsoDate): Bilingual {
   return {
     en: `Catch-up: reported on ${shortDate(reported)}, first record ${shortDate(first)}`,
@@ -1306,10 +1312,10 @@ export function feedDayTitle(date: IsoDate, n: number): Bilingual {
   return { en: `Filed ${filed.en}: ${day.en}`, zh: `歸檔 ${filed.zh}：${day.zh}` };
 }
 
-// ── The rules date and check speed (R2, SPEC §12.4) ────────────────────────────────────────────────
+// ── The rules date and check speed (R2, SPEC §7 Page text) ────────────────────────────────────────────────
 
 /**
- * The note that the rules widened (§12.4 "The dated note"): "Rules widened on 21 Dec 2026: since then a result can reach Checked through any of five
+ * The note that the rules widened (§7 "Charts"): "Rules widened on 21 Dec 2026: since then a result can reach Checked through any of five
  * public outside checks, not mostly peer review." `date` is a metrics file's `rules_v05_from`.
  */
 export function rulesWidened(date: IsoDate): Bilingual {
@@ -1319,13 +1325,13 @@ export function rulesWidened(date: IsoDate): Bilingual {
   };
 }
 
-/** The three keys whose text carries the date the rules widened, as the token `<date>` (§12.4). */
+/** The three keys whose text carries the date the rules widened, as the token `<date>` (§7 Page text). */
 export const RULES_DATED_KEYS = ["charts.landmarksOldBar", "methodology.checkSpeed", "methodology.rulesWidened"] as const satisfies readonly PageTextKey[];
 export type RulesDatedKey = (typeof RULES_DATED_KEYS)[number];
 
 /**
  * A dated key's text with its `<date>` token replaced by `date` as `shortDate()` writes it ("21 Dec 2026") and 「2026 年 12 月 21 日」: C's old-bar
- * sentence, Methodology's check speed paragraph and its rules-widened paragraph (§12.4). `date` is the metrics file's `rules_v05_from`, never a
+ * sentence, Methodology's check speed paragraph and its rules-widened paragraph (§7 Page text). `date` is the metrics file's `rules_v05_from`, never a
  * value written into a page.
  */
 export function rulesDated(key: RulesDatedKey, date: IsoDate): Bilingual {
@@ -1342,7 +1348,7 @@ export interface SpeedCellLike {
 }
 
 /**
- * Check speed's line (§12.4 "checkSpeedLine"), from the `overall` cell: "Check speed: a median of 12 days from a result's first public record to its first
+ * Check speed's line (§7 "Page text", "checkSpeedLine"), from the `overall` cell: "Check speed: a median of 12 days from a result's first public record to its first
  * outside check, over 14 results in the past year." then, when `atFirst` is above 0, "3 of them were already checked when first public." and, when
  * `waiting` is above 0, "2 claims from the past year are still waiting for a check." A cell that is too few reads "Check speed: too few to judge yet, with 3
  * results checked since 21 Dec 2026." ("no results" for 0; `since` is the later of the window's `from` and `rules_v05_from`), then the waiting sentence.

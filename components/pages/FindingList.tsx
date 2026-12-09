@@ -24,14 +24,21 @@ export interface FindingListProps {
   findings: readonly Finding[];
   /** The loaded corrections (`content.corrections`): a `removed` one takes a chip's maker away, and `routeOf()` reads them to map an old entry's route. */
   corrections: readonly FilingCorrection[];
+  /**
+   * The stored findings (`content.findings`). The route badge is read from a row's stored finding, as the finding's own page, the blocks and the front
+   * page read it (a correction that refiles a finding later does not change which setback rule maps an old entry); a row with no stored copy here reads
+   * the finding it was given.
+   */
+  stored?: readonly Finding[];
   lang: Lang;
 }
 
-export function FindingList({ findings, corrections, lang }: FindingListProps) {
+export function FindingList({ findings, corrections, stored, lang }: FindingListProps) {
   const makers = chipMakers(findings, corrections);
   const removed = removedPathsByFinding(corrections);
   // The config's checkers are read once for the list, not once for each row.
   const checkers = checkerEntries();
+  const storedById = new Map((stored ?? []).map((f) => [f.id, f]));
   return (
     <ol className="divide-y divide-line border-y border-line">
       {findings.map((finding) => (
@@ -40,7 +47,7 @@ export function FindingList({ findings, corrections, lang }: FindingListProps) {
           <Link href={findingPath(finding.id)} className="display tap mt-1 flex items-center text-[19px] leading-snug">
             <span><PlainText text={t(l10nOrRemoved(finding.title, "title", removed.get(finding.id) ?? []), lang)} /></span>
           </Link>
-          <KickerRow finding={finding} route={findingRoute(finding, corrections, checkers)} maker={makers.get(finding.id) ?? null} lang={lang} className="mt-2" />
+          <KickerRow finding={finding} route={findingRoute(storedById.get(finding.id) ?? finding, corrections, checkers)} maker={makers.get(finding.id) ?? null} lang={lang} className="mt-2" />
         </li>
       ))}
     </ol>

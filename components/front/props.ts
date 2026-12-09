@@ -1,4 +1,4 @@
-// The contract of the front page (SPEC §7 "The front page `/`"): `FrontPageProps`, which `FrontPage` renders, and `frontPagePropsFor(content, lang)`, the one
+// The contract of the front page (SPEC §7 "FrontPage and the front blocks"): `FrontPageProps`, which `FrontPage` renders, and `frontPagePropsFor(content, lang)`, the one
 // builder for the page and its tests, as `briefPropsFor()` is for a brief. It reads the selectors of lib/site-data.ts (`frontWeek()`, `filedThisWeek()`,
 // `isBusyWeek()`, `frontLead()`, `movesThisWeek()`, `bigClaimsWaiting()`, `aiLandmarks()`, `frontLearn()`, `screenedThisWeek()`), cuts each list to the length its
 // block shows and resolves every finding a block prints (its route, its maker and the paths a `removed` correction took), so each component is written against
@@ -31,11 +31,11 @@ import {
 import { splitSentences } from "@/lib/text";
 import { SIGNIFICANCE_INFO, type RungRoute } from "@/lib/vocab";
 
-/** SPEC §7 "On the ladder": the moves list shows at most 10. Big claims waiting shows at most `ISSUE_WAITING_MAX` (§4.16), also 10. */
+/** SPEC §7 "FrontPage and the front blocks" (the On the ladder row): the moves list shows at most 10. Big claims waiting shows at most `ISSUE_WAITING_MAX` (§4.16), also 10. */
 export const FRONT_LIST_MAX = 10;
-/** SPEC §7 "AI landmarks": at most 5 rows. */
+/** SPEC §7 "FrontPage and the front blocks" (the AI landmarks row): at most 5 rows. */
 export const FRONT_LANDMARKS_MAX = 5;
-/** SPEC §7 "Latest issue": the titles of its first 3 developments whose findings have an AI role. */
+/** SPEC §7 "FrontPage and the front blocks" (the Latest issue row): the titles of its first 3 developments whose findings have an AI role. */
 export const FRONT_ISSUE_DEVELOPMENTS = 3;
 
 /** One finding as a list row prints it: the finding as filed, its route, the maker its AI chip names and the paths a `removed` correction took (the title reads them). */
@@ -51,7 +51,7 @@ export interface FrontClaimRow extends FrontRowData {
   sentence: L10n | null;
 }
 
-/** The Lead (SPEC §7 "The blocks"): a Breaking Lead is a story, any other an item; a fall of the Breaking finding is drawn as a row above the block. */
+/** The Lead (SPEC §7 "FrontPage and the front blocks"): a Breaking Lead is a story, any other an item; a fall of the Breaking finding is drawn as a row above the block. */
 export interface FrontLeadProps {
   kind: FrontLead["kind"];
   view: FindingView;
@@ -108,7 +108,7 @@ export function compareFiledRows(a: Finding, b: Finding): number {
     || compareFindingIds(a.id, b.id);
 }
 
-/** The week the page reports: `frontWeek()`, or, when only an issue is loaded, the 7 days to the issue's date (no edition belongs to it, so every list is empty). */
+/** The week the page reports: `frontWeek()`, or, when only an issue is loaded, the 7 days to the issue's date (no edition belongs to it, so the lists that read editions, the rung changes and the Breaking days, are empty; the lists that read each finding's `first_brief` still list what was filed in those days). */
 function weekOf(content: Content): FrontWeek | null {
   const week = frontWeek(content);
   if (week !== null) return week;

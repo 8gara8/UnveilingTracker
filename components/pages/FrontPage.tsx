@@ -1,4 +1,4 @@
-// The front page (SPEC §7 "The front page `/`"): above both orders the stale banner (the newest brief or day file, under today's rule), the page's one `h1`
+// The front page (SPEC §7 "FrontPage and the front blocks"): above both orders the stale banner (the newest brief or day file, under today's rule), the page's one `h1`
 // (`front.title`) and the week's span line (`frontSpan()`); then the eight blocks of a busy week (Lead, This week so far, Latest issue, On the ladder, Big claims,
 // Trends, Learn something, AI landmarks) or the seven of a quiet one (the quiet line, Learn something, Trends, Big claims, Latest issue, On the ladder, AI landmarks).
 // Each block is a `section` with its id and one `h2`; the findings inside are `h3`; a block with nothing to show keeps its heading and its empty line. Props:

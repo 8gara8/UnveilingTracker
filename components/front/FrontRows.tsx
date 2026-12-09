@@ -1,4 +1,4 @@
-// A list of findings on the front page (SPEC §7 "The blocks": This week so far, the quiet line's also-filed list, Big claims waiting and AI landmarks all draw
+// A list of findings on the front page (SPEC §7 "FrontPage and the front blocks": This week so far, the quiet line's also-filed list, Big claims waiting and AI landmarks all draw
 // `FindingList` rows): each row is a line of mono text (the date it was filed, the year of a Landmark, or "Waiting since ..."), the finding's title as an `h3`
 // linked to its page, and the kicker row with its badges (field code, pips, AI role, ladder rung with its route badge, the Open badge). `FindingList` is the
 // Ledger's list and writes the title as a link without a heading level; the front page's blocks each hold an `h2`, so the findings inside them are `h3` (SPEC

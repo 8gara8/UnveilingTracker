@@ -1,4 +1,4 @@
-// The dated note (SPEC §12.4 "The dated note", §7 "Trends, the dated note and Methodology"): one `role="note"` line, `rulesWidened(date)`, that says
+// The dated note (SPEC §7 "Charts", §7 "Charts"): one `role="note"` line, `rulesWidened(date)`, that says
 // when the rules widened. It prints only where the metrics file being drawn holds the top-level `rules_v05_from`, with that file's own date, so the date
 // shown is the one the numbers were computed under; a file from before the date prints nothing. Trends prints it under its heading, under check speed,
 // under the Hold rate and under the counters, the front page's trend block under check speed, and an issue's trend section after a Hold, counters or
@@ -15,7 +15,7 @@ export interface RulesNoteProps {
   lang: Lang;
 }
 
-/** The note of §12.4 for the file in `data`, or nothing when the file has no `rules_v05_from`. */
+/** The note of §7 Charts for the file in `data`, or nothing when the file has no `rules_v05_from`. */
 export function RulesNote({ data, lang }: RulesNoteProps) {
   const date = data.metrics.rules_v05_from;
   if (date === undefined) return null;

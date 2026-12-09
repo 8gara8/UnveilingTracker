@@ -1,4 +1,4 @@
-// The contract of the Learn pages (SPEC §7 "Learn pages `/learn` and `/learn/[id]`"): `LearnPageProps`, which `/learn/[id]` spreads into `<LearnPage>`,
+// The contract of the Learn pages (SPEC §7 "LearnPage and the Learn pages"): `LearnPageProps`, which `/learn/[id]` spreads into `<LearnPage>`,
 // `learnPropsFor(content, id)`, its one builder, and `LearnListProps` with `learnListPropsFor(content)` for `/learn`. The components are written against these
 // props (a sample piece, or a literal with the findings resolved by hand). Pure over a loaded `Content`: no clock, no file, no network.
 //
@@ -34,6 +34,8 @@ export interface LearnPageProps {
   retellsLoaded: boolean;
   /** Every loaded correction (`content.corrections`): `FindingList` reads them for a row's maker and route. */
   allCorrections: readonly Correction[];
+  /** The stored copies of `basedOn` (`content.findings`): `FindingList` reads a row's route badge from the stored finding, as the finding's own page does. */
+  stored?: readonly Finding[];
   /** The glossary terms of `terms` that the loader kept, each as its id and name (`termName()`): a hidden term is never listed. */
   terms: readonly { id: string; name: L10n }[];
   /** The loaded corrections that name this piece (`correctionsForLearn()`), newest first. */
@@ -52,6 +54,7 @@ export function learnPropsFor(content: Content, id: string, lang: Lang = "en"): 
     basedOn,
     retellsLoaded: piece.based_on.length > 0 && basedOn.some((f) => f.id === piece.based_on[0]),
     allCorrections: content.corrections,
+    stored: content.findings.filter((f) => piece.based_on.includes(f.id)),
     terms: piece.terms.flatMap((tid) => {
       const term = termById(content, tid);
       return term === undefined ? [] : [{ id: term.id, name: termName(term) }];
@@ -66,7 +69,7 @@ export interface LearnRow {
   issue: IssueLink | null;
 }
 
-/** `LearnList` (SPEC §7 "`/learn`"): the two groups in `learnByKind()`'s order. */
+/** `LearnList` (SPEC §7 "LearnPage and the Learn pages"): the two groups in `learnByKind()`'s order. */
 export interface LearnListProps {
   lang: Lang;
   discovery: readonly LearnRow[];

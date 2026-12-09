@@ -262,7 +262,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "about.reportKinds": ["The form asks which of these is wrong:", "表單會請你選擇下列哪一種錯誤："],
   "about.noReports": ["No reports yet.", "目前還沒有任何回報。"],
   "notFound.home": ["Back to the home page", "回到首頁"],
-  // R2 (SPEC §7 "Page text", "R2's keys and builders", §12.4): the front page, the issue and Learn pages, the badges, check speed and the dated sentences.
+  // R2 (SPEC §7 "Page text", "R2's keys and builders"): the front page, the issue and Learn pages, the badges, check speed and the dated sentences.
   "front.title": ["The week in AI-aided discovery", "本週的 AI 輔助發現"],
   "front.breaking": ["Breaking", "速報"],
   "front.lead": ["The week's biggest result", "本週最重要的成果"],
@@ -286,6 +286,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "front.moreLearn": ["More to learn", "更多學習內容"],
   "front.landmarks": ["AI landmarks", "AI 里程碑發現"],
   "front.toLedger": ["The whole Ledger", "完整的發現紀錄"],
+  "front.allMoves": ["rung changes, in the Archive", "層級變動，見往期簡報"],
   "front.noLandmarks": ["No AI landmarks yet.", "目前還沒有 AI 里程碑發現。"],
   "issue.week": ["The week", "本週概況"],
   "issue.developments": ["The developments", "本週進展"],
@@ -299,6 +300,8 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "issue.learn": ["Learn", "學習"],
   "issue.nowAt": ["Now:", "現況："],
   "issue.toTrends": ["More on Trends", "更多趨勢"],
+  "issue.didntHold": ["What didn't hold up", "經不起檢驗的發現"],
+  "issue.otherIssues": ["Other issues", "其他專刊"],
   "issue.older": ["Older issue", "較舊的一期專刊"],
   "issue.newer": ["Newer issue", "較新的一期專刊"],
   "learn.intro": ["Short pieces on real discoveries and the ideas behind them, each from primary sources.", "以原始來源為本，簡短介紹真實的發現與背後的觀念。"],
@@ -306,6 +309,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "learn.concepts": ["Concepts", "觀念卡"],
   "learn.basedOn": ["Based on these findings", "本篇依據的發現"],
   "learn.retells": ["The finding it retells", "本篇重述的發現"],
+  "learn.alsoBasedOn": ["Also based on", "另外依據的發現"],
   "learn.unused": ["Not yet in an issue", "尚未納入專刊"],
   "learn.report": ["How to report an error", "如何回報錯誤"],
   "finding.bigIfHolds": ["Big if it holds", "若成立，影響重大"],
@@ -313,6 +317,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "badge.openName": ["Open: the team released its code, data or weights", "公開：團隊已釋出程式碼、資料或權重"],
   "brief.filed": ["Filed today", "今日歸檔"],
   "charts.checkSpeed": ["Check speed", "查核速度"],
+  "charts.checkSpeedTableName": ["Check speed table", "查核速度表"],
   "charts.checkSpeedCaption": ["The median days from a result's first public record to its first outside check, over the past 52 weeks.", "從成果首次公開紀錄到首次外部查核的天數中位數，涵蓋過去 52 週。"],
   "charts.route": ["Route", "查核途徑"],
   "charts.cases": ["Results", "成果數"],
@@ -423,7 +428,7 @@ sample("reportDates decided", reportDates("2026-11-06", "2026-11-07"));
 
 for (const edition of EDITIONS) sample(`feedItemTitle ${edition}`, feedItemTitle("2026-10-15", edition));
 
-// R2's builders (SPEC §7 "Page text", "Builders", §12.4): each form of each one.
+// R2's builders (SPEC §7 "Page text", "Builders"): each form of each one.
 const ISSUE_OPEN: WeekLike = { kind: "open", from: "2026-12-13", to: "2026-12-15", issue: { date: "2026-12-12" } };
 const ISSUE_DAY: WeekLike = { kind: "issue", from: "2026-12-06", to: "2026-12-12", issue: { date: "2026-12-12" } };
 const DAYS_WEEK: WeekLike = { kind: "days", from: "2026-12-09", to: "2026-12-15", issue: null };
@@ -1129,7 +1134,7 @@ describe("what every function returns", () => {
   });
 });
 
-// ── R2's keys and builders (SPEC §7 "Page text", "R2's keys and builders" and "Builders", §12.4) ─────────────────────────────
+// ── R2's keys and builders (SPEC §7 "Page text", "R2's keys and builders" and "Builders") ─────────────────────────────
 
 /** The rows of the spec's key tables, `| \`key\` | English |`, by key: the English cell as written, with a trailing note cut off at " (". */
 function specRows(): Map<string, string> {
@@ -1156,7 +1161,7 @@ describe("R2's page text keys (SPEC §7 \"Page text\", \"R2's keys and builders\
       const cell = rows.get(key);
       expect(cell, `${key} is a row of the spec's table`).toBeDefined();
       const en = PAGE_TEXT[key as PageTextKey].en;
-      // The cell is the English, or the English followed by a note in brackets (the table headers of §12.4's table).
+      // The cell is the English, or the English followed by a note in brackets (the table headers of the R2 keys table).
       expect(cell === en || cell!.startsWith(`${en} (`), `${key}: ${cell}`).toBe(true);
       expect(PAGE_TEXT[key as PageTextKey].zh, key).toMatch(/\S/);
     }
@@ -1191,14 +1196,18 @@ describe("R2's page text keys (SPEC §7 \"Page text\", \"R2's keys and builders\
   });
 });
 
-describe("the dated sentences (SPEC §12.4: the rules date)", () => {
+describe("the dated sentences (SPEC §7 Page text: the rules date)", () => {
   it("are three keys that hold the token <date> once, and no other key holds it", () => {
     expect([...RULES_DATED_KEYS]).toEqual(["charts.landmarksOldBar", "methodology.checkSpeed", "methodology.rulesWidened"]);
     for (const key of PAGE_TEXT_KEYS) {
       const holds = PAGE_TEXT[key].en.includes("<date>");
       expect(holds, key).toBe((RULES_DATED_KEYS as readonly string[]).includes(key));
       expect(PAGE_TEXT[key].zh.includes("<date>"), key).toBe(holds);
-      if (holds) expect(PAGE_TEXT[key].en.split("<date>").length - 1, key).toBeGreaterThanOrEqual(1);
+      if (holds) {
+        // Once in each language, as the title says (the sentences state one date).
+        expect(PAGE_TEXT[key].en.split("<date>").length - 1, `${key} (en)`).toBe(1);
+        expect(PAGE_TEXT[key].zh.split("<date>").length - 1, `${key} (zh)`).toBe(1);
+      }
     }
   });
 
@@ -1237,7 +1246,7 @@ describe("the dated sentences (SPEC §12.4: the rules date)", () => {
     expect(PAGE_TEXT["methodology.paceCD"].en).toContain("a year may list more AI Landmarks than C counts");
   });
 
-  it("rulesWidened() is the note of §12.4 and takes any real date", () => {
+  it("rulesWidened() is the note of §7 Charts and takes any real date", () => {
     expect(rulesWidened("2026-12-21")).toEqual({
       en: "Rules widened on 21 Dec 2026: since then a result can reach Checked through any of five public outside checks, not mostly peer review.",
       zh: "規則於 2026 年 12 月 21 日放寬：自此，一項成果可以透過五種公開的外部查核中的任何一種達到「已查核」，不再主要依賴同儕審查。",
@@ -1248,7 +1257,7 @@ describe("the dated sentences (SPEC §12.4: the rules date)", () => {
   });
 });
 
-describe("checkSpeedLine() (SPEC §12.4)", () => {
+describe("checkSpeedLine() (SPEC §7 Page text)", () => {
   const SINCE = "2026-12-21";
 
   it("is the median sentence for a cell that is not too few, with the optional sentences after it", () => {

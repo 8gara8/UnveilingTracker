@@ -1,4 +1,4 @@
-// AI landmarks (SPEC §7 "The blocks", `#landmarks`): `aiLandmarks()`, at most 5, as rows with the year of `first_published`, then `front.toLedger` linked to
+// AI landmarks (SPEC §7 "FrontPage and the front blocks", `#landmarks`): `aiLandmarks()`, at most 5, as rows with the year of `first_published`, then `front.toLedger` linked to
 // `/ledger`. Landmarks without an AI role stay in the Ledger and off this page (JL's default, §4.12). Empty state `front.noLandmarks`.
 //
 // New for this project; Cyber has no counterpart.

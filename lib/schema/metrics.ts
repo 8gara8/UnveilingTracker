@@ -190,7 +190,8 @@ export const SpeedCell = z.strictObject({
   if (c.at_first_record > c.cases) ctx.addIssue({ code: "custom", message: "at_first_record is at most cases", path: ["at_first_record"] });
   if (c.too_few && c.median_days !== null) ctx.addIssue({ code: "custom", message: "A cell that is too few has no median", path: ["median_days"] });
   if (c.cases === 0 && c.median_days !== null) ctx.addIssue({ code: "custom", message: "A cell with no case has no median", path: ["median_days"] });
-  if (c.cases > 0 && !c.too_few && c.median_days === null) ctx.addIssue({ code: "custom", message: "A cell with cases that is not too few has a median", path: ["median_days"] });
+  // A cell with no case is always too few (the config's `check_speed_min_cases` is at least 1), so `checkSpeedLine()` never meets a cell with neither a median nor `too_few`.
+  if (!c.too_few && c.median_days === null) ctx.addIssue({ code: "custom", message: "A cell that is not too few has a median (a cell with no case is too few)", path: ["median_days"] });
 });
 
 /** `check_speed` of a metrics file (SPEC §5.10): the window, the overall cell, a cell for every group, and the claims still waiting. */

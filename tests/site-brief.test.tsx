@@ -1430,7 +1430,7 @@ describe("the page with the real finding and chart components", () => {
   });
 });
 
-// ── Day files (SPEC §7 "Day files on /brief/[date] and in the Archive") ───────────────────────────
+// ── Day files (SPEC §7 "BriefView and section order" (A day file's page)) ───────────────────────────
 
 describe("day files", () => {
   const day = (date: string): BriefViewProps & { brief: DayFile } => {
@@ -1571,6 +1571,49 @@ describe("the Archive's title column for a day file", () => {
     const { dir } = copyDataOnlyDayFile();
     const only = loadContent(dir, { fresh: true, log: () => {} });
     expect(archiveRows(only, "en")[0]!.story).toBeNull();
+  });
+
+  // Each case below is a copy in which the other rule would pick a different finding, so a rule that is swapped or dropped fails it. 2026-11-03 files two
+  // findings (the first is `bio-2026-0154`, the second `hum-2026-0159`) and has no Breaking finding.
+  const FIRST = R2_IDS.rungChangeOpenWeek;
+  const SECOND = R2_IDS.nonAiLandmark;
+  const copyOf = (): typeof content => structuredClone(content);
+  const dayOf = (c: typeof content, date: string): DayFile => {
+    const found = c.briefs.find((b) => b.date === date);
+    if (found === undefined || !isDayFile(found)) throw new Error(`${date} is not a day file`);
+    return found;
+  };
+  const storyOf = (c: typeof content, date: string) => archiveRows(c, "en").find((r) => r.date === date)!.story;
+  const titleOf = (id: string) => content.findings.find((f) => f.id === id)!.title;
+
+  it("is the Breaking finding's title when the day file filed another finding first", () => {
+    const c = copyOf();
+    const day = dayOf(c, "2026-11-03");
+    expect(day.items.map((i) => i.finding_id)).toEqual([FIRST, SECOND]);
+    expect(titleOf(FIRST)).not.toEqual(titleOf(SECOND));
+    expect(storyOf(c, "2026-11-03")).toEqual(titleOf(FIRST));
+    day.breaking = SECOND;
+    expect(storyOf(c, "2026-11-03")).toEqual(titleOf(SECOND));
+  });
+
+  it("is the first filed finding's title with no Breaking finding, whichever finding that is", () => {
+    const c = copyOf();
+    const day = dayOf(c, "2026-11-03");
+    expect(day.breaking).toBeNull();
+    day.items = [...day.items].reverse();
+    expect(storyOf(c, "2026-11-03")).toEqual(titleOf(SECOND));
+  });
+
+  it("falls to the first filed finding that loaded when the Breaking finding did not, and to the note when none did", () => {
+    const c = copyOf();
+    const day = dayOf(c, "2026-11-03");
+    day.breaking = "earth-2026-9999";
+    expect(storyOf(c, "2026-11-03")).toEqual(titleOf(FIRST));
+    c.findings = c.findings.filter((f) => f.id !== FIRST);
+    expect(storyOf(c, "2026-11-03")).toEqual(titleOf(SECOND));
+    c.findings = c.findings.filter((f) => f.id !== SECOND);
+    expect(day.note).not.toBeNull();
+    expect(storyOf(c, "2026-11-03")).toEqual(day.note);
   });
 });
 

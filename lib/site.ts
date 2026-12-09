@@ -112,12 +112,12 @@ export function findingPath(id: string): string {
   return `/findings/${need(FINDING_ID, id, "a finding id")}`;
 }
 
-/** An issue's path, `/issues/<id>` (SPEC §6 "Links"): a weekly issue's date or a special id (`2026-so-far`). */
+/** An issue's path, `/issues/<id>` (SPEC §6 "Link formats"): a weekly issue's date or a special id (`2026-so-far`). */
 export function issuePath(id: string): string {
   return `/issues/${need(ID_PATTERNS.issue, id, "an issue id")}`;
 }
 
-/** A Learn piece's path, `/learn/<id>` (SPEC §6 "Links"). */
+/** A Learn piece's path, `/learn/<id>` (SPEC §6 "Link formats"). */
 export function learnPath(id: string): string {
   return `/learn/${need(ID_PATTERNS.learn, id, "a Learn piece id")}`;
 }
@@ -147,12 +147,12 @@ export function briefSourceAnchor(sourceId: string): string {
   return `#src-${need(ID_PATTERNS.briefSource, sourceId, "a brief source id")}`;
 }
 
-/** The anchor of a Learn piece's own source, `#src-<l id>` (`l1`, `l2`, ...), which no finding's anchor and no brief's can equal (SPEC §6 "Links"). */
+/** The anchor of a Learn piece's own source, `#src-<l id>` (`l1`, `l2`, ...), which no finding's anchor and no brief's can equal (SPEC §6 "Link formats"). */
 export function learnSourceAnchor(sourceId: string): string {
   return `#src-${need(ID_PATTERNS.learnSource, sourceId, "a Learn source id")}`;
 }
 
-/** A share preview's path (SPEC §7 "Share previews", §7): `/og/findings/<id>`, `/og/brief/<date>`, `/og/issues/<id>` or `/og/learn/<id>`. */
+/** A share preview's path (SPEC §7 "Share previews"): `/og/findings/<id>`, `/og/brief/<date>`, `/og/issues/<id>` or `/og/learn/<id>`. */
 export function ogPath(kind: "findings" | "brief" | "issues" | "learn", id: string): string {
   switch (kind) {
     case "findings": return `/og/findings/${need(FINDING_ID, id, "a finding id")}`;
@@ -181,12 +181,12 @@ export function findingUrl(id: string): string {
   return absoluteUrl(findingPath(id));
 }
 
-/** An issue's address, `${siteUrl()}/issues/<id>` (SPEC §6 "Links"): the chat edition, the feed and the share previews print it. */
+/** An issue's address, `${siteUrl()}/issues/<id>` (SPEC §6 "Link formats"): the chat edition, the feed and the share previews print it. */
 export function issueUrl(id: string): string {
   return absoluteUrl(issuePath(id));
 }
 
-/** A Learn piece's address, `${siteUrl()}/learn/<id>` (SPEC §6 "Links"). */
+/** A Learn piece's address, `${siteUrl()}/learn/<id>` (SPEC §6 "Link formats"). */
 export function learnUrl(id: string): string {
   return absoluteUrl(learnPath(id));
 }

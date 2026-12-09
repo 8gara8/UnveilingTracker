@@ -1,4 +1,4 @@
-// The Lead (SPEC §7 "The blocks", `#lead`, busy weeks only): headed `front.breaking` when a day file's Breaking finding leads, else `front.lead`. A Breaking
+// The Lead (SPEC §7 "FrontPage and the front blocks", `#lead`, busy weeks only): headed `front.breaking` when a day file's Breaking finding leads, else `front.lead`. A Breaking
 // finding is a story (all six parts and the figure; `FindingStory`, whose title is an `h3` under this block's `h2`), and a fall of it is drawn with its
 // `ClimbedOrFell` row above the block; any other Lead is a `FindingBlock` item (four parts and "Read the full explainer"). A busy week always has a Lead, so the
 // block has no empty state.

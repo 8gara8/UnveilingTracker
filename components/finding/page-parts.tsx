@@ -157,7 +157,7 @@ export function WhoList({ finding, removedPaths, lang }: View & { lang: Lang }) 
 }
 
 /**
- * Where the finding was reported (SPEC §7 "Reported in"): the briefs and day files that show it and the issues that name it, newest first, each
+ * Where the finding was reported (SPEC §7 "FindingPage"): the briefs and day files that show it and the issues that name it, newest first, each
  * linked: a brief or day file by its long date and its format label, an issue by `issueTitle()` and its format label. On one date an issue comes
  * before the brief or day file of that morning, since the issue is the product.
  */

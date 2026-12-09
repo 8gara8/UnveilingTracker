@@ -16,6 +16,14 @@ import type { CheerioAPI } from "cheerio";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import RootLayout from "@/app/(en)/layout";
 import FindingRoute, * as findingRoute from "@/app/(en)/findings/[id]/page";
+import TodayRoute from "@/app/(en)/page";
+import LedgerRoute from "@/app/(en)/ledger/page";
+import FacetRoute, * as facetRoute from "@/app/(en)/ledger/[facet]/[value]/page";
+import DidntHoldUpRoute from "@/app/(en)/didnt-hold-up/page";
+import BriefRoute, * as briefRoute from "@/app/(en)/brief/[date]/page";
+import IssueRoute, * as issueRoute from "@/app/(en)/issues/[id]/page";
+import LearnRoute, * as learnRoute from "@/app/(en)/learn/[id]/page";
+import { DidntHoldUpPage } from "@/components/pages/DidntHoldUpPage";
 import { AiChip } from "@/components/finding/AiChip";
 import { CorrectionBanner } from "@/components/finding/CorrectionBanner";
 import { Explainer } from "@/components/finding/Explainer";
@@ -42,7 +50,7 @@ import { dateIn, findingMetaText, goDeeperShown, isRemoved, isRemovedText, l10nO
 import { FindingList } from "@/components/pages/FindingList";
 import { FindingPage } from "@/components/pages/FindingPage";
 import { loadConfig } from "@/lib/config";
-import { loadContent } from "@/lib/content";
+import { loadContent, type Content } from "@/lib/content";
 import type { L10n } from "@/lib/i18n";
 import {
   catchUpLine, claimedBy, correctionWord, figureCaption, ladderName, longDateText, metaDescription, pageText, pageTitle, reactionLine,
@@ -57,7 +65,7 @@ import { blockedEntry, safeHref } from "@/lib/urls";
 import { contentSecurityPolicy, figureHosts } from "@/next.config";
 import {
   AI_ROLES, AI_ROLE_INFO, ALL_RUNGS, DISCLOSURE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FELL_RUNGS, FIELDS, FIELD_INFO, GO_DEEPER_LABEL, ITEM_PARTS,
-  FORMAT_INFO, KIND_INFO, NO_AI_PART, OPEN_BADGE, RUNG_ROUTES, RUNG_ROUTE_INFO, REMOVED_TEXT, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO, blockedHostEntries, fieldGlyph,
+  FORMAT_INFO, KIND_INFO, NO_AI_PART, OPEN_BADGE, routeBadge, RUNG_ROUTES, RUNG_ROUTE_INFO, REMOVED_TEXT, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO, blockedHostEntries, fieldGlyph,
 } from "@/lib/vocab";
 import { R2_IDS } from "@/fixtures/src/site-r2";
 import { SITE_CONTENT_DIR, clone, copyContent, dom, html, inLayout, params, repoPath, restoreSiteEnv, setSiteEnv } from "@/tests/helpers/site-render";
@@ -2059,6 +2067,126 @@ describe("route badges (SPEC §7)", () => {
     expect($("body > div").children().last().text()).toBe(OPEN_BADGE.en);
     expect(($("body > div").children().last().attr("class") ?? "")).toContain("chip");
     expect($(chips.find((el) => /inline-flex/.test(el.attribs.class ?? ""))).find("span").last().attr("class")).toContain("whitespace-nowrap");
+  });
+});
+
+// ── Every KickerRow shows its finding's route (SPEC §7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge)) ──────────────────────────
+
+describe("every KickerRow on every route of the sample shows routeBadge() of its finding (SPEC §7)", () => {
+  /** A kicker row's ladder bar (or the brick chip of a fall): a direct child of the row, which is a `flex-wrap` div. */
+  const KICKER_BAR = "div.flex-wrap > [role=img][aria-label^='Verification']";
+  const DOT = " · ";
+  /** The words of the rungs that carry no route: the badge is the rung alone. */
+  const ALONE = (["claimed", "preprint", "applied", "disputed", "retracted"] as const).map((r) => RUNG_INFO[r].en);
+  /** The sample finding of each route (math-2026-0132 is the finding of two routes) and the rung that route puts it on. */
+  const ROUTED = new Map(
+    RUNG_ROUTES.filter((r) => r !== "machine_proof").map((r) => [
+      R2_IDS.routes[r],
+      { route: r, rung: r === "independent_paper" || r === "trial" || r === "two_routes" ? ("confirmed" as const) : ("checked" as const) },
+    ]),
+  );
+
+  /** The words of each kicker row of a page, with the id of the finding the nearest enclosing block links (null when none does). */
+  function kickersOf($: CheerioAPI): { id: string | null; text: string }[] {
+    return $(KICKER_BAR).toArray().map((el) => {
+      const block = $(el).parents().toArray().find((p) => $(p).find("a[href^='/findings/']").length > 0);
+      const href = block === undefined ? undefined : $(block).find("a[href^='/findings/']").first().attr("href");
+      return { id: href === undefined ? null : href.replace("/findings/", ""), text: norm($(el).text()) };
+    });
+  }
+
+  /** The rule for one row: the rung alone for a rung with no route, else the rung and its route, and the sample's named routes exactly. */
+  function expectRoute(where: string, id: string | null, text: string): void {
+    const rung = text.split(DOT)[0]!;
+    if (ALONE.includes(rung)) {
+      expect(text, `${where} ${id}: a rung with no route shows the rung alone`).toBe(rung);
+      return;
+    }
+    expect([RUNG_INFO.checked.en, RUNG_INFO.confirmed.en], `${where} ${id}`).toContain(rung);
+    expect(text, `${where} ${id}: a Checked or Confirmed finding names its route`).toContain(DOT);
+    const routed = id === null ? undefined : ROUTED.get(id);
+    if (routed !== undefined && rung === RUNG_INFO[routed.rung].en) expect(text, `${where} ${id}`).toBe(routeBadge(routed.rung, routed.route));
+  }
+
+  /** Checks every row of `$`; returns how many rows named a route, so a group can insist that it had some. */
+  function checkPage(where: string, $: CheerioAPI): number {
+    const rows = kickersOf($);
+    for (const row of rows) expectRoute(where, row.id, row.text);
+    return rows.filter((r) => r.text.includes(DOT)).length;
+  }
+
+  it("the sample names every route on some finding, and a rung with no route on others (so the rule below has both sides)", () => {
+    expect(ROUTED.size).toBe(8);
+    const rungs = new Set(SAMPLE.findings.map((f) => f.rung));
+    for (const r of ["claimed", "preprint", "applied", "disputed", "retracted"] as const) expect(rungs.has(r), r).toBe(true);
+  });
+
+  it("a finding's own page: the row under the title is the finding's badge, for every finding of the sample", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    let routed = 0;
+    for (const id of IDS) {
+      const $ = dom(await FindingRoute(params({ id })));
+      const bar = $("h1").next().children("[role=img][aria-label^='Verification']");
+      expect(bar, id).toHaveLength(1);
+      expectRoute("finding page", id, norm(bar.text()));
+      if (norm(bar.text()).includes(DOT)) routed += 1;
+    }
+    expect(routed).toBeGreaterThan(10);
+    // Each named route is on its own finding's page, with the route's own words.
+    for (const [id, { route, rung }] of ROUTED) {
+      const $ = dom(await FindingRoute(params({ id })));
+      expect(norm($("h1").next().text()), id).toContain(RUNG_ROUTE_INFO[route].en);
+      expect($("h1").next().children("[role=img]").attr("aria-label"), id).toBe(ladderName(rung, route).en);
+    }
+  });
+
+  it("each brief and day file: the items' kicker rows", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    let routed = 0;
+    for (const { date } of briefRoute.generateStaticParams()) routed += checkPage(`/brief/${date}`, dom(await BriefRoute(params({ date }))));
+    expect(routed).toBeGreaterThan(5);
+  });
+
+  it("the front page, the Ledger, every facet page and What didn't hold up", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    expect(checkPage("/", dom(await TodayRoute()))).toBeGreaterThan(2);
+    expect(checkPage("/ledger", dom(await LedgerRoute()))).toBeGreaterThan(10);
+    let facets = 0;
+    for (const p of facetRoute.generateStaticParams()) facets += checkPage(`/ledger/${p.facet}/${p.value}`, dom(await FacetRoute(params(p))));
+    expect(facets).toBeGreaterThan(10);
+    checkPage("/didnt-hold-up", dom(await DidntHoldUpRoute()));
+  });
+
+  it("every Ledger row of a routed finding prints exactly that route's badge", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    const rows = kickersOf(dom(await LedgerRoute()));
+    for (const [id, { route, rung }] of ROUTED) {
+      const row = rows.find((r) => r.id === id);
+      expect(row, id).toBeDefined();
+      expect(row!.text, id).toBe(routeBadge(rung, route));
+    }
+  });
+
+  it("every issue page and every Learn page", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    let issues = 0;
+    for (const { id } of issueRoute.generateStaticParams()) issues += checkPage(`/issues/${id}`, dom(await IssueRoute(params({ id }))));
+    let learn = 0;
+    for (const { id } of learnRoute.generateStaticParams()) learn += checkPage(`/learn/${id}`, dom(await LearnRoute(params({ id }))));
+    expect(issues + learn).toBeGreaterThan(0);
+  });
+
+  it("What didn't hold up draws a route when the entry that put the finding there has one (the sample's fell entries have none, so a copy gives them one)", () => {
+    const content = structuredClone(SAMPLE) as Content;
+    const fell = content.findings.filter((f) => f.rung === "disputed" || f.rung === "retracted");
+    expect(fell.length).toBeGreaterThan(2);
+    for (const f of fell) f.rung_history.filter((e) => e.rung === f.rung).forEach((e) => { e.route = "peer_review"; });
+    const rows = kickersOf(dom(<DidntHoldUpPage content={content} lang="en" />));
+    expect(rows.map((r) => r.id).sort()).toEqual(fell.map((f) => f.id).sort());
+    for (const row of rows) {
+      const f = fell.find((x) => x.id === row.id)!;
+      expect(row.text, row.id!).toBe(routeBadge(f.rung, "peer_review"));
+    }
   });
 });
 

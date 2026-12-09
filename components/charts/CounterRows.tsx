@@ -35,7 +35,7 @@ export interface CounterRowsProps {
   /** The block's title line (the default is "Counters"); pass `null` where the page's own heading says it. */
   title?: string | null;
   /**
-   * `full` (the default) is the rows above. `trend` (SPEC §7 "Trends" row, the front page's and the issue page's trend block) is each row compact (the label, the
+   * `full` (the default) is the rows above. `trend` (SPEC §7 "FrontPage and the front blocks" (the Trends row) row, the front page's and the issue page's trend block) is each row compact (the label, the
    * value and unit and the date, with no breakdown and no source link) followed by the counter's fixed sentence `trend.counter.<id>`; the frozen counter is left out.
    */
   variant?: "full" | "trend";

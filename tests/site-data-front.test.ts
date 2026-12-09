@@ -1,4 +1,4 @@
-// The front page's selectors against the R2 sample and copies of it (SPEC §7 "Selectors", "The front page `/`", "Site tests (R2)": the front page, its non-AI Landmark
+// The front page's selectors against the R2 sample and copies of it (SPEC §7 "Selectors of the other pages", "FrontPage and the front blocks", "Site tests (R2)": the front page, its non-AI Landmark
 // cases (a) to (d) and the Learn rotation): `frontWeek()`, `filedThisWeek()`, `isBusyWeek()`, `frontLead()`, `movesThisWeek()`, `bigClaimsWaiting()`, `aiLandmarks()`,
 // `frontLearn()` with `learnRotation()`, `screenedThisWeek()`, `issuesNaming()` and the issue selectors. Every case that picks one thing over another is proved by a
 // copy where the next rule would pick differently. The sample (busy) and `fixtures/site-quiet/` are read through tests/helpers; a copy is made in memory, since a
@@ -15,6 +15,7 @@ import { addDays } from "@/lib/dates";
 import type { Brief, DayFile } from "@/lib/schema/brief";
 import type { Finding } from "@/lib/schema/finding";
 import type { Issue } from "@/lib/schema/issue";
+import type { LearnPiece } from "@/lib/schema/learn";
 import {
   aiLandmarks, bigClaimsWaiting, filedThisWeek, frontLead, frontLearn, frontWeek, isBusyWeek, issuesNaming, issuesNewestFirst, learnRotation, movesThisWeek,
   newestIssue, newestWeeklyIssue, screenedThisWeek, type FrontWeek,
@@ -414,6 +415,9 @@ describe("bigClaimsWaiting()", () => {
     }
     // chem-2026-0158 is newest; phys-2026-0160 ties the sample's claim and sorts after math-2026-0151.
     expect(ids(bigClaimsWaiting(content))).toEqual(["chem-2026-0158", R2_IDS.waitingBigClaim, "phys-2026-0160"]);
+    // The loaded list is id-sorted and the sort is stable: with it reversed the higher id of the tie comes first, and only the id clause puts it last.
+    (content.findings as Finding[]).reverse();
+    expect(ids(bigClaimsWaiting(content))).toEqual(["chem-2026-0158", R2_IDS.waitingBigClaim, "phys-2026-0160"]);
   });
 
   it("drops a claim that reached Checked, though its sentence is kept", () => {
@@ -443,7 +447,11 @@ describe("aiLandmarks()", () => {
   it("breaks a tie of `first_published` by the lower finding id", () => {
     const content = copyOfSample();
     finding(content, "chem-2026-0137").first_published = finding(content, "hum-2026-0148").first_published;
-    expect(ids(aiLandmarks(content))).toEqual(["chem-2026-0137", "hum-2026-0148"].reverse().sort());
+    expect(ids(aiLandmarks(content))).toEqual(["chem-2026-0137", "hum-2026-0148"]);
+    // The loaded list is id-sorted and the sort is stable, so the clause only shows when the higher id comes first.
+    (content.findings as Finding[]).reverse();
+    expect(content.findings.findIndex((f) => f.id === "hum-2026-0148")).toBeLessThan(content.findings.findIndex((f) => f.id === "chem-2026-0137"));
+    expect(ids(aiLandmarks(content))).toEqual(["chem-2026-0137", "hum-2026-0148"]);
   });
 });
 
@@ -526,6 +534,40 @@ describe("frontLearn() and learnRotation()", () => {
     expect(frontLearn(world("2026-11-21"))!.id).toBe("c-concept");
     expect(frontLearn(world("2026-11-28"))!.id).toBe("z-special");
     expect(frontLearn(world("2026-12-05"))!.id).toBe("n-bio");
+  });
+
+  it("breaks a tie of `published` by id, whichever order the pieces arrive in", () => {
+    // Every piece of `world()` is published on one date, so the id alone orders those no development names; the loader's id order hides a missing clause.
+    const content = world("2026-11-04");
+    (content.learn as LearnPiece[]).reverse();
+    expect(content.learn.map((p) => p.id)).toEqual([...ORDER].sort().reverse());
+    expect(learnRotation(content).map((p) => p.id)).toEqual(ORDER);
+    const plain = world("2026-11-04", { keepSpecial: false });
+    (plain.learn as LearnPiece[]).reverse();
+    expect(learnRotation(plain).map((p) => p.id)).toEqual(["a-other", "b-concept", "c-concept", "m-soc", "n-bio", "z-special"]);
+    // At 2026-11-07 the rotation is on its fourth piece: `a-other` only when the tie is broken by id (a reversed list would give `c-concept`).
+    const week = world("2026-11-07");
+    (week.learn as LearnPiece[]).reverse();
+    expect(frontLearn(week)!.id).toBe("a-other");
+  });
+
+  it("wraps a newest edition that is before the rotation's start to the end of the order (a negative week count, never a multiple of the length)", () => {
+    // The special issue's date moves past the newest edition, so the rotation starts on a Saturday after it. 2026-11-04 is a Wednesday.
+    const at = (special: string): LearnPiece | null => {
+      const content = world("2026-11-04");
+      content.issues.find((i) => i.format === "special")!.date = special;
+      return frontLearn(content);
+    };
+    // Start Saturday 2026-11-07: 3 days before it is week -1, and -1 mod 6 wraps to the last piece. An unwrapped `rotation[-1]` is undefined.
+    expect(at("2026-11-07")!.id).toBe(ORDER[5]);
+    expect(at("2026-11-13")!.id).toBe(ORDER[5]);
+    // Start Saturday 2026-11-14: 10 days before it is week -2, which wraps to the fifth piece (an unwrapped `rotation[-2]` is undefined).
+    expect(at("2026-11-14")!.id).toBe(ORDER[4]);
+    expect(at("2026-11-20")!.id).toBe(ORDER[4]);
+    // Start Saturday 2026-12-12: 38 days before it is week -6, a whole turn, which lands on the first piece (the wrap is exact).
+    expect(at("2026-12-12")!.id).toBe(ORDER[0]);
+    // Start Saturday 2026-12-05: week -5 (wraps to the second piece, `n-bio`).
+    expect(at("2026-12-05")!.id).toBe(ORDER[1]);
   });
 
   it("is the same for the same content, whatever the order of the loaded pieces", () => {

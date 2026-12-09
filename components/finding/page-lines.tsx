@@ -1,4 +1,4 @@
-// The three lines R2 adds to a finding (SPEC §7 "Route badges, the Open badge and the catch-up line"): "Big if it holds" with its sentence
+// The three lines R2 adds to a finding (SPEC §7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge) and "FindingPage" (the catch-up line)): "Big if it holds" with its sentence
 // while the claim waits for a check (`isBigClaimWaiting()`), the catch-up line on a finding the catch-up published, and the list of the
 // finding's own released code, data or weights. `FindingBlock` and `FindingPage` both draw the first two under the kicker row; `FindingPage`'s
 // How sure we are draws the third before the AI evidence. A finding's words go through `l10nOrRemoved()` (a `removed` correction on
@@ -10,6 +10,8 @@ import { PlainText } from "@/components/ui/PlainText";
 import type { Lang } from "@/lib/i18n";
 import { isBigClaimWaiting } from "@/lib/items";
 import { catchUpLine, pageText } from "@/lib/page-text";
+import { blockedEntry, normalizeUrl, safeHref } from "@/lib/urls";
+import { REMOVED_TEXT } from "@/lib/vocab";
 import type { IsoDate } from "@/lib/schema/common";
 import type { Finding } from "@/lib/schema/finding";
 import { L10nText } from "./parts";
@@ -43,11 +45,25 @@ export function CatchUpLine({ finding, reported, lang, className = "mt-3" }: {
 }
 
 /**
- * The finding's own released code, data or weights (`artefacts.released`), each address as a link through `ExternalLink`, under the line
- * `finding.released`. Nothing when the list is empty.
+ * The released addresses the page may show: each `artefacts.released` entry that `safeHref()` accepts and `blockedEntry()` does not block, and that
+ * no `removed` correction took away. Publish rewrites a removed source's address but not the `released` entry that equals it (SPEC §0.4 row 649: a
+ * source whose address such a correction rewrote counts as the match), so the page is the second line: when a source's `url` is removed (its
+ * `sources.<i>.url` path is named, or it already holds `REMOVED_TEXT`) an entry is shown only if a source whose address is not removed has the same
+ * normalised address. An address that is refused is never printed as plain text.
  */
-export function ReleasedList({ finding, lang }: { finding: Pick<Finding, "artefacts">; lang: Lang }) {
-  const released = finding.artefacts.released;
+export function releasedShown(finding: Pick<Finding, "artefacts" | "sources">, removedPaths: readonly string[]): string[] {
+  const isGone = (url: string, i: number): boolean => removedPaths.includes(`sources.${i}.url`) || url === REMOVED_TEXT.en || url === REMOVED_TEXT.zh;
+  const gone = finding.sources.some((s, i) => isGone(s.url, i));
+  const live = new Set(finding.sources.flatMap((s, i) => (isGone(s.url, i) ? [] : [normalizeUrl(s.url)])));
+  return finding.artefacts.released.filter((url) => safeHref(url) !== null && blockedEntry(url) === null && (!gone || live.has(normalizeUrl(url))));
+}
+
+/**
+ * The finding's own released code, data or weights (`artefacts.released`), each address as a link through `ExternalLink`, under the line
+ * `finding.released`. Nothing when the list is empty or `releasedShown()` leaves nothing.
+ */
+export function ReleasedList({ finding, removedPaths = [], lang }: { finding: Pick<Finding, "artefacts" | "sources">; removedPaths?: readonly string[]; lang: Lang }) {
+  const released = releasedShown(finding, removedPaths);
   if (released.length === 0) return null;
   return (
     <>

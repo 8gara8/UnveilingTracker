@@ -160,7 +160,7 @@ export function logTarget(
 
 /**
  * What each route means, as the route table of SPEC §4.2 words it (the record that lifted a finding to its rung, public and by someone outside the team); the page
- * prints it beside the route's badge (SPEC §7 "Methodology": `methodology.routes`). English only until P6, like the route labels.
+ * prints it beside the route's badge (SPEC §7 "Charts" (Methodology, as R2 left it): `methodology.routes`). English only until P6, like the route labels.
  */
 export const ROUTE_MEANINGS: Record<RungRoute, string> = {
   peer_review: "A paper in a journal or a refereed conference",

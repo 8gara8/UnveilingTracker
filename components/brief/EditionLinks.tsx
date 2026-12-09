@@ -1,4 +1,4 @@
-// The links to the editions either side (SPEC §7 "BriefView and section order", §7 "Day files"): "Older edition" and "Newer edition" with the long
+// The links to the editions either side (SPEC §7 "BriefView and section order" (A day file's page)): "Older edition" and "Newer edition" with the long
 // date of each, across briefs and day files. The one nav that a stored brief and a day file both end with.
 //
 // New for this project; Cyber has no counterpart (the previous and next links were BriefView's own, which both views now share through this file).

@@ -288,7 +288,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   Formal Proofs has no `checkers.json` entry yet (an entry page reads fine, on `isa-afp.org` and `www.isa-afp.org`, path
   `/entries/`), and a concept card's proof-assistant documentation, AFP entry and benchmark site take the kinds `lab_post`,
   `proof` and `dataset`.
-- **R2 on `r2-site`, PR to open (code, tests, sample and spec; the Kobol milestone and JL's merge follow):** the site of design v0.5,
+- **R2 on `r2-site`, PR #12 (code, tests, sample and spec; Codex's rounds, the Kobol milestone and JL's merge follow):** the site of design v0.5,
   built in the cloud container from 2026-12-09 in four waves (the sample and the page text, the badges and the charts, the front,
   issue and Learn pages, then the feed, share previews, screenshots tool and test pins) and then folded into SPEC as built. What it
   builds: `/` is the front page (`components/front/`, `frontPagePropsFor()`: a busy order and a quiet order of the same blocks, from
@@ -298,12 +298,12 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
   and day-file items, and the `ut-issue` meta that R3's deploy check reads. The sample is two folders, the busy
   `fixtures/site-content/` and the quiet `fixtures/site-quiet/` (342 generated files in all; `validate:sample` judges both). No
   pipeline, config, rule or `content/` file changed, so the morning runs as before (SPEC §12.1, "What keeps running meanwhile"). The
-  fold-in deletes SPEC §12.5's target text and §12.4's R2 display parts into §3, §4.12, §6 and §7 (spec changes: §0.4 rows 696 to 724; version 1.3) and keeps §12.5's
-  Kobol milestone. `npm run check` was run in the container on the folded tree (checked in the container: see the PR). Still to do: the PR (#12) and Codex, then on Kobol in the worktree
+  fold-in deletes SPEC §12.5's target text and §12.4's R2 display parts into §3, §4.12, §6 and §7 (spec changes: §0.4 rows 696 to 730; version 1.3) and keeps §12.5's
+  Kobol milestone. An independent review of eight lenses then found problems, which a fix pass repaired (code, tests and docs: rows 725 to 730). The container ran every step of `npm run check`, both site builds included, in a separate checkout with a real install, since the `r2-site` worktree's `node_modules` is a symlink and Turbopack refuses to build with one; so the Kobol milestone runs them again from its own real install. Codex's rounds are still to come (none has run yet). Still to do: Codex (PR #12), then on Kobol in the worktree
   `/Users/kobol/Projects/UnveilingTracker-worktrees/r2-site` (a real `/opt/homebrew/bin/npm ci` there, since Turbopack refuses a
   symlinked `node_modules`) the three builds and their screenshots (the busy sample, the quiet sample and `content/`), the looks and the
-  Vercel preview (SPEC §12.5); the comments in code and tests that cite SPEC §12.5's and §12.4's old headings are repointed to §6 and §7 in a
-  later pass.
+  Vercel preview (SPEC §12.5). The comments in code and tests that cited SPEC §12.5's and §12.4's old headings now name the heading in §6 or §7
+  that holds the text (row 730); `docs/DESIGN.md` is frozen and still points at §12.5.
 - **Decisions by JL (do not reopen; design v0.5 of 2026-12-08, on cards, over design v0.4):**
   - Scan every morning, publish weekly: one issue on Saturday morning, ready by about 04:25 Taipei, covering Saturday to
     Friday; its Pace figures come from the newest full Pace week, which ends the Sunday before. Between issues the chat gets
@@ -364,7 +364,7 @@ the wider evidence rules from R1's merge (SPEC §12.1, "What keeps running meanw
 | R0 Design v0.5 and the spec rewrite (docs only) | `r0-redesign` | #9 | Merged 2026-12-08, 15:50 Taipei (07:50 UTC; `main` at `8129789`) |
 | R1 Evidence and records | `r1-evidence`, `p5-fix-maker-placeholder` | #10, #11 | #10 merged 2026-12-09, 11:15 Taipei (03:15 UTC; `main` at `7bea8c1`); #11 merged 2026-12-09, 19:09 Taipei (11:09 UTC; `main` at `d02ea3d`) |
 | Catch-up longlist (Kobol, no PR) | | | Not started; JL reviews the shortlist |
-| R2 Site (the front page, issues, Learn) | `r2-site` | | Built and folded into SPEC (version 1.3); PR to open; Kobol milestone pending (SPEC §12.5) |
+| R2 Site (the front page, issues, Learn) | `r2-site` | #12 | Open for JL's merge (PR #12); built and folded into SPEC (version 1.3); Codex rounds still to come; Kobol milestone pending (SPEC §12.5) |
 | Catch-up publish ("2026 so far") | `catchup-2026` | | Not started |
 | R3 Weekly pipeline | `r3-weekly`, `r3-fix-<topic>` | | Not started |
 | P6 The Chinese pass and the `/zh/` pages, after R3 | `p6-chinese` | | Not started |

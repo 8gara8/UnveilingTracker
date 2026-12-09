@@ -988,7 +988,7 @@ describe("The frame of R2 (SPEC §7 \"Page frame\")", () => {
   });
 });
 
-describe("LearnCard (SPEC §7 \"Learn something\")", () => {
+describe("LearnCard (SPEC §7 \"LearnPage and the Learn pages\", \"FrontPage and the front blocks\")", () => {
   const piece = { id: "what-is-a-preprint", kind: "concept", title: { en: "What is a preprint", zh: null }, text: { en: "A preprint is a paper shared early. It has not been checked.", zh: null } } as const;
 
   it("is one article: the kind's label, the title as an h3 linked to /learn/<id>, and the text's first sentence only", () => {
@@ -1338,7 +1338,7 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`, §6 \"The feed\")", (
       expect(entry().find("> description").text()).not.toMatch(/more$/);
     });
 
-    it("prints a removed title as the removal text and never the stored one, in the Breaking title and a filed list", () => {
+    it("prints a removed title as the removal text and never the stored one, in the Breaking title (the filed list has its own case)", () => {
       const content = copy();
       const id = R2_IDS.breaking;
       const sampleCorrection = content.corrections[0]!;
@@ -1350,6 +1350,32 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`, §6 \"The feed\")", (
       expect(xml).not.toContain(escapeXml(find(id).title.en));
       // Without the correction the stored title shows: the case is not vacuous.
       expect(feedXml(SAMPLE, BASE, SITE_NAME, SITE_TAGLINE.en)).toContain(escapeXml(find(id).title.en));
+    });
+
+    it("prints a removed title as the removal text in the filed list of a day file that is not a Breaking one, and never the stored title", () => {
+      const content = copy();
+      const date = "2026-11-04";
+      const day = dayOn(content, date);
+      expect(day.breaking).toBeNull();
+      const pool = SAMPLE.briefs.filter(isDayFile).flatMap((b) => b.items);
+      day.items = clone(pool.filter((item, i) => pool.findIndex((o) => o.finding_id === item.finding_id) === i).slice(0, 3));
+      expect(day.items).toHaveLength(3);
+      const id = day.items[0]!.finding_id;
+      const stored = find(id).title.en;
+      const entry = (c: typeof content) => {
+        const $ = $of(feedXml(c, BASE, SITE_NAME, SITE_TAGLINE.en));
+        return $("item").filter((_, e) => $(e).find("> link").text() === `${BASE}/brief/${date}`);
+      };
+      // Without the correction the stored title heads the list: the case is not vacuous.
+      expect(entry(content).find("> title").text()).toBe(feedDayTitle(date, day.items.length).en);
+      expect(entry(content).find("> description").text().split("; ")[0]).toBe(stored);
+      const sampleCorrection = content.corrections[0]!;
+      content.corrections = [...content.corrections, { ...clone(sampleCorrection), id: "C-0098", type: "removed", path: "title", finding_id: id, edition_date: null, term_id: null, issue_id: null, learn_id: null, after: { ...REMOVED_TEXT } } as Correction];
+      const description = entry(content).find("> description").text();
+      expect(description.split("; ")[0]).toBe(REMOVED_TEXT.en);
+      expect(description).not.toContain(stored);
+      // The other titles of the list are as they were.
+      expect(description.split("; ").slice(1)[0]).toBe(find(day.items[1]!.finding_id).title.en);
     });
 
     it("falls back to the filed form for a Breaking day file whose finding is not loaded, and drops it when it filed nothing", () => {
@@ -1380,6 +1406,16 @@ describe("The RSS feed (SPEC §6 route table, `/feed.xml`, §6 \"The feed\")", (
   it("is newest first whatever order the briefs come in", () => {
     const shuffled = ["2026-09-03", "2026-09-01", "2026-09-04", "2026-09-02"].map((d) => briefOn(d));
     expect(dates(xmlOf(shuffled))).toEqual(["2026-09-04", "2026-09-03", "2026-09-02", "2026-09-01"]);
+  });
+
+  it("breaks a tie of `published_at` by the item's path, whichever order the briefs come in", () => {
+    const at = "2026-09-05T03:55:26+08:00";
+    const tied = ["2026-09-03", "2026-09-01", "2026-09-02"].map((d) => briefOn(d, { published_at: at }));
+    const later = briefOn("2026-09-06");
+    // The input is given in both directions, so a sort that leaves ties as they came cannot pass both: the path decides.
+    expect(dates(xmlOf([...tied, later]))).toEqual(["2026-09-06", "2026-09-01", "2026-09-02", "2026-09-03"]);
+    expect(dates(xmlOf([later, ...[...tied].reverse()]))).toEqual(["2026-09-06", "2026-09-01", "2026-09-02", "2026-09-03"]);
+    expect(dates(xmlOf([...[...tied].sort((a, b) => (a.date < b.date ? -1 : 1)), later]))).toEqual(["2026-09-06", "2026-09-01", "2026-09-02", "2026-09-03"]);
   });
 
   it("does not change the briefs it is given", () => {

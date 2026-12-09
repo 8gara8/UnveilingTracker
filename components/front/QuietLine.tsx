@@ -1,4 +1,4 @@
-// The quiet line (SPEC §7 "The blocks", `#quiet`, quiet weeks only): a `role="note"` paragraph, `quietWeek(week, screened)`: nothing cleared the bar and what was
+// The quiet line (SPEC §7 "FrontPage and the front blocks", `#quiet`, quiet weeks only): a `role="note"` paragraph, `quietWeek(week, screened)`: nothing cleared the bar and what was
 // screened, never "nothing happened". When the week filed findings below Notable, a short list follows under `front.alsoFiled`, as This week's rows. The block has no
 // heading key of its own, so its `h2` is This week's (`front.thisWeek`, or `front.thisWeekDone` once the week's issue is out), the week it reports on. It always has
 // its line.

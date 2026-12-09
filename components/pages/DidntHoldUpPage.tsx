@@ -35,6 +35,8 @@ export function DidntHoldUpPage({ content, lang }: DidntHoldUpPageProps) {
   const makers = chipMakers(cases.map((c) => c.finding), content.corrections);
   const removed = removedPathsByFinding(content.corrections);
   const checkers = checkerEntries();
+  // The route is read from the stored finding, as the finding's own page reads it.
+  const stored = new Map(content.findings.map((f) => [f.id, f]));
   return (
     <div className="column">
       <PageHeader title={pageText("nav.didntHoldUp", lang)}>{cases.length > 0 ? pageText("fell.intro", lang) : null}</PageHeader>
@@ -44,6 +46,7 @@ export function DidntHoldUpPage({ content, lang }: DidntHoldUpPageProps) {
         <ol className="space-y-8">
           {cases.map(({ finding, entry, source }) => {
             const removedPaths = removed.get(finding.id) ?? [];
+            const storedFinding = stored.get(finding.id) ?? finding;
             const note = entry.note === null ? null : l10nOrRemoved(entry.note, `rung_history.${finding.rung_history.indexOf(entry)}.note`, removedPaths);
             const shown = source === null ? null : goDeeperShown({ finding, goDeeper: [source], removedPaths }, lang)[0]!;
             return (
@@ -54,7 +57,7 @@ export function DidntHoldUpPage({ content, lang }: DidntHoldUpPageProps) {
                     <PlainText text={t(l10nOrRemoved(finding.title, "title", removedPaths), lang)} />
                   </Link>
                 </h2>
-                <KickerRow finding={finding} route={findingRoute(finding, content.corrections, checkers)} maker={makers.get(finding.id) ?? null} lang={lang} className="mt-2" />
+                <KickerRow finding={finding} route={findingRoute(storedFinding, content.corrections, checkers)} maker={makers.get(finding.id) ?? null} lang={lang} className="mt-2" />
                 <div className="mt-4">
                   <h3 className="explainer-label">{pageText("fell.happened", lang)}</h3>
                   {note === null ? null : <p className="prose-serif mt-1"><PlainText text={t(note, lang)} /></p>}
@@ -68,7 +71,7 @@ export function DidntHoldUpPage({ content, lang }: DidntHoldUpPageProps) {
                 </div>
                 <div className="mt-4">
                   <h3 className="explainer-label">{pageText("finding.ladderHistory", lang)}</h3>
-                  <RungHistory finding={finding} routes={entryRoutes(finding, content.corrections, checkers)} lang={lang} removedPaths={removedPaths} />
+                  <RungHistory finding={finding} routes={entryRoutes(storedFinding, content.corrections, checkers)} lang={lang} removedPaths={removedPaths} />
                 </div>
               </li>
             );

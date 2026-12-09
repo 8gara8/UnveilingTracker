@@ -1,4 +1,4 @@
-// A finding as a story under a front-page block's own `h2` (SPEC §7 "The blocks": "a Breaking finding is drawn as a `FindingBlock` story (all six parts
+// A finding as a story under a front-page block's own `h2` (SPEC §7 "FrontPage and the front blocks": "a Breaking finding is drawn as a `FindingBlock` story (all six parts
 // and `FigureBlock`)", and "each block is a section with its id and one `h2`; the findings inside are `h3`"). `FindingBlock` writes its story's title as an `h2`,
 // which beside the block's own `h2` would be two of the same rank, so the Lead's story is composed here from the same parts `FindingBlock` uses (the kicker row,
 // "Big if it holds", the catch-up line, the `Explainer` with all six parts and the figure, `DISCLOSURE`, the links), with the title an `h3`. The markup, the anchor

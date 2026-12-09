@@ -31,7 +31,7 @@ export function LedgerPage({ content, lang }: LedgerPageProps) {
           </Section>
           {groupByYear(findings).map((group) => (
             <Section key={group.year} id={`year-${group.year}`} title={yearLabel(group.year)[lang]} right={findingCount(group.findings.length)[lang]}>
-              <FindingList findings={group.findings} corrections={content.corrections} lang={lang} />
+              <FindingList findings={group.findings} corrections={content.corrections} stored={content.findings} lang={lang} />
             </Section>
           ))}
         </>

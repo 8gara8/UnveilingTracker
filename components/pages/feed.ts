@@ -107,7 +107,8 @@ function dayFileItem(content: FeedContent, day: DayFile, tagline: string): FeedI
   }
   const n = day.items.length;
   if (n === 0) return null;
-  const titles = day.items.slice(0, DAY_TITLES_MAX).map((item) => titleOf(item.finding_id)).filter((t): t is string => t !== null);
+  // The first three items whose findings loaded (an unloaded one is skipped, not counted among the three); `n` still counts every filed finding.
+  const titles = day.items.map((item) => titleOf(item.finding_id)).filter((t): t is string => t !== null).slice(0, DAY_TITLES_MAX);
   const list = n > DAY_TITLES_MAX ? [...titles, andMore(n - DAY_TITLES_MAX).en] : titles;
   return { ...base, title: feedDayTitle(day.date, n).en, description: metaDescription(titles.length === 0 ? day.note?.en : list.join("; "), tagline) };
 }

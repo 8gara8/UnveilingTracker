@@ -145,7 +145,7 @@ export function findingPreview(finding: Pick<Finding, "field" | "significance" |
 
 /**
  * The edition's lead finding, as the newest edition files it (`filedFindingById()`); the first of these ids the loader kept. A stored brief: the story's
- * finding, else the first finding the Lead cites, else the first item. A day file (SPEC §6 "Routes added or changed"): the Breaking finding, else the
+ * finding, else the first finding the Lead cites, else the first item. A day file (SPEC §6 "Route table"): the Breaking finding, else the
  * first of its items. Null for an edition with none (a data-only edition, a day that filed nothing).
  */
 export function leadFinding(content: Pick<Content, "briefs" | "corrections" | "findings">, brief: Brief): Finding | null {

@@ -1,4 +1,4 @@
-// The issue page and the issues list's tests (SPEC §7 "The issue page `/issues/[id]` and the list `/issues`", "Routes added or changed (R2)", "Site tests (R2)",
+// The issue page and the issues list's tests (SPEC §7 "IssueView and the issue pages", §6 "Route table", "Site tests (R2)",
 // the Issue page bullet): `IssueView` and its parts, `issuePropsFor()`, the list `IssuesPage`, the three routes that render them and the metadata. Everything is drawn by the
 // real components and read from the markup. The sample is `fixtures/site-content/`, never edited: its two weekly issues (2026-10-24 and 2026-10-31) and its special
 // issue `2026-so-far` are read through `R2_IDS`, and each state the sample lacks (a finding that moved since, more waiting than the list, a skipped metrics file, a
@@ -12,6 +12,7 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import IssueRoute, * as issueRoute from "@/app/(en)/issues/[id]/page";
 import IssuesRoute, * as issuesRoute from "@/app/(en)/issues/page";
+import TrendsRoute from "@/app/(en)/trends/page";
 import { IssueView, LADDER_GROUPS, TREND_ANCHORS } from "@/components/issue/IssueView";
 import { IssueMasthead } from "@/components/issue/IssueMasthead";
 import { movedSince } from "@/components/issue/parts";
@@ -507,12 +508,32 @@ describe("#trend", () => {
     expect(order).toEqual(["text", "panel", "link"]);
   });
 
+  /** Where each chart's link goes, written out here (SPEC §7): not read from `TREND_ANCHORS`, which is the value under test. */
+  const TREND_HREFS: Record<TrendChart, string> = {
+    pace: "/trends#pace",
+    check_speed: "/trends#check-speed",
+    landmarks: "/trends#landmarks-section",
+    hold: "/trends#hold-section",
+    counters: "/trends#counters-section",
+  };
+
+  it("names a place on /trends for each of the five charts, and each place is an element of the rendered Trends page", () => {
+    expect(Object.keys(TREND_HREFS).sort()).toEqual([...TREND_CHARTS].sort());
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    const trends = dom(TrendsRoute());
+    for (const chart of TREND_CHARTS) {
+      const href = TREND_HREFS[chart];
+      expect(`/trends${TREND_ANCHORS[chart]}`, chart).toBe(href);
+      expect(trends(`[id='${href.split("#")[1]}']`), `${chart}: ${href} is on the Trends page`).toHaveLength(1);
+    }
+  });
+
   it.each(TREND_CHARTS)("draws the %s chart for a chart of that name, and links to its own place on /trends", (chart) => {
     const $ = page(WEEK_2, chartOf(chart));
     const panels = $("#trend [data-trend-chart]");
     expect(panels).toHaveLength(1);
     expect(panels.attr("data-trend-chart")).toBe(chart);
-    expect($("#trend a[href^='/trends']").attr("href")).toBe(`/trends${TREND_ANCHORS[chart]}`);
+    expect($("#trend a[href^='/trends']").attr("href")).toBe(TREND_HREFS[chart]);
     // Each chart is its own drawing: the others' marks are not in the panel.
     expect($("#trend #check-speed-table").length).toBe(chart === "check_speed" ? 1 : 0);
     expect($("#trend #counters").length).toBe(chart === "counters" ? 1 : 0);
@@ -754,8 +775,8 @@ describe("The links to the older and newer issue", () => {
     expect(links(page(SPECIAL, copy))).toEqual({ older: `/issues/${WEEK_2}`, newer: null });
   });
 
-  it("is labelled as the issues' navigation", () => {
-    expect(page(WEEK_1)("article nav").last().attr("aria-label")).toBe(pageText("nav.issues", "en"));
+  it("is labelled as the other issues' navigation, not with the main tab's word", () => {
+    expect(page(WEEK_1)("article nav").last().attr("aria-label")).toBe(pageText("issue.otherIssues", "en"));
   });
 });
 

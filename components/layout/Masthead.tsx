@@ -1,6 +1,6 @@
 // The masthead (SPEC §7 "Page frame" `Masthead`): the sibling tab row (ME, Europe, Cyber, Unveiling, this site's marked), the wordmark
 // "Unveiling Tracker" (Newsreader 600, the first word in italic) linking `/`, the tagline, the newest edition's Taipei date and
-// publishing time, the Pace sentence (`PaceLine`) and the main tab row. With no edition loaded the date, the time and the Pace sentence
+// publishing time, the Pace sentence (`PaceLine`) and the main tab row (the ten tabs of `MAIN_TABS`; `activeHref()` of ./props marks the page's own). With no edition loaded the date, the time and the Pace sentence
 // are left out and the rest stays. There is no language switch before P6 and no day count. The wordmark is a paragraph, not a heading:
 // every page has one `h1`, and it is the page's own (SPEC §7 Accessibility). Everything it shows comes in as props (`mastheadPropsFor()`
 // of ./frame.ts), already in the page's language, and is drawn as React text. Server component; the two rows are `TabBar`s, the only

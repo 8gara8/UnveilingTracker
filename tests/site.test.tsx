@@ -62,7 +62,7 @@ import {
   FEED_PATH, SITE_NAME, SITE_TAGLINE, STALE_AFTER, THEME_COLOR, contentDir, repoUrl, siblingLinks, siteUrl,
 } from "@/lib/site";
 import type { Block, Inline } from "@/lib/markdown";
-import { findingYear, ledgerFacetParams, newestBrief } from "@/lib/site-data";
+import { ledgerFacetParams, newestBrief } from "@/lib/site-data";
 import { R2_IDS } from "@/fixtures/src/site-r2";
 import { EDITION_META_NAME, ISSUE_META_NAME, editionMarker, issueMarker } from "@/lib/site-meta";
 import nextConfig, { MALFORMED_ESCAPE_SOURCE, NO_SUCH_PAGE, contentSecurityPolicy, figureHosts, securityHeaders } from "@/next.config";
@@ -523,7 +523,7 @@ describe("Static only (SPEC §6, §9.1)", () => {
     for (const [f, text] of dynamic) expect(dynamicSegmentProblems(text), f).toEqual([]);
   });
 
-  it("the four routes R2 adds under a dynamic segment (SPEC §6 \"Routes added or changed\") are each static: the params, dynamicParams = false, the awaited params, and force-static on the two share previews", () => {
+  it("the four routes R2 adds under a dynamic segment (SPEC §6 \"Route table\") are each static: the params, dynamicParams = false, the awaited params, and force-static on the two share previews", () => {
     const named = ["app/(en)/issues/[id]/page.tsx", "app/(en)/learn/[id]/page.tsx", "app/og/issues/[id]/route.tsx", "app/og/learn/[id]/route.tsx"];
     for (const file of named) {
       const text = appFiles.find(([f]) => f === file)?.[1];
@@ -1179,7 +1179,6 @@ describe("Routes (SPEC §6 route table)", () => {
       expect(briefRoute.generateStaticParams().length).toBeGreaterThan(5);
       expect(findingRoute.generateStaticParams().length).toBeGreaterThan(10);
       expect(facetRoute.generateStaticParams().length).toBeGreaterThan(10);
-      expect(new Set(SAMPLE.findings.map((f) => findingYear(f.id))).size).toBeGreaterThan(0);
     });
 
     it("/issues/[id] is each loaded issue's id, weekly and special, and /learn/[id] each loaded piece's id", () => {

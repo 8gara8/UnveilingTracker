@@ -776,7 +776,7 @@ describe("What didn't hold up (SPEC §6 /didnt-hold-up)", () => {
 
 describe("Archive (SPEC §6 /archive)", () => {
   const $ = dom(<ArchivePage content={SAMPLE} lang="en" />);
-  // Every loaded brief and day file (SPEC §7 "Day files"): the seven weekday briefs of 2026-10-12 to 2026-10-18 and the day files after them.
+  // Every loaded brief and day file (SPEC §7 "BriefView and section order" (A day file's page)): the seven weekday briefs of 2026-10-12 to 2026-10-18 and the day files after them.
   const newestFirst = [...SAMPLE.briefs].reverse();
 
   it("says how many editions, then lists each loaded edition newest first as its long date linking to its page", () => {
@@ -859,7 +859,7 @@ describe("Archive (SPEC §6 /archive)", () => {
 
 // ── /methodology ──────────────────────────────────────────────────────────────────────────────────
 
-/** The sections of the page over the busy sample, whose newest metrics file holds `rules_v05_from`: check speed after the Pace and the routes after the ladder (SPEC §12.4, §7). */
+/** The sections of the page over the busy sample, whose newest metrics file holds `rules_v05_from`: check speed after the Pace and the routes after the ladder (SPEC §7 Charts, Page text and Trends, as R2 left it). */
 const METHODOLOGY_SECTIONS = [
   "written", "pace", "check-speed", "versions", "journals", "phrases", "ladder", "routes", "roles", "primary", "allowlist", "feeds", "corrections",
 ];
@@ -1107,7 +1107,7 @@ describe("Methodology (SPEC §6 /methodology)", () => {
   });
 });
 
-describe("Methodology, the routes, check speed and the rules date (SPEC §12.4, §7)", () => {
+describe("Methodology, the routes, check speed and the rules date (SPEC §7 Charts, Page text and Trends, as R2 left it)", () => {
   const $ = dom(<MethodologyPage content={SAMPLE} lang="en" />);
   const RULES_FROM = SAMPLE.metrics.at(-1)!.rules_v05_from!;
 

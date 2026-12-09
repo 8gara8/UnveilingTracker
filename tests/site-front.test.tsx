@@ -1,4 +1,4 @@
-// The front page's tests (SPEC §7 "The front page `/`", "Site tests (R2)": the front page, its non-AI Landmark cases (a) to (d), its Trends block and its Learn
+// The front page's tests (SPEC §7 "FrontPage and the front blocks", "Site tests (R2)": the front page, its non-AI Landmark cases (a) to (d), its Trends block and its Learn
 // rotation; the selectors themselves are in tests/site-data-front.test.ts): `frontPagePropsFor()`, `FrontPage` and its eight blocks, the route's metadata, the heading
 // levels and links of the page in both orders, and the client components it reaches. The page is rendered whole with the real finding, chart and Learn components
 // over the busy sample (`fixtures/site-content/`, whose open week 2026-11-01 to 2026-11-04 is busy), the quiet sample (`fixtures/site-quiet/`, whose same week holds one
@@ -21,7 +21,6 @@ import { frontMetadata } from "@/components/front/meta";
 import { FRONT_LANDMARKS_MAX, FRONT_LIST_MAX, frontPagePropsFor } from "@/components/front/props";
 import { FRONT_ORDER, FrontPage } from "@/components/pages/FrontPage";
 import { loadContent, type Content } from "@/lib/content";
-import { addDays } from "@/lib/dates";
 import { t } from "@/lib/i18n";
 import {
   andMore, checkSpeedLine, frontSpan, issueTitle, longDateText, noEditionYet, pageText, quietWeek, staleBanner, waitingSince,
@@ -341,8 +340,13 @@ describe("This week so far (#this-week)", () => {
     expect(frontPagePropsFor(tie)!.lead!.view.finding.id).toBe(R2_IDS.nonAiLandmark);
     expect(order).toEqual([R2_IDS.openWeekLead, R2_IDS.openWeekNotable]);
     finding(tie, R2_IDS.openWeekNotable).significance = "major";
-    // Equal date and significance: the lower id first.
-    expect(frontPagePropsFor(tie)!.thisWeek.map((r) => r.finding.id)).toEqual([R2_IDS.openWeekNotable, R2_IDS.openWeekLead]);
+    // Equal date and significance: the lower id first, in whichever order the loader hands the findings over (the sort is stable, so only a list that
+    // arrives with the higher id first can show that the id decides).
+    const idOrder = (c: Content) => frontPagePropsFor(c)!.thisWeek.map((r) => r.finding.id);
+    expect([R2_IDS.openWeekNotable, R2_IDS.openWeekLead].sort()[0]).toBe(R2_IDS.openWeekNotable);
+    expect(idOrder(tie)).toEqual([R2_IDS.openWeekNotable, R2_IDS.openWeekLead]);
+    (tie.findings as Finding[]).reverse();
+    expect(idOrder(tie)).toEqual([R2_IDS.openWeekNotable, R2_IDS.openWeekLead]);
   });
 
   it("leaves out a catch-up finding even when its first brief is dated in the week", () => {
@@ -563,7 +567,11 @@ describe("On the ladder (#on-the-ladder)", () => {
     expect($("#on-the-ladder").text()).not.toContain(finding(content, R2_IDS.rungChangeOpenWeek).title.en);
     const more = $("#on-the-ladder > a, #on-the-ladder p a").last();
     expect(more.attr("href")).toBe("/archive");
-    expect(flat(more.text())).toBe(andMore(3).en);
+    // The visible words are `andMore(3)`; a visually hidden tail completes the link's name (front.allMoves).
+    const visible = more.clone();
+    visible.find(".sr-only").remove();
+    expect(flat(visible.text())).toBe(andMore(3).en);
+    expect(flat(more.text())).toBe(`${andMore(3).en} ${pageText("front.allMoves", "en")}`);
     // With ten or fewer there is no such link.
     expect(renderPage(copyOfSample())("#on-the-ladder a[href='/archive']")).toHaveLength(0);
   });
@@ -775,6 +783,48 @@ describe("Learn something (#learn)", () => {
   });
 });
 
+// ── The claimant on a row ────────────────────────────────────────────────────────────────────────
+
+describe("the AI chip's claimant on a front row (`claimed by <maker>`)", () => {
+  /** A row of a block, by its finding's id. */
+  const rowOf = ($: CheerioAPI, block: string, id: string) => $(`#${block} li`).filter((_, e) => $(e).find("h3 a").attr("href") === `/findings/${id}`);
+  /** One sample row of each block that lists findings as rows, and the maker of its first system (written out, not read from the finding). */
+  const ROWS = [
+    { block: "this-week", id: R2_IDS.openWeekNotable, maker: "Tamarind Materials Lab" },
+    { block: "landmarks", id: "chem-2026-0137", maker: "Tamarind Chemistry Lab" },
+  ] as const;
+
+  it.each(ROWS)("prints `claimed by <maker>` on the row of $id in #$block, and carries the maker in its props", ({ block, id, maker }) => {
+    const content = copyOfSample();
+    expect(finding(content, id).ai.confidence).toBe("claimed");
+    const $ = renderPage(content);
+    const row = rowOf($, block, id);
+    expect(row).toHaveLength(1);
+    expect(flat(row.text())).toContain(`claimed by ${maker}`);
+    const props = frontPagePropsFor(content)!;
+    const data = (block === "this-week" ? props.thisWeek : props.landmarks).find((r) => r.finding.id === id)!;
+    expect(data.maker).toBe(maker);
+  });
+
+  it.each(ROWS.flatMap((r) => (["ai.systems.0.maker", "ai.systems.0.name"] as const).map((path) => ({ ...r, path }))))(
+    "leaves no `claimed by` and no maker on the row of $id in #$block once a removed correction took $path",
+    ({ block, id, maker, path }) => {
+      const content = copyOfSample();
+      remove(content, id, path);
+      const $ = renderPage(content);
+      const row = rowOf($, block, id);
+      expect(row).toHaveLength(1);
+      expect(flat(row.text())).not.toContain("claimed by");
+      expect(flat(row.text())).not.toContain(maker);
+      const props = frontPagePropsFor(content)!;
+      expect((block === "this-week" ? props.thisWeek : props.landmarks).find((r) => r.finding.id === id)!.maker).toBeNull();
+      // The other block's row, of another finding, still names its maker: the correction is that finding's own.
+      const other = ROWS.find((r) => r.id !== id)!;
+      expect(flat(rowOf($, other.block, other.id).text())).toContain(`claimed by ${other.maker}`);
+    },
+  );
+});
+
 // ── AI landmarks ─────────────────────────────────────────────────────────────────────────────────
 
 describe("AI landmarks (#landmarks)", () => {
@@ -976,6 +1026,8 @@ describe("the page's links and client components", () => {
       const href = $(a).attr("href")!;
       if (!href.startsWith("/")) expect($(a).closest("#lead, #trends").length, href).toBe(1);
     });
+    // The busy sample has an outside link to check (the report form of the Lead), so the loop above is not vacuous.
+    expect(outside.length).toBeGreaterThan(0);
     expect(outside.every((h) => h.startsWith("https://"))).toBe(true);
   });
 
@@ -1026,7 +1078,6 @@ describe("the props", () => {
     const before = JSON.stringify(content);
     frontPagePropsFor(content);
     expect(JSON.stringify(content)).toBe(before);
-    expect(addDays("2026-11-01", 1)).toBe("2026-11-02");
   });
 });
 

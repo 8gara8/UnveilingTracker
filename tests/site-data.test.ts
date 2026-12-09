@@ -486,7 +486,7 @@ describe("The sample the selectors are tried on", () => {
   });
 });
 
-// ── A day file is an edition (SPEC §7 "Selectors") ───────────────────────────────────────────────
+// ── A day file is an edition (SPEC §7 "Selectors of the other pages") ───────────────────────────────────────────────
 
 describe("A content folder that holds a day file (SPEC §7: the edition selectors read every brief and day file)", () => {
   const date = "2026-10-19";
@@ -515,7 +515,7 @@ describe("A content folder that holds a day file (SPEC §7: the edition selector
   });
 });
 
-// ── Issues, Learn pieces and the front page's selectors (SPEC §7 "Selectors", "The front page") ─────────────────
+// ── Issues, Learn pieces and the front page's selectors (SPEC §7 "Selectors of the other pages", "FrontPage and the front blocks") ─────────────────
 
 /** A development of an issue, with a snapshot that no selector reads. */
 const development = (id: string) => ({ finding_id: id, text: { en: "Words.", zh: null }, field: "physics", significance: "notable", rung: "checked", route: null });
@@ -670,7 +670,7 @@ describe("filedThisWeek() and isBusyWeek() (SPEC §7 \"Filed this week\", \"The 
   });
 });
 
-describe("frontLead() (SPEC §7 \"The blocks\", the Lead rule)", () => {
+describe("frontLead() (SPEC §7 \"FrontPage and the front blocks\", the Lead rule)", () => {
   it("is null in a quiet week", () => {
     const content = withWeek({ edit: (f) => { f.first_brief = null; } });
     expect(frontLead(content, frontWeek(content)!)).toBeNull();
@@ -731,7 +731,7 @@ describe("frontLead() (SPEC §7 \"The blocks\", the Lead rule)", () => {
   });
 });
 
-describe("movesThisWeek() and the other front-page lists (SPEC §7 \"The blocks\")", () => {
+describe("movesThisWeek() and the other front-page lists (SPEC §7 \"FrontPage and the front blocks\")", () => {
   it("lists the rung changes of the briefs and day files in the week, newest edition first, leaving out a finding with no AI role or not loaded", () => {
     const content = withWeek({ days: [
       dayFile("2026-10-19", { rung_changes: [move("math-2026-0140", "2026-10-19"), move("phys-2026-0147", "2026-10-19"), move("bio-2026-9999", "2026-10-19")] }),
@@ -781,7 +781,7 @@ describe("movesThisWeek() and the other front-page lists (SPEC §7 \"The blocks\
   });
 });
 
-describe("learnRotation() and frontLearn() (SPEC §7 \"Learn something\")", () => {
+describe("learnRotation() and frontLearn() (SPEC §7 \"FrontPage and the front blocks\" (the Learn something row))", () => {
   const cards = [learnPiece("a-card"), learnPiece("b-card", "concept", { published: "2026-12-13", updated: "2026-12-13" }), learnPiece("c-card", "concept", { published: "2026-12-14", updated: "2026-12-14" })];
 
   it("is null with no piece loaded", () => {

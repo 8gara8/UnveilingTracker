@@ -157,7 +157,7 @@ export function correctionsForTerm(content: Pick<Content, "corrections">, termId
   return content.corrections.filter((c) => c.term_id === termId).sort(newestCorrectionFirst);
 }
 
-/** The loaded corrections that name issue `id` (their `issue_id`), newest first: the banners of the issue page (SPEC §7 "The issue page"). */
+/** The loaded corrections that name issue `id` (their `issue_id`), newest first: the banners of the issue page (SPEC §7 "IssueView and the issue pages"). */
 export function correctionsForIssue(content: Pick<Content, "corrections">, id: string): Correction[] {
   return content.corrections.filter((c) => c.issue_id === id).sort(newestCorrectionFirst);
 }
@@ -251,12 +251,12 @@ export function findingsForFacet(content: Pick<Content, "briefs" | "corrections"
   return filedFindingsNewestFirst(content).filter((f) => facetValueOf(f, facet) === value);
 }
 
-/** The newest loaded metrics file (by `date`), or null with none: the masthead's Pace sentence, the trend block and Trends read it (SPEC §7, §12.4). */
+/** The newest loaded metrics file (by `date`), or null with none: the masthead's Pace sentence, the trend block and Trends read it (SPEC §7 Charts and FrontPage and the front blocks). */
 export function newestMetrics(content: Pick<Content, "metrics">): MetricsFile | null {
   return content.metrics.reduce<MetricsFile | null>((newest, m) => (newest === null || m.date > newest.date ? m : newest), null);
 }
 
-// ── Issues and Learn pieces (SPEC §7 "Selectors") ──────────────────────────────────────────────
+// ── Issues and Learn pieces (SPEC §7 "Selectors of the other pages") ──────────────────────────────────────────────
 
 /** Every loaded issue, weekly or special, newest `date` first, then by `id` (SPEC §4.16). */
 export function issuesNewestFirst(content: Pick<Content, "issues">): Issue[] {
@@ -297,7 +297,7 @@ export function learnById(content: Pick<Content, "learn">, id: string): LearnPie
   return content.learn.find((p) => p.id === id);
 }
 
-// ── The front page's week (SPEC §7 "The front page `/`") ───────────────────────────────────────
+// ── The front page's week (SPEC §7 "FrontPage and the front blocks") ───────────────────────────────────────
 
 /**
  * The week the front page reports (SPEC §7 "The week"): `open` when a weekly issue W is loaded and `newestDate()` is after W's date (the week runs from
@@ -369,7 +369,7 @@ export function isBusyWeek(content: Pick<Content, "briefs" | "corrections" | "fi
     || breakingDays(content, week).length > 0;
 }
 
-/** The Lead of a busy week (SPEC §7 "The blocks"): the finding, how it was picked, and for a Breaking Lead the day file and the rung change it lists. */
+/** The Lead of a busy week (SPEC §7 "FrontPage and the front blocks"): the finding, how it was picked, and for a Breaking Lead the day file and the rung change it lists. */
 export interface FrontLead {
   /** `breaking`: a day file's Breaking finding; `issue`: the issue's first development with an AI role; `week`: the week's top filed finding. */
   kind: "breaking" | "issue" | "week";
@@ -390,7 +390,7 @@ function compareLeadCandidates(a: Finding, b: Finding): number {
 }
 
 /**
- * The Lead (SPEC §7 "The blocks"), or null in a quiet week: (1) the finding of the newest day file of the week whose `breaking` passes the busy test's
+ * The Lead (SPEC §7 "FrontPage and the front blocks"), or null in a quiet week: (1) the finding of the newest day file of the week whose `breaking` passes the busy test's
  * AI-role clause; (2) else, in an `issue` week, the finding of the issue's first development that has an AI role as filed; (3) else the week's filed findings
  * ordered by significance rank (highest first), a counted rung before an uncounted one, newest `first_brief`, then `compareFindingIds()`, the first.
  */
@@ -420,7 +420,7 @@ export interface WeekMove {
 }
 
 /**
- * The rung changes of the week (SPEC §7 "On the ladder"), but those of a finding the loader did not keep or that has no AI role as filed (a Landmark made
+ * The rung changes of the week (SPEC §7 "FrontPage and the front blocks" (the On the ladder row)), but those of a finding the loader did not keep or that has no AI role as filed (a Landmark made
  * without AI stays in the Ledger, off the front page; this reads `rung_changes`, not filings, so it needs its own clause). Newest edition first, then in each
  * edition's order. All of them: the block shows 10 and says `andMore()` of the rest.
  */
@@ -443,9 +443,9 @@ export function bigClaimsWaiting(content: Pick<Content, "briefs" | "corrections"
 }
 
 /**
- * The AI landmarks of the Ledger (SPEC §7 "The blocks"): findings filed `landmark` with an AI role at a counted rung, newest `first_published` first, then
+ * The AI landmarks of the Ledger (SPEC §7 "FrontPage and the front blocks"): findings filed `landmark` with an AI role at a counted rung, newest `first_published` first, then
  * `compareFindingIds()`. Landmarks without an AI role stay in the Ledger and off the front page (JL's default). The Landmark bar here is the new one: Pace C
- * alone keeps the old bar (SPEC §12.4).
+ * alone keeps the old bar (SPEC §7 Charts and Page text).
  */
 export function aiLandmarks(content: Pick<Content, "briefs" | "corrections" | "findings">): Finding[] {
   return filedFindings(content, newestDate(content))
@@ -463,7 +463,7 @@ export function developmentsWithAiRole(
   });
 }
 
-/** The Learn rotation's first Saturday when no special issue is loaded (SPEC §7 "Learn something"). */
+/** The Learn rotation's first Saturday when no special issue is loaded (SPEC §7 "FrontPage and the front blocks" (the Learn something row)). */
 export const LEARN_ROTATION_START: IsoDate = "2026-01-03";
 
 /** The Saturday on or before `date` (a Saturday is its own day). */
@@ -474,7 +474,7 @@ function saturdayOnOrBefore(date: IsoDate): IsoDate {
 const learnOrder = (a: LearnPiece, b: LearnPiece): number => byCodeUnit(a.published, b.published) || byCodeUnit(a.id, b.id);
 
 /**
- * The Learn rotation's order (SPEC §7 "Learn something"): the newest special issue's `learn` piece when it is set and loaded; then each discovery whose
+ * The Learn rotation's order (SPEC §7 "FrontPage and the front blocks" (the Learn something row)): the newest special issue's `learn` piece when it is set and loaded; then each discovery whose
  * first `based_on` finding is a development of that issue, in the issue's development order; then every other piece, concept cards included, by `published`
  * and `id`. Each piece appears once, at its first place. With no special issue it is every piece by `published` and `id`.
  */
@@ -497,7 +497,7 @@ export function learnRotation(content: Pick<Content, "issues" | "learn">): Learn
 }
 
 /**
- * The Learn piece of the front page (SPEC §7 "Learn something"), or null with no piece loaded: the piece the newest weekly issue names in `learn`; with no
+ * The Learn piece of the front page (SPEC §7 "FrontPage and the front blocks" (the Learn something row)), or null with no piece loaded: the piece the newest weekly issue names in `learn`; with no
  * weekly issue (or one whose piece the loader left out), the weekly rotation of `learnRotation()` at index floor(`daysBetween(S, newestDate())` / 7) mod the
  * count, where S is the Saturday on or before the newest special issue's `date`, or `LEARN_ROTATION_START` with none. The rotation turns on Saturdays, needs no
  * clock and gives every build of the same content the same piece. With no brief or day file loaded the week count is 0.
@@ -516,7 +516,7 @@ export function frontLearn(content: Pick<Content, "briefs" | "issues" | "learn">
 }
 
 /**
- * What the quiet line says of the status files (SPEC §7 "The blocks"): the sum of `runs[last].candidates.ranked` over the status files dated in the week that
+ * What the quiet line says of the status files (SPEC §7 "FrontPage and the front blocks"): the sum of `runs[last].candidates.ranked` over the status files dated in the week that
  * hold one, and how many such files there are; `ranked` is null when none does. A candidate ranked on two mornings counts twice, and the line says so.
  */
 export function screenedThisWeek(

@@ -1,4 +1,4 @@
-// This week so far (SPEC §7 "The blocks", `#this-week`, busy weeks only): the week's filed findings but the Lead, newest `first_brief` first, each a row with
+// This week so far (SPEC §7 "FrontPage and the front blocks", `#this-week`, busy weeks only): the week's filed findings but the Lead, newest `first_brief` first, each a row with
 // the long date it was filed, its title (`h3`, linked to `/findings/<id>`) and its kicker row with the route and Open badges. Headed `front.thisWeek` in an
 // `open` or `days` week and `front.thisWeekDone` in an `issue` week. Empty state `front.onlyLead`: the week filed nothing but the Lead, or its Lead is a Breaking
 // climb or fall of an earlier finding and it filed nothing.

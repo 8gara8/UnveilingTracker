@@ -79,7 +79,7 @@ A week is **busy** when at least one finding at Notable or above has been filed 
 | 8 | **AI landmarks:** from the Ledger, newest first | |
 
 - **A busy week** leads with the week's biggest result, then everything filed so far, the latest issue and the rung moves.
-- **A quiet week** says so in one honest line (what was screened, and that nothing cleared the bar), and the Learn piece leads. *Spec addition:* the line never says "nothing happened" (SPEC §7).
+- **A quiet week** says so in one honest line (what was screened, and that nothing cleared the bar), and the Learn piece leads. *Spec addition:* the line never says "nothing happened" (SPEC §12.5).
 - **Big claims waiting** gives the quiet days something to watch: each unchecked claim names the check that would settle it.
 - **Trends** gives each number one plain sentence on what it means, and the issue's trend note stays there all week.
 - **Learn** draws on our findings and the Ledger, so every lesson is a real discovery with primary sources, plus short concept cards (what a preprint is, what Lean is, how a benchmark can mislead). About a dozen pieces are written before the weekly pipeline goes live, so no week starts empty.
