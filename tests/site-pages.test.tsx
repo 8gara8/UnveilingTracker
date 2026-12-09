@@ -240,13 +240,21 @@ describe("Every page of the Ledger, the Glossary, What didn't hold up, the Archi
   });
 });
 
-/** How many of the sample's 19 findings (the world's 15 and R1's four sample-only seeds) each facet value has, counted from `fixtures/site-content/findings/*.json` by hand (21 values). */
+/**
+ * How many of the sample's findings each facet value has, counted from the stored files `fixtures/site-content/findings/*.json` themselves
+ * (field, rung, AI role and the year of the id), not through the site's own selectors. The sample grew in R2 (29 findings), so the numbers are read,
+ * not written; no correction of the sample refiles a finding, so the stored value is the filed one.
+ */
+const SAMPLE_FINDING_FILES = fs.readdirSync(repoPath(SITE_CONTENT_DIR, "findings")).filter((n) => n.endsWith(".json"))
+  .map((n) => JSON.parse(fs.readFileSync(repoPath(SITE_CONTENT_DIR, "findings", n), "utf8")) as Finding);
+const SAMPLE_COUNT = SAMPLE_FINDING_FILES.length;
+const tally = (values: string[]): Record<string, number> => values.reduce<Record<string, number>>((acc, v) => ({ ...acc, [v]: (acc[v] ?? 0) + 1 }), {});
 const SAMPLE_FACET_COUNTS = {
-  field: { biology: 2, chemistry: 3, earth: 2, humanities: 2, mathematics: 4, physics: 3, social: 3 },
-  rung: { claimed: 2, preprint: 2, checked: 8, confirmed: 4, applied: 1, disputed: 1, retracted: 1 },
-  role: { ai_solved: 4, ai_proposed: 3, ai_ran: 4, ai_checked: 1, ai_tool: 6, none: 1 },
-  year: { "2026": 19 },
-} as const;
+  field: tally(SAMPLE_FINDING_FILES.map((f) => f.field)),
+  rung: tally(SAMPLE_FINDING_FILES.map((f) => f.rung)),
+  role: tally(SAMPLE_FINDING_FILES.map((f) => f.ai.role)),
+  year: tally(SAMPLE_FINDING_FILES.map((f) => f.id.split("-")[1]!)),
+} as Record<Facet, Record<string, number>>;
 
 // ── /ledger ───────────────────────────────────────────────────────────────────────────────────────
 
@@ -255,25 +263,26 @@ describe("Ledger (SPEC §6 /ledger)", () => {
   const filed = filedFindingsNewestFirst(SAMPLE);
 
   it("says how many findings there are under the heading", () => {
-    expect(filed).toHaveLength(19);
-    expect(squash($("h1").next().text())).toBe(ledgerLine(19).en);
+    expect(filed).toHaveLength(SAMPLE_COUNT);
+    expect(squash($("h1").next().text())).toBe(ledgerLine(SAMPLE_COUNT).en);
   });
 
   it("lists every finding once, newest first, each as a link to its page", () => {
     const links = hrefs($, 'li > a[href^="/findings/"]');
     expect(links).toEqual(filed.map((f) => findingPath(f.id)));
-    expect(new Set(links).size).toBe(19);
-    expect(links[0]).toBe("/findings/hum-2026-0152");
-    expect(links.at(-1)).toBe("/findings/math-2026-0132");
+    expect(new Set(links).size).toBe(SAMPLE_COUNT);
+    // The newest is the open week's Lead (first published 2026-11-03) and the oldest the first catch-up finding (2026-03-12).
+    expect(links[0]).toBe(findingPath(R2_IDS.openWeekLead));
+    expect(links.at(-1)).toBe(findingPath(R2_IDS.catchUp[0]));
     // Each row shows the date the finding was first published, newest first.
     const dates = $("section[id^=year-] ol > li > p.kicker").map((_, p) => $(p).text()).get();
     expect(dates).toEqual(filed.map((f) => shortDateText(f.first_published).en));
   });
 
   it("groups them by the year of their id, newest year first, each section with its year and its count", () => {
-    expect(groupByYear(filed).map((g) => [g.year, g.findings.length])).toEqual([["2026", 19]]);
+    expect(groupByYear(filed).map((g) => [g.year, g.findings.length])).toEqual([["2026", SAMPLE_COUNT]]);
     expect($("section[id^=year-]").map((_, s) => $(s).attr("id")).get()).toEqual(["year-2026"]);
-    expect(texts($, "#year-2026 h2 span")).toEqual([yearLabel(2026).en, findingCount(19).en]);
+    expect(texts($, "#year-2026 h2 span")).toEqual([yearLabel(2026).en, findingCount(SAMPLE_COUNT).en]);
   });
 
   it("groups several years newest first, and a finding by the year in its id", () => {
@@ -288,7 +297,7 @@ describe("Ledger (SPEC §6 /ledger)", () => {
     const params = ledgerFacetParams(SAMPLE);
     expect(params).toHaveLength(21);
     expect(hrefs($, "#browse a").sort()).toEqual(params.map((p) => ledgerFacetPath(p.facet, p.value)).sort());
-    // The counts are the sample's own, counted from its 19 finding files by hand (no correction of the sample refiles one).
+    // The counts are the sample's own, counted from its finding files (no correction of the sample refiles one).
     let links = 0;
     for (const [facet, values] of Object.entries(SAMPLE_FACET_COUNTS)) {
       for (const [value, count] of Object.entries(values)) {
@@ -297,7 +306,7 @@ describe("Ledger (SPEC §6 /ledger)", () => {
         expect(link, `${facet}/${value}`).toHaveLength(1);
         expect(texts($, `#browse a[href="${ledgerFacetPath(facet as Facet, value)}"] span`), `${facet}/${value}`).toEqual([facetLabel(facet as Facet, value)!.en, String(count)]);
       }
-      expect(Object.values(values).reduce((a, b) => a + b, 0), facet).toBe(19);
+      expect(Object.values(values).reduce((a, b) => a + b, 0), facet).toBe(SAMPLE_COUNT);
     }
     expect(links).toBe(21);
     // Nothing is marked as the current page on the Ledger itself.
@@ -330,10 +339,11 @@ describe("Ledger (SPEC §6 /ledger)", () => {
   it("draws every row's chip row as the finding's own page does (the finding page's KickerRow, with the same spacing) and each title link as a 44 px target", () => {
     const makers = chipMakers(filed, SAMPLE.corrections);
     const list = $("section[id^=year-] ol > li");
-    expect(list).toHaveLength(19);
+    expect(list).toHaveLength(SAMPLE_COUNT);
     filed.forEach((finding, i) => {
       const row = list.eq(i);
-      expect(row.html(), finding.id).toContain(html(<KickerRow finding={finding} route={findingRoute(finding, SAMPLE.corrections)} maker={makers.get(finding.id) ?? null} lang="en" className="mt-2" />));
+      // Both sides are read through cheerio, so an apostrophe in a route label ("publisher's record") is the same character on each.
+      expect(row.html(), finding.id).toContain(dom(<KickerRow finding={finding} route={findingRoute(finding, SAMPLE.corrections)} maker={makers.get(finding.id) ?? null} lang="en" className="mt-2" />)("body").html());
       expect(row.find("a[href^='/findings/']").hasClass("tap"), finding.id).toBe(true);
     });
     // The claimed chip names its maker where the sample names one.
@@ -433,10 +443,10 @@ describe("Facet pages (SPEC §6 /ledger/[facet]/[value])", () => {
     const meta = await facetRoute.generateMetadata(params({ facet: "rung", value: "disputed" }));
     expect(meta.title).toEqual({ absolute: expect.stringContaining(facetHeading("rung", facetLabel("rung", "disputed")!).en) });
     expect(meta.openGraph?.url).toBe("/ledger/rung/disputed");
-    // Every other page's description is the tagline (config/run.json), and its preview the newest edition's (2026-10-18 in the sample).
+    // Every other page's description is the tagline (config/run.json), and its preview the newest issue's card (`fallbackImage()`, SPEC §12.5).
     expect(meta.description).toBe("What AI is helping us discover, explained");
     expect(meta.openGraph?.description).toBe("What AI is helping us discover, explained");
-    expect(meta.openGraph?.images).toEqual([{ url: "/og/brief/2026-10-18", width: 1200, height: 630 }]);
+    expect(meta.openGraph?.images).toEqual([{ url: fallbackImage(SAMPLE), width: 1200, height: 630 }]);
     expect(await facetRoute.generateMetadata(params({ facet: "rung", value: "nope" }))).toEqual({});
   });
 
@@ -450,11 +460,11 @@ describe("Facet pages (SPEC §6 /ledger/[facet]/[value])", () => {
     expect(squash($('h1').next().find('a[href="/ledger"]').text())).toBe(pageText("ledger.all", "en"));
   });
 
-  it("the rung page of Disputed holds the disputed finding alone, and the year page holds every finding", () => {
+  it("the rung page of Disputed holds the disputed findings alone (the one that fell, the sample's old one and the catch-up one), and the year page holds every finding", () => {
     const disputed = dom(<FacetPage content={SAMPLE} facet="rung" value="disputed" lang="en" />);
-    expect(hrefs(disputed, 'li > a[href^="/findings/"]')).toEqual(["/findings/math-2026-0131"]);
+    expect(hrefs(disputed, 'li > a[href^="/findings/"]')).toEqual([R2_IDS.fell, "math-2026-0131", R2_IDS.catchUpDisputed].map(findingPath));
     const year = dom(<FacetPage content={SAMPLE} facet="year" value="2026" lang="en" />);
-    expect(hrefs(year, 'li > a[href^="/findings/"]')).toHaveLength(19);
+    expect(hrefs(year, 'li > a[href^="/findings/"]')).toHaveLength(SAMPLE_COUNT);
   });
 
   it("lists a finding whose title a removed correction named as REMOVED_TEXT, never its stored words, and leaves the other rows' titles as they were", () => {
@@ -484,13 +494,14 @@ describe("Facet pages (SPEC §6 /ledger/[facet]/[value])", () => {
     patchJson(dir, "corrections.json", (record) => {
       for (const [n, [filing, before, after]] of [["field", "physics", "chemistry"], ["subfield", "plasma-fusion", "energy-materials"]].entries()) {
         record.corrections.push({
-          id: `C-000${n + 3}`, date: "2026-10-17", finding_id: "phys-2026-0147", edition_date: null, term_id: null, type: "correction", path: filing,
+          id: `C-010${n + 3}`, date: "2026-10-17", finding_id: "phys-2026-0147", edition_date: null, term_id: null, type: "correction", path: filing,
           before: { en: before, zh: null }, after: { en: after, zh: null }, reason: { en: "A made-up reason.", zh: null }, source_url: null, trigger: "editor", report_id: null,
         });
       }
     });
     const refiled = load(dir);
-    expect(refiled.corrections.map((c) => c.id)).toEqual(["C-0001", "C-0002", "C-0003", "C-0004"]);
+    // C-0003 is the sample's own (it names an issue), so the test-made corrections take C-0103 and C-0104.
+    expect(refiled.corrections.map((c) => c.id)).toEqual(["C-0001", "C-0002", "C-0003", "C-0103", "C-0104"]);
     const page = (facet: Facet, value: string) => hrefs(dom(<FacetPage content={refiled} facet={facet} value={value} lang="en" />), 'li > a[href^="/findings/"]');
     expect(page("field", "chemistry")).toContain("/findings/phys-2026-0147");
     expect(page("field", "physics")).not.toContain("/findings/phys-2026-0147");
@@ -600,20 +611,20 @@ describe("Glossary (SPEC §6 /glossary)", () => {
     });
     patchJson(dir, "corrections.json", (record) => {
       record.corrections.push({
-        id: "C-0003", date: "2026-10-16", finding_id: null, edition_date: null, term_id: "pm-hidden-marker", type: "clarification", path: "definition",
+        id: "C-0103", date: "2026-10-16", finding_id: null, edition_date: null, term_id: "pm-hidden-marker", type: "clarification", path: "definition",
         before: { en: "Before.", zh: null }, after: { en: "After.", zh: null }, reason: { en: "A made-up reason.", zh: null }, source_url: null, trigger: "editor", report_id: null,
       });
     });
     const hidden = load(dir, { rules: [plant(["BLOCKED_HOST", "glossary.json: terms[4].en.term", "warning"])] });
     expect(hidden.terms.map((t) => t.id)).not.toContain("pm-hidden-marker");
     expect(hidden.hiddenTerms).toHaveLength(1);
-    expect(hidden.corrections.map((c) => c.id)).toContain("C-0003");
+    expect(hidden.corrections.map((c) => c.id)).toContain("C-0103");
     const page = dom(<GlossaryPage content={hidden} lang="en" />);
     expect(page("article")).toHaveLength(6);
     for (const [route, element] of everyPage(hidden)) expect(html(element).toLowerCase(), route).not.toMatch(/pm-hidden|pm hidden/);
     // The correction stays in the log, as a term, with no name, no id and no link.
     const methodology = dom(<MethodologyPage content={hidden} lang="en" />);
-    const row = methodology("#corrections li").filter((_, li) => methodology(li).find("span.font-mono").first().text() === "C-0003");
+    const row = methodology("#corrections li").filter((_, li) => methodology(li).find("span.font-mono").first().text() === "C-0103");
     expect(row).toHaveLength(1);
     expect(squash(row.text())).toContain(pageText("log.term", "en"));
     expect(row.find("a")).toHaveLength(0);
@@ -624,25 +635,35 @@ describe("Glossary (SPEC §6 /glossary)", () => {
 // ── /didnt-hold-up ────────────────────────────────────────────────────────────────────────────────
 
 describe("What didn't hold up (SPEC §6 /didnt-hold-up)", () => {
+  // The sample holds four findings that fell, newest change first: the one that fell in the 2026-10-31 issue's week (R2_IDS.fell, Disputed on
+  // 2026-10-30), the old week's retracted and disputed ones, and the catch-up finding that was Checked and then Disputed (2026-08-30).
+  const RETRACTED = "phys-2026-0134";
+  const DISPUTED = "math-2026-0131";
+  const caseOf = (id: string) => fellCases(SAMPLE).find((c) => c.finding.id === id)!;
+  /** The ids of the old week's two cases, in the order a page lists them (the other two are left out). */
+  const pairOrder = (content: Content): string[] => fellCases(content).map((c) => c.finding.id).filter((id) => id === RETRACTED || id === DISPUTED);
   it("lists the findings now Disputed or Retracted, newest change first", () => {
     const cases = fellCases(SAMPLE);
     expect(cases.map((c) => [c.finding.id, c.finding.rung, c.entry.date])).toEqual([
-      ["phys-2026-0134", "retracted", "2026-10-08"],
-      ["math-2026-0131", "disputed", "2026-09-29"],
+      [R2_IDS.fell, "disputed", "2026-10-30"],
+      [RETRACTED, "retracted", "2026-10-08"],
+      [DISPUTED, "disputed", "2026-09-29"],
+      [R2_IDS.catchUpDisputed, "disputed", "2026-08-30"],
     ]);
     const $ = dom(<DidntHoldUpPage content={SAMPLE} lang="en" />);
-    expect($("ol > li[id]").map((_, li) => $(li).attr("id")).get()).toEqual(["phys-2026-0134", "math-2026-0131"]);
+    expect($("ol > li[id]").map((_, li) => $(li).attr("id")).get()).toEqual(cases.map((c) => c.finding.id));
     expect(texts($, "ol > li > p.kicker")).toEqual(cases.map((c) => fellSince(c.entry.date).en));
-    expect(hrefs($, "li h2 a")).toEqual(["/findings/phys-2026-0134", "/findings/math-2026-0131"]);
+    expect(hrefs($, "li h2 a")).toEqual(cases.map((c) => findingPath(c.finding.id)));
   });
 
   it("orders an equal change date by the day it was recorded and then by the Ledger's order", () => {
-    const [retracted, disputed] = fellCases(SAMPLE);
+    const retracted = caseOf(RETRACTED);
+    const disputed = caseOf(DISPUTED);
     const sameDay = (recorded: string) => ({ ...disputed!.finding, rung_history: disputed!.finding.rung_history.map((e, i, all) => (i === all.length - 1 ? { ...e, date: retracted!.entry.date, recorded } : e)) });
     const earlier: Content = { ...SAMPLE, findings: SAMPLE.findings.map((f) => (f.id === "math-2026-0131" ? sameDay("2026-10-01") : f)) };
-    expect(fellCases(earlier).map((c) => c.finding.id)).toEqual(["phys-2026-0134", "math-2026-0131"]);
+    expect(pairOrder(earlier)).toEqual([RETRACTED, DISPUTED]);
     const later: Content = { ...SAMPLE, findings: SAMPLE.findings.map((f) => (f.id === "math-2026-0131" ? sameDay("2026-10-17") : f)) };
-    expect(fellCases(later).map((c) => c.finding.id)).toEqual(["math-2026-0131", "phys-2026-0134"]);
+    expect(pairOrder(later)).toEqual([DISPUTED, RETRACTED]);
   });
 
   it("puts the change's own date before the day it was recorded: a later change recorded earlier still comes first", () => {
@@ -653,10 +674,10 @@ describe("What didn't hold up (SPEC §6 /didnt-hold-up)", () => {
         rung_history: f.rung_history.map((e, i, all) => (i === all.length - 1 ? { ...e, date: "2026-10-12", recorded: "2026-10-12" } : e)),
       }),
     };
-    const [retracted, disputed] = fellCases(SAMPLE);
+    const retracted = caseOf(RETRACTED);
     expect(retracted!.entry.recorded > "2026-10-12" && retracted!.entry.date < "2026-10-12").toBe(true);
-    expect(fellCases(content).map((c) => c.finding.id)).toEqual(["math-2026-0131", "phys-2026-0134"]);
-    expect(fellCases(SAMPLE).map((c) => c.finding.id)).toEqual([retracted!.finding.id, disputed!.finding.id]);
+    expect(pairOrder(content)).toEqual([DISPUTED, RETRACTED]);
+    expect(pairOrder(SAMPLE)).toEqual([RETRACTED, DISPUTED]);
   });
 
   it("prints REMOVED_TEXT for the title, the note and the source a removed correction names, and none of the stored words, on that case only", () => {
@@ -683,12 +704,13 @@ describe("What didn't hold up (SPEC §6 /didnt-hold-up)", () => {
 
   it("makes the title link itself the 44 px target, as the Ledger's rows do, and not its heading", () => {
     const $ = dom(<DidntHoldUpPage content={SAMPLE} lang="en" />);
-    expect($("li h2 a")).toHaveLength(2);
-    expect($("li h2 a").map((_, a) => $(a).hasClass("tap")).get()).toEqual([true, true]);
-    expect($("li h2").map((_, h) => $(h).hasClass("tap")).get()).toEqual([false, false]);
+    const n = fellCases(SAMPLE).length;
+    expect($("li h2 a")).toHaveLength(n);
+    expect($("li h2 a").map((_, a) => $(a).hasClass("tap")).get()).toEqual(Array(n).fill(true));
+    expect($("li h2").map((_, h) => $(h).hasClass("tap")).get()).toEqual(Array(n).fill(false));
     // The chip row is the same component as the Ledger's and the finding's own page, with the same spacing.
     for (const { finding } of fellCases(SAMPLE)) {
-      expect($(`li#${finding.id}`).html()).toContain(html(<KickerRow finding={finding} route={findingRoute(finding, SAMPLE.corrections)} maker={chipMakers([finding], SAMPLE.corrections).get(finding.id) ?? null} lang="en" className="mt-2" />));
+      expect($(`li#${finding.id}`).html()).toContain(dom(<KickerRow finding={finding} route={findingRoute(finding, SAMPLE.corrections)} maker={chipMakers([finding], SAMPLE.corrections).get(finding.id) ?? null} lang="en" className="mt-2" />)("body").html());
     }
     expect($("li .gap-x-3")).toHaveLength(0);
   });
@@ -718,8 +740,8 @@ describe("What didn't hold up (SPEC §6 /didnt-hold-up)", () => {
 
   it("does not list a finding that fell and climbed back, nor one that was never disputed", () => {
     const back: Content = { ...SAMPLE, findings: SAMPLE.findings.map((f) => (f.id === "math-2026-0131" ? { ...f, rung: "checked" as const } : f)) };
-    expect(fellCases(back).map((c) => c.finding.id)).toEqual(["phys-2026-0134"]);
-    expect(dom(<DidntHoldUpPage content={back} lang="en" />)("ol > li[id]")).toHaveLength(1);
+    expect(fellCases(back).map((c) => c.finding.id)).toEqual([R2_IDS.fell, RETRACTED, R2_IDS.catchUpDisputed]);
+    expect(dom(<DidntHoldUpPage content={back} lang="en" />)("ol > li[id]")).toHaveLength(3);
   });
 
   it("shows the empty state, with no intro, when nothing has fallen", () => {
@@ -733,7 +755,7 @@ describe("What didn't hold up (SPEC §6 /didnt-hold-up)", () => {
   });
 
   it("says nothing of a source the entry does not cite, and prints the note as text only", () => {
-    const [retracted] = fellCases(SAMPLE);
+    const retracted = caseOf(RETRACTED);
     const hostile: Content = {
       ...SAMPLE,
       findings: SAMPLE.findings.map((f) => f.id !== retracted!.finding.id ? f : {

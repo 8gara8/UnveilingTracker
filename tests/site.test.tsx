@@ -32,6 +32,10 @@ import BriefRoute, * as briefRoute from "@/app/(en)/brief/[date]/page";
 import DidntHoldUpRoute, * as didntHoldUpRoute from "@/app/(en)/didnt-hold-up/page";
 import FindingRoute, * as findingRoute from "@/app/(en)/findings/[id]/page";
 import GlossaryRoute, * as glossaryRoute from "@/app/(en)/glossary/page";
+import IssueRoute, * as issueRoute from "@/app/(en)/issues/[id]/page";
+import IssuesRoute, * as issuesRoute from "@/app/(en)/issues/page";
+import LearnPieceRoute, * as learnPieceRoute from "@/app/(en)/learn/[id]/page";
+import LearnListRoute, * as learnListRoute from "@/app/(en)/learn/page";
 import FacetRoute, * as facetRoute from "@/app/(en)/ledger/[facet]/[value]/page";
 import LedgerRoute, * as ledgerRoute from "@/app/(en)/ledger/page";
 import MethodologyRoute, * as methodologyRoute from "@/app/(en)/methodology/page";
@@ -41,6 +45,8 @@ import TrendsRoute, * as trendsRoute from "@/app/(en)/trends/page";
 import * as feedRoute from "@/app/feed.xml/route";
 import * as ogBriefRoute from "@/app/og/brief/[date]/route";
 import * as ogFindingRoute from "@/app/og/findings/[id]/route";
+import * as ogIssueRoute from "@/app/og/issues/[id]/route";
+import * as ogLearnRoute from "@/app/og/learn/[id]/route";
 import {
   footerPropsFor, mainTabs, mastheadPropsFor, sampleBannerProps, staleBannerPropsFor, trackersTabs,
 } from "@/components/layout/frame";
@@ -57,7 +63,8 @@ import {
 } from "@/lib/site";
 import type { Block, Inline } from "@/lib/markdown";
 import { findingYear, ledgerFacetParams, newestBrief } from "@/lib/site-data";
-import { EDITION_META_NAME, editionMarker } from "@/lib/site-meta";
+import { R2_IDS } from "@/fixtures/src/site-r2";
+import { EDITION_META_NAME, ISSUE_META_NAME, editionMarker, issueMarker } from "@/lib/site-meta";
 import nextConfig, { MALFORMED_ESCAPE_SOURCE, NO_SUCH_PAGE, contentSecurityPolicy, figureHosts, securityHeaders } from "@/next.config";
 import { parseEditionMeta } from "@/scripts/lib/deploy";
 import { AI_ROLE_INFO, DISCLOSURE, FIELD_INFO, REMOVED_TEXT, fieldGlyph } from "@/lib/vocab";
@@ -83,8 +90,10 @@ afterEach(restoreSiteEnv);
 /** Every route the site makes for `content`: the static pages, each edition, each finding, each facet page and the 404. */
 function routesOf(content: Content): string[] {
   return [
-    "/", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about",
+    "/", "/issues", "/learn", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about",
     ...content.briefs.map((b) => `/brief/${b.date}`),
+    ...content.issues.map((i) => `/issues/${i.id}`),
+    ...content.learn.map((p) => `/learn/${p.id}`),
     ...ledgerFacetParams(content).map((p) => `/ledger/${p.facet}/${p.value}`),
     ...content.findings.map((f) => `/findings/${f.id}`),
     "/no-such-page",
@@ -101,10 +110,16 @@ async function routeElement(route: string): Promise<ReactElement> {
   if (brief) return BriefRoute(params({ date: brief[1]! }));
   const finding = dynamicPart(/^\/findings\/([^/]+)$/);
   if (finding) return FindingRoute(params({ id: finding[1]! }));
+  const issue = dynamicPart(/^\/issues\/([^/]+)$/);
+  if (issue) return IssueRoute(params({ id: issue[1]! }));
+  const piece = dynamicPart(/^\/learn\/([^/]+)$/);
+  if (piece) return LearnPieceRoute(params({ id: piece[1]! }));
   const facet = dynamicPart(/^\/ledger\/([^/]+)\/([^/]+)$/);
   if (facet) return FacetRoute(params({ facet: facet[1]!, value: facet[2]! }));
   switch (route) {
     case "/": return TodayRoute();
+    case "/issues": return IssuesRoute();
+    case "/learn": return LearnListRoute();
     case "/ledger": return LedgerRoute();
     case "/trends": return TrendsRoute();
     case "/glossary": return GlossaryRoute();
@@ -452,10 +467,13 @@ describe("Static only (SPEC §6, §9.1)", () => {
   it("lists every page and route handler of the site", () => {
     expect(pages.map(([f]) => f)).toEqual([
       "app/(en)/about/page.tsx", "app/(en)/archive/page.tsx", "app/(en)/brief/[date]/page.tsx", "app/(en)/didnt-hold-up/page.tsx",
-      "app/(en)/findings/[id]/page.tsx", "app/(en)/glossary/page.tsx", "app/(en)/ledger/[facet]/[value]/page.tsx", "app/(en)/ledger/page.tsx",
+      "app/(en)/findings/[id]/page.tsx", "app/(en)/glossary/page.tsx", "app/(en)/issues/[id]/page.tsx", "app/(en)/issues/page.tsx",
+      "app/(en)/learn/[id]/page.tsx", "app/(en)/learn/page.tsx", "app/(en)/ledger/[facet]/[value]/page.tsx", "app/(en)/ledger/page.tsx",
       "app/(en)/methodology/page.tsx", "app/(en)/page.tsx", "app/(en)/trends/page.tsx",
     ]);
-    expect(handlers.map(([f]) => f)).toEqual(["app/feed.xml/route.ts", "app/og/brief/[date]/route.tsx", "app/og/findings/[id]/route.tsx"]);
+    expect(handlers.map(([f]) => f)).toEqual([
+      "app/feed.xml/route.ts", "app/og/brief/[date]/route.tsx", "app/og/findings/[id]/route.tsx", "app/og/issues/[id]/route.tsx", "app/og/learn/[id]/route.tsx",
+    ]);
   });
 
   it("no code asks for a per-request route: no revalidate, force-dynamic, edge runtime, cookies, headers or draft mode", () => {
@@ -498,8 +516,29 @@ describe("Static only (SPEC §6, §9.1)", () => {
 
   it("every page under a dynamic segment has generateStaticParams, dynamicParams = false and awaits its params, in each exported function that takes them", () => {
     const dynamic = [...pages, ...handlers].filter(([file]) => file.includes("["));
-    expect(dynamic).toHaveLength(5);
+    expect(dynamic.map(([f]) => f)).toEqual([
+      "app/(en)/brief/[date]/page.tsx", "app/(en)/findings/[id]/page.tsx", "app/(en)/issues/[id]/page.tsx", "app/(en)/learn/[id]/page.tsx",
+      "app/(en)/ledger/[facet]/[value]/page.tsx", "app/og/brief/[date]/route.tsx", "app/og/findings/[id]/route.tsx", "app/og/issues/[id]/route.tsx", "app/og/learn/[id]/route.tsx",
+    ]);
     for (const [f, text] of dynamic) expect(dynamicSegmentProblems(text), f).toEqual([]);
+  });
+
+  it("the four routes R2 adds under a dynamic segment (SPEC §12.5 \"Routes added or changed\") are each static: the params, dynamicParams = false, the awaited params, and force-static on the two share previews", () => {
+    const named = ["app/(en)/issues/[id]/page.tsx", "app/(en)/learn/[id]/page.tsx", "app/og/issues/[id]/route.tsx", "app/og/learn/[id]/route.tsx"];
+    for (const file of named) {
+      const text = appFiles.find(([f]) => f === file)?.[1];
+      expect(text, file).toBeDefined();
+      expect(dynamicSegmentProblems(text!), file).toEqual([]);
+      // Each exported function that takes the params awaits them, as the pages and handlers of P4 do; a page's metadata function is one of them.
+      const code = withoutComments(text!);
+      expect(code.match(/await\s+params\b/g)?.length, file).toBe(file.endsWith("page.tsx") ? 2 : 1);
+    }
+    for (const file of named.filter((f) => f.startsWith("app/og/"))) expect(withoutComments(appFiles.find(([f]) => f === file)![1]), file).toMatch(/export\s+const\s+dynamic\s*=\s*["']force-static["']/);
+    // The failing twin of each part: the checker names a route without params, without `dynamicParams = false` and without the await.
+    const text = appFiles.find(([f]) => f === "app/og/issues/[id]/route.tsx")![1];
+    expect(dynamicSegmentProblems(text.replace("export const dynamicParams = false;", ""))).toEqual(["dynamicParams = false"]);
+    expect(dynamicSegmentProblems(text.replace("export function generateStaticParams", "function generateStaticParams"))).toEqual(["generateStaticParams"]);
+    expect(dynamicSegmentProblems(text.replace("await params", "params"))).toEqual(["GET does not await params"]);
   });
 
   it("reads the code and not the comments, and counts the awaits of each function: a commented declaration or a second function's await does not count", () => {
@@ -741,7 +780,7 @@ describe("Root layout (SPEC §7 Page frame)", () => {
       expect($('nav[aria-label="Trackers"] a[aria-current="true"]').toArray().map((el) => $(el).text())).toEqual([pageText("siblings.unveiling", "en")]);
     });
 
-    it("the main row lists the eight tabs in order, and marks the route's tab (Today on / and /brief/*, none on a finding or the 404)", () => {
+    it("the main row lists the ten tabs in order, and marks the route's tab (This week on / alone, Archive on /brief/*, Issues and Learn on their pages, none on a finding or the 404)", () => {
       const labels = MAIN_TABS.map((tab) => pageText(tab.key, "en"));
       const marked = (route: string) => {
         const $ = render(route);
@@ -749,8 +788,14 @@ describe("Root layout (SPEC §7 Page frame)", () => {
         expect($('nav[aria-label="Main"] a').toArray().map((el) => $(el).attr("href"))).toEqual(MAIN_TABS.map((tab) => tab.path));
         return $('nav[aria-label="Main"] a[aria-current="page"]').toArray().map((el) => $(el).text());
       };
-      expect(marked("/")).toEqual(["Today"]);
-      expect(marked(`/brief/${NEWEST.date}`)).toEqual(["Today"]);
+      expect(labels).toEqual(["This week", "Issues", "Learn", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"]);
+      expect(marked("/")).toEqual(["This week"]);
+      expect(marked(`/brief/${NEWEST.date}`)).toEqual(["Archive"]);
+      expect(marked("/issues")).toEqual(["Issues"]);
+      expect(marked(`/issues/${R2_IDS.issues.weekly[0]}`)).toEqual(["Issues"]);
+      expect(marked(`/issues/${R2_IDS.issues.special}`)).toEqual(["Issues"]);
+      expect(marked("/learn")).toEqual(["Learn"]);
+      expect(marked(`/learn/${R2_IDS.learn.discoveryMalaria}`)).toEqual(["Learn"]);
       expect(marked("/ledger")).toEqual(["Ledger"]);
       expect(marked("/ledger/field/biology")).toEqual(["Ledger"]);
       expect(marked("/trends")).toEqual(["Trends"]);
@@ -767,14 +812,15 @@ describe("Root layout (SPEC §7 Page frame)", () => {
   describe("activeHref() (the main row's rule)", () => {
     const items = MAIN_TABS.map((tab) => ({ href: tab.path }));
     it.each([
-      ["/", "/"], ["/brief/2026-10-14", "/"], ["/brief/2026-10-14/", "/"], ["/ledger", "/ledger"], ["/ledger/", "/ledger"],
+      ["/", "/"], ["/brief/2026-10-14", "/archive"], ["/brief/2026-10-14/", "/archive"], ["/issues", "/issues"], ["/issues/2026-10-31", "/issues"],
+      ["/issues/2026-so-far/", "/issues"], ["/learn", "/learn"], ["/learn/how-an-ai-found-a-protein", "/learn"], ["/ledger", "/ledger"], ["/ledger/", "/ledger"],
       ["/ledger/field/biology", "/ledger"], ["/ledger/year/2026", "/ledger"], ["/trends", "/trends"], ["/glossary", "/glossary"],
       ["/didnt-hold-up", "/didnt-hold-up"], ["/archive", "/archive"], ["/methodology", "/methodology"], ["/about", "/about"],
       ["/about/credits", "/about"],
     ])("%s marks %s", (pathname, expected) => {
       expect(activeHref(pathname, items)).toBe(expected);
     });
-    it.each(["/findings/bio-2026-0001", "/no-such-page", "/ledgers", "/aboutus", "/brief", "/brief/", "/feed.xml", "/og/brief/2026-10-14", ""])("%j marks no tab", (pathname) => {
+    it.each(["/findings/bio-2026-0001", "/no-such-page", "/ledgers", "/aboutus", "/issuesx", "/learned", "/brief", "/brief/", "/feed.xml", "/og/brief/2026-10-14", "/og/issues/2026-10-31", ""])("%j marks no tab", (pathname) => {
       expect(activeHref(pathname, items)).toBeNull();
     });
     it("marks nothing when the row has no Today tab", () => {
@@ -783,10 +829,15 @@ describe("Root layout (SPEC §7 Page frame)", () => {
   });
 
   describe("the ut-edition meta (SPEC §6, §8.2 stage 10)", () => {
-    it("names the newest loaded brief's date, edition and published_at, in the form the deploy check parses", () => {
+    it("names the newest loaded brief's or day file's date, edition and published_at, in the form the deploy check parses, and the newest weekly issue's date as ut-issue", () => {
       setSiteEnv({ dir: SITE_CONTENT_DIR });
       const metadata = layoutMetadata();
-      expect(metadata.other).toEqual({ [EDITION_META_NAME]: `${NEWEST.date} ${NEWEST.edition} ${NEWEST.published_at}` });
+      const weekly = SAMPLE.issues.filter((i) => i.format === "weekly").map((i) => i.date).sort().at(-1)!;
+      expect(NEWEST.date).toBe(R2_IDS.newestDate); // a day file: the marker is not limited to weekday briefs
+      expect(weekly).toBe(R2_IDS.issues.weekly[1]);
+      expect(metadata.other).toEqual({ [EDITION_META_NAME]: `${NEWEST.date} ${NEWEST.edition} ${NEWEST.published_at}`, [ISSUE_META_NAME]: weekly });
+      expect(ISSUE_META_NAME).toBe("ut-issue");
+      expect(issueMarker(SAMPLE)).toBe(weekly);
       expect(editionMarker(NEWEST)).toBe(`${NEWEST.date} ${NEWEST.edition} ${NEWEST.published_at}`);
       expect(EDITION_META_NAME).toBe("ut-edition");
       // The marker as the page carries it, read by scripts/lib/deploy.ts.
@@ -803,13 +854,22 @@ describe("Root layout (SPEC §7 Page frame)", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
         const other = layoutMetadata().other as Record<string, string>;
-        expect(other).toEqual({ [EDITION_META_NAME]: `${date} data_only ${newest.published_at}` });
+        expect(other[EDITION_META_NAME]).toBe(`${date} data_only ${newest.published_at}`);
         expect(parseEditionMeta(`<meta name="${EDITION_META_NAME}" content="${other[EDITION_META_NAME]}">`)).toEqual({
           date, edition: "data_only", published_at: newest.published_at,
         });
       } finally {
         warn.mockRestore();
       }
+    });
+
+    it("the ut-issue marker is the newest weekly issue's date, whatever special issue is newer, and absent with only a special issue or none", () => {
+      const sample = { issues: SAMPLE.issues };
+      expect(issueMarker({ issues: SAMPLE.issues.filter((i) => i.format === "special") })).toBeNull();
+      expect(issueMarker({ issues: [] })).toBeNull();
+      // The failing twin: a special issue dated after every weekly one is the newest issue of all, and is still not the marker.
+      const newer = { ...clone(SAMPLE.issues.find((i) => i.format === "special")!), date: "2026-12-31" };
+      expect(issueMarker({ issues: [newer, ...sample.issues] })).toBe(R2_IDS.issues.weekly[1]);
     });
 
     it("is no tag at all with no brief", () => {
@@ -909,7 +969,8 @@ describe("Frame props (components/layout/frame.ts)", () => {
     expect(props.siteName).toBe(SITE_NAME);
     expect(props.tagline).toBe(SITE_TAGLINE.en);
     expect(props.edition).toEqual({ dateText: longDateText(NEWEST.date).en, timeText: editionTime(NEWEST.published_at, NEWEST.late).en });
-    expect(props.paceSentence).toBe(t(NEWEST.pace.sentence, "en"));
+    // The Pace sentence is the newest metrics file's (a day file has none of its own, SPEC §12.5 "Page frame").
+    expect(props.paceSentence).toBe(t(SAMPLE.metrics.at(-1)!.pace.sentence, "en"));
     expect(props.trackers).toEqual(trackersTabs("en"));
     expect(props.main).toEqual(mainTabs("en"));
     // The Chinese form is the same builder with the other language (P6 uses it).
@@ -921,7 +982,7 @@ describe("Frame props (components/layout/frame.ts)", () => {
     expect(props.edition).toBeNull();
     expect(props.paceSentence).toBeNull();
     expect(props.trackers.items).toHaveLength(4);
-    expect(props.main.items).toHaveLength(8);
+    expect(props.main.items).toHaveLength(10);
   });
 
   it("trackersTabs(): the four tabs in order, the labels the page text gives, this site's the only current one and the hrefs run.json's", () => {
@@ -935,12 +996,12 @@ describe("Frame props (components/layout/frame.ts)", () => {
     for (const item of tabs.items.slice(0, 3)) expect(item.href).toMatch(/^https:\/\/[a-z0-9.-]+$/);
   });
 
-  it("mainTabs(): the eight tabs of lib/page-text.ts, the labels the page text gives, no pathname set", () => {
+  it("mainTabs(): the ten tabs of lib/page-text.ts, the labels the page text gives, no pathname set", () => {
     const tabs = mainTabs("en");
     expect(tabs.variant).toBe("main");
     expect(tabs.label).toBe("Main");
-    expect(tabs.items.map((i) => i.href)).toEqual(["/", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about"]);
-    expect(tabs.items.map((i) => i.label)).toEqual(["Today", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"]);
+    expect(tabs.items.map((i) => i.href)).toEqual(["/", "/issues", "/learn", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about"]);
+    expect(tabs.items.map((i) => i.label)).toEqual(["This week", "Issues", "Learn", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"]);
     expect(tabs.pathname).toBeUndefined();
   });
 
@@ -972,7 +1033,7 @@ describe("Frame props (components/layout/frame.ts)", () => {
   });
 
   it("the builders read a copy of the content, never write one", () => {
-    const copy = clone({ briefs: SAMPLE.briefs });
+    const copy = clone({ briefs: SAMPLE.briefs, metrics: SAMPLE.metrics });
     const before = JSON.stringify(copy);
     mastheadPropsFor(copy);
     footerPropsFor(copy);
@@ -1100,11 +1161,11 @@ describe("app/globals.css (SPEC Appendix A.1, A.6)", () => {
 // ── Routes ────────────────────────────────────────────────────────────────────────────────────────
 
 describe("Routes (SPEC §6 route table)", () => {
-  const DYNAMIC = [briefRoute, findingRoute, facetRoute, ogBriefRoute, ogFindingRoute] as const;
+  const DYNAMIC = [briefRoute, findingRoute, facetRoute, issueRoute, learnPieceRoute, ogBriefRoute, ogFindingRoute, ogIssueRoute, ogLearnRoute] as const;
 
   it("every dynamic route has dynamicParams = false and every route handler is force-static", () => {
     for (const mod of DYNAMIC) expect(mod.dynamicParams).toBe(false);
-    for (const mod of [feedRoute, ogBriefRoute, ogFindingRoute]) expect(mod.dynamic).toBe("force-static");
+    for (const mod of [feedRoute, ogBriefRoute, ogFindingRoute, ogIssueRoute, ogLearnRoute]) expect(mod.dynamic).toBe("force-static");
   });
 
   describe("with the sample", () => {
@@ -1121,19 +1182,28 @@ describe("Routes (SPEC §6 route table)", () => {
       expect(new Set(SAMPLE.findings.map((f) => findingYear(f.id))).size).toBeGreaterThan(0);
     });
 
-    it("the two share-preview routes have the same params as the pages they preview", () => {
+    it("/issues/[id] is each loaded issue's id, weekly and special, and /learn/[id] each loaded piece's id", () => {
+      expect(issueRoute.generateStaticParams()).toEqual(SAMPLE.issues.map((i) => ({ id: i.id })));
+      expect(issueRoute.generateStaticParams().map((p) => p.id).sort()).toEqual([...R2_IDS.issues.weekly, R2_IDS.issues.special].sort());
+      expect(learnPieceRoute.generateStaticParams()).toEqual(SAMPLE.learn.map((p) => ({ id: p.id })));
+      expect(learnPieceRoute.generateStaticParams()).toHaveLength(3);
+    });
+
+    it("the four share-preview routes have the same params as the pages they preview", () => {
       setSiteEnv({ dir: SITE_CONTENT_DIR });
       expect(ogBriefRoute.generateStaticParams()).toEqual(briefRoute.generateStaticParams());
       expect(ogFindingRoute.generateStaticParams()).toEqual(findingRoute.generateStaticParams());
+      expect(ogIssueRoute.generateStaticParams()).toEqual(issueRoute.generateStaticParams());
+      expect(ogLearnRoute.generateStaticParams()).toEqual(learnPieceRoute.generateStaticParams());
     });
 
     it.each([
-      ["/", "Today"], ["/ledger", "Ledger"], ["/trends", "Trends"], ["/glossary", "Glossary"], ["/didnt-hold-up", "What didn't hold up"],
+      ["/", "Today"], ["/issues", "Issues"], ["/learn", "Learn"], ["/ledger", "Ledger"], ["/trends", "Trends"], ["/glossary", "Glossary"], ["/didnt-hold-up", "What didn't hold up"],
       ["/archive", "Archive"], ["/methodology", "Methodology"], ["/about", "About"],
     ])("%s sets the shared metadata: the absolute title, the Open Graph block and no `other` or `alternates`", async (route, page) => {
       setSiteEnv({ dir: SITE_CONTENT_DIR });
       const mods: Record<string, { generateMetadata: () => Meta }> = {
-        "/": todayRoute, "/ledger": ledgerRoute, "/trends": trendsRoute, "/glossary": glossaryRoute, "/didnt-hold-up": didntHoldUpRoute,
+        "/": todayRoute, "/issues": issuesRoute, "/learn": learnListRoute, "/ledger": ledgerRoute, "/trends": trendsRoute, "/glossary": glossaryRoute, "/didnt-hold-up": didntHoldUpRoute,
         "/archive": archiveRoute, "/methodology": methodologyRoute, "/about": aboutRoute,
       };
       const m = mods[route]!.generateMetadata();
@@ -1165,6 +1235,34 @@ describe("Routes (SPEC §6 route table)", () => {
       expect((fm.title as { absolute: string }).absolute).toBe(`${finding.title.en} · ${SITE_NAME}`);
     });
 
+    it("an issue's metadata is an article with its /og/issues/<id> image, and a Learn piece's with its /og/learn/<id> image", async () => {
+      setSiteEnv({ dir: SITE_CONTENT_DIR });
+      const issue = SAMPLE.issues[0]!;
+      const im = await issueRoute.generateMetadata(params({ id: issue.id }));
+      const iog = im.openGraph as { type: string; url: string; images: { url: string; width: number; height: number }[] };
+      expect(iog.type).toBe("article");
+      expect(iog.url).toBe(`/issues/${issue.id}`);
+      expect(iog.images).toEqual([{ url: `/og/issues/${issue.id}`, width: 1200, height: 630 }]);
+      const piece = SAMPLE.learn[0]!;
+      const lm = await learnPieceRoute.generateMetadata(params({ id: piece.id }));
+      const log = lm.openGraph as { type: string; url: string; images: { url: string }[] };
+      expect(log.type).toBe("article");
+      expect(log.url).toBe(`/learn/${piece.id}`);
+      expect(log.images.map((i) => i.url)).toEqual([`/og/learn/${piece.id}`]);
+      expect((lm.title as { absolute: string }).absolute).toBe(`${piece.title.en} · ${SITE_NAME}`);
+    });
+
+    it("an unknown issue or Learn piece has no metadata and renders the 404 (notFound() throws)", async () => {
+      setSiteEnv({ dir: SITE_CONTENT_DIR });
+      expect(await issueRoute.generateMetadata(params({ id: "no-such-issue" }))).toEqual({});
+      expect(await learnPieceRoute.generateMetadata(params({ id: "no-such-piece" }))).toEqual({});
+      await expect(Promise.resolve().then(() => IssueRoute(params({ id: "no-such-issue" })))).rejects.toThrow();
+      await expect(Promise.resolve().then(() => LearnPieceRoute(params({ id: "no-such-piece" })))).rejects.toThrow();
+      // The failing twin: a real id renders.
+      await expect(Promise.resolve().then(() => IssueRoute(params({ id: SAMPLE.issues[0]!.id })))).resolves.toBeTruthy();
+      await expect(Promise.resolve().then(() => LearnPieceRoute(params({ id: SAMPLE.learn[0]!.id })))).resolves.toBeTruthy();
+    });
+
     it("an unknown date, id or facet has no metadata and renders the 404 (notFound() throws)", async () => {
       setSiteEnv({ dir: SITE_CONTENT_DIR });
       expect(await briefRoute.generateMetadata(params({ date: "2020-01-01" }))).toEqual({});
@@ -1183,7 +1281,20 @@ describe("Routes (SPEC §6 route table)", () => {
       for (const route of routes) expectFrame(await pageAt(route), route);
     });
 
-    it("the feed is RSS 2.0 of the loaded briefs, answered as application/rss+xml", async () => {
+    it("the pages R2 adds are among those routes (/issues, /learn, each issue, each Learn piece), each with one h1, no skipped heading level and a link in it", async () => {
+      setSiteEnv({ dir: SITE_CONTENT_DIR });
+      const added = ["/issues", "/learn", ...SAMPLE.issues.map((i) => `/issues/${i.id}`), ...SAMPLE.learn.map((p) => `/learn/${p.id}`)];
+      expect(added).toHaveLength(8);
+      for (const route of added) {
+        expect(sampleRoutes(), route).toContain(route);
+        const $ = await pageAt(route);
+        expectFrame($, route);
+        expect($("main a[href]").length, `${route}: a link in the page`).toBeGreaterThan(0);
+        expect($("h1").length, route).toBe(1);
+      }
+    });
+
+    it("the feed is RSS 2.0 of the issues, the day files that filed and the weekday briefs, answered as application/rss+xml", async () => {
       setSiteEnv({ dir: SITE_CONTENT_DIR });
       const res = feedRoute.GET();
       expect(res.status).toBe(200);
@@ -1192,12 +1303,15 @@ describe("Routes (SPEC §6 route table)", () => {
       expect(body.startsWith("<?xml")).toBe(true);
       expect(body).toContain('<rss version="2.0"');
       expect(body).toContain(`<title>${SITE_NAME}</title>`);
-      // The items are at most FEED_SIZE, one for each loaded brief.
-      expect(body.split("<item>").length - 1).toBeLessThanOrEqual(Math.min(SAMPLE.briefs.length, FEED_SIZE));
+      // The items are at most FEED_SIZE: the issues and weekday briefs, and a day file only when it filed or is Breaking (tests/site-layout.test.tsx pins each kind).
+      const items = body.split("<item>").length - 1;
+      expect(items).toBeLessThanOrEqual(FEED_SIZE);
+      expect(items).toBeLessThan(SAMPLE.briefs.length + SAMPLE.issues.length); // some day files filed nothing
+      expect(body).toContain(`<link>${siteUrl()}/issues/${R2_IDS.issues.weekly[1]}</link>`);
       expect(body).not.toMatch(/<(?:script|iframe)/i);
     });
 
-    it("each share-preview route answers a 1200 x 630 PNG for each edition and finding, offline", async () => {
+    it("each share-preview route answers a 1200 x 630 PNG for each edition, finding, issue and Learn piece, offline", async () => {
       setSiteEnv({ dir: SITE_CONTENT_DIR });
       // The renderer starts its layout engine's wasm from a data: URL through fetch, which tests/setup/offline.ts counts as a blocked call
       // (it rejects, the engine falls back, and the file would fail in afterAll). That one local read is answered with the real fetch, as
@@ -1214,7 +1328,9 @@ describe("Routes (SPEC §6 route table)", () => {
       try {
         for (const p of ogBriefRoute.generateStaticParams()) checks.push({ what: `brief ${p.date}`, res: await ogBriefRoute.GET(request, params(p)) });
         for (const p of ogFindingRoute.generateStaticParams()) checks.push({ what: `finding ${p.id}`, res: await ogFindingRoute.GET(request, params(p)) });
-        expect(checks).toHaveLength(SAMPLE.briefs.length + SAMPLE.findings.length);
+        for (const p of ogIssueRoute.generateStaticParams()) checks.push({ what: `issue ${p.id}`, res: await ogIssueRoute.GET(request, params(p)) });
+        for (const p of ogLearnRoute.generateStaticParams()) checks.push({ what: `learn ${p.id}`, res: await ogLearnRoute.GET(request, params(p)) });
+        expect(checks).toHaveLength(SAMPLE.briefs.length + SAMPLE.findings.length + SAMPLE.issues.length + SAMPLE.learn.length);
         for (const { what, res } of checks) {
           expect(res.status, what).toBe(200);
           expect(res.headers.get("Content-Type"), what).toBe("image/png");
@@ -1237,12 +1353,12 @@ describe("Routes (SPEC §6 route table)", () => {
 
     it("every dynamic route has no static params, so nothing but the fixed pages is built", () => {
       setSiteEnv({ dir: EMPTY_CONTENT_DIR });
-      for (const mod of [briefRoute, findingRoute, facetRoute, ogBriefRoute, ogFindingRoute]) expect(mod.generateStaticParams()).toEqual([]);
+      for (const mod of [briefRoute, findingRoute, facetRoute, issueRoute, learnPieceRoute, ogBriefRoute, ogFindingRoute, ogIssueRoute, ogLearnRoute]) expect(mod.generateStaticParams()).toEqual([]);
     });
 
     it("every fixed page and the 404 render inside the layout with one h1 and no edition", async () => {
       setSiteEnv({ dir: EMPTY_CONTENT_DIR });
-      for (const route of ["/", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about", "/no-such-page"]) {
+      for (const route of ["/", "/issues", "/learn", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about", "/no-such-page"]) {
         const $ = await pageAt(route);
         expect($("h1").length, `${route}: h1`).toBe(1);
         expect($("main#main").length, route).toBe(1);
@@ -1254,7 +1370,7 @@ describe("Routes (SPEC §6 route table)", () => {
       const body = await feedRoute.GET().text();
       expect(body).toContain('<rss version="2.0"');
       expect(body).not.toContain("<item>");
-      for (const mod of [todayRoute, ledgerRoute, trendsRoute, glossaryRoute, didntHoldUpRoute, archiveRoute, methodologyRoute, aboutRoute]) {
+      for (const mod of [todayRoute, issuesRoute, learnListRoute, ledgerRoute, trendsRoute, glossaryRoute, didntHoldUpRoute, archiveRoute, methodologyRoute, aboutRoute]) {
         const m = mod.generateMetadata();
         expect((m.title as { absolute: string }).absolute).toMatch(new RegExp(` · ${SITE_NAME}$`));
         const og = m.openGraph as { images?: unknown };
@@ -1304,24 +1420,24 @@ describe("Cross-cutting cases on copies of the sample (SPEC §7 Site tests (P4))
 
   it("a term's correction shows its banner on /glossary and in the log, an edition's on that edition's page and on no other", async () => {
     withCorrections(
-      correctionRecord({ id: "C-0003", term_id: "plasma", type: "clarification", path: "definition" }),
-      correctionRecord({ id: "C-0004", edition_date: "2026-10-13", path: "lead.0.text" }),
+      correctionRecord({ id: "C-0103", term_id: "plasma", type: "clarification", path: "definition" }),
+      correctionRecord({ id: "C-0104", edition_date: "2026-10-13", path: "lead.0.text" }),
     );
     const glossary = await pageAt("/glossary");
-    expect(bannerIds(glossary, "article#plasma")).toEqual(["C-0003"]);
+    expect(bannerIds(glossary, "article#plasma")).toEqual(["C-0103"]);
     expect(bannerIds(glossary, "article#papyrus")).toEqual([]);
-    expect(bannerIds(glossary, "article")).toEqual(["C-0003"]);
-    expect(bannerIds(await pageAt("/brief/2026-10-13"), "#corrections")).toContain("C-0004");
-    for (const date of ["2026-10-12", "2026-10-14", "2026-10-18"]) expect(bannerIds(await pageAt(`/brief/${date}`), "main"), date).not.toContain("C-0004");
-    expect(bannerIds(await pageAt("/"), "main")).not.toContain("C-0004");
+    expect(bannerIds(glossary, "article")).toEqual(["C-0103"]);
+    expect(bannerIds(await pageAt("/brief/2026-10-13"), "#corrections")).toContain("C-0104");
+    for (const date of ["2026-10-12", "2026-10-14", "2026-10-18"]) expect(bannerIds(await pageAt(`/brief/${date}`), "main"), date).not.toContain("C-0104");
+    expect(bannerIds(await pageAt("/"), "main")).not.toContain("C-0104");
     // The log lists both, once each.
     const log = await pageAt("/methodology");
-    for (const id of ["C-0003", "C-0004"]) expect(log("#corrections li").filter((_, li) => log(li).text().includes(id)), id).toHaveLength(1);
+    for (const id of ["C-0103", "C-0104"]) expect(log("#corrections li").filter((_, li) => log(li).text().includes(id)), id).toHaveLength(1);
   });
 
   it("a correction of ai.role to ai_solved reads AI-solved on the finding's page, the edition's page and the ledger, never the id", async () => {
     const ID = "chem-2026-0150";
-    withCorrections(correctionRecord({ id: "C-0003", finding_id: ID, path: "ai.role", before: { en: "ai_tool", zh: null }, after: { en: "ai_solved", zh: null } }));
+    withCorrections(correctionRecord({ id: "C-0103", finding_id: ID, path: "ai.role", before: { en: "ai_tool", zh: null }, after: { en: "ai_solved", zh: null } }));
     const label = AI_ROLE_INFO.ai_solved.en;
     const finding = await pageAt(`/findings/${ID}`);
     expect(finding(".chip-ai").first().text()).toBe(label);
@@ -1344,8 +1460,8 @@ describe("Cross-cutting cases on copies of the sample (SPEC §7 Site tests (P4))
   it("a finding refiled to another field and subfield is on the new field's ledger page, not the old one's, and wears the new field everywhere", async () => {
     const ID = "phys-2026-0147";
     withCorrections(
-      correctionRecord({ id: "C-0003", finding_id: ID, path: "field", before: { en: "physics", zh: null }, after: { en: "chemistry", zh: null } }),
-      correctionRecord({ id: "C-0004", finding_id: ID, path: "subfield", before: { en: "plasma-fusion", zh: null }, after: { en: "energy-materials", zh: null } }),
+      correctionRecord({ id: "C-0103", finding_id: ID, path: "field", before: { en: "physics", zh: null }, after: { en: "chemistry", zh: null } }),
+      correctionRecord({ id: "C-0104", finding_id: ID, path: "subfield", before: { en: "plasma-fusion", zh: null }, after: { en: "energy-materials", zh: null } }),
     );
     const href = `/findings/${ID}`;
     expect((await pageAt("/ledger/field/chemistry"))(`a[href="${href}"]`).length).toBeGreaterThan(0);
@@ -1437,7 +1553,7 @@ describe("Cross-cutting cases on copies of the sample (SPEC §7 Site tests (P4))
       expect($("figure").text(), route).toContain(figure.credit);
     }
     withCorrections(correctionRecord({
-      id: "C-0003", finding_id: ID, type: "removed", path, before: { en: "[removed text]", zh: "〔已移除的文字〕" }, after: { en: REMOVED_TEXT.en, zh: REMOVED_TEXT.zh },
+      id: "C-0103", finding_id: ID, type: "removed", path, before: { en: "[removed text]", zh: "〔已移除的文字〕" }, after: { en: REMOVED_TEXT.en, zh: REMOVED_TEXT.zh },
     }));
     for (const route of [`/findings/${ID}`, "/brief/2026-10-14"]) {
       const $ = await pageAt(route);
@@ -1474,7 +1590,7 @@ describe("Every route in the layout: links, frames and Chinese marking (SPEC §7
 
   it("every tab of the main row is a route the site builds", () => {
     const built = builtRoutes(sampleRoutes());
-    expect(MAIN_TABS.length).toBe(8);
+    expect(MAIN_TABS.length).toBe(10);
     for (const tab of MAIN_TABS) expect(built.has(tab.path), tab.path).toBe(true);
     expect(new Set(MAIN_TABS.map((tab) => tab.path)).size).toBe(MAIN_TABS.length);
   });
@@ -1557,7 +1673,9 @@ describe("Every route in the layout: links, frames and Chinese marking (SPEC §7
       expect(about("#reports li#R-0003").length + about("#reports li#R-0004").length).toBe(2);
       const trends = await pageAt("/trends");
       expect(trends("main").text()).toContain(pageText("counters.stale", "en"));
-      expect(trends("main").text()).not.toContain(pageText("charts.tooFew", "en"));
+      // The hold rate is judged in the copy (23 cases): its section does not say too few. The check speed table has its own too-few cell, so the page as a whole does.
+      expect(trends("#hold-section")).toHaveLength(1);
+      expect(trends("#hold-section").text()).not.toContain(pageText("charts.tooFew", "en"));
     });
 
     it("renders every route in the layout with the frame of every page, and no link broken and no Han outside its lang", async () => {

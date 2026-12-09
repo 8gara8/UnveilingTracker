@@ -18,16 +18,20 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as ogBriefRoute from "@/app/og/brief/[date]/route";
 import * as ogFindingRoute from "@/app/og/findings/[id]/route";
+import * as ogIssueRoute from "@/app/og/issues/[id]/route";
+import * as ogLearnRoute from "@/app/og/learn/[id]/route";
 import {
-  FONT_MONO, FONT_WORDMARK, OG_COLOURS, OG_FONT_FILES, OG_SIZE, OG_TOKEN, briefCard, briefPreview, findingCard, findingPreview, leadFinding, ogFonts,
-  type OgColour,
+  FONT_MONO, FONT_WORDMARK, OG_COLOURS, OG_FONT_FILES, OG_SIZE, OG_TOKEN, briefCard, briefPreview, findingCard, findingPreview, issueCard, issuePreview,
+  leadFinding, learnCard, learnPreview, ogFonts, type OgColour,
 } from "@/app/og/card";
 import { LADDER_BAR_WIDTH_PX, LADDER_GAP_PX, LADDER_STEP_COUNT, LADDER_STEP_PX } from "@/components/finding/ladder-geometry";
-import { loadContent, weekdayBriefs } from "@/lib/content";
+import { loadContent } from "@/lib/content";
+import { isDayFile, type Brief, type DayFile } from "@/lib/schema/brief";
 import { SITE_NAME } from "@/lib/site";
 import { briefByDate, filedFindingById } from "@/lib/site-data";
 import { FIELD_CODE_OF, RUNGS, SIGNIFICANCE_INFO } from "@/lib/vocab";
 import { parseBlocks } from "@/scripts/color-check";
+import { R2_IDS } from "@/fixtures/src/site-r2";
 import { offlineGuard } from "@/tests/setup/offline";
 import {
   EMPTY_CONTENT_DIR, SITE_CONTENT_DIR, copyContent, params, repoPath, restoreSiteEnv, setSiteEnv, sourceFiles,
@@ -80,9 +84,13 @@ function readTree(root: unknown): { elements: El[]; texts: string[] } {
 }
 
 /** What a route passes to `ImageResponse` for one request. */
-async function drawn(route: "finding" | "brief", value: string): Promise<{ elements: El[]; texts: string[]; options: Record<string, unknown> }> {
+async function drawn(route: "finding" | "brief" | "issue" | "learn", value: string): Promise<{ elements: El[]; texts: string[]; options: Record<string, unknown> }> {
   made.length = 0;
-  const res = route === "finding" ? await ogFindingRoute.GET(REQUEST, params({ id: value })) : await ogBriefRoute.GET(REQUEST, params({ date: value }));
+  const res =
+    route === "finding" ? await ogFindingRoute.GET(REQUEST, params({ id: value }))
+    : route === "issue" ? await ogIssueRoute.GET(REQUEST, params({ id: value }))
+    : route === "learn" ? await ogLearnRoute.GET(REQUEST, params({ id: value }))
+    : await ogBriefRoute.GET(REQUEST, params({ date: value }));
   expect(res.status).toBe(200);
   expect(made).toHaveLength(1);
   return { ...readTree(made[0]!.element), options: made[0]!.options };
@@ -318,31 +326,41 @@ describe("the fonts' record (assets/og/README.md): the figures and the command i
 // ── The routes ───────────────────────────────────────────────────────────────────────────────────
 
 describe("the routes are static (SPEC section 6: force-static, generateStaticParams, dynamicParams false)", () => {
-  it("both export force-static and dynamicParams false, and nothing else a route may not export", () => {
-    for (const route of [ogFindingRoute, ogBriefRoute]) {
+  const ROUTES = [ogFindingRoute, ogBriefRoute, ogIssueRoute, ogLearnRoute];
+
+  it("all four export force-static and dynamicParams false, and nothing else a route may not export", () => {
+    for (const route of ROUTES) {
       expect(route.dynamic).toBe("force-static");
       expect(route.dynamicParams).toBe(false);
       expect(Object.keys(route).sort()).toEqual(["GET", "dynamic", "dynamicParams", "generateStaticParams"]);
     }
   });
 
-  it("generateStaticParams gives each valid finding and each valid brief of the sample", () => {
+  it("generateStaticParams gives each valid finding, brief or day file, issue and Learn piece of the sample", () => {
     setSiteEnv({ dir: SITE_CONTENT_DIR });
     expect(ogFindingRoute.generateStaticParams()).toEqual(SAMPLE.findings.map((f) => ({ id: f.id })));
     expect(ogBriefRoute.generateStaticParams()).toEqual(SAMPLE.briefs.map((b) => ({ date: b.date })));
-    expect(SAMPLE.findings).toHaveLength(19);
-    expect(SAMPLE.briefs).toHaveLength(7);
+    expect(ogIssueRoute.generateStaticParams()).toEqual(SAMPLE.issues.map((i) => ({ id: i.id })));
+    expect(ogLearnRoute.generateStaticParams()).toEqual(SAMPLE.learn.map((p) => ({ id: p.id })));
+    expect(SAMPLE.briefs.filter(isDayFile)).toHaveLength(R2_IDS.dayFileDates.length);
+    expect(ogBriefRoute.generateStaticParams().map((p) => p.date)).toContain(R2_IDS.newestDate); // a day file has a card
+    expect(SAMPLE.issues).toHaveLength(3);
+    expect(SAMPLE.learn).toHaveLength(3);
   });
 
   it("the empty folder has no params, so nothing is built", () => {
     setSiteEnv({ dir: EMPTY_CONTENT_DIR });
-    expect(ogFindingRoute.generateStaticParams()).toEqual([]);
-    expect(ogBriefRoute.generateStaticParams()).toEqual([]);
+    for (const route of ROUTES) expect(route.generateStaticParams()).toEqual([]);
   });
 
   it("an id or date the loader does not have answers 404 and draws nothing", async () => {
     setSiteEnv({ dir: SITE_CONTENT_DIR });
-    for (const res of [await ogFindingRoute.GET(REQUEST, params({ id: "bio-2099-0001" })), await ogBriefRoute.GET(REQUEST, params({ date: "2099-01-01" }))]) {
+    for (const res of [
+      await ogFindingRoute.GET(REQUEST, params({ id: "bio-2099-0001" })),
+      await ogBriefRoute.GET(REQUEST, params({ date: "2099-01-01" })),
+      await ogIssueRoute.GET(REQUEST, params({ id: "no-such-issue" })),
+      await ogLearnRoute.GET(REQUEST, params({ id: "no-such-piece" })),
+    ]) {
       expect(res.status).toBe(404);
     }
     expect(made).toEqual([]);
@@ -351,7 +369,7 @@ describe("the routes are static (SPEC section 6: force-static, generateStaticPar
   it("each route passes ImageResponse 1200 x 630 and the two fonts, and answers a PNG", async () => {
     setSiteEnv({ dir: SITE_CONTENT_DIR });
     const id = SAMPLE.findings[0]!.id;
-    for (const [route, value] of [["finding", id], ["brief", SAMPLE.briefs[0]!.date]] as const) {
+    for (const [route, value] of [["finding", id], ["brief", SAMPLE.briefs[0]!.date], ["issue", SAMPLE.issues[0]!.id], ["learn", SAMPLE.learn[0]!.id]] as const) {
       const { options } = await drawn(route, value);
       expect(options).toMatchObject({ width: 1200, height: 630 });
       expect(OG_SIZE).toEqual({ width: 1200, height: 630 });
@@ -359,6 +377,10 @@ describe("the routes are static (SPEC section 6: force-static, generateStaticPar
     }
     const res = await ogFindingRoute.GET(REQUEST, params({ id }));
     expect(res.headers.get("content-type")).toBe("image/png");
+    for (const res of [await ogIssueRoute.GET(REQUEST, params({ id: SAMPLE.issues[0]!.id })), await ogLearnRoute.GET(REQUEST, params({ id: SAMPLE.learn[0]!.id }))]) {
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toBe("image/png");
+    }
   });
 });
 
@@ -496,9 +518,10 @@ describe("a finding's card holds only the wordmark, the field code, the pips, th
 });
 
 describe("an edition's card holds only the wordmark, the date and the lead finding's field code and pips", () => {
-  it("each edition of the sample: the date, the lead's code and pips, no ladder, no other text", async () => {
+  it("each edition of the sample, a stored brief or a day file: the date, the lead's code and pips, no ladder, no other text", async () => {
     setSiteEnv({ dir: SITE_CONTENT_DIR });
-    for (const brief of weekdayBriefs(SAMPLE)) {
+    expect(SAMPLE.briefs.some(isDayFile) && SAMPLE.briefs.some((b) => !isDayFile(b))).toBe(true);
+    for (const brief of SAMPLE.briefs) {
       const lead = leadFinding(SAMPLE, brief);
       const { elements, texts } = await drawn("brief", brief.date);
       const want = [SITE_NAME, brief.date, ...(lead === null ? [] : [FIELD_CODE_OF[lead.field].toUpperCase()])];
@@ -525,20 +548,39 @@ describe("an edition's card holds only the wordmark, the date and the lead findi
     expect(lead("2026-10-17")).toBeNull();
   });
 
+  it("a day file's lead is the Breaking finding, else the first of its items, else none; one the loader left out is passed over", () => {
+    const lead = (date: string) => leadFinding(SAMPLE, briefByDate(SAMPLE, date)!)?.id ?? null;
+    expect(lead(R2_IDS.breakingDate)).toBe(R2_IDS.breaking); // Breaking
+    expect(lead("2026-11-03")).toBe((briefByDate(SAMPLE, "2026-11-03") as DayFile).items[0]!.finding_id); // the first of two items
+    const empty = SAMPLE.briefs.find((b): b is DayFile => isDayFile(b) && b.breaking === null && b.items.length === 0)!;
+    expect(leadFinding(SAMPLE, empty)).toBeNull(); // a day that filed nothing
+    // A copy where the other rule would pick differently: the Breaking finding is not the first item, and the first item is not Breaking.
+    const day = structuredClone(briefByDate(SAMPLE, "2026-11-03") as DayFile);
+    const [first, second] = day.items;
+    day.items = [first!, { ...structuredClone(second!), finding_id: R2_IDS.breaking }];
+    expect(leadFinding(SAMPLE, { ...day, breaking: null })?.id).toBe(first!.finding_id);
+    expect(leadFinding(SAMPLE, { ...day, breaking: R2_IDS.breaking })?.id).toBe(R2_IDS.breaking);
+    expect(leadFinding(SAMPLE, { ...day, breaking: R2_IDS.breaking })?.id).not.toBe(first!.finding_id);
+    const without = { ...SAMPLE, findings: SAMPLE.findings.filter((f) => f.id !== R2_IDS.breaking) };
+    expect(leadFinding(without, { ...day, breaking: R2_IDS.breaking })?.id).toBe(first!.finding_id);
+  });
+
   it("the lead is the story, else the first citation of the Lead, else the first item; one the loader left out is passed over", () => {
     const a = "earth-2026-0141";
     const b = "phys-2026-0147";
     const c = "bio-2026-0143";
     const item = (finding_id: string) => ({ finding_id, new: true, update: null });
     const brief = { story: item(a), lead: [{ text: { en: "x", zh: null }, finding_ids: [] }, { text: { en: "y", zh: null }, finding_ids: [b] }], items: [item(c)] };
-    expect(leadFinding(SAMPLE, brief)?.id).toBe(a);
-    expect(leadFinding(SAMPLE, { ...brief, story: null })?.id).toBe(b);
-    expect(leadFinding(SAMPLE, { ...brief, story: null, lead: [] })?.id).toBe(c);
-    expect(leadFinding(SAMPLE, { story: null, lead: [], items: [] })).toBeNull();
+    // The function reads only these three fields of a stored brief, so the cases give no more.
+    const lead = (content: typeof SAMPLE, parts: object) => leadFinding(content, parts as unknown as Brief);
+    expect(lead(SAMPLE, brief)?.id).toBe(a);
+    expect(lead(SAMPLE, { ...brief, story: null })?.id).toBe(b);
+    expect(lead(SAMPLE, { ...brief, story: null, lead: [] })?.id).toBe(c);
+    expect(lead(SAMPLE, { story: null, lead: [], items: [] })).toBeNull();
     const without = (gone: string[]) => ({ ...SAMPLE, findings: SAMPLE.findings.filter((f) => !gone.includes(f.id)) });
-    expect(leadFinding(without([a]), brief)?.id).toBe(b);
-    expect(leadFinding(without([a, b]), brief)?.id).toBe(c);
-    expect(leadFinding(without([a, b, c]), brief)).toBeNull();
+    expect(lead(without([a]), brief)?.id).toBe(b);
+    expect(lead(without([a, b]), brief)?.id).toBe(c);
+    expect(lead(without([a, b, c]), brief)).toBeNull();
   });
 
   it("the preview of an edition carries its date and, when it has one, the lead's filed field and significance", () => {
@@ -546,12 +588,101 @@ describe("an edition's card holds only the wordmark, the date and the lead findi
     expect(briefPreview(SAMPLE, brief)).toEqual({ date: "2026-10-12", lead: { field: "earth", significance: "major" } });
     expect(briefPreview(SAMPLE, briefByDate(SAMPLE, "2026-10-15")!)).toEqual({ date: "2026-10-15", lead: null });
     expect(findingPreview(filedFindingById(SAMPLE, "math-2026-0131")!)).toEqual({ field: "mathematics", significance: "notable", rung: "disputed", date: "2026-09-14" });
+    const breaking = filedFindingById(SAMPLE, R2_IDS.breaking)!;
+    expect(briefPreview(SAMPLE, briefByDate(SAMPLE, R2_IDS.breakingDate)!)).toEqual({ date: R2_IDS.breakingDate, lead: { field: breaking.field, significance: breaking.significance } });
   });
 
   it("the card without a lead is the wordmark and the date alone", () => {
     const { texts, elements } = readTree(briefCard({ date: "2026-10-16", lead: null }));
     expect(texts).toEqual([SITE_NAME, "2026-10-16"]);
     expect(attr(elements, "data-pip")).toEqual([]);
+  });
+});
+
+describe("an issue's card holds only the wordmark, the date and the first development's field code and pips", () => {
+  it("each issue of the sample, weekly or special: the issue's date, the first development's snapshot code and pips, nothing else", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    for (const issue of SAMPLE.issues) {
+      const first = issue.developments[0]!;
+      const { elements, texts } = await drawn("issue", issue.id);
+      expect([...texts].sort(), issue.id).toEqual([SITE_NAME, issue.date, FIELD_CODE_OF[first.field].toUpperCase()].sort());
+      const pips = attr(elements, "data-pip");
+      expect(pips, issue.id).toHaveLength(4);
+      expect(pips.filter((p) => p === "filled"), issue.id).toHaveLength(SIGNIFICANCE_INFO[first.significance].rank);
+      expect(pipPaints(elements), issue.id).toEqual(paintsOf(pips));
+      expect(attr(elements, "data-ladder"), issue.id).toEqual([]);
+      expect(attr(elements, "data-step"), issue.id).toEqual([]);
+      expect(new Set(elements.map((e) => e.type)), issue.id).toEqual(new Set(["div"]));
+      for (const forbidden of ["src", "alt", "title", "href", "aria-label", "role", "dangerouslySetInnerHTML"]) expect(attr(elements, forbidden), `${issue.id}: ${forbidden}`).toEqual([]);
+    }
+    // The special issue's card carries its own publish date, not the span it covers.
+    const special = SAMPLE.issues.find((i) => i.id === R2_IDS.issues.special)!;
+    expect((await drawn("issue", special.id)).texts).toContain(special.date);
+    expect(special.date).toBe(R2_IDS.issues.specialDate);
+  });
+
+  it("reads the development's snapshot, not the finding as it stands today: a copy whose snapshot differs from the finding draws the snapshot", () => {
+    const issue = structuredClone(SAMPLE.issues.find((i) => i.id === R2_IDS.issues.weekly[0])!);
+    const stored = SAMPLE.findings.find((f) => f.id === issue.developments[0]!.finding_id)!;
+    issue.developments[0]!.field = stored.field === "physics" ? "chemistry" : "physics";
+    issue.developments[0]!.significance = stored.significance === "watch" ? "landmark" : "watch";
+    expect(issuePreview(issue)).toEqual({ date: issue.date, lead: { field: issue.developments[0]!.field, significance: issue.developments[0]!.significance } });
+    expect(issuePreview(issue).lead!.field).not.toBe(stored.field);
+    const { texts } = readTree(issueCard(issuePreview(issue)));
+    expect(texts).toContain(FIELD_CODE_OF[issue.developments[0]!.field].toUpperCase());
+    expect(texts).not.toContain(FIELD_CODE_OF[stored.field].toUpperCase());
+  });
+
+  it("an issue with no development is the wordmark and the date alone", () => {
+    const issue = structuredClone(SAMPLE.issues[0]!);
+    issue.developments = [];
+    expect(issuePreview(issue)).toEqual({ date: issue.date, lead: null });
+    const { texts, elements } = readTree(issueCard(issuePreview(issue)));
+    expect(texts).toEqual([SITE_NAME, issue.date]);
+    expect(attr(elements, "data-pip")).toEqual([]);
+  });
+});
+
+describe("a Learn piece's card holds only the wordmark, the published date and the first based_on finding's field code and pips", () => {
+  it("each piece of the sample: the published date, the first finding's code and pips as filed, nothing else", async () => {
+    setSiteEnv({ dir: SITE_CONTENT_DIR });
+    for (const piece of SAMPLE.learn) {
+      const filed = filedFindingById(SAMPLE, piece.based_on[0]!)!;
+      const { elements, texts } = await drawn("learn", piece.id);
+      expect([...texts].sort(), piece.id).toEqual([SITE_NAME, piece.published, FIELD_CODE_OF[filed.field].toUpperCase()].sort());
+      const pips = attr(elements, "data-pip");
+      expect(pips.filter((p) => p === "filled"), piece.id).toHaveLength(SIGNIFICANCE_INFO[filed.significance].rank);
+      expect(pipPaints(elements), piece.id).toEqual(paintsOf(pips));
+      expect(attr(elements, "data-ladder"), piece.id).toEqual([]);
+      expect(new Set(elements.map((e) => e.type)), piece.id).toEqual(new Set(["div"]));
+      for (const forbidden of ["src", "alt", "title", "href", "aria-label", "role", "dangerouslySetInnerHTML"]) expect(attr(elements, forbidden), `${piece.id}: ${forbidden}`).toEqual([]);
+    }
+  });
+
+  it("only the first based_on finding counts, and a finding the loader left out leaves the wordmark and the date alone", () => {
+    const piece = structuredClone(SAMPLE.learn.find((p) => p.id === R2_IDS.learn.discoveryMalaria)!);
+    const [one] = piece.based_on;
+    const other = SAMPLE.findings.find((f) => f.id !== one && filedFindingById(SAMPLE, f.id)!.field !== filedFindingById(SAMPLE, one!)!.field)!;
+    piece.based_on = [one!, other.id];
+    expect(learnPreview(SAMPLE, piece).lead?.field).toBe(filedFindingById(SAMPLE, one!)!.field);
+    piece.based_on = [other.id, one!];
+    expect(learnPreview(SAMPLE, piece).lead?.field).toBe(filedFindingById(SAMPLE, other.id)!.field);
+    const without = { ...SAMPLE, findings: SAMPLE.findings.filter((f) => f.id !== other.id) };
+    expect(learnPreview(without, piece)).toEqual({ date: piece.published, lead: null });
+    expect(readTree(learnCard(learnPreview(without, piece))).texts).toEqual([SITE_NAME, piece.published]);
+  });
+
+  it("a concept card with no based_on is the wordmark and the date alone, and the finding is read as filed, not as stored", () => {
+    const concept = structuredClone(SAMPLE.learn.find((p) => p.id === R2_IDS.learn.concept)!);
+    concept.based_on = [];
+    expect(learnPreview(SAMPLE, concept)).toEqual({ date: concept.published, lead: null });
+    const { texts, elements } = readTree(learnCard(learnPreview(SAMPLE, concept)));
+    expect(texts).toEqual([SITE_NAME, concept.published]);
+    expect(attr(elements, "data-pip")).toEqual([]);
+    // The rung change of the open week refiles nothing in field or significance, but the lookup is `filedFindingById()`: its result is what is drawn.
+    const piece = SAMPLE.learn.find((p) => p.id === R2_IDS.learn.discoveryPlastic)!;
+    const filed = filedFindingById(SAMPLE, piece.based_on[0]!)!;
+    expect(learnPreview(SAMPLE, piece).lead).toEqual({ field: filed.field, significance: filed.significance });
   });
 });
 
@@ -564,7 +695,7 @@ describe("the real ImageResponse draws each card as a 1200 x 630 PNG, offline", 
     return [png.readUInt32BE(16), png.readUInt32BE(20)];
   };
 
-  it("a finding with a ladder, a fell finding, an edition with a lead and an edition without", async () => {
+  it("a finding with a ladder, a fell finding, an edition with a lead and an edition without, an issue and a Learn piece", async () => {
     const { ImageResponse: Real } = await vi.importActual<typeof import("next/og")>("next/og");
     // The renderer's layout engine starts its own wasm from a data: URL through fetch, which tests/setup/offline.ts counts as a blocked call
     // (it rejects, the engine falls back, and the file would fail). That one local read is answered with the real fetch; any other URL goes
@@ -583,6 +714,8 @@ describe("the real ImageResponse draws each card as a 1200 x 630 PNG, offline", 
         findingCard({ field: "mathematics", significance: "notable", rung: "disputed", date: "2026-09-14" }),
         briefCard({ date: "2026-10-12", lead: { field: "earth", significance: "major" } }),
         briefCard({ date: "2026-10-16", lead: null }),
+        issueCard({ date: "2026-10-24", lead: { field: "biology", significance: "major" } }),
+        learnCard({ date: "2026-10-20", lead: null }),
       ];
       for (const card of cards) {
         const res = new Real(card, { ...OG_SIZE, fonts });
@@ -606,8 +739,10 @@ describe("the share-preview and tool files", () => {
   const OWN = ["scripts/color-check.ts", "scripts/screenshots.mjs", "assets/og/README.md", "assets/og/setnames.py", "tests/color-check.test.ts", "tests/screenshots.test.ts", "tests/site-og.test.tsx"];
   const og = sourceFiles("app/og", /\.tsx?$/);
 
-  it("the share-preview files are the card and the two routes, none a placeholder", () => {
-    expect(og.map(([f]) => f)).toEqual(["app/og/brief/[date]/route.tsx", "app/og/card.tsx", "app/og/findings/[id]/route.tsx"]);
+  it("the share-preview files are the card and the four routes, none a placeholder", () => {
+    expect(og.map(([f]) => f)).toEqual([
+      "app/og/brief/[date]/route.tsx", "app/og/card.tsx", "app/og/findings/[id]/route.tsx", "app/og/issues/[id]/route.tsx", "app/og/learn/[id]/route.tsx",
+    ]);
     for (const [f, text] of og) {
       expect(text, f).not.toMatch(/components\/ui\/Todo|\bTodo\b/);
       expect(text.split("\n").slice(0, 25).join("\n"), f).toContain("New for this project; Cyber has no counterpart.");

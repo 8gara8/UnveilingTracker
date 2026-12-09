@@ -1,19 +1,22 @@
-// SPEC section 9.9 item 3 and section 10 P4 item 2: full-page screenshots of a running build of the site, for the PR's looks (P4 shot it
-// in dawn gold and, for JL's pick, in the blue alternative since deleted; JL picked gold). playwright-core lives outside the repo, in
-// /Users/kobol/.unveiling/tools (nothing is added to the project's dependencies), and drives Kobol's installed Google Chrome. Node's ES
-// module resolver ignores NODE_PATH, so the package is loaded with createRequire. Waits until --base answers 200, finds the finding to
-// shoot (--finding, else the first finding the Ledger links to), then shoots each page of PAGES at each width of WIDTHS, full page at
-// deviceScaleFactor 2, into <out>/<page>-<width>.png (English only in P4; the folder is the caller's --out). The browser reaches nothing but --base: every other request is aborted.
+// SPEC section 9.9 item 3, section 10 P4 item 2 and section 12.5 "Screenshots and looks on Kobol (R2)": full-page screenshots of a running build of
+// the site, for the PR's looks (P4 shot it in dawn gold and, for JL's pick, in the blue alternative since deleted; JL picked gold). playwright-core
+// lives outside the repo, in /Users/kobol/.unveiling/tools (nothing is added to the project's dependencies), and drives Kobol's installed Google
+// Chrome. Node's ES module resolver ignores NODE_PATH, so the package is loaded with createRequire. Waits until --base answers 200, finds the
+// finding, issue and Learn piece to shoot for the pages that need one (--finding, --issue and --learn, else the first finding the Ledger links
+// to, the newest weekly issue /issues links to and the first piece /learn links to), then shoots each page of PAGES, or only those --pages
+// names, at each width of WIDTHS, full page at deviceScaleFactor 2, into <out>/<page>-<width>.png (English only; the folder is the caller's
+// --out). The browser reaches nothing but --base: every other request is aborted.
 //
-//   node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/p4/gold --finding bio-2026-0143
+//   node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/r2/busy
+//   node scripts/screenshots.mjs --base http://localhost:3000 --out docs/screenshots/r2/quiet --pages today
 //
-// Exit 0 every screenshot written, 1 playwright-core or Chrome missing, --base not answering 200, no finding to shoot, or a page failing (not
-// 200, or an uncaught page error), 2 a usage error.
+// Exit 0 every screenshot written, 1 playwright-core or Chrome missing, --base not answering 200, no finding, issue or Learn piece to shoot, or a
+// page failing (not 200, or an uncaught page error), 2 a usage error.
 //
 // Cyber's scripts/screenshots.mjs at the fork commit 3ced1fb, adapted: the options, the waiting, the browser launch, the blocking of every other
 // origin and the failure rules are Cyber's. The tools folder is /Users/kobol/.unveiling/tools (SPEC section 9.9 item 3). PAGES are today, finding,
-// ledger, trends and glossary; the new --finding option names the finding (else the first one the Ledger links to), and a page too tall
-// for a 2x image is shot at 1x.
+// ledger, trends and glossary, and from R2 issue and learn; --finding, --issue and --learn name the record (else the first one the list page
+// links to), --pages shoots only the named pages, and a page too tall for a 2x image is shot at 1x.
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -25,15 +28,33 @@ export const SETUP_STEP = "SPEC §9.9 item 3";
 
 /** The id of a finding (SPEC section 4.3): the field's code, the year and a four-digit number. */
 export const FINDING_ID = /^[a-z]+-\d{4}-\d{4}$/;
+/** The id of an issue (SPEC section 4.3): a weekly issue's date, or a special issue's id such as 2026-so-far. */
+export const ISSUE_ID = /^(?:\d{4}-\d{2}-\d{2}|\d{4}-[a-z][a-z0-9-]*)$/;
+/** A weekly issue's id alone: a date. */
+export const WEEKLY_ISSUE_ID = /^\d{4}-\d{2}-\d{2}$/;
+/** The id of a Learn piece (SPEC section 4.3): its English title in kebab case. */
+export const LEARN_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** The pages shot, as <name>-<width>.png (section 10 P4 item 2); `{id}` in a path is the finding's id. */
+/**
+ * The pages shot, as <name>-<width>.png (section 10 P4 item 2, section 12.5 "Screenshots and looks on Kobol (R2)"). `{finding}`, `{issue}` and
+ * `{learn}` in a path are the record's id; a page whose path holds one needs that record chosen.
+ */
 export const PAGES = [
   { name: "today", path: "/" },
-  { name: "finding", path: "/findings/{id}" },
+  { name: "finding", path: "/findings/{finding}" },
   { name: "ledger", path: "/ledger" },
   { name: "trends", path: "/trends" },
   { name: "glossary", path: "/glossary" },
+  { name: "issue", path: "/issues/{issue}" },
+  { name: "learn", path: "/learn/{learn}" },
 ];
+
+/** The records a page can need: where to find the default (a list page of the site), the option that names one, and what each is called. */
+export const RECORDS = {
+  finding: { list: "/ledger", flag: "--finding", noun: "finding", rule: "the first the Ledger links to", prefix: "findings" },
+  issue: { list: "/issues", flag: "--issue", noun: "issue", rule: "the newest weekly issue /issues links to", prefix: "issues" },
+  learn: { list: "/learn", flag: "--learn", noun: "Learn piece", rule: "the first piece /learn links to", prefix: "learn" },
+};
 export const WIDTHS = [375, 1280];
 /** The viewport height at each width; the screenshots are full page, so it only sets the first screen. */
 export const HEIGHTS = { 375: 812, 1280: 800 };
@@ -52,6 +73,12 @@ export const USAGE = `Usage: node scripts/screenshots.mjs --base URL --out DIR [
                        caller's, as docs/screenshots/p4/gold
   --finding ID         the finding to shoot, one of the build's findings, such as bio-2026-0143
                        (default: the first finding the site's /ledger page links to)
+  --issue ID           the issue to shoot, such as 2026-10-31 or 2026-so-far
+                       (default: the newest weekly issue the site's /issues page links to)
+  --learn ID           the Learn piece to shoot, such as how-an-ai-found-a-protein
+                       (default: the first piece the site's /learn page links to)
+  --pages LIST         shoot only these pages, comma separated, such as today,finding,trends
+                       (default: every page below; a record is looked up only for a page that needs it)
   --wait SECONDS       how long to wait for --base to answer 200 (default ${DEFAULT_WAIT_SECONDS})
   --playwright FILE    the package.json to load playwright-core from (default ${TOOLS_PACKAGE})
   --channel NAME       the browser channel to launch (default chrome, Kobol's Google Chrome);
@@ -59,20 +86,20 @@ export const USAGE = `Usage: node scripts/screenshots.mjs --base URL --out DIR [
   --help               this text
 
 Pages: ${PAGES.map((p) => `${p.name} (${p.path})`).join(", ")}. Widths: ${WIDTHS.join(" and ")} px, full page, at ${SCALE}x.
-Exit 0 written, 1 setup missing, site not answering, no finding to shoot or a page failing (not 200, or an
-uncaught page error), 2 usage.`;
+Exit 0 written, 1 setup missing, site not answering, no finding, issue or Learn piece to shoot or a page
+failing (not 200, or an uncaught page error), 2 usage.`;
 
 export class UsageError extends Error {}
 export class SetupError extends Error {}
 
 /**
  * @param {readonly string[]} argv
- * @returns {{ help: true } | { help: false; base: URL; out: string; finding: string | null; wait: number; playwright: string; channel: string | null }}
+ * @returns {{ help: true } | { help: false; base: URL; out: string; finding: string | null; issue: string | null; learn: string | null; pages: string[]; wait: number; playwright: string; channel: string | null }}
  */
 export function parseArgs(argv) {
   /** @type {Record<string, string>} */
   const got = {};
-  const NAMES = new Set(["--base", "--out", "--finding", "--wait", "--playwright", "--channel"]);
+  const NAMES = new Set(["--base", "--out", "--finding", "--issue", "--learn", "--pages", "--wait", "--playwright", "--channel"]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--help" || a === "-h") return { help: true };
@@ -98,17 +125,39 @@ export function parseArgs(argv) {
   }
   const finding = got["--finding"] ?? null;
   if (finding !== null && !FINDING_ID.test(finding)) throw new UsageError(`--finding must be a finding id such as bio-2026-0143, not ${finding}`);
+  const issue = got["--issue"] ?? null;
+  if (issue !== null && !ISSUE_ID.test(issue)) throw new UsageError(`--issue must be an issue id such as 2026-10-31 or 2026-so-far, not ${issue}`);
+  const learn = got["--learn"] ?? null;
+  if (learn !== null && !LEARN_ID.test(learn)) throw new UsageError(`--learn must be a Learn piece id such as how-an-ai-found-a-protein, not ${learn}`);
+  let pages = PAGES.map((p) => p.name);
+  if (got["--pages"] !== undefined) {
+    const named = got["--pages"].split(",");
+    for (const name of named) if (!PAGES.some((p) => p.name === name)) throw new UsageError(`--pages names ${JSON.stringify(name)}, which is not a page (pages: ${PAGES.map((p) => p.name).join(", ")})`);
+    if (new Set(named).size !== named.length) throw new UsageError(`--pages names a page twice: ${got["--pages"]}`);
+    pages = PAGES.map((p) => p.name).filter((name) => named.includes(name)); // always shot in PAGES order
+  }
   const wait = got["--wait"] === undefined ? DEFAULT_WAIT_SECONDS : Number(got["--wait"]);
   if (!Number.isFinite(wait) || wait <= 0) throw new UsageError(`--wait must be a number of seconds above 0, not ${got["--wait"]}`);
   const playwright = path.resolve(got["--playwright"] ?? TOOLS_PACKAGE);
   const channelArg = got["--channel"] ?? "chrome";
   const channel = channelArg === "none" ? null : channelArg;
-  return { help: false, base, out: path.resolve(got["--out"]), finding, wait, playwright, channel };
+  return { help: false, base, out: path.resolve(got["--out"]), finding, issue, learn, pages, wait, playwright, channel };
 }
 
-/** The pages with the finding's id filled in: `{ name, path }` for each of PAGES. */
-export function pagesFor(findingId) {
-  return PAGES.map((p) => ({ name: p.name, path: p.path.replace("{id}", findingId) }));
+/** The records a list of page names needs chosen: a subset of "finding", "issue" and "learn", in that order. */
+export function recordsNeeded(names) {
+  return Object.keys(RECORDS).filter((kind) => PAGES.some((p) => names.includes(p.name) && p.path.includes(`{${kind}}`)));
+}
+
+/**
+ * The pages to shoot, `{ name, path }` for each of PAGES named in `names` (default all), with each record's id filled in from `ids`
+ * (`{ finding, issue, learn }`; one a page does not use may be left out).
+ */
+export function pagesFor(ids, names = PAGES.map((p) => p.name)) {
+  return PAGES.filter((p) => names.includes(p.name)).map((p) => ({
+    name: p.name,
+    path: p.path.replace("{finding}", ids.finding ?? "").replace("{issue}", ids.issue ?? "").replace("{learn}", ids.learn ?? ""),
+  }));
 }
 
 /** The one-time setup line every setup message ends with. */
@@ -158,30 +207,53 @@ export async function waitFor200(base, seconds, log = () => {}) {
   }
 }
 
-/** The first finding id a page of the site links to (`href="/findings/<id>"`), or null. */
-export function firstFindingId(html) {
-  for (const m of html.matchAll(/href="\/findings\/([^"#?]+)"/g)) if (FINDING_ID.test(m[1])) return m[1];
+/** The first id a page links to under `/<prefix>/` (`href="/findings/<id>"`) that matches `pattern`, or null. */
+function firstLinkId(html, prefix, pattern) {
+  for (const m of html.matchAll(new RegExp(`href="/${prefix}/([^"#?]+)"`, "g"))) if (pattern.test(m[1])) return m[1];
   return null;
 }
 
+/** The first finding id a page of the site links to (`href="/findings/<id>"`), or null. */
+export function firstFindingId(html) {
+  return firstLinkId(html, RECORDS.finding.prefix, FINDING_ID);
+}
+
+/** The newest weekly issue a page links to, or null: the first `/issues/<id>` link with a date for its id (the /issues page lists every issue newest first, a special one too). */
+export function firstIssueId(html) {
+  return firstLinkId(html, RECORDS.issue.prefix, WEEKLY_ISSUE_ID);
+}
+
+/** The first Learn piece a page links to (`href="/learn/<id>"`), or null. */
+export function firstLearnId(html) {
+  return firstLinkId(html, RECORDS.learn.prefix, LEARN_ID);
+}
+
+const FIRST_OF = { finding: firstFindingId, issue: firstIssueId, learn: firstLearnId };
+
 /**
- * The finding to shoot: `--finding`, else the first finding the Ledger links to. Reads `/ledger` over plain HTTP, before the browser starts,
- * so a build with no finding ends with a SetupError naming the way out and no browser left running.
+ * The record of `kind` ("finding", "issue" or "learn") to shoot: the id given, else the first one the kind's list page links to (`RECORDS`). Reads the
+ * list page over plain HTTP, before the browser starts, so a build with none ends with a SetupError naming the way out and no browser left running.
  */
-export async function chooseFinding(base, given) {
+export async function chooseRecord(base, kind, given) {
   if (given) return given;
-  const url = new URL("/ledger", base);
+  const { list, flag, noun } = RECORDS[kind];
+  const url = new URL(list, base);
   let res;
   try {
     res = await fetch(url, { signal: AbortSignal.timeout(10_000), redirect: "manual" });
   } catch (e) {
-    throw new SetupError(`cannot read ${url.href} to find a finding (${e instanceof Error ? e.message : String(e)}): pass --finding <id>`);
+    throw new SetupError(`cannot read ${url.href} to find ${noun === "issue" ? "an" : "a"} ${noun} (${e instanceof Error ? e.message : String(e)}): pass ${flag} <id>`);
   }
   const body = await res.text();
-  if (res.status !== 200) throw new SetupError(`${url.href} answered ${res.status}, so no finding could be chosen: pass --finding <id>`);
-  const id = firstFindingId(body);
-  if (id === null) throw new SetupError(`${url.href} links to no finding, so none could be chosen: pass --finding <id>`);
+  if (res.status !== 200) throw new SetupError(`${url.href} answered ${res.status}, so no ${noun} could be chosen: pass ${flag} <id>`);
+  const id = FIRST_OF[kind](body);
+  if (id === null) throw new SetupError(`${url.href} links to no ${kind === "issue" ? "weekly issue" : noun}, so none could be chosen: pass ${flag} <id>`);
   return id;
+}
+
+/** The finding to shoot: `--finding`, else the first finding the Ledger links to (`chooseRecord()`). */
+export function chooseFinding(base, given) {
+  return chooseRecord(base, "finding", given);
 }
 
 /** Launches the browser, or a SetupError naming Chrome and the setup step. */
@@ -278,10 +350,13 @@ export async function main(argv = process.argv.slice(2), log = console.log, err 
   try {
     const playwright = loadPlaywright(opts.playwright);
     await waitFor200(opts.base, opts.wait, log);
-    const finding = await chooseFinding(opts.base, opts.finding);
-    log(`screenshots: the finding is ${finding}${opts.finding ? "" : " (the first the Ledger links to)"}`);
+    const ids = {};
+    for (const kind of recordsNeeded(opts.pages)) {
+      ids[kind] = await chooseRecord(opts.base, kind, opts[kind]);
+      log(`screenshots: the ${RECORDS[kind].noun} is ${ids[kind]}${opts[kind] ? "" : ` (${RECORDS[kind].rule})`}`);
+    }
     browser = await launch(playwright, opts.channel, opts.playwright);
-    const files = await shoot(browser, opts.base, opts.out, pagesFor(finding), log);
+    const files = await shoot(browser, opts.base, opts.out, pagesFor(ids, opts.pages), log);
     log(`screenshots: ${files.length} screenshots in ${opts.out}`);
     return 0;
   } catch (e) {

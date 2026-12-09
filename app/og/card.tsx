@@ -1,7 +1,6 @@
-// The share-preview card (SPEC section 7 "Share previews"): the 1200 x 630 element `app/og/findings/[id]/route.tsx` and
-// `app/og/brief/[date]/route.tsx` hand to `next/og`'s `ImageResponse`, the two fonts it draws with, and the choice of an edition's lead
-// finding. A route file may export only what Next.js names (GET, dynamic, generateStaticParams ...), so the shared part lives here; this
-// file is not a route.
+// The share-preview card (SPEC section 7 "Share previews", §12.5): the 1200 x 630 element the four routes under app/og/ (finding, brief, issues, learn)
+// hand to `next/og`'s `ImageResponse`, the two fonts it draws with, and the choice of an edition's lead finding. A route file may export only what
+// Next.js names, so the shared part lives here; this file is not a route. An edition's, an issue's and a Learn piece's card are one drawing.
 //
 // Language-neutral, since a page and its Chinese counterpart share one image: the wordmark, the field code (MATH, BIO ...), the
 // significance pips, the ladder bar as the page draws it (A.3: five steps filled up to the rung, Disputed and Retracted a brick block) but
@@ -29,9 +28,11 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import type { CSSProperties, ReactElement } from "react";
 import type { Content } from "@/lib/content";
-import type { WeekdayBrief } from "@/lib/schema/brief";
+import { isDayFile, type Brief } from "@/lib/schema/brief";
 import type { FieldId, Rung, Significance } from "@/lib/schema/common";
 import type { Finding } from "@/lib/schema/finding";
+import type { Issue } from "@/lib/schema/issue";
+import type { LearnPiece } from "@/lib/schema/learn";
 import { LADDER_GAP_PX, LADDER_STEP_COUNT, LADDER_STEP_PX, LADDER_STEP_TOKENS, ladderSteps } from "@/components/finding/ladder-geometry";
 import { SITE_NAME } from "@/lib/site";
 import { filedFindingById } from "@/lib/site-data";
@@ -131,28 +132,53 @@ export interface BriefPreview {
   lead: { field: FieldId; significance: Significance } | null;
 }
 
+/** An issue's preview (SPEC §12.5 "Share previews"): the same shape as an edition's, its `lead` the first development's snapshot. */
+export type IssuePreview = BriefPreview;
+
+/** A Learn piece's preview (SPEC §12.5 "Share previews"): the same shape, its `date` the piece's `published` and its `lead` the first `based_on` finding as filed. */
+export type LearnPreview = BriefPreview;
+
 /** The preview of a filed finding. */
 export function findingPreview(finding: Pick<Finding, "field" | "significance" | "rung" | "first_published">): FindingPreview {
   return { field: finding.field, significance: finding.significance, rung: finding.rung, date: finding.first_published };
 }
 
 /**
- * The edition's lead finding: the story's finding, else the first finding the Lead cites, else the first item, as the newest edition files
- * it (`filedFindingById()`); the first of these the loader kept. Null for an edition with none (a data-only edition, a day with no finding).
+ * The edition's lead finding, as the newest edition files it (`filedFindingById()`); the first of these ids the loader kept. A stored brief: the story's
+ * finding, else the first finding the Lead cites, else the first item. A day file (SPEC §12.5 "Routes added or changed"): the Breaking finding, else the
+ * first of its items. Null for an edition with none (a data-only edition, a day that filed nothing).
  */
-export function leadFinding(content: Pick<Content, "briefs" | "corrections" | "findings">, brief: Pick<WeekdayBrief, "story" | "lead" | "items">): Finding | null {
-  const ids = [brief.story?.finding_id, ...brief.lead.flatMap((line) => line.finding_ids), ...brief.items.map((item) => item.finding_id)];
+export function leadFinding(content: Pick<Content, "briefs" | "corrections" | "findings">, brief: Brief): Finding | null {
+  const ids: (string | null | undefined)[] = isDayFile(brief)
+    ? [brief.breaking, ...brief.items.map((item) => item.finding_id)]
+    : [brief.story?.finding_id, ...brief.lead.flatMap((line) => line.finding_ids), ...brief.items.map((item) => item.finding_id)];
   for (const id of ids) {
-    const finding = id === undefined ? undefined : filedFindingById(content, id);
+    const finding = id === null || id === undefined ? undefined : filedFindingById(content, id);
     if (finding) return finding;
   }
   return null;
 }
 
-/** The preview of an edition. */
-export function briefPreview(content: Pick<Content, "briefs" | "corrections" | "findings">, brief: Pick<WeekdayBrief, "date" | "story" | "lead" | "items">): BriefPreview {
+/** The preview of an edition, a stored brief or a day file. */
+export function briefPreview(content: Pick<Content, "briefs" | "corrections" | "findings">, brief: Brief): BriefPreview {
   const lead = leadFinding(content, brief);
   return { date: brief.date, lead: lead === null ? null : { field: lead.field, significance: lead.significance } };
+}
+
+/** The preview of an issue, weekly or special: its `date` and its first development's field and significance from the development's own snapshot (SPEC §12.5 "Share previews"). */
+export function issuePreview(issue: Pick<Issue, "date" | "developments">): IssuePreview {
+  const first = issue.developments[0];
+  return { date: issue.date, lead: first === undefined ? null : { field: first.field, significance: first.significance } };
+}
+
+/**
+ * The preview of a Learn piece: its `published` date and its first `based_on` finding's field and significance as `filedFindingById()` files it. A concept
+ * card with no `based_on`, or a first finding the loader left out, has none (SPEC §12.5 "Share previews").
+ */
+export function learnPreview(content: Pick<Content, "briefs" | "corrections" | "findings">, piece: Pick<LearnPiece, "published" | "based_on">): LearnPreview {
+  const id = piece.based_on[0];
+  const finding = id === undefined ? undefined : filedFindingById(content, id);
+  return { date: piece.published, lead: finding === undefined ? null : { field: finding.field, significance: finding.significance } };
 }
 
 // ── Drawing ──────────────────────────────────────────────────────────────────────────────────────
@@ -254,7 +280,7 @@ export function findingCard(preview: FindingPreview): ReactElement {
 
 /**
  * An edition's card: the date, in digits, large, and beneath it the lead finding's field code and pips (none of the two when the edition has
- * no lead finding). Text on it: the wordmark, the date and the lead's field code.
+ * no lead finding). Text on it: the wordmark, the date and the lead's field code. An issue's and a Learn piece's card are this drawing too.
  */
 export function briefCard(preview: BriefPreview): ReactElement {
   return frame([
@@ -268,6 +294,16 @@ export function briefCard(preview: BriefPreview): ReactElement {
       )}
     </div>,
   ]);
+}
+
+/** An issue's card (SPEC §12.5 "Share previews"): `briefCard()` of the issue's preview, so the wordmark, the date, and the first development's field code and pips. */
+export function issueCard(preview: IssuePreview): ReactElement {
+  return briefCard(preview);
+}
+
+/** A Learn piece's card (SPEC §12.5 "Share previews"): `briefCard()` of the piece's preview, so the wordmark, the published date, and the first `based_on` finding's field code and pips. */
+export function learnCard(preview: LearnPreview): ReactElement {
+  return briefCard(preview);
 }
 
 /** The card as a PNG response: 1200 x 630 with the two fonts. In a static route handler `next build` renders it once. */

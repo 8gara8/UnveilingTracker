@@ -1,10 +1,11 @@
-// scripts/screenshots.mjs (SPEC section 9.9 item 3, section 10 P4 item 2): the argument parsing (--finding included), the choice of the
-// finding from the Ledger, the setup messages when playwright-core or Chrome is missing, and runs against a fake playwright-core written
+// scripts/screenshots.mjs (SPEC section 9.9 item 3, section 10 P4 item 2, section 12.5 "Screenshots and looks on Kobol (R2)"): the argument
+// parsing (--finding, --issue, --learn and --pages included), the choice of the finding from the Ledger, of the issue from /issues and of the
+// Learn piece from /learn, the setup messages when playwright-core or Chrome is missing, and runs against a fake playwright-core written
 // into a temporary folder (no browser in tests). The script runs as a child process with NODE_PATH and HOME cleared, so only the package
 // given resolves; its one network use is a request to a local test server.
 //
 // Cyber's tests/screenshots.test.ts at the fork commit 3ced1fb, adapted: the fake browser, the setup and failure cases are Cyber's; the
-// pages, the tools folder and step, the --finding option, the Ledger lookup and the tall-page rule are this project's.
+// pages, the tools folder and step, the --finding, --issue, --learn and --pages options, the list-page lookups and the tall-page rule are this project's.
 import { execFile } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
@@ -25,6 +26,9 @@ interface Parsed {
   base?: URL;
   out?: string;
   finding?: string | null;
+  issue?: string | null;
+  learn?: string | null;
+  pages?: string[];
   wait?: number;
   playwright?: string;
   channel?: string | null;
@@ -41,8 +45,12 @@ interface ScreenshotsModule {
   PAGE_TIMEOUT_MS: number;
   USAGE: string;
   parseArgs(argv: readonly string[]): Parsed;
-  pagesFor(id: string): { name: string; path: string }[];
+  RECORDS: Record<string, { list: string; flag: string; noun: string }>;
+  pagesFor(ids: { finding?: string; issue?: string; learn?: string }, names?: string[]): { name: string; path: string }[];
+  recordsNeeded(names: string[]): string[];
   firstFindingId(html: string): string | null;
+  firstIssueId(html: string): string | null;
+  firstLearnId(html: string): string | null;
   setupHint(pkg?: string): string;
 }
 
@@ -123,10 +131,20 @@ exports.chromium = {
   return path.join(dir, "package.json");
 }
 
+/** The records the test server's lists give a default run. */
+const IDS_SHOT = { finding: "bio-2026-0143", issue: "2026-10-31", learn: "how-an-ai-found-a-protein" };
+
 const calls = (pkg: string) => JSON.parse(fs.readFileSync(path.join(path.dirname(pkg), "calls.json"), "utf8")) as Record<string, unknown>[];
 
 /** What the test server answers for /ledger: a status and a body. */
 let ledger: { status: number; body: string; location?: string } = { status: 200, body: "" };
+/** What it answers for /issues and /learn. */
+const ISSUES_WITH_LINKS = `<main><h1>Issues</h1><a href="/issues/2026-so-far">2026 so far</a> <a href="/issues/2026-10-31">Issue of 31 October</a>
+<a href="/issues/2026-10-24">Issue of 24 October</a> <a href="/issues/NOT-AN-ID">bad</a></main>`;
+const LEARN_WITH_LINKS = `<main><h1>Learn</h1><a href="/learn">all</a> <a href="/learn/How-Bad">bad</a>
+<a href="/learn/how-an-ai-found-a-protein">First</a> <a href="/learn/what-a-preprint-is">Second</a></main>`;
+let issues: { status: number; body: string } = { status: 200, body: ISSUES_WITH_LINKS };
+let learn: { status: number; body: string } = { status: 200, body: LEARN_WITH_LINKS };
 const LEDGER_WITH_FINDINGS = `<main><h1>Ledger</h1>
 <a href="/findings">all</a> <a href="/ledger/field/biology">Biology</a> <a href="/findings/BAD-2026-0001">bad</a>
 <a href="/findings/bio-2026-0143">First</a> <a href="/findings/math-2026-0140">Second</a></main>`;
@@ -139,6 +157,10 @@ beforeAll(async () => {
     if (req.url === "/ledger") {
       res.writeHead(ledger.status, { "content-type": "text/html", ...(ledger.location ? { location: ledger.location } : {}) });
       res.end(ledger.body);
+    } else if (req.url === "/issues" || req.url === "/learn") {
+      const list = req.url === "/issues" ? issues : learn;
+      res.writeHead(list.status, { "content-type": "text/html" });
+      res.end(list.body);
     } else if (req.url === "/ledger-moved") {
       res.writeHead(200, { "content-type": "text/html" });
       res.end(LEDGER_WITH_FINDINGS);
@@ -154,18 +176,25 @@ afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
 const reset = (l: { status: number; body: string; location?: string } = { status: 200, body: LEDGER_WITH_FINDINGS }) => {
   ledger = l;
+  issues = { status: 200, body: ISSUES_WITH_LINKS };
+  learn = { status: 200, body: LEARN_WITH_LINKS };
   requested = [];
 };
 
 describe("arguments", () => {
-  it("the pages, widths and scale of section 10 P4 item 2 and the tools package of section 9.9 item 3", () => {
-    expect(mod.PAGES).toEqual([
-      { name: "today", path: "/" },
-      { name: "finding", path: "/findings/{id}" },
-      { name: "ledger", path: "/ledger" },
-      { name: "trends", path: "/trends" },
-      { name: "glossary", path: "/glossary" },
-    ]);
+  const ALL = [
+    { name: "today", path: "/" },
+    { name: "finding", path: "/findings/{finding}" },
+    { name: "ledger", path: "/ledger" },
+    { name: "trends", path: "/trends" },
+    { name: "glossary", path: "/glossary" },
+    { name: "issue", path: "/issues/{issue}" },
+    { name: "learn", path: "/learn/{learn}" },
+  ];
+  const IDS = { finding: "bio-2026-0143", issue: "2026-10-31", learn: "how-an-ai-found-a-protein" };
+
+  it("the pages, widths and scale of section 10 P4 item 2 and section 12.5 (issue and learn added in R2) and the tools package of section 9.9 item 3", () => {
+    expect(mod.PAGES).toEqual(ALL);
     expect(mod.WIDTHS).toEqual([375, 1280]);
     expect(mod.HEIGHTS).toEqual({ 375: 812, 1280: 800 });
     expect(mod.SCALE).toBe(2);
@@ -175,16 +204,34 @@ describe("arguments", () => {
     expect(mod.TOOLS_PACKAGE).toBe("/Users/kobol/.unveiling/tools/package.json");
     expect(mod.SETUP_STEP).toBe("SPEC §9.9 item 3");
     expect(mod.USAGE).not.toMatch(/\/zh\b/); // English only until P6
+    expect(Object.fromEntries(Object.entries(mod.RECORDS).map(([k, v]) => [k, [v.list, v.flag]]))).toEqual({
+      finding: ["/ledger", "--finding"], issue: ["/issues", "--issue"], learn: ["/learn", "--learn"],
+    });
   });
 
-  it("pagesFor() puts the finding's id in the finding page's path and changes no other", () => {
-    expect(mod.pagesFor("bio-2026-0143")).toEqual([
+  it("pagesFor() puts each record's id in its page's path and changes no other", () => {
+    expect(mod.pagesFor(IDS)).toEqual([
       { name: "today", path: "/" },
       { name: "finding", path: "/findings/bio-2026-0143" },
       { name: "ledger", path: "/ledger" },
       { name: "trends", path: "/trends" },
       { name: "glossary", path: "/glossary" },
+      { name: "issue", path: "/issues/2026-10-31" },
+      { name: "learn", path: "/learn/how-an-ai-found-a-protein" },
     ]);
+  });
+
+  it("pagesFor() with names keeps only those pages, in the order of PAGES, and recordsNeeded() names only the records those pages use", () => {
+    expect(mod.pagesFor(IDS, ["learn", "today", "issue"])).toEqual([
+      { name: "today", path: "/" },
+      { name: "issue", path: "/issues/2026-10-31" },
+      { name: "learn", path: "/learn/how-an-ai-found-a-protein" },
+    ]);
+    expect(mod.pagesFor({}, ["today", "trends"])).toEqual([{ name: "today", path: "/" }, { name: "trends", path: "/trends" }]);
+    expect(mod.recordsNeeded(ALL.map((p) => p.name))).toEqual(["finding", "issue", "learn"]);
+    expect(mod.recordsNeeded(["today", "ledger", "trends", "glossary"])).toEqual([]);
+    expect(mod.recordsNeeded(["learn"])).toEqual(["learn"]);
+    expect(mod.recordsNeeded(["issue", "finding"])).toEqual(["finding", "issue"]);
   });
 
   it("parses --base, --out, --finding and the defaults", () => {
@@ -199,6 +246,35 @@ describe("arguments", () => {
     const q = mod.parseArgs(["--base=http://127.0.0.1:3000/", "--out=x", "--finding=math-2026-0140", "--wait", "5", "--playwright", "/opt/tools/package.json", "--channel", "none"]);
     expect([q.base!.href, q.finding, q.wait, q.playwright, q.channel]).toEqual(["http://127.0.0.1:3000/", "math-2026-0140", 5, "/opt/tools/package.json", null]);
     expect(mod.parseArgs(["--out", "x", "--help"]).help).toBe(true);
+  });
+
+  it("parses --issue, --learn and --pages: the defaults are no record named and every page, and --pages keeps PAGES order", () => {
+    const base = ["--base", "http://localhost:3000", "--out", "x"];
+    const d = mod.parseArgs(base);
+    expect([d.issue, d.learn, d.pages]).toEqual([null, null, mod.PAGES.map((p) => p.name)]);
+    const p = mod.parseArgs([...base, "--issue", "2026-so-far", "--learn=how-an-ai-found-a-protein", "--pages", "learn,today,issue"]);
+    expect([p.issue, p.learn, p.pages]).toEqual(["2026-so-far", "how-an-ai-found-a-protein", ["today", "issue", "learn"]]);
+    expect(mod.parseArgs([...base, "--issue", "2026-10-31"]).issue).toBe("2026-10-31");
+    expect(mod.parseArgs([...base, "--pages", "trends"]).pages).toEqual(["trends"]);
+  });
+
+  it("refuses a bad --issue, --learn or --pages", () => {
+    const ok = ["--base", "http://localhost:3000", "--out", "x"];
+    const bad: [string[], RegExp][] = [
+      [[...ok, "--issue"], /--issue needs a value/],
+      [[...ok, "--issue", "latest"], /--issue must be an issue id such as 2026-10-31 or 2026-so-far, not latest/],
+      [[...ok, "--issue", "2026-10-31/../x"], /--issue must be an issue id/],
+      [[...ok, "--issue", "2026-10-31", "--issue", "2026-10-24"], /--issue given twice/],
+      [[...ok, "--learn", "Has Spaces"], /--learn must be a Learn piece id/],
+      [[...ok, "--learn", "a/b"], /--learn must be a Learn piece id/],
+      [[...ok, "--learn", "x", "--learn", "y"], /--learn given twice/],
+      [[...ok, "--pages"], /--pages needs a value/],
+      [[...ok, "--pages", "today,about"], /--pages names "about", which is not a page \(pages: today, finding, ledger, trends, glossary, issue, learn\)/],
+      [[...ok, "--pages", "today,,trends"], /--pages names "", which is not a page/],
+      [[...ok, "--pages", "today,today"], /--pages names a page twice: today,today/],
+      [[...ok, "--pages", "today", "--pages", "trends"], /--pages given twice/],
+    ];
+    for (const [argv, re] of bad) expect(() => mod.parseArgs(argv), argv.join(" ")).toThrow(re);
   });
 
   it("accepts an https origin as --base as well as an http one", () => {
@@ -236,10 +312,31 @@ describe("arguments", () => {
     expect(help.code).toBe(0);
     expect(help.stdout).toContain("Usage: node scripts/screenshots.mjs --base URL --out DIR");
     expect(help.stdout).toContain("--finding ID");
+    expect(help.stdout).toContain("--issue ID");
+    expect(help.stdout).toContain("--learn ID");
+    expect(help.stdout).toContain("--pages LIST");
+    expect(help.stdout).toContain("issue (/issues/{issue}), learn (/learn/{learn})");
     const bad = await cli(["--out", "x"]);
     expect(bad.code).toBe(2);
     expect(bad.stderr).toMatch(/^screenshots: --base is required\n/);
     expect((await cli(["--base", base, "--out", "x", "--finding", "nope"])).code).toBe(2);
+  });
+});
+
+describe("the first issue and Learn piece the lists link to", () => {
+  it("firstIssueId() is the newest weekly issue: the first link whose id is a date, a special issue's and a malformed link passed over", () => {
+    expect(mod.firstIssueId(ISSUES_WITH_LINKS)).toBe("2026-10-31");
+    // The failing twin: the first link of any kind would be the special issue.
+    expect(mod.firstIssueId('<a href="/issues/2026-so-far">x</a>')).toBeNull();
+    expect(mod.firstIssueId('<a href="/issues">x</a><a href="/issues/2026-10-31#trend">y</a><a href="https://example.org/issues/2026-10-31">z</a>')).toBeNull();
+    expect(mod.firstIssueId("")).toBeNull();
+  });
+
+  it("firstLearnId() is the first well-formed /learn/<id> link, and passes over the list's own link and every other", () => {
+    expect(mod.firstLearnId(LEARN_WITH_LINKS)).toBe("how-an-ai-found-a-protein");
+    expect(mod.firstLearnId('<a href="/learn">x</a><a href="/learn/a-b#src-l1">y</a><a href="https://example.org/learn/a-b">z</a>')).toBeNull();
+    expect(mod.firstLearnId('<a href="/learn/Bad_Id">x</a>')).toBeNull();
+    expect(mod.firstLearnId("")).toBeNull();
   });
 });
 
@@ -296,20 +393,24 @@ describe("a run on a fake playwright-core", () => {
     expect(r.stderr).toBe("");
     expect(r.code).toBe(0);
     const names = mod.WIDTHS.flatMap((w) => mod.PAGES.map((p) => `${p.name}-${w}.png`));
-    expect(names).toHaveLength(10);
+    expect(names).toHaveLength(14);
     expect(fs.readdirSync(out).sort()).toEqual([...names].sort());
     expect(r.stdout).toContain("screenshots: the finding is bio-2026-0143 (the first the Ledger links to)");
-    expect(r.stdout).toContain(`screenshots: 10 screenshots in ${out}`);
+    expect(r.stdout).toContain("screenshots: the issue is 2026-10-31 (the newest weekly issue /issues links to)");
+    expect(r.stdout).toContain("screenshots: the Learn piece is how-an-ai-found-a-protein (the first piece /learn links to)");
+    expect(r.stdout).toContain(`screenshots: 14 screenshots in ${out}`);
     expect(r.stdout).toContain(`screenshots: blocked requests to https://fonts.example.net (only ${base} is allowed)`);
-    expect(requested).toEqual(["/", "/ledger"]); // the wait, then the one read of the Ledger
+    expect(requested).toEqual(["/", "/ledger", "/issues", "/learn"]); // the wait, then the one read of each list
     const log = calls(pkg);
     expect(log[0]).toEqual({ launch: { channel: "chrome", headless: true } });
     const contexts = log.filter((c) => "context" in c).map((c) => c.context as { viewport: { width: number }; deviceScaleFactor: number; isMobile: boolean; timezoneId: string });
     expect(contexts.map((c) => [c.viewport.width, c.deviceScaleFactor, c.isMobile])).toEqual([[375, 2, true], [1280, 2, false]]);
     expect(contexts.every((c) => c.timezoneId === "Asia/Taipei")).toBe(true);
-    const wanted = mod.pagesFor("bio-2026-0143");
+    const wanted = mod.pagesFor(IDS_SHOT);
     expect(log.filter((c) => "goto" in c).map((c) => c.goto)).toEqual(mod.WIDTHS.flatMap(() => wanted.map((p) => new URL(p.path, base).href)));
     expect(log.filter((c) => "goto" in c).map((c) => c.goto)).toContain(`${base}/findings/bio-2026-0143`);
+    expect(log.filter((c) => "goto" in c).map((c) => c.goto)).toContain(`${base}/issues/2026-10-31`);
+    expect(log.filter((c) => "goto" in c).map((c) => c.goto)).toContain(`${base}/learn/how-an-ai-found-a-protein`);
     expect(log.filter((c) => "aborted" in c).every((c) => c.aborted === "https://fonts.example.net/a.woff2")).toBe(true);
     expect(log.filter((c) => "allowed" in c).every((c) => String(c.allowed).startsWith(`${base}/`))).toBe(true);
     for (const c of log.filter((x) => "shot" in x)) {
@@ -341,9 +442,9 @@ describe("a run on a fake playwright-core", () => {
     const log = calls(pkg);
     const gotos = log.map((c, i) => ("goto" in c ? i : -1)).filter((i) => i >= 0);
     const shots = log.map((c, i) => ("shot" in c ? i : -1)).filter((i) => i >= 0);
-    expect(gotos).toHaveLength(10);
-    expect(shots).toHaveLength(10);
-    const wanted = mod.WIDTHS.flatMap((w) => mod.pagesFor("bio-2026-0143").map((p) => `${p.name}-${w}.png`));
+    expect(gotos).toHaveLength(14);
+    expect(shots).toHaveLength(14);
+    const wanted = mod.WIDTHS.flatMap((w) => mod.pagesFor(IDS_SHOT).map((p) => `${p.name}-${w}.png`));
     gotos.forEach((at, n) => {
       expect(log[at]!.options, `goto ${n}`).toEqual({ waitUntil: "networkidle", timeout: mod.PAGE_TIMEOUT_MS });
       // Between the load and the shot, in this order: the fonts are ready, then the page's height is read; nothing else is evaluated.
@@ -383,14 +484,94 @@ describe("a run on a fake playwright-core", () => {
     reset();
     const pkg = fakePlaywright("named");
     const out = path.join(TMP, "shots", "named");
-    const r = await cli(["--base", base, "--out", out, "--playwright", pkg, "--finding", "math-2026-0140"]);
+    const r = await cli(["--base", base, "--out", out, "--playwright", pkg, "--finding", "math-2026-0140", "--pages", "today,finding"]);
     expect(r.code).toBe(0);
     expect(r.stdout).toContain("screenshots: the finding is math-2026-0140\n");
     expect(r.stdout).not.toContain("the first the Ledger links to");
     expect(requested).toEqual(["/"]);
     expect(calls(pkg).filter((c) => "goto" in c).map((c) => c.goto)).toContain(`${base}/findings/math-2026-0140`);
     expect(calls(pkg).filter((c) => "goto" in c).map((c) => c.goto)).not.toContain(`${base}/findings/bio-2026-0143`);
-    expect(fs.readdirSync(out)).toHaveLength(10);
+    expect(fs.readdirSync(out)).toHaveLength(4);
+  });
+
+  it("--issue and --learn name the records and neither list is read; --finding too leaves /ledger alone", async () => {
+    reset();
+    const pkg = fakePlaywright("named-all");
+    const out = path.join(TMP, "shots", "named-all");
+    const r = await cli(["--base", base, "--out", out, "--playwright", pkg, "--finding", "math-2026-0140", "--issue", "2026-so-far", "--learn", "what-a-preprint-is"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("screenshots: the issue is 2026-so-far\n");
+    expect(r.stdout).toContain("screenshots: the Learn piece is what-a-preprint-is\n");
+    expect(r.stdout).not.toContain("links to");
+    expect(requested).toEqual(["/"]);
+    const gotos = calls(pkg).filter((c) => "goto" in c).map((c) => c.goto);
+    expect(gotos).toContain(`${base}/issues/2026-so-far`);
+    expect(gotos).toContain(`${base}/learn/what-a-preprint-is`);
+    expect(gotos).not.toContain(`${base}/issues/2026-10-31`);
+    expect(fs.readdirSync(out)).toHaveLength(14);
+  });
+
+  it("--pages shoots only the named pages, and reads only the lists those pages need", async () => {
+    reset();
+    const pkg = fakePlaywright("pages-today");
+    const out = path.join(TMP, "shots", "pages-today");
+    const r = await cli(["--base", base, "--out", out, "--playwright", pkg, "--pages", "today"]);
+    expect(r.code).toBe(0);
+    expect(fs.readdirSync(out).sort()).toEqual(["today-1280.png", "today-375.png"]);
+    expect(requested).toEqual(["/"]); // no list is read: no page needs a record
+    expect(r.stdout).not.toContain("the finding is");
+    expect(r.stdout).toContain(`screenshots: 2 screenshots in ${out}`);
+    expect(calls(pkg).filter((c) => "goto" in c).map((c) => c.goto)).toEqual([`${base}/`, `${base}/`]);
+
+    reset();
+    const pkg2 = fakePlaywright("pages-issue-learn");
+    const out2 = path.join(TMP, "shots", "pages-issue-learn");
+    const r2 = await cli(["--base", base, "--out", out2, "--playwright", pkg2, "--pages", "learn,issue"]);
+    expect(r2.code).toBe(0);
+    expect(fs.readdirSync(out2).sort()).toEqual(["issue-1280.png", "issue-375.png", "learn-1280.png", "learn-375.png"]);
+    expect(requested).toEqual(["/", "/issues", "/learn"]); // not /ledger: no page needs a finding
+    expect(r2.stdout).not.toContain("the finding is");
+    expect(calls(pkg2).filter((c) => "goto" in c).map((c) => c.goto)).toEqual(mod.WIDTHS.flatMap(() => [`${base}/issues/2026-10-31`, `${base}/learn/how-an-ai-found-a-protein`]));
+  });
+
+  it("--pages with a usage error (an unknown page) exits 2 and starts nothing", async () => {
+    reset();
+    const pkg = fakePlaywright("pages-bad");
+    const r = await cli(["--base", base, "--out", path.join(TMP, "shots", "pages-bad"), "--playwright", pkg, "--pages", "today,about"]);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toContain('screenshots: --pages names "about", which is not a page');
+    expect(requested).toEqual([]);
+    expect(fs.existsSync(path.join(path.dirname(pkg), "calls.json"))).toBe(false);
+  });
+
+  it("an /issues page with no weekly issue link, or a /learn page with no piece, fails (exit 1) before the browser starts, naming the option", async () => {
+    reset();
+    issues = { status: 200, body: '<main><a href="/issues/2026-so-far">only the special issue</a></main>' };
+    const pkg = fakePlaywright("no-weekly");
+    const r = await cli(["--base", base, "--out", path.join(TMP, "shots", "no-weekly"), "--playwright", pkg, "--finding", "bio-2026-0143"]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain(`${base}/issues links to no weekly issue, so none could be chosen: pass --issue <id>`);
+    expect(fs.existsSync(path.join(path.dirname(pkg), "calls.json"))).toBe(false);
+    // Named, the special issue is shot.
+    const named = await cli(["--base", base, "--out", path.join(TMP, "shots", "special"), "--playwright", pkg, "--finding", "bio-2026-0143", "--issue", "2026-so-far"]);
+    expect(named.code).toBe(0);
+
+    reset();
+    learn = { status: 200, body: "<main><p>No pieces yet.</p></main>" };
+    const none = await cli(["--base", base, "--out", path.join(TMP, "shots", "no-learn"), "--playwright", fakePlaywright("no-learn"), "--finding", "bio-2026-0143", "--issue", "2026-10-31"]);
+    expect(none.code).toBe(1);
+    expect(none.stderr).toContain(`${base}/learn links to no Learn piece, so none could be chosen: pass --learn <id>`);
+
+    reset();
+    learn = { status: 404, body: LEARN_WITH_LINKS };
+    const gone = await cli(["--base", base, "--out", path.join(TMP, "shots", "learn-404"), "--playwright", fakePlaywright("learn-404"), "--finding", "bio-2026-0143", "--issue", "2026-10-31"]);
+    expect(gone.code).toBe(1);
+    expect(gone.stderr).toContain(`${base}/learn answered 404, so no Learn piece could be chosen: pass --learn <id>`);
+    // The failing twin: with --pages leaving out the page that needs the list, the same site is fine.
+    reset();
+    learn = { status: 404, body: "" };
+    const skipped = await cli(["--base", base, "--out", path.join(TMP, "shots", "learn-skipped"), "--playwright", fakePlaywright("learn-skipped"), "--finding", "bio-2026-0143", "--issue", "2026-10-31", "--pages", "today,issue"]);
+    expect(skipped.code).toBe(0);
   });
 
   it("a Ledger with no finding link fails (exit 1) before the browser starts, naming --finding", async () => {
@@ -442,7 +623,7 @@ describe("a run on a fake playwright-core", () => {
     expect(mod.PAGES.map((p) => p.path)).toContain("/trends");
     expect(fs.readdirSync(out)).toHaveLength(mod.WIDTHS.length * mod.PAGES.length);
     expect(r.stderr).toBe(
-      "screenshots: 2 uncaught page errors, so the run fails (the 10 images were written):\n" +
+      "screenshots: 2 uncaught page errors, so the run fails (the 14 images were written):\n" +
         "  /trends at 375 px: x is undefined\n" +
         "  /trends at 1280 px: x is undefined\n",
     );

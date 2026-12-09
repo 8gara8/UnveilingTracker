@@ -177,7 +177,9 @@ function mondayReading(id: string, monday: string, configured: number | null): {
   const w = daysBetween("2026-01-05", monday) / 7;
   switch (id) {
     case "erdos_ai":
-      return { value: (configured ?? 0) + Math.floor(w / 3), breakdown: [] };
+      // One more every third week to 2026-10-12 (week 40, the old sample week: its readings stay), then one more each week, so that each later
+      // Monday of the sample reads higher than the one before (the sample draws a rising figure, tests/site-hygiene.test.tsx).
+      return { value: (configured ?? 0) + Math.floor(Math.min(w, 40) / 3) + Math.max(0, w - 40), breakdown: [] };
     case "mathlib_theorems":
       return { value: 102_000 + 180 * w, breakdown: [] };
     case "ai_drugs": {

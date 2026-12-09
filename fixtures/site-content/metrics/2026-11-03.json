@@ -667,7 +667,7 @@
     {
       "id": "erdos_ai",
       "kind": "manual",
-      "value": 83,
+      "value": 85,
       "as_of": "2026-11-02",
       "breakdown": [],
       "source_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
