@@ -2,6 +2,13 @@
   "schema_version": 1,
   "editions": [
     {
+      "date": "2026-12-10",
+      "edition": "data_only",
+      "published_at": "2026-12-10T03:24:34+08:00",
+      "finding_count": 0,
+      "corrected": false
+    },
+    {
       "date": "2026-12-09",
       "edition": "full",
       "published_at": "2026-12-09T03:25:52+08:00",
@@ -16,6 +23,8 @@
       "corrected": false
     }
   ],
+  "issues": [],
+  "learn": [],
   "urls": {
     "https://aaas.org/news/sciences-2021-breakthrough-ai-powered-protein-prediction": {
       "first_cited": "2026-11-28",
