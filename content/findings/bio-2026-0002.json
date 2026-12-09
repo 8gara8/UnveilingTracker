@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "id": "bio-2026-0002",
+  "field": "biology",
+  "subfield": "diagnosis",
+  "kind": "result",
+  "title": {
+    "en": "AI model helps doctors diagnose rare diseases better in a randomised trial",
+    "zh": null
+  },
+  "depth": "story",
+  "explainer": {
+    "found": {
+      "en": "A new AI model for rare-disease diagnosis helped doctors reach the right diagnosis more often in a randomised trial. In the preprint, physician accuracy rose by 21.44 percentage points with the model, compared with internet search alone.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Rare diseases are often diagnosed late, because few doctors see them often. A tool that helps doctors consider the right diagnosis sooner could shorten that wait. In past patient records, the preprint reports a potential lead time of 1.87 months before documented clinical suspicion.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "RaDaR, built by Haichao Chen et al., is an open-source reasoning model: a language model that works through a case step by step. Physicians used it as an aid in the trial, while a comparison group used internet search alone. The authors trained and tested the model themselves.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. Nature Medicine published the paper after peer review. Haichao Chen et al. built the model and wrote the paper, so the account of the AI's part is their own claim. No other team has repeated the trial yet. The full paper was not open to us, so the numbers come from the preprint.",
+      "zh": null
+    },
+    "background": {
+      "en": "A randomised trial assigns people by chance to one of two groups. Here, doctors were split between using the model and using internet search, so the groups can be compared fairly.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If other hospitals see similar gains, such tools could help doctors spot rare diseases sooner. That is a possibility, not a result. Further trials in more clinics would test it.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s2",
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "RaDaR",
+        "maker": "Haichao Chen et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "improved physicians' rare-disease diagnostic accuracy by 21.44 percentage points",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-06-23",
+      "recorded": "2026-12-10",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "agent",
+      "note": {
+        "en": "The authors posted the trial and model as an arXiv preprint.",
+        "zh": null
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2026-12-09",
+      "recorded": "2026-12-10",
+      "source_id": "s2",
+      "route": "peer_review",
+      "checks": [],
+      "by": "agent",
+      "note": {
+        "en": "Nature Medicine published the paper online after peer review.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "A specialized reasoning large language model for accelerating rare disease diagnosis: a randomized AI physician assistance trial",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2606.24510",
+      "doi": null,
+      "published_at": "2026-06-23",
+      "seen_as": "fetched",
+      "added": "2026-12-10"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "A reasoning large language model for rare-disease diagnosis: a randomized AI physician-assistance trial",
+      "publisher": "Nature Medicine",
+      "affiliation": null,
+      "url": "https://doi.org/10.1038/s41591-026-04765-0",
+      "doi": "10.1038/s41591-026-04765-0",
+      "published_at": "2026-12-09",
+      "seen_as": "pack",
+      "added": "2026-12-10"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/s41591-026-04765-0"
+    ],
+    "arxiv": [
+      "2606.24510"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Haichao Chen",
+      "ror": null
+    },
+    {
+      "name": "Songchi Zhou",
+      "ror": null
+    },
+    {
+      "name": "Zhengyun Zhao",
+      "ror": null
+    },
+    {
+      "name": "Tien Yin Wong",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-06-23",
+  "first_brief": "2026-12-10",
+  "briefs": [
+    "2026-12-10"
+  ],
+  "history": false,
+  "catch_up": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-10"
+}
