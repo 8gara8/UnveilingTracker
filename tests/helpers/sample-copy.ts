@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { z } from "zod";
 import { INVALID_CASES, NAMED_CASES, SOFT_CASES, ZH_INVALID_CASES, ZH_NAMED_CASES, ZH_SOFT_CASES } from "../../fixtures/src/build";
+import { sampleWeekOutputs } from "../../fixtures/src/site";
 import { EDITION_NAMES, type EditionName } from "../../fixtures/src/world";
 import { loadConfig, type LoadedConfig } from "../../lib/config";
 import { jsonText } from "../../lib/json";
@@ -22,8 +23,29 @@ import { validateAll, type AllOptions, type AllResult } from "../../lib/validate
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** The sample content, the one folder every copy is made from. Tests never write to it. */
-export const SAMPLE_DIR = path.join(REPO_ROOT, "fixtures", "site-content");
+/** The R2 sample, busy variant (SPEC §12.5): the old week, 17 day files, issues, Learn pieces and more. Tests never write to it. */
+export const SITE_BUSY_DIR = path.join(REPO_ROOT, "fixtures", "site-content");
+/** The R2 sample, quiet variant (SPEC §12.5): the same folder with no development in the newest week. Tests never write to it. */
+export const SITE_QUIET_DIR = path.join(REPO_ROOT, "fixtures", "site-quiet");
+
+/**
+ * The old sample week as a folder of its own, written once per test process under the system's temporary folder and removed at exit:
+ * the seven weekday briefs of 2026-10-12 to 2026-10-18 and what they stored, with no day file, issue or Learn piece. The tests of the
+ * rules, the re-check, the status and the readers were written on that week, so `SAMPLE_DIR` is this folder (SPEC §12.5: the week is
+ * built by `sampleWeekOutputs()`, the same code that writes it into the R2 sample).
+ */
+function writeWeek(): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ut-sample-week-"));
+  for (const o of sampleWeekOutputs(dir)) {
+    fs.mkdirSync(path.dirname(o.path), { recursive: true });
+    fs.writeFileSync(o.path, o.text);
+  }
+  process.once("exit", () => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+/** The sample content every copy is made from: the old week alone (see `writeWeek()`). Tests never write to it. */
+export const SAMPLE_DIR = writeWeek();
 /** The empty sample (SPEC §3: only its placeholder `README.md`). */
 export const EMPTY_DIR = path.join(REPO_ROOT, "fixtures", "empty-content");
 

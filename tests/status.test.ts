@@ -578,7 +578,7 @@ describe("what these records show in the chat edition (§8.8): every chat-read n
       const rec = record({ start: "11:05", trigger: dry ? "dry_run" : "schedule" });
       setStage(rec, "preflight", { status: "ok", note: NOTES.tooLate("11:00") });
       closeRecord(rec, { outcome: dry ? "dry_run" : "skipped", errorCode: null, edition: null, late: false, finishedAt: at(D, "11:06") });
-      const input = chatInputFor(chatSource("2026-10-21", [RunRecord.parse(rec)]));
+      const input = chatInputFor(chatSource("2026-11-05", [RunRecord.parse(rec)]));
       expect(input).toMatchObject({ kind: "skipped", reason: "Too late: nothing is published after 11:00.", briefUrl: null });
       expect(render(input)).toContain("Too late: nothing is published after 11:00.");
     }
@@ -588,9 +588,9 @@ describe("what these records show in the chat edition (§8.8): every chat-read n
     const rec = record({ start: "00:05", trigger: "manual" });
     setStage(rec, "preflight", { status: "ok", note: NOTES.tooEarly("03:15") });
     closeRecord(rec, { outcome: "skipped", errorCode: null, edition: null, late: false, finishedAt: at(D, "00:06") });
-    const input = chatInputFor(chatSource("2026-10-21", [RunRecord.parse(rec)]));
+    const input = chatInputFor(chatSource("2026-11-05", [RunRecord.parse(rec)]));
     expect(input).toMatchObject({ kind: "skipped", reason: "Too early: the news window ends at 03:15; start the run then.", briefUrl: null });
-    expect(render(input)).toContain(`**${SITE_NAME} 2026-10-21 · skipped.** Too early: the news window ends at 03:15; start the run then.`);
+    expect(render(input)).toContain(`**${SITE_NAME} 2026-11-05 · skipped.** Too early: the news window ends at 03:15; start the run then.`);
   });
 
   it("cyberRun is the skipped edition's reason (§8.2 \"Cyber's run\")", () => {
@@ -598,7 +598,7 @@ describe("what these records show in the chat edition (§8.8): every chat-read n
       const rec = record({ start, trigger: "manual" });
       setStage(rec, "preflight", { status: "ok", note: NOTES.cyberRun(CYBER_RUN.start, CYBER_RUN.end) });
       closeRecord(rec, { outcome: "skipped", errorCode: null, edition: null, late: false, finishedAt: at(D, start) + MIN });
-      const input = chatInputFor(chatSource("2026-10-21", [RunRecord.parse(rec)]));
+      const input = chatInputFor(chatSource("2026-11-05", [RunRecord.parse(rec)]));
       expect(input, start).toMatchObject({ kind: "skipped", reason: "Cyber's morning run is from 04:30 to 05:30: start the rerun from 05:30." });
     }
   });
@@ -1005,10 +1005,10 @@ describe("feeds, candidates and budgets", () => {
     expect(priorStatus(dir, D, 15).map((s) => s.date)).toEqual(["2026-10-13", "2026-10-11", "2026-09-30", "2026-09-29"]);
     expect(priorStatus(dir, D, 0)).toEqual([]);
     expect(priorStatus(path.join(dir, "missing"), D)).toEqual([]);
-    // The site-content sample holds the status files of 2026-10-12 to 2026-10-18.
+    // The site-content sample holds the status files of 2026-10-12 to 2026-10-18 and, from R2, of the day files 2026-10-19 to 2026-11-04.
     expect(priorStatus(SITE_CONTENT, "2026-10-19").map((s) => s.date)).toEqual(
       ["2026-10-18", "2026-10-17", "2026-10-16", "2026-10-15", "2026-10-14", "2026-10-13", "2026-10-12"]);
-    expect(priorStatus(SITE_CONTENT, addDays("2026-10-19", 30))).toEqual([]);
+    expect(priorStatus(SITE_CONTENT, addDays("2026-11-04", 30))).toEqual([]);
   });
 
   it("candidateCounts counts the scored, kept and deep-read candidates of collect's cut list and pack (two arguments, null unless both)", () => {

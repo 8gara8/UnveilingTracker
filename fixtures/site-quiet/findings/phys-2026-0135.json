@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "id": "phys-2026-0135",
+  "field": "physics",
+  "subfield": "particles-nuclei",
+  "kind": "result",
+  "title": {
+    "en": "SAMPLE: AI finds a shortcut for a physics sum, outside physicists agree",
+    "zh": "SAMPLE：AI 找到物理求和的捷徑，外部物理學家表示同意"
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Brightwater Institute says its AI system, Halcyon Solver, found a shorter way to compute a sum that predicts how particles scatter. The preprint gives the shortcut.",
+      "zh": "Brightwater Institute 表示，旗下的 AI 系統 Halcyon Solver 找到一種較短的方法，來計算用於預測粒子如何散射的求和。這篇預印本列出了這條捷徑。"
+    },
+    "matters": {
+      "en": "Sums like this take days of computer time. A shortcut would let physicists test theories against experiments more often.",
+      "zh": "這類求和要花上好幾天的電腦時間。有了捷徑，物理學家就能更常拿理論去對照實驗。"
+    },
+    "ai_helped": {
+      "en": "Brightwater Institute built Halcyon Solver, which proposed the shortcut. People then checked the algebra and wrote the preprint.",
+      "zh": "Brightwater Institute 開發了 Halcyon Solver，由它提出這條捷徑。之後由人檢查代數推導，並撰寫預印本。"
+    },
+    "how_sure": {
+      "en": "Checked. Brightwater Institute, which built the system, makes the claim. Mira Nominal (SAMPLE) and Tobias Example (SAMPLE), outside physicists, each reran the sum with their own code and say the numbers match.",
+      "zh": "已查核。這項說法出自開發該系統的 Brightwater Institute。外部物理學家 Mira Nominal (SAMPLE) 與 Tobias Example (SAMPLE) 各自用自己的程式重算了這個求和，並表示數字相符。"
+    },
+    "background": {
+      "en": "A particle collision can end in many ways. Physicists add up the chance of each way to predict what an experiment will see.",
+      "zh": "粒子碰撞可能有許多種結果。物理學家把每種結果的機率加總，來預測實驗會看到什麼。"
+    },
+    "could_lead": {
+      "en": "If the shortcut holds for harder sums, theorists could compare their predictions with experiments faster.",
+      "zh": "如果這條捷徑適用於更難的求和，理論學家就能更快地拿預測去對照實驗。"
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Halcyon Solver",
+        "maker": "Brightwater Institute"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "The shortcut was proposed by Halcyon Solver, an AI system built at our institute",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-09-10",
+      "recorded": "2026-10-09",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "seed",
+      "note": null
+    },
+    {
+      "rung": "checked",
+      "date": "2026-09-21",
+      "recorded": "2026-10-09",
+      "source_id": "s3",
+      "route": "experts",
+      "checks": [
+        {
+          "source_id": "s2",
+          "quote": "I reran the sum with my own code and got the same number as the preprint"
+        },
+        {
+          "source_id": "s3",
+          "quote": "My independent check of the sum matches the preprint to the last digit"
+        }
+      ],
+      "by": "seed",
+      "note": {
+        "en": "Two outside physicists each reran the sum with their own code and matched the claimed result.",
+        "zh": "兩位外部物理學家各自用自己的程式重算了這個求和，結果與宣稱的相符。"
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "SAMPLE: A shorter way to compute a sum for particle scattering, proposed by Halcyon Solver",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2609.99102",
+      "doi": null,
+      "published_at": "2026-09-10T08:00:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    },
+    {
+      "id": "s2",
+      "kind": "post",
+      "title": "SAMPLE: Post by Mira Nominal on the scattering shortcut",
+      "publisher": "Mira Nominal (SAMPLE)",
+      "affiliation": "Northgate University",
+      "url": "https://bsky.app/profile/ut-sample-mira.bsky.social/post/3sample00000b",
+      "doi": null,
+      "published_at": "2026-09-17T20:30:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    },
+    {
+      "id": "s3",
+      "kind": "post",
+      "title": "SAMPLE: Post by Tobias Example on the scattering shortcut",
+      "publisher": "Tobias Example (SAMPLE)",
+      "affiliation": "Coldwater Institute",
+      "url": "https://mathstodon.xyz/@ut_sample_tobias/115100000000000002",
+      "doi": null,
+      "published_at": "2026-09-20T21:10:00+08:00",
+      "seen_as": "seed",
+      "added": "2026-10-09"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2609.99102"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Brightwater Institute (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-09-10",
+  "first_brief": null,
+  "briefs": [],
+  "history": true,
+  "catch_up": false,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-10-09"
+}

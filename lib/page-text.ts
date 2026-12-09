@@ -20,17 +20,18 @@
 // P4 added the keys and builders of the finding, brief, charts, layout and pages components (SPEC section 10 P4); each is in the section
 // its comment names, and tests/page-text.test.ts pins every row and checks every builder.
 
-import { weekday } from "./dates";
-import { longDate, shortDate, taipeiTime, zhDate } from "./format";
+import { addDays, weekday } from "./dates";
+import { dayMonth, longDate, shortDate, taipeiTime, zhDate, zhDayMonth } from "./format";
 import type { Bilingual, Lang } from "./i18n";
 import { fmtInt } from "./metrics/stats";
 import { ladderIndex } from "./rungs";
 import type { WhyToday } from "./schema/brief";
-import type { FigureLicence, RungEntry } from "./schema/common";
+import type { FigureLicence, IsoDate, RungEntry } from "./schema/common";
 import type { CorrectionType, ReportStatus } from "./schema/misc";
 import type { FeedStatus } from "./schema/status";
 import {
-  EDITION_INFO, ENGLISH_ONLY_LABEL, FORMAT_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE_INFO, type Edition, type Rung, type Significance,
+  EDITION_INFO, ENGLISH_ONLY_LABEL, FORMAT_INFO, RUNGS, RUNG_INFO, RUNG_ROUTE_INFO, SIGNIFICANCE_INFO, type Edition, type IssueFormat, type Rung,
+  type RungRoute, type Significance,
 } from "./vocab";
 
 /** A fresh `{ en, zh }` of a vocabulary label (FORMAT_INFO's entries carry a weekday too). */
@@ -49,7 +50,10 @@ const RETRACTED = RUNG_INFO.retracted;
  */
 export const PAGE_TEXT = {
   // The main tab row (§7 Masthead), in the order the spec lists it, and the rows' labels.
-  "nav.today": { en: "Today", zh: "今日" },
+  // R2 (SPEC §12.5 "Page frame"): `nav.today` keeps its key and now reads "This week"; the Issues and Learn tabs are new.
+  "nav.today": { en: "This week", zh: "本週" },
+  "nav.issues": { en: "Issues", zh: "專刊" },
+  "nav.learn": { en: "Learn", zh: "學習" },
   "nav.ledger": { en: "Ledger", zh: "發現紀錄" },
   "nav.trends": { en: "Trends", zh: "趨勢" },
   "nav.glossary": { en: "Glossary", zh: "名詞解釋" },
@@ -298,8 +302,8 @@ export const PAGE_TEXT = {
     zh: "B 是同一批領域中所有論文的同一種比例。它顯示的是 AI 方法被採用的程度，不是它們是否幫助人類有所發現。",
   },
   "methodology.paceCD": {
-    en: "C counts, year by year, how many of the Ledger's Landmarks had an AI role. D is the Hold rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict.",
-    zh: "C 逐年計算發現紀錄中的里程碑發現，有多少具有 AI 角色。D 是經得起檢驗的比率：有多少 AI 說法在放了夠久、可以判斷之後仍然成立。兩者都以件數呈現，不下定論。",
+    en: "C counts, year by year, how many of the Ledger's Landmarks had an AI role. It keeps the Landmark bar in force before the rules widened, so its years compare fairly with 2015 to 2019. The Ledger and the front page use the wider bar, so a year may list more AI Landmarks than C counts. D is the Hold rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict.",
+    zh: "C 逐年計算發現紀錄中的里程碑發現，有多少具有 AI 角色。它沿用規則放寬之前施行的里程碑標準，使各年份能與 2015 至 2019 年公平比較。發現紀錄與首頁採用較寬的標準，所以某一年列出的 AI 里程碑發現，可能比 C 計算的更多。D 是經得起檢驗的比率：有多少 AI 說法在放了夠久、可以判斷之後仍然成立。兩者都以件數呈現，不下定論。",
   },
   "methodology.paceUneven": {
     en: "A week's paper counts are not even. OpenAlex dates a paper that has only a month, or only a year, to the first day of that month or of that year, so a week that holds the first day of a month counts 1.7 to 2.1 times as many papers as the weeks around it. A and B are ratios of two counts, so most of the spikes cancel, and the charts keep the weeks as they come. The year-ago window has the same pattern. For that reason the charts are monthly, and the weekly chart adds up 4 weeks at a time.",
@@ -369,6 +373,141 @@ export const PAGE_TEXT = {
   "about.noReports": { en: "No reports yet.", zh: "目前還沒有任何回報。" },
   // The 404's second link (§6): the front page, beside the archive link `notFound.link`.
   "notFound.home": { en: "Back to the home page", zh: "回到首頁" },
+
+  // R2 (SPEC §12.5 "Page text keys (R2)"): the front page `/`, in the order of its blocks (the busy order and the quiet one use the same blocks).
+  "front.title": { en: "The week in AI-aided discovery", zh: "本週的 AI 輔助發現" },
+  "front.breaking": { en: "Breaking", zh: "速報" },
+  "front.lead": { en: "The week's biggest result", zh: "本週最重要的成果" },
+  "front.thisWeek": { en: "This week so far", zh: "本週至今" },
+  "front.thisWeekDone": { en: "This week", zh: "本週" },
+  "front.onlyLead": { en: "Nothing else was filed this week.", zh: "本週沒有其他歸檔的發現。" },
+  "front.alsoFiled": { en: "Also filed, below the bar", zh: "另有歸檔，但未達門檻" },
+  "front.latestIssue": { en: "The latest issue", zh: "最新一期專刊" },
+  "front.readIssue": { en: "Read the issue", zh: "閱讀本期專刊" },
+  "front.noIssue": { en: "No weekly issue yet.", zh: "目前還沒有每週專刊。" },
+  "front.onTheLadder": { en: "On the ladder", zh: "查證階梯上的變動" },
+  "front.noMoves": { en: "No rung changes this week.", zh: "本週沒有層級變動。" },
+  "front.bigClaims": { en: "Big claims waiting", zh: "等待查證的重大說法" },
+  "front.bigClaimsIntro": {
+    en: "Unchecked claims that would matter a lot if they hold. They count in no number until someone outside the team checks them.",
+    zh: "尚未查證、但若成立將影響重大的說法。在團隊以外的人查證之前，這些說法不會計入任何數字。",
+  },
+  "front.bigIfLabel": { en: "What would settle it", zh: "怎樣才能定論" },
+  "front.noClaims": { en: "No big claims are waiting for a check.", zh: "目前沒有等待查證的重大說法。" },
+  "front.trends": { en: "Trends", zh: "趨勢" },
+  "front.issueTrend": { en: "This week's trend note", zh: "本週的趨勢說明" },
+  "front.toTrends": { en: "All the trends", zh: "查看所有趨勢" },
+  "front.learn": { en: "Learn something", zh: "學點新東西" },
+  "front.moreLearn": { en: "More to learn", zh: "更多學習內容" },
+  "front.landmarks": { en: "AI landmarks", zh: "AI 里程碑發現" },
+  "front.toLedger": { en: "The whole Ledger", zh: "完整的發現紀錄" },
+  "front.noLandmarks": { en: "No AI landmarks yet.", zh: "目前還沒有 AI 里程碑發現。" },
+
+  // R2: the issue page `/issues/[id]`, its sections in order. The ladder's group names come from the rung labels of lib/vocab.ts.
+  "issue.week": { en: "The week", zh: "本週概況" },
+  "issue.developments": { en: "The developments", zh: "本週進展" },
+  "issue.ladder": { en: "On the ladder", zh: "查證階梯上的變動" },
+  "issue.ladderChecked": of(CHECKED),
+  "issue.ladderConfirmed": { en: "Confirmed or applied", zh: `${RUNG_INFO.confirmed.zh}或${RUNG_INFO.applied.zh}` },
+  "issue.ladderFell": { en: "Disputed or retracted", zh: `${DISPUTED.zh}或${RETRACTED.zh}` },
+  "issue.ladderOther": { en: "Other moves", zh: "其他變動" },
+  "issue.waiting": { en: "Big claims waiting", zh: "等待查證的重大說法" },
+  "issue.trend": { en: "The trend", zh: "趨勢" },
+  "issue.learn": { en: "Learn", zh: "學習" },
+  "issue.nowAt": { en: "Now:", zh: "現況：" },
+  "issue.toTrends": { en: "More on Trends", zh: "更多趨勢" },
+  "issue.older": { en: "Older issue", zh: "較舊的一期專刊" },
+  "issue.newer": { en: "Newer issue", zh: "較新的一期專刊" },
+
+  // R2: the Learn pages `/learn` and `/learn/[id]`.
+  "learn.intro": {
+    en: "Short pieces on real discoveries and the ideas behind them, each from primary sources.",
+    zh: "以原始來源為本，簡短介紹真實的發現與背後的觀念。",
+  },
+  "learn.discoveries": { en: "Discoveries", zh: "發現故事" },
+  "learn.concepts": { en: "Concepts", zh: "觀念卡" },
+  "learn.basedOn": { en: "Based on these findings", zh: "本篇依據的發現" },
+  "learn.retells": { en: "The finding it retells", zh: "本篇重述的發現" },
+  "learn.unused": { en: "Not yet in an issue", zh: "尚未納入專刊" },
+  "learn.report": { en: "How to report an error", zh: "如何回報錯誤" },
+
+  // R2: the finding's new lines (§12.5 "Route badges, the Open badge and the catch-up line"), the Open chip's accessible name and the day file's section.
+  "finding.bigIfHolds": { en: "Big if it holds", zh: "若成立，影響重大" },
+  "finding.released": { en: "Released code, data or weights", zh: "已公開的程式碼、資料或權重" },
+  "badge.openName": { en: "Open: the team released its code, data or weights", zh: "公開：團隊已釋出程式碼、資料或權重" },
+  "brief.filed": { en: "Filed today", zh: "今日歸檔" },
+
+  // R2: check speed's table (§12.4 `CheckSpeedTable`) and its caption. The dated sentences are below, under `RULES_DATED_KEYS`.
+  "charts.checkSpeed": { en: "Check speed", zh: "查核速度" },
+  "charts.checkSpeedCaption": {
+    en: "The median days from a result's first public record to its first outside check, over the past 52 weeks.",
+    zh: "從成果首次公開紀錄到首次外部查核的天數中位數，涵蓋過去 52 週。",
+  },
+  "charts.route": { en: "Route", zh: "查核途徑" },
+  "charts.cases": { en: "Results", zh: "成果數" },
+  "charts.median": { en: "Median days", zh: "中位天數" },
+  "charts.atFirst": { en: "Already checked when first public", zh: "首次公開時已查核" },
+  "charts.allRoutes": { en: "All routes", zh: "所有途徑" },
+
+  // R2: Methodology's new headings, the empty states of the new lists and the corrections log's two new targets.
+  "methodology.routes": { en: "Five routes to Checked", zh: `通往「${CHECKED.zh}」的五種途徑` },
+  "methodology.checkSpeedTitle": { en: "How check speed is measured", zh: "查核速度的計算方式" },
+  "empty.issues": { en: "No issues yet.", zh: "目前還沒有任何專刊。" },
+  "empty.learn": { en: "No Learn pieces yet.", zh: "目前還沒有任何學習內容。" },
+  "log.issue": { en: "Issue", zh: "專刊" },
+  "log.learn": { en: "Learn piece", zh: "學習文章" },
+
+  // R2: the sentence under each counter in the front page's trend block (§12.5 "Page text keys (R2)"), one for each counter of
+  // config/counters.json but the frozen `erdos_ai`; a counter added later needs its key in the same PR (a test fails on a counter with none).
+  "trend.counter.mathlib_theorems": {
+    en: "How much mathematics is written so a computer can check it, which is what makes a Lean proof route possible.",
+    zh: "有多少數學內容已寫成電腦可以檢查的形式，這正是 Lean 證明這條途徑得以成立的基礎。",
+  },
+  "trend.counter.ai_drugs": {
+    en: "Drugs that AI helped find, by how far they have got; approval is the real test.",
+    zh: "AI 協助找到的藥物，依進展到哪一階段分類；通過核准才是真正的考驗。",
+  },
+  "trend.counter.pdb_structures": {
+    en: "Protein structures deposited, this year against last; it shows the field's activity, not what AI did.",
+    zh: "已存入的蛋白質結構數量，今年與去年相比；它反映的是這個領域的活躍程度，不是 AI 做了什麼。",
+  },
+  "trend.counter.ai_retractions": {
+    en: "Papers retracted for computer-generated content: one measure of the harm AI does to science.",
+    zh: "因電腦生成內容而遭撤稿的論文：這是衡量 AI 對科學造成傷害的一種方式。",
+  },
+  "trend.counter.full_bibles": {
+    en: "Languages that gained a full Bible; translation tools, AI among them, are one input.",
+    zh: "新增完整聖經譯本的語言；翻譯工具（AI 也是其中之一）是促成因素之一。",
+  },
+  "trend.counter.ancient_texts_ai": {
+    en: "Our own count of ancient-text findings with an AI role, at Checked or above.",
+    zh: `我們自己統計的古代文本發現，只計有 AI 角色、且達「${CHECKED.zh}」或更高層級者。`,
+  },
+
+  // R2: §12.4's meaning sentences (the front page's trend block prints one beside Pace A and one beside check speed).
+  "trend.paceMeans": {
+    en: "A rising share means more of the leading journals' papers use AI methods. It does not say the work is better.",
+    zh: "比例上升，代表主要期刊中有更多論文使用 AI 方法；這不代表研究變得更好。",
+  },
+  "trend.checkSpeedMeans": {
+    en: "A shorter time means outside checks are keeping up with AI-aided results. It does not say the results are right.",
+    zh: "時間愈短，代表外部查核跟得上 AI 輔助的成果；這不代表成果一定正確。",
+  },
+
+  // R2: §12.4's three sentences that carry the date the rules widened. Each holds the token `<date>`, which `rulesDated()` replaces with
+  // the metrics file's `rules_v05_from` in `shortDate()`'s form; a page never prints one of these keys unreplaced.
+  "charts.landmarksOldBar": {
+    en: "Counted by the Landmark bar in force before <date>, so the years compare fairly with 2015 to 2019.",
+    zh: "依 <date>之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。",
+  },
+  "methodology.checkSpeed": {
+    en: "Check speed is the median number of days from a result's first public record to its first outside check at Checked or above, over the past 52 weeks, overall and by route. It counts AI results checked on or after <date>, when the rules widened. Results first published before that date count only when their check came after it. A result checked on the day it became public, as a journal paper usually is, counts as 0 days, and the table says how many did. Below 5 results a figure reads too few to judge yet.",
+    zh: "查核速度，是指從一項成果首次公開紀錄，到它首次獲得「已查核」或更高層級的外部查核，所經過天數的中位數，涵蓋過去 52 週，並分別列出整體與各途徑的數字。它只計入在 <date>（規則放寬之日）或之後完成查核的 AI 成果。在該日之前首次發表的成果，只有在查核發生於該日之後時才計入。一項成果在公開當天就已完成查核（期刊論文通常如此），算作 0 天，表格會註明有多少項屬於這種情況。少於 5 項成果時，數字只顯示「案例太少，尚無法判斷」。",
+  },
+  "methodology.rulesWidened": {
+    en: "The rules widened on <date>. Before then a result mostly reached Checked through peer review. Since then it can reach Checked through any of five public outside checks: peer review, a machine-checked proof, a rerun by another team, named outside experts or a curator's record. The Ledger and the front page use the wider bar. Pace C keeps counting by the Landmark bar in force before that date, so that its years compare fairly with 2015 to 2019.",
+    zh: "規則於 <date>放寬。在那之前，一項成果主要透過同儕審查達到「已查核」；自此之後，它可以透過五種公開的外部查核中的任何一種達到「已查核」：同儕審查、機器檢驗的證明、由另一個團隊重跑、具名的外部專家，或策展者的紀錄。發現紀錄與首頁採用較寬的標準。進度 C 仍依該日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。",
+  },
 } as const satisfies Record<string, Bilingual>;
 
 export type PageTextKey = keyof typeof PAGE_TEXT;
@@ -386,9 +525,11 @@ export function pageText(key: PageTextKey, lang: Lang): string {
   return PAGE_TEXT[key][lang];
 }
 
-/** The main tab row, in order (§7 Masthead): each tab's label key and the English path that `hrefFor(lang, path)` maps. */
+/** The main tab row, in order (§12.5 "Page frame", R2: ten tabs, "This week" first): each tab's label key and the English path that `hrefFor(lang, path)` maps. */
 export const MAIN_TABS = [
   { key: "nav.today", path: "/" },
+  { key: "nav.issues", path: "/issues" },
+  { key: "nav.learn", path: "/learn" },
   { key: "nav.ledger", path: "/ledger" },
   { key: "nav.trends", path: "/trends" },
   { key: "nav.glossary", path: "/glossary" },
@@ -462,14 +603,14 @@ export function metaDescription(first: string | null | undefined, tagline: strin
 // ── The page frame (§7) ──────────────────────────────────────────────────────────────────────────
 
 /**
- * The home page's empty state (§6): "No edition yet. Each morning's brief is ready before 08:00 Taipei." `staleAfter` is
- * `config/run.json` `schedule.stale_after` ("HH:MM"); throws on anything else.
+ * The home page's empty state (§12.5 "Routes added or changed", R2): "Nothing published yet. The tracker is updated each morning before 08:00
+ * Taipei." `staleAfter` is `config/run.json` `schedule.stale_after` ("HH:MM"); throws on anything else.
  */
 export function noEditionYet(staleAfter: string): Bilingual {
   if (!HHMM.test(staleAfter)) throw new RangeError(`Not a time of day (HH:MM): ${JSON.stringify(staleAfter)}`);
   return {
-    en: `No edition yet. Each morning's brief is ready before ${staleAfter} Taipei.`,
-    zh: `還沒有任何一期簡報。每天早上的簡報會在台北時間 ${staleAfter} 前準備好。`,
+    en: `Nothing published yet. The tracker is updated each morning before ${staleAfter} Taipei.`,
+    zh: `還沒有任何發布的內容。本站每天早上會在台北時間 ${staleAfter} 前更新。`,
   };
 }
 
@@ -577,17 +718,23 @@ const REPORT_KEY = {
 // ── Chips and findings (§7) ──────────────────────────────────────────────────────────────────────
 
 /**
- * The LadderBar's accessible name (§7): "Verification: Checked (3 of 5)" and 「查證：已查核（第 3 階，共 5 階）」; for Disputed and
- * Retracted, which are off the ladder, the rung alone: "Verification: Disputed".
+ * The LadderBar's accessible name (§7, §12.5 "Route badges"): "Verification: Checked (3 of 5)" and 「查證：已查核（第 3 階，共 5 階）」; for Disputed and
+ * Retracted, which are off the ladder, the rung alone: "Verification: Disputed". With a `route` the sentence keeps that first and adds the
+ * route: "Verification: Checked (3 of 5), route: rerun by another team". A route's Chinese label is P6's (`RUNG_ROUTE_INFO`'s `zh` is null), so
+ * the Chinese sentence leaves the route out until then (a Chinese name with an English label inside breaks the Chinese checks).
  */
-export function ladderName(rung: Rung): Bilingual {
+export function ladderName(rung: Rung, route: RungRoute | null = null): Bilingual {
   const label = RUNG_INFO[rung];
   const at = ladderIndex(rung);
-  if (at === null) return { en: `Verification: ${label.en}`, zh: `查證：${label.zh}` };
-  return {
-    en: `Verification: ${label.en} (${at + 1} of ${RUNGS.length})`,
-    zh: `查證：${label.zh}（第 ${at + 1} 階，共 ${RUNGS.length} 階）`,
-  };
+  const base: Bilingual = at === null
+    ? { en: `Verification: ${label.en}`, zh: `查證：${label.zh}` }
+    : {
+      en: `Verification: ${label.en} (${at + 1} of ${RUNGS.length})`,
+      zh: `查證：${label.zh}（第 ${at + 1} 階，共 ${RUNGS.length} 階）`,
+    };
+  if (route === null) return base;
+  const name = RUNG_ROUTE_INFO[route];
+  return { en: `${base.en}, route: ${name.en}`, zh: name.zh === null ? base.zh : `${base.zh}，途徑：${name.zh}` };
 }
 
 /** The significance chip's words (§7, A.3): `●●●○ MAJOR` and 「●●●○ 重大」; the words are always shown with the pips. */
@@ -967,4 +1114,265 @@ export function feedItemTitle(date: string, edition: Edition): Bilingual {
   if (edition === "full") return { en: day.en, zh: day.zh };
   const kind = EDITION_INFO[edition];
   return { en: `${day.en} · ${kind.en}`, zh: `${day.zh}，${kind.zh}` };
+}
+
+// ── The front page, issues and Learn (R2, SPEC §12.5 "Builders") ───────────────────────────────────
+
+/** What `frontSpan()` and `quietWeek()` read of a `FrontWeek` (lib/site-data.ts): its kind, its two dates and the issue that anchors an `open` or `issue` week. */
+export interface WeekLike {
+  readonly kind: "open" | "issue" | "days";
+  readonly from: IsoDate;
+  readonly to: IsoDate;
+  readonly issue: { readonly date: IsoDate } | null;
+}
+
+/** What the issue builders read of an `Issue` (lib/schema/issue.ts). */
+export interface IssueLike {
+  readonly format: IssueFormat;
+  readonly id: string;
+  readonly date: IsoDate;
+  readonly covers: { readonly from: IsoDate; readonly to: IsoDate };
+}
+
+/** The date of the issue that anchors an `open` or `issue` week; throws when the week has none, since those kinds always have one. */
+function anchorDate(week: WeekLike): IsoDate {
+  if (week.issue === null) throw new RangeError(`A week of kind "${week.kind}" has an issue`);
+  return week.issue.date;
+}
+
+/**
+ * The span line under the front page's heading (§12.5 "The week"): "Since the issue of Saturday 12 December 2026" for an `open` week,
+ * "The week of the issue of Saturday 12 December 2026" for an `issue` week and "The 7 days to Tuesday 15 December 2026" for a `days` week.
+ */
+export function frontSpan(week: WeekLike): Bilingual {
+  if (week.kind === "days") {
+    const to = longDateText(week.to);
+    return { en: `The 7 days to ${to.en}`, zh: `截至 ${to.zh}的 7 天` };
+  }
+  const day = longDateText(anchorDate(week));
+  return week.kind === "open"
+    ? { en: `Since the issue of ${day.en}`, zh: `自 ${day.zh}那期專刊起` }
+    : { en: `The week of the issue of ${day.en}`, zh: `${day.zh}那期專刊所報導的一週` };
+}
+
+/** What the quiet line says of the status files (`screenedThisWeek()` of lib/site-data.ts): the ranked sum, null when no file holds one, and how many files. */
+export interface ScreenedLike {
+  readonly ranked: number | null;
+  readonly mornings: number;
+}
+
+/**
+ * The quiet week's line (§12.5 "The blocks"): "Nothing at Notable or above has been filed since the issue of 12 Dec." (`open`; "was filed in the week
+ * of the issue of 12 Dec." for `issue`, "has been filed in the 7 days to 15 Dec." for `days`), then, when `ranked` is not null, "Over 4 mornings the
+ * run ranked 780 candidates; a candidate can be ranked on more than one morning." The sum counts a candidate once for each morning it was ranked, so the
+ * sentence says so.
+ */
+export function quietWeek(week: WeekLike, screened: ScreenedLike): Bilingual {
+  const notable = SIGNIFICANCE_INFO.notable;
+  const first: Bilingual = week.kind === "days"
+    ? {
+      en: `Nothing at ${notable.en} or above has been filed in the 7 days to ${dayMonth(week.to)}.`,
+      zh: `最近 7 天（至 ${zhDayMonth(week.to)}）沒有任何歸檔的發現達到「${notable.zh}」或更高等級。`,
+    }
+    : week.kind === "open"
+      ? {
+        en: `Nothing at ${notable.en} or above has been filed since the issue of ${dayMonth(anchorDate(week))}.`,
+        zh: `自 ${zhDayMonth(anchorDate(week))}那期專刊以來，沒有任何歸檔的發現達到「${notable.zh}」或更高等級。`,
+      }
+      : {
+        en: `Nothing at ${notable.en} or above was filed in the week of the issue of ${dayMonth(anchorDate(week))}.`,
+        zh: `${zhDayMonth(anchorDate(week))}那期專刊所報導的一週內，沒有任何歸檔的發現達到「${notable.zh}」或更高等級。`,
+      };
+  if (screened.ranked === null) return first;
+  const mornings = count(screened.mornings);
+  const ranked = count(screened.ranked);
+  return {
+    en: `${first.en} Over ${mornings} ${screened.mornings === 1 ? "morning" : "mornings"} the run ranked ${ranked} ${screened.ranked === 1 ? "candidate" : "candidates"}; a candidate can be ranked on more than one morning.`,
+    zh: `${first.zh}這 ${mornings} 個早晨共對 ${ranked} 個候選項目排序；同一個候選項目可能在不止一個早晨被排序。`,
+  };
+}
+
+/** `specialIssueTitle()`'s pattern: a year, then "so-far". */
+const SO_FAR = /^(\d{4})-so-far$/;
+
+/**
+ * A special issue's title (§12.5 "Builders"): "2026 so far" for an id `<yyyy>-so-far`. Another special id needs its own title in the PR that adds it, so
+ * this throws on one (a test fails on a loaded special id it cannot title).
+ */
+export function specialIssueTitle(id: string): Bilingual {
+  const year = SO_FAR.exec(id)?.[1];
+  if (year === undefined) throw new RangeError(`No title for the special issue ${JSON.stringify(id)}: add one to specialIssueTitle()`);
+  return { en: `${year} so far`, zh: `${year} 年至今` };
+}
+
+/** An issue's title (§12.5 "Builders"): "Issue of Saturday 12 December 2026" for a weekly issue, `specialIssueTitle()` for a special one. */
+export function issueTitle(issue: Pick<IssueLike, "format" | "id" | "date">): Bilingual {
+  if (issue.format === "special") return specialIssueTitle(issue.id);
+  const day = longDateText(issue.date);
+  return { en: `Issue of ${day.en}`, zh: `${day.zh}專刊` };
+}
+
+const ZH_WEEKDAY_NAME = (date: string): string => `（週${ZH_WEEKDAY[weekday(date)]}）`;
+
+/** "Saturday 5 to Friday 11 December 2026", "Saturday 28 November to Friday 4 December 2026", or across a year, each day in full; without weekdays the same forms. */
+function spanEn(from: IsoDate, to: IsoDate, weekdays: boolean): string {
+  const [fw, fd, fm, fy] = longDate(from).split(" ") as [string, string, string, string];
+  const [tw, td, tm, ty] = longDate(to).split(" ") as [string, string, string, string];
+  const f = (w: string, rest: string) => (weekdays ? `${w} ${rest}` : rest);
+  if (fy !== ty) return `${f(fw, `${fd} ${fm} ${fy}`)} to ${f(tw, `${td} ${tm} ${ty}`)}`;
+  if (fm === tm) return `${f(fw, fd)} to ${f(tw, `${td} ${tm} ${ty}`)}`;
+  return `${f(fw, `${fd} ${fm}`)} to ${f(tw, `${td} ${tm} ${ty}`)}`;
+}
+
+/** The Chinese twin of `spanEn()`: the first day in full, the last by its month and day unless the year differs. */
+function spanZh(from: IsoDate, to: IsoDate, weekdays: boolean): string {
+  const day = (date: string, full: boolean) => `${full ? zhDate(date) : zhDayMonth(date)}${weekdays ? ZH_WEEKDAY_NAME(date) : ""}`;
+  return `${day(from, true)}至 ${day(to, from.slice(0, 4) !== to.slice(0, 4))}`;
+}
+
+/**
+ * The span an issue covers, long form (§12.5 "Builders"): "News of Saturday 5 to Friday 11 December 2026" for a weekly issue, which names the days before
+ * `covers.from` and `covers.to`, since each run reads the day before its date (§4.16); "Results of 1 January to 7 December 2026" for a special issue,
+ * `covers` as stored.
+ */
+export function issueCovers(issue: Pick<IssueLike, "format" | "covers">): Bilingual {
+  if (issue.format === "special") {
+    return { en: `Results of ${spanEn(issue.covers.from, issue.covers.to, false)}`, zh: `${spanZh(issue.covers.from, issue.covers.to, false)}的成果` };
+  }
+  const from = addDays(issue.covers.from, -1);
+  const to = addDays(issue.covers.to, -1);
+  return { en: `News of ${spanEn(from, to, true)}`, zh: `${spanZh(from, to, true)}的消息` };
+}
+
+/**
+ * The same two days as `issueCovers()` names, short, for the chat edition's header (§12.6): "5 Dec to 11 Dec 2026" for a weekly issue, "1 Jan to 7 Dec 2026"
+ * for a special one; both years are written when they differ.
+ */
+export function issueCoversShort(issue: Pick<IssueLike, "format" | "covers">): Bilingual {
+  const weekly = issue.format === "weekly";
+  const from = weekly ? addDays(issue.covers.from, -1) : issue.covers.from;
+  const to = weekly ? addDays(issue.covers.to, -1) : issue.covers.to;
+  const sameYear = from.slice(0, 4) === to.slice(0, 4);
+  return {
+    en: `${sameYear ? dayMonth(from) : shortDate(from)} to ${shortDate(to)}`,
+    zh: `${zhDate(from)}至 ${sameYear ? zhDayMonth(to) : zhDate(to)}`,
+  };
+}
+
+/** A finding's first record in an issue's development of a special issue (§12.5 "Builders"): "First record 14 Mar 2026". */
+export function firstRecord(date: IsoDate): Bilingual {
+  return { en: `First record ${shortDate(date)}`, zh: `首次紀錄：${zhDate(date)}` };
+}
+
+/**
+ * A Learn piece's dates (§12.5 "Learn pages"): "Published 12 Dec 2026 · First used in the issue of 19 Dec 2026", or "Published 12 Dec 2026 · Not yet in an
+ * issue" while `firstUsed` is null (the date of the first issue whose `learn` names the piece).
+ */
+export function learnDates(published: IsoDate, firstUsed: IsoDate | null): Bilingual {
+  const unused = PAGE_TEXT["learn.unused"];
+  return firstUsed === null
+    ? { en: `Published ${shortDate(published)} · ${unused.en}`, zh: `發布於 ${zhDate(published)} · ${unused.zh}` }
+    : { en: `Published ${shortDate(published)} · First used in the issue of ${shortDate(firstUsed)}`, zh: `發布於 ${zhDate(published)} · 首次用於 ${zhDate(firstUsed)}的專刊` };
+}
+
+/** How long a big claim has waited (§12.5 "Builders"): "Waiting since 3 Oct 2026", from its `first_published`. */
+export function waitingSince(date: IsoDate): Bilingual {
+  return { en: `Waiting since ${shortDate(date)}`, zh: `自 ${zhDate(date)}起等待查證` };
+}
+
+/** What a list says of the rows it cut off (§12.5 "Builders"): "and 3 more". */
+export function andMore(n: number): Bilingual {
+  return { en: `and ${count(n)} more`, zh: `另有 ${count(n)} 項` };
+}
+
+/** A catch-up finding's line (§12.5 "Route badges"): "Catch-up: reported on 20 Dec 2026, first record 14 Mar 2026". `reported` is the special issue's date, `first` the finding's `first_published`. */
+export function catchUpLine(reported: IsoDate, first: IsoDate): Bilingual {
+  return {
+    en: `Catch-up: reported on ${shortDate(reported)}, first record ${shortDate(first)}`,
+    zh: `補登：於 ${zhDate(reported)}報導，首次紀錄為 ${zhDate(first)}`,
+  };
+}
+
+/** The feed's title for a day file with a Breaking finding (§12.5 "The feed"): "Breaking: <the finding's title>". The title stays as written; throws on a blank one. */
+export function feedBreakingTitle(title: string): Bilingual {
+  const name = needText(title, "A title");
+  return { en: `${PAGE_TEXT["front.breaking"].en}: ${name}`, zh: `${PAGE_TEXT["front.breaking"].zh}：${name}` };
+}
+
+/** The feed's title for a day file that filed findings (§12.5 "The feed"): "Filed 2 findings: Tuesday 15 December 2026" ("1 finding" for one). */
+export function feedDayTitle(date: IsoDate, n: number): Bilingual {
+  const day = longDateText(date);
+  const filed = findingCount(n);
+  return { en: `Filed ${filed.en}: ${day.en}`, zh: `歸檔 ${filed.zh}：${day.zh}` };
+}
+
+// ── The rules date and check speed (R2, SPEC §12.4) ────────────────────────────────────────────────
+
+/**
+ * The note that the rules widened (§12.4 "The dated note"): "Rules widened on 21 Dec 2026: since then a result can reach Checked through any of five
+ * public outside checks, not mostly peer review." `date` is a metrics file's `rules_v05_from`.
+ */
+export function rulesWidened(date: IsoDate): Bilingual {
+  return {
+    en: `Rules widened on ${shortDate(date)}: since then a result can reach Checked through any of five public outside checks, not mostly peer review.`,
+    zh: `規則於 ${zhDate(date)}放寬：自此，一項成果可以透過五種公開的外部查核中的任何一種達到「${CHECKED.zh}」，不再主要依賴同儕審查。`,
+  };
+}
+
+/** The three keys whose text carries the date the rules widened, as the token `<date>` (§12.4). */
+export const RULES_DATED_KEYS = ["charts.landmarksOldBar", "methodology.checkSpeed", "methodology.rulesWidened"] as const satisfies readonly PageTextKey[];
+export type RulesDatedKey = (typeof RULES_DATED_KEYS)[number];
+
+/**
+ * A dated key's text with its `<date>` token replaced by `date` as `shortDate()` writes it ("21 Dec 2026") and 「2026 年 12 月 21 日」: C's old-bar
+ * sentence, Methodology's check speed paragraph and its rules-widened paragraph (§12.4). `date` is the metrics file's `rules_v05_from`, never a
+ * value written into a page.
+ */
+export function rulesDated(key: RulesDatedKey, date: IsoDate): Bilingual {
+  if (!(RULES_DATED_KEYS as readonly string[]).includes(key)) throw new RangeError(`Not a dated key: ${String(key)}`);
+  const text = PAGE_TEXT[key];
+  return { en: text.en.replaceAll("<date>", shortDate(date)), zh: text.zh.replaceAll("<date>", zhDate(date)) };
+}
+
+/** What `checkSpeedLine()` reads of a `SpeedCell` (lib/schema/metrics.ts). */
+export interface SpeedCellLike {
+  readonly cases: number;
+  readonly median_days: number | null;
+  readonly too_few: boolean;
+}
+
+/**
+ * Check speed's line (§12.4 "checkSpeedLine"), from the `overall` cell: "Check speed: a median of 12 days from a result's first public record to its first
+ * outside check, over 14 results in the past year." then, when `atFirst` is above 0, "3 of them were already checked when first public." and, when
+ * `waiting` is above 0, "2 claims from the past year are still waiting for a check." A cell that is too few reads "Check speed: too few to judge yet, with 3
+ * results checked since 21 Dec 2026." ("no results" for 0; `since` is the later of the window's `from` and `rules_v05_from`), then the waiting sentence.
+ * Singular forms for 1. A result checked when first public counts as 0 days and stay in the median, so no text here says they are left out.
+ */
+export function checkSpeedLine(cell: SpeedCellLike, waiting: number, atFirst: number, since: IsoDate): Bilingual {
+  const n = count(cell.cases);
+  const results = `${n} ${cell.cases === 1 ? "result" : "results"}`;
+  const wait: Bilingual = waiting > 0
+    ? {
+      en: ` ${count(waiting)} ${waiting === 1 ? "claim" : "claims"} from the past year ${waiting === 1 ? "is" : "are"} still waiting for a check.`,
+      zh: `過去一年有 ${count(waiting)} 項說法仍在等待查核。`,
+    }
+    : { en: "", zh: "" };
+  if (cell.too_few) {
+    return {
+      en: `Check speed: too few to judge yet, with ${cell.cases === 0 ? "no results" : results} checked since ${shortDate(since)}.${wait.en}`,
+      zh: `查核速度：案例太少，尚無法判斷；自 ${zhDate(since)}起，${cell.cases === 0 ? "還沒有已查核的成果" : `已查核的成果有 ${n} 項`}。${wait.zh}`,
+    };
+  }
+  if (cell.median_days === null) throw new RangeError("A cell that is not too few has a median");
+  const days = count(cell.median_days);
+  const first: Bilingual = atFirst > 0
+    ? {
+      en: ` ${count(atFirst)} of them ${atFirst === 1 ? "was" : "were"} already checked when first public.`,
+      zh: `其中 ${count(atFirst)} 項在首次公開時就已查核。`,
+    }
+    : { en: "", zh: "" };
+  return {
+    en: `Check speed: a median of ${days} ${cell.median_days === 1 ? "day" : "days"} from a result's first public record to its first outside check, over ${results} in the past year.${first.en}${wait.en}`,
+    zh: `查核速度：過去一年有 ${n} 項成果，從首次公開紀錄到首次外部查核的中位數為 ${days} 天。${first.zh}${wait.zh}`,
+  };
 }

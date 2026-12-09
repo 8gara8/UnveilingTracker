@@ -2,6 +2,125 @@
   "schema_version": 1,
   "editions": [
     {
+      "date": "2026-11-04",
+      "edition": "full",
+      "published_at": "2026-11-04T03:36:03+08:00",
+      "finding_count": 1,
+      "corrected": false
+    },
+    {
+      "date": "2026-11-03",
+      "edition": "full",
+      "published_at": "2026-11-03T03:35:51+08:00",
+      "finding_count": 2,
+      "corrected": false
+    },
+    {
+      "date": "2026-11-02",
+      "edition": "full",
+      "published_at": "2026-11-02T03:35:24+08:00",
+      "finding_count": 1,
+      "corrected": false
+    },
+    {
+      "date": "2026-11-01",
+      "edition": "full",
+      "published_at": "2026-11-01T03:35:12+08:00",
+      "finding_count": 0,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-31",
+      "edition": "full",
+      "published_at": "2026-10-31T03:35:00+08:00",
+      "finding_count": 0,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-30",
+      "edition": "full",
+      "published_at": "2026-10-30T03:34:48+08:00",
+      "finding_count": 1,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-29",
+      "edition": "full",
+      "published_at": "2026-10-29T03:34:36+08:00",
+      "finding_count": 1,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-28",
+      "edition": "full",
+      "published_at": "2026-10-28T03:34:09+08:00",
+      "finding_count": 1,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-27",
+      "edition": "full",
+      "published_at": "2026-10-27T03:33:57+08:00",
+      "finding_count": 1,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-26",
+      "edition": "full",
+      "published_at": "2026-10-26T03:33:45+08:00",
+      "finding_count": 0,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-25",
+      "edition": "full",
+      "published_at": "2026-10-25T03:33:33+08:00",
+      "finding_count": 0,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-24",
+      "edition": "full",
+      "published_at": "2026-10-24T03:33:21+08:00",
+      "finding_count": 0,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-23",
+      "edition": "full",
+      "published_at": "2026-10-23T03:32:54+08:00",
+      "finding_count": 1,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-22",
+      "edition": "full",
+      "published_at": "2026-10-22T03:32:42+08:00",
+      "finding_count": 1,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-21",
+      "edition": "full",
+      "published_at": "2026-10-21T03:32:30+08:00",
+      "finding_count": 1,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-20",
+      "edition": "full",
+      "published_at": "2026-10-20T03:32:18+08:00",
+      "finding_count": 1,
+      "corrected": false
+    },
+    {
+      "date": "2026-10-19",
+      "edition": "full",
+      "published_at": "2026-10-19T03:32:06+08:00",
+      "finding_count": 0,
+      "corrected": false
+    },
+    {
       "date": "2026-10-18",
       "edition": "full",
       "published_at": "2026-10-18T03:55:26+08:00",
@@ -51,8 +170,55 @@
       "corrected": false
     }
   ],
-  "issues": [],
-  "learn": [],
+  "issues": [
+    {
+      "id": "2026-10-31",
+      "format": "weekly",
+      "date": "2026-10-31",
+      "published_at": "2026-10-31T03:33:10+08:00",
+      "development_count": 4,
+      "corrected": true
+    },
+    {
+      "id": "2026-10-24",
+      "format": "weekly",
+      "date": "2026-10-24",
+      "published_at": "2026-10-24T03:31:45+08:00",
+      "development_count": 5,
+      "corrected": false
+    },
+    {
+      "id": "2026-so-far",
+      "format": "special",
+      "date": "2026-10-20",
+      "published_at": "2026-10-20T03:31:17+08:00",
+      "development_count": 2,
+      "corrected": false
+    }
+  ],
+  "learn": [
+    {
+      "id": "sample-how-an-ai-designed-a-protein-that-cuts-plastic",
+      "kind": "discovery",
+      "published": "2026-10-24",
+      "first_used": "2026-10-24",
+      "corrected": false
+    },
+    {
+      "id": "sample-how-an-ai-predicted-a-malaria-protein-s-shape",
+      "kind": "discovery",
+      "published": "2026-10-20",
+      "first_used": "2026-10-20",
+      "corrected": false
+    },
+    {
+      "id": "sample-what-a-preprint-is-and-why-it-needs-checking",
+      "kind": "concept",
+      "published": "2026-10-20",
+      "first_used": null,
+      "corrected": false
+    }
+  ],
   "urls": {
     "https://aldgate-council-sample.gov/ut-sample/ai-disclosure-draft-rule": {
       "first_cited": "2026-10-09",
@@ -174,6 +340,32 @@
         "http": 200
       }
     },
+    "https://arxiv.org/abs/2610.99301": {
+      "first_cited": "2026-10-20",
+      "refs": [
+        "math-2026-0153"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-20",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://arxiv.org/abs/2610.99302": {
+      "first_cited": "2026-10-20",
+      "refs": [
+        "learn/sample-what-a-preprint-is-and-why-it-needs-checking"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-20",
+        "result": "ok",
+        "http": 200
+      }
+    },
     "https://biorxiv.org/content/10.1101/2026.09.02.990011v1": {
       "first_cited": "2026-10-14",
       "refs": [
@@ -183,6 +375,32 @@
       "hashed_at": null,
       "last_check": {
         "date": "2026-10-14",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://biorxiv.org/content/10.1101/2026.10.20.990154v1": {
+      "first_cited": "2026-10-21",
+      "refs": [
+        "bio-2026-0154"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-21",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://bsky.app/profile/ut-sample-anselm.bsky.social/post/3sample00000d": {
+      "first_cited": "2026-11-03",
+      "refs": [
+        "hum-2026-0159"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-11-03",
         "result": "ok",
         "http": 200
       }
@@ -298,6 +516,20 @@
         "http": 200
       }
     },
+    "https://erdosproblems.com/ut-sample-0301": {
+      "first_cited": "2026-10-29",
+      "refs": [
+        "math-2026-0153",
+        "2026-10-29/brief"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-29",
+        "result": "ok",
+        "http": 200
+      }
+    },
     "https://eurekalert.org/news-releases/ut-sample-0003": {
       "first_cited": "2026-10-14",
       "refs": [
@@ -394,6 +626,19 @@
         "http": 200
       }
     },
+    "https://larkspur-sample.edu/news/ut-sample-plastic-protein": {
+      "first_cited": "2026-10-24",
+      "refs": [
+        "learn/sample-how-an-ai-designed-a-protein-that-cuts-plastic"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-24",
+        "result": "ok",
+        "http": 200
+      }
+    },
     "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/UtSampleColouring.html": {
       "first_cited": "2026-10-09",
       "refs": [
@@ -477,6 +722,87 @@
         "http": 200
       }
     },
+    "https://link.springer.com/article/10.1007/ut-sample-0155": {
+      "first_cited": "2026-11-03",
+      "refs": [
+        "bio-2026-0154",
+        "2026-11-03/brief"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-11-03",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://link.springer.com/article/10.1007/ut-sample-0156": {
+      "first_cited": "2026-10-22",
+      "refs": [
+        "soc-2026-0155"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-22",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://link.springer.com/article/10.1007/ut-sample-0157": {
+      "first_cited": "2026-10-30",
+      "refs": [
+        "soc-2026-0155",
+        "2026-10-30/brief"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-30",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://link.springer.com/article/10.1007/ut-sample-0158": {
+      "first_cited": "2026-11-02",
+      "refs": [
+        "chem-2026-0158"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-11-02",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://link.springer.com/article/10.1007/ut-sample-0162": {
+      "first_cited": "2026-10-20",
+      "refs": [
+        "soc-2026-0162"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-20",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://link.springer.com/article/10.1007/ut-sample-0163": {
+      "first_cited": "2026-10-20",
+      "refs": [
+        "soc-2026-0162",
+        "2026-10-20/brief"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-20",
+        "result": "ok",
+        "http": 200
+      }
+    },
     "https://math.kestrel-sample.edu/news/ut-sample-reply-to-checker": {
       "first_cited": "2026-10-09",
       "refs": [
@@ -494,6 +820,19 @@
       "sha256": null,
       "hashed_at": null,
       "last_check": null
+    },
+    "https://mathstodon.xyz/@ut_sample_ines/115100000000000004": {
+      "first_cited": "2026-11-03",
+      "refs": [
+        "hum-2026-0159"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-11-03",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://mathstodon.xyz/@ut_sample_lars/115100000000000003": {
       "first_cited": "2026-10-09",
@@ -552,6 +891,45 @@
         "http": 200
       }
     },
+    "https://nature.com/articles/nature-ut-sample-0156": {
+      "first_cited": "2026-10-27",
+      "refs": [
+        "earth-2026-0156"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-27",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://nature.com/articles/nature-ut-sample-0159": {
+      "first_cited": "2026-11-03",
+      "refs": [
+        "hum-2026-0159"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-11-03",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://nature.com/articles/nature-ut-sample-0161": {
+      "first_cited": "2026-10-20",
+      "refs": [
+        "bio-2026-0161"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-20",
+        "result": "ok",
+        "http": 200
+      }
+    },
     "https://onlinelibrary.wiley.com/doi/10.1002/ut-sample-0007": {
       "first_cited": "2026-10-14",
       "refs": [
@@ -605,6 +983,19 @@
         "http": 200
       }
     },
+    "https://ravenhurst-sample.edu/news/ut-sample-malaria-protein": {
+      "first_cited": "2026-10-20",
+      "refs": [
+        "learn/sample-how-an-ai-predicted-a-malaria-protein-s-shape"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-20",
+        "result": "ok",
+        "http": 200
+      }
+    },
     "https://rcsb.org/structure/pdb_00009zz1": {
       "first_cited": "2026-10-14",
       "refs": [
@@ -639,6 +1030,46 @@
       "sha256": null,
       "hashed_at": null,
       "last_check": null
+    },
+    "https://science.org/doi/10.1126/ut-sample.0154": {
+      "first_cited": "2026-10-23",
+      "refs": [
+        "bio-2026-0154",
+        "2026-10-23/brief"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-23",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://science.org/doi/10.1126/ut-sample.0157": {
+      "first_cited": "2026-10-28",
+      "refs": [
+        "phys-2026-0157"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-10-28",
+        "result": "ok",
+        "http": 200
+      }
+    },
+    "https://science.org/doi/10.1126/ut-sample.0160": {
+      "first_cited": "2026-11-04",
+      "refs": [
+        "phys-2026-0160"
+      ],
+      "sha256": null,
+      "hashed_at": null,
+      "last_check": {
+        "date": "2026-11-04",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://sciencemediacentre.org/expert-reaction-to-ut-sample-ai-proof-checking": {
       "first_cited": "2026-10-14",

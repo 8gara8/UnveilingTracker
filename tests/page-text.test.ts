@@ -14,19 +14,22 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { loadConfig, type LoadedConfig } from "@/lib/config";
 import { hrefFor, LANGS, type Bilingual, type L10n } from "@/lib/i18n";
 import {
-  allowlistGroup, argumentBy, breakdownLabel, claimedBy, correctionWord, counterAsOf, editionLabel, editionTarget, editionTime, editionsLine,
-  facetHeading, feedDaysOk, feedItemTitle, feedsNote, feedStatusLabel, fellSince, fewerStatusDays, fieldCount, figureCaption, findingCount,
-  frozenCounterLine, holdSummary, journalsCounted, ladderName, landmarkCompare, lastUpdated, ledgerLine, longDateText, MAIN_TABS, metaDescription,
-  noEditionYet, PAGE_TEXT, PAGE_TEXT_KEYS, pageText, pageTitle, paceVerdicts, paceWindows, reactionLine, readTitle, reportDates, reportStatus,
-  rungChange, rungRecorded, shortDateText, SIBLING_TABS, significanceChip, sourceNumber, sourcesSummary, staleBanner, whyToday, yearLabel,
-  type AllowlistGroup, type Facet, type PageTextKey, weeksText,
+  allowlistGroup, andMore, argumentBy, breakdownLabel, catchUpLine, checkSpeedLine, claimedBy, correctionWord, counterAsOf, editionLabel, editionTarget,
+  editionTime, editionsLine, facetHeading, feedBreakingTitle, feedDayTitle, feedDaysOk, feedItemTitle, feedsNote, feedStatusLabel, fellSince,
+  fewerStatusDays, fieldCount, figureCaption, findingCount, firstRecord, frontSpan, frozenCounterLine, holdSummary, issueCovers, issueCoversShort,
+  issueTitle, journalsCounted, ladderName, landmarkCompare, lastUpdated, learnDates, ledgerLine, longDateText, MAIN_TABS, metaDescription,
+  noEditionYet, PAGE_TEXT, PAGE_TEXT_KEYS, pageText, pageTitle, paceVerdicts, paceWindows, quietWeek, reactionLine, readTitle, reportDates, reportStatus,
+  RULES_DATED_KEYS, rulesDated, rulesWidened, rungChange, rungRecorded, shortDateText, SIBLING_TABS, significanceChip, sourceNumber, sourcesSummary,
+  specialIssueTitle, staleBanner, waitingSince, whyToday, yearLabel,
+  type AllowlistGroup, type Facet, type PageTextKey, type WeekLike, weeksText,
 } from "@/lib/page-text";
 import { WHY_TODAY } from "@/lib/schema/brief";
 import { FIGURE_LICENCES } from "@/lib/schema/common";
 import { CORRECTION_TYPES, REPORT_STATUS } from "@/lib/schema/misc";
 import { FEED_STATUS } from "@/lib/schema/status";
 import {
-  AI_ROLE_INFO, ALL_RUNGS, EDITIONS, EDITION_INFO, ENGLISH_ONLY_LABEL, FIELD_INFO, FORMAT_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO,
+  AI_ROLE_INFO, ALL_RUNGS, EDITIONS, EDITION_INFO, ENGLISH_ONLY_LABEL, FIELD_INFO, FORMAT_INFO, RUNGS, RUNG_INFO, RUNG_ROUTES, RUNG_ROUTE_INFO, SIGNIFICANCE,
+  SIGNIFICANCE_INFO,
 } from "@/lib/vocab";
 import { avoidHits, dashHits, fixedMissing, parityProblems, traditionalHits, urlsIn } from "@/lib/zh";
 
@@ -48,7 +51,9 @@ const CURLY_QUOTE = new RegExp(`[${chr(0x2018)}${chr(0x2019)}${chr(0x201c)}${chr
 // ── The table, pinned ────────────────────────────────────────────────────────────────────────────
 
 const PINNED: Record<string, readonly [en: string, zh: string]> = {
-  "nav.today": ["Today", "今日"],
+  "nav.today": ["This week", "本週"],
+  "nav.issues": ["Issues", "專刊"],
+  "nav.learn": ["Learn", "學習"],
   "nav.ledger": ["Ledger", "發現紀錄"],
   "nav.trends": ["Trends", "趨勢"],
   "nav.glossary": ["Glossary", "名詞解釋"],
@@ -234,7 +239,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "methodology.intro": ["How this site chooses, explains, checks and counts each morning's findings. The rules below come from the same vocabularies and config files that the validator enforces on every edition.", "本站如何挑選、解說、查證與計算每天早上的發現。下列規則出自驗證程式每一期都會執行的同一批詞彙表與設定檔。"],
   "methodology.paceA": ["A, the headline, is the weekly share of papers in the leading journals counted below whose title or abstract names an AI method, for each field and for all seven together. The counts come from OpenAlex.", "A 是主要指標：下列納入計算的主要期刊中，標題或摘要提到 AI 方法的論文，每週所占的比例，每個領域各算一次，七個領域合計也算一次。數字來自 OpenAlex。"],
   "methodology.paceB": ["B is the same share across all papers in the same fields. It shows how widely AI methods are being adopted, not whether they help discover anything.", "B 是同一批領域中所有論文的同一種比例。它顯示的是 AI 方法被採用的程度，不是它們是否幫助人類有所發現。"],
-  "methodology.paceCD": ["C counts, year by year, how many of the Ledger's Landmarks had an AI role. D is the Hold rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict.", "C 逐年計算發現紀錄中的里程碑發現，有多少具有 AI 角色。D 是經得起檢驗的比率：有多少 AI 說法在放了夠久、可以判斷之後仍然成立。兩者都以件數呈現，不下定論。"],
+  "methodology.paceCD": ["C counts, year by year, how many of the Ledger's Landmarks had an AI role. It keeps the Landmark bar in force before the rules widened, so its years compare fairly with 2015 to 2019. The Ledger and the front page use the wider bar, so a year may list more AI Landmarks than C counts. D is the Hold rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict.", "C 逐年計算發現紀錄中的里程碑發現，有多少具有 AI 角色。它沿用規則放寬之前施行的里程碑標準，使各年份能與 2015 至 2019 年公平比較。發現紀錄與首頁採用較寬的標準，所以某一年列出的 AI 里程碑發現，可能比 C 計算的更多。D 是經得起檢驗的比率：有多少 AI 說法在放了夠久、可以判斷之後仍然成立。兩者都以件數呈現，不下定論。"],
   "methodology.paceUneven": ["A week's paper counts are not even. OpenAlex dates a paper that has only a month, or only a year, to the first day of that month or of that year, so a week that holds the first day of a month counts 1.7 to 2.1 times as many papers as the weeks around it. A and B are ratios of two counts, so most of the spikes cancel, and the charts keep the weeks as they come. The year-ago window has the same pattern. For that reason the charts are monthly, and the weekly chart adds up 4 weeks at a time.", "每週的論文數量並不平均。OpenAlex 把只有月份或只有年份的論文，記在該月第一天或該年第一天，所以包含某月第一天的那一週，論文數會是前後各週的 1.7 至 2.1 倍。A 和 B 都是兩個數量的比值，大多數尖峰會互相抵銷，圖表也照原樣保留各週的數字。一年前的比較區間有相同的規律。因此圖表以月為單位，按週的圖則每次合計 4 週。"],
   "methodology.versionsNote": ["A change to any of these files is a new version. The Pace is then rebuilt for every week from 2015, so that one set of journals and phrases is compared across all the years.", "這些檔案只要有任何更動，就算新的版本。進度會因此從 2015 年起逐週重算，確保各年比較的是同一組期刊與用語。"],
   "methodology.counted": ["Counted", "納入計算"],
@@ -257,6 +262,80 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "about.reportKinds": ["The form asks which of these is wrong:", "表單會請你選擇下列哪一種錯誤："],
   "about.noReports": ["No reports yet.", "目前還沒有任何回報。"],
   "notFound.home": ["Back to the home page", "回到首頁"],
+  // R2 (SPEC §12.5 "Page text keys (R2)", §12.4): the front page, the issue and Learn pages, the badges, check speed and the dated sentences.
+  "front.title": ["The week in AI-aided discovery", "本週的 AI 輔助發現"],
+  "front.breaking": ["Breaking", "速報"],
+  "front.lead": ["The week's biggest result", "本週最重要的成果"],
+  "front.thisWeek": ["This week so far", "本週至今"],
+  "front.thisWeekDone": ["This week", "本週"],
+  "front.onlyLead": ["Nothing else was filed this week.", "本週沒有其他歸檔的發現。"],
+  "front.alsoFiled": ["Also filed, below the bar", "另有歸檔，但未達門檻"],
+  "front.latestIssue": ["The latest issue", "最新一期專刊"],
+  "front.readIssue": ["Read the issue", "閱讀本期專刊"],
+  "front.noIssue": ["No weekly issue yet.", "目前還沒有每週專刊。"],
+  "front.onTheLadder": ["On the ladder", "查證階梯上的變動"],
+  "front.noMoves": ["No rung changes this week.", "本週沒有層級變動。"],
+  "front.bigClaims": ["Big claims waiting", "等待查證的重大說法"],
+  "front.bigClaimsIntro": ["Unchecked claims that would matter a lot if they hold. They count in no number until someone outside the team checks them.", "尚未查證、但若成立將影響重大的說法。在團隊以外的人查證之前，這些說法不會計入任何數字。"],
+  "front.bigIfLabel": ["What would settle it", "怎樣才能定論"],
+  "front.noClaims": ["No big claims are waiting for a check.", "目前沒有等待查證的重大說法。"],
+  "front.trends": ["Trends", "趨勢"],
+  "front.issueTrend": ["This week's trend note", "本週的趨勢說明"],
+  "front.toTrends": ["All the trends", "查看所有趨勢"],
+  "front.learn": ["Learn something", "學點新東西"],
+  "front.moreLearn": ["More to learn", "更多學習內容"],
+  "front.landmarks": ["AI landmarks", "AI 里程碑發現"],
+  "front.toLedger": ["The whole Ledger", "完整的發現紀錄"],
+  "front.noLandmarks": ["No AI landmarks yet.", "目前還沒有 AI 里程碑發現。"],
+  "issue.week": ["The week", "本週概況"],
+  "issue.developments": ["The developments", "本週進展"],
+  "issue.ladder": ["On the ladder", "查證階梯上的變動"],
+  "issue.ladderChecked": ["Checked", "已查核"],
+  "issue.ladderConfirmed": ["Confirmed or applied", "已證實或已應用"],
+  "issue.ladderFell": ["Disputed or retracted", "有爭議或已撤稿"],
+  "issue.ladderOther": ["Other moves", "其他變動"],
+  "issue.waiting": ["Big claims waiting", "等待查證的重大說法"],
+  "issue.trend": ["The trend", "趨勢"],
+  "issue.learn": ["Learn", "學習"],
+  "issue.nowAt": ["Now:", "現況："],
+  "issue.toTrends": ["More on Trends", "更多趨勢"],
+  "issue.older": ["Older issue", "較舊的一期專刊"],
+  "issue.newer": ["Newer issue", "較新的一期專刊"],
+  "learn.intro": ["Short pieces on real discoveries and the ideas behind them, each from primary sources.", "以原始來源為本，簡短介紹真實的發現與背後的觀念。"],
+  "learn.discoveries": ["Discoveries", "發現故事"],
+  "learn.concepts": ["Concepts", "觀念卡"],
+  "learn.basedOn": ["Based on these findings", "本篇依據的發現"],
+  "learn.retells": ["The finding it retells", "本篇重述的發現"],
+  "learn.unused": ["Not yet in an issue", "尚未納入專刊"],
+  "learn.report": ["How to report an error", "如何回報錯誤"],
+  "finding.bigIfHolds": ["Big if it holds", "若成立，影響重大"],
+  "finding.released": ["Released code, data or weights", "已公開的程式碼、資料或權重"],
+  "badge.openName": ["Open: the team released its code, data or weights", "公開：團隊已釋出程式碼、資料或權重"],
+  "brief.filed": ["Filed today", "今日歸檔"],
+  "charts.checkSpeed": ["Check speed", "查核速度"],
+  "charts.checkSpeedCaption": ["The median days from a result's first public record to its first outside check, over the past 52 weeks.", "從成果首次公開紀錄到首次外部查核的天數中位數，涵蓋過去 52 週。"],
+  "charts.route": ["Route", "查核途徑"],
+  "charts.cases": ["Results", "成果數"],
+  "charts.median": ["Median days", "中位天數"],
+  "charts.atFirst": ["Already checked when first public", "首次公開時已查核"],
+  "charts.allRoutes": ["All routes", "所有途徑"],
+  "methodology.routes": ["Five routes to Checked", "通往「已查核」的五種途徑"],
+  "methodology.checkSpeedTitle": ["How check speed is measured", "查核速度的計算方式"],
+  "empty.issues": ["No issues yet.", "目前還沒有任何專刊。"],
+  "empty.learn": ["No Learn pieces yet.", "目前還沒有任何學習內容。"],
+  "log.issue": ["Issue", "專刊"],
+  "log.learn": ["Learn piece", "學習文章"],
+  "trend.counter.mathlib_theorems": ["How much mathematics is written so a computer can check it, which is what makes a Lean proof route possible.", "有多少數學內容已寫成電腦可以檢查的形式，這正是 Lean 證明這條途徑得以成立的基礎。"],
+  "trend.counter.ai_drugs": ["Drugs that AI helped find, by how far they have got; approval is the real test.", "AI 協助找到的藥物，依進展到哪一階段分類；通過核准才是真正的考驗。"],
+  "trend.counter.pdb_structures": ["Protein structures deposited, this year against last; it shows the field's activity, not what AI did.", "已存入的蛋白質結構數量，今年與去年相比；它反映的是這個領域的活躍程度，不是 AI 做了什麼。"],
+  "trend.counter.ai_retractions": ["Papers retracted for computer-generated content: one measure of the harm AI does to science.", "因電腦生成內容而遭撤稿的論文：這是衡量 AI 對科學造成傷害的一種方式。"],
+  "trend.counter.full_bibles": ["Languages that gained a full Bible; translation tools, AI among them, are one input.", "新增完整聖經譯本的語言；翻譯工具（AI 也是其中之一）是促成因素之一。"],
+  "trend.counter.ancient_texts_ai": ["Our own count of ancient-text findings with an AI role, at Checked or above.", "我們自己統計的古代文本發現，只計有 AI 角色、且達「已查核」或更高層級者。"],
+  "trend.paceMeans": ["A rising share means more of the leading journals' papers use AI methods. It does not say the work is better.", "比例上升，代表主要期刊中有更多論文使用 AI 方法；這不代表研究變得更好。"],
+  "trend.checkSpeedMeans": ["A shorter time means outside checks are keeping up with AI-aided results. It does not say the results are right.", "時間愈短，代表外部查核跟得上 AI 輔助的成果；這不代表成果一定正確。"],
+  "charts.landmarksOldBar": ["Counted by the Landmark bar in force before <date>, so the years compare fairly with 2015 to 2019.", "依 <date>之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。"],
+  "methodology.checkSpeed": ["Check speed is the median number of days from a result's first public record to its first outside check at Checked or above, over the past 52 weeks, overall and by route. It counts AI results checked on or after <date>, when the rules widened. Results first published before that date count only when their check came after it. A result checked on the day it became public, as a journal paper usually is, counts as 0 days, and the table says how many did. Below 5 results a figure reads too few to judge yet.", "查核速度，是指從一項成果首次公開紀錄，到它首次獲得「已查核」或更高層級的外部查核，所經過天數的中位數，涵蓋過去 52 週，並分別列出整體與各途徑的數字。它只計入在 <date>（規則放寬之日）或之後完成查核的 AI 成果。在該日之前首次發表的成果，只有在查核發生於該日之後時才計入。一項成果在公開當天就已完成查核（期刊論文通常如此），算作 0 天，表格會註明有多少項屬於這種情況。少於 5 項成果時，數字只顯示「案例太少，尚無法判斷」。"],
+  "methodology.rulesWidened": ["The rules widened on <date>. Before then a result mostly reached Checked through peer review. Since then it can reach Checked through any of five public outside checks: peer review, a machine-checked proof, a rerun by another team, named outside experts or a curator's record. The Ledger and the front page use the wider bar. Pace C keeps counting by the Landmark bar in force before that date, so that its years compare fairly with 2015 to 2019.", "規則於 <date>放寬。在那之前，一項成果主要透過同儕審查達到「已查核」；自此之後，它可以透過五種公開的外部查核中的任何一種達到「已查核」：同儕審查、機器檢驗的證明、由另一個團隊重跑、具名的外部專家，或策展者的紀錄。發現紀錄與首頁採用較寬的標準。進度 C 仍依該日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。"],
 };
 
 /** The strings that are the same in both languages: names and identifiers, which the siblings' own sites also keep in Latin letters. */
@@ -291,6 +370,8 @@ for (const n of [0, 1, 2, 1284]) {
 sample("fieldCount", fieldCount(5, 2));
 for (const edition of EDITIONS) for (const englishOnly of [false, true]) sample(`editionLabel ${edition} ${englishOnly}`, editionLabel(edition, englishOnly));
 for (const rung of ALL_RUNGS) sample(`ladderName ${rung}`, ladderName(rung));
+// The Chinese sentence leaves a route out until P6, so a route named "peer review" would trip the fixed-term check (it holds 同儕審查 in no Chinese text).
+for (const route of RUNG_ROUTES) if (route !== "peer_review") sample(`ladderName confirmed ${route}`, ladderName("confirmed", route));
 for (const level of SIGNIFICANCE) sample(`significanceChip ${level}`, significanceChip(level));
 sample("claimedBy", claimedBy("Google DeepMind"));
 sample("rungChange", rungChange("preprint", "checked"));
@@ -342,6 +423,49 @@ sample("reportDates decided", reportDates("2026-11-06", "2026-11-07"));
 
 for (const edition of EDITIONS) sample(`feedItemTitle ${edition}`, feedItemTitle("2026-10-15", edition));
 
+// R2's builders (SPEC §12.5 "Builders", §12.4): each form of each one.
+const ISSUE_OPEN: WeekLike = { kind: "open", from: "2026-12-13", to: "2026-12-15", issue: { date: "2026-12-12" } };
+const ISSUE_DAY: WeekLike = { kind: "issue", from: "2026-12-06", to: "2026-12-12", issue: { date: "2026-12-12" } };
+const DAYS_WEEK: WeekLike = { kind: "days", from: "2026-12-09", to: "2026-12-15", issue: null };
+for (const week of [ISSUE_OPEN, ISSUE_DAY, DAYS_WEEK]) {
+  sample(`frontSpan ${week.kind}`, frontSpan(week));
+  sample(`quietWeek ${week.kind}`, quietWeek(week, { ranked: null, mornings: 0 }));
+  sample(`quietWeek ${week.kind} with a count`, quietWeek(week, { ranked: 780, mornings: 4 }));
+}
+sample("quietWeek one morning", quietWeek(DAYS_WEEK, { ranked: 1, mornings: 1 }));
+sample("issueTitle weekly", issueTitle({ format: "weekly", id: "2026-12-12", date: "2026-12-12" }));
+sample("issueTitle special", issueTitle({ format: "special", id: "2026-so-far", date: "2026-12-20" }));
+sample("specialIssueTitle", specialIssueTitle("2026-so-far"));
+const WEEKLY = { format: "weekly", id: "2026-12-12", date: "2026-12-12", covers: { from: "2026-12-06", to: "2026-12-12" } } as const;
+const MONTH_END = { format: "weekly", id: "2026-12-05", date: "2026-12-05", covers: { from: "2026-11-29", to: "2026-12-05" } } as const;
+const YEAR_END = { format: "weekly", id: "2027-01-02", date: "2027-01-02", covers: { from: "2026-12-27", to: "2027-01-02" } } as const;
+const SPECIAL = { format: "special", id: "2026-so-far", date: "2026-12-20", covers: { from: "2026-01-01", to: "2026-12-07" } } as const;
+const SPECIAL_ONE_MONTH = { format: "special", id: "2026-so-far", date: "2026-12-20", covers: { from: "2026-12-01", to: "2026-12-07" } } as const;
+for (const [name, issue] of [["weekly", WEEKLY], ["month end", MONTH_END], ["year end", YEAR_END], ["special", SPECIAL], ["special in one month", SPECIAL_ONE_MONTH]] as const) {
+  sample(`issueCovers ${name}`, issueCovers(issue));
+  sample(`issueCoversShort ${name}`, issueCoversShort(issue));
+}
+sample("firstRecord", firstRecord("2026-03-14"));
+sample("learnDates used", learnDates("2026-12-12", "2026-12-19"));
+sample("learnDates unused", learnDates("2026-12-12", null));
+sample("waitingSince", waitingSince("2026-10-03"));
+for (const n of [0, 1, 3, 1200]) sample(`andMore ${n}`, andMore(n));
+sample("catchUpLine", catchUpLine("2026-12-20", "2026-03-14"));
+sample("feedBreakingTitle", feedBreakingTitle("A proof found by a computer"));
+for (const n of [1, 2]) sample(`feedDayTitle ${n}`, feedDayTitle("2026-12-15", n));
+sample("rulesWidened", rulesWidened("2026-12-21"));
+for (const key of RULES_DATED_KEYS) sample(`rulesDated ${key}`, rulesDated(key, "2026-12-21"));
+const CELL = { cases: 14, median_days: 12, too_few: false };
+sample("checkSpeedLine plain", checkSpeedLine(CELL, 0, 0, "2026-12-21"));
+sample("checkSpeedLine at first and waiting", checkSpeedLine(CELL, 2, 3, "2026-12-21"));
+sample("checkSpeedLine singular", checkSpeedLine({ cases: 1, median_days: 1, too_few: false }, 1, 1, "2026-12-21"));
+sample("checkSpeedLine zero days", checkSpeedLine({ cases: 8, median_days: 0, too_few: false }, 0, 8, "2026-12-21"));
+sample("checkSpeedLine too few", checkSpeedLine({ cases: 3, median_days: null, too_few: true }, 0, 0, "2026-12-21"));
+sample("checkSpeedLine too few, none, waiting", checkSpeedLine({ cases: 0, median_days: null, too_few: true }, 4, 0, "2026-12-21"));
+sample("checkSpeedLine too few, one", checkSpeedLine({ cases: 1, median_days: null, too_few: true }, 1, 0, "2026-12-21"));
+sample("ladderName with a route", ladderName("checked", "rerun"));
+sample("ladderName off the ladder with a route", ladderName("retracted", "record"));
+
 const TABLE: Sample[] = PAGE_TEXT_KEYS.map((key) => ({ name: key, text: PAGE_TEXT[key] }));
 const ALL: Sample[] = [...TABLE, ...SAMPLES];
 
@@ -358,7 +482,7 @@ describe("PAGE_TEXT", () => {
   it("lists its keys in the order the table writes them, each once, as `group.name` or `group.name.name`", () => {
     expect(PAGE_TEXT_KEYS).toEqual(Object.keys(PAGE_TEXT));
     expect(new Set(PAGE_TEXT_KEYS).size).toBe(PAGE_TEXT_KEYS.length);
-    for (const key of PAGE_TEXT_KEYS) expect(key, key).toMatch(/^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){1,2}$/);
+    for (const key of PAGE_TEXT_KEYS) expect(key, key).toMatch(/^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){1}(?:\.[a-z][A-Za-z0-9_]*)?$/);
   });
 
   it("has both languages for every key, and the same Chinese as English only for the names and identifiers", () => {
@@ -403,8 +527,8 @@ describe("PAGE_TEXT", () => {
 describe("pageText", () => {
   it("gives each key's string in each language", () => {
     for (const key of PAGE_TEXT_KEYS) for (const lang of LANGS) expect(pageText(key, lang), `${key} ${lang}`).toBe(PAGE_TEXT[key][lang]);
-    expect(pageText("nav.today", "en")).toBe("Today");
-    expect(pageText("nav.today", "zh")).toBe("今日");
+    expect(pageText("nav.today", "en")).toBe("This week");
+    expect(pageText("nav.today", "zh")).toBe("本週");
   });
 
   it("throws on a key that is not in the table, whatever the language, and on a language that is not one of the two", () => {
@@ -574,17 +698,21 @@ describe("the strings the spec quotes", () => {
     expect(pageText("footer.written", "en")).toBe("Written each morning by Claude, Anthropic's AI, without human review. Numbers are computed by scripts.");
     expect(pageText("charts.noPapers", "zh")).toBe("沒有論文");
     expect(SPEC).toContain("(「沒有論文」)");
-    expect(["Today", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"].join(", ")).toBe(
+    expect(["This week", "Issues", "Learn", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"].join(", ")).toBe(
       MAIN_TABS.map((tab) => pageText(tab.key, "en")).join(", "),
     );
-    expect(SPEC).toContain("Today, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About, labelled from `lib/page-text.ts`");
+    // §7's Masthead sentence lists the tabs; R2's fold-in rewrites it (SPEC §12.5 "Page frame"), so this fails until then.
+    expect(SPEC).toContain("This week, Issues, Learn, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About, labelled from `lib/page-text.ts`");
   });
 
   it("answer each empty state of the spec's route table, the home page's through noEditionYet()", () => {
     const table = SPEC.slice(SPEC.indexOf("### Route table"), SPEC.indexOf("**Link formats:**"));
     const empties = table.split("| ").filter((cell) => /^"[^"]+" \|?/.test(cell)).map((cell) => /^"([^"]+)"/.exec(cell)![1]);
+    // R2's fold-in writes `empty.issues` and `empty.learn` into the table after the home page's row (SPEC §12.5 "Routes added or changed"), so this fails until then.
     expect(empties).toEqual([
       noEditionYet(RUN.schedule.stale_after).en,
+      pageText("empty.issues", "en"),
+      pageText("empty.learn", "en"),
       pageText("empty.ledger", "en"),
       pageText("empty.trends", "en"),
       pageText("empty.glossary", "en"),
@@ -604,19 +732,23 @@ describe("the strings the spec quotes", () => {
 // ── The tab rows ─────────────────────────────────────────────────────────────────────────────────
 
 describe("the tab rows", () => {
-  it("lists the eight main tabs in the spec's order, each with its route", () => {
+  it("lists the ten main tabs in the spec's order, each with its route (§12.5 \"Page frame\")", () => {
     expect(MAIN_TABS.map((tab) => tab.key)).toEqual([
-      "nav.today", "nav.ledger", "nav.trends", "nav.glossary", "nav.didntHoldUp", "nav.archive", "nav.methodology", "nav.about",
+      "nav.today", "nav.issues", "nav.learn", "nav.ledger", "nav.trends", "nav.glossary", "nav.didntHoldUp", "nav.archive", "nav.methodology", "nav.about",
     ]);
-    expect(MAIN_TABS.map((tab) => tab.path)).toEqual(["/", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about"]);
-    const table = SPEC.slice(SPEC.indexOf("### Route table"), SPEC.indexOf("**Link formats:**"));
+    expect(MAIN_TABS.map((tab) => tab.path)).toEqual([
+      "/", "/issues", "/learn", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about",
+    ]);
+    expect(SPEC).toContain("`MAIN_TABS` becomes: This week (`nav.today`, path `/`), Issues (`nav.issues`, `/issues`), Learn (`nav.learn`, `/learn`), Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About");
+    // The route table of §6 lists every tab's route; the new two are in §12.5's table until the fold-in moves them (this reads both places).
+    const table = SPEC.slice(SPEC.indexOf("### Route table"), SPEC.indexOf("**Link formats:**")) + SPEC.slice(SPEC.indexOf("#### Routes added or changed (R2)"));
     for (const tab of MAIN_TABS) expect(table, tab.path).toContain(`| \`${tab.path}\` |`);
     for (const lang of LANGS) expect(new Set(MAIN_TABS.map((tab) => pageText(tab.key, lang))).size).toBe(MAIN_TABS.length);
   });
 
   it("maps each route to its Chinese counterpart the way the language switch does", () => {
     expect(MAIN_TABS.map((tab) => hrefFor("zh", tab.path))).toEqual([
-      "/zh", "/zh/ledger", "/zh/trends", "/zh/glossary", "/zh/didnt-hold-up", "/zh/archive", "/zh/methodology", "/zh/about",
+      "/zh", "/zh/issues", "/zh/learn", "/zh/ledger", "/zh/trends", "/zh/glossary", "/zh/didnt-hold-up", "/zh/archive", "/zh/methodology", "/zh/about",
     ]);
     expect(MAIN_TABS.map((tab) => hrefFor("en", hrefFor("zh", tab.path)))).toEqual(MAIN_TABS.map((tab) => tab.path));
   });
@@ -673,15 +805,16 @@ describe("pageTitle and metaDescription", () => {
 // ── The page frame ───────────────────────────────────────────────────────────────────────────────
 
 describe("the page frame's functions", () => {
-  it("noEditionYet: the home page's empty state, with the stale hour of run.json", () => {
+  it("noEditionYet: the home page's empty state, with the stale hour of run.json (reworded in R2, §12.5 \"Routes added or changed\")", () => {
     expect(noEditionYet(RUN.schedule.stale_after)).toEqual({
-      en: "No edition yet. Each morning's brief is ready before 08:00 Taipei.",
-      zh: "還沒有任何一期簡報。每天早上的簡報會在台北時間 08:00 前準備好。",
+      en: "Nothing published yet. The tracker is updated each morning before 08:00 Taipei.",
+      zh: "還沒有任何發布的內容。本站每天早上會在台北時間 08:00 前更新。",
     });
+    expect(SPEC).toContain("`noEditionYet()` becomes \"Nothing published yet. The tracker is updated each morning before 08:00 Taipei.\"");
     expect(noEditionYet("07:30").en).toContain("before 07:30 Taipei");
     expect(noEditionYet("07:30").zh).toContain("台北時間 07:30 前");
     for (const good of ["00:00", "04:30", "09:59", "10:00", "12:34", "19:59", "20:00", "23:59"]) {
-      expect(noEditionYet(good).en, good).toBe(`No edition yet. Each morning's brief is ready before ${good} Taipei.`);
+      expect(noEditionYet(good).en, good).toBe(`Nothing published yet. The tracker is updated each morning before ${good} Taipei.`);
     }
     for (const bad of ["8:00", "24:00", "23:60", "08:60", "", "08:00 ", " 08:00", "0800", "08:00\n", "ab:cd", "08:0", "08:000", "008:00", "-1:00", "08-00"]) {
       expect(() => noEditionYet(bad), JSON.stringify(bad)).toThrow(RangeError);
@@ -993,6 +1126,296 @@ describe("what every function returns", () => {
       expect(typeof text.en, name).toBe("string");
       expect(typeof text.zh, name).toBe("string");
     }
+  });
+});
+
+// ── R2's keys and builders (SPEC §12.5 "Page text keys (R2)" and "Builders", §12.4) ─────────────────────────────
+
+/** The rows of the spec's key tables, `| \`key\` | English |`, by key: the English cell as written, with a trailing note cut off at " (". */
+function specRows(): Map<string, string> {
+  const rows = new Map<string, string>();
+  for (const line of read("SPEC.md").split("\n")) {
+    const m = /^\| `([a-z][A-Za-z0-9]*\.[A-Za-z0-9_.]+)`(?: \([^)]*\))? \| (.+) \|$/.exec(line);
+    if (m !== null && !rows.has(m[1]!)) rows.set(m[1]!, m[2]!);
+  }
+  return rows;
+}
+
+const R2_KEYS = PAGE_TEXT_KEYS.filter((key) => /^(?:front|issue|learn)\.|^(?:nav\.(?:issues|learn))$|^trend\.counter\./.test(key));
+
+describe("R2's page text keys (SPEC §12.5 \"Page text keys (R2)\")", () => {
+  it("holds every key of the spec's table with the English the spec writes, and both languages", () => {
+    const rows = specRows();
+    const expected = [
+      "nav.today", "nav.issues", "nav.learn", "finding.bigIfHolds", "finding.released", "badge.openName", "brief.filed", "charts.checkSpeed",
+      "charts.checkSpeedCaption", "charts.route", "charts.cases", "charts.median", "charts.atFirst", "charts.allRoutes", "methodology.routes",
+      "methodology.checkSpeedTitle", "empty.issues", "empty.learn", "log.issue", "log.learn", "trend.paceMeans", "trend.checkSpeedMeans", ...R2_KEYS,
+    ];
+    expect(R2_KEYS.length).toBeGreaterThanOrEqual(48);
+    for (const key of new Set(expected)) {
+      const cell = rows.get(key);
+      expect(cell, `${key} is a row of the spec's table`).toBeDefined();
+      const en = PAGE_TEXT[key as PageTextKey].en;
+      // The cell is the English, or the English followed by a note in brackets (the table headers of §12.4's table).
+      expect(cell === en || cell!.startsWith(`${en} (`), `${key}: ${cell}`).toBe(true);
+      expect(PAGE_TEXT[key as PageTextKey].zh, key).toMatch(/\S/);
+    }
+  });
+
+  it("has a sentence for every counter of config/counters.json but the frozen erdos_ai, and none for it", () => {
+    const counters = (JSON.parse(read("config/counters.json")) as { counters: { id: string }[] }).counters.map((c) => c.id);
+    expect(counters).toContain("erdos_ai");
+    for (const id of counters) {
+      const key = `trend.counter.${id}`;
+      if (id === "erdos_ai") expect(PAGE_TEXT_KEYS as readonly string[], key).not.toContain(key);
+      else expect(PAGE_TEXT_KEYS as readonly string[], key).toContain(key);
+    }
+    for (const key of PAGE_TEXT_KEYS.filter((k) => k.startsWith("trend.counter."))) expect(counters, key).toContain(key.slice("trend.counter.".length));
+    // The test would not notice a counter added later with no key unless it can fail: a made-up id has none.
+    expect(PAGE_TEXT_KEYS as readonly string[]).not.toContain("trend.counter.made_up");
+  });
+
+  it("reads the ladder's group names from the rung labels, so they cannot drift from lib/vocab.ts", () => {
+    expect(PAGE_TEXT["issue.ladderChecked"]).toEqual({ en: RUNG_INFO.checked.en, zh: RUNG_INFO.checked.zh });
+    expect(PAGE_TEXT["issue.ladderConfirmed"].zh).toBe(`${RUNG_INFO.confirmed.zh}或${RUNG_INFO.applied.zh}`);
+    expect(PAGE_TEXT["issue.ladderFell"].zh).toBe(`${RUNG_INFO.disputed.zh}或${RUNG_INFO.retracted.zh}`);
+    expect(PAGE_TEXT["issue.ladderConfirmed"].en).toBe(`${RUNG_INFO.confirmed.en} or ${RUNG_INFO.applied.en.toLowerCase()}`);
+    expect(PAGE_TEXT["issue.ladderFell"].en).toBe(`${RUNG_INFO.disputed.en} or ${RUNG_INFO.retracted.en.toLowerCase()}`);
+  });
+
+  it("says no text anywhere that a result checked when first public is left out or not timed (SPEC §12.5 \"Builders\", §5.10)", () => {
+    for (const { name, text } of ALL) {
+      expect(text.en.toLowerCase(), name).not.toContain("not timed");
+      expect(text.en.toLowerCase(), name).not.toMatch(/left out of the median|not counted in the median|excluded from the median/);
+    }
+  });
+});
+
+describe("the dated sentences (SPEC §12.4: the rules date)", () => {
+  it("are three keys that hold the token <date> once, and no other key holds it", () => {
+    expect([...RULES_DATED_KEYS]).toEqual(["charts.landmarksOldBar", "methodology.checkSpeed", "methodology.rulesWidened"]);
+    for (const key of PAGE_TEXT_KEYS) {
+      const holds = PAGE_TEXT[key].en.includes("<date>");
+      expect(holds, key).toBe((RULES_DATED_KEYS as readonly string[]).includes(key));
+      expect(PAGE_TEXT[key].zh.includes("<date>"), key).toBe(holds);
+      if (holds) expect(PAGE_TEXT[key].en.split("<date>").length - 1, key).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("rulesDated() writes the date in `shortDate()`'s form and in Chinese, the spec's sentences for 21 Dec 2026, and nothing else changes", () => {
+    const c = rulesDated("charts.landmarksOldBar", "2026-12-21");
+    expect(c.en).toBe("Counted by the Landmark bar in force before 21 Dec 2026, so the years compare fairly with 2015 to 2019.");
+    expect(c.zh).toBe("依 2026 年 12 月 21 日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。");
+    expect(SPEC).toContain(`"${c.en}"`);
+    expect(rulesDated("charts.landmarksOldBar", "2026-12-10").en).toContain("before 10 Dec 2026,");
+    const m = rulesDated("methodology.checkSpeed", "2026-12-21");
+    expect(m.en).not.toContain("<date>");
+    expect(SPEC).toContain(m.en);
+    expect(m.zh).toContain("2026 年 12 月 21 日");
+    const w = rulesDated("methodology.rulesWidened", "2026-12-21");
+    expect(w.en).toContain("The rules widened on 21 Dec 2026.");
+    expect(w.en).toContain("Pace C keeps counting by the Landmark bar in force before that date");
+    expect(() => rulesDated("charts.landmarksCaption" as never, "2026-12-21")).toThrow(RangeError);
+    expect(() => rulesDated("charts.landmarksOldBar", "2026-13-01")).toThrow();
+  });
+
+  it("methodology.checkSpeed names the window and the least number of results that run.json holds, so a changed setting fails here", () => {
+    const run = JSON.parse(read("config/run.json")) as { pace: { check_speed_weeks: number; check_speed_min_cases: number } };
+    const text = PAGE_TEXT["methodology.checkSpeed"];
+    expect(text.en).toContain(`over the past ${run.pace.check_speed_weeks} weeks`);
+    expect(text.en).toContain(`Below ${run.pace.check_speed_min_cases} results a figure reads too few to judge yet.`);
+    expect(text.zh).toContain(`過去 ${run.pace.check_speed_weeks} 週`);
+    expect(text.zh).toContain(`少於 ${run.pace.check_speed_min_cases} 項`);
+    expect(PAGE_TEXT["charts.checkSpeedCaption"].en).toContain(`past ${run.pace.check_speed_weeks} weeks`);
+    // The 0-day rule of §5.10 is said plainly.
+    expect(text.en).toContain("counts as 0 days, and the table says how many did");
+  });
+
+  it("methodology.paceCD carries the old-bar fact without a date, since Methodology prints it with no metrics file at hand", () => {
+    expect(PAGE_TEXT["methodology.paceCD"].en).toContain("keeps the Landmark bar in force before the rules widened");
+    expect(PAGE_TEXT["methodology.paceCD"].en).not.toContain("<date>");
+    expect(PAGE_TEXT["methodology.paceCD"].en).toContain("a year may list more AI Landmarks than C counts");
+  });
+
+  it("rulesWidened() is the note of §12.4 and takes any real date", () => {
+    expect(rulesWidened("2026-12-21")).toEqual({
+      en: "Rules widened on 21 Dec 2026: since then a result can reach Checked through any of five public outside checks, not mostly peer review.",
+      zh: "規則於 2026 年 12 月 21 日放寬：自此，一項成果可以透過五種公開的外部查核中的任何一種達到「已查核」，不再主要依賴同儕審查。",
+    });
+    expect(SPEC).toContain('"Rules widened on 21 Dec 2026: since then a result can reach Checked through any of five public outside checks, not mostly peer review."');
+    expect(rulesWidened("2027-01-05").en).toContain("on 5 Jan 2027:");
+    expect(() => rulesWidened("2026-02-30")).toThrow();
+  });
+});
+
+describe("checkSpeedLine() (SPEC §12.4)", () => {
+  const SINCE = "2026-12-21";
+
+  it("is the median sentence for a cell that is not too few, with the optional sentences after it", () => {
+    expect(checkSpeedLine({ cases: 14, median_days: 12, too_few: false }, 0, 0, SINCE).en).toBe(
+      "Check speed: a median of 12 days from a result's first public record to its first outside check, over 14 results in the past year.",
+    );
+    expect(checkSpeedLine({ cases: 14, median_days: 12, too_few: false }, 2, 3, SINCE).en).toBe(
+      "Check speed: a median of 12 days from a result's first public record to its first outside check, over 14 results in the past year. "
+      + "3 of them were already checked when first public. 2 claims from the past year are still waiting for a check.",
+    );
+    expect(checkSpeedLine({ cases: 14, median_days: 12, too_few: false }, 2, 0, SINCE).en).toBe(
+      "Check speed: a median of 12 days from a result's first public record to its first outside check, over 14 results in the past year. "
+      + "2 claims from the past year are still waiting for a check.",
+    );
+    expect(checkSpeedLine({ cases: 14, median_days: 12, too_few: false }, 0, 3, SINCE).en).toMatch(/ 3 of them were already checked when first public\.$/);
+  });
+
+  it("uses the singular forms for 1 and writes a median of 0 days", () => {
+    expect(checkSpeedLine({ cases: 1, median_days: 1, too_few: false }, 1, 1, SINCE).en).toBe(
+      "Check speed: a median of 1 day from a result's first public record to its first outside check, over 1 result in the past year. "
+      + "1 of them was already checked when first public. 1 claim from the past year is still waiting for a check.",
+    );
+    expect(checkSpeedLine({ cases: 8, median_days: 0, too_few: false }, 0, 8, SINCE).en).toContain("a median of 0 days");
+    expect(checkSpeedLine({ cases: 1234, median_days: 1200, too_few: false }, 0, 0, SINCE).en).toContain("a median of 1,200 days");
+  });
+
+  it("is the too-few form for a cell that is too few: its cases since the date, 'no results' for 0, then the waiting sentence and no at-first sentence", () => {
+    expect(checkSpeedLine({ cases: 3, median_days: null, too_few: true }, 0, 2, SINCE).en).toBe("Check speed: too few to judge yet, with 3 results checked since 21 Dec 2026.");
+    expect(checkSpeedLine({ cases: 1, median_days: null, too_few: true }, 1, 0, SINCE).en).toBe(
+      "Check speed: too few to judge yet, with 1 result checked since 21 Dec 2026. 1 claim from the past year is still waiting for a check.",
+    );
+    expect(checkSpeedLine({ cases: 0, median_days: null, too_few: true }, 4, 0, SINCE).en).toBe(
+      "Check speed: too few to judge yet, with no results checked since 21 Dec 2026. 4 claims from the past year are still waiting for a check.",
+    );
+    expect(checkSpeedLine({ cases: 0, median_days: null, too_few: true }, 0, 0, SINCE).en).not.toContain("waiting");
+  });
+
+  it("is in Chinese too, with the same figures", () => {
+    expect(checkSpeedLine({ cases: 14, median_days: 12, too_few: false }, 2, 3, SINCE).zh).toBe(
+      "查核速度：過去一年有 14 項成果，從首次公開紀錄到首次外部查核的中位數為 12 天。其中 3 項在首次公開時就已查核。過去一年有 2 項說法仍在等待查核。",
+    );
+    expect(checkSpeedLine({ cases: 3, median_days: null, too_few: true }, 0, 0, SINCE).zh).toBe("查核速度：案例太少，尚無法判斷；自 2026 年 12 月 21 日起，已查核的成果有 3 項。");
+    expect(checkSpeedLine({ cases: 0, median_days: null, too_few: true }, 0, 0, SINCE).zh).toContain("還沒有已查核的成果");
+  });
+
+  it("throws for a cell that is not too few and has no median, and for a count that is not a whole number", () => {
+    expect(() => checkSpeedLine({ cases: 5, median_days: null, too_few: false }, 0, 0, SINCE)).toThrow(RangeError);
+    expect(() => checkSpeedLine({ cases: 5, median_days: 2, too_few: false }, -1, 0, SINCE)).not.toThrow();
+    expect(() => checkSpeedLine({ cases: 5, median_days: 2, too_few: false }, 1.5, 0, SINCE)).toThrow(RangeError);
+    expect(() => checkSpeedLine({ cases: 5, median_days: 2, too_few: false }, 0, 0, "2026-02-30")).not.toThrow();
+    expect(() => checkSpeedLine({ cases: 3, median_days: null, too_few: true }, 0, 0, "2026-02-30")).toThrow();
+  });
+});
+
+describe("the front page and issue builders (SPEC §12.5 \"Builders\")", () => {
+  it("frontSpan: the three kinds of week, as the spec writes them", () => {
+    expect(frontSpan(ISSUE_OPEN).en).toBe("Since the issue of Saturday 12 December 2026");
+    expect(frontSpan(ISSUE_DAY).en).toBe("The week of the issue of Saturday 12 December 2026");
+    expect(frontSpan(DAYS_WEEK).en).toBe("The 7 days to Tuesday 15 December 2026");
+    for (const quote of ["Since the issue of Saturday 12 December 2026", "The week of the issue of Saturday 12 December 2026", "The 7 days to Tuesday 15 December 2026"]) {
+      expect(SPEC).toContain(`"${quote}"`);
+    }
+    expect(frontSpan(ISSUE_OPEN).zh).toBe("自 2026 年 12 月 12 日（週六）那期專刊起");
+    expect(frontSpan(DAYS_WEEK).zh).toBe("截至 2026 年 12 月 15 日（週二）的 7 天");
+    // An open or issue week with no issue is a mistake of the caller, not a line to print.
+    expect(() => frontSpan({ kind: "open", from: "2026-12-13", to: "2026-12-15", issue: null })).toThrow(RangeError);
+  });
+
+  it("quietWeek: the three kinds, then the ranked count with its double-count clause when the status files hold one", () => {
+    const none = { ranked: null, mornings: 0 };
+    expect(quietWeek(ISSUE_OPEN, none).en).toBe("Nothing at Notable or above has been filed since the issue of 12 Dec.");
+    expect(quietWeek(ISSUE_DAY, none).en).toBe("Nothing at Notable or above was filed in the week of the issue of 12 Dec.");
+    expect(quietWeek(DAYS_WEEK, none).en).toBe("Nothing at Notable or above has been filed in the 7 days to 15 Dec.");
+    expect(quietWeek(ISSUE_OPEN, { ranked: 780, mornings: 4 }).en).toBe(
+      "Nothing at Notable or above has been filed since the issue of 12 Dec. Over 4 mornings the run ranked 780 candidates; a candidate can be ranked on more than one morning.",
+    );
+    expect(quietWeek(DAYS_WEEK, { ranked: 1, mornings: 1 }).en).toContain("Over 1 morning the run ranked 1 candidate;");
+    expect(quietWeek(DAYS_WEEK, { ranked: 0, mornings: 2 }).en).toContain("ranked 0 candidates;");
+    expect(quietWeek(DAYS_WEEK, { ranked: 12345, mornings: 7 }).en).toContain("ranked 12,345 candidates");
+    expect(quietWeek(ISSUE_OPEN, { ranked: 780, mornings: 4 }).zh).toBe(
+      "自 12 月 12 日那期專刊以來，沒有任何歸檔的發現達到「值得注意」或更高等級。這 4 個早晨共對 780 個候選項目排序；同一個候選項目可能在不止一個早晨被排序。",
+    );
+    // The line names the bar through the vocabulary, so a renamed level cannot drift.
+    expect(quietWeek(DAYS_WEEK, none).en).toContain(SIGNIFICANCE_INFO.notable.en);
+    expect(quietWeek(DAYS_WEEK, none).zh).toContain(SIGNIFICANCE_INFO.notable.zh);
+  });
+
+  it("issueTitle and specialIssueTitle: a weekly issue by its Saturday, a special one by its own title, and none for a special id nobody titled", () => {
+    expect(issueTitle({ format: "weekly", id: "2026-12-12", date: "2026-12-12" }).en).toBe("Issue of Saturday 12 December 2026");
+    expect(issueTitle({ format: "weekly", id: "2026-12-12", date: "2026-12-12" }).zh).toBe("2026 年 12 月 12 日（週六）專刊");
+    expect(issueTitle({ format: "special", id: "2026-so-far", date: "2026-12-20" })).toEqual({ en: "2026 so far", zh: "2026 年至今" });
+    expect(specialIssueTitle("2027-so-far").en).toBe("2027 so far");
+    for (const id of ["2026-year-end", "so-far", "2026-so-far-2", "26-so-far", "", "2026-12-12"]) expect(() => specialIssueTitle(id), id).toThrow(/No title for the special issue/);
+    expect(() => issueTitle({ format: "special", id: "2026-recap", date: "2026-12-20" })).toThrow(RangeError);
+    // A weekly issue's title never reads its id: the date is the id's twin, and a special id is not a date.
+    expect(issueTitle({ format: "weekly", id: "ignored", date: "2026-12-19" }).en).toBe("Issue of Saturday 19 December 2026");
+  });
+
+  it("issueCovers: a weekly issue names the days before its covers, a special one its covers as stored", () => {
+    expect(issueCovers(WEEKLY).en).toBe("News of Saturday 5 to Friday 11 December 2026");
+    expect(SPEC).toContain('"News of Saturday 5 to Friday 11 December 2026"');
+    expect(issueCovers(MONTH_END).en).toBe("News of Saturday 28 November to Friday 4 December 2026");
+    expect(issueCovers(YEAR_END).en).toBe("News of Saturday 26 December 2026 to Friday 1 January 2027");
+    expect(issueCovers(SPECIAL).en).toBe("Results of 1 January to 7 December 2026");
+    expect(SPEC).toContain('"Results of 1 January to 7 December 2026"');
+    expect(issueCovers(SPECIAL_ONE_MONTH).en).toBe("Results of 1 to 7 December 2026");
+    expect(issueCovers(WEEKLY).zh).toBe("2026 年 12 月 5 日（週六）至 12 月 11 日（週五）的消息");
+    expect(issueCovers(SPECIAL).zh).toBe("2026 年 1 月 1 日至 12 月 7 日的成果");
+    expect(issueCovers(YEAR_END).zh).toBe("2026 年 12 月 26 日（週六）至 2027 年 1 月 1 日（週五）的消息");
+  });
+
+  it("issueCoversShort names the same two days as issueCovers, for the chat edition", () => {
+    expect(issueCoversShort(WEEKLY).en).toBe("5 Dec to 11 Dec 2026");
+    expect(issueCoversShort(SPECIAL).en).toBe("1 Jan to 7 Dec 2026");
+    expect(issueCoversShort(YEAR_END).en).toBe("26 Dec 2026 to 1 Jan 2027");
+    expect(SPEC).toContain('weekly "5 Dec to 11 Dec 2026"; special "1 Jan to 7 Dec 2026"');
+    expect(issueCoversShort(WEEKLY).zh).toBe("2026 年 12 月 5 日至 12 月 11 日");
+    // The days of the long form are the days of the short one, for each shape of week.
+    for (const issue of [WEEKLY, MONTH_END, YEAR_END, SPECIAL, SPECIAL_ONE_MONTH]) {
+      const days = issueCoversShort(issue).en.split(" to ");
+      const long = issueCovers(issue).en;
+      expect(days.length, issue.id).toBe(2);
+      const dayNumbers = (text: string) => [...text.matchAll(/\b(\d{1,2})\b(?! \d{4}\b)/g)].map((m) => m[1]);
+      expect(dayNumbers(long.replace(/ (\d{4})\b/g, " Y$1")).sort(), issue.date).toEqual(dayNumbers(days.join(" to ").replace(/ (\d{4})\b/g, " Y$1")).sort());
+    }
+  });
+
+  it("firstRecord, learnDates, waitingSince, andMore and catchUpLine: the spec's forms", () => {
+    expect(firstRecord("2026-03-14").en).toBe("First record 14 Mar 2026");
+    expect(learnDates("2026-12-12", "2026-12-19").en).toBe("Published 12 Dec 2026 · First used in the issue of 19 Dec 2026");
+    expect(learnDates("2026-12-12", null).en).toBe("Published 12 Dec 2026 · Not yet in an issue");
+    expect(learnDates("2026-12-12", null).en).toContain(PAGE_TEXT["learn.unused"].en);
+    expect(learnDates("2026-12-12", "2026-12-19").zh).toBe("發布於 2026 年 12 月 12 日 · 首次用於 2026 年 12 月 19 日的專刊");
+    expect(waitingSince("2026-10-03").en).toBe("Waiting since 3 Oct 2026");
+    expect(andMore(3).en).toBe("and 3 more");
+    expect(andMore(1234).en).toBe("and 1,234 more");
+    expect(() => andMore(-1)).toThrow(RangeError);
+    expect(() => andMore(1.5)).toThrow(RangeError);
+    expect(catchUpLine("2026-12-20", "2026-03-14").en).toBe("Catch-up: reported on 20 Dec 2026, first record 14 Mar 2026");
+    for (const quote of ["First record 14 Mar 2026", "Waiting since 3 Oct 2026", "and 3 more", "Catch-up: reported on 20 Dec 2026, first record 14 Mar 2026"]) {
+      expect(SPEC).toContain(`"${quote}"`);
+    }
+    expect(SPEC).toContain('"Published 12 Dec 2026 · First used in the issue of 19 Dec 2026"');
+  });
+
+  it("feedBreakingTitle and feedDayTitle: the feed's two new titles", () => {
+    expect(feedBreakingTitle("A proof found by a computer").en).toBe("Breaking: A proof found by a computer");
+    expect(feedBreakingTitle("  Padded  ").en).toBe("Breaking: Padded");
+    expect(() => feedBreakingTitle("   ")).toThrow(RangeError);
+    expect(feedDayTitle("2026-12-15", 2).en).toBe("Filed 2 findings: Tuesday 15 December 2026");
+    expect(feedDayTitle("2026-12-15", 1).en).toBe("Filed 1 finding: Tuesday 15 December 2026");
+    expect(feedDayTitle("2026-12-15", 2).zh).toBe("歸檔 2 項發現：2026 年 12 月 15 日（週二）");
+    expect(SPEC).toContain('"Filed 2 findings: Tuesday 15 December 2026"');
+  });
+
+  it("ladderName with a route keeps today's sentence first and adds the route; with none it is exactly today's", () => {
+    expect(ladderName("checked", "rerun").en).toBe("Verification: Checked (3 of 5), route: rerun by another team");
+    expect(SPEC).toContain('"Verification: Checked (3 of 5), route: rerun by another team"');
+    expect(ladderName("checked", null)).toEqual(ladderName("checked"));
+    expect(ladderName("checked").en).toBe("Verification: Checked (3 of 5)");
+    // A route's Chinese label is P6's: the Chinese sentence leaves the route out until then.
+    expect(ladderName("checked", "rerun").zh).toBe(ladderName("checked").zh);
+    for (const route of RUNG_ROUTES) {
+      expect(ladderName("confirmed", route).en.startsWith(ladderName("confirmed").en), route).toBe(true);
+      expect(ladderName("confirmed", route).en.endsWith(`route: ${RUNG_ROUTE_INFO[route].en}`), route).toBe(true);
+    }
+    expect(ladderName("retracted", "record").en).toBe("Verification: Retracted, route: publisher's record");
   });
 });
 

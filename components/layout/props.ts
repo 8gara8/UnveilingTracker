@@ -24,7 +24,7 @@ export interface TabItem {
 /**
  * `TabBar` (a client component, the only one besides `StaleBanner`): the masthead's two rows. `trackers` is the sibling row
  * (ME, Europe, Cyber, Unveiling; the current one marked `aria-current="true"` and filled; a sibling's tab is a plain `<a>`, this
- * site's a `Link`); `main` is the page row (Today, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About), the
+ * site's a `Link`); `main` is the page row (This week, Issues, Learn, Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About), the
  * current tab marked `aria-current="page"` by `activeHref(pathname, items)` with `usePathname()` as the pathname. Mono 11 px caps,
  * at least 44 px tall (SPEC §7 Accessibility), scrolling sideways with a hidden scrollbar.
  */
@@ -38,14 +38,16 @@ export interface TabBarProps {
 }
 
 /**
- * The href of the main tab that marks `pathname` (SPEC §7): Today on `/` and `/brief/*`, every other tab on its own route and the
- * pages under it (Ledger on `/ledger/field/biology`), and none on a finding page, the 404 or any other path. A trailing slash is
- * ignored. `items` are the main row's tabs, whose hrefs are English paths (`MAIN_TABS` of lib/page-text.ts).
+ * The href of the main tab that marks `pathname` (SPEC §12.5 "Page frame", R2): This week on `/` only; Issues on `/issues` and the pages under it; Learn
+ * likewise; Archive on `/archive` and `/brief/*`, since a brief or day file is an archive record; every other tab on its own route and the pages under it
+ * (Ledger on `/ledger/field/biology`); and none on a finding page, the 404 or any other path. A trailing slash is ignored. `items` are the main row's tabs,
+ * whose hrefs are English paths (`MAIN_TABS` of lib/page-text.ts).
  */
 export function activeHref(pathname: string, items: readonly { href: string }[]): string | null {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (path === "/" || path.startsWith("/brief/")) return items.find((i) => i.href === "/")?.href ?? null;
-  return items.find((i) => i.href !== "/" && (path === i.href || path.startsWith(`${i.href}/`)))?.href ?? null;
+  if (path === "/") return items.find((i) => i.href === "/")?.href ?? null;
+  const target = path.startsWith("/brief/") ? "/archive" : path;
+  return items.find((i) => i.href !== "/" && (target === i.href || target.startsWith(`${i.href}/`)))?.href ?? null;
 }
 
 /**
@@ -55,9 +57,9 @@ export function activeHref(pathname: string, items: readonly { href: string }[])
 export interface MastheadProps {
   siteName: string;
   tagline: string;
-  /** The newest loaded edition's date (`longDateText()`) and time (`editionTime()`), or null with no edition. */
+  /** The newest loaded edition's, brief's or day file's, date (`longDateText()`) and time (`editionTime()`), or null with no edition. */
   edition: { dateText: string; timeText: string } | null;
-  /** The newest edition's stored Pace sentence in the page's language, or null with no edition. */
+  /** The newest metrics file's stored Pace sentence in the page's language, or null with no metrics file (SPEC §12.5 "Page frame"). */
   paceSentence: string | null;
   trackers: TabBarProps;
   main: TabBarProps;
@@ -80,8 +82,8 @@ export interface FooterProps {
 /**
  * `StaleBanner` (a client component): nothing renders on the server or on the first render; then `isStale(new Date(), lastDate,
  * staleAfter)` of lib/stale.ts (Taipei's clock, never the device's) runs at once, every 60 seconds and on `visibilitychange`.
- * Stale: a full-width `<div role="status">`, inverted, with `text`. `BriefView` shows it on `/` and on the newest `/brief/[date]` only
- * (SPEC §6).
+ * Stale: a full-width `<div role="status">`, inverted, with `text`. `FrontPage` shows it on `/` and `BriefView` on the newest `/brief/[date]`
+ * (SPEC §12.5 "Page frame").
  */
 export interface StaleBannerProps {
   /** The newest valid brief's date. */

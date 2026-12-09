@@ -12,7 +12,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   FEED_PATH, SIBLING_IDS, SITE_NAME, SITE_TAGLINE, STALE_AFTER, THEME_COLOR, absoluteUrl, briefSourceAnchor, contentDir, editionPath,
-  editionUrl, findingAnchor, findingPath, findingUrl, glossaryPath, isSampleData, issueFormUrl, ledgerFacetPath, ogPath, repoFileUrl, repoUrl, siblingLinks,
+  editionUrl, findingAnchor, findingPath, findingUrl, glossaryPath, isSampleData, issueFormUrl, issuePath, issueUrl, learnPath, learnSourceAnchor, learnUrl, ledgerFacetPath, ogPath, repoFileUrl, repoUrl, siblingLinks,
   siteUrl, sourceAnchor,
 } from "@/lib/site";
 import * as siteModule from "@/lib/site";
@@ -297,6 +297,45 @@ describe("address builders", () => {
     expect(ogPath("brief", "2026-10-18")).toBe("/og/brief/2026-10-18");
     expect(() => ogPath("findings", "2026-10-18")).toThrow(/Not a finding id/);
     expect(() => ogPath("brief", "bio-2026-0001")).toThrow(/Not a date/);
+  });
+
+  it("issuePath() is /issues/<id>: a weekly issue's Saturday or a special id, and nothing else", () => {
+    expect(issuePath("2026-12-12")).toBe("/issues/2026-12-12");
+    expect(issuePath("2026-so-far")).toBe("/issues/2026-so-far");
+    for (const bad of ["", "2026-12-1", "2026-12-12/", "../2026-12-12", "2026-so-far/x", "bio-2026-0001", "2026 so far", "x"]) {
+      expect(() => issuePath(bad), JSON.stringify(bad)).toThrow(/Not an issue id/);
+    }
+  });
+
+  it("learnPath() is /learn/<id> and learnSourceAnchor() is #src-l<n>, which no finding's or brief's anchor can equal", () => {
+    expect(learnPath("rungs")).toBe("/learn/rungs");
+    expect(learnPath("alphafold-2-explained")).toBe("/learn/alphafold-2-explained");
+    for (const bad of ["", "Rungs", "a b", "-a", "a-", "a--b", "a/b", "../a", "a_b"]) expect(() => learnPath(bad), JSON.stringify(bad)).toThrow(/Not a Learn piece id/);
+    expect(learnSourceAnchor("l1")).toBe("#src-l1");
+    expect(learnSourceAnchor("l12")).toBe("#src-l12");
+    for (const bad of ["", "l0", "l", "L1", "l01", "s1", "b1", "l1 "]) expect(() => learnSourceAnchor(bad), JSON.stringify(bad)).toThrow(/Not a Learn source id/);
+    expect(new Set([learnSourceAnchor("l1"), briefSourceAnchor("b1"), sourceAnchor("bio-2026-0001", "s1")]).size).toBe(3);
+  });
+
+  it("ogPath() also builds /og/issues/<id> and /og/learn/<id>", () => {
+    expect(ogPath("issues", "2026-12-12")).toBe("/og/issues/2026-12-12");
+    expect(ogPath("issues", "2026-so-far")).toBe("/og/issues/2026-so-far");
+    expect(ogPath("learn", "rungs")).toBe("/og/learn/rungs");
+    expect(() => ogPath("issues", "bio-2026-0001")).toThrow(/Not an issue id/);
+    expect(() => ogPath("learn", "A b")).toThrow(/Not a Learn piece id/);
+  });
+
+  it("issueUrl() and learnUrl() put the site's address before the path", () => {
+    expect(issueUrl("2026-12-12")).toBe(`${siteUrl()}/issues/2026-12-12`);
+    expect(issueUrl("2026-so-far")).toBe(`${siteUrl()}/issues/2026-so-far`);
+    expect(learnUrl("rungs")).toBe(`${siteUrl()}/learn/rungs`);
+    expect(() => issueUrl("nope/x")).toThrow(/Not an issue id/);
+  });
+
+  it("issueUrl() and learnUrl() follow run.json's address", async () => {
+    const site = await siteOver({ url: "https://made-up.example/" });
+    expect(site.issueUrl("2026-12-12")).toBe("https://made-up.example/issues/2026-12-12");
+    expect(site.learnUrl("rungs")).toBe("https://made-up.example/learn/rungs");
   });
 
   it("FEED_PATH is /feed.xml", () => {

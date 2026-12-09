@@ -112,6 +112,16 @@ export function findingPath(id: string): string {
   return `/findings/${need(FINDING_ID, id, "a finding id")}`;
 }
 
+/** An issue's path, `/issues/<id>` (SPEC §12.5 "Links"): a weekly issue's date or a special id (`2026-so-far`). */
+export function issuePath(id: string): string {
+  return `/issues/${need(ID_PATTERNS.issue, id, "an issue id")}`;
+}
+
+/** A Learn piece's path, `/learn/<id>` (SPEC §12.5 "Links"). */
+export function learnPath(id: string): string {
+  return `/learn/${need(ID_PATTERNS.learn, id, "a Learn piece id")}`;
+}
+
 /** A glossary term's place on the Glossary, `/glossary#<term id>` (an Explainer's Background links each defined term there). */
 export function glossaryPath(termId: string): string {
   return `/glossary#${need(TERM_ID, termId, "a term id")}`;
@@ -137,9 +147,19 @@ export function briefSourceAnchor(sourceId: string): string {
   return `#src-${need(ID_PATTERNS.briefSource, sourceId, "a brief source id")}`;
 }
 
-/** A share preview's path (SPEC §7 "Share previews"): `/og/findings/<id>` or `/og/brief/<date>`. */
-export function ogPath(kind: "findings" | "brief", id: string): string {
-  return `/og/${kind}/${kind === "findings" ? need(FINDING_ID, id, "a finding id") : need(DATE, id, "a date")}`;
+/** The anchor of a Learn piece's own source, `#src-<l id>` (`l1`, `l2`, ...), which no finding's anchor and no brief's can equal (SPEC §12.5 "Links"). */
+export function learnSourceAnchor(sourceId: string): string {
+  return `#src-${need(ID_PATTERNS.learnSource, sourceId, "a Learn source id")}`;
+}
+
+/** A share preview's path (SPEC §7 "Share previews", §12.5): `/og/findings/<id>`, `/og/brief/<date>`, `/og/issues/<id>` or `/og/learn/<id>`. */
+export function ogPath(kind: "findings" | "brief" | "issues" | "learn", id: string): string {
+  switch (kind) {
+    case "findings": return `/og/findings/${need(FINDING_ID, id, "a finding id")}`;
+    case "brief": return `/og/brief/${need(DATE, id, "a date")}`;
+    case "issues": return `/og/issues/${need(ID_PATTERNS.issue, id, "an issue id")}`;
+    case "learn": return `/og/learn/${need(ID_PATTERNS.learn, id, "a Learn piece id")}`;
+  }
 }
 
 /** The RSS feed's path (SPEC §6). */
@@ -159,4 +179,14 @@ export function editionUrl(date: string): string {
 /** A finding's address, `${siteUrl()}/findings/<id>`. */
 export function findingUrl(id: string): string {
   return absoluteUrl(findingPath(id));
+}
+
+/** An issue's address, `${siteUrl()}/issues/<id>` (SPEC §12.5 "Links"): the chat edition, the feed and the share previews print it. */
+export function issueUrl(id: string): string {
+  return absoluteUrl(issuePath(id));
+}
+
+/** A Learn piece's address, `${siteUrl()}/learn/<id>` (SPEC §12.5 "Links"). */
+export function learnUrl(id: string): string {
+  return absoluteUrl(learnPath(id));
 }

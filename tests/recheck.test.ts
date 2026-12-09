@@ -33,7 +33,7 @@ import {
   parseReportForm, readRecheckLog, readRungWatch, recheckFindings, recheckRecord, safetyFlags, withoutTerms, writeRecheckLog, writeRungWatch,
   type TermWorld,
 } from "../scripts/recheck";
-import { SampleCopy, sampleConfig } from "./helpers/sample-copy";
+import { SAMPLE_DIR, SampleCopy, sampleConfig } from "./helpers/sample-copy";
 import { BLOCKED_URL, SEQUENCE } from "./helpers/content-folder";
 import { BILINGUAL, addRemoval, clone, deepFreeze, findingOf, l, lz, removeTempDirs as removeWorldDirs, storedWorld, termOf, worldDir, type StoredWorld } from "./helpers/stored-world";
 import { REMOVED_TEXT } from "../lib/vocab";
@@ -2297,7 +2297,7 @@ describe("the command line: scripts/recheck.ts", () => {
     expect(log.links!.record.checked).toBe(19);
     expect(log.links!.results).toHaveLength(19);
     expect(log.rungs).toBeNull();
-    expect(JSON.parse(r.copy.text("archive-index.json"))).toEqual(JSON.parse(fs.readFileSync(path.join(REPO, "fixtures", "site-content", "archive-index.json"), "utf8")));
+    expect(JSON.parse(r.copy.text("archive-index.json"))).toEqual(JSON.parse(fs.readFileSync(path.join(SAMPLE_DIR, "archive-index.json"), "utf8")));
   });
 
   it("counts broken and changed links in the line it prints", async () => {

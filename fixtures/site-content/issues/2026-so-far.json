@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "id": "2026-so-far",
+  "format": "special",
+  "date": "2026-10-20",
+  "covers": {
+    "from": "2026-01-01",
+    "to": "2026-12-07"
+  },
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-10-20T03:31:17+08:00",
+  "late": false,
+  "week": {
+    "en": "This special issue catches up on 2026 so far. It lists two results from earlier in the year that the daily briefs did not cover. One has held up and one has not. Both were checked against their own records before they were added. They count as part of the numbers from the day this issue was published.",
+    "zh": null
+  },
+  "developments": [
+    {
+      "finding_id": "bio-2026-0161",
+      "text": {
+        "en": "In March a team at Ravenhurst University used an AI system to predict the shape of a malaria protein. Lab images later matched the prediction. A journal published the paper after peer review.",
+        "zh": null
+      },
+      "field": "biology",
+      "significance": "major",
+      "rung": "checked",
+      "route": "peer_review"
+    },
+    {
+      "finding_id": "soc-2026-0162",
+      "text": {
+        "en": "A large study said hiring ads favour younger applicants, using an AI tool to read millions of ads. A journal published it, then posted an expression of concern in August. The finding is now Disputed.",
+        "zh": null
+      },
+      "field": "social",
+      "significance": "notable",
+      "rung": "disputed",
+      "route": null
+    }
+  ],
+  "ladder": [],
+  "waiting": [
+    "math-2026-0153",
+    "math-2026-0151"
+  ],
+  "waiting_total": 2,
+  "trend": {
+    "text": {
+      "en": "The Pace: 6.7% of papers in leading journals named AI methods in the 13 weeks to 23 Aug. That is up from 1.1% in 2015 to 2019, and up from 4.8% a year earlier. Clearly above the pre-AI level in 5 of 7 fields. Too few cases to judge in 1. The line counts only findings at Checked or above.",
+      "zh": null
+    },
+    "chart": "landmarks",
+    "metrics_file": "metrics/2026-10-20.json"
+  },
+  "learn": "sample-how-an-ai-predicted-a-malaria-protein-s-shape",
+  "didnt_hold": [
+    {
+      "finding_id": "soc-2026-0162",
+      "text": {
+        "en": "The journal that published the hiring ads study posted an expression of concern in August, saying the sample of ads may have been biased.",
+        "zh": null
+      }
+    }
+  ],
+  "disclosure": [],
+  "status_note": {
+    "en": "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 210,
+    "zh_chars": null,
+    "development_count": 2
+  },
+  "provenance": {
+    "run_id": "20261020-031505",
+    "code_commit": "0123456789abcdef0123456789abcdef01234567",
+    "data_cutoff": "2026-10-18"
+  }
+}

@@ -10,21 +10,21 @@ import { describe, expect, it } from "vitest";
 import { figureAllowed, findingViewFor, removedPathsByFinding, removedPathsForFinding, removedPathsOf, termRefs } from "@/components/finding/props";
 import { fellCases } from "@/components/pages/fell-data";
 import { changeEntry } from "@/lib/rungs";
-import { loadContent, newestDate, weekdayBriefs, type Content } from "@/lib/content";
-import type { Brief } from "@/lib/schema/brief";
-import { feedXml } from "@/components/pages/feed";
-import { archiveRows } from "@/components/pages/archive-text";
-import { briefPropsFor } from "@/components/brief/props";
+import { loadContent, newestDate, type Content } from "@/lib/content";
 import type { Correction } from "@/lib/schema/misc";
 import {
-  FACETS, briefByDate, claimedMaker, compareNewestFirst, correctionText, correctionsForEdition, correctionsNewestFirst, correctionsForFinding, correctionsForTerm, editionsOfFinding,
+  FACETS, aiLandmarks, bigClaimsWaiting, briefByDate, correctionsForIssue, correctionsForLearn, developmentsWithAiRole, filedThisWeek, frontLead, frontLearn,
+  frontWeek, isBusyWeek, issueById, issuesNewestFirst, learnById, learnByKind, learnRotation, movesThisWeek, newestIssue, newestMetrics, newestWeeklyIssue,
+  screenedThisWeek, LEARN_ROTATION_START, claimedMaker, compareNewestFirst, correctionText, correctionsForEdition, correctionsNewestFirst, correctionsForFinding, correctionsForTerm, editionsOfFinding,
   facetLabel, facetValueOf, filedFindingById, filedFindingsNewestFirst, findingFiledOn, findingYear, findingsForFacet, indexBy, isFacet,
-  isIdPath, isNewestEdition, ledgerFacetParams, ledgerFacetValues, neighbours, newestBrief, newestWeekdayDate, relatedFindings, reportsForFinding, termById,
+  isIdPath, isNewestEdition, ledgerFacetParams, ledgerFacetValues, neighbours, newestBrief, relatedFindings, reportsForFinding, termById,
   termName, termsOfFinding,
 } from "@/lib/site-data";
 import {
   AI_ROLES, AI_ROLE_INFO, ALL_RUNGS, FIELDS, FIELD_INFO, ID_PATHS, REMOVED_BEFORE, REMOVED_TEXT, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO,
 } from "@/lib/vocab";
+import { SAT_AFTER, SAT_BEFORE, SAT_INSIDE, dayFile, learnPiece, specialIssue, weeklyIssue, withFront } from "@/tests/helpers/front-content";
+import { daysBetween } from "@/lib/dates";
 import { EMPTY_CONTENT_DIR, SITE_CONTENT_DIR, clone, copyContentDataOnlyNewest } from "@/tests/helpers/site-render";
 
 const quiet = { fresh: true, log: () => {} } as const;
@@ -461,38 +461,343 @@ describe("The sample the selectors are tried on", () => {
   });
 });
 
-// ── A stored day file is not drawn before R2 (SPEC §12.1) ──────────────────────────────────────────
+// ── A day file is an edition (SPEC §12.5 "Selectors") ───────────────────────────────────────────────
 
-describe("A content folder that holds a day file (SPEC §12.1, R2 draws it)", () => {
-  /** The sample with one day file, dated after every weekday brief. Only `format` and the date matter to what is tried here. */
-  const withDay = (): { content: Content; date: string } => {
-    const date = "2026-12-20";
-    const day = { ...clone(SAMPLE.briefs.at(-1)!), date, format: "day", schema_version: 2 } as unknown as Brief;
-    return { content: { ...SAMPLE, briefs: [...SAMPLE.briefs, day] }, date };
-  };
+describe("A content folder that holds a day file (SPEC §12.5: the edition selectors read every brief and day file)", () => {
+  const date = "2026-10-19";
+  const withDay = (): Content => withFront({ days: [dayFile(date)] });
 
-  it("keeps the newest edition, the neighbours, the lookups and the filing date where they were", () => {
-    const { content, date } = withDay();
+  it("makes the day file the newest edition, with neighbours, a lookup and the filing date", () => {
+    const content = withDay();
     expect(newestDate(content)).toBe(date);
-    expect(newestWeekdayDate(content)).toBe(newestDate(SAMPLE));
-    expect(newestBrief(content)).toEqual(newestBrief(SAMPLE));
-    expect(briefByDate(content, date)).toBeUndefined();
-    expect(isNewestEdition(content, date)).toBe(false);
-    expect(isNewestEdition(content, newestDate(SAMPLE)!)).toBe(true);
-    expect(neighbours(content, newestDate(SAMPLE)!)).toEqual(neighbours(SAMPLE, newestDate(SAMPLE)!));
-    expect(neighbours(content, date)).toEqual({ prev: null, next: null });
-    expect(filedFindingsNewestFirst(content)).toEqual(filedFindingsNewestFirst(SAMPLE));
-    expect(ledgerFacetValues(content)).toEqual(ledgerFacetValues(SAMPLE));
-    for (const f of SAMPLE.findings) expect(editionsOfFinding(content, f), f.id).toEqual(editionsOfFinding(SAMPLE, f));
+    expect(newestBrief(content)).toMatchObject({ date, format: "day" });
+    expect(briefByDate(content, date)).toMatchObject({ date, format: "day" });
+    expect(isNewestEdition(content, date)).toBe(true);
+    expect(isNewestEdition(content, newestDate(SAMPLE)!)).toBe(false);
+    expect(neighbours(content, date)).toEqual({ prev: newestDate(SAMPLE), next: null });
+    expect(neighbours(content, newestDate(SAMPLE)!)).toEqual({ prev: neighbours(SAMPLE, newestDate(SAMPLE)!).prev, next: date });
   });
 
-  it("leaves the archive, the feed and a brief page's edition list as they were, and the day's own page not found", () => {
-    const { content, date } = withDay();
-    expect(archiveRows(content, "en")).toEqual(archiveRows(SAMPLE, "en"));
-    expect(feedXml(content.briefs, "https://example.org", "T", "D")).toBe(feedXml(SAMPLE.briefs, "https://example.org", "T", "D"));
-    const newest = newestDate(SAMPLE)!;
-    expect(briefPropsFor(content, newest, "en")?.editionDates).toEqual(briefPropsFor(SAMPLE, newest, "en")?.editionDates);
-    expect(briefPropsFor(content, date, "en")).toBeNull();
-    expect(weekdayBriefs(content)).toHaveLength(SAMPLE.briefs.length);
+  it("lists the day file among a finding's editions when the finding names it", () => {
+    const content = withDay();
+    const finding = { ...clone(SAMPLE.findings.at(-1)!), briefs: [date] };
+    expect(editionsOfFinding(content, finding).map((b) => b.date)).toEqual([date]);
+  });
+
+  it("files findings as of the day file's date", () => {
+    const content = withDay();
+    expect(filedFindingsNewestFirst(content).map((f) => f.id)).toEqual(filedFindingsNewestFirst(SAMPLE).map((f) => f.id));
+  });
+});
+
+// ── Issues, Learn pieces and the front page's selectors (SPEC §12.5 "Selectors", "The front page") ─────────────────
+
+/** A development of an issue, with a snapshot that no selector reads. */
+const development = (id: string) => ({ finding_id: id, text: { en: "Words.", zh: null }, field: "physics", significance: "notable", rung: "checked", route: null });
+
+/** A rung change that a day file lists. */
+const move = (id: string, date: string) => ({ finding_id: id, from: "preprint", to: "checked", date, by: "script", route: "peer_review" });
+
+const ids = (findings: readonly { id: string }[]): string[] => findings.map((f) => f.id);
+
+describe("Issues, Learn pieces and the metrics file (lib/site-data.ts)", () => {
+  const weekly = weeklyIssue("2026-12-12");
+  const older = weeklyIssue("2026-12-05");
+  const special = specialIssue("2026-12-20");
+
+  it("issuesNewestFirst() orders by date then id, and newestIssue() and newestWeeklyIssue() differ when the newest is a special one", () => {
+    const content = withFront({ issues: [older, special, weekly] });
+    expect(issuesNewestFirst(content).map((i) => i.id)).toEqual(["2026-so-far", "2026-12-12", "2026-12-05"]);
+    expect(newestIssue(content)!.id).toBe("2026-so-far");
+    expect(newestWeeklyIssue(content)!.id).toBe("2026-12-12");
+    expect(newestIssue(SAMPLE)).toBeNull();
+    expect(newestWeeklyIssue(SAMPLE)).toBeNull();
+    expect(newestWeeklyIssue(withFront({ issues: [special] }))).toBeNull();
+    // A tie on the date goes by id and the input is not reordered.
+    const tie = withFront({ issues: [specialIssue("2026-12-12"), weekly] });
+    expect(issuesNewestFirst(tie).map((i) => i.id)).toEqual(["2026-12-12", "2026-so-far"]);
+    const input = [older, weekly];
+    issuesNewestFirst({ issues: input });
+    expect(input.map((i) => i.id)).toEqual(["2026-12-05", "2026-12-12"]);
+  });
+
+  it("issueById() and learnById() find a record by id and say undefined for another", () => {
+    const content = withFront({ issues: [weekly, special], learn: [learnPiece("a-card")] });
+    expect(issueById(content, "2026-12-12")).toBe(content.issues.find((i) => i.id === "2026-12-12"));
+    expect(issueById(content, "2026-so-far")!.format).toBe("special");
+    expect(issueById(content, "2026-12-13")).toBeUndefined();
+    expect(learnById(content, "a-card")!.id).toBe("a-card");
+    expect(learnById(content, "other")).toBeUndefined();
+  });
+
+  it("learnByKind() lists used pieces first (newest first_used, newest published, id), then unused ones (newest published, id), for each kind", () => {
+    const pieces = [
+      learnPiece("d1", "discovery", { published: "2026-12-01", first_used: "2026-12-05", updated: "2026-12-05" }),
+      learnPiece("d2", "discovery", { published: "2026-12-02", first_used: "2026-12-12", updated: "2026-12-12" }),
+      learnPiece("d3", "discovery", { published: "2026-12-03", first_used: null, updated: "2026-12-03" }),
+      learnPiece("d4", "discovery", { published: "2026-12-04", first_used: null, updated: "2026-12-04" }),
+      learnPiece("d5", "discovery", { published: "2026-12-06", first_used: "2026-12-12", updated: "2026-12-12" }),
+      learnPiece("c1", "concept", { published: "2026-12-01", first_used: null, updated: "2026-12-01" }),
+      learnPiece("c2", "concept", { published: "2026-12-01", first_used: null, updated: "2026-12-01" }),
+    ];
+    const lists = learnByKind(withFront({ learn: pieces }));
+    expect(lists.discovery.map((p) => p.id)).toEqual(["d5", "d2", "d1", "d4", "d3"]);
+    expect(lists.concept.map((p) => p.id)).toEqual(["c1", "c2"]);
+    expect(learnByKind(SAMPLE)).toEqual({ discovery: [], concept: [] });
+  });
+
+  it("correctionsForIssue() and correctionsForLearn() read the issue_id and learn_id of a correction, newest first", () => {
+    const base = clone(SAMPLE.corrections[0]!);
+    const make = (id: string, date: string, over: Partial<Correction>): Correction =>
+      ({ ...base, id, date, finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, ...over });
+    const content = { corrections: [
+      make("C-0101", "2026-12-13", { issue_id: "2026-12-12" }),
+      make("C-0102", "2026-12-15", { issue_id: "2026-12-12" }),
+      make("C-0103", "2026-12-14", { learn_id: "a-card" }),
+      make("C-0104", "2026-12-14", { issue_id: "2026-so-far" }),
+    ] };
+    expect(correctionsForIssue(content, "2026-12-12").map((c) => c.id)).toEqual(["C-0102", "C-0101"]);
+    expect(correctionsForIssue(content, "2026-so-far").map((c) => c.id)).toEqual(["C-0104"]);
+    expect(correctionsForIssue(content, "2026-12-19")).toEqual([]);
+    expect(correctionsForLearn(content, "a-card").map((c) => c.id)).toEqual(["C-0103"]);
+    expect(correctionsForLearn(content, "other")).toEqual([]);
+  });
+
+  it("newestMetrics() is the metrics file with the newest date, or null with none", () => {
+    expect(newestMetrics(SAMPLE)!.date).toBe(SAMPLE.metrics.map((m) => m.date).sort().at(-1));
+    expect(newestMetrics({ metrics: [] })).toBeNull();
+    expect(newestMetrics(EMPTY)).toBeNull();
+  });
+});
+
+describe("frontWeek() (SPEC §12.5 \"The week\")", () => {
+  it("is null with no brief or day file loaded", () => {
+    expect(frontWeek(EMPTY)).toBeNull();
+    expect(frontWeek({ briefs: [], issues: [weeklyIssue(SAT_INSIDE)] })).toBeNull();
+  });
+
+  it("is the 7 days to the newest edition when no weekly issue is loaded, and a special issue alone does not start a week", () => {
+    expect(frontWeek(SAMPLE)).toEqual({ kind: "days", from: "2026-10-12", to: "2026-10-18", issue: null });
+    expect(frontWeek(withFront({ issues: [specialIssue("2026-10-20")] }))).toMatchObject({ kind: "days", from: "2026-10-12", to: "2026-10-18", issue: null });
+  });
+
+  it("is open from the day after the newest weekly issue to the newest edition", () => {
+    const issue = weeklyIssue(SAT_BEFORE);
+    const week = frontWeek(withFront({ issues: [issue] }))!;
+    expect(week).toMatchObject({ kind: "open", from: "2026-10-11", to: "2026-10-18" });
+    expect(week.issue!.id).toBe(SAT_BEFORE);
+    expect(frontWeek(withFront({ issues: [weeklyIssue(SAT_INSIDE)] }))).toMatchObject({ kind: "open", from: "2026-10-18", to: "2026-10-18" });
+  });
+
+  it("is the issue's own week on its day, and for any newest edition before its date", () => {
+    const onDay = withFront({ issues: [weeklyIssue(SAT_INSIDE)], keepBriefs: (b) => b.date <= SAT_INSIDE });
+    expect(frontWeek(onDay)).toMatchObject({ kind: "issue", from: "2026-10-11", to: SAT_INSIDE });
+    expect(frontWeek(withFront({ issues: [weeklyIssue(SAT_AFTER)] }))).toMatchObject({ kind: "issue", from: "2026-10-18", to: SAT_AFTER });
+  });
+
+  it("uses the newest weekly issue when several are loaded, and reads a day file as the newest edition", () => {
+    const content = withFront({ issues: [weeklyIssue(SAT_BEFORE), weeklyIssue(SAT_INSIDE)], days: [dayFile("2026-10-20")] });
+    expect(frontWeek(content)).toMatchObject({ kind: "open", from: "2026-10-18", to: "2026-10-20" });
+    expect(frontWeek(content)!.issue!.id).toBe(SAT_INSIDE);
+  });
+});
+
+describe("filedThisWeek() and isBusyWeek() (SPEC §12.5 \"Filed this week\", \"The busy test\")", () => {
+  const week = { from: "2026-10-12", to: "2026-10-18" };
+
+  it("lists the findings first shown in the week that have an AI role, none of a history entry, a catch-up finding or a Landmark made without AI", () => {
+    expect(ids(filedThisWeek(SAMPLE, week))).toEqual([
+      "earth-2026-0141", "chem-2026-0142", "soc-2026-0144", "soc-2026-0146", "phys-2026-0147", "hum-2026-0148", "bio-2026-0149", "chem-2026-0150", "math-2026-0151", "hum-2026-0152",
+    ]);
+    expect(ids(filedThisWeek(SAMPLE, { from: "2026-10-13", to: "2026-10-13" }))).toEqual(["chem-2026-0142", "soc-2026-0144", "soc-2026-0146"]);
+    expect(filedThisWeek(SAMPLE, { from: "2026-11-01", to: "2026-11-07" })).toEqual([]);
+    const marked = withFront({ edit: (f) => { if (f.id === "chem-2026-0142") f.catch_up = true; if (f.id === "soc-2026-0144") f.history = true; } });
+    expect(ids(filedThisWeek(marked, { from: "2026-10-13", to: "2026-10-13" }))).toEqual(["soc-2026-0146"]);
+  });
+
+  it("files a finding as the corrections file it: a correction that gives it an AI role puts it in the week", () => {
+    const content = withFront();
+    const finding = content.findings.find((f) => f.id === "math-2026-0140")!;
+    expect(finding.ai.role).toBe("none");
+    expect(ids(filedThisWeek(content, { from: "2026-10-13", to: "2026-10-13" }))).not.toContain("math-2026-0140");
+    const base = clone(SAMPLE.corrections[0]!);
+    const correction: Correction = { ...base, id: "C-0201", date: "2026-10-14", finding_id: "math-2026-0140", edition_date: null, term_id: null, issue_id: null, learn_id: null,
+      path: "ai.role", before: { en: "none", zh: null }, after: { en: "ai_tool", zh: null } };
+    const corrected = { ...content, corrections: [...content.corrections, correction] };
+    expect(ids(filedThisWeek(corrected, { from: "2026-10-13", to: "2026-10-13" }))).toContain("math-2026-0140");
+  });
+
+  it("is busy with a finding at Notable or above, quiet with only Watch ones, and quiet with no edition in the week", () => {
+    expect(isBusyWeek(SAMPLE, week)).toBe(true);
+    const watchOnly = withFront({ edit: (f) => { if (f.id !== "soc-2026-0146") f.first_brief = null; } });
+    expect(ids(filedThisWeek(watchOnly, week))).toEqual(["soc-2026-0146"]);
+    expect(isBusyWeek(watchOnly, week)).toBe(false);
+    expect(isBusyWeek(SAMPLE, { from: "2026-11-01", to: "2026-11-07" })).toBe(false);
+  });
+
+  it("is busy when a day file in the week names a Breaking finding with an AI role, and not for one without, or one the loader did not keep", () => {
+    const quiet = (breaking: string) => withFront({ days: [dayFile("2026-10-19", { breaking })], edit: (f) => { f.first_brief = null; } });
+    const next = { from: "2026-10-19", to: "2026-10-25" };
+    expect(isBusyWeek(quiet("phys-2026-0147"), next)).toBe(true);
+    expect(isBusyWeek(quiet("math-2026-0140"), next)).toBe(false);
+    expect(isBusyWeek(quiet("phys-2026-9999"), next)).toBe(false);
+    expect(isBusyWeek(withFront({ days: [dayFile("2026-10-19")], edit: (f) => { f.first_brief = null; } }), next)).toBe(false);
+  });
+});
+
+describe("frontLead() (SPEC §12.5 \"The blocks\", the Lead rule)", () => {
+  it("is null in a quiet week", () => {
+    const content = withFront({ edit: (f) => { f.first_brief = null; } });
+    expect(frontLead(content, frontWeek(content)!)).toBeNull();
+  });
+
+  it("falls to the week's top finding: the highest significance, then a counted rung, then the newest first_brief, then the id", () => {
+    const lead = frontLead(SAMPLE, frontWeek(SAMPLE)!)!;
+    expect(lead).toMatchObject({ kind: "week", day: null, move: null });
+    expect(lead.finding.id).toBe("hum-2026-0148");
+    // Without the Landmark, the Majors tie on rung and first_brief (bio-2026-0149 and chem-2026-0150, both 2026-10-14) and the id decides.
+    const lower = withFront({ edit: (f) => { if (f.id === "hum-2026-0148") f.significance = "notable"; } });
+    expect(frontLead(lower, frontWeek(lower)!)!.finding.id).toBe("bio-2026-0149");
+    // A counted rung comes before one that is not counted, whatever the id.
+    const claimed = withFront({ edit: (f) => {
+      if (f.id === "hum-2026-0148") f.significance = "notable";
+      if (f.id === "bio-2026-0149") f.rung = "claimed";
+    } });
+    expect(frontLead(claimed, frontWeek(claimed)!)!.finding.id).toBe("chem-2026-0150");
+    // The newer first_brief comes before the id.
+    const newer = withFront({ edit: (f) => {
+      if (f.id === "hum-2026-0148") f.significance = "notable";
+      if (f.id === "soc-2026-0144") f.first_brief = "2026-10-16";
+    } });
+    expect(frontLead(newer, frontWeek(newer)!)!.finding.id).toBe("soc-2026-0144");
+  });
+
+  it("is the Breaking finding of the newest day file that names one, with the day file and its rung change for it", () => {
+    const content = withFront({ days: [
+      dayFile("2026-10-19", { breaking: "soc-2026-0144" }),
+      dayFile("2026-10-20", { breaking: "phys-2026-0147", rung_changes: [move("phys-2026-0147", "2026-10-20")] }),
+    ] });
+    const lead = frontLead(content, frontWeek(content)!)!;
+    expect(lead.kind).toBe("breaking");
+    expect(lead.finding.id).toBe("phys-2026-0147");
+    expect(lead.day!.date).toBe("2026-10-20");
+    expect(lead.move).toMatchObject({ finding_id: "phys-2026-0147", to: "checked" });
+    const none = withFront({ days: [dayFile("2026-10-20", { breaking: "soc-2026-0144" })] });
+    expect(frontLead(none, frontWeek(none)!)!.move).toBeNull();
+  });
+
+  it("skips a Breaking finding without an AI role or not loaded, and takes the next day file", () => {
+    const content = withFront({ days: [dayFile("2026-10-19", { breaking: "soc-2026-0144" }), dayFile("2026-10-20", { breaking: "math-2026-0140" })] });
+    expect(frontLead(content, frontWeek(content)!)!.finding.id).toBe("soc-2026-0144");
+    const unknown = withFront({ days: [dayFile("2026-10-20", { breaking: "bio-2026-9999" })] });
+    expect(frontLead(unknown, frontWeek(unknown)!)).toMatchObject({ kind: "week" });
+  });
+
+  it("is the issue's first development with an AI role in an issue week, ahead of the week's top finding", () => {
+    const issue = weeklyIssue(SAT_INSIDE, { developments: [development("math-2026-0140"), development("bio-2026-9999"), development("chem-2026-0142"), development("hum-2026-0148")] });
+    const content = withFront({ issues: [issue], keepBriefs: (b) => b.date <= SAT_INSIDE });
+    const week = frontWeek(content)!;
+    expect(week.kind).toBe("issue");
+    expect(frontLead(content, week)).toMatchObject({ kind: "issue", day: null, move: null });
+    expect(frontLead(content, week)!.finding.id).toBe("chem-2026-0142");
+    // An open week does not read the issue's developments.
+    const open = withFront({ issues: [weeklyIssue(SAT_BEFORE, { developments: [development("chem-2026-0142")] })] });
+    expect(frontLead(open, frontWeek(open)!)!.finding.id).toBe("hum-2026-0148");
+  });
+});
+
+describe("movesThisWeek() and the other front-page lists (SPEC §12.5 \"The blocks\")", () => {
+  it("lists the rung changes of the briefs and day files in the week, newest edition first, leaving out a finding with no AI role or not loaded", () => {
+    const content = withFront({ days: [
+      dayFile("2026-10-19", { rung_changes: [move("math-2026-0140", "2026-10-19"), move("phys-2026-0147", "2026-10-19"), move("bio-2026-9999", "2026-10-19")] }),
+      dayFile("2026-10-21", { rung_changes: [move("soc-2026-0144", "2026-10-21")] }),
+    ] });
+    const moves = movesThisWeek(content, { from: "2026-10-19", to: "2026-10-25" });
+    expect(moves.map((m) => [m.date, m.change.finding_id])).toEqual([["2026-10-21", "soc-2026-0144"], ["2026-10-19", "phys-2026-0147"]]);
+    expect(movesThisWeek(content, { from: "2026-10-22", to: "2026-10-25" })).toEqual([]);
+    const sampleMoves = movesThisWeek(SAMPLE, { from: "2026-10-12", to: "2026-10-18" });
+    expect(sampleMoves.length).toBeGreaterThan(0);
+    expect(sampleMoves.map((m) => m.date)).toEqual([...sampleMoves.map((m) => m.date)].sort().reverse());
+    for (const m of sampleMoves) expect(["math-2026-0140"], m.change.finding_id).not.toContain(m.change.finding_id);
+  });
+
+  it("bigClaimsWaiting() lists the Claimed or Preprint findings with a big_if_holds, newest first_published first", () => {
+    expect(ids(bigClaimsWaiting(SAMPLE))).toEqual(["math-2026-0151"]);
+    const big = { en: "It would matter.", zh: null };
+    const content = withFront({ edit: (f) => {
+      if (f.id === "soc-2026-0145") f.big_if_holds = big;
+      if (f.id === "phys-2026-0147") f.big_if_holds = big;
+    } });
+    expect(ids(bigClaimsWaiting(content))).toEqual(["math-2026-0151", "soc-2026-0145"]);
+    expect(bigClaimsWaiting(EMPTY)).toEqual([]);
+  });
+
+  it("aiLandmarks() lists the Landmarks with an AI role at a counted rung, newest first_published first", () => {
+    expect(ids(aiLandmarks(SAMPLE))).toEqual(["hum-2026-0148", "chem-2026-0137"]);
+    const content = withFront({ edit: (f) => { if (f.id === "hum-2026-0148") f.rung = "preprint"; } });
+    expect(ids(aiLandmarks(content))).toEqual(["chem-2026-0137"]);
+    expect(aiLandmarks(EMPTY)).toEqual([]);
+  });
+
+  it("developmentsWithAiRole() keeps the developments whose finding is loaded and has an AI role as filed, in the issue's order", () => {
+    const issue = weeklyIssue(SAT_INSIDE, { developments: [development("math-2026-0140"), development("chem-2026-0142"), development("bio-2026-9999"), development("phys-2026-0147")] });
+    const found = developmentsWithAiRole(SAMPLE, issue);
+    expect(found.map((d) => d.development.finding_id)).toEqual(["chem-2026-0142", "phys-2026-0147"]);
+    expect(found.map((d) => d.finding.id)).toEqual(["chem-2026-0142", "phys-2026-0147"]);
+  });
+
+  it("screenedThisWeek() adds the ranked counts of the status files dated in the week and counts those mornings", () => {
+    expect(screenedThisWeek(SAMPLE, { from: "2026-10-12", to: "2026-10-18" })).toEqual({ ranked: 280, mornings: 7 });
+    expect(screenedThisWeek(SAMPLE, { from: "2026-10-12", to: "2026-10-13" })).toEqual({ ranked: 80, mornings: 2 });
+    expect(screenedThisWeek(SAMPLE, { from: "2026-11-01", to: "2026-11-07" })).toEqual({ ranked: null, mornings: 0 });
+    const content = withFront();
+    for (const file of content.status) if (file.date === "2026-10-13") file.runs.at(-1)!.candidates = null;
+    expect(screenedThisWeek(content, { from: "2026-10-12", to: "2026-10-13" })).toEqual({ ranked: 40, mornings: 1 });
+  });
+});
+
+describe("learnRotation() and frontLearn() (SPEC §12.5 \"Learn something\")", () => {
+  const cards = [learnPiece("a-card"), learnPiece("b-card", "concept", { published: "2026-12-13", updated: "2026-12-13" }), learnPiece("c-card", "concept", { published: "2026-12-14", updated: "2026-12-14" })];
+
+  it("is null with no piece loaded", () => {
+    expect(frontLearn(SAMPLE)).toBeNull();
+    expect(learnRotation(SAMPLE)).toEqual([]);
+  });
+
+  it("is the piece the newest weekly issue names, and falls to the rotation when the piece is not loaded", () => {
+    const named = withFront({ issues: [weeklyIssue(SAT_BEFORE, { learn: "b-card" })], learn: cards });
+    expect(frontLearn(named)!.id).toBe("b-card");
+    const missing = withFront({ issues: [weeklyIssue(SAT_BEFORE, { learn: "gone-card" })], learn: cards });
+    expect(cards.map((c) => c.id)).toContain(frontLearn(missing)!.id);
+    expect(frontLearn(missing)!.id).toBe(learnRotation(missing)[Math.floor(daysBetween(LEARN_ROTATION_START, "2026-10-18") / 7) % 3]!.id);
+  });
+
+  it("turns the rotation on Saturdays from 2026-01-03 with no special issue, with the weeks counted to the newest edition", () => {
+    expect(LEARN_ROTATION_START).toBe("2026-01-03");
+    expect(Math.floor(daysBetween("2026-01-03", "2026-10-18") / 7)).toBe(41);
+    expect(learnRotation(withFront({ learn: cards })).map((p) => p.id)).toEqual(["a-card", "b-card", "c-card"]);
+    expect(frontLearn(withFront({ learn: cards }))!.id).toBe("c-card");
+    // The rotation turns on a Saturday: the day before 2026-10-24 it stays, on it and the days after it moves on by one, and a week later by one more.
+    expect(frontLearn(withFront({ learn: cards, days: [dayFile("2026-10-23")] }))!.id).toBe("c-card");
+    expect(frontLearn(withFront({ learn: cards, days: [dayFile("2026-10-24")] }))!.id).toBe("a-card");
+    expect(frontLearn(withFront({ learn: cards, days: [dayFile("2026-10-30")] }))!.id).toBe("a-card");
+    expect(frontLearn(withFront({ learn: cards, days: [dayFile("2026-10-31")] }))!.id).toBe("b-card");
+  });
+
+  it("puts the newest special issue's piece first, then the discoveries its developments retell, then the rest, and counts from the Saturday of the special issue", () => {
+    const discovery = learnPiece("disc", "discovery", { based_on: ["phys-2026-0147"], published: "2026-12-16", updated: "2026-12-16" });
+    const other = learnPiece("other-disc", "discovery", { based_on: ["phys-2026-0150"], published: "2026-12-01", updated: "2026-12-01" });
+    const special = specialIssue("2026-12-20", { learn: "c-card", developments: [development("phys-2026-0147")] });
+    const content = withFront({ issues: [special], learn: [...cards, discovery, other], days: [dayFile("2026-12-27")] });
+    expect(learnRotation(content).map((p) => p.id)).toEqual(["c-card", "disc", "other-disc", "a-card", "b-card"]);
+    // 2026-12-20 is a Sunday: the rotation starts on Saturday 2026-12-19, so 2026-12-27 is one week in.
+    expect(frontLearn(content)!.id).toBe("disc");
+    expect(frontLearn(withFront({ issues: [special], learn: [...cards, discovery, other], days: [dayFile("2026-12-25")] }))!.id).toBe("c-card");
+    expect(frontLearn(withFront({ issues: [special], learn: [...cards, discovery, other], days: [dayFile("2027-01-02")] }))!.id).toBe("other-disc");
+  });
+
+  it("never throws or returns undefined for a newest edition before the rotation's start", () => {
+    const content = withFront({ issues: [specialIssue("2026-12-20")], learn: cards });
+    expect(cards.map((c) => c.id)).toContain(frontLearn(content)!.id);
   });
 });

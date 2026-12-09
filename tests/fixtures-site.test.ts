@@ -32,6 +32,8 @@ import { Brief, WeekdayBrief } from "@/lib/schema/brief";
 import type { Rung } from "@/lib/schema/common";
 import type { DraftBrief } from "@/lib/schema/draft";
 import { Finding } from "@/lib/schema/finding";
+import { Issue } from "@/lib/schema/issue";
+import { LearnPiece } from "@/lib/schema/learn";
 import { GlossaryFile, type Term } from "@/lib/schema/glossary";
 import { InputsManifest, MetricsFile, PaceWeeklyFile } from "@/lib/schema/metrics";
 import { ArchiveIndex, CorrectionsFile, ReportsFile, type Correction, type Report } from "@/lib/schema/misc";
@@ -47,8 +49,10 @@ import { PLANS, editionDraft, refOf } from "@/fixtures/src/drafts";
 import { editionContext, fixtureConfig } from "@/fixtures/src/inputs";
 import {
   SAMPLE_COMMIT, SAMPLE_DATES, SAMPLE_EDITIONS, SAMPLE_FINDINGS, SAMPLE_RULES_FROM, SAMPLE_WEEK, SEEDED, SEED_KEYS, buildSample, findingMentionsAnthropic, publishDataOnly,
-  morningOf, publishDraft, siteOutputs, storedBriefOfDraft, weekFacts, weekdayName, worldPublished, worldState, zhClockOf, zhPassOf,
+  morningOf, publishDraft, sampleWeekOutputs, storedBriefOfDraft, weekFacts, weekdayName, worldPublished, worldState, zhClockOf, zhPassOf,
 } from "@/fixtures/src/site";
+import { siteOutputs, R2_IDS } from "@/fixtures/src/site-r2";
+import { R2_FINDINGS } from "@/fixtures/src/site-r2-data";
 import { EXTRA_IDS, EXTRA_KEYS, EXTRA_SOURCES, EXTRA_TABLE, extraSeenText } from "@/fixtures/src/site-extra";
 import { ZH_EXTRA_ENGLISH, zhOf } from "@/fixtures/src/site-text";
 import { PACE_STATE_PATH, stateOutputs, weekdayPaceState } from "@/fixtures/src/state";
@@ -63,6 +67,7 @@ const LONELY_EN_DASH = new RegExp(`(?<!\\d)${EN_DASH}|${EN_DASH}(?!\\d)`, "u");
 
 const config = fixtureConfig();
 const SITE = "fixtures/site-content";
+const QUIET = "fixtures/site-quiet";
 const EMPTY = "fixtures/empty-content";
 const read = (rel: string): string => fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
 const nonNull = <T>(v: T | null | undefined): v is T => v !== null && v !== undefined;
@@ -99,10 +104,12 @@ const F = {
   status: new Map<string, StatusFile>(DATES.map((d) => [d, load(StatusFile, `status/${d}.json`)])),
   findings: new Map<string, Finding>(FINDING_IDS.map((id) => [id, load(Finding, `findings/${id}.json`)])),
   glossary: load(GlossaryFile, "glossary.json").terms as Term[],
-  corrections: load(CorrectionsFile, "corrections.json").corrections as Correction[],
+  // The weekday week's corrections alone: R2 adds one that names an issue (`issue_id`), which fixtures-r2.test.ts judges.
+  corrections: (load(CorrectionsFile, "corrections.json").corrections as Correction[]).filter((c) => c.issue_id === null),
   reports: load(ReportsFile, "reports.json").reports as Report[],
   archive: load(ArchiveIndex, "archive-index.json"),
-  pace: load(PaceWeeklyFile, "state/pace-weekly.json"),
+  // The weekday week's own Pace state, built in memory: the folder's file now stands at R2's later cutoff (fixtures-r2.test.ts).
+  pace: PaceWeeklyFile.parse(JSON.parse(sampleWeekOutputs(SITE).find((o) => o.path === `${SITE}/state/pace-weekly.json`)!.text)),
 };
 const brief = (d: string): WeekdayBrief => F.briefs.get(d)!;
 const finding = (id: string): Finding => F.findings.get(id)!;
@@ -147,7 +154,7 @@ const correctionsBefore = (date: string): Correction[] => F.corrections.filter((
 // ── The builder and the folders ──────────────────────────────────────────────────────────────────
 
 describe("the folders are the builder's output", () => {
-  const mine = (p: string): boolean => [`${SITE}/`, `${EMPTY}/`, "fixtures/state/"].some((d) => p.startsWith(d));
+  const mine = (p: string): boolean => [`${SITE}/`, `${QUIET}/`, `${EMPTY}/`, "fixtures/state/"].some((d) => p.startsWith(d));
 
   it("registers the two generators and writes no path twice or outside the owned folders", () => {
     expect(GENERATORS).toContain(siteOutputs);
@@ -164,22 +171,30 @@ describe("the folders are the builder's output", () => {
     expect(diff.added.filter(mine)).toEqual([]);
   });
 
-  it("holds exactly the files the plan calls for", () => {
+  it("holds the plan's files for the old week, and beside them only the R2 files (day files, issues, Learn pieces, R2 findings)", () => {
     const expected = [
       ...DATES.flatMap((d) => [`briefs/${d}.json`, `metrics/${d}.json`, `metrics/inputs/${d}.json`, `status/${d}.json`]),
       ...FINDING_IDS.map((id) => `findings/${id}.json`),
       "glossary.json", "corrections.json", "reports.json", "archive-index.json", "state/pace-weekly.json",
     ];
-    expect(filesUnder(SITE)).toEqual(sorted(expected));
+    const actual = filesUnder(SITE);
+    expect(actual.filter((f) => expected.includes(f))).toEqual(sorted(expected));
+    const r2Findings = R2_FINDINGS.map((f) => `findings/${f.id}.json`);
+    const r2Days = R2_IDS.dayFileDates.flatMap((d) => [`briefs/${d}.json`, `metrics/${d}.json`, `status/${d}.json`]);
+    const r2Only = actual.filter((f) => !expected.includes(f));
+    for (const f of r2Only) {
+      const known = r2Findings.includes(f) || r2Days.includes(f) || f === `metrics/inputs/${R2_IDS.newestDate}.json` || /^(issues|learn)\/[a-z0-9-]+\.json$/.test(f);
+      expect(known, f).toBe(true);
+    }
     expect(filesUnder(EMPTY)).toEqual(["README.md"]);
     expect(filesUnder("fixtures/state")).toEqual(["pace-weekly.json"]);
-    expect(siteOutputs().map((o) => o.path)).toHaveLength(expected.length + 1);
+    expect(siteOutputs().filter((o) => o.path.startsWith(`${SITE}/`)).map((o) => o.path.slice(SITE.length + 1)).sort(byCodeUnit)).toEqual(actual);
   });
 
   it("builds the same bytes from a fresh module graph", async () => {
     const first = [...siteOutputs(), ...stateOutputs()];
     vi.resetModules();
-    const site = await import("@/fixtures/src/site");
+    const site = await import("@/fixtures/src/site-r2");
     const state = await import("@/fixtures/src/state");
     const again = [...site.siteOutputs(), ...state.stateOutputs()];
     expect(again.map((o) => o.path)).toEqual(first.map((o) => o.path));
@@ -190,7 +205,7 @@ describe("the folders are the builder's output", () => {
     const schemas: readonly [RegExp, z.ZodType][] = [
       [/^briefs\//, Brief], [/^metrics\/inputs\//, InputsManifest], [/^metrics\//, MetricsFile], [/^status\//, StatusFile], [/^findings\//, Finding],
       [/^glossary\.json$/, GlossaryFile], [/^corrections\.json$/, CorrectionsFile], [/^reports\.json$/, ReportsFile], [/^archive-index\.json$/, ArchiveIndex],
-      [/^state\/pace-weekly\.json$/, PaceWeeklyFile],
+      [/^state\/pace-weekly\.json$/, PaceWeeklyFile], [/^issues\//, Issue], [/^learn\//, LearnPiece],
     ];
     for (const file of filesUnder(SITE)) {
       const schema = schemas.find(([re]) => re.test(file))?.[1];
@@ -682,20 +697,27 @@ describe("every reference between the files resolves", () => {
     };
     for (const f of findings) for (const s of f.sources) cite(s.url, s.added, f.id);
     for (const d of DATES) for (const s of brief(d).sources) cite(s.url, s.added, `${d}/brief`);
-    expect(Object.keys(F.archive.urls)).toEqual(sorted([...expected.keys()]));
+    // R2's day files, issues, Learn pieces and findings cite more URLs (fixtures-r2.test.ts judges those): the index holds all of them, sorted,
+    // and everything the old week cites is among them.
+    const keys = Object.keys(F.archive.urls);
+    expect(keys).toEqual(sorted(keys));
+    for (const url of expected.keys()) expect(keys, url).toContain(url);
     // Every run of the week checked the URLs it first cited, the data-only run's included; the seeds' URLs were first cited by no run of the week.
     const week = new Set<string>(DATES);
     for (const [url, e] of expected) {
       const u = F.archive.urls[url]!;
-      expect(u.first_cited, url).toBe(e.first);
+      expect(u.first_cited <= e.first, url).toBe(true);
       // Finding ids first, in the order publish gave them, then each `D/brief` (SPEC §4.10; compareFindingIds() puts what is no finding id last).
-      expect(u.refs, url).toEqual([...e.refs].sort(compareFindingIds));
+      for (const r of e.refs) expect(u.refs, url).toContain(r);
+      expect(u.refs, url).toEqual([...u.refs].sort(compareFindingIds));
       expect(u.refs, url).toEqual([...u.refs.filter((r) => !r.endsWith("/brief")), ...u.refs.filter((r) => r.endsWith("/brief"))]);
       expect([u.sha256, u.hashed_at], url).toEqual([null, null]);
-      expect(u.last_check, url).toEqual(week.has(e.first) ? { date: e.first, result: "ok", http: 200 } : null);
+      if (u.first_cited === e.first) expect(u.last_check, url).toEqual(week.has(e.first) ? { date: e.first, result: "ok", http: 200 } : null);
     }
-    expect(F.archive.editions.map((e) => e.date)).toEqual([...DATES].reverse());
-    for (const e of F.archive.editions) {
+    const editions = F.archive.editions.filter((e) => (DATES as readonly string[]).includes(e.date));
+    expect(editions.map((e) => e.date)).toEqual([...DATES].reverse());
+    expect(F.archive.editions.map((e) => e.date)).toEqual([...F.archive.editions.map((e) => e.date)].sort().reverse());
+    for (const e of editions) {
       const b = brief(e.date);
       expect(e, e.date).toEqual({
         date: e.date, edition: b.edition, published_at: b.published_at, finding_count: (b.story === null ? 0 : 1) + b.items.length,
@@ -1337,8 +1359,11 @@ describe("the Chinese of the sample", () => {
     const without = all.filter(({ p }) => p.zh === null);
     // `big_if_holds` has no Chinese until P6 (SPEC §4.4), so the one stored finding that sets it (the erdos preprint) holds it in English alone.
     const bigIf = without.filter(({ p }) => p.at.includes("big_if_holds"));
-    expect(new Set(bigIf.map(({ file }) => file)), "the finding with a big_if_holds").toEqual(new Set([`findings/${ID("erdos")}.json`]));
-    expect(new Set(without.filter((x) => !bigIf.includes(x)).map(({ file }) => file))).toEqual(new Set([`briefs/${TUE}.json`]));
+    // R2's findings and issues are English only too (SPEC §12.5): leave out their files, and the old week's rest is as before.
+    const r2 = (file: string): boolean => /^(issues|learn)\//.test(file) || R2_FINDINGS.some((f) => file === `findings/${f.id}.json`) || R2_IDS.dayFileDates.some((d) => /^(briefs|metrics|status)\//.test(file) && file.endsWith(`/${d}.json`));
+    const oldWeek = (x: { file: string; p: Pair }): boolean => !r2(x.file) && !(x.file === "corrections.json" && x.p.at.startsWith(`corrections[${F.corrections.length}]`)); // R2's correction comes after the week's
+    expect(new Set(bigIf.filter(oldWeek).map(({ file }) => file)), "the finding with a big_if_holds").toEqual(new Set([`findings/${ID("erdos")}.json`]));
+    expect(new Set(without.filter((x) => !bigIf.includes(x) && oldWeek(x)).map(({ file }) => file))).toEqual(new Set([`briefs/${TUE}.json`]));
     expect(all.length).toBeGreaterThan(100);
   });
 

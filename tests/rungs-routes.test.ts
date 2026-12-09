@@ -17,6 +17,7 @@ import type { Checker } from "@/lib/schema/config";
 import { Finding } from "@/lib/schema/finding";
 import { ALL_RUNGS, type Rung, type RungRoute, type SourceKind } from "@/lib/vocab";
 import { REPO } from "@/tests/helpers/harness";
+import { R2_FINDINGS } from "@/fixtures/src/site-r2-data";
 
 const config = loadConfig(path.join(REPO, "config"));
 const CHECKERS: readonly Checker[] = config.checkers.checkers;
@@ -228,7 +229,9 @@ describe("legacyRoute over the stored findings, the seeds and the sample", () =>
   it("the sample: the spec's counts hold for the world's 15 findings, and the four sample-only findings of R1 hold the new routes", () => {
     const sampleOnly = ["math-2026-0132", "phys-2026-0135", "earth-2026-0136", "chem-2026-0137"];
     const all = readFindings("fixtures/site-content/findings");
-    const findings = all.filter((x) => !sampleOnly.includes(x.id));
+    // R2's sample adds its own findings (SPEC §12.5, fixtures/src/site-r2-data.ts): they are left out of the world's tally here.
+    const r2 = R2_FINDINGS.map((x) => x.id);
+    const findings = all.filter((x) => !sampleOnly.includes(x.id) && !r2.includes(x.id));
     expect(findings).toHaveLength(15);
     const counts = tally(findings);
     // row 1: 6, row 2: 7, row 6: 2, row 7: 2, row 8: 1, row 9: 3

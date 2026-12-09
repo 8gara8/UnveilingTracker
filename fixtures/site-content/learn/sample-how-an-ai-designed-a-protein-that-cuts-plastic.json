@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "sample-how-an-ai-designed-a-protein-that-cuts-plastic",
+  "kind": "discovery",
+  "title": {
+    "en": "SAMPLE: How an AI designed a protein that cuts plastic",
+    "zh": null
+  },
+  "text": {
+    "en": "Every year the world makes millions of tonnes of plastic, and most of it is never recycled. Plastic lasts for centuries because it is made of very long chains of small units. Few living things can cut those chains, so the plastic just stays where it is.\n\nSome proteins can cut plastic chains. Scientists found a few of them in nature, but they work slowly. A factory that wanted to recycle plastic with them would wait days for a small amount of work. That is too slow to pay for itself.\n\nIn October, a team at Larkspur Lab posted a preprint about a new protein. The team did not find it in nature. An AI system, Larkspur Designer, proposed it. The system looked through a list of thousands of possible proteins and ranked them by how well each one might cut a plastic chain. People then made the best few in the lab and tested them.\n\nThe best protein cut the plastic far faster than the older ones. The team said so in the preprint. A preprint is a paper that nobody has checked yet. At that point the finding was only a claim, and we listed it that way. Claims like this often shrink when others look.\n\nTwo days later a journal published the paper after peer review. Other scientists had read it and asked the team questions before it was printed. That does not make a result certain, but it is a real step. The finding moved up to Checked.\n\nWho did what? The AI proposed the protein. People made it, ran every test and wrote the paper. The AI shortened the search by many months, but the lab work still decided whether the idea was good. Without those tests, the AI's list would be a list of guesses.\n\nWhat is still missing? The tests were small. A factory needs the protein to work on a very large amount of plastic, at a low cost, again and again. Nobody has shown that yet. The next thing to watch is whether a second lab, with no tie to Larkspur Lab, repeats the tests and gets the same result. If it does, the finding would move up again.\n\nWhat can you take from this story? An AI can help find a good candidate quickly. Only a test in a lab, repeated by others, tells us whether it is any good.",
+    "zh": null
+  },
+  "based_on": [
+    "bio-2026-0154"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "statement",
+      "title": "SAMPLE: Larkspur Lab explains its AI-designed plastic protein",
+      "publisher": "Larkspur Lab",
+      "affiliation": null,
+      "url": "https://www.larkspur-sample.edu/news/ut-sample-plastic-protein",
+      "doi": null,
+      "published_at": "2026-10-22T21:00:00+08:00",
+      "seen_as": "fetched",
+      "added": "2026-10-24"
+    }
+  ],
+  "terms": [],
+  "disclosure": false,
+  "published": "2026-10-24",
+  "first_used": "2026-10-24",
+  "updated": "2026-10-24"
+}

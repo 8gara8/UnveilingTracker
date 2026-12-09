@@ -11,7 +11,7 @@
 //     attack-code pattern, invisible character or raw HTML tag (the saved pages and feeds of fixtures/feeds/ are markup on purpose, so this one check
 //     skips them: fixtures/feeds/pages/*.html and fixtures/feeds/**/*.xml, with invented prose);
 //   - the canary's token and address stand in the planted files and the CANARY negatives only, in the planted forms;
-//   - no file over 1 MB, the whole under 6 MB, and every file read: a folder or kind of file this test does not list fails.
+//   - no file over 1 MB, the whole under 10 MB, and every file read: a folder or kind of file this test does not list fails.
 // The negative fixtures plant what a rule refuses, so each check names the files that may hold its plant and a test proves that list exact. The
 // checks are functions, run on the fixtures and on planted bad samples, so a check that stops catching what it looks for fails too. Not tested,
 // because no check can read it: a real name in prose. Cyber's test of the same name (fork commit 3ced1fb) is the pattern; its feed, zip and CVE checks are not this project's.
@@ -34,7 +34,7 @@ const config = loadConfig(path.join(ROOT, "config"));
 const MB = 1024 * 1024;
 
 /** The fixture folders each scanned: P1's, P3's `recheck` (the re-check's saved answers), P2's `feeds` (the saved pages and feed captures; P2 adds the checks they need below) and P3's `agent` (the fake CLI, three recorded transcripts and the pinned CLI help). */
-const FAMILIES = ["agent", "context", "drafts", "drafts-zh", "empty-content", "evidence", "feeds", "injection", "metrics", "openalex", "packs", "recheck", "reference", "site-content", "state"];
+const FAMILIES = ["agent", "context", "drafts", "drafts-zh", "empty-content", "evidence", "feeds", "injection", "metrics", "openalex", "packs", "recheck", "reference", "site-content", "site-quiet", "state"];
 /** The builders' source code: not a fixture, so it is read only for its links (the world's, never the negatives' in invalid/). */
 const CODE_FOLDER = "src";
 const TEXT_KINDS = [".json", ".jsonl", ".md", ".mjs", ".txt", ".xml", ".html"];
@@ -500,7 +500,7 @@ function canaryProblems(texts: readonly FixtureText[]): string[] {
 // ── Size ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const FILE_CAP = 1 * MB;
-const TOTAL_CAP = 6 * MB;
+const TOTAL_CAP = 10 * MB; // R2 (SPEC §12.5): the quiet sample is a second sample folder, so the cap went from 6 to 10 MB
 function sizeProblems(sizes: readonly { file: string; bytes: number }[]): string[] {
   const total = sizes.reduce((n, s) => n + s.bytes, 0);
   return [...sizes.filter((s) => s.bytes >= FILE_CAP).map((s) => `${s.file}: ${s.bytes} bytes`), ...(total >= TOTAL_CAP ? [`fixtures/: ${total} bytes in all`] : [])];
@@ -660,7 +660,7 @@ describe("fixture safety: the canary", () => {
 });
 
 describe("fixture safety: size", () => {
-  it("keeps every file under 1 MB and the whole of fixtures/ under 6 MB, the builders' source included", () => {
+  it("keeps every file under 1 MB and the whole of fixtures/ under 10 MB, the builders' source included", () => {
     const sizes = fixtureSizes(ROOT);
     expect(sizes.length).toBeGreaterThan(LISTING.files.length);
     expect(sizeProblems(sizes)).toEqual([]);
@@ -1051,12 +1051,12 @@ describe("fixture safety: the checks catch planted problems", () => {
     }
   });
 
-  it("a file over 1 MB or a whole over 6 MB fails the size check; the limits sit between what is and what a runaway capture would be", () => {
+  it("a file over 1 MB or a whole over 10 MB fails the size check; the limits sit between what is and what a runaway capture would be", () => {
     expect(sizeProblems([{ file: "a", bytes: MB - 1 }, { file: "b", bytes: 10 }])).toEqual([]);
     expect(sizeProblems([{ file: "a", bytes: MB }])).toEqual([`a: ${MB} bytes`]);
-    expect(sizeProblems(Array.from({ length: 7 }, (_, i) => ({ file: `f${i}`, bytes: MB - 1 })))).toEqual([`fixtures/: ${7 * (MB - 1)} bytes in all`]);
-    const six = Array.from({ length: 6 }, (_, i) => ({ file: `f${i}`, bytes: MB - 1 }));
-    expect(sizeProblems([...six, { file: "g", bytes: 5 }])).toEqual([]);
-    expect(sizeProblems([...six, { file: "g", bytes: 6 }])).toEqual([`fixtures/: ${6 * MB} bytes in all`]);
+    expect(sizeProblems(Array.from({ length: 11 }, (_, i) => ({ file: `f${i}`, bytes: MB - 1 })))).toEqual([`fixtures/: ${11 * (MB - 1)} bytes in all`]);
+    const ten = Array.from({ length: 10 }, (_, i) => ({ file: `f${i}`, bytes: MB - 1 }));
+    expect(sizeProblems([...ten, { file: "g", bytes: 5 }])).toEqual([]);
+    expect(sizeProblems([...ten, { file: "g", bytes: 10 }])).toEqual([`fixtures/: ${10 * MB} bytes in all`]);
   });
 });

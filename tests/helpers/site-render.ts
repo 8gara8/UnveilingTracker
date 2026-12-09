@@ -19,8 +19,12 @@ import { afterAll } from "vitest";
 /** The repository root: tests run from it. */
 export const ROOT = path.resolve(__dirname, "..", "..");
 
-/** The sample content (the briefs of 2026-10-12 to 2026-10-18, marked as a sample) and the empty content folder, relative to the root. */
+/**
+ * The sample content, busy variant (the briefs of 2026-10-12 to 2026-10-18, then R2's day files 2026-10-19 to 2026-11-04, issues and Learn pieces,
+ * all marked as a sample), the quiet variant (the same with no development in the newest week; SPEC §12.5) and the empty content folder, relative to the root.
+ */
 export const SITE_CONTENT_DIR = "fixtures/site-content";
+export const SITE_QUIET_CONTENT_DIR = "fixtures/site-quiet";
 export const EMPTY_CONTENT_DIR = "fixtures/empty-content";
 
 /** The absolute path of a repository file. */

@@ -10,20 +10,32 @@
 // project's meta name; the metadata builder (shared by every route, with an image) is new.
 
 import type { Metadata } from "next";
-import { loadContent } from "./content";
+import { loadContent, type Content } from "./content";
 import { OG_LOCALE } from "./i18n";
 import { metaDescription, pageTitle } from "./page-text";
-import type { WeekdayBrief } from "./schema/brief";
+import type { Brief } from "./schema/brief";
+import type { Issue } from "./schema/issue";
 import { SITE_NAME, SITE_TAGLINE, ogPath } from "./site";
-import { newestBrief } from "./site-data";
+import { newestBrief, newestIssue, newestWeeklyIssue } from "./site-data";
 import { splitSentences } from "./text";
 
 /** The `name` of the layout's marker meta, read by the deploy check (`EDITION_META_NAME` of scripts/lib/deploy.ts, which the app never imports). */
 export const EDITION_META_NAME = "ut-edition";
 
-/** The marker's content: "2026-10-18 full 2026-10-18T04:12:00+08:00": the date, the edition kind and `published_at`, as the deploy check parses them. */
-export function editionMarker(brief: Pick<WeekdayBrief, "date" | "edition" | "published_at">): string {
+/** The marker's content: "2026-10-18 full 2026-10-18T04:12:00+08:00": the date, the edition kind and `published_at`, as the deploy check parses them. A brief or a day file. */
+export function editionMarker(brief: Pick<Brief, "date" | "edition" | "published_at">): string {
   return `${brief.date} ${brief.edition} ${brief.published_at}`;
+}
+
+/** The `name` of the layout's second marker meta (SPEC §12.5 "Page frame", R2): R3's deploy check reads it on Saturdays, beside `EDITION_META_NAME`. */
+export const ISSUE_META_NAME = "ut-issue";
+
+/**
+ * The `ut-issue` marker's content (SPEC §12.5 "Page frame"): the newest weekly issue's date, its id, one word; null when no weekly issue is loaded, so the
+ * layout writes no tag. A special issue never sets it, however new it is.
+ */
+export function issueMarker(content: Pick<Content, "issues">): string | null {
+  return newestWeeklyIssue(content)?.date ?? null;
 }
 
 /** The first sentence of `text` (lib/text.ts `splitSentences()`), or null for a blank text: what a description is made from (SPEC §6). */
@@ -38,7 +50,7 @@ export interface PageMeta {
   path: string;
   /** A finding's "What was found" first sentence, or an edition's Lead first sentence; else the tagline. */
   first?: string | null;
-  /** The share preview's path (`ogPath()`): the page's own for a finding or an edition, the newest edition's for any other page; none when no edition exists. */
+  /** The share preview's path (`ogPath()`): the page's own for a finding, an edition, an issue or a Learn piece, `fallbackImage()`'s for any other page; none when none exists. */
   image?: string | null;
   /** `article` for a finding and an edition, `website` (the default) for the rest. */
   type?: "website" | "article";
@@ -63,17 +75,32 @@ export function pageMetadata(meta: PageMeta): Metadata {
   };
 }
 
-/** The share preview path of a brief, `/og/brief/<date>`. */
-export function briefImage(brief: Pick<WeekdayBrief, "date">): string {
+/** The share preview path of a brief or a day file, `/og/brief/<date>`. */
+export function briefImage(brief: Pick<Brief, "date">): string {
   return ogPath("brief", brief.date);
 }
 
+/** The share preview path of an issue, `/og/issues/<id>` (SPEC §12.5 "Share previews"). */
+export function issueImage(issue: Pick<Issue, "id">): string {
+  return ogPath("issues", issue.id);
+}
+
 /**
- * The metadata of a page that has no edition or finding of its own (SPEC §6: "other pages the newest edition's" image): `page` and
- * `path` as `pageMetadata()` takes them, the newest loaded edition's `/og/brief/<date>` image, none with no edition. Reads the content
- * folder when called, never at import, so a test sets `UT_CONTENT_DIR` first.
+ * The image of a page with no card of its own (SPEC §12.5 "Share previews", R2): the newest issue's card (weekly or special), else the newest edition's
+ * (a brief or a day file), else none.
+ */
+export function fallbackImage(content: Pick<Content, "briefs" | "issues">): string | null {
+  const issue = newestIssue(content);
+  if (issue !== null) return issueImage(issue);
+  const brief = newestBrief(content);
+  return brief === null ? null : briefImage(brief);
+}
+
+/**
+ * The metadata of a page that has no edition, finding, issue or Learn piece of its own (SPEC §12.5 "Share previews"): `page` and `path` as `pageMetadata()`
+ * takes them, and `fallbackImage()`'s image (the newest issue's card, else the newest edition's, none with neither). Reads the content folder when
+ * called, never at import, so a test sets `UT_CONTENT_DIR` first.
  */
 export function otherPageMetadata(page: string, path: string): Metadata {
-  const brief = newestBrief(loadContent());
-  return pageMetadata({ page, path, image: brief === null ? null : briefImage(brief) });
+  return pageMetadata({ page, path, image: fallbackImage(loadContent()) });
 }

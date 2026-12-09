@@ -52,6 +52,32 @@
       "source_url": "https://www.meridian-weather-sample.gov/ut-sample/larch-forecast-guidance",
       "trigger": "reader_report",
       "report_id": "R-0001"
+    },
+    {
+      "id": "C-0003",
+      "date": "2026-11-03",
+      "finding_id": null,
+      "edition_date": null,
+      "term_id": null,
+      "issue_id": "2026-10-31",
+      "learn_id": null,
+      "type": "correction",
+      "path": "developments.2.text",
+      "before": {
+        "en": "An AI system ran a laser lab's tests for a week and doubled the output of a tiny laser. A journal published the paper after peer review. The next step is to see whether other labs can tune their lasers the same way.",
+        "zh": null
+      },
+      "after": {
+        "en": "An AI system ran a laser lab's tests for a week and doubled the output of one tiny laser. The lab reported the doubling for that one laser only. A journal published the paper after peer review.",
+        "zh": null
+      },
+      "reason": {
+        "en": "The first text left out that the lab reported the doubling for one laser only.",
+        "zh": null
+      },
+      "source_url": "https://www.science.org/doi/10.1126/ut-sample.0157",
+      "trigger": "editor",
+      "report_id": null
     }
   ]
 }

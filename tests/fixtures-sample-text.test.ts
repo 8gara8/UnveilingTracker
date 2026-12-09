@@ -16,7 +16,7 @@ import { INVALID_CASES, NAMED_CASES, SOFT_CASES, ZH_INVALID_CASES, allOutputs, i
 import { editionDraft, mondayDraft } from "../fixtures/src/drafts";
 import { fixtureConfig } from "../fixtures/src/inputs";
 import type { DraftBrief } from "@/lib/schema/draft";
-import { siteOutputs } from "../fixtures/src/site";
+import { siteOutputs } from "../fixtures/src/site-r2";
 import { FINDING_KEYS, FINDING_SPECS, SOURCE_TABLE, WEEKDAY_CORRECTIONS, storedFinding, storedWeekdayCorrections, type EditionName } from "../fixtures/src/world";
 import { zhText } from "../fixtures/src/world-zh";
 

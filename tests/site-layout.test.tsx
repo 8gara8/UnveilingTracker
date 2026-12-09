@@ -22,12 +22,13 @@ import GlobalNotFound, { metadata as globalNotFoundMetadata } from "@/app/global
 import NotFound, { metadata as notFoundMetadata } from "@/app/(en)/not-found";
 import * as feedRoute from "@/app/feed.xml/route";
 import { Footer } from "@/components/layout/Footer";
+import { LearnCard } from "@/components/learn/LearnCard";
 import { Masthead } from "@/components/layout/Masthead";
 import { SampleBanner } from "@/components/layout/SampleBanner";
 import { StaleBanner } from "@/components/layout/StaleBanner";
 import { TabBar } from "@/components/layout/TabBar";
 import { footerPropsFor, mainTabs, mastheadPropsFor, sampleBannerProps, staleBannerPropsFor, trackersTabs } from "@/components/layout/frame";
-import type { TabBarProps } from "@/components/layout/props";
+import { activeHref, type TabBarProps } from "@/components/layout/props";
 import { Markdown } from "@/components/Markdown";
 import { editionMetadata } from "@/components/pages/edition-meta";
 import { FEED_SIZE, escapeXml, feedXml, htmlText, rfc822 } from "@/components/pages/feed";
@@ -37,7 +38,9 @@ import { feedItemTitle, lastUpdated, longDateText, MAIN_TABS, pageText, staleBan
 import { parseBlocks, section } from "@/lib/markdown";
 import type { WeekdayBrief } from "@/lib/schema/brief";
 import { FEED_PATH, SITE_NAME, SITE_TAGLINE, STALE_AFTER, repoUrl, siblingLinks, siteUrl } from "@/lib/site";
-import { newestBrief } from "@/lib/site-data";
+import { newestBrief, newestMetrics } from "@/lib/site-data";
+import { ISSUE_META_NAME, issueMarker } from "@/lib/site-meta";
+import { SAT_BEFORE, SAT_INSIDE, specialIssue, weeklyIssue, withFront } from "@/tests/helpers/front-content";
 import {
   EMPTY_CONTENT_DIR, SITE_CONTENT_DIR, clone, copyContent, copyContentDataOnlyNewest, dom, html, inLayout, repoPath, restoreSiteEnv, setSiteEnv,
 } from "@/tests/helpers/site-render";
@@ -91,7 +94,7 @@ vi.mock("next/link", async (importOriginal) => {
 const quiet = { fresh: true, log: () => {} } as const;
 const SAMPLE = loadContent(SITE_CONTENT_DIR, quiet);
 const EMPTY = loadContent(EMPTY_CONTENT_DIR, quiet);
-const NEWEST = newestBrief(SAMPLE)!;
+const NEWEST = newestBrief(SAMPLE)! as WeekdayBrief; // the sample holds weekday briefs only
 
 afterEach(restoreSiteEnv);
 
@@ -144,13 +147,18 @@ describe("TabBar (SPEC §7 Page frame)", () => {
     expect($("nav").length).toBe(1);
     expect($("nav").attr("aria-label")).toBe("Main");
     expect(anchors($)).toEqual(MAIN_TABS.map((tab) => [pageText(tab.key, "en"), tab.path]));
-    expect(anchors($).map(([text]) => text)).toEqual(["Today", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"]);
+    expect(anchors($).map(([text]) => text)).toEqual(["This week", "Issues", "Learn", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"]);
   });
 
-  it("marks the main tab of the page's path with aria-current=page: Today on / and /brief/*, Ledger on its facet pages", () => {
-    expect(markedAt("/")).toEqual(["Today"]);
-    expect(markedAt("/brief/2026-10-18")).toEqual(["Today"]);
-    expect(markedAt("/brief/2026-10-18/")).toEqual(["Today"]);
+  it("marks the main tab of the page's path with aria-current=page: This week on / alone, Archive on /brief/*, Issues and Learn on their pages, Ledger on its facet pages", () => {
+    expect(markedAt("/")).toEqual(["This week"]);
+    expect(markedAt("/brief/2026-10-18")).toEqual(["Archive"]);
+    expect(markedAt("/brief/2026-10-18/")).toEqual(["Archive"]);
+    expect(markedAt("/issues")).toEqual(["Issues"]);
+    expect(markedAt("/issues/2026-12-12")).toEqual(["Issues"]);
+    expect(markedAt("/issues/2026-so-far")).toEqual(["Issues"]);
+    expect(markedAt("/learn")).toEqual(["Learn"]);
+    expect(markedAt("/learn/what-is-a-preprint")).toEqual(["Learn"]);
     expect(markedAt("/ledger")).toEqual(["Ledger"]);
     expect(markedAt("/ledger/field/biology")).toEqual(["Ledger"]);
     expect(markedAt("/ledger/year/2026")).toEqual(["Ledger"]);
@@ -163,7 +171,7 @@ describe("TabBar (SPEC §7 Page frame)", () => {
   });
 
   it("marks no tab on a finding page, the 404 or a path that only looks like a tab's", () => {
-    for (const pathname of ["/findings/bio-2026-0001", "/no-such-page", "/ledgers", "/aboutus", "/brief", "/feed.xml", "/og/brief/2026-10-18", "/zh/ledger"]) {
+    for (const pathname of ["/findings/bio-2026-0001", "/no-such-page", "/ledgers", "/aboutus", "/issuesx", "/learned", "/brief", "/feed.xml", "/og/brief/2026-10-18", "/og/issues/2026-12-12", "/zh/ledger"]) {
       expect(markedAt(pathname), pathname).toEqual([]);
     }
   });
@@ -177,7 +185,7 @@ describe("TabBar (SPEC §7 Page frame)", () => {
     expect(marked(withRoute("/glossary", "/about"))).toEqual(["About"]);
   });
 
-  it("marks no tab at all when the path cannot be read (never a wrong Today)", () => {
+  it("marks no tab at all when the path cannot be read (never a wrong This week)", () => {
     expect(markedAt("")).toEqual([]);
     const $ = dom(<TabBar {...main} />);
     expect($("[aria-current]").length).toBe(0);
@@ -257,7 +265,7 @@ describe("TabBar (SPEC §7 Page frame)", () => {
       return Object.fromEntries($("a").toArray().map((a) => [$(a).text(), $(a).attr("data-prefetch")]));
     };
 
-    it("the server marks the Trends tab alone as heavy (prefetch: false); the other seven tabs carry no setting", () => {
+    it("the server marks the Trends tab alone as heavy (prefetch: false); the other nine tabs carry no setting", () => {
       expect(main.items.filter((item) => item.prefetch === false).map((item) => item.href)).toEqual(["/trends"]);
       expect(main.items.filter((item) => item.prefetch !== undefined && item.prefetch !== false)).toEqual([]);
       expect(trackers.items.filter((item) => item.prefetch !== undefined)).toEqual([]);
@@ -265,13 +273,16 @@ describe("TabBar (SPEC §7 Page frame)", () => {
 
     it("a heavy tab is not prefetched, and neither is the tab of the page the reader is on; every other tab keeps the default", () => {
       expect(prefetchAt("/about")).toEqual({
-        Today: undefined, Ledger: undefined, Trends: "false", Glossary: undefined, "What didn't hold up": undefined, Archive: undefined, Methodology: undefined, About: "false",
+        "This week": undefined, Issues: undefined, Learn: undefined, Ledger: undefined, Trends: "false", Glossary: undefined, "What didn't hold up": undefined, Archive: undefined,
+        Methodology: undefined, About: "false",
       });
       expect(prefetchAt("/trends")).toEqual({
-        Today: undefined, Ledger: undefined, Trends: "false", Glossary: undefined, "What didn't hold up": undefined, Archive: undefined, Methodology: undefined, About: undefined,
+        "This week": undefined, Issues: undefined, Learn: undefined, Ledger: undefined, Trends: "false", Glossary: undefined, "What didn't hold up": undefined, Archive: undefined,
+        Methodology: undefined, About: undefined,
       });
       expect(prefetchAt("/ledger/field/biology").Ledger).toBe("false");
-      expect(prefetchAt("/brief/2026-10-18").Today).toBe("false");
+      expect(prefetchAt("/brief/2026-10-18").Archive).toBe("false");
+      expect(prefetchAt("/")["This week"]).toBe("false");
       expect(Object.values(prefetchAt("/findings/bio-2026-0001")).filter((v) => v === "false")).toHaveLength(1); // no tab is current: Trends alone
     });
 
@@ -392,7 +403,9 @@ describe("TabBar (SPEC §7 Page frame)", () => {
     it("runs once for a page and again when the marked tab changes: it depends on the marked tab's address", () => {
       expect(mountRow(main, "/about", null).deps).toEqual(["/about"]);
       expect(mountRow(main, "/glossary", null).deps).toEqual(["/glossary"]);
-      expect(mountRow(main, "/brief/2026-10-18", null).deps).toEqual(["/"]);
+      expect(mountRow(main, "/brief/2026-10-18", null).deps).toEqual(["/archive"]);
+      expect(mountRow(main, "/", null).deps).toEqual(["/"]);
+      expect(mountRow(main, "/issues/2026-12-12", null).deps).toEqual(["/issues"]);
       expect(mountRow(main, "/no-such-page", null).deps).toEqual([null]);
       expect(mountRow(trackers, "/", null).deps).toEqual([null]);
     });
@@ -656,7 +669,7 @@ describe("Masthead (SPEC §7 Page frame)", () => {
   });
 
   it("gives every link of the masthead a 44 px tap target, the wordmark's included", () => {
-    expect($("header a").length).toBe(4 + 8 + 1);
+    expect($("header a").length).toBe(4 + 10 + 1);
     for (const a of $("header a").toArray()) expect($(a).attr("class")!.split(/\s+/), $(a).text()).toContain("min-h-11");
     const wordmark = $("header p a[href='/']");
     expect(wordmark.attr("class")!.split(/\s+/)).toEqual(expect.arrayContaining(["inline-flex", "min-h-11", "items-center"]));
@@ -683,7 +696,7 @@ describe("Masthead (SPEC §7 Page frame)", () => {
   });
 
   it("marks late editions in the time line, through editionTime()", () => {
-    const late = mastheadPropsFor({ briefs: [{ ...clone(NEWEST), late: true, published_at: "2026-10-18T09:40:00+08:00" }] });
+    const late = mastheadPropsFor({ briefs: [{ ...clone(NEWEST), late: true, published_at: "2026-10-18T09:40:00+08:00" }], metrics: SAMPLE.metrics });
     expect(dom(<Masthead {...late} />)("p.kicker").text()).toBe("Sunday 18 October 2026 · Published 09:40 Taipei (late)");
   });
 
@@ -881,9 +894,107 @@ describe("The 404 body (SPEC §6 \"The 404\")", () => {
       return inLayout(RootLayout, route, <NotFound />)('nav[aria-label="Main"] [aria-current="page"]').toArray().map((el) => el.children.map((c) => ("data" in c ? c.data : "")).join(""));
     };
     expect(marked("/no-such-page")).toEqual([]);
-    expect(marked("/brief/2020-01-01")).toEqual(["Today"]);
+    expect(marked("/brief/2020-01-01")).toEqual(["Archive"]);
     expect(marked("/ledger/field/nope")).toEqual(["Ledger"]);
     expect(marked("/about/x")).toEqual(["About"]);
+  });
+});
+
+// ── The R2 frame (SPEC §12.5 "Page frame") ─────────────────────────────────────────────────────────
+
+describe("The frame of R2 (SPEC §12.5 \"Page frame\")", () => {
+  it("MAIN_TABS holds ten tabs, This week first and on /, then Issues and Learn, with the old ones after them in their old order", () => {
+    expect(MAIN_TABS.map((tab) => tab.path)).toEqual(["/", "/issues", "/learn", "/ledger", "/trends", "/glossary", "/didnt-hold-up", "/archive", "/methodology", "/about"]);
+    expect(MAIN_TABS.map((tab) => tab.key)).toEqual([
+      "nav.today", "nav.issues", "nav.learn", "nav.ledger", "nav.trends", "nav.glossary", "nav.didntHoldUp", "nav.archive", "nav.methodology", "nav.about",
+    ]);
+    expect(mainTabs("en").items.map((item) => item.label)).toEqual(["This week", "Issues", "Learn", "Ledger", "Trends", "Glossary", "What didn't hold up", "Archive", "Methodology", "About"]);
+    expect(mainTabs("zh").items.map((item) => item.label)[0]).toBe("本週");
+    expect(mainTabs("en").items.filter((item) => item.prefetch === false).map((item) => item.href)).toEqual(["/trends"]);
+  });
+
+  it("activeHref() marks This week on / only, Archive on /archive and /brief/*, Issues and Learn on the pages under them, and nothing else", () => {
+    const items = mainTabs("en").items;
+    const at = (path: string) => activeHref(path, items);
+    expect(at("/")).toBe("/");
+    expect(at("/brief/2026-10-18")).toBe("/archive");
+    expect(at("/brief/2026-10-18/")).toBe("/archive");
+    expect(at("/archive")).toBe("/archive");
+    expect(at("/issues")).toBe("/issues");
+    expect(at("/issues/2026-12-12")).toBe("/issues");
+    expect(at("/issues/2026-so-far/")).toBe("/issues");
+    expect(at("/learn/what-is-a-preprint")).toBe("/learn");
+    expect(at("/ledger/field/biology")).toBe("/ledger");
+    for (const path of ["/findings/bio-2026-0001", "/no-such-page", "/issuesx", "/learned", "/brief", "/og/issues/2026-12-12", "/zh/issues", ""]) expect(at(path), path).toBeNull();
+    // Without a This week tab the root marks nothing, and `/brief/*` marks nothing without an Archive tab.
+    expect(activeHref("/", items.filter((item) => item.href !== "/"))).toBeNull();
+    expect(activeHref("/brief/2026-10-18", items.filter((item) => item.href !== "/archive"))).toBeNull();
+  });
+
+  it("the masthead's Pace sentence is the newest metrics file's, not a brief's, and is left out with no metrics file", () => {
+    const newest = newestMetrics(SAMPLE)!;
+    expect(mastheadPropsFor(SAMPLE).paceSentence).toBe(newest.pace.sentence.en);
+    expect(mastheadPropsFor(SAMPLE, "zh").paceSentence).toBe(newest.pace.sentence.zh ?? newest.pace.sentence.en);
+    const withOther = clone(SAMPLE);
+    withOther.metrics = withOther.metrics.map((m) => (m.date === newest.date ? { ...m, pace: { ...m.pace, sentence: { en: "The Pace: a made-up sentence.", zh: null } } } : m));
+    expect(mastheadPropsFor(withOther).paceSentence).toBe("The Pace: a made-up sentence.");
+    expect(mastheadPropsFor({ briefs: SAMPLE.briefs, metrics: [] }).paceSentence).toBeNull();
+    const bare = dom(<Masthead {...mastheadPropsFor({ briefs: SAMPLE.briefs, metrics: [] })} />);
+    expect(bare("header p").toArray().map((el) => bare(el).text())).not.toContain(newest.pace.sentence.en);
+    expect(bare("p.kicker").length).toBe(1);
+  });
+
+  it("the masthead reads a day file as the newest edition", () => {
+    const content = withFront({ days: [{ ...clone(withFront().briefs[0]!), date: "2026-10-19", format: "day", schema_version: 2 } as never] });
+    expect(mastheadPropsFor(content).edition!.dateText).toBe(longDateText("2026-10-19").en);
+  });
+
+  it("the ut-issue meta is the newest weekly issue's date, one word, and never a special issue's", () => {
+    expect(ISSUE_META_NAME).toBe("ut-issue");
+    expect(issueMarker(SAMPLE)).toBeNull();
+    expect(issueMarker(withFront({ issues: [weeklyIssue(SAT_BEFORE), weeklyIssue(SAT_INSIDE)] }))).toBe(SAT_INSIDE);
+    expect(issueMarker(withFront({ issues: [specialIssue("2026-12-20")] }))).toBeNull();
+    expect(issueMarker(withFront({ issues: [specialIssue("2026-12-20"), weeklyIssue(SAT_BEFORE)] }))).toBe(SAT_BEFORE);
+    expect(issueMarker(withFront({ issues: [weeklyIssue(SAT_INSIDE)] }))).toMatch(/^\S+$/);
+  });
+
+  it("the root layout writes the ut-issue beside the ut-edition and nothing when neither exists", () => {
+    const code = read("app/(en)/layout.tsx");
+    expect(code).toContain("ISSUE_META_NAME");
+    expect(code).toContain("issueMarker(content)");
+    expect(code).toContain("EDITION_META_NAME");
+  });
+});
+
+describe("LearnCard (SPEC §12.5 \"Learn something\")", () => {
+  const piece = { id: "what-is-a-preprint", kind: "concept", title: { en: "What is a preprint", zh: null }, text: { en: "A preprint is a paper shared early. It has not been checked.", zh: null } } as const;
+
+  it("is one article: the kind's label, the title as an h3 linked to /learn/<id>, and the text's first sentence only", () => {
+    const $ = dom(<LearnCard piece={piece} lang="en" />);
+    expect($("article")).toHaveLength(1);
+    expect($("p.kicker").text()).toBe("Concept");
+    expect($("h3 a").attr("href")).toBe("/learn/what-is-a-preprint");
+    expect($("h3").text()).toBe("What is a preprint");
+    expect($("article > p").last().text()).toBe("A preprint is a paper shared early.");
+    expect($("article").text()).not.toContain("It has not been checked");
+  });
+
+  it("prints its children under the sentence, the discovery's label, and the English where the Chinese is null", () => {
+    const $ = dom(<LearnCard piece={{ ...piece, kind: "discovery" }} lang="zh"><p className="extra">First used.</p></LearnCard>);
+    expect($("p.kicker").text()).toBe("發現故事");
+    expect($("h3").text()).toBe("What is a preprint");
+    expect($("article > p.extra").text()).toBe("First used.");
+  });
+
+  it("goes through PlainText: markup in a title or text stays text", () => {
+    const $ = dom(<LearnCard piece={{ ...piece, title: { en: "<b>Bold</b>", zh: null }, text: { en: "<i>x</i> one.", zh: null } }} lang="en" />);
+    expect($("h3 b, article i")).toHaveLength(0);
+    expect($("h3").text()).toBe("<b>Bold</b>");
+  });
+
+  it("leaves out the sentence for a blank text", () => {
+    const $ = dom(<LearnCard piece={{ ...piece, text: { en: "   ", zh: null } }} lang="en" />);
+    expect($("article > p")).toHaveLength(1);
   });
 });
 
