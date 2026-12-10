@@ -72,7 +72,7 @@ import { beforeEarlierRun } from "./lib/validate-loop";
 import { findingIdsIn, InputError, readStoredRecords } from "./validate";
 
 /** "compose": `applyDraft()` or `composeDataOnly()` could not build the edition (an ApplyError), nothing written. */
-export type PublishCode = "wrong repository" | "too late" | "already published" | "validation" | "push" | "pending edition" | "compose";
+export type PublishCode = "wrong repository" | "too late" | "already published" | "validation" | "push" | "pending edition" | "pending commits" | "compose";
 
 /** A code-only error: message === code; `codes` holds rule codes only (validation), never messages. */
 export class PublishError extends Error {
@@ -878,9 +878,10 @@ function removeEmptyCreated(dir: string, created: readonly string[]): void {
 
 /**
  * What a signal undoes (synchronously: the handler of a stopped process cannot wait): a rebase in progress, a commit this call made (main goes back to
- * `before`), the staged files and the files written, each put back as it was, and the folders it made removed again.
+ * `before`), the staged files and the files written, each put back as it was, and the folders it made removed again. Exported for the tests, which run it
+ * in the states a signal can leave (a rebase stopped half way, files staged and not yet committed).
  */
-function catchUpRollback(root: string, dir: string, rels: Iterable<string>, before: string): () => void {
+export function catchUpRollback(root: string, dir: string, rels: Iterable<string>, before: string): () => void {
   const prior = new Map<string, Buffer | null>();
   for (const rel of rels) {
     const file = path.join(dir, rel);
@@ -911,13 +912,14 @@ function catchUpRollback(root: string, dir: string, rels: Iterable<string>, befo
 /**
  * Publishes the 2026 catch-up (SPEC §12.7 "The publish path"): one commit, `catch-up: <special issue id>`, holding the files `prepare` returns and
  * nothing else, pushed to `main` with the edition calls' loop. The caller holds the run lock (`logs/.lock`), as for `publishState()`. In order: the
- * target check, the 11:00 limit and `syncMain()` (as every call opens); `prepare()` on the synced tree (the checks of `--verify` and the records, which the
+ * target check, the 11:00 limit and `syncMain()` (as every call opens); a refusal (`PublishError` "pending commits") when `main` then holds a commit that GitHub
+ * lacks, since the push would carry it too and no one watches it; `prepare()` on the synced tree (the checks of `--verify` and the records, which the
  * caller does: this file knows no catch-up file); the layout and what a stored record already holds; the whole tree as it will stand, validated in a
  * copy under `logs/catchup-push/` with `{ issue }` as the target before a file of `content/` is touched; then the files written and validated again on
  * the tree itself, the commit by explicit path (a refusal if any other path is staged) and the push. A refusal or a failure at any step leaves `content/`
  * as it was, and a push that fails, once its retries are used, drops the commit again: it never waits locally (§8.7 step 9), since a later push of it would
- * be an unsupervised publish. `onStop` takes a synchronous clean-up for a signal. Throws `PublishError` ("too late", "wrong repository", "already published",
- * "validation", "push"), `SyncError`, or what `prepare` throws.
+ * be an unsupervised publish. `onStop` takes a synchronous clean-up for a signal. Throws `PublishError` ("too late", "wrong repository", "pending commits",
+ * "already published", "validation", "push"), `SyncError`, or what `prepare` throws.
  */
 export async function publishCatchUp(o: Omit<PublishOptions, "records" | "dryRun" | "freshCopy"> & {
   /** Reads the synced tree and builds the plan; throws to refuse (nothing has been written). */
@@ -926,6 +928,14 @@ export async function publishCatchUp(o: Omit<PublishOptions, "records" | "dryRun
 }, deps: PublishDeps = {}): Promise<{ sha: string; files: string[]; subject: string }> {
   const ctx = await open({ ...o, dryRun: false }, true);
   ctx.what = "catch-up";
+  // The push sends every commit GitHub lacks, so it may not run over one that is not its own: a data-only or full edition commit left by a morning that was
+  // killed between its commit and its push would be published here with no one watching. The morning's start pushes or drops those (SPEC §8.7); this call waits.
+  const waiting = lines(await ctx.free!(["log", "--format=%h %s", "origin/main..HEAD"]));
+  if (waiting.length > 0) {
+    ctx.log(`main holds ${waiting.length} commit${waiting.length === 1 ? "" : "s"} that GitHub lacks (git log origin/main..HEAD: ${waiting.slice(0, 3).map((l) => l.slice(0, 60)).join("; ")}${waiting.length > 3 ? "; ..." : ""}). `
+      + "The catch-up pushes its own commit alone: the morning's start pushes or drops those first.");
+    throw new PublishError("pending commits");
+  }
   const head = await ctx.free!(["rev-parse", "HEAD"]);
   const plan = await o.prepare({ root: ctx.root, dir: ctx.dir, head });
   // The verify reads pages, which can take minutes: the 11:00 limit is checked again before anything is written.

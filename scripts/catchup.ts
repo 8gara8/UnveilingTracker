@@ -7,17 +7,20 @@
 //   --verify       read every source page (a snapshot in cache/snapshots/, else taken now) and run the page-text checks; without it no page
 //                  is read and a warning says so
 //   --dry-run      write the records into `logs/dry-run/catchup/` (a copy of the content folder with the catch-up added), run validateAll()
-//                  on the copy and print what the commit would hold; a rerun on the same files is byte-identical
+//                  on the copy and print what the commit would hold, with the special issue's trend note and the newest metrics file's Pace
+//                  sentence beside it (the words Claude checks before the push); a rerun on the same files is byte-identical
 //                  A dry run that fails removes the tree of the run before it, so no earlier tree is left to be read as this run's
 //   --push         the real publish (SPEC §12.7 "The publish path"): `npm run catchup -- --in seed/catchup --verify --push` in the main checkout on
 //                  Kobol, after JL has merged the PR. It is a usage error without `--verify` (a push always reads the pages) and with `--dry-run` or
-//                  `--date` (the push day is today, Taipei). Refused before any work (exit 1, one line, nothing written): with a set `UT_CONTENT_DIR`, off
-//                  native arm64, outside 05:30 to 11:00 Taipei, in a worktree, off `main`, with uncommitted changes, when `content/issues/2026-so-far.json`
-//                  exists (the catch-up publishes once) and while `logs/.lock` is held. Then, under the lock: `syncMain()`, every check of `--verify` on the
-//                  tree as it stands, the records (`buildCatchUpRecords()`, the dry run's own builder, with the push's stamp), `validateAll()` with
-//                  `{ issue }` as the target on a copy, the files written, the commit `catch-up: 2026-so-far` and publish's push loop
-//                  (`publishCatchUp()`, scripts/publish.ts). A refusal or a failure at any step leaves `content/` as it was and exits 1; the lock is freed on
-//                  every path, a SIGTERM, SIGINT or SIGHUP included (exit 128 plus the signal's number).
+//                  `--date` (the push day is today, Taipei). Refused before any work (exit 1, one line, nothing written): with a set `UT_CONTENT_DIR`, with
+//                  an `--in` that is not this checkout's `seed/catchup` (the folder the merged PR holds), off native arm64, outside 05:30 to 11:00 Taipei,
+//                  when `content/issues/2026-so-far.json` exists (the catch-up publishes once), in a worktree, off `main`, with uncommitted changes and while
+//                  `logs/.lock` is held. Then, under the lock: `syncMain()` (a refusal if `main` then holds a commit GitHub lacks: the push carries its own
+//                  commit alone), every check of `--verify` on the tree as it stands (the pages are read only while the 11:00 limit leaves a minute), the records
+//                  (`buildCatchUpRecords()`, the dry run's own builder, with the push's stamp), the trend note and the newest Pace sentence printed, `validateAll()`
+//                  with `{ issue }` as the target on a copy, the files written, the commit `catch-up: 2026-so-far` and publish's push loop (`publishCatchUp()`,
+//                  scripts/publish.ts). A refusal or a failure at any step leaves `content/` as it was and exits 1; the lock is freed on every path, a SIGTERM,
+//                  SIGINT or SIGHUP included (exit 128 plus the signal's number).
 //   --date D       the special issue's date (the push day); default today, Taipei; a usage error with `--push`
 //   --json         print the result as JSON
 //
@@ -38,8 +41,9 @@ import type { ValidationIssue } from "../lib/rules/types";
 import { type Io, InputError, UsageError, exitWith, watchWriteErrors } from "./ledger-seed";
 import { dryRunStamp, headCommit, liveStamp, newestMetrics, verifyCatchUp, wordCounts, type CatchUpRecords, type VerifyResult } from "./lib/catchup";
 import { hhmm } from "./lib/clock";
-import { SyncError, pushCheckoutProblem } from "./lib/git";
+import { SyncError, git, pushCheckoutProblem } from "./lib/git";
 import { acquireLock, releaseLock } from "./lib/lock";
+import { killChildren } from "./lib/run";
 import { NOT_ARM64, PublishError, publishCatchUp, publishUntil, type OnStop, type PublishDeps, type Sleep } from "./publish";
 
 export { InputError, UsageError };
@@ -175,11 +179,16 @@ export function runStopHooks(): void {
 /** The parts of `process` that `installStopGuards()` touches (a stand-in in the tests). */
 export type GuardedProcess = Pick<NodeJS.Process, "on" | "off" | "exit">;
 
-/** On SIGTERM, SIGINT and SIGHUP: runs the registered clean-ups and exits with 128 plus the signal's number. Returns a function that takes the handlers off again (the tests). */
+/**
+ * On SIGTERM, SIGINT and SIGHUP: kills the children the command started (a `git push` that is still running would hold `.git/index.lock` against the roll-back, as
+ * scripts/daily.ts's handler does before it frees its lock), runs the registered clean-ups and exits with 128 plus the signal's number. Returns a function that
+ * takes the handlers off again (the tests).
+ */
 export function installStopGuards(proc: GuardedProcess = process): () => void {
   const undo: (() => void)[] = [];
   for (const [name, n] of Object.entries(STOP_SIGNALS)) {
     const stop = (): void => {
+      killChildren();
       runStopHooks();
       proc.exit(128 + n);
     };
@@ -228,6 +237,9 @@ function counts(records: CatchUpRecords): string {
 /** The hours a push runs in, Taipei: after this morning's run and the siblings' (05:30), before publish's own 11:00 limit (SPEC §12.7 "The publish path"). */
 export const PUSH_HOURS = { from: "05:30", until: "11:00" } as const;
 
+/** What the 11:00 limit keeps free of page reading, ms: the validations, the write, the commit and the push still have to run after the last page (SPEC §12.7). */
+export const READ_MARGIN_MS = 60_000;
+
 /** True when `t` ("HH:MM", Taipei) is inside the push's hours: from 05:30 and before 11:00. */
 export const inPushHours = (t: string): boolean => t >= PUSH_HOURS.from && t < PUSH_HOURS.until;
 
@@ -238,17 +250,73 @@ class NotPushable extends Error {
   }
 }
 
-/** The special issue's trend note, and the newest metrics file's Pace sentence beside it (SPEC §12.7 "The special issue": the note states no figure, so the two are read together). */
-function trendOf(root: string, records: CatchUpRecords): { note: string; metrics_file: string; pace_sentence: string | null } {
+interface Trend {
+  note: string;
+  metrics_file: string;
+  pace_sentence: string | null;
+}
+
+/**
+ * The special issue's trend note, and the newest metrics file's Pace sentence beside it (SPEC §12.7 "The special issue": the note states no figure, so the two
+ * are read together). `content` is the content folder the metrics file is read from.
+ */
+function trendOf(content: string, records: CatchUpRecords): Trend {
   const file = records.issue.trend.metrics_file;
   let sentence: string | null = null;
   try {
-    const parsed = MetricsFile.safeParse(JSON.parse(fs.readFileSync(path.join(path.resolve(root, contentDir()), file), "utf8")));
+    const parsed = MetricsFile.safeParse(JSON.parse(fs.readFileSync(path.join(content, file), "utf8")));
     if (parsed.success) sentence = parsed.data.pace.sentence.en;
   } catch {
     sentence = null;
   }
   return { note: records.issue.trend.text.en, metrics_file: file, pace_sentence: sentence };
+}
+
+/** The two lines Claude reads before anything is committed: the dry run prints them, and so does the push, before it writes a file. */
+const trendLines = (t: Trend): string[] => [
+  `Trend note (${t.metrics_file}): ${t.note}`,
+  `The newest metrics file says: ${t.pace_sentence ?? "(its Pace sentence could not be read)"}`,
+];
+
+/** The folder a push reads, relative to the checkout (SPEC §12.7: the merged PR's `seed/catchup/`). */
+export const PUSH_INPUT = "seed/catchup";
+
+/**
+ * True when `--in` names the checkout's own `seed/catchup/` (a trailing slash, `./` and the absolute form of the same folder included). A push publishes what
+ * the merged PR held and no other folder: one outside the checkout, in another clone or ignored by git is no part of what `git status` calls clean, so no one
+ * has reviewed it.
+ */
+function isPushInput(root: string, inDir: string): boolean {
+  const given = path.resolve(root, inDir);
+  let real = root;
+  try {
+    real = fs.realpathSync(root);
+  } catch {
+    // The checkout is read next; a root that cannot be resolved is refused there.
+  }
+  return given === path.join(root, PUSH_INPUT) || given === path.join(real, PUSH_INPUT);
+}
+
+/**
+ * Why `content/issues/<id>.json` is there. Most often the catch-up was published (origin's `main` holds it). After a stop that could not be caught (SIGKILL, a power
+ * cut) between the commit and the push, only a local commit holds it, and the plain "published once" line would be false.
+ */
+async function storedIssueMessage(root: string): Promise<string> {
+  const rel = `content/issues/${CATCHUP_ISSUE_ID}.json`;
+  const g = git(root);
+  const has = async (rev: string): Promise<boolean> => {
+    try {
+      await g(["cat-file", "-e", `${rev}:${rel}`]);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (!(await has("origin/main")) && (await has("HEAD"))) {
+    return `${rel} is in a commit that GitHub lacks (git log origin/main..HEAD): an earlier push was stopped between its commit and its push, and nothing is written again. `
+      + "The next morning's start pushes that commit; `git reset --hard origin/main` drops it.";
+  }
+  return `${rel} already exists: the catch-up publishes once. A mistake in it is put right by a correction (SPEC §4.10), never by writing it again.`;
 }
 
 /**
@@ -263,14 +331,13 @@ async function push(args: Parsed, io: CatchUpIo, root: string, clock: () => numb
 
   const elsewhere = process.env.UT_CONTENT_DIR;
   if (elsewhere) return refuse(`UT_CONTENT_DIR is set (${elsewhere}). --push reads and writes content/ only: unset it.`);
+  if (!isPushInput(root, args.inDir)) return refuse(`--push reads only ${PUSH_INPUT} of the main checkout, the folder the merged PR holds (--in is ${JSON.stringify(args.inDir)}).`);
   if ((io.arch ?? process.arch) !== "arm64") return refuse(NOT_ARM64);
   const t = hhmm(start);
   if (!inPushHours(t)) {
     return refuse(`It is ${t} Taipei. --push runs from ${PUSH_HOURS.from} and before ${PUSH_HOURS.until}, after this morning's run and the siblings' and inside publish's own limit (SPEC §12.7).`);
   }
-  if (fs.existsSync(path.join(path.resolve(root, contentDir()), "issues", `${CATCHUP_ISSUE_ID}.json`))) {
-    return refuse(`content/issues/${CATCHUP_ISSUE_ID}.json already exists: the catch-up publishes once. A mistake in it is put right by a correction (SPEC §4.10), never by writing it again.`);
-  }
+  if (fs.existsSync(path.join(path.resolve(root, contentDir()), "issues", `${CATCHUP_ISSUE_ID}.json`))) return refuse(await storedIssueMessage(root));
   const problem = await pushCheckoutProblem(root);
   if (problem !== null) return refuse(problem);
 
@@ -285,25 +352,31 @@ async function push(args: Parsed, io: CatchUpIo, root: string, clock: () => numb
   const register = io.onStop ?? onStop;
   const off = register(() => releaseLock(lockFile));
   let records: CatchUpRecords | null = null;
+  let trend: Trend | null = null;
   try {
     const config = loadConfig(path.join(root, CONFIG_DIR));
     const date = taipeiToday(new Date(start));
+    const until = publishUntil(config, date);
     const done = await publishCatchUp({
-      root, date, deadline: publishUntil(config, date), now: clock, config, ...(io.repo === undefined ? {} : { repo: io.repo }),
+      root, date, deadline: until, now: clock, config, ...(io.repo === undefined ? {} : { repo: io.repo }),
       ...(io.sleep === undefined ? {} : { sleep: io.sleep }), log, onStop: register,
       prepare: async (tree) => {
-        // The tree is as the sync left it: every check of --verify runs on it, DUPLICATE included, with the pages from cache/snapshots/.
+        // The tree is as the sync left it: every check of --verify runs on it, DUPLICATE included, with the pages from cache/snapshots/. The pages are read only
+        // while the 11:00 limit leaves the rest of the push a minute: a page not read has no snapshot, so SEED_SOURCES stops the push before any file is written.
         const v = await verifyCatchUp({
           root, inDir: args.inDir, verify: true, fetch: io.fetch, now: io.now, log: io.err, stamp: liveStamp(new Date(start), tree.head),
+          limitMs: Math.max(0, until - clock() - READ_MARGIN_MS),
         });
         if (!v.ok || v.records === null) throw new NotPushable(v.issues);
         records = v.records;
+        // Claude reads these two lines in the transcript above the commit, as the dry run's reader does: nothing has been written yet.
+        trend = trendOf(tree.dir, v.records);
+        if (!args.json) for (const l of trendLines(trend)) io.out(l);
         return { issueId: v.records.issue.id, files: v.records.files };
       },
     }, io.publishDeps);
     const made = records as CatchUpRecords | null;
-    if (made === null) throw new Error("the push built no records");
-    const trend = trendOf(root, made);
+    if (made === null || trend === null) throw new Error("the push built no records");
     if (args.json) {
       io.out(JSON.stringify({
         ok: true, pushed: true, date, subject: done.subject, sha: done.sha, issue: made.issue.id, findings: made.findings.map((f) => f.id),
@@ -313,8 +386,6 @@ async function push(args: Parsed, io: CatchUpIo, root: string, clock: () => numb
       io.out(`Pushed "${done.subject}" (${done.sha.slice(0, 7)}) to main for ${date}: ${counts(made)}.`);
       io.out(`The special issue ${made.issue.id} is dated ${made.issue.date}. The commit holds ${done.files.length} files:`);
       for (const f of done.files) io.out(`  ${f}`);
-      io.out(`Trend note (${trend.metrics_file}): ${trend.note}`);
-      io.out(`The newest metrics file says: ${trend.pace_sentence ?? "(its Pace sentence could not be read)"}`);
     }
     return 0;
   } catch (e) {
@@ -336,7 +407,7 @@ async function push(args: Parsed, io: CatchUpIo, root: string, clock: () => numb
       const n = e.issues.filter((x) => x.severity === "error").length;
       io.out(`${n} error${n === 1 ? "" : "s"}: nothing was written and nothing was pushed.`);
     } else {
-      io.out(`Nothing was pushed: ${why}. content/ is as it was.`);
+      io.out(`Nothing was pushed: ${(why ?? "").replace(/\.+$/, "")}. content/ is as it was.`);
     }
     return 1;
   } finally {
@@ -398,11 +469,13 @@ export async function main(argv: string[] = process.argv.slice(2), io: CatchUpIo
       fs.rmSync(tree, { recursive: true, force: true });
     }
 
+    // The trend note and the newest Pace sentence of a dry run that built its tree: the words Claude checks before the push (SPEC §12.7 "The special issue").
+    const trend = dry !== null && result.records !== null ? trendOf(result.contentDir, result.records) : null;
     if (args.json) {
       io.out(JSON.stringify({
         ok, date, verified: args.verify, dry_run: args.dryRun,
         findings: result.records?.findings.map((f) => f.id) ?? [], learn: result.records?.learn.map((p) => p.id) ?? [],
-        tree: dry === null ? null : path.relative(root, dry.tree), files: dry?.files ?? [], removed_tree: removed,
+        tree: dry === null ? null : path.relative(root, dry.tree), files: dry?.files ?? [], removed_tree: removed, trend,
         errors, warnings: issues.filter((x) => x.severity === "warning"),
       }, null, 2));
     } else {
@@ -416,6 +489,7 @@ export async function main(argv: string[] = process.argv.slice(2), io: CatchUpIo
         io.out(`The commit "catch-up: ${result.records.issue.id}" would hold ${dry.files.length} files under content/:`);
         for (const f of dry.files) io.out(`  content/${f}`);
         io.out(`Wrote the tree to ${path.relative(root, dry.tree)}/ and validateAll() found no error on it.`);
+        if (trend !== null) for (const l of trendLines(trend)) io.out(l);
       } else if (result.records !== null) {
         io.out(`Valid: ${counts(result.records)}${args.verify ? "" : " (no page was read)"}.`);
       }
@@ -457,8 +531,14 @@ function startedAsScript(): boolean {
   return false;
 }
 
-if (startedAsScript()) {
-  installStopGuards();
-  watchWriteErrors([process.stdout, process.stderr], () => { process.exitCode = 2; }, (text) => { process.stderr.write(`${text}\n`); });
-  main().then(exitWith);
+/**
+ * What the script does when it is started: takes the stop signals (so that a SIGTERM, SIGINT or SIGHUP during a push rolls it back and frees the lock), watches
+ * the output streams for write errors and runs the command. Returns the exit code. Exported so that a test can see the guards installed (`proc` is a stand-in there).
+ */
+export function start(proc: GuardedProcess & Pick<NodeJS.Process, "stdout" | "stderr" | "exitCode"> = process, argv: string[] = process.argv.slice(2), io: CatchUpIo = DEFAULT_IO): Promise<number> {
+  installStopGuards(proc);
+  watchWriteErrors([proc.stdout, proc.stderr], () => { proc.exitCode = 2; }, (text) => { proc.stderr.write(`${text}\n`); });
+  return main(argv, io);
 }
+
+if (startedAsScript()) void start().then(exitWith);

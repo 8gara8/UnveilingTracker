@@ -10,6 +10,7 @@
 // all committed: a checkout as it stands on Kobol after the catch-up's PR is merged. Every page the files cite is answered from `fixtures/feeds/` through
 // `UT_FIXTURE_FEEDS`; nothing touches the network. The command's usage rules (exit 2) are also in tests/catchup.test.ts C61.
 // New for this project; Cyber has no catch-up. The harness and its stand-in remote are Cyber's pattern (tests/publish.test.ts).
+import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -19,9 +20,10 @@ import { fetchFeed, type FetchOptions, type FetchResult } from "@/lib/feeds/http
 import { loadConfig } from "@/lib/config";
 import { error } from "@/lib/rules/types";
 import { validateAll, type AllOptions, type AllResult } from "@/lib/validate";
-import { PUSH_HOURS, STOP_SIGNALS, dryRun, inPushHours, installStopGuards, main, onStop, runStopHooks, type CatchUpIo, type GuardedProcess } from "@/scripts/catchup";
+import { PUSH_HOURS, STOP_SIGNALS, dryRun, inPushHours, installStopGuards, main, onStop, runStopHooks, start, type CatchUpIo, type GuardedProcess } from "@/scripts/catchup";
 import { DRY_RUN_TIME } from "@/scripts/lib/catchup";
-import { NOT_ARM64, PublishError, publishCatchUp, publishUntil, type CatchUpPlan, type PublishDeps } from "@/scripts/publish";
+import { NOT_ARM64, PublishError, catchUpRollback, publishCatchUp, publishUntil, type CatchUpPlan, type PublishDeps } from "@/scripts/publish";
+import { liveChildCount, run } from "@/scripts/lib/run";
 import { at } from "@/lib/dates";
 import { catchUpHarness, CODE_COMMIT, PUSH_DAY, snapshotOf, type CatchUpHarnessOptions } from "./helpers/catchup-world";
 import { REPO, inRoot, type Harness } from "./helpers/harness";
@@ -219,6 +221,22 @@ describe("catchup --push: every refusal comes before any work and leaves everyth
     nothingRead(h);
   });
 
+  it("P5b the issue is in a local commit that GitHub lacks (a stop that could not be caught, between the commit and the push): the line says so and is no \"published once\"", async () => {
+    const h = setup();
+    const seed = h.git("rev-parse", "HEAD");
+    expect((await push(h)).code).toBe(0);
+    // Take the commit off GitHub again, as a process that died before its push finished leaves it: the checkout is one commit ahead of origin/main.
+    h.git("-C", h.remote, "update-ref", "refs/heads/main", seed);
+    h.git("update-ref", "refs/remotes/origin/main", seed);
+    expect(h.git("log", "--format=%s", "origin/main..HEAD")).toBe(SUBJECT);
+    const before = stateOf(h);
+    const r = await push(h);
+    expectRefused(r, /^content\/issues\/2026-so-far\.json is in a commit that GitHub lacks \(git log origin\/main\.\.HEAD\): an earlier push was stopped between its commit and its push, and nothing is written again\. The next morning's start pushes that commit; `git reset --hard origin\/main` drops it\.$/);
+    expect(r.out[0]).not.toContain("publishes once");
+    expect(stateOf(h)).toEqual(before);
+    expect(h.remoteLog()).toEqual([]);
+  });
+
   it("P6 in a worktree: the push runs in the main checkout", async () => {
     const h = setup();
     const wt = path.join(h.base, "worktree");
@@ -289,7 +307,43 @@ describe("catchup --push: every refusal comes before any work and leaves everyth
     expect(JSON.parse(r.text)).toEqual({ ok: false, refused: expect.stringMatching(/^It is 11:30 Taipei\. --push runs from 05:30 and before 11:00/) });
   });
 
-  it("P12 the order of the refusals: the environment, the architecture, the hour, the stored issue, the checkout, the lock", async () => {
+  it("P13 --in other than the checkout's own seed/catchup is refused before anything is read: a copy outside the checkout, an ignored folder, a sibling, a parent, a folder inside it", async () => {
+    const h = setup();
+    // The reviewed files with one edit that no one reviewed, outside the checkout and, listed in .git/info/exclude, inside it where `git status` cannot see it.
+    const outside = path.join(h.base, "seed-copy");
+    fs.cpSync(path.join(h.root, "seed", "catchup"), outside, { recursive: true });
+    const file = path.join(outside, "issue.json");
+    const issue = JSON.parse(fs.readFileSync(file, "utf8"));
+    issue.week = `${issue.week} UNREVIEWED-EDIT`;
+    fs.writeFileSync(file, `${JSON.stringify(issue, null, 2)}\n`);
+    fs.cpSync(outside, path.join(h.root, "local-seed"), { recursive: true });
+    fs.appendFileSync(path.join(h.root, ".git", "info", "exclude"), "local-seed/\n");
+    const before = stateOf(h);
+    expect(before.status).toBe("");
+    for (const inDir of [outside, "local-seed", path.join(h.root, "local-seed"), "seed", "seed/catchup/findings", "seed/catch", "seed/catchup/../.."]) {
+      const r = await push(h, { argv: ["--in", inDir, "--verify", "--push"] });
+      expectRefused(r, `--push reads only seed/catchup of the main checkout, the folder the merged PR holds (--in is ${JSON.stringify(inDir)}).`);
+    }
+    expect(stateOf(h)).toEqual(before);
+    expect(h.remoteLog()).toEqual([]);
+    nothingRead(h);
+    // --verify and --dry-run keep taking any folder (KC3 runs them in the worktree): the same copy is read, and the edit is the reader's to see.
+    const dry = await push(h, { argv: ["--in", outside, "--verify", "--dry-run"] });
+    expect(dry.code).toBe(0);
+    expect(h.remoteLog()).toEqual([]);
+  });
+
+  it("P14 the checkout's seed/catchup in any spelling is the folder: a trailing slash, ./, an absolute path, a path that comes back to it", async () => {
+    for (const spelling of ["seed/catchup/", "./seed/catchup", "seed/../seed/catchup", "ABS"]) {
+      const h = setup();
+      const inDir = spelling === "ABS" ? path.join(h.root, "seed", "catchup") : spelling;
+      const r = await push(h, { argv: ["--in", inDir, "--verify", "--push"] });
+      expect(r.code, spelling).toBe(0);
+      expect(h.remoteLog().map((c) => c.subject), spelling).toEqual([SUBJECT]);
+    }
+  });
+
+  it("P12 the order of the refusals: the environment, the folder, the architecture, the hour, the stored issue, the checkout, the lock", async () => {
     // Everything is wrong at once; each fix shows the next refusal.
     const h = setup({ start: "12:00" });
     const issueFile = path.join(h.root, "content", "issues", `${ISSUE}.json`);
@@ -301,7 +355,8 @@ describe("catchup --push: every refusal comes before any work and leaves everyth
     fs.writeFileSync(lockOf(h), JSON.stringify({ pid: 1, started: new Date(h.clock()).toISOString() }));
     const first = async (o: RunOptions = {}): Promise<string> => (await push(h, o)).out[0]!.split(/[.:(]/)[0]!;
     const reasons: string[] = [];
-    reasons.push(await first({ env: { UT_CONTENT_DIR: "x" }, io: { arch: "x64" } }));
+    reasons.push(await first({ env: { UT_CONTENT_DIR: "x" }, argv: ["--in", "elsewhere", "--verify", "--push"], io: { arch: "x64" } }));
+    reasons.push(await first({ argv: ["--in", "elsewhere", "--verify", "--push"], io: { arch: "x64" } }));
     reasons.push(await first({ io: { arch: "x64" } }));
     reasons.push(await first());
     h.clock.set(at(PUSH_DAY, "10:00"));
@@ -314,7 +369,8 @@ describe("catchup --push: every refusal comes before any work and leaves everyth
     fs.rmSync(path.join(h.root, "notes.txt"));
     reasons.push(await first());
     expect(reasons).toEqual([
-      "REFUSED UT_CONTENT_DIR is set ", "REFUSED Not native arm64", "REFUSED It is 12", "REFUSED content/issues/2026-so-far", "REFUSED --push runs on main ",
+      "REFUSED UT_CONTENT_DIR is set ", "REFUSED --push reads only seed/catchup of the main checkout, the folder the merged PR holds ", "REFUSED Not native arm64",
+      "REFUSED It is 12", "REFUSED content/issues/2026-so-far", "REFUSED --push runs on main ",
       "REFUSED --push needs a clean checkout", "REFUSED The run lock logs/",
     ]);
   });
@@ -374,17 +430,24 @@ describe("catchup --push: the commit", () => {
     expect(fs.existsSync(copyOf(h))).toBe(false);
   });
 
-  it("S2 prints the subject, the counts, the issue and its date, the files, the trend note and the newest Pace sentence beside it", async () => {
+  it("S2 prints the trend note and the newest Pace sentence before it writes anything, then the subject, the counts, the issue and its date and the files", async () => {
     const h = setup();
-    const r = await push(h);
+    // What the checkout holds at the moment each line is printed: the trend lines come with no file written and no commit made.
+    const lines: { line: string; issue: boolean; head: string }[] = [];
+    const head = h.git("rev-parse", "HEAD");
+    const r = await push(h, {
+      io: { out: (line: string) => void lines.push({ line, issue: fs.existsSync(path.join(h.root, "content", "issues", `${ISSUE}.json`)), head: h.git("rev-parse", "HEAD") }) },
+    });
     expect(r.code).toBe(0);
     const sha = h.remoteLog()[0]!.sha;
-    expect(r.out[0]).toBe(`Pushed "${SUBJECT}" (${sha.slice(0, 7)}) to main for ${PUSH_DAY}: 2 findings, 1 Learn piece, 1 new term, the special issue (133 words).`);
-    expect(r.out[1]).toBe(`The special issue ${ISSUE} is dated ${PUSH_DAY}. The commit holds 6 files:`);
-    expect(r.out.slice(2, 8)).toEqual(FILES.map((f) => `  ${f}`));
-    expect(r.out[8]).toMatch(/^Trend note \(metrics\/\d{4}-\d{2}-\d{2}\.json\): The Pace line shows how often papers in leading journals name AI methods\./);
-    expect(r.out[9]).toMatch(/^The newest metrics file says: .+ AI methods\.$/);
-    expect(r.out).toHaveLength(10);
+    const out = lines.map((l) => l.line);
+    expect(out[0]).toMatch(/^Trend note \(metrics\/\d{4}-\d{2}-\d{2}\.json\): The Pace line shows how often papers in leading journals name AI methods\./);
+    expect(out[1]).toMatch(/^The newest metrics file says: .+ AI methods\.$/);
+    expect(lines.slice(0, 2).map((l) => [l.issue, l.head])).toEqual([[false, head], [false, head]]);
+    expect(out[2]).toBe(`Pushed "${SUBJECT}" (${sha.slice(0, 7)}) to main for ${PUSH_DAY}: 2 findings, 1 Learn piece, 1 new term, the special issue (133 words).`);
+    expect(out[3]).toBe(`The special issue ${ISSUE} is dated ${PUSH_DAY}. The commit holds 6 files:`);
+    expect(out.slice(4, 10)).toEqual(FILES.map((f) => `  ${f}`));
+    expect(out).toHaveLength(10);
   });
 
   it("S3 --json prints one object: the subject, the commit, the issue, the records, the files and the trend, and the log goes to standard error", async () => {
@@ -484,9 +547,11 @@ describe("catchup --push: the commit", () => {
     expect(h.remoteLog()).toHaveLength(1);
   });
 
-  it("S10 the boundaries of the hours push: 05:30 and 10:59", async () => {
+  it("S10 the boundaries of the hours push: 05:30, and 10:59 with the pages already read (a minute is too little to read them)", async () => {
     for (const start of ["05:30", "10:59"]) {
       const h = setup({ start });
+      // The pages of KC3: read now, so that the push has only its own work left.
+      expect((await push(h, { argv: ["--in", "seed/catchup", "--verify"] })).code, start).toBe(0);
       const r = await push(h);
       expect(r.code, start).toBe(0);
       expect(h.remoteLog().map((c) => c.subject), start).toEqual([SUBJECT]);
@@ -534,6 +599,25 @@ describe("catchup --dry-run: the same target as the push", () => {
     expect(r.text).toContain("validateAll() found no error on it.");
     expect(h.remoteLog()).toEqual([]);
     expect(h.git("rev-list", "--count", "origin/main..HEAD")).toBe("0");
+  });
+
+  it("D3 prints the trend note and the newest metrics file's Pace sentence after the tree, the words Claude checks before the push, and --json carries them too", async () => {
+    const h = setup();
+    const r = await push(h, { argv: ["--in", "seed/catchup", "--verify", "--dry-run"] });
+    expect(r.code).toBe(0);
+    const at = r.out.findIndex((l) => l.startsWith("Wrote the tree to "));
+    expect(at).toBeGreaterThan(0);
+    expect(r.out[at + 1]).toMatch(/^Trend note \(metrics\/\d{4}-\d{2}-\d{2}\.json\): The Pace line shows how often papers in leading journals name AI methods\./);
+    expect(r.out[at + 2]).toMatch(/^The newest metrics file says: .+ AI methods\.$/);
+    expect(r.out).toHaveLength(at + 3);
+    const j = JSON.parse((await push(h, { argv: ["--in", "seed/catchup", "--verify", "--dry-run", "--json"] })).out[0]!);
+    expect(j.trend).toEqual({ note: expect.stringContaining("The Pace line"), metrics_file: expect.stringMatching(/^metrics\//), pace_sentence: expect.stringContaining("AI methods") });
+    // A run that failed has no tree and so no trend.
+    const bad: CatchUpSet = catchUpSet();
+    bad.findings[FILE_BIO]!.ai.evidence[0].quote = "A sentence that is on no page of the paper";
+    const f = setup({ set: bad });
+    const failed = JSON.parse((await push(f, { argv: ["--in", "seed/catchup", "--verify", "--dry-run", "--json"] })).out[0]!);
+    expect(failed.trend).toBeNull();
   });
 });
 
@@ -713,7 +797,7 @@ describe("catchup --push: a failure at any step leaves content/ byte-identical, 
   });
 
   it("F11 the clock passes 11:00 while the pages are read: too late, and nothing is written", async () => {
-    const h = setup({ start: "10:59" });
+    const h = setup({ start: "10:50" });
     const before = stateOf(h);
     // The command's own hour check passes at the start; the first page read takes the clock past the limit.
     const fetch = (async (url: string, options?: FetchOptions): Promise<FetchResult> => {
@@ -726,14 +810,133 @@ describe("catchup --push: a failure at any step leaves content/ byte-identical, 
     expectUntouched(h, before);
   });
 
-  it("F12 an unreadable input folder is an input error (exit 2), and nothing is written", async () => {
-    const h = setup();
+  it("F12 an unreadable input folder (a checkout with no seed/catchup) is an input error (exit 2), and nothing is written", async () => {
+    const h = setup({ seed: (hh) => fs.rmSync(path.join(hh.root, "seed", "catchup"), { recursive: true, force: true }) });
     const before = stateOf(h);
-    const r = await push(h, { argv: ["--in", "seed/no-such-folder", "--verify", "--push"] });
+    const r = await push(h);
     expect(r.code).toBe(2);
-    expect(r.errText).toMatch(/^Cannot read the catch-up folder .*seed\/no-such-folder\.$/);
+    expect(r.errText).toMatch(/^Cannot read the catch-up folder .*seed\/catchup\.$/);
     expect(r.out).toEqual([]);
     expectUntouched(h, before);
+  });
+});
+
+// ── It pushes its own commit alone ───────────────────────────────────────────────────────────────
+
+describe("catchup --push: a commit that GitHub lacks is not the push's to carry", () => {
+  /** A refusal that leaves the local commit where it is: the push does not drop what is not its own. */
+  function expectWaiting(h: Harness, r: Run, before: State, count = 1): void {
+    expect(r.code).toBe(1);
+    expect(r.out.at(-1)).toBe("Nothing was pushed: pending commits. content/ is as it was.");
+    expect(r.text).toContain(`main holds ${count} commit${count === 1 ? "" : "s"} that GitHub lacks (git log origin/main..HEAD: `);
+    expect(r.text).toContain("The catch-up pushes its own commit alone: the morning's start pushes or drops those first.");
+    expect(stateOf(h)).toEqual(before);
+    expect(h.remoteLog()).toEqual([]);
+    expect(h.git("rev-list", "--count", "origin/main..HEAD")).toBe(String(count));
+    expect(fs.existsSync(lockOf(h))).toBe(false);
+    expect(fs.existsSync(copyOf(h))).toBe(false);
+  }
+
+  it("L1 a full edition commit left by a morning that was killed between its commit and its push: refused, and the commit is still there", async () => {
+    const h = setup();
+    h.git("commit", "--allow-empty", "-q", "-m", "edition: 2026-12-10 (full)");
+    const before = stateOf(h);
+    const c = counting();
+    const r = await push(h, { io: { fetch: c.fn } });
+    expectWaiting(h, r, before);
+    expect(r.text).toContain("edition: 2026-12-10 (full)");
+    // Refused before the pages are read and before a file is written.
+    expect(c.urls).toEqual([]);
+    expect(fs.existsSync(path.join(h.root, "content", "issues"))).toBe(false);
+  });
+
+  it("L2 a status commit and a data-only commit that GitHub lacks are refused too, the push counting them", async () => {
+    const h = setup();
+    fs.mkdirSync(path.join(h.root, "content", "status"), { recursive: true });
+    fs.writeFileSync(path.join(h.root, "content", "status", `${PUSH_DAY}.json`), "{}\n");
+    h.git("add", "content/status");
+    h.git("commit", "-q", "-m", `status: ${PUSH_DAY} \u00b7 run 20261210-031500 started`);
+    h.git("commit", "--allow-empty", "-q", "-m", `data-only: ${PUSH_DAY}`);
+    const before = stateOf(h);
+    const r = await push(h);
+    expectWaiting(h, r, before, 2);
+    expect(r.text).toContain(`data-only: ${PUSH_DAY}`);
+  });
+
+  it("L3 it counts what is left after the sync: a commit that origin already holds is no commit that GitHub lacks", async () => {
+    const h = setup();
+    // The checkout is behind origin, not ahead of it: nothing to carry, the push goes through on top of origin's newer main.
+    h.commitOnRemote({ "content/README.md": "A note.\n" }, "docs: a note on GitHub");
+    const r = await push(h);
+    expect(r.errText).toBe("");
+    expect(r.code).toBe(0);
+    expect(h.remoteLog().map((c) => c.subject)).toEqual(["docs: a note on GitHub", SUBJECT]);
+  });
+
+  it("L4 publishCatchUp() refuses it before prepare runs, with the code pending commits", async () => {
+    const h = setup();
+    h.git("commit", "--allow-empty", "-q", "-m", "edition: 2026-12-10 (full)");
+    let ran = false;
+    const lines: string[] = [];
+    const err = await inRoot(h, () => publishCatchUp({
+      root: h.root, date: PUSH_DAY, deadline: publishUntil(config, PUSH_DAY), now: h.clock, config, repo: h.remote, sleep: h.deps.sleep, log: (l) => void lines.push(l),
+      prepare: async () => { ran = true; throw new Error("not reached"); },
+    })).then(() => null, (e: unknown) => e);
+    expect(err).toBeInstanceOf(PublishError);
+    expect((err as PublishError).code).toBe("pending commits");
+    expect(ran).toBe(false);
+  });
+});
+
+// ── The pages are read only while there is time ──────────────────────────────────────────────────
+
+describe("catchup --push: the pages are read only while the 11:00 limit leaves a minute", () => {
+  it("R1 at 10:59 with no snapshot no page is read: SEED_SOURCES names them, nothing is written, and it does not wait to be told it is too late", async () => {
+    const h = setup({ start: "10:59" });
+    const before = stateOf(h);
+    const c = counting();
+    const r = await push(h, { io: { fetch: c.fn } });
+    expect(c.urls).toEqual([]);
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/SEED_SOURCES/);
+    expect(r.out.at(-1)).toMatch(/^\d+ errors?: nothing was written and nothing was pushed\.$/);
+    expectUntouched(h, before);
+  });
+
+  it("R2 at 10:58 there is a minute and the pages are read: the boundary of the margin", async () => {
+    const h = setup({ start: "10:58" });
+    const c = counting();
+    const r = await push(h, { io: { fetch: c.fn } });
+    expect(r.code).toBe(0);
+    expect(c.urls.length).toBeGreaterThan(0);
+  });
+
+  it("R3 a push at 10:59 whose pages were read earlier (KC3's snapshots) has nothing to read and goes through", async () => {
+    const h = setup({ start: "10:59" });
+    expect((await push(h, { argv: ["--in", "seed/catchup", "--verify"] })).code).toBe(0);
+    const c = counting();
+    const r = await push(h, { io: { fetch: c.fn } });
+    expect(r.code).toBe(0);
+    expect(c.urls).toEqual([]);
+  });
+});
+
+// ── What the push says when it cannot sync ──────────────────────────────────────────────────────
+
+describe("catchup --push: its closing line", () => {
+  it("J1 a sync refusal is one sentence, with a full stop where the reason ends and none doubled before \"content/ is as it was\"", async () => {
+    const h = setup();
+    fs.mkdirSync(path.join(h.root, "scripts"), { recursive: true });
+    fs.writeFileSync(path.join(h.root, "scripts", "x.ts"), "export {};\n");
+    h.git("add", "scripts/x.ts");
+    h.git("commit", "-q", "-m", "a code commit on main");
+    const before = stateOf(h);
+    const r = await push(h);
+    expect(r.code).toBe(1);
+    expect(r.out.at(-1)).toBe("Nothing was pushed: main could not be synced with GitHub. main has 1 local commit(s) touching scripts/x.ts, outside the content layout. content/ is as it was.");
+    expect(r.out.at(-1)).not.toContain("..");
+    expect(stateOf(h)).toEqual(before);
+    expect(fs.existsSync(lockOf(h))).toBe(false);
   });
 });
 
@@ -871,6 +1074,82 @@ describe("catchup --push: a stopping signal", () => {
     expect(stateOf(h)).toEqual(before);
     expect(f.exits).toEqual([143]);
     undo();
+  });
+
+  it("G7 a stop while the push is rebasing: the rebase is undone, main is on its branch at the commit the push began from, and the files are as they were", () => {
+    const h = setup();
+    const content = path.join(h.root, "content");
+    const original = fs.readFileSync(path.join(content, "glossary.json"), "utf8");
+    const start = h.git("rev-parse", "HEAD");
+    const rollback = catchUpRollback(h.root, content, ["glossary.json"], start);
+    // The commit is made on a file that GitHub moves too, and the rebase stops on the clash (what a signal at the wrong moment leaves).
+    fs.writeFileSync(path.join(content, "glossary.json"), '{"mine":true}\n');
+    h.git("commit", "-qam", SUBJECT);
+    h.commitOnRemote({ "content/glossary.json": '{"theirs":true}\n' }, "glossary: moved on GitHub");
+    h.git("fetch", "-q", "origin", "main");
+    expect(() => h.git("rebase", "origin/main")).toThrow();
+    expect(fs.existsSync(path.join(h.root, ".git", "rebase-merge"))).toBe(true);
+    rollback();
+    expect(fs.existsSync(path.join(h.root, ".git", "rebase-merge"))).toBe(false);
+    expect(fs.existsSync(path.join(h.root, ".git", "rebase-apply"))).toBe(false);
+    expect(h.git("rev-parse", "--abbrev-ref", "HEAD")).toBe("main");
+    expect(h.git("rev-parse", "HEAD")).toBe(start);
+    expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
+    expect(fs.readFileSync(path.join(content, "glossary.json"), "utf8")).toBe(original);
+  });
+
+  it("G8 a stop after the files are staged and before the commit: nothing stays staged, the files are put back and the folders it made are removed", () => {
+    const h = setup();
+    const content = path.join(h.root, "content");
+    const original = fs.readFileSync(path.join(content, "archive-index.json"), "utf8");
+    const start = h.git("rev-parse", "HEAD");
+    const rollback = catchUpRollback(h.root, content, ["archive-index.json", `issues/${ISSUE}.json`], start);
+    fs.writeFileSync(path.join(content, "archive-index.json"), `${original.trimEnd()}\n\n`);
+    fs.mkdirSync(path.join(content, "issues"), { recursive: true });
+    fs.writeFileSync(path.join(content, "issues", `${ISSUE}.json`), "{}\n");
+    h.git("add", "--", "content/archive-index.json", `content/issues/${ISSUE}.json`);
+    expect(h.git("diff", "--cached", "--name-only")).not.toBe("");
+    rollback();
+    expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
+    expect(h.git("diff", "--cached", "--name-only")).toBe("");
+    expect(h.git("rev-parse", "HEAD")).toBe(start);
+    expect(fs.readFileSync(path.join(content, "archive-index.json"), "utf8")).toBe(original);
+    expect(fs.existsSync(path.join(content, "issues"))).toBe(false);
+  });
+
+  it("G9 a stop kills the children the command started before it runs a clean-up: a git push still running cannot hold the roll-back up or finish after it", async () => {
+    const f = fakeProcess();
+    const undo = installStopGuards(f.proc);
+    const seen: number[] = [];
+    const off = onStop(() => void seen.push(liveChildCount()));
+    const child = run("sleep", ["30"], { timeoutMs: 60_000 });
+    expect(liveChildCount()).toBe(1);
+    f.handlers.get("SIGTERM")!();
+    expect(seen).toEqual([0]);
+    expect(f.exits).toEqual([143]);
+    expect((await child).signal).toBe("SIGKILL");
+    off();
+    undo();
+  });
+
+  it("G10 the script's start() takes the three stop signals and watches both output streams before it runs the command, and returns the command's exit code", async () => {
+    const f = fakeProcess();
+    const stdout = new EventEmitter();
+    const stderr = Object.assign(new EventEmitter(), { write: () => true });
+    const proc = Object.assign(f.proc, { stdout, stderr, exitCode: undefined as number | undefined });
+    const errs: string[] = [];
+    const code = await start(proc as never, ["--bogus"], { out: () => {}, err: (x) => void errs.push(x) });
+    expect(code).toBe(2);
+    expect(errs.join("\n")).toContain("Usage: npm run catchup");
+    expect([...f.handlers.keys()].sort()).toEqual(["SIGHUP", "SIGINT", "SIGTERM"]);
+    expect(stdout.listenerCount("error")).toBe(1);
+    expect(stderr.listenerCount("error")).toBe(1);
+    // A stop signal runs what is registered and exits with 128 plus its number.
+    const ran: string[] = [];
+    onStop(() => void ran.push("cleaned"));
+    f.handlers.get("SIGINT")!();
+    expect(ran).toEqual(["cleaned"]);
+    expect(f.exits).toEqual([130]);
   });
 });
 
