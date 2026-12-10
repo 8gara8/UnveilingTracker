@@ -1,0 +1,102 @@
+{
+  "longlist_id": "L-045",
+  "field": "biology",
+  "subfield": "cells",
+  "kind": "capability",
+  "title": "A general-purpose AI agent runs many biomedical research tasks, authors report",
+  "explainer": {
+    "found": "Biomni, a general-purpose AI agent, did well in tests on many biomedical research tasks without special tuning, its authors report. Tasks include ranking likely causal genes and rare-disease diagnosis.",
+    "matters": "The authors say repetitive, fragmented workflows slow biomedical discovery, and they see AI helping scientists.",
+    "ai_helped": "Huang and colleagues built Biomni. They say it runs tasks on its own, pairing a large language model with planning and code.",
+    "how_sure": "Checked. Science published the paper, which counts as peer review here. We read only its abstract. Huang and colleagues, who built Biomni, wrote the paper. No page we read shows an outside rerun.",
+    "background": "An AI agent works toward a goal in several steps and chooses each next step itself, instead of answering one question.",
+    "could_lead": "If other teams find the same results, agents like this could help scientists with routine steps and speed discovery, as the authors suggest."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_ran",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Biomni",
+        "maker": "Huang and colleagues"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "We introduce Biomni, a general-purpose biomedical artificial intelligence agent that autonomously executes diverse research tasks.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "Its general-purpose architecture integrates large language model reasoning with retrieval-augmented planning and code-based execution, dynamically composing workflows without predefined templates.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-08-20",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "Crossref's record gives 20 August 2026 as the paper's print publication date."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Autonomous biomedical research with an artificial intelligence agent",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.adz4351",
+      "doi": "10.1126/science.adz4351",
+      "published_at": "2026-08-20"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.adz4351"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Kexin Huang and colleagues",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "AI agent",
+      "definition": "An AI program that plans and carries out a series of steps toward a goal, rather than giving one answer."
+    },
+    {
+      "new": true,
+      "term": "large language model",
+      "definition": "An AI system trained on huge amounts of text so that it can read and write language."
+    },
+    {
+      "new": true,
+      "term": "causal gene",
+      "definition": "A gene whose change helps bring about a trait or a disease."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-08-20"
+}

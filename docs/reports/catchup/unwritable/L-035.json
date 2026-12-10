@@ -1,0 +1,4 @@
+{
+  "reason": "Written and checked as a finding (result, ai_tool, Checked by peer review), then dropped by the lead's scope pass on 2026-12-10: it reports a new model, SamudrACE, and its own reviewer found that the abstract shows no measured jump in what AI can do for discovery and no outside test. STYLE section 2 says a new model counts only as a Capability, and only when it measurably changes what AI can do for discovery; the abstract gives no comparison, no timing and no 'first'. It is a model paper, on the same footing as the nine rows dropped as AI used as an ordinary tool (decided.md rule 2).",
+  "what_would_fix": "A source that shows a measured jump (a benchmark against a named baseline, or a first) would let it be filed as a Capability. Nothing in this catch-up shows that. The basis note the writer made is kept beside this file as L-035-basis-of-the-dropped-file.json."
+}

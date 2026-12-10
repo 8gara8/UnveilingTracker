@@ -1,0 +1,105 @@
+{
+  "longlist_id": "L-049",
+  "field": "biology",
+  "subfield": "infection-immunity",
+  "kind": "result",
+  "title": "AI-guided design helps improve synthetic plant immune receptors for pathogen proteins",
+  "explainer": {
+    "found": "Researchers designed synthetic plant immune receptors that recognise proteins from viral, bacterial, fungal and oomycete pathogens. AI-guided design, combined with directed evolution, improved their performance.",
+    "matters": "Natural plant immune receptors recognise a limited range of pathogens, hindering breeding of plants that resist fast-evolving ones. Designed receptors could widen that range.",
+    "ai_helped": "Zhu et al. say artificial intelligence-guided protein design, combined with directed evolution in plants, improved the receptors. The abstract names neither the tool nor its builder.",
+    "how_sure": "Checked. Science published the paper after peer review. Zhu et al. give the account of the AI's part. No outside repeat is shown.",
+    "background": "A plant immune receptor is a protein that senses a pathogen and switches on the plant's defences. The team gave receptors new targets by adding designed pieces that bind pathogen proteins.",
+    "could_lead": "The authors report that plants carrying these receptors showed disease resistance. If the approach holds for more targets, it could help breed plants that resist fast-changing pathogens."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "artificial intelligence-guided protein design",
+        "maker": "Zhu et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Their performance was improved by combining artificial intelligence-guided protein design with in planta-directed evolution",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-09-03",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "Science published the paper. Crossref records 3 September 2026 as its issued and print date."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Programmable design of synthetic plant immune receptors for pathogen protein recognition",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.aee1792",
+      "doi": "10.1126/science.aee1792",
+      "published_at": "2026-09-03"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.aee1792"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Haocheng Zhu and colleagues",
+      "ror": null
+    },
+    {
+      "name": "Institute of Genetics and Developmental Biology, Chinese Academy of Sciences",
+      "ror": null
+    },
+    {
+      "name": "Qi Biodesign",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "protein design",
+      "definition": "Planning a protein's building blocks so that it folds into a shape that does a chosen job."
+    },
+    {
+      "new": true,
+      "term": "directed evolution",
+      "definition": "A method that makes many versions of a protein, keeps the best ones and repeats the cycle."
+    },
+    {
+      "new": true,
+      "term": "oomycete",
+      "definition": "A microbe that looks like a fungus but is not one. Some oomycetes cause plant diseases."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-09-03"
+}

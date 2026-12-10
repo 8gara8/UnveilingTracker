@@ -1,0 +1,113 @@
+{
+  "longlist_id": "L-030",
+  "field": "earth",
+  "subfield": "geology",
+  "kind": "result",
+  "title": "Machine learning groups seismic signals recorded before the Blatten glacier collapse",
+  "explainer": {
+    "found": "Researchers used unsupervised learning on 20 days of seismic data recorded before the 28 May 2025 glacier collapse at Blatten, Switzerland. Seismic activity sped up in the last 2 days.",
+    "matters": "Seismic signs before a landslide, if present, are often hard to see. The authors see potential in this method.",
+    "ai_helped": "Esfahani et al. used an unsupervised machine learning approach to pick out three main groups of events. They separated rockfalls from signals of sliding in the glacier.",
+    "how_sure": "Checked. Geophysical Research Letters published the paper after peer review. Esfahani et al. describe the AI's part themselves. No outside repeat is shown.",
+    "background": "Slip-weakening means a surface that starts to slide loses grip and slides more easily. The authors say their observations are consistent with it, and with nucleation, the early stage of a failure.",
+    "could_lead": "If the method works on other events, it could help spot signals before a collapse. The abstract reports one event, so that is a possibility, not a result."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "unsupervised machine learning approach",
+        "maker": "Esfahani et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "using an unsupervised machine learning approach applied to 20 days of continuous seismic data recorded before the main event",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-05-15",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "Geophysical Research Letters published the paper after peer review. Crossref gives its online date as 15 May 2026."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning",
+      "publisher": "Geophysical Research Letters",
+      "affiliation": null,
+      "url": "https://doi.org/10.1029/2025gl121175",
+      "doi": "10.1029/2025gl121175",
+      "published_at": "2026-05-15"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1029/2025gl121175"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Reza Esfahani",
+      "ror": null
+    },
+    {
+      "name": "Michel Campillo",
+      "ror": null
+    },
+    {
+      "name": "Léonard Seydoux",
+      "ror": null
+    },
+    {
+      "name": "Kiwamu Nishida",
+      "ror": null
+    },
+    {
+      "name": "Guillaume Favre-Bulle",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "unsupervised learning",
+      "definition": "A way for a computer program to find groups or patterns in data without being told the right answers in advance."
+    },
+    {
+      "new": true,
+      "term": "slip-weakening",
+      "definition": "When a surface starts to slide, its grip drops, so it slides more easily."
+    },
+    {
+      "new": true,
+      "term": "nucleation",
+      "definition": "The early stage in which a failure begins to form."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-05-15"
+}
