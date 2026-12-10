@@ -28,7 +28,7 @@ import {
   type Inventory, type NameKind, type ProseField, type RecordRef, type RecordType, type StringEntry, type StringKind, type UrlKind,
 } from "@/lib/rules/strings";
 import { formatPath, type BeingPublished } from "@/lib/rules/types";
-import { D, deepFreeze, storedWorld, weekdayDraft } from "./helpers/rule-world";
+import { D, deepFreeze, storedFinding, storedWorld, weekdayDraft } from "./helpers/rule-world";
 
 // ── Records made from the schemas ────────────────────────────────────────────────────────────────
 
@@ -356,6 +356,24 @@ describe("the inventory classifies every string of every record", () => {
     (finding as unknown as Record<string, unknown>).surprise = ["a new key"];
     const stored = publishedInventory({ ...storedWorld(), findings: [finding], being: NOBODY });
     expect(stored.unclassified).toEqual([`findings/bio-2026-0001.json: surprise[0]`]);
+  });
+
+  it("classifies a stored catch-up Landmark's ledger_frame as a value, so it is no unclassified free text", () => {
+    const world = storedWorld();
+    const framed = storedFinding("bio-2026-0001", { catch_up: true, significance: "landmark", ledger_frame: "science-boty-2026" });
+    expect(framed.ledger_frame).toBe("science-boty-2026");
+    const inv = publishedInventory({ ...deepFreeze(world), findings: [framed], being: NOBODY });
+    expect(inv.unclassified).toEqual([]);
+    expect(entryAt(inv, "findings/bio-2026-0001.json: ledger_frame")).toMatchObject({ kind: "value", text: "science-boty-2026", field: null });
+    expect(PATH_TABLES.finding.has("ledger_frame")).toBe(true);
+  });
+
+  it("makes no entry for a ledger_frame that is null, and leaves nothing unclassified", () => {
+    const plain = storedFinding("bio-2026-0001");
+    expect(plain.ledger_frame).toBeNull();
+    const inv = publishedInventory({ ...deepFreeze(storedWorld()), findings: [plain], being: NOBODY });
+    expect(inv.unclassified).toEqual([]);
+    expect(inv.entries.some((e) => e.path.endsWith(": ledger_frame"))).toBe(false);
   });
 });
 
