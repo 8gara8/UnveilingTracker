@@ -178,5 +178,12 @@
    ]
   }
  ],
- "open_questions": []
+ "open_questions": [],
+ "learn_discovery": true,
+ "later_records": {
+  "checked_on": "2026-12-10 13:10 Taipei",
+  "how": "Crossref update-to and updated-by on the paper's DOI",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded. The item stands as published."
+ }
 }
