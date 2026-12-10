@@ -1,0 +1,23 @@
+{
+ "slug": "gdm-antibiotic-resistance",
+ "title": "gdm-antibiotic-resistance",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:00.895Z",
+ "items": [
+  {
+   "url": "https://deepmind.google/blog/accelerating-the-race-against-antibiotic-resistance/",
+   "final_url": "https://deepmind.google/blog/accelerating-the-race-against-antibiotic-resistance/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:00+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 1013,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": []
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "slug": "oa-127-toward-life-with-a-19-amino-acid-alphabe",
+ "title": "Toward life with a 19–amino acid alphabet through generative artificial intelligence design",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:31:18.465Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aeb5171",
+   "final_url": "https://www.science.org/doi/10.1126/science.aeb5171",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:31:17+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Toward life with a 19-amino acid alphabet through generative artificial intelligence design.",
+   "chars": 950,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Critically, protein language models and structure-based models were necessary to redesign functional Ile-less proteins in most cases.",
+    "Toward life with a 19-amino acid alphabet through generative artificial intelligence design."
+   ],
+   "doi": "10.1126/science.aeb5171",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Toward life with a 19–amino acid alphabet through generative artificial intelligence design",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-4-30",
+    "posted": null,
+    "issued": "2026-4-30",
+    "authors": [
+     "Liyuan Liu",
+     "Charlotte Rochereau",
+     "Simon Kozlov"
+    ],
+    "author_count": 14,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

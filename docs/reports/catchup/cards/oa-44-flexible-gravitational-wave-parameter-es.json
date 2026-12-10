@@ -1,0 +1,53 @@
+{
+ "slug": "oa-44-flexible-gravitational-wave-parameter-es",
+ "title": "Flexible Gravitational-Wave Parameter Estimation with Transformers",
+ "field": "phys",
+ "place": 2,
+ "read_on": "2026-12-10T02:29:08.469Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1103/n3ld-b4wv",
+   "final_url": "https://journals.aps.org/prl/abstract/10.1103/n3ld-b4wv",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:29:08+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 23255,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [
+    "12 December 2025",
+    "12 May 2026"
+   ],
+   "passages": [
+    "Applied to parameter estimation, we demonstrate that a single flexible model—called dingo-t1—can (i) analyze 48 binary black holes from the third LIGO-Virgo-KAGRA Observing Run under a wide range of analysis configurations, (ii) enable systematic studies of how detector and frequency configurations impact inferred posteriors, and (iii) perform inspiral-merger-ringdown consistency tests probing general relativity. dingo-t1 also improves median sample efficiency on real events from a baseline of 1.4% to 4.2%.",
+    "Stergioulas, New gravitational wave discoveries enabled by machine learning, Mach.",
+    "Grangier, Language modeling with gated convolutional networks, in Proceedings of the 34th International Conference on Machine Learning—Volume 70, ICML’17 (JMLR, USA, 2017), pp.",
+    "Deep learning provides a powerful alternative to traditional inference, but existing neural models typically lack the flexibility to handle variations in data analysis settings.",
+    "Louppe, Lightning-fast gravitational wave parameter inference through neural amortization, in Third Workshop on Machine Learning and the Physical Sciences (2020), arXiv:2010.12931."
+   ],
+   "doi": "10.1103/n3ld-b4wv",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Flexible Gravitational-Wave Parameter Estimation with Transformers",
+    "container": "Physical Review Letters",
+    "published_online": "2026-6-23",
+    "published_print": null,
+    "posted": null,
+    "issued": "2026-6-23",
+    "authors": [
+     "Annalena Kofler",
+     "Maximilian Dax",
+     "Stephen R. Green"
+    ],
+    "author_count": 9,
+    "relations": [
+     "has-preprint"
+    ],
+    "updated_by": []
+   }
+  }
+ ]
+}

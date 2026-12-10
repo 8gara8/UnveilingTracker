@@ -1,0 +1,30 @@
+{
+ "slug": "oai-discrete-geometry",
+ "title": "oai-discrete-geometry",
+ "field": "math",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:02.972Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/",
+   "final_url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:02+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 12956,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "AI is helping us to more fully explore the cathedral of mathematics we have build over the centuries; what other unseen wonders are waiting in the wings?” This result provides a promising example: AI contributing not only a solution, but a mathematical discovery whose significance becomes clearer and richer through subsequent human understanding.",
+    "May 20, 2026 ResearchMilestone An OpenAI model has disproved a central conjecture in discrete geometry Read the proof (opens in a new window)Read the companion remarks (opens in a new window) Share For nearly 80 years, mathematicians have studied a deceptively simple question: if you place n n n points in the plane, how many pairs of points can be exactly distance 1 1 1 apart?",
+    "The proof has been checked by a group of external mathematicians.",
+    "It marks the first time that a prominent open problem, central to a subfield of mathematics, has been solved autonomously by AI.",
+    "The proof came from a new general-purpose reasoning model, rather than from a system trained specifically for mathematics, scaffolded to search through proof strategies, or targeted at the unit distance problem in particular.",
+    "If a model can keep a complicated argument coherent, connect ideas across distant areas of knowledge, and produce work that survives expert scrutiny, those are also useful abilities in biology, physics, materials science, engineering, and medicine, and they are part of our longer-term path toward more automated research: systems that can help scientists and engineers explore more ideas and pursue harder technical questions."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "slug": "arc-evo2-icl",
+ "title": "arc-evo2-icl",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:18.872Z",
+ "items": [
+  {
+   "url": "https://arcinstitute.org/news/evo-2-in-context-learning",
+   "final_url": "https://arcinstitute.org/news/evo-2-in-context-learning",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:18+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 11054,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "To see if we could improve both the efficiency and quality of the sequences generated using in-context learning, we turned to the idea of using rewards as incentives for the model.",
+    "When we started this project, we knew Evo 2 had already designed chromatin accessibility patterns at the multi-kilobase scale.",
+    "In nature, enhancers are an endogenous mechanism for cell-type-specific gene expression.",
+    "Brian Hie (X: @BrianHie), an Assistant Professor of Chemical Engineering at Stanford University, the Dieter Schwarz Foundation Stanford Data Science Faculty Fellow, and Arc Institute Innovation Investigator in Residence.",
+    "Today, in a preprint out on bioRxiv, we reveal that Evo 2 is capable of designing–from scratch–enhancers, or cis-regulatory elements, that successfully target specific neuronal populations in the living mouse brain.",
+    "Alex Hao Brian Hie October 29, 2026 Evo 2 uses in-context learning to design de novo regulatory sequences with only tens of examples Evo 2 generated sequences were packaged into AAVs for simple delivery."
+   ]
+  }
+ ]
+}

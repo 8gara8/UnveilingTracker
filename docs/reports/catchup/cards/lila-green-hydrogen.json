@@ -1,0 +1,30 @@
+{
+ "slug": "lila-green-hydrogen",
+ "title": "lila-green-hydrogen",
+ "field": "chem",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:18.575Z",
+ "items": [
+  {
+   "url": "https://www.lila.ai/news/how-an-ai-run-lab-cracked-open-green-hydrogens-catalyst-problem",
+   "final_url": "https://www.lila.ai/news/how-an-ai-run-lab-cracked-open-green-hydrogens-catalyst-problem",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:18+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 13643,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Together, they’d been developing an end-to-end AI-guided experimental workflow to discover new metals for use in a single, stubborn chemistry reaction—one that had stymied scientists for 50 years and bottlenecked the use of renewable energy to make green hydrogen, a sustainable fuel and a foundational building block of industrial chemistry.",
+    "Once proposed materials were approved, the AISF synthesized 96 catalysts in parallel through physical vapor deposition, then quality checked each to confirm the composition.",
+    "As experimental results scrolled down his computer screen, Ken Jenewein raised an eyebrow.",
+    "That balance is especially useful for scientific discovery because the AI can ask what it does not yet know, instead of what has already been published.",
+    "Standard September 25, 2026 By Megan Scudellari Editorial Lead, Lila Sciences Summary Lila’s AI-directed lab screened 2,942 catalysts for green hydrogen in three months, identifying 6 palladium-based families for a reaction that’s stumped scientists for 50 years.",
+    "“This combination defies all traditional wisdom.” The scientific team recently described the work in detail in a preprint."
+   ]
+  }
+ ]
+}

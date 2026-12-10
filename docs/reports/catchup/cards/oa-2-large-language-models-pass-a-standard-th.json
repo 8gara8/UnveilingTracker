@@ -1,0 +1,43 @@
+{
+ "slug": "oa-2-large-language-models-pass-a-standard-th",
+ "title": "Large language models pass a standard three-party Turing test",
+ "field": "soc",
+ "place": 2,
+ "read_on": "2026-12-10T02:26:11.566Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1073/pnas.2524472123",
+   "final_url": "https://pnas.org/doi/10.1073/pnas.2524472123",
+   "status": 200,
+   "via": "crossref",
+   "fetched_at": "2026-12-10T10:26:11+08:00",
+   "article_types": [],
+   "title_found": "Large language models pass a standard three-party Turing test",
+   "chars": 1702,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Large language models pass a standard three-party Turing test The Turing test has been widely discussed as a test of machine intelligence, but it also provides a measure of how humans distinguish other humans from machines."
+   ],
+   "doi": "10.1073/pnas.2524472123",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Large language models pass a standard three-party Turing test",
+    "container": "Proceedings of the National Academy of Sciences",
+    "published_online": "2026-5-19",
+    "published_print": "2026-5-26",
+    "posted": null,
+    "issued": "2026-5-19",
+    "authors": [
+     "Cameron R. Jones",
+     "Benjamin K. Bergen"
+    ],
+    "author_count": 2,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

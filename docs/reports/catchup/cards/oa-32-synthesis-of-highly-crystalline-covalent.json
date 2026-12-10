@@ -1,0 +1,50 @@
+{
+ "slug": "oa-32-synthesis-of-highly-crystalline-covalent",
+ "title": "Synthesis of Highly Crystalline Covalent Organic Frameworks Using Large Language Models",
+ "field": "chem",
+ "place": 2,
+ "read_on": "2026-12-10T02:28:43.524Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1021/jacs.5c23233",
+   "final_url": "https://pubs.acs.org/doi/10.1021/jacs.5c23233",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:28:42+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Synthesis of Highly Crystalline Covalent Organic Frameworks Using Large Language Models.",
+   "chars": 1649,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Here, we demonstrate that by integrating a deep research agent within ChatGPT, this process can be markedly accelerated, reducing the crystallization timeline to less than one month.",
+    "This data-driven methodology transforms the way that COFs are crystallized and significantly accelerates the pace of materials discovery.",
+    "Synthesis of Highly Crystalline Covalent Organic Frameworks Using Large Language Models."
+   ],
+   "doi": "10.1021/jacs.5c23233",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Synthesis of Highly Crystalline Covalent Organic Frameworks Using Large Language Models",
+    "container": "Journal of the American Chemical Society",
+    "published_online": "2026-2-23",
+    "published_print": "2026-3-11",
+    "posted": null,
+    "issued": "2026-2-23",
+    "authors": [
+     "Kaiyu Wang",
+     "Daehyun Daniel Ahn",
+     "Nakul Rampal"
+    ],
+    "author_count": 9,
+    "relations": [
+     "has-part"
+    ],
+    "updated_by": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "slug": "oa-174-inverse-design-of-inorganic-compounds-wi",
+ "title": "Inverse Design of Inorganic Compounds with Generative AI",
+ "field": "chem",
+ "place": 2,
+ "read_on": "2026-12-10T02:31:39.445Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1021/jacs.6c18007",
+   "final_url": "https://pubs.acs.org/jacsat/article/148/46/49987/5470259/Inverse-Design-of-Inorganic-Compounds-with",
+   "status": 200,
+   "via": "crossref",
+   "fetched_at": "2026-12-10T10:31:39+08:00",
+   "article_types": [],
+   "title_found": "Inverse Design of Inorganic Compounds with Generative AI",
+   "chars": 1109,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Chemists now have access to a rich AI toolbox for organic chemistry, including drug discovery.",
+    "Inverse Design of Inorganic Compounds with Generative AI Machine learning is revolutionizing chemistry."
+   ],
+   "doi": "10.1021/jacs.6c18007",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Inverse Design of Inorganic\nCompounds with Generative\nAI",
+    "container": "Journal of the American\nChemical Society",
+    "published_online": "2026-11-13",
+    "published_print": "2026-11-25",
+    "posted": null,
+    "issued": "2026-11-13",
+    "authors": [
+     "Hannes Kneiding",
+     "Lucía Morán-González",
+     "Nishamol Kuriakose"
+    ],
+    "author_count": 5,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

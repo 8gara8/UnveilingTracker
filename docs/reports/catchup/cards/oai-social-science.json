@@ -1,0 +1,27 @@
+{
+ "slug": "oai-social-science",
+ "title": "oai-social-science",
+ "field": "soc",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:16.311Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/scaling-social-science-research/",
+   "final_url": "https://openai.com/index/scaling-social-science-research/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:16+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 3624,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "It can extract structured historical details for every small town across Europe, or examine a trove of customer reviews and discover patterns in what people value most.",
+    "February 13, 2026 Global AffairsPublicationResearch Scaling social science research A new tool to help researchers turn qualitative data into numbers they can analyze.",
+    "2026 Economic Research Author OpenAI Citation 1 2 3 4 5 6 7 8 9 10 11@techreport{openaiecon2026measurement, author = {Hemanth Asirvatham and Elliott Mokski and Andrei Shleifer}, title = {{GPT} as a Measurement Tool}, date = {2026-02}, year = {2026}, institution = {National Bureau of Economic Research}, type = {Working paper}, number = {34834}, doi = {10.3386/w34834}, url = {https://cdn.openai.com/pdf/7517a586-5bfa-4b87-bd3d-6ea0e9e844c7/GPT-as-a-measurement-tool.pdf}, } Keep reading View all How much water and electricity does AI use?"
+   ]
+  }
+ ]
+}

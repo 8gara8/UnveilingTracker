@@ -1,0 +1,45 @@
+{
+ "slug": "oa-139-autism-mutations-rewire-protein-interact",
+ "title": "Autism mutations rewire protein interaction networks to drive neurodevelopmental pathology",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:31:19.332Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.ady4523",
+   "final_url": "https://www.science.org/doi/10.1126/science.ady4523",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:31:19+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "title_found": "Autism mutations rewire protein interaction networks to drive neurodevelopmental pathology.",
+   "chars": 1070,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [],
+   "doi": "10.1126/science.ady4523",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Autism mutations rewire protein interaction networks to drive neurodevelopmental pathology",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-8-27",
+    "posted": null,
+    "issued": "2026-8-27",
+    "authors": [
+     "Belinda Wang",
+     "Rasika Vartak",
+     "Kelsey M. Hennick"
+    ],
+    "author_count": 71,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

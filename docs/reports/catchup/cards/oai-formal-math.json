@@ -1,0 +1,29 @@
+{
+ "slug": "oai-formal-math",
+ "title": "oai-formal-math",
+ "field": "math",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:05.524Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/formal-math/",
+   "final_url": "https://openai.com/index/formal-math/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:05+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 7432,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "We iteratively search for new proofs and re-train our neural network on the newly discovered proofs, and after 8 iterations, our prover ends up being vastly superior when tested on miniF2F.",
+    "February 2, 2022 Milestone Solving (some) formal math olympiad problems Read paper (opens in a new window) Share We built a neural theorem prover for Lean(opens in a new window) that learned to solve a variety of challenging high-school olympiad problems, including problems from the AMC12(opens in a new window) and AIME(opens in a new window) competitions, as well as two problems adapted from the IMO(opens in a new window).",
+    "We built a neural theorem prover for Lean(opens in a new window) that learned to solve a variety of challenging high-school olympiad problems, including problems from the AMC12(opens in a new window) and AIME(opens in a new window) competitions, as well as two problems adapted from the IMO(opens in a new window).A The prover uses a language model to find proofs of formal statements.",
+    "Each time we find a new proof, we use it as new training data, which improves the neural network and enables it to iteratively find solutions to harder and harder statements.",
+    "Formal mathematics is an exciting domain to study because of (i) its richness, letting you prove arbitrary theorems which require reasoning, creativity and insight and (ii) its similarity to games—where AI has been spectacularly successful—in that it has an automated way of determining whether a proof is successful (i.e., verified by the formal system)."
+   ]
+  }
+ ]
+}

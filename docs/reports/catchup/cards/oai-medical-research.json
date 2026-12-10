@@ -1,0 +1,25 @@
+{
+ "slug": "oai-medical-research",
+ "title": "oai-medical-research",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:07.803Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/gpt-5-medical-research/",
+   "final_url": "https://openai.com/index/gpt-5-medical-research/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:07+08:00",
+   "article_types": [],
+   "title_found": "August 7, 2025 ChatGPT GPT‐5: Medical Research Try now (opens in a new window)Contact sales Share",
+   "chars": 97,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "August 7, 2025 ChatGPT GPT‐5: Medical Research Try now (opens in a new window)Contact sales Share"
+   ]
+  }
+ ]
+}

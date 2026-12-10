@@ -1,0 +1,30 @@
+{
+ "slug": "oai-gpt52-science",
+ "title": "oai-gpt52-science",
+ "field": "math",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:10.010Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/gpt-5-2-for-science-and-math/",
+   "final_url": "https://openai.com/index/gpt-5-2-for-science-and-math/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:10+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 7008,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Read the paper (opens in a new window) Share One of our hopes for strong AI is that it will accelerate scientific research for the benefit of everyone, helping researchers explore more ideas, test them faster, and turn discoveries into impact.",
+    "Improvements on benchmarks like FrontierMath reflect not a narrow skill, but stronger general reasoning and abstraction, capabilities that carry directly into scientific workflows such as coding, data analysis, and experimental design.",
+    "On GPQA Diamond, a graduate-level Google-proof Q&A benchmark, GPT‐5.2 Pro achieves 93.2%, followed closely by GPT‐5.2 Thinking at 92.4%.",
+    "We now regularly see our frontier models contributing solutions to previously unsolved—and increasingly subtle—questions in mathematics and the sciences.",
+    "In GPQA Diamond(opens in a new window), models answer multiple choice questions about physics, chemistry, and biology.",
+    "Last month, we published a paper that compiles early case studies across math, physics, biology, computer science, astronomy, and materials science in which GPT‐5 helped researchers showing how GPT‐5 has already begun contributing to real scientific work."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "slug": "oa-0-sycophantic-ai-decreases-prosocial-inten",
+ "title": "Sycophantic AI decreases prosocial intentions and promotes dependence",
+ "field": "soc",
+ "place": 2,
+ "read_on": "2026-12-10T02:25:24.266Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aec8352",
+   "final_url": "https://www.science.org/doi/10.1126/science.aec8352",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:25:23+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Sycophantic AI decreases prosocial intentions and promotes dependence.",
+   "chars": 997,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "We show that sycophancy is widespread and harmful.",
+    "Despite rising concerns about sycophancy-excessive agreement or flattery from artificial intelligence (AI) systems-little is known about its prevalence or consequences."
+   ],
+   "doi": "10.1126/science.aec8352",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Sycophantic AI decreases prosocial intentions and promotes dependence",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-3-26",
+    "posted": null,
+    "issued": "2026-3-26",
+    "authors": [
+     "Myra Cheng",
+     "Cinoo Lee",
+     "Pranav Khadpe"
+    ],
+    "author_count": 6,
+    "relations": [
+     "is-supplemented-by"
+    ],
+    "updated_by": []
+   }
+  }
+ ]
+}

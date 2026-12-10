@@ -1,0 +1,44 @@
+{
+ "slug": "oa-19-samudrace-fast-and-accurate-coupled-clim",
+ "title": "SamudrACE: Fast and Accurate Coupled Climate Modeling With 3D Ocean and Atmosphere Emulators",
+ "field": "earth",
+ "place": 2,
+ "read_on": "2026-12-10T02:27:57.973Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1029/2025gl119340",
+   "final_url": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2025GL119340",
+   "status": 200,
+   "via": "crossref",
+   "fetched_at": "2026-12-10T10:27:57+08:00",
+   "article_types": [],
+   "title_found": "SamudrACE: Fast and Accurate Coupled Climate Modeling With 3D Ocean and Atmosphere Emulators",
+   "chars": 1160,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Following a similar approach adapted for machine learning‐based emulators, we present SamudrACE: a coupled global climate model emulator which produces centuries‐long simulations at 1‐degree horizontal, 6‐hourly atmospheric, and 5‐daily oceanic resolution, with 145 2D fields spanning 8 atmospheric and 19 oceanic vertical levels, plus sea ice, surface, and top‐of‐atmosphere variables."
+   ],
+   "doi": "10.1029/2025gl119340",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "SamudrACE: Fast and Accurate Coupled Climate Modeling With 3D Ocean and Atmosphere Emulators",
+    "container": "Geophysical Research Letters",
+    "published_online": "2026-5-30",
+    "published_print": "2026-6-16",
+    "posted": null,
+    "issued": "2026-5-30",
+    "authors": [
+     "James P. C. Duncan",
+     "Elynn Wu",
+     "Surya Dheeshjith"
+    ],
+    "author_count": 18,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

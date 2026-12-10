@@ -1,0 +1,26 @@
+{
+ "slug": "erdos-1051",
+ "title": "erdos-1051",
+ "field": "math",
+ "place": 3,
+ "read_on": "2026-12-10T02:32:24.083Z",
+ "items": [
+  {
+   "url": "https://www.erdosproblems.com/1051",
+   "final_url": "https://www.erdosproblems.com/1051",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:32:24+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 2053,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "(Further, more general, results are available in [BKKKZ26].) Additional thanks to: Superhuman Reasoning team at Google DeepMind Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
+    "This was solved in the affirmative by Aletheia [Fe26]."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "slug": "oa-102-programmable-design-of-synthetic-plant-i",
+ "title": "Programmable design of synthetic plant immune receptors for pathogen protein recognition",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:30:51.014Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aee1792",
+   "final_url": "https://www.science.org/doi/10.1126/science.aee1792",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:30:50+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Programmable design of synthetic plant immune receptors for pathogen protein recognition.",
+   "chars": 1070,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Their performance was improved by combining artificial intelligence-guided protein design with in planta-directed evolution, enhancing immune activation while reducing autoactivation."
+   ],
+   "doi": "10.1126/science.aee1792",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Programmable design of synthetic plant immune receptors for pathogen protein recognition",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-9-3",
+    "posted": null,
+    "issued": "2026-9-3",
+    "authors": [
+     "Haocheng Zhu",
+     "Dandan Jiang",
+     "Qiao Zhang"
+    ],
+    "author_count": 7,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

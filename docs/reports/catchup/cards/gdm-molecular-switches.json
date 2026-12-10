@@ -1,0 +1,25 @@
+{
+ "slug": "gdm-molecular-switches",
+ "title": "gdm-molecular-switches",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:00.054Z",
+ "items": [
+  {
+   "url": "https://deepmind.google/blog/finding-the-molecular-switches-behind-new-infectious-diseases/",
+   "final_url": "https://deepmind.google/blog/finding-the-molecular-switches-behind-new-infectious-diseases/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:00+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 474,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Co-Scientist: A multi-agent AI partner to accelerate research May 2026Science Learn more Uncovering repurposed medicines to fight liver fibrosis May 2026Science Learn more Uniting biological toolkits for a new approach to ALS May 2026Science Learn more Accelerating discovery of liver disease mechanisms May 2026Science Learn more Opening new paths in aging research May 2026Science Learn more Fast-tracking genetic leads to reverse cellular aging May 2026Science Learn more"
+   ]
+  }
+ ]
+}

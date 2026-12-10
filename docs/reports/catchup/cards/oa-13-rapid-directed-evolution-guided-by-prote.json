@@ -1,0 +1,48 @@
+{
+ "slug": "oa-13-rapid-directed-evolution-guided-by-prote",
+ "title": "Rapid directed evolution guided by protein language models and epistatic interactions",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:27:29.787Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aea1820",
+   "final_url": "https://www.science.org/doi/10.1126/science.aea1820",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:27:29+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "title_found": "Rapid directed evolution guided by protein language models and epistatic interactions.",
+   "chars": 1183,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Rapid directed evolution guided by protein language models and epistatic interactions.",
+    "Traditional approaches use stepwise mutation stacking, whereas machine learning methods require extensive datasets or multiple experimental rounds and are bottlenecked by costly, length-limited gene synthesis."
+   ],
+   "doi": "10.1126/science.aea1820",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Rapid directed evolution guided by protein language models and epistatic interactions",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-5-7",
+    "posted": null,
+    "issued": "2026-5-7",
+    "authors": [
+     "Vincent Q. Tran",
+     "Matthew Nemeth",
+     "Liam J. Bartie"
+    ],
+    "author_count": 9,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

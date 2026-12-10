@@ -1,0 +1,45 @@
+{
+ "slug": "oa-64-bias-in-the-alphafold3-prediction-of-lig",
+ "title": "Bias in the AlphaFold3 prediction of ligand-induced domain motion in enzymes",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:29:11.711Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1073/pnas.2530709123",
+   "final_url": "https://pnas.org/doi/10.1073/pnas.2530709123",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:29:11+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "title_found": "Bias in the AlphaFold3 prediction of ligand-induced domain motion in enzymes.",
+   "chars": 1542,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [],
+   "doi": "10.1073/pnas.2530709123",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Bias in the AlphaFold3 prediction of ligand-induced domain motion in enzymes",
+    "container": "Proceedings of the National Academy of Sciences",
+    "published_online": "2026-3-4",
+    "published_print": "2026-3-10",
+    "posted": null,
+    "issued": "2026-3-4",
+    "authors": [
+     "Hao Yu",
+     "Ayse A. Bekar-Cesaretli",
+     "Maria Lazou"
+    ],
+    "author_count": 6,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

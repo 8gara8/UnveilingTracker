@@ -1,0 +1,47 @@
+{
+ "slug": "oa-20-evaluating-the-statistical-realism-of-ll",
+ "title": "Evaluating the statistical realism of LLM-generated social science data",
+ "field": "soc",
+ "place": 2,
+ "read_on": "2026-12-10T02:28:05.356Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1073/pnas.2538145123",
+   "final_url": "https://pnas.org/doi/10.1073/pnas.2538145123",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:28:04+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "title_found": "Evaluating the statistical realism of LLM-generated social science data.",
+   "chars": 1800,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Large language models (LLMs) hold great promise for generating social science data, potentially expanding the methodological toolkit of quantitative social research."
+   ],
+   "doi": "10.1073/pnas.2538145123",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Evaluating the statistical realism of LLM-generated social science data",
+    "container": "Proceedings of the National Academy of Sciences",
+    "published_online": "2026-5-8",
+    "published_print": "2026-5-12",
+    "posted": null,
+    "issued": "2026-5-8",
+    "authors": [
+     "Yueqi Xie",
+     "Lemeng Liang",
+     "Shuzhen Li"
+    ],
+    "author_count": 9,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

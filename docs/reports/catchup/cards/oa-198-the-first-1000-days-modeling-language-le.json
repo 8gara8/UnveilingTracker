@@ -1,0 +1,46 @@
+{
+ "slug": "oa-198-the-first-1000-days-modeling-language-le",
+ "title": "The first 1000 days: Modeling language learning from individual children’s everyday speech",
+ "field": "soc",
+ "place": 2,
+ "read_on": "2026-12-10T02:31:59.620Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aeh9311",
+   "final_url": "https://www.science.org/doi/10.1126/science.aeh9311",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:31:59+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "The first 1000 days: Modeling language learning from individual children's everyday speech.",
+   "chars": 1053,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Large language models show that language is learnable from data, but their scale and training conditions differ sharply from a child's natural experience."
+   ],
+   "doi": "10.1126/science.aeh9311",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "The first 1000 days: Modeling language learning from individual children’s everyday speech",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-11-5",
+    "posted": null,
+    "issued": "2026-11-5",
+    "authors": [
+     "Hadas Raviv",
+     "Arkadii Tsyhanov",
+     "Kira Gousios"
+    ],
+    "author_count": 11,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "slug": "erdos-125",
+ "title": "erdos-125",
+ "field": "math",
+ "place": 3,
+ "read_on": "2026-12-10T02:32:22.031Z",
+ "items": [
+  {
+   "url": "https://www.erdosproblems.com/125",
+   "final_url": "https://www.erdosproblems.com/125",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:32:22+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 2964,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Melfi [Me01] noted this is false as written, with a counterexample given by $\\{3,9,81\\}$, but suggests it is true if we further insist that the $n_k$ are pairwise coprime.",
+    "Hasler and Melfi also show that the lower density of $C$ is at most\\[\\frac{1015}{1458}\\approx 0.69616.\\]An argument found by DeepMind (see the comment section) shows that the upper density is at least $6/5$ times the lower density; in particular $A+B$ cannot have positive density.",
+    "If $C=A+B$ then Melfi [Me01] showed $\\lvert C\\cap[1,x]\\rvert \\gg x^{0.965}$ and Hasler and Melfi [HaMe24] improved this to $\\lvert C\\cap [1,x]\\rvert \\gg x^{0.9777}$."
+   ]
+  }
+ ]
+}

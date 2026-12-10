@@ -1,0 +1,48 @@
+{
+ "slug": "oa-5-mathematical-discovery-and-exploration-c",
+ "title": "Mathematical discovery and exploration can be done at scale",
+ "field": "math",
+ "place": 2,
+ "read_on": "2026-12-10T02:26:56.376Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1073/pnas.2536158123",
+   "final_url": "https://pnas.org/doi/10.1073/pnas.2536158123",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:26:55+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Mathematical discovery and exploration can be done at scale.",
+   "chars": 1818,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Here we showcase AlphaEvolve as a tool for autonomously discovering novel mathematical constructions and making progress on long-standing open problems.",
+    "Mathematical discovery and exploration can be done at scale.",
+    "Rep., Google DeepMind, 2025).], is a generic evolutionary coding agent that combines large language models (LLMs) with automated evaluation in a loop that proposes, tests, and refines algorithmic solutions."
+   ],
+   "doi": "10.1073/pnas.2536158123",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Mathematical discovery and exploration can be done at scale",
+    "container": "Proceedings of the National Academy of Sciences",
+    "published_online": "2026-9-30",
+    "published_print": "2026-10-6",
+    "posted": null,
+    "issued": "2026-9-30",
+    "authors": [
+     "Bogdan Georgiev",
+     "Javier Gómez-Serrano",
+     "Terence Tao"
+    ],
+    "author_count": 4,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

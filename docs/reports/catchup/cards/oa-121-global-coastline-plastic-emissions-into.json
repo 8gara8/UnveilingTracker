@@ -1,0 +1,49 @@
+{
+ "slug": "oa-121-global-coastline-plastic-emissions-into",
+ "title": "Global Coastline Plastic Emissions into the Oceans",
+ "field": "earth",
+ "place": 2,
+ "read_on": "2026-12-10T02:30:59.387Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1021/acs.est.5c15230",
+   "final_url": "https://pubs.acs.org/doi/10.1021/acs.est.5c15230",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:30:59+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Global Coastline Plastic Emissions into the Oceans.",
+   "chars": 1478,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "After clustering the sampling data using unsupervised learning, we found a high degree of consistency in CPPI distribution among countries within the same cluster.",
+    "Here, we developed a machine learning-based framework using 25,892 data points from 3468 coastal sampling sites, incorporating 38 features including socioeconomic factors, plastic waste sectors, and types."
+   ],
+   "doi": "10.1021/acs.est.5c15230",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Global Coastline Plastic Emissions into the Oceans",
+    "container": "Environmental Science &amp; Technology",
+    "published_online": "2026-1-12",
+    "published_print": "2026-1-27",
+    "posted": null,
+    "issued": "2026-1-12",
+    "authors": [
+     "Yishi Han",
+     "Yahui Zhang",
+     "Xuewei Liu"
+    ],
+    "author_count": 6,
+    "relations": [
+     "has-part"
+    ],
+    "updated_by": []
+   }
+  }
+ ]
+}

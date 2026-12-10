@@ -1,0 +1,48 @@
+{
+ "slug": "oa-211-artificial-intelligence-predicted-osdas",
+ "title": "Artificial Intelligence Predicted OSDAs Enable Direct Synthesis of Interlayer-Expanded Zeolites",
+ "field": "chem",
+ "place": 2,
+ "read_on": "2026-12-10T02:32:27.342Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1021/jacs.5c22724",
+   "final_url": "https://pubs.acs.org/doi/10.1021/jacs.5c22724",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:32:26+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Artificial Intelligence Predicted OSDAs Enable Direct Synthesis of Interlayer-Expanded Zeolites.",
+   "chars": 1100,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Organic structure-directing agents (OSDAs) are key to framework control, but their discovery remains dominated by trial-and-error screening.",
+    "Artificial Intelligence Predicted OSDAs Enable Direct Synthesis of Interlayer-Expanded Zeolites.",
+    "Here, we develop a domain knowledge-informed machine learning model to predict OSDAs, which enables the successful synthesis of three novel zeolites, namely, ECNU-30, ECNU-34, and ECNU-40 (named after East China Normal University), validating the efficacy of the model."
+   ],
+   "doi": "10.1021/jacs.5c22724",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Artificial Intelligence Predicted OSDAs Enable Direct Synthesis of Interlayer-Expanded Zeolites",
+    "container": "Journal of the American Chemical Society",
+    "published_online": "2026-3-4",
+    "published_print": "2026-3-18",
+    "posted": null,
+    "issued": "2026-3-4",
+    "authors": [
+     "Jilong Wang",
+     "Yaqi Fan",
+     "Zheng Wan"
+    ],
+    "author_count": 18,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

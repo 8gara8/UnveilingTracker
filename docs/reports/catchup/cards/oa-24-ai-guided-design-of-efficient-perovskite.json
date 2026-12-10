@@ -1,0 +1,46 @@
+{
+ "slug": "oa-24-ai-guided-design-of-efficient-perovskite",
+ "title": "AI-guided design of efficient perovskite solar cells operationally stable at 100°C",
+ "field": "chem",
+ "place": 2,
+ "read_on": "2026-12-10T02:28:06.354Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aef1620",
+   "final_url": "https://www.science.org/doi/10.1126/science.aef1620",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:28:06+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "AI-guided design of efficient perovskite solar cells operationally stable at 100°C.",
+   "chars": 1158,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Here, we report a four-agent collaborative artificial intelligence (AI) to guide rational design of light absorbers, ultraviolet-resistant hole transport materials, and robust heterointerfaces for stable perovskite photovoltaics."
+   ],
+   "doi": "10.1126/science.aef1620",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "AI-guided design of efficient perovskite solar cells operationally stable at 100°C",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-5-14",
+    "posted": null,
+    "issued": "2026-5-14",
+    "authors": [
+     "Jiahao Guo",
+     "Bowei Li",
+     "Zeyu Zhang"
+    ],
+    "author_count": 17,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "slug": "oa-11-advancing-mathematics-research-with-ai-d",
+ "title": "Advancing mathematics research with AI-driven formal proof search",
+ "field": "math",
+ "place": 2,
+ "read_on": "2026-12-10T02:27:28.693Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aej2213",
+   "final_url": "https://www.science.org/doi/10.1126/science.aej2213",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:27:27+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Advancing mathematics research with AI-driven formal proof search.",
+   "chars": 966,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "These findings demonstrate the power of formal proof search as an enabler of autonomous mathematical discovery.",
+    "Large language models (LLMs) increasingly excel at mathematics tasks, but their unreliability limits their utility in mathematics research.",
+    "We built an artificial intelligence agent for formal proof search that autonomously resolved nine of 353 open Erdős problems, proved 44/492 On-Line Encyclopedia of Integer Sequences conjectures, and is being deployed in combinatorics, optimization, graph theory, algebraic geometry, and quantum optics research."
+   ],
+   "doi": "10.1126/science.aej2213",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Advancing mathematics research with AI-driven formal proof search",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-10-8",
+    "posted": null,
+    "issued": "2026-10-8",
+    "authors": [
+     "George Tsoukalas",
+     "Anton Kovsharov",
+     "Sergey Shirobokov"
+    ],
+    "author_count": 21,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

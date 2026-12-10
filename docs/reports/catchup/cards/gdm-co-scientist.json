@@ -1,0 +1,27 @@
+{
+ "slug": "gdm-co-scientist",
+ "title": "gdm-co-scientist",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:32:18.609Z",
+ "items": [
+  {
+   "url": "https://deepmind.google/blog/co-scientist-a-multi-agent-ai-partner-to-accelerate-research/",
+   "final_url": "https://deepmind.google/blog/co-scientist-a-multi-agent-ai-partner-to-accelerate-research/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:32:18+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 4567,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "“Co-Scientist feels like a collaborator that’s read everything available about biomedical science, with the reasoning capabilities to find the connections that we’re currently missing.” Professor Gary Peltz, Stanford University School of Medicine Read case study Uniting biological toolkits for a new approach to ALS Co-Scientist helped unite Ritu Raman and Ryan Flynn’s labs around the degenerative disease, ALS.",
+    "The system helped Ritu quickly digest complex literature, propose testable ideas, and spot where complementary expertise could strengthen the best leads, sparking collaboration with Ryan on potential RNA-based approaches to ALS.",
+    "The results, published in Advanced Science, point toward new gene-regulating approaches to treat chronic liver disease."
+   ]
+  }
+ ]
+}

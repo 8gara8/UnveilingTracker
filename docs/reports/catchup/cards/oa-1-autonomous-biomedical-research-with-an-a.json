@@ -1,0 +1,48 @@
+{
+ "slug": "oa-1-autonomous-biomedical-research-with-an-a",
+ "title": "Autonomous biomedical research with an artificial intelligence agent",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:25:38.079Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.adz4351",
+   "final_url": "https://www.science.org/doi/10.1126/science.adz4351",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:25:37+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Autonomous biomedical research with an artificial intelligence agent.",
+   "chars": 1209,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Biomedical research is increasingly constrained by repetitive, fragmented workflows that slow discovery.",
+    "Its general-purpose architecture integrates large language model reasoning with retrieval-augmented planning and code-based execution, dynamically composing workflows without predefined templates.",
+    "Autonomous biomedical research with an artificial intelligence agent."
+   ],
+   "doi": "10.1126/science.adz4351",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Autonomous biomedical research with an artificial intelligence agent",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-8-20",
+    "posted": null,
+    "issued": "2026-8-20",
+    "authors": [
+     "Kexin Huang",
+     "Serena Zhang",
+     "Hanchen Wang"
+    ],
+    "author_count": 28,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

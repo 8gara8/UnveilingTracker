@@ -1,0 +1,46 @@
+{
+ "slug": "oa-265-end-to-end-discovery-of-mofs-for-ambient",
+ "title": "End-To-End Discovery of MOFs for Ambient CH4 Adsorption",
+ "field": "chem",
+ "place": 2,
+ "read_on": "2026-12-10T02:32:28.582Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1021/jacs.6c07479",
+   "final_url": "https://pubs.acs.org/jacsat/article/148/31/33284/5236311/End-To-End-Discovery-of-MOFs-for-Ambient-CH4",
+   "status": 200,
+   "via": "crossref",
+   "fetched_at": "2026-12-10T10:32:28+08:00",
+   "article_types": [],
+   "title_found": "End-To-End Discovery of MOFs for Ambient CH4 Adsorption",
+   "chars": 1301,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "End-To-End Discovery of MOFs for Ambient CH4 Adsorption We report an end-to-end computational-experimental workflow for the discovery of metal–organic frameworks (MOFs), demonstrated by the computational design and synthesis of two novel Zn-based frameworks, UCHI-1 and UCHI-2, exhibiting enhanced methane uptake and selectivity at low pressure under ambient conditions (298 K, 1 bar)."
+   ],
+   "doi": "10.1021/jacs.6c07479",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "End-To-End Discovery\nof MOFs for Ambient CH4 Adsorption",
+    "container": "Journal of the American\nChemical Society",
+    "published_online": "2026-7-28",
+    "published_print": "2026-8-12",
+    "posted": null,
+    "issued": "2026-7-28",
+    "authors": [
+     "Andrea Darù",
+     "Jianheng Ling",
+     "Xiaoliang Wang"
+    ],
+    "author_count": 9,
+    "relations": [
+     "has-part"
+    ],
+    "updated_by": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "slug": "oa-116-seismic-precursors-to-the-blatten-switze",
+ "title": "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning",
+ "field": "earth",
+ "place": 2,
+ "read_on": "2026-12-10T02:30:58.004Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1029/2025gl121175",
+   "final_url": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2025GL121175",
+   "status": 200,
+   "via": "crossref",
+   "fetched_at": "2026-12-10T10:30:57+08:00",
+   "article_types": [],
+   "title_found": "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning",
+   "chars": 1062,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning The transition from stable to unstable states in geological systems, such as landslides and fault zones, remains poorly understood."
+   ],
+   "doi": "10.1029/2025gl121175",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning",
+    "container": "Geophysical Research Letters",
+    "published_online": "2026-5-15",
+    "published_print": "2026-5-28",
+    "posted": null,
+    "issued": "2026-5-15",
+    "authors": [
+     "Reza Esfahani",
+     "Michel Campillo",
+     "Léonard Seydoux"
+    ],
+    "author_count": 5,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

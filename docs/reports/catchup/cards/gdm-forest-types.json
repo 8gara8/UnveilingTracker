@@ -1,0 +1,25 @@
+{
+ "slug": "gdm-forest-types",
+ "title": "gdm-forest-types",
+ "field": "earth",
+ "place": 1,
+ "read_on": "2026-12-10T02:26:56.256Z",
+ "items": [
+  {
+   "url": "https://deepmind.google/blog/beyond-tree-cover-mapping-the-worlds-forest-types/",
+   "final_url": "https://deepmind.google/blog/beyond-tree-cover-mapping-the-worlds-forest-types/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:26:56+08:00",
+   "article_types": [],
+   "title_found": "AlphaEarth Foundations helps map our planet in unprecedented detail July 2025Science Learn more",
+   "chars": 95,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "AlphaEarth Foundations helps map our planet in unprecedented detail July 2025Science Learn more"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "slug": "erdos-960",
+ "title": "erdos-960",
+ "field": "math",
+ "place": 3,
+ "read_on": "2026-12-10T02:32:23.066Z",
+ "items": [
+  {
+   "url": "https://www.erdosproblems.com/960",
+   "final_url": "https://www.erdosproblems.com/960",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:32:23+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 1710,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Determine the threshold $f_{r,k}(n)$ such that if there are at least $f_{r,k}(n)$ many ordinary lines (lines containing exactly two points) then there is a set $A'\\subseteq A$ of $r$ points such that all $\\binom{r}{2}$ many lines determined by $A'$ are ordinary."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "slug": "oa-84-an-expert-level-generalist-ai-for-abdomi",
+ "title": "An expert-level generalist AI for abdominal CT diagnosis",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:30:17.347Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aec6129",
+   "final_url": "https://www.science.org/doi/10.1126/science.aec6129",
+   "status": 200,
+   "via": "crossref",
+   "fetched_at": "2026-12-10T10:30:17+08:00",
+   "article_types": [],
+   "title_found": "An expert-level generalist AI for abdominal CT diagnosis",
+   "chars": 1001,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "We developed RADAR, a generalist vision-language model trained on more than 400,000 contrast-enhanced abdominal computed tomography (CT) examinations and 15 million anatomy-wise image-text pairs, learning directly from clinical reports without manual annotation.",
+    "An expert-level generalist AI for abdominal CT diagnosis Artificial intelligence (AI) in radiology aspires to deliver expert-level diagnosis across diverse clinical tasks, yet existing supervised strategies remain limited in scope."
+   ],
+   "doi": "10.1126/science.aec6129",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "An expert-level generalist AI for abdominal CT diagnosis",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-9-17",
+    "posted": null,
+    "issued": "2026-9-17",
+    "authors": [
+     "Qi Zhang",
+     "Jianpeng Zhang",
+     "Weiwei Cao"
+    ],
+    "author_count": 40,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

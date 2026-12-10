@@ -1,0 +1,27 @@
+{
+ "slug": "erdos-619",
+ "title": "erdos-619",
+ "field": "math",
+ "place": 3,
+ "read_on": "2026-12-10T02:32:22.627Z",
+ "items": [
+  {
+   "url": "https://www.erdosproblems.com/619",
+   "final_url": "https://www.erdosproblems.com/619",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:32:22+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 2075,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "If we omit the condition that the graph must remain triangle-free then Alon, Gyárfás, and Ruszinkó [AGR00] have proved that adding $n/2$ edges always suffices to obtain diameter at most $4$.",
+    "This was resolved in the negative by Claude Fable 5 (prompted by Kuhn, who sketches the construction in the comments).",
+    "Is it true that there exists a constant $c>0$ such that if $G$ is a connected graph on $n$ vertices then $h_4(G)<(1-c)n$? #619: [EGR98,p.499][Er99,p.4] graph theory A problem of Erdős, Gyárfás, and Ruszinkó [EGR98] who proved that $h_3(G)\\leq n$ and $h_5(G) \\leq \\frac{n-1}{2}$ and there exist connected graphs $G$ on $n$ vertices with $h_3(G)\\geq n-c$ for some constant $c>0$."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "slug": "iso-design-engine",
+ "title": "iso-design-engine",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:18.323Z",
+ "items": [
+  {
+   "url": "https://www.isomorphiclabs.com/articles/the-isomorphic-labs-drug-design-engine-unlocks-a-new-frontier",
+   "final_url": "https://www.isomorphiclabs.com/articles/the-isomorphic-labs-drug-design-engine-unlocks-a-new-frontier",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:18+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 10574,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "We are giving a glimpse at a subset of the powerful and expansive capabilities of the Isomorphic Labs Drug Design Engine (IsoDDE), a unified computational drug-design system, progressing beyond AlphaFold 3 (AF3) in its predictive accuracy and introducing new capabilities which bridge the gap between structure prediction and real-world drug discovery.",
+    "Our Team Our Tech Partnerships Careers News Our Team Our Tech Partnerships Careers Life at Iso Work with Us Job Openings News Vision The Isomorphic Labs Drug Design Engine unlocks a new frontier beyond AlphaFold February 10, 2026 min Read min Read min Read min Read min listen min watch Copy url Table of Contents Listen: Spotify Apple Podcasts Today, we are excited to share an update on our progress towards a new frontier of drug design.",
+    "AlphaFold 3 transformed protein-ligand structure prediction at the time of its release and the freely available AlphaFold Protein Database accelerated science on a scale that was previously unimaginable.",
+    "2026) experimentally discovered a novel binding pocket that was both allosteric (away from the traditional binding site) and cryptic (hidden in the absence of a binding ligand)."
+   ]
+  }
+ ]
+}

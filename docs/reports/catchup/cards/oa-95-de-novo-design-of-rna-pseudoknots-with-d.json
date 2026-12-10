@@ -1,0 +1,48 @@
+{
+ "slug": "oa-95-de-novo-design-of-rna-pseudoknots-with-d",
+ "title": "De novo design of RNA pseudoknots with deep learning",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:30:37.754Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aeg6829",
+   "final_url": "https://www.science.org/doi/10.1126/science.aeg6829",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:30:37+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "De novo design of RNA pseudoknots with deep learning.",
+   "chars": 976,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "In this study, we show that intricate RNA structures can be generated with current deep learning tools through accurate de novo design of pseudoknot secondary structures.",
+    "In an Eterna competition involving 57 pseudoknots, generative artificial intelligence (AI) methods matched experienced human designers in solving most blind challenges, evaluated by single nucleotide-resolution chemical mapping, compensatory mutagenesis, and cryo-electron microscopy.",
+    "De novo design of RNA pseudoknots with deep learning."
+   ],
+   "doi": "10.1126/science.aeg6829",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "De novo design of RNA pseudoknots with deep learning",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-8-27",
+    "posted": null,
+    "issued": "2026-8-27",
+    "authors": [
+     "Jill Townley",
+     "Wipapat Kladwang",
+     "David Baker"
+    ],
+    "author_count": 27,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

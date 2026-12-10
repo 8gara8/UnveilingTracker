@@ -1,0 +1,26 @@
+{
+ "slug": "gdm-cyclone-prediction",
+ "title": "gdm-cyclone-prediction",
+ "field": "earth",
+ "place": 1,
+ "read_on": "2026-12-10T02:26:55.888Z",
+ "items": [
+  {
+   "url": "https://deepmind.google/blog/how-were-supporting-better-tropical-cyclone-prediction-with-ai/",
+   "final_url": "https://deepmind.google/blog/how-were-supporting-better-tropical-cyclone-prediction-with-ai/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:26:55+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 8379,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "We hope this data can help improve NHC forecasts and provide earlier and more accurate warnings for hazards linked to tropical cyclones.",
+    "We’ve released a new paper describing our core weather model, and are providing an archive on Weather Lab of historical cyclone track data, for evaluation and backtesting."
+   ]
+  }
+ ]
+}

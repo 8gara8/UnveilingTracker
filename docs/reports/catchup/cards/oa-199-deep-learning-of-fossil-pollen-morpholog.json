@@ -1,0 +1,46 @@
+{
+ "slug": "oa-199-deep-learning-of-fossil-pollen-morpholog",
+ "title": "Deep learning of fossil pollen morphology reveals 25,000 y of ecological change in eastern African grasslands",
+ "field": "earth",
+ "place": 2,
+ "read_on": "2026-12-10T02:32:11.439Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1073/pnas.2607372123",
+   "final_url": "https://pnas.org/doi/10.1073/pnas.2607372123",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:32:10+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Deep learning of fossil pollen morphology reveals 25,000 y of ecological change in eastern African grasslands.",
+   "chars": 1825,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Deep learning of fossil pollen morphology reveals 25,000 y of ecological change in eastern African grasslands."
+   ],
+   "doi": "10.1073/pnas.2607372123",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Deep learning of fossil pollen morphology reveals 25,000 y of ecological change in eastern African grasslands",
+    "container": "Proceedings of the National Academy of Sciences",
+    "published_online": "2026-10-2",
+    "published_print": "2026-10-13",
+    "posted": null,
+    "issued": "2026-10-2",
+    "authors": [
+     "Marc-Élie Adaimé",
+     "Shu Kong",
+     "Michael A. Urban"
+    ],
+    "author_count": 6,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

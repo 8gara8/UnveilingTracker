@@ -1,0 +1,30 @@
+{
+ "slug": "oai-math-discovery",
+ "title": "oai-math-discovery",
+ "field": "math",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:14.893Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/gpt-5-mathematical-discovery/",
+   "final_url": "https://openai.com/index/gpt-5-mathematical-discovery/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:14+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 13097,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Most paths led nowhere, but the speed of exploration meant dead ends were discovered more quickly.",
+    "He and several others had tried solving this mystery years before but failed to produce a mathematical proof that uncovered the solution.",
+    "Ryu decided to tackle an “open” problem, meaning it was unsolved and recognized in the community as something of interest.",
+    "The story behind answering one frustratingly simple optimization theory question(opens in a new window) is no different, except the researcher worked with a tool capable of quickly surfacing ideas and techniques from across a wide range of mathematical papers.",
+    "The pre-print paper on Ryu’s work to solve the NAG problem is available publicly(opens in a new window) and is working its way through the peer review process, which takes around 12-18 months.",
+    "“There’s no reason why I wouldn’t.” Keep reading Preventing violence-related harm in ChatGPT Safety and AlignmentDec 9, 2026 How Mazda and OpenAI are rethinking automotive design with Astra AI AdoptionDec 9, 2026 How much water and electricity does AI use?"
+   ]
+  }
+ ]
+}

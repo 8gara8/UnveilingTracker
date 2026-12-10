@@ -1,0 +1,30 @@
+{
+ "slug": "arc-vcc-2026",
+ "title": "arc-vcc-2026",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:19.363Z",
+ "items": [
+  {
+   "url": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up",
+   "final_url": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:19+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 21287,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Models significantly improved over last year but we still have a long way to go!",
+    "Simply carrying these measured responses over to the control cells of a new line, without any learning, recovers a large part of the perturbation-specific signal, since much of the downstream signature of a knockdown is shared across cell types.",
+    "For training, the team used the Illumina Billion Cell Atlas, the perturbation atlas that Illumina launched in January, along with three published genome-scale CRISPRi Perturb-seq datasets in induced pluripotent stem cells (Nourreddine et al., 2026), human pluripotent stem cell lines (Feng et al., 2026) and primary CD4+ T cells (Zhu et al., 2026).",
+    "Second, Team Outlier showed that the L1-based perturbation discrimination score rises with the scale of a prediction (arXiv 2511.16954), which is why we moved to a cosine-based version this year.",
+    "Full definitions are available on the evaluation page and a new preprint prepared by the lead architect of the Challenge metrics, Alexander Dobin, Arc’s Director of Bioinformatics.",
+    "November 19, 2026 Virtual Cell Challenge 2026: Winners and Wrap-Up How Close Zero-Shot Models Came to a Replicate Experiment We thank everyone who took part in the second Virtual Cell Challenge."
+   ]
+  }
+ ]
+}

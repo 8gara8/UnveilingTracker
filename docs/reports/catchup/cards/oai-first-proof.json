@@ -1,0 +1,30 @@
+{
+ "slug": "oai-first-proof",
+ "title": "oai-first-proof",
+ "field": "math",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:04.323Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/first-proof-submissions/",
+   "final_url": "https://openai.com/index/first-proof-submissions/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:04+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 5035,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "And most recently, we reported a physics collaboration where GPT‐5.2 proposed a candidate expression for a gluon-amplitude formula that was then formally proved by an internal model and verified by the authors.",
+    "February 20, 2026 ResearchConclusion Our First Proof submissions We’re sharing our proof attempts for First Proof, a math challenge testing if AI can produce checkable proofs on domain-specific problems.",
+    "We were particularly pleased when it solved #6 and then, two days later, #4, as those problems were from fields familiar to many of us.",
+    "View our set of proof attempts (opens in a new window) Share We ran an internal model on all 10 First Proof(opens in a new window) problems, a research-level math challenge designed to test whether AI systems can produce correct, checkable proof attempts.",
+    "This work builds on earlier results from frontier reasoning models in math and science.",
+    "The preprint includes all ten proof attempts, plus a newly added appendix with prompt patterns and examples that aim to simulate our manual interactions with the models during the process."
+   ]
+  }
+ ]
+}

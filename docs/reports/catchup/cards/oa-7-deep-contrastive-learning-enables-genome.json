@@ -1,0 +1,48 @@
+{
+ "slug": "oa-7-deep-contrastive-learning-enables-genome",
+ "title": "Deep contrastive learning enables genome-wide virtual screening",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:27:06.929Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.ads9530",
+   "final_url": "https://www.science.org/doi/10.1126/science.ads9530",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:27:06+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Deep contrastive learning enables genome-wide virtual screening.",
+   "chars": 1072,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Recent breakthroughs in protein structure prediction have opened new avenues for genome-wide drug discovery, yet existing virtual screening methods remain computationally prohibitive."
+   ],
+   "doi": "10.1126/science.ads9530",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Deep contrastive learning enables genome-wide virtual screening",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-1-8",
+    "posted": null,
+    "issued": "2026-1-8",
+    "authors": [
+     "Yinjun Jia",
+     "Bowen Gao",
+     "Jiaxin Tan"
+    ],
+    "author_count": 23,
+    "relations": [
+     "has-preprint"
+    ],
+    "updated_by": []
+   }
+  }
+ ]
+}

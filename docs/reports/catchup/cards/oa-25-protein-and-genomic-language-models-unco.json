@@ -1,0 +1,48 @@
+{
+ "slug": "oa-25-protein-and-genomic-language-models-unco",
+ "title": "Protein and genomic language models uncover the unexplored diversity of bacterial immunity",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:28:30.229Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.adv8275",
+   "final_url": "https://www.science.org/doi/10.1126/science.adv8275",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:28:29+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Protein and genomic language models uncover the unexplored diversity of bacterial immunity.",
+   "chars": 1037,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "We validated these models experimentally in Escherichia and Streptomyces with the discovery of 12 antiphage systems.",
+    "Protein and genomic language models uncover the unexplored diversity of bacterial immunity.",
+    "In this study, we developed complementary machine learning approaches to systematically predict antiphage function from genomic context, protein sequence, or their combination, achieving up to 99% precision and 92% recall."
+   ],
+   "doi": "10.1126/science.adv8275",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Protein and genomic language models uncover the unexplored diversity of bacterial immunity",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-4-2",
+    "posted": null,
+    "issued": "2026-4-2",
+    "authors": [
+     "Ernest Mordret",
+     "Alexandre Hervé",
+     "Florian Tesson"
+    ],
+    "author_count": 11,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

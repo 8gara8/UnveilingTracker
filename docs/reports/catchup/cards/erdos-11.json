@@ -1,0 +1,26 @@
+{
+ "slug": "erdos-11",
+ "title": "erdos-11",
+ "field": "math",
+ "place": 3,
+ "read_on": "2026-12-10T02:32:23.632Z",
+ "items": [
+  {
+   "url": "https://www.erdosproblems.com/11",
+   "final_url": "https://www.erdosproblems.com/11",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:32:23+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 2093,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Additional thanks to: Dogmachine and Milos Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
+    "Granville and Soundararajan [GrSo98] have proved that this is very related to the problem of finding Wieferich primes, which are $p$ for which $2^{p-1}\\equiv 1\\pmod{p^2}$ - for example, if every odd integer is the sum of a squarefree number and a power of $2$ then a positive proportion of primes are non-Wieferich primes."
+   ]
+  }
+ ]
+}

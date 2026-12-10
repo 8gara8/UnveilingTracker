@@ -1,0 +1,47 @@
+{
+ "slug": "oa-72-analytical-and-ai-discovered-stable-accu",
+ "title": "Analytical and AI-Discovered Stable, Accurate, and Generalizable Subgrid-Scale Closure for Geophysical Turbulence",
+ "field": "earth",
+ "place": 2,
+ "read_on": "2026-12-10T02:29:43.665Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1103/v28b-5qmp",
+   "final_url": "https://journals.aps.org/prl/abstract/10.1103/v28b-5qmp",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:29:43+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 3736,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [
+    "5 September 2025",
+    "22 December 2025"
+   ],
+   "passages": [
+    "136, 064201 – Published 10 February, 2026 DOI: https://doi.org/10.1103/v28b-5qmp Export Citation Show metricsHide metrics open icon close icon Abstract By combining artificial intelligence and fluid physics, we discover a closed-form closure for 2D turbulence from small direct numerical simulation data."
+   ],
+   "doi": "10.1103/v28b-5qmp",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Analytical and AI-Discovered Stable, Accurate, and Generalizable Subgrid-Scale Closure for Geophysical Turbulence",
+    "container": "Physical Review Letters",
+    "published_online": "2026-2-10",
+    "published_print": null,
+    "posted": null,
+    "issued": "2026-2-10",
+    "authors": [
+     "Karan Jakhar",
+     "Yifei Guan",
+     "Pedram Hassanzadeh"
+    ],
+    "author_count": 3,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

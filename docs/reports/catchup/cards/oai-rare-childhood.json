@@ -1,0 +1,30 @@
+{
+ "slug": "oai-rare-childhood",
+ "title": "oai-rare-childhood",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:08.809Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/diagnose-rare-childhood-diseases/",
+   "final_url": "https://openai.com/index/diagnose-rare-childhood-diseases/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:08+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 14988,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Of the 18 diagnoses, 7 were rediscoveries: diagnoses established outside the local research workflow but absent from the record the team reviewed.",
+    "This study used de-identified information, with no protected health information utilized or transmitted outside approved environments.",
+    "June 18, 2026 Applied AI Using AI to help physicians diagnose rare genetic diseases affecting children In an NEJM AI study, experts used an OpenAI reasoning model to reanalyze 376 previously unsolved cases and surface leads for 18 diagnoses.",
+    "Read the study abstract at NEJM AI (opens in a new window) Share Even with genomic sequencing, many people with rare diseases never receive a clear genetic diagnosis.",
+    "This study was published on June 18, 2026, in NEJM AI and shows how an AI-assisted research workflow can help experts generate leads when revisiting some of the most difficult cases.",
+    "Newer general-purpose models can search and synthesize more scientific material, while purpose-built systems such as GPT‐Rosalind are designed for deeper life-sciences work, including variant effects on protein structure and function."
+   ]
+  }
+ ]
+}

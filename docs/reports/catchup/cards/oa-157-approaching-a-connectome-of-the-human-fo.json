@@ -1,0 +1,49 @@
+{
+ "slug": "oa-157-approaching-a-connectome-of-the-human-fo",
+ "title": "Approaching a connectome of the human foveal retina",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:31:30.470Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1073/pnas.2603286123",
+   "final_url": "https://pnas.org/doi/10.1073/pnas.2603286123",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:31:29+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ],
+   "title_found": "Approaching a connectome of the human foveal retina.",
+   "chars": 1724,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "We find that in comparison to peripheral retina, the human foveal retina shows reduced cell type diversity with markedly unequal densities and distinct patterns of synaptic connectivity.",
+    "We used deep learning to segment all cells and their synaptic connections in a piece of human fovea."
+   ],
+   "doi": "10.1073/pnas.2603286123",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Approaching a connectome of the human foveal retina",
+    "container": "Proceedings of the National Academy of Sciences",
+    "published_online": "2026-8-11",
+    "published_print": "2026-8-18",
+    "posted": null,
+    "issued": "2026-8-11",
+    "authors": [
+     "Yeon Jin Kim",
+     "Orin Packer",
+     "Thomas Macrina"
+    ],
+    "author_count": 19,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "slug": "gdm-alphagenome-2",
+ "title": "gdm-alphagenome-2",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:26:54.465Z",
+ "items": [
+  {
+   "url": "https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/",
+   "final_url": "https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:26:54+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 13038,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "These tools help researchers prioritize and interpret variant effects, driving discoveries in rare diseases, complex traits, and fundamental biology.",
+    "By zooming in from broad tissue averages to individual cell types and cell states, and redesigning the model’s architecture, AlphaGenome 2 represents a step-change improvement in variant predictive performance.",
+    "Global efforts like the Human Cell Atlas are mapping this gene expression for millions of cells, but it is still an unsolved challenge to predict how subtle DNA variations affect this expression in cells, which is a key driver of human traits and disease.",
+    "Today, we are announcing AlphaGenome 2, our next-generation model that predicts how DNA sequences and their variations impact specific human cell types, giving scientists a powerful new tool to uncover the cellular drivers of disease.",
+    "November 11, 2026 Science AlphaGenome 2: Deciphering how cells read DNA to better understand disease Adam Gayoso, Natasha Latysheva, Pushmeet Kohli and Žiga Avsec Read the paper Share Our next-generation DNA sequence model bridges single-cell biology and human genetics, predicting how genetic variants affect hundreds of human cell types."
+   ]
+  }
+ ]
+}

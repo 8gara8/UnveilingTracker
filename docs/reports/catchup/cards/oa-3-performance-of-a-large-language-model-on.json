@@ -1,0 +1,47 @@
+{
+ "slug": "oa-3-performance-of-a-large-language-model-on",
+ "title": "Performance of a large language model on the reasoning tasks of a physician",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:26:27.664Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.adz4433",
+   "final_url": "https://www.science.org/doi/10.1126/science.adz4433",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:26:26+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Performance of a large language model on the reasoning tasks of a physician.",
+   "chars": 955,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Performance of a large language model on the reasoning tasks of a physician.",
+    "We then report a real-world study comparing human expert and artificial intelligence (AI) second opinions in randomly selected patients in the emergency room of a major tertiary academic medical center."
+   ],
+   "doi": "10.1126/science.adz4433",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Performance of a large language model on the reasoning tasks of a physician",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-4-30",
+    "posted": null,
+    "issued": "2026-4-30",
+    "authors": [
+     "Peter G. Brodeur",
+     "Thomas A. Buckley",
+     "Zahir Kanjee"
+    ],
+    "author_count": 25,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

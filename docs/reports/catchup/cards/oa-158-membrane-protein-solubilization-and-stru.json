@@ -1,0 +1,47 @@
+{
+ "slug": "oa-158-membrane-protein-solubilization-and-stru",
+ "title": "Membrane protein solubilization and structure determination using de novo–designed proteins",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:31:38.340Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.adr3817",
+   "final_url": "https://www.science.org/doi/10.1126/science.adr3817",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:31:37+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "title_found": "Membrane protein solubilization and structure determination using de novo-designed proteins.",
+   "chars": 1114,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Here, we describe a general deep learning-based design approach for solubilizing native membrane proteins while preserving their sequence, fold, active-site, and ligand-binding properties."
+   ],
+   "doi": "10.1126/science.adr3817",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Membrane protein solubilization and structure determination using de novo–designed proteins",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-7-2",
+    "posted": null,
+    "issued": "2026-7-2",
+    "authors": [
+     "Ljubica Mihaljević",
+     "David E. Kim",
+     "Pooja D. Bandawane"
+    ],
+    "author_count": 33,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}
