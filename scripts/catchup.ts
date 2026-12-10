@@ -8,6 +8,7 @@
 //                  is read and a warning says so
 //   --dry-run      write the records into `logs/dry-run/catchup/` (a copy of the content folder with the catch-up added), run validateAll()
 //                  on the copy and print what the commit would hold; a rerun on the same files is byte-identical
+//                  A dry run that fails removes the tree of the run before it, so no earlier tree is left to be read as this run's
 //   --push         the real publish; built in the next package, so it exits 2 here
 //   --date D       the special issue's date (the push day); default today, Taipei
 //   --json         print the result as JSON
@@ -102,6 +103,15 @@ function isInside(outer: string, inner: string): boolean {
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
 
+/** The dry-run tree of `root`, which must be no part of the content folder and hold none of it: it is removed and rebuilt, so a folder inside it would be lost. */
+function dryRunTree(root: string, contentDir: string): string {
+  const tree = path.resolve(root, DRY_RUN_DIR);
+  if (isInside(contentDir, tree) || isInside(tree, contentDir)) {
+    throw new InputError(`The dry-run tree ${tree} and the content folder ${contentDir} are inside one another.`);
+  }
+  return tree;
+}
+
 export interface DryRunResult {
   /** Where the tree is, absolute. */
   tree: string;
@@ -118,10 +128,7 @@ export interface DryRunResult {
  * pieces are archived, not "being published"); the new-record checks of `--verify` have already judged them as new.
  */
 export function dryRun(root: string, v: VerifyResult & { records: CatchUpRecords }): DryRunResult {
-  const tree = path.resolve(root, DRY_RUN_DIR);
-  if (isInside(v.contentDir, tree) || isInside(tree, v.contentDir)) {
-    throw new InputError(`The dry-run tree ${tree} and the content folder ${v.contentDir} are inside one another.`);
-  }
+  const tree = dryRunTree(root, v.contentDir);
   fs.rmSync(tree, { recursive: true, force: true });
   fs.mkdirSync(tree, { recursive: true });
   if (fs.existsSync(v.contentDir)) fs.cpSync(v.contentDir, tree, { recursive: true });
@@ -182,18 +189,27 @@ export async function main(argv: string[] = process.argv.slice(2), io: CatchUpIo
     }
     const errors = issues.filter((x) => x.severity === "error");
     const ok = errors.length === 0;
+    // A dry run that fails leaves no tree of an earlier run to be mistaken for this one (KC3 builds the site from the tree): it is removed, and the output says so.
+    let removed = false;
+    if (args.dryRun && dry === null && !ok) {
+      const tree = dryRunTree(root, result.contentDir);
+      removed = fs.existsSync(tree);
+      fs.rmSync(tree, { recursive: true, force: true });
+    }
 
     if (args.json) {
       io.out(JSON.stringify({
         ok, date, verified: args.verify, dry_run: args.dryRun,
         findings: result.records?.findings.map((f) => f.id) ?? [], learn: result.records?.learn.map((p) => p.id) ?? [],
-        tree: dry === null ? null : path.relative(root, dry.tree), files: dry?.files ?? [],
+        tree: dry === null ? null : path.relative(root, dry.tree), files: dry?.files ?? [], removed_tree: removed,
         errors, warnings: issues.filter((x) => x.severity === "warning"),
       }, null, 2));
     } else {
       for (const issue of issues) io.out(line(issue));
       if (!ok) {
-        io.out(`${errors.length} error${errors.length === 1 ? "" : "s"}: nothing was written.`);
+        const n = `${errors.length} error${errors.length === 1 ? "" : "s"}`;
+        if (dry !== null) io.out(`${n}: the tree in ${path.relative(root, dry.tree)}/ was written but is not to be used; validateAll() found the errors on it.`);
+        else io.out(`${n}: nothing was written.${removed ? ` The dry-run tree of an earlier run (${DRY_RUN_DIR}/) was removed, so that it cannot be mistaken for this run's.` : ""}`);
       } else if (dry !== null && result.records !== null) {
         io.out(`Dry run for ${date}: ${counts(result.records)}.`);
         io.out(`The commit "catch-up: ${result.records.issue.id}" would hold ${dry.files.length} files under content/:`);

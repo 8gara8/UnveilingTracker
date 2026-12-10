@@ -29,6 +29,9 @@ const INDEX = JSON.parse(fs.readFileSync(path.join(FEEDS_DIR, "index.json"), "ut
 /** The Ledger's saved pages (P2's other half) are in the same index; no registry feed reads them. */
 const isLedgerKey = (url: string): boolean => !isSnapshotKey(url) && (/ut-sample-ledger/.test(url) || (INDEX[url]?.file ?? "").startsWith("pages/ledger-"));
 
+/** The 2026 catch-up's saved pages (SPEC §12.7) are in the same index, in a block after the Ledger's: only `tests/catchup.test.ts` reads them, through the snapshot step. */
+const isCatchUpKey = (url: string): boolean => !isSnapshotKey(url) && !isLedgerKey(url) && (/ut-sample-catchup/.test(url) || (INDEX[url]?.file ?? "").startsWith("pages/catchup-"));
+
 /** The abstract fallback's answers (§4.11, row 343): Crossref, Europe PMC and E-utilities records and the refused Science pages, read by the snapshot step only. */
 const isSnapshotKey = (url: string): boolean => /ut-sample-ab-|id=99000001$|id=9900011$|id=9900013$|\/PMC9900011\/|europepmc\/webservices/.test(url);
 
@@ -150,12 +153,15 @@ const FILES = ALL_FILES.filter((f) => !f.startsWith("live/"));
 const CAPTURES = ALL_FILES.filter((f) => f.startsWith("live/"));
 
 describe("fixtures/feeds/index.json and its bodies", () => {
-  it("lists the Ledger's six keys first, as they were written, then the feeds' keys sorted by code unit; each entry is a file with its content type, or a status alone", () => {
+  it("lists the Ledger's six keys first, then the catch-up's keys, each block as it was written, then the feeds' keys sorted by code unit; each entry is a file with its content type, or a status alone", () => {
     const keys = Object.keys(INDEX);
     const ledger = keys.filter(isLedgerKey);
     expect(keys.slice(0, ledger.length)).toEqual(ledger);
     expect(ledger).toHaveLength(6);
-    const rest = keys.slice(ledger.length);
+    const catchUp = keys.filter(isCatchUpKey);
+    expect(keys.slice(ledger.length, ledger.length + catchUp.length)).toEqual(catchUp);
+    expect(catchUp).toHaveLength(6);
+    const rest = keys.slice(ledger.length + catchUp.length);
     expect(rest).toEqual([...rest].sort(byCodeUnit));
     for (const [url, e] of Object.entries(INDEX)) {
       expect(Object.keys(e).every((k) => ["file", "content_type", "status"].includes(k)), url).toBe(true);
@@ -343,11 +349,11 @@ describe("the arXiv feeds with room for a second lookback list", () => {
 });
 
 describe("the fixture index", () => {
-  it("is read in full: every key is asked for by a reader of the registry, but the Ledger's own pages", () => {
+  it("is read in full: every key is asked for by a reader of the registry, but the Ledger's own pages and the catch-up's", () => {
     const unused = Object.keys(INDEX).filter((k) => !usedKeys.has(k)).sort(byCodeUnit);
-    expect(unused.filter((k) => !isLedgerKey(k) && !isSnapshotKey(k))).toEqual([]);
+    expect(unused.filter((k) => !isLedgerKey(k) && !isSnapshotKey(k) && !isCatchUpKey(k))).toEqual([]);
     expect(unused.length).toBeGreaterThan(0);
-    expect(Object.keys(INDEX).filter((k) => usedKeys.has(k) && (isLedgerKey(k) || isSnapshotKey(k)))).toEqual([]);
+    expect(Object.keys(INDEX).filter((k) => usedKeys.has(k) && (isLedgerKey(k) || isSnapshotKey(k) || isCatchUpKey(k)))).toEqual([]);
     expect(Object.keys(INDEX).filter(isSnapshotKey)).toHaveLength(10);
   });
 });

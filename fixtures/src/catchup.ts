@@ -27,8 +27,14 @@ export const PREPRINT_ARXIV = "2602.99011";
 export const MISSING_URL = "https://journals.plos.org/plosone/article/ut-sample-catchup-missing";
 export const POST_URL = "https://x.com/ut_sample_wren/status/99900021";
 
+/** The pages of the result that fell (`withFall()`): its paper, and the journal's retraction notice, which PLOS files under `notice`, not `paper`. */
+export const FALL_PAPER_URL = "https://journals.plos.org/plosone/article/ut-sample-catchup-0002";
+export const FALL_PAPER_DOI = "10.1371/ut-sample-catchup-0002";
+export const FALL_NOTICE_URL = "https://journals.plos.org/plosone/article/ut-sample-catchup-0002-retraction";
+
 export const FILE_BIO = "2026-03-02-01";
 export const FILE_PHYS = "2026-03-09-01";
+export const FILE_FALL = "2026-04-06-01";
 export const LEARN_SLUG = "why-a-preprint-is-not-yet-checked";
 
 /** One finding file as plain data: a test changes it and writes it back. */
@@ -120,6 +126,59 @@ export function findingPhys(): FindingData {
   };
 }
 
+/**
+ * A third finding file, not in the base set (`withFall()` adds it): a paper that was Checked by peer review and then retracted, so the
+ * special issue lists it among the results that did not hold. Its two pages are `catchup-fall-paper.html` and `catchup-fall-notice.html`.
+ */
+export function findingFall(): FindingData {
+  return {
+    longlist_id: "L-005",
+    field: "chemistry",
+    subfield: "catalysis",
+    kind: "result",
+    title: "SAMPLE: A model proposes a catalyst, then the journal retracts the paper",
+    explainer: {
+      found: "A model proposed a catalyst for splitting water. The team made 12 of its top picks, and 5 of the 12 worked as well as the best known catalyst. The journal later retracted the paper.",
+      matters: "Cheaper catalysts could lower the cost of clean hydrogen fuel. The claim no longer stands.",
+      ai_helped: "Sample Lab built Sample Catalyst Model, which ranks materials by their chance of working. People made and tested every material.",
+      how_sure: "Retracted. PLOS ONE published the paper after peer review. The journal then retracted it after the authors reported a measurement error. Sample Lab, which built the model, wrote it.",
+      background: "A catalyst is a material that speeds up a reaction without being used up.",
+      could_lead: "Nothing may follow from this result unless another team repeats the work.",
+    },
+    go_deeper: ["s1"],
+    ai: {
+      role: "ai_proposed",
+      confidence: "claimed",
+      systems: [{ name: "Sample Catalyst Model", maker: "Sample Lab" }],
+      evidence: [{ source_id: "s1", quote: "Our model, Sample Catalyst Model, ranked about 3,000 materials", from_claimant: true }],
+    },
+    significance: "notable",
+    big_if_holds: null,
+    ledger_frame: null,
+    rung_history: [
+      { rung: "checked", date: "2026-04-06", source_id: "s1", route: "peer_review", checks: [], note: null },
+      { rung: "retracted", date: "2026-05-11", source_id: "s2", route: null, checks: [], note: "The journal retracted the paper after the authors reported a measurement error." },
+    ],
+    sources: [
+      {
+        id: "s1", kind: "paper", title: "SAMPLE: A model proposes a catalyst that splits water as well as the best known one", publisher: "PLOS ONE", affiliation: null,
+        url: FALL_PAPER_URL, doi: FALL_PAPER_DOI, published_at: "2026-04-06T22:00:00+08:00",
+      },
+      {
+        id: "s2", kind: "notice", title: "SAMPLE: Retraction: A model proposes a catalyst that splits water as well as the best known one", publisher: "PLOS ONE", affiliation: null,
+        url: FALL_NOTICE_URL, doi: null, published_at: "2026-05-11T22:00:00+08:00",
+      },
+    ],
+    reactions: [],
+    artefacts: { doi: [FALL_PAPER_DOI], arxiv: [], lean: [], trial: [], pdb: [], released: [] },
+    figure: null,
+    who: [{ name: "Sample Lab (SAMPLE)", ror: null }],
+    terms: [{ new: true, term: "catalyst", definition: "A material that speeds up a reaction without being used up." }],
+    related: [],
+    first_published: "2026-04-06",
+  };
+}
+
 /** The Learn piece: a concept card on the preprint the second finding is. */
 export function learnPreprint(): Record<string, any> {
   return {
@@ -191,6 +250,21 @@ export interface CatchUpSet {
   learn: Record<string, Record<string, any>>;
   issue: Record<string, any>;
   decided: string;
+}
+
+/**
+ * `set` with the result that fell added (a file, its development after the others, its `didnt_hold` entry and its longlist row marked Keep), for the tests
+ * that need a retracted finding. `catchUpSet()` has none, so the base fixtures stay the two findings of the sample.
+ */
+export function withFall(set: CatchUpSet): CatchUpSet {
+  set.findings[FILE_FALL] = findingFall();
+  set.issue.developments.push({
+    ref: `cu:${FILE_FALL}`,
+    text: "In April a team used a model to propose a catalyst, and a journal published the paper. In May the journal retracted it after the authors reported an error in a measurement.",
+  });
+  set.issue.didnt_hold = [{ ref: `cu:${FILE_FALL}`, text: "The journal retracted the catalyst paper in May, after the authors reported a measurement error." }];
+  set.decided = set.decided.replace(/\n$/, "\n| L-005 | SAMPLE: A model proposes a catalyst, then the journal retracts the paper | chemistry, 2026-04-06 | retracted | notable | **Keep** |\n");
+  return set;
 }
 
 export function catchUpSet(): CatchUpSet {

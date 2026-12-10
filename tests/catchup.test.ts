@@ -18,18 +18,20 @@ import { LearnPiece } from "@/lib/schema/learn";
 import { ArchiveIndex } from "@/lib/schema/misc";
 import { validateAll, type ValidationIssue } from "@/lib/validate";
 import {
-  catchUpSet, decidedText, FILE_BIO, FILE_PHYS, LEARN_SLUG, MISSING_URL, PAPER_DOI, PAPER_URL, POST_URL, PREPRINT_ARXIV, PREPRINT_URL, type CatchUpSet,
+  catchUpSet, decidedText, FALL_NOTICE_URL, FALL_PAPER_URL, FILE_BIO, FILE_FALL, FILE_PHYS, LEARN_SLUG, MISSING_URL, PAPER_DOI, PAPER_URL, POST_URL, PREPRINT_ARXIV, PREPRINT_URL, withFall, type CatchUpSet,
 } from "@/fixtures/src/catchup";
 import {
-  DECIDED_FILE, DRY_RUN_TIME, catchUpFindingOf, dryRunStamp, glossaryText, headCommit, liveStamp, newestMetrics, parseDecided, planIds, planLearnIds, readCatchUpFiles, readDecided, resolveRef, spanIssues,
-  readStored, stemOfRef, structureIssues, verifyCatchUp, type CatchUpFolder, type Decided, type Stamp,
+  DECIDED_FILE, DRY_RUN_TIME, VERIFY_LIMIT_MS, buildCatchUpRecords, catchUpFindingOf, dryRunStamp, glossaryText, headCommit, issueFigureIssues, liveStamp, newRecordIssues, newestMetrics, parseDecided,
+  planIds, planLearnIds, readCatchUpFiles, readDecided, resolveRef, spanIssues, readStored, stemOfRef, structureIssues, verifyCatchUp, type CatchUpFolder, type Decided, type Stamp,
 } from "@/scripts/lib/catchup";
-import { DRY_RUN_DIR, HOURS, inHours, main, parse, type CatchUpIo } from "@/scripts/catchup";
+import { DRY_RUN_DIR, HOURS, dryRun, inHours, main, parse, type CatchUpIo } from "@/scripts/catchup";
 import { InputError, UsageError } from "@/scripts/ledger-seed";
 import { acquireLock, releaseLock } from "@/scripts/lib/lock";
 import { testClock } from "@/scripts/lib/clock";
 import { snapshotFile } from "@/scripts/lib/snapshot";
 import { addDays } from "@/lib/dates";
+import { compareFindingIds } from "@/lib/ids";
+import { ISSUE_WAITING_MAX } from "@/lib/schema/issue";
 import { FEEDS_DIR } from "./helpers/ledger-seeds";
 import { storedWorld, writeWorld, type StoredWorld } from "./helpers/stored-world";
 
@@ -109,8 +111,8 @@ const warningsOf = (issues: readonly ValidationIssue[]): ValidationIssue[] => is
 const codes = (issues: readonly ValidationIssue[]): string[] => issues.map((i) => i.code);
 
 /** One `verifyCatchUp()` over the world (`verify` true unless said otherwise). */
-function verify(w: World, over: { verify?: boolean; stamp?: Stamp; fetch?: ReturnType<typeof counting>["fn"] } = {}) {
-  return verifyCatchUp({ root: w.root, inDir: "seed/catchup", verify: over.verify ?? true, stamp: over.stamp ?? STAMP, fetch: over.fetch, now: () => AT("10:00") });
+function verify(w: World, over: { verify?: boolean; stamp?: Stamp; fetch?: ReturnType<typeof counting>["fn"]; limitMs?: number } = {}) {
+  return verifyCatchUp({ root: w.root, inDir: "seed/catchup", verify: over.verify ?? true, stamp: over.stamp ?? STAMP, fetch: over.fetch, now: () => AT("10:00"), limitMs: over.limitMs });
 }
 
 /** One `main()` over the world: the exit code and what it printed. */
@@ -546,13 +548,18 @@ describe("parseDecided", () => {
     expect([...marked]).toEqual([["L-010", "keep"], ["L-011", "drop"], ["L-012", "keep"], ["L-013", "unmarked"]]);
   });
 
-  it("C33 the real file in docs/reports/catchup/ parses: Drop, with the 44 kept rows", () => {
+  it("C33 the real file in docs/reports/catchup/ parses: JL's answer is Drop, and its rows carry marks (the counts are the report's, not pinned here)", () => {
     const { decided, issues } = readDecided(ROOT);
     expect(issues).toEqual([]);
     expect(decided!.nonAi).toBe("drop");
     expect(decided!.answered).toBe(true);
-    expect([...decided!.marks.values()].filter((m) => m === "keep")).toHaveLength(44);
-    expect([...decided!.marks.values()].filter((m) => m === "drop")).toHaveLength(24);
+    expect([...decided!.marks.keys()].every((id) => /^L-\d{3}$/.test(id))).toBe(true);
+    expect([...decided!.marks.values()].some((m) => m === "keep")).toBe(true);
+    // The counts of a table are pinned on a fixture of the same shape, where an edit of the report cannot break them.
+    const sample = parseDecided(withFall(catchUpSet()).decided).decided.marks;
+    expect([...sample.values()].filter((m) => m === "keep")).toHaveLength(3);
+    expect([...sample.values()].filter((m) => m === "drop")).toHaveLength(1);
+    expect([...sample.values()].filter((m) => m === "unmarked")).toHaveLength(1);
   });
 
   it("C34 under Keep a file with no AI role is allowed, and a ledger_frame only on a landmark", () => {
@@ -740,11 +747,12 @@ describe("the glossary", () => {
 
   it("C48 a concept card may define a term: first_learn, the fields of the findings it is based on, or every field when it has none", async () => {
     const term = { new: true, term: "preprint server", definition: "A website where authors post papers before a journal has reviewed them." };
-    const based = await verify(world(edited((s) => { s.learn[LEARN_SLUG]!.terms = [term]; })));
+    const uses = (s: CatchUpSet): void => { s.learn[LEARN_SLUG]!.text += "\n\nMany authors post a preprint on a preprint server."; };
+    const based = await verify(world(edited((s) => { s.learn[LEARN_SLUG]!.terms = [term]; uses(s); })));
     expect(errorsOf(based.issues)).toEqual([]);
     expect(termsOf(based)["preprint-server"]).toMatchObject({ first_finding: null, first_learn: LEARN_SLUG, fields: ["physics"] });
     expect(based.records!.learn[0]!.terms).toEqual(["preprint-server"]);
-    const open = await verify(world(edited((s) => { s.learn[LEARN_SLUG]!.terms = [term]; s.learn[LEARN_SLUG]!.based_on = []; })));
+    const open = await verify(world(edited((s) => { s.learn[LEARN_SLUG]!.terms = [term]; s.learn[LEARN_SLUG]!.based_on = []; uses(s); })));
     expect(errorsOf(open.issues)).toEqual([]);
     expect(termsOf(open)["preprint-server"]!.fields).toHaveLength(7);
   });
@@ -759,7 +767,7 @@ describe("the glossary", () => {
     expect(errorsOf(byFile.issues).map((i) => i.path)).toEqual([`learn/${LEARN_SLUG}.json: terms[0]`]);
     expect(errorsOf(byFile.issues)[0]!.message).toContain("defined by a catch-up file");
     // A card may list a term a file of the set defines.
-    const listed = await verify(world(edited((s) => { s.learn[LEARN_SLUG]!.terms = [{ new: false, id: ARM }]; })));
+    const listed = await verify(world(edited((s) => { s.learn[LEARN_SLUG]!.terms = [{ new: false, id: ARM }]; s.learn[LEARN_SLUG]!.text += "\n\nSome claims, such as one on antimicrobial resistance, are only claims for a long time."; })));
     expect(errorsOf(listed.issues)).toEqual([]);
     expect(listed.records!.learn[0]!.terms).toEqual([ARM]);
     // Listing a term adds no field to it: only the findings that use a term give its fields.
@@ -1077,5 +1085,544 @@ describe("the hours and the lock", () => {
     const r = await run(w, verifyArgs);
     expect(r.code, r.text).toBe(0);
     expect(fs.existsSync(lockFile(w))).toBe(false);
+  });
+});
+
+// ── The Learn pieces' own sources and terms (SPEC §4.12 "The new records under the other codes") ───
+
+describe("a Learn piece's own sources", () => {
+  const learnAt = (k: number): string => `learn/${LEARN_SLUG}.json: sources[${k}].url`;
+  const source = (id: string, kind: string, url: string, over: Record<string, unknown> = {}) => ({
+    id, kind, title: "SAMPLE: a page the card cites", publisher: "PLOS ONE", affiliation: null, url, doi: null, published_at: "2026-03-02T22:00:00+08:00", ...over,
+  });
+  const withSources = (...sources: Record<string, unknown>[]) => edited((s) => { s.learn[LEARN_SLUG]!.sources = sources; });
+
+  it("L1 a source that answers 404 fails SEED_SOURCES at the piece, and the control with a page that answers passes", async () => {
+    const control = await verify(world(withSources(source("l1", "paper", PAPER_URL))));
+    expect(errorsOf(control.issues)).toEqual([]);
+    const set = withSources(source("l1", "paper", MISSING_URL));
+    const r = await verify(world(set));
+    expect(errorsOf(r.issues).map((i) => [i.code, i.path])).toEqual([["SEED_SOURCES", learnAt(0)]]);
+    expect(r.records).toBeNull();
+    // Without --verify no page is read: the warning of C8 says so, and no source is judged on a page.
+    const quick = await verify(world(set), { verify: false });
+    expect(errorsOf(quick.issues)).toEqual([]);
+  });
+
+  it("L2 a press page fails PRIMARY_ONLY at the piece, with and without --verify", async () => {
+    const set = withSources(source("l1", "paper", "https://www.nytimes.com/2026/03/09/science/new-structures.html"));
+    for (const verifyPages of [true, false]) {
+      const r = await verify(world(set), { verify: verifyPages });
+      expect(errorsOf(r.issues).map((i) => [i.code, i.path]), String(verifyPages)).toEqual([["PRIMARY_ONLY", learnAt(0)]]);
+    }
+  });
+
+  it("L3 an http address, a redirect link and a user name in the address fail SOURCE_URL; a link shortener fails BLOCKED_HOST", async () => {
+    for (const [url, code, text] of [
+      [PAPER_URL.replace("https://", "http://"), "SOURCE_URL", "uses http"],
+      ["https://l.facebook.com/l.php?u=abc123", "SOURCE_URL", "redirect link"],
+      [`https://reader:secret@${PAPER_URL.slice("https://".length)}`, "SOURCE_URL", "user name or password"],
+      ["https://t.co/abc123", "BLOCKED_HOST", "blocked list"],
+    ] as const) {
+      const r = await verify(world(withSources(source("l1", "paper", url))), { verify: false });
+      const e = errorsOf(r.issues);
+      expect(e.map((i) => [i.code, i.path]), url).toEqual([[code, learnAt(0)]]);
+      expect(e[0]!.message, url).toContain(text);
+    }
+  });
+
+  it("L4 ids with a gap fail SOURCE_IDS at the first id out of place, and l1, l2 pass", async () => {
+    const gap = await verify(world(withSources(source("l1", "preprint", PREPRINT_URL), source("l5", "paper", PAPER_URL))));
+    expect(errorsOf(gap.issues).map((i) => [i.code, i.path])).toEqual([["SOURCE_IDS", `learn/${LEARN_SLUG}.json: sources[1].id`]]);
+    const ok = await verify(world(withSources(source("l1", "preprint", PREPRINT_URL), source("l2", "paper", PAPER_URL))));
+    expect(errorsOf(ok.issues)).toEqual([]);
+    expect(ok.records!.learn[0]!.sources.map((s) => s.id)).toEqual(["l1", "l2"]);
+  });
+
+  it("L5 the same page twice fails SOURCE_URL on the second, though a finding may cite the page the piece cites", async () => {
+    const twice = await verify(world(withSources(source("l1", "preprint", PREPRINT_URL), source("l2", "preprint", `${PREPRINT_URL}?utm_source=x`))), { verify: false });
+    expect(errorsOf(twice.issues).map((i) => [i.code, i.path])).toEqual([["SOURCE_URL", learnAt(1)]]);
+    expect(errorsOf(twice.issues)[0]!.message).toContain("same URL as l1");
+    // The control is the valid set: its card and the physics file both cite the arXiv page.
+    expect(errorsOf((await verify(world())).issues)).toEqual([]);
+  });
+
+  it("L6 a retraction notice cited as a paper fails PRIMARY_ONLY's type check with --verify, and passes as a notice", async () => {
+    const asPaper = await verify(world(withSources(source("l1", "paper", FALL_NOTICE_URL))));
+    expect(errorsOf(asPaper.issues).map((i) => [i.code, i.path])).toEqual([["PRIMARY_ONLY", learnAt(0)]]);
+    // The URL test alone cannot tell: without --verify no page is read, so no type is known.
+    expect(errorsOf((await verify(world(withSources(source("l1", "paper", FALL_NOTICE_URL))), { verify: false })).issues)).toEqual([]);
+    const asNotice = await verify(world(withSources(source("l1", "notice", FALL_NOTICE_URL))));
+    expect(errorsOf(asNotice.issues)).toEqual([]);
+  });
+
+  it("L7 a post that answers a login wall fails SEED_SOURCES at the piece", async () => {
+    const post = source("l2", "post", POST_URL, { publisher: "Wren Placeholder (SAMPLE)", affiliation: "Kestrel College", published_at: "2026-03-10T09:00:00+08:00" });
+    const r = await verify(world(withSources(source("l1", "preprint", PREPRINT_URL), post)));
+    expect(errorsOf(r.issues).map((i) => [i.code, i.path])).toEqual([["SEED_SOURCES", learnAt(1)]]);
+    expect(fs.existsSync(snapshotFile(w0(), POST_URL))).toBe(false);
+  });
+
+  it("L8 a source with a page snapshot gives its address a hash in the archive, so a fetched source is never stored with no hash", async () => {
+    const r = await verify(world(withSources(source("l1", "preprint", PREPRINT_URL), source("l2", "paper", PAPER_URL))));
+    expect(errorsOf(r.issues)).toEqual([]);
+    const urls = r.records!.archive.urls;
+    for (const url of [PREPRINT_URL, PAPER_URL]) {
+      expect(urls[url]!.sha256, url).toMatch(/^[0-9a-f]{64}$/);
+      expect(urls[url]!.refs.some((x) => x === `learn/${LEARN_SLUG}`), url).toBe(true);
+    }
+  });
+});
+
+/** A root path the L7 check of "no snapshot kept" reads from: the last world a test made. */
+function w0(): string {
+  return roots.at(-1)!;
+}
+
+describe("TERM_DEFINED on a Learn piece", () => {
+  const term = (name: string, definition = "A plain definition."): { new: true; term: string; definition: string } => ({ new: true, term: name, definition });
+  const text = (s: CatchUpSet): string => s.learn[LEARN_SLUG]!.text;
+
+  it("L9 a listed term that the text never uses fails at the term, and passes once the text uses it", async () => {
+    const unused = await verify(world(edited((s) => { s.learn[LEARN_SLUG]!.terms = [term("preprint server")]; })));
+    expect(errorsOf(unused.issues).map((i) => [i.code, i.path])).toEqual([["TERM_DEFINED", `learn/${LEARN_SLUG}.json: terms[0]`]]);
+    expect(errorsOf(unused.issues)[0]!.message).toContain("never uses it");
+    const used = await verify(world(edited((s) => { s.learn[LEARN_SLUG]!.terms = [term("preprint server")]; s.learn[LEARN_SLUG]!.text += "\n\nA preprint server is where authors post."; })));
+    expect(errorsOf(used.issues)).toEqual([]);
+  });
+
+  it("L10 a jargon word the text uses without listing it fails at the text, and passes once it is listed", async () => {
+    const more = (s: CatchUpSet): void => { s.learn[LEARN_SLUG]!.text += "\n\nA lattice is a regular grid of points."; };
+    const bare = await verify(world(edited(more)));
+    const e = errorsOf(bare.issues);
+    expect(e.map((i) => [i.code, i.path])).toEqual([["TERM_DEFINED", `learn/${LEARN_SLUG}.json: text`]]);
+    expect(e[0]!.message).toContain('"lattice"');
+    // `lattice` is in the stored glossary: listing its id is enough.
+    const listed = await verify(world(edited((s) => { more(s); s.learn[LEARN_SLUG]!.terms = [{ new: false, id: "lattice" }]; })));
+    expect(errorsOf(listed.issues)).toEqual([]);
+    // A new term of the card's own passes too.
+    const own = await verify(world(edited((s) => { more(s); s.learn[LEARN_SLUG]!.terms = [term("lattice", "A regular grid of points.")]; })));
+    expect(errorsOf(own.issues).map((i) => i.code)).toEqual(["TERM_DEFINED"]);
+    expect(errorsOf(own.issues)[0]!.message).toContain("already in the glossary");
+  });
+
+  it("L11 a new term's definition that uses a jargon word no term defines fails at the definition, and passes when the card lists that word", async () => {
+    const extra = (s: CatchUpSet, definition: string): void => {
+      s.learn[LEARN_SLUG]!.text += "\n\nA preprint server is where authors post.";
+      s.learn[LEARN_SLUG]!.terms = [term("preprint server", definition)];
+    };
+    const bad = await verify(world(edited((s) => { extra(s, "A server that holds a manifold of papers."); })));
+    const e = errorsOf(bad.issues);
+    expect(e.map((i) => [i.code, i.path])).toEqual([["TERM_DEFINED", `learn/${LEARN_SLUG}.json: terms[0].definition`]]);
+    expect(e[0]!.message).toContain('"manifold"');
+    // A word that the glossary or another new term defines is no problem in a definition.
+    const known = await verify(world(edited((s) => { extra(s, "A server that holds a lattice of papers."); })));
+    expect(errorsOf(known.issues)).toEqual([]);
+    expect(text(catchUpSet())).not.toContain("manifold");
+  });
+});
+
+describe("a term defined again by a later file", () => {
+  const ARM = "antimicrobial-resistance";
+  /** The physics file defines the biology file's term again, as new, and uses it in its explainer. */
+  const again = (s: CatchUpSet, as: "new" | "listed"): void => {
+    s.findings[FILE_PHYS]!.terms = [as === "new" ? { new: true, term: "antimicrobial resistance", definition: "Germs that survive the medicines." } : { new: false, id: ARM }];
+    s.findings[FILE_PHYS]!.explainer.could_lead += " The same idea may help in the fight against antimicrobial resistance.";
+  };
+  // A Thursday and a Tuesday (the frame date is the date itself) and a Sunday and a Monday (the frame date moves to the next Tuesday).
+  const DAYS = ["2026-12-10", "2026-12-15", "2026-12-13", "2026-12-14"] as const;
+
+  it("L12 fails with TERM_DEFINED at the later file on every weekday, told once, and the first file's definition stands", async () => {
+    for (const day of DAYS) {
+      const r = await verify(world(edited((s) => { again(s, "new"); })), { stamp: dryRunStamp(day, CODE_COMMIT) });
+      expect(errorsOf(r.issues).map((i) => [i.code, i.path]), day).toEqual([["TERM_DEFINED", `findings/${FILE_PHYS}.json: terms[0]`]]);
+      expect(errorsOf(r.issues)[0]!.message, day).toContain("defined by an earlier catch-up file");
+    }
+  });
+
+  it("L13 listing the term with new: false passes on the same weekdays, and the definition is the first file's", async () => {
+    for (const day of DAYS) {
+      const r = await verify(world(edited((s) => { again(s, "listed"); })), { stamp: dryRunStamp(day, CODE_COMMIT) });
+      expect(errorsOf(r.issues), day).toEqual([]);
+      expect(r.records!.terms.find((t) => t.id === ARM)).toMatchObject({ first_finding: "bio-2026-0004", en: { definition: "When germs survive the medicines that used to kill them." } });
+    }
+  });
+
+  it("L14 a term the glossary already holds is an error as a new term on every weekday, even when the glossary defined it on that very date", async () => {
+    for (const day of DAYS) {
+      const w = world(edited((s) => {
+        s.findings[FILE_PHYS]!.terms = [{ new: true, term: "lattice", definition: "A grid of light that holds atoms in place." }];
+        s.findings[FILE_PHYS]!.explainer.could_lead += " Its first target is a lattice that holds atoms in place.";
+      }));
+      // The stored `lattice` term is first defined on the day itself: the draft rules read that as an earlier run of the same edition and let it be defined again.
+      const file = path.join(w.content, "glossary.json");
+      const g = JSON.parse(fs.readFileSync(file, "utf8")) as { terms: { id: string; first_date: string }[] };
+      g.terms.find((t) => t.id === "lattice")!.first_date = day;
+      fs.writeFileSync(file, `${JSON.stringify(g, null, 2)}\n`);
+      const r = await verify(w, { stamp: dryRunStamp(day, CODE_COMMIT) });
+      expect(errorsOf(r.issues).map((i) => [i.code, i.path]), day).toEqual([["TERM_DEFINED", `findings/${FILE_PHYS}.json: terms[0]`]]);
+      expect(errorsOf(r.issues)[0]!.message, day).toContain("already in the glossary");
+    }
+  });
+});
+
+describe("no figure in the special issue's own words", () => {
+  const issueOf = (week: string, trend: string) => ({ week, trend: { text: trend, chart: "pace" as const } });
+
+  it("L15 a figure in the trend note fails SCHEMA at trend.text, and so does a count in the week", async () => {
+    const trend = await verify(world(edited((s) => { s.issue.trend.text = "The Pace line reads 4.3% now, up from 0.6% in 2015 to 2019. Only findings at Checked or above are counted."; })));
+    const e = errorsOf(trend.issues);
+    expect(e.map((i) => [i.code, i.path])).toEqual([["SCHEMA", "issue.json: trend.text"]]);
+    expect(e[0]!.message).toContain('"4.3%"');
+    expect(e[0]!.message).toContain('"0.6%"');
+    const week = await verify(world(edited((s) => { s.issue.week = "This special issue lists 44 results from 2026 that the daily briefs did not cover."; })));
+    expect(errorsOf(week.issues).map((i) => [i.code, i.path])).toEqual([["SCHEMA", "issue.json: week"]]);
+    expect(errorsOf(week.issues)[0]!.message).toContain("computed.development_count");
+  });
+
+  it("L16 a year, a date and a number from two to ten written as a word are no figure; a word above ten and any digit figure are", () => {
+    expect(issueFigureIssues(issueOf("In 2026 the first of two charts fell on 7 December. Eight of them held.", "Look at the line from 2015 to 2019."))).toEqual([]);
+    expect(issueFigureIssues(issueOf("Forty-four results are listed.", "Look at the line.")).map((i) => i.path)).toEqual(["issue.json: week"]);
+    expect(issueFigureIssues(issueOf("What fell.", "It moved 3 points.")).map((i) => i.path)).toEqual(["issue.json: trend.text"]);
+    expect(issueFigureIssues(issueOf("Twelve months of results.", "It moved by half.")).map((i) => i.path)).toEqual(["issue.json: week"]);
+    expect(issueFigureIssues(catchUpSet().issue as never)).toEqual([]);
+  });
+});
+
+describe("the time the pages are read in", () => {
+  it("L17 the limit is 77 minutes, the longest a dry-run morning holds the lock", () => {
+    expect(VERIFY_LIMIT_MS).toBe(77 * 60_000);
+  });
+
+  it("L18 a reading whose time has run out starts no request: each page has no snapshot, SEED_SOURCES fails the files and the run is not ok", async () => {
+    const w = world();
+    const c = counting();
+    const r = await verify(w, { fetch: c.fn, limitMs: 0 });
+    expect(c.urls).toEqual([]);
+    expect(r.ok).toBe(false);
+    expect(errorsOf(r.issues).map((i) => [i.code, i.path])).toEqual([
+      ["SEED_SOURCES", `findings/${FILE_BIO}.json: sources[0].url`],
+      ["SEED_SOURCES", `findings/${FILE_PHYS}.json: sources[0].url`],
+      ["SEED_SOURCES", `learn/${LEARN_SLUG}.json: sources[0].url`],
+    ]);
+    // With the time left (the default) the same world reads every page and passes.
+    const again = counting();
+    const ok = await verify(world(), { fetch: again.fn });
+    expect(ok.ok).toBe(true);
+    expect(again.urls.length).toBe(2);
+  });
+});
+
+// ── A result that fell ───────────────────────────────────────────────────────────────────────────
+
+/** Reads the world's files the way `--verify` does and builds the records, with no page read and no rule run: for what the builders alone decide. */
+function built(set: CatchUpSet, over: (folder: CatchUpFolder) => void = () => {}) {
+  const w = world(set);
+  const read = readCatchUpFiles(w.seed);
+  expect(read.issues).toEqual([]);
+  over(read.folder);
+  const stored = readStored(w.content);
+  const metrics = newestMetrics(w.content, D)!;
+  const result = buildCatchUpRecords({ folder: read.folder, config, stored, stamp: STAMP, metrics, hashes: {} });
+  return { w, folder: read.folder, stored, ...result };
+}
+
+describe("a result that was checked and then retracted (withFall)", () => {
+  const argv = ["--in", "seed/catchup", "--verify", "--dry-run", "--date", D];
+
+  it("F1 passes --verify: its two pages are read, the retraction notice as a notice, and the issue lists it among the results that did not hold", async () => {
+    const c = counting();
+    const r = await verify(world(withFall(catchUpSet())), { fetch: c.fn });
+    expect(errorsOf(r.issues)).toEqual([]);
+    expect(r.ok).toBe(true);
+    expect(c.urls.filter((u) => u.includes("ut-sample-catchup-0002")).sort()).toEqual([FALL_NOTICE_URL, FALL_PAPER_URL].sort());
+    const fell = r.records!.findings.find((f) => f.rung === "retracted")!;
+    expect(r.records!.ids.get(FILE_FALL)).toBe(fell.id);
+    expect(fell).toMatchObject({ field: "chemistry", catch_up: true, significance: "notable", rung: "retracted" });
+    expect(fell.rung_history.map((e) => [e.rung, e.route, e.by])).toEqual([["checked", "peer_review", "catch_up"], ["retracted", null, "catch_up"]]);
+    const i = r.records!.issue;
+    expect(i.didnt_hold.map((d) => d.finding_id)).toEqual([fell.id]);
+    expect(i.developments.find((d) => d.finding_id === fell.id)).toMatchObject({ rung: "retracted", route: null, field: "chemistry", significance: "notable" });
+    expect(i.computed.development_count).toBe(3);
+    // A retracted finding is no big claim waiting, and the issue's disclosure names none of its parts.
+    expect(i.waiting).toEqual([]);
+    expect(i.disclosure).toEqual([]);
+  });
+
+  it("F2 a didnt_hold entry's text that names Anthropic is a disclosure of that entry, at its own index", async () => {
+    const r = await verify(world(edited((s) => { withFall(s); s.issue.didnt_hold[0].text += " Anthropic is named in this note."; })));
+    expect(errorsOf(r.issues)).toEqual([]);
+    expect(r.records!.issue.disclosure).toEqual(["didnt_hold.0"]);
+  });
+
+  it("F3 a fallen development with no didnt_hold entry fails ISSUE_SECTIONS, and the entry puts it right", async () => {
+    const bad = await verify(world(edited((s) => { withFall(s); s.issue.didnt_hold = []; })));
+    const e = errorsOf(bad.issues);
+    expect(e.map((x) => [x.code, x.path])).toEqual([["ISSUE_SECTIONS", "issue.json: didnt_hold"]]);
+    expect(e[0]!.message).toMatch(/retracted|did not hold|fell/i);
+    expect((await verify(world(withFall(catchUpSet())))).ok).toBe(true);
+  });
+
+  it("F4 the notice cited as the paper fails PRIMARY_ONLY's type check, so a retraction can not stand in for the result it retracts", async () => {
+    const r = await verify(world(edited((s) => { withFall(s); s.findings[FILE_FALL]!.sources[0].url = FALL_NOTICE_URL; })));
+    expect(errorsOf(r.issues).some((x) => x.code === "PRIMARY_ONLY" && x.path.includes(FILE_FALL))).toBe(true);
+  });
+
+  it("F5 --dry-run writes the three findings, and validateAll() finds no error on the tree (the retracted one included)", async () => {
+    const w = world(withFall(catchUpSet()));
+    const r = await run(w, [...argv, "--json"]);
+    expect(r.code, r.text).toBe(0);
+    const j = JSON.parse(r.text);
+    expect(j.findings).toHaveLength(3);
+    expect(j.files.filter((f: string) => f.startsWith("findings/"))).toHaveLength(3);
+    const dir = path.join(w.root, DRY_RUN_DIR);
+    const fell = j.files.filter((f: string) => f.startsWith("findings/")).map((f: string) => Finding.parse(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")))).find((f: { rung: string }) => f.rung === "retracted");
+    expect(fell.rung_history.map((e: { rung: string }) => e.rung)).toEqual(["checked", "retracted"]);
+    expect(errorsOf(validateAll(dir, { config }).issues)).toEqual([]);
+  });
+});
+
+// ── The waiting list, past its cap ───────────────────────────────────────────────────────────────
+
+describe("the big claims waiting, past the issue's cap", () => {
+  const BIG = "If it holds, labs could find new materials in weeks, not years.";
+  /** `n` big-claim preprints, each a copy of the physics file with its own date and title; the last two share a date, named by the later development first. */
+  function manyBig(): { set: CatchUpSet; stems: string[] } {
+    const set = catchUpSet();
+    const base = set.findings[FILE_PHYS]!;
+    const stems: string[] = [];
+    const add = (stem: string, k: number): void => {
+      const f = structuredClone(base);
+      const date = stem.slice(0, 10);
+      Object.assign(f, { first_published: date, longlist_id: `L-1${String(k).padStart(2, "0")}`, title: `SAMPLE: Big claim number ${k}`, big_if_holds: BIG });
+      f.rung_history[0].date = date;
+      f.sources[0].published_at = `${date}T22:00:00+08:00`;
+      set.findings[stem] = f;
+      set.issue.developments.push({ ref: `cu:${stem}`, text: `On ${date} a team posted a preprint that claims a large step in materials search.` });
+      stems.push(stem);
+    };
+    for (let k = 1; k <= 10; k++) add(`2026-04-${String(k).padStart(2, "0")}-01`, k);
+    // The same day twice, the second file named first: the id order (the development order) breaks the tie, not the file name.
+    add("2026-04-20-02", 11);
+    add("2026-04-20-01", 12);
+    return { set, stems };
+  }
+
+  it("K1 lists the newest ten, a date tie by id, and counts all twelve", () => {
+    const { set } = manyBig();
+    const b = built(set);
+    expect(b.issues).toEqual([]);
+    const ids = b.records!.ids;
+    const expected = ["2026-04-20-02", "2026-04-20-01", "2026-04-10-01", "2026-04-09-01", "2026-04-08-01", "2026-04-07-01", "2026-04-06-01", "2026-04-05-01", "2026-04-04-01", "2026-04-03-01"]
+      .map((stem) => ids.get(stem));
+    expect(b.records!.issue.waiting).toEqual(expected);
+    expect(b.records!.issue.waiting).toHaveLength(ISSUE_WAITING_MAX);
+    expect(b.records!.issue.waiting_total).toBe(12);
+    // Two of the twelve are cut from the list and counted: the oldest two.
+    expect(b.records!.issue.waiting).not.toContain(ids.get("2026-04-01-01"));
+    expect(b.records!.issue.waiting).not.toContain(ids.get("2026-04-02-01"));
+    // The same day's two files are in the development order's id order, the earlier id first.
+    expect(compareFindingIds(ids.get("2026-04-20-02")!, ids.get("2026-04-20-01")!)).toBeLessThan(0);
+  });
+
+  it("K2 ten and fewer are all listed, with a total that matches (the cap is no off-by-one)", () => {
+    const { set, stems } = manyBig();
+    for (const stem of stems.slice(10)) {
+      delete set.findings[stem];
+      set.issue.developments = set.issue.developments.filter((d: { ref: string }) => d.ref !== `cu:${stem}`);
+    }
+    const b = built(set);
+    expect(b.issues).toEqual([]);
+    expect(b.records!.issue.waiting).toHaveLength(10);
+    expect(b.records!.issue.waiting_total).toBe(10);
+  });
+});
+
+// ── Keep: a file with no AI role ─────────────────────────────────────────────────────────────────
+
+describe("a Keep file with no AI role", () => {
+  /** The physics file as a Landmark made without AI, with a frame entry, named by no development; decided.md says Keep. */
+  function keepSet(): CatchUpSet {
+    const set = catchUpSet();
+    set.decided = decidedText("Keep");
+    const f = set.findings[FILE_PHYS]!;
+    f.ai = { role: "none", confidence: null, systems: [], evidence: [] };
+    f.explainer.ai_helped = null;
+    f.significance = "landmark";
+    f.ledger_frame = "science-boty-2026";
+    set.issue.developments = set.issue.developments.filter((d: { ref: string }) => d.ref !== `cu:${FILE_PHYS}`);
+    set.learn[LEARN_SLUG]!.based_on = [];
+    return set;
+  }
+
+  it("N1 passes the structure checks under Keep and fails them under Drop, at the file's ai.role and ledger_frame", () => {
+    const w = world(keepSet());
+    const read = readCatchUpFiles(w.seed);
+    expect(read.issues).toEqual([]);
+    const keep = parseDecided(decidedText("Keep")).decided;
+    const drop = parseDecided(decidedText("Drop")).decided;
+    expect(structureIssues(read.folder, keep, { findings: [] })).toEqual([]);
+    expect(structureIssues(read.folder, drop, { findings: [] }).map((x) => x.path).sort()).toEqual([`findings/${FILE_PHYS}.json: ai.role`, `findings/${FILE_PHYS}.json: ledger_frame`].sort());
+  });
+
+  it("N2 is built as a catch_up Landmark with its frame, in the Ledger's id order after the developments, and is no development, no waiting entry and no Learn basis", () => {
+    const b = built(keepSet());
+    expect(b.issues).toEqual([]);
+    const kept = b.records!.findings.find((f) => f.ai.role === "none")!;
+    expect(kept).toMatchObject({ catch_up: true, significance: "landmark", ledger_frame: "science-boty-2026", big_if_holds: null, first_brief: null });
+    expect(b.records!.issue.developments.map((d) => d.finding_id)).toEqual([b.records!.ids.get(FILE_BIO)]);
+    expect(b.records!.issue.developments.map((d) => d.finding_id)).not.toContain(kept.id);
+    expect(b.records!.issue.waiting).toEqual([]);
+    expect(b.records!.issue.computed.development_count).toBe(1);
+    expect(b.records!.learn[0]!.based_on).toEqual([]);
+    // The ids: the one development first, then the file no development names.
+    expect([...b.records!.ids.keys()]).toEqual([FILE_BIO, FILE_PHYS]);
+  });
+
+  it("N3 under Keep a development that names it still fails, and so does a Learn piece that is based on it", () => {
+    const set = keepSet();
+    set.issue.developments.push({ ref: `cu:${FILE_PHYS}`, text: "A result that was made without AI." });
+    set.learn[LEARN_SLUG]!.based_on = [`cu:${FILE_PHYS}`];
+    const w = world(set);
+    const read = readCatchUpFiles(w.seed);
+    const keep = parseDecided(decidedText("Keep")).decided;
+    const paths = structureIssues(read.folder, keep, { findings: [] }).map((x) => x.path);
+    expect(paths).toContain("issue.json: developments[1].ref");
+    expect(paths).toContain(`learn/${LEARN_SLUG}.json: based_on[0]`);
+  });
+});
+
+// ── The dry run's tree ───────────────────────────────────────────────────────────────────────────
+
+describe("the dry run's tree", () => {
+  const argv = ["--in", "seed/catchup", "--verify", "--dry-run", "--date", D];
+
+  it("T1 a tree and a content folder inside one another throw InputError, and nothing is removed", () => {
+    const w = world();
+    const tree = path.join(w.root, DRY_RUN_DIR);
+    fs.mkdirSync(tree, { recursive: true });
+    fs.writeFileSync(path.join(tree, "mine.json"), "{}\n");
+    const records = { files: new Map([["a.json", "{}\n"]]) };
+    for (const contentDir of [path.join(tree, "content"), path.join(w.root, "logs"), tree, w.root]) {
+      expect(() => dryRun(w.root, { contentDir, config, records } as never), contentDir).toThrow(InputError);
+      expect(fs.existsSync(path.join(tree, "mine.json")), contentDir).toBe(true);
+    }
+    // The control: a content folder beside the tree is fine, and the tree is rebuilt.
+    const result = dryRun(w.root, { contentDir: w.content, config, records } as never);
+    expect(result.tree).toBe(tree);
+    expect(fs.existsSync(path.join(tree, "mine.json"))).toBe(false);
+    expect(result.files).toEqual(["a.json"]);
+  });
+
+  it("T2 a file whose related names its own stem fails SCHEMA, 'names the file itself', and another file's stem passes", async () => {
+    const own = await verify(world(edited((s) => { s.findings[FILE_BIO]!.related = [`cu:${FILE_BIO}`]; })));
+    const e = errorsOf(own.issues);
+    expect(e.map((x) => [x.code, x.path])).toEqual([["SCHEMA", `findings/${FILE_BIO}.json: related[0]`]]);
+    expect(e[0]!.message).toContain("names the file itself");
+    const other = await verify(world(edited((s) => { s.findings[FILE_BIO]!.related = [`cu:${FILE_PHYS}`]; })));
+    expect(errorsOf(other.issues).filter((x) => x.message.includes("names the file itself"))).toEqual([]);
+  });
+
+  it("T3 a failed rerun removes the tree of the run before it and says so, instead of 'nothing was written' beside a tree that is still there", async () => {
+    const w = world();
+    expect((await run(w, argv)).code).toBe(0);
+    expect(fs.existsSync(path.join(w.root, DRY_RUN_DIR, "issues", "2026-so-far.json"))).toBe(true);
+    // The same root, the set now wrong: the stale tree must not be left for the site build to read.
+    writeSet(w.seed, edited((s) => { s.issue.developments[0].ref = "cu:2026-03-03-01"; }));
+    const r = await run(w, argv);
+    expect(r.code).toBe(1);
+    expect(fs.existsSync(path.join(w.root, DRY_RUN_DIR))).toBe(false);
+    expect(r.text).toMatch(/nothing was written/);
+    expect(r.text).toContain("dry-run tree of an earlier run");
+    expect(r.text).toContain("was removed");
+    const json = await run(world(), [...argv, "--json"]);
+    expect(JSON.parse(json.text).removed_tree).toBe(false);
+  });
+
+  it("T4 a failed first run has no tree to remove, and says no more than it did: nothing was written", async () => {
+    const w = world(edited((s) => { s.issue.developments[0].ref = "cu:2026-03-03-01"; }));
+    const r = await run(w, argv);
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/nothing was written\.$/);
+    expect(r.text).not.toContain("earlier run");
+    const j = JSON.parse((await run(w, [...argv, "--json"])).text);
+    expect(j).toMatchObject({ ok: false, tree: null, files: [], removed_tree: false });
+  });
+
+  it("T5 a tree that validateAll() fails is reported as written, and is kept for the reader of the errors", async () => {
+    const w = world();
+    // A stored file that does not parse is left out by the reader, so the records build; validateAll() finds it on the tree.
+    fs.writeFileSync(path.join(w.content, "findings", "bio-2026-0099.json"), "{}\n");
+    const r = await run(w, argv);
+    expect(r.code, r.text).toBe(1);
+    expect(r.text).toMatch(/findings\/bio-2026-0099\.json/);
+    expect(r.text).toContain("was written but is not to be used");
+    expect(r.text).not.toMatch(/nothing was written/);
+    expect(fs.existsSync(path.join(w.root, DRY_RUN_DIR, "issues", "2026-so-far.json"))).toBe(true);
+    const j = JSON.parse((await run(w, [...argv, "--json"])).text);
+    expect(j).toMatchObject({ ok: false, tree: DRY_RUN_DIR, removed_tree: false });
+  });
+});
+
+// ── The words rules read a development with its finding ──────────────────────────────────────────
+
+describe("the special issue's words are judged with their finding", () => {
+  /** What `newRecordIssues()` finds in the set's records, built with no page read and no draft rule run. */
+  function judged(set: CatchUpSet) {
+    const b = built(set);
+    expect(b.issues).toEqual([]);
+    return { b, found: newRecordIssues(b.records!, b.stored, config) };
+  }
+  const devPath = (b: ReturnType<typeof built>, stem: string): string => {
+    const k = b.records!.issue.developments.findIndex((d) => d.finding_id === b.records!.ids.get(stem));
+    return `issues/2026-so-far.json: developments[${k}].text.en`;
+  };
+  /** The physics preprint as the first, highest development (a Landmark is first), the biology paper after it. */
+  const landmarkFirst = (s: CatchUpSet): void => {
+    s.findings[FILE_PHYS]!.significance = "landmark";
+    s.issue.developments.reverse();
+  };
+
+  it("W1 a Landmark's development may say 'breakthrough', and the same word in a Notable finding's development fails HYPE_WORDS", () => {
+    const text = "A breakthrough in how structures are proposed. The work is posted as a preprint.";
+    const landmark = judged(edited((s) => { landmarkFirst(s); s.issue.developments[0].text = text; }));
+    expect(landmark.found.filter((x) => x.code === "HYPE_WORDS")).toEqual([]);
+    expect(landmark.found).toEqual([]);
+    // The control: the same words about a finding filed Notable.
+    const notable = judged(edited((s) => { s.issue.developments[1].text = text; }));
+    expect(notable.found.map((x) => [x.code, x.path])).toEqual([["HYPE_WORDS", devPath(notable.b, FILE_PHYS)]]);
+    // Another hype word is no Landmark's word: it fails on a Landmark too.
+    const other = judged(edited((s) => { landmarkFirst(s); s.issue.developments[0].text = "A groundbreaking result in how structures are proposed. The work is posted as a preprint."; }));
+    expect(other.found.map((x) => x.code)).toEqual(["HYPE_WORDS"]);
+  });
+
+  it("W2 numbered steps in a biology development fail DUAL_USE, and the same words in a physics development pass", () => {
+    const steps = "Step 1: the team grew the cells. Step 2: the team counted the cells.";
+    const biology = judged(edited((s) => { s.issue.developments[0].text = steps; }));
+    expect(biology.found.map((x) => [x.code, x.path])).toEqual([["DUAL_USE", devPath(biology.b, FILE_BIO)]]);
+    expect(biology.found[0]!.message).toContain("numbered step");
+    const physics = judged(edited((s) => { s.issue.developments[1].text = steps; }));
+    expect(physics.found).toEqual([]);
+  });
+
+  it("W3 a finding's own pages in the pass are context only: what the pass finds in a finding, a brief or a correction is left out", () => {
+    // The finding's explainer holds a hype word, which draft mode judges (HYPE_WORDS at the file) and the new-records pass must not tell again at `findings/`.
+    const { found } = judged(edited((s) => { s.findings[FILE_BIO]!.explainer.background += " It is a groundbreaking field."; }));
+    expect(found.filter((x) => /^(?:findings|briefs)\//.test(x.path) || x.path.startsWith("corrections.json"))).toEqual([]);
+  });
+
+  it("W4 a discovery is graded with its first finding's terms, so a term's own name is no hard word in it, and a concept card has no such finding", () => {
+    const text = "Antimicrobial resistance, antimicrobial resistance, antimicrobial resistance: antimicrobial resistance.";
+    const card = (kind: "discovery" | "concept") => (s: CatchUpSet): void => {
+      const piece = s.learn[LEARN_SLUG]!;
+      piece.kind = kind;
+      piece.based_on = [`cu:${FILE_BIO}`];
+      piece.text = text;
+    };
+    const reading = (j: ReturnType<typeof judged>): string[] => j.found.filter((x) => x.code === "READING_LEVEL" && x.severity === "error").map((x) => x.path);
+    const discovery = judged(edited(card("discovery")));
+    const concept = judged(edited(card("concept")));
+    expect(reading(discovery)).toEqual([]);
+    expect(reading(concept)).toEqual([`learn/${LEARN_SLUG}.json: text.en`]);
   });
 });

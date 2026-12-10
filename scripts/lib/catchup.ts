@@ -11,6 +11,9 @@
 //   catchUpFindingOf(...)       one file as the stored `Finding` (SPEC §12.7 "Ids and dates publish writes")
 //   buildCatchUpRecords(...)    the findings, the special issue, the Learn pieces, the new terms and the archive index, and their file texts
 //   judgeCatchUpFinding(...)    the finding rules in draft mode on one file, DUPLICATE against every stored finding of any age
+//   learnSourceIssues(...)      a Learn piece's own sources: SOURCE_IDS, SOURCE_URL, BLOCKED_HOST, PRIMARY_ONLY and, with `--verify`, SEED_SOURCES
+//   learnTermIssues(...)        a Learn piece's terms: TERM_DEFINED (each listed term used, each jargon word listed, a definition free of undefined jargon)
+//   issueFigureIssues(...)      no figure in the special issue's `week` and `trend.text`
 //   verifyCatchUp(...)          the whole of `--verify`, in the spec's order, returning the records when nothing is wrong
 //
 // The builder is pure and deterministic: every date and stamp it writes comes from its inputs (`Stamp`), so a dry run is byte-identical
@@ -29,11 +32,15 @@ import { changeEntry } from "../../lib/rungs";
 import { findingDisclosure, issueComputed, issueRow, learnRow, sortIssueRows, sortLearnRows } from "../../lib/apply";
 import { buildPublishedInput, runRules } from "../../lib/rules/run";
 import { subfieldIssue } from "../../lib/rules/history";
+import { shown } from "../../lib/rules/shared";
+import { sourceUrlProblem } from "../../lib/rules/sources";
+import { jargonUsed, sameTerm, usesTerm } from "../../lib/rules/words";
+import { articleTypeFits, primaryProblem } from "../../lib/primary";
 import {
   issueOrderProblems, issueSectionsProblems, learnBasisProblems, learnFirstFacts, type Problem,
 } from "../../lib/rules/issues";
 import { RULES } from "../../lib/rules";
-import { error, warning, type ValidationIssue } from "../../lib/rules/types";
+import { error, list, warning, type ValidationIssue } from "../../lib/rules/types";
 import { readArchiveIndex, readCorrections, readFindings, readGlossary } from "../../lib/run-inputs";
 import {
   CATCHUP_COVERS, CATCHUP_ISSUE_ID, SPECIAL_DEVELOPMENTS_MAX, ISSUE_WAITING_MAX, Issue,
@@ -44,18 +51,18 @@ import {
 import { Finding } from "../../lib/schema/finding";
 import { GlossaryFile, Term } from "../../lib/schema/glossary";
 import { LearnPiece } from "../../lib/schema/learn";
-import { ArchiveIndex, type Correction } from "../../lib/schema/misc";
+import { ARCHIVE_REFS_MAX, ArchiveIndex, type Correction } from "../../lib/schema/misc";
 import { MetricsFile } from "../../lib/schema/metrics";
 import type { Rule } from "../../lib/rules/types";
 import { readIssues, readLearnPieces } from "../../lib/stored-records";
-import { mentionsAnthropicText, countWords } from "../../lib/text";
-import { normalizeUrl } from "../../lib/urls";
+import { mentionsAnthropicText, countWords, numbersIn } from "../../lib/text";
+import { blockedEntry, normalizeUrl } from "../../lib/urls";
 import { doorIssues, invisibleIssues, schemaIssues, validateDraft } from "../../lib/validate";
 import { FIELDS, FIELD_CODE_OF, statusNote, type FieldId } from "../../lib/vocab";
 import { ENGLISH_CODES, InputError, contextFor, frameDate, newTermId, rulesFor } from "../ledger-seed";
 import { buildEvidence } from "./evidence";
 import { SNAPSHOT_LIMITS, readSnapshot, snapshotHashes, snapshotUrls, type Snapshot, type SnapshotHashes } from "./snapshot";
-import type { Clock } from "./clock";
+import { MIN, realDeadline, type Clock } from "./clock";
 import type { fetchFeed } from "../../lib/feeds/http";
 
 // ── Constants ────────────────────────────────────────────────────────────────────────────────────
@@ -280,6 +287,28 @@ export function spanIssues(
 /** The stem a `cu:<stem>` ref names, or null for a stored finding id (or anything else). */
 export const stemOfRef = (ref: string): string | null => CATCHUP_REF_RE.exec(ref)?.[1] ?? null;
 
+/**
+ * "No figure" in the special issue's own words (SPEC §12.7 "The special issue"): `week` gives no count, since the page prints
+ * `computed.development_count`, and the trend note states no figure, since the Pace figures move each week and C counts the catch-up's own
+ * Landmarks only from the next morning's metrics file. A number is a figure unless it is a year or a date (`numbersIn()` reads neither) or one of
+ * the words two to ten, the same exemption NUMBER_SOURCED gives our own prose. SCHEMA issues at the file's own paths.
+ */
+export function issueFigureIssues(issue: Pick<CatchUpIssue, "week" | "trend">): ValidationIssue[] {
+  const figuresIn = (text: string): string[] => numbersIn(text, { words: true }).filter((n) => !(n.word && n.value <= 10)).map((n) => `"${n.raw}"`);
+  const out: ValidationIssue[] = [];
+  const week = figuresIn(issue.week);
+  if (week.length > 0) {
+    out.push(error("SCHEMA", "issue.json: week", `issue.json: week states ${list(week)}; the week gives no count, since the page prints the number of developments itself (computed.development_count).`,
+      "Say what 2026 brought, what was checked and what fell in words; a number from two to ten written as a word, a year and a date are allowed (SPEC §12.7 The special issue)."));
+  }
+  const trend = figuresIn(issue.trend.text);
+  if (trend.length > 0) {
+    out.push(error("SCHEMA", "issue.json: trend.text", `issue.json: trend.text states ${list(trend)}; the trend note states no figure, since the Pace figures move each week and the push prints the newest Pace sentence beside it.`,
+      "Name the chart and say in words what to look for; a number from two to ten written as a word, a year and a date are allowed (SPEC §12.7 The special issue)."));
+  }
+  return out;
+}
+
 /** What the structure checks read of the stored content. */
 export interface StoredFindings {
   /** Every stored finding, of any age. */
@@ -392,6 +421,7 @@ export function structureIssues(folder: CatchUpFolder, decided: Decided, stored:
     if (issue.developments.length > SPECIAL_DEVELOPMENTS_MAX) {
       bad("issue.json: developments", `developments holds ${issue.developments.length}; a special issue holds at most ${SPECIAL_DEVELOPMENTS_MAX}.`);
     }
+    out.push(...issueFigureIssues(issue));
   }
   return out;
 }
@@ -569,15 +599,23 @@ export function planTerms(
   const made = new Map<string, Made>();
   const byStem = new Map(folder.findings.map((f) => [f.stem, f]));
 
-  // The first file (in id order) that defines a term owns it; every file that lists it, new or by id, adds its field.
+  // The first file (in id order) that defines a term owns it; every file that lists it, new or by id, adds its field. A later file that defines the
+  // same id again is an error whatever the weekday: the draft rules' own test (a term first defined on the draft's date may be defined again, a
+  // rerun's) reads the frame date, which moves with the weekday, so the verdict is made here, as it is for a Learn piece. An id that gives no
+  // stored term (no letter, too long) is the draft rules' to report.
   const ordered = plan.order.map((stem) => byStem.get(stem)!);
   for (const f of ordered) {
-    for (const t of f.file.terms) {
-      if (!t.new) continue;
+    f.file.terms.forEach((t, j) => {
+      if (!t.new) return;
       const id = newTermId(t.term);
-      if (id === null || have.has(id) || made.has(id)) continue;
+      if (id === null) return;
+      if (have.has(id) || made.has(id)) {
+        const at = `${f.name}: terms[${j}]`;
+        issues.push(error("TERM_DEFINED", at, `${at} defines the term "${t.term}", whose id "${id}" is already ${have.has(id) ? "in the glossary" : "defined by an earlier catch-up file"}. List the existing term (new: false, with its id), or give this one another English name.`));
+        return;
+      }
       made.set(id, { term: t.term, definition: t.definition, first_finding: plan.ids.get(f.stem)!, first_learn: null, fields: new Set() });
-    }
+    });
   }
   for (const f of ordered) {
     for (const t of f.file.terms) {
@@ -744,7 +782,7 @@ export function catchUpArchive(
   const urls: ArchiveIndex["urls"] = {};
   for (const key of [...entries.keys()].sort(byCodeUnit)) {
     const e = entries.get(key)!;
-    urls[key] = { ...e, refs: [...new Set(e.refs)].sort(compareFindingIds).slice(-20) };
+    urls[key] = { ...e, refs: [...new Set(e.refs)].sort(compareFindingIds).slice(-ARCHIVE_REFS_MAX) };
   }
   return ArchiveIndex.parse({
     schema_version: 1,
@@ -979,6 +1017,124 @@ export function judgeCatchUpFinding(item: LoadedFinding, j: Judging): Validation
   return out;
 }
 
+// ── The Learn pieces' own sources and terms ─────────────────────────────────────────────────────
+
+const PRIMARY_HINT = "Cite a page that the allowlist lists for the source's kind (a paper's page on its publisher, a preprint server, a registry, the lab's or institution's own site), never press.";
+
+/** SEED_SOURCES' issue for one source with no page snapshot, a finding's or a Learn piece's (`name` is the file). */
+function noSnapshotIssue(name: string, path: string, s: { readonly id: string; readonly url: string }): ValidationIssue {
+  return error("SEED_SOURCES", path,
+    `${name}: the source ${s.id} (${s.url}) has no page snapshot: the page did not answer 2xx with HTML that holds page text (a PDF, a browser check, a login wall or an empty page fails too).`,
+    "Cite the record's landing page, or the same record on a page that answers (a post's own page, or its PubMed or PMC record where that passes PRIMARY_ONLY and holds the quotes); if no source answers, the item stays out of seed/catchup/ (SPEC §4.12 SEED_SOURCES).");
+}
+
+/** What the page checks of a Learn piece read: whether pages were read (`--verify`), the snapshot of a URL and the landings that answered an error. */
+export interface LearnPages {
+  verify: boolean;
+  snapshotOf: (url: string) => Snapshot | undefined;
+  resolved: Readonly<Record<string, string>>;
+}
+
+/**
+ * The Learn pieces' own sources (SPEC §4.12 "The new records under the other codes": the catch-up wires in what R1's rules read as strings), judged
+ * as a finding's sources are: SOURCE_IDS (`l1` to `lN` in order, no gaps), SOURCE_URL (https, no user info, no redirect or archive link, no URL twice
+ * in one piece), BLOCKED_HOST, PRIMARY_ONLY (the URL test for the source's kind) and, with `--verify`, SEED_SOURCES (each page has a snapshot with page
+ * text) and PRIMARY_ONLY's type check on those snapshots. One code for each problem: a URL that SOURCE_URL fails is not judged again. The issues are at
+ * `learn/<slug>.json: sources[k].url`.
+ */
+export function learnSourceIssues(learn: readonly LoadedLearn[], config: LoadedConfig, pages: LearnPages): ValidationIssue[] {
+  const out: ValidationIssue[] = [];
+  for (const l of learn) {
+    const sources = l.piece.sources;
+    const misplaced = sources.flatMap((s, i) => (s.id === `l${i + 1}` ? [] : [i]));
+    if (misplaced.length > 0) {
+      const first = misplaced[0]!;
+      const more = misplaced.length > 1 ? ` ${misplaced.length} of the ${sources.length} sources are out of place.` : "";
+      out.push(error("SOURCE_IDS", `${l.name}: sources[${first}].id`,
+        `${l.name}: sources[${first}].id is "${sources[first]!.id}" but must be "l${first + 1}": source ids run l1, l2, l3 in array order with no gaps or repeats.${more}`,
+        "Renumber the sources."));
+    }
+    const firstOf = new Map<string, string>();
+    const sound: number[] = [];
+    sources.forEach((s, k) => {
+      const at = `${l.name}: sources[${k}].url`;
+      const problem = sourceUrlProblem(s.url);
+      if (problem !== null) out.push(error("SOURCE_URL", at, `${s.id}'s URL ${problem}. Found: ${shown(s.url)}`));
+      const key = normalizeUrl(s.url);
+      const earlier = firstOf.get(key);
+      if (earlier === undefined) firstOf.set(key, s.id);
+      else out.push(error("SOURCE_URL", at, `${s.id} has the same URL as ${earlier} (${shown(key)}). Cite one source once: remove ${s.id} and renumber the later ids.`));
+      if (problem !== null) return;
+      const blocked = blockedEntry(s.url);
+      if (blocked !== null) {
+        out.push(error("BLOCKED_HOST", at, `${at} holds the address ${shown(s.url)}, whose host is on the blocked list (${blocked.pattern}: ${blocked.reason}). Remove it.`,
+          "Cite the primary source itself (the journal, the preprint server, the lab or the institution); a blocked host is never linked or fetched."));
+        return;
+      }
+      const refused = primaryProblem(s.url, s.kind, config);
+      if (refused !== null) {
+        out.push(error("PRIMARY_ONLY", at, `${s.id} (kind "${s.kind}"): ${refused.message}`, PRIMARY_HINT));
+        return;
+      }
+      sound.push(k);
+    });
+    if (!pages.verify) continue;
+    const unread = sound.filter((k) => pages.snapshotOf(sources[k]!.url) === undefined);
+    for (const k of unread) out.push(noSnapshotIssue(l.name, `${l.name}: sources[${k}].url`, sources[k]!));
+    if (unread.length > 0) {
+      out.push(warning("INPUT_MISSING", l.name, `${l.name}: the type check of the sources was skipped, since ${unread.length === 1 ? "a source has" : "some sources have"} no snapshot.`));
+      continue;
+    }
+    const evidence = buildEvidence({ snapshots: sound.flatMap((k) => pages.snapshotOf(sources[k]!.url) ?? []), resolved: pages.resolved });
+    for (const k of sound) {
+      const s = sources[k]!;
+      const check = articleTypeFits(s.url, s.kind, evidence, config);
+      if (check.status !== "fail") continue;
+      const landing = check.landing === null ? "" : ` It lands on ${shown(check.landing)}.`;
+      out.push(error("PRIMARY_ONLY", `${l.name}: sources[${k}].url`, `${s.id} (kind "${s.kind}"): ${check.message}${landing}`, PRIMARY_HINT));
+    }
+  }
+  return out;
+}
+
+/**
+ * TERM_DEFINED on the Learn pieces (SPEC §4.16 "Terms": a piece's jargon words are listed terms, as an explainer's are): each listed term is used in
+ * the text, each `jargon.json` word the text uses is a listed term of the piece, and a new term's definition uses no jargon word that no term defines
+ * (the piece's own terms, every new term of the catch-up and the glossary). Whether a listed id exists, and a new term's id, are `planTerms()`'s.
+ * `glossary` is the stored terms and `made` the terms the catch-up adds; the issues are at `learn/<slug>.json: text` and `terms[j]`.
+ */
+export function learnTermIssues(
+  learn: readonly LoadedLearn[], config: Pick<LoadedConfig, "jargon">, glossary: readonly Pick<Term, "id" | "en">[], made: readonly Pick<Term, "id" | "en">[],
+): ValidationIssue[] {
+  const out: ValidationIssue[] = [];
+  const jargon = config.jargon.words.map((w) => w.en).sort((a, b) => b.length - a.length);
+  const nameOf = new Map([...glossary, ...made].map((t) => [t.id, t.en.term] as const));
+  const defined = [...nameOf.values()];
+  for (const l of learn) {
+    const own = l.piece.terms.map((t) => (t.new ? t.term : (nameOf.get(t.id) ?? t.id.replaceAll("-", " "))));
+    own.forEach((name, j) => {
+      if (!usesTerm(l.piece.text, name)) {
+        const at = `${l.name}: terms[${j}]`;
+        out.push(error("TERM_DEFINED", at, `${at} lists the term "${name}", but the text never uses it. Use it where the reader first meets it, or take it off the list.`));
+      }
+    });
+    const unlisted = jargonUsed(l.piece.text, jargon).filter((w) => !own.some((n) => sameTerm(w, n)));
+    if (unlisted.length > 0) {
+      out.push(error("TERM_DEFINED", `${l.name}: text`,
+        `${l.name}: text uses the technical ${unlisted.length === 1 ? "word" : "words"} ${list(unlisted.map((w) => `"${w}"`))} without defining ${unlisted.length === 1 ? "it" : "them"}. List ${unlisted.length === 1 ? "it" : "each"} in the piece's terms (a new term with a definition, or a glossary id), or use a plainer word.`));
+    }
+    l.piece.terms.forEach((t, j) => {
+      if (!t.new) return;
+      const bad = jargonUsed(t.definition, jargon).filter((w) => ![...own, ...defined].some((n) => sameTerm(w, n)));
+      if (bad.length > 0) {
+        const at = `${l.name}: terms[${j}].definition`;
+        out.push(error("TERM_DEFINED", at, `${at} explains a term with the technical ${bad.length === 1 ? "word" : "words"} ${list(bad.map((w) => `"${w}"`))}, which no listed term defines. Use a plainer word, or list ${bad.length === 1 ? "it" : "each"} as a term of this piece too.`));
+      }
+    });
+  }
+  return out;
+}
+
 // ── The new records ──────────────────────────────────────────────────────────────────────────────
 
 const problemIssues = (code: string, file: string, problems: readonly Problem[]): ValidationIssue[] =>
@@ -1008,16 +1164,23 @@ export function newRecordIssues(records: CatchUpRecords, stored: Pick<Stored, "f
     )));
   }
 
+  // The findings are given as context: a development's words are judged with its finding (HYPE_WORDS lets a Landmark's development say
+  // "breakthrough", DUAL_USE reads numbered steps in a biology or chemistry finding's development, READING_LEVEL lets a discovery use its first
+  // finding's terms). They are no records being judged here: the catch-up's own findings were judged in draft mode, and what the pass finds in a
+  // `findings/` file is left out, as is anything on a stored correction.
   const rules: Rule[] = RULES.filter((r) => r.scope.includes("published") && r.codes.some((c) => NEW_RECORD_CODES.has(c)));
-  const input = buildPublishedInput(null, { findings: [], terms: records.terms, corrections: [], reports: [], issues: [issue], learn: records.learn }, {
-    config, date: issue.date, publishing: issue.date,
-  });
+  const input = buildPublishedInput(null, {
+    findings: [...stored.findings, ...records.findings], terms: records.terms, corrections: stored.corrections, reports: [], issues: [issue], learn: records.learn,
+  }, { config, date: issue.date, publishing: issue.date });
   for (const found of runRules(input, rules)) {
-    if (found.code === "INPUT_MISSING") continue;
+    if (found.code === "INPUT_MISSING" || CONTEXT_PATH.test(found.path)) continue;
     out.push(found);
   }
   return out;
 }
+
+/** A path of a record that is only context in the new-records pass: a finding, a correction, a report or a brief. */
+const CONTEXT_PATH = /^(?:findings\/|briefs\/|corrections\.json|reports\.json)/;
 
 // ── --verify ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -1034,6 +1197,8 @@ export interface VerifyOptions {
   verify: boolean;
   /** Overrides `docs/reports/catchup/decided.md` (tests). */
   decidedFile?: string;
+  /** The most the reading of the pages may take, ms (default `VERIFY_LIMIT_MS`); pages not started by then have no snapshot. Tests. */
+  limitMs?: number;
   /** Tests: the GET (default fetchFeed(), which reads `UT_FIXTURE_FEEDS` when it is set) and the clock for a snapshot's `fetched_at`. */
   fetch?: typeof fetchFeed;
   now?: Clock;
@@ -1056,6 +1221,13 @@ export interface VerifyResult {
 }
 
 const errorsOf = (issues: readonly ValidationIssue[]): ValidationIssue[] => issues.filter((x) => x.severity === "error");
+
+/**
+ * The most `--verify` reads pages for: 77 minutes, the longest a `--dry-run --no-deadline` morning holds `logs/.lock` (SPEC §9.3), so that a run started
+ * by 01:40 (the last start the hours allow) is over before 03:00 and never meets the morning's run. Pages not started in time have no snapshot, so
+ * SEED_SOURCES fails them and the run exits 1.
+ */
+export const VERIFY_LIMIT_MS = 77 * MIN;
 
 /** Every source URL of the files: the findings' and the Learn pieces', each once, in file order. */
 export function pagesOf(folder: CatchUpFolder): string[] {
@@ -1132,7 +1304,9 @@ export async function verifyCatchUp(o: VerifyOptions): Promise<VerifyResult> {
       else missing.push(url);
     }
     if (missing.length > 0) {
-      const taken = await snapshotUrls({ root: o.root, urls: missing, deadline: Number.POSITIVE_INFINITY, roundMs: SNAPSHOT_LIMITS.roundMs, config, fetch: o.fetch, now: o.now, log });
+      const clock = o.now ?? Date.now;
+      const deadline = realDeadline(clock, clock() + (o.limitMs ?? VERIFY_LIMIT_MS));
+      const taken = await snapshotUrls({ root: o.root, urls: missing, deadline, roundMs: SNAPSHOT_LIMITS.roundMs, config, fetch: o.fetch, now: o.now, log });
       for (const s of taken.taken) snapshots.set(normalizeUrl(s.url), s);
       Object.assign(resolved, taken.resolved);
     }
@@ -1154,6 +1328,10 @@ export async function verifyCatchUp(o: VerifyOptions): Promise<VerifyResult> {
   });
   issues.push(...termPlan.issues);
 
+  // A term that planTerms() has told is told once: the draft rules' own test of a term another file already defined reads the frame date, which moves with the
+  // weekday, so planTerms()'s verdict stands whatever the day, and the same path is not told again by the draft rules or by the Learn pass.
+  const told = new Set(termPlan.issues.map((x) => x.path));
+
   // (c, d) The finding rules in draft mode, in the order the ids were given, each file seeing the terms and findings before it.
   for (const stem of plan.order) {
     const item = byStem.get(stem)!;
@@ -1161,18 +1339,14 @@ export async function verifyCatchUp(o: VerifyOptions): Promise<VerifyResult> {
     let evidence: Judging["evidence"] = null;
     if (o.verify) {
       const unread = item.file.sources.flatMap((s, k) => (snapshotOf(s.url) === undefined ? [{ s, k }] : []));
-      for (const { s, k } of unread) {
-        issues.push(error("SEED_SOURCES", `${item.name}: sources[${k}].url`,
-          `${item.name}: the source ${s.id} (${s.url}) has no page snapshot: the page did not answer 2xx with HTML that holds page text (a PDF, a browser check, a login wall or an empty page fails too).`,
-          "Cite the record's landing page, or the same record on a page that answers (a post's own page, or its PubMed or PMC record where that passes PRIMARY_ONLY and holds the quotes); if no source answers, the item stays out of seed/catchup/ (SPEC §4.12 SEED_SOURCES)."));
-      }
+      for (const { s, k } of unread) issues.push(noSnapshotIssue(item.name, `${item.name}: sources[${k}].url`, s));
       if (unread.length === 0) evidence = buildEvidence({ snapshots: item.file.sources.flatMap((s) => snapshotOf(s.url) ?? []), resolved });
       else issues.push(warning("INPUT_MISSING", item.name, `${item.name}: the page-text checks were skipped, since ${unread.length === 1 ? "a source has" : "some sources have"} no snapshot.`));
     }
     issues.push(...judgeCatchUpFinding(item, {
       config, date: stamp.date, evidence, related,
       stored: { findings: [...stored.findings, ...built], corrections: stored.corrections, terms: termsBefore },
-    }));
+    }).filter((x) => !(x.code === "TERM_DEFINED" && told.has(x.path))));
     issues.push(...spanIssues(item.file, stamp.date).map((x) => ({ ...x, path: `${item.name}: ${x.path}` })));
     try {
       built.push(catchUpFindingOf(item, plan.ids.get(stem)!, related, stamp, config));
@@ -1182,6 +1356,10 @@ export async function verifyCatchUp(o: VerifyOptions): Promise<VerifyResult> {
     }
     for (const t of termPlan.terms.filter((x) => x.first_finding === plan.ids.get(stem))) termsBefore.push(t);
   }
+
+  // The Learn pieces' own sources and terms, which the draft rules do not read (SPEC §4.12 "The new records under the other codes").
+  issues.push(...learnSourceIssues(folder.learn, config, { verify: o.verify, snapshotOf, resolved }));
+  issues.push(...learnTermIssues(folder.learn, config, stored.terms, termPlan.terms).filter((x) => !told.has(x.path)));
   if (errorsOf(issues).length > 0) return stop(folder, snapshots);
 
   // (e) The new records, with the ids the push would give.
