@@ -10,6 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadConfig } from "@/lib/config";
+import { jsonText } from "@/lib/json";
 import { fetchFeed, type FetchOptions, type FetchResult } from "@/lib/feeds/http";
 import { Finding } from "@/lib/schema/finding";
 import { GlossaryFile } from "@/lib/schema/glossary";
@@ -782,7 +783,7 @@ describe("the glossary", () => {
     expect(termsOf(listed)[ARM]!.fields).toEqual(["biology"]);
   });
 
-  it("C49 a stored term keeps the keys it was written with; only a new term carries first_learn", async () => {
+  it("C49 the glossary is printed as the morning's writer prints it: a stored term gains first_learn, read through its default (SPEC §4.1, rows 538 and 620)", async () => {
     const w = world();
     const file = path.join(w.content, "glossary.json");
     const g = JSON.parse(fs.readFileSync(file, "utf8")) as { terms: Record<string, unknown>[] };
@@ -792,21 +793,26 @@ describe("the glossary", () => {
     expect(errorsOf(r.issues)).toEqual([]);
     const text = JSON.parse(r.records!.files.get("glossary.json")!) as { terms: Record<string, unknown>[] };
     const by = Object.fromEntries(text.terms.map((t) => [t.id as string, t]));
-    expect(Object.hasOwn(by["lattice"]!, "first_learn")).toBe(false);
-    expect(Object.hasOwn(by[ARM]!, "first_learn")).toBe(true);
+    // The stored file had no first_learn on any term; the file the push writes has it on every one, null where a finding defined the term, in the schema's key order.
+    for (const id of [ARM, "lattice", "proof-assistant", "protein-folding"]) expect(by[id]!.first_learn, id).toBeNull();
     expect(text.terms.map((t) => t.id)).toEqual([ARM, "lattice", "proof-assistant", "protein-folding"]);
+    expect(Object.keys(by["lattice"]!)).toEqual(["id", "en", "zh", "fields", "first_finding", "first_learn", "first_date"]);
+    expect(r.records!.files.get("glossary.json")).toBe(jsonText(GlossaryFile.parse(JSON.parse(r.records!.files.get("glossary.json")!)), GlossaryFile));
   });
 });
 
 describe("the records", () => {
-  it("C49b the glossary text of the real content, with no term added, is the file's own bytes (a stored term gains no key)", () => {
+  it("C49b the glossary text of the real content is the morning's printing of it: every stored term, each with its first_learn, and nothing else changed", () => {
     const stored = readStored(path.join(ROOT, "content"));
-    const bytes = fs.readFileSync(path.join(ROOT, "content", "glossary.json"), "utf8");
     expect(stored.terms.length).toBeGreaterThan(0);
-    expect(glossaryText(stored.terms, stored.termsKeyed, new Set())).toBe(bytes);
-    // A new term is the only one that carries first_learn when the file had none.
-    const withNew = JSON.parse(glossaryText([...stored.terms, { ...stored.terms[0]!, id: "zzz-new-term" }], stored.termsKeyed, new Set(["zzz-new-term"]))) as { terms: Record<string, unknown>[] };
-    expect(withNew.terms.filter((t) => Object.hasOwn(t, "first_learn")).map((t) => t.id)).toEqual(stored.termsKeyed.size === 0 ? ["zzz-new-term"] : expect.arrayContaining(["zzz-new-term"]));
+    const text = glossaryText(stored.terms);
+    expect(text).toBe(jsonText({ schema_version: 1, terms: stored.terms }, GlossaryFile));
+    const printed = (JSON.parse(text) as { terms: Record<string, unknown>[] }).terms;
+    for (const t of printed) expect(Object.hasOwn(t, "first_learn"), String(t.id)).toBe(true);
+    // Read back, the file holds the stored terms and no other: only the key is printed that a stored term lacked.
+    expect(GlossaryFile.parse(JSON.parse(text)).terms).toEqual(stored.terms);
+    const raw = (JSON.parse(fs.readFileSync(path.join(ROOT, "content", "glossary.json"), "utf8")) as { terms: Record<string, unknown>[] }).terms;
+    expect(printed.map((t) => { const { first_learn: _l, ...rest } = t; return rest; })).toEqual(raw.map((t) => { const { first_learn: _l, ...rest } = t; return rest; }));
   });
 
   it("C50 are deterministic: two builds of the same files are the same text, and nothing the build reads is changed", async () => {
