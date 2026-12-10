@@ -18,6 +18,7 @@ import {
 } from "@/lib/primary";
 import type { PrimaryConfig, PrimaryTest } from "@/lib/primary";
 import { CheckersFile, LabsFile, PostHostsFile, SourceTiersFile } from "@/lib/schema/config";
+import { RUNG_EVIDENCE, RUNG_EVIDENCE_V04 } from "@/lib/rungs";
 import { Evidence } from "@/lib/schema/misc";
 import { blockedEntry, hostMatches, normalizeUrl } from "@/lib/urls";
 import { BLOCKED_HOSTS, blockedForm, COUNTED_RUNGS, SOURCE_KINDS } from "@/lib/vocab";
@@ -260,11 +261,137 @@ describe("the allowlist's examples", () => {
     ["https://alphafold.ebi.ac.uk/entry/P12345", ["dataset", "registry"]],
     ["https://www.erdosproblems.com/123", ["checker"]],
     ["https://annals.math.princeton.edu/2025/201-1/p01", ["paper", "statement", "notice"]],
+    // version 4 (a concept card's pages): each server's and Lean's own account of itself is a lab_post, and the next path over is no entry's
+    ["https://info.arxiv.org/help/moderation/index.html", ["lab_post"]],
+    ["https://info.arxiv.org/help/submit/index.html", ["lab_post"]],
+    ["https://www.biorxiv.org/about/FAQ", ["lab_post"]],
+    ["https://www.medrxiv.org/about/FAQ", ["lab_post"]],
+    ["https://lean-lang.org/about/", ["lab_post"]],
+    ["https://lean-lang.org/documentation/", ["lab_post"]],
+    ["https://info.arxiv.org/news/", []],
+    ["https://lean-lang.org/blog/", []],
   ];
 
   it.each(EXAMPLES)("%s passes for %j", (url, expected) => {
     expect(kinds(url)).toEqual(expected);
     for (const k of SOURCE_KINDS) expect(isPrimary(url, k, SEED), k).toBe(expected.includes(k));
+  });
+});
+
+describe("source-tiers.json version 4: a preprint server's and Lean's own pages (SPEC §4.16, §12.7: a concept card's sources)", () => {
+  // The six pages Kobol's KC2 read for the catch-up's concept cards (docs/reports/catchup/KC2-report.md): what a preprint is and how a server
+  // screens it, and what Lean and a machine-checked proof are. Each is the host's own account of itself, so each is cited as a lab_post
+  // ("a lab's own post about its own work") and as nothing else: a help page is no preprint, and `statement` would carry weight in RUNG_EVIDENCE.
+  const PAGES = [
+    "https://info.arxiv.org/help/moderation/index.html",
+    "https://info.arxiv.org/help/submit/index.html",
+    "https://www.biorxiv.org/about/FAQ",
+    "https://www.medrxiv.org/about/FAQ",
+    "https://lean-lang.org/about/",
+    "https://lean-lang.org/documentation/",
+  ];
+  /** Pages next to the six, which no list admits. */
+  const SIBLINGS = [
+    "https://info.arxiv.org/news/", "https://info.arxiv.org/about/", "https://info.arxiv.org/help", "https://info.arxiv.org/", "https://arxiv.org/help/submit",
+    "https://www.arxiv.org/help/submit", "https://export.arxiv.org/help/",
+    "https://www.biorxiv.org/about-biorxiv", "https://www.biorxiv.org/about", "https://www.biorxiv.org/submit-a-manuscript", "https://www.biorxiv.org/",
+    "https://www.medrxiv.org/about-medrxiv", "https://www.medrxiv.org/about", "https://www.medrxiv.org/submit-a-manuscript", "https://www.medrxiv.org/",
+    "https://lean-lang.org/", "https://lean-lang.org/blog/", "https://lean-lang.org/lean4/doc/", "https://lean-lang.org/aboutx/", "https://lean-lang.org/about",
+    "https://lean-lang.org/documentation", "https://lean-lang.org/documentationx/", "https://lean-lang.org/theorem_proving_in_lean4/",
+    "https://leanprover-community.github.io/", "https://leanprover-community.github.io/index.html", "https://leanprover-community.github.io/about.html",
+    "https://math.inc/", "https://math.inc/sphere-packing",
+  ];
+
+  it("each of the six passes for lab_post and for no other kind", () => {
+    for (const url of PAGES) {
+      expect(kinds(url), url).toEqual(["lab_post"]);
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: ["lab_post"], refusal: null, by: null });
+      for (const k of SOURCE_KINDS) expect(isPrimary(url, k, SEED), `${url} ${k}`).toBe(k === "lab_post");
+      expect(primaryProblem(url, "lab_post", SEED), url).toBeNull();
+    }
+  });
+
+  it("passes PRIMARY_ONLY in both modes: no type is read, so the URL test alone decides", () => {
+    for (const url of PAGES) {
+      expect(passesFor(url, null), url).toEqual(["lab_post"]);
+      expect(passesFor(url, NO_TYPES), url).toEqual(["lab_post"]);
+      expect(typePlanFor(url, SEED), url).toEqual({ branch: "none" });
+      expect(typeFieldFor(url, SEED), url).toBeNull();
+    }
+  });
+
+  it("is refused for every other kind as wrong_kind, and the message names lab_post", () => {
+    for (const url of PAGES) {
+      for (const k of SOURCE_KINDS.filter((x) => x !== "lab_post")) {
+        const problem = primaryProblem(url, k, SEED);
+        expect(problem?.code, `${url} ${k}`).toBe("wrong_kind");
+        expect(problem?.message, `${url} ${k}`).toContain('"lab_post"');
+      }
+    }
+  });
+
+  it("each is listed by one new publisher entry, and by no other publisher, resolver, registry, lab, checker or statement entry", () => {
+    const expected: [string, string][] = [
+      [PAGES[0]!, "arxiv-help"], [PAGES[1]!, "arxiv-help"], [PAGES[2]!, "biorxiv-about"], [PAGES[3]!, "medrxiv-about"], [PAGES[4]!, "lean-lang"], [PAGES[5]!, "lean-lang"],
+    ];
+    for (const [url, id] of expected) {
+      expect(publishersFor(url, SEED).map((p) => p.id), url).toEqual([id]);
+      expect(checkersFor(url, SEED), url).toEqual([]);
+    }
+  });
+
+  it("the www and the bare host of bioRxiv, medRxiv and Lean read alike, in any case, and a subdomain of Lean's host is read as its host is", () => {
+    for (const url of [
+      "https://biorxiv.org/about/FAQ", "https://www.biorxiv.org/about/FAQ", "https://medrxiv.org/about/FAQ", "https://www.medrxiv.org/about/FAQ",
+      "https://lean-lang.org/about/", "https://www.lean-lang.org/about/", "https://LEAN-LANG.ORG/About/", "https://lean-lang.org/DOCUMENTATION/x", "https://lean-lang.org//about/x",
+      "https://lean-lang.org/%61bout/x", "https://Info.Arxiv.Org/Help/Submit/Index.html", "https://info.arxiv.org./help/submit/index.html",
+    ]) expect(kinds(url), url).toEqual(["lab_post"]);
+    // the file's host rule (a host entry matches its subdomains) holds for these entries as for every other
+    expect(kinds("https://sub.info.arxiv.org/help/x")).toEqual(["lab_post"]);
+    expect(kinds("https://lean-lang.org.example.com/about/")).toEqual([]);
+    expect(kinds("https://notlean-lang.org/about/")).toEqual([]);
+    expect(kinds("https://biorxiv.org.example.com/about/")).toEqual([]);
+  });
+
+  it("the next path over is listed by no entry: a sibling page fails as unlisted for every kind", () => {
+    for (const url of SIBLINGS) {
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: [], refusal: "unlisted", by: null });
+      for (const k of SOURCE_KINDS) expect(primaryProblem(url, k, SEED)?.code, `${url} ${k}`).toBe("unlisted");
+    }
+  });
+
+  it("a path that climbs out of a listed one, or a different scheme or port, is read as it lands and fails", () => {
+    for (const url of ["https://lean-lang.org/about/../blog/x", "https://lean-lang.org/documentation/%2e%2e/blog/x", "https://info.arxiv.org/help/../news/x"]) {
+      expect(kinds(url), url).toEqual([]);
+    }
+    expect(primaryTest("http://lean-lang.org/about/", SEED).refusal).toBe("not_https");
+    expect(primaryTest("https://lean-lang.org:8443/about/", SEED).refusal).toBe("port");
+    expect(primaryTest("https://user@lean-lang.org/about/", SEED).refusal).toBe("user_info");
+  });
+
+  it("does not widen what the servers' existing entries list: their papers keep kind preprint alone, and the new paths are no preprints", () => {
+    for (const url of [ARXIV, "https://arxiv.org/abs/2401.00001v2", "https://www.biorxiv.org/content/10.1101/2024.01.01.123456v1", "https://www.medrxiv.org/content/10.64898/2026.01.01.123456v1"]) {
+      expect(kinds(url), url).toEqual(["preprint"]);
+    }
+    for (const url of PAGES) expect(isPrimary(url, "preprint", SEED), url).toBe(false);
+    // the reverse also holds: a preprint's own path takes no lab_post from these entries
+    expect(isPrimary(ARXIV, "lab_post", SEED)).toBe(false);
+  });
+
+  it("carries weight at the Claimed rung only: no other rung's evidence, current or as it stood before R1, takes a lab_post", () => {
+    // This is why the pages are lab_post and not statement (statement counts for a setback, a confirmation, a use and a dispute): if a rung ever takes
+    // a lab_post, these four entries need another look before the change merges.
+    const rungsTaking = (table: Readonly<Record<string, readonly { kind: SourceKind }[]>>): string[] =>
+      Object.entries(table).filter(([, rows]) => rows.some((r) => r.kind === "lab_post")).map(([rung]) => rung);
+    expect(rungsTaking(RUNG_EVIDENCE)).toEqual(["claimed"]);
+    expect(rungsTaking(RUNG_EVIDENCE_V04)).toEqual(["claimed"]);
+  });
+
+  it("holds only through these entries: without them the six are unlisted, and the file's other entries are the same", () => {
+    const without = variant({ tiers: (t) => { t.publishers = t.publishers.filter((p: any) => !["arxiv-help", "biorxiv-about", "medrxiv-about", "lean-lang"].includes(p.id)); } });
+    for (const url of PAGES) expect(primaryTest(url, without), url).toEqual({ kinds: [], refusal: "unlisted", by: null });
+    expect(without.sourceTiers.publishers.length + 4).toBe(SEED.sourceTiers.publishers.length);
+    for (const url of [ARXIV, NATURE_PAPER, MATHLIB, TRIAL]) expect(primaryTest(url, without), url).toEqual(primaryTest(url, SEED));
   });
 });
 

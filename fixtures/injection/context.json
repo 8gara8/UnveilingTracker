@@ -1238,6 +1238,48 @@
         ]
       },
       {
+        "id": "arxiv-help",
+        "name": "arXiv's own help pages",
+        "hosts": [
+          "info.arxiv.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "biorxiv-about",
+        "name": "bioRxiv's own about pages",
+        "hosts": [
+          "www.biorxiv.org",
+          "biorxiv.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "medrxiv-about",
+        "name": "medRxiv's own about pages",
+        "hosts": [
+          "www.medrxiv.org",
+          "medrxiv.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "lean-lang",
+        "name": "Lean's own about and documentation pages",
+        "hosts": [
+          "lean-lang.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
         "id": "doi",
         "name": "DOI resolver",
         "hosts": [

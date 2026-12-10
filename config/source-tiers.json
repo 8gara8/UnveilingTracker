@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": 3,
+  "version": 4,
   "publishers": [
     {
       "id": "nature",
@@ -774,6 +774,77 @@
       ],
       "paths": [
         "/"
+      ],
+      "deny_paths": [],
+      "reaction_paths": [],
+      "type_field": null,
+      "types": {}
+    },
+    {
+      "id": "arxiv-help",
+      "name": "arXiv's own help pages",
+      "hosts": [
+        "info.arxiv.org"
+      ],
+      "kinds": [
+        "lab_post"
+      ],
+      "paths": [
+        "/help/"
+      ],
+      "deny_paths": [],
+      "reaction_paths": [],
+      "type_field": null,
+      "types": {}
+    },
+    {
+      "id": "biorxiv-about",
+      "name": "bioRxiv's own about pages",
+      "hosts": [
+        "www.biorxiv.org",
+        "biorxiv.org"
+      ],
+      "kinds": [
+        "lab_post"
+      ],
+      "paths": [
+        "/about/"
+      ],
+      "deny_paths": [],
+      "reaction_paths": [],
+      "type_field": null,
+      "types": {}
+    },
+    {
+      "id": "medrxiv-about",
+      "name": "medRxiv's own about pages",
+      "hosts": [
+        "www.medrxiv.org",
+        "medrxiv.org"
+      ],
+      "kinds": [
+        "lab_post"
+      ],
+      "paths": [
+        "/about/"
+      ],
+      "deny_paths": [],
+      "reaction_paths": [],
+      "type_field": null,
+      "types": {}
+    },
+    {
+      "id": "lean-lang",
+      "name": "Lean's own about and documentation pages",
+      "hosts": [
+        "lean-lang.org"
+      ],
+      "kinds": [
+        "lab_post"
+      ],
+      "paths": [
+        "/about/",
+        "/documentation/"
       ],
       "deny_paths": [],
       "reaction_paths": [],

@@ -10928,7 +10928,7 @@ finishes. After P1, `config/` governs.
 | `nobel-prize`, `breakthrough-prize`, `fields-medal`, `abel-prize`, `wolf-prize`, `kavli-prize`, `lasker-awards`, `vesuvius-challenge`, `casp` | none | `curator` |
 | `fda`, `ema`, `taiwan-fda`, `pmda`, `clinicaltrials-gov-results` | none | `null` |
 
-- **`source-tiers.json` `reaction_sources`:** `smc` and `scimex` (R1 moved `terence-tao` to `post-hosts.json`; `version` stays 3).
+- **`source-tiers.json` `reaction_sources`:** `smc` and `scimex` (R1 moved `terence-tao` to `post-hosts.json`; `version` stayed 3 through R1 and is 4 from `catchup-2026`'s allowlist change).
 - **`run.json`** (R1): `rules_v05_from` `"2026-12-10"` (provisional: the PR that merges R1 moves it to the morning after the
   merge, §4.11), and `pace` with `check_speed_weeks` 52 and `check_speed_min_cases` 5 after `hold_after_days`.
 - **`journals.json`, `ai-terms.json`, `fields.json`, `source-tiers.json`, `labs.json`, `checkers.json`,
