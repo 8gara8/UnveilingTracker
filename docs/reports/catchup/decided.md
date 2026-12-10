@@ -4,6 +4,11 @@ This file is the list `catchup-2026` writes from (SPEC §12.7, "Saved decision")
 
 ## The question: non-AI Landmarks for Pace C
 
+Non-AI Landmarks answer: Drop
+
+(The line above is the one `scripts/catchup.ts` reads. The table of marks further down is read the same way: a row's `**Keep**`
+means kept.)
+
 **JL answered Drop, on a decision card, on 2026-12-10 at 10:45 Taipei (02:45 UTC).** The card asked "Should 2026 Landmarks without
 an AI role count in Pace C?" and the chosen option was "Drop non-AI Landmarks". This is also the spec's default.
 
