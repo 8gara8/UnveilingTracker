@@ -194,7 +194,7 @@ describe("catchup --push: every refusal comes before any work and leaves everyth
       const h = setup({ start });
       const before = stateOf(h);
       const r = await push(h);
-      expectRefused(r, new RegExp(`^It is ${start} Taipei\\. --push runs from 05:30 and before 11:00, after this morning's run and the siblings' and inside publish's own limit \\(SPEC §12\\.7\\)\\.$`));
+      expectRefused(r, new RegExp(`^It is ${start} Taipei\\. --push runs from 05:30 and before 11:00, after this morning's run and the siblings' and inside publish's own limit \\(SPEC §8\\.14\\)\\.$`));
       expectUntouched(h, before);
       nothingRead(h);
     }
