@@ -288,10 +288,30 @@ describe("landmarkCounts: exclusion (c), the 2026 catch-up's Landmarks with no f
     expect(added.ids).toEqual(["bio-2020-0001", "bio-2026-0001", "bio-2026-0002", "bio-2026-0040"]);
   });
 
-  it("keeps the baseline as it was, whether or not a catch-up Landmark is excluded", () => {
-    const baselineBefore = landmarkCounts([lf("bio-2016-0001", { first_published: "2016-05-01" })], [], D).landmarks.baseline;
-    const withCatchUp = landmarkCounts([lf("bio-2016-0001", { first_published: "2016-05-01" }), lf("bio-2026-0050", { catch_up: true, ledger_frame: null })], [], D);
-    expect(withCatchUp.landmarks.baseline).toEqual(baselineBefore);
+  it("keeps the baseline as it was when an older catch-up Landmark of 2018 has no frame entry, and lets a frame entry move it", () => {
+    // 2018 is in the baseline (2015 to 2019). The older result is in the catch-up's span through a later rung entry, so it is a catch-up finding of 2018.
+    const earlier = [lf("bio-2016-0001", { first_published: "2016-05-01" }), lf("bio-2019-0001", { first_published: "2019-02-01", ai: { role: "none", confidence: null } })];
+    const older = (over: Partial<LedgerFinding>) => lf("bio-2018-0050", { catch_up: true, first_published: "2018-06-01", first_brief: null, ...over });
+    const before = landmarkCounts(earlier, [], D);
+    expect(before.landmarks.baseline).toEqual({ ai: 1, all: 2 });
+
+    // unframed: neither the baseline nor the 2018 row nor the ids move, so the exclusion is what holds the baseline
+    for (const over of [{ ledger_frame: null }, {}]) {
+      const unframed = landmarkCounts([...earlier, older(over)], [], D);
+      expect(unframed.landmarks.baseline, JSON.stringify(over)).toEqual(before.landmarks.baseline);
+      expect(unframed.landmarks.by_year.find((row) => row.year === 2018)).toEqual({ year: 2018, ai: 0, all: 0 });
+      expect(unframed).toEqual(before);
+    }
+
+    // the framed twin is the same finding with the frame entry written: it counts, in the 2018 row and in the baseline
+    const framed = landmarkCounts([...earlier, older({ ledger_frame: "science-boty-2026" })], [], D);
+    expect(framed.landmarks.by_year.find((row) => row.year === 2018)).toEqual({ year: 2018, ai: 1, all: 1 });
+    expect(framed.landmarks.baseline).toEqual({ ai: 2, all: 3 });
+    expect(framed.ids).toEqual(["bio-2016-0001", "bio-2018-0050", "bio-2019-0001"]);
+
+    // and a finding that is no catch-up finding is in the baseline whatever its frame entry
+    const plain = landmarkCounts([...earlier, older({ catch_up: false, ledger_frame: null })], [], D);
+    expect(plain.landmarks.baseline).toEqual({ ai: 2, all: 3 });
   });
 
   it("does not let a correction refile a catch-up Landmark out of the exclusion", () => {
