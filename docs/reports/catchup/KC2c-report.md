@@ -52,3 +52,26 @@ plainly that these eight have stood as published rather than leaving the questio
 
 The walked-back case for the concept card is carded: Erdős problem 11, the claim the curator marks incorrect in 2026,
 read from the problem's own page and from the curator's AI-contributions record.
+
+## KC2d (2026-12-10, 13:55 to 14:10 Taipei)
+
+The cloud writers found that some cards' saved passages did not show the facts the card's own case line states, because
+the six-passage cap had cut the page. Five main record pages were read again through the ordinary reader, with the
+whole page saved where it is short and up to fourteen chosen lines where it is long.
+
+| Item | Page | Now saved | Does it show the AI role the case states? |
+|---|---|---|---|
+| L-003 | `erdosproblems.com/1051` | 12 passages, the whole page (2,053 chars) | **Yes.** Aletheia is named as solving it, the formalised statement is marked Yes, the Google DeepMind team is thanked, and the page's own last edit is dated 1 February 2026 |
+| L-005 | `erdosproblems.com/125` | 17 passages, whole page | Yes |
+| L-014 | `erdosproblems.com/728` | 15 passages, whole page | Yes |
+| L-060 | the AlphaGenome 2 post | 14 chosen lines | Yes |
+| L-054 | the Science paper's page | 14 chosen lines | **Not on the page.** The publisher's page carries front matter only. The method is in the paper's own abstract, which the card holds: the models were trained on one child's ordered speech from home recordings over the first 1,000 days. The card now says to write the role from those lines and not from the page |
+
+Each of the five was checked again for a later record. **None has one.** Every card carries a `passages_note` saying
+what was re-read and when, and `later_records` saying how that was checked.
+
+L-002 and L-017 were deliberately not re-read: the curator's wiki is a Checked-rung record in `checkers.json`, and the
+Disputed rung takes a notice, a paper, a statement or two outside researchers' posts, so neither fall can be written
+under today's rules whatever its passages hold.
+
+Weekly usage: **75 per cent** before this batch and after it, inside JL's 85.

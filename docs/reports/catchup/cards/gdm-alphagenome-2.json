@@ -35,16 +35,32 @@
     "November 11, 2026"
    ],
    "passages": [
-    "We expanded its reach with AlphaGenome Atlas, a platform containing predictions for all 9 billion possible single-letter changes in the human genome.",
-    "Moving beyond the bulk tissue averages of the original model, AlphaGenome 2 can resolve activity inside specialized cells—such as distinct heart muscle or blood immune cells—to help uncover crucial DNA variants that act only in specific cell types.",
-    "The first AlphaGenome model took a million-letter DNA sequence and predicted properties across thousands of experiments from many tissues all at once.",
-    "A conditional model also allows cross-modality imputation, enabling AlphaGenome 2 to predict missing experimental data.",
     "November 11, 2026 Science AlphaGenome 2: Deciphering how cells read DNA to better understand disease Adam Gayoso, Natasha Latysheva, Pushmeet Kohli and Žiga Avsec Read the paper Share Our next-generation DNA sequence model bridges single-cell biology and human genetics, predicting how genetic variants affect hundreds of human cell types.",
-    "Today, we are announcing AlphaGenome 2, our next-generation model that predicts how DNA sequences and their variations impact specific human cell types, giving scientists a powerful new tool to uncover the cellular drivers of disease."
-   ]
+    "Today, we are announcing AlphaGenome 2, our next-generation model that predicts how DNA sequences and their variations impact specific human cell types, giving scientists a powerful new tool to uncover the cellular drivers of disease.",
+    "Last year, we launched AlphaGenome to predict how DNA variants affect molecular activity across broad tissues.",
+    "We expanded its reach with AlphaGenome Atlas, a platform containing predictions for all 9 billion possible single-letter changes in the human genome.",
+    "By zooming in from broad tissue averages to individual cell types and cell states, and redesigning the model’s architecture, AlphaGenome 2 represents a step-change improvement in variant predictive performance.",
+    "Importantly, it allows researchers to predict variant effects in disease-relevant cells that would be missed in broad-tissue models, as well as predictions for cell and disease states that the model hasn’t seen before.",
+    "AlphaGenome 2 identifies nearly twice as many variants that change gene expression in cells, compared to our previous state-of-the-art model.",
+    "Trained on more than 100 million individual cell profiles across 68 tissues, the model turns static cell atlases into a predictive engine for human genetics.",
+    "AlphaGenome 2 is available today for non-commercial research via the AlphaGenome API, and in private preview for commercial research via Google Cloud.",
+    "Redesigning AlphaGenome for specific cell types Comparing how AlphaGenome 1 and 2 treat cell types.",
+    "AlphaGenome produces fixed parallel outputs of bulk tissues and cell lines from a 1-million-letter DNA sequence.",
+    "AlphaGenome 2 is a conditional model, taking a specific biological condition alongside an input DNA sequence, either chosen from a reference catalog of cell types or generated on the fly from a scientist’s own single-cell experiment via our cell encoder.",
+    "The first AlphaGenome model took a million-letter DNA sequence and predicted properties across thousands of experiments from many tissues all at once.",
+    "While efficient, this parallel approach spread the model’s capacity thin and made it hard to capture subtle differences between closely related cell types."
+   ],
+   "re_read_at": "2026-12-10 13:52:18 Taipei"
   }
  ],
  "open_questions": [
   "The only record read is the maker own post; the preprint behind it was not found. The row stays a big claim at Claimed, counted in no number."
- ]
+ ],
+ "passages_note": "The main record page was read again on 2026-12-10 13:52:18 Taipei and its passages saved as up to 14 lines chosen for the AI system and maker, what it did, dated records, formal-proof and checking lines, and any note that the result was already known.",
+ "later_records": {
+  "checked_on": "2026-12-10 13:52:18 Taipei",
+  "how": "the record page itself, re-read in full on this date",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded."
+ }
 }
