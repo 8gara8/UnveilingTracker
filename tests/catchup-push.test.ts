@@ -19,7 +19,7 @@ import { fetchFeed, type FetchOptions, type FetchResult } from "@/lib/feeds/http
 import { loadConfig } from "@/lib/config";
 import { error } from "@/lib/rules/types";
 import { validateAll, type AllOptions, type AllResult } from "@/lib/validate";
-import { PUSH_HOURS, STOP_SIGNALS, inPushHours, installStopGuards, main, onStop, runStopHooks, type CatchUpIo, type GuardedProcess } from "@/scripts/catchup";
+import { PUSH_HOURS, STOP_SIGNALS, dryRun, inPushHours, installStopGuards, main, onStop, runStopHooks, type CatchUpIo, type GuardedProcess } from "@/scripts/catchup";
 import { DRY_RUN_TIME } from "@/scripts/lib/catchup";
 import { NOT_ARM64, PublishError, publishCatchUp, publishUntil, type CatchUpPlan, type PublishDeps } from "@/scripts/publish";
 import { at } from "@/lib/dates";
@@ -466,6 +466,14 @@ describe("catchup --push: the commit", () => {
     expect(h.remoteLog().map((c) => c.subject)).toEqual([SUBJECT]);
   });
 
+  it("S8b a push with no snapshot reads the pages itself: the control of the case above", async () => {
+    const h = setup();
+    const c = counting();
+    const r = await push(h, { io: { fetch: c.fn } });
+    expect(r.code).toBe(0);
+    expect(c.urls.length).toBeGreaterThan(0);
+  });
+
   it("S9 a second push after a success is refused: the issue now exists, and nothing more is committed", async () => {
     const h = setup();
     expect((await push(h)).code).toBe(0);
@@ -502,6 +510,30 @@ describe("catchup --push: the commit", () => {
     }
     // The stamp is the only difference: the unstamped dry-run text of the issue differs from the pushed one.
     expect(dryText.get(`content/issues/${ISSUE}.json`)).not.toBe(fs.readFileSync(path.join(h.root, `content/issues/${ISSUE}.json`), "utf8"));
+  });
+});
+
+describe("catchup --dry-run: the same target as the push", () => {
+  it("D1 judges the tree with { issue }: a set of records whose issue file is missing is the XREF at (publishing), which no date target would name", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "ut-dry-"));
+    roots.push(root);
+    const content = path.join(root, "content");
+    fs.mkdirSync(content, { recursive: true });
+    const records = { files: new Map([["archive-index.json", "{}\n"]]), issue: { id: ISSUE } };
+    const result = dryRun(root, { contentDir: content, config, records } as never);
+    expect(result.issues.filter((i) => i.path === "(publishing)").map((i) => [i.code, i.message])).toEqual([[
+      "XREF", `publishing names the issue ${ISSUE}, but issues/${ISSUE}.json is not in the folder, so no record is being published and each is judged as one published before.`,
+    ]]);
+  });
+
+  it("D2 passes the base set on the tree it writes, as the push judges it", async () => {
+    const h = setup();
+    const r = await push(h, { argv: ["--in", "seed/catchup", "--verify", "--dry-run"] });
+    expect(r.code).toBe(0);
+    expect(r.text).toContain(`The commit "${SUBJECT}" would hold 6 files under content/:`);
+    expect(r.text).toContain("validateAll() found no error on it.");
+    expect(h.remoteLog()).toEqual([]);
+    expect(h.git("rev-list", "--count", "origin/main..HEAD")).toBe("0");
   });
 });
 
