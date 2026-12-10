@@ -229,6 +229,18 @@ describe("CatchUpFinding: the Ledger frame entry (SPEC §12.7, §5.5 exclusion (
     expectMutationFails(CatchUpFinding, finding(), (f) => { f.ledger_frame = 7; }, "ledger_frame");
   });
 
+  it("fails a frame entry that is not a frame list's name: blank, padded, multi-line, capitalised, spaced or a bare checker prefix", () => {
+    // Pace C counts a catch-up Landmark on whether this is non-null (SPEC §5.5 exclusion (c)), so a writer's typo must not count one.
+    for (const bad of [" ", "\t", "\n", " science-boty-2026", "science-boty-2026 ", "science-boty-2026\n", "science-boty\n2026", "Science-BOTY-2026", "science boty 2026",
+      "science--boty-2026", "-science-boty-2026", "science-boty-2026-", "checker:", "checker:nobel prize", "checker: nobel-prize", "checker:nobel-prize\n", "checker:checker:nobel-prize",
+      "Checker:nobel-prize", "science_boty_2026"]) {
+      expectMutationFails(CatchUpFinding, finding(), (f) => { f.ledger_frame = bad; }, "ledger_frame");
+    }
+    for (const good of ["science-boty-2026", "checker:nobel-prize", "physics-world-boty-2026-winner", "checker:erdosproblems-data", "x1"]) {
+      expectValid(CatchUpFinding, { ...finding(), ledger_frame: good });
+    }
+  });
+
   it("fails a frame entry on a finding filed below Landmark, whatever its other fields", () => {
     for (const significance of ["watch", "notable", "major"]) {
       expectOnlyIssue(CatchUpFinding, { ...finding(), significance, ledger_frame: "science-boty-2026" }, "ledger_frame", "not filed as a Landmark");
@@ -273,6 +285,27 @@ describe("the ids, file names and refs of the catch-up", () => {
     expect(CATCHUP_STEM_RE.test("2026-03-01-12.json")).toBe(false);
     expect(catchUpRef("2026-03-01-12")).toBe("cu:2026-03-01-12");
     expect(CATCHUP_REF_PREFIX).toBe("cu:");
+  });
+
+  it("refuses to make a stem, file name or ref the reader would refuse: a counter out of 1 to 99, a fraction, a bad date or a path", () => {
+    for (const n of [1, 9, 10, 99]) {
+      expect(CATCHUP_FILE_RE.test(catchUpFileName("2026-03-01", n)), String(n)).toBe(true);
+      expect(CATCHUP_STEM_RE.test(catchUpStem("2026-03-01", n)), String(n)).toBe(true);
+    }
+    for (const n of [0, 100, 1000, -1, 1.5, 0.5, Number.NaN, Number.POSITIVE_INFINITY, 1e21]) {
+      expect(() => catchUpStem("2026-03-01", n), String(n)).toThrow(RangeError);
+      expect(() => catchUpFileName("2026-03-01", n), String(n)).toThrow(RangeError);
+    }
+    for (const date of ["../x", "../../etc/x", "2026-03-01/..", "2026-13-45", "2026-02-30", "2026-3-1", "26-03-01", "", " 2026-03-01", "2026-03-01\n", "2026-03-01-02", "/tmp/x"]) {
+      expect(() => catchUpStem(date, 1), JSON.stringify(date)).toThrow(RangeError);
+      expect(() => catchUpFileName(date, 1), JSON.stringify(date)).toThrow(RangeError);
+    }
+    expect(() => catchUpFileName("../x", 1)).toThrow(/Not a catch-up file stem/);
+    // a ref is made from a stem the reader reads back, and from nothing else
+    for (const stem of ["2026-03-01-01", "2026-12-07-99"]) expect(parseCatchUpRef(catchUpRef(stem))).toEqual({ kind: "file", stem });
+    for (const stem of ["2026-03-01", "2026-03-01-00", "2026-03-01-100", "2026-13-45-01", "2026-03-01-02.json", "cu:2026-03-01-02", "../x", "", "bio-2026-0012"]) {
+      expect(() => catchUpRef(stem), JSON.stringify(stem)).toThrow(RangeError);
+    }
   });
 
   it("reads a ref as a catch-up file or a stored finding, and nothing else", () => {

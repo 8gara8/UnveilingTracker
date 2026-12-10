@@ -517,6 +517,21 @@ describe("Finding: the Ledger frame entry of a catch-up Landmark (SPEC §4.4, §
     expectMutationFails(Finding, landmark(), (f) => { f.ledger_frame = ""; }, "ledger_frame");
     expectMutationFails(Finding, landmark(), (f) => { f.ledger_frame = 7; }, "ledger_frame");
   });
+
+  it("fails a frame entry that is not a frame list's name: blank, padded, multi-line, capitalised, spaced or a bare checker prefix", () => {
+    // Pace C counts a catch-up Landmark on whether this is non-null (SPEC §5.5 exclusion (c)), so a typo must not count one.
+    for (const bad of [" ", "\t", "\n", " science-boty-2026", "science-boty-2026 ", "science-boty-2026\n", "science-boty\n2026", "Science-BOTY-2026", "science boty 2026",
+      "science--boty-2026", "-science-boty-2026", "science-boty-2026-", "checker:", "checker:nobel prize", "checker: nobel-prize", "checker:nobel-prize\n", "checker:checker:nobel-prize",
+      "Checker:nobel-prize", "science_boty_2026"]) {
+      expectMutationFails(Finding, landmark(), (f) => { f.ledger_frame = bad; }, "ledger_frame");
+    }
+  });
+
+  it("passes the frame entries of the spec's own examples and a list name with a year and a placing", () => {
+    for (const good of ["science-boty-2026", "checker:nobel-prize", "physics-world-boty-2026-winner", "checker:erdosproblems-data", "x1"]) {
+      expectValid(Finding, { ...landmark(), ledger_frame: good });
+    }
+  });
 });
 
 describe("Finding: a reaction that cites a post repeats its person and affiliation (SPEC §4.3)", () => {

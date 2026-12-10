@@ -21,7 +21,7 @@ import { DraftFigure, DraftExplainer, DraftFindingBase, DraftFindingRung, DraftT
 import { DraftIssueDevelopment, DraftIssueDidntHold, DraftIssueTrend, DraftLearn } from "./draft-issue";
 import { postReactionProblems } from "./finding";
 import { CATCHUP_ISSUE_ID } from "./issue";
-import { DraftFindingSource, DraftLearnSource, ID_PATTERNS, LearnId, words } from "./common";
+import { DraftFindingSource, DraftLearnSource, ID_PATTERNS, LearnId, LedgerFrame, words } from "./common";
 
 // ── File names and refs ──────────────────────────────────────────────────────────────────────────
 
@@ -40,26 +40,35 @@ export const CATCHUP_REF_PREFIX = "cu:";
 /** A longlist row's id (SPEC §12.7 `LonglistRow.id`): `L-017`. */
 export const LONGLIST_ID_RE = /^L-\d{3}$/;
 
-/** The stem of the `n`th (from 1) catch-up finding file with `first_published` `date`: `2026-03-01-02`. */
-export function catchUpStem(date: string, n: number): string {
-  return `${date}-${String(n).padStart(2, "0")}`;
-}
-
-/** The file name for the `n`th (from 1) catch-up finding with `first_published` `date`: `2026-03-01-02.json`. */
-export function catchUpFileName(date: string, n: number): string {
-  return `${catchUpStem(date, n)}.json`;
-}
-
-/** The ref that names the catch-up finding file with this stem: `cu:2026-03-01-02`. */
-export function catchUpRef(stem: string): string {
-  return `${CATCHUP_REF_PREFIX}${stem}`;
-}
-
 /** A stem whose date part is a real calendar date (the pattern alone lets `2026-13-45` through). */
 const realStem = (stem: string): boolean => {
   const m = CATCHUP_STEM_RE.exec(stem);
   return m !== null && isValidDate(m[1]!);
 };
+
+/**
+ * The stem of the `n`th (from 1) catch-up finding file with `first_published` `date`: `2026-03-01-02`. Throws a `RangeError` unless the
+ * stem it makes is one this module reads back (`realStem()`: a real calendar date and a counter from 1 to 99), so the name a script writes
+ * is always one `CATCHUP_FILE_RE` accepts, and a date such as `../x` can never reach a path.
+ */
+export function catchUpStem(date: string, n: number): string {
+  const stem = `${date}-${String(n).padStart(2, "0")}`;
+  if (!realStem(stem)) {
+    throw new RangeError(`Not a catch-up file stem: date ${JSON.stringify(date)} and counter ${String(n)} (a real date as YYYY-MM-DD and a whole counter from 1 to 99)`);
+  }
+  return stem;
+}
+
+/** The file name for the `n`th (from 1) catch-up finding with `first_published` `date`: `2026-03-01-02.json`. Throws as `catchUpStem()` does. */
+export function catchUpFileName(date: string, n: number): string {
+  return `${catchUpStem(date, n)}.json`;
+}
+
+/** The ref that names the catch-up finding file with this stem: `cu:2026-03-01-02`. Throws a `RangeError` for a string that is no real stem. */
+export function catchUpRef(stem: string): string {
+  if (!realStem(stem)) throw new RangeError(`Not a catch-up file stem: ${JSON.stringify(stem)} (a real date as YYYY-MM-DD, a hyphen and a counter from 01 to 99)`);
+  return `${CATCHUP_REF_PREFIX}${stem}`;
+}
 
 /** What a ref names: a catch-up file by its stem, or a stored finding by its id; null for any other string. */
 export type ParsedCatchUpRef = { readonly kind: "file"; readonly stem: string } | { readonly kind: "finding"; readonly id: string };
@@ -114,7 +123,7 @@ export const CatchUpFindingBase = z.strictObject({
   ai: base.ai,
   significance: base.significance,
   big_if_holds: base.big_if_holds,
-  ledger_frame: z.string().min(1).nullable()
+  ledger_frame: LedgerFrame.nullable()
     .describe("The Ledger frame entry that lists a Landmark (for example \"science-boty-2026\"), written from the Kobol read of the frame's own page, only when the frame's full 2026 set is published with it; else null (SPEC §12.7 Pace C and the Ledger's frame). Publish keeps it"),
   rung_history: z.array(CatchUpRung).min(1, { error: "A finding has at least one rung entry" }).describe("Oldest first, each dated by its own record"),
   sources: z.array(DraftFindingSource).describe("s1 to sN, in order, no gaps; a post names its person's affiliation"),

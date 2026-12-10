@@ -13,7 +13,7 @@
 import { z } from "zod";
 import { FIELD_CODE_OF } from "../vocab";
 import {
-  AiInfo, Artefacts, FieldId, Figure, FindingId, FindingKind, FindingSource, FindingSourceId, IsoDate, L10n, Reaction, Rung,
+  AiInfo, Artefacts, FieldId, Figure, FindingId, FindingKind, FindingSource, FindingSourceId, IsoDate, L10n, LedgerFrame, Reaction, Rung,
   RungEntry, Significance, SubfieldId, TermId, Who,
 } from "./common";
 
@@ -88,7 +88,7 @@ export const FindingBase = z.strictObject({
   briefs: z.array(IsoDate),
   history: z.boolean(),
   catch_up: z.boolean().default(false).describe("true on each finding the 2026 catch-up publishes (SPEC §4.16); a stored finding without the key reads false"),
-  ledger_frame: z.string().min(1).nullable().default(null).describe("S: the entry of the Ledger's own frame that lists a catch-up Landmark (for example \"science-boty-2026\"), which lets Pace C count it; null on every other finding and on a stored finding without the key (SPEC §4.4, §5.5, §12.7)"),
+  ledger_frame: LedgerFrame.nullable().default(null).describe("S: the entry of the Ledger's own frame that lists a catch-up Landmark (for example \"science-boty-2026\"), which lets Pace C count it; null on every other finding and on a stored finding without the key (SPEC §4.4, §5.5, §12.7)"),
   disclosure: z.boolean(),
   applications: z.tuple([]),
   updated: IsoDate,
