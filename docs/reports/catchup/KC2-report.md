@@ -160,6 +160,15 @@ So place 4, "preprints with two or more named outside reactions", cannot be swep
 Reactions can only arrive the way the NEJM AI editorial did: named in a record we already read.
 
 What that leaves for the catch-up: **no new rows from place 4**, and no reactions on any of the 44 kept items. The
-shortlist and the kept set are unchanged by this sweep. If reactions matter to the issue, the honest options are to
-drop the "two named reactions" route for 2026 and say so, or to add a post search the platforms will answer, which is a
-code change and JL's call, not this batch's.
+shortlist and the kept set are unchanged by this sweep. **Settled on 2026-12-10: place 4 is dropped for the 2026 catch-up**, with no code change. The catch-up therefore says
+plainly that no result was found through outside reactions, and files nothing through the experts route on that basis.
+`docs/CATCHUP.md` and the special issue's note carry the sentence. A post search the platforms will answer is a code
+change for another day, and JL's to ask for.
+
+### The eight Learn discoveries, corrected
+
+`learnBasisProblems()` (`lib/rules/issues.ts`) requires a discovery's first basis to be a finding at a counted rung and
+not a setback. **L-002 is Disputed, so it cannot be a discovery.** It stays as the basis of the walked-back concept card,
+with Erdős problem 11 as its case. L-012 (machine-checked proofs on research problems, Science) takes its place, so the
+eight are L-001, L-003, L-007, L-008, L-012, L-013, L-016 and L-018: three maths, two biology, and one each of
+chemistry, earth and physics. No later record exists for any of them.
