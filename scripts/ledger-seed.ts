@@ -350,13 +350,13 @@ export function findingOf(item: IdentifiedSeed, config: Pick<LoadedConfig, "labs
 
 /**
  * The file text of a seed's finding: the legacy shape its stored file has (SPEC §4.1 "A stored record may lack a key that R1 added"). The stored schema reads the keys R1
- * added with defaults (`big_if_holds`, `catch_up`, `artefacts.released`, each source's `affiliation`, each rung entry's `checks`), and
+ * added with defaults (`big_if_holds`, `catch_up`, `ledger_frame`, `artefacts.released`, each source's `affiliation`, each rung entry's `checks`), and
  * printing it as parsed would add them to every seeded file. A seed is never rewritten and publish adds a key only to an entry it
  * writes, so the text leaves those keys out: it is what the script wrote before R1, byte for byte. A rung entry never gets a `route`
  * (`routeOf()` reads an entry without one by the earlier rules). The result still reads as a `Finding`.
  */
 export function seedFindingText(f: Finding): string {
-  const { big_if_holds: _b, catch_up: _c, ...rest } = f;
+  const { big_if_holds: _b, catch_up: _c, ledger_frame: _l, ...rest } = f;
   const legacy = {
     ...rest,
     artefacts: (({ released: _r, ...a }) => a)(f.artefacts),

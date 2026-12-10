@@ -4,7 +4,8 @@
 // Shape only, as common.ts explains: the explainer's word budgets, `COUNTS` (reactions, related), `GO_DEEPER` (1 to
 // 3 sources), `RUNG_ORDER`, `SOURCE_IDS`, `SUBFIELD_UNKNOWN` and the rest of §4.12 are rules in lib/rules. What a
 // finding's own fields say about each other and no rule owns is checked here: the AI part, the id against the
-// field and the dates, the brief list against `first_brief`, and a finding is never related to itself.
+// field and the dates, the brief list against `first_brief`, a finding is never related to itself, and a Ledger frame entry sits
+// only on a catch-up finding published as a Landmark (SPEC §12.7).
 //
 // New for this project; Cyber's lib/schema/item.ts (items, CVE ids, regions) has no counterpart. The refinement
 // idiom is Cyber's `superRefine` with `path`, and an unrefined `FindingBase` stays for `.pick()` and `.shape`.
@@ -12,7 +13,7 @@
 import { z } from "zod";
 import { FIELD_CODE_OF } from "../vocab";
 import {
-  AiInfo, Artefacts, FieldId, Figure, FindingId, FindingKind, FindingSource, FindingSourceId, IsoDate, L10n, Reaction, Rung,
+  AiInfo, Artefacts, FieldId, Figure, FindingId, FindingKind, FindingSource, FindingSourceId, IsoDate, L10n, LedgerFrame, Reaction, Rung,
   RungEntry, Significance, SubfieldId, TermId, Who,
 } from "./common";
 
@@ -87,6 +88,7 @@ export const FindingBase = z.strictObject({
   briefs: z.array(IsoDate),
   history: z.boolean(),
   catch_up: z.boolean().default(false).describe("true on each finding the 2026 catch-up publishes (SPEC §4.16); a stored finding without the key reads false"),
+  ledger_frame: LedgerFrame.nullable().default(null).describe("S: the entry of the Ledger's own frame that lists a catch-up Landmark (for example \"science-boty-2026\"), which lets Pace C count it; null on every other finding and on a stored finding without the key (SPEC §4.4, §5.5, §12.7)"),
   disclosure: z.boolean(),
   applications: z.tuple([]),
   updated: IsoDate,
@@ -119,6 +121,14 @@ export const Finding = FindingBase.superRefine((f, ctx) => {
   }
   if (!f.history && !f.catch_up && f.first_brief === null) {
     ctx.addIssue({ code: "custom", message: "Only a history entry or a catch-up finding may have no first brief", path: ["first_brief"] });
+  }
+  // The frame entry is a catch-up Landmark's alone: Pace C counts only those (SPEC §5.5 exclusion (c)), and a frame lists Landmarks.
+  if (f.ledger_frame !== null && (!f.catch_up || f.significance !== "landmark")) {
+    ctx.addIssue({
+      code: "custom",
+      message: !f.catch_up ? "ledger_frame is null on a finding that is no catch-up finding" : "ledger_frame is null on a catch-up finding that was not published as a Landmark",
+      path: ["ledger_frame"],
+    });
   }
   // A `by: "catch_up"` entry is a record of a result's past that the catch-up wrote at once (§4.16), so it sits only on its own finding.
   f.rung_history.forEach((entry, i) => {

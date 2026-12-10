@@ -6459,7 +6459,7 @@ Taiwan usage too, since the test requires both languages and checks each Chinese
 | `trend.counter.ancient_texts_ai` | Our own count of ancient-text findings with an AI role, at Checked or above. |
 | `trend.paceMeans` | The Pace line at the top of the page: a rising share means more of the leading journals' papers use AI methods. It does not say the work is better. |
 | `trend.checkSpeedMeans` | A shorter time means outside checks are keeping up with AI-aided results. It does not say the results are right. |
-| `charts.landmarksOldBar` | Counted by the Landmark bar in force before 21 Dec 2026, so the years compare fairly with 2015 to 2019. |
+| `charts.landmarksOldBar` | Counted by the Landmark bar in force before 21 Dec 2026, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added. |
 
 `trend.paceMeans` and `trend.checkSpeedMeans` are the meaning sentences of Pace A and check speed in the trend block, and `charts.landmarksOldBar`
 is C's old-bar sentence (each drawn as §7 Charts says). Three long texts are too long for this table and sit after it, in English as they print for

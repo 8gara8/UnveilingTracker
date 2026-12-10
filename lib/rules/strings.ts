@@ -197,7 +197,7 @@ const DRAFT_RUNG = { rung: V, date: V, source_id: V, route: V, "checks.*.source_
 
 /** A stored finding (`content/findings/<id>.json`, SPEC §4.4). */
 const FINDING_TABLE: Table = table(
-  { id: V, field: V, subfield: V, kind: V, title: prose("title"), depth: V, "go_deeper.*": V, significance: V, big_if_holds: prose("big_if_holds"), rung: V },
+  { id: V, field: V, subfield: V, kind: V, title: prose("title"), depth: V, "go_deeper.*": V, significance: V, big_if_holds: prose("big_if_holds"), ledger_frame: V, rung: V },
   under("explainer", EXPLAINER), under("ai", AI),
   under("rung_history.*", STORED_RUNG),
   { "since_then.*.date": V, "since_then.*.text": prose("since_then"), "since_then.*.source_ids.*": V },
