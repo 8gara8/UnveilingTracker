@@ -28,6 +28,7 @@
     "backfill": "tsx scripts/backfill.ts",
     "samples": "tsx scripts/pace-samples.ts",
     "ledger:seed": "tsx scripts/ledger-seed.ts",
+    "catchup": "tsx scripts/catchup.ts",
     "context": "tsx scripts/build-context.ts",
     "daily": "tsx scripts/daily.ts",
     "publish": "tsx scripts/publish.ts",

@@ -34,7 +34,7 @@ const config = loadConfig(path.join(ROOT, "config"));
 const MB = 1024 * 1024;
 
 /** The fixture folders each scanned: P1's, P3's `recheck` (the re-check's saved answers), P2's `feeds` (the saved pages and feed captures; P2 adds the checks they need below) and P3's `agent` (the fake CLI, three recorded transcripts and the pinned CLI help). */
-const FAMILIES = ["agent", "context", "drafts", "drafts-zh", "empty-content", "evidence", "feeds", "injection", "metrics", "openalex", "packs", "recheck", "reference", "site-content", "site-quiet", "state"];
+const FAMILIES = ["agent", "catchup", "context", "drafts", "drafts-zh", "empty-content", "evidence", "feeds", "injection", "metrics", "openalex", "packs", "recheck", "reference", "site-content", "site-quiet", "state"];
 /** The builders' source code: not a fixture, so it is read only for its links (the world's, never the negatives' in invalid/). */
 const CODE_FOLDER = "src";
 const TEXT_KINDS = [".json", ".jsonl", ".md", ".mjs", ".txt", ".xml", ".html"];
