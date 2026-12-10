@@ -434,7 +434,11 @@
       ],
       "sha256": "137a2a6a1bf5aeaf80da6b441cbe2ffd59e5cdb5ee70d20be6dd1f5b8b90f87f",
       "hashed_at": "2026-12-11T03:26:59+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-11",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://biorxiv.org/content/10.1101/013433v1": {
       "first_cited": "2026-11-28",
