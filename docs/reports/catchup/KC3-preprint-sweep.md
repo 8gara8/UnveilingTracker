@@ -97,3 +97,96 @@ of the date but not a page we have read:
 
 **What I did not do:** I edited no finding. The dates above are for the cloud to write in, and five of them have a
 page we have read while eight rest on the DOI alone.
+
+## Crossref's own relations and notices, read for every journal DOI
+
+OpenAlex lists where a copy sits. Crossref says what the publisher itself declares: a `has-preprint` or
+`is-preprint-of` relation, and any correction or retraction notice. The two disagree often, so both are here.
+
+| Finding file | Journal DOI | Preprint Crossref declares | Correction or retraction notice |
+|---|---|---|---|
+| 2025-12-02-01.json | 10.1103/n3ld-b4wv | 10.48550/arXiv.2512.02968 (posted unknown) | none |
+| 2026-01-06-01.json | no DOI | - | - |
+| 2026-01-08-01.json | 10.1126/science.ads9530 | 10.1101/2024.09.02.610777 (posted 2024-9-3) | none |
+| 2026-01-12-01.json | 10.1021/acs.est.5c15230 | none in Crossref | none |
+| 2026-02-10-01.json | 10.1103/v28b-5qmp | none in Crossref | none |
+| 2026-03-04-01.json | 10.1073/pnas.2530709123 | none in Crossref | none |
+| 2026-03-04-02.json | 10.1021/jacs.5c22724 | none in Crossref | none |
+| 2026-04-02-01.json | 10.1126/science.adv7924 | 10.1101/2025.01.08.631726 (posted 2025-1-8) | none |
+| 2026-04-09-01.json | no DOI | - | - |
+| 2026-04-30-01.json | 10.1126/science.aeb5171 | none in Crossref | none |
+| 2026-05-14-01.json | 10.1126/science.aef1620 | none in Crossref | none |
+| 2026-05-15-01.json | 10.1029/2025gl121175 | none in Crossref | none |
+| 2026-05-19-01.json | 10.1038/s41586-026-10644-y | none in Crossref | none |
+| 2026-05-20-01.json | no DOI | - | - |
+| 2026-05-22-01.json | 10.1073/pnas.2531760123 | none in Crossref | none |
+| 2026-05-28-01.json | 10.1073/pnas.2524747123 | none in Crossref | none |
+| 2026-06-15-01.json | no DOI | - | - |
+| 2026-06-18-01.json | 10.1056/aics2501343 | none in Crossref | none |
+| 2026-07-02-01.json | 10.1126/science.adr3817 | none in Crossref | none |
+| 2026-07-16-01.json | 10.1126/science.aed6123 | none in Crossref | none |
+| 2026-08-20-01.json | 10.1126/science.adz4351 | none in Crossref | none |
+| 2026-08-27-01.json | 10.1126/science.aeg6829 | none in Crossref | none |
+| 2026-09-03-01.json | 10.1126/science.aee1792 | none in Crossref | none |
+| 2026-09-24-01.json | no DOI | - | - |
+| 2026-09-30-01.json | 10.1073/pnas.2536158123 | none in Crossref | none |
+| 2026-10-02-01.json | 10.1073/pnas.2607372123 | none in Crossref | none |
+| 2026-10-08-01.json | 10.1126/science.aej2213 | none in Crossref | none |
+| 2026-11-05-01.json | 10.1126/science.aeh9311 | none in Crossref | none |
+| 2026-11-11-01.json | no DOI | - | - |
+| 2026-11-17-01.json | no DOI | - | - |
+| 2026-11-26-01.json | 10.1126/science.aeh2982 | none in Crossref | none |
+
+## What the second pass adds
+
+The ten records our page reader cannot fetch were read through the pipeline's own abstract fallback and are saved in
+`cards/_earlier-records-2.json`. **All ten gave a record, and every abstract is well over the 40-character floor**
+(872 to 2,676 characters), so none of them has to be left out for want of text. Each came from Crossref.
+
+**Two more findings are filed under a late date, which the first sweep could not show** because their identifiers
+carry no date:
+
+| Finding | first_published | Earlier record | Its posted date |
+|---|---|---|---|
+| 2026-05-15-01 | 2026-05-15 | EarthArXiv, 10.31223/x56x6v | **2025-07-27** |
+| 2026-05-28-01 | 2026-05-28 | SSRN, 10.2139/ssrn.5118632 | **2025** (Crossref gives the year only) |
+
+That makes **fifteen** of the 31, not thirteen.
+
+**The posted date and the date in the DOI are not the same date, and the posted date is the one to write in.** bioRxiv
+and medRxiv put the submission date in the DOI; the record says when it went public, which is a day or three later:
+
+| Record | Date in its DOI | Crossref's posted date |
+|---|---|---|
+| 10.1101/2024.09.02.610777 | 2024-09-02 | 2024-09-03 |
+| 10.1101/2025.02.04.636539 | 2025-02-04 | 2025-02-05 |
+| 10.1101/2025.05.30.656746 | 2025-05-30 | 2025-06-02 |
+| 10.64898/2026.03.28.715023 | 2026-03-28 | 2026-03-31 |
+| 10.64898/2026.05.21.726960 | 2026-05-21 | 2026-05-22 |
+| 10.1101/2024.09.23.612957 | 2024-09-23 | 2024-09-25 |
+
+Only 10.1101/2025.01.08.631726 and 10.64898/2025.12.08.692503 agree with their own identifier. So the eight dates in
+the table above, which rest on the DOI alone, are each a day or two early. Use the posted date from the card file.
+
+## Two things the relation table shows
+
+**Crossref declares a preprint for three findings. OpenAlex found a repository copy for fifteen.** Crossref's
+`has-preprint` relation only exists where the publisher deposited it, and most did not: the relation is useful as
+confirmation and useless as a search. Anyone checking this again should ask OpenAlex for locations, not Crossref for
+relations.
+
+**No finding's own Crossref record carries a correction or retraction notice. Not one, including the paper that has a
+correction.** `10.1073/pnas.2524747123` is corrected by `10.1073/pnas.2621051123`, which this run confirmed from the
+correction's side, where its `update-to` field names the paper. The paper's own record has no `updated-by` entry
+pointing back. A check that looks only at a paper's own record will therefore miss its corrections, and ours did: the
+L-033 correction was found because KC2 happened to read the correction record. **This is a gap in how we verify, not a
+fact about these 31 papers**, and it is worth a rule of its own: to learn whether a paper has been corrected, search
+Crossref for notices whose `update-to` names it.
+
+## One record was checked for being the same work at all
+
+`10.64898/2026.03.28.715023` is titled "The First 1000 Days: An Agent-Based Model of Early Language Acquisition",
+which is not the journal paper's title. A differently titled record is exactly where a wrong link would hide, so its
+abstract was read against the paper's: both describe the First 1000 Days dataset, ultra-dense daily recordings of
+individual children, and one cognitively grounded learning agent per child. It is the same work, and the note is in
+the card file. The other fourteen match on title or author list.
