@@ -11,7 +11,7 @@ Run on Kobol on 2026-12-10 from 10:25 to about 11:45 Taipei (02:25 to 03:45 UTC)
 | Kobol only, in a session JL starts | JL typed "longlist go" at 10:21 Taipei |
 | Evenings, from 18:00 | **Changed by JL.** JL asked at 10:12 Taipei why it had to wait, and said go at 10:21. The reason for the evening slot is the shared usage window, not the mornings; everything else held |
 | Nothing from 03:00 to 05:30, reads over by 01:40 | Held: every read fell between 10:25 and 11:45 |
-| Start only under 80 per cent usage, stop at 80 | Held. The morning run's record showed the seven-day window at 69 per cent; the account showed weekly usage at 71 per cent at the start and the same at the end. A relayed note said JL would allow 85 per cent, but JL's own words did not reach this session, so the spec's 80 stood. It was never approached |
+| Start only under 80 per cent usage, stop at 80 | Held, and never approached. The morning run's record showed the seven-day window at 69 per cent; the account showed weekly usage at 71 per cent at the start and the same at the end. **Changed by JL for the batches that follow:** JL wrote at 10:22 Taipei, "don't stop at 79%, stop at 85% it's ok". The message reached this session after the reading was over, so KC1 ran under 80; KC2 stops at 85 |
 | At most 1,000 OpenAlex credits a day | 120 used (two list requests of 100 and 10 pages, 10 credits each) |
 | Primary records only | Held: every row cites a journal page, a maker's own post or a curator's record. No press, no explainer |
 | No dangerous detail | One qualifying result was left out on purpose (below) |

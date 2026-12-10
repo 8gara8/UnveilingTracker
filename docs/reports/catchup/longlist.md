@@ -6,8 +6,11 @@ Read on Kobol on 2026-12-10 from 10:25 to about 11:40 Taipei (02:25 to 03:40 UTC
 **The start time.** SPEC §12.7 has this reading run in the evening, from 18:00 Taipei. JL asked on 2026-12-10 at 10:12 Taipei why
 it had to wait, and said go at 10:21. Nothing else changed: no read fell between 03:00 and 05:30, the reads were over well before
 01:40, OpenAlex cost 120 credits of the 1,000 allowed for the day, and every usage window stayed under 80 per cent (weekly usage
-was 71 per cent at the start and at the end). A relay said JL would allow 85 per cent, but JL's own words did not reach this
-session, so the spec's 80 per cent stood. It was never approached.
+was 71 per cent at the start and at the end).
+
+**The usage limit.** JL wrote at 10:22 Taipei: "don't stop at 79%, stop at 85% it's ok". That message reached this session only
+after the reading was over, so this batch ran under the spec's 80 per cent, which it never approached. JL's 85 per cent stands for
+the batches that follow.
 
 ## What was read
 
