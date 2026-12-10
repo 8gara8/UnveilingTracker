@@ -125,18 +125,36 @@
    "article_types": [
     "Journal Article"
    ],
-   "chars": 1053,
+   "chars": 39416,
    "login_wall": false,
    "dates_found": [],
    "passages": [
-    "The first 1000 days: Modeling language learning from individual children's everyday speech.",
-    "Large language models show that language is learnable from data, but their scale and training conditions differ sharply from a child's natural experience.",
-    "Children learn to understand and speak from the speech around them, yet how that everyday input shapes learning remains unresolved.",
-    "We trained cognitively feasible, child-specific models on longitudinal home recordings from eight children across their first 1000 days of life.",
-    "Each model learned incrementally from a single child's ordered speech input without prior linguistic knowledge, developing phoneme-like and word-form representations that tracked each child's learning pace.",
-    "Learning was dependent on dense daily sampling and replay of recent input, indicating that both experience- and memory-related processes are necessary."
-   ]
+    "To simulate human children’s experience, Raviv et al. trained a machine learning model on dense longitudinal recordings of words heard by individual human infants, with daytime input equivalent to what a single child heard in one day followed by overnight replay of the cumulative input up to that point (see the Perspective by Harmon and Rowland).",
+    "With this training approach, each child’s model learned at about the same rate as the human child, supporting the real-world relevance of this modeling approach. —Yevgeniya Nusinovich Structured Abstract INTRODUCTION Children learn to understand and produce speech from the language they hear every day, but how that everyday experience shapes learning remains an open question.",
+    "Modern artificial intelligence (AI) language models show that language can be learned from data, yet they train on far more input than any child hears, using training protocols that are quite different from how children actually learn.",
+    "We built a separate learning model for each child, with no prior knowledge of speech or words.",
+    "Each model learned only from the speech available to that child, processed day by day in the order it was originally experienced.",
+    "We then tested whether the models learned distinct speech sounds and words and whether their learning pace tracked the developmental trajectory of the corresponding child.",
+    "Within that framework, three internal model parameters governed the pace of learning, capturing individual differences and offering an interpretable account of how learning mechanisms interact with experience to support language acquisition.",
+    "CONCLUSION Together, our results show that the everyday speech available to an individual child, combined with biologically inspired learning and memory processes, provides sufficient structure to support core aspects of language learning.",
+    "Trained on individual children’s day-by-day speech input across the first 1000 days, the model learned first to distinguish speech sounds and then words, gradually building a lexicon.",
+    "From birth through toddlerhood, the model’s vocabulary grew along a trajectory that closely matched each child’s measured vocabulary growth. [Illustration credit: Z.",
+    "Lavi-Hasson] Abstract Children learn to understand and speak from the speech around them, yet how that everyday input shapes learning remains unresolved.",
+    "Each model learned incrementally from a single child’s ordered speech input without prior linguistic knowledge, developing phoneme-like and word-form representations that tracked each child’s learning pace.",
+    "Learning was dependent on dense daily sampling and replay of recent input, indicating that both experience- and memory-related processes are necessary.",
+    "These findings show that everyday experience contains sufficient structure for language learning and establish child-specific modeling for testing developmental theories."
+   ],
+   "re_read_at": "2026-12-10 13:52:18 Taipei"
   }
  ],
- "open_questions": []
+ "open_questions": [
+  "Read again in full on 2026-12-10: the journal page itself names no AI system, because the publisher page carries the abstract and front matter only. The method is shown in the paper own abstract, which this card holds in abstract_passages; write the AI role from those lines and cite the paper, not the page furniture."
+ ],
+ "passages_note": "The main record page was read again on 2026-12-10 13:52:18 Taipei and its passages saved as up to 14 lines chosen for the AI system and maker, what it did, dated records, formal-proof and checking lines, and any note that the result was already known.",
+ "later_records": {
+  "checked_on": "2026-12-10 13:52:18 Taipei",
+  "how": "Crossref update-to and updated-by on the paper's DOI",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded."
+ }
 }
