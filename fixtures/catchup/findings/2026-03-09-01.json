@@ -1,0 +1,81 @@
+{
+  "longlist_id": "L-002",
+  "field": "physics",
+  "subfield": "condensed-matter",
+  "kind": "result",
+  "title": "SAMPLE: A network proposes structures and seven of twenty hold their shape",
+  "explainer": {
+    "found": "A network proposed 300 candidate structures. The team made 20 of them in the lab. Seven of the 20 held the predicted shape.",
+    "matters": "Finding new materials by trial and error takes years. A method that proposes good candidates could shorten the search for a better material.",
+    "ai_helped": "Sample Lab built Sample Network and trained it on known structures. The network proposed every candidate. People chose which ones to make and measured each one.",
+    "how_sure": "Preprint. Sample Lab posted the work on arXiv, and no journal has reviewed it. No other lab has repeated it.",
+    "background": "A structure is the pattern in which atoms sit, and it decides how a material behaves.",
+    "could_lead": "If the method holds up, it could help labs find better materials sooner."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Sample Network",
+        "maker": "Sample Lab"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "It proposed 300 candidates, and the team made 20 of them in the lab",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-03-09",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "note": null
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "SAMPLE: A network proposes new structures that hold their shape",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2602.99011",
+      "doi": null,
+      "published_at": "2026-03-09T20:00:00+08:00"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2602.99011"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Sample Lab (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-03-09"
+}

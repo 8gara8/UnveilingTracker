@@ -1,0 +1,21 @@
+{
+  "kind": "concept",
+  "title": "Why a preprint is not yet checked",
+  "text": "A preprint is a research paper that its authors post online before any journal has reviewed it. Anyone can read it the day it appears. That speed is useful, because other scientists can start testing the idea at once.\n\nThe cost is that nobody outside the team has checked the work yet. In a journal, other experts read the paper first and ask hard questions. They may find a mistake, or ask for another test. A preprint skips that step, so its claims are still only claims.\n\nThis tracker marks a preprint with its own rung, below Checked. The label says one thing: the authors have said it, and no one else has confirmed it. Many preprints later pass peer review. Some change a lot on the way. A few are withdrawn.\n\nTake the sample network that proposed 300 structures. Its team made 20 of them and saw seven hold the shape the network predicted. That is a real result to report. It does not yet show that the method works for other teams or other materials. Another lab would have to repeat it, or a journal would have to review it.\n\nWhen you read a preprint, look for three things. Ask who wrote it and who paid for it. Ask whether the data and code are released, so others can rerun them. Ask whether anyone outside the team has said they checked the result.\n\nNone of these questions proves anything alone. Together they tell you how much weight to give the claim today, and what would raise it tomorrow.",
+  "based_on": [
+    "cu:2026-03-09-01"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "preprint",
+      "title": "SAMPLE: A network proposes new structures that hold their shape",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2602.99011",
+      "doi": null,
+      "published_at": "2026-03-09T20:00:00+08:00"
+    }
+  ],
+  "terms": []
+}
