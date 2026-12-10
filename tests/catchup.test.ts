@@ -874,6 +874,39 @@ describe("the records", () => {
     expect(r.records!.learn[0]!.disclosure).toBe(true);
   });
 
+  it("C52d first_used is the push day for the piece the issue names and null for every other piece", async () => {
+    const other = "a-second-note-on-a-preprint";
+    const set = edited((s) => {
+      const copy = structuredClone(s.learn[LEARN_SLUG]!);
+      copy.title = "A second note on a preprint";
+      s.learn[other] = copy;
+      s.issue.learn = other;
+    });
+    const r = await verify(world(set));
+    expect(errorsOf(r.issues)).toEqual([]);
+    const byId = new Map(r.records!.learn.map((p) => [p.id, p]));
+    expect(byId.get(r.records!.learnIds.get(other)!)!.first_used).toBe(D);
+    expect(byId.get(r.records!.learnIds.get(LEARN_SLUG)!)!.first_used).toBeNull();
+    // The archive index says the same.
+    const used = new Map(r.records!.archive.learn.map((x) => [x.id, x.first_used]));
+    expect(used.get(r.records!.learnIds.get(other)!)).toBe(D);
+    expect(used.get(r.records!.learnIds.get(LEARN_SLUG)!)).toBeNull();
+  });
+
+  it("C52e a Learn piece's disclosure follows the finding it is based on, and only that finding", async () => {
+    // The piece is based on the physics file. The biology file naming Claude changes nothing for it; the physics file naming Claude does.
+    const other = edited((s) => { s.findings[FILE_BIO]!.explainer.background += " Some labs use Claude to rank molecules."; });
+    const a = await verify(world(other));
+    expect(errorsOf(a.issues)).toEqual([]);
+    expect(a.records!.findings.map((f) => f.disclosure)).toEqual([true, false]);
+    expect(a.records!.learn[0]!.disclosure).toBe(false);
+    const based = edited((s) => { s.findings[FILE_PHYS]!.explainer.background += " Some labs use Claude to rank molecules."; });
+    const b = await verify(world(based));
+    expect(errorsOf(b.issues)).toEqual([]);
+    expect(b.records!.findings.map((f) => f.disclosure)).toEqual([false, true]);
+    expect(b.records!.learn[0]!.disclosure).toBe(true);
+  });
+
   it("C52c a figure, a note on a rung entry and a check become the stored forms: English only, the other language null", () => {
     const f = catchUpSet().findings[FILE_BIO]!;
     f.figure = {
