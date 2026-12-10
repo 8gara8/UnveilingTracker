@@ -41,8 +41,8 @@
       "date": "2026-03-02",
       "source_id": "s1",
       "route": "peer_review",
-      "checks": [],
-      "note": null
+      "note": null,
+      "checks": []
     }
   ],
   "sources": [
