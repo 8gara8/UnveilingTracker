@@ -30,20 +30,31 @@
    "url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/",
    "final_url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/",
    "status": 200,
-   "fetched_at": "2026-12-10T11:53:03+08:00",
-   "article_types": [],
-   "chars": 12956,
-   "login_wall": false,
+   "read_at": "2026-12-10 14:29:14 Taipei",
    "dates_found": [
     "May 20, 2026"
    ],
    "passages": [
     "May 20, 2026 ResearchMilestone An OpenAI model has disproved a central conjecture in discrete geometry Read the proof (opens in a new window)Read the companion remarks (opens in a new window) Share For nearly 80 years, mathematicians have studied a deceptively simple question: if you place n n n points in the plane, how many pairs of points can be exactly distance 1 1 1 apart?",
-    "Mathematics provides a particularly clear testbed for reasoning: the problems are precise, potential proofs can be checked, and a long argument only works if the reasoning holds together from beginning to end.",
-    "This is the planar unit distance problem, first posed by Paul Erdős in 1946.",
-    "It is one of the best-known questions in combinatorial geometry, easy to state and remarkably difficult to resolve.",
+    "An internal OpenAI model has disproved this longstanding conjecture, providing an infinite family of examples that yield a polynomial improvement.",
+    "People choose the problems that matter, interpret the results, and decide what questions to pursue next. 2026 Author OpenAI Keep reading View all The demand for frontier intelligence ResearchDec 2, 2026 Perplexity and Intelligence ResearchNov 22, 2026 MedChemBench: Benchmarking AI for medicinal chemistry ResearchNov 20, 2026",
+    "The proof has been checked by a group of external mathematicians.",
     "The 2005 book Research Problems in Discrete Geometry, by Brass, Moser, and Pach, calls it “possibly the best known (and simplest to explain) problem in combinatorial geometry.” Noga Alon, a leading combinatorialist at Princeton, describes it as “one of Erdős’ favorite problems.” Erdős even offered a monetary prize for resolving this problem.",
-    "Since Erdős’s original work, the prevailing belief has been that the “square grid” constructions depicted further below were essentially optimal for maximizing the number of unit-distance pairs."
+    "In this case, it produced a proof resolving the open problem.",
+    "It marks the first time that a prominent open problem, central to a subfield of mathematics, has been solved autonomously by AI.",
+    "The method by which the problem was solved is also notable.",
+    "I believe it would be fair to say that every mathematician working in Combinatorial Geometry thought about this problem, and lots of mathematicians working in other areas spent at least some time thinking about it… The solution of the problem by the internal model of Open AI is, in my opinion, an outstanding achievement, settling a long-standing open problem.",
+    "It is noteworthy that a significant majority of the thoughts are trying to construct a counterexample to the widely believed upper bound, rather than trying to prove it.",
+    "I actually briefly worked on this problem and tried to make a counterexample, but failed to make progress… It is definitely an intimidating construction to see through even if you know what is going on, and even harder to go play for yourself.” Jacob Tsimerman Noga Alon Tim Gowers Arul Shankar Jacob Tsimerman Noga Alon Tim Gowers Arul Shankar Jacob Tsimerman The proof is available here(opens in a new window).",
+    "Our new result disproves this conjecture.",
+    "As evidence in favor of the conjecture, Matoušek and Alon-Bucić-Sauermann studied the problem with non-Euclidean distances in the plane, and proved that \"most\" of these non-Euclidean distances obey the conjecture in some sense.",
+    "What this means for mathematics This result marks an important moment in the interaction between AI and mathematics: an AI system has autonomously resolved a longstanding open problem at the center of an active field.",
+    "It does not simply settle a specific conjecture, but may provide mathematicians with a bridge to begin exploring further related problems.",
+    "Bloom also points toward a broader possibility: “The frontiers of knowledge are very spiky, and no doubt the coming months and years will see similar successes in many other areas of mathematics, where long-standing open problems are resolved by an AI revealing unexpected connections and pushing the existing technical machinery to its limit.",
+    "No previous AI-generated proof has come close to that.” Tim Gowers “The model’s CoT is deeply interesting.",
+    "You can find an abridged version of the model’s chain of thought here(opens in a new window).",
+    "As Thomas Bloom writes in the companion note: “When assessing the importance and influence of an AI-generated proof, a question I ask myself is: has this taught us something new about the problem?",
+    "This is the planar unit distance problem, first posed by Paul Erdős in 1946."
    ]
   },
   {
@@ -51,19 +62,35 @@
    "url": "https://www.erdosproblems.com/90",
    "final_url": "https://www.erdosproblems.com/90",
    "status": 200,
-   "fetched_at": "2026-12-10T11:53:04+08:00",
-   "article_types": [],
-   "chars": 2804,
-   "login_wall": false,
+   "read_at": "2026-12-10 14:29:14 Taipei",
    "dates_found": [
     "16 October 2026",
     "2026-12-10"
    ],
    "passages": [
-    "$500 Does every set of $n$ distinct points in $\\mathbb{R}^2$ contain at most $n^{1+O(1/\\log\\log n)}$ many pairs which are distance 1 apart? #90: [Er46b][Er61,p.243][Er75f,p.100][Er81,p.13][Er82e,p.61][Er83c,p.52][Er85,p.2][Er90,p.475][Er94b,p.267][Er95,p.14][Er97c,p.68][Er97e,p.528][Er97f,p.5][Va99,4.67] geometry | distances The unit distance problem.",
+    "Forum Inbox Favourites Tags More FAQ Prizes Problem Lists Definitions Links Forum Menu Inbox Favourites Tags FAQ Prizes Problem Lists Definitions Links Random $500 Does every set of $n$ distinct points in $\\mathbb{R}^2$ contain at most $n^{1+O(1/\\log\\log n)}$ many pairs which are distance 1 apart? #90: [Er46b][Er61,p.243][Er75f,p.100][Er81,p.13][Er82e,p.61][Er83c,p.52][Er85,p.2][Er90,p.475][Er94b,p.267][Er95,p.14][Er97c,p.68][Er97e,p.528][Er97f,p.5][Va99,4.67] geometry | distances The unit distance problem.",
+    "In [Er94b] Erdős dates this conjecture to 1946.",
     "In [Er82e] he offers \\$300 for a proof or disproof of the upper bound $n^{1+o(1)}$.",
     "This would be the best possible, as is shown by a set of lattice points.",
-    "It is easy to show that there are $O(n^{3/2})$ many such pairs."
+    "It is easy to show that there are $O(n^{3/2})$ many such pairs.",
+    "Spencer, Szemerédi, and Trotter [SST84] proved an upper bound of $O(n^{4/3})$.",
+    "In [Er83c] and [Er85] Erdős offers \\$250 for an upper bound of the form $n^{1+o(1)}$.",
+    "Part of the difficulty of this problem is explained by a result of Valtr (see [Sz16]), who constructed a metric on $\\mathbb{R}^2$ and a set of $n$ points with $\\gg n^{4/3}$ unit distance pairs (with respect to this metric).",
+    "The methods of the upper bound proof of Spencer, Szemerédi, and Trotter [SST84] generalise to include this metric.",
+    "Therefore to prove an upper bound better than $n^{4/3}$ some special feature of the Euclidean metric must be exploited.",
+    "See a survey by Szemerédi [Sz16] for further background and related results.",
+    "This has been disproved: there are, for infinitely many $n$, a set $P$ of $n$ points in $\\mathbb{R}^2$ such that the number of unit distance pairs in $P$ is at least $n^{1+c}$, where $c>0$ is an absolute constant.",
+    "For further details see this paper by Sawin, and this paper for further remarks.",
+    "A formal proof of the upper bound $O(n^{4/3-c})$ for some constant $c>0$ is available here.",
+    "See also [92], [96], [605], and [956].",
+    "The higher dimensional generalisation is [1085].",
+    "Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
+    "Comments (47) Proof claims (0) More information and links This page was last edited 16 October 2026.",
+    "(View history) (View the LaTeX source) When referring to this problem, please use the original sources of Erdős.",
+    "If you wish to acknowledge this website, the recommended citation format is: T.",
+    "Bloom, Erdős Problem #90, https://www.erdosproblems.com/90, accessed 2026-12-10 From the external database.",
+    "(You can help update this.) Formalised statement?",
+    "Yes OEIS A186705 Reactions Likes TerenceTao Open to collaboration None Currently working on None Looks difficult None Looks tractable None Could be formalisable None Working on formalising None Previous Next"
    ]
   },
   {
@@ -71,27 +98,38 @@
    "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
    "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
    "status": 200,
-   "fetched_at": "2026-12-10T11:53:03+08:00",
-   "article_types": [],
-   "chars": 42755,
-   "login_wall": false,
+   "read_at": "2026-12-10 14:29:14 Taipei",
    "dates_found": [
     "May 2, 2026"
    ],
    "passages": [
+    "Computation Problem AI systems Date Computation [396] Claude Opus 4.6, Gemini 3.1 Deep Think, GPT-5.4 Pro 23 Mar-4 Apr, 2026 OEIS sequence [513] GPT-5.2 Pro 12 Feb, 2026 Numerical certificate [650] AlphaEvolve 7 Mar, 2026 Numerical optimization Clone this wiki locally",
     "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+    "Blog post \"Formalization of Erdős problems\" by Boris Alexeev, 5 Dec, 2025.",
     "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
     "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
-    "If you are looking for famous solutions, we have information on some notable cases."
+    "If you are looking for famous solutions, we have information on some notable cases.",
+    "Introduction Color indicators 🟢: Full resolution. 🟡: Partial progress. 🔴: Incorrect work. ⚪: Unverified.",
+    "Section placement Full details are found here. 1.",
+    "What to do when I think I managed to get AI to solve an Erdős problem?",
+    "External links Sorted by the author's last name alphabetically.",
+    "Webpage by Przemek Chojecki, collecting AI attempts on Erdős problems.",
+    "Webpage by Mehmet Mars Seven, collecting AI attempts on Erdős problems."
    ]
   }
  ],
- "open_questions": [],
+ "open_questions": [
+  "KC2e, 2026-12-10 14:35 Taipei: OpenAI's post is dated on its own page, \"May 20, 2026\", and the curator's table row is saved. The card's note says an Anthropic model reached the same result on 2026-05-26: NO record showing that was found, on the curator's pages or elsewhere, so the disclosure cannot rest on it. Either the writer finds such a record or the Anthropic line comes out of the note and no disclosure is claimed on that basis."
+ ],
  "learn_discovery": true,
  "later_records": {
-  "checked_on": "2026-12-10 13:10 Taipei",
-  "how": "the curator's own record and the problem page, which carry any change",
+  "checked_on": "2026-12-10 14:29:14 Taipei",
+  "how": "the record pages themselves, read again on this date",
   "found": [],
-  "statement": "No correction, retraction or expression of concern is recorded. The item stands as published."
- }
+  "statement": "No correction, retraction or expression of concern is recorded."
+ },
+ "page_metadata_dates": [
+  "timedatetime: 2026-12-02T20:00:00Z"
+ ],
+ "passages_note": "Read again on 2026-12-10 14:29:14 Taipei for KC2e: the main record saved whole where short, otherwise up to 20 lines chosen for the system and maker, what it did, dates, formal-proof and checking lines. "
 }

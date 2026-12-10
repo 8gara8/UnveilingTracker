@@ -30,54 +30,59 @@
    "url": "https://www.erdosproblems.com/619",
    "final_url": "https://www.erdosproblems.com/619",
    "status": 200,
-   "fetched_at": "2026-12-10T11:53:31+08:00",
-   "article_types": [],
-   "chars": 2075,
-   "login_wall": false,
+   "read_at": "2026-12-10 14:29:14 Taipei",
    "dates_found": [
     "15 June 2026",
     "2026-12-10"
    ],
    "passages": [
-    "a triangle-free graph $G$ let $h_r(G)$ be the smallest number of edges that need to be added to $G$ so that it has diameter $r$ (while preserving the property of being triangle-free).",
+    "Forum Inbox Favourites Tags More FAQ Prizes Problem Lists Definitions Links Forum Menu Inbox Favourites Tags FAQ Prizes Problem Lists Definitions Links Random For a triangle-free graph $G$ let $h_r(G)$ be the smallest number of edges that need to be added to $G$ so that it has diameter $r$ (while preserving the property of being triangle-free).",
     "Is it true that there exists a constant $c>0$ such that if $G$ is a connected graph on $n$ vertices then $h_4(G)<(1-c)n$? #619: [EGR98,p.499][Er99,p.4] graph theory A problem of Erdős, Gyárfás, and Ruszinkó [EGR98] who proved that $h_3(G)\\leq n$ and $h_5(G) \\leq \\frac{n-1}{2}$ and there exist connected graphs $G$ on $n$ vertices with $h_3(G)\\geq n-c$ for some constant $c>0$.",
     "If we omit the condition that the graph must remain triangle-free then Alon, Gyárfás, and Ruszinkó [AGR00] have proved that adding $n/2$ edges always suffices to obtain diameter at most $4$.",
     "This was resolved in the negative by Claude Fable 5 (prompted by Kuhn, who sketches the construction in the comments).",
     "This construction provides infinitely many $n$, with a connected graph $G$ on $n$ vertices, such that\\[h_4(G)\\geq n-O(n^{8/9}(\\log n)^{2/9}).\\]See also [134] and [618].",
-    "Additional thanks to: Noga Alon and Nick Kuhn Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet."
+    "Additional thanks to: Noga Alon and Nick Kuhn Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
+    "Comments (4) Proof claims (0) More information and links This page was last edited 15 June 2026.",
+    "(View history) (View the LaTeX source) When referring to this problem, please use the original sources of Erdős.",
+    "If you wish to acknowledge this website, the recommended citation format is: T.",
+    "Bloom, Erdős Problem #619, https://www.erdosproblems.com/619, accessed 2026-12-10 From the external database.",
+    "(You can help update this.) Formalised statement?",
+    "Yes Reactions Likes None Open to collaboration None Currently working on None Looks difficult None Looks tractable None Could be formalisable None Working on formalising None Previous Next"
    ]
-  },
-  {
-   "role": "linked record",
-   "url": "https://github.com/teorth/erdosproblems",
-   "final_url": "https://github.com/teorth/erdosproblems",
-   "status": 200,
-   "fetched_at": "2026-12-10T11:53:31+08:00",
-   "article_types": [],
-   "chars": 768,
-   "login_wall": false,
-   "dates_found": [],
-   "passages": []
   },
   {
    "role": "linked record",
    "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
    "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
    "status": 200,
-   "fetched_at": "2026-12-10T11:53:32+08:00",
-   "article_types": [],
-   "chars": 42755,
-   "login_wall": false,
+   "read_at": "2026-12-10 14:29:14 Taipei",
    "dates_found": [
     "May 2, 2026"
    ],
    "passages": [
+    "Computation Problem AI systems Date Computation [396] Claude Opus 4.6, Gemini 3.1 Deep Think, GPT-5.4 Pro 23 Mar-4 Apr, 2026 OEIS sequence [513] GPT-5.2 Pro 12 Feb, 2026 Numerical certificate [650] AlphaEvolve 7 Mar, 2026 Numerical optimization Clone this wiki locally",
     "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+    "Blog post \"Formalization of Erdős problems\" by Boris Alexeev, 5 Dec, 2025.",
     "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
     "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
-    "If you are looking for famous solutions, we have information on some notable cases."
+    "If you are looking for famous solutions, we have information on some notable cases.",
+    "Introduction Color indicators 🟢: Full resolution. 🟡: Partial progress. 🔴: Incorrect work. ⚪: Unverified.",
+    "Section placement Full details are found here. 1.",
+    "What to do when I think I managed to get AI to solve an Erdős problem?",
+    "External links Sorted by the author's last name alphabetically.",
+    "Webpage by Przemek Chojecki, collecting AI attempts on Erdős problems.",
+    "Webpage by Mehmet Mars Seven, collecting AI attempts on Erdős problems."
    ]
   }
  ],
- "open_questions": []
+ "open_questions": [
+  "KC2e, 2026-12-10 14:29:14 Taipei: no saved passage names the maker. The case line is left as it is; the writer must either cite a record that shows it or write the row lower."
+ ],
+ "passages_note": "Read again on 2026-12-10 14:29:14 Taipei for KC2e: the main record saved whole where short, otherwise up to 20 lines chosen for the system and maker, what it did, dates, formal-proof and checking lines. ",
+ "later_records": {
+  "checked_on": "2026-12-10 14:29:14 Taipei",
+  "how": "the record pages themselves, read again on this date",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded."
+ }
 }

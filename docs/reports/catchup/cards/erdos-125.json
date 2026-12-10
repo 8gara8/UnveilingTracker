@@ -29,10 +29,7 @@
    "url": "https://www.erdosproblems.com/125",
    "final_url": "https://www.erdosproblems.com/125",
    "status": 200,
-   "fetched_at": "2026-12-10T11:53:10+08:00",
-   "article_types": [],
-   "chars": 2964,
-   "login_wall": false,
+   "read_at": "2026-12-10 14:29:14 Taipei",
    "dates_found": [
     "30 March 2026",
     "2026-12-10"
@@ -55,46 +52,38 @@
     "Bloom, Erdős Problem #125, https://www.erdosproblems.com/125, accessed 2026-12-10 From the external database.",
     "(You can help update this.) Formalised statement?",
     "Yes OEIS A367090 Reactions Likes None Open to collaboration None Currently working on None Looks difficult None Looks tractable None Could be formalisable None Working on formalising None Previous Next"
-   ],
-   "re_read_at": "2026-12-10 13:52:18 Taipei"
-  },
-  {
-   "role": "linked record",
-   "url": "https://github.com/teorth/erdosproblems",
-   "final_url": "https://github.com/teorth/erdosproblems",
-   "status": 200,
-   "fetched_at": "2026-12-10T11:53:10+08:00",
-   "article_types": [],
-   "chars": 768,
-   "login_wall": false,
-   "dates_found": [],
-   "passages": []
+   ]
   },
   {
    "role": "linked record",
    "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
    "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
    "status": 200,
-   "fetched_at": "2026-12-10T11:53:10+08:00",
-   "article_types": [],
-   "chars": 42755,
-   "login_wall": false,
+   "read_at": "2026-12-10 14:29:14 Taipei",
    "dates_found": [
     "May 2, 2026"
    ],
    "passages": [
+    "Computation Problem AI systems Date Computation [396] Claude Opus 4.6, Gemini 3.1 Deep Think, GPT-5.4 Pro 23 Mar-4 Apr, 2026 OEIS sequence [513] GPT-5.2 Pro 12 Feb, 2026 Numerical certificate [650] AlphaEvolve 7 Mar, 2026 Numerical optimization Clone this wiki locally",
     "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+    "Blog post \"Formalization of Erdős problems\" by Boris Alexeev, 5 Dec, 2025.",
     "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
     "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
-    "If you are looking for famous solutions, we have information on some notable cases."
+    "If you are looking for famous solutions, we have information on some notable cases.",
+    "Introduction Color indicators 🟢: Full resolution. 🟡: Partial progress. 🔴: Incorrect work. ⚪: Unverified.",
+    "Section placement Full details are found here. 1.",
+    "What to do when I think I managed to get AI to solve an Erdős problem?",
+    "External links Sorted by the author's last name alphabetically.",
+    "Webpage by Przemek Chojecki, collecting AI attempts on Erdős problems.",
+    "Webpage by Mehmet Mars Seven, collecting AI attempts on Erdős problems."
    ]
   }
  ],
  "open_questions": [],
- "passages_note": "The main record page was read again on 2026-12-10 13:52:18 Taipei and its passages saved whole (the page is 2964 characters).",
+ "passages_note": "Read again on 2026-12-10 14:29:14 Taipei for KC2e: the main record saved whole where short, otherwise up to 20 lines chosen for the system and maker, what it did, dates, formal-proof and checking lines. ",
  "later_records": {
-  "checked_on": "2026-12-10 13:52:18 Taipei",
-  "how": "the record page itself, re-read in full on this date",
+  "checked_on": "2026-12-10 14:29:14 Taipei",
+  "how": "the record pages themselves, read again on this date",
   "found": [],
   "statement": "No correction, retraction or expression of concern is recorded."
  }
