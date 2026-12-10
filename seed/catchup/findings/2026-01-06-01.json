@@ -1,0 +1,85 @@
+{
+  "longlist_id": "L-014",
+  "field": "mathematics",
+  "subfield": "number-theory",
+  "kind": "result",
+  "title": "Barreto and ChatGPT-5.2 are credited with a proof on Erdős problem 728",
+  "explainer": {
+    "found": "The Erdős Problems site records that Barreto and ChatGPT-5.2 proved that infinitely many cases exist for Erdős problem 728, a question about factorials.",
+    "matters": "The question comes from Erdős, Graham, Ruzsa and Straus. The page calls it ambiguous as written, with trivial solutions.",
+    "ai_helped": "The page credits Barreto and ChatGPT-5.2, an OpenAI system, with the proof. It does not say how they split the work.",
+    "how_sure": "Checked. The Erdős Problems site records the proof and says it appears to answer the question in the spirit intended. The part we read names no paper and does not say who checked it.",
+    "background": "A factorial is the product of every whole number from one up to a given number. The problem asks whether infinitely many cases exist where one product of factorials divides another, under size conditions.",
+    "could_lead": "If the proof holds up under a paper or an outside check, the question would stand answered in its intended spirit."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "ChatGPT-5.2",
+        "maker": "OpenAI"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Barreto and ChatGPT-5.2 have proved that",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-01-06",
+      "source_id": "s1",
+      "route": "curator",
+      "checks": [],
+      "note": "The problem page records the proof by Barreto and ChatGPT-5.2. Its last edit was on 06 January 2026, so the record stood by then."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "checker",
+      "title": "Erdős Problem #728",
+      "publisher": "Erdős Problems",
+      "affiliation": null,
+      "url": "https://www.erdosproblems.com/728",
+      "doi": null,
+      "published_at": "2026-01-06"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Barreto",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "factorial",
+      "definition": "The product of every whole number from one up to a given number."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-01-06"
+}

@@ -1,0 +1,99 @@
+{
+  "longlist_id": "L-018",
+  "field": "physics",
+  "subfield": "condensed-matter",
+  "kind": "result",
+  "title": "AI helps find a stable, accurate formula for modelling two-dimensional turbulence",
+  "explainer": {
+    "found": "Researchers combined AI and fluid physics to find a formula for small swirls a two-dimensional turbulence simulation cannot track. Simulations using it matched the statistics of full-detail ones, extremes included.",
+    "matters": "Earlier analytical and AI-based work found only a form that gave unstable simulations, the journal page says. The authors call their formula stable.",
+    "ai_helped": "University of Chicago authors say they used an AI and fluid-physics method. The text we read does not say what the AI did.",
+    "how_sure": "Checked. Physical Review Letters published it after peer review. University of Chicago authors give the AI account and tests. No outside rerun is shown.",
+    "background": "A closure is a formula standing in for swirls too small to track. A Taylor expansion approximates a formula with terms of rising order. The authors show the closure could be derived from one stopped at fourth order.",
+    "could_lead": "The paper's title calls the formula generalizable. If it works on other turbulent flows, it could make simulations of them more stable. The text we read shows no such test."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "AI and fluid-physics method",
+        "maker": "University of Chicago"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "By combining artificial intelligence and fluid physics, we discover a closed-form closure for 2D turbulence from small direct numerical simulation data.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-02-10",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "Physical Review Letters published the paper."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Analytical and AI-Discovered Stable, Accurate, and Generalizable Subgrid-Scale Closure for Geophysical Turbulence",
+      "publisher": "Physical Review Letters",
+      "affiliation": null,
+      "url": "https://doi.org/10.1103/v28b-5qmp",
+      "doi": "10.1103/v28b-5qmp",
+      "published_at": "2026-02-10"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1103/v28b-5qmp"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Karan Jakhar",
+      "ror": null
+    },
+    {
+      "name": "Yifei Guan",
+      "ror": null
+    },
+    {
+      "name": "Pedram Hassanzadeh",
+      "ror": null
+    },
+    {
+      "name": "University of Chicago",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "closure",
+      "definition": "A formula that stands in for the effect of motions too small for a simulation to track, so the simulation can still run."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-02-10"
+}

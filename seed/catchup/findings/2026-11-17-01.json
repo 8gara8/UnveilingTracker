@@ -1,0 +1,104 @@
+{
+  "longlist_id": "L-061",
+  "field": "physics",
+  "subfield": "particles-nuclei",
+  "kind": "result",
+  "title": "Anthropic says Claude solved two open problems in theoretical physics",
+  "explainer": {
+    "found": "Anthropic says its AI, Claude, solved two open problems in theoretical physics. One concerns a sudden jump linked to black holes forming. In the other, Claude found the exact limit of the simplest version of a technique for testing quantum gravity theories.",
+    "matters": "If it holds, that jump persists where spacetime has no definite shape.",
+    "ai_helped": "Claude, Anthropic's AI, ran a research group of copies of itself. For the second, Claude Fable 5.2 spotted a pattern physicists missed.",
+    "how_sure": "Claimed. Anthropic, Claude's maker, says so in its own post. It says a physicist checked every main result. No outside check is shown. Uncounted.",
+    "background": "The post compares the jump to water boiling: an abrupt change as the temperature rises. It calls the jump exactly analogous to one that Hawking and Page had found by adding up spacetime histories.",
+    "could_lead": "If outside physicists check the work and it holds, other researchers could build on both results. That is a possibility, not a result."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Claude",
+        "maker": "Anthropic"
+      },
+      {
+        "name": "Claude Fable 5.2",
+        "maker": "Anthropic"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Claude has solved two open problems in theoretical physics.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "it worked out almost every piece of the calculation independently and checked its math against known results",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "Claude Fable 5.2 noticed a pattern in the numerical results that physicists had missed",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": "A peer-reviewed paper, or two named physicists at other institutions who each say they checked the results, would settle it.",
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "claimed",
+      "date": "2026-11-17",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "note": "Anthropic's own post says Claude solved two open problems in theoretical physics. It shows no outside check."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "lab_post",
+      "title": "Claude has solved two open problems in theoretical physics",
+      "publisher": "Anthropic",
+      "affiliation": null,
+      "url": "https://www.anthropic.com/research/claude-black-hole-physics",
+      "doi": null,
+      "published_at": "2026-11-17"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Anthropic",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "quantum gravity",
+      "definition": "The search for a single theory that describes both gravity and the quantum world."
+    },
+    {
+      "new": true,
+      "term": "spacetime",
+      "definition": "Space and time treated together as one thing."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-11-17"
+}

@@ -1,0 +1,90 @@
+{
+  "longlist_id": "L-054",
+  "field": "social",
+  "subfield": "psychology",
+  "kind": "result",
+  "title": "Computer models trained on one child's speech tracked that child's learning pace",
+  "explainer": {
+    "found": "Researchers trained a separate computer model on each of eight children's home recordings from their first 1000 days. Each model learned to tell speech sounds apart, then words, at a pace that tracked the child's.",
+    "matters": "The authors conclude that everyday speech holds enough structure to support core aspects of language learning.",
+    "ai_helped": "Researchers mostly at Princeton University built child-specific models. Each starts with no knowledge of speech or words and learns day by day from one child's speech.",
+    "how_sure": "Checked. Science published the paper after peer review. The authors, mostly at Princeton University, built the models. No outside repeat is shown.",
+    "background": "AI language models learn from far more input than any child hears. Each model here saw only its own child's speech. Learning needed dense daily sampling and replay of recent input, so the authors say experience and memory both matter.",
+    "could_lead": "The authors propose that child-specific models could be used to test theories of how children learn language. They say three internal settings of each model governed its learning pace and captured differences between children."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Child-specific models",
+        "maker": "Princeton University"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "We built a separate learning model for each child, with no prior knowledge of speech or words.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "Each model learned incrementally from a single child’s ordered speech input without prior linguistic knowledge",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-11-05",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "Science published the paper after peer review."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "The first 1000 days: Modeling language learning from individual children’s everyday speech",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.aeh9311",
+      "doi": "10.1126/science.aeh9311",
+      "published_at": "2026-11-05"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.aeh9311"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Hadas Raviv and co-authors",
+      "ror": null
+    },
+    {
+      "name": "Princeton University",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-11-05"
+}

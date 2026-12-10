@@ -1,0 +1,96 @@
+{
+  "longlist_id": "L-008",
+  "field": "chemistry",
+  "subfield": "energy-materials",
+  "kind": "result",
+  "title": "AI-guided design gives perovskite solar cells that stay stable at 100°C",
+  "explainer": {
+    "found": "A perovskite solar cell designed with a four-agent AI can retain 97% of its initial efficiency after 1000 hours of continuous operation at 100°C.",
+    "matters": "Stable perovskite solar cells have been sought and debated since the first were demonstrated.",
+    "ai_helped": "Authors mostly at Shanghai Jiao Tong University report a four-agent collaborative AI. It guided design of light absorbers, ultraviolet-resistant charge-carrying materials and the interfaces between materials. They say experiments validated the perovskite it identified.",
+    "how_sure": "Checked. Science published the paper after peer review. The 97% figure comes from the authors, mostly at Shanghai Jiao Tong University. We know of no outside repeat.",
+    "background": "A perovskite is a crystalline material that absorbs light in this type of solar cell. A cell is operationally stable when its efficiency holds up while it runs.",
+    "could_lead": "The authors call this AI route promising for speeding up the use of perovskite cells. That is their hope, not a result. Repeats of the 100°C result by other labs could show whether it holds."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "four-agent collaborative AI",
+        "maker": "Shanghai Jiao Tong University"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "a four-agent collaborative artificial intelligence (AI) to guide rational design of light absorbers, ultraviolet-resistant hole transport materials, and robust heterointerfaces",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "AI-driven insights further enabled the design of a customized hole transport molecule",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-05-14",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "Science published the paper after peer review."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "AI-guided design of efficient perovskite solar cells operationally stable at 100°C",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.aef1620",
+      "doi": "10.1126/science.aef1620",
+      "published_at": "2026-05-14"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.aef1620"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Jiahao Guo and co-authors",
+      "ror": null
+    },
+    {
+      "name": "Shanghai Jiao Tong University",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "perovskite",
+      "definition": "A crystalline material that, in one type of solar cell, forms the layer that absorbs sunlight."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-05-14"
+}

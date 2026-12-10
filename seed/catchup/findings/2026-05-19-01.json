@@ -1,0 +1,96 @@
+{
+  "longlist_id": "L-031",
+  "field": "biology",
+  "subfield": "drugs",
+  "kind": "capability",
+  "title": "AI Co-Scientist beats other models at proposing hypotheses in tests, paper reports",
+  "explainer": {
+    "found": "A Nature paper reports that Co-Scientist, an AI hypothesis generator, outperformed other AI models in automated tests on 15 expert-curated goals.",
+    "matters": "Co-Scientist aims to help scientists find new knowledge. The paper says one AI-generated finding, made in 2 days, matched the main discovery of an independent study run at the same time.",
+    "ai_helped": "Google's Co-Scientist, built on Gemini, uses AI agents that generate, critique and refine hypotheses. Scientists set goals in plain language.",
+    "how_sure": "Checked. Nature published the paper after peer review. The authors ran the tests, and some work at Google, which built the system. No outside repeat is shown.",
+    "background": "A hypothesis is a proposed explanation that scientists can test. A 2025 paper by Stanford and Google authors reported that two drugs the system recommended showed significant anti-scarring activity in lab-grown human liver cells.",
+    "could_lead": "If its suggestions hold up in lab tests, it could help scientists choose which experiments to run first. That is a possibility, not a result."
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Co-Scientist",
+        "maker": "Google"
+      },
+      {
+        "name": "Gemini",
+        "maker": "Google"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Co-Scientist outperforming other state-of-the-art agentic and reasoning models in generating high-quality hypotheses for complex problems",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-05-19",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "Nature published the Co-Scientist paper online after peer review."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Accelerating scientific discovery with Co-Scientist",
+      "publisher": "Nature",
+      "affiliation": null,
+      "url": "https://doi.org/10.1038/s41586-026-10644-y",
+      "doi": "10.1038/s41586-026-10644-y",
+      "published_at": "2026-05-19"
+    },
+    {
+      "id": "s2",
+      "kind": "paper",
+      "title": "AI-Assisted Drug Re-Purposing for Human Liver Fibrosis",
+      "publisher": "Advanced Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1002/advs.202508751",
+      "doi": "10.1002/advs.202508751",
+      "published_at": "2025-09-14"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1038/s41586-026-10644-y"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Google",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-05-19"
+}
