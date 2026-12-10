@@ -76,6 +76,17 @@ function edited(change: (dir: string) => void): string {
   return dir;
 }
 
+/** An archived pair beside the push's own: a special issue and a Learn piece that an earlier day published, copied from the tree's and dated `date`. */
+const OLD_ISSUE = "2026-recap";
+const OLD_LEARN = "an-older-piece";
+const withOlder = (date: string): string =>
+  edited((d) => {
+    const issue = readJson<Json>(d, "issues/2026-so-far.json");
+    writeJson(d, `issues/${OLD_ISSUE}.json`, { ...issue, id: OLD_ISSUE, date });
+    const piece = readJson<Json>(d, `learn/${LEARN_SLUG}.json`);
+    writeJson(d, `learn/${OLD_LEARN}.json`, { ...piece, id: OLD_LEARN, published: date, updated: date, first_used: null });
+  });
+
 describe("validateAll() with { issue }: a tree a push would commit", () => {
   it("passes the tree of a dry run of the sample set, with the whole registry and no warning", () => {
     const result = check(tree);
@@ -182,6 +193,30 @@ describe("validateAll() with { issue }: which records are being published", () =
     expect([...folderRun(seen).published.being.findings].sort()).toEqual([BIO, PHYS]);
   });
 
+  it("takes a term that a Learn piece of the issue's day first defined (first_learn), and not one that an older piece defined", () => {
+    const dir = withOlder("2026-11-20");
+    const card = (id: string, learn: string, firstDate: string) => ({
+      ...readJson<{ terms: Json[] }>(dir, "glossary.json").terms.find((t) => t.id === "lattice")!,
+      id, first_finding: null, first_learn: learn, first_date: firstDate,
+    });
+    const glossary = readJson<{ terms: Json[] }>(dir, "glossary.json");
+    const terms = [...glossary.terms, card("a-card-term", LEARN_SLUG, "2026-12-10"), card("z-older-card-term", OLD_LEARN, "2026-11-20")]
+      .sort((a, b) => (a.id < b.id ? -1 : 1));
+    writeJson(dir, "glossary.json", { ...glossary, terms });
+    const at = (id: string): string => `glossary.json: terms[${terms.findIndex((t) => t.id === id)}].en.definition`;
+
+    const { rule, seen } = probe();
+    const result = check(dir, { rules: [rule] });
+    expect(result.issues.filter((i) => i.code === "SCHEMA")).toEqual([]);
+    const being = folderRun(seen).published.being;
+    // The finding-defined term is still there, and the card's term of the push's day is, and the older card's is not.
+    expect([...being.terms].sort()).toEqual(["a-card-term", TERM]);
+
+    // What that means for a safety hit: an error at the term the issue's own piece defined, a warning at the older piece's and at a stored term.
+    const hits = severities(check(dir, { rules: [reporting("DUAL_USE", [at("a-card-term"), at("z-older-card-term"), at("lattice")])] }));
+    expect(hits).toEqual({ [at("a-card-term")]: "error", [at("z-older-card-term")]: "warning", [at("lattice")]: "warning" });
+  });
+
   it("publishes nothing for an issue the folder does not hold, and the date form is a different function", () => {
     const empty = { findings: [], terms: [], corrections: [], reports: [], issues: [], learn: [] };
     const none = beingPublishedByIssue(empty, "2026-so-far");
@@ -226,6 +261,55 @@ describe("validateAll() with { issue }: what each record is judged as", () => {
     const target = check(tree, { rules: [reporting("DUAL_USE", paths)] });
     expect(target.ok).toBe(false);
     expect(target.issues.map((i) => i.severity)).toEqual(["error", "error"]);
+  });
+
+  describe("an issue and a Learn piece of another day are archived records (SPEC §4.12 \"Stored records\")", () => {
+    const published = ["issues/2026-so-far.json: week.en", `learn/${LEARN_SLUG}.json: title.en`];
+    const archived = [`issues/${OLD_ISSUE}.json: week.en`, `learn/${OLD_LEARN}.json: title.en`];
+
+    it("holds the two extra records as loaded records, so the cases below are not vacuous", () => {
+      const { rule, seen } = probe();
+      check(withOlder("2026-11-20"), { rules: [rule] });
+      const run = folderRun(seen).published;
+      expect(run.folder!.issues.map((i) => i.id).sort()).toEqual([OLD_ISSUE, "2026-so-far"]);
+      expect(run.folder!.learn.map((p) => p.id).sort()).toEqual([OLD_LEARN, LEARN_SLUG].sort());
+      expect([...run.being.issues]).toEqual(["2026-so-far"]);
+      expect([...run.being.learn]).toEqual([LEARN_SLUG]);
+    });
+
+    it("makes the safety codes errors at the issue and the piece being published and warnings at the older two, under { issue }", () => {
+      const dir = withOlder("2026-11-20");
+      for (const code of ["DUAL_USE", "BLOCKED_HOST", "SOURCE_URL"]) {
+        const got = severities(check(dir, { rules: [reporting(code, [...published, ...archived])] }));
+        for (const p of published) expect(got[p], `${code} ${p}`).toBe("error");
+        for (const p of archived) expect(got[p], `${code} ${p}`).toBe("warning");
+      }
+    });
+
+    it("makes them warnings at every issue and piece when nothing is being published, as validate:all runs", () => {
+      const dir = withOlder("2026-11-20");
+      for (const code of ["DUAL_USE", "BLOCKED_HOST", "SOURCE_URL"]) {
+        const result = validateAll(dir, { config: cfg, rules: [reporting(code, [...published, ...archived])] });
+        expect(severities(result), code).toEqual(Object.fromEntries([...published, ...archived].map((p) => [p, "warning"])));
+        expect(result.ok, code).toBe(true);
+      }
+    });
+
+    it("judges an issue as being published on its own date and a Learn piece on the day it was published, in a morning's date form", () => {
+      const dir = withOlder("2026-11-20");
+      const paths = [...archived];
+      const on = (date: string) => severities(validateAll(dir, { config: cfg, rules: [reporting("DUAL_USE", paths)], publishing: date }));
+      expect(on("2026-11-20")).toEqual({ [archived[0]!]: "error", [archived[1]!]: "error" });
+      expect(on("2026-11-19")).toEqual({ [archived[0]!]: "warning", [archived[1]!]: "warning" });
+    });
+
+    it("still makes the same hit an error at a path that names no record, and at an issue or piece the folder does not hold", () => {
+      const result = check(tree, { rules: [reporting("DUAL_USE", ["issues/2099-nothing.json: week.en", "learn/not-a-piece.json: title.en", "notes.json: text"])] });
+      // A file the content does not hold is a record not being published (SPEC §4.12 "Stored records"): its hit is a warning; an unknown file stays an error.
+      expect(severities(result)).toEqual({
+        "issues/2099-nothing.json: week.en": "warning", "learn/not-a-piece.json: title.en": "warning", "notes.json: text": "error",
+      });
+    });
   });
 
   it("never makes SECRET_LIKE or CANARY a warning, at any record", () => {

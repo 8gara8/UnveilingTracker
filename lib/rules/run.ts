@@ -294,6 +294,12 @@ function isPublishingPath(input: PublishedInput, path: string): boolean {
       return at !== null && judged[part].has(at);
     });
   }
+  // An issue and a Learn piece are being published on the day they carry (`beingPublishedOf()`), or, for the catch-up's push, the special issue and the
+  // pieces it publishes (`beingPublishedByIssue()`): every other one is an archived record, whose safety hits are warnings (SPEC §4.12 "Stored records").
+  const issue = /^issues\/([^/]+)\.json$/.exec(file!);
+  if (issue !== null) return being.issues.has(issue[1]!);
+  const piece = /^learn\/([^/]+)\.json$/.exec(file!);
+  if (piece !== null) return being.learn.has(piece[1]!);
   const records: Readonly<Record<string, { key: string; ids: readonly { id: string }[]; set: ReadonlySet<string> }>> = {
     "glossary.json": { key: "terms", ids: terms, set: being.terms },
     "corrections.json": { key: "corrections", ids: corrections, set: being.corrections },
