@@ -17,6 +17,7 @@
         "biology"
       ],
       "first_finding": "bio-2023-0002",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -35,6 +36,7 @@
         "biology"
       ],
       "first_finding": "bio-2023-0002",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -53,7 +55,22 @@
         "biology"
       ],
       "first_finding": "bio-2016-0002",
+      "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "decision-transformer",
+      "en": {
+        "term": "decision transformer",
+        "definition": "A transformer that learns from past sequences of actions and results to choose what to do next."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0003",
+      "first_learn": null,
+      "first_date": "2026-12-11"
     },
     {
       "id": "entanglement",
@@ -71,6 +88,7 @@
         "physics"
       ],
       "first_finding": "phys-2020-0003",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -89,6 +107,7 @@
         "physics"
       ],
       "first_finding": "phys-2015-0003",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -107,6 +126,7 @@
         "physics"
       ],
       "first_finding": "phys-2015-0003",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -125,6 +145,7 @@
         "biology"
       ],
       "first_finding": "bio-2017-0001",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -143,6 +164,7 @@
         "biology"
       ],
       "first_finding": "bio-2023-0005",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -161,6 +183,7 @@
         "physics"
       ],
       "first_finding": "phys-2016-0001",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -179,6 +202,7 @@
         "biology"
       ],
       "first_finding": "bio-2020-0001",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -197,6 +221,7 @@
         "physics"
       ],
       "first_finding": "phys-2015-0008",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -215,6 +240,7 @@
         "biology"
       ],
       "first_finding": "bio-2022-0001",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -233,6 +259,7 @@
         "physics"
       ],
       "first_finding": "phys-2017-0003",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -251,6 +278,7 @@
         "biology"
       ],
       "first_finding": "bio-2017-0001",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -269,6 +297,7 @@
         "physics"
       ],
       "first_finding": "phys-2023-0001",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -287,6 +316,7 @@
         "physics"
       ],
       "first_finding": "phys-2023-0006",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -305,6 +335,7 @@
         "physics"
       ],
       "first_finding": "phys-2022-0005",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -323,6 +354,7 @@
         "physics"
       ],
       "first_finding": "phys-2015-0006",
+      "first_learn": null,
       "first_date": "2026-11-28"
     },
     {
@@ -341,7 +373,22 @@
         "chemistry"
       ],
       "first_finding": "chem-2023-0003",
+      "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "transformer",
+      "en": {
+        "term": "transformer",
+        "definition": "A kind of AI model that learns patterns in sequences, such as words or steps in a search."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0003",
+      "first_learn": null,
+      "first_date": "2026-12-11"
     },
     {
       "id": "weyl-semimetal",
@@ -359,6 +406,7 @@
         "physics"
       ],
       "first_finding": "phys-2015-0003",
+      "first_learn": null,
       "first_date": "2026-11-28"
     }
   ]

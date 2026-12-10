@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "date": "2026-12-11",
-  "edition": "data_only",
+  "edition": "full",
   "format": "daily",
   "languages": {
     "en": true,
-    "zh": true
+    "zh": false
   },
-  "published_at": "2026-12-11T03:25:14+08:00",
+  "published_at": "2026-12-11T03:27:14+08:00",
   "late": false,
   "pace": {
     "sentence": {
@@ -17,8 +17,22 @@
     "status": "ok",
     "metrics_file": "metrics/2026-12-11.json"
   },
-  "lead": [],
-  "story": null,
+  "lead": [
+    {
+      "text": {
+        "en": "A quiet day: one AI result cleared the bar, a preprint on finding faster ways to multiply matrices.",
+        "zh": null
+      },
+      "finding_ids": [
+        "math-2026-0003"
+      ]
+    }
+  ],
+  "story": {
+    "finding_id": "math-2026-0003",
+    "new": true,
+    "update": null
+  },
   "items": [],
   "rung_changes": [],
   "ideas": [],
@@ -30,14 +44,14 @@
   "sources": [],
   "disclosure": [],
   "status_note": {
-    "en": "Data-only edition. It has no new findings today. It shows the Pace and any earlier findings whose rung changed.",
-    "zh": "僅數據版。今天沒有新的發現，這一版顯示進度，以及層級有變動的先前發現。"
+    "en": "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
   },
   "computed": {
-    "word_count": 0,
-    "zh_chars": 0,
-    "finding_count": 0,
-    "source_count": 0
+    "word_count": 272,
+    "zh_chars": null,
+    "finding_count": 1,
+    "source_count": 1
   },
   "provenance": {
     "run_id": "20261211-032252",

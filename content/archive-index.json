@@ -3,9 +3,9 @@
   "editions": [
     {
       "date": "2026-12-11",
-      "edition": "data_only",
-      "published_at": "2026-12-11T03:25:14+08:00",
-      "finding_count": 0,
+      "edition": "full",
+      "published_at": "2026-12-11T03:27:14+08:00",
+      "finding_count": 1,
       "corrected": false
     },
     {
@@ -426,6 +426,15 @@
         "result": "ok",
         "http": 200
       }
+    },
+    "https://arxiv.org/abs/2612.14593": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2026-0003"
+      ],
+      "sha256": "137a2a6a1bf5aeaf80da6b441cbe2ffd59e5cdb5ee70d20be6dd1f5b8b90f87f",
+      "hashed_at": "2026-12-11T03:26:59+08:00",
+      "last_check": null
     },
     "https://biorxiv.org/content/10.1101/013433v1": {
       "first_cited": "2026-11-28",

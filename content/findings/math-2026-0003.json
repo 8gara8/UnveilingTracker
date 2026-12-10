@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "math-2026-0003",
+  "field": "mathematics",
+  "subfield": "algebra",
+  "kind": "result",
+  "title": {
+    "en": "AI model learns to search for faster matrix multiplication",
+    "zh": null
+  },
+  "depth": "story",
+  "explainer": {
+    "found": {
+      "en": "Two researchers trained an AI model to find faster ways to multiply small grids of numbers, called matrices. It learned from the known 8 to 7 saving for the smallest case, then found savings in three larger sizes. The authors say it needs significantly fewer search steps.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Matrix multiplication sits inside much AI and scientific software. Faster schemes mean fewer operations for the same product, and the savings add up at scale. The abstract claims no record for any size, so this is a method result for now.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Haoshuo Fu and Masood S. Mortazavi, of Futurewei, built a decision transformer, a model that learns from past successful sequences. They trained it on random-walk paths that cut the smallest case from 8 to 7, then used it to steer searches in larger sizes. The authors chose the method and sizes.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Preprint. arXiv hosts the paper, which has not been peer reviewed. The account of the AI's part is the claim of Futurewei, which made the model, and no outside team has repeated the result. The page links no code.",
+      "zh": null
+    },
+    "background": {
+      "en": "A matrix multiplication scheme's rank is the number of multiplications it needs. Strassen showed that two-by-two grids need only 7, not 8. Flip graphs let a program search by small rewrites of a scheme.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If the method holds up on larger sizes, it could help search for faster schemes that people and older programs have not found. That is a possibility, and it needs outside testing first.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Decision transformer",
+        "maker": "Futurewei"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "significantly decreases the number of steps required to arrive at reduced ranks",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "watch",
+  "big_if_holds": null,
+  "rung": "preprint",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-12-09",
+      "recorded": "2026-12-11",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "agent",
+      "note": null
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Applying Reinforcement Learning to Fast Matrix Multiplication via Flip Graphs",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2612.14593",
+      "doi": null,
+      "published_at": "2026-12-09",
+      "seen_as": "pack",
+      "added": "2026-12-11"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2612.14593"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Haoshuo Fu",
+      "ror": null
+    },
+    {
+      "name": "Masood S. Mortazavi",
+      "ror": null
+    },
+    {
+      "name": "Futurewei",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "transformer",
+    "decision-transformer"
+  ],
+  "related": [],
+  "first_published": "2026-12-09",
+  "first_brief": "2026-12-11",
+  "briefs": [
+    "2026-12-11"
+  ],
+  "history": false,
+  "catch_up": false,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-11"
+}
