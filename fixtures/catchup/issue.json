@@ -1,0 +1,20 @@
+{
+  "id": "2026-so-far",
+  "week": "This special issue catches up on 2026 so far. It lists results from earlier in the year that the daily briefs did not cover. Each one was checked against its own records before it was added.",
+  "developments": [
+    {
+      "ref": "cu:2026-03-02-01",
+      "text": "In March a team used an AI model to propose a new antibiotic. A journal published the paper after peer review. The team's own tests found that it cleared a drug-resistant infection in mice."
+    },
+    {
+      "ref": "cu:2026-03-09-01",
+      "text": "A team posted a preprint on a network that proposes new structures. Some of the structures it proposed held their predicted shape in the lab. No journal has reviewed the work yet."
+    }
+  ],
+  "trend": {
+    "text": "The Pace line shows how often papers in leading journals name AI methods. It has risen over the last few years. Only findings at Checked or above are counted in it.",
+    "chart": "pace"
+  },
+  "learn": "why-a-preprint-is-not-yet-checked",
+  "didnt_hold": []
+}

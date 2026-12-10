@@ -236,6 +236,8 @@ export interface FindingView {
   readonly big_if_holds: L10n | null;
   /** True on a finding the 2026 catch-up published (SPEC §4.16); false on any other; null where the run does not know it (a finding seen through the context). */
   readonly catch_up: boolean | null;
+  /** The Ledger frame entry of a catch-up Landmark (SPEC §4.4, §8.14); null on any other finding, on a new finding of a draft and where the run does not know it. */
+  readonly ledger_frame: string | null;
   /** How the finding was first published: `story` or `item`. A draft's new finding is the story when `story` is its ref. */
   readonly depth: "story" | "item" | null;
   readonly explainer: ExplainerView | null;
@@ -569,7 +571,7 @@ function newFindingView(
   return {
     key: f.ref, id: null, ref: f.ref, origin: "new", known: true, basis: "draft", detail: "full", roles: common.roles, isNew: true, publishing: true,
     file: null, where, published, filedOn: () => published, latest: published, current: published, removed: new Set(), title: text(f.title),
-    big_if_holds: f.big_if_holds === null ? null : text(f.big_if_holds), catch_up: false, depth,
+    big_if_holds: f.big_if_holds === null ? null : text(f.big_if_holds), catch_up: false, ledger_frame: null, depth,
     explainer: {
       found: text(f.explainer.found), matters: text(f.explainer.matters), ai_helped: f.explainer.ai_helped === null ? null : text(f.explainer.ai_helped),
       how_sure: text(f.explainer.how_sure), background: text(f.explainer.background), could_lead: text(f.explainer.could_lead),
@@ -614,7 +616,7 @@ function recordView(
     key: f.id, id: f.id, ref: null, origin: "stored", known: context?.known ?? true, basis: context === null ? "record" : "context", detail: "full",
     roles: common.roles, isNew: context === null && f.first_brief === date,
     publishing: judged === "whole", file, where, published, filedOn, latest: filedOn(date), current: filedOn(END_OF_TIME), removed, title: f.title,
-    big_if_holds: f.big_if_holds, catch_up: f.catch_up, depth: f.depth,
+    big_if_holds: f.big_if_holds, catch_up: f.catch_up, ledger_frame: f.ledger_frame, depth: f.depth,
     explainer: f.explainer, go_deeper: f.go_deeper, ai: aiView(f.ai, where), rung: f.rung,
     rung_history: f.rung_history.map((r, i) => ({
       index: i, rung: r.rung, date: r.date, recorded: r.recorded, source_id: r.source_id, route: r.route, checks: r.checks, by: r.by, note: r.note,
@@ -692,7 +694,7 @@ function contextView(id: string, parts: ContextParts, known: boolean, common: Co
   return {
     key: id, id, ref: null, origin: "stored", known, basis: "context", detail: s === undefined ? "partial" : "full", roles: common.roles,
     isNew: false, publishing: true, file: null, where, published, filedOn, latest: filedOn(date), current: filedOn(END_OF_TIME), removed: new Set(),
-    title: title === null ? null : text(title), big_if_holds: null, catch_up: null, depth: null,
+    title: title === null ? null : text(title), big_if_holds: null, catch_up: null, ledger_frame: null, depth: null,
     explainer: s === undefined ? null : {
       found: text(s.explainer.found), matters: text(s.explainer.matters), ai_helped: s.explainer.ai_helped === null ? null : text(s.explainer.ai_helped),
       how_sure: text(s.explainer.how_sure), background: text(s.explainer.background), could_lead: text(s.explainer.could_lead),

@@ -534,12 +534,27 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
 
   it("holds K1b's source-tiers: the refusal lists of the two registries, the DOI prefixes, the suffixes and the reaction sources", () => {
     const t = SEED.sourceTiers;
-    expect(t.version).toBe(3);
+    expect(t.version).toBe(5);
     // Version 3 (K1e, section 0.4 row 347): three publishers whose DOIs land on their own pages, kinds paper and notice, no type.
     expect(t.publishers.filter((p) => ["ametsoc", "iop", "aip"].includes(p.id)).map((p) => [p.id, p.hosts, p.paths, p.kinds, p.type_field])).toEqual([
       ["ametsoc", ["journals.ametsoc.org"], ["/view/journals/"], ["paper", "notice"], null],
       ["iop", ["iopscience.iop.org"], ["/article/"], ["paper", "notice"], null],
       ["aip", ["pubs.aip.org"], ["/"], ["paper", "notice"], null],
+    ]);
+    // Version 4 (the 2026 catch-up's concept cards, section 4.16 and 8.14): four publishers for the pages that a preprint server and Lean describe
+    // themselves on, each kind lab_post and no other (a help page is no preprint, and `statement` would count at four rungs besides Claimed), no type, no deny or reaction path.
+    expect(t.publishers.filter((p) => ["arxiv-help", "biorxiv-about", "medrxiv-about", "lean-lang"].includes(p.id)).map((p) => [p.id, p.hosts, p.paths, p.kinds, p.type_field, p.deny_paths, p.reaction_paths, p.types])).toEqual([
+      ["arxiv-help", ["info.arxiv.org"], ["/help/"], ["lab_post"], null, [], [], {}],
+      ["biorxiv-about", ["www.biorxiv.org", "biorxiv.org"], ["/about/"], ["lab_post"], null, [], [], {}],
+      ["medrxiv-about", ["www.medrxiv.org", "medrxiv.org"], ["/about/"], ["lab_post"], null, [], [], {}],
+      ["lean-lang", ["lean-lang.org"], ["/about/", "/documentation/"], ["lab_post"], null, [], [], {}],
+    ]);
+    // only those four entries list lab_post: the labs' posts come from labs.json, so a publisher entry that gave the kind would be new
+    expect(t.publishers.filter((p) => p.kinds.includes("lab_post")).map((p) => p.id)).toEqual(["arxiv-help", "biorxiv-about", "medrxiv-about", "lean-lang"]);
+    // Version 5 (the 2026 catch-up's earlier records, section 8.14): EarthArXiv, a preprint server whose own page cites a result the journal published later.
+    // Kind preprint alone, no type, no deny or reaction path; the page's address is /repository/view/<n>/ and the DOI 10.31223/... lands there.
+    expect(t.publishers.filter((p) => p.id === "eartharxiv").map((p) => [p.hosts, p.paths, p.kinds, p.type_field, p.deny_paths, p.reaction_paths, p.types])).toEqual([
+      [["eartharxiv.org", "www.eartharxiv.org"], ["/repository/view/"], ["preprint"], null, [], [], {}],
     ]);
     expect(Object.fromEntries(t.registries.filter((r) => r.deny_hosts.length + r.deny_paths.length > 0).map((r) => [r.id, [r.deny_hosts, r.deny_paths]]))).toEqual({
       github: [["docs.github.com"], []],
@@ -555,6 +570,15 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
     for (const id of ["pmc", "pmc-legacy"]) expect(t.resolvers.find((r) => r.id === id)!.refused_pubtypes, id).toContain("book-review");
     // the publishers kept typed are the three whose pages a plain GET reads and that name a type; the rest are judged by the URL test alone
     expect(t.publishers.filter((p) => p.type_field !== null).map((p) => [p.id, p.type_field])).toEqual([["nature", "dc.type"], ["springer", "dc.type"], ["plos", "citation_article_type"]]);
+  });
+
+  it("the spec and docs/PROVENANCE.md name source-tiers.json's current version, so a version change cannot leave their history a version behind (SPEC section 0.4 row 734)", () => {
+    const v = SEED.sourceTiers.version;
+    const provenance = fs.readFileSync(path.join(root, "docs", "PROVENANCE.md"), "utf8");
+    const row = provenance.split("\n").find((l) => l.startsWith("| `config/source-tiers.json` |"));
+    expect(row, "the PROVENANCE row of config/source-tiers.json").toBeDefined();
+    expect(row, "that row's history of the file").toContain(`version ${v}`);
+    expect(fs.readFileSync(path.join(root, "SPEC.md"), "utf8"), "a section 0.4 row that puts the file at its current version").toContain(`\`source-tiers.json\` is at version ${v}`);
   });
 });
 

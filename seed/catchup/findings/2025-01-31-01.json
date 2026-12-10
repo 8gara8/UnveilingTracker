@@ -1,0 +1,114 @@
+{
+  "longlist_id": "L-033",
+  "field": "social",
+  "subfield": "replication",
+  "kind": "result",
+  "title": "AI-assisted teams beat AI-led teams, but not human-only teams, at assessing reproducibility",
+  "explainer": {
+    "found": "Teams using ChatGPT as an assistant did better than teams led by ChatGPT at assessing research reproducibility. The assisted teams did not beat human-only teams. The study randomly assigned 288 researchers to 103 teams.",
+    "matters": "Reproducing published results and finding errors in them is costly, labour-intensive work.",
+    "ai_helped": "ChatGPT, made by OpenAI, was a collaborative tool in AI-assisted teams. In AI-led teams it worked with minimal human oversight.",
+    "how_sure": "Checked. The Proceedings of the National Academy of Sciences published the paper after peer review. No outside repeat is shown. Crossref lists a correction dated 6 July 2026, which we have not read.",
+    "background": "Reproducibility means getting the same results again from a study's own data and code. The teams reproduced published results from leading social science journals.",
+    "could_lead": "If other tests agree, the result could guide how much control teams give AI when they check published work."
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "ChatGPT",
+        "maker": "OpenAI"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "AI-assisted (using ChatGPT as a collaborative tool), or AI-led (ChatGPT operating with minimal human oversight)",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2025-01-31",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "Crossref gives only the year 2025; its record was created on 31 January 2025, the date used. SSRN's page refuses our reader."
+    },
+    {
+      "rung": "checked",
+      "date": "2026-05-28",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "The journal published the paper online on 28 May 2026."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "AI-assisted teams outperform AI-led teams but not human-only teams in assessing research reproducibility in quantitative social science",
+      "publisher": "Proceedings of the National Academy of Sciences",
+      "affiliation": null,
+      "url": "https://doi.org/10.1073/pnas.2524747123",
+      "doi": "10.1073/pnas.2524747123",
+      "published_at": "2026-05-28"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Comparing Human-Only, Ai-Assisted, and Ai-Led Teams on Assessing Research Reproducibility in Quantitative Social Science",
+      "publisher": "SSRN",
+      "affiliation": null,
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5118632",
+      "doi": "10.2139/ssrn.5118632",
+      "published_at": "2025-01-31"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1073/pnas.2524747123"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Abel Brodeur and co-authors",
+      "ror": null
+    },
+    {
+      "name": "University of Ottawa",
+      "ror": null
+    },
+    {
+      "name": "Institute for Replication",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "reproducibility",
+      "definition": "Whether a published result can be obtained again, using the same data and the same computer code."
+    }
+  ],
+  "related": [],
+  "first_published": "2025-01-31"
+}

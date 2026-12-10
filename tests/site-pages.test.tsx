@@ -943,7 +943,7 @@ describe("Methodology (SPEC §6 /methodology)", () => {
 
   it("summarises the primary-source allowlist by group, each with its count and its names, and says what is never allowed", () => {
     const rows = allowlistRows(CONFIG);
-    expect(rows.map((r) => [r.group, r.names.length])).toEqual([["publishers", 36], ["registries", 7], ["resolvers", 4], ["reactions", 2]]);
+    expect(rows.map((r) => [r.group, r.names.length])).toEqual([["publishers", 41], ["registries", 7], ["resolvers", 4], ["reactions", 2]]);
     expect($("#allowlist details")).toHaveLength(4);
     expect(texts($, "#allowlist summary")).toEqual(rows.map((r) => allowlistGroup(r.group, r.names.length).en));
     rows.forEach((row, i) => expect(texts($, `#allowlist details:nth-of-type(${i + 1}) li`)).toEqual(row.names));

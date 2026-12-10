@@ -1,0 +1,260 @@
+{
+ "id": "L-045",
+ "slug": "oa-1-autonomous-biomedical-research-with-an-a",
+ "title": "An AI agent carries out biomedical research tasks on its own",
+ "field": "biology",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:04:22 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_ran",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-08-20",
+ "rung_record": "https://doi.org/10.1126/science.adz4351",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Biomni planned and ran analyses across many biomedical tasks without fixed templates; Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "Autonomous biomedical research with an artificial intelligence agent",
+  "issued": "2026-8-20",
+  "published_online": null,
+  "published_print": "2026-8-20",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Kexin Huang",
+    "affiliation": [
+     "Department of Computer Science, Stanford University School of Engineering, Stanford, CA, USA.",
+     "Phylo, Inc., South San Francisco, CA, USA."
+    ]
+   },
+   {
+    "name": "Serena Zhang",
+    "affiliation": [
+     "Department of Computer Science, Stanford University School of Engineering, Stanford, CA, USA.",
+     "Phylo, Inc., South San Francisco, CA, USA."
+    ]
+   },
+   {
+    "name": "Hanchen Wang",
+    "affiliation": [
+     "Department of Computer Science, Stanford University School of Engineering, Stanford, CA, USA.",
+     "Research and Early Development, Genentech, South San Francisco, CA, USA."
+    ]
+   },
+   {
+    "name": "Yuanhao Qu",
+    "affiliation": [
+     "Phylo, Inc., South San Francisco, CA, USA.",
+     "Department of Pathology, Stanford University School of Medicine, Stanford, CA, USA.",
+     "Cancer Biology Program, Stanford University School of Medicine, Stanford, CA, USA.",
+     "Department of Genetics, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Yingzhou Lu",
+    "affiliation": [
+     "Department of Genetics, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Ryan Li",
+    "affiliation": [
+     "Department of Computer Science, Stanford University School of Engineering, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Yusuf Roohani",
+    "affiliation": [
+     "Department of Computer Science, Stanford University School of Engineering, Stanford, CA, USA.",
+     "Arc Institute, Palo Alto, CA, USA."
+    ]
+   },
+   {
+    "name": "Lin Qiu",
+    "affiliation": [
+     "Paul G. Allen School of Computer Science and Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Shiyi Cao",
+    "affiliation": [
+     "Department of EECS, University of California, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Gavin Li",
+    "affiliation": [
+     "Department of Computer Science, Stanford University School of Engineering, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Junze Zhang",
+    "affiliation": [
+     "Department of Pathology, Stanford University School of Medicine, Stanford, CA, USA.",
+     "Department of Genetics, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Di Yin",
+    "affiliation": [
+     "Department of Pathology, Stanford University School of Medicine, Stanford, CA, USA.",
+     "Department of Genetics, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Rick Wierenga",
+    "affiliation": [
+     "Retro Bioscience, Redwood City, CA, USA."
+    ]
+   },
+   {
+    "name": "Deniz Kavi",
+    "affiliation": [
+     "Tamarind Bio, South San Francisco, CA, USA."
+    ]
+   },
+   {
+    "name": "Sherry Liu",
+    "affiliation": [
+     "Tamarind Bio, South San Francisco, CA, USA."
+    ]
+   },
+   {
+    "name": "Tianwei She",
+    "affiliation": [
+     "Phylo, Inc., South San Francisco, CA, USA."
+    ]
+   },
+   {
+    "name": "Shruti Marwaha",
+    "affiliation": [
+     "Department of Medicine, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Jennefer N. Carter",
+    "affiliation": [
+     "Department of Medicine, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Xin Zhou",
+    "affiliation": [
+     "Department of Genetics, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Matthew T. Wheeler",
+    "affiliation": [
+     "Department of Medicine, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Jonathan A. Bernstein",
+    "affiliation": [
+     "Department of Pediatrics, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Mengdi Wang",
+    "affiliation": [
+     "Department of Electrical and Computer Engineering, Princeton University, Princeton, NJ, USA."
+    ]
+   },
+   {
+    "name": "Peng He",
+    "affiliation": [
+     "Department of Pathology, University of California San Francisco, San Francisco, CA, USA."
+    ]
+   },
+   {
+    "name": "Jingtian Zhou",
+    "affiliation": [
+     "Arc Institute, Palo Alto, CA, USA."
+    ]
+   },
+   {
+    "name": "Michael P. Snyder",
+    "affiliation": [
+     "Department of Genetics, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Le Cong",
+    "affiliation": [
+     "Department of Pathology, Stanford University School of Medicine, Stanford, CA, USA.",
+     "Department of Genetics, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Aviv Regev",
+    "affiliation": [
+     "Research and Early Development, Genentech, South San Francisco, CA, USA."
+    ]
+   },
+   {
+    "name": "Jure Leskovec",
+    "affiliation": [
+     "Department of Computer Science, Stanford University School of Engineering, Stanford, CA, USA."
+    ]
+   }
+  ],
+  "author_count": 28,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": false,
+  "abstract_present": true,
+  "abstract": "Biomedical research is increasingly constrained by repetitive, fragmented workflows that slow discovery. We introduce Biomni, a general-purpose biomedical artificial intelligence agent that autonomously executes diverse research tasks. To map the biomedical action space, Biomni’s action-discovery agent mines tools, databases, and protocols from thousands of publications across 25 domains, building a unified agentic environment. Its general-purpose architecture integrates large language model reasoning with retrieval-augmented planning and code-based execution, dynamically composing workflows without predefined templates. Systematic benchmarking shows strong generalization across heterogeneous tasks—causal gene prioritization, drug repurposing, rare-disease diagnosis, microbiome analysis, and molecular cloning—without task-specific tuning. Real-world case studies demonstrate Biomni interpreting multimodal datasets, optimizing protein stability, orchestrating wet-lab instruments, and generating experimentally testable protocols. Biomni envisions artificial intelligence augmenting human scientists and accelerating discovery."
+ },
+ "doi": "10.1126/science.adz4351",
+ "links_followed": [],
+ "abstract_passages": [
+  "Its general-purpose architecture integrates large language model reasoning with retrieval-augmented planning and code-based execution, dynamically composing workflows without predefined templates.",
+  "Biomedical research is increasingly constrained by repetitive, fragmented workflows that slow discovery.",
+  "We introduce Biomni, a general-purpose biomedical artificial intelligence agent that autonomously executes diverse research tasks.",
+  "To map the biomedical action space, Biomni’s action-discovery agent mines tools, databases, and protocols from thousands of publications across 25 domains, building a unified agentic environment.",
+  "Systematic benchmarking shows strong generalization across heterogeneous tasks—causal gene prioritization, drug repurposing, rare-disease diagnosis, microbiome analysis, and molecular cloning—without task-specific tuning.",
+  "Real-world case studies demonstrate Biomni interpreting multimodal datasets, optimizing protein stability, orchestrating wet-lab instruments, and generating experimentally testable protocols."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1126/science.adz4351",
+   "final_url": "https://www.science.org/doi/10.1126/science.adz4351",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:04:20+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "chars": 1209,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Its general-purpose architecture integrates large language model reasoning with retrieval-augmented planning and code-based execution, dynamically composing workflows without predefined templates.",
+    "Autonomous biomedical research with an artificial intelligence agent.",
+    "Biomedical research is increasingly constrained by repetitive, fragmented workflows that slow discovery.",
+    "We introduce Biomni, a general-purpose biomedical artificial intelligence agent that autonomously executes diverse research tasks.",
+    "To map the biomedical action space, Biomni's action-discovery agent mines tools, databases, and protocols from thousands of publications across 25 domains, building a unified agentic environment.",
+    "Systematic benchmarking shows strong generalization across heterogeneous tasks-causal gene prioritization, drug repurposing, rare-disease diagnosis, microbiome analysis, and molecular cloning-without task-specific tuning."
+   ]
+  },
+  {
+   "role": "linked record",
+   "note": "the 2025 bioRxiv preprint of Biomni",
+   "url": "https://www.biorxiv.org/content/10.1101/2025.05.30.656746",
+   "status": null,
+   "read_at": "2026-12-10 20:02:51 Taipei",
+   "error": "not read: the host refused this reader or the page is empty"
+  }
+ ],
+ "open_questions": []
+}

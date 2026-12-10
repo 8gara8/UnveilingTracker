@@ -1,0 +1,44 @@
+{
+ "slug": "oa-67-global-density-and-biomass-of-arbuscular",
+ "title": "Global density and biomass of arbuscular mycorrhizal fungal networks",
+ "field": "earth",
+ "place": 2,
+ "read_on": "2026-12-10T02:29:40.816Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.adu4373",
+   "final_url": "https://www.science.org/doi/10.1126/science.adu4373",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:29:39+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Global density and biomass of arbuscular mycorrhizal fungal networks.",
+   "chars": 981,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [],
+   "doi": "10.1126/science.adu4373",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Global density and biomass of arbuscular mycorrhizal fungal networks",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-6-11",
+    "posted": null,
+    "issued": "2026-6-11",
+    "authors": [
+     "Justin D. Stewart",
+     "Corentin Bisot",
+     "Rachael I. M. Cargill"
+    ],
+    "author_count": 24,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

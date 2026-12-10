@@ -1,0 +1,28 @@
+{
+ "slug": "oai-antibiotic",
+ "title": "oai-antibiotic",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:06.690Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/accelerating-antibiotic-discovery/",
+   "final_url": "https://openai.com/index/accelerating-antibiotic-discovery/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:06+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 5454,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "OpenAI Accelerating antibiotic discovery with ChatGPT Dr.",
+    "César de la Fuente and his team are using new tools in the fight against antimicrobial resistance.",
+    "New antibiotics are essential in helping combat AMR, but the traditional method, which involves scientists heading into nature, digging into soil, plants, and other organic matter to find active molecules, is time-consuming and prone to trial and error.",
+    "We barely understand anything about the world—and that’s an exciting thing, because that’s where science can help.” —Dr."
+   ]
+  }
+ ]
+}

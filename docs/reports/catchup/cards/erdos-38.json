@@ -1,0 +1,27 @@
+{
+ "slug": "erdos-38",
+ "title": "erdos-38",
+ "field": "math",
+ "place": 3,
+ "read_on": "2026-12-10T02:32:21.405Z",
+ "items": [
+  {
+   "url": "https://www.erdosproblems.com/38",
+   "final_url": "https://www.erdosproblems.com/38",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:32:21+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 2480,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Additional thanks to: Terence Tao and Desmond Weisenberg Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
+    "A positive solution was given by GPT 5.5 Pro (prompted by gebyjaff) in the comments; in fact a sparse random set $B$ has this property, with $f(\\alpha)\\gg \\alpha (1-\\alpha)^2$.",
+    "The Schnirelmann density is defined by\\[d_s(A) = \\inf_{N\\geq 1}\\frac{\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert}{N}.\\] #38: [Er56,p.136] number theory Erdős [Er36c] proved that if $B$ is an additive basis of order $k$ then, for any set $A$ of Schnirelmann density $\\alpha$, for every $N$ there exists some integer $b\\in B$ such that\\[\\lvert (A\\cup (A+b))\\cap \\{1,\\ldots,N\\}\\rvert\\geq \\left(\\alpha+\\frac{\\alpha(1-\\alpha)}{2k}\\right)N.\\]It seems an interesting question (not one that Erdős appears to have asked directly, although see [35]) to improve the lower bound here, even in the case $B=\\mathbb{N}$."
+   ]
+  }
+ ]
+}

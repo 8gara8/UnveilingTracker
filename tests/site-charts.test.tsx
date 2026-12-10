@@ -1784,7 +1784,7 @@ describe("Pace C's caption (SPEC §7 'Charts')", () => {
     expect(lines).toHaveLength(4);
     expect(lines[1]).toBe(pageText("charts.landmarksCaption", "en"));
     expect(lines[2]).toMatch(/ in 2026 so far, against /);
-    expect(lines[3]).toBe("Counted by the Landmark bar in force before 1 Sep 2026, so the years compare fairly with 2015 to 2019.");
+    expect(lines[3]).toBe("Counted by the Landmark bar in force before 1 Sep 2026, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.");
     expect($("figcaption [data-old-bar]").text()).toBe(lines[3]);
   });
 
@@ -1794,7 +1794,8 @@ describe("Pace C's caption (SPEC §7 'Charts')", () => {
     const none = dom(<LandmarkBars data={quietNewest()} lang="en" />);
     expect(none("[data-old-bar]")).toHaveLength(0);
     expect(none("figcaption").text()).not.toContain("Counted by the Landmark bar");
-    expect(dom(<LandmarkBars data={busyNewest()} lang="zh" />)("[data-old-bar]").text()).toBe("依 2026 年 9 月 1 日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。");
+    expect(none("figcaption").text()).not.toContain("catch-up Landmark");
+    expect(dom(<LandmarkBars data={busyNewest()} lang="zh" />)("[data-old-bar]").text()).toBe("依 2026 年 9 月 1 日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。在發現紀錄自有名單上的 2026 年里程碑發現全部補齊之前，C 不計入 2026 年補登的任何里程碑發現。");
   });
 
   it("keeps the compare sentence as it was", () => {
@@ -1835,7 +1836,7 @@ describe("TrendsPage, the R2 sections (SPEC §7 Charts, Page text and Trends, as
   });
 
   it("puts C's old-bar sentence in its caption, dated from the file", () => {
-    expect($("#landmarks-section [data-old-bar]").text()).toBe("Counted by the Landmark bar in force before 1 Sep 2026, so the years compare fairly with 2015 to 2019.");
+    expect($("#landmarks-section [data-old-bar]").text()).toBe("Counted by the Landmark bar in force before 1 Sep 2026, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.");
   });
 
   it("prints the file's own date everywhere: a copy with another date prints it in all four notes and in C's sentence", () => {

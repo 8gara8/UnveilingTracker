@@ -1,0 +1,78 @@
+{
+ "id": "L-061",
+ "slug": "ant-black-hole",
+ "title": "An AI system solves two open problems in black hole physics",
+ "field": "physics",
+ "place": 1,
+ "kept": true,
+ "read_on": "2026-12-10 11:59:57 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "claimed",
+ "would_be": "major",
+ "first_record": "2026-11-17",
+ "rung_record": "https://www.anthropic.com/research/claude-black-hole-physics",
+ "setback": false,
+ "big_if_holds": true,
+ "case": "Anthropic reports Claude completed a calculation set up twenty years ago and settled a second problem; no outside check yet.",
+ "note": "Anthropic disclosure; big claim, waiting",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://arxiv.org/abs/hep-th/0310285",
+  "https://arxiv.org/abs/1203.6064",
+  "https://arxiv.org/abs/0902.2790",
+  "https://arxiv.org/abs/1903.06272",
+  "https://arxiv.org/abs/1905.01319",
+  "https://www.anthropic.com/research"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://www.anthropic.com/research/claude-black-hole-physics",
+   "final_url": "https://www.anthropic.com/research/claude-black-hole-physics",
+   "status": 200,
+   "read_at": "2026-12-10 14:29:14 Taipei",
+   "dates_found": [],
+   "passages": [
+    "01Introduction Claude has solved two open problems in theoretical physics.",
+    "Claude’s result showed that a sudden transition associated with the formation of black holes persists even where spacetime no longer has a definite shape.",
+    "In the second, Claude found the exact limit of the simplest version of a technique used to test candidate theories of quantum gravity.",
+    "The first problem Claude solved concerns what happens when you heat up one of these theoretical universes.",
+    "Claude did it by running a small research group of copies of itself, in which it worked out almost every piece of the calculation independently and checked its math against known results.",
+    "Claude Fable 5.2 noticed a pattern in the numerical results that physicists had missed and borrowed a method from elsewhere in math and physics to calculate the precise ceiling for the simplest version of this technique and prove that it could not be lowered.",
+    "In the rest of this post, we explain in more detail what each problem was and what Claude did to solve them.",
+    "A note about Claude’s methods In August, an Anthropic researcher, Hongbin Chen, was testing Claude’s capabilities as a side project.",
+    "He asked Claude to draw up a list of interesting open problems in theoretical physics, specifically focusing on black holes and the bootstrap method.",
+    "Claude came back hours later with 22 candidates, and Hongbin set up separate agents to work on each one; they could read each other’s progress posts and collaborate when working on related problems.",
+    "Weeks after one of the agents reached a solution, a physicist, who had independently used Claude to tackle the same problem, shared his result, and a colleague realized that Hongbin’s agent had reached the same answer earlier.",
+    "It found that this method reproduced a sphere-packing result recently proved by an OpenAI model.",
+    "Claude then applied the same method to the bootstrap problem, which an earlier Claude agent had tried, and failed, to solve in 61 parallel attempts.",
+    "One half of the final proof, showing that the ceiling can’t be lowered, follows the strategy of the OpenAI proof.",
+    "Claude then wrote the paper with minimal guidance, and a physicist checked every main result.",
+    "In the case Claude studied, the quantum theory on the rim is called N=4 super Yang-Mills theory.",
+    "(Claude has worked with this theory before, calculating how particles interact within it to a new level of precision.) Since the gravity side predicts two histories competing with each other, the obvious question is: does N=4 super Yang-Mills theory (the quantum side) show the same thing?",
+    "To solve the problem, Claude ran a small research group of agents, all copies of itself.",
+    "The result Claude found is an abrupt jump as the temperature rises, exactly analogous to what Hawking and Page had found using the sum over spacetime histories.",
+    "The abrupt transition Claude found is very much like the one we see whenever we boil water."
+   ]
+  }
+ ],
+ "open_questions": [
+  "KC2e, 2026-12-10 14:35 Taipei: the post's own metadata gives the date, article:published_time and datePublished both 2026-11-17, which is where first_record comes from; no sentence on the page carries it. The passages name the two black-hole problems and what Claude did for each. The page shows NO Lean check, NO September date and NO named person with an affiliation, so none of that may be written. If the Lean check matters to the rung, it needs a record that shows it."
+ ],
+ "page_metadata_dates": [
+  "metapropertyarticle:publ: 2026-11-17T00:00:00.000Z",
+  "datePublisheds:s: 2026-11-17T00:00:00.000Z",
+  "dateModifieds:s: 2026-11-18T21:42:44.116Z",
+  "timedatetime: 2026-11-17"
+ ],
+ "passages_note": "Read again on 2026-12-10 14:29:14 Taipei for KC2e: the main record saved whole where short, otherwise up to 20 lines chosen for the system and maker, what it did, dates, formal-proof and checking lines. ",
+ "later_records": {
+  "checked_on": "2026-12-10 14:29:14 Taipei",
+  "how": "the record pages themselves, read again on this date",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded."
+ }
+}

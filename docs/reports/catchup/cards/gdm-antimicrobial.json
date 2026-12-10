@@ -1,0 +1,27 @@
+{
+ "slug": "gdm-antimicrobial",
+ "title": "gdm-antimicrobial",
+ "field": "bio",
+ "place": 1,
+ "read_on": "2026-12-10T02:26:56.675Z",
+ "items": [
+  {
+   "url": "https://deepmind.google/blog/accelerating-antimicrobial-discovery/",
+   "final_url": "https://deepmind.google/blog/accelerating-antimicrobial-discovery/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:26:56+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 10076,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Google Antigravity provides an agentic science workbench that empowers biologists to discover, structurally evaluate, and prioritize promising targets quickly, compressing what used to be a fragmented search over multiple databases into a single session.",
+    "Colwell Explore scientific workflows in Google Antigravity Share New antibiotics are urgently needed to help with rising levels of antimicrobial resistance, but searching for new therapeutics is often a slow, labor-intensive process.",
+    "October 15, 2026 Science Accelerating the search for antimicrobial peptides with Google Antigravity Pengfei Tian, Maxwell L."
+   ]
+  }
+ ]
+}

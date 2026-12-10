@@ -1,0 +1,61 @@
+{
+ "id": "L-017",
+ "slug": "erdos-11",
+ "title": "An AI claim about an Erdős problem is found to be wrong",
+ "field": "mathematics",
+ "place": 3,
+ "kept": true,
+ "read_on": "2026-12-10 11:54:34 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "disputed",
+ "would_be": "notable",
+ "first_record": "2026-01-24",
+ "rung_record": "https://www.erdosproblems.com/11",
+ "setback": true,
+ "big_if_holds": false,
+ "case": "The curator's own record marks the January 2026 claim on problem 11 as an incorrect claim.",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://github.com/teorth/erdosproblems"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://www.erdosproblems.com/11",
+   "final_url": "https://www.erdosproblems.com/11",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:54:33+08:00",
+   "article_types": [],
+   "chars": 2093,
+   "login_wall": false,
+   "dates_found": [
+    "05 April 2026",
+    "2026-12-10"
+   ],
+   "passages": [
+    "Hercher [He24b] has verified this is true for all odd integers up to $2^{50}\\approx 1.12\\times 10^{15}$.",
+    "every large odd integer $n$ the sum of a squarefree number and a power of 2? #11: [Er77c][Er80,p.96][ErGr80,p.28][Er85c][Er90][Er92c][Er97][Er97e][Er97f] number theory | additive basis Odlyzko has checked this up to $10^7$.",
+    "Granville and Soundararajan [GrSo98] have proved that this is very related to the problem of finding Wieferich primes, which are $p$ for which $2^{p-1}\\equiv 1\\pmod{p^2}$ - for example, if every odd integer is the sum of a squarefree number and a power of $2$ then a positive proportion of primes are non-Wieferich primes.",
+    "Erdős often asked this under the weaker assumption that $n$ is not divisible by $4$.",
+    "Erdős thought that proving this with two powers of 2 is perhaps easy, and could prove that it is true (with a single power of two) for almost all $n$.",
+    "Additional thanks to: Dogmachine and Milos Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems",
+   "final_url": "https://github.com/teorth/erdosproblems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:54:34+08:00",
+   "article_types": [],
+   "chars": 768,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": []
+  }
+ ],
+ "open_questions": []
+}

@@ -45,7 +45,7 @@ import { applyWeeks, paceVersions, weeksToFetch } from "../lib/metrics/index";
 import { dataCutoff } from "../lib/metrics/pace";
 import type { IsoDate } from "../lib/schema/common";
 import { InputsManifest, PACE_BASELINE, PaceWeeklyFile, type OpenAlexRequest } from "../lib/schema/metrics";
-import { git } from "./lib/git";
+import { pushCheckoutProblem } from "./lib/git";
 import { acquireLock, releaseLock } from "./lib/lock";
 import type { FeedCtx } from "./lib/feeds";
 import { OpenAlexError, createOpenAlexClient, paceQuery, readOpenAlexKey, weekInputs } from "./lib/openalex";
@@ -179,22 +179,8 @@ async function pushGuards(root: string, now: Date): Promise<void> {
   if (elsewhere) throw new Refused(`UT_CONTENT_DIR is set (${elsewhere}). --push reads and writes content/ only: unset it.`);
   const t = taipeiTime(now);
   if (t >= "02:00" && t < "04:30") throw new Refused(`--push is refused from 02:00 to 04:30 Taipei (now ${t}): its hour of requests and its push must stay clear of 03:00 to 04:30.`);
-  const g = git(root);
-  let dir: string;
-  let common: string;
-  let branch: string;
-  let status: string;
-  try {
-    [dir, common, branch, status] = await Promise.all([
-      g(["rev-parse", "--absolute-git-dir"]), g(["rev-parse", "--path-format=absolute", "--git-common-dir"]),
-      g(["rev-parse", "--abbrev-ref", "HEAD"]), g(["status", "--porcelain"]),
-    ]);
-  } catch (e) {
-    throw new Refused(`--push needs the main checkout, and git could not be read here: ${brief(e)}`);
-  }
-  if (path.resolve(dir) !== path.resolve(common)) throw new Refused("--push runs in the main checkout, not a worktree.");
-  if (branch !== "main") throw new Refused(`--push runs on main (this checkout is on ${branch}).`);
-  if (status !== "") throw new Refused("--push needs a clean checkout: commit or stash the changes first.");
+  const problem = await pushCheckoutProblem(root);
+  if (problem !== null) throw new Refused(problem);
 }
 
 // ── The build ────────────────────────────────────────────────────────────────────────────────────

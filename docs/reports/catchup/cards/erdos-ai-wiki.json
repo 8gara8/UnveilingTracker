@@ -1,0 +1,28 @@
+{
+ "slug": "erdos-ai-wiki",
+ "title": "erdos-ai-wiki",
+ "field": "math",
+ "place": 3,
+ "read_on": "2026-12-10T02:32:24.841Z",
+ "items": [
+  {
+   "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:32:24+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 42755,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+    "Computation Problem AI systems Date Computation [396] Claude Opus 4.6, Gemini 3.1 Deep Think, GPT-5.4 Pro 23 Mar-4 Apr, 2026 OEIS sequence [513] GPT-5.2 Pro 12 Feb, 2026 Numerical certificate [650] AlphaEvolve 7 Mar, 2026 Numerical optimization Clone this wiki locally",
+    "AI standalone Literature presence: comparable literature unknown.",
+    "Introduction Color indicators 🟢: Full resolution. 🟡: Partial progress. 🔴: Incorrect work. ⚪: Unverified."
+   ]
+  }
+ ]
+}

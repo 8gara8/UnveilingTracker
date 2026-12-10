@@ -234,6 +234,93 @@ describe("landmarkCounts: what is left out", () => {
   });
 });
 
+describe("landmarkCounts: exclusion (c), the 2026 catch-up's Landmarks with no frame entry (SPEC §8.14)", () => {
+  const base = [lf("bio-2026-0001"), lf("bio-2026-0002", { ai: { role: "none", confidence: null } }), lf("bio-2020-0001", { first_published: "2020-03-01" })];
+  const without = landmarkCounts(base, [], D);
+  const thisYear = (findings: LedgerFinding[]) => landmarkCounts(findings, [], D).landmarks.by_year[11];
+
+  it("changes neither all nor ai when a catch-up Landmark that meets the old bar has a null frame entry", () => {
+    const catchUp = lf("bio-2026-0010", { catch_up: true, ledger_frame: null });
+    const added = landmarkCounts([...base, catchUp], [], D);
+    expect(added.landmarks).toEqual(without.landmarks);
+    expect(added.ids).toEqual(without.ids);
+    expect(added.ids).not.toContain("bio-2026-0010");
+  });
+
+  it("leaves out a catch-up Landmark with no AI role and a null frame entry just the same", () => {
+    const none = lf("bio-2026-0011", { catch_up: true, ledger_frame: null, ai: { role: "none", confidence: null } });
+    expect(landmarkCounts([...base, none], [], D)).toEqual(without);
+  });
+
+  it("leaves out a catch-up Landmark with no frame key at all, as a null one", () => {
+    expect(landmarkCounts([...base, lf("bio-2026-0012", { catch_up: true })], [], D)).toEqual(without);
+  });
+
+  it("leaves out a catch-up Landmark of an older year too, in whatever year row its first record falls", () => {
+    const older = lf("bio-2025-0001", { catch_up: true, ledger_frame: null, first_published: "2025-11-20", first_brief: null });
+    const added = landmarkCounts([...base, older], [], D);
+    expect(added.landmarks).toEqual(without.landmarks);
+    expect(added.landmarks.by_year.find((row) => row.year === 2025)).toEqual({ year: 2025, ai: 0, all: 0 });
+  });
+
+  it("counts a catch-up Landmark that has a frame entry, in all and, with an AI role, in ai", () => {
+    const framed = lf("bio-2026-0020", { catch_up: true, ledger_frame: "science-boty-2026" });
+    expect(thisYear([...base, framed])).toEqual({ year: 2026, ai: 2, all: 3 });
+    expect(landmarkCounts([...base, framed], [], D).ids).toContain("bio-2026-0020");
+  });
+
+  it("counts a framed catch-up Landmark with no AI role in all and not in ai", () => {
+    const framed = lf("bio-2026-0021", { catch_up: true, ledger_frame: "checker:nobel-prize", ai: { role: "none", confidence: null } });
+    expect(thisYear([...base, framed])).toEqual({ year: 2026, ai: 1, all: 3 });
+  });
+
+  it("counts a finding that is no catch-up finding whether its frame entry is null or set", () => {
+    for (const over of [{ catch_up: false, ledger_frame: null }, { catch_up: false }, { ledger_frame: null }, { catch_up: false, ledger_frame: "science-boty-2026" }]) {
+      expect(thisYear([...base, lf("bio-2026-0030", over)]), JSON.stringify(over)).toEqual({ year: 2026, ai: 2, all: 3 });
+    }
+  });
+
+  it("moves only the findings it excludes: the framed one counts beside an unframed one", () => {
+    const framed = lf("bio-2026-0040", { catch_up: true, ledger_frame: "science-boty-2026" });
+    const unframed = lf("bio-2026-0041", { catch_up: true, ledger_frame: null });
+    const added = landmarkCounts([...base, unframed, framed], [], D);
+    expect(added.landmarks.by_year[11]).toEqual({ year: 2026, ai: 2, all: 3 });
+    expect(added.ids).toEqual(["bio-2020-0001", "bio-2026-0001", "bio-2026-0002", "bio-2026-0040"]);
+  });
+
+  it("keeps the baseline as it was when an older catch-up Landmark of 2018 has no frame entry, and lets a frame entry move it", () => {
+    // 2018 is in the baseline (2015 to 2019). The older result is in the catch-up's span through a later rung entry, so it is a catch-up finding of 2018.
+    const earlier = [lf("bio-2016-0001", { first_published: "2016-05-01" }), lf("bio-2019-0001", { first_published: "2019-02-01", ai: { role: "none", confidence: null } })];
+    const older = (over: Partial<LedgerFinding>) => lf("bio-2018-0050", { catch_up: true, first_published: "2018-06-01", first_brief: null, ...over });
+    const before = landmarkCounts(earlier, [], D);
+    expect(before.landmarks.baseline).toEqual({ ai: 1, all: 2 });
+
+    // unframed: neither the baseline nor the 2018 row nor the ids move, so the exclusion is what holds the baseline
+    for (const over of [{ ledger_frame: null }, {}]) {
+      const unframed = landmarkCounts([...earlier, older(over)], [], D);
+      expect(unframed.landmarks.baseline, JSON.stringify(over)).toEqual(before.landmarks.baseline);
+      expect(unframed.landmarks.by_year.find((row) => row.year === 2018)).toEqual({ year: 2018, ai: 0, all: 0 });
+      expect(unframed).toEqual(before);
+    }
+
+    // the framed twin is the same finding with the frame entry written: it counts, in the 2018 row and in the baseline
+    const framed = landmarkCounts([...earlier, older({ ledger_frame: "science-boty-2026" })], [], D);
+    expect(framed.landmarks.by_year.find((row) => row.year === 2018)).toEqual({ year: 2018, ai: 1, all: 1 });
+    expect(framed.landmarks.baseline).toEqual({ ai: 2, all: 3 });
+    expect(framed.ids).toEqual(["bio-2016-0001", "bio-2018-0050", "bio-2019-0001"]);
+
+    // and a finding that is no catch-up finding is in the baseline whatever its frame entry
+    const plain = landmarkCounts([...earlier, older({ catch_up: false, ledger_frame: null })], [], D);
+    expect(plain.landmarks.baseline).toEqual({ ai: 2, all: 3 });
+  });
+
+  it("does not let a correction refile a catch-up Landmark out of the exclusion", () => {
+    const catchUp = lf("bio-2026-0060", { catch_up: true, ledger_frame: null, significance: "major" });
+    const raised = [correction("C-0001", "2026-11-01", "bio-2026-0060", "significance", "landmark")];
+    expect(landmarkCounts([...base, catchUp], raised, D)).toEqual(without);
+  });
+});
+
 describe("landmarkCounts: the findings as corrections filed them on D - 1", () => {
   const F = "bio-2026-0001";
   const rowOf = (findings: LedgerFinding[], corrections: FilingCorrection[], date: string) =>

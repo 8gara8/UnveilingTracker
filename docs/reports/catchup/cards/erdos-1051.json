@@ -1,0 +1,89 @@
+{
+ "id": "L-003",
+ "slug": "erdos-1051",
+ "title": "An AI system settles an Erdős problem with a machine-checked proof",
+ "field": "mathematics",
+ "place": 3,
+ "kept": true,
+ "read_on": "2026-12-10 11:53:08 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "checked",
+ "proposed_route": "machine_proof",
+ "would_be": "major",
+ "first_record": "2026-01-29",
+ "rung_record": "https://www.erdosproblems.com/1051",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Aletheia's Lean proof of problem 1051 was accepted outside the team, so a machine check stands behind it.",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://github.com/teorth/erdosproblems"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://www.erdosproblems.com/1051",
+   "final_url": "https://www.erdosproblems.com/1051",
+   "status": 200,
+   "read_at": "2026-12-10 14:29:02 Taipei",
+   "dates_found": [
+    "01 February 2026",
+    "2026-12-10"
+   ],
+   "passages": [
+    "Forum Inbox Favourites Tags More FAQ Prizes Problem Lists Definitions Links Forum Menu Inbox Favourites Tags FAQ Prizes Problem Lists Definitions Links Random Is it true that if $1\\leq a_1<a_2<\\cdots$ is a sequence of integers with\\[\\liminf a_n^{1/2^n}>1\\]then\\[\\sum_{n=1}^\\infty \\frac{1}{a_na_{n+1}}\\]is irrational? #1051: [ErGr80,p.64][Er88c,p.106] irrationality In [Er88c] Erdős notes this is true if $a_n\\to \\infty$ 'rapidly'.",
+    "In [ErGr80] they further ask 'what the strongest theorem of this type' would be.",
+    "This was solved in the affirmative by Aletheia [Fe26].",
+    "This was extended by Barreto, Kang, Kim, Kovač, and Zhang [BKKKZ26], who essentially give a complete answer: if $\\phi=\\frac{1+\\sqrt{5}}{2}$ is the golden ratio and $1\\leq a_1<a_2<\\cdots$ is a monotonically increasing sequence of integers such that\\[\\limsup a_n^{1/\\phi^{n}}=\\infty\\]then\\[\\sum_{n=1}^\\infty \\frac{1}{a_na_{n+1}}\\]is irrational.",
+    "Conversely, for any $1<C<\\infty$ there exists a sequence of integers $1\\leq a_1<\\cdots$ such that\\[\\lim a_n^{1/\\phi^{n}}=C\\]where this infinite sum is a rational number.",
+    "(Further, more general, results are available in [BKKKZ26].) Additional thanks to: Superhuman Reasoning team at Google DeepMind Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
+    "Comments (6) Proof claims (0) More information and links This page was last edited 01 February 2026.",
+    "(View history) (View the LaTeX source) When referring to this problem, please use the original sources of Erdős.",
+    "If you wish to acknowledge this website, the recommended citation format is: T.",
+    "Bloom, Erdős Problem #1051, https://www.erdosproblems.com/1051, accessed 2026-12-10 From the external database.",
+    "(You can help update this.) Formalised statement?",
+    "Yes Reactions Likes KStar, Vjeko_Kovac Open to collaboration None Currently working on None Looks difficult None Looks tractable None Could be formalisable None Working on formalising None Previous Next"
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "status": 200,
+   "read_at": "2026-12-10 14:29:02 Taipei",
+   "dates_found": [
+    "May 2, 2026"
+   ],
+   "passages": [
+    "Computation Problem AI systems Date Computation [396] Claude Opus 4.6, Gemini 3.1 Deep Think, GPT-5.4 Pro 23 Mar-4 Apr, 2026 OEIS sequence [513] GPT-5.2 Pro 12 Feb, 2026 Numerical certificate [650] AlphaEvolve 7 Mar, 2026 Numerical optimization Clone this wiki locally",
+    "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+    "Blog post \"Formalization of Erdős problems\" by Boris Alexeev, 5 Dec, 2025.",
+    "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
+    "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
+    "If you are looking for famous solutions, we have information on some notable cases.",
+    "Introduction Color indicators 🟢: Full resolution. 🟡: Partial progress. 🔴: Incorrect work. ⚪: Unverified.",
+    "Section placement Full details are found here. 1.",
+    "What to do when I think I managed to get AI to solve an Erdős problem?",
+    "External links Sorted by the author's last name alphabetically.",
+    "Webpage by Przemek Chojecki, collecting AI attempts on Erdős problems.",
+    "Webpage by Mehmet Mars Seven, collecting AI attempts on Erdős problems."
+   ]
+  }
+ ],
+ "open_questions": [],
+ "learn_discovery": true,
+ "later_records": {
+  "checked_on": "2026-12-10 14:29:02 Taipei",
+  "how": "the record pages themselves, read again on this date",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded."
+ },
+ "passages_note": "Read again on 2026-12-10 14:29:02 Taipei for KC2e: the main record saved whole where short, otherwise up to 20 lines chosen for the system and maker, what it did, dates, formal-proof and checking lines. Reference tags followed: Fe26 -> no address on the page; BKKKZ26 -> no address on the page.",
+ "reference_tags_followed": {
+  "Fe26": null,
+  "BKKKZ26": null
+ }
+}

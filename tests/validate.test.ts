@@ -1360,12 +1360,13 @@ type Kind = "F" | "S" | "T" | "Z";
 
 /**
  * The rows the table lists a kind of test for that nothing here can run: SEED_SOURCES is reported by the Landmark Ledger seeder (SPEC 8.13),
- * which P2 writes, and its T cases are that seeder's. R1's five issue and Learn codes (SPEC §4.16) run on stored issues and Learn pieces only,
+ * which P2 writes, and its T cases are that seeder's; CATCHUP_SPAN is reported by the 2026 catch-up script (SPEC §8.14), and its T cases are
+ * tests/rules-catchup.test.ts's and that script's. R1's five issue and Learn codes (SPEC §4.16) run on stored issues and Learn pieces only,
  * until R3 and the catch-up wire them into the draft passes, so no draft or brief of this file can show them: their T cases are in
  * tests/rules-issues.test.ts. Any other row without its case is a missing case, and the test below lists it.
  */
 const ISSUE_CODES: readonly string[] = ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"];
-const EXEMPT: readonly string[] = ["T:SEED_SOURCES", ...ISSUE_CODES.map((code) => `T:${code}`)];
+const EXEMPT: readonly string[] = ["T:SEED_SOURCES", "T:CATCHUP_SPAN", ...ISSUE_CODES.map((code) => `T:${code}`)];
 
 /** The codes that every case of one kind and code passes, from running them: `kind:CODE` for each code with at least one case and no failing one. */
 function codesCovered(): Map<string, string[]> {
@@ -1399,9 +1400,9 @@ function codesCovered(): Map<string, string[]> {
 }
 
 describe("the code table is covered by cases that run", () => {
-  it("lists the 63 codes of SPEC 4.12 as R1 leaves it, each once", () => {
-    expect(RULE_CODE_TABLE).toHaveLength(63);
-    expect(new Set(RULE_CODE_TABLE.map((r) => r.code)).size).toBe(63);
+  it("lists the 64 codes of SPEC 4.12 as the catch-up leaves them (R1's 63 and CATCHUP_SPAN), each once", () => {
+    expect(RULE_CODE_TABLE).toHaveLength(64);
+    expect(new Set(RULE_CODE_TABLE.map((r) => r.code)).size).toBe(64);
   });
 
   it("gives each code, for each kind of test it lists, a case that runs and passes (the exempt row aside)", () => {
@@ -1421,8 +1422,8 @@ describe("the code table is covered by cases that run", () => {
     expect(failing, `cases that do not pass: ${failing.join(" | ")}`).toEqual([]);
   }, 120_000);
 
-  it("pins the exempt rows: the Ledger seeder's code, which only the seeder reports, and the five issue and Learn codes, whose cases are rules-issues.test.ts's", () => {
-    expect(EXEMPT).toEqual(["T:SEED_SOURCES", "T:ISSUE_SECTIONS", "T:ISSUE_FIELD_CAP", "T:ISSUE_ORDER", "T:LEARN_BASIS", "T:BREAKING"]);
+  it("pins the exempt rows: the Ledger seeder's code and the catch-up's, which only their scripts report, and the five issue and Learn codes, whose cases are rules-issues.test.ts's", () => {
+    expect(EXEMPT).toEqual(["T:SEED_SOURCES", "T:CATCHUP_SPAN", "T:ISSUE_SECTIONS", "T:ISSUE_FIELD_CAP", "T:ISSUE_ORDER", "T:LEARN_BASIS", "T:BREAKING"]);
     for (const code of ISSUE_CODES) {
       const issue = RULE_CODE_TABLE.find((r) => r.code === code)!;
       expect(issue.scopes, code).toEqual(["published"]);
@@ -1433,6 +1434,9 @@ describe("the code table is covered by cases that run", () => {
     expect(row.scopes).toEqual(["seed"]);
     expect(row.tests).toEqual(["T"]);
     expect(ruleCodes(RULES)).not.toContain("SEED_SOURCES");
+    const span = RULE_CODE_TABLE.find((r) => r.code === "CATCHUP_SPAN")!;
+    expect(span).toMatchObject({ severity: "H", group: "seed", scopes: ["seed"], tests: ["T"] });
+    expect(ruleCodes(RULES)).not.toContain("CATCHUP_SPAN");
   });
 
   it("pins the code lists the published mode rests on (SPEC 4.12 \"Stored records\")", () => {
@@ -1892,17 +1896,17 @@ describe("the sample copy helper (tests/helpers/sample-copy.ts)", () => {
 describe("fixtureCounts()", () => {
   it("counts the codes of the table by severity and by group", () => {
     const counts = fixtureCounts();
-    expect(counts.codes.total).toBe(63);
+    expect(counts.codes.total).toBe(64);
     const severities = counts.codes.bySeverity;
     expect(severities.H + severities.S + severities["H/S"]).toBe(severities.total);
-    expect(severities.total).toBe(63);
+    expect(severities.total).toBe(64);
     for (const kind of ["H", "S", "H/S"] as const) expect(severities[kind]).toBe(RULE_CODE_TABLE.filter((r: RuleCodeInfo) => r.severity === kind).length);
     let sum = 0;
     for (const [group, count] of Object.entries(counts.codes.byGroup)) {
       expect(count.total, group).toBe(RULE_CODE_TABLE.filter((r) => r.group === group).length);
       sum += count.total;
     }
-    expect(sum).toBe(63);
+    expect(sum).toBe(64);
   });
 
   it("counts the kinds of test the table lists, the fixtures on disk and the cases of the builder", () => {

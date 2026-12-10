@@ -1,0 +1,42 @@
+{
+  "kind": "discovery",
+  "title": "AI models help redesign a ribosome without one amino acid",
+  "text": "All known living things are made from at least 20 kinds of amino acid. Amino acids are the small building blocks that cells join into proteins. The paper says it was unclear whether life could work with a smaller set.\n\nLiyuan Liu and co-authors at Columbia University, Harvard University and the Massachusetts Institute of Technology set out to test it. They worked in Escherichia coli, a bacterium that labs use widely. They picked isoleucine, one of the amino acids cells use. Early analyses suggested that isoleucine might not be needed. The authors say they confirmed this by replacing isoleucine in proteins the cell needs.\n\nThe authors call the role of AI models critical. In most cases, they say, protein language models and structure-based models were necessary to redesign proteins that still worked without isoleucine. A protein language model is an AI model trained on many protein sequences. It learns their patterns and can suggest changes to a protein. A structure-based model works from the three-dimensional shape of a protein. People made the replacements in the cells. The abstract names no model and no maker.\n\nThe team then turned to the ribosome. This is the machine in a cell that builds proteins. It is made of many parts called subunits. The team replaced all 382 isoleucines in the ribosome and combined 21 redesigned subunits. The authors say this produced a cell that is viable, meaning able to live, and evolutionarily stable. The abstract does not say how long or how that was tested.\n\nHow sure are we? On our ladder, this result is Checked. That means someone outside the team checked it by a route we accept. Here the route is peer review. Science published the paper after peer review. Crossref gives 30 April 2026 as its issue and print date. The page we read names no reviewers. Peer review is a real step, but it is not a repeat of the work. The records we hold show no outside repeat. That the models were necessary is the authors' own statement, and we have no outside check of that part.\n\nSince the paper came out, we looked in its Crossref record on 10 December 2026 for a correction, retraction or expression of concern. We found none.\n\nWe read the paper's abstract and its Crossref record, not the full paper. So we cannot say which models were used or how many proteins needed them. The abstract calls the work a roadmap to a 19-amino-acid organism and reports no such organism yet.\n\nWhat can a reader take from this? A peer-reviewed paper reports a cell with a ribosome redesigned without one amino acid. The authors say AI models were necessary in most cases. The abstract reports no cell that uses only 19 amino acids. A report from another team that repeated the work could raise the result to Confirmed. That is the thing to watch for.",
+  "based_on": [
+    "cu:2026-04-30-01"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "paper",
+      "title": "Toward life with a 19–amino acid alphabet through generative artificial intelligence design",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.aeb5171",
+      "doi": "10.1126/science.aeb5171",
+      "published_at": "2026-04-30"
+    }
+  ],
+  "terms": [
+    {
+      "new": false,
+      "id": "amino-acid"
+    },
+    {
+      "new": false,
+      "id": "ribosome"
+    },
+    {
+      "new": false,
+      "id": "protein-language-model"
+    },
+    {
+      "new": false,
+      "id": "structure-based-model"
+    },
+    {
+      "new": false,
+      "id": "escherichia-coli"
+    }
+  ]
+}

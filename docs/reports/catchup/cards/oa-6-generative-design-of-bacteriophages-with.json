@@ -1,0 +1,47 @@
+{
+ "slug": "oa-6-generative-design-of-bacteriophages-with",
+ "title": "Generative design of bacteriophages with genome language models",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:27:00.070Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aec2657",
+   "final_url": "https://www.science.org/doi/10.1126/science.aec2657",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:26:59+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "Generative design of bacteriophages with genome language models.",
+   "chars": 967,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Generative design of bacteriophages with genome language models.",
+    "A cocktail of generated phages rapidly overcomes ΦX174-resistant Escherichia coli strains, demonstrating a path toward artificial intelligence-generated phage therapies against rapidly evolving bacterial pathogens."
+   ],
+   "doi": "10.1126/science.aec2657",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Generative design of bacteriophages with genome language models",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-8-6",
+    "posted": null,
+    "issued": "2026-8-6",
+    "authors": [
+     "Samuel H. King",
+     "Claudia L. Driscoll",
+     "David B. Li"
+    ],
+    "author_count": 8,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

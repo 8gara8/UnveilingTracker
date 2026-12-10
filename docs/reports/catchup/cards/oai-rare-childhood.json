@@ -1,0 +1,258 @@
+{
+ "id": "L-037",
+ "slug": "oai-rare-childhood",
+ "title": "A reasoning model finds leads in unsolved rare-disease cases",
+ "field": "biology",
+ "place": 1,
+ "kept": true,
+ "read_on": "2026-12-10 12:19:49 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-06-18",
+ "rung_record": "https://openai.com/index/diagnose-rare-childhood-diseases/",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Experts reanalysed 376 unsolved cases with the model and surfaced leads for 18 diagnoses; published in NEJM AI.",
+ "note": "the journal paper is the rung record, to be cited in KC2",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://doi.org/10.1056/aics2501343",
+  "https://doi.org/10.1056/aie2600766"
+ ],
+ "abstract_passages": [],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://openai.com/index/diagnose-rare-childhood-diseases/",
+   "final_url": "https://openai.com/index/diagnose-rare-childhood-diseases/",
+   "status": 200,
+   "fetched_at": "2026-12-10T12:19:16+08:00",
+   "article_types": [],
+   "chars": 14988,
+   "login_wall": false,
+   "dates_found": [
+    "June 18, 2026"
+   ],
+   "passages": [
+    "Instead of returning only a ranked gene, it was asked to connect the clinical features, inheritance pattern, variant evidence, and scientific literature into a justification that a human reviewer could interrogate.",
+    "Newer general-purpose models can search and synthesize more scientific material, while purpose-built systems such as GPT‐Rosalind are designed for deeper life-sciences work, including variant effects on protein structure and function.",
+    "This study was published on June 18, 2026, in NEJM AI and shows how an AI-assisted research workflow can help experts generate leads when revisiting some of the most difficult cases.",
+    "Their medical data may contain clues but finding them can require sifting through thousands to millions of possible genetic variants, fragmented clinical records, and rapidly changing scientific literature.",
+    "June 18, 2026 Applied AI Using AI to help physicians diagnose rare genetic diseases affecting children In an NEJM AI study, experts used an OpenAI reasoning model to reanalyze 376 previously unsolved cases and surface leads for 18 diagnoses.",
+    "Read the study abstract at NEJM AI (opens in a new window) Share Even with genomic sequencing, many people with rare diseases never receive a clear genetic diagnosis."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/10.1056/aics2501343",
+   "final_url": "https://ai.nejm.org/doi/10.1056/AIcs2501343",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:19:18+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "chars": 2557,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "LLM-Assisted Reanalysis of Unsolved Rare Disease Genomes Increases Diagnostic Yield.",
+    "Background Rare and undiagnosed genetic disorders affect millions of patients globally, and many patients endure years of inconclusive testing.",
+    "Conventional genomic interpretation can be insufficiently sensitive and costly and is rarely repeated as knowledge evolves.",
+    "Methods We conducted a retrospective multicohort reanalysis using a large language model (LLM)-assisted workflow that ingests clinician notes, Human Phenotype Ontology (HPO) terms, and a filtered variant table to propose explanation-rich candidate hypotheses for expert adjudication under American College of Medical Genetics and Genomics and Association for Molecular Pathology criteria."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/10.1056/aie2600766",
+   "error": "not fetched or host refused"
+  }
+ ],
+ "open_questions": [
+  "Settled in KC2. The paper is LLM-Assisted Reanalysis of Unsolved Rare Disease Genomes Increases Diagnostic Yield, NEJM AI, 10.1056/aics2501343, 2026-06-25. Checked by peer review stands on it.",
+  "NEJM AI published an accompanying editorial the same day (10.1056/aie2600766). It is a named outside comment on the work and is the nearest thing to a reaction this batch found; the writer should read it before setting the rung confidence."
+ ],
+ "journal_records": [
+  {
+   "doi": "10.1056/aics2501343",
+   "url": "https://doi.org/10.1056/aics2501343",
+   "type": "journal-article",
+   "container": "NEJM AI",
+   "publisher": "Massachusetts Medical Society",
+   "title": "LLM-Assisted Reanalysis of Unsolved Rare Disease Genomes Increases Diagnostic Yield",
+   "issued": "2026-6-25",
+   "published_online": null,
+   "published_print": "2026-6-25",
+   "authors": [
+    {
+     "name": "Aaron Jaech",
+     "affiliation": [
+      "OpenAI, San Francisco, CA, USA"
+     ]
+    },
+    {
+     "name": "Morgan Cheatham",
+     "affiliation": [
+      "Division of Genetics and Genomics, Boston Children’s Hospital, Boston, MA, USA",
+      "Department of Pediatrics, Harvard Medical School, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Suyash S. Shringarpure",
+     "affiliation": [
+      "OpenAI, San Francisco, CA, USA"
+     ]
+    },
+    {
+     "name": "Casie A. Genetti",
+     "affiliation": [
+      "The Manton Center for Orphan Disease Research, Division of Genetics and Genomics, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Pratiksha Pradhan",
+     "affiliation": [
+      "The Manton Center for Orphan Disease Research, Division of Genetics and Genomics, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Aarti Bagul",
+     "affiliation": [
+      "OpenAI, San Francisco, CA, USA"
+     ]
+    },
+    {
+     "name": "Trishan Panch",
+     "affiliation": [
+      "Health Systems Innovation Laboratory, Harvard T.H. Chan School of Public Health, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Benjamin Rader",
+     "affiliation": [
+      "Innovation and Digital Health Accelerator, Boston Children’s Hospital, Boston, MA, USA",
+      "Department of Anesthesia, Harvard Medical School, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Kara Sewalk",
+     "affiliation": [
+      "Innovation and Digital Health Accelerator, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Rebecca Distler",
+     "affiliation": [
+      "OpenAI, San Francisco, CA, USA"
+     ]
+    },
+    {
+     "name": "Katherine N. Anderson",
+     "affiliation": [
+      "The Manton Center for Orphan Disease Research, Division of Genetics and Genomics, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Melissa Stewart",
+     "affiliation": [
+      "Innovation and Digital Health Accelerator, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Sarah Lejfer",
+     "affiliation": [
+      "Innovation and Digital Health Accelerator, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "David C. Glahn",
+     "affiliation": [
+      "Department of Pediatrics, Harvard Medical School, Boston, MA, USA",
+      "Early Psychosis Investigation Center, Boston Children’s Hospital, Boston, MA, USA",
+      "Department of Psychiatry and Behavioral Sciences, Boston Children’s Hospital, Boston, MA, USA",
+      "Department of Psychiatry, Harvard Medical School, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Richard D. Goldstein",
+     "affiliation": [
+      "Department of Pediatrics, Harvard Medical School, Boston, MA, USA",
+      "Robert’s Program on Sudden Unexpected Death in Pediatrics, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Monica Wojcik",
+     "affiliation": [
+      "Department of Pediatrics, Harvard Medical School, Boston, MA, USA",
+      "The Manton Center for Orphan Disease Research, Division of Genetics and Genomics, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Alan H. Beggs",
+     "affiliation": [
+      "Department of Pediatrics, Harvard Medical School, Boston, MA, USA",
+      "The Manton Center for Orphan Disease Research, Division of Genetics and Genomics, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "John S. Brownstein",
+     "affiliation": [
+      "Department of Pediatrics, Harvard Medical School, Boston, MA, USA",
+      "Innovation and Digital Health Accelerator, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    },
+    {
+     "name": "Catherine A. Brownstein",
+     "affiliation": [
+      "Department of Pediatrics, Harvard Medical School, Boston, MA, USA",
+      "The Manton Center for Orphan Disease Research, Division of Genetics and Genomics, Boston Children’s Hospital, Boston, MA, USA",
+      "Innovation and Digital Health Accelerator, Boston Children’s Hospital, Boston, MA, USA",
+      "Early Psychosis Investigation Center, Boston Children’s Hospital, Boston, MA, USA",
+      "Robert’s Program on Sudden Unexpected Death in Pediatrics, Boston Children’s Hospital, Boston, MA, USA"
+     ]
+    }
+   ],
+   "author_count": 19,
+   "update_to": [],
+   "updated_by": [],
+   "abstract_passages": []
+  },
+  {
+   "doi": "10.1056/aie2600766",
+   "url": "https://doi.org/10.1056/aie2600766",
+   "type": "journal-article",
+   "container": "NEJM AI",
+   "publisher": "Massachusetts Medical Society",
+   "title": "When Genomic Reanalysis Leaves the Laboratory — Clinical Genetics in the Age of Consumer AI",
+   "issued": "2026-6-25",
+   "published_online": null,
+   "published_print": "2026-6-25",
+   "authors": [
+    {
+     "name": "Samuel G. Finlayson",
+     "affiliation": [
+      "Departments of Pediatrics and Genetics, Seattle Children’s Hospital, Seattle, WA, USA",
+      "Departments of Pediatrics and Genetics, University of Washington, Seattle, USA"
+     ]
+    },
+    {
+     "name": "Heidi L. Rehm",
+     "affiliation": [
+      "Center for Genomic Medicine, Massachusetts General Hospital, Boston, USA",
+      "Medical and Population Genetics, Broad Institute of MIT and Harvard, Cambridge, MA, USA"
+     ]
+    }
+   ],
+   "author_count": 2,
+   "update_to": [],
+   "updated_by": [],
+   "abstract_passages": []
+  }
+ ]
+}

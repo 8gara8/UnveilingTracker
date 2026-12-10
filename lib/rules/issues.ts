@@ -6,7 +6,7 @@
 //   - A PURE CHECK FUNCTION over plain values (`issueSectionsProblems()`, `issueFieldCapProblems()`, `issueOrderProblems()`,
 //     `learnBasisProblems()`, `breakingProblems()` and `issueLearnChoiceProblems()`). It reads no input, no file and no clock, and
 //     names each problem by a path inside the record it judges. R3 wires the same functions to the issue context for a draft
-//     issue (SPEC §12.6, which owns that context), and the 2026 catch-up wires them to its own file forms (§12.7), with no
+//     issue (SPEC §12.6, which owns that context), and the 2026 catch-up wires them to its own file forms (§8.14), with no
 //     redesign: they take plain arrays.
 //   - A RULE in published mode, over the stored records of a whole content folder (`PublishedFolder`, types.ts): every stored issue
 //     with the briefs and day files of its week, every stored Learn piece with the findings it is based on, and every stored day

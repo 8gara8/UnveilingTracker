@@ -1,0 +1,36 @@
+{
+  "kind": "discovery",
+  "title": "How AI helped find a stable formula for 2D turbulence",
+  "text": "Researchers say they used AI to find a formula that keeps simulations of two-dimensional turbulence stable and accurate. Physical Review Letters published their paper on 10 February 2026.\n\nTurbulence is the messy, swirling motion of a liquid or a gas. A simulation cannot track every swirl. So it uses a formula to stand in for the small ones it cannot track. That stand-in formula is called a closure.\n\nThe paper says earlier work, by analysis and by AI, found only a second-order expansion. An expansion approximates a formula by adding terms of rising order. Simulations that used the second-order version were unstable, the paper says. An unstable simulation cannot be relied on.\n\nThe authors are Karan Jakhar, Yifei Guan and Pedram Hassanzadeh. All three list the University of Chicago. They write that by combining AI and fluid physics, they found a closure from small amounts of data from full-detail simulations.\n\nTheir abstract says a simulation with the new closure is accurate and stable. It reproduces the statistics of the full-detail simulations, including those of extremes. The authors also show that the closure could be derived from a Taylor expansion stopped at fourth order.\n\nWhat did the AI do? The page we read does not say. The authors say only that they combined AI and fluid physics. The page names no AI system. So we cannot say which tool was used. Nor can we say how much of the formula the AI chose and how much people did. What we know of the AI's part comes from the authors alone.\n\nHow sure are we? The rung is Checked. That means someone outside the authors' team checked the result by a public route. Here the route is peer review: the journal published the paper on 10 February 2026 after experts outside the team reviewed it. A version had been public on the arXiv website since 5 September 2025. Peer review is not a rerun. The page we read shows no outside rerun, so the accuracy and stability tests are the authors' own.\n\nWhat has happened since? On 10 December 2026 we looked in Crossref's record of the paper for a correction, a retraction or an expression of concern. None is recorded. That is the only later record we looked for, and the rung has not changed.\n\nWhat is still missing? The journal page we could read gives only the abstract. We have not seen the full paper. The title calls the closure generalizable. The text we read shows no test on other turbulent flows, so we cannot judge that claim.\n\nWhat can you take from this? A published result with AI in it is not the end of the story. Peer review means experts outside the team found the paper fit to publish. It does not mean another team has run the work again. Ask who checked a result, by which route, and what the team itself tested.",
+  "based_on": [
+    "cu:2025-09-05-01"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "paper",
+      "title": "Analytical and AI-Discovered Stable, Accurate, and Generalizable Subgrid-Scale Closure for Geophysical Turbulence",
+      "publisher": "Physical Review Letters",
+      "affiliation": null,
+      "url": "https://doi.org/10.1103/v28b-5qmp",
+      "doi": "10.1103/v28b-5qmp",
+      "published_at": "2026-02-10"
+    },
+    {
+      "id": "l2",
+      "kind": "preprint",
+      "title": "An Analytical and AI-discovered Stable, Accurate, and Generalizable Subgrid-scale Closure for Geophysical Turbulence",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2509.20365",
+      "doi": null,
+      "published_at": "2025-09-05"
+    }
+  ],
+  "terms": [
+    {
+      "new": false,
+      "id": "closure"
+    }
+  ]
+}

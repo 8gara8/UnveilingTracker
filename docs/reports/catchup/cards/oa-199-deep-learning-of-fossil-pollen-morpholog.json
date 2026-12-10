@@ -1,0 +1,112 @@
+{
+ "id": "L-051",
+ "slug": "oa-199-deep-learning-of-fossil-pollen-morpholog",
+ "title": "Deep learning on fossil pollen reads 25,000 years of change",
+ "field": "humanities",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:05:32 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-10-02",
+ "rung_record": "https://doi.org/10.1073/pnas.2607372123",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Pollen-grain images classified by model reconstructed ecological change in eastern Africa; PNAS.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Proceedings of the National Academy of Sciences",
+  "publisher": "National Academy of Sciences",
+  "title": "Deep learning of fossil pollen morphology reveals 25,000 y of ecological change in eastern African grasslands",
+  "issued": "2026-10-2",
+  "published_online": "2026-10-2",
+  "published_print": "2026-10-13",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Marc-Élie Adaimé",
+    "affiliation": [
+     "Department of Plant Biology, University of Illinois Urbana-Champaign",
+     "Chief Data and AI Office, Office of Digital and Innovation, Smithsonian Institution"
+    ]
+   },
+   {
+    "name": "Shu Kong",
+    "affiliation": [
+     "Department of Artificial Intelligence, Faculty of Information Science and Computing, University of Macau"
+    ]
+   },
+   {
+    "name": "Michael A. Urban",
+    "affiliation": [
+     "Department of Plant Biology, University of Illinois Urbana-Champaign",
+     "Department of Biology, University of New Brunswick"
+    ]
+   },
+   {
+    "name": "F. Alayne Street-Perrott",
+    "affiliation": [
+     "Department of Geography, Department of Geography, Faculty of Science and Engineering, Swansea University, Singleton Park"
+    ]
+   },
+   {
+    "name": "Dirk Verschuren",
+    "affiliation": [
+     "Limnology Unit, Department of Biology, Ghent University"
+    ]
+   },
+   {
+    "name": "Surangi W. Punyasena",
+    "affiliation": [
+     "Department of Plant Biology, University of Illinois Urbana-Champaign"
+    ]
+   }
+  ],
+  "author_count": 6,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": true,
+  "abstract": "Grass (Poaceae) pollen is largely overlooked in investigations of grassland evolution because the pollen of most species cannot be differentiated using traditional optical microscopy. However, the combination of superresolution microscopy and deep learning enables the capture and quantification of distinct morphological variation across the pollen of grass species. Using a semisupervised deep-learning strategy, we trained convolutional neural networks (CNNs) on superresolution images of known modern and unlabeled fossil grass pollen. We used learned CNN features to estimate taxonomic diversity and discriminate between C 3 and C 4 grass species—applying Shannon entropy as a measure of morphological variability and a gradient-boosted decision tree as a classifier of photosynthetic type. We validated the method on modern grass pollen assemblages and then applied our trained models to fossil assemblages from a 25,000-y lake-sediment record from Mt. Kenya, correlating shifts in grass diversity through time with changes in atmospheric CO 2 concentration and proxy records of local temperature, precipitation, and fire occurrence. Our data show that the species diversity of these montane grasslands declined substantially between 21,500 and 16,000 years ago, coincident with the most severe regional cooling of the last ice age, and that the fraction of C 4 grasses gradually decreased after the late-glacial–Holocene transition, associated with higher temperatures and decreasing fire activity. Our results demonstrate that CNN features of pollen morphology can advance palynological analysis and enable robust estimation of changes in grass diversity and C 4 grass abundance in ancient grassland ecosystems."
+ },
+ "doi": "10.1073/pnas.2607372123",
+ "links_followed": [],
+ "abstract_passages": [
+  "Our data show that the species diversity of these montane grasslands declined substantially between 21,500 and 16,000 years ago, coincident with the most severe regional cooling of the last ice age, and that the fraction of C 4 grasses gradually decreased after the late-glacial–Holocene transition, associated with higher temperatures and decreasing fire activity.",
+  "Grass (Poaceae) pollen is largely overlooked in investigations of grassland evolution because the pollen of most species cannot be differentiated using traditional optical microscopy.",
+  "However, the combination of superresolution microscopy and deep learning enables the capture and quantification of distinct morphological variation across the pollen of grass species.",
+  "Using a semisupervised deep-learning strategy, we trained convolutional neural networks (CNNs) on superresolution images of known modern and unlabeled fossil grass pollen.",
+  "We used learned CNN features to estimate taxonomic diversity and discriminate between C 3 and C 4 grass species—applying Shannon entropy as a measure of morphological variability and a gradient-boosted decision tree as a classifier of photosynthetic type.",
+  "We validated the method on modern grass pollen assemblages and then applied our trained models to fossil assemblages from a 25,000-y lake-sediment record from Mt."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1073/pnas.2607372123",
+   "final_url": "https://pnas.org/doi/10.1073/pnas.2607372123",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:05:30+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "chars": 1825,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Our data show that the species diversity of these montane grasslands declined substantially between 21,500 and 16,000 years ago, coincident with the most severe regional cooling of the last ice age, and that the fraction of C4 grasses gradually decreased after the late-glacial-Holocene transition, associated with higher temperatures and decreasing fire activity.",
+    "Grass (Poaceae) pollen is largely overlooked in investigations of grassland evolution because the pollen of most species cannot be differentiated using traditional optical microscopy.",
+    "Deep learning of fossil pollen morphology reveals 25,000 y of ecological change in eastern African grasslands.",
+    "However, the combination of superresolution microscopy and deep learning enables the capture and quantification of distinct morphological variation across the pollen of grass species.",
+    "Using a semisupervised deep-learning strategy, we trained convolutional neural networks (CNNs) on superresolution images of known modern and unlabeled fossil grass pollen.",
+    "We used learned CNN features to estimate taxonomic diversity and discriminate between C3 and C4 grass species-applying Shannon entropy as a measure of morphological variability and a gradient-boosted decision tree as a classifier of photosynthetic type."
+   ]
+  }
+ ],
+ "open_questions": []
+}

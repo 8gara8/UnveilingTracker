@@ -1,0 +1,30 @@
+{
+ "slug": "ant-social-rct",
+ "title": "ant-social-rct",
+ "field": "soc",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:17.082Z",
+ "items": [
+  {
+   "url": "https://www.anthropic.com/research/social-science-rct",
+   "final_url": "https://www.anthropic.com/research/social-science-rct",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:17+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 25812,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Introduction Ambitious promises of AI benefits often hinge on whether AI can accelerate scientific discovery.",
+    "These patterns suggest that access to coding agents to accelerate coding and analysis may be insufficient to improve social science output.",
+    "We found: Regular coding agent use among the quantitative social scientists we surveyed increased from 20% in March 2026 to 40% in October 2026.",
+    "When we tried coding agents for the first time, we realized that much of this work could be automated.",
+    "Beyond summarizing and drawing connections across existing research, as chatbots could do, coding agents could analyze data and produce new results.",
+    "“More Versus Better: Artificial Intelligence, Incentives, and the Emerging Crisis in Peer Review.” Organization Science 37 (3). https://doi.org/10.1287/orsc.2026.ed.v37.n3 Hermle, Johannes, Benjamin Jones, Lukas Althoff, Ryan Heller, Thomas Lyttelton, Carolyn Stein, Nathan Wilmers, Maxim Massenkoff, and Peter McCrory."
+   ]
+  }
+ ]
+}

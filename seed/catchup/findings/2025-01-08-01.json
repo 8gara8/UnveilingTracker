@@ -1,0 +1,123 @@
+{
+  "longlist_id": "L-024",
+  "field": "biology",
+  "subfield": "infection-immunity",
+  "kind": "result",
+  "title": "Machine learning predicts hundreds of unknown bacterial immune systems",
+  "explainer": {
+    "found": "A machine learning model predicted hundreds of unknown immune systems in 69 strains of Escherichia coli bacteria. Experiments validated 42 of them.",
+    "matters": "Bacterial defences have inspired tools such as CRISPR. In 1000 microbe genomes, the authors report nearly 3000 protein groups unlike known systems.",
+    "ai_helped": "MIT researchers built DefensePredictor, which uses a protein language model to classify proteins as defensive. They validated 42 predictions by experiment.",
+    "how_sure": "Checked. Science published the paper after peer review. MIT authors built the model, so the account of its part is theirs. A bioRxiv preprint appeared on 8 January 2025. We read only the abstract.",
+    "background": "Viruses infect bacteria too. Defence systems protect bacteria from that infection, and the authors call them immune systems.",
+    "could_lead": "If more of these systems are confirmed, they could show how bacteria resist viruses and inspire new tools. That is a possibility, not a result."
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "DefensePredictor",
+        "maker": "MIT"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "We present DefensePredictor, a machine learning model that uses protein language model embeddings to classify proteins as defensive.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2025-01-08",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "Crossref's record gives the preprint's posting date as 8 January 2025. bioRxiv's page refuses our reader, so Crossref's copy of the abstract was read."
+    },
+    {
+      "rung": "checked",
+      "date": "2026-04-02",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "Dated by Crossref's record of the Science paper."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "DefensePredictor: A machine learning model to discover prokaryotic immune systems",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.adv7924",
+      "doi": "10.1126/science.adv7924",
+      "published_at": "2026-04-02"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "DefensePredictor: A Machine Learning Model to Discover Novel Prokaryotic Immune Systems",
+      "publisher": "bioRxiv",
+      "affiliation": null,
+      "url": "https://www.biorxiv.org/content/10.1101/2025.01.08.631726v1",
+      "doi": "10.1101/2025.01.08.631726",
+      "published_at": "2025-01-08"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.adv7924",
+      "10.1101/2025.01.08.631726"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Peter C. DeWeirdt",
+      "ror": null
+    },
+    {
+      "name": "Emily M. Mahoney",
+      "ror": null
+    },
+    {
+      "name": "Michael T. Laub",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": false,
+      "id": "protein-language-model"
+    },
+    {
+      "new": true,
+      "term": "CRISPR",
+      "definition": "A tool that cuts DNA at a chosen spot. It was inspired by bacterial defences against viruses."
+    },
+    {
+      "new": false,
+      "id": "genome"
+    }
+  ],
+  "related": [],
+  "first_published": "2025-01-08"
+}

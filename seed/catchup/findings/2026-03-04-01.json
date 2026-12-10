@@ -1,0 +1,112 @@
+{
+  "longlist_id": "L-022",
+  "field": "biology",
+  "subfield": "proteins",
+  "kind": "setback",
+  "title": "A study finds bias in AlphaFold 3's predictions of enzyme movement",
+  "explainer": {
+    "found": "A study of 82 enzymes found AlphaFold 3's predictions depend heavily on how many ligand-free and ligand-bound structures each enzyme has on record. Adding a ligand changed them only moderately, except for proteins with few training structures.",
+    "matters": "Many enzymes work by shifting from an open state to a closed one. The authors call the pattern memorization.",
+    "ai_helped": "The team ran AlphaFold 3 with and without ligands. It is under test, not a helper. The abstract names no maker.",
+    "how_sure": "Checked. The Proceedings of the National Academy of Sciences published the paper after peer review. The abstract names no wrong published result.",
+    "background": "For enzymes with more ligand-free structures in the Protein Data Bank, 64.8% of models made without a ligand sat nearer the open state. For enzymes with more ligand-bound ones, most such models sat in the closed state.",
+    "could_lead": "Tests like this could show users when a predicted movement reflects the ligand and when it reflects the structures on record."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "confirmed",
+    "systems": [],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "generating ensembles of AlphaFold 3 (AF3) models both with and without the presence of ligands that are known to trigger such motion",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "major",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-03-04",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "The journal published the paper online on 4 March 2026."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Bias in the AlphaFold3 prediction of ligand-induced domain motion in enzymes",
+      "publisher": "Proceedings of the National Academy of Sciences",
+      "affiliation": null,
+      "url": "https://doi.org/10.1073/pnas.2530709123",
+      "doi": "10.1073/pnas.2530709123",
+      "published_at": "2026-03-04"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1073/pnas.2530709123"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Hao Yu",
+      "ror": null
+    },
+    {
+      "name": "Ayse A. Bekar-Cesaretli",
+      "ror": null
+    },
+    {
+      "name": "Maria Lazou",
+      "ror": null
+    },
+    {
+      "name": "Dima Kozakov",
+      "ror": null
+    },
+    {
+      "name": "Diane Joseph-McCarthy",
+      "ror": null
+    },
+    {
+      "name": "Sandor Vajda",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "ligand",
+      "definition": "A molecule that attaches to a protein and can change the protein's shape."
+    },
+    {
+      "new": true,
+      "term": "enzyme",
+      "definition": "A protein that speeds up a chemical reaction in a living thing."
+    },
+    {
+      "new": true,
+      "term": "Protein Data Bank",
+      "definition": "A public archive of solved three-dimensional protein structures."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-03-04"
+}

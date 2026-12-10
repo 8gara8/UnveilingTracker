@@ -1,0 +1,74 @@
+// Makes the shared terms of a catch-up folder follow the order the push gives ids in (SPEC §12.7): the first finding in the special issue's
+// developments order defines a term as new, every later finding (and every Learn piece) lists it by id; a Learn piece's new term that a finding already
+// defines becomes a listing by id, and two Learn pieces defining one term leave the first (in file-name order) as the definer. Rewrites the files in place
+// (JSON, indent 2). Usage, from /home/user/unveilingtracker:
+//   npx tsx <this file> --findings DIR --learn DIR --issue FILE [--dry]
+import fs from "node:fs";
+import path from "node:path";
+import { parseArgs } from "node:util";
+import { termIdOf } from "/home/user/unveilingtracker/lib/ids";
+
+const { values } = parseArgs({ options: { findings: { type: "string" }, learn: { type: "string" }, issue: { type: "string" }, dry: { type: "boolean" } } });
+const fdir = path.resolve(values.findings!);
+const ldir = values.learn ? path.resolve(values.learn) : null;
+const issue = JSON.parse(fs.readFileSync(path.resolve(values.issue!), "utf8"));
+const order: string[] = issue.developments.map((d: { ref: string }) => d.ref.replace(/^cu:/, ""));
+const all = fs.readdirSync(fdir).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")).sort();
+for (const s of all) if (!order.includes(s)) order.push(s); // a finding with no AI role comes after (none expected)
+
+const defined = new Map<string, string>(); // term id -> the file that defines it
+const edits: string[] = [];
+const rewrite = (file: string, data: any): void => { if (!values.dry) fs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`); };
+const jsonOut = (data: any): string => `${JSON.stringify(data, null, 2)}\n`;
+const same = (file: string, data: any): boolean => fs.readFileSync(file, "utf8") === jsonOut(data) || fs.readFileSync(file, "utf8") === jsonOut(data).trimEnd();
+
+const handle = (file: string, name: string, data: any): void => {
+  let changed = false;
+  data.terms = data.terms.map((t: any) => {
+    if (!t.new) return t;
+    const id = termIdOf(t.term);
+    const first = defined.get(id);
+    if (first === undefined) { defined.set(id, name); return t; }
+    changed = true;
+    edits.push(`${name}: "${t.term}" (${id}) is defined by ${first}; listed by id`);
+    return { new: false, id };
+  });
+  if (changed) rewrite(file, data);
+};
+
+// A term that a LATER file in the order would define first is moved: first pass finds who should define each id (the earliest in `order`), then the
+// definition text comes from whichever file wrote it (the first in file order wins ties).
+const texts = new Map<string, { term: string; definition: string }>();
+for (const stem of order) {
+  const data = JSON.parse(fs.readFileSync(path.join(fdir, `${stem}.json`), "utf8"));
+  for (const t of data.terms) if (t.new && !texts.has(termIdOf(t.term))) texts.set(termIdOf(t.term), { term: t.term, definition: t.definition });
+}
+// Pass 1: findings in order. A reuse by id that comes before any definer takes the definition.
+const usedBefore = new Set<string>();
+const ids = new Map<string, any>();
+for (const stem of order) {
+  const file = path.join(fdir, `${stem}.json`);
+  const data = JSON.parse(fs.readFileSync(file, "utf8"));
+  ids.set(stem, data);
+  let changed = false;
+  data.terms = data.terms.map((t: any) => {
+    const id = t.new ? termIdOf(t.term) : t.id;
+    if (!usedBefore.has(id)) {
+      usedBefore.add(id);
+      if (!t.new && texts.has(id)) { changed = true; edits.push(`${stem}: "${id}" now defines the term (it comes first in the issue's order)`); defined.set(id, stem); return { new: true, ...texts.get(id)! }; }
+      if (t.new) defined.set(id, stem);
+      return t;
+    }
+    if (t.new) { changed = true; edits.push(`${stem}: "${t.term}" (${id}) is defined by ${defined.get(id)}; listed by id`); return { new: false, id }; }
+    return t;
+  });
+  if (changed) rewrite(file, data);
+}
+if (ldir !== null) {
+  for (const f of fs.readdirSync(ldir).filter((x) => x.endsWith(".json") && !x.endsWith(".unwritable.json")).sort()) {
+    const file = path.join(ldir, f);
+    handle(file, `learn/${f}`, JSON.parse(fs.readFileSync(file, "utf8")));
+  }
+}
+console.log(edits.length === 0 ? "no change" : edits.join("\n"));
+void same;

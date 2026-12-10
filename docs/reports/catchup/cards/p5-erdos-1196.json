@@ -1,0 +1,48 @@
+{
+ "slug": "p5-erdos-1196",
+ "title": "p5-erdos-1196",
+ "field": "math",
+ "place": 5,
+ "read_on": "2026-12-10T02:27:21.582Z",
+ "items": [
+  {
+   "url": "https://www.erdosproblems.com/1196",
+   "final_url": "https://www.erdosproblems.com/1196",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:21+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 2395,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Lichtman [Li23] has proved that\\[\\sum_{a\\in A}\\frac{1}{a\\log a}< e^{\\gamma}\\frac{\\pi}{4}+o(1)\\approx 1.399+o(1).\\]This was solved by GPT-5.4 Pro (prompted by Price), which proved that for any primitive set $A\\subset \\mathbb{N}$\\[\\sum_{\\substack{a\\in A\\\\ a>x}}\\frac{1}{a\\log a}\\leq 1+O\\left(\\frac{1}{\\log x}\\right).\\]See the comment section for further refinements and discussion.",
+    "An account of this proof and the method is given by Alexeev, Barreto, Li, Lichtman, Price, Shah, Tang, and Tao [ABLLPSTT26].",
+    "Comments (90) Proof claims (0) More information and links This page was last edited 12 May 2026."
+   ]
+  },
+  {
+   "url": "https://arxiv.org/abs/2605.00301",
+   "final_url": "https://arxiv.org/abs/2605.00301",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:21+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 3942,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [
+    "1 May 2026"
+   ],
+   "passages": [
+    "As applications, we prove two 1966 conjectures of Erdős-Sárközy-Szemerédi, on primitive sets of large numbers (#1196) and on divisibility chains (#1217).",
+    "The method also provides a short proof of the Erdős Primitive Set Conjecture (#164), as well as the related claim that 2 is an ''Erdős-strong'' prime.",
+    "We introduce a new method for bounding Erdős sums of primitive sets, suggested from output of GPT-5.4 Pro, based on Markov chains with von Mangoldt weights.",
+    "Mathematics > Number Theory arXiv:2605.00301 (math) [Submitted on 1 May 2026] Title:Primitive sets and von Mangoldt chains: Erdős Problem #1196 and beyond Authors:Boris Alexeev, Kevin Barreto, Yanyang Li, Jared Duker Lichtman, Liam Price, Jibran Iqbal Shah, Quanyu Tang, Terence Tao View a PDF of the paper titled Primitive sets and von Mangoldt chains: Erd\\H{o}s Problem #1196 and beyond, by Boris Alexeev and 7 other authors View PDF HTML (experimental) Abstract:A set of integers is primitive if no number in the set divides another."
+   ]
+  }
+ ]
+}

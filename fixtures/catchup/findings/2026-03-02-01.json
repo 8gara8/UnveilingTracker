@@ -1,0 +1,87 @@
+{
+  "longlist_id": "L-001",
+  "field": "biology",
+  "subfield": "drugs",
+  "kind": "result",
+  "title": "SAMPLE: A model proposes an antibiotic that works in mice",
+  "explainer": {
+    "found": "A model proposed a new antibiotic. It cleared a drug-resistant skin infection in 8 of 10 mice. The team made and tested 40 of the model's top molecules.",
+    "matters": "Antimicrobial resistance makes some infections hard to treat, so doctors need new antibiotics. The next step is a safety trial in people.",
+    "ai_helped": "Verran Research built Verran Design, which ranks molecules by their chance of killing resistant bacteria. People made and tested every molecule.",
+    "how_sure": "Checked. PLOS ONE published the paper after peer review. Verran Research, which built the model, helped write it, and no other lab has repeated the tests.",
+    "background": "Computers can now rank huge lists of molecules before anyone makes one.",
+    "could_lead": "If later trials go well, it could become a treatment. Other labs must repeat the tests first."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Verran Design",
+        "maker": "Verran Research"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Our model, Verran Design, ranked about 12 million molecules for their chance of killing drug-resistant bacteria",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "major",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-03-02",
+      "source_id": "s1",
+      "route": "peer_review",
+      "note": null,
+      "checks": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "SAMPLE: A model proposes an antibiotic that clears resistant infections in mice",
+      "publisher": "PLOS ONE",
+      "affiliation": null,
+      "url": "https://journals.plos.org/plosone/article/ut-sample-catchup-0001",
+      "doi": "10.1371/ut-sample-catchup-0001",
+      "published_at": "2026-03-02T22:00:00+08:00"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1371/ut-sample-catchup-0001"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Verran Research (SAMPLE)",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "antimicrobial resistance",
+      "definition": "When germs survive the medicines that used to kill them."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-03-02"
+}

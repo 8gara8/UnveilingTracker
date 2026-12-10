@@ -1,0 +1,207 @@
+{
+ "id": "L-012",
+ "slug": "oa-11-advancing-mathematics-research-with-ai-d",
+ "title": "AI proof search produces machine-checked proofs on research problems",
+ "field": "mathematics",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:02:18 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "major",
+ "first_record": "2026-10-08",
+ "rung_record": "https://doi.org/10.1126/science.aej2213",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "A proof-search system wrote Lean proofs for research-level statements; peer-reviewed in Science, so both peer review and a machine check stand behind it.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "Advancing mathematics research with AI-driven formal proof search",
+  "issued": "2026-10-8",
+  "published_online": null,
+  "published_print": "2026-10-8",
+  "posted": null,
+  "authors": [
+   {
+    "name": "George Tsoukalas",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Anton Kovsharov",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Sergey Shirobokov",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Anja Surina",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Moritz Firsching",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Gergely Bérczi",
+    "affiliation": [
+     "Department of Mathematics, Aarhus University, Aarhus, Denmark."
+    ]
+   },
+   {
+    "name": "Francisco J. R. Ruiz",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Arun Suggala",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Adam Zsolt Wagner",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Eric Wieser",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Lei Yu",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Aja Huang",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Miklós Z. Horváth",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Andrew Ferraiuolo",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Henryk Michalewski",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Codrut Grosu",
+    "affiliation": [
+     "Google, Mountain View, CA."
+    ]
+   },
+   {
+    "name": "Edward Lockhart",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Thomas Hubert",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Matej Balog",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Pushmeet Kohli",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   },
+   {
+    "name": "Swarat Chaudhuri",
+    "affiliation": [
+     "Google DeepMind, London, UK."
+    ]
+   }
+  ],
+  "author_count": 21,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": false,
+  "abstract_present": true,
+  "abstract": "Large language models (LLMs) increasingly excel at mathematics tasks, but their unreliability limits their utility in mathematics research. A mitigation is to use LLMs to generate formal proofs in languages such as Lean, in which the compiler verifies every proof step. We present the first demonstration of this method’s value in solving open problems at scale. We built an artificial intelligence agent for formal proof search that autonomously resolved nine of 353 open Erdős problems, proved 44/492 On-Line Encyclopedia of Integer Sequences conjectures, and is being deployed in combinatorics, optimization, graph theory, algebraic geometry, and quantum optics research. Even a basic agent alternating LLM-based generation with Lean-based verification replicated the Erdős successes. These findings demonstrate the power of formal proof search as an enabler of autonomous mathematical discovery."
+ },
+ "doi": "10.1126/science.aej2213",
+ "links_followed": [],
+ "abstract_passages": [
+  "A mitigation is to use LLMs to generate formal proofs in languages such as Lean, in which the compiler verifies every proof step.",
+  "Large language models (LLMs) increasingly excel at mathematics tasks, but their unreliability limits their utility in mathematics research.",
+  "We present the first demonstration of this method’s value in solving open problems at scale.",
+  "We built an artificial intelligence agent for formal proof search that autonomously resolved nine of 353 open Erdős problems, proved 44/492 On-Line Encyclopedia of Integer Sequences conjectures, and is being deployed in combinatorics, optimization, graph theory, algebraic geometry, and quantum optics research.",
+  "Even a basic agent alternating LLM-based generation with Lean-based verification replicated the Erdős successes.",
+  "These findings demonstrate the power of formal proof search as an enabler of autonomous mathematical discovery."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1126/science.aej2213",
+   "final_url": "https://www.science.org/doi/10.1126/science.aej2213",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:02:16+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "chars": 966,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "A mitigation is to use LLMs to generate formal proofs in languages such as Lean, in which the compiler verifies every proof step.",
+    "Advancing mathematics research with AI-driven formal proof search.",
+    "Large language models (LLMs) increasingly excel at mathematics tasks, but their unreliability limits their utility in mathematics research.",
+    "We present the first demonstration of this method's value in solving open problems at scale.",
+    "We built an artificial intelligence agent for formal proof search that autonomously resolved nine of 353 open Erdős problems, proved 44/492 On-Line Encyclopedia of Integer Sequences conjectures, and is being deployed in combinatorics, optimization, graph theory, algebraic geometry, and quantum optics research.",
+    "Even a basic agent alternating LLM-based generation with Lean-based verification replicated the Erdős successes."
+   ]
+  }
+ ],
+ "open_questions": [],
+ "learn_discovery": true,
+ "later_records": {
+  "checked_on": "2026-12-10 13:10 Taipei",
+  "how": "Crossref update-to and updated-by on the paper's DOI",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded. The item stands as published."
+ }
+}

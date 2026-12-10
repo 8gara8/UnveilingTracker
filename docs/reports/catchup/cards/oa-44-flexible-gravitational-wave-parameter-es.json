@@ -1,0 +1,205 @@
+{
+ "id": "L-038",
+ "slug": "oa-44-flexible-gravitational-wave-parameter-es",
+ "title": "Transformers read gravitational-wave signals in seconds",
+ "field": "physics",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 11:57:07 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-06-23",
+ "rung_record": "https://doi.org/10.1103/n3ld-b4wv",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "A transformer gave parameter estimates matching the slow standard method, far faster; Physical Review Letters.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Physical Review Letters",
+  "publisher": "American Physical Society (APS)",
+  "title": "Flexible Gravitational-Wave Parameter Estimation with Transformers",
+  "issued": "2026-6-23",
+  "published_online": "2026-6-23",
+  "published_print": null,
+  "posted": null,
+  "authors": [
+   {
+    "name": "Annalena Kofler",
+    "affiliation": [
+     "Max Planck Institute for Intelligent Systems",
+     "Max Planck Institute for Gravitational Physics (Albert Einstein Institute)"
+    ]
+   },
+   {
+    "name": "Maximilian Dax",
+    "affiliation": [
+     "Max Planck Institute for Intelligent Systems",
+     "ELLIS Institute Tübingen",
+     "Tübingen AI Center"
+    ]
+   },
+   {
+    "name": "Stephen R. Green",
+    "affiliation": [
+     "University of Nottingham"
+    ]
+   },
+   {
+    "name": "Jonas Wildberger",
+    "affiliation": [
+     "ELLIS Institute Tübingen"
+    ]
+   },
+   {
+    "name": "Nihar Gupte",
+    "affiliation": [
+     "Max Planck Institute for Gravitational Physics (Albert Einstein Institute)",
+     "University of Maryland"
+    ]
+   },
+   {
+    "name": "Jakob H. Macke",
+    "affiliation": [
+     "Max Planck Institute for Intelligent Systems",
+     "University of Tübingen",
+     "Tübingen AI Center"
+    ]
+   },
+   {
+    "name": "Jonathan Gair",
+    "affiliation": [
+     "Max Planck Institute for Gravitational Physics (Albert Einstein Institute)"
+    ]
+   },
+   {
+    "name": "Alessandra Buonanno",
+    "affiliation": [
+     "Max Planck Institute for Gravitational Physics (Albert Einstein Institute)",
+     "University of Maryland"
+    ]
+   },
+   {
+    "name": "Bernhard Schölkopf",
+    "affiliation": [
+     "Max Planck Institute for Intelligent Systems",
+     "ELLIS Institute Tübingen"
+    ]
+   }
+  ],
+  "author_count": 9,
+  "update_to": [],
+  "updated_by": [],
+  "relation": {
+   "has-preprint": [
+    {
+     "id-type": "doi",
+     "id": "10.48550/arXiv.2512.02968",
+     "asserted-by": "subject"
+    }
+   ]
+  },
+  "license_present": true,
+  "abstract_present": true
+ },
+ "doi": "10.1103/n3ld-b4wv",
+ "links_followed": [
+  "https://github.com/dingo-gw/dingo-T1",
+  "https://dx.doi.org/10.3847/2041-8213/aa91c9",
+  "https://dx.doi.org/10.1103/PhysRevLett.121.161101",
+  "https://dx.doi.org/10.1103/PhysRevX.13.011048",
+  "https://dx.doi.org/10.1103/PhysRevD.112.084080",
+  "https://doi.org/10.48550/arXiv.2512.02968"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1103/n3ld-b4wv",
+   "final_url": "https://journals.aps.org/prl/abstract/10.1103/n3ld-b4wv",
+   "status": 200,
+   "read_at": "2026-12-10 14:29:14 Taipei",
+   "dates_found": [
+    "26 June 2026",
+    "12 December 2025",
+    "12 May 2026"
+   ],
+   "passages": [
+    "Lett. 136, 251401– Published 23 June, 2026 Vol. 136, Iss. 25 — 26 June 2026 Received 12 December 2025 Accepted 12 May 2026 Export Citation Reuse & Permissions DOI: https://doi.org/10.1103/n3ld-b4wv Published by the American Physical Society under the terms of the Creative Commons Attribution 4.0 International license.",
+    "Lett. 136, 251401 – Published 23 June, 2026 DOI: https://doi.org/10.1103/n3ld-b4wv Export Citation Show metricsHide metrics open icon close icon Abstract Gravitational-wave data analysis relies on accurate and efficient methods to extract physical information from noisy detector signals, yet the increasing rate and complexity of observations represent a growing challenge.",
+    "Cuoco, Image-based deep learning for classification of noise transients in gravitational wave detectors, Classical Quantum Gravity 35, 095016 (2018).",
+    "Louppe, Lightning-fast gravitational wave parameter inference through neural amortization, in Third Workshop on Machine Learning and the Physical Sciences (2020), arXiv:2010.12931.",
+    "Schölkopf, Real-time inference for binary neutron star mergers using machine learning, Nature (London) 639, 49 (2025).",
+    "(Curran Associates, Inc., Red Hook, NY, 2017), Vol. 30.",
+    "Luo, Convolutional transformer for fast and accurate gravitational wave detection, in 2022 26th International Conference on Pattern Recognition (ICPR) (Curran Associates, Inc., Red Hook, NY, 2022), pp. 46–53.",
+    "Cuoco, Can Transformers help us perform parameter estimation of overlapping signals in gravitational wave detectors?, Classical Quantum Gravity 42, 185012 (2025).",
+    "Marlin, A survey on principles, models and methods for learning from irregularly sampled time series, arXiv:2012.00168.",
+    "Garg, Robust simulation-based inference under missing data via neural processes, in The Thirteenth International Conference on Learning Representations (Curran Associates, Inc., Red Hook, NY, 2025).",
+    "(LIGO Scientific Collaboration), Advanced LIGO, Classical Quantum Gravity 32, 074001 (2015).",
+    "(Virgo Collaboration), Advanced Virgo: A second-generation interferometric gravitational wave detector, Classical Quantum Gravity 32, 024001 (2015).",
+    "The LIGO Scientific and the Virgo Collaborations, GWTC-2.1: Deep extended catalog of compact binary coalescences observed by LIGO and Virgo During the first half of the third observing run—parameter estimation data release, Zenodo (2022), 10.5281/zenodo.6513631.",
+    "The LIGO Scientific, the Virgo, and the KAGRA Collaborations, GWTC-3: Compact binary coalescences observed by LIGO and Virgo during the second part of the third observing run—parameter estimation data release, Zenodo (2021), 10.5281/zenodo.8177023.",
+    "Schölkopf, dingo-t1 model for “Flexible gravitational-wave parameter estimation with transformers” (2025), 10.5281/zenodo.17726076.",
+    "Schölkopf, dingo-t1 (2025), https://github.com/dingo-gw/dingo-T1.",
+    "Vijaykuma, Inference with finite time series II: The window strikes back, Classical Quantum Gravity 42, 235023 (2025).",
+    "Murray, Fast ε -free inference of simulation models with Bayesian conditional density estimation, in Advances in Neural Information Processing Systems (2016), arXiv:1605.06376.",
+    "Macke, Flexible statistical inference for mechanistic models of neural dynamics, in Proceedings of the 31st International Conference on Neural Information Processing Systems (Curran Associates, Inc., Red Hook, NY, 2017), pp. 1289–1299.",
+    "Macke, Automatic posterior transformation for likelihood-free inference, in International Conference on Machine Learning (PMLR, USA, 2019), pp. 2404–2414."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://arxiv.org/abs/2512.02968",
+   "final_url": "https://arxiv.org/abs/2512.02968",
+   "status": 200,
+   "read_at": "2026-12-10 14:29:14 Taipei",
+   "dates_found": [],
+   "passages": [
+    "Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.",
+    "General Relativity and Quantum Cosmology arXiv:2512.02968 (gr-qc) [Submitted on 2 Dec 2025 (v1), last revised 24 Jun 2026 (this version, v2)] Title:Flexible Gravitational-Wave Parameter Estimation with Transformers Authors:Annalena Kofler, Maximilian Dax, Stephen R.",
+    "Green, Jonas Wildberger, Nihar Gupte, Jakob H.",
+    "Macke, Jonathan Gair, Alessandra Buonanno, Bernhard Schölkopf View a PDF of the paper titled Flexible Gravitational-Wave Parameter Estimation with Transformers, by Annalena Kofler and 8 other authors View PDF HTML (experimental) Abstract:Gravitational-wave data analysis relies on accurate and efficient methods to extract physical information from noisy detector signals, yet the increasing rate and complexity of observations represent a growing challenge.",
+    "Deep learning provides a powerful alternative to traditional inference, but existing neural models typically lack the flexibility to handle variations in data analysis settings.",
+    "Such variations accommodate imperfect observations or are required for specialized tests, and could include changes in detector configurations, overall frequency ranges, or localized cuts.",
+    "We introduce a flexible transformer-based architecture paired with a training strategy that enables adaptation to diverse analysis settings at inference time.",
+    "Applied to parameter estimation, we demonstrate that a single flexible model, called Dingo-T1, can (i) analyze 48 gravitational-wave events from the third LIGO-Virgo-KAGRA Observing Run under a wide range of analysis configurations, (ii) enable systematic studies of how detector and frequency configurations impact inferred posteriors, and (iii) perform inspiral-merger-ringdown consistency tests probing general relativity.",
+    "Dingo-T1 also improves median sample efficiency on real events from a baseline of 1.4% to 4.2%.",
+    "Our approach thus demonstrates flexible and scalable inference with a principled framework for handling missing or incomplete data, key capabilities for current and next-generation observatories.",
+    "Comments: 5+15 pages, 3+8 figures Subjects: General Relativity and Quantum Cosmology (gr-qc); Instrumentation and Methods for Astrophysics (astro-ph.IM); Machine Learning (cs.LG) Report number: LIGO-P2500728 Cite as: arXiv:2512.02968 [gr-qc] (or arXiv:2512.02968v2 [gr-qc] for this version) https://doi.org/10.48550/arXiv.2512.02968 Focus to learn more arXiv-issued DOI via DataCite Journal reference: Phys.",
+    "Have an idea for a project that will add value for arXiv's community?"
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/dingo-gw/dingo-T1",
+   "final_url": "https://github.com/dingo-gw/dingo-T1",
+   "status": 200,
+   "read_at": "2026-12-10 14:29:14 Taipei",
+   "dates_found": [],
+   "passages": [
+    "Due to Python version conflicts, it is currently not possible to run the notebook in Google Colab. 1.",
+    "Lett.}, volume = {136}, issue = {25}, pages = {251401}, numpages = {8}, year = {2026}, month = {Jun}, publisher = {American Physical Society}, doi = {10.1103/n3ld-b4wv}, url = {https://link.aps.org/doi/10.1103/n3ld-b4wv} } Since DINGO-T1 is based on the dingo-gw code, please also cite the following (and refer to the Reference section of the dingo README for other optional citations). @article{dax2021real, author = {Dax, M. and Green, S.",
+    "Lett.\", volume = \"127\", number = \"24\", pages = \"241103\", year = \"2021\" }",
+    "To download the model, navigate into the folder 02_inference_with_pretrained_models and run !wget -O dingo_t1.pt \"https://zenodo.org/records/17726076/files/dingo_t1.pt?download=1\" in the command line. 2.",
+    "Generate a waveform dataset We first generate a dataset of GW polarizations, which is later used to train the model. dingo_generate_dataset --settings 01_waveform_dataset/waveform_dataset_settings.yaml --out_file 01_waveform_dataset/waveform_dataset.hdf5 --num_processes 8 The number of processes should be adjusted to the number of available CPU cores.",
+    "An ASD dataset for O3 can either be downloaded from Zenodo or generated via dingo_generate_asd_dataset --settings_file 02_asd_dataset/asd_dataset_settings.yaml --data_dir 02_asd_dataset/ --out_name 02_asd_dataset/asds_O3.hdf5 3.",
+    "This includes model/... for the size of the model, local/num_gpus and local/num_cpus for the number of available GPUs and CPUs.",
+    "DINGO-T1: Flexible Gravitational-Wave Parameter Estimation with Transformers This is the companion repository for the paper \"Flexible Gravitational-Wave Parameter Estimation with Transformers\" (arXiv, PRL), which introduces a flexible transformer-based architecture paired with a training strategy that enables adaptation to diverse gravitational wave~(GW) analysis settings at inference time.",
+    "We call the final model DINGO-T1 (DINGO Transformer, version 1) which we make publicly available on Zenodo.",
+    "This repository contains a tutorial showing how to download the DINGO-T1 and run inference on an example event.",
+    "Additionally, we provide training and inference settings for reproducibility.",
+    "This code builds on the dingo package and all changes are made within the existing code base."
+   ]
+  }
+ ],
+ "open_questions": [],
+ "passages_note": "Read again on 2026-12-10 14:29:14 Taipei for KC2e: the main record saved whole where short, otherwise up to 20 lines chosen for the system and maker, what it did, dates, formal-proof and checking lines. ",
+ "later_records": {
+  "checked_on": "2026-12-10 14:29:14 Taipei",
+  "how": "Crossref update-to and updated-by",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded."
+ }
+}

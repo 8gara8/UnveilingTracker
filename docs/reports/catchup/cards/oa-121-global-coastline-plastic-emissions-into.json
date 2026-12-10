@@ -1,0 +1,162 @@
+{
+ "id": "L-016",
+ "slug": "oa-121-global-coastline-plastic-emissions-into",
+ "title": "AI mapping gives the first global count of coastline plastic",
+ "field": "earth",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 11:54:31 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-01-12",
+ "rung_record": "https://doi.org/10.1021/acs.est.5c15230",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Model-based mapping produced a global estimate of plastic entering the sea from coastlines; ES&T.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Environmental Science &amp; Technology",
+  "publisher": "American Chemical Society (ACS)",
+  "title": "Global Coastline Plastic Emissions into the Oceans",
+  "issued": "2026-1-12",
+  "published_online": "2026-1-12",
+  "published_print": "2026-1-27",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Yishi Han",
+    "affiliation": [
+     "School of Environmental Science and Engineering",
+     "Tianjin University"
+    ]
+   },
+   {
+    "name": "Yahui Zhang",
+    "affiliation": [
+     "School of Environmental Science and Engineering",
+     "Nankai University"
+    ]
+   },
+   {
+    "name": "Xuewei Liu",
+    "affiliation": [
+     "School of Environmental Science and Engineering",
+     "Tianjin University"
+    ]
+   },
+   {
+    "name": "Yuxin Liu",
+    "affiliation": [
+     "School of Environmental Science and Engineering",
+     "Hainan University"
+    ]
+   },
+   {
+    "name": "Wenchao Ma",
+    "affiliation": [
+     "School of Environmental Science and Engineering",
+     "Tianjin University"
+    ]
+   },
+   {
+    "name": "Zongguo Wen",
+    "affiliation": [
+     "School of Environment",
+     "Tsinghua University"
+    ]
+   }
+  ],
+  "author_count": 6,
+  "update_to": [],
+  "updated_by": [],
+  "relation": {
+   "has-part": [
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1021/acs.est.5c15230.s001",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1021/acs.est.5c15230.s002",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1021/acs.est.5c15230.s003",
+     "asserted-by": "subject"
+    },
+    {
+     "id-type": "doi",
+     "id": "https://doi.org/10.1021/acs.est.5c15230.s004",
+     "asserted-by": "subject"
+    }
+   ]
+  },
+  "license_present": true,
+  "abstract_present": false
+ },
+ "doi": "10.1021/acs.est.5c15230",
+ "links_followed": [
+  "https://doi.org/https://doi.org/10.1021/acs.est.5c15230.s001",
+  "https://doi.org/https://doi.org/10.1021/acs.est.5c15230.s002",
+  "https://doi.org/https://doi.org/10.1021/acs.est.5c15230.s003",
+  "https://doi.org/https://doi.org/10.1021/acs.est.5c15230.s004"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1021/acs.est.5c15230",
+   "final_url": "https://pubs.acs.org/doi/10.1021/acs.est.5c15230",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T11:54:29+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "chars": 1478,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "After clustering the sampling data using unsupervised learning, we found a high degree of consistency in CPPI distribution among countries within the same cluster.",
+    "However, research on the distribution and quantification of coastal sources remains limited, hindering the formulation of effective mitigation strategies.",
+    "Here, we developed a machine learning-based framework using 25,892 data points from 3468 coastal sampling sites, incorporating 38 features including socioeconomic factors, plastic waste sectors, and types.",
+    "Global marine plastic pollution has become a major concern for its negative effect on marine life and potential human health.",
+    "The framework further integrates coastal geomorphological and tidal characteristics to account for the regulating effects of natural processes on plastic emissions.",
+    "To systematically characterize pollution severity, we proposed the Coastal Plastic Pollution Index (CPPI), which classifies coastal input sites into four levels (I-IV) based on estimated emission."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/https://doi.org/10.1021/acs.est.5c15230.s001",
+   "error": "not fetched or host refused"
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/https://doi.org/10.1021/acs.est.5c15230.s002",
+   "error": "not fetched or host refused"
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/https://doi.org/10.1021/acs.est.5c15230.s003",
+   "error": "not fetched or host refused"
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/https://doi.org/10.1021/acs.est.5c15230.s004",
+   "error": "not fetched or host refused"
+  }
+ ],
+ "open_questions": [],
+ "learn_discovery": true,
+ "later_records": {
+  "checked_on": "2026-12-10 13:10 Taipei",
+  "how": "Crossref update-to and updated-by on the paper's DOI",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded. The item stands as published."
+ }
+}

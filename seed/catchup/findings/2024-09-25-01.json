@@ -1,0 +1,137 @@
+{
+  "longlist_id": "L-051",
+  "field": "earth",
+  "subfield": "ecology",
+  "kind": "result",
+  "title": "Deep learning tracks 25,000 years of grassland change in fossil pollen",
+  "explainer": {
+    "found": "Grass diversity on Mount Kenya fell substantially between 21,500 and 16,000 years ago, researchers report. It coincided with the most severe regional cooling of the last ice age.",
+    "matters": "Grass pollen is largely overlooked in studies of grassland evolution, because most species' pollen looks alike under a traditional microscope.",
+    "ai_helped": "Adaimé et al. trained convolutional neural networks on grass pollen images. They used what the networks learned to estimate diversity and separate C3 and C4 grasses.",
+    "how_sure": "Checked. Proceedings of the National Academy of Sciences published the paper after peer review. Adaimé et al. describe their own method. No outside repeat is shown.",
+    "background": "C3 and C4 are two types of photosynthesis, the way plants make food from sunlight. The authors say the share of C4 grasses fell gradually after the last ice age ended, alongside higher temperatures and less fire.",
+    "could_lead": "If the approach works at other sites, it could help estimate past grass diversity and C4 grass abundance in other ancient grasslands. The abstract describes a single lake-sediment record."
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "convolutional neural networks",
+        "maker": "Adaimé et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "we trained convolutional neural networks (CNNs) on superresolution images of known modern and unlabeled fossil grass pollen",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "We used learned CNN features to estimate taxonomic diversity and discriminate between C3 and C4 grass species",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2024-09-25",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "Crossref's record gives the preprint's posting date as 25 September 2024. bioRxiv's page refuses our reader, so Crossref's copy of the abstract was read."
+    },
+    {
+      "rung": "checked",
+      "date": "2026-10-02",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "Proceedings of the National Academy of Sciences published the paper after peer review. Crossref gives its online date as 2 October 2026."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Deep learning of fossil pollen morphology reveals 25,000 y of ecological change in eastern African grasslands",
+      "publisher": "Proceedings of the National Academy of Sciences",
+      "affiliation": null,
+      "url": "https://doi.org/10.1073/pnas.2607372123",
+      "doi": "10.1073/pnas.2607372123",
+      "published_at": "2026-10-02"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Deep learning of fossil pollen morphology reveals 25,000 years of ecological change in East African grasslands",
+      "publisher": "bioRxiv",
+      "affiliation": null,
+      "url": "https://www.biorxiv.org/content/10.1101/2024.09.23.612957v1",
+      "doi": "10.1101/2024.09.23.612957",
+      "published_at": "2024-09-25"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1073/pnas.2607372123",
+      "10.1101/2024.09.23.612957"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Marc-Élie Adaimé",
+      "ror": null
+    },
+    {
+      "name": "Shu Kong",
+      "ror": null
+    },
+    {
+      "name": "Michael A. Urban",
+      "ror": null
+    },
+    {
+      "name": "F. Alayne Street-Perrott",
+      "ror": null
+    },
+    {
+      "name": "Dirk Verschuren",
+      "ror": null
+    },
+    {
+      "name": "Surangi W. Punyasena",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "convolutional neural network",
+      "definition": "A computer program that learns to recognise patterns in images, such as the shapes of pollen grains."
+    },
+    {
+      "new": true,
+      "term": "C3 and C4 grasses",
+      "definition": "Grasses that use one of two types of photosynthesis, the way plants make food from sunlight."
+    }
+  ],
+  "related": [],
+  "first_published": "2024-09-25"
+}

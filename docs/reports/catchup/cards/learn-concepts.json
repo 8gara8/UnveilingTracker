@@ -1,0 +1,179 @@
+{
+ "read_on": "2026-12-10 12:57:22 Taipei",
+ "concepts": {
+  "preprint": [
+   {
+    "url": "https://info.arxiv.org/help/submit/index.html",
+    "final_url": "https://info.arxiv.org/help/submit/index.html",
+    "status": 200,
+    "fetched_at": "2026-12-10T12:57:23+08:00",
+    "chars": 8098,
+    "login_wall": false,
+    "passages": [
+     "Submission Guidelines While submission to arXiv is free for authors, we do ask authors to carefully prepare their work according to these guidelines.",
+     "This will improve discoverability of the work and reduce the likelihood of delays before announcement.",
+     "Submissions to arXiv should be topical and refereeable scientific contributions that follow accepted standards of scholarly communication.",
+     "If you are a new user or are submitting to a new category, you may be required to find endorsements.",
+     "All submissions are subject to a moderation process that verifies material is appropriate and topical.",
+     "Material that contains offensive language, non-scientific content, or is plagiarized may be removed.",
+     "Authors must grant arXiv.org an irrevocable license to distribute the work.",
+     "Authors must agree to the Submittal Agreement, as well as the code of conduct, moderation, and privacy policies."
+    ]
+   },
+   {
+    "url": "https://info.arxiv.org/help/moderation/index.html",
+    "final_url": "https://info.arxiv.org/help/moderation/index.html",
+    "status": 200,
+    "fetched_at": "2026-12-10T12:57:23+08:00",
+    "chars": 9250,
+    "login_wall": false,
+    "passages": [
+     "arXiv moderation arXiv is a forum for professional members of the scientific community, providing rapid distribution of new research.",
+     "Material submitted to arXiv is expected to be self-contained and of interest, relevance, and value to the disciplines we serve.",
+     "Please note that the arXiv moderation process is not a peer-review process. arXiv staff and moderators cannot give feedback on the submission.",
+     "The moderation process primarily occurs after a user submits a work and before the work is made public.",
+     "Each work is evaluated based on its content. arXiv moderation decisions may be influenced by the publication status of the submission, but prior publication does not guarantee acceptance in arXiv.",
+     "Submitters who have had works previously delayed or declined by arXiv should anticipate closer scrutiny on future submissions.",
+     "In some cases, authors may be required to establish a conventional publication record and limit their submissions to works that are published in conventional journals. arXiv reserves the right to reclassify or decline any submission.",
+     "Reclassification of works Reclassification by our moderators ensures that submissions are posted to the most relevant category."
+    ]
+   },
+   {
+    "url": "https://www.biorxiv.org/about/FAQ",
+    "error": "not fetched or host refused"
+   },
+   {
+    "url": "https://www.medrxiv.org/about/FAQ",
+    "final_url": "https://www.medrxiv.org/about/FAQ",
+    "status": 200,
+    "fetched_at": "2026-12-10T12:57:23+08:00",
+    "chars": 36947,
+    "login_wall": false,
+    "passages": [
+     "My preprint has been recommended for transfer to bioRxiv, what does this mean?",
+     "I do not have a trial ID; can I register my prospective interventional study as a trial retrospectively?",
+     "I have changes to my Supplemental files but not to my previously posted medRxiv preprint.",
+     "Before formal publication in a scholarly journal, scientific and medical articles are traditionally certified by “peer review.” In this process, the journal’s editors take advice from various experts—called “referees”—who have assessed the paper and may identify weaknesses in its assumptions, methods, and conclusions.",
+     "Typically, a journal will only publish an article once the editors are satisfied that the authors have addressed referees’ concerns and that the data presented support the conclusions drawn in the paper.",
+     "Because this process can be lengthy, authors use the medRxiv service to make their manuscripts available as “preprints” before certification by peer review, allowing other scientists to see, discuss, and comment on the findings immediately.",
+     "Readers should therefore be aware that articles on medRxiv have not been finalized by authors, might contain errors, and report information that has not yet been accepted or endorsed in any way by the scientific or medical community.",
+     "We also urge journalists and other individuals who report on medical research to the general public to consider this when discussing work that appears on medRxiv preprints and emphasize it has yet to be evaluated by the medical community and the information presented may be erroneous."
+    ]
+   }
+  ],
+  "machine-checked": [
+   {
+    "url": "https://lean-lang.org/about/",
+    "final_url": "https://lean-lang.org/",
+    "status": 200,
+    "fetched_at": "2026-12-10T12:57:24+08:00",
+    "chars": 3563,
+    "login_wall": false,
+    "passages": [
+     "Lean's minimal trusted kernel guarantees absolute correctness in mathematical proof, software and hardware verification.",
+     "From elementary concepts to cutting-edge research, Lean's expressive language and extensive built-in tools let users focus on the big picture rather than routine details.",
+     "Lean's metaprogramming capabilities enable users to extend the language with domain-specific notations and new proof automation techniques.",
+     "Tau Ceti Tau Ceti uses AI to build a reusable library of formalized mathematics on top of Mathlib.",
+     "Humans direct the work through curated roadmaps, AI contributors write and review the code, and Lean's kernel checks the proofs.",
+     "Recent results include Burnside's theorem, Carathéodory's boundary extension theorem, and Schur–Weyl duality.",
+     "The goal is to provide the foundations researchers need to reach the mathematical research frontier.",
+     "Read more Fermat's Last Theorem The Fermat's Last Theorem project is formalizing one of mathematics' most complex proofs in Lean, demonstrating the proof assistant's capacity to handle frontier research mathematics."
+    ]
+   },
+   {
+    "url": "https://lean-lang.org/documentation/",
+    "final_url": "https://lean-lang.org/learn/",
+    "status": 200,
+    "fetched_at": "2026-12-10T12:57:24+08:00",
+    "chars": 5578,
+    "login_wall": false,
+    "passages": [
+     "Learn Lean Lean is a functional programming language and theorem prover built for formalizing math and for formal verification, but is flexible enough for general coding.",
+     "If you feel ready to dive deeper, there are great textbooks, tutorials and interactive games to be found on this page.",
+     "documentation🔗 Functional Programming in Lean (FPIL) is the main resource for programmers who want to learn Lean.",
+     "It assumes a background in programming, but no prior knowledge of functional programming is needed.",
+     "Theorem Proving in Lean (TPIL) is designed to teach you to develop and verify proofs in Lean and covers dependent type theory, automated proof methods, and Lean-specific features for interactive theorem proving.",
+     "Mathematics in Lean (MIL) is the main resource for mathematicians who want to learn mathematical formalization through interactive, tactic-based theorem proving using Lean's Mathlib library.",
+     "The Lean Language Reference is a comprehensive, precise description of Lean: a reference work in which all aspects of Lean are clearly specified, and demonstrated through succinct examples.",
+     "Lean FAQ Answers to commonly asked questions about Lean Further reading🔗 Mathlib API Reference Includes reference information for Lean core, the Lean standard library, Mathlib, and other critical Lean packages."
+    ]
+   },
+   {
+    "url": "https://github.com/leanprover-community/mathlib4",
+    "final_url": "https://github.com/leanprover-community/mathlib4",
+    "status": 200,
+    "fetched_at": "2026-12-10T12:57:24+08:00",
+    "chars": 6361,
+    "login_wall": false,
+    "passages": [
+     "mathlib4 Mathlib is a user maintained library for the Lean theorem prover.",
+     "It contains both programming infrastructure and mathematics, as well as tactics that use the former and allow to develop the latter.",
+     "Installation You can find detailed instructions to install Lean, mathlib, and supporting tools on our website.",
+     "Alternatively, click on the button below to open a GitHub Codespace containing the project.",
+     "Using mathlib4 as a dependency Please refer to https://github.com/leanprover-community/mathlib4/wiki/Using-mathlib4-as-a-dependency Experimenting Got everything installed?",
+     "Documentation Besides the installation guides above and Lean's general documentation, the documentation of mathlib consists of: The mathlib4 docs: documentation generated automatically from the source .lean files.",
+     "A description of currently covered theories, as well as an overview for mathematicians.",
+     "Some extra Lean documentation not specific to mathlib (see \"Miscellaneous topics\") Documentation for people who would like to contribute to mathlib Much of the discussion surrounding mathlib occurs in a Zulip chat room, and you are welcome to join, or read along without signing up."
+    ]
+   }
+  ],
+  "benchmarks": [
+   {
+    "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+    "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+    "status": 200,
+    "fetched_at": "2026-12-10T12:57:25+08:00",
+    "chars": 42755,
+    "login_wall": false,
+    "passages": [
+     "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+     "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
+     "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
+     "If you are looking for famous solutions, we have information on some notable cases.",
+     "Introduction Color indicators 🟢: Full resolution. 🟡: Partial progress. 🔴: Incorrect work. ⚪: Unverified.",
+     "Blog post \"Formalization of Erdős problems\" by Boris Alexeev, 5 Dec, 2025.",
+     "Webpage by Mehmet Mars Seven, collecting AI attempts on Erdős problems.",
+     "We do not intend section 1(a) to be more important than other sections. 1(a)."
+    ]
+   }
+  ],
+  "walked-back": [
+   {
+    "url": "https://www.erdosproblems.com/11",
+    "final_url": "https://www.erdosproblems.com/11",
+    "status": 200,
+    "fetched_at": "2026-12-10T12:57:26+08:00",
+    "chars": 2093,
+    "login_wall": false,
+    "passages": [
+     "every large odd integer $n$ the sum of a squarefree number and a power of 2? #11: [Er77c][Er80,p.96][ErGr80,p.28][Er85c][Er90][Er92c][Er97][Er97e][Er97f] number theory | additive basis Odlyzko has checked this up to $10^7$.",
+     "Hercher [He24b] has verified this is true for all odd integers up to $2^{50}\\approx 1.12\\times 10^{15}$.",
+     "Granville and Soundararajan [GrSo98] have proved that this is very related to the problem of finding Wieferich primes, which are $p$ for which $2^{p-1}\\equiv 1\\pmod{p^2}$ - for example, if every odd integer is the sum of a squarefree number and a power of $2$ then a positive proportion of primes are non-Wieferich primes.",
+     "Erdős often asked this under the weaker assumption that $n$ is not divisible by $4$.",
+     "Erdős thought that proving this with two powers of 2 is perhaps easy, and could prove that it is true (with a single power of two) for almost all $n$.",
+     "Additional thanks to: Dogmachine and Milos Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
+     "Comments (11) Proof claims (0) More information and links This page was last edited 05 April 2026.",
+     "(View history) (View the LaTeX source) When referring to this problem, please use the original sources of Erdős."
+    ]
+   },
+   {
+    "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+    "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+    "status": 200,
+    "fetched_at": "2026-12-10T12:57:25+08:00",
+    "chars": 42755,
+    "login_wall": false,
+    "passages": [
+     "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+     "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
+     "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
+     "If you are looking for famous solutions, we have information on some notable cases.",
+     "Introduction Color indicators 🟢: Full resolution. 🟡: Partial progress. 🔴: Incorrect work. ⚪: Unverified.",
+     "Blog post \"Formalization of Erdős problems\" by Boris Alexeev, 5 Dec, 2025.",
+     "Webpage by Mehmet Mars Seven, collecting AI attempts on Erdős problems.",
+     "We do not intend section 1(a) to be more important than other sections. 1(a)."
+    ]
+   }
+  ]
+ }
+}

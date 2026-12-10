@@ -1,0 +1,26 @@
+{
+ "slug": "oai-quantum-physics",
+ "title": "oai-quantum-physics",
+ "field": "phys",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:10.874Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/o1-quantum-physics/",
+   "final_url": "https://openai.com/index/o1-quantum-physics/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:10+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 319,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "September 12, 2024 ChatGPT Mario Krenn: OpenAI o1 & Quantum Physics Say hello to OpenAI o1—a new series of AI models designed to spend more time thinking before they respond.",
+    "This new series of AI models can reason through complex tasks and solve harder problems than previous models in science, coding, and math."
+   ]
+  }
+ ]
+}

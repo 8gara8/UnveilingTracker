@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Writes docs/CATCHUP.md from the catch-up's own files (SPEC 8.14 "What is committed"). Rerun after any file changes.
+Usage, from /home/user/unveilingtracker:  python3 <this file> [--out docs/CATCHUP.md]
+Reads: seed/catchup/{findings,learn,issue.json}, docs/reports/catchup/{decided.md,file-map.json,basis/,unwritable/,kept-map.json}.
+"""
+import glob, json, os, re, sys
+from collections import Counter
+
+ROOT = "/home/user/unveilingtracker"
+os.chdir(ROOT)
+OUT = "docs/CATCHUP.md"
+if "--out" in sys.argv:
+    OUT = sys.argv[sys.argv.index("--out") + 1]
+
+def clean(s):
+    return (s or "").replace("—", ", ").replace(" – ", ", ").strip()
+
+def one_line(s, n=420):
+    s = " ".join(clean(s).split())
+    if len(s) <= n:
+        return s
+    cut = s[:n]
+    k = max(cut.rfind(". "), cut.rfind("; "))
+    return (cut[: k + 1] if k > n * 0.5 else cut.rstrip() + "...")
+
+FIELD = {"mathematics": "Mathematics", "physics": "Physics", "chemistry": "Chemistry and materials", "biology": "Biology and medicine",
+         "earth": "Earth and climate", "social": "Social science", "theology": "Theology and humanities"}
+ROUTE = {"peer_review": "peer review", "machine_proof": "machine-checked proof", "rerun": "independent rerun", "experts": "named outside experts",
+         "curator": "a curator's record", None: "no route (not counted)"}
+
+fmap = json.load(open("docs/reports/catchup/file-map.json"))
+by_file = {v[:-5]: k for k, v in fmap.items()}
+findings = {}
+for f in sorted(glob.glob("seed/catchup/findings/*.json")):
+    stem = os.path.basename(f)[:-5]
+    findings[stem] = json.load(open(f))
+
+# decided.md rows
+rows = {}
+for line in open("docs/reports/catchup/decided.md", encoding="utf8"):
+    m = re.match(r"^\| (L-\d{3}) \| \[(.*?)\]\((.*?)\) \| (.*?) \| (.*?) \| (.*?) \| (.*)\|\s*$", line)
+    if m:
+        lid, title, url, fd, rr, wb, mark = m.groups()
+        rows[lid] = {"title": title, "url": url, "fielddate": fd, "rung": rr, "would_be": wb, "mark": mark.strip()}
+kept_ids = [k for k, v in rows.items() if v["mark"].startswith("**Keep**")]
+dropped_ids = [k for k, v in rows.items() if not v["mark"].startswith("**Keep**")]
+
+unw = {}
+for f in sorted(glob.glob("docs/reports/catchup/unwritable/L-*.json")):
+    b = os.path.basename(f)[:-5]
+    if re.fullmatch(r"L-\d{3}", b):
+        unw[b] = json.load(open(f))
+learn_unw = {}
+for f in sorted(glob.glob("docs/reports/catchup/unwritable/learn-*.json")):
+    learn_unw[os.path.basename(f)[6:-5]] = json.load(open(f))
+
+written = {by_file[s]: s for s in findings}
+dropped_after = [k for k in dropped_ids if k in unw]  # dropped after being written (L-029)
+held = [k for k in kept_ids if k not in written and k not in unw]
+failed = [k for k in kept_ids if k in unw and k not in written]
+dropped_marks = [k for k in dropped_ids]
+
+def last(f):
+    e = f["rung_history"][-1]
+    return e["rung"], e.get("route")
+
+n = len(findings)
+c_field = Counter(f["field"] for f in findings.values())
+c_rung = Counter(last(f)[0] for f in findings.values())
+c_route = Counter(last(f)[1] for f in findings.values())
+c_sig = Counter(f["significance"] for f in findings.values())
+c_kind = Counter(f["kind"] for f in findings.values())
+c_role = Counter(f["ai"]["role"] for f in findings.values())
+learn = {}
+for f in sorted(glob.glob("seed/catchup/learn/*.json")):
+    learn[os.path.basename(f)[:-5]] = json.load(open(f))
+issue = json.load(open("seed/catchup/issue.json"))
+disc = [s for s, p in learn.items() if p["kind"] == "discovery"]
+conc = [s for s, p in learn.items() if p["kind"] == "concept"]
+setbacks = [s for s, f in findings.items() if f["kind"] == "setback"]
+fell = [s for s, f in findings.items() if last(f)[0] in ("disputed", "retracted")]
+big = [s for s, f in findings.items() if f["big_if_holds"]]
+
+def counts(c, order=None, names=None):
+    keys = order or sorted(c, key=lambda k: (-c[k], str(k)))
+    return ", ".join(f"{(names or {}).get(k, k)} {c[k]}" for k in keys if c.get(k))
+
+L = []
+w = L.append
+w("# The 2026 catch-up (\"2026 so far\")")
+w("")
+w("> Written by `docs/reports/catchup/tools/cu-docs.py.txt` from the catch-up's own files: rerun it after any of them changes. Times are Asia/Taipei, with UTC labelled.")
+w("")
+w(f"**In short.** This catch-up publishes {n} findings dated by their own records, {len(learn)} Learn pieces ({len(disc)} discoveries and {len(conc)} concept cards) "
+  f"and one special issue, \"2026 so far\", in one commit on `main` after JL merges the pull request. Nothing in it is presented as reported live: each finding carries "
+  f"the catch-up mark and prints \"Catch-up: reported on <date>, first record <date>\". No count in this file is a promise of a future one.")
+w("")
+w("## What it is not")
+w("")
+w(f"- **It is not a count of what AI did in 2026.** It is {n} results that primary records could carry under the tracker's rules, chosen from a longlist of 68 by marks that Claude made (below).")
+if not fell:
+    w(f"- **It lists no result that has been walked back.** None of the {n} written findings is Disputed or Retracted. That is a limit of what could be recorded, not a sign that none fell in 2026: "
+      "the places that record 2026's falls (the Erdős problems curator's list and wiki) are a curator's own record, which the ladder takes for Checked only, not for a fall. See \"The falls\".")
+w("- **It is not complete.** The fourth place of the plan (preprints that named outside researchers answered in their own posts) was **not swept**: arXiv refused the reading machine's requests, "
+  "and Bluesky's public search refuses its user agent, so no post search was possible. Say so wherever the catch-up is described.")
+w("- **Pace C does not count it.** JL answered Drop on the question \"Should 2026 Landmarks without an AI role count in Pace C?\" (10:45 Taipei, 02:45 UTC on 2026-12-10), so every file has `ledger_frame` null and "
+  "Pace C (AI's share of the Landmarks) leaves out every 2026 catch-up Landmark, AI-aided or not, until a later pull request adds the Ledger frame's whole 2026 set. "
+  f"{'None of the written findings is filed as a Landmark, so nothing is left out today.' if not any(f['significance']=='landmark' for f in findings.values()) else 'A written finding that is filed as a Landmark is a Landmark on the site and in the special issue and is left out of Pace C.'}")
+w("")
+w("## How it was made")
+w("")
+w("1. **Span.** A result is in span when its first public record is dated 2026-01-01 to 2026-12-07, or when a rung entry after the first (a check, a confirmation or a fall) is. "
+  "2026-12-07 is the day before the first real morning. "
+  + (lambda old: (f"{len(old)} written findings have a first record before 2026 (the oldest {min(findings[s]['first_published'] for s in old)}: a preprint that the journal checked in 2026) and are in span through that check: " + ", ".join(f"`{s}`" for s in old) + ". JL may overrule: a finding whose first record is before 2026 can leave the catch-up and wait for the Ledger instead.") if old else "No written finding has a first record before 2026.")(sorted(s for s, f in findings.items() if f["first_published"] < "2026-01-01")))
+w("2. **Longlist (Kobol, 2026-12-10).** JL typed \"longlist go\" at 10:21 Taipei (02:21 UTC), **earlier than the spec's evening start**, and set the usage stop line at 85 per cent instead of 80 (10:22); at 18:30 Taipei (10:30 UTC) JL raised it to 90 per cent, and the held items were written under that line. "
+  "Kobol read the labs' own posts (place 1), OpenAlex's 2026 papers in the leading journals (place 2), the Erdős problems list and its AI record (place 3) and the five candidates the Ledger's build could not write (place 5). "
+  "Place 4 was not swept (above). The result was 68 candidates in the shortlist Doc, ranked by how much each matters and how well checked it is (`docs/reports/catchup/longlist.md`).")
+w("3. **The marks.** JL's answer on the shortlist table was \"you decide re table and proceed\" (11:31 Taipei, 03:31 UTC). **The Keep and Drop marks are Claude's, not JL's own,** "
+  "made under the plan's marking rules (SPEC 12.7 before it was folded into 8.14) and recorded, with how each drop was decided, in `docs/reports/catchup/decided.md`; JL may overrule any of them. 44 were marked Keep and 24 Drop. A second scope pass by the lead dropped three more before they were written (L-027, L-050 and L-053: clinical evaluations of a model against doctors or experts, where AI itself is what was tested) and two after they were written (L-029 and L-035: a study of AI itself, and a new climate model whose abstract shows no measured jump), each recorded in `docs/reports/catchup/unwritable/` (below).")
+w("4. **Cards.** Kobol read each kept item's own records again in richer form (`docs/reports/catchup/cards/`: passages only, no page text) and made the later-record checks (Crossref updates and corrections, the curator's records).")
+w("5. **Writing.** Each item was written in the cloud container from its card alone by one writer and checked by an independent reviewer who read the card first. "
+  "The writers may state only what a saved passage shows; a claim that no passage carries was left out, and an item that its card could not carry was not written (\"Could not be written\").")
+w("6. **Checks.** `npm run catchup -- --in seed/catchup --verify --dry-run` reads the saved pages, runs every finding rule in draft mode, the Learn and issue checks and `validateAll()` on a copy of the content folder. "
+  "Kobol's KC3 runs it again on the real machine before the pull request opens.")
+w("")
+w("## The falls")
+w("")
+if setbacks:
+    for s in setbacks:
+        f = findings[s]
+        w(f"- **Filed as a setback:** {clean(f['title'])} (`{s}`, {ROUTE.get(last(f)[1])}). It is filed as a setback under STYLE.md's \"flawed AI results\": a peer-reviewed study reports that a widely used AI model's predictions depend on how many structures it has seen. The abstract names no published result that was wrong, so the harm shown is the flaw, not a retraction.")
+if not fell:
+    w(f"- **Disputed or Retracted among the {n} written findings: none.**")
+w("")
+w("The falls that were kept on the marks and could **not** be written, each with its reason (the full reasons are in `docs/reports/catchup/unwritable/`):")
+w("")
+FALL_IDS = ["L-002", "L-017", "L-034", "L-041", "L-057"]  # kept as falls on the marks (decided.md "Eight falls")
+for k in [x for x in FALL_IDS if x in failed]:
+    r = rows.get(k, {})
+    w(f"- **{k}** {clean(r.get('title',''))}: {one_line(unw[k]['reason'], 260)}")
+w("")
+w("The Erdős problems curator's list and wiki are a curator's own record. Under today's rules a curator's record lifts a claim to Checked (the `curator` route) and cannot show a fall: "
+  "Disputed takes a notice, a paper, a statement or two outside researchers' posts. A later pull request could change that rule or add a record that does; this one does not widen any rule.")
+w("")
+w("## The counts")
+w("")
+w(f"- **Findings:** {n}. By field: {counts(c_field, names=FIELD)}.")
+w(f"- **Rung now:** {counts(c_rung)}. **Route of the last rung entry:** {counts(c_route, names=ROUTE)}.")
+w(f"- **Significance:** {counts(c_sig)}. **Kind:** {counts(c_kind)}. **AI role:** {counts(c_role)}.")
+w(f"- **Big claims waiting** (a claim by its makers, at most Notable, counted nowhere): {len(big)}: " + ", ".join(f"`{s}`" for s in big) + ".")
+w(f"- **Learn pieces:** {len(disc)} discoveries and {len(conc)} concept cards. The special issue has {len(issue['developments'])} developments and names the Learn piece \"{clean(learn[issue['learn']]['title']) if issue.get('learn') in learn else issue.get('learn')}\".")
+dis = [by_file[s] for s, f in findings.items() if by_file.get(s) and json.load(open(f"docs/reports/catchup/basis/{by_file[s]}.json")).get("disclosure") in (True, "true")]
+w(f"- **Written under Anthropic's systems (each prints the disclosure line):** " + (", ".join(f"{k}" for k in dis) if dis else "none") + ".")
+w("")
+if held:
+    w("## Kept on the marks and not yet written")
+    w("")
+    w(f"{len(held)} rows marked Keep have no file yet: they were held when the weekly usage reached JL's 85 per cent line, and are to be written after the window resets (2026-12-11 21:00 Taipei, 13:00 UTC). "
+      "Until then the issue and the counts above do not include them: " + ", ".join(held) + ".")
+    w("")
+w("## Dropped on the marks")
+w("")
+w("| # | Result | Reason |")
+w("|---|---|---|")
+for k in dropped_marks:
+    r = rows[k]
+    m = re.sub(r"^Drop\.?\s*", "", r["mark"])
+    w(f"| {k} | {clean(r['title'])} | {one_line(m, 300)} |")
+w("")
+w("Also out, on purpose: the Science paper on AI-designed bacteriophage genomes (writing it means describing how whole working genomes were made; it is written by its significance alone only if JL says \"include phage\"); "
+  "the sphere-packing result in Lean (its host `math.inc` needs a `checkers.json` entry after a Kobol read) and the gluon amplitude paper (not found by its subject); "
+  "the Chinese pass (P6).")
+w("")
+w("## Could not be written")
+w("")
+w("| # | Result | Why not | What would fix it |")
+w("|---|---|---|---|")
+for k in failed:
+    r = rows.get(k, {})
+    w(f"| {k} | {clean(r.get('title',''))} | {one_line(unw[k]['reason'], 300)} | {one_line(unw[k]['what_would_fix'], 240)} |")
+for k, v in learn_unw.items():
+    w(f"| Learn: {k} | A concept card | {one_line(v['reason'], 300)} | {one_line(v['what_would_fix'], 240)} |")
+w("")
+w("## Dropped by the lead's scope pass")
+w("")
+w("Three rows were dropped before they were written (L-027, L-050, L-053) and two after (L-029, L-035); each reason is in `docs/reports/catchup/unwritable/`.")
+w("")
+for k in dropped_after:
+    w(f"- **{k}** {clean(rows[k]['title'])}: {one_line(unw[k]['reason'], 500)}")
+w("")
+w("## The written findings")
+w("")
+w("Each entry gives the frame (always null: JL's Drop answer), what shows the rung and the route, who says the result holds, the author comparison where a second team or a curator is the check, what the AI did and which source says so, and the caveats. "
+  "The writers' own notes are in `docs/reports/catchup/basis/`.")
+w("")
+order = [d["ref"][3:] for d in issue["developments"]]
+for s in order:
+    f = findings[s]
+    k = by_file[s]
+    b = json.load(open(f"docs/reports/catchup/basis/{k}.json"))
+    rung, route = last(f)
+    w(f"### {k}: {clean(f['title'])}")
+    w("")
+    w(f"`{s}` · {FIELD.get(f['field'], f['field'])} · {f['significance']} · {rung}, {ROUTE.get(route)} · AI role {f['ai']['role']} · first record {f['first_published']}")
+    w("")
+    w(f"- **Rung and route:** {one_line(b['route_basis'], 520)}")
+    w(f"- **Who says:** {one_line(b['who_says'], 420)}")
+    if b.get("independence"):
+        w(f"- **Independence:** {one_line(b['independence'], 420)}")
+    w(f"- **AI role:** {one_line(b['ai_role_basis'], 420)}")
+    if b.get("caveats"):
+        w(f"- **Caveats:** {one_line(b['caveats'], 900)}")
+    w(f"- Full note: `docs/reports/catchup/basis/{k}.json`")
+    w("")
+w("## The Learn pieces")
+w("")
+w("| Kind | Title | Based on |")
+w("|---|---|---|")
+for s, p in learn.items():
+    w(f"| {p['kind']} | {clean(p['title'])} | " + ", ".join(f"`{r}`" for r in p["based_on"]) + " |")
+w("")
+w("Each discovery retells a written finding that is Checked, says what has happened since from the card's later-record check (and says plainly when none was found), and cites only pages Kobol read. "
+  "A concept card explains an idea from the pages a card holds and says where a page does not say something.")
+w("")
+w("## Limits to read before the push")
+w("")
+w("- **Read from abstracts.** Most journal items were written from the paper's abstract and Crossref record, because the full text was not read; each such item says so in its caveats.")
+w("- **Crossref corrections.** The PNAS paper behind `" + fmap["L-033"][:-5] + "` has a correction listed by Crossref, dated 2026-07-06, which has not been read. Kobol tried on 2026-12-10 (note `docs/reports/catchup/L-033-correction-note.md`): the correction is a record of its own (PNAS, 10.1073/pnas.2621051123, issued 6 July 2026, titled as a correction for that paper), but its page would not load, so only the publisher's catalogue entry is known. The finding names the correction and its date, and says we have not read it; it does not say what the correction changed.")
+pre = [(k, v) for k, v in findings.items() if v["rung_history"][0]["rung"] == "preprint" and len(v["rung_history"]) > 1]
+before_2026 = sorted(k for k, v in pre if v["first_published"] < "2026-01-01")
+arxiv_n = sum(1 for k, v in pre if v["sources"][-1]["publisher"] == "arXiv" or any(x["publisher"] == "arXiv" for x in v["sources"]))
+w(f"- **Earlier public records.** {len(pre)} of the {len(findings)} findings were first public as a preprint before the journal's check, and each is recorded as the finding's first rung entry, with its own source and date. "
+  "The writers had cited only the journal for all but one of them, so Codex's review of the PR found the first case, and Kobol then swept every journal DOI through OpenAlex's repository locations and Crossref's relations (`docs/reports/catchup/KC3-preprint-sweep.md`). "
+  f"{arxiv_n} were read as arXiv pages, whose own submission lines are the evidence; the other {len(pre) - arxiv_n} cite the preprint's own page (bioRxiv, EarthArXiv or SSRN) and take its date from Crossref's record, because none of those pages shows a date our reader can read: bioRxiv's and SSRN's refuse it, so the read keeps the paper's abstract from Crossref under the page's own address, and EarthArXiv's loads but prints no date. Each entry's note says so. "
+  "A date is the preprint's posting date as its record gives it; where Crossref gave only a year (the SSRN one), the date of the record's creation is used, and the note says so. "
+  f"{len(before_2026)} of them were first public before 2026 (the oldest on {min(findings[k]['first_published'] for k in before_2026)}); they stay in the catch-up because a check dated in 2026 follows (SPEC 8.14, Span), and the finding's page shows both dates. "
+  "The sweep can miss a preprint that neither source lists, and a finding with no DOI (a post or a curator's page) was not swept, so a finding's first record is the earliest one we found, not proof that none is earlier.")
+w("- **The week and trend notes** in the special issue state no figure; `catchup --push` prints the newest Pace sentence beside the trend note, and Claude checks that the words still hold before the commit.")
+w("- **Every row marked Keep was written or dropped with a reason.** None is held. A later pull request may add items, and the week, the ranking and the developments are then revised with them.")
+w("")
+open(OUT, "w", encoding="utf8").write("\n".join(L) + "\n")
+print("wrote", OUT, len("\n".join(L).split()), "words")

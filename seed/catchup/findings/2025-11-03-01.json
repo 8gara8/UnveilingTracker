@@ -1,0 +1,152 @@
+{
+  "longlist_id": "L-011",
+  "field": "mathematics",
+  "subfield": "combinatorics",
+  "kind": "result",
+  "title": "An AI coding agent improves best-known solutions to several maths problems",
+  "explainer": {
+    "found": "On 67 maths problems, an AI coding agent matched the best known solutions in most cases and improved on several.",
+    "matters": "The authors say it makes progress on long-standing open problems and finds constructions that complement human intuition.",
+    "ai_helped": "Google DeepMind's AlphaEvolve pairs large language models with automated evaluation in a loop that proposes, tests and refines solutions. The paper says it works autonomously. It is also combined with Deep Think and AlphaProof.",
+    "how_sure": "Checked. Proceedings of the National Academy of Sciences published the paper after peer review. Two of four authors work at Google DeepMind, AlphaEvolve's maker. No outside repeat is shown.",
+    "background": "The 67 problems come from analysis, combinatorics, geometry and number theory. Combinatorics is the maths of counting and arranging things. A construction is a specific example built to meet a stated condition.",
+    "could_lead": "The authors say the results point to new ways for mathematicians and AI systems to interact. That is their view of what could follow."
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "AlphaEvolve",
+        "maker": "Google DeepMind"
+      },
+      {
+        "name": "Deep Think",
+        "maker": "Google DeepMind"
+      },
+      {
+        "name": "AlphaProof",
+        "maker": "Google DeepMind"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "AlphaEvolve as a tool for autonomously discovering novel mathematical constructions and making progress on long-standing open problems",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "a generic evolutionary coding agent that combines large language models (LLMs) with automated evaluation in a loop that proposes, tests, and refines algorithmic solutions",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2025-11-03",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "The arXiv page shows the first version submitted on 3 November 2025."
+    },
+    {
+      "rung": "checked",
+      "date": "2026-09-30",
+      "source_id": "s1",
+      "route": "peer_review",
+      "note": "Proceedings of the National Academy of Sciences published the paper.",
+      "checks": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Mathematical discovery and exploration can be done at scale",
+      "publisher": "Proceedings of the National Academy of Sciences",
+      "affiliation": null,
+      "url": "https://doi.org/10.1073/pnas.2536158123",
+      "doi": "10.1073/pnas.2536158123",
+      "published_at": "2026-09-30"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Mathematical exploration and discovery at scale",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2511.02864",
+      "doi": null,
+      "published_at": "2025-11-03"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1073/pnas.2536158123"
+    ],
+    "arxiv": [
+      "2511.02864"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Google DeepMind",
+      "ror": null
+    },
+    {
+      "name": "Bogdan Georgiev",
+      "ror": null
+    },
+    {
+      "name": "Javier Gómez-Serrano",
+      "ror": null
+    },
+    {
+      "name": "Terence Tao",
+      "ror": null
+    },
+    {
+      "name": "Adam Zsolt Wagner",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "coding agent",
+      "definition": "An AI program that writes computer code, tests it and improves it in a loop, to work toward a goal."
+    },
+    {
+      "new": true,
+      "term": "large language model",
+      "definition": "A computer program trained on very large amounts of text. Given a prompt, it writes new text in reply."
+    },
+    {
+      "new": true,
+      "term": "combinatorics",
+      "definition": "The maths of counting, choosing and arranging things."
+    },
+    {
+      "new": true,
+      "term": "construction",
+      "definition": "In maths, a specific example, such as a shape or a list of numbers, built to meet a stated condition."
+    }
+  ],
+  "related": [],
+  "first_published": "2025-11-03"
+}

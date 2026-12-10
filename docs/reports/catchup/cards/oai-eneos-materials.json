@@ -1,0 +1,27 @@
+{
+ "slug": "oai-eneos-materials",
+ "title": "oai-eneos-materials",
+ "field": "chem",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:13.516Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/eneos-materials/",
+   "final_url": "https://openai.com/index/eneos-materials/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:13+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 8184,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Contact sales Company size: Enterprise Region: Asia-Pacific & Oceania Industry: Manufacturing Products: ChatGPT Results 80% of employees reported significant improvements in their workflows during their pilot phase Results 90% Reduction in data aggregation and analysis time for the HR department Results Investigations reduced from months to minutes with deep research capabilities within ChatGPT Share ENEOS Materials was established in 2022 as a core entity within the ENEOS Group, dedicated to its materials business.",
+    "Building on this momentum, ENEOS Materials has rolled out ChatGPT Enterprise across the organization, where it has become central to efforts to create new value.",
+    "Contact sales Keep reading Preventing violence-related harm in ChatGPT Safety and AlignmentDec 9, 2026 How Mazda and OpenAI are rethinking automotive design with Astra AI AdoptionDec 9, 2026 How much water and electricity does AI use?"
+   ]
+  }
+ ]
+}

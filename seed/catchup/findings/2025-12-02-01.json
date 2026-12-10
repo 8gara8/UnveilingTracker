@@ -1,0 +1,135 @@
+{
+  "longlist_id": "L-038",
+  "field": "physics",
+  "subfield": "astronomy",
+  "kind": "capability",
+  "title": "A single flexible AI model analyses 48 gravitational-wave events",
+  "explainer": {
+    "found": "One AI model, Dingo-T1, can analyse 48 gravitational-wave events under many settings, the authors report. Their arXiv abstract adds that median sample efficiency on real events rose from a baseline of 1.4% to 4.2%.",
+    "matters": "The authors say existing AI models typically lack the flexibility to handle changed analysis settings.",
+    "ai_helped": "Kofler and colleagues built Dingo-T1, a transformer-based model trained to adapt to different analysis settings. They applied it to parameter estimation.",
+    "how_sure": "Checked. Physical Review Letters published the paper in June 2026. Kofler and colleagues built the model. No page we read shows an outside rerun, and none explains sample efficiency.",
+    "background": "A gravitational wave is a ripple in space and time. The 48 events come from the third LIGO-Virgo-KAGRA observing run. Analysis settings can include which detectors or frequencies are used, the authors say.",
+    "could_lead": "The authors say flexible analysis that can handle missing or incomplete data is key for current and next-generation observatories. If it holds up, analysts could also study how detector choices change results."
+  },
+  "go_deeper": [
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Dingo-T1",
+        "maker": "Kofler and colleagues"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s2",
+        "quote": "We introduce a flexible transformer-based architecture paired with a training strategy that enables adaptation to diverse analysis settings at inference time.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s2",
+        "quote": "Applied to parameter estimation, we demonstrate that a single flexible model, called Dingo-T1, can (i) analyze 48 gravitational-wave events",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2025-12-02",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "The arXiv page shows the first version submitted on 2 December 2025."
+    },
+    {
+      "rung": "checked",
+      "date": "2026-06-23",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "The journal page shows receipt on 12 December 2025, acceptance on 12 May 2026 and publication on 23 June 2026."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Flexible Gravitational-Wave Parameter Estimation with Transformers",
+      "publisher": "Physical Review Letters",
+      "affiliation": null,
+      "url": "https://doi.org/10.1103/n3ld-b4wv",
+      "doi": "10.1103/n3ld-b4wv",
+      "published_at": "2026-06-23"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Flexible Gravitational-Wave Parameter Estimation with Transformers",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2512.02968",
+      "doi": null,
+      "published_at": "2025-12-02"
+    },
+    {
+      "id": "s3",
+      "kind": "dataset",
+      "title": "DINGO-T1: Flexible Gravitational-Wave Parameter Estimation with Transformers",
+      "publisher": "GitHub",
+      "affiliation": null,
+      "url": "https://github.com/dingo-gw/dingo-T1",
+      "doi": null,
+      "published_at": null
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1103/n3ld-b4wv"
+    ],
+    "arxiv": [
+      "2512.02968"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": [
+      "https://github.com/dingo-gw/dingo-T1"
+    ]
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Annalena Kofler and colleagues",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": false,
+      "id": "gravitational-wave"
+    },
+    {
+      "new": true,
+      "term": "transformer",
+      "definition": "A type of AI model that weighs how each part of its input relates to the other parts."
+    },
+    {
+      "new": true,
+      "term": "parameter estimation",
+      "definition": "Working out, from data, the values that describe whatever produced a signal."
+    }
+  ],
+  "related": [],
+  "first_published": "2025-12-02"
+}

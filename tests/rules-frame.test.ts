@@ -1255,8 +1255,10 @@ describe("the table of codes", () => {
 
   it("holds every code of SPEC.md's table, in its order, with its severity", () => {
     expect(start).toBeGreaterThan(0);
-    // SPEC §4.12's table holds 63 codes: the 57 of P1, R1's five issue and Learn codes (after SOURCE_IDS) and BIG_IF_HOLDS (after CLAIMED_CAP)
-    expect(specCodes).toHaveLength(63);
+    // SPEC §4.12's table holds 64 codes: the 57 of P1, R1's five issue and Learn codes (after SOURCE_IDS) and BIG_IF_HOLDS (after CLAIMED_CAP), and the
+    // 2026 catch-up's CATCHUP_SPAN (after SEED_SOURCES, SPEC §8.14), in 63 rows
+    expect(specCodes).toHaveLength(64);
+    expect(rows).toHaveLength(63);
     expect(RULE_CODE_TABLE.map((r) => r.code)).toEqual(specCodes.map((s) => s.code));
     expect(RULE_CODE_TABLE.map((r) => r.severity)).toEqual(specCodes.map((s) => s.kind));
     const at = RULE_CODE_TABLE.findIndex((r) => r.code === "SOURCE_IDS");
@@ -1270,7 +1272,7 @@ describe("the table of codes", () => {
       if (s.only !== null) expect(info.scopes, s.code).toEqual([s.only]);
       else expect(info.scopes.length, s.code).toBeGreaterThan(0);
     }
-    expect(specCodes.filter((s) => s.only !== null).map((s) => s.code)).toEqual(["XREF", "LANG_PARITY", "FILE_LAYOUT", "SEED_SOURCES"]);
+    expect(specCodes.filter((s) => s.only !== null).map((s) => s.code)).toEqual(["XREF", "LANG_PARITY", "FILE_LAYOUT", "SEED_SOURCES", "CATCHUP_SPAN"]);
   });
 
   it("reads \"Stored records\" the way the spec does: which codes run in which modes", () => {
@@ -1279,7 +1281,7 @@ describe("the table of codes", () => {
     const draftOnly = RULE_CODE_TABLE.filter((r) => r.scopes.length === 1 && r.scopes[0] === "draft").map((r) => r.code);
     expect(draftOnly).toEqual(["REF_UNKNOWN", "DUPLICATE", "RETURN_NEW_FACT", "SOURCE_SEEN", "NUMBER_SOURCED", "REPORT_DECISION", "REPORT_UPHELD"]);
     expect(RULE_CODE_TABLE.filter((r) => r.scopes.length === 1 && r.scopes[0] === "zh").map((r) => r.code)).toEqual(["ZH_KEYS", "ZH_PARITY", "ZH_OFFICIAL"]);
-    expect(withMode("seed")).toEqual(["SUBFIELD_UNKNOWN", "ZH_RUNG_LABEL", "SEED_SOURCES"]);
+    expect(withMode("seed")).toEqual(["SUBFIELD_UNKNOWN", "ZH_RUNG_LABEL", "SEED_SOURCES", "CATCHUP_SPAN"]);
     expect(withMode("published").filter((c) => !c.startsWith("ZH_"))).toHaveLength(RULE_CODE_TABLE.filter((r) => !r.code.startsWith("ZH_") && r.group !== "seed" && !draftOnly.includes(r.code)).length);
     // the Chinese codes that read no input also run on a stored record, but not the two that need the pass's own evidence and keys
     expect(withMode("published").filter((c) => c.startsWith("ZH_"))).toEqual(["ZH_TRADITIONAL", "ZH_AVOID", "ZH_TERMS", "ZH_ENGLISH_ONCE", "ZH_CHARS", "ZH_NO_DASH", "ZH_HYPE"]);
@@ -1296,13 +1298,13 @@ describe("the table of codes", () => {
     expect(RULE_CODE_TABLE.filter((r) => r.group === "structure" && (r.scopes as readonly string[]).includes("zh")).map((r) => r.code)).toEqual(["DATE_MISMATCH"]);
   });
 
-  it("gives each code one group, as assigned, with SCHEMA the engine's and SEED_SOURCES the seeder's", () => {
+  it("gives each code one group, as assigned, with SCHEMA the engine's and SEED_SOURCES and CATCHUP_SPAN the scripts'", () => {
     for (const group of RULE_GROUP_NAMES) expect(codesOfGroup(group).sort(), group).toEqual([...GROUP_CODES[group]].sort());
     expect(codesOfGroup("zh")).toEqual(GROUP_CODES.zh);
     expect(RULE_CODE_TABLE.filter((r) => r.group === "engine").map((r) => r.code)).toEqual(["SCHEMA"]);
-    expect(RULE_CODE_TABLE.filter((r) => r.group === "seed").map((r) => r.code)).toEqual(["SEED_SOURCES"]);
+    expect(RULE_CODE_TABLE.filter((r) => r.group === "seed").map((r) => r.code)).toEqual(["SEED_SOURCES", "CATCHUP_SPAN"]);
     expect(Object.values(GROUP_CODES).flat()).toHaveLength(55 + 5 + 1);
-    expect(RULE_CODE_TABLE).toHaveLength(55 + 5 + 1 + 2);
+    expect(RULE_CODE_TABLE).toHaveLength(55 + 5 + 1 + 3);
   });
 
   it("names each code once, in the form a rule code has, with the tests the spec's fixtures paragraph describes", () => {
@@ -1323,7 +1325,7 @@ describe("the table of codes", () => {
       "SCHEMA", "DATE_MISMATCH", "DUAL_USE", "SECRET_LIKE", "CANARY", "BLOCKED_HOST", ...GROUP_CODES.zh,
     ]);
     // the stored-record codes and the seeder's are T cases
-    for (const code of [...GROUP_CODES.published, "SEED_SOURCES"]) expect(codeInfo(code)!.tests, code).toEqual(["T"]);
+    for (const code of [...GROUP_CODES.published, "SEED_SOURCES", "CATCHUP_SPAN"]) expect(codeInfo(code)!.tests, code).toEqual(["T"]);
     expect(codeInfo("NOT_A_CODE")).toBeUndefined();
     expect(codeInfo("SCHEMA")).toMatchObject({ code: "SCHEMA", severity: "H", group: "engine" });
     expect(codeInfo("READING_LEVEL")).toMatchObject({ severity: "H/S", tests: ["F", "S"], group: "words" });
@@ -1341,13 +1343,14 @@ describe("uncoveredCodes()", () => {
     expect(uncoveredCodes(RULE_GROUP_NAMES.map((group): RuleGroup => ({ group, rules: [] })))).toHaveLength(61);
   });
 
-  it("counts a code a rule reports whichever group holds it, and never lists SCHEMA or SEED_SOURCES", () => {
+  it("counts a code a rule reports whichever group holds it, and never lists SCHEMA, SEED_SOURCES or CATCHUP_SPAN", () => {
     const groups = fullGroups();
-    groups[0] = { group: "structure", rules: [...groups[0]!.rules, stub(["SCHEMA", "SEED_SOURCES"])] };
+    groups[0] = { group: "structure", rules: [...groups[0]!.rules, stub(["SCHEMA", "SEED_SOURCES", "CATCHUP_SPAN"])] };
     expect(uncoveredCodes(groups)).toEqual([]);
     const none = uncoveredCodes([]);
     expect(none).not.toContain("SCHEMA");
     expect(none).not.toContain("SEED_SOURCES");
+    expect(none).not.toContain("CATCHUP_SPAN");
     expect(none).toHaveLength(61);
     expect(none[0]).toBe("DATE_MISMATCH");
   });

@@ -127,6 +127,7 @@
   ],
   "history": true,
   "catch_up": false,
+  "ledger_frame": null,
   "disclosure": false,
   "applications": [],
   "updated": "2026-10-14"

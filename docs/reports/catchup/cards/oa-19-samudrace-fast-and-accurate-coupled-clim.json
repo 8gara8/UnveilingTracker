@@ -1,0 +1,180 @@
+{
+ "id": "L-035",
+ "slug": "oa-19-samudrace-fast-and-accurate-coupled-clim",
+ "title": "A coupled AI emulator runs ocean and atmosphere climate together",
+ "field": "earth",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:03:39 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-05-30",
+ "rung_record": "https://doi.org/10.1029/2025gl119340",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "SamudrACE emulated coupled climate quickly without drifting; Geophysical Research Letters.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Geophysical Research Letters",
+  "publisher": "American Geophysical Union (AGU)",
+  "title": "SamudrACE: Fast and Accurate Coupled Climate Modeling With 3D Ocean and Atmosphere Emulators",
+  "issued": "2026-5-30",
+  "published_online": "2026-5-30",
+  "published_print": "2026-6-16",
+  "posted": null,
+  "authors": [
+   {
+    "name": "James P. C. Duncan",
+    "affiliation": [
+     "Allen Institute for Artificial Intelligence (Ai2)  Seattle WA USA"
+    ]
+   },
+   {
+    "name": "Elynn Wu",
+    "affiliation": [
+     "Allen Institute for Artificial Intelligence (Ai2)  Seattle WA USA"
+    ]
+   },
+   {
+    "name": "Surya Dheeshjith",
+    "affiliation": [
+     "Courant Institute of Mathematical Sciences New York University  New York NY USA"
+    ]
+   },
+   {
+    "name": "Adam Subel",
+    "affiliation": [
+     "Courant Institute of Mathematical Sciences New York University  New York NY USA"
+    ]
+   },
+   {
+    "name": "Troy Arcomano",
+    "affiliation": [
+     "Allen Institute for Artificial Intelligence (Ai2)  Seattle WA USA"
+    ]
+   },
+   {
+    "name": "Spencer K. Clark",
+    "affiliation": [
+     "Allen Institute for Artificial Intelligence (Ai2)  Seattle WA USA",
+     "NOAA/Geophysical Fluid Dynamics Laboratory  Princeton NJ USA"
+    ]
+   },
+   {
+    "name": "Brian Henn",
+    "affiliation": [
+     "Allen Institute for Artificial Intelligence (Ai2)  Seattle WA USA"
+    ]
+   },
+   {
+    "name": "Anna Kwa",
+    "affiliation": [
+     "Allen Institute for Artificial Intelligence (Ai2)  Seattle WA USA"
+    ]
+   },
+   {
+    "name": "Jeremy McGibbon",
+    "affiliation": [
+     "Allen Institute for Artificial Intelligence (Ai2)  Seattle WA USA"
+    ]
+   },
+   {
+    "name": "W. Andre Perkins",
+    "affiliation": [
+     "Allen Institute for Artificial Intelligence (Ai2)  Seattle WA USA"
+    ]
+   },
+   {
+    "name": "William Gregory",
+    "affiliation": [
+     "Princeton University  Princeton NJ USA"
+    ]
+   },
+   {
+    "name": "Carlos Fernandez‐Granda",
+    "affiliation": [
+     "Courant Institute of Mathematical Sciences New York University  New York NY USA",
+     "Center for Data Science New York University  New York NY USA"
+    ]
+   },
+   {
+    "name": "Julius Busecke",
+    "affiliation": [
+     "Courant Institute of Mathematical Sciences New York University  New York NY USA",
+     "Lamont‐Doherty Earth Observatory of Columbia University  New York NY USA"
+    ]
+   },
+   {
+    "name": "Oliver Watt‐Meyer",
+    "affiliation": [
+     "Allen Institute for Artificial Intelligence (Ai2)  Seattle WA USA"
+    ]
+   },
+   {
+    "name": "William J. Hurlin",
+    "affiliation": [
+     "NOAA/Geophysical Fluid Dynamics Laboratory  Princeton NJ USA"
+    ]
+   },
+   {
+    "name": "Alistair Adcroft",
+    "affiliation": [
+     "Princeton University  Princeton NJ USA"
+    ]
+   },
+   {
+    "name": "Laure Zanna",
+    "affiliation": [
+     "Courant Institute of Mathematical Sciences New York University  New York NY USA",
+     "Center for Data Science New York University  New York NY USA"
+    ]
+   },
+   {
+    "name": "Christopher Bretherton",
+    "affiliation": [
+     "Allen Institute for Artificial Intelligence (Ai2)  Seattle WA USA"
+    ]
+   }
+  ],
+  "author_count": 18,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": true,
+  "abstract": "Abstract Traditional numerical global climate models simulate the full Earth system by exchanging boundary conditions between separate simulators of the atmosphere, ocean, sea ice, land surface, and other geophysical processes. This paradigm allows for distributed development of individual components within a common framework, unified by a coupler that handles translation between realms via spatial or temporal alignment and flux exchange. Following a similar approach adapted for machine learning‐based emulators, we present SamudrACE: a coupled global climate model emulator which produces centuries‐long simulations at 1‐degree horizontal, 6‐hourly atmospheric, and 5‐daily oceanic resolution, with 145 2D fields spanning 8 atmospheric and 19 oceanic vertical levels, plus sea ice, surface, and top‐of‐atmosphere variables. SamudrACE is highly stable and has low climate biases comparable to those of its components with prescribed boundary forcing, with realistic variability in coupled climate phenomena such as ENSO that is not possible to simulate in uncoupled mode."
+ },
+ "doi": "10.1029/2025gl119340",
+ "links_followed": [],
+ "abstract_passages": [
+  "Abstract Traditional numerical global climate models simulate the full Earth system by exchanging boundary conditions between separate simulators of the atmosphere, ocean, sea ice, land surface, and other geophysical processes.",
+  "This paradigm allows for distributed development of individual components within a common framework, unified by a coupler that handles translation between realms via spatial or temporal alignment and flux exchange.",
+  "Following a similar approach adapted for machine learning‐based emulators, we present SamudrACE: a coupled global climate model emulator which produces centuries‐long simulations at 1‐degree horizontal, 6‐hourly atmospheric, and 5‐daily oceanic resolution, with 145 2D fields spanning 8 atmospheric and 19 oceanic vertical levels, plus sea ice, surface, and top‐of‐atmosphere variables.",
+  "SamudrACE is highly stable and has low climate biases comparable to those of its components with prescribed boundary forcing, with realistic variability in coupled climate phenomena such as ENSO that is not possible to simulate in uncoupled mode."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1029/2025gl119340",
+   "final_url": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2025GL119340",
+   "status": 200,
+   "via": "crossref",
+   "fetched_at": "2026-12-10T12:03:37+08:00",
+   "article_types": [],
+   "chars": 1160,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "SamudrACE: Fast and Accurate Coupled Climate Modeling With 3D Ocean and Atmosphere Emulators Traditional numerical global climate models simulate the full Earth system by exchanging boundary conditions between separate simulators of the atmosphere, ocean, sea ice, land surface, and other geophysical processes.",
+    "This paradigm allows for distributed development of individual components within a common framework, unified by a coupler that handles translation between realms via spatial or temporal alignment and flux exchange.",
+    "Following a similar approach adapted for machine learning‐based emulators, we present SamudrACE: a coupled global climate model emulator which produces centuries‐long simulations at 1‐degree horizontal, 6‐hourly atmospheric, and 5‐daily oceanic resolution, with 145 2D fields spanning 8 atmospheric and 19 oceanic vertical levels, plus sea ice, surface, and top‐of‐atmosphere variables.",
+    "SamudrACE is highly stable and has low climate biases comparable to those of its components with prescribed boundary forcing, with realistic variability in coupled climate phenomena such as ENSO that is not possible to simulate in uncoupled mode."
+   ]
+  }
+ ],
+ "open_questions": []
+}

@@ -1,5 +1,5 @@
 // The issue, `content/issues/<id>.json` (SPEC §4.16), written only by publish: the weekly issue that R3's Saturday run writes,
-// and the special issue (the 2026 catch-up's `2026-so-far`, SPEC §12.7). R1 builds the schema before any phase writes one, so
+// and the special issue (the 2026 catch-up's `2026-so-far`, SPEC §8.14). R1 builds the schema before any phase writes one, so
 // the validator, the loader and the site can be built and tested against sample issues.
 //
 // Shape and what an issue says about itself, as common.ts explains: the id against the format, the date and the covered days,
@@ -25,7 +25,7 @@ export const ISSUE_DEVELOPMENTS_MAX = 12;
 export const SPECIAL_DEVELOPMENTS_MAX = 60;
 /** An issue's waiting list holds at most this many big claims (SPEC §4.16, section 4). */
 export const ISSUE_WAITING_MAX = 10;
-/** The 2026 catch-up's special issue and the span it covers, whatever its date (SPEC §4.16, §12.7). */
+/** The 2026 catch-up's special issue and the span it covers, whatever its date (SPEC §4.16, §8.14). */
 export const CATCHUP_ISSUE_ID = "2026-so-far";
 export const CATCHUP_COVERS = { from: "2026-01-01", to: "2026-12-07" } as const;
 

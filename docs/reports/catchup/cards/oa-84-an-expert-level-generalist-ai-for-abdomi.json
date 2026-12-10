@@ -1,0 +1,330 @@
+{
+ "id": "L-050",
+ "slug": "oa-84-an-expert-level-generalist-ai-for-abdomi",
+ "title": "A generalist AI reads abdominal CT scans at expert level",
+ "field": "biology",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:05:26 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-09-17",
+ "rung_record": "https://doi.org/10.1126/science.aec6129",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "One model handled many abdominal findings at the level of experts across hospitals; Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "An expert-level generalist AI for abdominal CT diagnosis",
+  "issued": "2026-9-17",
+  "published_online": null,
+  "published_print": "2026-9-17",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Qi Zhang",
+    "affiliation": [
+     "Department of Hepatobiliary and Pancreatic Surgery, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China.",
+     "Zhejiang Provincial Key Laboratory of Pancreatic Disease, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China.",
+     "MOE Joint International Research Laboratory of Pancreatic Diseases, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Jianpeng Zhang",
+    "affiliation": [
+     "Alibaba DAMO Academy, Hangzhou, Zhejiang, China.",
+     "Hupan Laboratory, Hangzhou, Zhejiang, China.",
+     "College of Computer Science and Technology, Zhejiang University, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Weiwei Cao",
+    "affiliation": [
+     "Alibaba DAMO Academy, Hangzhou, Zhejiang, China.",
+     "Hupan Laboratory, Hangzhou, Zhejiang, China.",
+     "College of Computer Science and Technology, Zhejiang University, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Zilin Lu",
+    "affiliation": [
+     "Alibaba DAMO Academy, Hangzhou, Zhejiang, China.",
+     "Department of Radiology, Ningbo No. 2 Hospital, Ningbo, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Wanxing Chang",
+    "affiliation": [
+     "Alibaba DAMO Academy, Hangzhou, Zhejiang, China.",
+     "Hupan Laboratory, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Haonan Ding",
+    "affiliation": [
+     "Department of Hepatobiliary and Pancreatic Surgery, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Cao Chen",
+    "affiliation": [
+     "Department of Hepatobiliary and Pancreatic Surgery, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Zhi Li",
+    "affiliation": [
+     "Department of Radiology, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Xing Xue",
+    "affiliation": [
+     "Department of Radiology, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Sinuo Wang",
+    "affiliation": [
+     "Australian Institute for Machine Learning, Adelaide University, Adelaide SA, Australia."
+    ]
+   },
+   {
+    "name": "Shaoteng Zhang",
+    "affiliation": [
+     "Alibaba DAMO Academy, Hangzhou, Zhejiang, China.",
+     "Department of Radiology, Ningbo No. 2 Hospital, Ningbo, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Yutong Xie",
+    "affiliation": [
+     "Department of Computer Vision, Mohamed bin Zayed University of Artificial Intelligence, Masdar City, Abu Dhabi, United Arab Emirates."
+    ]
+   },
+   {
+    "name": "Yong Xia",
+    "affiliation": [
+     "Department of Radiology, Ningbo No. 2 Hospital, Ningbo, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Qi Wu",
+    "affiliation": [
+     "Australian Institute for Machine Learning, Adelaide University, Adelaide SA, Australia."
+    ]
+   },
+   {
+    "name": "Zhongyi Shui",
+    "affiliation": [
+     "College of Computer Science and Technology, Zhejiang University, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Xi Li",
+    "affiliation": [
+     "College of Computer Science and Technology, Zhejiang University, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Zhilin Zheng",
+    "affiliation": [
+     "Alibaba DAMO Academy, Hangzhou, Zhejiang, China.",
+     "Hupan Laboratory, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Yanjie Zhou",
+    "affiliation": [
+     "Alibaba DAMO Academy, Hangzhou, Zhejiang, China.",
+     "Hupan Laboratory, Hangzhou, Zhejiang, China.",
+     "College of Computer Science and Technology, Zhejiang University, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Tony C.W. Mok",
+    "affiliation": [
+     "Alibaba DAMO Academy, Hangzhou, Zhejiang, China.",
+     "Hupan Laboratory, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Yingda Xia",
+    "affiliation": [
+     "Alibaba DAMO Academy, Washington, DC, USA."
+    ]
+   },
+   {
+    "name": "Hongkan Wang",
+    "affiliation": [
+     "Department of Hepatobiliary and Pancreatic Surgery, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Xianghua Ye",
+    "affiliation": [
+     "Department of Radiation Oncology, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Tao Ma",
+    "affiliation": [
+     "Department of Hepatobiliary and Pancreatic Surgery, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China.",
+     "Department of General Surgery, The First Division Hospital of Xinjiang Production and Construction Corps, Akesu, Xinjiang, China."
+    ]
+   },
+   {
+    "name": "Jie Peng",
+    "affiliation": [
+     "Department of Radiology, The First Division Hospital of Xinjiang Production and Construction Corps, Akesu, Xinjiang, China."
+    ]
+   },
+   {
+    "name": "Xiaoguang Wang",
+    "affiliation": [
+     "Department of Surgery, Affiliated Hospital of Jiaxing University, Jiaxing, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Jian Ding",
+    "affiliation": [
+     "Department of Radiology, Affiliated Hospital of Jiaxing University, Jiaxing, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Yuming Gao",
+    "affiliation": [
+     "Department of General Surgery, Jixi County People’s Hospital, Xuancheng, Anhui, China."
+    ]
+   },
+   {
+    "name": "Huazhen Ye",
+    "affiliation": [
+     "Department of Radiology, People’s Hospital of Jingning She Autonomous County, Lishui, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Yiping Liu",
+    "affiliation": [
+     "Department of Radiology, Shengzhou People’s Hospital, Shaoxing, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Dongjie Chen",
+    "affiliation": [
+     "Department of General Surgery, Haining People’s Hospital, Jiaxing, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Zhaomin Ni",
+    "affiliation": [
+     "Department of Radiology, Anji County People’s Hospital, Huzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Jianwen Ning",
+    "affiliation": [
+     "Department of Emergency, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Wei Zhang",
+    "affiliation": [
+     "Department of Hepatobiliary and Pancreatic Surgery, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China.",
+     "Department of General Surgery, The First People’s Hospital of Yuhang District, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Jian Liu",
+    "affiliation": [
+     "Department of Surgical Oncology, The People’s Hospital of Beilun District, Ningbo, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Chaohui Yu",
+    "affiliation": [
+     "Department of Gastroenterology, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Shenghong Ju",
+    "affiliation": [
+     "Nurturing Center of Jiangsu Province for State Laboratory of AI Imaging &amp; Interventional Radiology (Southeast University); Department of Radiology, Zhongda Hospital, Medical School of Southeast University, Nanjing, Jiangsu, China."
+    ]
+   },
+   {
+    "name": "Jianfeng Zhang",
+    "affiliation": [
+     "Alibaba DAMO Academy, Hangzhou, Zhejiang, China.",
+     "Hupan Laboratory, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Wenbo Xiao",
+    "affiliation": [
+     "Department of Radiology, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   },
+   {
+    "name": "Ling Zhang",
+    "affiliation": [
+     "Alibaba DAMO Academy, Washington, DC, USA."
+    ]
+   },
+   {
+    "name": "Tingbo Liang",
+    "affiliation": [
+     "Department of Hepatobiliary and Pancreatic Surgery, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China.",
+     "Zhejiang Provincial Key Laboratory of Pancreatic Disease, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China.",
+     "MOE Joint International Research Laboratory of Pancreatic Diseases, The First Affiliated Hospital, Zhejiang University School of Medicine, Hangzhou, Zhejiang, China."
+    ]
+   }
+  ],
+  "author_count": 40,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": false,
+  "abstract_present": true,
+  "abstract": "Artificial intelligence (AI) in radiology aspires to deliver expert-level diagnosis across diverse clinical tasks, yet existing supervised strategies remain limited in scope. We developed RADAR, a generalist vision-language model trained on more than 400,000 contrast-enhanced abdominal computed tomography (CT) examinations and 15 million anatomy-wise image-text pairs, learning directly from clinical reports without manual annotation. Throughout internal and external evaluations across multiple centers and varied clinical scenarios, RADAR achieved high diagnostic performance and robust generalization for 18 anatomical structures and 146 imaging findings. In a reader study, RADAR assistance increased the diagnostic sensitivity of 26 radiologists by ~10%. RADAR offers a scalable, versatile, and interpretable solution for abdominal CT, demonstrating that generalist AI can match human experts in general and complicated radiology tasks."
+ },
+ "doi": "10.1126/science.aec6129",
+ "links_followed": [],
+ "abstract_passages": [
+  "We developed RADAR, a generalist vision-language model trained on more than 400,000 contrast-enhanced abdominal computed tomography (CT) examinations and 15 million anatomy-wise image-text pairs, learning directly from clinical reports without manual annotation.",
+  "Artificial intelligence (AI) in radiology aspires to deliver expert-level diagnosis across diverse clinical tasks, yet existing supervised strategies remain limited in scope.",
+  "Throughout internal and external evaluations across multiple centers and varied clinical scenarios, RADAR achieved high diagnostic performance and robust generalization for 18 anatomical structures and 146 imaging findings.",
+  "In a reader study, RADAR assistance increased the diagnostic sensitivity of 26 radiologists by ~10%.",
+  "RADAR offers a scalable, versatile, and interpretable solution for abdominal CT, demonstrating that generalist AI can match human experts in general and complicated radiology tasks."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1126/science.aec6129",
+   "final_url": "https://www.science.org/doi/10.1126/science.aec6129",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:05:24+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "chars": 1002,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "We developed RADAR, a generalist vision-language model trained on more than 400,000 contrast-enhanced abdominal computed tomography (CT) examinations and 15 million anatomy-wise image-text pairs, learning directly from clinical reports without manual annotation.",
+    "Artificial intelligence (AI) in radiology aspires to deliver expert-level diagnosis across diverse clinical tasks, yet existing supervised strategies remain limited in scope.",
+    "Throughout internal and external evaluations across multiple centers and varied clinical scenarios, RADAR achieved high diagnostic performance and robust generalization for 18 anatomical structures and 146 imaging findings.",
+    "In a reader study, RADAR assistance increased the diagnostic sensitivity of 26 radiologists by ~10%.",
+    "RADAR offers a scalable, versatile, and interpretable solution for abdominal CT, demonstrating that generalist AI can match human experts in general and complicated radiology tasks."
+   ]
+  }
+ ],
+ "open_questions": []
+}

@@ -379,6 +379,9 @@ export function allowedFor(url: string, kind: SourceKind): boolean {
       return publisherEntries(host, p, kind) || resolverEntries(host, p, kind);
     case "preprint":
       return publisherEntries(host, p, kind) || resolverEntries(host, p, kind);
+    case "lab_post":
+      // labs.json is read above; source-tiers.json lists the own pages of a preprint server and of Lean as lab_post too (version 4)
+      return publisherEntries(host, p, kind);
     case "reaction":
       return publisherEntries(host, p, kind);
     case "proof":

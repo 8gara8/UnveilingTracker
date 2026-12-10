@@ -1,0 +1,90 @@
+{
+  "longlist_id": "L-060",
+  "field": "biology",
+  "subfield": "genomics",
+  "kind": "capability",
+  "title": "DeepMind says AlphaGenome 2 predicts what DNA changes do in cell types",
+  "explainer": {
+    "found": "Google DeepMind says AlphaGenome 2 predicts how DNA changes act in specific human cell types.",
+    "matters": "DeepMind says AlphaGenome 2 identifies nearly twice as many DNA changes that alter gene expression as its previous state-of-the-art model. DeepMind adds that broad-tissue models miss some effects in disease-relevant cells.",
+    "ai_helped": "Google DeepMind built AlphaGenome 2, an AI model. Given a DNA sequence and a cell type, it predicts what DNA changes do there.",
+    "how_sure": "Claimed. Google DeepMind, the model's maker, says so in its own post. We did not find the paper it offers, and no outside check is shown, so the claim is uncounted.",
+    "background": "A DNA change, called a variant, alters one or more letters of the sequence. A cell type is one kind of cell. The first AlphaGenome predicted effects across broad tissues.",
+    "could_lead": "If outside groups test it and the claims hold, scientists could use it to find the cell types that drive a disease. That is a possibility, not a result."
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "AlphaGenome 2",
+        "maker": "Google DeepMind"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "our next-generation model that predicts how DNA sequences and their variations impact specific human cell types",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "AlphaGenome 2 identifies nearly twice as many variants that change gene expression in cells, compared to our previous state-of-the-art model.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": "A peer-reviewed paper, or two named researchers at other institutions who each report testing it on their own data, would settle it.",
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "claimed",
+      "date": "2026-11-11",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "note": "Google DeepMind's own post announced AlphaGenome 2 and claimed gains over its previous model."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "lab_post",
+      "title": "AlphaGenome 2: Deciphering how cells read DNA to better understand disease",
+      "publisher": "Google DeepMind",
+      "affiliation": null,
+      "url": "https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/",
+      "doi": null,
+      "published_at": "2026-11-11"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Google DeepMind",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "gene expression",
+      "definition": "How strongly a gene is switched on in a cell, which sets how much of the gene's product the cell makes."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-11-11"
+}

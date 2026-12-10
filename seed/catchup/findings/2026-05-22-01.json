@@ -1,0 +1,134 @@
+{
+  "longlist_id": "L-047",
+  "field": "biology",
+  "subfield": "proteins",
+  "kind": "result",
+  "title": "AI tools match experienced humans on most blind RNA design challenges",
+  "explainer": {
+    "found": "In an Eterna competition on 57 RNA folds called pseudoknots, AI methods matched experienced human designers in solving most blind challenges. AI-made molecules with accurate pairing formed well-ordered 3D folds.",
+    "matters": "Limited 3D structure prediction has hindered RNA design. Deep learning designed intricate structures anyway.",
+    "ai_helped": "Townley et al. say AI made the designs; an RNet model trained on chemical mapping data guided their success. RNet's maker is not named, so Townley et al. are listed.",
+    "how_sure": "Checked. Science published the paper after peer review. Townley et al. wrote it, so the AI's part is their account. The abstract mentions no outside repeat.",
+    "background": "Designing an RNA means choosing the order of its building blocks so that the strand folds into a chosen shape. A pseudoknot is one such shape, with paired stretches that cross.",
+    "could_lead": "The authors suggest that some difficult RNA design tasks may be possible without first solving 3D structure prediction. Other teams could test that on different RNA shapes."
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "RNet",
+        "maker": "Townley et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "intricate RNA structures can be generated with current deep learning tools through accurate de novo design of pseudoknot secondary structures",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "Success was guided by an RNet foundation model trained on prior chemical mapping data",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "generative artificial intelligence (AI) methods matched experienced human designers in solving most blind challenges",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-05-22",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "Crossref's record gives the preprint's posting date as 22 May 2026. bioRxiv's page refuses our reader, so Crossref's copy of the abstract was read."
+    },
+    {
+      "rung": "checked",
+      "date": "2026-08-27",
+      "source_id": "s1",
+      "route": "peer_review",
+      "note": "Science published the paper, which reports lab tests of the designs.",
+      "checks": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "De novo design of RNA pseudoknots with deep learning",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.aeg6829",
+      "doi": "10.1126/science.aeg6829",
+      "published_at": "2026-08-27"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "De novo design of RNA pseudoknots with deep learning",
+      "publisher": "bioRxiv",
+      "affiliation": null,
+      "url": "https://www.biorxiv.org/content/10.64898/2026.05.21.726960v1",
+      "doi": "10.64898/2026.05.21.726960",
+      "published_at": "2026-05-22"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.aeg6829",
+      "10.64898/2026.05.21.726960"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Jill Townley",
+      "ror": null
+    },
+    {
+      "name": "Rhiju Das",
+      "ror": null
+    },
+    {
+      "name": "David Baker",
+      "ror": null
+    },
+    {
+      "name": "Eterna Participants",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "pseudoknot",
+      "definition": "An RNA fold in which paired stretches of the strand cross over each other."
+    },
+    {
+      "new": true,
+      "term": "chemical mapping",
+      "definition": "A lab method that treats an RNA with chemicals and reads how each building block reacts. This gives clues about how the strand is folded."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-05-22"
+}

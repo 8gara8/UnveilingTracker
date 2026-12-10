@@ -1,0 +1,84 @@
+{
+ "id": "L-057",
+ "slug": "arc-vcc-2026",
+ "title": "A second virtual cell contest shows models still trail experiments",
+ "field": "biology",
+ "place": 1,
+ "kept": true,
+ "read_on": "2026-12-10 11:59:51 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "curator",
+ "would_be": "notable",
+ "first_record": "2026-11-19",
+ "rung_record": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up",
+ "setback": true,
+ "big_if_holds": false,
+ "case": "The organisers' own results show how close zero-shot models came to a replicate experiment, with 1,469 teams taking part.",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://doi.org/10.1016/j.cell.2022.05.013",
+  "https://arxiv.org/abs/2511.16954",
+  "https://github.com/ArcInstitute/cell-eval2",
+  "https://www.biorxiv.org/content/10.64898/2026.11.17.767214",
+  "https://doi.org/10.1038/s41587-026-03199-w"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up",
+   "final_url": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up",
+   "status": 200,
+   "read_at": "2026-12-10 14:29:14 Taipei",
+   "dates_found": [
+    "November 19, 2026"
+   ],
+   "passages": [
+    "November 19, 2026 Virtual Cell Challenge 2026: Winners and Wrap-Up How Close Zero-Shot Models Came to a Replicate Experiment We thank everyone who took part in the second Virtual Cell Challenge.",
+    "What we asked this year In 2025, models were given perturbation data from H1 human embryonic stem cells and asked to predict the effects of held-out perturbations in the same cells.",
+    "This design follows from the success criterion that we set out in our September commentary in Cell, namely that a useful prediction should be \"meaningfully closer to the human response than the state-of-the-art preclinical experimental models alone.\" In this framework, held-out cell lines are a tractable stand-in for the contexts that we cannot perturb directly.",
+    "(2022) and 298 in the X-Atlas/Orion screens of HCT116 and HEK293T.",
+    "The six metrics Two lessons from 2025 shaped this year's metrics.",
+    "For training, the team used the Illumina Billion Cell Atlas, the perturbation atlas that Illumina launched in January, along with three published genome-scale CRISPRi Perturb-seq datasets in induced pluripotent stem cells (Nourreddine et al., 2026), human pluripotent stem cell lines (Feng et al., 2026) and primary CD4+ T cells (Zhu et al., 2026).",
+    "They developed the method iteratively against local benchmarks built on the 2025 Challenge data, Replogle et al.",
+    "(2022) and held-out internal datasets, pairing human-driven work with automated optimization by LLM-based research agents running on eight NVIDIA H200 GPUs and selected the final model using the Challenge validation data.",
+    "Replogle, Adamson, Nadig, X-Atlas/Orion, HipSci, VIPerturb-seq, IGVF, and the 2025 Challenge data), and the rest are bulk knockdown and knockout studies from resources such as ENCODE, LINCS, PerturbAtlas, KnockTF and ARCHS4, spanning CRISPRi, CRISPR knockout, siRNA, and shRNA.",
+    "In the meantime, you can: Sign up for Arc Institute updates Check out the 2026 metrics preprint Apply for a machine learning role at Arc Explore our Tools, including State, Stack, and PIE Explore our open datasets in the Virtual Cell Atlas Acknowledgments We thank every participant for the creativity and the scientific discussions that shaped this year's Challenge, and we congratulate our winners on their exceptional work.",
+    "The Virtual Cell Challenge 2026 Awards Ceremony:",
+    "The model, which the team built without any published or pretrained model, divides the task into an effect model and a cell generator.",
+    "The effect model takes as input the perturbed gene and the untreated cells of the new line, which the team treats as a prompt for adapting what the model learned during training to the new context.",
+    "Three heads, each trained on held-out cell contexts so the model never sees the line it predicts, then make the prediction: one scores how strongly each gene responds, one sets the direction of the response and one sets its magnitude.",
+    "Each team first estimated the effect of every knockdown on pseudobulk expression from measured responses to the same knockdown in other cell types, adapted these estimates to the new cell line using only its control cells, and then generated the 400 cells by modifying the control cells of the line itself.",
+    "Special thanks go to the Arc Technology Center teams who generated the data and to the Virtual Cell Challenge team at Arc.",
+    "More than 5,441 people registered, 1,469 teams posted 26,827 submissions to the validation leaderboard, and 805 teams made a final entry.",
+    "This year's winning teams are BioInsight AI Lab from Illumina (first place), FlowState (second place), and X-team from Xaira Therapeutics (third place).",
+    "We are very pleased to congratulate all three.",
+    "By design, this year's task was harder than last year's."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://www.biorxiv.org/content/10.64898/2026.11.17.767214",
+   "status": null,
+   "error": "not read: refused by a host rule, empty, or rendered in the browser only",
+   "read_at": "2026-12-10 14:29:14 Taipei"
+  }
+ ],
+ "open_questions": [
+  "KC2e, 2026-12-10 14:35 Taipei: read again in full. The wrap-up page shows NO final score, NO rank, NO comparison with a replicate experiment, NO team count and NO sentence saying models still trail the experiment. The bioRxiv metrics preprint it links could not be read: bioRxiv answers 403 to this reader (the same block KC2c recorded). So nothing outside Arc records the claim, and nothing inside Arc states it in words either. On today's rules this item stays out."
+ ],
+ "page_metadata_dates": [
+  "datePublisheds:s: 2026-11-19T16:00:00.000Z",
+  "timedatetime: 2026-11-19T16:00:00.000Z"
+ ],
+ "passages_note": "Read again on 2026-12-10 14:29:14 Taipei for KC2e: the main record saved whole where short, otherwise up to 20 lines chosen for the system and maker, what it did, dates, formal-proof and checking lines. ",
+ "later_records": {
+  "checked_on": "2026-12-10 14:29:14 Taipei",
+  "how": "the record pages themselves, read again on this date",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded."
+ }
+}

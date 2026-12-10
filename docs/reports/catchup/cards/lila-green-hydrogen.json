@@ -1,0 +1,69 @@
+{
+ "id": "L-059",
+ "slug": "lila-green-hydrogen",
+ "title": "An AI-run lab screens 2,942 catalysts for green hydrogen",
+ "field": "chemistry",
+ "place": 1,
+ "kept": true,
+ "read_on": "2026-12-10 11:59:53 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_ran",
+ "proposed_rung": "claimed",
+ "would_be": "major",
+ "first_record": "2026-09-25",
+ "rung_record": "https://www.lila.ai/news/how-an-ai-run-lab-cracked-open-green-hydrogens-catalyst-problem",
+ "setback": false,
+ "big_if_holds": true,
+ "case": "Lila reports its autonomous lab tested 2,942 catalysts in three months and found six palladium families for a 50-year problem; the lab's own record only.",
+ "note": "big claim, waiting",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://arxiv.org/abs/2609.30133"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://www.lila.ai/news/how-an-ai-run-lab-cracked-open-green-hydrogens-catalyst-problem",
+   "final_url": "https://www.lila.ai/news/how-an-ai-run-lab-cracked-open-green-hydrogens-catalyst-problem",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:52+08:00",
+   "article_types": [],
+   "chars": 13643,
+   "login_wall": false,
+   "dates_found": [
+    "September 25, 2026",
+    "December 1, 2026",
+    "November 20, 2026",
+    "November 10, 2026"
+   ],
+   "passages": [
+    "Standard September 25, 2026 By Megan Scudellari Editorial Lead, Lila Sciences Summary Lila’s AI-directed lab screened 2,942 catalysts for green hydrogen in three months, identifying 6 palladium-based families for a reaction that’s stumped scientists for 50 years.",
+    "The workflow had only run for a handful of learning cycles, and Habib Zadeh expected the model to still be mapping the space, not converging on strong candidates.",
+    "Results flowed back into the AI model, which generated a ranked list of candidate compositions to make next.",
+    "That balance is especially useful for scientific discovery because the AI can ask what it does not yet know, instead of what has already been published.",
+    "Data from each block flowed back into the AI model, informing future decisions.",
+    "The lead catalyst matched ruthenium’s performance, one of Earth’s rarest metals, after 1,000+ hours of acid testing, using far cheaper, more abundant palladium instead."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://arxiv.org/abs/2609.30133",
+   "final_url": "https://arxiv.org/abs/2609.30133",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:53+08:00",
+   "article_types": [],
+   "chars": 5428,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "We report an artificial intelligence (AI)-guided, human-supervised closed-loop platform (>90% automation) integrating combinatorial sputter synthesis, high-throughput screening, machine-learning composition-property models, adaptive multi-objective optimization, and context-aware large-language-model reasoning, where lead catalysts advanced to long-term validation in 1 M H2SO4 at 10 mA cm-2.",
+    "Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.",
+    "Condensed Matter > Materials Science arXiv:2609.30133 (cond-mat) [Submitted on 24 Sep 2026 (v1), last revised 25 Sep 2026 (this version, v2)] Title:AI-guided high-throughput discovery of iridium- and ruthenium-free palladium-oxide catalysts for durable acidic oxygen evolution Authors:Ken J.",
+    "Jenewein, Faezeh Habib Zadeh, Xiaoxiao Wang, Gustavo Malkomes, Huafan Zhang, Natalie Page, Jae Jin Bang, Peter J."
+   ]
+  }
+ ],
+ "open_questions": []
+}

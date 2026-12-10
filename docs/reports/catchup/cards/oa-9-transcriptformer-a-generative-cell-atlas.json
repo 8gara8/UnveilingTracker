@@ -1,0 +1,46 @@
+{
+ "slug": "oa-9-transcriptformer-a-generative-cell-atlas",
+ "title": "TranscriptFormer: A generative cell atlas across 1.5 billion years of evolution",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:27:09.235Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aec8514",
+   "final_url": "https://www.science.org/doi/10.1126/science.aec8514",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:27:08+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "TranscriptFormer: A generative cell atlas across 1.5 billion years of evolution.",
+   "chars": 1045,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "We demonstrate state-of-the-art performance on cell type classification, even for species separated by over 685 million years of evolution, and zero-shot disease state identification in human cells."
+   ],
+   "doi": "10.1126/science.aec8514",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "TranscriptFormer: A generative cell atlas across 1.5 billion years of evolution",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-7-2",
+    "posted": null,
+    "issued": "2026-7-2",
+    "authors": [
+     "James D. Pearce",
+     "Sara E. Simmonds",
+     "Gita Mahmoudabadi"
+    ],
+    "author_count": 12,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

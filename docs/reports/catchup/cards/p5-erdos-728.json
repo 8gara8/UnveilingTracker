@@ -1,0 +1,79 @@
+{
+ "id": "L-014",
+ "slug": "p5-erdos-728",
+ "title": "An AI proof of an Erdős problem turns out to be in the literature",
+ "field": "mathematics",
+ "place": 5,
+ "kept": true,
+ "read_on": "2026-12-10 11:54:14 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "checked",
+ "proposed_route": "curator",
+ "would_be": "notable",
+ "first_record": "2026-01-06",
+ "rung_record": "https://www.erdosproblems.com/728",
+ "setback": true,
+ "big_if_holds": false,
+ "case": "Aristotle's Lean proof of problem 728 was written up on arXiv; the curator files it as a result the literature already held.",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://github.com/teorth/erdosproblems"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://www.erdosproblems.com/728",
+   "final_url": "https://www.erdosproblems.com/728",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:54:13+08:00",
+   "article_types": [],
+   "chars": 2370,
+   "login_wall": false,
+   "dates_found": [
+    "06 January 2026",
+    "2026-12-10"
+   ],
+   "passages": [
+    "Forum Inbox Favourites Tags More FAQ Prizes Problem Lists Definitions Links Forum Menu Inbox Favourites Tags FAQ Prizes Problem Lists Definitions Links Random Let $C>0$ and $\\epsilon>0$ be sufficiently small.",
+    "Are there infinitely many integers $a,b,n$ with $a\\geq \\epsilon n$ and $b\\geq \\epsilon n$ such that\\[a! b! \\mid n!(a+b-n)!\\]and $a+b>n+C\\log n$? #728: [EGRS75,p.91] number theory | factorials A question of Erdős, Graham, Ruzsa, and Straus [EGRS75].",
+    "Erdős [Er68c] proved that if $a!b!\\mid n!$ then $a+b\\leq n+O(\\log n)$.",
+    "This problem can be rephrased (taking $k=a+b-n$ and $N=a+b$) as asking for $\\binom{N}{k}\\mid \\binom{N}{a}$.",
+    "This problem is ambiguous, and there are a number of trivial solutions to the problem as written. for example, the AlphaProof team has noted that there are solutions with very large $a$ and $b$ - for example, $a=n+w+1$ and $b=\\frac{(n+w+1)!}{n!}-1$ for some $w\\geq \\max(C\\log n,\\epsilon n)$.",
+    "From context presumably the condition $a,b\\leq n$ was intended, but here we also have trivial solutions: for example one can take $a=b=n$, or $b=n-1$ and $a$ any large divisor of $n$.",
+    "No doubt the authors had in mind some condition such as $a,b\\leq (1-\\epsilon)n$.",
+    "Barreto and ChatGPT-5.2 have proved that, for any $0<C_1<C_2$, there are infinitely many $a,b,n$ with $b=n/2$, $a=n/2+O(\\log n)$, and\\[C_1\\log n< a+b-n< C_2\\log n\\]such that\\[a!b!\\mid n!(a+b-n)!.\\]This appears to answer the question in the spirit it was intended.",
+    "Additional thanks to: Yael Dillies and Moritz Firsching Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
+    "Comments (87) Proof claims (0) More information and links This page was last edited 06 January 2026.",
+    "(View history) (View the LaTeX source) When referring to this problem, please use the original sources of Erdős.",
+    "If you wish to acknowledge this website, the recommended citation format is: T.",
+    "Bloom, Erdős Problem #728, https://www.erdosproblems.com/728, accessed 2026-12-10 From the external database.",
+    "(You can help update this.) Formalised statement?",
+    "Yes Reactions Likes old-bielefelder Open to collaboration None Currently working on None Looks difficult None Looks tractable None Could be formalisable None Working on formalising None Previous Next"
+   ],
+   "re_read_at": "2026-12-10 13:52:18 Taipei"
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems",
+   "final_url": "https://github.com/teorth/erdosproblems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:54:14+08:00",
+   "article_types": [],
+   "chars": 768,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": []
+  }
+ ],
+ "open_questions": [],
+ "passages_note": "The main record page was read again on 2026-12-10 13:52:18 Taipei and its passages saved whole (the page is 2370 characters).",
+ "later_records": {
+  "checked_on": "2026-12-10 13:52:18 Taipei",
+  "how": "the record page itself, re-read in full on this date",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded."
+ }
+}

@@ -1,0 +1,190 @@
+{
+ "id": "L-021",
+ "slug": "oa-211-artificial-intelligence-predicted-osdas",
+ "title": "AI-predicted templates let chemists make expanded zeolites directly",
+ "field": "chemistry",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:02:43 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-03-04",
+ "rung_record": "https://doi.org/10.1021/jacs.5c22724",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Predicted structure-directing agents gave zeolites made in one step rather than several; JACS.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Journal of the American Chemical Society",
+  "publisher": "American Chemical Society (ACS)",
+  "title": "Artificial Intelligence Predicted OSDAs Enable Direct Synthesis of Interlayer-Expanded Zeolites",
+  "issued": "2026-3-4",
+  "published_online": "2026-3-4",
+  "published_print": "2026-3-18",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Jilong Wang",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China"
+    ]
+   },
+   {
+    "name": "Yaqi Fan",
+    "affiliation": [
+     "School of Physical Science and Technology & Shanghai Key Laboratory of High-resolution Electron Microscopy",
+     "ShanghaiTech University",
+     "State Key Laboratory of Green Chemical Engineering and Industrial Catalysis",
+     "Sinopec Shanghai Research Institute of Petrochemical Technology Co., Ltd."
+    ]
+   },
+   {
+    "name": "Zheng Wan",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China"
+    ]
+   },
+   {
+    "name": "Xiangxiang Shen",
+    "affiliation": [
+     "Software Engineering Institute",
+     "East China Normal University"
+    ]
+   },
+   {
+    "name": "Xinyue Zhao",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China"
+    ]
+   },
+   {
+    "name": "Ziwen Niu",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China"
+    ]
+   },
+   {
+    "name": "Xintong Li",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China"
+    ]
+   },
+   {
+    "name": "Xianchen Gong",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China"
+    ]
+   },
+   {
+    "name": "Jingang Jiang",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China"
+    ]
+   },
+   {
+    "name": "Zhendong Wang",
+    "affiliation": [
+     "State Key Laboratory of Green Chemical Engineering and Industrial Catalysis",
+     "Sinopec Shanghai Research Institute of Petrochemical Technology Co., Ltd."
+    ]
+   },
+   {
+    "name": "Yi Luo",
+    "affiliation": [
+     "State Key Laboratory of Green Chemical Engineering and Industrial Catalysis",
+     "Sinopec Shanghai Research Institute of Petrochemical Technology Co., Ltd."
+    ]
+   },
+   {
+    "name": "Yejun Guan",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China",
+     "Institute of Eco-Chongming"
+    ]
+   },
+   {
+    "name": "Xian Wei",
+    "affiliation": [
+     "Software Engineering Institute",
+     "East China Normal University"
+    ]
+   },
+   {
+    "name": "Hao Xu",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China",
+     "Institute of Eco-Chongming"
+    ]
+   },
+   {
+    "name": "Yanhang Ma",
+    "affiliation": [
+     "School of Physical Science and Technology & Shanghai Key Laboratory of High-resolution Electron Microscopy",
+     "ShanghaiTech University"
+    ]
+   },
+   {
+    "name": "Xiao He",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China",
+     "Shanghai Engineering Research Center of Molecular, Therapeutics and New Drug Development",
+     "Shanghai Frontiers Science Center of Molecule Intelligent Syntheses"
+    ]
+   },
+   {
+    "name": "Weimin Yang",
+    "affiliation": [
+     "State Key Laboratory of Green Chemical Engineering and Industrial Catalysis",
+     "Sinopec Shanghai Research Institute of Petrochemical Technology Co., Ltd."
+    ]
+   },
+   {
+    "name": "Peng Wu",
+    "affiliation": [
+     "Shanghai Key Laboratory of Green Chemistry and Chemical Processes, State Key Laboratory of Petroleum Molecular & Process Engineering, School of Chemistry and Molecular Engineering, East China Normal University, North Zhongshan Rd. 3663, Shanghai 200062, China",
+     "Institute of Eco-Chongming"
+    ]
+   }
+  ],
+  "author_count": 18,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": false,
+  "abstract": null
+ },
+ "doi": "10.1021/jacs.5c22724",
+ "links_followed": [],
+ "abstract_passages": [],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1021/jacs.5c22724",
+   "final_url": "https://pubs.acs.org/doi/10.1021/jacs.5c22724",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:02:41+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "chars": 1100,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Combining an end-to-end architecture with active learning, the ECNU-Zeoformer effectively overcomes this limitation, enabling more accurate prediction of OSDA-zeolite binding energies for selecting suitable OSDAs and superior generalizability to different framework topologies.",
+    "Zeolite crystallization is a metastable process under harsh conditions with poorly understood mechanisms, making the directed synthesis of specific frameworks challenging.",
+    "Organic structure-directing agents (OSDAs) are key to framework control, but their discovery remains dominated by trial-and-error screening.",
+    "Here, we develop a domain knowledge-informed machine learning model to predict OSDAs, which enables the successful synthesis of three novel zeolites, namely, ECNU-30, ECNU-34, and ECNU-40 (named after East China Normal University), validating the efficacy of the model.",
+    "Traditional descriptor-based machine learning models exhibit limited predictive performance in screening OSDAs for unknown zeolite frameworks."
+   ]
+  }
+ ],
+ "open_questions": [
+  "Crossref carries no abstract for this ACS paper, so the card has the journal page and the Crossref record only."
+ ]
+}

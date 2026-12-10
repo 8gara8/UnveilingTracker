@@ -1,0 +1,163 @@
+{
+ "id": "L-053",
+ "slug": "oa-4-sequential-diagnosis-with-language-model",
+ "title": "Language models beat doctors at reading hard published case records",
+ "field": "biology",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:05:37 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-10-22",
+ "rung_record": "https://doi.org/10.1126/science.aeh7930",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "A step-by-step diagnostic method reached more correct answers than physicians on published hard cases; Science.",
+ "note": "tested on published case records, not on patients",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "Sequential diagnosis with language models",
+  "issued": "2026-10-22",
+  "published_online": null,
+  "published_print": "2026-10-22",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Harsha Nori",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Mayank Daswani",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Christopher Kelly",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Scott Lundberg",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Marco Tulio Ribeiro",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Marc Wilson",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Xiaoxuan Liu",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Viknesh Sounderajah",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Jonathan M. Carlson",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Matthew P. Lungren",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Bay Gross",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Peter Hames",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Mustafa Suleyman",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Dominic King",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   },
+   {
+    "name": "Eric Horvitz",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA."
+    ]
+   }
+  ],
+  "author_count": 15,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": false,
+  "abstract_present": true,
+  "abstract": "We explored the capabilities of frontier language models in sequential diagnosis, a diagnostic paradigm that captures the iterative nature of clinical reasoning. Given a brief clinical presentation, clinicians selectively acquired information to reach a diagnosis, enabling assessment of diagnostic accuracy and workup cost. We developed an interactive benchmark and an artificial intelligence (AI) system that simulates a panel of physicians, continually revising the differential diagnosis and selecting cost-effective tests. Using this benchmark, the system achieved 83.2% accuracy on New England Journal of Medicine clinicopathological conference cases and 80.3% on MIMIC-IV-ED emergency department admissions, outperforming generalist physicians (36.1 and 46.8%, respectively). Although these findings were obtained in a controlled benchmark setting, they highlight the promise of language models for supporting more accurate, lower-cost diagnoses."
+ },
+ "doi": "10.1126/science.aeh7930",
+ "links_followed": [],
+ "abstract_passages": [
+  "We explored the capabilities of frontier language models in sequential diagnosis, a diagnostic paradigm that captures the iterative nature of clinical reasoning.",
+  "Given a brief clinical presentation, clinicians selectively acquired information to reach a diagnosis, enabling assessment of diagnostic accuracy and workup cost.",
+  "We developed an interactive benchmark and an artificial intelligence (AI) system that simulates a panel of physicians, continually revising the differential diagnosis and selecting cost-effective tests.",
+  "Using this benchmark, the system achieved 83.2% accuracy on New England Journal of Medicine clinicopathological conference cases and 80.3% on MIMIC-IV-ED emergency department admissions, outperforming generalist physicians (36.1 and 46.8%, respectively).",
+  "Although these findings were obtained in a controlled benchmark setting, they highlight the promise of language models for supporting more accurate, lower-cost diagnoses."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1126/science.aeh7930",
+   "final_url": "https://www.science.org/doi/10.1126/science.aeh7930",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:05:35+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "chars": 996,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "We explored the capabilities of frontier language models in sequential diagnosis, a diagnostic paradigm that captures the iterative nature of clinical reasoning.",
+    "Given a brief clinical presentation, clinicians selectively acquired information to reach a diagnosis, enabling assessment of diagnostic accuracy and workup cost.",
+    "We developed an interactive benchmark and an artificial intelligence (AI) system that simulates a panel of physicians, continually revising the differential diagnosis and selecting cost-effective tests.",
+    "Using this benchmark, the system achieved 83.2% accuracy on New England Journal of Medicine clinicopathological conference cases and 80.3% on MIMIC-IV-ED emergency department admissions, outperforming generalist physicians (36.1 and 46.8%, respectively).",
+    "Although these findings were obtained in a controlled benchmark setting, they highlight the promise of language models for supporting more accurate, lower-cost diagnoses."
+   ]
+  }
+ ],
+ "open_questions": []
+}

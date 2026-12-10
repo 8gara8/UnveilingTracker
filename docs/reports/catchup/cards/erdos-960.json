@@ -1,0 +1,100 @@
+{
+ "id": "L-006",
+ "slug": "erdos-960",
+ "title": "One AI model closes five Erdős problems in a single week",
+ "field": "mathematics",
+ "place": 3,
+ "kept": true,
+ "read_on": "2026-12-10 11:53:13 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "checked",
+ "proposed_route": "curator",
+ "would_be": "major",
+ "first_record": "2026-04-09",
+ "rung_record": "https://www.erdosproblems.com/960",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "The curator's record lists problems 960, 987, 990, 1091 and 1141 as fully solved by one model on 9 April 2026.",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://github.com/teorth/erdosproblems",
+  "https://github.com/google-deepmind/formal-conjectures",
+  "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://www.erdosproblems.com/960",
+   "final_url": "https://www.erdosproblems.com/960",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:12+08:00",
+   "article_types": [],
+   "chars": 1710,
+   "login_wall": false,
+   "dates_found": [
+    "09 April 2026",
+    "2026-12-10"
+   ],
+   "passages": [
+    "Let $A\\subset \\mathbb{R}^2$ be a set of $n$ points with no $k$ points on a line.",
+    "Determine the threshold $f_{r,k}(n)$ such that if there are at least $f_{r,k}(n)$ many ordinary lines (lines containing exactly two points) then there is a set $A'\\subseteq A$ of $r$ points such that all $\\binom{r}{2}$ many lines determined by $A'$ are ordinary.",
+    "Is it true that $f_{r,k}(n)=o(n^2)$, or perhaps even $\\ll n$? #960: [Er84,p.102] geometry Turán's theorem implies\\[f_{r,k}(n) \\leq \\left(1-\\frac{1}{r-1}\\right)\\frac{n^2}{2}+1.\\]An internal OpenAI model (see [APSSV26b]) has shown that in fact for any $r\\geq 3$ and $k\\geq 4$\\[f_{r,k}(n) \\geq \\frac{n^2}{12}-O(n).\\]See also [209].",
+    "Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
+    "Comments (1) Proof claims (0) More information and links This page was last edited 09 April 2026.",
+    "(View history) (View the LaTeX source) When referring to this problem, please use the original sources of Erdős."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems",
+   "final_url": "https://github.com/teorth/erdosproblems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:12+08:00",
+   "article_types": [],
+   "chars": 768,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": []
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/google-deepmind/formal-conjectures",
+   "final_url": "https://github.com/google-deepmind/formal-conjectures",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:13+08:00",
+   "article_types": [],
+   "chars": 5665,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Explore the docs: Formal Conjectures Documentation Join our channel on the leanprover Zulip Goals While there is a growing corpus of formalised theorems including proofs, there is a lack of open conjectures where only the statement has been formalised.",
+    "Formal Conjectures A collection of formalised statements of conjectures in Lean, using mathlib.",
+    "FormalConjecturesForMathlib contains code potentially suitable to be upstreamed to mathlib.",
+    "It could Become a great benchmark for automated theorem provers and automated formalisation tools."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:12+08:00",
+   "article_types": [],
+   "chars": 42755,
+   "login_wall": false,
+   "dates_found": [
+    "May 2, 2026"
+   ],
+   "passages": [
+    "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+    "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
+    "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
+    "If you are looking for famous solutions, we have information on some notable cases."
+   ]
+  }
+ ],
+ "open_questions": []
+}

@@ -501,6 +501,7 @@ export function extraSeedFinding(key: ExtraKey, seeded: string): Finding {
     briefs: [],
     history: true,
     catch_up: false,
+    ledger_frame: null,
     disclosure: false,
     applications: [],
     updated: seeded,

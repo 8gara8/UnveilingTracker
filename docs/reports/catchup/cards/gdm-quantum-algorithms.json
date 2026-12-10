@@ -1,0 +1,25 @@
+{
+ "slug": "gdm-quantum-algorithms",
+ "title": "gdm-quantum-algorithms",
+ "field": "phys",
+ "place": 1,
+ "read_on": "2026-12-10T02:26:53.985Z",
+ "items": [
+  {
+   "url": "https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/",
+   "final_url": "https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:26:53+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 315,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "AlphaEvolve: A Gemini-powered coding agent for designing advanced algorithms May 2025Science Learn more AI achieves silver-medal standard solving International Mathematical Olympiad problems July 2024Science Learn more AlphaQubit tackles one of quantum computing’s biggest challenges November 2024Science Learn more"
+   ]
+  }
+ ]
+}

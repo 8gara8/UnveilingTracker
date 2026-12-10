@@ -1,0 +1,136 @@
+{
+  "id": "2026-so-far",
+  "week": "This issue lists results found in makers' and curators' own public records and in journal papers, not everything AI did this year. They span mathematics, biology, physics, chemistry, earth science and social science. Most were checked by journal peer review, some by a curator's record. Many first appeared as preprints, and each such page shows both dates. Some results could not be written up. No listed result has been walked back, as far as the records we read show. That is a limit of what we could record, not a sign that none fell. A fall needs a notice, a paper, a statement or the words of two outside researchers, and none we found met that. A result its makers announced and nobody outside has checked is shown as a claim. We did not sweep preprints that outside researchers answered in posts, which we could not search.",
+  "developments": [
+    {
+      "ref": "cu:2026-05-20-01",
+      "text": "OpenAI says an internal model disproved Paul Erdős's 1946 guess about pairs of points exactly 1 apart in a plane. The Erdős Problems site, a curator's record, lists the guess as disproved. No outside source we cite says the model found it, so that part is OpenAI's word."
+    },
+    {
+      "ref": "cu:2026-03-04-01",
+      "text": "Researchers tested AlphaFold 3's predictions of how 82 enzymes, proteins that speed up reactions, move. They found the predictions depend heavily on how many structures each enzyme has on record, a pattern the authors call memorization. The Proceedings of the National Academy of Sciences published it after peer review; the abstract does not say any published result was wrong."
+    },
+    {
+      "ref": "cu:2026-05-21-01",
+      "text": "Authors mostly at Google DeepMind say their AI agent resolved nine of 353 open Erdős maths problems on its own. Science published the paper after peer review. No outside repeat is shown, so the account of what the agent did is the authors' own claim."
+    },
+    {
+      "ref": "cu:2025-11-03-01",
+      "text": "A paper reports that AlphaEvolve, an AI coding agent, matched the best known solutions to most of 67 maths problems and improved on several. The Proceedings of the National Academy of Sciences published it after peer review. Two of the four authors work at Google DeepMind, which made AlphaEvolve, and no outside repeat is shown."
+    },
+    {
+      "ref": "cu:2025-10-22-01",
+      "text": "Boris Alexeev and Dustin Mixon report a case that breaks an Erdős conjecture about sets of whole numbers. They say ChatGPT, made by OpenAI, produced formal verification of their case in Lean, a language whose proofs a program checks. The Proceedings of the National Academy of Sciences published it after peer review; the abstract does not say how the case was found."
+    },
+    {
+      "ref": "cu:2026-04-30-01",
+      "text": "Researchers redesigned a bacterium's ribosome, the machine that makes its proteins, to work with no isoleucine, one of the amino acids. They say AI models were needed in most cases to redesign proteins that still work without it. Science published the paper after peer review, and its abstract reports no organism yet that uses only 19 amino acids."
+    },
+    {
+      "ref": "cu:2025-01-08-01",
+      "text": "MIT authors built DefensePredictor, a machine learning model that flags bacterial proteins as defensive. In 69 strains of the bacterium Escherichia coli it predicted hundreds of unknown immune systems, and they report that experiments validated 42. Science published it after peer review; the account of the model's part is the authors' own, and we read only the abstract."
+    },
+    {
+      "ref": "cu:2025-12-08-01",
+      "text": "Skopintsev and colleagues say an AI model helped them design versions of TnpB, a small gene-editing enzyme steered by RNA. Some designed versions kept or beat the natural enzyme's activity in bacterial, plant and human cells, they report. Science published it after peer review; the authors give the account of the AI's part, and we read only the abstract."
+    },
+    {
+      "ref": "cu:2026-05-14-01",
+      "text": "Authors say a four-agent AI guided the design of a solar cell. They report the cell can keep 97% of its starting efficiency after 1000 hours of continuous operation at 100°C. Science published the paper after peer review; the authors work mostly at Shanghai Jiao Tong University, and we know of no outside repeat."
+    },
+    {
+      "ref": "cu:2025-02-05-01",
+      "text": "Mihaljević and colleagues say they used deep learning to design proteins that wrap a membrane protein, so that it dissolves in water without detergents. One wrapped protein, from mycobacteria, gave a structure by cryo-electron microscopy. Science published it after peer review; the abstract does not say what people did by hand, and no outside repeat is shown."
+    },
+    {
+      "ref": "cu:2026-05-22-01",
+      "text": "In an Eterna competition on RNA folds called pseudoknots, AI methods matched experienced human designers on most blind challenges, Townley and colleagues report. They say an RNet model, trained on chemical mapping data, guided the designs' success. Science published it after peer review; the authors give the account of the AI's part, and the abstract mentions no outside repeat."
+    },
+    {
+      "ref": "cu:2025-02-26-01",
+      "text": "Google's Co-Scientist, an AI system for proposing hypotheses, beat other AI models in automated tests on 15 expert-chosen goals, its authors report. Nature published the paper after peer review. The authors ran the tests and some work at Google, which built the system, and no outside repeat is shown."
+    },
+    {
+      "ref": "cu:2026-11-26-01",
+      "text": "RFdiffusion3 is an AI method for designing long molecules such as proteins and RNA, say its University of Washington authors. They say it meets complex conditions on where a design's atoms sit more rapidly and accurately than earlier methods in several challenges. Science published the paper after peer review, but the comparison is the authors' own and no outside repeat is shown."
+    },
+    {
+      "ref": "cu:2025-06-02-01",
+      "text": "Kexin Huang and colleagues say Biomni, a general-purpose AI agent, did well in tests on many biomedical research tasks without special tuning. Science published the paper, which we treat as peer review, though we read only the abstract. Biomni's builders wrote the paper, and no page we read shows an outside rerun."
+    },
+    {
+      "ref": "cu:2026-06-18-01",
+      "text": "OpenAI says experts reopened 376 unsolved rare-disease cases with one of its reasoning models and found leads for 18 diagnoses. The model proposed candidate explanations and experts judged them; NEJM AI published the paper after peer review. OpenAI made the model and some authors work there; the figures come from its post, and no outside rerun is shown."
+    },
+    {
+      "ref": "cu:2025-09-05-01",
+      "text": "University of Chicago authors say they used AI and fluid physics to find a stable, accurate formula for modelling 2D turbulence. Physical Review Letters published it after peer review. No outside rerun is shown, and the text we read does not say what the AI did."
+    },
+    {
+      "ref": "cu:2026-03-04-02",
+      "text": "Authors mostly at East China Normal University built ECNU-Zeoformer, a model that predicts guide molecules for growing zeolites, crystals with tiny pores. They say it helped them make three new zeolites. The Journal of the American Chemical Society published it after peer review; the account of the model is the authors' own."
+    },
+    {
+      "ref": "cu:2024-09-03-01",
+      "text": "DrugCLIP, a computer model from Tsinghua University, screened 500 million compounds against about 10,000 human proteins. Lab tests on one protein gave a 15% hit rate, meaning 15% of tested compounds acted on it, the authors report. Science published it after peer review; the AI's part is the team's own account, and no outside rerun was found."
+    },
+    {
+      "ref": "cu:2026-09-03-01",
+      "text": "Zhu and colleagues report synthetic plant immune receptors that spot proteins from pathogens including viruses, bacteria and fungi. They say AI-guided protein design, combined with directed evolution in plants, made the receptors work better. Science published it after peer review; the abstract names neither the AI tool nor its builder."
+    },
+    {
+      "ref": "cu:2025-12-02-01",
+      "text": "Kofler and colleagues report that Dingo-T1, a single AI model, can analyse 48 gravitational-wave events under many settings. Gravitational waves are ripples in space and time. Physical Review Letters published the paper in June 2026 after peer review; the authors built the model, and no outside rerun is shown."
+    },
+    {
+      "ref": "cu:2026-03-31-01",
+      "text": "Researchers, mostly at Princeton University, fed each of eight children's home recordings from their first 1000 days to its own computer model. They report that each model learned to tell speech sounds apart, then words, at a pace that followed how fast its own child learned. Science published it after peer review, and no outside repeat is shown."
+    },
+    {
+      "ref": "cu:2025-01-31-01",
+      "text": "Teams using ChatGPT as an assistant did better than ChatGPT-led teams at assessing whether results can be reproduced, but not better than human-only teams. The study randomly assigned 288 researchers to 103 teams, and the Proceedings of the National Academy of Sciences published it after peer review. No outside repeat is shown, and we have not read a correction that Crossref lists, dated 6 July 2026."
+    },
+    {
+      "ref": "cu:2024-09-25-01",
+      "text": "Adaimé and colleagues trained convolutional neural networks, which learn from images, on grass pollen pictures to estimate past grass diversity. They report grass diversity on Mount Kenya fell substantially from 21,500 to 16,000 years ago, in the last ice age. The Proceedings of the National Academy of Sciences published it after peer review; the abstract describes one lake-sediment record."
+    },
+    {
+      "ref": "cu:2026-01-12-01",
+      "text": "Yishi Han and co-authors built a machine learning framework that estimates how much plastic coastlines send into the oceans. Environmental Science & Technology published the paper after peer review. The estimates are the authors' own, drawn from 3468 coastal sampling sites, and no outside repeat is shown."
+    },
+    {
+      "ref": "cu:2025-07-27-01",
+      "text": "Esfahani and co-authors used machine learning that finds groups in data on its own. Applied to seismic data from before the 2025 Blatten glacier collapse, it separated rockfalls from signals of sliding in the glacier, they report. Geophysical Research Letters published it after peer review, and the abstract reports one event."
+    },
+    {
+      "ref": "cu:2026-01-06-01",
+      "text": "The Erdős Problems site credits Barreto and OpenAI's ChatGPT-5.2 with proving that infinitely many cases exist for problem 728, a question about factorials. This is a curator's record, and the part we read names no paper and does not say who checked it. The page calls the question ambiguous as written, but says the proof appears to answer it in the spirit intended."
+    },
+    {
+      "ref": "cu:2026-06-15-01",
+      "text": "The Erdős Problems site says Anthropic's AI system Claude Fable 5 settled problem 619, a question about graphs, dots joined by lines. It says Kuhn, who prompted the system, sketches the construction, a specific example, in the comments. This is a curator's record, and we saw no paper, no proof file and no word on who checked the answer."
+    },
+    {
+      "ref": "cu:2026-04-09-01",
+      "text": "On problem 960, a question about points and lines, the Erdős Problems site says an internal OpenAI model showed a lower bound. A lower bound is a number that a quantity is shown to be at least as large as. This is a curator's record; the part we read does not say who checked it, and we did not read the cited work."
+    },
+    {
+      "ref": "cu:2026-09-24-01",
+      "text": "Lila Sciences says its AI-directed lab screened 2,942 catalysts, materials that speed up a reaction, for making green hydrogen fuel. This is a preprint, so no peer review or outside check is shown, and the figures come from Lila's own post. So it is a claim by its makers, counted nowhere, until peer review or an independent lab checks its lead catalyst."
+    },
+    {
+      "ref": "cu:2026-11-11-01",
+      "text": "Google DeepMind says its AI model AlphaGenome 2 predicts what DNA changes do in specific human cell types. It says the model finds nearly twice as many changes that alter how strongly genes are switched on as its previous best model. This is a claim by its makers, made in their own post with no outside check shown, and counted nowhere."
+    },
+    {
+      "ref": "cu:2026-11-17-01",
+      "text": "Anthropic says its AI system Claude solved two open problems in theoretical physics, one about a sudden jump linked to black holes forming. It says a physicist checked every main result, but no outside check is shown. So it is a claim by its makers, counted nowhere, until a peer-reviewed paper or two named outside physicists check it."
+    }
+  ],
+  "trend": {
+    "text": "The chart shows the Pace by field. It is the share of papers naming an AI method in their title or abstract, in leading journals and in all papers. The dashed bands mark the level before AI methods were widely used. The newest weeks are provisional, because the database is still adding papers. A rising share means more of those papers use AI methods. It does not say the work is better. Watch whether each field's share moves clearly above that earlier level. Some fields have too few papers to judge. Pace C, the Landmark measure, counts none of this issue's results. It waits for a later update that adds all of this year's Landmarks from the Ledger's lists.",
+    "chart": "pace"
+  },
+  "learn": "openai-says-its-model-disproved-a-1946-erdos-conjecture",
+  "didnt_hold": []
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "discovery",
+  "title": "How AI guided a perovskite solar cell stable at 100°C",
+  "text": "A paper in the journal Science says a solar cell was designed with the help of AI. The authors say it can keep 97% of its starting efficiency after 1000 hours of nonstop running at 100°C. Efficiency means how well a cell turns sunlight into electricity. Science published the paper on 14 May 2026. It is by Jiahao Guo and co-authors, mostly at Shanghai Jiao Tong University.\n\nWhy was this hard? Perovskite is a crystalline material. In this type of solar cell it forms the layer that absorbs sunlight. The authors say stable cells have been sought after, and debated, since the first ones were shown. For scale, 1000 hours is more than a month.\n\nWhat did the team find? They say a four-agent collaborative AI guided the design. That means four AI agents that work together. The abstract does not say what each one did. It names three things the AI guided: light-absorbing materials, charge-carrying materials that resist ultraviolet light, and the interfaces between materials. The abstract says the AI identified a highly stable perovskite. It adds that AI-driven insights enabled a customised charge-carrying molecule.\n\nWho did what? The AI guided the design, the authors say, and experiments validated the perovskite it identified. The experiments named are growing single crystals and studying thin films. The abstract also lists metal oxide layers on both sides of the device. It does not say how much of that came from the AI.\n\nHow sure are we? We list this result as Checked. That rung means someone outside the team has looked at the work. Here the check is peer review: other scientists read the paper before Science published it on 14 May 2026. Peer review is not a rerun of the experiments, and our record does not name the reviewers. The 97% figure comes from the authors. The next rung, Confirmed, needs more, such as another team reproducing the result. We know of no outside repeat.\n\nWhat has happened since? On 10 December 2026 we looked at the paper's record in Crossref, a public index of journal papers. We looked for a correction, a retraction or an expression of concern. We found none. We looked only in that record.\n\nWhat is still missing? The abstract gives one stability figure: 97% after 1000 hours at 100°C. It says nothing about longer times, cost or large-scale making. Our record is the abstract, not the full paper, so we cannot say what the paper adds. The authors call this AI route promising for speeding up the use of perovskite cells. That is their hope, not a result.\n\nWhat can you take from this? Ask who reports a number and who checked it. Here the authors report the 97%, and Science's reviewers read the paper. A repeat by another lab would be a further check, and our record shows none. Until then, treat 97% as the authors' result.",
+  "based_on": [
+    "cu:2026-05-14-01"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "paper",
+      "title": "AI-guided design of efficient perovskite solar cells operationally stable at 100°C",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.aef1620",
+      "doi": "10.1126/science.aef1620",
+      "published_at": "2026-05-14"
+    }
+  ],
+  "terms": [
+    {
+      "new": false,
+      "id": "perovskite"
+    }
+  ]
+}

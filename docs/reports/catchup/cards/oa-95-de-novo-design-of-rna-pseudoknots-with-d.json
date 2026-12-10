@@ -1,0 +1,246 @@
+{
+ "id": "L-047",
+ "slug": "oa-95-de-novo-design-of-rna-pseudoknots-with-d",
+ "title": "Deep learning designs RNA shapes that fold as intended",
+ "field": "biology",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:04:51 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-08-27",
+ "rung_record": "https://doi.org/10.1126/science.aeg6829",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Designed RNA pseudoknots folded as the model predicted, confirmed by structure work; Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "De novo design of RNA pseudoknots with deep learning",
+  "issued": "2026-8-27",
+  "published_online": null,
+  "published_print": "2026-8-27",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Jill Townley",
+    "affiliation": [
+     "Eterna Massive Open Laboratory, USA.",
+     "Frameshifter, San Francisco, CA, USA."
+    ]
+   },
+   {
+    "name": "Wipapat Kladwang",
+    "affiliation": [
+     "Department of Biochemistry, Stanford University School of Medicine, Stanford, CA, USA.",
+     "Howard Hughes Medical Institute, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "David Baker",
+    "affiliation": [
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Howard Hughes Medical Institute, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Hamish M. Blair",
+    "affiliation": [
+     "Department of Mathematics, Stanford University, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Christian A. Choe",
+    "affiliation": [
+     "Department of Bioengineering, Stanford University, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Gina El Nesr",
+    "affiliation": [
+     "Biophysics Program, Stanford University, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Andrew Favor",
+    "affiliation": [
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Eli Fisker",
+    "affiliation": [
+     "Eterna Massive Open Laboratory, USA."
+    ]
+   },
+   {
+    "name": "Daniel B. Haack",
+    "affiliation": [
+     "Department of Biochemistry and Molecular Biophysics University of California San Diego, La Jolla, CA, USA.",
+     "A-Form Solutions, Inc., San Diego, CA, USA."
+    ]
+   },
+   {
+    "name": "Shujun He",
+    "affiliation": [
+     "Texas A&amp;M University, College Station, TX, USA."
+    ]
+   },
+   {
+    "name": "Jason Hingey",
+    "affiliation": [
+     "A-Form Solutions, Inc., San Diego, CA, USA."
+    ]
+   },
+   {
+    "name": "Po-Ssu Huang",
+    "affiliation": [
+     "Department of Bioengineering, Stanford University, Stanford, CA, USA.",
+     "Biophysics Program, Stanford University, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Rui Huang",
+    "affiliation": [
+     "Department of Biochemistry, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Chaitanya K. Joshi",
+    "affiliation": [
+     "Department of Computer Science and Technology, University of Cambridge, UK."
+    ]
+   },
+   {
+    "name": "Thomas Karagianes",
+    "affiliation": [
+     "Eterna Massive Open Laboratory, USA.",
+     "Frameshifter, San Francisco, CA, USA.",
+     "Department of Biochemistry, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Andrew Kubaney",
+    "affiliation": [
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Pietro Liò",
+    "affiliation": [
+     "Department of Computer Science and Technology, University of Cambridge, UK."
+    ]
+   },
+   {
+    "name": "Adamo Mancino",
+    "affiliation": [
+     "Janelia Research Campus, Howard Hughes Medical Institute, Ashburn, VA, USA."
+    ]
+   },
+   {
+    "name": "Jonathan Romano",
+    "affiliation": [
+     "Eterna Massive Open Laboratory, USA.",
+     "Frameshifter, San Francisco, CA, USA.",
+     "Howard Hughes Medical Institute, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Boris Rudolfs",
+    "affiliation": [
+     "Department of Biochemistry and Molecular Biophysics University of California San Diego, La Jolla, CA, USA."
+    ]
+   },
+   {
+    "name": "Nicholas Spellmon",
+    "affiliation": [
+     "Janelia Research Campus, Howard Hughes Medical Institute, Ashburn, VA, USA."
+    ]
+   },
+   {
+    "name": "Navtej Toor",
+    "affiliation": [
+     "Department of Biochemistry and Molecular Biophysics University of California San Diego, La Jolla, CA, USA."
+    ]
+   },
+   {
+    "name": "Jigyasa Verma",
+    "affiliation": [
+     "Department of Biochemistry, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Vivian Wu",
+    "affiliation": [
+     "Department of Biochemistry, Stanford University School of Medicine, Stanford, CA, USA.",
+     "Howard Hughes Medical Institute, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Zhiheng Yu",
+    "affiliation": [
+     "Janelia Research Campus, Howard Hughes Medical Institute, Ashburn, VA, USA."
+    ]
+   },
+   {
+    "name": "Eterna Participants",
+    "affiliation": [
+     "Eterna Massive Open Laboratory, USA."
+    ]
+   },
+   {
+    "name": "Rhiju Das",
+    "affiliation": [
+     "Department of Biochemistry, Stanford University School of Medicine, Stanford, CA, USA.",
+     "Howard Hughes Medical Institute, Stanford, CA, USA.",
+     "Biophysics Program, Stanford University, Stanford, CA, USA."
+    ]
+   }
+  ],
+  "author_count": 27,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": true,
+  "abstract": "RNA design has been hindered by the limited accuracy of three-dimensional (3D) structure prediction. In this study, we show that intricate RNA structures can be generated with current deep learning tools through accurate de novo design of pseudoknot secondary structures. In an Eterna competition involving 57 pseudoknots, generative artificial intelligence (AI) methods matched experienced human designers in solving most blind challenges, evaluated by single nucleotide–resolution chemical mapping, compensatory mutagenesis, and cryo–electron microscopy. AI-generated molecules with accurate secondary structures formed well-ordered 3D folds stabilized by noncanonical tertiary interactions not modeled during design. Success was guided by an RNet foundation model trained on prior chemical mapping data, suggesting that some difficult RNA design tasks may be tractable without first solving RNA 3D structure prediction."
+ },
+ "doi": "10.1126/science.aeg6829",
+ "links_followed": [],
+ "abstract_passages": [
+  "In this study, we show that intricate RNA structures can be generated with current deep learning tools through accurate de novo design of pseudoknot secondary structures.",
+  "Success was guided by an RNet foundation model trained on prior chemical mapping data, suggesting that some difficult RNA design tasks may be tractable without first solving RNA 3D structure prediction.",
+  "RNA design has been hindered by the limited accuracy of three-dimensional (3D) structure prediction.",
+  "In an Eterna competition involving 57 pseudoknots, generative artificial intelligence (AI) methods matched experienced human designers in solving most blind challenges, evaluated by single nucleotide–resolution chemical mapping, compensatory mutagenesis, and cryo–electron microscopy.",
+  "AI-generated molecules with accurate secondary structures formed well-ordered 3D folds stabilized by noncanonical tertiary interactions not modeled during design."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1126/science.aeg6829",
+   "final_url": "https://www.science.org/doi/10.1126/science.aeg6829",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:04:49+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "chars": 976,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "In this study, we show that intricate RNA structures can be generated with current deep learning tools through accurate de novo design of pseudoknot secondary structures.",
+    "Success was guided by an RNet foundation model trained on prior chemical mapping data, suggesting that some difficult RNA design tasks may be tractable without first solving RNA 3D structure prediction.",
+    "RNA design has been hindered by the limited accuracy of three-dimensional (3D) structure prediction.",
+    "In an Eterna competition involving 57 pseudoknots, generative artificial intelligence (AI) methods matched experienced human designers in solving most blind challenges, evaluated by single nucleotide-resolution chemical mapping, compensatory mutagenesis, and cryo-electron microscopy.",
+    "AI-generated molecules with accurate secondary structures formed well-ordered 3D folds stabilized by noncanonical tertiary interactions not modeled during design."
+   ]
+  }
+ ],
+ "open_questions": []
+}

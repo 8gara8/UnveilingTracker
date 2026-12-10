@@ -111,6 +111,9 @@ const P4_SCRIPTS = ["scripts/color-check.ts"] as const;
 /** The script helpers that R1 added (SPEC §4.11 "Read and snapshotted, or it does not count"): a post read from its platform's public data. */
 const R1_SCRIPTS = ["scripts/lib/posts.ts"] as const;
 
+/** The scripts that the 2026 catch-up added (SPEC §8.14): the command and its reader. They are not P3's and carry no P3 contract; `tests/catchup.test.ts` holds theirs. */
+const CATCHUP_SCRIPTS = ["scripts/catchup.ts", "scripts/lib/catchup.ts"] as const;
+
 const relOf = (m: string): string => `${m.replace("@/", "")}.ts`;
 const tsFilesIn = (dir: string): string[] => fs.readdirSync(path.join(ROOT, dir)).filter((n) => n.endsWith(".ts")).map((n) => `${dir}/${n}`);
 
@@ -132,10 +135,10 @@ describe("the P3 contract", () => {
 
   it("PC1: every script and script helper is a P3 module or an earlier phase's, so a new one must be listed here", () => {
     const found = [...tsFilesIn("scripts"), ...tsFilesIn("scripts/lib")].sort();
-    const listed = [...MODULES.filter((m) => m.startsWith("@/scripts/")).map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS].sort();
+    const listed = [...MODULES.filter((m) => m.startsWith("@/scripts/")).map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS, ...CATCHUP_SCRIPTS].sort();
     expect(found).toEqual(listed);
     for (const m of MODULES) expect(exists(relOf(m)), relOf(m)).toBe(true);
-    expect(new Set([...MODULES.map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS]).size).toBe(MODULES.length + EARLIER.length + P4_SCRIPTS.length + R1_SCRIPTS.length);
+    expect(new Set([...MODULES.map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS, ...CATCHUP_SCRIPTS]).size).toBe(MODULES.length + EARLIER.length + P4_SCRIPTS.length + R1_SCRIPTS.length + CATCHUP_SCRIPTS.length);
   });
 
   it("PC2: P3_LIMITS keeps §8.2's TIMEOUTS (every number), the 60 000 ms minute and the re-export", () => {

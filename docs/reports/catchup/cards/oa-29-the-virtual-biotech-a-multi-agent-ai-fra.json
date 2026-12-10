@@ -1,0 +1,48 @@
+{
+ "slug": "oa-29-the-virtual-biotech-a-multi-agent-ai-fra",
+ "title": "The Virtual Biotech: A multi-agent AI framework for therapeutic discovery and development",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:28:31.039Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aeg6779",
+   "final_url": "https://www.science.org/doi/10.1126/science.aeg6779",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:28:30+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "title_found": "The Virtual Biotech: A multi-agent AI framework for therapeutic discovery and development.",
+   "chars": 1068,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "We demonstrate its utility at three drug-development decision points.",
+    "The Virtual Biotech: A multi-agent AI framework for therapeutic discovery and development.",
+    "We introduce the Virtual Biotech, an organization of artificial intelligence (AI) agents modeled on a drug-development company, with agentic divisions spanning target discovery, safety assessment, modality selection, and clinical development."
+   ],
+   "doi": "10.1126/science.aeg6779",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "The Virtual Biotech: A multi-agent AI framework for therapeutic discovery and development",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-10-22",
+    "posted": null,
+    "issued": "2026-10-22",
+    "authors": [
+     "Harrison G. Zhang",
+     "Peter Eckmann",
+     "Jiacheng Miao"
+    ],
+    "author_count": 5,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

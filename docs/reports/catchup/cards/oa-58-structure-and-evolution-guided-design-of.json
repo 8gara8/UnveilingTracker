@@ -1,0 +1,223 @@
+{
+ "id": "L-042",
+ "slug": "oa-58-structure-and-evolution-guided-design-of",
+ "title": "AI-guided design yields the smallest working gene-cutting enzymes",
+ "field": "biology",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:04:15 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-07-16",
+ "rung_record": "https://doi.org/10.1126/science.aed6123",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Structure and evolution models guided a stripped-down nuclease that still cuts its target; Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "Structure and evolution-guided design of minimal RNA-guided nucleases",
+  "issued": "2026-7-16",
+  "published_online": null,
+  "published_print": "2026-7-16",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Petr Skopintsev",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "California Institute for Quantitative Biosciences (QB3), University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Isabel Esain-Garcia",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "California Institute for Quantitative Biosciences (QB3), University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Evan C. DeTurk",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "California Institute for Quantitative Biosciences (QB3), University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Peter H. Yoon",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Zehan Zhou",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Trevor Weiss",
+    "affiliation": [
+     "Department of Molecular, Cell and Developmental Biology, University of California at Los Angeles, Los Angeles, CA, USA."
+    ]
+   },
+   {
+    "name": "Maris Kamalu",
+    "affiliation": [
+     "Department of Molecular, Cell and Developmental Biology, University of California at Los Angeles, Los Angeles, CA, USA."
+    ]
+   },
+   {
+    "name": "Ajit Chamraj",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Kenneth J. Loi",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "California Institute for Quantitative Biosciences (QB3), University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Conner J. Langeberg",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "California Institute for Quantitative Biosciences (QB3), University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Ron S. Boger",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "California Institute for Quantitative Biosciences (QB3), University of California, Berkeley, Berkeley, CA, USA.",
+     "Biophysics Graduate Group, University of California, Berkeley, Berkeley, CA, CA, USA."
+    ]
+   },
+   {
+    "name": "Hunter Nisonoff",
+    "affiliation": [
+     "Center for Computational Biology, University of California Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Hannah M. Karp",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "Department of Chemistry, University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Lin-Xing Chen",
+    "affiliation": [
+     "Department of Earth and Planetary Science, University of California, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Honglue Shi",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "California Institute for Quantitative Biosciences (QB3), University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Kamakshi Vohra",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "California Institute for Quantitative Biosciences (QB3), University of California, Berkeley, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Jillian F. Banfield",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "Department of Earth and Planetary Science, University of California, Berkeley, CA, USA.",
+     "Department of Microbiology, Biomedicine Discovery Institute, Monash University, Clayton, Victoria, Australia."
+    ]
+   },
+   {
+    "name": "Jamie H. D. Cate",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "California Institute for Quantitative Biosciences (QB3), University of California, Berkeley, Berkeley, CA, USA.",
+     "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA.",
+     "Biophysics Graduate Group, University of California, Berkeley, Berkeley, CA, CA, USA.",
+     "Molecular Biophysics and Integrated Bioimaging Division, Lawrence Berkeley National Laboratory, Berkeley, CA, USA."
+    ]
+   },
+   {
+    "name": "Steven E. Jacobsen",
+    "affiliation": [
+     "Department of Molecular, Cell and Developmental Biology, University of California at Los Angeles, Los Angeles, CA, USA.",
+     "Howard Hughes Medical Institute (HHMI), University of California at Los Angeles, Los Angeles, CA, USA."
+    ]
+   },
+   {
+    "name": "Jennifer A. Doudna",
+    "affiliation": [
+     "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "California Institute for Quantitative Biosciences (QB3), University of California, Berkeley, Berkeley, CA, USA.",
+     "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA.",
+     "Biophysics Graduate Group, University of California, Berkeley, Berkeley, CA, CA, USA.",
+     "Molecular Biophysics and Integrated Bioimaging Division, Lawrence Berkeley National Laboratory, Berkeley, CA, USA.",
+     "Howard Hughes Medical Institute, University of California, Berkeley, Berkeley, CA, USA.",
+     "Li Ka Shing Center for Genomic Engineering, University of California, Berkeley, Berkeley, CA, USA.",
+     "Gladstone Institute of Data Science and Biotechnology, San Francisco, CA, USA.",
+     "Gladstone-UCSF Institute of Genomic Immunology, San Francisco, CA, USA."
+    ]
+   }
+  ],
+  "author_count": 20,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": true,
+  "abstract": "The design of RNA-guided nucleases with properties not limited by evolution can expand programmable genome-editing capabilities. However, generating diverse multidomain proteins with robust enzymatic properties remains challenging. Here, we use a protein design strategy that couples a structure-guided inverse-folding model with evolution-informed residue constraints to generate active, divergent variants of TnpB, a minimal CRISPR-Cas12–like nuclease, termed SynTnpBs. High-throughput screening of artificial intelligence–generated variants yielded editors that retained or exceeded wild-type activity in bacterial, plant, and human cells. Cryo–electron microscopy–based structure determination of the most divergent variant revealed stabilizing contacts in the RNA–DNA interfaces across conformations, demonstrating the design potential of this approach. Together, these results establish a strategy for creating non-natural RNA-guided nucleases and conformationally active nucleic acid binders, enlarging the designable protein space."
+ },
+ "doi": "10.1126/science.aed6123",
+ "links_followed": [],
+ "abstract_passages": [
+  "However, generating diverse multidomain proteins with robust enzymatic properties remains challenging.",
+  "The design of RNA-guided nucleases with properties not limited by evolution can expand programmable genome-editing capabilities.",
+  "Here, we use a protein design strategy that couples a structure-guided inverse-folding model with evolution-informed residue constraints to generate active, divergent variants of TnpB, a minimal CRISPR-Cas12–like nuclease, termed SynTnpBs.",
+  "High-throughput screening of artificial intelligence–generated variants yielded editors that retained or exceeded wild-type activity in bacterial, plant, and human cells.",
+  "Cryo–electron microscopy–based structure determination of the most divergent variant revealed stabilizing contacts in the RNA–DNA interfaces across conformations, demonstrating the design potential of this approach.",
+  "Together, these results establish a strategy for creating non-natural RNA-guided nucleases and conformationally active nucleic acid binders, enlarging the designable protein space."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1126/science.aed6123",
+   "final_url": "https://www.science.org/doi/10.1126/science.aed6123",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:04:13+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "chars": 1110,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "However, generating diverse multidomain proteins with robust enzymatic properties remains challenging.",
+    "Structure and evolution-guided design of minimal RNA-guided nucleases.",
+    "The design of RNA-guided nucleases with properties not limited by evolution can expand programmable genome-editing capabilities.",
+    "Here, we use a protein design strategy that couples a structure-guided inverse-folding model with evolution-informed residue constraints to generate active, divergent variants of TnpB, a minimal CRISPR-Cas12-like nuclease, termed SynTnpBs.",
+    "High-throughput screening of artificial intelligence-generated variants yielded editors that retained or exceeded wild-type activity in bacterial, plant, and human cells.",
+    "Cryo-electron microscopy-based structure determination of the most divergent variant revealed stabilizing contacts in the RNA-DNA interfaces across conformations, demonstrating the design potential of this approach."
+   ]
+  }
+ ],
+ "open_questions": []
+}

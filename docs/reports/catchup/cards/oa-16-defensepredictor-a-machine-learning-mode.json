@@ -1,0 +1,115 @@
+{
+ "id": "L-024",
+ "slug": "oa-16-defensepredictor-a-machine-learning-mode",
+ "title": "Machine learning finds unknown bacterial immune systems",
+ "field": "biology",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 11:55:28 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-04-02",
+ "rung_record": "https://doi.org/10.1126/science.adv7924",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "DefensePredictor flagged candidate defence genes and lab tests confirmed new systems; Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "DefensePredictor: A machine learning model to discover prokaryotic immune systems",
+  "issued": "2026-4-2",
+  "published_online": null,
+  "published_print": "2026-4-2",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Peter C. DeWeirdt",
+    "affiliation": [
+     "Department of Biology, Massachusetts Institute of Technology, Cambridge, MA, USA.",
+     "Computational and Systems Biology Program, Massachusetts Institute of Technology, Cambridge, MA, USA."
+    ]
+   },
+   {
+    "name": "Emily M. Mahoney",
+    "affiliation": [
+     "Department of Biology, Massachusetts Institute of Technology, Cambridge, MA, USA.",
+     "Molecular Biology and Genetics Department, Johns Hopkins School of Medicine, Baltimore, MD, USA."
+    ]
+   },
+   {
+    "name": "Michael T. Laub",
+    "affiliation": [
+     "Department of Biology, Massachusetts Institute of Technology, Cambridge, MA, USA.",
+     "Howard Hughes Medical Institute, Massachusetts Institute of Technology, Cambridge, MA, USA."
+    ]
+   }
+  ],
+  "author_count": 3,
+  "update_to": [],
+  "updated_by": [],
+  "relation": {
+   "has-preprint": [
+    {
+     "id-type": "doi",
+     "id": "10.1101/2025.01.08.631726",
+     "asserted-by": "object"
+    }
+   ]
+  },
+  "license_present": false,
+  "abstract_present": true
+ },
+ "doi": "10.1126/science.adv7924",
+ "links_followed": [
+  "https://doi.org/10.1101/2025.01.08.631726"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1126/science.adv7924",
+   "final_url": "https://www.science.org/doi/10.1126/science.adv7924",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T11:55:25+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "chars": 1107,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Many systems have been discovered by genomic colocalization, but this approach cannot identify systems outside of defense islands.",
+    "DefensePredictor: A machine learning model to discover prokaryotic immune systems.",
+    "Antiphage defense systems protect bacteria from viral infection and have inspired important biotechnologies such as CRISPR-Cas9 while also revealing the evolutionary roots of eukaryotic innate immunity.",
+    "We present DefensePredictor, a machine learning model that uses protein language model embeddings to classify proteins as defensive.",
+    "Applying DefensePredictor to 69 diverse Escherichia coli strains, we predicted hundreds of previously unknown systems and experimentally validated 42 of them.",
+    "Analysis of 1000 diverse prokaryotic genomes identified nearly 3000 protein clusters lacking homology to known systems, revealing a vast, uncharacterized defense repertoire."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/10.1101/2025.01.08.631726",
+   "final_url": "https://biorxiv.org/lookup/doi/10.1101/2025.01.08.631726",
+   "status": 200,
+   "via": "crossref",
+   "fetched_at": "2026-12-10T11:55:28+08:00",
+   "article_types": [],
+   "chars": 1030,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Dozens of new systems have been discovered by looking for systems that co-localize in genomes, but this approach cannot identify systems outside defense islands.",
+    "Our model, provided as open-source software, will help comprehensively map the anti-phage defense landscape of bacteria, further reveal connections between prokaryotic and eukaryotic immunity, and accelerate biotechnology development.",
+    "DefensePredictor: A Machine Learning Model to Discover Novel Prokaryotic Immune Systems Anti-phage defense systems protect bacteria from viruses.",
+    "Studying defense systems has begun to reveal the evolutionary roots of eukaryotic innate immunity and produced important biotechnologies such as CRISPR-Cas9."
+   ]
+  }
+ ],
+ "open_questions": []
+}

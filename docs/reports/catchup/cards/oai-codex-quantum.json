@@ -1,0 +1,26 @@
+{
+ "slug": "oai-codex-quantum",
+ "title": "oai-codex-quantum",
+ "field": "phys",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:12.319Z",
+ "items": [
+  {
+   "url": "https://openai.com/index/codex-quantum-computing-experiments/",
+   "final_url": "https://openai.com/index/codex-quantum-computing-experiments/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:12+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 6695,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Read the technical case study (opens in a new window) Share Quantum computing is an emerging technology that uses the unique properties of quantum mechanics to process information.",
+    "September 8, 2026 Applied AI How GPT‐5.6 Sol helps run quantum computing experiments Connecting GPT‐5.6 Sol to laboratory software to run and refine routine measurements on quantum chips freed Beatriz Yankelevich to focus on experiment design and data analysis."
+   ]
+  }
+ ]
+}

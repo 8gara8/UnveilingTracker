@@ -1,0 +1,189 @@
+{
+ "id": "L-008",
+ "slug": "oa-24-ai-guided-design-of-efficient-perovskite",
+ "title": "AI-guided design gives perovskite solar cells that survive 100 C",
+ "field": "chemistry",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:02:07 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "major",
+ "first_record": "2026-05-14",
+ "rung_record": "https://doi.org/10.1126/science.aef1620",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Model-chosen molecules gave cells that stayed efficient at 100 C, a known weak point; Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "AI-guided design of efficient perovskite solar cells operationally stable at 100°C",
+  "issued": "2026-5-14",
+  "published_online": null,
+  "published_print": "2026-5-14",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Jiahao Guo",
+    "affiliation": [
+     "School of Environmental Science and Engineering, Frontiers Science Center for Transformative Molecules, State Key Laboratory of Green Papermaking and Resource Recycling, Shanghai Jiao Tong University, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Bowei Li",
+    "affiliation": [
+     "Future Photovoltaic Research Center, Global Institute of Future Technology, Shanghai Jiao Tong University, Shanghai, China.",
+     "Shanghai Non-carbon Energy Conversion and Utilization Institute, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Zeyu Zhang",
+    "affiliation": [
+     "Future Photovoltaic Research Center, Global Institute of Future Technology, Shanghai Jiao Tong University, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Fang Liu",
+    "affiliation": [
+     "School of Environmental Science and Engineering, Frontiers Science Center for Transformative Molecules, State Key Laboratory of Green Papermaking and Resource Recycling, Shanghai Jiao Tong University, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Congyi Li",
+    "affiliation": [
+     "Future Photovoltaic Research Center, Global Institute of Future Technology, Shanghai Jiao Tong University, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Yao Wang",
+    "affiliation": [
+     "Future Photovoltaic Research Center, Global Institute of Future Technology, Shanghai Jiao Tong University, Shanghai, China.",
+     "Shanghai Non-carbon Energy Conversion and Utilization Institute, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Shaowei Wang",
+    "affiliation": [
+     "School of Environmental Science and Engineering, Frontiers Science Center for Transformative Molecules, State Key Laboratory of Green Papermaking and Resource Recycling, Shanghai Jiao Tong University, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Guoqing Chang",
+    "affiliation": [
+     "School of Environmental Science and Engineering, Frontiers Science Center for Transformative Molecules, State Key Laboratory of Green Papermaking and Resource Recycling, Shanghai Jiao Tong University, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Junyi Fan",
+    "affiliation": [
+     "Global College, Shanghai Jiao Tong University, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Taiyang Zhang",
+    "affiliation": [
+     "School of Chemical and Environmental Engineering, Shanghai Institute of Technology, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Yongbing Lou",
+    "affiliation": [
+     "School of Chemistry and Chemical Engineering, Southeast University, Nanjing, Jiangsu, China."
+    ]
+   },
+   {
+    "name": "Shengnan Wang",
+    "affiliation": [
+     "School of Chemistry and Chemical Engineering, Southeast University, Nanjing, Jiangsu, China."
+    ]
+   },
+   {
+    "name": "Xingzhong Cao",
+    "affiliation": [
+     "Insititute of High Energy Physics, Chinese Academy of Science, Beijing, China."
+    ]
+   },
+   {
+    "name": "Yuetian Chen",
+    "affiliation": [
+     "School of Environmental Science and Engineering, Frontiers Science Center for Transformative Molecules, State Key Laboratory of Green Papermaking and Resource Recycling, Shanghai Jiao Tong University, Shanghai, China.",
+     "Shanghai Non-carbon Energy Conversion and Utilization Institute, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Yanming Wang",
+    "affiliation": [
+     "Future Photovoltaic Research Center, Global Institute of Future Technology, Shanghai Jiao Tong University, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Yanfeng Miao",
+    "affiliation": [
+     "School of Environmental Science and Engineering, Frontiers Science Center for Transformative Molecules, State Key Laboratory of Green Papermaking and Resource Recycling, Shanghai Jiao Tong University, Shanghai, China.",
+     "Shanghai Non-carbon Energy Conversion and Utilization Institute, Shanghai, China."
+    ]
+   },
+   {
+    "name": "Yixin Zhao",
+    "affiliation": [
+     "School of Environmental Science and Engineering, Frontiers Science Center for Transformative Molecules, State Key Laboratory of Green Papermaking and Resource Recycling, Shanghai Jiao Tong University, Shanghai, China.",
+     "Future Photovoltaic Research Center, Global Institute of Future Technology, Shanghai Jiao Tong University, Shanghai, China.",
+     "Shanghai Non-carbon Energy Conversion and Utilization Institute, Shanghai, China."
+    ]
+   }
+  ],
+  "author_count": 17,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": false,
+  "abstract_present": true,
+  "abstract": "Operationally stable perovskite solar cells (PSCs) have been sought after and debated since first being demonstrated. Here, we report a four-agent collaborative artificial intelligence (AI) to guide rational design of light absorbers, ultraviolet-resistant hole transport materials, and robust heterointerfaces for stable perovskite photovoltaics. Validated through thermodynamically driven single-crystal growth and thin-film experimental characterizations, the multiagent framework identified a highly stable formamidinium-cesium lead iodide perovskite, FA 0.92 Cs 0.08 PbI 3 . AI-driven insights further enabled the design of a customized hole transport molecule, (4′-(3,6-dimethoxy-9H-carbazol-9-yl)-[1,1′-biphenyl]-4-yl)phosphonic acid, with superior ultraviolet resilience, alongside dual-side metal oxide layer incorporation into the device configuration. The designed PSC can retain 97% of initial efficiency after 1000 hours of continuous operation at 100°C. This success demonstrates an accessible and promising full-chain AI route to accelerate the application of PSCs."
+ },
+ "doi": "10.1126/science.aef1620",
+ "links_followed": [],
+ "abstract_passages": [
+  "Here, we report a four-agent collaborative artificial intelligence (AI) to guide rational design of light absorbers, ultraviolet-resistant hole transport materials, and robust heterointerfaces for stable perovskite photovoltaics.",
+  "The designed PSC can retain 97% of initial efficiency after 1000 hours of continuous operation at 100°C.",
+  "Operationally stable perovskite solar cells (PSCs) have been sought after and debated since first being demonstrated.",
+  "Validated through thermodynamically driven single-crystal growth and thin-film experimental characterizations, the multiagent framework identified a highly stable formamidinium-cesium lead iodide perovskite, FA 0.92 Cs 0.08 PbI 3 .",
+  "AI-driven insights further enabled the design of a customized hole transport molecule, (4′-(3,6-dimethoxy-9H-carbazol-9-yl)-[1,1′-biphenyl]-4-yl)phosphonic acid, with superior ultraviolet resilience, alongside dual-side metal oxide layer incorporation into the device configuration.",
+  "This success demonstrates an accessible and promising full-chain AI route to accelerate the application of PSCs."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1126/science.aef1620",
+   "final_url": "https://www.science.org/doi/10.1126/science.aef1620",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:02:06+08:00",
+   "article_types": [
+    "Journal Article"
+   ],
+   "chars": 1158,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Here, we report a four-agent collaborative artificial intelligence (AI) to guide rational design of light absorbers, ultraviolet-resistant hole transport materials, and robust heterointerfaces for stable perovskite photovoltaics.",
+    "The designed PSC can retain 97% of initial efficiency after 1000 hours of continuous operation at 100°C.",
+    "AI-guided design of efficient perovskite solar cells operationally stable at 100°C.",
+    "Operationally stable perovskite solar cells (PSCs) have been sought after and debated since first being demonstrated.",
+    "Validated through thermodynamically driven single-crystal growth and thin-film experimental characterizations, the multiagent framework identified a highly stable formamidinium-cesium lead iodide perovskite, FA0.92Cs0.08PbI3.",
+    "AI-driven insights further enabled the design of a customized hole transport molecule, (4'-(3,6-dimethoxy-9H-carbazol-9-yl)-[1,1'-biphenyl]-4-yl)phosphonic acid, with superior ultraviolet resilience, alongside dual-side metal oxide layer incorporation into the device configuration."
+   ]
+  }
+ ],
+ "open_questions": [],
+ "learn_discovery": true,
+ "later_records": {
+  "checked_on": "2026-12-10 13:10 Taipei",
+  "how": "Crossref update-to and updated-by on the paper's DOI",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded. The item stands as published."
+ }
+}

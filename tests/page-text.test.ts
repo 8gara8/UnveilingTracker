@@ -239,7 +239,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "methodology.intro": ["How this site chooses, explains, checks and counts each morning's findings. The rules below come from the same vocabularies and config files that the validator enforces on every edition.", "本站如何挑選、解說、查證與計算每天早上的發現。下列規則出自驗證程式每一期都會執行的同一批詞彙表與設定檔。"],
   "methodology.paceA": ["A, the headline, is the weekly share of papers in the leading journals counted below whose title or abstract names an AI method, for each field and for all seven together. The counts come from OpenAlex.", "A 是主要指標：下列納入計算的主要期刊中，標題或摘要提到 AI 方法的論文，每週所占的比例，每個領域各算一次，七個領域合計也算一次。數字來自 OpenAlex。"],
   "methodology.paceB": ["B is the same share across all papers in the same fields. It shows how widely AI methods are being adopted, not whether they help discover anything.", "B 是同一批領域中所有論文的同一種比例。它顯示的是 AI 方法被採用的程度，不是它們是否幫助人類有所發現。"],
-  "methodology.paceCD": ["C counts, year by year, how many of the Ledger's Landmarks had an AI role. It keeps the Landmark bar in force before the rules widened, so its years compare fairly with 2015 to 2019. The Ledger and the front page use the wider bar, so a year may list more AI Landmarks than C counts. D is the Hold rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict.", "C 逐年計算發現紀錄中的里程碑發現，有多少具有 AI 角色。它沿用規則放寬之前施行的里程碑標準，使各年份能與 2015 至 2019 年公平比較。發現紀錄與首頁採用較寬的標準，所以某一年列出的 AI 里程碑發現，可能比 C 計算的更多。D 是經得起檢驗的比率：有多少 AI 說法在放了夠久、可以判斷之後仍然成立。兩者都以件數呈現，不下定論。"],
+  "methodology.paceCD": ["C counts, year by year, how many of the Ledger's Landmarks had an AI role. It keeps the Landmark bar in force before the rules widened, so its years compare fairly with 2015 to 2019. The Ledger and the front page use the wider bar, so a year may list more AI Landmarks than C counts. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added. D is the Hold rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict.", "C 逐年計算發現紀錄中的里程碑發現，有多少具有 AI 角色。它沿用規則放寬之前施行的里程碑標準，使各年份能與 2015 至 2019 年公平比較。發現紀錄與首頁採用較寬的標準，所以某一年列出的 AI 里程碑發現，可能比 C 計算的更多。在發現紀錄自有名單上的 2026 年里程碑發現全部補齊之前，C 不計入 2026 年補登的任何里程碑發現。D 是經得起檢驗的比率：有多少 AI 說法在放了夠久、可以判斷之後仍然成立。兩者都以件數呈現，不下定論。"],
   "methodology.paceUneven": ["A week's paper counts are not even. OpenAlex dates a paper that has only a month, or only a year, to the first day of that month or of that year, so a week that holds the first day of a month counts 1.7 to 2.1 times as many papers as the weeks around it. A and B are ratios of two counts, so most of the spikes cancel, and the charts keep the weeks as they come. The year-ago window has the same pattern. For that reason the charts are monthly, and the weekly chart adds up 4 weeks at a time.", "每週的論文數量並不平均。OpenAlex 把只有月份或只有年份的論文，記在該月第一天或該年第一天，所以包含某月第一天的那一週，論文數會是前後各週的 1.7 至 2.1 倍。A 和 B 都是兩個數量的比值，大多數尖峰會互相抵銷，圖表也照原樣保留各週的數字。一年前的比較區間有相同的規律。因此圖表以月為單位，按週的圖則每次合計 4 週。"],
   "methodology.versionsNote": ["A change to any of these files is a new version. The Pace is then rebuilt for every week from 2015, so that one set of journals and phrases is compared across all the years.", "這些檔案只要有任何更動，就算新的版本。進度會因此從 2015 年起逐週重算，確保各年比較的是同一組期刊與用語。"],
   "methodology.counted": ["Counted", "納入計算"],
@@ -339,7 +339,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "trend.counter.ancient_texts_ai": ["Our own count of ancient-text findings with an AI role, at Checked or above.", "我們自己統計的古代文本發現，只計有 AI 角色、且達「已查核」或更高層級者。"],
   "trend.paceMeans": ["The Pace line at the top of the page: a rising share means more of the leading journals' papers use AI methods. It does not say the work is better.", "頁首的進度句：比例上升，代表主要期刊中有更多論文使用 AI 方法；這不代表研究變得更好。"],
   "trend.checkSpeedMeans": ["A shorter time means outside checks are keeping up with AI-aided results. It does not say the results are right.", "時間愈短，代表外部查核跟得上 AI 輔助的成果；這不代表成果一定正確。"],
-  "charts.landmarksOldBar": ["Counted by the Landmark bar in force before <date>, so the years compare fairly with 2015 to 2019.", "依 <date>之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。"],
+  "charts.landmarksOldBar": ["Counted by the Landmark bar in force before <date>, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.", "依 <date>之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。在發現紀錄自有名單上的 2026 年里程碑發現全部補齊之前，C 不計入 2026 年補登的任何里程碑發現。"],
   "methodology.checkSpeed": ["Check speed is the median number of days from a result's first public record to its first outside check at Checked or above, over the past 52 weeks, overall and by route. It counts AI results checked on or after <date>, when the rules widened. Results first published before that date count only when their check came after it. A result checked on the day it became public, as a journal paper usually is, counts as 0 days, and the table says how many did. Below 5 results a figure reads too few to judge yet.", "查核速度，是指從一項成果首次公開紀錄，到它首次獲得「已查核」或更高層級的外部查核，所經過天數的中位數，涵蓋過去 52 週，並分別列出整體與各途徑的數字。它只計入在 <date>（規則放寬之日）或之後完成查核的 AI 成果。在該日之前首次發表的成果，只有在查核發生於該日之後時才計入。一項成果在公開當天就已完成查核（期刊論文通常如此），算作 0 天，表格會註明有多少項屬於這種情況。少於 5 項成果時，數字只顯示「案例太少，尚無法判斷」。"],
   "methodology.rulesWidened": ["The rules widened on <date>. Before then a result mostly reached Checked through peer review. Since then it can reach Checked through any of five public outside checks: peer review, a machine-checked proof, a rerun by another team, named outside experts or a curator's record. The Ledger and the front page use the wider bar. Pace C keeps counting by the Landmark bar in force before that date, so that its years compare fairly with 2015 to 2019.", "規則於 <date>放寬。在那之前，一項成果主要透過同儕審查達到「已查核」；自此之後，它可以透過五種公開的外部查核中的任何一種達到「已查核」：同儕審查、機器檢驗的證明、由另一個團隊重跑、具名的外部專家，或策展者的紀錄。發現紀錄與首頁採用較寬的標準。進度 C 仍依該日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。"],
 };
@@ -1214,9 +1214,10 @@ describe("the dated sentences (SPEC §7 Page text: the rules date)", () => {
 
   it("rulesDated() writes the date in `shortDate()`'s form and in Chinese, the spec's sentences for 21 Dec 2026, and nothing else changes", () => {
     const c = rulesDated("charts.landmarksOldBar", "2026-12-21");
-    expect(c.en).toBe("Counted by the Landmark bar in force before 21 Dec 2026, so the years compare fairly with 2015 to 2019.");
-    expect(c.zh).toBe("依 2026 年 12 月 21 日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。");
-    expect(SPEC).toContain(`"${c.en}"`);
+    expect(c.en).toBe("Counted by the Landmark bar in force before 21 Dec 2026, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.");
+    expect(c.zh).toBe("依 2026 年 12 月 21 日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。在發現紀錄自有名單上的 2026 年里程碑發現全部補齊之前，C 不計入 2026 年補登的任何里程碑發現。");
+    // The spec's key table writes the sentence as it prints for a file dated 21 Dec 2026 (SPEC §7 Page text).
+    expect(specRows().get("charts.landmarksOldBar")).toBe(c.en);
     expect(rulesDated("charts.landmarksOldBar", "2026-12-10").en).toContain("before 10 Dec 2026,");
     const m = rulesDated("methodology.checkSpeed", "2026-12-21");
     expect(m.en).not.toContain("<date>");
@@ -1245,6 +1246,22 @@ describe("the dated sentences (SPEC §7 Page text: the rules date)", () => {
     expect(PAGE_TEXT["methodology.paceCD"].en).toContain("keeps the Landmark bar in force before the rules widened");
     expect(PAGE_TEXT["methodology.paceCD"].en).not.toContain("<date>");
     expect(PAGE_TEXT["methodology.paceCD"].en).toContain("a year may list more AI Landmarks than C counts");
+  });
+
+  it("charts.landmarksOldBar and methodology.paceCD each say that C leaves out every 2026 catch-up Landmark until the Ledger's full 2026 set is added (SPEC §8.14, Drop)", () => {
+    for (const key of ["charts.landmarksOldBar", "methodology.paceCD"] as const) {
+      expect(PAGE_TEXT[key].en, key).toContain("C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.");
+      expect(PAGE_TEXT[key].zh, key).toContain("C 不計入 2026 年補登的任何里程碑發現");
+      expect(PAGE_TEXT[key].zh, key).toContain("全部補齊之前");
+    }
+    // Each sentence stands once, and the dated key still holds its date token once in each language.
+    expect(PAGE_TEXT["charts.landmarksOldBar"].en.split("catch-up Landmark").length - 1).toBe(1);
+    expect(PAGE_TEXT["methodology.paceCD"].en.split("catch-up Landmark").length - 1).toBe(1);
+    expect(rulesDated("charts.landmarksOldBar", "2026-12-21").en).toBe(
+      `Counted by the Landmark bar in force before 21 Dec 2026, so the years compare fairly with 2015 to 2019. ${PAGE_TEXT["methodology.paceCD"].en.match(/C leaves out[^.]*\./)![0]}`,
+    );
+    // A key that does not carry the sentence fails the check above: the rules-widened note does not.
+    expect(PAGE_TEXT["methodology.rulesWidened"].en).not.toContain("catch-up Landmark");
   });
 
   it("rulesWidened() is the note of §7 Charts and takes any real date", () => {

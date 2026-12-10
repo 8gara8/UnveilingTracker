@@ -1,0 +1,29 @@
+{
+ "slug": "gdm-alphaevolve-impact",
+ "title": "gdm-alphaevolve-impact",
+ "field": "math",
+ "place": 1,
+ "read_on": "2026-12-10T02:26:57.707Z",
+ "items": [
+  {
+   "url": "https://deepmind.google/blog/alphaevolve-impact/",
+   "final_url": "https://deepmind.google/blog/alphaevolve-impact/",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:26:57+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 2502,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "“The solution the Google team discovered using AlphaEvolve unlocks meaningfully higher accuracy rates for our sequencing instruments.",
+    "In genomics, AlphaEvolve was used to improve DeepConsensus—a model developed by Google Research for correcting DNA sequencing errors— achieving a 30% reduction in variant detection errors.",
+    "For optimization problems in particular, we can now quickly test potential inequalities for counterexamples, or to confirm our beliefs in what the extremizers are, which greatly improves our intuition about these problems and allows us to find rigorous proofs more readily.” — Terence Tao, Professor of Mathematics at UCLA AlphaEvolve has also broken records for classic mathematical challenges, including improving lower bounds for the Traveling Salesman Problem and Ramsey Numbers.",
+    "“Tools such as AlphaEvolve are giving mathematicians very useful new capabilities.",
+    "In earth sciences, AlphaEvolve translated complex geospatial data into more reliable, actionable insights."
+   ]
+  }
+ ]
+}

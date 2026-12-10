@@ -1,0 +1,29 @@
+{
+ "slug": "ant-dwarf-planet",
+ "title": "ant-dwarf-planet",
+ "field": "phys",
+ "place": 1,
+ "read_on": "2026-12-10T02:27:16.768Z",
+ "items": [
+  {
+   "url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
+   "final_url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
+   "status": 200,
+   "via": "get",
+   "fetched_at": "2026-12-10T10:27:16+08:00",
+   "article_types": [],
+   "title_found": "",
+   "chars": 12949,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "01Two searches in parallel Astronomers have found thousands of planets around other stars, but only a few dozen bodies with a size greater than 500 kilometers have been discovered in our solar system beyond Neptune.",
+    "This November, a new candidate turned up in public telescope archives.",
+    "I used MAST and NASA/IPAC’s Infrared Science Archive to search the TESS, Pan-STARRS1, and ZTF data.",
+    "I'm inspired by stacking techniques using archival public data, e.g. see https://arxiv.org/abs/2610.40106 In just under five hours, Claude found an exceptionally bright new dwarf planet candidate.",
+    "Rubin Observatory announced the discovery of the brightest object beyond Neptune in more than 10 years.7 A team at MIT led by Te Han then found it in older images from TESS, a small NASA space telescope built to find exoplanets (Han et al., 2026a)."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "id": "L-007",
+ "slug": "oa-127-toward-life-with-a-19-amino-acid-alphabe",
+ "title": "Generative AI helps redesign a cell to use 19 amino acids",
+ "field": "biology",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:02:01 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "major",
+ "first_record": "2026-04-30",
+ "rung_record": "https://doi.org/10.1126/science.aeb5171",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "AI-designed proteins let a cell lineage work without one of its twenty amino acids; peer-reviewed in Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "Toward life with a 19–amino acid alphabet through generative artificial intelligence design",
+  "issued": "2026-4-30",
+  "published_online": null,
+  "published_print": "2026-4-30",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Liyuan Liu",
+    "affiliation": [
+     "Department of Systems Biology, Columbia University, New York, NY, USA."
+    ]
+   },
+   {
+    "name": "Charlotte Rochereau",
+    "affiliation": [
+     "Department of Systems Biology, Columbia University, New York, NY, USA.",
+     "Integrated Program in Cellular, Molecular, and Biomedical Studies, Columbia University, New York, NY, USA."
+    ]
+   },
+   {
+    "name": "Simon Kozlov",
+    "affiliation": [
+     "Faculty of Arts and Sciences, Harvard University, Cambridge, MA, USA.",
+     "Department of Biology, Massachusetts Institute of Technology, Cambridge, MA, USA."
+    ]
+   },
+   {
+    "name": "Guillaume Urtecho",
+    "affiliation": [
+     "Department of Systems Biology, Columbia University, New York, NY, USA."
+    ]
+   },
+   {
+    "name": "Xiaonan Liu",
+    "affiliation": [
+     "Department of Biology, Massachusetts Institute of Technology, Cambridge, MA, USA.",
+     "Department of Biostatistics, Harvard University, Cambridge, MA, USA."
+    ]
+   },
+   {
+    "name": "Jiahui Zhao",
+    "affiliation": [
+     "Department of Systems Biology, Columbia University, New York, NY, USA."
+    ]
+   },
+   {
+    "name": "Jasmine Wang",
+    "affiliation": [
+     "Department of Systems Biology, Columbia University, New York, NY, USA."
+    ]
+   },
+   {
+    "name": "Yiming Huang",
+    "affiliation": [
+     "Department of Systems Biology, Columbia University, New York, NY, USA."
+    ]
+   },
+   {
+    "name": "Yiming Qu",
+    "affiliation": [
+     "Department of Systems Biology, Columbia University, New York, NY, USA."
+    ]
+   },
+   {
+    "name": "Zetian Zhang",
+    "affiliation": [
+     "Department of Systems Biology, Columbia University, New York, NY, USA.",
+     "Department of Biomedical Engineering, Columbia University, New York, NY, USA."
+    ]
+   },
+   {
+    "name": "Tomasz Blazejewski",
+    "affiliation": [
+     "Department of Systems Biology, Columbia University, New York, NY, USA.",
+     "Integrated Program in Cellular, Molecular, and Biomedical Studies, Columbia University, New York, NY, USA."
+    ]
+   },
+   {
+    "name": "Avi Swartz",
+    "affiliation": [
+     "Faculty of Arts and Sciences, Harvard University, Cambridge, MA, USA."
+    ]
+   },
+   {
+    "name": "Sergey Ovchinnikov",
+    "affiliation": [
+     "Department of Biology, Massachusetts Institute of Technology, Cambridge, MA, USA.",
+     "John Harvard Distinguished Science Fellowship, Harvard University, Cambridge, MA, USA."
+    ]
+   },
+   {
+    "name": "Harris H. Wang",
+    "affiliation": [
+     "Department of Systems Biology, Columbia University, New York, NY, USA.",
+     "Department of Biomedical Engineering, Columbia University, New York, NY, USA.",
+     "Department of Pathology and Cell Biology, Columbia University, New York, NY, USA."
+    ]
+   }
+  ],
+  "author_count": 14,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": true,
+  "abstract": "Because all known living organisms are made from at least 20 canonical amino acids, the feasibility of life using a more simplified alphabet remains unclear. In this work, we leveraged computational design and synthetic biology to explore building a cell from a 19–amino acid alphabet. Initial analyses suggested that isoleucine (Ile) may be dispensable, which we confirmed by directly replacing Ile residues in essential proteins in Escherichia coli . Critically, protein language models and structure-based models were necessary to redesign functional Ile-less proteins in most cases. We systematically replaced all 382 Ile residues from the ribosome and combined 21 redesigned subunits at a native genomic locus to produce a viable, evolutionarily stable cell. This work provides a roadmap to create the first 19–amino acid organism since early evolution."
+ },
+ "doi": "10.1126/science.aeb5171",
+ "links_followed": [],
+ "abstract_passages": [
+  "Because all known living organisms are made from at least 20 canonical amino acids, the feasibility of life using a more simplified alphabet remains unclear.",
+  "In this work, we leveraged computational design and synthetic biology to explore building a cell from a 19–amino acid alphabet.",
+  "Initial analyses suggested that isoleucine (Ile) may be dispensable, which we confirmed by directly replacing Ile residues in essential proteins in Escherichia coli .",
+  "Critically, protein language models and structure-based models were necessary to redesign functional Ile-less proteins in most cases.",
+  "We systematically replaced all 382 Ile residues from the ribosome and combined 21 redesigned subunits at a native genomic locus to produce a viable, evolutionarily stable cell.",
+  "This work provides a roadmap to create the first 19–amino acid organism since early evolution."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1126/science.aeb5171",
+   "final_url": "https://www.science.org/doi/10.1126/science.aeb5171",
+   "status": 200,
+   "via": "crossref",
+   "fetched_at": "2026-12-10T12:01:59+08:00",
+   "article_types": [],
+   "chars": 950,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Toward life with a 19–amino acid alphabet through generative artificial intelligence design Because all known living organisms are made from at least 20 canonical amino acids, the feasibility of life using a more simplified alphabet remains unclear.",
+    "In this work, we leveraged computational design and synthetic biology to explore building a cell from a 19–amino acid alphabet.",
+    "Initial analyses suggested that isoleucine (Ile) may be dispensable, which we confirmed by directly replacing Ile residues in essential proteins in Escherichia coli .",
+    "Critically, protein language models and structure-based models were necessary to redesign functional Ile-less proteins in most cases.",
+    "We systematically replaced all 382 Ile residues from the ribosome and combined 21 redesigned subunits at a native genomic locus to produce a viable, evolutionarily stable cell.",
+    "This work provides a roadmap to create the first 19–amino acid organism since early evolution."
+   ]
+  }
+ ],
+ "open_questions": [],
+ "learn_discovery": true,
+ "later_records": {
+  "checked_on": "2026-12-10 13:10 Taipei",
+  "how": "Crossref update-to and updated-by on the paper's DOI",
+  "found": [],
+  "statement": "No correction, retraction or expression of concern is recorded. The item stands as published."
+ }
+}

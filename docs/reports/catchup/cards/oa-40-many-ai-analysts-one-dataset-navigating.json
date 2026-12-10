@@ -1,0 +1,94 @@
+{
+ "id": "L-041",
+ "slug": "oa-40-many-ai-analysts-one-dataset-navigating",
+ "title": "Many AI analysts, one dataset: the answers spread out widely",
+ "field": "social",
+ "place": 2,
+ "kept": true,
+ "read_on": "2026-12-10 12:04:10 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_ran",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-07-14",
+ "rung_record": "https://doi.org/10.1073/pnas.2606495123",
+ "setback": true,
+ "big_if_holds": false,
+ "case": "Agentic data-science runs on one dataset produced a wide multiverse of results; PNAS.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Proceedings of the National Academy of Sciences",
+  "publisher": "National Academy of Sciences",
+  "title": "Many AI analysts, one dataset: Navigating the agentic data science multiverse",
+  "issued": "2026-7-14",
+  "published_online": "2026-7-14",
+  "published_print": "2026-7-21",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Martin Bertran",
+    "affiliation": [
+     "Amazon"
+    ]
+   },
+   {
+    "name": "Riccardo Fogliato",
+    "affiliation": [
+     "Amazon"
+    ]
+   },
+   {
+    "name": "Zhiwei Steven Wu",
+    "affiliation": [
+     "Amazon",
+     "Software and Societal Systems Department, School of Computer Science, Carnegie Mellon University"
+    ]
+   }
+  ],
+  "author_count": 3,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": true,
+  "abstract": "Empirical conclusions depend not only on data but also on analytic decisions. Many-analyst studies have quantified this dependence: independent teams testing the same hypothesis on the same dataset regularly reach conflicting conclusions. But such studies require costly human coordination. We show that fully autonomous AI analysts built on large language models (LLMs) can, cheaply and at scale, produce the analytic dispersion observed in human many-analyst studies. In our framework, each AI analyst independently executes a complete analysis pipeline on a fixed dataset and hypothesis; a separate AI auditor screens every run for methodological validity. Across three datasets, AI analyst-produced analyses exhibit substantial dispersion in effect sizes, P -values, and conclusions. This dispersion can be traced to identifiable analytic choices in preprocessing, model specification, and inference that vary systematically across LLM and persona conditions. Critically, the outcomes are steerable: reassigning the analyst persona or LLM shifts the distribution of results even among methodologically sound runs. These results highlight a central challenge for AI-automated empirical science: when defensible analyses are cheap to generate, evidence becomes abundant and vulnerable to selective reporting. The same capability also helps address it: treating analyst results as distributions makes analytic uncertainty visible, and deploying AI analysts against a published specification can reveal how much disagreement stems from underspecified design choices. Taken together, our results motivate a transparency norm: AI-generated analyses should be accompanied by multiverse-style reporting and full disclosure of the prompts used, on par with code and data."
+ },
+ "doi": "10.1073/pnas.2606495123",
+ "links_followed": [],
+ "abstract_passages": [
+  "We show that fully autonomous AI analysts built on large language models (LLMs) can, cheaply and at scale, produce the analytic dispersion observed in human many-analyst studies.",
+  "Empirical conclusions depend not only on data but also on analytic decisions.",
+  "The same capability also helps address it: treating analyst results as distributions makes analytic uncertainty visible, and deploying AI analysts against a published specification can reveal how much disagreement stems from underspecified design choices.",
+  "Taken together, our results motivate a transparency norm: AI-generated analyses should be accompanied by multiverse-style reporting and full disclosure of the prompts used, on par with code and data.",
+  "Many-analyst studies have quantified this dependence: independent teams testing the same hypothesis on the same dataset regularly reach conflicting conclusions.",
+  "In our framework, each AI analyst independently executes a complete analysis pipeline on a fixed dataset and hypothesis; a separate AI auditor screens every run for methodological validity."
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://doi.org/10.1073/pnas.2606495123",
+   "final_url": "https://pnas.org/doi/10.1073/pnas.2606495123",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T12:04:08+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "chars": 1862,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "We show that fully autonomous AI analysts built on large language models (LLMs) can, cheaply and at scale, produce the analytic dispersion observed in human many-analyst studies.",
+    "Empirical conclusions depend not only on data but also on analytic decisions.",
+    "The same capability also helps address it: treating analyst results as distributions makes analytic uncertainty visible, and deploying AI analysts against a published specification can reveal how much disagreement stems from underspecified design choices.",
+    "Many AI analysts, one dataset: Navigating the agentic data science multiverse.",
+    "Many-analyst studies have quantified this dependence: independent teams testing the same hypothesis on the same dataset regularly reach conflicting conclusions.",
+    "In our framework, each AI analyst independently executes a complete analysis pipeline on a fixed dataset and hypothesis; a separate AI auditor screens every run for methodological validity."
+   ]
+  }
+ ],
+ "open_questions": []
+}

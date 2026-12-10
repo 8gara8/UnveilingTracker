@@ -1,0 +1,108 @@
+{
+  "longlist_id": "L-059",
+  "field": "chemistry",
+  "subfield": "catalysis",
+  "kind": "result",
+  "title": "Lila Sciences says its AI-directed lab screened 2,942 catalysts for green hydrogen",
+  "explainer": {
+    "found": "Lila Sciences says its AI-directed lab screened 2,942 catalysts for green hydrogen in three months and identified six palladium-based families.",
+    "matters": "Lila says its lead catalyst matched ruthenium's performance after more than 1,000 hours of acid testing. It says palladium is far cheaper and more abundant.",
+    "ai_helped": "Lila Sciences says its AI-directed lab did the screening, with an AI model ranking what to make next. The preprint says people supervised it.",
+    "how_sure": "Preprint. No peer review or outside check of the arXiv paper is shown, and the figures come from Lila Sciences' own post. So this is an uncounted claim by its makers.",
+    "background": "A catalyst speeds up a chemical reaction without being used up. Green hydrogen is hydrogen fuel made from water with clean electricity.",
+    "could_lead": "If another lab repeats the result, palladium-based catalysts could cut the need for ruthenium, one of Earth's rarest metals, in green hydrogen. Until then the result stays a claim by its makers."
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_ran",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "AI-directed lab",
+        "maker": "Lila Sciences"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s2",
+        "quote": "Results flowed back into the AI model, which generated a ranked list of candidate compositions to make next.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "artificial intelligence (AI)-guided, human-supervised closed-loop platform (>90% automation)",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": "Peer review of the preprint, or an independent lab testing the lead catalyst, would settle it.",
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-09-24",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "note": "The arXiv page shows the paper submitted on 24 Sep 2026 and a second version on 25 Sep 2026."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "AI-guided high-throughput discovery of iridium- and ruthenium-free palladium-oxide catalysts for durable acidic oxygen evolution",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2609.30133",
+      "doi": null,
+      "published_at": "2026-09-24"
+    },
+    {
+      "id": "s2",
+      "kind": "lab_post",
+      "title": "How an AI-run lab cracked open green hydrogen's catalyst problem",
+      "publisher": "Lila Sciences",
+      "affiliation": null,
+      "url": "https://www.lila.ai/news/how-an-ai-run-lab-cracked-open-green-hydrogens-catalyst-problem",
+      "doi": null,
+      "published_at": "2026-09-25"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2609.30133"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Lila Sciences",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "catalyst",
+      "definition": "A material that speeds up a chemical reaction without being used up."
+    },
+    {
+      "new": true,
+      "term": "green hydrogen",
+      "definition": "Hydrogen fuel made from water using electricity from clean sources."
+    }
+  ],
+  "related": [],
+  "first_published": "2026-09-24"
+}

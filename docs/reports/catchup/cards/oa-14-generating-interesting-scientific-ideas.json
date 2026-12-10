@@ -1,0 +1,48 @@
+{
+ "slug": "oa-14-generating-interesting-scientific-ideas",
+ "title": "Generating interesting scientific ideas using knowledge graphs and LLMs: Evaluations with 100 research group leaders",
+ "field": "soc",
+ "place": 2,
+ "read_on": "2026-12-10T02:27:51.999Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1073/pnas.2611349123",
+   "final_url": "https://pnas.org/doi/10.1073/pnas.2611349123",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:27:51+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "title_found": "Generating interesting scientific ideas using knowledge graphs and LLMs: Evaluations with 100 research group leaders.",
+   "chars": 1769,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "Nevertheless, graph features can be used to control properties of ideas, and, using this unique evaluation dataset, we show that idea interest can be predicted with both a supervised neural network based on graph features and a zero-shot ranking approach based on an LLM.",
+    "We find that supplying concept pairs selected using the knowledge graph does not improve expert-rated interest over a titles-only GPT baseline.",
+    "Here, we introduce SCIMUSE, which generates personalized research ideas using a knowledge graph of 58 million papers and a large language model (LLM)."
+   ],
+   "doi": "10.1073/pnas.2611349123",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Generating interesting scientific ideas using knowledge graphs and LLMs: Evaluations with 100 research group leaders",
+    "container": "Proceedings of the National Academy of Sciences",
+    "published_online": "2026-11-9",
+    "published_print": "2026-11-17",
+    "posted": null,
+    "issued": "2026-11-9",
+    "authors": [
+     "Xuemei Gu",
+     "Mario Krenn"
+    ],
+    "author_count": 2,
+    "relations": [],
+    "updated_by": []
+   }
+  }
+ ]
+}

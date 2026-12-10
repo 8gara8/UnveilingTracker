@@ -1,0 +1,42 @@
+{
+  "kind": "discovery",
+  "title": "RFdiffusion3: an AI method for designing biopolymers",
+  "text": "A paper in the journal Science describes RFdiffusion3, an AI method for designing biopolymers. Biopolymers are long molecules built from many repeating units, such as proteins.\n\nThe question is where atoms go. The abstract says that what biomolecules, the molecules of living things, can do comes from where many atoms sit in three-dimensional space. That includes the work of an enzyme, a molecule that speeds up a chemical reaction. To design a molecule for a job, a designer must put atoms in chosen places. A condition that the atoms of a design must meet is called an atomic constraint. A design can face a whole set of them, which the abstract calls complex.\n\nJasper Butcher and co-authors wrote the paper. They work at the Institute for Protein Design at the University of Washington. They say RFdiffusion3 meets sets of atomic constraints \"more rapidly and accurately than previous methods\". The abstract says this holds across several challenges, from enzyme design to RNA structure design. RNA is a molecule that cells build from the instructions in DNA.\n\nWhat did the AI do? RFdiffusion3 is a generative AI method: it creates new designs, rather than only sorting or labelling what already exists. The abstract says it uses \"free-atom diffusion\" and does not explain the term. It does not say what was made with it, whether any design was tested in a laboratory, or what the people did.\n\nHow sure are we? The tracker files this at Checked. That rung means someone outside the team has checked the result by a public route. Here the route is peer review. A journal asks other experts to read a paper before it prints it. Science published this one on 26 November 2026. We do not know who the reviewers were. Peer review checks a paper. It does not usually repeat the work. Nothing we read shows another team trying RFdiffusion3. The comparison with earlier methods is the authors' own.\n\nWhat has happened since? We searched the paper's record in Crossref, a public index of journal papers, for a correction, a retraction or an expression of concern. On 10 December 2026, Taipei time, we found none. We searched no other later record.\n\nWhat is still missing? We read only the abstract, the paper's short summary. It gives no numbers. It does not name the earlier methods, say how much faster or more accurate RFdiffusion3 is, or say who measured it. Crossref also lists a record that supplements the paper. We could not open it.\n\nWhat can you take from this? A journal's decision to publish is a real step. But \"more rapidly and accurately than previous methods\" is a comparison that the makers made. Ask what the method was compared with, who measured it, and whether another team has tried it. If other labs find the same gains, designers could use the method for enzymes and RNA structures with chosen atom positions.",
+  "based_on": [
+    "cu:2026-11-26-01"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "paper",
+      "title": "Atomic functional site scaffolding in biopolymers with RFdiffusion3",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.aeh2982",
+      "doi": "10.1126/science.aeh2982",
+      "published_at": "2026-11-26"
+    }
+  ],
+  "terms": [
+    {
+      "new": false,
+      "id": "biopolymer"
+    },
+    {
+      "new": false,
+      "id": "enzyme"
+    },
+    {
+      "new": false,
+      "id": "rna"
+    },
+    {
+      "new": false,
+      "id": "generative-ai"
+    },
+    {
+      "new": false,
+      "id": "protein-design"
+    }
+  ]
+}

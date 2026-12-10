@@ -1,0 +1,4 @@
+{
+  "reason": "Dropped by the lead's scope pass on 2026-12-10, before it was written: the card shows a language model against physicians on clinical reasoning tests, so AI itself is what was tested, not something AI helped find. That is a study of AI itself on the same footing as the dropped L-004, L-009, L-019 and L-029 (decided.md rule 1), it shows no harm to science so it cannot be a setback, and STYLE section 5's Capability asks for a measurable jump in what AI can do for discovery.",
+  "what_would_fix": "Nothing in this catch-up: it is out of scope under SPEC section 1. A later decision by JL to count clinical evaluations as Capability findings would reopen it; its card (docs/reports/catchup/cards/) is kept."
+}

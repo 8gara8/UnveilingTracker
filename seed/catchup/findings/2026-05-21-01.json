@@ -1,0 +1,126 @@
+{
+  "longlist_id": "L-012",
+  "field": "mathematics",
+  "subfield": "formal-proof",
+  "kind": "result",
+  "title": "AI agent resolves nine open Erdős problems with formal proof search",
+  "explainer": {
+    "found": "An AI agent resolved nine of 353 open Erdős problems on its own. It also proved 44 of 492 conjectures from the On-Line Encyclopedia of Integer Sequences.",
+    "matters": "Unreliability limits language models in mathematics research, the authors say. Checking every proof step by program helps.",
+    "ai_helped": "Authors mostly at Google DeepMind built a formal proof search agent. The paper's method has language models write proofs in languages like Lean.",
+    "how_sure": "Checked. Science published the paper after peer review. The authors, mostly at Google DeepMind, built the agent, so the account of its work is their own claim. No outside repeat is shown.",
+    "background": "A formal proof is written in a strict computer language such as Lean, so a program can check each step. An open problem has no known answer. Erdős problems are a named set of maths questions, some still open.",
+    "could_lead": "The authors say the agent is being deployed in research areas such as graph theory and quantum optics. If it works there too, it could help settle more open questions. Outside checks would show how far that holds."
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "formal proof search agent",
+        "maker": "Google DeepMind"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "We built an artificial intelligence agent for formal proof search that autonomously resolved nine of 353 open Erdős problems",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "Even a basic agent alternating LLM-based generation with Lean-based verification replicated the Erdős successes.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "ledger_frame": null,
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-05-21",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "The arXiv page shows the first version submitted on 21 May 2026."
+    },
+    {
+      "rung": "checked",
+      "date": "2026-10-08",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "note": "Science published the paper after peer review."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Advancing mathematics research with AI-driven formal proof search",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.aej2213",
+      "doi": "10.1126/science.aej2213",
+      "published_at": "2026-10-08"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Advancing Mathematics Research with AI-Driven Formal Proof Search",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2605.22763",
+      "doi": null,
+      "published_at": "2026-05-21"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.aej2213"
+    ],
+    "arxiv": [
+      "2605.22763"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "George Tsoukalas and co-authors",
+      "ror": null
+    },
+    {
+      "name": "Google DeepMind",
+      "ror": null
+    }
+  ],
+  "terms": [
+    {
+      "new": true,
+      "term": "formal proof",
+      "definition": "A proof written in a strict computer language, so that a program can check every step."
+    },
+    {
+      "new": true,
+      "term": "Lean",
+      "definition": "A language for writing formal proofs. Its compiler, a program that checks the text, verifies every proof step."
+    },
+    {
+      "new": false,
+      "id": "conjecture"
+    }
+  ],
+  "related": [],
+  "first_published": "2026-05-21"
+}

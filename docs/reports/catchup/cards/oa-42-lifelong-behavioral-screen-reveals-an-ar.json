@@ -1,0 +1,49 @@
+{
+ "slug": "oa-42-lifelong-behavioral-screen-reveals-an-ar",
+ "title": "Lifelong behavioral screen reveals an architecture of vertebrate aging",
+ "field": "bio",
+ "place": 2,
+ "read_on": "2026-12-10T02:29:05.183Z",
+ "items": [
+  {
+   "url": "https://doi.org/10.1126/science.aea9795",
+   "final_url": "https://www.science.org/doi/10.1126/science.aea9795",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T10:29:04+08:00",
+   "article_types": [
+    "research-article",
+    "Journal Article"
+   ],
+   "title_found": "Lifelong behavioral screen reveals an architecture of vertebrate aging.",
+   "chars": 942,
+   "login_wall": false,
+   "empty": false,
+   "dates_found": [],
+   "passages": [
+    "We found that animals follow distinct individual aging trajectories."
+   ],
+   "doi": "10.1126/science.aea9795",
+   "crossref": {
+    "status": 200,
+    "type": "journal-article",
+    "title": "Lifelong behavioral screen reveals an architecture of vertebrate aging",
+    "container": "Science",
+    "published_online": null,
+    "published_print": "2026-3-12",
+    "posted": null,
+    "issued": "2026-3-12",
+    "authors": [
+     "Claire N. Bedbrook",
+     "Ravi D. Nath",
+     "Libby Zhang"
+    ],
+    "author_count": 6,
+    "relations": [
+     "is-supplemented-by"
+    ],
+    "updated_by": []
+   }
+  }
+ ]
+}
