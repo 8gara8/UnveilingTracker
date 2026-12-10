@@ -24,3 +24,4 @@ export * from "./context";
 export * from "./config";
 export * from "./reference";
 export * from "./seed";
+export * from "./catchup";

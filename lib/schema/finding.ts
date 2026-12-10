@@ -87,6 +87,9 @@ export const FindingBase = z.strictObject({
   briefs: z.array(IsoDate),
   history: z.boolean(),
   catch_up: z.boolean().default(false).describe("true on each finding the 2026 catch-up publishes (SPEC §4.16); a stored finding without the key reads false"),
+  // STAND-IN (package CW2): the catch-up's `ledger_frame` (SPEC §12.7), optional so that no stored or fixture file changes while CW1's
+  // default-null form is not yet here. CW1's `ledger_frame: string | null` with a null default replaces this line when the two merge.
+  ledger_frame: z.string().min(1).nullable().optional().describe("The frame entry that lists a catch-up Landmark (SPEC §12.7), set by the catch-up's publish; absent elsewhere"),
   disclosure: z.boolean(),
   applications: z.tuple([]),
   updated: IsoDate,
