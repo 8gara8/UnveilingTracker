@@ -566,6 +566,15 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
     // the publishers kept typed are the three whose pages a plain GET reads and that name a type; the rest are judged by the URL test alone
     expect(t.publishers.filter((p) => p.type_field !== null).map((p) => [p.id, p.type_field])).toEqual([["nature", "dc.type"], ["springer", "dc.type"], ["plos", "citation_article_type"]]);
   });
+
+  it("the spec and docs/PROVENANCE.md name source-tiers.json's current version, so a version change cannot leave their history a version behind (SPEC section 0.4 row 734)", () => {
+    const v = SEED.sourceTiers.version;
+    const provenance = fs.readFileSync(path.join(root, "docs", "PROVENANCE.md"), "utf8");
+    const row = provenance.split("\n").find((l) => l.startsWith("| `config/source-tiers.json` |"));
+    expect(row, "the PROVENANCE row of config/source-tiers.json").toBeDefined();
+    expect(row, "that row's history of the file").toContain(`version ${v}`);
+    expect(fs.readFileSync(path.join(root, "SPEC.md"), "utf8"), "a section 0.4 row that puts the file at its current version").toContain(`\`source-tiers.json\` is at version ${v}`);
+  });
 });
 
 describe("config/counters.json, markers.json, ai-drugs.json and standing-stories.json", () => {

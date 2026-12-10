@@ -21,7 +21,7 @@ import { CheckersFile, LabsFile, PostHostsFile, SourceTiersFile } from "@/lib/sc
 import { RUNG_EVIDENCE, RUNG_EVIDENCE_V04 } from "@/lib/rungs";
 import { Evidence } from "@/lib/schema/misc";
 import { blockedEntry, hostMatches, normalizeUrl } from "@/lib/urls";
-import { BLOCKED_HOSTS, blockedForm, COUNTED_RUNGS, SOURCE_KINDS } from "@/lib/vocab";
+import { BLOCKED_HOSTS, blockedForm, COUNTED_RUNGS, SOURCE_KIND_INFO, SOURCE_KINDS } from "@/lib/vocab";
 import type { SourceKind } from "@/lib/vocab";
 
 const configDir = path.join(__dirname, "..", "config");
@@ -279,9 +279,12 @@ describe("the allowlist's examples", () => {
 });
 
 describe("source-tiers.json version 4: a preprint server's and Lean's own pages (SPEC §4.16, §12.7: a concept card's sources)", () => {
-  // The six pages Kobol's KC2 read for the catch-up's concept cards (docs/reports/catchup/KC2-report.md): what a preprint is and how a server
-  // screens it, and what Lean and a machine-checked proof are. Each is the host's own account of itself, so each is cited as a lab_post
-  // ("a lab's own post about its own work") and as nothing else: a help page is no preprint, and `statement` would carry weight in RUNG_EVIDENCE.
+  // The six addresses of the catch-up's concept cards that an entry now admits (docs/reports/catchup/KC2-report.md names them): what a preprint
+  // is and how a server screens it, and what Lean is. None has been read yet: KC2's card records its four preprint pages and lean-lang.org/about/
+  // as "not fetched or host refused", and lean-lang.org/documentation/ is in KC2's table of entries but not on its card. The Kobol read that
+  // SPEC §12.7 asks for comes before a card cites any of them (SPEC §0.4 row 734). Each is the host's own account of itself, so each is cited
+  // as a lab_post ("a lab's own post about its own work") and as nothing else: a help page is no preprint, and `statement` would carry weight
+  // in RUNG_EVIDENCE. A path is a prefix, so a card cites the forms below, with the slash; SIBLINGS holds the forms that fail by design.
   const PAGES = [
     "https://info.arxiv.org/help/moderation/index.html",
     "https://info.arxiv.org/help/submit/index.html",
@@ -340,17 +343,34 @@ describe("source-tiers.json version 4: a preprint server's and Lean's own pages 
     }
   });
 
-  it("the www and the bare host of bioRxiv, medRxiv and Lean read alike, in any case, and a subdomain of Lean's host is read as its host is", () => {
+  it("the www and the bare host of bioRxiv, medRxiv and Lean read alike, in any case, and a host that only ends like one is no host of it", () => {
     for (const url of [
       "https://biorxiv.org/about/FAQ", "https://www.biorxiv.org/about/FAQ", "https://medrxiv.org/about/FAQ", "https://www.medrxiv.org/about/FAQ",
       "https://lean-lang.org/about/", "https://www.lean-lang.org/about/", "https://LEAN-LANG.ORG/About/", "https://lean-lang.org/DOCUMENTATION/x", "https://lean-lang.org//about/x",
       "https://lean-lang.org/%61bout/x", "https://Info.Arxiv.Org/Help/Submit/Index.html", "https://info.arxiv.org./help/submit/index.html",
     ]) expect(kinds(url), url).toEqual(["lab_post"]);
-    // the file's host rule (a host entry matches its subdomains) holds for these entries as for every other
-    expect(kinds("https://sub.info.arxiv.org/help/x")).toEqual(["lab_post"]);
     expect(kinds("https://lean-lang.org.example.com/about/")).toEqual([]);
     expect(kinds("https://notlean-lang.org/about/")).toEqual([]);
     expect(kinds("https://biorxiv.org.example.com/about/")).toEqual([]);
+  });
+
+  it("a host entry also reads its subdomains (the file's rule, SPEC §4.11), so these entries admit /about/ and /help/ on subdomains too: known, not designed, and unread", () => {
+    // The entries were written for the bare and www hosts, and a publisher entry has no exact-host form (`post-hosts.json` has `exact_hosts`),
+    // so the rule widens each of them to every host beneath it. The first subdomain is made up; the other four are hosts the review of these entries
+    // named (bioRxiv's connect and API hosts, Lean's package registry and web editor), which no one has read from here. The Kobol read of SPEC
+    // §0.4 row 734 confirms that none holds user-contributed pages under /about/ or /help/. If one does, publishers gain `exact_hosts` (a code
+    // change) or the entry loses the host, and this test changes with it.
+    for (const url of [
+      "https://sub.info.arxiv.org/help/x", "https://connect.biorxiv.org/about/x", "https://api.biorxiv.org/about/x",
+      "https://reservoir.lean-lang.org/about/x", "https://live.lean-lang.org/about/x",
+    ]) {
+      expect(kinds(url), url).toEqual(["lab_post"]);
+      expect(publishersFor(url, SEED).map((p) => p.id), url).toHaveLength(1);
+    }
+    // and only under the listed paths: a subdomain's other pages are no entry's
+    for (const url of ["https://reservoir.lean-lang.org/", "https://reservoir.lean-lang.org/@owner/package", "https://live.lean-lang.org/", "https://sub.info.arxiv.org/news/"]) {
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: [], refusal: "unlisted", by: null });
+    }
   });
 
   it("the next path over is listed by no entry: a sibling page fails as unlisted for every kind", () => {
@@ -385,6 +405,13 @@ describe("source-tiers.json version 4: a preprint server's and Lean's own pages 
       Object.entries(table).filter(([, rows]) => rows.some((r) => r.kind === "lab_post")).map(([rung]) => rung);
     expect(rungsTaking(RUNG_EVIDENCE)).toEqual(["claimed"]);
     expect(rungsTaking(RUNG_EVIDENCE_V04)).toEqual(["claimed"]);
+  });
+
+  it("a concept card's source list prints these pages as 'Lab post': a loose fit for a preprint server's help page, chosen for the rung weight above (SPEC §0.4 row 734)", () => {
+    // The label and gloss belong to the kind (`sourceLine()` prints SOURCE_KIND_INFO), so they are the same for a lab's own post. If JL prefers another
+    // gloss or a new kind for these pages, that is a code change that moves this test and the row with it.
+    expect(SOURCE_KIND_INFO.lab_post.en).toBe("Lab post");
+    expect(SOURCE_KIND_INFO.lab_post.means).toBe("a lab's own post about its own work");
   });
 
   it("holds only through these entries: without them the six are unlisted, and the file's other entries are the same", () => {
