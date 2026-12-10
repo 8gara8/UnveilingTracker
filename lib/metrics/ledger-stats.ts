@@ -37,6 +37,12 @@ export const HOLD_KINDS = ["result", "capability", "check"] as const satisfies r
  * read (the six filed values, the sources, `artefacts.trial`, `who` and `reactions`); each history entry also carries its `date`.
  */
 export interface LedgerFinding extends OldBarFinding {
+  /**
+   * The 2026 catch-up's mark and the Ledger frame entry (§4.4, §12.7): a `Finding` has both. Absent reads as a finding that is no catch-up
+   * finding with no frame entry, so a caller that holds neither key (a test's hand-built finding) is counted as before.
+   */
+  readonly catch_up?: boolean;
+  readonly ledger_frame?: string | null;
   readonly rung: Rung;
   readonly rung_history: readonly (RouteEntry & { readonly date: IsoDate })[];
   readonly first_published: IsoDate;
@@ -60,6 +66,11 @@ export interface LandmarkCount {
  * (`meetsOldLandmarkBar()`, read as of `date` - 1; `checkers` is `config/checkers.json`'s entries) (`all`), and of those the ones
  * with an AI role (`ai`). A finding first published before 2015 or after the year of `date` is in no row. The baseline is the rows
  * of 2015 to 2019 added up.
+ *
+ * Exclusion (c), the 2026 catch-up's (§12.7 "Pace C and the Ledger's frame"): a Landmark that the catch-up published (`catch_up` true)
+ * and that carries no frame entry (`ledger_frame` null) is left out of both counts and of `ids`, since the catch-up's places are chosen
+ * for AI and counting a Landmark found only there would raise 2026's share by selection. One with a frame entry, found on the Ledger's own
+ * frame (`docs/LEDGER.md`), counts as any Landmark does. A finding that is no catch-up finding is never excluded by its frame entry.
  */
 export function landmarkCounts(
   findings: readonly LedgerFinding[], corrections: readonly FilingCorrection[], checkers: readonly Checker[], date: IsoDate,
@@ -72,6 +83,7 @@ export function landmarkCounts(
     const filed = filedAs(finding, corrections, asOf);
     if (filed.significance !== "landmark" || !isCounted(filed)) continue;
     if (!meetsOldLandmarkBar(filed, corrections, asOf, checkers)) continue;
+    if (filed.catch_up === true && (filed.ledger_frame ?? null) === null) continue;
     const row = rows.get(Number(filed.first_published.slice(0, 4)));
     if (row === undefined) continue;
     row.all += 1;
