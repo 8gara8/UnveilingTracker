@@ -246,6 +246,14 @@
     "To map the biomedical action space, Biomni's action-discovery agent mines tools, databases, and protocols from thousands of publications across 25 domains, building a unified agentic environment.",
     "Systematic benchmarking shows strong generalization across heterogeneous tasks-causal gene prioritization, drug repurposing, rare-disease diagnosis, microbiome analysis, and molecular cloning-without task-specific tuning."
    ]
+  },
+  {
+   "role": "linked record",
+   "note": "the 2025 bioRxiv preprint of Biomni",
+   "url": "https://www.biorxiv.org/content/10.1101/2025.05.30.656746",
+   "status": null,
+   "read_at": "2026-12-10 20:02:51 Taipei",
+   "error": "not read: the host refused this reader or the page is empty"
   }
  ],
  "open_questions": []

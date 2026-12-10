@@ -93,6 +93,33 @@
     "In some instances, it also generalized results for finitely many input values into a formula valid for all inputs.",
     "These results demonstrate that LLM-guided evolutionary search can autonomously discover mathematical constructions that complement human intuition, at times matching or improving the best known results, and point to new modes of interaction between mathematicians and AI systems."
    ]
+  },
+  {
+   "role": "linked record",
+   "note": "the earlier arXiv record Codex found",
+   "url": "https://arxiv.org/abs/2511.02864",
+   "final_url": "https://arxiv.org/abs/2511.02864",
+   "status": 200,
+   "read_at": "2026-12-10 20:02:51 Taipei",
+   "chars": 4890,
+   "dates_found": [
+    "Submitted on 3 Nov 2025 (v1), last revised 22 Dec 202",
+    "3 Nov 2025",
+    "15 Dec 2025",
+    "22 Dec 2025"
+   ],
+   "passages": [
+    "Computer Science > Neural and Evolutionary Computing arXiv:2511.02864 (cs) [Submitted on 3 Nov 2025 (v1), last revised 22 Dec 2025 (this version, v3)]",
+    "In this paper we showcase AlphaEvolve as a tool for autonomously discovering novel mathematical constructions and advancing our understanding of long-standing open problems.",
+    "To demonstrate its breadth, we considered a list of 67 problems spanning mathematical analysis, combinatorics, geometry, and number theory.",
+    "The system rediscovered the best known solutions in most of the cases and discovered improved solutions in several.",
+    "Furthermore, we are able to combine this methodology with Deep Think and AlphaProof in a broader framework where the additional proof-assistants and reasoning systems provide automated proof generation and further mathematical insights.",
+    "We present AlphaEvolve as a powerful new tool for mathematical discovery, capable of exploring vast search spaces to solve complex optimization problems at scale, often with significantly reduced requirements on preparation and computation time.",
+    "Which authors of this paper are endorsers? | Disable MathJax (What is MathJax?)",
+    "In some instances, AlphaEvolve is also able to generalize results for a finite number of input values into a formula valid for all input values.",
+    "These results demonstrate that large language model-guided evolutionary search can autonomously discover mathematical constructions that complement human intuition, at times matching or even improving the best known results, highlighting the potential for significant new ways of interaction between mathematicians and AI systems.",
+    "Comments: 81 pages, 35 figures Subjects: Neural and Evolutionary Computing (cs.NE); Artificial Intelligence (cs.AI); Classical Analysis and ODEs (math.CA); Combinatorics (math.CO); Metric Geometry (math.MG) Cite as: arXiv:2511.02864 [cs.NE]"
+   ]
   }
  ],
  "open_questions": []
