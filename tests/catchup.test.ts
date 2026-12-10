@@ -3,7 +3,7 @@
 // draft mode, page text with `--verify`, the new records, the span), what a passing and a failing file look like for each, what the dry run writes and that
 // a rerun is byte-identical, the hour and lock rules, and the command. Offline: the files are written to a temporary root that holds a copy of `config/`,
 // a stored world as the content folder and `docs/reports/catchup/decided.md`, and every page they cite is answered from `fixtures/feeds/` through
-// `UT_FIXTURE_FEEDS`. The push (`--push`, `publishCatchUp()`) is the next package's: its refusals and its commit form are not tested here.
+// `UT_FIXTURE_FEEDS`. The push (`--push`, `publishCatchUp()`) has its own tests in tests/catchup-push.test.ts; here only its usage rules are.
 // New for this project; Cyber has no catch-up (the `Io` seam and the command tests follow tests/ledger-seed.test.ts).
 import fs from "node:fs";
 import os from "node:os";
@@ -953,7 +953,8 @@ describe("the stamp", () => {
 describe("the command line", () => {
   it("C59 parse reads every flag, and a mistake is a usage error", () => {
     expect(parse(["--in", "seed/catchup"])).toEqual({ inDir: "seed/catchup", verify: false, dryRun: false, push: false, date: null, json: false });
-    expect(parse(["--in", "x", "--verify", "--dry-run", "--push", "--date", "2026-12-10", "--json"])).toEqual({ inDir: "x", verify: true, dryRun: true, push: true, date: "2026-12-10", json: true });
+    expect(parse(["--in", "x", "--verify", "--dry-run", "--date", "2026-12-10", "--json"])).toEqual({ inDir: "x", verify: true, dryRun: true, push: false, date: "2026-12-10", json: true });
+    expect(parse(["--in", "x", "--verify", "--push", "--json"])).toEqual({ inDir: "x", verify: true, dryRun: false, push: true, date: null, json: true });
     for (const bad of [[], ["--verify"], ["--in"], ["--in", ""], ["--in", "x", "--in", "y"], ["--in", "x", "--verify", "--verify"], ["--in", "x", "extra"], ["--in", "x", "--date", "2026-13-40"],
       ["--in", "x", "--date", ""], ["--in", "x", "--out", "y"]]) {
       expect(() => parse(bad), bad.join(" ")).toThrow();
@@ -972,12 +973,14 @@ describe("the command line", () => {
     expect(c.urls).toEqual([]);
   });
 
-  it("C61 --push is parsed and refused with exit 2: the push is built in the next package; nothing is read, locked or written", async () => {
+  it("C61 --push without --verify, with --dry-run or with --date is a usage error (exit 2): nothing is read, locked or written (the push's own cases are in tests/catchup-push.test.ts)", async () => {
     const w = world();
     const c = counting();
-    const r = await run(w, ["--in", "seed/catchup", "--verify", "--push", "--date", D], { fetch: c.fn });
-    expect(r.code).toBe(2);
-    expect(r.errText).toContain("built in the next package");
+    for (const argv of [["--in", "seed/catchup", "--push"], ["--in", "seed/catchup", "--verify", "--push", "--dry-run"], ["--in", "seed/catchup", "--verify", "--push", "--date", D]]) {
+      const r = await run(w, argv, { fetch: c.fn });
+      expect(r.code, argv.join(" ")).toBe(2);
+      expect(r.errText).toContain("Usage: npm run catchup");
+    }
     expect(c.urls).toEqual([]);
     expect(fs.existsSync(path.join(w.root, "logs"))).toBe(false);
   });
@@ -1510,7 +1513,7 @@ describe("the dry run's tree", () => {
     const tree = path.join(w.root, DRY_RUN_DIR);
     fs.mkdirSync(tree, { recursive: true });
     fs.writeFileSync(path.join(tree, "mine.json"), "{}\n");
-    const records = { files: new Map([["a.json", "{}\n"]]) };
+    const records = { files: new Map([["a.json", "{}\n"]]), issue: { id: "2026-so-far" } };
     for (const contentDir of [path.join(tree, "content"), path.join(w.root, "logs"), tree, w.root]) {
       expect(() => dryRun(w.root, { contentDir, config, records } as never), contentDir).toThrow(InputError);
       expect(fs.existsSync(path.join(tree, "mine.json")), contentDir).toBe(true);

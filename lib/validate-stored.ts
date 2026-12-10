@@ -16,6 +16,12 @@
 // date with no brief in the folder is one XREF issue at `(publishing)`: nothing would be published, and every safety error of the
 // folder would pass as a warning.
 //
+// `publishing` has a second form, `{ issue: "<id>" }`, for the 2026 catch-up's push (SPEC §12.7 "The publish path"): the records being
+// published are the special issue, the catch-up findings it lists (each judged whole), the catch-up findings with no AI role that its
+// rung entries record on its date, the terms those findings or the Learn pieces first use, and the Learn pieces of its date
+// (`beingPublishedByIssue()`, lib/rules/run.ts). No brief is published then, so each brief is judged as archived. An issue the folder
+// does not hold is one XREF issue at `(publishing)`, as a date with no brief is.
+//
 // The strings of each file are read for an invisible character, as a draft's are at the door (`invisibleIssues()` of lib/validate.ts,
 // SPEC §4.1): a bidi override reorders a heading and a zero-width character hides a word from the word counts and the word lists, and
 // the site prints a stored string as it is. A string that holds one is a SCHEMA issue at its path in the file, whether or not the
