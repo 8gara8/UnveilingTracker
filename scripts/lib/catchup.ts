@@ -46,7 +46,7 @@ import {
   CATCHUP_COVERS, CATCHUP_ISSUE_ID, SPECIAL_DEVELOPMENTS_MAX, ISSUE_WAITING_MAX, Issue,
 } from "../../lib/schema/issue";
 import {
-  CATCHUP_FINDING_FILE_RE, CATCHUP_LEARN_FILE_RE, CATCHUP_REF_RE, CatchUpFinding, CatchUpIssue, CatchUpLearn,
+  CATCHUP_FILE_RE, CatchUpFinding, CatchUpIssue, CatchUpLearn, parseCatchUpRef,
 } from "../../lib/schema/catchup";
 import { Finding } from "../../lib/schema/finding";
 import { GlossaryFile, Term } from "../../lib/schema/glossary";
@@ -214,7 +214,7 @@ export function readCatchUpFiles(dir: string): { folder: CatchUpFolder; issues: 
 
   for (const e of entriesOf(path.join(dir, "findings")) ?? []) {
     const name = `findings/${e.name}`;
-    const match = CATCHUP_FINDING_FILE_RE.exec(e.name);
+    const match = CATCHUP_FILE_RE.exec(e.name);
     if (!e.isFile() || match === null) {
       issues.push(error("SCHEMA", name, `${name} is not a catch-up finding file: a regular file named <first_published>-<nn>.json, such as 2026-03-02-01.json (SPEC §12.7).`,
         "Rename the file, or move it out of seed/catchup/findings/."));
@@ -233,7 +233,7 @@ export function readCatchUpFiles(dir: string): { folder: CatchUpFolder; issues: 
 
   for (const e of entriesOf(path.join(dir, "learn")) ?? []) {
     const name = `learn/${e.name}`;
-    const match = CATCHUP_LEARN_FILE_RE.exec(e.name);
+    const match = LEARN_FILE_RE.exec(e.name);
     if (!e.isFile() || match === null) {
       issues.push(error("SCHEMA", name, `${name} is not a Learn file: a regular file named <slug>.json in lower case words with hyphens.`, "Rename the file, or move it out of seed/catchup/learn/."));
       continue;
@@ -282,10 +282,16 @@ export function spanIssues(
   return out;
 }
 
+/** A Learn file's name: `<slug>.json`, the slug lower-case words joined by hyphens (the Learn id's own shape, `ID_PATTERNS.learn`). Group 1 is the slug. */
+const LEARN_FILE_RE = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/;
+
 // ── Refs and structure ───────────────────────────────────────────────────────────────────────────
 
 /** The stem a `cu:<stem>` ref names, or null for a stored finding id (or anything else). */
-export const stemOfRef = (ref: string): string | null => CATCHUP_REF_RE.exec(ref)?.[1] ?? null;
+export const stemOfRef = (ref: string): string | null => {
+  const parsed = parseCatchUpRef(ref);
+  return parsed?.kind === "file" ? parsed.stem : null;
+};
 
 /**
  * "No figure" in the special issue's own words (SPEC §12.7 "The special issue"): `week` gives no count, since the page prints

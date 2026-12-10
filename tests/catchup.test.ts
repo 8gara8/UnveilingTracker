@@ -502,10 +502,17 @@ describe("refs and decided.md", () => {
   });
 
   it("C29 under Drop a file with a ledger_frame fails, and a null one passes", async () => {
-    const bad = await verify(world(edited((s) => { s.findings[FILE_BIO]!.ledger_frame = "science-boty-2026"; })));
-    const e = errorsOf(bad.issues);
+    // On a file that is not filed as a Landmark the frame entry is the schema's own refusal, whatever decided.md says
+    const schema = await verify(world(edited((s) => { s.findings[FILE_BIO]!.ledger_frame = "science-boty-2026"; })));
+    const e = errorsOf(schema.issues);
     expect(e.map((i) => [i.code, i.path])).toEqual([["SCHEMA", `findings/${FILE_BIO}.json: ledger_frame`]]);
-    expect(e[0]!.message).toContain("decided.md records Drop");
+    expect(e[0]!.message).toContain("not filed as a Landmark");
+    // On a Landmark the schema allows it, and decided.md's Drop refuses it
+    const drop = parseDecided(decidedText("Drop")).decided;
+    const framed = { ...catchUpSet().findings[FILE_PHYS]!, significance: "landmark", ledger_frame: "science-boty-2026" };
+    const found = structureIssues({ findings: [{ name: `findings/${FILE_PHYS}.json`, stem: FILE_PHYS, file: framed as never }], learn: [], issue: null }, drop, { findings: [] });
+    expect(found.map((i) => i.path)).toEqual([`findings/${FILE_PHYS}.json: ledger_frame`]);
+    expect(found[0]!.message).toContain("decided.md records Drop");
     expect((await verify(world())).ok).toBe(true);
   });
 

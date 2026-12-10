@@ -90,21 +90,9 @@ describe("Finding: the valid record", () => {
       "first_published", "first_brief", "briefs", "history", "catch_up", "ledger_frame", "disclosure", "applications", "updated",
     ];
     expect(Object.keys(Finding.shape)).toEqual(keys);
-    // `ledger_frame` is the catch-up's optional key (SPEC §12.7): a finding stored without it parses without it, so no stored file changes
-    const withoutFrame = keys.filter((k) => k !== "ledger_frame");
     const shuffled = Object.fromEntries(Object.entries(finding()).reverse());
-    expect(Object.keys(Finding.parse(shuffled))).toEqual(withoutFrame);
+    expect(Object.keys(Finding.parse(shuffled))).toEqual(keys);
     expect(JSON.parse(jsonText(shuffled, Finding)).id).toBe("bio-2026-0001");
-    const framed = Object.fromEntries(Object.entries({ ...finding(), ledger_frame: "science-boty-2026" }).reverse());
-    expect(Object.keys(Finding.parse(framed))).toEqual(keys);
-  });
-
-  it("takes the catch-up's ledger_frame as a non-empty string or null, and as absent", () => {
-    expectValid(Finding, { ...finding(), ledger_frame: "science-boty-2026" });
-    expectValid(Finding, { ...finding(), ledger_frame: null });
-    expectValid(Finding, finding());
-    expectMutationFails(Finding, finding(), (f) => { f.ledger_frame = ""; }, "ledger_frame");
-    expectMutationFails(Finding, finding(), (f) => { f.ledger_frame = 3; }, "ledger_frame");
   });
 
   it("accepts a finding with no AI role, a history entry and a finding with a figure", () => {
