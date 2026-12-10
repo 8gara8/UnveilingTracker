@@ -1,3 +1,4 @@
+import { resolve as resolvePath } from "node:path";
 import { run, type RunResult } from "./run";
 
 // Git through child processes (SPEC §8.7). Never prompts: GIT_TERMINAL_PROMPT=0 makes a missing
@@ -147,6 +148,32 @@ export async function syncMain(g: Git, layout: Layout): Promise<{ ahead: number;
     throw new SyncError(`main's rebased commits touch ${replayed.slice(0, 3).join(", ")}, outside the content layout; main is back at ${before.slice(0, 7)}.`);
   }
   return { ahead, moved: (await g(["rev-parse", "HEAD"])) !== before };
+}
+
+/**
+ * Why a `--push` command (`backfill --push`, SPEC §8.4; `catchup --push`, §12.7) may not run in `root`, or null when `root` is the main checkout on
+ * `main` with nothing uncommitted: not a git checkout it can read, a worktree (its git directory is not the common one), another branch, or
+ * uncommitted changes (an untracked file counts). One line of plain words, named for the flag, so that both commands refuse in the same words.
+ */
+export async function pushCheckoutProblem(root: string): Promise<string | null> {
+  const g = git(root);
+  let dir: string;
+  let common: string;
+  let branch: string;
+  let status: string;
+  try {
+    [dir, common, branch, status] = await Promise.all([
+      g(["rev-parse", "--absolute-git-dir"]), g(["rev-parse", "--path-format=absolute", "--git-common-dir"]),
+      g(["rev-parse", "--abbrev-ref", "HEAD"]), g(["status", "--porcelain"]),
+    ]);
+  } catch (e) {
+    const why = (e instanceof Error ? e.message : String(e)).split("\n")[0]!.slice(0, 300);
+    return `--push needs the main checkout, and git could not be read here: ${why}`;
+  }
+  if (resolvePath(dir) !== resolvePath(common)) return "--push runs in the main checkout, not a worktree.";
+  if (branch !== "main") return `--push runs on main (this checkout is on ${branch}).`;
+  if (status !== "") return "--push needs a clean checkout: commit or stash the changes first.";
+  return null;
 }
 
 /** True when origin's `main`, asked live with ls-remote, is exactly `sha` (SPEC §8.7, Cyber's §8.7 steps 8 and 9). */

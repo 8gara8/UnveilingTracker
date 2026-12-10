@@ -22,6 +22,7 @@
 // are not here, so `dropPendingEditions()` has nothing to make again after its reset and the manual CLI validates the draft with
 // `validateDraft()`.
 
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,7 +46,7 @@ import {
 } from "../lib/run-inputs";
 import type { WeekdayBrief } from "../lib/schema/brief";
 import { Brief } from "../lib/schema/brief";
-import { ID_PATTERNS } from "../lib/schema/common";
+import { ID_PATTERNS, ISSUE_ID_MAX } from "../lib/schema/common";
 import { AgentContext } from "../lib/schema/context";
 import type { DraftBrief } from "../lib/schema/draft";
 import { Finding } from "../lib/schema/finding";
@@ -71,7 +72,7 @@ import { beforeEarlierRun } from "./lib/validate-loop";
 import { findingIdsIn, InputError, readStoredRecords } from "./validate";
 
 /** "compose": `applyDraft()` or `composeDataOnly()` could not build the edition (an ApplyError), nothing written. */
-export type PublishCode = "wrong repository" | "too late" | "already published" | "validation" | "push" | "pending edition" | "compose";
+export type PublishCode = "wrong repository" | "too late" | "already published" | "validation" | "push" | "pending edition" | "pending commits" | "compose";
 
 /** A code-only error: message === code; `codes` holds rule codes only (validation), never messages. */
 export class PublishError extends Error {
@@ -100,10 +101,12 @@ export type CommitArgs = {
   status_finished: { date: string; runId: string; outcome: RunOutcome };
   status_retry: { date: string; runId: string; outcome: RunOutcome; retryId: string };
   state: { cutoff: string };
+  /** The 2026 catch-up's one commit (SPEC §12.7 "The publish path"): the special issue's id, which must be one (§4.3's special-id pattern). */
+  catch_up: { issue: string };
 };
 
 /** The run id or outcome of a status subject, checked where the subject is made: a subject holds dates, run ids and outcomes and nothing else. */
-function subjectPart(what: "a run id" | "an outcome", value: string, ok: boolean): string {
+function subjectPart(what: "a run id" | "an outcome" | "a special issue id", value: string, ok: boolean): string {
   if (!ok) throw new Error(`commitTitle: not ${what}: ${JSON.stringify(value).slice(0, 40)}`);
   return value;
 }
@@ -112,7 +115,13 @@ const outcomeIn = (v: string): string => subjectPart("an outcome", v, (RUN_OUTCO
 
 /** §8.7's commit subjects: dates, run ids and outcomes only, never model text (a run id or outcome that is not one is refused). */
 export function commitTitle<K extends keyof CommitArgs>(kind: K, args: CommitArgs[K]): string {
-  const a = args as CommitArgs[keyof CommitArgs];
+  if (kind === "catch_up") {
+    // The catch-up's subject holds the special issue's id and nothing else: an id that is no special id (a date, a word with a space or a line
+    // break in it, one past `ISSUE_ID_MAX`) is refused where the subject is made, so no model text can reach it.
+    const id = (args as CommitArgs["catch_up"]).issue;
+    return `catch-up: ${subjectPart("a special issue id", typeof id === "string" ? id : String(id), typeof id === "string" && ID_PATTERNS.specialIssue.test(id) && id.length <= ISSUE_ID_MAX)}`;
+  }
+  const a = args as Exclude<CommitArgs[keyof CommitArgs], CommitArgs["catch_up"]>;
   const date = "date" in a ? a.date : a.cutoff;
   if (!isValidDate(date)) throw new Error(`commitTitle: not a valid date: ${JSON.stringify(date)}`);
   switch (kind) {
@@ -145,10 +154,15 @@ export const COMMIT_RE = new RegExp(
   "^(?:status: \\d{4}-\\d{2}-\\d{2} · run \\d{8}-\\d{6} (?:started|finished \\([a-z_]+\\)(?:; retry \\d{8}-\\d{6} started)?)"
   + "|data-only: \\d{4}-\\d{2}-\\d{2}"
   + "|edition: \\d{4}-\\d{2}-\\d{2} \\((?:full|partial)(?:, English-only)?\\)"
-  + "|state: pace to \\d{4}-\\d{2}-\\d{2})$",
+  + "|state: pace to \\d{4}-\\d{2}-\\d{2}"
+  // A special issue's id (§4.3): a year, a hyphen, a letter and up to 34 more lower-case letters, digits and hyphens (at most ISSUE_ID_MAX characters).
+  + "|catch-up: \\d{4}-[a-z][a-z0-9-]{0,34})$",
 );
 
-/** A data-only or full edition commit: the subjects `pushPending()` refuses and `dropPendingEditions()` drops (SPEC §8.7). */
+/**
+ * A data-only or full edition commit: the subjects `pushPending()` refuses and `dropPendingEditions()` drops (SPEC §8.7). A `state:` or `catch-up:` commit is
+ * not one: `publishCatchUp()` drops its own commit when its push fails (§12.7), so none waits for the morning's `pushPending()`.
+ */
 export const isEditionSubject = (subject: string): boolean => subject.startsWith("data-only: ") || subject.startsWith("edition: ");
 
 export interface PublishOptions {
@@ -255,6 +269,8 @@ interface Ctx {
   date: string;
   dryRun: boolean;
   edition: boolean;
+  /** What an edition-like call is named in the log (default "edition"; the catch-up's is "catch-up"). */
+  what?: string;
   log: (line: string) => void;
   sleep: Sleep;
 }
@@ -263,6 +279,8 @@ interface Plan {
   files: Files;
   title: string;
   validate: AllOptions;
+  /** The commit holds exactly these files: when it would hold any other (a path that was staged), the call is refused before it commits (the catch-up's). */
+  exact?: boolean;
 }
 
 type OpenOptions = Pick<PublishOptions, "root" | "date" | "deadline" | "now" | "dryRun" | "freshCopy" | "repo" | "config" | "log" | "sleep">;
@@ -441,9 +459,15 @@ async function land(ctx: Ctx, plan: Plan, written: readonly Written[], deps: Pub
     before = await g(["rev-parse", "HEAD"]);
     await ensureIdentity(g);
     await g(["add", "--", ...repoPaths]);
-    if ((await g(["diff", "--cached", "--name-only"])) === "") {
+    const staged = await g(["diff", "--cached", "--name-only", "--no-renames", "-z"]);
+    if (staged === "") {
       ctx.log("Nothing changed: no commit.");
       return null;
+    }
+    if (plan.exact) {
+      const held = new Set(nulSplit(staged));
+      const extra = [...held].filter((p) => !repoPaths.includes(p));
+      if (extra.length) throw new Error(`publish: ${extra.slice(0, 3).join(", ")} is staged but is no file of this commit.`);
     }
     await g(["commit", "-q", "-m", plan.title]);
     sha = await g(["rev-parse", "HEAD"]);
@@ -456,7 +480,7 @@ async function land(ctx: Ctx, plan: Plan, written: readonly Written[], deps: Pub
       restore(ctx.dir, written);
     }
     if (ctx.edition) {
-      ctx.log(`The edition was not committed: ${(e as Error).message.slice(0, 200)}`);
+      ctx.log(`The ${ctx.what ?? "edition"} was not committed: ${(e as Error).message.slice(0, 200)}`);
       throw new PublishError("push");
     }
     throw e;
@@ -796,6 +820,160 @@ export async function publishState(o: Omit<PublishOptions, "records" | "config">
   }
   const sha = await runPlan(ctx, { files: new Map([[STATE_REL, bytes]]), title, validate: {} }, deps);
   return { sha, files: [`content/${STATE_REL}`] };
+}
+
+// ── The 2026 catch-up (SPEC §12.7 "The publish path") ───────────────────────────────────────────────
+
+/** The folder, under the checkout's root, where the catch-up's copy of `content/` is validated before a file of `content/` is written (`logs/` is gitignored). */
+export const CATCHUP_PUSH_DIR = "logs/catchup-push";
+
+/** What `publishCatchUp()`'s `prepare` hands back: the special issue's id and the text of every file of the commit, by path under `content/`. */
+export interface CatchUpPlan {
+  issueId: string;
+  files: ReadonlyMap<string, string>;
+}
+
+/** The synced checkout `prepare` reads: its root, its content folder and the commit it is at. */
+export interface CatchUpTree {
+  root: string;
+  dir: string;
+  head: string;
+}
+
+/** Registers a clean-up that must run, synchronously, if a signal stops the process; returns the function that takes it off again (scripts/catchup.ts's registry). */
+export type OnStop = (cleanup: () => void) => () => void;
+
+/**
+ * The files the catch-up's commit may hold (§12.7): `findings/<id>.json` for each new finding, `issues/<issueId>.json`, `learn/<id>.json` for each piece,
+ * `glossary.json` and `archive-index.json`; the issue and the archive index must be there. Any other path (a status, brief, metrics, corrections or reports
+ * file, another issue) is refused by the layout the validator uses (`classifyPath()`), and a record a stored file already holds is never overwritten.
+ */
+function checkCatchUpFiles(ctx: Ctx, files: Iterable<string>, issueId: string): void {
+  const seen = new Set<string>();
+  for (const rel of files) {
+    const c = classifyPath(rel);
+    const ok = c !== null && (c.kind === "finding" || c.kind === "learn" || c.kind === "glossary" || c.kind === "archive" || (c.kind === "issue" && c.key === issueId));
+    if (!ok) throw new Error(`publishCatchUp: content/${rel} is no file of the catch-up's commit.`);
+    if ((c.kind === "finding" || c.kind === "learn" || c.kind === "issue") && fs.existsSync(path.join(ctx.dir, rel))) {
+      ctx.log(`content/${rel} already exists: a published record is never written again.`);
+      throw new PublishError("already published");
+    }
+    seen.add(rel);
+  }
+  for (const need of [`issues/${issueId}.json`, "archive-index.json"]) {
+    if (!seen.has(need)) throw new Error(`publishCatchUp: the catch-up's files hold no ${need}.`);
+  }
+}
+
+/** Removes the folders of the catch-up's records that did not exist before and are empty now. */
+function removeEmptyCreated(dir: string, created: readonly string[]): void {
+  for (const d of created) {
+    try {
+      fs.rmdirSync(path.join(dir, d));
+    } catch {
+      // Not empty, or not there: left as it is.
+    }
+  }
+}
+
+/**
+ * What a signal undoes (synchronously: the handler of a stopped process cannot wait): a rebase in progress, a commit this call made (main goes back to
+ * `before`), the staged files and the files written, each put back as it was, and the folders it made removed again. Exported for the tests, which run it
+ * in the states a signal can leave (a rebase stopped half way, files staged and not yet committed).
+ */
+export function catchUpRollback(root: string, dir: string, rels: Iterable<string>, before: string): () => void {
+  const prior = new Map<string, Buffer | null>();
+  for (const rel of rels) {
+    const file = path.join(dir, rel);
+    prior.set(rel, fs.existsSync(file) ? fs.readFileSync(file) : null);
+  }
+  const created = ["findings", "issues", "learn"].filter((d) => !fs.existsSync(path.join(dir, d)));
+  return () => {
+    const sh = (args: string[]): string => {
+      try {
+        return execFileSync("git", args, { cwd: root, stdio: ["ignore", "pipe", "ignore"], encoding: "utf8", timeout: 30_000 }).trim();
+      } catch {
+        return "";
+      }
+    };
+    sh(["rebase", "--abort"]);
+    const head = sh(["rev-parse", "HEAD"]);
+    if (head !== "" && head !== before) sh(["reset", "-q", "--hard", before]);
+    else sh(["reset", "-q"]);
+    for (const [rel, bytes] of prior) {
+      const file = path.join(dir, rel);
+      if (bytes === null) fs.rmSync(file, { force: true });
+      else fs.writeFileSync(file, bytes);
+    }
+    removeEmptyCreated(dir, created);
+  };
+}
+
+/**
+ * Publishes the 2026 catch-up (SPEC §12.7 "The publish path"): one commit, `catch-up: <special issue id>`, holding the files `prepare` returns and
+ * nothing else, pushed to `main` with the edition calls' loop. The caller holds the run lock (`logs/.lock`), as for `publishState()`. In order: the
+ * target check, the 11:00 limit and `syncMain()` (as every call opens); a refusal (`PublishError` "pending commits") when `main` then holds a commit that GitHub
+ * lacks, since the push would carry it too and no one watches it; `prepare()` on the synced tree (the checks of `--verify` and the records, which the
+ * caller does: this file knows no catch-up file); the layout and what a stored record already holds; the whole tree as it will stand, validated in a
+ * copy under `logs/catchup-push/` with `{ issue }` as the target before a file of `content/` is touched; then the files written and validated again on
+ * the tree itself, the commit by explicit path (a refusal if any other path is staged) and the push. A refusal or a failure at any step leaves `content/`
+ * as it was, and a push that fails, once its retries are used, drops the commit again: it never waits locally (§8.7 step 9), since a later push of it would
+ * be an unsupervised publish. `onStop` takes a synchronous clean-up for a signal. Throws `PublishError` ("too late", "wrong repository", "pending commits",
+ * "already published", "validation", "push"), `SyncError`, or what `prepare` throws.
+ */
+export async function publishCatchUp(o: Omit<PublishOptions, "records" | "dryRun" | "freshCopy"> & {
+  /** Reads the synced tree and builds the plan; throws to refuse (nothing has been written). */
+  prepare: (tree: CatchUpTree) => Promise<CatchUpPlan>;
+  onStop?: OnStop;
+}, deps: PublishDeps = {}): Promise<{ sha: string; files: string[]; subject: string }> {
+  const ctx = await open({ ...o, dryRun: false }, true);
+  ctx.what = "catch-up";
+  // The push sends every commit GitHub lacks, so it may not run over one that is not its own: a data-only or full edition commit left by a morning that was
+  // killed between its commit and its push would be published here with no one watching. The morning's start pushes or drops those (SPEC §8.7); this call waits.
+  const waiting = lines(await ctx.free!(["log", "--format=%h %s", "origin/main..HEAD"]));
+  if (waiting.length > 0) {
+    ctx.log(`main holds ${waiting.length} commit${waiting.length === 1 ? "" : "s"} that GitHub lacks (git log origin/main..HEAD: ${waiting.slice(0, 3).map((l) => l.slice(0, 60)).join("; ")}${waiting.length > 3 ? "; ..." : ""}). `
+      + "The catch-up pushes its own commit alone: the morning's start pushes or drops those first.");
+    throw new PublishError("pending commits");
+  }
+  const head = await ctx.free!(["rev-parse", "HEAD"]);
+  const plan = await o.prepare({ root: ctx.root, dir: ctx.dir, head });
+  // The verify reads pages, which can take minutes: the 11:00 limit is checked again before anything is written.
+  if (o.now() >= publishUntil(o.config, o.date)) throw new PublishError("too late");
+  const subject = commitTitle("catch_up", { issue: plan.issueId });
+  const rels = [...plan.files.keys()].sort(byCodeUnit);
+  for (const rel of rels) {
+    if (!CONTENT_LAYOUT(`content/${rel}`)) throw new Error(`publishCatchUp: content/${rel} is outside the content layout`);
+  }
+  checkCatchUpFiles(ctx, rels, plan.issueId);
+  const validate: AllOptions = { publishing: { issue: plan.issueId }, config: o.config };
+
+  // The tree as it will stand, in a copy: content/ is not touched unless this passes.
+  const copy = path.join(ctx.root, CATCHUP_PUSH_DIR);
+  fs.rmSync(copy, { recursive: true, force: true });
+  try {
+    fs.mkdirSync(copy, { recursive: true });
+    const tree = path.join(copy, "content");
+    fs.cpSync(ctx.dir, tree, { recursive: true });
+    writeFiles(tree, new Map(rels.map((rel) => [rel, plan.files.get(rel)!])), []);
+    check({ ...ctx, dir: tree }, validate, deps);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+
+  const created = ["findings", "issues", "learn"].filter((d) => !fs.existsSync(path.join(ctx.dir, d)));
+  const off = o.onStop?.(catchUpRollback(ctx.root, ctx.dir, rels, head));
+  let sha: string | null;
+  try {
+    sha = await runPlan(ctx, { files: new Map(rels.map((rel) => [rel, plan.files.get(rel)!])), title: subject, validate, exact: true }, deps);
+  } catch (e) {
+    removeEmptyCreated(ctx.dir, created);
+    throw e;
+  } finally {
+    off?.();
+  }
+  if (sha === null) throw new Error("publishCatchUp: the files changed nothing, so nothing was committed.");
+  return { sha, files: rels.map((rel) => `content/${rel}`), subject };
 }
 
 interface LocalCommit {

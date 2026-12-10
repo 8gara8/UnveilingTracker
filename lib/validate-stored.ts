@@ -16,6 +16,12 @@
 // date with no brief in the folder is one XREF issue at `(publishing)`: nothing would be published, and every safety error of the
 // folder would pass as a warning.
 //
+// `publishing` has a second form, `{ issue: "<id>" }`, for the 2026 catch-up's push (SPEC §12.7 "The publish path"): the records being
+// published are the special issue, the catch-up findings it lists (each judged whole), the catch-up findings with no AI role that its
+// rung entries record on its date, the terms those findings or the Learn pieces first use, and the Learn pieces of its date
+// (`beingPublishedByIssue()`, lib/rules/run.ts). No brief is published then, so each brief is judged as archived. An issue the folder
+// does not hold is one XREF issue at `(publishing)`, as a date with no brief is.
+//
 // The strings of each file are read for an invisible character, as a draft's are at the door (`invisibleIssues()` of lib/validate.ts,
 // SPEC §4.1): a bidi override reorders a heading and a zero-width character hides a word from the word counts and the word lists, and
 // the site prints a stored string as it is. A string that holds one is a SCHEMA issue at its path in the file, whether or not the
@@ -44,7 +50,7 @@ import { loadConfig, type LoadedConfig } from "./config";
 import { byCodeUnit, compareFindingIds } from "./ids";
 import { RULES } from "./rules/index";
 import { ARCHIVE_FILE, classifyPath, hiddenTermIds, namedFindingIds, type ContentKind } from "./rules/published";
-import { buildPublishedInput, runRules, sortIssues } from "./rules/run";
+import { buildPublishedInput, isPublishingIssue, runRules, sortIssues, type Publishing } from "./rules/run";
 import { error, type PublishedInput, type Rule, type StoredFile, type ValidationIssue } from "./rules/types";
 import { Brief } from "./schema/brief";
 import type { IsoDate } from "./schema/common";
@@ -142,8 +148,13 @@ export interface AllOptions {
   /**
    * The edition publish is writing (SPEC §8.7): its brief and what it adds are judged against `config/`; every other record gets the
    * archive downgrade. Its brief must be in the folder: a date with no `briefs/<date>.json` is one XREF issue at `(publishing)`.
+   *
+   * Or `{ issue: "<id>" }`, the special issue of the 2026 catch-up (SPEC §12.7 "The publish path"): the records being published are then the
+   * issue, each catch-up finding it lists (judged whole, as a finding first briefed on its date that is no seed), the push's catch-up findings
+   * with no AI role, the terms and Learn pieces that go with them, and no brief; every other record is archived. Its file must be in the folder:
+   * an id with no `issues/<id>.json` is one XREF issue at `(publishing)`.
    */
-  publishing?: IsoDate;
+  publishing?: Publishing;
   /** The config the run loaded; default `loadConfig()`, read only when the folder holds something to judge (a bad config throws its ConfigError). */
   config?: LoadedConfig;
   /** Also return each file's issues, for `loadContent()` (SPEC §6). */
@@ -275,9 +286,13 @@ function fileOf(issuePath: string, known: ReadonlySet<string>): string | null {
   return found;
 }
 
-/** `date` when nothing else dates the records: the newest date any stored record carries, else a fixed one. */
-function recordsDate(publishing: IsoDate | undefined, dates: readonly string[]): IsoDate {
-  if (publishing !== undefined) return publishing;
+/** `date` when nothing else dates the records: the date being published (an issue's own date, for the issue form), else the newest date any stored record carries, else a fixed one. */
+function recordsDate(publishing: Publishing | undefined, dates: readonly string[], issues: ReadonlyMap<string, Issue>): IsoDate {
+  if (typeof publishing === "string") return publishing;
+  if (isPublishingIssue(publishing)) {
+    const issue = issues.get(publishing.issue);
+    if (issue !== undefined) return issue.date;
+  }
   return dates.reduce((newest, d) => (d > newest ? d : newest), "2000-01-01");
 }
 
@@ -287,8 +302,15 @@ function recordsDate(publishing: IsoDate | undefined, dates: readonly string[]):
  * warning: a wrong date must be an error, not a quiet downgrade. A file that is there but unusable (a link, a bad schema, another
  * date inside) is reported on its own, so only an absent path is reported here.
  */
-function publishingIssues(publishing: IsoDate | undefined, listing: readonly Listed[], otherwise: ReadonlySet<string> = new Set()): ValidationIssue[] {
+function publishingIssues(publishing: Publishing | undefined, listing: readonly Listed[], otherwise: ReadonlySet<string> = new Set()): ValidationIssue[] {
   if (publishing === undefined) return [];
+  if (isPublishingIssue(publishing)) {
+    // The special issue of the catch-up is the target: its own file is what is being published, never a brief (SPEC §12.7).
+    const issueFile = `issues/${publishing.issue}.json`;
+    if (listing.some((entry) => entry.path === issueFile)) return [];
+    return [error("XREF", "(publishing)", `publishing names the issue ${publishing.issue}, but ${issueFile} is not in the folder, so no record is being published and each is judged as one published before.`,
+      "Pass the id of the special issue publish wrote: its file is in the folder.")];
+  }
   const file = `briefs/${publishing}.json`;
   if (listing.some((entry) => entry.path === file)) return [];
   // The catch-up publishes a special issue and its Learn pieces on a date with no brief (SPEC §4.16, §12.7): a stored issue dated on
@@ -407,6 +429,8 @@ export function validateAll(dir: string, opts: AllOptions = {}): AllResult {
   const findingBy = new Map(findings.map((f) => [f.id, f]));
   const sortedFindings = [...findings].sort((a, b) => compareFindingIds(a.id, b.id));
   const publishing = opts.publishing ?? null;
+  // A brief is never what the issue form publishes: each brief's own run judges it as one published before.
+  const forBriefs = isPublishingIssue(publishing) ? null : publishing;
 
   // Each brief, with the findings it names and the glossary terms those list. A run for one brief holds only a part of the other
   // records, so only what points into the brief's own file and the findings it holds is taken from it; the run over every record
@@ -418,7 +442,7 @@ export function validateAll(dir: string, opts: AllOptions = {}): AllResult {
     const own = `briefs/${brief.date}.json: `;
     const held = new Set(named.map((f) => `findings/${f.id}.json: `));
     try {
-      const input = buildPublishedInput(brief, { findings: named, terms: terms.filter((t) => listed.has(t.id)), corrections, reports }, { config, publishing });
+      const input = buildPublishedInput(brief, { findings: named, terms: terms.filter((t) => listed.has(t.id)), corrections, reports }, { config, publishing: forBriefs });
       for (const issue of runRules(input, perBriefRules)) {
         const inFile = /^[A-Za-z0-9_./-]+\.json: /.exec(issue.path);
         if (inFile === null || issue.path.startsWith(own) || held.has(inFile[0])) issues.push(issue);
@@ -433,7 +457,7 @@ export function validateAll(dir: string, opts: AllOptions = {}): AllResult {
   try {
     const base = buildPublishedInput(
       null, { findings: sortedFindings, terms, corrections, reports, issues: storedIssues, learn: storedLearn },
-      { config, publishing, date: recordsDate(publishing ?? undefined, dates) },
+      { config, publishing, date: recordsDate(publishing ?? undefined, dates, issueById) },
     );
     const folder = (hiddenTerms: ReadonlySet<string>): PublishedInput => ({
       ...base, published: { ...base.published, folder: { files: stored, briefs, issues: storedIssues, learn: storedLearn, archive, hiddenTerms } },

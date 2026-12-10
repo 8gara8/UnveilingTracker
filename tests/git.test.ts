@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  ensureIdentity, git, GitError, isClean, onOriginMain, porcelainPaths, SyncError, syncMain, withRetry, type Layout,
+  ensureIdentity, git, GitError, isClean, onOriginMain, porcelainPaths, pushCheckoutProblem, SyncError, syncMain, withRetry, type Layout,
 } from "@/scripts/lib/git";
 
 const T = 60_000;
@@ -304,4 +304,65 @@ describe("the other helpers", () => {
     }, [60_000], Date.now() + 1_000)).rejects.toThrow("try 1");
     expect(calls).toBe(1);
   });
+});
+
+describe("pushCheckoutProblem(): the checks a --push makes of its checkout, in one place (backfill --push and catchup --push)", () => {
+  it("G6: a clean main checkout has no problem, and ignored folders (cache, logs) are no change", async () => {
+    const r = makeRepo();
+    expect(await pushCheckoutProblem(r.root)).toBeNull();
+    write(r, "logs/.lock", "{}");
+    write(r, "cache/x.json", "{}");
+    expect(await pushCheckoutProblem(r.root)).toBeNull();
+  }, T);
+
+  it("G7: a folder that is no checkout says git could not be read, with the first line of git's own words", async () => {
+    const r = makeRepo();
+    const bare = fs.mkdtempSync(path.join(os.tmpdir(), "ut-nogit-"));
+    try {
+      const problem = await pushCheckoutProblem(bare);
+      expect(problem).toMatch(/^--push needs the main checkout, and git could not be read here: /);
+      expect(problem).not.toContain("\n");
+      expect(problem!.length).toBeLessThan(400);
+    } finally {
+      fs.rmSync(bare, { recursive: true, force: true });
+    }
+    expect(await pushCheckoutProblem(r.root)).toBeNull();
+  }, T);
+
+  it("G8: a linked worktree is refused, whatever branch it is on, before the branch and the changes are looked at", async () => {
+    const r = makeRepo();
+    const wt = path.join(r.root, "..", "wt");
+    r.git("worktree", "add", "-q", "-b", "main-copy", wt);
+    expect(await pushCheckoutProblem(wt)).toBe("--push runs in the main checkout, not a worktree.");
+    r.git("worktree", "add", "-q", "--detach", `${wt}-2`);
+    fs.writeFileSync(path.join(`${wt}-2`, "stray.txt"), "x");
+    expect(await pushCheckoutProblem(`${wt}-2`)).toBe("--push runs in the main checkout, not a worktree.");
+  }, T);
+
+  it("G9: another branch is refused with its name, and so is a detached HEAD", async () => {
+    const r = makeRepo();
+    r.git("checkout", "-q", "-b", "feature");
+    expect(await pushCheckoutProblem(r.root)).toBe("--push runs on main (this checkout is on feature).");
+    r.git("checkout", "-q", "--detach");
+    expect(await pushCheckoutProblem(r.root)).toBe("--push runs on main (this checkout is on HEAD).");
+  }, T);
+
+  it("G10: a changed, a deleted, a staged and an untracked file are each an unclean checkout", async () => {
+    const clean = "--push needs a clean checkout: commit or stash the changes first.";
+    const r = makeRepo();
+    write(r, "content/status/2026-11-23.json", "{ }\n");
+    expect(await pushCheckoutProblem(r.root)).toBe(clean);
+    r.git("checkout", "-q", "--", ".");
+    fs.rmSync(path.join(r.root, "content", "status", "2026-11-23.json"));
+    expect(await pushCheckoutProblem(r.root)).toBe(clean);
+    r.git("checkout", "-q", "--", ".");
+    write(r, "content/new.json", "{}\n");
+    r.git("add", "content/new.json");
+    expect(await pushCheckoutProblem(r.root)).toBe(clean);
+    r.git("reset", "-q", "--hard");
+    write(r, "notes.txt", "x");
+    expect(await pushCheckoutProblem(r.root)).toBe(clean);
+    fs.rmSync(path.join(r.root, "notes.txt"));
+    expect(await pushCheckoutProblem(r.root)).toBeNull();
+  }, T);
 });

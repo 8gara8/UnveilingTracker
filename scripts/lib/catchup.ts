@@ -472,8 +472,6 @@ export function planLearnIds(learn: readonly LoadedLearn[], taken: Iterable<stri
 export interface Stored {
   findings: readonly Finding[];
   terms: readonly Term[];
-  /** The ids of the terms whose stored file carries a `first_learn` key (the glossary keeps every other stored term as it was written). */
-  termsKeyed: ReadonlySet<string>;
   corrections: readonly Correction[];
   archive: ArchiveIndex;
   /** The ids of the stored Learn pieces. */
@@ -488,17 +486,9 @@ const EMPTY_ARCHIVE: ArchiveIndex = { schema_version: 1, editions: [], issues: [
 /** Reads the stored records of a content folder (a missing file reads as none; a file that does not parse is left out, as loadContent() leaves it). */
 export function readStored(contentDir: string): Stored {
   const glossary = readGlossary(contentDir);
-  let keyed = new Set<string>();
-  try {
-    const raw = JSON.parse(fs.readFileSync(path.join(contentDir, "glossary.json"), "utf8")) as { terms?: { id: string }[] };
-    keyed = new Set((raw.terms ?? []).filter((t) => Object.hasOwn(t, "first_learn")).map((t) => t.id));
-  } catch {
-    keyed = new Set();
-  }
   return {
     findings: readFindings(contentDir),
     terms: glossary?.terms ?? [],
-    termsKeyed: keyed,
     corrections: readCorrections(contentDir)?.corrections ?? [],
     archive: readArchiveIndex(contentDir) ?? EMPTY_ARCHIVE,
     learnIds: readLearnPieces(contentDir).map((p) => p.id),
@@ -720,15 +710,12 @@ export interface CatchUpRecords {
   files: ReadonlyMap<string, string>;
 }
 
-/** The glossary file's text: a stored term keeps the keys it was written with (it gains no `first_learn: null`), and a term the catch-up adds carries `first_learn` (SPEC §4.1 "A stored record may lack a key that R1 added"). */
-export function glossaryText(terms: readonly Term[], keyed: ReadonlySet<string>, added: ReadonlySet<string>): string {
-  const parsed = GlossaryFile.parse({ schema_version: 1, terms });
-  const out = parsed.terms.map((t) => {
-    if (t.first_learn !== null || keyed.has(t.id) || added.has(t.id)) return t;
-    const { first_learn: _l, ...rest } = t;
-    return rest;
-  });
-  return jsonText({ ...parsed, terms: out });
+/**
+ * The glossary file's text, printed as the morning's writer prints it: a stored term is read through its defaults and printed with them whenever publish writes the
+ * file again for another reason (SPEC §4.1 "A stored record may lack a key that R1 added", §0.4 rows 538 and 620), so every term carries `first_learn`.
+ */
+export function glossaryText(terms: readonly Term[]): string {
+  return jsonText({ schema_version: 1, terms }, GlossaryFile);
 }
 
 /**
@@ -903,7 +890,7 @@ export function buildCatchUpRecords(i: BuildInput): { records: CatchUpRecords | 
   for (const f of findings) files.set(`findings/${f.id}.json`, jsonText(f, Finding));
   files.set(`issues/${issue.id}.json`, jsonText(issue, Issue));
   for (const p of learn) files.set(`learn/${p.id}.json`, jsonText(p, LearnPiece));
-  if (termPlan.terms.length > 0) files.set("glossary.json", glossaryText(merged, i.stored.termsKeyed, added));
+  if (termPlan.terms.length > 0) files.set("glossary.json", glossaryText(merged));
   files.set("archive-index.json", jsonText(archive, ArchiveIndex));
   const sorted = new Map([...files.entries()].sort(([a], [b]) => byCodeUnit(a, b)));
   return { records: { findings, issue, learn, terms: termPlan.terms, glossary, archive, ids: plan.ids, learnIds, files: sorted }, issues };

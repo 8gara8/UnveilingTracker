@@ -3,13 +3,14 @@
 // draft mode, page text with `--verify`, the new records, the span), what a passing and a failing file look like for each, what the dry run writes and that
 // a rerun is byte-identical, the hour and lock rules, and the command. Offline: the files are written to a temporary root that holds a copy of `config/`,
 // a stored world as the content folder and `docs/reports/catchup/decided.md`, and every page they cite is answered from `fixtures/feeds/` through
-// `UT_FIXTURE_FEEDS`. The push (`--push`, `publishCatchUp()`) is the next package's: its refusals and its commit form are not tested here.
+// `UT_FIXTURE_FEEDS`. The push (`--push`, `publishCatchUp()`) has its own tests in tests/catchup-push.test.ts; here only its usage rules are.
 // New for this project; Cyber has no catch-up (the `Io` seam and the command tests follow tests/ledger-seed.test.ts).
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadConfig } from "@/lib/config";
+import { jsonText } from "@/lib/json";
 import { fetchFeed, type FetchOptions, type FetchResult } from "@/lib/feeds/http";
 import { Finding } from "@/lib/schema/finding";
 import { GlossaryFile } from "@/lib/schema/glossary";
@@ -782,7 +783,7 @@ describe("the glossary", () => {
     expect(termsOf(listed)[ARM]!.fields).toEqual(["biology"]);
   });
 
-  it("C49 a stored term keeps the keys it was written with; only a new term carries first_learn", async () => {
+  it("C49 the glossary is printed as the morning's writer prints it: a stored term gains first_learn, read through its default (SPEC §4.1, rows 538 and 620)", async () => {
     const w = world();
     const file = path.join(w.content, "glossary.json");
     const g = JSON.parse(fs.readFileSync(file, "utf8")) as { terms: Record<string, unknown>[] };
@@ -792,21 +793,26 @@ describe("the glossary", () => {
     expect(errorsOf(r.issues)).toEqual([]);
     const text = JSON.parse(r.records!.files.get("glossary.json")!) as { terms: Record<string, unknown>[] };
     const by = Object.fromEntries(text.terms.map((t) => [t.id as string, t]));
-    expect(Object.hasOwn(by["lattice"]!, "first_learn")).toBe(false);
-    expect(Object.hasOwn(by[ARM]!, "first_learn")).toBe(true);
+    // The stored file had no first_learn on any term; the file the push writes has it on every one, null where a finding defined the term, in the schema's key order.
+    for (const id of [ARM, "lattice", "proof-assistant", "protein-folding"]) expect(by[id]!.first_learn, id).toBeNull();
     expect(text.terms.map((t) => t.id)).toEqual([ARM, "lattice", "proof-assistant", "protein-folding"]);
+    expect(Object.keys(by["lattice"]!)).toEqual(["id", "en", "zh", "fields", "first_finding", "first_learn", "first_date"]);
+    expect(r.records!.files.get("glossary.json")).toBe(jsonText(GlossaryFile.parse(JSON.parse(r.records!.files.get("glossary.json")!)), GlossaryFile));
   });
 });
 
 describe("the records", () => {
-  it("C49b the glossary text of the real content, with no term added, is the file's own bytes (a stored term gains no key)", () => {
+  it("C49b the glossary text of the real content is the morning's printing of it: every stored term, each with its first_learn, and nothing else changed", () => {
     const stored = readStored(path.join(ROOT, "content"));
-    const bytes = fs.readFileSync(path.join(ROOT, "content", "glossary.json"), "utf8");
     expect(stored.terms.length).toBeGreaterThan(0);
-    expect(glossaryText(stored.terms, stored.termsKeyed, new Set())).toBe(bytes);
-    // A new term is the only one that carries first_learn when the file had none.
-    const withNew = JSON.parse(glossaryText([...stored.terms, { ...stored.terms[0]!, id: "zzz-new-term" }], stored.termsKeyed, new Set(["zzz-new-term"]))) as { terms: Record<string, unknown>[] };
-    expect(withNew.terms.filter((t) => Object.hasOwn(t, "first_learn")).map((t) => t.id)).toEqual(stored.termsKeyed.size === 0 ? ["zzz-new-term"] : expect.arrayContaining(["zzz-new-term"]));
+    const text = glossaryText(stored.terms);
+    expect(text).toBe(jsonText({ schema_version: 1, terms: stored.terms }, GlossaryFile));
+    const printed = (JSON.parse(text) as { terms: Record<string, unknown>[] }).terms;
+    for (const t of printed) expect(Object.hasOwn(t, "first_learn"), String(t.id)).toBe(true);
+    // Read back, the file holds the stored terms and no other: only the key is printed that a stored term lacked.
+    expect(GlossaryFile.parse(JSON.parse(text)).terms).toEqual(stored.terms);
+    const raw = (JSON.parse(fs.readFileSync(path.join(ROOT, "content", "glossary.json"), "utf8")) as { terms: Record<string, unknown>[] }).terms;
+    expect(printed.map((t) => { const { first_learn: _l, ...rest } = t; return rest; })).toEqual(raw.map((t) => { const { first_learn: _l, ...rest } = t; return rest; }));
   });
 
   it("C50 are deterministic: two builds of the same files are the same text, and nothing the build reads is changed", async () => {
@@ -953,7 +959,8 @@ describe("the stamp", () => {
 describe("the command line", () => {
   it("C59 parse reads every flag, and a mistake is a usage error", () => {
     expect(parse(["--in", "seed/catchup"])).toEqual({ inDir: "seed/catchup", verify: false, dryRun: false, push: false, date: null, json: false });
-    expect(parse(["--in", "x", "--verify", "--dry-run", "--push", "--date", "2026-12-10", "--json"])).toEqual({ inDir: "x", verify: true, dryRun: true, push: true, date: "2026-12-10", json: true });
+    expect(parse(["--in", "x", "--verify", "--dry-run", "--date", "2026-12-10", "--json"])).toEqual({ inDir: "x", verify: true, dryRun: true, push: false, date: "2026-12-10", json: true });
+    expect(parse(["--in", "x", "--verify", "--push", "--json"])).toEqual({ inDir: "x", verify: true, dryRun: false, push: true, date: null, json: true });
     for (const bad of [[], ["--verify"], ["--in"], ["--in", ""], ["--in", "x", "--in", "y"], ["--in", "x", "--verify", "--verify"], ["--in", "x", "extra"], ["--in", "x", "--date", "2026-13-40"],
       ["--in", "x", "--date", ""], ["--in", "x", "--out", "y"]]) {
       expect(() => parse(bad), bad.join(" ")).toThrow();
@@ -972,12 +979,14 @@ describe("the command line", () => {
     expect(c.urls).toEqual([]);
   });
 
-  it("C61 --push is parsed and refused with exit 2: the push is built in the next package; nothing is read, locked or written", async () => {
+  it("C61 --push without --verify, with --dry-run or with --date is a usage error (exit 2): nothing is read, locked or written (the push's own cases are in tests/catchup-push.test.ts)", async () => {
     const w = world();
     const c = counting();
-    const r = await run(w, ["--in", "seed/catchup", "--verify", "--push", "--date", D], { fetch: c.fn });
-    expect(r.code).toBe(2);
-    expect(r.errText).toContain("built in the next package");
+    for (const argv of [["--in", "seed/catchup", "--push"], ["--in", "seed/catchup", "--verify", "--push", "--dry-run"], ["--in", "seed/catchup", "--verify", "--push", "--date", D]]) {
+      const r = await run(w, argv, { fetch: c.fn });
+      expect(r.code, argv.join(" ")).toBe(2);
+      expect(r.errText).toContain("Usage: npm run catchup");
+    }
     expect(c.urls).toEqual([]);
     expect(fs.existsSync(path.join(w.root, "logs"))).toBe(false);
   });
@@ -1510,7 +1519,7 @@ describe("the dry run's tree", () => {
     const tree = path.join(w.root, DRY_RUN_DIR);
     fs.mkdirSync(tree, { recursive: true });
     fs.writeFileSync(path.join(tree, "mine.json"), "{}\n");
-    const records = { files: new Map([["a.json", "{}\n"]]) };
+    const records = { files: new Map([["a.json", "{}\n"]]), issue: { id: "2026-so-far" } };
     for (const contentDir of [path.join(tree, "content"), path.join(w.root, "logs"), tree, w.root]) {
       expect(() => dryRun(w.root, { contentDir, config, records } as never), contentDir).toThrow(InputError);
       expect(fs.existsSync(path.join(tree, "mine.json")), contentDir).toBe(true);
