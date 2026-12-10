@@ -2,7 +2,7 @@
 // screen reader. The overall row comes first ("All routes"), then one row for each group of `CHECK_SPEED_GROUPS` in that order, each labelled by
 // `routeBadge()` of the group's rung and route ("Checked · peer review", "Confirmed · another team") and `applied` by the rung's label "Applied"; each row
 // holds the results, the median days and the results already checked when first public (`at_first_record`, which stay in the median as 0 days). A cell
-// that is `too_few` prints its results and "too few to judge yet" (`charts.tooFew`) in place of the median. Under the table come the line of
+// that is `too_few` prints its results and "too few" (`charts.tooFewCell`, short so that the cell stays one line on a phone; the line under the table says the rest) in place of the median. Under the table come the line of
 // `checkSpeedLine()` (the median, the at-first count and the claims still waiting, from the overall cell), the window ("52 weeks to 20 Dec 2026") and the
 // dated note. With no `check_speed` in the file (one dated before `rules_v05_from`) the table is left out; with an empty overall (0 results) the section
 // prints `checkSpeedLine()`'s too-few form alone. Every figure is the file's, printed with `fmtInt()`; nothing is computed here but the window's length.
@@ -43,7 +43,7 @@ function Row({ label, cell, lang, group }: { label: ReactNode; cell: SpeedCell; 
     <tr data-group={group}>
       <th scope="row" className="border-b border-line py-1.5 pr-3 text-left align-top text-[14px] font-normal">{label}</th>
       <Num>{fmtInt(cell.cases)}</Num>
-      <Num>{cell.too_few || cell.median_days === null ? <span className="font-sans text-[13px] text-soft">{pageText("charts.tooFew", lang)}</span> : fmtInt(cell.median_days)}</Num>
+      <Num>{cell.too_few || cell.median_days === null ? <span className="font-sans text-[13px] text-soft">{pageText("charts.tooFewCell", lang)}</span> : fmtInt(cell.median_days)}</Num>
       <Num>{fmtInt(cell.at_first_record)}</Num>
     </tr>
   );

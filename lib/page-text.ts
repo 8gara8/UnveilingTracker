@@ -446,13 +446,14 @@ export const PAGE_TEXT = {
   "charts.checkSpeed": { en: "Check speed", zh: "查核速度" },
   "charts.checkSpeedTableName": { en: "Check speed table", zh: "查核速度表" },
   "charts.checkSpeedCaption": {
-    en: "The median days from a result's first public record to its first outside check, over the past 52 weeks.",
-    zh: "從成果首次公開紀錄到首次外部查核的天數中位數，涵蓋過去 52 週。",
+    en: "The median days from a result's first public record to its first outside check, over the past 52 weeks. \"Checked at once\" counts the results already checked when first public.",
+    zh: "從成果首次公開紀錄到首次外部查核的天數中位數，涵蓋過去 52 週。「首次公開時已查核」欄計算首次公開時就已查核的成果數。",
   },
   "charts.route": { en: "Route", zh: "查核途徑" },
   "charts.cases": { en: "Results", zh: "成果數" },
   "charts.median": { en: "Median days", zh: "中位天數" },
-  "charts.atFirst": { en: "Already checked when first public", zh: "首次公開時已查核" },
+  "charts.atFirst": { en: "Checked at once", zh: "首次公開時已查核" },
+  "charts.tooFewCell": { en: "too few", zh: "案例太少" },
   "charts.allRoutes": { en: "All routes", zh: "所有途徑" },
 
   // R2: Methodology's new headings, the empty states of the new lists and the corrections log's two new targets.
@@ -490,10 +491,10 @@ export const PAGE_TEXT = {
     zh: `我們自己統計的古代文本發現，只計有 AI 角色、且達「${CHECKED.zh}」或更高層級者。`,
   },
 
-  // R2: §7 Page text's meaning sentences (the front page's trend block prints one beside Pace A and one beside check speed).
+  // R2: §7 Page text's meaning sentences (the front page's trend block prints one that points up at the masthead's Pace line and one beside check speed).
   "trend.paceMeans": {
-    en: "A rising share means more of the leading journals' papers use AI methods. It does not say the work is better.",
-    zh: "比例上升，代表主要期刊中有更多論文使用 AI 方法；這不代表研究變得更好。",
+    en: "The Pace line at the top of the page: a rising share means more of the leading journals' papers use AI methods. It does not say the work is better.",
+    zh: "頁首的進度句：比例上升，代表主要期刊中有更多論文使用 AI 方法；這不代表研究變得更好。",
   },
   "trend.checkSpeedMeans": {
     en: "A shorter time means outside checks are keeping up with AI-aided results. It does not say the results are right.",

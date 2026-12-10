@@ -5,7 +5,7 @@
 > `docs/DESIGN.md`. Where the two differ, this spec wins; each difference is stated in the section it
 > changes and listed in §0.4.
 
-**Version:** 1.3: v1.2 with R2's site folded into §3, §4.12, §6 and §7 as built (R2, PR #12, awaiting JL's merge); §12 holds what R3 and the 2026 catch-up build, and R2's Kobol milestone (§12.5)
+**Version:** 1.3: v1.2 with R2's site folded into §3, §4.12, §6 and §7 as built (R2, PR #12, merged on 2026-12-10); §12 holds what R3 and the 2026 catch-up build, and R2's Kobol milestone (§12.5)
 **Date:** 2026-11-22 (v1.0); 2026-12-08 (v1.1 and v1.2); 2026-12-09 (v1.3)
 **Design doc:** `docs/DESIGN.md`, design v0.5, approved by JL on 2026-12-08 at 11:31 Taipei (03:31 UTC)
 after the plan's eight questions on decision cards, and frozen in R0 from the Claude Doc
@@ -94,7 +94,7 @@ front page that is never empty.
    | R0 Design v0.5 and this spec's §12 (docs only) | `r0-redesign` (PR #9) |
    | R1 Evidence and records: routes to Checked, posts, big if it holds, check speed, the new records' schemas | `r1-evidence` (PR #10) |
    | The 2026 catch-up longlist, beside R1 and R2: research on Kobol and a shortlist for JL in a Claude Doc | none (no PR) |
-   | R2 Site: the new front page, issues, Learn, Big claims waiting, route badges | `r2-site` (PR #12, built and folded; its Kobol milestone, §12.5, and JL's merge follow) |
+   | R2 Site: the new front page, issues, Learn, Big claims waiting, route badges | `r2-site` (PR #12, merged on 2026-12-10; its Kobol milestone, §12.5, ran the same morning as `r2-looks`, PR #13, and `r2-fix-looks`, PR #14, fixes three of its findings) |
    | The 2026 catch-up publish: the approved items, the special issue `2026-so-far`, the first Learn pieces | `catchup-2026` |
    | R3 Weekly pipeline: daily filing, the Saturday issue, Breaking, the new replies | `r3-weekly`; `r3-fix-<topic>` for a fix that must reach the next morning |
    | P6 The Chinese pass and the `/zh/` pages (after R3) | `p6-chinese` |
@@ -1005,6 +1005,9 @@ in the same PR and is listed here.
 | 728 | #12 | §7 (FindingPage: Released artefacts), `components/finding/page-lines.tsx`, `components/pages/FindingPage.tsx` | `ReleasedList` prints only the addresses `releasedShown()` keeps: `safeHref()` accepts it, `blockedEntry()` does not block it, and, when any source's `url` is removed (its `sources.<i>.url` path among the `removed` paths or `REMOVED_TEXT` already stored), a source whose address is not removed has the same `normalizeUrl()` form. A refused address is never printed as plain text, and the list is left out when nothing is left. | Row 649 lets publish keep a `released` entry that equals a source's address, though a `removed` correction rewrote the source, so the page was the only place such an address could still print. The match rule is row 649's own ("a source whose URL such a correction rewrote counts as the match"), applied the other way round on the page. |
 | 729 | #12 | §4.7 (`SpeedCell`), §5.10 (The cell), `lib/schema/metrics.ts` | The `SpeedCell` schema refuses any cell that is not `too_few` and has no median, so a cell with `cases` 0 and `too_few` false is invalid. The check was "a cell with cases that is not too few has a median"; `median_days` is still null when `too_few`. | A cell with no case and `too_few` false passed the schema, and `checkSpeedLine()` then met a cell with neither a median nor the too-few form. `check_speed_min_cases` is at least 1 in every config, so every real cell with no case is `too_few`, and no stored metrics file changes. |
 | 730 | #12 | Header, §0.1, §0.3, §10 (R2), §12.1 (phase map, R2 bullet), §12.5, AGENTS.md (§3), code and test comments | Documents agree on R2's pull request, PR #12, opened right after the review's fix pass, and on its state (open for JL's merge, with Codex's rounds still to come). The container ran every step of `npm run check`, both site builds included, once in a separate checkout of the same commit with its own real install (the `r2-site` worktree's `node_modules` is a link, which Turbopack refuses, row 697); Kobol's milestone runs them again from its own real install. About 40 code and test comments and test descriptions that cited §12.4's headings, and about 35 that cited headings never in §6 or §7 ("The blocks", "Route badges", "Routes added or changed", "Reported in" and others), now name the heading that holds the text (for instance §7 "FrontPage and the front blocks" and §6 "Link formats"); no logic and no string a test compares against the spec changed. `docs/DESIGN.md`, which is frozen, is left as `main` has it, with its one pointer to §12.5. | Row 696 said the pointers were repointed in the lead's pass, but the first pass left citations of headings that did not exist. A pointer to nothing sends a reader looking for text that is gone. The design file is not edited for a pointer: §12.5 still exists, and design is frozen. |
+| 731 | #14 | §7 (`TrendBlock`, FrontPage and the front blocks: Trends), §5.2, §4.5 row "A. AI in leading journals", `components/charts/TrendBlock.tsx`, `lib/page-text.ts` (`trend.paceMeans`) | The front page's trend block no longer prints Pace A's stored sentence. The masthead prints that sentence on every page, so the front page said it twice (and a third time in the newest issue's own trend note, which is that issue's dated text and stays). The block now opens with `trend.paceMeans` alone (stale note first when the Pace is `stale`), reworded to begin "The Pace line at the top of the page:" (「頁首的進度句：」) so that it stands without the sentence under it. A missing Pace still drops it. The masthead's sentence is unchanged, and a brief's own page still prints that brief's stored sentence under its dateline (`EditionMasthead`). | The Kobol looks on the merged R2 (`docs/reports/r2-kobol/K-R2-looks.md`, point 2): on the quiet front page a reader sees the same Pace sentence at the top, in the Trends block and in the issue's note. JL chose on 2026-12-10 to fix points 2, 3 and 4 in one PR. The issue's note is the issue's own stored text, so it is kept; a reader may still see it a second time when an issue exists. |
+| 732 | #14 | §7 (`CheckSpeedTable`, Page text), `components/charts/CheckSpeedTable.tsx`, `lib/page-text.ts` (`charts.atFirst`, new `charts.tooFewCell`) | The check speed table is shorter at phone width. The last column's header `charts.atFirst` reads "Checked at once" (was "Already checked when first public", five lines at 375 px; the Chinese header is unchanged), and a `too_few` cell reads `charts.tooFewCell`, "too few" (「案例太少」), in place of `charts.tooFew`'s "too few to judge yet", which takes three lines in that column. `charts.tooFew` stays for the Hold rate and the sentence builders. The line under the table still spells the at-first count out ("3 of them were already checked when first public.") and the Methodology text still says below 5 results a figure is too few to judge yet. | The Kobol looks (point 3): the table was tall and cramped at 375 px, with a five-line header and three-line cells; a shorter header and cell should about halve its height at 375 px (the report's own estimate; not measured again), with no figure or rule changed. The header no longer says what the column counts by itself, so `charts.checkSpeedCaption` gains a sentence that does ("Checked at once" counts the results already checked when first public). |
+| 733 | #14 | §4.10 (a correction's banner), §7 (FindingPage, Corrections), `lib/vocab.ts` (`correctionPathLabel()`), `components/finding/CorrectionBanner.tsx` | A correction banner names the corrected part in words, never the stored path. `correctionPathLabel()` reads an explainer part by its heading, a list item by its number counted from 1 ("developments.2.text" is "Development 3, text"; "ai.systems.0.maker" is "AI system 1, maker") and any other path as its segments in words ("ai.role" is "AI, role"), with a closing "s" dropped from an unlisted list's name (not after "s", "u" or "i", so "status" and "analysis" stay whole). Every list that `REMOVABLE_PATHS` (`lib/schema/draft.ts`) can reach has a name of its own ("also.4.title" is "Also noted item 5, title", "who.0.name" is "Contributor 1, name", "ai.evidence.2.quote" is "AI evidence 3, quote", "rung_history.0.checks.1.quote" is "Rung entry 1, check 2, quote"), and `big_if_holds` reads "Big if it holds". A test runs every removable path of every record type through it. It never throws and the stored `path` is unchanged, as are the corrections log, the feed and the chat edition, which do not print the path. English only until P6, so a Chinese page sets the label in a `lang="en"` span. | The Kobol looks (point 4): banners printed "developments.2.text" and "ai.role", a developer's path and a zero-based number, which a reader cannot use; a path is any dotted path into a finding, brief, issue, Learn piece or term (§4.5), so a fixed table of paths would fail on the first new one. |
 
 ---
 ## 1. Project overview
@@ -2592,7 +2595,11 @@ interface ArchiveLearn {          // one per stored Learn piece, in the archive 
   the chat edition names it. A correction on a day file names it by `edition_date`, as one on a brief does. When a correction's `after` is an
   id of the vocabulary its `path` holds (§4.6), its `after` and `before` keep the ids in `en`, and the
   site prints each as that id's fixed label in the page's language (`lib/vocab.ts`; a subfield's from
-  `config/fields.json`), never as the id. A correction's `after` takes the word budget of the path it
+  `config/fields.json`), never as the id. A banner names the part the `path` points at in words too, never the stored path:
+  `correctionPathLabel()` of `lib/vocab.ts` reads an explainer part by its heading ("explainer.how_sure" is "How sure we are"), a list item
+  by its number counted from 1 ("developments.2.text" is "Development 3, text", "ai.systems.0.maker" is "AI system 1, maker") and any other path as its
+  segments in words ("ai.role" is "AI, role", "title" is "Title"); it is English until P6, so a Chinese page sets it in a `lang="en"` span (§0.4
+  row 733). A correction's `after` takes the word budget of the path it
   corrects, in a draft and on every stored correction; its `before`, text published earlier, takes none
   (§4.12, Word budgets). Publish copies `before` from the value at the path just before the correction: the
   `after` of the latest earlier correction at that record and path when there is one, else the record's own
@@ -4906,11 +4913,11 @@ and, for the rules date, at its top level (§4.11).
 
 | Measure | What it counts | Shown (from R2, §6 and §7) |
 |---|---|---|
-| **A. AI in leading journals** (the headline) | The weekly share of papers in the `journals.json` journals with `in_pace` true whose title or abstract names an AI method, per field and pooled, from OpenAlex. It does not change in v0.5 | The front page's trend block, as its headline; Trends; the issue's trend note when it picks A (R3); stored Monday briefs keep their charts |
+| **A. AI in leading journals** (the headline) | The weekly share of papers in the `journals.json` journals with `in_pace` true whose title or abstract names an AI method, per field and pooled, from OpenAlex. It does not change in v0.5 | The Pace line in the masthead of every page, as the headline (the front page's trend block says in one sentence what it means, §0.4 row 731); Trends; the issue's trend note when it picks A (R3); stored Monday briefs keep their charts |
 | **B. The Flood** | The same share over all papers in each field. It measures adoption, not discovery, and its label says so. It does not change in v0.5 | Trends; the issue's trend note when it picks B (R3) |
 | **C. AI's share of the Landmarks** | Landmarks with an AI role among all Landmarks that meet the pre-v0.5 Landmark bar (§5.5), setbacks left out, by year, from the findings (the Ledger history included) | Trends, with a caption naming the old bar; never the headline |
 | **D. Hold rate** | Of AI claims first briefed at least 182 days ago, how many reached Checked by any route, fell, or are still open | Trends, with the dated note |
-| **Check speed** | The median days from a result's first public record to its first outside check, over the past 52 weeks, by route and overall (§5.10) | Beside A in the front page's trend block; Trends; the issue's trend note when it picks it (R3) |
+| **Check speed** | The median days from a result's first public record to its first outside check, over the past 52 weeks, by route and overall (§5.10) | The front page's trend block, after the sentence that says what A means; Trends; the issue's trend note when it picks it (R3) |
 | **Counters** | Erdős problems with AI credit, mathlib theorems, AI-found drugs by phase, protein structures deposited, AI-content retractions, languages gaining a full Bible each year, ancient texts read with AI | The front page's trend block; Trends, each dated |
 
 **What counts in the numbers.** The counted rungs are `checked`, `confirmed` and `applied` (`COUNTED_RUNGS`,
@@ -5470,7 +5477,7 @@ and `tests/rank.test.ts`, on bsky.app, x.com, mathstodon.xyz and a researcher's 
 ### 5.10 Check speed
 
 How quickly outside checks keep up with AI-aided results: the median number of days from a result's first public
-record to its first outside check, overall and by route (JL's design v0.5; it sits beside A in the front page's trend
+record to its first outside check, overall and by route (JL's design v0.5; it sits in the front page's trend
 block, §5's table). `checkSpeed(findings, corrections, checkers, date, settings)` (`lib/metrics/ledger-stats.ts`) is
 pure and sits beside C and D: it reads each finding as `filedAs()` files it on D − 1 (§4.10), as they do, and returns
 `{ check_speed, case_ids, waiting_ids }`. `checkers` is `config/checkers.json`'s entries, which `routeOf()` (§4.4) reads
@@ -5973,7 +5980,7 @@ written in the brick colour with its word, and the same list on What didn't hold
 its `routeBadge()`, so a finding Confirmed through two routes shows both checks (`RungHistory` takes `routes`, one for each entry,
 from `entryRoutes()` or `FindingView.routes`, and requires them); then the released artefacts (`finding.released`, below); the AI evidence
 quotes; the reactions with who and where); **Since then** (`#since-then`: the dated notes); **Corrections**
-(`#corrections`: banners, newest first); **Reports** (`#reports`: status, and the reason when it has one: an open
+(`#corrections`: banners, newest first, each naming the corrected part in words, §4.10); **Reports** (`#reports`: status, and the reason when it has one: an open
 report and one that JL closed have none; no evidence link); terms (`#terms`); related findings (`#related`); who
 did the work (`#who`: names only, no country labels); everything that reported it (`#editions`, key `finding.briefs`: the briefs,
 the day files and the issues that show the finding, newest first, an issue before a brief on a shared date, each linked and
@@ -6085,7 +6092,7 @@ learns where things will appear.
 | Latest issue (`#latest-issue`) | `newestIssue()`, weekly or special: its format label (`ISSUE_FORMAT_INFO`), its title (`issueTitle()`, `h3`, linked to `/issues/<id>`), the first sentence of its `week` (the headline), then the titles of its first three developments (`FRONT_ISSUE_DEVELOPMENTS`) whose findings have an AI role as filed (`developmentsWithAiRole()`), each linked to its finding, and a `front.readIssue` link. The issue's own words print as stored (publish rewrites them, §8.7); a development's title is the finding's, `REMOVED_TEXT` once a `removed` correction took it | `front.noIssue` |
 | On the ladder (`#on-the-ladder`) | `movesThisWeek()`: the `rung_changes` of every brief and day file dated in the week, but those of a finding that the loader did not keep or that has no AI role as filed, since a Landmark made without AI stays in the Ledger, off the front page (JL's default, §4.12; the run likewise never makes such a fall Breaking, §12.6). It reads `rung_changes`, not filings, so it needs its own clause. Newest edition first, then in each edition's order, the first 10 (`FRONT_LIST_MAX`) drawn as `ClimbedOrFell` rows whose new rung carries its route badge; past 10, `andMore(n)` linked to `/archive`, whose accessible name carries a visually hidden tail, `front.allMoves` ("and 2 more rung changes, in the Archive"), so the link says where it goes and its name still starts with its visible words | `front.noMoves` |
 | Big claims waiting (`#big-claims`) | `front.bigClaimsIntro`, shown with the empty line too, then `bigClaimsWaiting()`, at most 10 (`ISSUE_WAITING_MAX`, §4.16): each a row with `waitingSince(first_published)`, the title and the kicker row, then `front.bigIfLabel` and its `big_if_holds` sentence (`REMOVED_TEXT` once a `removed` correction took it); past 10, `andMore(n)` as plain text | `front.noClaims` |
-| Trends (`#trends`) | The trend block of §7 Charts (`TrendBlock`) from the newest metrics file, then the newest weekly issue's `trend.text` under `front.issueTrend` (the label links to `/issues/<id>#trend`; left out with no weekly issue), then `front.toTrends` linked to `/trends`. Never model text but the issue's stored note and the stored Pace sentence | `empty.trends` when no metrics file is loaded; a missing Pace drops `trend.paceMeans` with it and keeps the counters and check speed, as Trends does |
+| Trends (`#trends`) | The trend block of §7 Charts (`TrendBlock`) from the newest metrics file, then the newest weekly issue's `trend.text` under `front.issueTrend` (the label links to `/issues/<id>#trend`; left out with no weekly issue), then `front.toTrends` linked to `/trends`. Never model text but the issue's stored note; the block does not print the stored Pace sentence again, since the masthead above it holds it (§0.4 row 731) | `empty.trends` when no metrics file is loaded; a missing Pace drops `trend.paceMeans` with it and keeps the counters and check speed, as Trends does |
 | Learn something (`#learn`) | `frontLearn()`'s piece as a `LearnCard` (the kind label from `LEARN_KIND_INFO`, the title as an `h3` linked to `/learn/<id>`, the first sentence of its text), then `front.moreLearn` linked to `/learn` | `empty.learn` |
 | AI landmarks (`#landmarks`) | `aiLandmarks()`, the first 5 (`FRONT_LANDMARKS_MAX`), as rows with the year of `first_published`, then `front.toLedger` linked to `/ledger`. Landmarks without an AI role stay in the Ledger and off this page | `front.noLandmarks` |
 
@@ -6244,7 +6251,7 @@ provisional weeks.
   `charts.route`, `charts.cases`, `charts.median` and `charts.atFirst`, the overall row first (`charts.allRoutes`, `data-group="overall"`)
   and one row for each group of `CHECK_SPEED_GROUPS` in that order (`data-group=<group>`), each labelled by `routeBadge()` of the group's
   rung and route (`CHECK_SPEED_BADGE` of `labels.ts`: "Checked · peer review", "Confirmed · another team", "Confirmed · trial result"; `applied`
-  reads "Applied"). A `too_few` cell prints its results and `charts.tooFew` in the median column. Results checked when first public count as 0 days and stay in the median, so no text says they are
+  reads "Applied"). A `too_few` cell prints its results and `charts.tooFewCell` in the median column. Results checked when first public count as 0 days and stay in the median, so no text says they are
   left out; the last column says how many there were. Under the table come `checkSpeedLine()` whole, with its at-first and waiting
   sentences (no standalone waiting builder exists), the window (`checkSpeedWindow()` of `labels.ts`, "52 weeks to 3 Nov 2026") and the
   dated note (`note`, true by default). A table, not an `svg`, so that its text is its own summary for a screen reader. With an overall
@@ -6259,8 +6266,9 @@ provisional weeks.
   on a stored Monday panel, or on a share card. A Monday review published between R1 and R3 draws a file that holds the date, and its panel
   still prints no note (the format retires in R3); Methodology carries the change for it.
 - **`TrendBlock`** (`{ data: ChartData | null; lang }`), the one trend block of the front page and drawn from the newest metrics file
-  (`chartDataFor(content, null)`), in this order: a stale note (`charts.paceStale`) when the Pace is `stale`; Pace A's stored sentence
-  (`PaceLine`, `data-trend="pace"`) with `trend.paceMeans` under it (both left out when the Pace is `missing`); a
+  (`chartDataFor(content, null)`), in this order: a `div[data-trend="pace"]` holding a stale note (`charts.paceStale`) when the Pace is `stale` and
+  `trend.paceMeans`, which points up at the masthead's Pace line (the block does not print Pace A's stored sentence a second time, §0.4 row 731; the
+  `div` is left out when the Pace is `missing`); a
   `div[data-trend="check-speed"]` holding `checkSpeedLine()` from the overall cell, `trend.checkSpeedMeans` and then the dated note, directly
   under check speed (left out when the file has no `check_speed`); and `CounterRows variant="trend"` without `erdos_ai`. The dated note sits
   under check speed, not after the counters, because that is what it is about. C and D are not in the block; they stay on Trends. With `data` null the block is `Empty` with
@@ -6420,11 +6428,12 @@ Taiwan usage too, since the test requires both languages and checks each Chinese
 | `badge.openName` | Open: the team released its code, data or weights |
 | `brief.filed` | Filed today |
 | `charts.checkSpeed` | Check speed |
-| `charts.checkSpeedCaption` | The median days from a result's first public record to its first outside check, over the past 52 weeks. |
+| `charts.checkSpeedCaption` | The median days from a result's first public record to its first outside check, over the past 52 weeks. "Checked at once" counts the results already checked when first public. |
 | `charts.route` | Route (the header of `CheckSpeedTable`'s label column) |
 | `charts.cases` | Results (that table's header) |
 | `charts.median` | Median days (that table's header) |
-| `charts.atFirst` | Already checked when first public (that table's header, the `at_first_record` column) |
+| `charts.atFirst` | Checked at once (that table's header, the `at_first_record` column: the results already checked when first public, which the line under the table spells out) |
+| `charts.tooFewCell` | too few (a `too_few` cell of that table; short so that the cell stays on one line on a phone, since `charts.tooFew`'s "too few to judge yet" takes three) |
 | `charts.allRoutes` | All routes (the label of that table's overall row) |
 | `charts.checkSpeedTableName` | Check speed table (the label of the table's scroll region when the caller prints no title of its own) |
 | `methodology.routes` | Five routes to Checked |
@@ -6439,7 +6448,7 @@ Taiwan usage too, since the test requires both languages and checks each Chinese
 | `trend.counter.ai_retractions` | Papers retracted for computer-generated content: one measure of the harm AI does to science. |
 | `trend.counter.full_bibles` | Languages that gained a full Bible; translation tools, AI among them, are one input. |
 | `trend.counter.ancient_texts_ai` | Our own count of ancient-text findings with an AI role, at Checked or above. |
-| `trend.paceMeans` | A rising share means more of the leading journals' papers use AI methods. It does not say the work is better. |
+| `trend.paceMeans` | The Pace line at the top of the page: a rising share means more of the leading journals' papers use AI methods. It does not say the work is better. |
 | `trend.checkSpeedMeans` | A shorter time means outside checks are keeping up with AI-aided results. It does not say the results are right. |
 | `charts.landmarksOldBar` | Counted by the Landmark bar in force before 21 Dec 2026, so the years compare fairly with 2015 to 2019. |
 
@@ -6589,7 +6598,7 @@ of their area. Every new behaviour has a passing and a failing case, each failin
   higher-ranked Landmark with no AI role takes its Lead from the AI-role findings; (c) a rung change of a Landmark with no AI role is not drawn
   under On the ladder; (d) an `issue` week whose issue ranks a Landmark with no AI role first takes its Lead from its first AI-role development,
   and the Latest issue block leaves that Landmark out.
-- **Front page, Trends block:** it draws Pace A's sentence then `trend.paceMeans`, `checkSpeedLine()` then `trend.checkSpeedMeans`, the counters
+- **Front page, Trends block:** it draws `trend.paceMeans` and not Pace A's stored sentence (the masthead holds that, once), `checkSpeedLine()` then `trend.checkSpeedMeans`, the counters
   with their `trend.counter.<id>` sentences, and `rulesWidened()` once under check speed for a file with `rules_v05_from` and not for one without;
   a file without `check_speed` leaves out check speed and its meaning sentence; a missing Pace drops `trend.paceMeans` with it.
 - **Front page, Learn rotation**, on a copy of the sample with its weekly issues removed and a special issue and several pieces sharing one
@@ -8774,8 +8783,8 @@ the decided list is saved for `catchup-2026`.
 
 ### R2: Site
 
-**Branch:** `r2-site`, PR #12; **state:** built and folded (the code, the sample, the tests and this spec's fold-in; the Kobol milestone of
-§12.5 and JL's merge follow). **Goal:** the site of design v0.5 on sample content: `/` in its busy and quiet
+**Branch:** `r2-site`, PR #12; **state:** merged by JL on 2026-12-10 (the code, the sample, the tests and this spec's fold-in); the Kobol milestone of
+§12.5 ran the same morning (PR #13, `docs/reports/r2-kobol/K-R2-looks.md`) and three of its four findings are fixed in PR #14 (§0.4 rows 731 to 733). **Goal:** the site of design v0.5 on sample content: `/` in its busy and quiet
 orders, the issue pages, the Learn pages, Big claims waiting, the route and Open badges, the catch-up
 mark, check speed and the dated note on Trends, the feed and the new page text keys, every route still
 static. R2's target was written first as §12.5 and folded into §3, §4.12, §6 and §7 as built, with the differences in §0.4 rows 696 to 730; §12.5 keeps the Kobol milestone. Screenshots at 375 and 1280 px on Kobol. Its milestone and Done when are §12.1's phase map row.
@@ -9135,7 +9144,7 @@ R1's items below are built and folded into the main sections; each names the sec
 - **Numbers** (R1, display R2; §5, §7 Charts). Checked and above, as today, with the wider Checked. Counters and Trends carry the
   dated note "Rules widened on <date>", from the config value `rules_v05_from`. Pace A and B do not change.
 - **Check speed** (R1, display R2; §5.10, §7 Charts). A new measure: the median days from a result's first public record to its first
-  outside check, by route and overall, over a rolling 52 weeks. It sits on Trends and beside Pace A on the front page.
+  outside check, by route and overall, over a rolling 52 weeks. It sits on Trends and in the front page's trend block.
 - **New records** (schemas R1, pages R2, writers R3 and the catch-up; §4.5, §4.16). The daily record `content/briefs/D.json`
   becomes a day file (what was filed that morning, no story, deep dive, review or Pace sentence). The weekly issue
   `content/issues/D.json` is new, D being its Saturday, with the special issue `2026-so-far` for the catch-up. The Learn
@@ -9174,7 +9183,7 @@ worktree under `/Users/kobol/Projects/UnveilingTracker-worktrees/<branch>` (§9.
 | R0 Design v0.5 and this spec | `r0-redesign` (PR #9) | `docs/DESIGN.md` v0.5; §12; the pointer lines and the edits to the header, §0.1 to §0.3, §1 and §10; the P5 close-out `docs/reports/2026-12-08-p5-closeout.md`. No code, no config, no `content/` | All (writes them) | `npm run check` passes with no code changed (every sentence a test pins is kept); Codex's loop ends; JL merges |
 | R1 Evidence and records | `r1-evidence` (PR #10, built) | The routes and their mapping for stored entries, the `post` kind and `config/post-hosts.json`, the widened `checkers.json`, `big_if_holds`, the Landmark bar, `rules_v05_from`, the new rule codes; check speed and Pace C's old bar in the metrics; the schemas and validators of the day file, the weekly and special issue, the Learn piece and `catch_up`; `classifyPath()` and the archive index for `issues/` and `learn/`; `PROMPT.md` and `STYLE.md` for routes and posts | Folded in R1 into §4 and §5 (§12.2 keeps the record of the Kobol Verify and the questions for JL) | `npm run check` passes; on Kobol, `agent:check -- --all` passes with the canary safe, a dry run on that day's feeds publishes a full edition into `logs/dry-run/`, `validate:all` gives 0 errors on the real `content/` with no stored file rewritten, and the Verify of a post on each `post-hosts.json` platform is recorded; JL merges; the next real morning publishes a full edition under the new rules |
 | Catch-up longlist | None (Kobol, evenings; no PR) | About 100 candidates from the five places of §12.7, read on Kobol, ranked by how much each matters times how well it is checked, each with a one-line case and a proposed rung and route under §4.12; a shortlist of about 40 as a table in a Claude Doc | §12.7 (with §4.12's bars) | JL has marked each shortlist row keep or drop and added any of JL's own (about 15 minutes); the decided list is saved for `catchup-2026` |
-| R2 Site | `r2-site` (PR #12, built, folded) | The front page in its busy and quiet orders, the issue pages, the Learn pages, Big claims waiting, route and Open badges, the catch-up mark on pages, check speed and the dated note on Trends, the feed, the new page text keys; sample content with day files, issues and Learn pieces | Folded in R2 into §3, §4.12, §6 and §7 (with §4.2's badge labels and the display of check speed and the dated note); §12.5 keeps the Kobol milestone | `npm run check` passes (both site builds, every route static); on Kobol, the milestone of §12.5: the sample, `fixtures/site-quiet/` and the worktree's `content/` each built and screenshotted at 375 and 1280 px (a default run of `scripts/screenshots.mjs` is 14 images), the front page in both orders, and its looks read; the Vercel preview checked; JL merges; the production deploy is READY and `/` shows the new page |
+| R2 Site | `r2-site` (PR #12, merged) | The front page in its busy and quiet orders, the issue pages, the Learn pages, Big claims waiting, route and Open badges, the catch-up mark on pages, check speed and the dated note on Trends, the feed, the new page text keys; sample content with day files, issues and Learn pieces | Folded in R2 into §3, §4.12, §6 and §7 (with §4.2's badge labels and the display of check speed and the dated note); §12.5 keeps the Kobol milestone | `npm run check` passes (both site builds, every route static); on Kobol, the milestone of §12.5: the sample, `fixtures/site-quiet/` and the worktree's `content/` each built and screenshotted at 375 and 1280 px (a default run of `scripts/screenshots.mjs` is 14 images), the front page in both orders, and its looks read; the Vercel preview checked; JL merges; the production deploy is READY and `/` shows the new page |
 | Catch-up publish | `catchup-2026` | The kept items written as findings (the six-part explainer, a rung history dated by their own records, `catch_up: true`), the special issue `2026-so-far`, about twelve Learn pieces, and any new Landmark that passes the new bar added to the Ledger; published through `scripts/publish.ts` after the merge, never as `content/` in the PR (§0.2) | §12.7, §4.16 | Every item validates on Kobol; JL merges; the publish step on Kobol commits to `main` and `validate:all` gives 0 errors there; the production site shows `/issues/2026-so-far` and the Learn pieces |
 | R3 Weekly pipeline | `r3-weekly`, then `r3-fix-<topic>` for a fix that must reach the next morning | The day file's filing, the Saturday issue (its stage, context, prompt, validation, publish and clock), Breaking, the one-line daily reply and the issue as the chat edition, the rung watch's fast routes; the daily brief formats retire | §12.6, §12.3 (the draft forms), §12.8 | `npm run check` passes; on Kobol, `agent:check -- --all` and the dry runs and timed Saturday run of §12.6 pass; JL merges; the first real Saturday after the merge publishes its issue by 04:25 and replies with it, and each weekday morning of that week without a Breaking item replies in one line |
 | P6 The Chinese pass | `p6-chinese` | §10 P6 on the new design: the Chinese of day files, issues and Learn pieces besides findings and terms | §10 P6, §12.6 (the Saturday clock) | As §10 P6. Starts after R3 is live and JL says to begin |
@@ -9195,7 +9204,7 @@ exist before the first Saturday issue.
   `post` sources, `big_if_holds` on claims and the wider Landmark bar. Formats, stages, times, commits and the chat edition
   stay as they are. R1 changes `PROMPT.md` and `STYLE.md`, so its Kobol checks run before JL merges (§8.12: a failed
   `agent:check` blocks the phase). Stored records stay valid as they stand.
-- **R2 changes only the site** (PR #12, built, awaiting JL's merge once its Kobol milestone has run; §12.5). From R2's merge to R3 the morning still writes a full daily brief with its story and Lead, readable
+- **R2 changes only the site** (PR #12, merged on 2026-12-10 after its Kobol milestone ran; §12.5). From R2's merge to R3 the morning still writes a full daily brief with its story and Lead, readable
   at `/brief/<date>` and in the Archive, and the chat edition is still the daily brief. The new `/` draws each newly filed
   finding as a block and can lead with the newest brief's story when it is the week's biggest result; §7 (FrontPage and the front blocks) says how the
   page reads before the first weekly issue exists.

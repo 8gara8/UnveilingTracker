@@ -9,6 +9,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
 import { weekday } from "@/lib/dates";
+import { REMOVABLE_PATHS } from "@/lib/schema/draft";
 import { parityProblems } from "@/lib/zh";
 import type { Bilingual, L10n } from "@/lib/i18n";
 import {
@@ -18,7 +19,7 @@ import {
   FIELD_INFO, FIELD_OF_CODE, FINDING_KINDS, FORMATS, FORMAT_INFO, GO_DEEPER_LABEL, ID_PATHS, ITEM_PARTS, KINDS, KIND_INFO, NONE_FOUND, NO_AI_PART,
   REMOVED_BEFORE, REMOVED_TEXT, REPORT_FORM_OPTIONS, REPORT_KINDS, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO,
   PARTIAL_NAMED_MAX, SOURCE_KINDS, SOURCE_KIND_INFO, blockedForm, blockedHostEntries, feedLabel, fieldGlyph, formatForWeekday, idLabel, partialNotice,
-  reportFormOption, statusNote,
+  reportFormOption, statusNote, correctionPathLabel,
   BRIEF_FORMATS, CHECKED_ROUTES, CONFIRMED_ROUTES, DAY_DATA_ONLY_NOTICE, ISSUE_FORMATS, ISSUE_FORMAT_INFO, LEARN_KINDS, LEARN_KIND_INFO, OPEN_BADGE,
   RUNG_ROUTES, RUNG_ROUTE_INFO, TREND_CHARTS, dayNote, routeBadge, routesOfRung,
   type BriefFormat, type IssueFormat, type LearnKind, type RungRoute, type TrendChart,
@@ -611,6 +612,81 @@ describe("ID_PATHS and idLabel() (SPEC §4.5, §4.6, §4.10)", () => {
     expect(Object.keys(label)).toEqual(["en", "zh"]);
     expect(label).not.toBe(SIGNIFICANCE_INFO.landmark);
     expectTypeOf(idLabel).returns.toEqualTypeOf<Bilingual | null>();
+  });
+});
+
+// ── A correction's path in words ─────────────────────────────────────────────────────────────────
+
+describe("correctionPathLabel() (SPEC §4.10, §7 \"FindingPage\", §0.4 row 733)", () => {
+  it("names an explainer part by its heading, never by its key", () => {
+    for (const part of EXPLAINER_PARTS) expect(correctionPathLabel(`explainer.${part}`), part).toBe(EXPLAINER_PART_INFO[part].en);
+    expect(correctionPathLabel("explainer.how_sure")).toBe("How sure we are");
+  });
+
+  it("counts a list item from 1 and names the thing it counts", () => {
+    expect(correctionPathLabel("developments.2.text")).toBe("Development 3, text");
+    expect(correctionPathLabel("lead.0.text")).toBe("Lead paragraph 1, text");
+    expect(correctionPathLabel("ideas.0.who")).toBe("Idea 1, who");
+    expect(correctionPathLabel("also.4.title")).toBe("Also noted item 5, title");
+    expect(correctionPathLabel("items.1.update")).toBe("Item 2, update");
+    expect(correctionPathLabel("sources.4.url")).toBe("Source 5, url");
+    expect(correctionPathLabel("reactions.1.quote")).toBe("Reaction 2, quote");
+    expect(correctionPathLabel("who.0.name")).toBe("Contributor 1, name");
+    expect(correctionPathLabel("corrections.2.reason")).toBe("Correction 3, reason");
+    expect(correctionPathLabel("didnt_hold.0.text")).toBe("Didn't-hold item 1, text");
+    expect(correctionPathLabel("since_then.3.text")).toBe("Since-then note 4, text");
+  });
+
+  it("reads a list named by two segments, and a list inside a list item, as the words a reader would use", () => {
+    expect(correctionPathLabel("ai.systems.0.maker")).toBe("AI system 1, maker");
+    expect(correctionPathLabel("ai.evidence.2.quote")).toBe("AI evidence 3, quote");
+    expect(correctionPathLabel("rung_history.0.checks.1.quote")).toBe("Rung entry 1, check 2, quote");
+    expect(correctionPathLabel("rung_history.1.note")).toBe("Rung entry 2, note");
+  });
+
+  it("reads any other path as its segments in words, underscores as blanks and the first letter in capitals", () => {
+    expect(correctionPathLabel("title")).toBe("Title");
+    expect(correctionPathLabel("definition")).toBe("Definition");
+    expect(correctionPathLabel("ai.role")).toBe("AI, role");
+    expect(correctionPathLabel("figure.credit")).toBe("Figure, credit");
+    expect(correctionPathLabel("figure.licence_quote")).toBe("Figure, licence quote");
+    expect(correctionPathLabel("review.strongest_against.text")).toBe("Review, strongest against, text");
+    expect(correctionPathLabel("status_note")).toBe("Status note");
+  });
+
+  it("gives a field its own name where its segments in words would read badly", () => {
+    expect(correctionPathLabel("big_if_holds")).toBe("Big if it holds");
+    expect(correctionPathLabel("pace.sentence")).toBe("Pace sentence");
+  });
+
+  it("shows no dotted path, no underscore and no zero-based number for any path a correction can remove text at, on every record type", () => {
+    for (const [record, paths] of Object.entries(REMOVABLE_PATHS)) {
+      for (const generic of paths) {
+        const stars = generic.split(".").filter((seg) => seg === "*").length;
+        const label = correctionPathLabel(generic.replaceAll("*", "2"));
+        expect(label, `${record} ${generic}`).not.toMatch(/[._]/);
+        expect(label, `${record} ${generic}`).toMatch(/^[A-Z]/);
+        // Each index 2 reads as 3 (counted from 1), once for each star, and no raw 2 is left.
+        expect(label.match(/\d+/g) ?? [], `${record} ${generic}`).toEqual(Array(stars).fill("3"));
+      }
+    }
+  });
+
+  it("guesses an unlisted list's singular and keeps a word that ends in a single s, ss, us or is", () => {
+    expect(correctionPathLabel("claims.0.text")).toBe("Claim 1, text");
+    expect(correctionPathLabel("address.0")).toBe("Address 1");
+    expect(correctionPathLabel("status.0.text")).toBe("Status 1, text");
+    expect(correctionPathLabel("analysis.0.text")).toBe("Analysis 1, text");
+    expect(correctionPathLabel("constructor.0.x"), "a name from Object.prototype is not a table entry").toBe("Constructor 1, x");
+  });
+
+  it("falls back to the stored text for a path with nothing in it, and never throws", () => {
+    expect(correctionPathLabel("")).toBe("");
+    expect(correctionPathLabel("..")).toBe("..");
+    expect(correctionPathLabel("explainer.constructor")).toBe("Explainer, constructor");
+    expect(correctionPathLabel("explainer")).toBe("Explainer");
+    expect(correctionPathLabel("a.b.c")).toBe("A, b, c");
+    expect(correctionPathLabel("a.0.1")).toBe("A 1, 2");
   });
 });
 

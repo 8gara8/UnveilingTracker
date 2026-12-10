@@ -322,6 +322,79 @@ export function idLabel(path: IdPath, id: string): Bilingual | null {
   return { en, zh };
 }
 
+// ── A correction's path, as a reader reads it (SPEC §7 "FindingPage", the correction banner) ──────
+
+/**
+ * The words for a correction path's list segments: the singular name of the thing the number counts ("developments.2.text" is Development 3's text), in
+ * lower case, since only the first letter of a whole label takes a capital. Every list `REMOVABLE_PATHS` (lib/schema/draft.ts) can reach is here. A list that
+ * is not here reads as its own name with a closing "s" dropped, followed by the number; "ai.systems" and "ai.evidence" are named by two segments.
+ */
+const PATH_LIST_NOUNS: Readonly<Record<string, string>> = {
+  lead: "lead paragraph",
+  items: "item",
+  ideas: "idea",
+  also: "also noted item",
+  developments: "development",
+  didnt_hold: "didn't-hold item",
+  since_then: "since-then note",
+  rung_history: "rung entry",
+  checks: "check",
+  sources: "source",
+  reactions: "reaction",
+  who: "contributor",
+  corrections: "correction",
+  "ai.systems": "AI system",
+  "ai.evidence": "AI evidence",
+};
+
+/** Whole paths whose segments in words would read badly: the field's own name for it. */
+const PATH_WORDS: Readonly<Record<string, string>> = {
+  big_if_holds: "Big if it holds",
+  "pace.sentence": "Pace sentence",
+};
+
+/** A segment of a path as a word: underscores become blanks ("how_sure" is "how sure") and "ai" is "AI". */
+const pathWord = (segment: string): string => (segment === "ai" ? "AI" : segment.replaceAll("_", " "));
+
+/** The first letter of `text` in capitals. */
+const capitalFirst = (text: string): string => (text === "" ? text : text[0]!.toUpperCase() + text.slice(1));
+
+/** The name of a list a path counts into: the table's, else the segment's own words with a closing "s" dropped (but not from "ss", "us" or "is"). */
+const listNoun = (name: string): string =>
+  Object.hasOwn(PATH_LIST_NOUNS, name) ? PATH_LIST_NOUNS[name]! : pathWord(name).replace(/(?<![siu])s$/, "");
+
+const isNumber = (segment: string | undefined): segment is string => segment !== undefined && /^\d+$/.test(segment);
+
+/**
+ * What a reader sees for a correction's `path` (SPEC §4.10, §0.4 row 733): an explainer part by its heading ("explainer.how_sure" is "How sure we are"), a list item by
+ * its number counted from 1 ("developments.2.text" is "Development 3, text"), any other path as its segments joined by commas with underscores as blanks
+ * ("ai.role" is "AI, role", "title" is "Title"). English only until P6. Never throws and never returns an empty string for a non-empty path; the stored
+ * path itself is still the record's `path`.
+ */
+export function correctionPathLabel(path: string): string {
+  const parts = path.split(".").filter((s) => s !== "");
+  if (parts.length === 0) return path;
+  if (parts[0] === "explainer" && parts.length === 2 && Object.hasOwn(EXPLAINER_PART_INFO, parts[1]!)) return EXPLAINER_PART_INFO[parts[1] as ExplainerPart].en;
+  if (Object.hasOwn(PATH_WORDS, path)) return PATH_WORDS[path]!;
+  const words: string[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    const segment = parts[i]!;
+    const two = `${segment}.${parts[i + 1]}`;
+    if (Object.hasOwn(PATH_LIST_NOUNS, two) && isNumber(parts[i + 2])) {
+      words.push(`${PATH_LIST_NOUNS[two]} ${Number(parts[i + 2]) + 1}`);
+      i += 2;
+    } else if (isNumber(parts[i + 1])) {
+      words.push(`${listNoun(segment)} ${Number(parts[i + 1]) + 1}`);
+      i++;
+    } else if (isNumber(segment)) {
+      words.push(String(Number(segment) + 1));
+    } else {
+      words.push(pathWord(segment));
+    }
+  }
+  return capitalFirst(words.join(", "));
+}
+
 // ── Fixed strings (rendered verbatim; the validator compares against them) ───────────────────────
 
 /** The Monday review's Strongest evidence against when the week has no setback and nothing fell (WEEK_AGAINST). */
