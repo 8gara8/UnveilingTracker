@@ -190,3 +190,25 @@ which is not the journal paper's title. A differently titled record is exactly w
 abstract was read against the paper's: both describe the First 1000 Days dataset, ultra-dense daily recordings of
 individual children, and one cognitively grounded learning agent per child. It is the same work, and the note is in
 the card file. The other fourteen match on title or author list.
+
+## The canonical forms, tested with the ordinary reader
+
+Tested on 2026-12-10 at about 20:55 Taipei with the same call the snapshot stage makes. No browser and no other route,
+so a refusal here is the pipeline's own answer. The items are in `cards/_earlier-records-3.json`.
+
+| Record | Form tested | Answer |
+|---|---|---|
+| eight bioRxiv and medRxiv | `www.biorxiv.org/content/<doi>v1` | **HTTP 403, every one** |
+| EarthArXiv | `doi.org/10.31223/x56x6v` | **200**, one hop to `eartharxiv.org/repository/view/9742/`, 1,781 characters |
+| SSRN | `papers.ssrn.com/sol3/papers.cfm?abstract_id=5118632` | **HTTP 403** |
+
+**The bioRxiv 403 is not a config problem.** Those URLs use the `/content/10.1101/` and `/content/10.64898/` paths
+`source-tiers.json` already allows, and they were refused all the same. The host turns this reader away whatever path
+it asks for, so adding config entries for these would change nothing: the evidence for those eight stays the
+publisher's catalogue record, read through the abstract fallback, and it should be cited as that rather than as a page
+we have read.
+
+**EarthArXiv is worth a config entry.** The DOI resolves in one hop to a page that reads, and the page shows the
+title, the authors, the abstract and the line "This is a Preprint and has not been peer reviewed." It carries no
+"Posted" line, though, and prints no date anywhere, so its date still has to come from Crossref (posted 2025-07-27).
+A config entry buys the page, not the date.
