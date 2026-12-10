@@ -112,11 +112,11 @@ w("")
 w("1. **Span.** A result is in span when its first public record is dated 2026-01-01 to 2026-12-07, or when the record that sets its current rung (a check, a confirmation or a fall) is. "
   "2026-12-07 is the day before the first real morning. One written finding has an older first record and is in span through its journal check "
   + ("(" + ", ".join(f"`{s}`" for s, f in findings.items() if f["first_published"] < "2026-01-01") + ")" if any(f["first_published"] < "2026-01-01" for f in findings.values()) else "(none)") + ".")
-w("2. **Longlist (Kobol, 2026-12-10).** JL typed \"longlist go\" at 10:21 Taipei (02:21 UTC), **earlier than the spec's evening start**, and set the usage stop line at 85 per cent instead of 80 (10:22). "
+w("2. **Longlist (Kobol, 2026-12-10).** JL typed \"longlist go\" at 10:21 Taipei (02:21 UTC), **earlier than the spec's evening start**, and set the usage stop line at 85 per cent instead of 80 (10:22); at 18:30 Taipei (10:30 UTC) JL raised it to 90 per cent, and the held items were written under that line. "
   "Kobol read the labs' own posts (place 1), OpenAlex's 2026 papers in the leading journals (place 2), the Erdős problems list and its AI record (place 3) and the five candidates the Ledger's build could not write (place 5). "
   "Place 4 was not swept (above). The result was 68 candidates in the shortlist Doc, ranked by how much each matters and how well checked it is (`docs/reports/catchup/longlist.md`).")
 w("3. **The marks.** JL's answer on the shortlist table was \"you decide re table and proceed\" (11:31 Taipei, 03:31 UTC). **The Keep and Drop marks are Claude's, not JL's own,** "
-  "made under SPEC 12.7's rules and recorded in `docs/reports/catchup/decided.md`; JL may overrule any of them. 44 were marked Keep and 24 Drop, and one more (L-029) was dropped after it was written (below).")
+  "made under SPEC 12.7's rules and recorded in `docs/reports/catchup/decided.md`; JL may overrule any of them. 44 were marked Keep and 24 Drop. A second scope pass by the lead dropped three more before they were written (L-027, L-050 and L-053: clinical evaluations of a model against doctors or experts, where AI itself is what was tested) and two after they were written (L-029 and L-035: a study of AI itself, and a new climate model whose abstract shows no measured jump), each recorded in `docs/reports/catchup/unwritable/` (below).")
 w("4. **Cards.** Kobol read each kept item's own records again in richer form (`docs/reports/catchup/cards/`: passages only, no page text) and made the later-record checks (Crossref updates and corrections, the curator's records).")
 w("5. **Writing.** Each item was written in the cloud container from its card alone by one writer and checked by an independent reviewer who read the card first. "
   "The writers may state only what a saved passage shows; a claim that no passage carries was left out, and an item that its card could not carry was not written (\"Could not be written\").")
@@ -181,7 +181,9 @@ for k in failed:
 for k, v in learn_unw.items():
     w(f"| Learn: {k} | A concept card | {one_line(v['reason'], 300)} | {one_line(v['what_would_fix'], 240)} |")
 w("")
-w("## Dropped after it was written")
+w("## Dropped by the lead's scope pass")
+w("")
+w("Three rows were dropped before they were written (L-027, L-050, L-053) and two after (L-029, L-035); each reason is in `docs/reports/catchup/unwritable/`.")
 w("")
 for k in dropped_after:
     w(f"- **{k}** {clean(rows[k]['title'])}: {one_line(unw[k]['reason'], 500)}")
@@ -223,10 +225,11 @@ w("")
 w("## Limits to read before the push")
 w("")
 w("- **Read from abstracts.** Most journal items were written from the paper's abstract and Crossref record, because the full text was not read; each such item says so in its caveats.")
-w("- **Crossref corrections.** The PNAS paper behind `2026-05-28-01` has a correction listed by Crossref, dated 2026-07-06, which has not been read. Kobol should read it before the push; if it changes what the paper shows, the finding and the issue's line change first.")
+w("- **Crossref corrections.** The PNAS paper behind `2026-05-28-01` has a correction listed by Crossref, dated 2026-07-06, which has not been read. Kobol tried on 2026-12-10 (note `docs/reports/catchup/L-033-correction-note.md`): the correction is a record of its own (PNAS, 10.1073/pnas.2621051123, issued 6 July 2026, titled as a correction for that paper), but its page would not load, so only the publisher's catalogue entry is known. The finding names the correction and its date, and says we have not read it; it does not say what the correction changed.")
 w("- **An earlier preprint.** Other repository records point to a November 2025 arXiv preprint of the paper behind `2026-09-30-01`. The finding cites no such source, so its first record is the journal's date, which the Learn piece also uses.")
 w("- **The week and trend notes** in the special issue state no figure; `catchup --push` prints the newest Pace sentence beside the trend note, and Claude checks that the words still hold before the commit.")
-w("- **The special issue holds only the findings written.** If the held rows are written later, the week, the ranking and the developments are revised with them.")
+w("- **Every row marked Keep was written or dropped with a reason.** None is held. A later pull request may add items, and the week, the ranking and the developments are then revised with them.")
+w("- **A possible earlier preprint of `2026-08-20-01`.** The reviewer recalls, from memory and not from any saved record, that the Biomni agent was first described in a 2025 bioRxiv preprint; its card shows none. The finding's first record is the journal's date.")
 w("")
 open(OUT, "w", encoding="utf8").write("\n".join(L) + "\n")
 print("wrote", OUT, len("\n".join(L).split()), "words")

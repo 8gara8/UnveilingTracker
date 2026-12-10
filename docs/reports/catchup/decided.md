@@ -58,7 +58,7 @@ climate 3, physics 3, theology and humanities 1. Of the kept rows, 8 are falls a
 - **Three big claims waiting** (L-059, L-060, L-061), each to be written at Notable with "Big if it holds", counted in no number.
 - **Two rows rest on Anthropic's own systems** (L-010, L-061). Each carries the disclosure. L-001 was listed with them on a note that an Anthropic model reached the same result on 2026-05-26; KC2e found no record of that, so L-001 carries no disclosure (lead, 2026-12-10). L-002, listed in part, is out of the PR.
 
-**Second scope pass, 2026-12-10, before the held items were written:** L-027, L-050 and L-053 are dropped under rule 1 (clinical evaluations of a model against doctors or experts; AI is the subject, not the helper). The kept count above, 44, is 41 after this and L-029's drop; their records are in `unwritable/`.
+**Second scope pass, 2026-12-10, before the held items were written:** L-027, L-050 and L-053 are dropped under rule 1 (clinical evaluations of a model against doctors or experts; AI is the subject, not the helper). The kept count above, 44, is 40 after this and the drops of L-029 and L-035 once they were written; their records are in `unwritable/`.
 
 **Corrected on 2026-12-10:** the first version of this file listed L-030 among the falls and gave L-030 and
 L-034 the wrong subjects. L-030 is the landslide paper, a plain result. The count of eight falls was right.
@@ -108,7 +108,7 @@ L-034 the wrong subjects. L-030 is the landslide paper, a plain result. The coun
 | L-032 | [A human-assisted proof settles a question about perfect difference sets](https://doi.org/10.1073/pnas.2531760123) | Mathematics, 2026-05-22 | checked, peer_review | notable | **Keep** |
 | L-033 | [AI-assisted teams beat AI-led teams at judging whether studies replicate](https://doi.org/10.1073/pnas.2524747123) | Social science, 2026-05-28 | checked, peer_review | notable | **Keep** |
 | L-034 | [Measuring how far language-model text has spread into papers](https://doi.org/10.1073/pnas.2605754123) | Social science, 2026-05-29 | checked, peer_review | notable | **Keep** |
-| L-035 | [A coupled AI emulator runs ocean and atmosphere climate together](https://doi.org/10.1029/2025gl119340) | Earth and climate, 2026-05-30 | checked, peer_review | notable | **Keep** |
+| L-035 | [A coupled AI emulator runs ocean and atmosphere climate together](https://doi.org/10.1029/2025gl119340) | Earth and climate, 2026-05-30 | checked, peer_review | notable | Drop (lead's scope pass, 2026-12-10, after it was written). It reports a new model whose abstract shows no measured jump in what AI can do for discovery and no outside test; STYLE section 2 counts a new model only as a Capability with such a jump (rule 2 above, AI as an ordinary tool, in kind) |
 | L-036 | [Machine learning maps the world's underground fungal networks](https://doi.org/10.1126/science.adu4373) | Earth and climate, 2026-06-11 | checked, peer_review | notable | Drop. models as one input to a global estimate; the AI role is thin |
 | L-037 | [A reasoning model finds leads in unsolved rare-disease cases](https://openai.com/index/diagnose-rare-childhood-diseases/) | Biology and medicine, 2026-06-18 | checked, peer_review | notable | **Keep** |
 | L-038 | [Transformers read gravitational-wave signals in seconds](https://doi.org/10.1103/n3ld-b4wv) | Physics, 2026-06-23 | checked, peer_review | notable | **Keep** |
