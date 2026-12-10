@@ -225,7 +225,7 @@ function counts(records: CatchUpRecords): string {
 
 // ── --push ───────────────────────────────────────────────────────────────────────────────────────
 
-/** The hours a push runs in, Taipei: after this morning's run and CyberTracker's (05:30), before publish's own 11:00 limit (SPEC §12.7 "The publish path"). */
+/** The hours a push runs in, Taipei: after this morning's run and the siblings' (05:30), before publish's own 11:00 limit (SPEC §12.7 "The publish path"). */
 export const PUSH_HOURS = { from: "05:30", until: "11:00" } as const;
 
 /** True when `t` ("HH:MM", Taipei) is inside the push's hours: from 05:30 and before 11:00. */
