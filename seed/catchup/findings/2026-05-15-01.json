@@ -93,9 +93,8 @@
   ],
   "terms": [
     {
-      "new": true,
-      "term": "unsupervised learning",
-      "definition": "A way for a computer program to find groups or patterns in data without being told the right answers in advance."
+      "new": false,
+      "id": "unsupervised-learning"
     },
     {
       "new": true,

@@ -90,9 +90,8 @@
   ],
   "terms": [
     {
-      "new": true,
-      "term": "enzyme",
-      "definition": "A protein that speeds up a chemical reaction in a living thing."
+      "new": false,
+      "id": "enzyme"
     },
     {
       "new": true,

@@ -35,9 +35,8 @@
       "id": "generative-ai"
     },
     {
-      "new": true,
-      "term": "protein design",
-      "definition": "Making a new protein on purpose, so that it does a chosen job."
+      "new": false,
+      "id": "protein-design"
     }
   ]
 }

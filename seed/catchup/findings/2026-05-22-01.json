@@ -90,9 +90,8 @@
   ],
   "terms": [
     {
-      "new": true,
-      "term": "conjecture",
-      "definition": "A statement that experts expect to be true but that nobody has proved."
+      "new": false,
+      "id": "conjecture"
     },
     {
       "new": true,
@@ -115,9 +114,8 @@
       "definition": "Writing a proof in a strict form that a computer program can check step by step."
     },
     {
-      "new": true,
-      "term": "Lean",
-      "definition": "A computer language in which proofs are written in strict steps that a program checks."
+      "new": false,
+      "id": "lean"
     }
   ],
   "related": [],

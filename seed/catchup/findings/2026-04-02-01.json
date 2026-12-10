@@ -85,9 +85,8 @@
   ],
   "terms": [
     {
-      "new": true,
-      "term": "protein language model",
-      "definition": "A computer program trained on very large numbers of protein sequences to learn the patterns they follow."
+      "new": false,
+      "id": "protein-language-model"
     },
     {
       "new": true,

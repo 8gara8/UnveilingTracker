@@ -87,9 +87,8 @@
       "definition": "An AI program that plans and carries out a series of steps toward a goal, rather than giving one answer."
     },
     {
-      "new": true,
-      "term": "large language model",
-      "definition": "An AI system trained on huge amounts of text so that it can read and write language."
+      "new": false,
+      "id": "large-language-model"
     },
     {
       "new": true,
