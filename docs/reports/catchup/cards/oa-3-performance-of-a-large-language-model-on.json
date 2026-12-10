@@ -1,47 +1,233 @@
 {
+ "id": "L-027",
  "slug": "oa-3-performance-of-a-large-language-model-on",
- "title": "Performance of a large language model on the reasoning tasks of a physician",
- "field": "bio",
+ "title": "A language model matches physicians on clinical reasoning tests",
+ "field": "biology",
  "place": 2,
- "read_on": "2026-12-10T02:26:27.664Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:03:07 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-04-30",
+ "rung_record": "https://doi.org/10.1126/science.adz4433",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "The model scored at or above physicians across clinical reasoning tasks; Science.",
+ "note": "an evaluation, not a care trial",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "Performance of a large language model on the reasoning tasks of a physician",
+  "issued": "2026-4-30",
+  "published_online": null,
+  "published_print": "2026-4-30",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Peter G. Brodeur",
+    "affiliation": [
+     "Department of Internal Medicine, Beth Israel Deaconess Medical Center, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Thomas A. Buckley",
+    "affiliation": [
+     "Department of Biomedical Informatics, Harvard Medical School, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Zahir Kanjee",
+    "affiliation": [
+     "Department of Internal Medicine, Beth Israel Deaconess Medical Center, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Ethan Goh",
+    "affiliation": [
+     "Stanford Division of Computational Medicine, Stanford University, Stanford, CA, USA.",
+     "Stanford Clinical Excellence Research Center, Stanford University, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Evelyn Bin Ling",
+    "affiliation": [
+     "Department of Medicine, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Priyank Jain",
+    "affiliation": [
+     "Department of Internal Medicine, Cambridge Health Alliance, Cambridge, MA, USA."
+    ]
+   },
+   {
+    "name": "Stephanie Cabral",
+    "affiliation": [
+     "Department of Internal Medicine, Beth Israel Deaconess Medical Center, Boston, MA, USA.",
+     "Division of Pulmonary and Critical Care Medicine, Massachusetts General Hospital, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Raja-Elie Abdulnour",
+    "affiliation": [
+     "Division of Pulmonary and Critical Care Medicine, Brigham and Women’s Hospital, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Adrian D. Haimovich",
+    "affiliation": [
+     "Department of Emergency Medicine, Beth Israel Deaconess Medical Center, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Jason A. Freed",
+    "affiliation": [
+     "Department of Hematology-Oncology, Beth Israel Deaconess Medical Center, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Andrew Olson",
+    "affiliation": [
+     "Department of Hospital Medicine, University of Minnesota Medical School, Minneapolis, MN, USA."
+    ]
+   },
+   {
+    "name": "Daniel J. Morgan",
+    "affiliation": [
+     "Department of Epidemiology and Public Health, University of Maryland School of Medicine, Baltimore, MD, USA.",
+     "Veterans Affairs Maryland Healthcare System, Baltimore, MD, USA."
+    ]
+   },
+   {
+    "name": "Jason Hom",
+    "affiliation": [
+     "Department of Medicine, Stanford University School of Medicine, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Robert Gallo",
+    "affiliation": [
+     "Center for Innovation to Implementation, VA Palo Alto Health Care System, Palo Alto, CA USA.",
+     "Division of Hospital Medicine at Zuckerberg San Francisco General Hospital, University of California, San Francisco, San Francisco, CA, USA."
+    ]
+   },
+   {
+    "name": "Liam G. McCoy",
+    "affiliation": [
+     "Department of Internal Medicine, Beth Israel Deaconess Medical Center, Boston, MA, USA.",
+     "Institute for Medical Engineering and Science, Massachusetts Institute of Technology, Cambridge, MA, USA.",
+     "Division of Neurology, University of Alberta, Edmonton, AB, Canada."
+    ]
+   },
+   {
+    "name": "Haadi Mombini",
+    "affiliation": [
+     "Technology and Innovation Group, Beth Israel Lahey Health, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Christopher Lucas",
+    "affiliation": [
+     "Department of Internal Medicine, Beth Israel Deaconess Medical Center, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Misha Fotoohi",
+    "affiliation": [
+     "Department of Internal Medicine, Beth Israel Deaconess Medical Center, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Matthew Gwiazdon",
+    "affiliation": [
+     "Department of Internal Medicine, Beth Israel Deaconess Medical Center, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Daniele Restifo",
+    "affiliation": [
+     "Department of Internal Medicine, Beth Israel Deaconess Medical Center, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Daniel Restrepo",
+    "affiliation": [
+     "Department of Medicine, Massachusetts General Hospital, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Eric Horvitz",
+    "affiliation": [
+     "Microsoft, Redmond, WA, USA.",
+     "Stanford Institute for Human-Centered Artificial Intelligence, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Jonathan Chen",
+    "affiliation": [
+     "Stanford Division of Computational Medicine, Stanford University, Stanford, CA, USA.",
+     "Stanford Clinical Excellence Research Center, Stanford University, Stanford, CA, USA.",
+     "Division of Hospital Medicine, Department of Medicine, Stanford University, Stanford, CA, USA."
+    ]
+   },
+   {
+    "name": "Arjun K. Manrai",
+    "affiliation": [
+     "Department of Biomedical Informatics, Harvard Medical School, Boston, MA, USA."
+    ]
+   },
+   {
+    "name": "Adam Rodman",
+    "affiliation": [
+     "Department of Internal Medicine, Beth Israel Deaconess Medical Center, Boston, MA, USA."
+    ]
+   }
+  ],
+  "author_count": 25,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": false,
+  "abstract_present": true,
+  "abstract": "More than 65 years ago, complex clinical diagnostic reasoning cases were introduced as the gold standard for the evaluation of expert medical computing systems, a standard that has held ever since. In this study, we report the results of a physician evaluation of a large language model (LLM) on challenging clinical cases across five experiments with a baseline of hundreds of physicians. We then report a real-world study comparing human expert and artificial intelligence (AI) second opinions in randomly selected patients in the emergency room of a major tertiary academic medical center. In all experiments, the LLM outperformed physician baselines and displayed continued improvement from prior generations of AI clinical decision support. Our study suggests that LLMs have eclipsed most benchmarks of clinical reasoning, motivating the urgent need for prospective trials."
+ },
+ "doi": "10.1126/science.adz4433",
+ "links_followed": [],
+ "abstract_passages": [
+  "In this study, we report the results of a physician evaluation of a large language model (LLM) on challenging clinical cases across five experiments with a baseline of hundreds of physicians.",
+  "More than 65 years ago, complex clinical diagnostic reasoning cases were introduced as the gold standard for the evaluation of expert medical computing systems, a standard that has held ever since.",
+  "We then report a real-world study comparing human expert and artificial intelligence (AI) second opinions in randomly selected patients in the emergency room of a major tertiary academic medical center.",
+  "In all experiments, the LLM outperformed physician baselines and displayed continued improvement from prior generations of AI clinical decision support.",
+  "Our study suggests that LLMs have eclipsed most benchmarks of clinical reasoning, motivating the urgent need for prospective trials."
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1126/science.adz4433",
    "final_url": "https://www.science.org/doi/10.1126/science.adz4433",
    "status": 200,
    "via": "europepmc",
-   "fetched_at": "2026-12-10T10:26:26+08:00",
+   "fetched_at": "2026-12-10T12:03:05+08:00",
    "article_types": [
     "Journal Article"
    ],
-   "title_found": "Performance of a large language model on the reasoning tasks of a physician.",
    "chars": 955,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
    "passages": [
+    "In this study, we report the results of a physician evaluation of a large language model (LLM) on challenging clinical cases across five experiments with a baseline of hundreds of physicians.",
+    "More than 65 years ago, complex clinical diagnostic reasoning cases were introduced as the gold standard for the evaluation of expert medical computing systems, a standard that has held ever since.",
     "Performance of a large language model on the reasoning tasks of a physician.",
-    "We then report a real-world study comparing human expert and artificial intelligence (AI) second opinions in randomly selected patients in the emergency room of a major tertiary academic medical center."
-   ],
-   "doi": "10.1126/science.adz4433",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "Performance of a large language model on the reasoning tasks of a physician",
-    "container": "Science",
-    "published_online": null,
-    "published_print": "2026-4-30",
-    "posted": null,
-    "issued": "2026-4-30",
-    "authors": [
-     "Peter G. Brodeur",
-     "Thomas A. Buckley",
-     "Zahir Kanjee"
-    ],
-    "author_count": 25,
-    "relations": [],
-    "updated_by": []
-   }
+    "We then report a real-world study comparing human expert and artificial intelligence (AI) second opinions in randomly selected patients in the emergency room of a major tertiary academic medical center.",
+    "In all experiments, the LLM outperformed physician baselines and displayed continued improvement from prior generations of AI clinical decision support.",
+    "Our study suggests that LLMs have eclipsed most benchmarks of clinical reasoning, motivating the urgent need for prospective trials."
+   ]
   }
- ]
+ ],
+ "open_questions": []
 }

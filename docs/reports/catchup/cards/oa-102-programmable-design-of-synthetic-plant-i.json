@@ -1,46 +1,119 @@
 {
+ "id": "L-049",
  "slug": "oa-102-programmable-design-of-synthetic-plant-i",
- "title": "Programmable design of synthetic plant immune receptors for pathogen protein recognition",
- "field": "bio",
+ "title": "AI helps design plant immune receptors that spot new pathogens",
+ "field": "biology",
  "place": 2,
- "read_on": "2026-12-10T02:30:51.014Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:05:08 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-09-03",
+ "rung_record": "https://doi.org/10.1126/science.aee1792",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Designed receptors recognised chosen pathogen proteins in plants; Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "Programmable design of synthetic plant immune receptors for pathogen protein recognition",
+  "issued": "2026-9-3",
+  "published_online": null,
+  "published_print": "2026-9-3",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Haocheng Zhu",
+    "affiliation": [
+     "New Cornerstone Science Laboratory, Laboratory of Advanced Breeding Technologies, Institute of Genetics and Developmental Biology, Chinese Academy of Sciences, Beijing, China."
+    ]
+   },
+   {
+    "name": "Dandan Jiang",
+    "affiliation": [
+     "New Cornerstone Science Laboratory, Laboratory of Advanced Breeding Technologies, Institute of Genetics and Developmental Biology, Chinese Academy of Sciences, Beijing, China."
+    ]
+   },
+   {
+    "name": "Qiao Zhang",
+    "affiliation": [
+     "New Cornerstone Science Laboratory, Laboratory of Advanced Breeding Technologies, Institute of Genetics and Developmental Biology, Chinese Academy of Sciences, Beijing, China.",
+     "College of Advanced Agricultural Sciences, University of Chinese Academy of Sciences, Beijing, China."
+    ]
+   },
+   {
+    "name": "Kang Zhang",
+    "affiliation": [
+     "Qi Biodesign, Beijing, China."
+    ]
+   },
+   {
+    "name": "Kevin Tianmeng Zhao",
+    "affiliation": [
+     "Qi Biodesign, Beijing, China."
+    ]
+   },
+   {
+    "name": "Jin-Long Qiu",
+    "affiliation": [
+     "College of Advanced Agricultural Sciences, University of Chinese Academy of Sciences, Beijing, China.",
+     "State Key Laboratory of Microbial Diversity and Innovative Utilization, Institute of Microbiology, Chinese Academy of Sciences, Beijing, China."
+    ]
+   },
+   {
+    "name": "Caixia Gao",
+    "affiliation": [
+     "New Cornerstone Science Laboratory, Laboratory of Advanced Breeding Technologies, Institute of Genetics and Developmental Biology, Chinese Academy of Sciences, Beijing, China.",
+     "College of Advanced Agricultural Sciences, University of Chinese Academy of Sciences, Beijing, China."
+    ]
+   }
+  ],
+  "author_count": 7,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": false,
+  "abstract_present": true,
+  "abstract": "The limited diversity and recognition scope of natural plant immune receptors impede resistance breeding against rapidly evolving pathogens. Here, we report the programmable design of synthetic plant immune receptors (SPIRs). De novo–designed binding modules targeting pathogen proteins were grafted into the integrated decoy domain of a plant immune receptor. SPIRs recognized proteins derived from viral, bacterial, fungal, and oomycete pathogens. Their performance was improved by combining artificial intelligence–guided protein design with in planta–directed evolution, enhancing immune activation while reducing autoactivation. The SPIRs exhibited high target specificity and could be stacked for multiplexed recognition of pathogen proteins. Viral-targeting SPIRs responded to infectious clones of plant viruses, and transgenic plants expressing SPIRs conferred disease resistance. This work establishes a versatile platform for the efficient engineering of plant immunity."
+ },
+ "doi": "10.1126/science.aee1792",
+ "links_followed": [],
+ "abstract_passages": [
+  "Here, we report the programmable design of synthetic plant immune receptors (SPIRs).",
+  "The limited diversity and recognition scope of natural plant immune receptors impede resistance breeding against rapidly evolving pathogens.",
+  "De novo–designed binding modules targeting pathogen proteins were grafted into the integrated decoy domain of a plant immune receptor.",
+  "SPIRs recognized proteins derived from viral, bacterial, fungal, and oomycete pathogens.",
+  "Their performance was improved by combining artificial intelligence–guided protein design with in planta–directed evolution, enhancing immune activation while reducing autoactivation.",
+  "The SPIRs exhibited high target specificity and could be stacked for multiplexed recognition of pathogen proteins."
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1126/science.aee1792",
    "final_url": "https://www.science.org/doi/10.1126/science.aee1792",
    "status": 200,
    "via": "europepmc",
-   "fetched_at": "2026-12-10T10:30:50+08:00",
+   "fetched_at": "2026-12-10T12:05:06+08:00",
    "article_types": [
     "Journal Article"
    ],
-   "title_found": "Programmable design of synthetic plant immune receptors for pathogen protein recognition.",
    "chars": 1070,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
    "passages": [
+    "Here, we report the programmable design of synthetic plant immune receptors (SPIRs).",
+    "Programmable design of synthetic plant immune receptors for pathogen protein recognition.",
+    "The limited diversity and recognition scope of natural plant immune receptors impede resistance breeding against rapidly evolving pathogens.",
+    "De novo-designed binding modules targeting pathogen proteins were grafted into the integrated decoy domain of a plant immune receptor.",
+    "SPIRs recognized proteins derived from viral, bacterial, fungal, and oomycete pathogens.",
     "Their performance was improved by combining artificial intelligence-guided protein design with in planta-directed evolution, enhancing immune activation while reducing autoactivation."
-   ],
-   "doi": "10.1126/science.aee1792",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "Programmable design of synthetic plant immune receptors for pathogen protein recognition",
-    "container": "Science",
-    "published_online": null,
-    "published_print": "2026-9-3",
-    "posted": null,
-    "issued": "2026-9-3",
-    "authors": [
-     "Haocheng Zhu",
-     "Dandan Jiang",
-     "Qiao Zhang"
-    ],
-    "author_count": 7,
-    "relations": [],
-    "updated_by": []
-   }
+   ]
   }
- ]
+ ],
+ "open_questions": []
 }

@@ -1,30 +1,156 @@
 {
+ "id": "L-061",
  "slug": "ant-black-hole",
- "title": "ant-black-hole",
- "field": "phys",
+ "title": "An AI system solves two open problems in black hole physics",
+ "field": "physics",
  "place": 1,
- "read_on": "2026-12-10T02:27:17.611Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 11:59:57 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "claimed",
+ "would_be": "major",
+ "first_record": "2026-11-17",
+ "rung_record": "https://www.anthropic.com/research/claude-black-hole-physics",
+ "setback": false,
+ "big_if_holds": true,
+ "case": "Anthropic reports Claude completed a calculation set up twenty years ago and settled a second problem; no outside check yet.",
+ "note": "Anthropic disclosure; big claim, waiting",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://arxiv.org/abs/hep-th/0310285",
+  "https://arxiv.org/abs/1203.6064",
+  "https://arxiv.org/abs/0902.2790",
+  "https://arxiv.org/abs/1903.06272",
+  "https://arxiv.org/abs/1905.01319",
+  "https://www.anthropic.com/research"
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://www.anthropic.com/research/claude-black-hole-physics",
    "final_url": "https://www.anthropic.com/research/claude-black-hole-physics",
    "status": 200,
-   "via": "get",
-   "fetched_at": "2026-12-10T10:27:17+08:00",
+   "fetched_at": "2026-12-10T11:59:57+08:00",
    "article_types": [],
-   "title_found": "",
    "chars": 28955,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
    "passages": [
-    "Results from numerical calculations hinted at where the best possible ceiling lay, but they couldn’t prove it, and the best proven ceiling was well short of what the numerical results suggested.",
-    "One half of the final proof, showing that the ceiling can’t be lowered, follows the strategy of the OpenAI proof.",
+    "In the first, it completed a calculation that physicists set up more than 20 years ago, but which had never been solved.",
+    "But Hawking and Page’s calculation relies on general relativity, which holds only when the universe is vast, compared with the tiny scale at which that description breaks down.",
     "01Introduction Claude has solved two open problems in theoretical physics.",
-    "The Hawking-Page transition To understand the first problem, we need to start with something much more familiar: a walk through New York City.",
     "In September, the results were formally verified in Lean, a computerized proof checker.",
-    "But at a higher temperature it can no longer survive: this is another transition, the Hagedorn transition, which is a characteristic signature of string theory."
+    "Both concern black holes and the search for a theory of quantum gravity.",
+    "Claude’s result showed that a sudden transition associated with the formation of black holes persists even where spacetime no longer has a definite shape."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://arxiv.org/abs/hep-th/0310285",
+   "final_url": "https://arxiv.org/abs/hep-th/0310285",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:57+08:00",
+   "article_types": [],
+   "chars": 5140,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.",
+    "The low temperature phase has a free energy of order one, and is characterized by a stringy (Hagedorn) growth in its density of states.",
+    "These phases are separated either by a single first order transition that generically occurs below the Hagedorn temperature or by two continuous phase transitions, the first of which occurs at the Hagedorn temperature.",
+    "These phase transitions could perhaps be continuously connected to the usual flat space deconfinement transition in the case of confining gauge theories, and to the Hawking-Page nucleation of AdS_5 black holes in the case of the N=4 supersymmetric Yang-Mills theory."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://arxiv.org/abs/1203.6064",
+   "final_url": "https://arxiv.org/abs/1203.6064",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:57+08:00",
+   "article_types": [],
+   "chars": 4148,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.",
+    "High Energy Physics - Theory arXiv:1203.6064 (hep-th) [Submitted on 27 Mar 2012 (v1), last revised 1 Aug 2012 (this version, v3)] Title:Solving the 3D Ising Model with the Conformal Bootstrap Authors:Sheer El-Showk, Miguel F.",
+    "Paulos, David Poland, Slava Rychkov, David Simmons-Duffin, Alessandro Vichi View a PDF of the paper titled Solving the 3D Ising Model with the Conformal Bootstrap, by Sheer El-Showk and 5 other authors View PDF HTML (experimental) Abstract:We study the constraints of crossing symmetry and unitarity in general 3D Conformal Field Theories.",
+    "In doing so we derive new results for conformal blocks appearing in four-point functions of scalars and present an efficient method for their computation in arbitrary space-time dimension."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://arxiv.org/abs/0902.2790",
+   "final_url": "https://arxiv.org/abs/0902.2790",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:57+08:00",
+   "article_types": [],
+   "chars": 4341,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "The derivation of the bound applies at finite central charge for the CFT, and does not rely on an asymptotic expansion at large central charge.",
+    "Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.",
+    "Translated into gravitational language using the AdS_3 /CFT_2 dictionary, our result proves rigorously that the lightest massive excitation in any theory of 3D gravity with cosmological constant $\\Lambda < 0$ can be no heavier than $1/(4 G_N) + o(|\\Lambda|^(1/2))$.",
+    "In the flat-space approximation, this limiting mass is twice that of the lightest BTZ black hole."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://arxiv.org/abs/1903.06272",
+   "final_url": "https://arxiv.org/abs/1903.06272",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:57+08:00",
+   "article_types": [],
+   "chars": 3967,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.",
+    "In certain cases, solutions of the truncated equations place strict bounds on the space of all unitary CFTs.",
+    "We describe the conditions under which this holds, and use the results to develop a fast algorithm for modular bootstrap in 2d CFT.",
+    "We then apply it to compute spectral gaps to very high precision, find scaling dimensions for over a thousand operators, and extend the numerical bootstrap to the regime of large central charge, relevant to holography."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://arxiv.org/abs/1905.01319",
+   "final_url": "https://arxiv.org/abs/1905.01319",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:57+08:00",
+   "article_types": [],
+   "chars": 4147,
+   "login_wall": false,
+   "dates_found": [
+    "3 May 2019"
+   ],
+   "passages": [
+    "The same functionals are also applied to general 2D CFTs, with only Virasoro symmetry.",
+    "Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.",
+    "The modular bootstrap bound for chiral algebra $U(1)^c$ maps exactly to the Cohn-Elkies linear programming bound on the sphere packing density in $d=2c$ dimensions.",
+    "We also show that the analytic functionals developed earlier for the correlator conformal bootstrap can be adapted to this context."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://www.anthropic.com/research",
+   "final_url": "https://www.anthropic.com/research",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:57+08:00",
+   "article_types": [],
+   "chars": 5634,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Updating our coordinated vulnerability disclosure policy timelines We’re shortening the disclosure window in our coordinated vulnerability disclosure (CVD) policy from 90 days to 30 days for high- and critical-severity issues, and to 45 days for all other issues.",
+    "Claude solves two open problems in the physics of black holes Claude has solved two open problems in theoretical physics.",
+    "A new dwarf planet, hidden in public data Nolan Koblischke, a PhD student in astrophysics at the University of Toronto, explains how he used Claude to find a bright new dwarf planet candidate in public telescope archives, in parallel with a team at MIT.",
+    "The political economy of multi-agent governance How well-known problems in political economy map to the problems that arise when large groups of AI agents work together."
    ]
   }
- ]
+ ],
+ "open_questions": []
 }

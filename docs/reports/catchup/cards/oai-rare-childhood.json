@@ -1,30 +1,51 @@
 {
+ "id": "L-037",
  "slug": "oai-rare-childhood",
- "title": "oai-rare-childhood",
- "field": "bio",
+ "title": "A reasoning model finds leads in unsolved rare-disease cases",
+ "field": "biology",
  "place": 1,
- "read_on": "2026-12-10T02:27:08.809Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:03:42 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-06-18",
+ "rung_record": "https://openai.com/index/diagnose-rare-childhood-diseases/",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Experts reanalysed 376 unsolved cases with the model and surfaced leads for 18 diagnoses; published in NEJM AI.",
+ "note": "the journal paper is the rung record, to be cited in KC2",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [],
+ "abstract_passages": [],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://openai.com/index/diagnose-rare-childhood-diseases/",
    "final_url": "https://openai.com/index/diagnose-rare-childhood-diseases/",
    "status": 200,
-   "via": "get",
-   "fetched_at": "2026-12-10T10:27:08+08:00",
+   "fetched_at": "2026-12-10T12:03:42+08:00",
    "article_types": [],
-   "title_found": "",
    "chars": 14988,
    "login_wall": false,
-   "empty": false,
-   "dates_found": [],
+   "dates_found": [
+    "June 18, 2026"
+   ],
    "passages": [
-    "Of the 18 diagnoses, 7 were rediscoveries: diagnoses established outside the local research workflow but absent from the record the team reviewed.",
-    "This study used de-identified information, with no protected health information utilized or transmitted outside approved environments.",
-    "June 18, 2026 Applied AI Using AI to help physicians diagnose rare genetic diseases affecting children In an NEJM AI study, experts used an OpenAI reasoning model to reanalyze 376 previously unsolved cases and surface leads for 18 diagnoses.",
-    "Read the study abstract at NEJM AI (opens in a new window) Share Even with genomic sequencing, many people with rare diseases never receive a clear genetic diagnosis.",
+    "Instead of returning only a ranked gene, it was asked to connect the clinical features, inheritance pattern, variant evidence, and scientific literature into a justification that a human reviewer could interrogate.",
+    "Newer general-purpose models can search and synthesize more scientific material, while purpose-built systems such as GPT‐Rosalind are designed for deeper life-sciences work, including variant effects on protein structure and function.",
     "This study was published on June 18, 2026, in NEJM AI and shows how an AI-assisted research workflow can help experts generate leads when revisiting some of the most difficult cases.",
-    "Newer general-purpose models can search and synthesize more scientific material, while purpose-built systems such as GPT‐Rosalind are designed for deeper life-sciences work, including variant effects on protein structure and function."
+    "Their medical data may contain clues but finding them can require sifting through thousands to millions of possible genetic variants, fragmented clinical records, and rapidly changing scientific literature.",
+    "June 18, 2026 Applied AI Using AI to help physicians diagnose rare genetic diseases affecting children In an NEJM AI study, experts used an OpenAI reasoning model to reanalyze 376 previously unsolved cases and surface leads for 18 diagnoses.",
+    "Read the study abstract at NEJM AI (opens in a new window) Share Even with genomic sequencing, many people with rare diseases never receive a clear genetic diagnosis."
    ]
   }
+ ],
+ "open_questions": [
+  "The only record read is the maker own post. Checked by peer review needs the journal paper itself, and a Crossref subject search did not find it. Unless the writer finds the paper, this row is written at Claimed, not Checked."
  ]
 }

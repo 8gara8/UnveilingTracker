@@ -1,47 +1,289 @@
 {
+ "id": "L-039",
  "slug": "oa-158-membrane-protein-solubilization-and-stru",
- "title": "Membrane protein solubilization and structure determination using de novo–designed proteins",
- "field": "bio",
+ "title": "Designed proteins make hard membrane proteins solvable",
+ "field": "biology",
  "place": 2,
- "read_on": "2026-12-10T02:31:38.340Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:03:48 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-07-02",
+ "rung_record": "https://doi.org/10.1126/science.adr3817",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "De novo proteins held membrane proteins steady enough to solve their structures; Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "Membrane protein solubilization and structure determination using de novo–designed proteins",
+  "issued": "2026-7-2",
+  "published_online": null,
+  "published_print": "2026-7-2",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Ljubica Mihaljević",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Howard Hughes Medical Institute, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "David E. Kim",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Howard Hughes Medical Institute, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Pooja D. Bandawane",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Helen E. Eisenach",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Andrew J. Borst",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Alexis Courbet",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Howard Hughes Medical Institute, University of Washington, Seattle, WA, USA.",
+     "Centre de Biologie Structurale, University of Montpellier, CNRS, INSERM. Montpellier, France."
+    ]
+   },
+   {
+    "name": "Connor Weidle",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Kenneth D. Carr",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Everton Bettin",
+    "affiliation": [
+     "Department of Pediatrics, UConn Health, Farmington, CT, USA.",
+     "Department of Medicine, UConn Health, Farmington, CT, USA.",
+     "Department of Molecular Biology and Biophysics, UConn Health, Farmington, CT, USA."
+    ]
+   },
+   {
+    "name": "Qiushi Liu",
+    "affiliation": [
+     "Kymab, a Sanofi Company, Babraham Research Campus, Cambridge, UK."
+    ]
+   },
+   {
+    "name": "Aldo T. Trejos",
+    "affiliation": [
+     "Department of Medicine, Division of Allergy and Infectious Diseases, University of Washington, Seattle, WA, USA.",
+     "Department of Global Health, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Sagardip Majumder",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Surabhi Kokane",
+    "affiliation": [
+     "Department of Cell and Molecular Biology, Uppsala University, Uppsala, Sweden."
+    ]
+   },
+   {
+    "name": "Alexander Stevens",
+    "affiliation": [
+     "Department of Cell and Molecular Biology, Uppsala University, Uppsala, Sweden."
+    ]
+   },
+   {
+    "name": "Edin Muratspahić",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Thomas Schlichthaerle",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Marc Expòsit",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Xinting Li",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Mila Lamb",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Analisa Nicole Azcárraga Murray",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Rashmi Ravichandran",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Elizabeth C. Williams",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Shuyuan Hu",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Lynda Stuart",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Linda Grillová",
+    "affiliation": [
+     "Parasites and Microbes Programme, Wellcome Sanger Institute, Hinxton, UK."
+    ]
+   },
+   {
+    "name": "Nicholas R. Thomson",
+    "affiliation": [
+     "Parasites and Microbes Programme, Wellcome Sanger Institute, Hinxton, UK.",
+     "Faculty of Infectious and Tropical Diseases, London School of Hygiene &amp; Tropical Medicine, London, UK."
+    ]
+   },
+   {
+    "name": "Michael Landreh",
+    "affiliation": [
+     "Department of Cell and Molecular Biology, Uppsala University, Uppsala, Sweden.",
+     "Department of Microbiology, Tumor and Cell Biology, Karolinska Institutet, Solna, Sweden."
+    ]
+   },
+   {
+    "name": "Pengxiang Chang",
+    "affiliation": [
+     "Kymab, a Sanofi Company, Babraham Research Campus, Cambridge, UK."
+    ]
+   },
+   {
+    "name": "Lorenzo Giacani",
+    "affiliation": [
+     "Department of Medicine, Division of Allergy and Infectious Diseases, University of Washington, Seattle, WA, USA.",
+     "Department of Global Health, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Melissa J. Caimano",
+    "affiliation": [
+     "Department of Pediatrics, UConn Health, Farmington, CT, USA.",
+     "Department of Medicine, UConn Health, Farmington, CT, USA.",
+     "Department of Molecular Biology and Biophysics, UConn Health, Farmington, CT, USA."
+    ]
+   },
+   {
+    "name": "Kelly L. Hawley",
+    "affiliation": [
+     "Department of Pediatrics, UConn Health, Farmington, CT, USA.",
+     "Department of Medicine, UConn Health, Farmington, CT, USA.",
+     "Division of Infectious Diseases and Immunology, Connecticut Children’s, Hartford CT, USA.",
+     "Department of Research, Connecticut Children’s Research Institute, Hartford CT, USA."
+    ]
+   },
+   {
+    "name": "Neil P. King",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "David Baker",
+    "affiliation": [
+     "Department of Biochemistry, Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Howard Hughes Medical Institute, University of Washington, Seattle, WA, USA."
+    ]
+   }
+  ],
+  "author_count": 33,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": false,
+  "abstract_present": true,
+  "abstract": "Developing therapies and vaccines against integral membrane proteins is hindered by their extensive hydrophobic surfaces, which complicate production and structural analysis. Here, we describe a general deep learning–based design approach for solubilizing native membrane proteins while preserving their sequence, fold, active-site, and ligand-binding properties. Genetically encoded de novo protein WRAPs [water-soluble RFdiffused amphipathic proteins] surround the lipid-interacting hydrophobic surfaces, rendering them thermostable and water-soluble without the need for detergents. We design WRAPs for both monomeric and oligomeric beta-barrel outer membrane proteins and helical multipass transmembrane proteins. A 2.95-angstrom-resolution cryo–electron microscopy structure of WRAPed mycobacterial porin demonstrates that WRAPs can be used for the structural determination of membrane proteins in solution. As a step toward syphilis vaccine development, we generated soluble versions of Treponema pallidum antigens."
+ },
+ "doi": "10.1126/science.adr3817",
+ "links_followed": [],
+ "abstract_passages": [
+  "Developing therapies and vaccines against integral membrane proteins is hindered by their extensive hydrophobic surfaces, which complicate production and structural analysis.",
+  "Here, we describe a general deep learning–based design approach for solubilizing native membrane proteins while preserving their sequence, fold, active-site, and ligand-binding properties.",
+  "Genetically encoded de novo protein WRAPs [water-soluble RFdiffused amphipathic proteins] surround the lipid-interacting hydrophobic surfaces, rendering them thermostable and water-soluble without the need for detergents.",
+  "We design WRAPs for both monomeric and oligomeric beta-barrel outer membrane proteins and helical multipass transmembrane proteins.",
+  "A 2.95-angstrom-resolution cryo–electron microscopy structure of WRAPed mycobacterial porin demonstrates that WRAPs can be used for the structural determination of membrane proteins in solution.",
+  "As a step toward syphilis vaccine development, we generated soluble versions of Treponema pallidum antigens."
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1126/science.adr3817",
    "final_url": "https://www.science.org/doi/10.1126/science.adr3817",
    "status": 200,
    "via": "europepmc",
-   "fetched_at": "2026-12-10T10:31:37+08:00",
+   "fetched_at": "2026-12-10T12:03:45+08:00",
    "article_types": [
     "research-article",
     "Journal Article"
    ],
-   "title_found": "Membrane protein solubilization and structure determination using de novo-designed proteins.",
    "chars": 1114,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
    "passages": [
-    "Here, we describe a general deep learning-based design approach for solubilizing native membrane proteins while preserving their sequence, fold, active-site, and ligand-binding properties."
-   ],
-   "doi": "10.1126/science.adr3817",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "Membrane protein solubilization and structure determination using de novo–designed proteins",
-    "container": "Science",
-    "published_online": null,
-    "published_print": "2026-7-2",
-    "posted": null,
-    "issued": "2026-7-2",
-    "authors": [
-     "Ljubica Mihaljević",
-     "David E. Kim",
-     "Pooja D. Bandawane"
-    ],
-    "author_count": 33,
-    "relations": [],
-    "updated_by": []
-   }
+    "Membrane protein solubilization and structure determination using de novo-designed proteins.",
+    "Developing therapies and vaccines against integral membrane proteins is hindered by their extensive hydrophobic surfaces, which complicate production and structural analysis.",
+    "Here, we describe a general deep learning-based design approach for solubilizing native membrane proteins while preserving their sequence, fold, active-site, and ligand-binding properties.",
+    "Genetically encoded de novo protein WRAPs [water-soluble RFdiffused amphipathic proteins] surround the lipid-interacting hydrophobic surfaces, rendering them thermostable and water-soluble without the need for detergents.",
+    "We design WRAPs for both monomeric and oligomeric beta-barrel outer membrane proteins and helical multipass transmembrane proteins.",
+    "A 2.95-angstrom-resolution cryo-electron microscopy structure of WRAPed mycobacterial porin demonstrates that WRAPs can be used for the structural determination of membrane proteins in solution."
+   ]
   }
- ]
+ ],
+ "open_questions": []
 }

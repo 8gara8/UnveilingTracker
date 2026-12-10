@@ -1,0 +1,120 @@
+{
+ "read_on": "2026-12-10 11:53:19 Taipei",
+ "concepts": {
+  "preprint": [
+   {
+    "url": "https://info.arxiv.org/help/moderation/index.html",
+    "error": "not fetched or host refused"
+   },
+   {
+    "url": "https://info.arxiv.org/help/submit/index.html",
+    "error": "not fetched or host refused"
+   },
+   {
+    "url": "https://www.biorxiv.org/about/FAQ",
+    "error": "not fetched or host refused"
+   },
+   {
+    "url": "https://www.medrxiv.org/about/FAQ",
+    "error": "not fetched or host refused"
+   }
+  ],
+  "machine-checked": [
+   {
+    "url": "https://lean-lang.org/about/",
+    "error": "not fetched or host refused"
+   },
+   {
+    "url": "https://leanprover-community.github.io/index.html",
+    "error": "not fetched or host refused"
+   },
+   {
+    "url": "https://github.com/leanprover-community/mathlib4",
+    "final_url": "https://github.com/leanprover-community/mathlib4",
+    "status": 200,
+    "fetched_at": "2026-12-10T11:53:20+08:00",
+    "chars": 6361,
+    "login_wall": false,
+    "passages": [
+     "mathlib4 Mathlib is a user maintained library for the Lean theorem prover.",
+     "It contains both programming infrastructure and mathematics, as well as tactics that use the former and allow to develop the latter.",
+     "Installation You can find detailed instructions to install Lean, mathlib, and supporting tools on our website.",
+     "Alternatively, click on the button below to open a GitHub Codespace containing the project.",
+     "Using mathlib4 as a dependency Please refer to https://github.com/leanprover-community/mathlib4/wiki/Using-mathlib4-as-a-dependency Experimenting Got everything installed?",
+     "Documentation Besides the installation guides above and Lean's general documentation, the documentation of mathlib consists of: The mathlib4 docs: documentation generated automatically from the source .lean files.",
+     "A description of currently covered theories, as well as an overview for mathematicians.",
+     "Some extra Lean documentation not specific to mathlib (see \"Miscellaneous topics\") Documentation for people who would like to contribute to mathlib Much of the discussion surrounding mathlib occurs in a Zulip chat room, and you are welcome to join, or read along without signing up."
+    ]
+   },
+   {
+    "url": "https://www.erdosproblems.com/dm",
+    "final_url": "https://www.erdosproblems.com/forum/login",
+    "status": 200,
+    "fetched_at": "2026-12-10T11:53:21+08:00",
+    "chars": 247,
+    "login_wall": false,
+    "passages": [
+     "- for now, there is no ability to reset your password, so try and remember them."
+    ]
+   }
+  ],
+  "benchmarks": [
+   {
+    "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+    "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+    "status": 200,
+    "fetched_at": "2026-12-10T11:53:21+08:00",
+    "chars": 42755,
+    "login_wall": false,
+    "passages": [
+     "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+     "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
+     "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
+     "If you are looking for famous solutions, we have information on some notable cases.",
+     "Introduction Color indicators 🟢: Full resolution. 🟡: Partial progress. 🔴: Incorrect work. ⚪: Unverified.",
+     "Blog post \"Formalization of Erdős problems\" by Boris Alexeev, 5 Dec, 2025.",
+     "Webpage by Mehmet Mars Seven, collecting AI attempts on Erdős problems.",
+     "We do not intend section 1(a) to be more important than other sections. 1(a)."
+    ]
+   }
+  ],
+  "walked-back": [
+   {
+    "url": "https://www.erdosproblems.com/11",
+    "final_url": "https://www.erdosproblems.com/11",
+    "status": 200,
+    "fetched_at": "2026-12-10T11:53:22+08:00",
+    "chars": 2093,
+    "login_wall": false,
+    "passages": [
+     "every large odd integer $n$ the sum of a squarefree number and a power of 2? #11: [Er77c][Er80,p.96][ErGr80,p.28][Er85c][Er90][Er92c][Er97][Er97e][Er97f] number theory | additive basis Odlyzko has checked this up to $10^7$.",
+     "Hercher [He24b] has verified this is true for all odd integers up to $2^{50}\\approx 1.12\\times 10^{15}$.",
+     "Granville and Soundararajan [GrSo98] have proved that this is very related to the problem of finding Wieferich primes, which are $p$ for which $2^{p-1}\\equiv 1\\pmod{p^2}$ - for example, if every odd integer is the sum of a squarefree number and a power of $2$ then a positive proportion of primes are non-Wieferich primes.",
+     "Erdős often asked this under the weaker assumption that $n$ is not divisible by $4$.",
+     "Erdős thought that proving this with two powers of 2 is perhaps easy, and could prove that it is true (with a single power of two) for almost all $n$.",
+     "Additional thanks to: Dogmachine and Milos Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
+     "Comments (11) Proof claims (0) More information and links This page was last edited 05 April 2026.",
+     "(View history) (View the LaTeX source) When referring to this problem, please use the original sources of Erdős."
+    ]
+   },
+   {
+    "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+    "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+    "status": 200,
+    "fetched_at": "2026-12-10T11:53:21+08:00",
+    "chars": 42755,
+    "login_wall": false,
+    "passages": [
+     "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+     "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
+     "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
+     "If you are looking for famous solutions, we have information on some notable cases.",
+     "Introduction Color indicators 🟢: Full resolution. 🟡: Partial progress. 🔴: Incorrect work. ⚪: Unverified.",
+     "Blog post \"Formalization of Erdős problems\" by Boris Alexeev, 5 Dec, 2025.",
+     "Webpage by Mehmet Mars Seven, collecting AI attempts on Erdős problems.",
+     "We do not intend section 1(a) to be more important than other sections. 1(a)."
+    ]
+   }
+  ]
+ }
+}

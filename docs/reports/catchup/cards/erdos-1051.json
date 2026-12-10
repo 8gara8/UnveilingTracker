@@ -1,26 +1,62 @@
 {
+ "id": "L-003",
  "slug": "erdos-1051",
- "title": "erdos-1051",
- "field": "math",
+ "title": "An AI system settles an Erdős problem with a machine-checked proof",
+ "field": "mathematics",
  "place": 3,
- "read_on": "2026-12-10T02:32:24.083Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 11:53:08 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "checked",
+ "proposed_route": "machine_proof",
+ "would_be": "major",
+ "first_record": "2026-01-29",
+ "rung_record": "https://www.erdosproblems.com/1051",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Aletheia's Lean proof of problem 1051 was accepted outside the team, so a machine check stands behind it.",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://github.com/teorth/erdosproblems"
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://www.erdosproblems.com/1051",
    "final_url": "https://www.erdosproblems.com/1051",
    "status": 200,
-   "via": "get",
-   "fetched_at": "2026-12-10T10:32:24+08:00",
+   "fetched_at": "2026-12-10T11:53:08+08:00",
    "article_types": [],
-   "title_found": "",
    "chars": 2053,
    "login_wall": false,
-   "empty": false,
-   "dates_found": [],
+   "dates_found": [
+    "01 February 2026",
+    "2026-12-10"
+   ],
    "passages": [
+    "it true that if $1\\leq a_1<a_2<\\cdots$ is a sequence of integers with\\[\\liminf a_n^{1/2^n}>1\\]then\\[\\sum_{n=1}^\\infty \\frac{1}{a_na_{n+1}}\\]is irrational? #1051: [ErGr80,p.64][Er88c,p.106] irrationality In [Er88c] Erdős notes this is true if $a_n\\to \\infty$ 'rapidly'.",
+    "In [ErGr80] they further ask 'what the strongest theorem of this type' would be.",
+    "This was extended by Barreto, Kang, Kim, Kovač, and Zhang [BKKKZ26], who essentially give a complete answer: if $\\phi=\\frac{1+\\sqrt{5}}{2}$ is the golden ratio and $1\\leq a_1<a_2<\\cdots$ is a monotonically increasing sequence of integers such that\\[\\limsup a_n^{1/\\phi^{n}}=\\infty\\]then\\[\\sum_{n=1}^\\infty \\frac{1}{a_na_{n+1}}\\]is irrational.",
+    "Conversely, for any $1<C<\\infty$ there exists a sequence of integers $1\\leq a_1<\\cdots$ such that\\[\\lim a_n^{1/\\phi^{n}}=C\\]where this infinite sum is a rational number.",
     "(Further, more general, results are available in [BKKKZ26].) Additional thanks to: Superhuman Reasoning team at Google DeepMind Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet.",
-    "This was solved in the affirmative by Aletheia [Fe26]."
+    "Comments (6) Proof claims (0) More information and links This page was last edited 01 February 2026."
    ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems",
+   "final_url": "https://github.com/teorth/erdosproblems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:08+08:00",
+   "article_types": [],
+   "chars": 768,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": []
   }
- ]
+ ],
+ "open_questions": []
 }

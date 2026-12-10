@@ -1,30 +1,90 @@
 {
+ "id": "L-001",
  "slug": "oai-discrete-geometry",
- "title": "oai-discrete-geometry",
- "field": "math",
+ "title": "An AI model disproves a long-open conjecture in discrete geometry",
+ "field": "mathematics",
  "place": 1,
- "read_on": "2026-12-10T02:27:02.972Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 11:53:04 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "checked",
+ "proposed_route": "curator",
+ "would_be": "landmark",
+ "first_record": "2026-05-20",
+ "rung_record": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "OpenAI's model produced a counterexample to Erdős problem 90, open since 1946; the problem list's curator records it as disproved.",
+ "note": "the curator's page and the wiki both record it; Claude Mythos reached the same result on 2026-05-26, so the finding carries the Anthropic disclosure",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://www.erdosproblems.com/90",
+  "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems"
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/",
    "final_url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/",
    "status": 200,
-   "via": "get",
-   "fetched_at": "2026-12-10T10:27:02+08:00",
+   "fetched_at": "2026-12-10T11:53:03+08:00",
    "article_types": [],
-   "title_found": "",
    "chars": 12956,
    "login_wall": false,
-   "empty": false,
-   "dates_found": [],
+   "dates_found": [
+    "May 20, 2026"
+   ],
    "passages": [
-    "AI is helping us to more fully explore the cathedral of mathematics we have build over the centuries; what other unseen wonders are waiting in the wings?” This result provides a promising example: AI contributing not only a solution, but a mathematical discovery whose significance becomes clearer and richer through subsequent human understanding.",
     "May 20, 2026 ResearchMilestone An OpenAI model has disproved a central conjecture in discrete geometry Read the proof (opens in a new window)Read the companion remarks (opens in a new window) Share For nearly 80 years, mathematicians have studied a deceptively simple question: if you place n n n points in the plane, how many pairs of points can be exactly distance 1 1 1 apart?",
-    "The proof has been checked by a group of external mathematicians.",
-    "It marks the first time that a prominent open problem, central to a subfield of mathematics, has been solved autonomously by AI.",
-    "The proof came from a new general-purpose reasoning model, rather than from a system trained specifically for mathematics, scaffolded to search through proof strategies, or targeted at the unit distance problem in particular.",
-    "If a model can keep a complicated argument coherent, connect ideas across distant areas of knowledge, and produce work that survives expert scrutiny, those are also useful abilities in biology, physics, materials science, engineering, and medicine, and they are part of our longer-term path toward more automated research: systems that can help scientists and engineers explore more ideas and pursue harder technical questions."
+    "Mathematics provides a particularly clear testbed for reasoning: the problems are precise, potential proofs can be checked, and a long argument only works if the reasoning holds together from beginning to end.",
+    "This is the planar unit distance problem, first posed by Paul Erdős in 1946.",
+    "It is one of the best-known questions in combinatorial geometry, easy to state and remarkably difficult to resolve.",
+    "The 2005 book Research Problems in Discrete Geometry, by Brass, Moser, and Pach, calls it “possibly the best known (and simplest to explain) problem in combinatorial geometry.” Noga Alon, a leading combinatorialist at Princeton, describes it as “one of Erdős’ favorite problems.” Erdős even offered a monetary prize for resolving this problem.",
+    "Since Erdős’s original work, the prevailing belief has been that the “square grid” constructions depicted further below were essentially optimal for maximizing the number of unit-distance pairs."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://www.erdosproblems.com/90",
+   "final_url": "https://www.erdosproblems.com/90",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:04+08:00",
+   "article_types": [],
+   "chars": 2804,
+   "login_wall": false,
+   "dates_found": [
+    "16 October 2026",
+    "2026-12-10"
+   ],
+   "passages": [
+    "$500 Does every set of $n$ distinct points in $\\mathbb{R}^2$ contain at most $n^{1+O(1/\\log\\log n)}$ many pairs which are distance 1 apart? #90: [Er46b][Er61,p.243][Er75f,p.100][Er81,p.13][Er82e,p.61][Er83c,p.52][Er85,p.2][Er90,p.475][Er94b,p.267][Er95,p.14][Er97c,p.68][Er97e,p.528][Er97f,p.5][Va99,4.67] geometry | distances The unit distance problem.",
+    "In [Er82e] he offers \\$300 for a proof or disproof of the upper bound $n^{1+o(1)}$.",
+    "This would be the best possible, as is shown by a set of lattice points.",
+    "It is easy to show that there are $O(n^{3/2})$ many such pairs."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:03+08:00",
+   "article_types": [],
+   "chars": 42755,
+   "login_wall": false,
+   "dates_found": [
+    "May 2, 2026"
+   ],
+   "passages": [
+    "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+    "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
+    "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
+    "If you are looking for famous solutions, we have information on some notable cases."
    ]
   }
- ]
+ ],
+ "open_questions": []
 }

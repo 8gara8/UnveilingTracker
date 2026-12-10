@@ -1,47 +1,91 @@
 {
+ "id": "L-018",
  "slug": "oa-72-analytical-and-ai-discovered-stable-accu",
- "title": "Analytical and AI-Discovered Stable, Accurate, and Generalizable Subgrid-Scale Closure for Geophysical Turbulence",
- "field": "earth",
+ "title": "AI-discovered closure improves geophysical turbulence models",
+ "field": "physics",
  "place": 2,
- "read_on": "2026-12-10T02:29:43.665Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:02:25 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-02-10",
+ "rung_record": "https://doi.org/10.1103/v28b-5qmp",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "A machine-found subgrid closure stayed stable and accurate out of sample; Physical Review Letters.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Physical Review Letters",
+  "publisher": "American Physical Society (APS)",
+  "title": "Analytical and AI-Discovered Stable, Accurate, and Generalizable Subgrid-Scale Closure for Geophysical Turbulence",
+  "issued": "2026-2-10",
+  "published_online": "2026-2-10",
+  "published_print": null,
+  "posted": null,
+  "authors": [
+   {
+    "name": "Karan Jakhar",
+    "affiliation": [
+     "University of Chicago",
+     "Rice University"
+    ]
+   },
+   {
+    "name": "Yifei Guan",
+    "affiliation": [
+     "University of Chicago",
+     "Union College"
+    ]
+   },
+   {
+    "name": "Pedram Hassanzadeh",
+    "affiliation": [
+     "University of Chicago"
+    ]
+   }
+  ],
+  "author_count": 3,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": false,
+  "abstract": null
+ },
+ "doi": "10.1103/v28b-5qmp",
+ "links_followed": [],
+ "abstract_passages": [],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1103/v28b-5qmp",
    "final_url": "https://journals.aps.org/prl/abstract/10.1103/v28b-5qmp",
    "status": 200,
-   "via": "get",
-   "fetched_at": "2026-12-10T10:29:43+08:00",
+   "fetched_at": "2026-12-10T12:02:23+08:00",
    "article_types": [],
-   "title_found": "",
    "chars": 3736,
    "login_wall": false,
-   "empty": false,
    "dates_found": [
+    "August 1, 2019",
+    "13 February 2026",
     "5 September 2025",
     "22 December 2025"
    ],
    "passages": [
-    "136, 064201 – Published 10 February, 2026 DOI: https://doi.org/10.1103/v28b-5qmp Export Citation Show metricsHide metrics open icon close icon Abstract By combining artificial intelligence and fluid physics, we discover a closed-form closure for 2D turbulence from small direct numerical simulation data."
-   ],
-   "doi": "10.1103/v28b-5qmp",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "Analytical and AI-Discovered Stable, Accurate, and Generalizable Subgrid-Scale Closure for Geophysical Turbulence",
-    "container": "Physical Review Letters",
-    "published_online": "2026-2-10",
-    "published_print": null,
-    "posted": null,
-    "issued": "2026-2-10",
-    "authors": [
-     "Karan Jakhar",
-     "Yifei Guan",
-     "Pedram Hassanzadeh"
-    ],
-    "author_count": 3,
-    "relations": [],
-    "updated_by": []
-   }
+    "Prior analytical and artificial-intelligence-based work only found the second-order expansion, which led to unstable large-eddy simulation.",
+    "Lett. 136, 064201 – Published 10 February, 2026 DOI: https://doi.org/10.1103/v28b-5qmp Export Citation Show metricsHide metrics open icon close icon Abstract By combining artificial intelligence and fluid physics, we discover a closed-form closure for 2D turbulence from small direct numerical simulation data.",
+    "Large-eddy simulation with this closure is accurate and stable, reproducing direct numerical simulation statistics, including those of extremes.",
+    "We also show that the new closure could be derived from a fourth-order truncated Taylor expansion.",
+    "See more in Physics Authorization Required We need you to provide your credentials before accessing this content.",
+    "Log in via your institution If your institution provides access using Shibboleth/OpenAthens log in."
+   ]
   }
+ ],
+ "open_questions": [
+  "Crossref carries no abstract for this APS paper, so the card has the journal page and the Crossref record only."
  ]
 }

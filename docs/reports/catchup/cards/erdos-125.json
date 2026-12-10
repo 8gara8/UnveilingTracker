@@ -1,27 +1,82 @@
 {
+ "id": "L-005",
  "slug": "erdos-125",
- "title": "erdos-125",
- "field": "math",
+ "title": "A prover agent proves an Erdős problem no one had settled",
+ "field": "mathematics",
  "place": 3,
- "read_on": "2026-12-10T02:32:22.031Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 11:53:10 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "checked",
+ "proposed_route": "machine_proof",
+ "would_be": "major",
+ "first_record": "2026-03-30",
+ "rung_record": "https://www.erdosproblems.com/125",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "A DeepMind prover agent gave a Lean proof for problem 125 after a partial result in February; the curator records both.",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://github.com/teorth/erdosproblems",
+  "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems"
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://www.erdosproblems.com/125",
    "final_url": "https://www.erdosproblems.com/125",
    "status": 200,
-   "via": "get",
-   "fetched_at": "2026-12-10T10:32:22+08:00",
+   "fetched_at": "2026-12-10T11:53:10+08:00",
    "article_types": [],
-   "title_found": "",
    "chars": 2964,
    "login_wall": false,
-   "empty": false,
-   "dates_found": [],
+   "dates_found": [
+    "30 March 2026",
+    "2026-12-10"
+   ],
    "passages": [
-    "Melfi [Me01] noted this is false as written, with a counterexample given by $\\{3,9,81\\}$, but suggests it is true if we further insist that the $n_k$ are pairwise coprime.",
-    "Hasler and Melfi also show that the lower density of $C$ is at most\\[\\frac{1015}{1458}\\approx 0.69616.\\]An argument found by DeepMind (see the comment section) shows that the upper density is at least $6/5$ times the lower density; in particular $A+B$ cannot have positive density.",
-    "If $C=A+B$ then Melfi [Me01] showed $\\lvert C\\cap[1,x]\\rvert \\gg x^{0.965}$ and Hasler and Melfi [HaMe24] improved this to $\\lvert C\\cap [1,x]\\rvert \\gg x^{0.9777}$."
+    "$A = \\{ \\sum\\epsilon_k3^k : \\epsilon_k\\in \\{0,1\\}\\}$ be the set of integers which have only the digits $0,1$ when written base $3$, and $B=\\{ \\sum\\epsilon_k4^k : \\epsilon_k\\in \\{0,1\\}\\}$ be the set of integers which have only the digits $0,1$ when written base $4$.",
+    "Does $A+B$ have positive lower density? #125: [BEGL96][Er97,p.156] number theory | base representations A problem of Burr, Erdős, Graham, and Li [BEGL96].",
+    "In [BEGL96] they ask whether this set has 'positive density? positive upper density?'.",
+    "The formulation in [Er97] is equivalent to asking about positive lower density only.",
+    "It seems likely, and in keeping with the spirit of other similar questions and references, that Erdős intended to ask about positive lower density: in other words, does there exist a constant $c>0$ such that $\\lvert (A+B)\\cap[1,x]\\rvert\\geq cx$ for all sufficiently large $x$?",
+    "More generally, if $n_1<\\cdots<n_k$ have\\[\\sum_{i=1}^k\\log_{n_k}(2)>1\\]and $A_i$ is the set of integers with only the digits $0,1$ in base $n_i$ then does $A_1+\\cdots+A_k$ have positive density?"
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems",
+   "final_url": "https://github.com/teorth/erdosproblems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:10+08:00",
+   "article_types": [],
+   "chars": 768,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": []
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:10+08:00",
+   "article_types": [],
+   "chars": 42755,
+   "login_wall": false,
+   "dates_found": [
+    "May 2, 2026"
+   ],
+   "passages": [
+    "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+    "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
+    "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
+    "If you are looking for famous solutions, we have information on some notable cases."
    ]
   }
- ]
+ ],
+ "open_questions": []
 }

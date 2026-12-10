@@ -1,49 +1,319 @@
 {
+ "id": "L-013",
  "slug": "oa-94-atomic-functional-site-scaffolding-in-bi",
- "title": "Atomic functional site scaffolding in biopolymers with RFdiffusion3",
- "field": "bio",
+ "title": "AI designs proteins built around chosen atomic sites",
+ "field": "biology",
  "place": 2,
- "read_on": "2026-12-10T02:30:36.736Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 11:54:10 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "major",
+ "first_record": "2026-11-26",
+ "rung_record": "https://doi.org/10.1126/science.aeh2982",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "RFdiffusion3 builds enzymes and binders around exact atoms, tested in the lab; peer-reviewed in Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "Atomic functional site scaffolding in biopolymers with RFdiffusion3",
+  "issued": "2026-11-26",
+  "published_online": null,
+  "published_print": "2026-11-26",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Jasper Butcher",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Paul G. Allen School of Computer Science and Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Rohith Krishna",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Raktim Mitra",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Seth M. Woodbury",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Graduate Program in Bioengineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Donghyo Kim",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Rafael I. Brent",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Graduate Program in Molecular Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Yanjing Li",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Paul G. Allen School of Computer Science and Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Nathaniel Corley",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Andrew Favor",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Graduate Program in Molecular Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Anqi Chen",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Paul T. Kim",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Graduate Program in Molecular Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Jonathan Funk",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "The Novo Nordisk Foundation Center for Biosustainability, Technical University of Denmark, Kongens Lyngby, Denmark.",
+     "Department of Biotechnology and Biomedicine, Technical University of Denmark, Kongens Lyngby, Denmark."
+    ]
+   },
+   {
+    "name": "Gabriela Bastidas Reinoso",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Graduate Program in Molecular Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Kejia Wu",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Aiko Muraishi",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Paul G. Allen School of Computer Science and Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Helen E. Eisenach",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Saman Salike",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Simon Mathis",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Computer Science, University of Cambridge, Cambridge, UK."
+    ]
+   },
+   {
+    "name": "Tuscan Rock Thompson",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Graduate Program in Biological Physics, Structure and Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Antonia Ruder",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biosystems Science and Engineering, ETH Zurich, Basel, Switzerland."
+    ]
+   },
+   {
+    "name": "Enisha Sehgal",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Graduate Program in Molecular Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Andrew Kubaney",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Computer Science, University of Oxford, Oxford, UK."
+    ]
+   },
+   {
+    "name": "Jie Chen",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Paul G. Allen School of Computer Science and Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Yuliya Politanska",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Brian Coventry",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Howard Hughes Medical Institute, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Odin Zhang",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Paul G. Allen School of Computer Science and Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Florence J. Hardy",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Bo Qiang",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Paul G. Allen School of Computer Science and Engineering, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Kieran Didi",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Computer Science, University of Oxford, Oxford, UK.",
+     "NVIDIA Corp., Santa Clara, CA, USA."
+    ]
+   },
+   {
+    "name": "Maxwell Kazman",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Graduate Program in Biological Physics, Structure and Design, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "Lars L. Schaaf",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Cavendish Laboratory, Department of Physics, University of Cambridge, Cambridge, UK."
+    ]
+   },
+   {
+    "name": "Frank DiMaio",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA."
+    ]
+   },
+   {
+    "name": "David Baker",
+    "affiliation": [
+     "Institute for Protein Design, University of Washington, Seattle, WA, USA.",
+     "Department of Biochemistry, University of Washington, Seattle, WA, USA.",
+     "Howard Hughes Medical Institute, University of Washington, Seattle, WA, USA."
+    ]
+   }
+  ],
+  "author_count": 33,
+  "update_to": [],
+  "updated_by": [],
+  "relation": {
+   "is-supplemented-by": [
+    {
+     "id-type": "doi",
+     "id": "10.1126/science.aen4251",
+     "asserted-by": "subject"
+    }
+   ]
+  },
+  "license_present": false,
+  "abstract_present": true
+ },
+ "doi": "10.1126/science.aeh2982",
+ "links_followed": [
+  "https://doi.org/10.1126/science.aen4251"
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1126/science.aeh2982",
    "final_url": "https://www.science.org/doi/10.1126/science.aeh2982",
    "status": 200,
    "via": "europepmc",
-   "fetched_at": "2026-12-10T10:30:35+08:00",
+   "fetched_at": "2026-12-10T11:54:01+08:00",
    "article_types": [
     "Journal Article"
    ],
-   "title_found": "Atomic functional site scaffolding in biopolymers with RFdiffusion3.",
    "chars": 895,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
    "passages": [
-    "We demonstrate experimentally the power of the RFD3 pipeline for enzyme design by designing de novo phosphotriesterases with a complex active-site architecture that incorporates a carbamylated lysine coordinating two metal ions and zinc proteases specific for the transthyretin protein involved in amyloid diseases; in both cases, we obtained active catalysts in zero-shot 96 construct design campaigns.",
+    "Atomic functional site scaffolding in biopolymers with RFdiffusion3.",
+    "The catalytic and other sophisticated functions of biomolecules arise from the placement of many atoms in three-dimensional space.",
     "We describe a generative artificial intelligence method for biopolymers, RFdiffusion3 (RFD3), which uses free-atom diffusion to satisfy complex sets of atomic constraints more rapidly and accurately than previous methods across several challenges, from enzyme design to RNA structure design."
-   ],
-   "doi": "10.1126/science.aeh2982",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "Atomic functional site scaffolding in biopolymers with RFdiffusion3",
-    "container": "Science",
-    "published_online": null,
-    "published_print": "2026-11-26",
-    "posted": null,
-    "issued": "2026-11-26",
-    "authors": [
-     "Jasper Butcher",
-     "Rohith Krishna",
-     "Raktim Mitra"
-    ],
-    "author_count": 33,
-    "relations": [
-     "is-supplemented-by"
-    ],
-    "updated_by": []
-   }
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/10.1126/science.aen4251",
+   "error": "not fetched or host refused"
   }
- ]
+ ],
+ "open_questions": []
 }

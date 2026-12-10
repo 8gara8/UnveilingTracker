@@ -1,45 +1,114 @@
 {
+ "id": "L-022",
  "slug": "oa-64-bias-in-the-alphafold3-prediction-of-lig",
- "title": "Bias in the AlphaFold3 prediction of ligand-induced domain motion in enzymes",
- "field": "bio",
+ "title": "AlphaFold3 is biased when predicting how enzymes move",
+ "field": "biology",
  "place": 2,
- "read_on": "2026-12-10T02:29:11.711Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:03:02 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-03-04",
+ "rung_record": "https://doi.org/10.1073/pnas.2530709123",
+ "setback": true,
+ "big_if_holds": false,
+ "case": "The structure model favours one conformation, so predicted ligand-induced motion is unreliable; PNAS.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Proceedings of the National Academy of Sciences",
+  "publisher": "National Academy of Sciences",
+  "title": "Bias in the AlphaFold3 prediction of ligand-induced domain motion in enzymes",
+  "issued": "2026-3-4",
+  "published_online": "2026-3-4",
+  "published_print": "2026-3-10",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Hao Yu",
+    "affiliation": [
+     "Department of Electrical and Computer Engineering, Boston University"
+    ]
+   },
+   {
+    "name": "Ayse A. Bekar-Cesaretli",
+    "affiliation": [
+     "Department of Chemistry, Boston University"
+    ]
+   },
+   {
+    "name": "Maria Lazou",
+    "affiliation": [
+     "Department of Biomedical Engineering, Boston University"
+    ]
+   },
+   {
+    "name": "Dima Kozakov",
+    "affiliation": [
+     "Oden Institute for Computational Engineering and Sciences, The University of Texas at Austin",
+     "Department of Molecular Biosciences, The University of Texas at Austin"
+    ]
+   },
+   {
+    "name": "Diane Joseph-McCarthy",
+    "affiliation": [
+     "Department of Chemistry, Boston University",
+     "Department of Biomedical Engineering, Boston University"
+    ]
+   },
+   {
+    "name": "Sandor Vajda",
+    "affiliation": [
+     "Department of Chemistry, Boston University",
+     "Department of Biomedical Engineering, Boston University"
+    ]
+   }
+  ],
+  "author_count": 6,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": true,
+  "abstract": "In many enzymes, movement of domains from open to closed state forms the environment required for catalysis. We have studied ligand-induced domain motion in 82 enzymes by generating ensembles of AlphaFold 3 (AF3) models both with and without the presence of ligands that are known to trigger such motion. It was found that the results heavily depend on the number of apo and holo structures of each enzyme in the Protein Data Bank (PDB). For enzymes with more apo than holo structures, 64.8% of models generated without ligand are closer to the open apo than to the closed holo state. In contrast, for enzymes that have more holo than apo structures in the PDB, 75.5% of AF3 models without any ligand are in the holo conformation, revealing strong memorization. In both cases, adding the ligand has only a moderate impact. However, the impact of ligand is substantial for proteins that have only a few structures in the training set. Ligands are placed with higher accuracy if there are more holo structures with different ligands in the PDB. We have found that nonbinder ligands also generate similar domain motion, and the distributions of the predicted enzyme conformations remain close to those obtained with the native trigger ligands, but with lower ligand pLDDT values. For enzymes with more holo than apo structures in the PDB, AlphaFold2 also generates the majority of models close to the holo state, suggesting the same memorization effects seen for AF3."
+ },
+ "doi": "10.1073/pnas.2530709123",
+ "links_followed": [],
+ "abstract_passages": [
+  "However, the impact of ligand is substantial for proteins that have only a few structures in the training set.",
+  "It was found that the results heavily depend on the number of apo and holo structures of each enzyme in the Protein Data Bank (PDB).",
+  "In many enzymes, movement of domains from open to closed state forms the environment required for catalysis.",
+  "We have studied ligand-induced domain motion in 82 enzymes by generating ensembles of AlphaFold 3 (AF3) models both with and without the presence of ligands that are known to trigger such motion.",
+  "For enzymes with more apo than holo structures, 64.8% of models generated without ligand are closer to the open apo than to the closed holo state.",
+  "In contrast, for enzymes that have more holo than apo structures in the PDB, 75.5% of AF3 models without any ligand are in the holo conformation, revealing strong memorization."
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1073/pnas.2530709123",
    "final_url": "https://pnas.org/doi/10.1073/pnas.2530709123",
    "status": 200,
    "via": "europepmc",
-   "fetched_at": "2026-12-10T10:29:11+08:00",
+   "fetched_at": "2026-12-10T12:03:00+08:00",
    "article_types": [
     "research-article",
     "Journal Article"
    ],
-   "title_found": "Bias in the AlphaFold3 prediction of ligand-induced domain motion in enzymes.",
    "chars": 1542,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
-   "passages": [],
-   "doi": "10.1073/pnas.2530709123",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "Bias in the AlphaFold3 prediction of ligand-induced domain motion in enzymes",
-    "container": "Proceedings of the National Academy of Sciences",
-    "published_online": "2026-3-4",
-    "published_print": "2026-3-10",
-    "posted": null,
-    "issued": "2026-3-4",
-    "authors": [
-     "Hao Yu",
-     "Ayse A. Bekar-Cesaretli",
-     "Maria Lazou"
-    ],
-    "author_count": 6,
-    "relations": [],
-    "updated_by": []
-   }
+   "passages": [
+    "However, the impact of ligand is substantial for proteins that have only a few structures in the training set.",
+    "It was found that the results heavily depend on the number of apo and holo structures of each enzyme in the Protein Data Bank (PDB).",
+    "Bias in the AlphaFold3 prediction of ligand-induced domain motion in enzymes.",
+    "In many enzymes, movement of domains from open to closed state forms the environment required for catalysis.",
+    "We have studied ligand-induced domain motion in 82 enzymes by generating ensembles of AlphaFold 3 (AF3) models both with and without the presence of ligands that are known to trigger such motion.",
+    "For enzymes with more apo than holo structures, 64.8% of models generated without ligand are closer to the open apo than to the closed holo state."
+   ]
   }
- ]
+ ],
+ "open_questions": []
 }

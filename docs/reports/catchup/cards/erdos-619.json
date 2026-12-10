@@ -1,27 +1,83 @@
 {
+ "id": "L-010",
  "slug": "erdos-619",
- "title": "erdos-619",
- "field": "math",
+ "title": "Three AI systems together close an Erdős problem in Lean",
+ "field": "mathematics",
  "place": 3,
- "read_on": "2026-12-10T02:32:22.627Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 11:53:32 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_solved",
+ "proposed_rung": "checked",
+ "proposed_route": "machine_proof",
+ "would_be": "major",
+ "first_record": "2026-06-09",
+ "rung_record": "https://www.erdosproblems.com/619",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Problem 619 was closed with a Lean proof credited to Claude Fable 5, Codex and GPT-5.5; the curator records it.",
+ "note": "Anthropic disclosure",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://github.com/teorth/erdosproblems",
+  "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems"
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://www.erdosproblems.com/619",
    "final_url": "https://www.erdosproblems.com/619",
    "status": 200,
-   "via": "get",
-   "fetched_at": "2026-12-10T10:32:22+08:00",
+   "fetched_at": "2026-12-10T11:53:31+08:00",
    "article_types": [],
-   "title_found": "",
    "chars": 2075,
    "login_wall": false,
-   "empty": false,
-   "dates_found": [],
+   "dates_found": [
+    "15 June 2026",
+    "2026-12-10"
+   ],
    "passages": [
+    "a triangle-free graph $G$ let $h_r(G)$ be the smallest number of edges that need to be added to $G$ so that it has diameter $r$ (while preserving the property of being triangle-free).",
+    "Is it true that there exists a constant $c>0$ such that if $G$ is a connected graph on $n$ vertices then $h_4(G)<(1-c)n$? #619: [EGR98,p.499][Er99,p.4] graph theory A problem of Erdős, Gyárfás, and Ruszinkó [EGR98] who proved that $h_3(G)\\leq n$ and $h_5(G) \\leq \\frac{n-1}{2}$ and there exist connected graphs $G$ on $n$ vertices with $h_3(G)\\geq n-c$ for some constant $c>0$.",
     "If we omit the condition that the graph must remain triangle-free then Alon, Gyárfás, and Ruszinkó [AGR00] have proved that adding $n/2$ edges always suffices to obtain diameter at most $4$.",
     "This was resolved in the negative by Claude Fable 5 (prompted by Kuhn, who sketches the construction in the comments).",
-    "Is it true that there exists a constant $c>0$ such that if $G$ is a connected graph on $n$ vertices then $h_4(G)<(1-c)n$? #619: [EGR98,p.499][Er99,p.4] graph theory A problem of Erdős, Gyárfás, and Ruszinkó [EGR98] who proved that $h_3(G)\\leq n$ and $h_5(G) \\leq \\frac{n-1}{2}$ and there exist connected graphs $G$ on $n$ vertices with $h_3(G)\\geq n-c$ for some constant $c>0$."
+    "This construction provides infinitely many $n$, with a connected graph $G$ on $n$ vertices, such that\\[h_4(G)\\geq n-O(n^{8/9}(\\log n)^{2/9}).\\]See also [134] and [618].",
+    "Additional thanks to: Noga Alon and Nick Kuhn Proof expositions (0) If you would like to contribute an exposition of a proof related to this problem, please message a moderator or email [email protected] No proof expositions yet."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems",
+   "final_url": "https://github.com/teorth/erdosproblems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:31+08:00",
+   "article_types": [],
+   "chars": 768,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": []
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:53:32+08:00",
+   "article_types": [],
+   "chars": 42755,
+   "login_wall": false,
+   "dates_found": [
+    "May 2, 2026"
+   ],
+   "passages": [
+    "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+    "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
+    "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
+    "If you are looking for famous solutions, we have information on some notable cases."
    ]
   }
- ]
+ ],
+ "open_questions": []
 }

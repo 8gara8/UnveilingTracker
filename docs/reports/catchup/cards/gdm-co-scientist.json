@@ -1,27 +1,49 @@
 {
+ "id": "L-031",
  "slug": "gdm-co-scientist",
- "title": "gdm-co-scientist",
- "field": "bio",
+ "title": "An AI co-scientist's drug suggestion blocks scarring in the lab",
+ "field": "biology",
  "place": 1,
- "read_on": "2026-12-10T02:32:18.609Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:03:17 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-05-19",
+ "rung_record": "https://deepmind.google/blog/co-scientist-a-multi-agent-ai-partner-to-accelerate-research/",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "DeepMind's multi-agent system proposed repurposing candidates; one blocked 91 percent of a scarring response in a published study with Stanford.",
+ "note": "the published paper is the rung record, to be cited in KC2",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [],
+ "abstract_passages": [],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://deepmind.google/blog/co-scientist-a-multi-agent-ai-partner-to-accelerate-research/",
    "final_url": "https://deepmind.google/blog/co-scientist-a-multi-agent-ai-partner-to-accelerate-research/",
    "status": 200,
-   "via": "get",
-   "fetched_at": "2026-12-10T10:32:18+08:00",
+   "fetched_at": "2026-12-10T12:03:17+08:00",
    "article_types": [],
-   "title_found": "",
    "chars": 4567,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
    "passages": [
-    "“Co-Scientist feels like a collaborator that’s read everything available about biomedical science, with the reasoning capabilities to find the connections that we’re currently missing.” Professor Gary Peltz, Stanford University School of Medicine Read case study Uniting biological toolkits for a new approach to ALS Co-Scientist helped unite Ritu Raman and Ryan Flynn’s labs around the degenerative disease, ALS.",
-    "The system helped Ritu quickly digest complex literature, propose testable ideas, and spot where complementary expertise could strengthen the best leads, sparking collaboration with Ryan on potential RNA-based approaches to ALS.",
-    "The results, published in Advanced Science, point toward new gene-regulating approaches to treat chronic liver disease."
+    "The system highlighted promising disease mechanisms and drug combinations, and helped explain why an existing drug benefits only some patients – an idea later supported by Menolascina’s lab tests. “Co‐Scientist feels like a jetpack for scientists, powering up our ability to identify promising mechanisms.",
+    "Iterating with the AI system, she rapidly narrowed the hunt to specific amino acids her lab will test — potentially cutting years of experimental work down to months. “Co-Scientist pulls together the entire published literature and online resources to help me ask better questions.",
+    "Uncovering repurposed medicines to fight liver fibrosis Co-Scientist helped accelerate Gary Peltz’s search for liver fibrosis treatments.",
+    "The multi-agent system highlighted overlooked drug-repurposing candidates, including one that successfully blocked 91% of a scarring-linked response in lab tests.",
+    "The system helped Ritu quickly digest complex literature, propose testable ideas, and spot where complementary expertise could strengthen the best leads, sparking collaboration with Ryan on potential RNA-based approaches to ALS. “Science is a team sport.",
+    "Co-Scientist can’t do science by itself, and I can’t do it all by myself either."
    ]
   }
+ ],
+ "open_questions": [
+  "The only record read is the maker own post. Checked by peer review needs the journal paper itself, and a Crossref subject search did not find it. Unless the writer finds the paper, this row is written at Claimed, not Checked."
  ]
 }

@@ -1,46 +1,142 @@
 {
+ "id": "L-054",
  "slug": "oa-198-the-first-1000-days-modeling-language-le",
- "title": "The first 1000 days: Modeling language learning from individual children’s everyday speech",
- "field": "soc",
+ "title": "Models of children's own speech show how language is learned",
+ "field": "social",
  "place": 2,
- "read_on": "2026-12-10T02:31:59.620Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:05:41 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-11-05",
+ "rung_record": "https://doi.org/10.1126/science.aeh9311",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Training on each child's recorded day traced language learning in the first 1000 days; Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "The first 1000 days: Modeling language learning from individual children’s everyday speech",
+  "issued": "2026-11-5",
+  "published_online": null,
+  "published_print": "2026-11-5",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Hadas Raviv",
+    "affiliation": [
+     "Princeton Neuroscience Institute, Princeton University, Princeton, NJ, USA."
+    ]
+   },
+   {
+    "name": "Arkadii Tsyhanov",
+    "affiliation": [
+     "Sigma Software, New York, NY, USA."
+    ]
+   },
+   {
+    "name": "Kira Gousios",
+    "affiliation": [
+     "Princeton Neuroscience Institute, Princeton University, Princeton, NJ, USA."
+    ]
+   },
+   {
+    "name": "Aja Altenhof",
+    "affiliation": [
+     "Princeton Neuroscience Institute, Princeton University, Princeton, NJ, USA."
+    ]
+   },
+   {
+    "name": "Haocheng Wang",
+    "affiliation": [
+     "Princeton Neuroscience Institute, Princeton University, Princeton, NJ, USA.",
+     "Department of Psychology, Princeton University, Princeton, NJ, USA."
+    ]
+   },
+   {
+    "name": "Berlin Chen",
+    "affiliation": [
+     "Princeton Neuroscience Institute, Princeton University, Princeton, NJ, USA."
+    ]
+   },
+   {
+    "name": "Ofri Raviv",
+    "affiliation": [
+     "Independent Consultant, Princeton, NJ, USA."
+    ]
+   },
+   {
+    "name": "Tal Rosenwein",
+    "affiliation": [
+     "Independent Consultant, Tel-Aviv, Israel."
+    ]
+   },
+   {
+    "name": "Casey Lew-Williams",
+    "affiliation": [
+     "Department of Psychology, Princeton University, Princeton, NJ, USA."
+    ]
+   },
+   {
+    "name": "Liat Hasenfratz",
+    "affiliation": [
+     "Princeton Neuroscience Institute, Princeton University, Princeton, NJ, USA."
+    ]
+   },
+   {
+    "name": "Uri Hasson",
+    "affiliation": [
+     "Princeton Neuroscience Institute, Princeton University, Princeton, NJ, USA.",
+     "Department of Psychology, Princeton University, Princeton, NJ, USA."
+    ]
+   }
+  ],
+  "author_count": 11,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": false,
+  "abstract_present": true,
+  "abstract": "Children learn to understand and speak from the speech around them, yet how that everyday input shapes learning remains unresolved. Large language models show that language is learnable from data, but their scale and training conditions differ sharply from a child’s natural experience. We trained cognitively feasible, child-specific models on longitudinal home recordings from eight children across their first 1000 days of life. Each model learned incrementally from a single child’s ordered speech input without prior linguistic knowledge, developing phoneme-like and word-form representations that tracked each child’s learning pace. Learning was dependent on dense daily sampling and replay of recent input, indicating that both experience- and memory-related processes are necessary. These findings show that everyday experience contains sufficient structure for language learning and establish child-specific modeling for testing developmental theories."
+ },
+ "doi": "10.1126/science.aeh9311",
+ "links_followed": [],
+ "abstract_passages": [
+  "We trained cognitively feasible, child-specific models on longitudinal home recordings from eight children across their first 1000 days of life.",
+  "Large language models show that language is learnable from data, but their scale and training conditions differ sharply from a child’s natural experience.",
+  "Children learn to understand and speak from the speech around them, yet how that everyday input shapes learning remains unresolved.",
+  "Each model learned incrementally from a single child’s ordered speech input without prior linguistic knowledge, developing phoneme-like and word-form representations that tracked each child’s learning pace.",
+  "Learning was dependent on dense daily sampling and replay of recent input, indicating that both experience- and memory-related processes are necessary.",
+  "These findings show that everyday experience contains sufficient structure for language learning and establish child-specific modeling for testing developmental theories."
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1126/science.aeh9311",
    "final_url": "https://www.science.org/doi/10.1126/science.aeh9311",
    "status": 200,
    "via": "europepmc",
-   "fetched_at": "2026-12-10T10:31:59+08:00",
+   "fetched_at": "2026-12-10T12:05:39+08:00",
    "article_types": [
     "Journal Article"
    ],
-   "title_found": "The first 1000 days: Modeling language learning from individual children's everyday speech.",
    "chars": 1053,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
    "passages": [
-    "Large language models show that language is learnable from data, but their scale and training conditions differ sharply from a child's natural experience."
-   ],
-   "doi": "10.1126/science.aeh9311",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "The first 1000 days: Modeling language learning from individual children’s everyday speech",
-    "container": "Science",
-    "published_online": null,
-    "published_print": "2026-11-5",
-    "posted": null,
-    "issued": "2026-11-5",
-    "authors": [
-     "Hadas Raviv",
-     "Arkadii Tsyhanov",
-     "Kira Gousios"
-    ],
-    "author_count": 11,
-    "relations": [],
-    "updated_by": []
-   }
+    "The first 1000 days: Modeling language learning from individual children's everyday speech.",
+    "Large language models show that language is learnable from data, but their scale and training conditions differ sharply from a child's natural experience.",
+    "Children learn to understand and speak from the speech around them, yet how that everyday input shapes learning remains unresolved.",
+    "We trained cognitively feasible, child-specific models on longitudinal home recordings from eight children across their first 1000 days of life.",
+    "Each model learned incrementally from a single child's ordered speech input without prior linguistic knowledge, developing phoneme-like and word-form representations that tracked each child's learning pace.",
+    "Learning was dependent on dense daily sampling and replay of recent input, indicating that both experience- and memory-related processes are necessary."
+   ]
   }
- ]
+ ],
+ "open_questions": []
 }

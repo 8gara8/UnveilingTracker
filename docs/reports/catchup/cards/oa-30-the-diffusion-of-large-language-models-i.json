@@ -1,45 +1,81 @@
 {
+ "id": "L-034",
  "slug": "oa-30-the-diffusion-of-large-language-models-i",
- "title": "The diffusion of large language models in published academic articles",
- "field": "soc",
+ "title": "Measuring how far language-model text has spread into papers",
+ "field": "social",
  "place": 2,
- "read_on": "2026-12-10T02:28:32.141Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:03:35 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-05-29",
+ "rung_record": "https://doi.org/10.1073/pnas.2605754123",
+ "setback": true,
+ "big_if_holds": false,
+ "case": "A study estimated the share of published academic text showing model fingerprints; PNAS.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Proceedings of the National Academy of Sciences",
+  "publisher": "National Academy of Sciences",
+  "title": "The diffusion of large language models in published academic articles",
+  "issued": "2026-5-29",
+  "published_online": "2026-5-29",
+  "published_print": "2026-6-2",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Kyle Siler",
+    "affiliation": [
+     "Department of Leadership, Higher and Adult Education, Ontario Institute for Studies in Education, Data, Equity and Policy in Education Lab, University of Toronto"
+    ]
+   }
+  ],
+  "author_count": 1,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": true,
+  "abstract": "Large language models (LLMs) are rapidly changing academic research, raising questions of who is adopting these tools and under what conditions. This article analyzes full texts of 7.3 million journal articles published from 2020–2025 by four major publishers (Elsevier, Frontiers, MDPI, and PLoS) to track the prevalence of LLM-associated language and identify social and institutional correlates of adoption. A corpus of 228 focal words exhibiting sharp post-2022 frequency increases consistent with LLM output was developed; articles were scored on their rate of focal word usage. By 2025, an estimated 57% of published articles exhibited evidence of LLM influence, up from 12% in 2023. Among articles exhibiting LLM-influenced text, there is substantial heterogeneity, ranging from subtle linguistic influence to articles mostly or entirely LLM-generated. Difference-in-differences models reveal that LLM-associated language varies markedly across regions, institutional ranks, publishers, disciplines, and journal tiers. Economic development and proximity to English as a primary language are key predictors of regional variation. Lower-ranked institutions exhibit higher rates than elite universities, young for-profit publishers show elevated rates vis-à-vis competitors, and academic fields differ widely in adoption. LLM adoption in academic writing is pervasive but socially stratified. As models grow more powerful and their use becomes further entrenched in academic research, understanding social dynamics of adoption will be essential for governing the evolving relationship between AI and academic knowledge production."
+ },
+ "doi": "10.1073/pnas.2605754123",
+ "links_followed": [],
+ "abstract_passages": [
+  "This article analyzes full texts of 7.3 million journal articles published from 2020–2025 by four major publishers (Elsevier, Frontiers, MDPI, and PLoS) to track the prevalence of LLM-associated language and identify social and institutional correlates of adoption.",
+  "By 2025, an estimated 57% of published articles exhibited evidence of LLM influence, up from 12% in 2023.",
+  "Large language models (LLMs) are rapidly changing academic research, raising questions of who is adopting these tools and under what conditions.",
+  "A corpus of 228 focal words exhibiting sharp post-2022 frequency increases consistent with LLM output was developed; articles were scored on their rate of focal word usage.",
+  "Among articles exhibiting LLM-influenced text, there is substantial heterogeneity, ranging from subtle linguistic influence to articles mostly or entirely LLM-generated.",
+  "Difference-in-differences models reveal that LLM-associated language varies markedly across regions, institutional ranks, publishers, disciplines, and journal tiers."
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1073/pnas.2605754123",
    "final_url": "https://pnas.org/doi/10.1073/pnas.2605754123",
    "status": 200,
    "via": "europepmc",
-   "fetched_at": "2026-12-10T10:28:31+08:00",
+   "fetched_at": "2026-12-10T12:03:33+08:00",
    "article_types": [
     "research-article",
     "Journal Article"
    ],
-   "title_found": "The diffusion of large language models in published academic articles.",
    "chars": 1705,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
    "passages": [
-    "The diffusion of large language models in published academic articles."
-   ],
-   "doi": "10.1073/pnas.2605754123",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "The diffusion of large language models in published academic articles",
-    "container": "Proceedings of the National Academy of Sciences",
-    "published_online": "2026-5-29",
-    "published_print": "2026-6-2",
-    "posted": null,
-    "issued": "2026-5-29",
-    "authors": [
-     "Kyle Siler"
-    ],
-    "author_count": 1,
-    "relations": [],
-    "updated_by": []
-   }
+    "This article analyzes full texts of 7.3 million journal articles published from 2020-2025 by four major publishers (Elsevier, Frontiers, MDPI, and PLoS) to track the prevalence of LLM-associated language and identify social and institutional correlates of adoption.",
+    "The diffusion of large language models in published academic articles.",
+    "Large language models (LLMs) are rapidly changing academic research, raising questions of who is adopting these tools and under what conditions.",
+    "A corpus of 228 focal words exhibiting sharp post-2022 frequency increases consistent with LLM output was developed; articles were scored on their rate of focal word usage.",
+    "By 2025, an estimated 57% of published articles exhibited evidence of LLM influence, up from 12% in 2023.",
+    "Among articles exhibiting LLM-influenced text, there is substantial heterogeneity, ranging from subtle linguistic influence to articles mostly or entirely LLM-generated."
+   ]
   }
- ]
+ ],
+ "open_questions": []
 }

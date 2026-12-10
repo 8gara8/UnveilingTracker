@@ -1,0 +1,160 @@
+{
+ "id": "L-026",
+ "slug": "erdos-1196",
+ "title": "AI finds the key step in a proof about primitive sets",
+ "field": "mathematics",
+ "place": 5,
+ "kept": true,
+ "read_on": "2026-12-10 11:55:32 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_proposed",
+ "proposed_rung": "checked",
+ "proposed_route": "curator",
+ "would_be": "notable",
+ "first_record": "2026-04-13",
+ "rung_record": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "The arXiv paper with Terence Tao among its authors credits the model with the step that settled Erdős problem 1196.",
+ "note": "P2 could not write it; the curator's page and the paper both read cleanly now",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://github.com/features/copilot",
+  "https://github.com/features/actions",
+  "https://github.com/features/code-quality",
+  "https://github.com/features/codespaces",
+  "https://github.com/features/ai",
+  "https://www.erdosproblems.com/1196"
+ ],
+ "reactions": [],
+ "sources": [
+  {
+   "role": "main record",
+   "url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "final_url": "https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:55:30+08:00",
+   "article_types": [],
+   "chars": 42755,
+   "login_wall": false,
+   "dates_found": [
+    "May 2, 2026"
+   ],
+   "passages": [
+    "AI contributions to Erdős problems Jump to bottom Nat Sothanaphan edited this page Jun 30, 2026 · 962 revisions The wiki is no longer updated.",
+    "This AI Wiki collects contributions of AI systems to the understanding of Erdős problems.",
+    "If you are interested in getting started with using AI for research mathematics, we have some free advice.",
+    "If you are looking for famous solutions, we have information on some notable cases.",
+    "Introduction Color indicators 🟢: Full resolution. 🟡: Partial progress. 🔴: Incorrect work. ⚪: Unverified.",
+    "External links Sorted by the author's last name alphabetically."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/features/copilot",
+   "final_url": "https://github.com/features/copilot",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:55:31+08:00",
+   "article_types": [],
+   "chars": 33903,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "In addition, for Individual subscribers only: GitHub may use Copilot interaction data — including prompts (inputs), suggestions (outputs), and code snippets generated during Copilot sessions — to train and improve AI models.",
+    "Verified students have access to the GitHub Copilot Student plan.",
+    "Ai coding agent GitHub Copilot Move from a single task to a project spanning repositories without losing context.",
+    "Bring in the tools you use, automate recurring work, and decide what ships."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/features/actions",
+   "final_url": "https://github.com/features/actions",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:55:31+08:00",
+   "article_types": [],
+   "chars": 2875,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Make code reviews, branch management, and issue triaging work the way you want.",
+    "makes it easy to automate all your software workflows, now with world-class CI/CD.",
+    "Get started with actionsContact sales Hosted runners Linux, macOS, Windows, ARM, GPU, and containers make it easy to build and test all your projects.",
+    "Use your own VMs, in the cloud or on-prem, with self-hosted runners."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/features/code-quality",
+   "final_url": "https://github.com/features/code-quality",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:55:31+08:00",
+   "article_types": [],
+   "chars": 4045,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Get startedContact sales Stay in the workflow GitHub Code Quality surfaces findings directly in pull requests, so developers don’t have to switch to a separate dashboard.",
+    "surfaces findings in pull requests with reviewable fixes before merge, then helps you enforce consistent standards with Rulesets.",
+    "Fix issues as you review Each finding includes a reviewable fix developers can apply before merging.",
+    "Reduce backlog and ship faster Spend less time triaging quality issues and more time reviewing and shipping fixes."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/features/codespaces",
+   "final_url": "https://github.com/features/codespaces",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:55:31+08:00",
+   "article_types": [],
+   "chars": 5302,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "GitHub will provide users in the free plan 120 core hours or 60 hours of run time on a 2 core codespace, plus 15 GB of storage each month.",
+    "Onboard faster Quickly spin up a codespace with only an IDE or browser and a GitHub account.",
+    "gets you up and coding faster with fully configured, secure cloud development environments native to GitHub.",
+    "Don’t worry if your device is powerful enough—Codespaces lives in the cloud."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/features/ai",
+   "final_url": "https://github.com/features/ai",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:55:31+08:00",
+   "article_types": [],
+   "chars": 1728,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "AI for every step of your workflow GitHub Copilot works with you and for you to bring big ideas to life and push technology forward.",
+    "Find an event Customer stories Meet the companies who build with GitHub and accelerate productivity with AI on the world's largest developer platform.",
+    "Meet our customers GitHub Copilot use cases Put the GitHub Copilot App to work, from first prompt to agentic workflows Explore use cases What are AI agents?",
+    "Explore the different types of AI agents and get a glimpse into the future of AI in development and security."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://www.erdosproblems.com/1196",
+   "final_url": "https://www.erdosproblems.com/1196",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:55:32+08:00",
+   "article_types": [],
+   "chars": 2395,
+   "login_wall": false,
+   "dates_found": [
+    "12 May 2026",
+    "2026-12-10"
+   ],
+   "passages": [
+    "it true that, for any $x$, if $A\\subset [x,\\infty)$ is a primitive set of integers (so that no distinct elements of $A$ divide each other) then\\[\\sum_{a\\in A}\\frac{1}{a\\log a}< 1+o(1),\\]where the $o(1)$ term $\\to 0$ as $x\\to \\infty$? #1196: [ESS68b][Er80,p.101] number theory | primitive sets A conjecture of Erdős, Sárközy, and Szemerédi.",
+    "Lichtman [Li23] has proved that\\[\\sum_{a\\in A}\\frac{1}{a\\log a}< e^{\\gamma}\\frac{\\pi}{4}+o(1)\\approx 1.399+o(1).\\]This was solved by GPT-5.4 Pro (prompted by Price), which proved that for any primitive set $A\\subset \\mathbb{N}$\\[\\sum_{\\substack{a\\in A\\\\ a>x}}\\frac{1}{a\\log a}\\leq 1+O\\left(\\frac{1}{\\log x}\\right).\\]See the comment section for further refinements and discussion.",
+    "An account of this proof and the method is given by Alexeev, Barreto, Li, Lichtman, Price, Shah, Tang, and Tao [ABLLPSTT26].",
+    "Lichtman [Li20] proved that if $A$ is the set of all integers with exactly $k$ prime factors (so that $A\\subset [2^k,\\infty)$ and $A$ is a primitive set) then\\[\\sum_{a\\in A}\\frac{1}{a\\log a}\\geq 1+O(k^{-1/2+o(1)}),\\]and suggested that the true rate of decay may be $O(2^{-k})$."
+   ]
+  }
+ ],
+ "open_questions": []
+}

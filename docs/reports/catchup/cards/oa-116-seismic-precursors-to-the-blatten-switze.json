@@ -1,44 +1,104 @@
 {
+ "id": "L-030",
  "slug": "oa-116-seismic-precursors-to-the-blatten-switze",
- "title": "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning",
+ "title": "Unsupervised learning finds warning signs before a major landslide",
  "field": "earth",
  "place": 2,
- "read_on": "2026-12-10T02:30:58.004Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:03:15 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-05-15",
+ "rung_record": "https://doi.org/10.1029/2025gl121175",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "Seismic precursors to the Blatten landslide emerged from unsupervised analysis; GRL.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Geophysical Research Letters",
+  "publisher": "American Geophysical Union (AGU)",
+  "title": "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning",
+  "issued": "2026-5-15",
+  "published_online": "2026-5-15",
+  "published_print": "2026-5-28",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Reza Esfahani",
+    "affiliation": [
+     "Institut des sciences de la Terre Université Grenoble Alpes  Grenoble France"
+    ]
+   },
+   {
+    "name": "Michel Campillo",
+    "affiliation": [
+     "Institut des sciences de la Terre Université Grenoble Alpes  Grenoble France"
+    ]
+   },
+   {
+    "name": "Léonard Seydoux",
+    "affiliation": [
+     "Institut de physique du globe de Paris UMR CNRS Université Paris‐Cité  Paris France"
+    ]
+   },
+   {
+    "name": "Kiwamu Nishida",
+    "affiliation": [
+     "Earthquake Research Institute University of Tokyo  Tokyo Japan"
+    ]
+   },
+   {
+    "name": "Guillaume Favre‐Bulle",
+    "affiliation": [
+     "Service des dangers naturels  Sion Switzerland"
+    ]
+   }
+  ],
+  "author_count": 5,
+  "update_to": [],
+  "updated_by": [],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": true,
+  "abstract": "Abstract The transition from stable to unstable states in geological systems, such as landslides and fault zones, remains poorly understood. Seismic precursors and foreshocks related to the transition, if present, are often difficult to observe, and their interpretation remains challenging. Here, we report observations consistent with a nucleation process preceding the glacier collapse on 28 May 2025 in the village of Blatten, Switzerland. We identify three main groups of events using an unsupervised machine learning approach applied to 20 days of continuous seismic data recorded before the main event. We separate rockfalls from the seismic signatures associated with sliding‐related processes in the glacier. The observations are consistent with slip‐weakening behavior, with seismic activity accelerating during the final 2 days before failure. These results highlight the potential of unsupervised learning to identify such seismic precursors prior to collapse."
+ },
+ "doi": "10.1029/2025gl121175",
+ "links_followed": [],
+ "abstract_passages": [
+  "Here, we report observations consistent with a nucleation process preceding the glacier collapse on 28 May 2025 in the village of Blatten, Switzerland.",
+  "We identify three main groups of events using an unsupervised machine learning approach applied to 20 days of continuous seismic data recorded before the main event.",
+  "Abstract The transition from stable to unstable states in geological systems, such as landslides and fault zones, remains poorly understood.",
+  "Seismic precursors and foreshocks related to the transition, if present, are often difficult to observe, and their interpretation remains challenging.",
+  "We separate rockfalls from the seismic signatures associated with sliding‐related processes in the glacier.",
+  "The observations are consistent with slip‐weakening behavior, with seismic activity accelerating during the final 2 days before failure."
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1029/2025gl121175",
    "final_url": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2025GL121175",
    "status": 200,
    "via": "crossref",
-   "fetched_at": "2026-12-10T10:30:57+08:00",
+   "fetched_at": "2026-12-10T12:03:13+08:00",
    "article_types": [],
-   "title_found": "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning",
    "chars": 1062,
    "login_wall": false,
-   "empty": false,
-   "dates_found": [],
-   "passages": [
-    "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning The transition from stable to unstable states in geological systems, such as landslides and fault zones, remains poorly understood."
+   "dates_found": [
+    "28 May 2025"
    ],
-   "doi": "10.1029/2025gl121175",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning",
-    "container": "Geophysical Research Letters",
-    "published_online": "2026-5-15",
-    "published_print": "2026-5-28",
-    "posted": null,
-    "issued": "2026-5-15",
-    "authors": [
-     "Reza Esfahani",
-     "Michel Campillo",
-     "Léonard Seydoux"
-    ],
-    "author_count": 5,
-    "relations": [],
-    "updated_by": []
-   }
+   "passages": [
+    "Here, we report observations consistent with a nucleation process preceding the glacier collapse on 28 May 2025 in the village of Blatten, Switzerland.",
+    "We identify three main groups of events using an unsupervised machine learning approach applied to 20 days of continuous seismic data recorded before the main event.",
+    "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning The transition from stable to unstable states in geological systems, such as landslides and fault zones, remains poorly understood.",
+    "Seismic precursors and foreshocks related to the transition, if present, are often difficult to observe, and their interpretation remains challenging.",
+    "We separate rockfalls from the seismic signatures associated with sliding‐related processes in the glacier.",
+    "The observations are consistent with slip‐weakening behavior, with seismic activity accelerating during the final 2 days before failure."
+   ]
   }
- ]
+ ],
+ "open_questions": []
 }

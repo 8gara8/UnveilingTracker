@@ -1,53 +1,1770 @@
 {
+ "id": "L-033",
  "slug": "oa-34-ai-assisted-teams-outperform-ai-led-team",
- "title": "AI-assisted teams outperform AI-led teams but not human-only teams in assessing research reproducibility in quantitative social science",
- "field": "soc",
+ "title": "AI-assisted teams beat AI-led teams at judging whether studies replicate",
+ "field": "social",
  "place": 2,
- "read_on": "2026-12-10T02:28:47.952Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 11:56:39 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-05-28",
+ "rung_record": "https://doi.org/10.1073/pnas.2524747123",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "A large many-teams study found humans with AI best, AI alone worst; PNAS. The paper carries a published correction.",
+ "note": "Crossref records a correction dated 2026-07-06, to be read in KC2",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Proceedings of the National Academy of Sciences",
+  "publisher": "National Academy of Sciences",
+  "title": "AI-assisted teams outperform AI-led teams but not human-only teams in assessing research reproducibility in quantitative social science",
+  "issued": "2026-5-28",
+  "published_online": "2026-5-28",
+  "published_print": "2026-6-2",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Abel Brodeur",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa",
+     "Institute for Replication"
+    ]
+   },
+   {
+    "name": "David Valenta",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa",
+     "Institute for Replication"
+    ]
+   },
+   {
+    "name": "Alexandru Marcoci",
+    "affiliation": [
+     "Institute for Technology and Humanity, University of Cambridge"
+    ]
+   },
+   {
+    "name": "Juan P. Aparicio",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa",
+     "Institute for Replication"
+    ]
+   },
+   {
+    "name": "Derek Mikola",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa",
+     "Institute for Replication"
+    ]
+   },
+   {
+    "name": "Bruno Barbarioli",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa",
+     "Institute for Replication"
+    ]
+   },
+   {
+    "name": "Rohan Alexander",
+    "affiliation": [
+     "Department of Statistical Sciences, Faculty of Information, University of Toronto"
+    ]
+   },
+   {
+    "name": "Lachlan Deer",
+    "affiliation": [
+     "Department of Management and Marketing, University of Melbourne"
+    ]
+   },
+   {
+    "name": "Tom Stafford",
+    "affiliation": [
+     "School of Psychology, University of Sheffield",
+     "Research on Research Institute"
+    ]
+   },
+   {
+    "name": "Lars Vilhuber",
+    "affiliation": [
+     "Department of Economics, Cornell University"
+    ]
+   },
+   {
+    "name": "Gunther Bensch",
+    "affiliation": [
+     "Climate and Development Policy Division, Leibniz Institute for Economic Research - Leibniz Institute for Economic Research"
+    ]
+   },
+   {
+    "name": "Fabio Motoki",
+    "affiliation": [
+     "Robert C. Vackar College of Business and Entrepreneurship, University of Texas Rio Grande Valley",
+     "Norwich Business School, Accounting and Quantitative Methods, University of East Anglia"
+    ]
+   },
+   {
+    "name": "Mohamed Abdelhady",
+    "affiliation": [
+     "Department of Economics, Carleton University"
+    ]
+   },
+   {
+    "name": "Yousra Abdelmoula",
+    "affiliation": [
+     "Statistics Canada"
+    ]
+   },
+   {
+    "name": "Ghina Abdul Baki",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa",
+     "Institute for Replication"
+    ]
+   },
+   {
+    "name": "Tomás Aguirre",
+    "affiliation": [
+     "GovAI"
+    ]
+   },
+   {
+    "name": "Sriraj Aiyer",
+    "affiliation": [
+     "Department of Experimental Psychology, University of Oxford"
+    ]
+   },
+   {
+    "name": "Shumi Akhtar",
+    "affiliation": [
+     "Finance Discipline, University of Sydney Business School, The University of Sydney"
+    ]
+   },
+   {
+    "name": "Farida Akhtar",
+    "affiliation": [
+     "Department of Actuarial Studies and Business Analytics, Macquarie Business School, Macquarie University"
+    ]
+   },
+   {
+    "name": "Melle R. Albada",
+    "affiliation": [
+     "Department of Socioeconomics, Vienna University of Economics and Business"
+    ]
+   },
+   {
+    "name": "Micah Altman",
+    "affiliation": [
+     "Center for Research on Equitable and Open Scholarship, Massachusetts Institute of Technology"
+    ]
+   },
+   {
+    "name": "David Angenendt",
+    "affiliation": [
+     "Technical University of Munich School of Management, Technical University of Munich",
+     "Centre for Business Research, University of Cambridge"
+    ]
+   },
+   {
+    "name": "Zahra Arjmandi Lari",
+    "affiliation": [
+     "Independent researcher"
+    ]
+   },
+   {
+    "name": "Jorge Armando De León Tejada",
+    "affiliation": [
+     "Facultad de Economía, Universidad del Rosario"
+    ]
+   },
+   {
+    "name": "David Rodriguez Arana",
+    "affiliation": [
+     "School of Economics, Universidad del Rosario"
+    ]
+   },
+   {
+    "name": "Igor Asanov",
+    "affiliation": [
+     "International Center for Higher Education Research and Faculty of Economics, University of Kassel"
+    ]
+   },
+   {
+    "name": "Anastasiya-Mariya Noha",
+    "affiliation": [
+     "International Center for Higher Education Research and Faculty of Economics, University of Kassel"
+    ]
+   },
+   {
+    "name": "Rebecca Ashong",
+    "affiliation": [
+     "Department of Economics, University of Ghana"
+    ]
+   },
+   {
+    "name": "Tobias Auer",
+    "affiliation": [
+     "Department of Economics, University of Basel"
+    ]
+   },
+   {
+    "name": "Francisco J. Bahamonde-Birke",
+    "affiliation": [
+     "Department of Methodology and Statistics, Tilburg School of Social and Behavioral Sciences, Tilburg University"
+    ]
+   },
+   {
+    "name": "Bradley J. Baker",
+    "affiliation": [
+     "Department of Sport, Tourism and Hospitality Management, Temple University"
+    ]
+   },
+   {
+    "name": "Söhnke M. Bartram",
+    "affiliation": [
+     "Warwick Business School, University of Warwick",
+     "Center for Economic Policy Research, Coldbath Square"
+    ]
+   },
+   {
+    "name": "Dongqi Bao",
+    "affiliation": [
+     "Department of Economics, University of Zurich"
+    ]
+   },
+   {
+    "name": "Lucija Batinovic",
+    "affiliation": [
+     "Department of Behavioural Sciences and Learning, Linköping University"
+    ]
+   },
+   {
+    "name": "Tommaso Batistoni",
+    "affiliation": [
+     "Centre for Experimental Social Sciences, Nuffield College, University of Oxford"
+    ]
+   },
+   {
+    "name": "Monica Beeder",
+    "affiliation": [
+     "Department of Economics, University of Southampton"
+    ]
+   },
+   {
+    "name": "Louis-Philippe Beland",
+    "affiliation": [
+     "Department of Economics, Carleton University"
+    ]
+   },
+   {
+    "name": "Carsten Gero Bienz",
+    "affiliation": [
+     "Department of Finance, Norwegian School of Economics"
+    ]
+   },
+   {
+    "name": "Christ Billy Aryanto",
+    "affiliation": [
+     "Faculty of Psychology, Atma Jaya Catholic University of Indonesia"
+    ]
+   },
+   {
+    "name": "Cylcia Bolibaugh",
+    "affiliation": [
+     "Department of Education, University of York"
+    ]
+   },
+   {
+    "name": "Carl Bonander",
+    "affiliation": [
+     "Karlstad Business School, Karlstad University",
+     "Center for Societal Risk Research, Karlstad University"
+    ]
+   },
+   {
+    "name": "Ramiro Bravo",
+    "affiliation": [
+     "Faculty of Biology Medicine and Health, The University of Manchester"
+    ]
+   },
+   {
+    "name": "Egor Bronnikov",
+    "affiliation": [
+     "School of Business and Economics, Maastricht University",
+     "Department of Political Science, University of Chicago"
+    ]
+   },
+   {
+    "name": "Stephan Bruns",
+    "affiliation": [
+     "Centre for Environmental Sciences, Hasselt University",
+     "International Center for Higher Education Research, University of Kassel",
+     "Meta-Research Innovation Center at Stanford, Stanford University"
+    ]
+   },
+   {
+    "name": "Nino Buliskeria",
+    "affiliation": [
+     "Department of Economics, Nazarbayev University"
+    ]
+   },
+   {
+    "name": "Sara Caicedo-Silva",
+    "affiliation": [
+     "Facultad de Economía, Universidad de los Andes"
+    ]
+   },
+   {
+    "name": "Andrea Calef",
+    "affiliation": [
+     "University College London School of Management, University College London"
+    ]
+   },
+   {
+    "name": "Juan Sebastian Cano Arias",
+    "affiliation": [
+     "School of Economics, Universidad del Rosario"
+    ]
+   },
+   {
+    "name": "Gustavo A. Castillo Alvarez",
+    "affiliation": [
+     "Department of Economics, Universidad de Los Andes"
+    ]
+   },
+   {
+    "name": "Solomon Caulker",
+    "affiliation": [
+     "United Methodist University Sierra Leone"
+    ]
+   },
+   {
+    "name": "Simonas Cepenas",
+    "affiliation": [
+     "Department of Economics, ISM University of Management and Economics"
+    ]
+   },
+   {
+    "name": "Arthur Chatton",
+    "affiliation": [
+     "Département de Médecine Sociale et Préventive, Université Laval",
+     "Département de Médecine Sociale et Préventive, Université de Montréal"
+    ]
+   },
+   {
+    "name": "Zirou Chen",
+    "affiliation": [
+     "Department of Management, Marketing and Information Systems, Hong Kong Baptist University"
+    ]
+   },
+   {
+    "name": "Ngozi Chioma Ewurum",
+    "affiliation": [
+     "Department of Economics, College of Management Sciences, Michael Okpara University of Agriculture"
+    ]
+   },
+   {
+    "name": "Anda-Bianca Ciocîrlan",
+    "affiliation": [
+     "School of Psychology, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Felix J. Clouth",
+    "affiliation": [
+     "Department of Methodology and Statistics, Tilburg School of Social and Behavioral Sciences, Tilburg University"
+    ]
+   },
+   {
+    "name": "Jason Collins",
+    "affiliation": [
+     "Business School, University of Technology Sydney, Sydney"
+    ]
+   },
+   {
+    "name": "Nikolai Cook",
+    "affiliation": [
+     "Department of Economics, Wilfrid Laurier University"
+    ]
+   },
+   {
+    "name": "Cesar Cornejo",
+    "affiliation": [
+     "Department of Medical Statistics, The London School of Hygiene & Tropical Medicine",
+     "Department of Computer Science, University College London"
+    ]
+   },
+   {
+    "name": "João Craveiro",
+    "affiliation": [
+     "School of Psychology, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Jonathan Créchet",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa"
+    ]
+   },
+   {
+    "name": "Jing Cui",
+    "affiliation": [
+     "Business School, Beijing Normal University",
+     "Beijing Normal University, Belt and Road School"
+    ]
+   },
+   {
+    "name": "Niveditha Chalil Vayalabron",
+    "affiliation": [
+     "School of Earth and Planetary Science, National Institute of Science Education and Research"
+    ]
+   },
+   {
+    "name": "Christian Czymara",
+    "affiliation": [
+     "Migration & Migrants, Netherlands Interdisciplinary Demographic Institute"
+    ]
+   },
+   {
+    "name": "Carlos Daniel Bermúdez Jaramillo",
+    "affiliation": [
+     "Department of Economics, Universidad del Rosario"
+    ]
+   },
+   {
+    "name": "Hannes Datta",
+    "affiliation": [
+     "Department of Marketing, Tilburg University"
+    ]
+   },
+   {
+    "name": "Lien Denoo",
+    "affiliation": [
+     "Department of Strategy & Entrepreneurship, Tilburg University"
+    ]
+   },
+   {
+    "name": "Arshia Dhaliwal",
+    "affiliation": [
+     "Department of Economics, Carleton University"
+    ]
+   },
+   {
+    "name": "Nency Dhameja",
+    "affiliation": [
+     "Department of Economics, Binghamton University"
+    ]
+   },
+   {
+    "name": "Elodie Djemai",
+    "affiliation": [
+     "Economics, Université Paris Dauphine-Paris Sciences et Lettres"
+    ]
+   },
+   {
+    "name": "Erwan Dujeancourt",
+    "affiliation": [
+     "Swedish Institute for Social Research, Stockholm University",
+     "Department of Economics and Statistics, Linnaeus University"
+    ]
+   },
+   {
+    "name": "Uǧurcan Dündar",
+    "affiliation": [
+     "Department of Marketing, Vienna University of Economics and Business Vienna"
+    ]
+   },
+   {
+    "name": "Thibaut Duprey",
+    "affiliation": [
+     "Financial Stability Department, Bank of Canada"
+    ]
+   },
+   {
+    "name": "Yasmine Eissa",
+    "affiliation": [
+     "Onsi Sawiris School of Business, The American University in Cairo"
+    ]
+   },
+   {
+    "name": "Youssef El Fassi",
+    "affiliation": [
+     "Department of Accounting and Control, Hautes études commerciales Lausanne"
+    ]
+   },
+   {
+    "name": "Ismail El Fassi",
+    "affiliation": [
+     "Institute for Accounting, Controlling and Auditing, University of St. Gallen"
+    ]
+   },
+   {
+    "name": "Keaton Ellis",
+    "affiliation": [
+     "Monash University"
+    ]
+   },
+   {
+    "name": "Ali Elminejad",
+    "affiliation": [
+     "Department of Economics, Nazarbayev University"
+    ]
+   },
+   {
+    "name": "Mahmoud Elsherif",
+    "affiliation": [
+     "School of Psychology and Vision Science, University of Leicester",
+     "Psychology, University of Birmingham"
+    ]
+   },
+   {
+    "name": "Aysil Emirmahmutoglu",
+    "affiliation": [
+     "Department of Business and Management Science, Norwegian School of Economics"
+    ]
+   },
+   {
+    "name": "Giulian Etingin-Frati",
+    "affiliation": [
+     "Konjunkturforschungsstelle Swiss Economic Institute, ETH Zurich"
+    ]
+   },
+   {
+    "name": "Emeka Eze",
+    "affiliation": [
+     "Department of Economics, College of Management Sciences, Michael Okpara University of Agriculture"
+    ]
+   },
+   {
+    "name": "Jan Fabian Dollbaum",
+    "affiliation": [
+     "School of Politics and International Relations, University College Dublin"
+    ]
+   },
+   {
+    "name": "Jan Feld",
+    "affiliation": [
+     "School of Economics and Finance, Victoria University of Wellington"
+    ]
+   },
+   {
+    "name": "Andres Felipe Rengifo Jaramillo",
+    "affiliation": [
+     "Business School, Universidad de los Andes",
+     "Universidad de los Andes"
+    ]
+   },
+   {
+    "name": "Guidon Fenig",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa"
+    ]
+   },
+   {
+    "name": "Victoria Fernandes",
+    "affiliation": [
+     "Vancouver School of Economics, University of British Columbia",
+     "Centre for Health Economics, University of York"
+    ]
+   },
+   {
+    "name": "Lenka Fiala",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa",
+     "Institute for Replication",
+     "Department of Economics, Tilburg University"
+    ]
+   },
+   {
+    "name": "Lukas Fink",
+    "affiliation": [
+     "Department of Economics, School of Business and Economics, Freie Universität Berlin"
+    ]
+   },
+   {
+    "name": "Mojtaba Firouzjaeiangalougah",
+    "affiliation": [
+     "Department of Business Management, Masaryk University"
+    ]
+   },
+   {
+    "name": "Sara Fish",
+    "affiliation": [
+     "School of Engineering and Applied Sciences, Harvard University"
+    ]
+   },
+   {
+    "name": "Jack Fitzgerald",
+    "affiliation": [
+     "Department of Ethics, Governance, and Society, School of Business and Economics, Vrije Universiteit Amsterdam",
+     "Tinbergen Institute"
+    ]
+   },
+   {
+    "name": "Rachel Forshaw",
+    "affiliation": [
+     "Department of Accountancy, Economics and Finance, Heriot-Watt University"
+    ]
+   },
+   {
+    "name": "Alexandre Fortier-Chouinard",
+    "affiliation": [
+     "Department of Political Science, Université Laval"
+    ]
+   },
+   {
+    "name": "Louis Fréget",
+    "affiliation": [
+     "laboratoire d’Économie de Dauphine, Centre Pour la Recherche EconoMique et ses Applications"
+    ]
+   },
+   {
+    "name": "Joris Frese",
+    "affiliation": [
+     "Department of Political and Social Sciences, European University Institute"
+    ]
+   },
+   {
+    "name": "Jacopo Gabani",
+    "affiliation": [
+     "Health, Nutrition, and Population Global Practice, World Bank",
+     "Centre for Health Economics, University of York"
+    ]
+   },
+   {
+    "name": "Sebastian Gallegos",
+    "affiliation": [
+     "Business School, Universidad Adolfo Ibañez"
+    ]
+   },
+   {
+    "name": "Max C. Gamill",
+    "affiliation": [
+     "School of Chemical, Materials and Biological Engineering, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Attila Gáspár",
+    "affiliation": [
+     "Institute of Economics, Eötvös Loránd University Centre for Economic and Regional Studies",
+     "Department of Economics, Central European University"
+    ]
+   },
+   {
+    "name": "Romain Gauriot",
+    "affiliation": [
+     "Department of Economics, Deakin University"
+    ]
+   },
+   {
+    "name": "Evelina Gavrilova",
+    "affiliation": [
+     "Department of Business and Management Science, Norwegian School of Economics"
+    ]
+   },
+   {
+    "name": "Diogo Geraldes",
+    "affiliation": [
+     "School of Economics, University College Dublin",
+     "Centre for Business and Economics Research, University of Coimbra",
+     "Behavioral Science, Geary Institute for Public Poliy"
+    ]
+   },
+   {
+    "name": "Giulio Giacomo Cantone",
+    "affiliation": [
+     "Department of Law, Economics, and Sociology, “Magna Graecia” University of Catanzaro"
+    ]
+   },
+   {
+    "name": "Grant Gibson",
+    "affiliation": [
+     "Department of Economics, McMaster University",
+     "The Canadian Research Data Centre Network"
+    ]
+   },
+   {
+    "name": "Dirk Goldschmitt",
+    "affiliation": [
+     "School of Psychology, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Amélie Gourdon-Kanhukamwe",
+    "affiliation": [
+     "Institute for Psychiatry, Psychology & Neuroscience, King’s College London"
+    ]
+   },
+   {
+    "name": "Andrea Gregor de Varda",
+    "affiliation": [
+     "McGovern Institute for Brain Research, Massachusetts Institute of Technology"
+    ]
+   },
+   {
+    "name": "Idaliya Grigoryeva",
+    "affiliation": [
+     "Economics, University of California San Diego"
+    ]
+   },
+   {
+    "name": "Alexi Gugushvili",
+    "affiliation": [
+     "Department of Sociology and Human Geography, University of Oslo"
+    ]
+   },
+   {
+    "name": "Aaron H. A. Fletcher",
+    "affiliation": [
+     "School of Computer Science, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Florian Habermann",
+    "affiliation": [
+     "University College Dublin Lochlann Quinn School of Business, University College Dublin",
+     "Department of Accounting and Control, University of Lausanne"
+    ]
+   },
+   {
+    "name": "Márton Hablicsek",
+    "affiliation": [
+     "Mathematics Institute, Leiden University"
+    ]
+   },
+   {
+    "name": "Joanne Haddad",
+    "affiliation": [
+     "Department of Economics and Economic History, Unit of Economic Analysis, Universitat Autònoma de Barcelona"
+    ]
+   },
+   {
+    "name": "Jonathan D. Hall",
+    "affiliation": [
+     "Department of Economics, Finance, and Legal Studies, University of Alabama"
+    ]
+   },
+   {
+    "name": "Olle Hammar",
+    "affiliation": [
+     "Department of Economics and Statistics, Linnaeus University",
+     "Institute for Futures Studies"
+    ]
+   },
+   {
+    "name": "Malek Hassouneh",
+    "affiliation": [
+     "Department of Economics, University of Toronto"
+    ]
+   },
+   {
+    "name": "Carina I. Hausladen",
+    "affiliation": [
+     "Computational Social Science, ETH Zürich"
+    ]
+   },
+   {
+    "name": "Sophie C. F. Hendrikse",
+    "affiliation": [
+     "Department of Methodology and Statistics, Tilburg School of Social and Behavioral Sciences, Tilburg University"
+    ]
+   },
+   {
+    "name": "Matthew Hepplewhite",
+    "affiliation": [
+     "Department of Politics and International Relations, University of Oxford"
+    ]
+   },
+   {
+    "name": "Anson T. Y. Ho",
+    "affiliation": [
+     "Department of Real Estate Management, Ted Rogers School of Management, Toronto Metropolitan University"
+    ]
+   },
+   {
+    "name": "Senan Hogan-Hennessy",
+    "affiliation": [
+     "Department of Economics, Cornell University"
+    ]
+   },
+   {
+    "name": "Elliot Howley",
+    "affiliation": [
+     "School of Psychology, University of Nottingham"
+    ]
+   },
+   {
+    "name": "Gaoyang Huang",
+    "affiliation": [
+     "Department of Economics, University of Zurich",
+     "Department of Health Sciences and Technology, ETH Zurich"
+    ]
+   },
+   {
+    "name": "Héloïse Hulstaert",
+    "affiliation": [
+     "Centre for Environmental Sciences, Hasselt University",
+     "Management School, HEC Liège, University of Liege"
+    ]
+   },
+   {
+    "name": "Zlatomira G. Ilchovska",
+    "affiliation": [
+     "School of Psychology, University of Nottingham",
+     "Department of Psychology, University of York",
+     "School of Psychology, University of Birmingham"
+    ]
+   },
+   {
+    "name": "Paola Jaimes Santamaria",
+    "affiliation": [
+     "Political Economy Research Institute, University of Massachusetts Amherst",
+     "Center for Economic and Policy Research"
+    ]
+   },
+   {
+    "name": "Niklas Jakobsson",
+    "affiliation": [
+     "Karlstad Business School, Karlstad University"
+    ]
+   },
+   {
+    "name": "Joakim Jansson",
+    "affiliation": [
+     "Department of Economics and Statistics, Linnaeus University",
+     "Research Institute of Industrial Economics"
+    ]
+   },
+   {
+    "name": "Ewa Jarosz",
+    "affiliation": [
+     "Faculty of Economic Sciences, University of Warsaw"
+    ]
+   },
+   {
+    "name": "Hossein Jebeli",
+    "affiliation": [
+     "Financial Stability Department, Climate Analysis Team, Bank of Canada"
+    ]
+   },
+   {
+    "name": "Yanchen Jiang",
+    "affiliation": [
+     "School of Engineering and Applied Sciences, Harvard University"
+    ]
+   },
+   {
+    "name": "Hiba Junaid",
+    "affiliation": [
+     "Bart’s Life Sciences, Bart’s Health National Health Services Trust",
+     "Queen Mary University of London"
+    ]
+   },
+   {
+    "name": "Rohan Kalluraya",
+    "affiliation": [
+     "School of Electrical and Computer Engineering, Cornell University"
+    ]
+   },
+   {
+    "name": "Sunny Karim",
+    "affiliation": [
+     "Carleton University"
+    ]
+   },
+   {
+    "name": "Edmund Kelly",
+    "affiliation": [
+     "University of Oxford"
+    ]
+   },
+   {
+    "name": "Eva Kimel",
+    "affiliation": [
+     "Department of Psychology, University of York"
+    ]
+   },
+   {
+    "name": "Sorravich Kingsuwankul",
+    "affiliation": [
+     "Tinbergen Institute",
+     "Department of Management and Organization, School of Business and Economics, Vrije Universiteit Amsterdam"
+    ]
+   },
+   {
+    "name": "Valentin Klotzbücher",
+    "affiliation": [
+     "Department of Economics, University of Freiburg",
+     "Department of Clinical Research, University of Basel",
+     "University Hospital Basel"
+    ]
+   },
+   {
+    "name": "Daniel Krähmer",
+    "affiliation": [
+     "Department of Sociology, Ludwig Maximilian University of Munich"
+    ]
+   },
+   {
+    "name": "Pijus Krūminas",
+    "affiliation": [
+     "Department of Economics, ISM University of Management and Economics"
+    ]
+   },
+   {
+    "name": "Nicholas Kruus",
+    "affiliation": [
+     "Department of Politics and International Relations, University of Oxford"
+    ]
+   },
+   {
+    "name": "Essi Kujansuu",
+    "affiliation": [
+     "Department of Economics, Faculty of Economics and Statistics, University of Innsbruck",
+     "Department of Economics, Turku School of Economics, University of Turku"
+    ]
+   },
+   {
+    "name": "Christoph F. Kurz",
+    "affiliation": [
+     "Department of Health Economics, Ludwig-Maximilians-Universität Munich"
+    ]
+   },
+   {
+    "name": "Stephan Küster",
+    "affiliation": [
+     "School of Business and Economics, Freie Universität Berlin"
+    ]
+   },
+   {
+    "name": "Blake Lee-Whiting",
+    "affiliation": [
+     "Department of Political Science, University of Toronto"
+    ]
+   },
+   {
+    "name": "Felix Lewandowski",
+    "affiliation": [
+     "School of Psychology, University of Nottingham"
+    ]
+   },
+   {
+    "name": "Tongzhe Li",
+    "affiliation": [
+     "Department of Food, Agricultural and Resource Economics, University of Guelph"
+    ]
+   },
+   {
+    "name": "Ruoxi Li",
+    "affiliation": [
+     "Department of Economics, Yale University"
+    ]
+   },
+   {
+    "name": "Dan Liu",
+    "affiliation": [
+     "Research School of Economics, Australian National University"
+    ]
+   },
+   {
+    "name": "Jiacheng Liu",
+    "affiliation": [
+     "School of Finance, Renmin University of China"
+    ]
+   },
+   {
+    "name": "Helix Lo",
+    "affiliation": [
+     "Department of Advanced Social and International Studies, University of Tokyo"
+    ]
+   },
+   {
+    "name": "Katharina Loter",
+    "affiliation": [
+     "Department of Methodology and Statistics, Tilburg School of Social and Behavioral Sciences, Tilburg University"
+    ]
+   },
+   {
+    "name": "Felipe Macedo Dias",
+    "affiliation": [
+     "Dyson School of Applied Economics and Management, Cornell University"
+    ]
+   },
+   {
+    "name": "Christopher R. Madan",
+    "affiliation": [
+     "School of Psychology, University of Nottingham"
+    ]
+   },
+   {
+    "name": "Nicolas Mäder",
+    "affiliation": [
+     "Department of Economics, Knauss School of Business, University of San Diego"
+    ]
+   },
+   {
+    "name": "Marco Mandas",
+    "affiliation": [
+     "Department of Economics and Business Administration, University of Cagliari"
+    ]
+   },
+   {
+    "name": "Cesar Mantilla",
+    "affiliation": [
+     "Department of Economics, School of Administrative and Economic Sciences, Pontificia Universidad Javeriana"
+    ]
+   },
+   {
+    "name": "Jan Marcus",
+    "affiliation": [
+     "Department of Economics, School of Business and Economics, Freie Universität Berlin"
+    ]
+   },
+   {
+    "name": "Diego Marino Fages",
+    "affiliation": [
+     "Department of Economics, Durham University"
+    ]
+   },
+   {
+    "name": "Xavier Martin",
+    "affiliation": [
+     "School of Economics and Management, Tilburg University"
+    ]
+   },
+   {
+    "name": "Ryan McWay",
+    "affiliation": [
+     "Applied Economics, University of Minnesota"
+    ]
+   },
+   {
+    "name": "Daniel Medina-Gaspar",
+    "affiliation": [
+     "Department of Economics, School of Finance, Economics and Government, Universidad Escuela Finanzas Economía y Gobierno"
+    ]
+   },
+   {
+    "name": "Sisi Meng",
+    "affiliation": [
+     "Samuel Curtis Johnson School of Business, Cornell University"
+    ]
+   },
+   {
+    "name": "Lingyu Meng",
+    "affiliation": [
+     "School of Economics, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Simon Merz",
+    "affiliation": [
+     "School of Economics and Business, University of Halle"
+    ]
+   },
+   {
+    "name": "Alex P. Miller",
+    "affiliation": [
+     "Department of Marketing, Marshall School of Business, University of Southern California"
+    ]
+   },
+   {
+    "name": "Thibault Mirabel",
+    "affiliation": [
+     "Equalis Capital"
+    ]
+   },
+   {
+    "name": "Dibya Deepta Mishra",
+    "affiliation": [
+     "Department of Economics, Rice University"
+    ]
+   },
+   {
+    "name": "Sumit Mishra",
+    "affiliation": [
+     "Institute for Financial Management and Research Graduate School of Business, Krea University"
+    ]
+   },
+   {
+    "name": "Belay W. Moges",
+    "affiliation": [
+     "Department of Psychology, Dilla University"
+    ]
+   },
+   {
+    "name": "Morteza Mohandes Mojarrad",
+    "affiliation": [
+     "Center PhD Students, Research Group: Econometrics, Tilburg School of Economics and Management, Tilburg university"
+    ]
+   },
+   {
+    "name": "Myra Mohnen",
+    "affiliation": [
+     "Department of Economics, University of Ottawa"
+    ]
+   },
+   {
+    "name": "Louis-Philippe Morin",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa"
+    ]
+   },
+   {
+    "name": "Lucija Muehlenbachs",
+    "affiliation": [
+     "Department of Economics, University of Calgary",
+     "Resources for the Future"
+    ]
+   },
+   {
+    "name": "Gastón Mullin",
+    "affiliation": [
+     "Research Group: Econometrics, Tilburg School of Economics and Management, Tilburg University"
+    ]
+   },
+   {
+    "name": "Andreea Musulan",
+    "affiliation": [
+     "Department of Political Science, University of Montreal",
+     "Institut de valorisation des données"
+    ]
+   },
+   {
+    "name": "Sara Muzzì",
+    "affiliation": [
+     "Department of Medicine and Surgery, University of Milano-Bicocca",
+     "Department of Statistics and Quantitative Methods, University of Milano-Bicocca"
+    ]
+   },
+   {
+    "name": "James A. C. Myers",
+    "affiliation": [
+     "Department of Health Sciences, University of York"
+    ]
+   },
+   {
+    "name": "Florian Neubauer",
+    "affiliation": [
+     "Climate and Development Policy Division, RWI - Leibniz Institute for Economic Research"
+    ]
+   },
+   {
+    "name": "Tuan Nguyen",
+    "affiliation": [
+     "Centre for Environmental Sciences, Hasselt University"
+    ]
+   },
+   {
+    "name": "Ali Niazi",
+    "affiliation": [
+     "Department of Economics, University of Calgary"
+    ]
+   },
+   {
+    "name": "Ardyn Nordstrom",
+    "affiliation": [
+     "School of Public Policy and Administration, Carleton University"
+    ]
+   },
+   {
+    "name": "Bartłomiej Nowak",
+    "affiliation": [
+     "Institute of Psychology, Cardinal Stefan Wyszynski University"
+    ]
+   },
+   {
+    "name": "Daneal O’Habib",
+    "affiliation": [
+     "Currency Department, Bank of Canada"
+    ]
+   },
+   {
+    "name": "Tim Ölkers",
+    "affiliation": [
+     "Department of Agricultural Economics and Rural Development, University of Göttingen"
+    ]
+   },
+   {
+    "name": "Justin Ong",
+    "affiliation": [
+     "School of Psychology, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Valeria Orozco Castiblanco",
+    "affiliation": [
+     "Instituto de Estudios Superiores de la Empresa Business School, University of Navarra",
+     "Universidad de Navarra"
+    ]
+   },
+   {
+    "name": "Ömer Özak",
+    "affiliation": [
+     "Department of Economics, Dedman College of Humanities and Sciences, Southern Methodist University"
+    ]
+   },
+   {
+    "name": "Ali I. Ozkes",
+    "affiliation": [
+     "SKEMA Business School, Groupe de Recherche en Droit, Économie et Gestion, Université Côte d’Azur",
+     "Institute for Public Management and Governance, Vienna University of Economics and Business"
+    ]
+   },
+   {
+    "name": "Mikael Paaso",
+    "affiliation": [
+     "Department of Finance, Rotterdam School of Management, Erasmus University Rotterdam"
+    ]
+   },
+   {
+    "name": "Shubham Pandey",
+    "affiliation": [
+     "Institute of Psychology, Universität Osnabrück"
+    ]
+   },
+   {
+    "name": "Varvara Papazoglou",
+    "affiliation": [
+     "School of Computer Science, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Romeo Penheiro",
+    "affiliation": [
+     "Department of Psychology, University of Houston"
+    ]
+   },
+   {
+    "name": "Linh Pham",
+    "affiliation": [
+     "Department of Economics, Business and Finance, Lake Forest College"
+    ]
+   },
+   {
+    "name": "Ulrike Phieler",
+    "affiliation": [
+     "Department of Marketing, Vienna University of Economics and Business"
+    ]
+   },
+   {
+    "name": "Peter Pütz",
+    "affiliation": [
+     "Department of Economics, Bielefeld University"
+    ]
+   },
+   {
+    "name": "Quan Qi",
+    "affiliation": [
+     "Department of Economics, University at Albany, State University of New York"
+    ]
+   },
+   {
+    "name": "Jingyi Qiu",
+    "affiliation": [
+     "School of Information, University of Michigan"
+    ]
+   },
+   {
+    "name": "Manuel T. Rein",
+    "affiliation": [
+     "Department of Methodology and Statistics, Tilburg School of Social and Behavioral Sciences, Tilburg University"
+    ]
+   },
+   {
+    "name": "David A. Reinstein",
+    "affiliation": [
+     "The Unjournal"
+    ]
+   },
+   {
+    "name": "Juuso Repo",
+    "affiliation": [
+     "Finnish Flagship Inequalities, Interventions, and New Welfare State Flagship Research Centre, University of Turku"
+    ]
+   },
+   {
+    "name": "Nicolas Rudolf",
+    "affiliation": [
+     "Department of Accounting and Control, University of Lausanne"
+    ]
+   },
+   {
+    "name": "Shree Saha",
+    "affiliation": [
+     "Applied Economics and Management, Cornell University"
+    ]
+   },
+   {
+    "name": "Orkun Saka",
+    "affiliation": [
+     "Department of Economics, City St George’s, University of London"
+    ]
+   },
+   {
+    "name": "Chiara Saponaro",
+    "affiliation": [
+     "Department of Psychology, University of Milano-Bicocca"
+    ]
+   },
+   {
+    "name": "Georg Sator",
+    "affiliation": [
+     "School of Economics, University of Nottingham"
+    ]
+   },
+   {
+    "name": "Martijn Schoenmakers",
+    "affiliation": [
+     "Department of Methodology and Statistics, Tilburg School of Social and Behavioral Sciences, Tilburg University"
+    ]
+   },
+   {
+    "name": "Raffaello Seri",
+    "affiliation": [
+     "InsIDE Lab, Dipartimento di Economia, Università degli Studi dell’Insubria"
+    ]
+   },
+   {
+    "name": "Meet Shah",
+    "affiliation": [
+     "Department of Real Estate Management, Ted Rogers School of Management, Toronto Metropolitan University"
+    ]
+   },
+   {
+    "name": "Paul Sibille",
+    "affiliation": [
+     "Management School, HEC Liège, University of Liege"
+    ]
+   },
+   {
+    "name": "Christoph Siemroth",
+    "affiliation": [
+     "Department of Economics, University of Essex"
+    ]
+   },
+   {
+    "name": "Vladimir Skavysh",
+    "affiliation": [
+     "Data and Digital Services Department, Bank of Canada",
+     "Systems and Computer Engineering Department, Carleton University"
+    ]
+   },
+   {
+    "name": "Ben Slater",
+    "affiliation": [
+     "Leverhulme Centre for the Future of Intelligence, University of Cambridge"
+    ]
+   },
+   {
+    "name": "Wenting Song",
+    "affiliation": [
+     "Department of Economics, University of California"
+    ]
+   },
+   {
+    "name": "Stefan Staubli",
+    "affiliation": [
+     "Department of Economics, University of Calgary"
+    ]
+   },
+   {
+    "name": "Tobias Steindl",
+    "affiliation": [
+     "Institute for Business Administration, University of Regensburg"
+    ]
+   },
+   {
+    "name": "Nomwendé Steven Waongo",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa"
+    ]
+   },
+   {
+    "name": "Paul Stott",
+    "affiliation": [
+     "Department of Linguistics, Ghent University",
+     "Department of Linguistics and English Language, University of Manchester"
+    ]
+   },
+   {
+    "name": "Stephenson Strobel",
+    "affiliation": [
+     "Department of Economics, McMaster University"
+    ]
+   },
+   {
+    "name": "Roshini Sudhaharan",
+    "affiliation": [
+     "Department of Marketing, Tilburg School of Economics and Management, Tilburg University"
+    ]
+   },
+   {
+    "name": "Pu Sun",
+    "affiliation": [
+     "School of Public Finance and Taxation, Dongbei University of Finance and Economics"
+    ]
+   },
+   {
+    "name": "Scott D. Swain",
+    "affiliation": [
+     "Department of Marketing, Clemson University"
+    ]
+   },
+   {
+    "name": "Oleksandr Talavera",
+    "affiliation": [
+     "Department of Economics, University of Birmingham"
+    ]
+   },
+   {
+    "name": "Hanz M. Tantiangco",
+    "affiliation": [
+     "School of Information, Journalism and Communication, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Georgy Tarasenko",
+    "affiliation": [
+     "Department of Government, Cornell University"
+    ]
+   },
+   {
+    "name": "Boyd Tarlinton",
+    "affiliation": [
+     "Agri-Science Queensland, Department of Primary Industries, Brisbane"
+    ]
+   },
+   {
+    "name": "Mariam Tarraf",
+    "affiliation": [
+     "Department of Economics, Carleton University"
+    ]
+   },
+   {
+    "name": "Ken Teoh",
+    "affiliation": [
+     "Asia and Pacific Department, International Monetary Fund"
+    ]
+   },
+   {
+    "name": "Rémi Thériault",
+    "affiliation": [
+     "Institute for Replication",
+     "Department of Psychology, New York University"
+    ]
+   },
+   {
+    "name": "Bethan Thompson",
+    "affiliation": [
+     "School of Natural and Social Sciences, Scotland’s Rural College"
+    ]
+   },
+   {
+    "name": "Tonghui Tian",
+    "affiliation": [
+     "Department of Economics, Carleton University"
+    ]
+   },
+   {
+    "name": "Wenjie Tian",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa"
+    ]
+   },
+   {
+    "name": "Emmanuel Tolani",
+    "affiliation": [
+     "Chair of Agricultural Production and Resource Economics, Technical University of Munich",
+     "The Institute for Food and Resource Economics, University of Bonn"
+    ]
+   },
+   {
+    "name": "Nicolai Borgen",
+    "affiliation": [
+     "Department of Special Needs Education, Centre for Research on Equality in Education, University of Oslo"
+    ]
+   },
+   {
+    "name": "Solveig Topstad Borgen",
+    "affiliation": [
+     "Department of Sociology and Human Geography, University of Oslo"
+    ]
+   },
+   {
+    "name": "Javier Torralba",
+    "affiliation": [
+     "Department of Marketing, Tilburg University"
+    ]
+   },
+   {
+    "name": "Carolina Velez-Ospina",
+    "affiliation": [
+     "World Bank"
+    ]
+   },
+   {
+    "name": "Man Wai Mak",
+    "affiliation": [
+     "Department of Economics, Carleton University"
+    ]
+   },
+   {
+    "name": "Lukas Wallrich",
+    "affiliation": [
+     "Birkbeck Business School, Birkbeck, University of London"
+    ]
+   },
+   {
+    "name": "Zeyang Wang",
+    "affiliation": [
+     "Department of Economics, Vanderbilt University"
+    ]
+   },
+   {
+    "name": "Leah Ward",
+    "affiliation": [
+     "Division of Psychology & Mental Health, School of Health Sciences, University of Manchester"
+    ]
+   },
+   {
+    "name": "Matthew D. Webb",
+    "affiliation": [
+     "Department of Economics, Carleton University"
+    ]
+   },
+   {
+    "name": "Duncan Webb",
+    "affiliation": [
+     "Center for Health and Wellbeing, Princeton University"
+    ]
+   },
+   {
+    "name": "Bryan S. Weber",
+    "affiliation": [
+     "Department of Economics, College of Staten Island",
+     "City University of New York"
+    ]
+   },
+   {
+    "name": "Christoph Weber",
+    "affiliation": [
+     "Department Economics, Law, and Society, Ecole upérieure des sciences commerciales School of Management"
+    ]
+   },
+   {
+    "name": "Wei-Chien Weng",
+    "affiliation": [
+     "Department of Economics, University of California"
+    ]
+   },
+   {
+    "name": "Christian Westheide",
+    "affiliation": [
+     "Stockholm Business School, Stockholm University",
+     "Leibniz Institute for Financial Research Sustainable Architecture for Finance in Europe"
+    ]
+   },
+   {
+    "name": "Tom Wilkinson",
+    "affiliation": [
+     "School of Chemical, Materials and Biological Engineering, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Kwong-Yu Wong",
+    "affiliation": [
+     "Department of Economics, National University of Singapore"
+    ]
+   },
+   {
+    "name": "Marcin Wroński",
+    "affiliation": [
+     "Collegium of World Economy, Szkoła Główna Handlowa Warsaw School of Economics"
+    ]
+   },
+   {
+    "name": "Zhuangchen Wu",
+    "affiliation": [
+     "Department of Economics, University of Birmingham"
+    ]
+   },
+   {
+    "name": "Qixia Wu",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa"
+    ]
+   },
+   {
+    "name": "Victor Y. Wu",
+    "affiliation": [
+     "Department of Political Science, Stanford University"
+    ]
+   },
+   {
+    "name": "Bohan Xiao",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa"
+    ]
+   },
+   {
+    "name": "Feihong Xu",
+    "affiliation": [
+     "Department of Engineering Sciences & Applied Mathematics, Northwestern University"
+    ]
+   },
+   {
+    "name": "Cong Xu",
+    "affiliation": [
+     "Real Estate Economics, National Chengchi University",
+     "Aalto University"
+    ]
+   },
+   {
+    "name": "Pranav Yadav",
+    "affiliation": [
+     "Department of Accounting, Tilburg School of Economics and Management, Tilburg University"
+    ]
+   },
+   {
+    "name": "Yu Yang Chou",
+    "affiliation": [
+     "Institute for Psychiatry, Psychology & Neuroscience, King’s College London"
+    ]
+   },
+   {
+    "name": "Luther Yap",
+    "affiliation": [
+     "Department of Economics, Faculty of Arts and Social Sciences, National University of Singapore"
+    ]
+   },
+   {
+    "name": "Myra Yazbeck",
+    "affiliation": [
+     "Department of Economics, Faculty of Social Sciences, University of Ottawa",
+     "School of Economics, Faculty of Buisness Economics and Law, University of Queensland"
+    ]
+   },
+   {
+    "name": "Bo Yao",
+    "affiliation": [
+     "Department of Psychology, Faculty of Science and Technology, Fylde College, Lancaster University"
+    ]
+   },
+   {
+    "name": "Zuzanna Zagrodzka",
+    "affiliation": [
+     "School of Biosciences, University of Sheffield"
+    ]
+   },
+   {
+    "name": "Tahreen Zahra",
+    "affiliation": [
+     "Department of Economics, Carleton University"
+    ]
+   },
+   {
+    "name": "Mirela Zaneva",
+    "affiliation": [
+     "Christ Church College, University of Oxford"
+    ]
+   },
+   {
+    "name": "Xiaomeng Zhang",
+    "affiliation": [
+     "Economics Experimental Lab, Nanjing Audit University"
+    ]
+   },
+   {
+    "name": "Ziwei Zhao",
+    "affiliation": [
+     "Department of Finance, HEC, University of Lausanne",
+     "Swiss Finance Institute"
+    ]
+   },
+   {
+    "name": "Han Zhong",
+    "affiliation": [
+     "Department of Marketing, Rotman School of Management, University of Toronto"
+    ]
+   },
+   {
+    "name": "Aras Zirgulis",
+    "affiliation": [
+     "Department of Economics, ISM University of Management and Economics"
+    ]
+   },
+   {
+    "name": "Jiacheng Zou",
+    "affiliation": [
+     "Department of Industrial Engineering and Operations Research, Columbia University"
+    ]
+   },
+   {
+    "name": "Floris Zoutman",
+    "affiliation": [
+     "Department of Business and Management Science, Norwegian School of Economics"
+    ]
+   },
+   {
+    "name": "Christelle Zozoungbo",
+    "affiliation": [
+     "Department of Economics, Penn State University"
+    ]
+   }
+  ],
+  "author_count": 272,
+  "update_to": [],
+  "updated_by": [
+   {
+    "type": "correction",
+    "doi": "10.1073/pnas.2621051123",
+    "updated": "2026-7-6"
+   }
+  ],
+  "relation": null,
+  "license_present": true,
+  "abstract_present": true
+ },
+ "doi": "10.1073/pnas.2524747123",
+ "links_followed": [
+  "https://doi.org/10.1073/pnas.2621051123"
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1073/pnas.2524747123",
    "final_url": "https://pnas.org/doi/10.1073/pnas.2524747123",
    "status": 200,
    "via": "europepmc",
-   "fetched_at": "2026-12-10T10:28:47+08:00",
+   "fetched_at": "2026-12-10T11:56:35+08:00",
    "article_types": [
     "research-article",
     "Journal Article"
    ],
-   "title_found": "AI-assisted teams outperform AI-led teams but not human-only teams in assessing research reproducibility in quantitative social science.",
    "chars": 1947,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
    "passages": [
-    "Large Language Models (LLMs) such as ChatGPT are transforming how scientists conduct and validate research, offering promise as tools to improve scientific reproducibility."
-   ],
-   "doi": "10.1073/pnas.2524747123",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "AI-assisted teams outperform AI-led teams but not human-only teams in assessing research reproducibility in quantitative social science",
-    "container": "Proceedings of the National Academy of Sciences",
-    "published_online": "2026-5-28",
-    "published_print": "2026-6-2",
-    "posted": null,
-    "issued": "2026-5-28",
-    "authors": [
-     "Abel Brodeur",
-     "David Valenta",
-     "Alexandru Marcoci"
-    ],
-    "author_count": 272,
-    "relations": [],
-    "updated_by": [
-     {
-      "type": "correction",
-      "doi": "10.1073/pnas.2621051123",
-      "date": "2026-7-6"
-     }
-    ]
-   }
+    "AI-assisted teams outperform AI-led teams but not human-only teams in assessing research reproducibility in quantitative social science.",
+    "Teams reproduced published results from leading social science journals, detected coding errors, and proposed robustness checks.",
+    "Large Language Models (LLMs) such as ChatGPT are transforming how scientists conduct and validate research, offering promise as tools to improve scientific reproducibility.",
+    "However, computational reproducibility and error detection remain expensive and labor-intensive.",
+    "We experimentally test how collaboration between researchers and LLM assistants influences the reproduction of quantitative social science findings across different levels of AI autonomy.",
+    "We randomly assigned 288 researchers to 103 teams working under three conditions: human-only, AI-assisted (using ChatGPT as a collaborative tool), or AI-led (ChatGPT operating with minimal human oversight)."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/10.1073/pnas.2621051123",
+   "error": "not fetched or host refused"
   }
+ ],
+ "open_questions": [
+  "Settled in KC2: Crossref records a correction of 2026-07-06 (10.1073/pnas.2621051123). The writer must read it and say in the finding what it changes."
  ]
 }

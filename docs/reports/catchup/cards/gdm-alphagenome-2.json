@@ -1,29 +1,50 @@
 {
+ "id": "L-060",
  "slug": "gdm-alphagenome-2",
- "title": "gdm-alphagenome-2",
- "field": "bio",
+ "title": "A DNA model predicts how cells read the genome, cell by cell",
+ "field": "biology",
  "place": 1,
- "read_on": "2026-12-10T02:26:54.465Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 12:05:43 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "claimed",
+ "would_be": "major",
+ "first_record": "2026-11-11",
+ "rung_record": "https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/",
+ "setback": false,
+ "big_if_holds": true,
+ "case": "DeepMind reports AlphaGenome 2 links DNA sequence to single-cell behaviour; a preprint accompanies the post.",
+ "note": "big claim; the preprint is to be read in KC2",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [],
+ "abstract_passages": [],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/",
    "final_url": "https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/",
    "status": 200,
-   "via": "get",
-   "fetched_at": "2026-12-10T10:26:54+08:00",
+   "fetched_at": "2026-12-10T12:05:43+08:00",
    "article_types": [],
-   "title_found": "",
    "chars": 13038,
    "login_wall": false,
-   "empty": false,
-   "dates_found": [],
+   "dates_found": [
+    "November 11, 2026"
+   ],
    "passages": [
-    "These tools help researchers prioritize and interpret variant effects, driving discoveries in rare diseases, complex traits, and fundamental biology.",
-    "By zooming in from broad tissue averages to individual cell types and cell states, and redesigning the model’s architecture, AlphaGenome 2 represents a step-change improvement in variant predictive performance.",
-    "Global efforts like the Human Cell Atlas are mapping this gene expression for millions of cells, but it is still an unsolved challenge to predict how subtle DNA variations affect this expression in cells, which is a key driver of human traits and disease.",
-    "Today, we are announcing AlphaGenome 2, our next-generation model that predicts how DNA sequences and their variations impact specific human cell types, giving scientists a powerful new tool to uncover the cellular drivers of disease.",
-    "November 11, 2026 Science AlphaGenome 2: Deciphering how cells read DNA to better understand disease Adam Gayoso, Natasha Latysheva, Pushmeet Kohli and Žiga Avsec Read the paper Share Our next-generation DNA sequence model bridges single-cell biology and human genetics, predicting how genetic variants affect hundreds of human cell types."
+    "We expanded its reach with AlphaGenome Atlas, a platform containing predictions for all 9 billion possible single-letter changes in the human genome.",
+    "Moving beyond the bulk tissue averages of the original model, AlphaGenome 2 can resolve activity inside specialized cells—such as distinct heart muscle or blood immune cells—to help uncover crucial DNA variants that act only in specific cell types.",
+    "The first AlphaGenome model took a million-letter DNA sequence and predicted properties across thousands of experiments from many tissues all at once.",
+    "A conditional model also allows cross-modality imputation, enabling AlphaGenome 2 to predict missing experimental data.",
+    "November 11, 2026 Science AlphaGenome 2: Deciphering how cells read DNA to better understand disease Adam Gayoso, Natasha Latysheva, Pushmeet Kohli and Žiga Avsec Read the paper Share Our next-generation DNA sequence model bridges single-cell biology and human genetics, predicting how genetic variants affect hundreds of human cell types.",
+    "Today, we are announcing AlphaGenome 2, our next-generation model that predicts how DNA sequences and their variations impact specific human cell types, giving scientists a powerful new tool to uncover the cellular drivers of disease."
    ]
   }
+ ],
+ "open_questions": [
+  "The only record read is the maker own post; the preprint behind it was not found. The row stays a big claim at Claimed, counted in no number."
  ]
 }

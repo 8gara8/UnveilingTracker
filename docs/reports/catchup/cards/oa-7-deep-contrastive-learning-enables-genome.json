@@ -1,48 +1,266 @@
 {
+ "id": "L-015",
  "slug": "oa-7-deep-contrastive-learning-enables-genome",
- "title": "Deep contrastive learning enables genome-wide virtual screening",
- "field": "bio",
+ "title": "Contrastive learning screens drug candidates across the genome",
+ "field": "biology",
  "place": 2,
- "read_on": "2026-12-10T02:27:06.929Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 11:54:26 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "peer_review",
+ "would_be": "notable",
+ "first_record": "2026-01-08",
+ "rung_record": "https://doi.org/10.1126/science.ads9530",
+ "setback": false,
+ "big_if_holds": false,
+ "case": "A model screened billions of target-molecule pairs and the hits held up in the lab; Science.",
+ "crossref": {
+  "type": "journal-article",
+  "container": "Science",
+  "publisher": "American Association for the Advancement of Science (AAAS)",
+  "title": "Deep contrastive learning enables genome-wide virtual screening",
+  "issued": "2026-1-8",
+  "published_online": null,
+  "published_print": "2026-1-8",
+  "posted": null,
+  "authors": [
+   {
+    "name": "Yinjun Jia",
+    "affiliation": [
+     "Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China.",
+     "School of Life Sciences, Tsinghua University, Beijing, China.",
+     "IDG/McGovern Institute for Brain Research, Tsinghua University, Beijing, China.",
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "State Key Laboratory of Membrane Biology, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Bowen Gao",
+    "affiliation": [
+     "Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China.",
+     "Department of Computer Science and Technology, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Jiaxin Tan",
+    "affiliation": [
+     "School of Life Sciences, Tsinghua University, Beijing, China.",
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "State Key Laboratory of Membrane Biology, Tsinghua University, Beijing, China.",
+     "Beijing Frontier Research Center for Biological Structure, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Jiqing Zheng",
+    "affiliation": [
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "New Cornerstone Science Laboratory, Ministry of Education Key Laboratory of Bioorganic Phosphorus Chemistry and Chemical Biology, Center for Synthetic and Systems Biology, Department of Chemistry, Tsinghua University, Beijing, China.",
+     "School of Pharmaceutical Sciences, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Xin Hong",
+    "affiliation": [
+     "Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Wenyu Zhu",
+    "affiliation": [
+     "Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Haichuan Tan",
+    "affiliation": [
+     "Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China.",
+     "Department of Computer Science and Technology, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Yuan Xiao",
+    "affiliation": [
+     "School of Life Sciences, Tsinghua University, Beijing, China.",
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "State Key Laboratory of Membrane Biology, Tsinghua University, Beijing, China.",
+     "Beijing Frontier Research Center for Biological Structure, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Liping Tan",
+    "affiliation": [
+     "School of Life Sciences, Tsinghua University, Beijing, China.",
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "State Key Laboratory of Membrane Biology, Tsinghua University, Beijing, China.",
+     "Beijing Frontier Research Center for Biological Structure, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Hongyi Cai",
+    "affiliation": [
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "New Cornerstone Science Laboratory, Ministry of Education Key Laboratory of Bioorganic Phosphorus Chemistry and Chemical Biology, Center for Synthetic and Systems Biology, Department of Chemistry, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Yanwen Huang",
+    "affiliation": [
+     "State Key Laboratory of Natural and Biomimetic Drugs, School of Pharmaceutical Sciences, Peking University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Zhiheng Deng",
+    "affiliation": [
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "New Cornerstone Science Laboratory, Ministry of Education Key Laboratory of Bioorganic Phosphorus Chemistry and Chemical Biology, Center for Synthetic and Systems Biology, Department of Chemistry, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Xiangwei Wu",
+    "affiliation": [
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "New Cornerstone Science Laboratory, Ministry of Education Key Laboratory of Bioorganic Phosphorus Chemistry and Chemical Biology, Center for Synthetic and Systems Biology, Department of Chemistry, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Yue Jin",
+    "affiliation": [
+     "School of Life Sciences, Tsinghua University, Beijing, China.",
+     "IDG/McGovern Institute for Brain Research, Tsinghua University, Beijing, China.",
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "State Key Laboratory of Membrane Biology, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Yafei Yuan",
+    "affiliation": [
+     "School of Life Sciences, Tsinghua University, Beijing, China.",
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "State Key Laboratory of Membrane Biology, Tsinghua University, Beijing, China.",
+     "Beijing Frontier Research Center for Biological Structure, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Jiekang Tian",
+    "affiliation": [
+     "Center of Pharmaceutical Technology, School of Pharmaceutical Sciences, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Wei He",
+    "affiliation": [
+     "School of Pharmaceutical Sciences, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Weiying Ma",
+    "affiliation": [
+     "Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Yaqin Zhang",
+    "affiliation": [
+     "Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Lei Liu",
+    "affiliation": [
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "New Cornerstone Science Laboratory, Ministry of Education Key Laboratory of Bioorganic Phosphorus Chemistry and Chemical Biology, Center for Synthetic and Systems Biology, Department of Chemistry, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Chuangye Yan",
+    "affiliation": [
+     "School of Life Sciences, Tsinghua University, Beijing, China.",
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "State Key Laboratory of Membrane Biology, Tsinghua University, Beijing, China.",
+     "Beijing Frontier Research Center for Biological Structure, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Wei Zhang",
+    "affiliation": [
+     "School of Life Sciences, Tsinghua University, Beijing, China.",
+     "IDG/McGovern Institute for Brain Research, Tsinghua University, Beijing, China.",
+     "Tsinghua-Peking Center for Life Sciences, Beijing, China.",
+     "State Key Laboratory of Membrane Biology, Tsinghua University, Beijing, China."
+    ]
+   },
+   {
+    "name": "Yanyan Lan",
+    "affiliation": [
+     "Institute for AI Industry Research (AIR), Tsinghua University, Beijing, China.",
+     "Beijing Frontier Research Center for Biological Structure, Tsinghua University, Beijing, China.",
+     "Beijing Academy of Artificial Intelligence, Beijing, China."
+    ]
+   }
+  ],
+  "author_count": 23,
+  "update_to": [],
+  "updated_by": [],
+  "relation": {
+   "has-preprint": [
+    {
+     "id-type": "doi",
+     "id": "10.1101/2024.09.02.610777",
+     "asserted-by": "object"
+    }
+   ]
+  },
+  "license_present": false,
+  "abstract_present": true
+ },
+ "doi": "10.1126/science.ads9530",
+ "links_followed": [
+  "https://doi.org/10.1101/2024.09.02.610777"
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://doi.org/10.1126/science.ads9530",
    "final_url": "https://www.science.org/doi/10.1126/science.ads9530",
    "status": 200,
    "via": "europepmc",
-   "fetched_at": "2026-12-10T10:27:06+08:00",
+   "fetched_at": "2026-12-10T11:54:24+08:00",
    "article_types": [
     "Journal Article"
    ],
-   "title_found": "Deep contrastive learning enables genome-wide virtual screening.",
    "chars": 1072,
    "login_wall": false,
-   "empty": false,
    "dates_found": [],
    "passages": [
-    "Recent breakthroughs in protein structure prediction have opened new avenues for genome-wide drug discovery, yet existing virtual screening methods remain computationally prohibitive."
-   ],
-   "doi": "10.1126/science.ads9530",
-   "crossref": {
-    "status": 200,
-    "type": "journal-article",
-    "title": "Deep contrastive learning enables genome-wide virtual screening",
-    "container": "Science",
-    "published_online": null,
-    "published_print": "2026-1-8",
-    "posted": null,
-    "issued": "2026-1-8",
-    "authors": [
-     "Yinjun Jia",
-     "Bowen Gao",
-     "Jiaxin Tan"
-    ],
-    "author_count": 23,
-    "relations": [
-     "has-preprint"
-    ],
-    "updated_by": []
-   }
+    "We present DrugCLIP, a contrastive learning framework that achieves ultrafast and accurate virtual screening, up to 10 million times faster than docking, while consistently outperforming various baselines on in silico benchmarks.",
+    "For thyroid hormone receptor interactor 12, a target that lacks holo structures and small-molecule binders, DrugCLIP achieved a 17.5% hit rate using only AlphaFold2-predicted structures.",
+    "Finally, we released GenomeScreenDB, an open-access database providing precomputed results for ~10,000 human proteins screened against 500 million compounds, pioneering a drug discovery paradigm in the post-AlphaFold era.",
+    "Deep contrastive learning enables genome-wide virtual screening.",
+    "Recent breakthroughs in protein structure prediction have opened new avenues for genome-wide drug discovery, yet existing virtual screening methods remain computationally prohibitive.",
+    "In wet-lab validations, DrugCLIP achieved a 15% hit rate for norepinephrine transporter, and structures of two identified inhibitors were determined in complex with the target protein."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/10.1101/2024.09.02.610777",
+   "final_url": "https://biorxiv.org/lookup/doi/10.1101/2024.09.02.610777",
+   "status": 200,
+   "via": "crossref",
+   "fetched_at": "2026-12-10T11:54:26+08:00",
+   "article_types": [],
+   "chars": 2200,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Building on this foundation, we present the results of a pioneering trillion-scale genome-wide virtual screening, encompassing approximately 10,000 AlphaFold2 predicted proteins within the human genome and 500 million molecules from the ZINC and Enamine REAL database.",
+    "In terms of performance, DrugCLIP not only surpasses docking and other deep learning-based methods across two standard benchmark datasets, but also demonstrates high efficacy in wet-lab experiments.",
+    "DrugCLIP achieved a hit rate of 17.5% by screening a pocket identified on an AlphaFold2-predicted structure, verified with multi-cycle SPR assays.",
+    "Deep contrastive learning enables genome-wide virtual screening Numerous protein-coding genes are associated with human diseases, yet approximately 90% of them lack targeted therapeutic intervention."
+   ]
   }
- ]
+ ],
+ "open_questions": []
 }

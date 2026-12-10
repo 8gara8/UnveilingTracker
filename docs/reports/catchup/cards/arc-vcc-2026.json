@@ -1,30 +1,141 @@
 {
+ "id": "L-057",
  "slug": "arc-vcc-2026",
- "title": "arc-vcc-2026",
- "field": "bio",
+ "title": "A second virtual cell contest shows models still trail experiments",
+ "field": "biology",
  "place": 1,
- "read_on": "2026-12-10T02:27:19.363Z",
- "items": [
+ "kept": true,
+ "read_on": "2026-12-10 11:59:51 Taipei",
+ "batch": "KC2",
+ "ai_role": "ai_tool",
+ "proposed_rung": "checked",
+ "proposed_route": "curator",
+ "would_be": "notable",
+ "first_record": "2026-11-19",
+ "rung_record": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up",
+ "setback": true,
+ "big_if_holds": false,
+ "case": "The organisers' own results show how close zero-shot models came to a replicate experiment, with 1,469 teams taking part.",
+ "crossref": null,
+ "doi": null,
+ "links_followed": [
+  "https://doi.org/10.1016/j.cell.2022.05.013",
+  "https://arxiv.org/abs/2511.16954",
+  "https://github.com/ArcInstitute/cell-eval2",
+  "https://www.biorxiv.org/content/10.64898/2026.11.17.767214",
+  "https://doi.org/10.1038/s41587-026-03199-w"
+ ],
+ "reactions": [],
+ "sources": [
   {
+   "role": "main record",
    "url": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up",
    "final_url": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up",
    "status": 200,
-   "via": "get",
-   "fetched_at": "2026-12-10T10:27:19+08:00",
+   "fetched_at": "2026-12-10T11:59:23+08:00",
    "article_types": [],
-   "title_found": "",
    "chars": 21287,
    "login_wall": false,
-   "empty": false,
-   "dates_found": [],
+   "dates_found": [
+    "November 19, 2026"
+   ],
    "passages": [
-    "Models significantly improved over last year but we still have a long way to go!",
-    "Simply carrying these measured responses over to the control cells of a new line, without any learning, recovers a large part of the perturbation-specific signal, since much of the downstream signature of a knockdown is shared across cell types.",
-    "For training, the team used the Illumina Billion Cell Atlas, the perturbation atlas that Illumina launched in January, along with three published genome-scale CRISPRi Perturb-seq datasets in induced pluripotent stem cells (Nourreddine et al., 2026), human pluripotent stem cell lines (Feng et al., 2026) and primary CD4+ T cells (Zhu et al., 2026).",
-    "Second, Team Outlier showed that the L1-based perturbation discrimination score rises with the scale of a prediction (arXiv 2511.16954), which is why we moved to a cosine-based version this year.",
+    "In total, our experimental teams handled more than a billion cells in order to produce deeply sequenced profiles from more than 30 million cells (with a median of 20,000 UMIs per cell and more than 800 billion UG100 reads per cell line).",
+    "Models were asked to predict, given only the unperturbed control cells of each cell line, the transcriptional response to 300 CRISPRi knockdowns in three cell lines for which there were almost no perturbation data publicly available.",
+    "Last year, the winning approaches combined deep learning with classical statistical features; this year, the balance tipped further toward explicit statistical transfer, and the only foundation model on the podium was used to select and scale measured effects rather than to generate cells directly.",
     "Full definitions are available on the evaluation page and a new preprint prepared by the lead architect of the Challenge metrics, Alexander Dobin, Arc’s Director of Bioinformatics.",
+    "Most of the 300 test targets had already been knocked down in other cell lines in public data.",
     "November 19, 2026 Virtual Cell Challenge 2026: Winners and Wrap-Up How Close Zero-Shot Models Came to a Replicate Experiment We thank everyone who took part in the second Virtual Cell Challenge."
    ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/10.1016/j.cell.2022.05.013",
+   "final_url": "https://linkinghub.elsevier.com/retrieve/pii/S0092867422005979",
+   "status": 200,
+   "via": "europepmc",
+   "fetched_at": "2026-12-10T11:59:51+08:00",
+   "article_types": [
+    "Research Support, Non-U.S. Gov't",
+    "research-article",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ],
+   "chars": 1267,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Here, we perform genome-scale Perturb-seq targeting all expressed genes with CRISPR interference (CRISPRi) across >2.5 million human cells.",
+    "Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq.",
+    "A central goal of genetics is to define the relationships between genotypes and phenotypes.",
+    "High-content phenotypic screens such as Perturb-seq (CRISPR-based screens with single-cell RNA-sequencing readouts) enable massively parallel functional genomic mapping but, to date, have been used at limited scales."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://arxiv.org/abs/2511.16954",
+   "final_url": "https://arxiv.org/abs/2511.16954",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:24+08:00",
+   "article_types": [],
+   "chars": 3599,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "We show that PDS is highly sensitive to the choice of similarity or distance measure and to the scale of predicted effects.",
+    "However, its behavior in high-dimensional gene-expression settings has not been examined in detail.",
+    "Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.",
+    "Analysis of observed perturbation responses reveals that $\\ell_1$ and $\\ell_2$-based PDS behave very differently from cosine-based measures, even after norm matching."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://github.com/ArcInstitute/cell-eval2",
+   "final_url": "https://github.com/ArcInstitute/cell-eval2",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:24+08:00",
+   "article_types": [],
+   "chars": 16215,
+   "login_wall": false,
+   "dates_found": [],
+   "passages": [
+    "Start here if you are entering: the full document carries the reasoning, the abridged edition is definitions and measured values only. v1 parity notes — every accepted behavioural difference from upstream cell-eval, and why each is left alone.",
+    "Add write_de=True to additionally emit the raw gene-level DE tables de_real.parquet + de_pred.parquet — the unthresholded tables the DE metrics consume, the same artifact the in-memory path writes under --write-degenes, here written through a pinned zstd-3 writer with bounded memory and published together with the three score files and the evaluation document when present (rollback on error).",
+    "Runs with version=\"v1\" or de.backend=\"deseq2\" write no document; neither does the CLI's real-data-only mode.",
+    "cell_eval2 Evaluation of perturbation-prediction models at single-cell resolution: a GPU-accelerated streamlined reimplementation of cell-eval."
+   ]
+  },
+  {
+   "role": "linked record",
+   "url": "https://www.biorxiv.org/content/10.64898/2026.11.17.767214",
+   "error": "not fetched or host refused"
+  },
+  {
+   "role": "linked record",
+   "url": "https://doi.org/10.1038/s41587-026-03199-w",
+   "final_url": "https://www.nature.com/articles/s41587-026-03199-w?error=cookies_not_supported&code=7047c67e-7301-4943-9793-83fd715a4026",
+   "status": 200,
+   "fetched_at": "2026-12-10T11:59:34+08:00",
+   "article_types": [
+    "OriginalPaper"
+   ],
+   "chars": 48611,
+   "login_wall": false,
+   "dates_found": [
+    "17 October 2024",
+    "27 January 2025",
+    "06 August 2025",
+    "05 September 2025",
+    "29 May 2026",
+    "01 July 2026"
+   ],
+   "passages": [
+    "Toward this goal, we generated an expressed genome-scale CRISPRi perturbation cell atlas in KOLF2.1J human induced pluripotent stem cells, mapping transcriptional phenotypes associated with 11,692 perturbed genes across >2.5 million single cells.",
+    "Preprint at bioRxiv https://doi.org/10.1101/2024.11.04.621938 (2024).",
+    "Taken together, our data provide a comprehensive resource for interrogating the regulatory networks governing pluripotency, which is accessible at https://y-doctor.github.io/KOLF2.1J_Perturbation_Cell_Atlas/.",
+    "Abstract Comprehensively mapping the relationship between genotype and phenotype offers essential insights into how a cell’s state arises from its genetic components."
+   ]
   }
- ]
+ ],
+ "open_questions": []
 }
