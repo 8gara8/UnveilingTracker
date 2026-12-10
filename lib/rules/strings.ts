@@ -202,7 +202,8 @@ const FINDING_TABLE: Table = table(
   under("rung_history.*", STORED_RUNG),
   { "since_then.*.date": V, "since_then.*.text": prose("since_then"), "since_then.*.source_ids.*": V },
   under("sources.*", SOURCE), under("reactions.*", REACTION), under("artefacts", ARTEFACTS), under("figure", FIGURE), under("who.*", WHO),
-  { "terms.*": V, "related.*": V, first_published: V, first_brief: V, "briefs.*": V, updated: V },
+  // `ledger_frame` is an identifier (the frame entry, "science-boty-2026"), never prose (SPEC §12.7).
+  { "terms.*": V, "related.*": V, first_published: V, first_brief: V, "briefs.*": V, ledger_frame: V, updated: V },
 );
 
 /** A new finding of a draft (SPEC §4.5 `DraftFinding`). */

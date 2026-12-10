@@ -86,12 +86,24 @@ describe("Finding: the valid record", () => {
     const keys = [
       "schema_version", "id", "field", "subfield", "kind", "title", "depth", "explainer", "go_deeper", "ai", "significance",
       "big_if_holds", "rung", "rung_history", "since_then", "sources", "reactions", "artefacts", "figure", "who", "terms", "related",
-      "first_published", "first_brief", "briefs", "history", "catch_up", "disclosure", "applications", "updated",
+      "first_published", "first_brief", "briefs", "history", "catch_up", "ledger_frame", "disclosure", "applications", "updated",
     ];
     expect(Object.keys(Finding.shape)).toEqual(keys);
+    // `ledger_frame` is the catch-up's optional key (SPEC §12.7): a finding stored without it parses without it, so no stored file changes
+    const withoutFrame = keys.filter((k) => k !== "ledger_frame");
     const shuffled = Object.fromEntries(Object.entries(finding()).reverse());
-    expect(Object.keys(Finding.parse(shuffled))).toEqual(keys);
+    expect(Object.keys(Finding.parse(shuffled))).toEqual(withoutFrame);
     expect(JSON.parse(jsonText(shuffled, Finding)).id).toBe("bio-2026-0001");
+    const framed = Object.fromEntries(Object.entries({ ...finding(), ledger_frame: "science-boty-2026" }).reverse());
+    expect(Object.keys(Finding.parse(framed))).toEqual(keys);
+  });
+
+  it("takes the catch-up's ledger_frame as a non-empty string or null, and as absent", () => {
+    expectValid(Finding, { ...finding(), ledger_frame: "science-boty-2026" });
+    expectValid(Finding, { ...finding(), ledger_frame: null });
+    expectValid(Finding, finding());
+    expectMutationFails(Finding, finding(), (f) => { f.ledger_frame = ""; }, "ledger_frame");
+    expectMutationFails(Finding, finding(), (f) => { f.ledger_frame = 3; }, "ledger_frame");
   });
 
   it("accepts a finding with no AI role, a history entry and a finding with a figure", () => {
@@ -119,12 +131,13 @@ describe("Finding: the valid record", () => {
 describe("Finding: keys, nulls and unknown keys", () => {
   it("needs every key", () => {
     // `big_if_holds` and `catch_up` are the two keys a finding stored before R1 lacks: each reads its default (SPEC §4.4, §4.16)
-    const readsDefault = new Set(["big_if_holds", "catch_up"]);
+    // `ledger_frame` (the catch-up's, SPEC §12.7) may be absent: a stored finding never held it
+    const readsDefault = new Set(["big_if_holds", "catch_up", "ledger_frame"]);
     for (const key of Object.keys(finding()).filter((k) => !readsDefault.has(k))) expectMutationFails(Finding, finding(), (f) => delete f[key], key);
   });
 
   it("refuses null where the spec has no null", () => {
-    const nullable = new Set(["figure", "first_brief", "big_if_holds"]);
+    const nullable = new Set(["figure", "first_brief", "big_if_holds", "ledger_frame"]);
     for (const key of Object.keys(finding()).filter((k) => !nullable.has(k))) {
       expectMutationFails(Finding, finding(), (f) => { f[key] = null; }, key);
     }
