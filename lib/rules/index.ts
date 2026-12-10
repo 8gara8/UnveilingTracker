@@ -5,7 +5,7 @@
 // to the spec's table and to the rules' own declarations).
 //
 // `SCHEMA` is the engine's, `SEED_SOURCES` is reported by the ledger seeder (SPEC §8.13, P2) and `CATCHUP_SPAN` by the catch-up
-// script (SPEC §12.7; the pure check is `catchUpSpanIssues()` in catchup.ts), and every other code belongs to one group. The five issue and Learn codes of R1 (SPEC §4.16) are in the structure group: the nine groups are fixed.
+// script (SPEC §8.14; the pure check is `catchUpSpanIssues()` in catchup.ts), and every other code belongs to one group. The five issue and Learn codes of R1 (SPEC §4.16) are in the structure group: the nine groups are fixed.
 //
 // Cyber's lib/rules/index.ts at the fork commit 3ced1fb, adapted: `RuleGroup`, `RULE_GROUPS`, `RULES` and `ruleCodes()` are
 // Cyber's with this project's nine groups; `RULE_CODE_TABLE` is new.
@@ -54,7 +54,7 @@ export function ruleCodes(rules: readonly Rule[] = RULES): string[] {
 
 /** H fails the draft or the record; S goes to the repair prompt and is recorded but never blocks; H/S is S above one bound and H above another (READING_LEVEL). */
 export type RuleSeverityKind = "H" | "S" | "H/S";
-/** Where a code is reported: the three rule modes, and `seed` for the ledger seeds (SPEC §8.13), which ledger-seed.ts validates, and the catch-up's files (SPEC §12.7), which catchup.ts does. */
+/** Where a code is reported: the three rule modes, and `seed` for the ledger seeds (SPEC §8.13), which ledger-seed.ts validates, and the catch-up's files (SPEC §8.14), which catchup.ts does. */
 export type RuleScope = "draft" | "published" | "zh" | "seed";
 /** How the spec tests it (SPEC §4.12 "Fixtures"): F an `invalid--<CODE>.json` fixture, S a `soft--<CODE>.json` one, T named cases in tests/validate.test.ts, Z an `invalid--<CODE>.zh.json` Chinese fixture. */
 export type RuleTestKind = "F" | "S" | "T" | "Z";
@@ -79,7 +79,7 @@ const ZP: readonly RuleScope[] = ["zh", "published"];
 
 /**
  * Every code of SPEC §4.12's table, in its order (a row that holds two codes, SECRET_LIKE and CANARY, is two entries), with R1's
- * five issue and Learn codes (SPEC §4.16) after SOURCE_IDS, BIG_IF_HOLDS (SPEC §4.15) after CLAIMED_CAP and the catch-up's CATCHUP_SPAN (SPEC §12.7) after SEED_SOURCES. The scopes are the spec's "Stored records" reading: a test on the run's own inputs (the context, evidence, pack or metrics) runs
+ * five issue and Learn codes (SPEC §4.16) after SOURCE_IDS, BIG_IF_HOLDS (SPEC §4.15) after CLAIMED_CAP and the catch-up's CATCHUP_SPAN (SPEC §8.14) after SEED_SOURCES. The scopes are the spec's "Stored records" reading: a test on the run's own inputs (the context, evidence, pack or metrics) runs
  * in draft mode only, the rest on stored records too; the Chinese tests run on the Chinese draft, and on stored records those
  * of them that read no input. tests/rules-frame.test.ts compares this table with SPEC.md's.
  */

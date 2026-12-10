@@ -5,7 +5,7 @@
 // 3 sources), `RUNG_ORDER`, `SOURCE_IDS`, `SUBFIELD_UNKNOWN` and the rest of §4.12 are rules in lib/rules. What a
 // finding's own fields say about each other and no rule owns is checked here: the AI part, the id against the
 // field and the dates, the brief list against `first_brief`, a finding is never related to itself, and a Ledger frame entry sits
-// only on a catch-up finding published as a Landmark (SPEC §12.7).
+// only on a catch-up finding published as a Landmark (SPEC §8.14).
 //
 // New for this project; Cyber's lib/schema/item.ts (items, CVE ids, regions) has no counterpart. The refinement
 // idiom is Cyber's `superRefine` with `path`, and an unrefined `FindingBase` stays for `.pick()` and `.shape`.
@@ -88,7 +88,7 @@ export const FindingBase = z.strictObject({
   briefs: z.array(IsoDate),
   history: z.boolean(),
   catch_up: z.boolean().default(false).describe("true on each finding the 2026 catch-up publishes (SPEC §4.16); a stored finding without the key reads false"),
-  ledger_frame: LedgerFrame.nullable().default(null).describe("S: the entry of the Ledger's own frame that lists a catch-up Landmark (for example \"science-boty-2026\"), which lets Pace C count it; null on every other finding and on a stored finding without the key (SPEC §4.4, §5.5, §12.7)"),
+  ledger_frame: LedgerFrame.nullable().default(null).describe("S: the entry of the Ledger's own frame that lists a catch-up Landmark (for example \"science-boty-2026\"), which lets Pace C count it; null on every other finding and on a stored finding without the key (SPEC §4.4, §5.5, §8.14)"),
   disclosure: z.boolean(),
   applications: z.tuple([]),
   updated: IsoDate,

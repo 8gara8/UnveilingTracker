@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes docs/CATCHUP.md from the catch-up's own files (SPEC 12.7 "What is committed, and where"). Rerun after any file changes.
+"""Writes docs/CATCHUP.md from the catch-up's own files (SPEC 8.14 "What is committed"). Rerun after any file changes.
 Usage, from /home/user/unveilingtracker:  python3 <this file> [--out docs/CATCHUP.md]
 Reads: seed/catchup/{findings,learn,issue.json}, docs/reports/catchup/{decided.md,file-map.json,basis/,unwritable/,kept-map.json}.
 """
@@ -109,14 +109,14 @@ w("- **Pace C does not count it.** JL answered Drop on the question \"Should 202
 w("")
 w("## How it was made")
 w("")
-w("1. **Span.** A result is in span when its first public record is dated 2026-01-01 to 2026-12-07, or when the record that sets its current rung (a check, a confirmation or a fall) is. "
+w("1. **Span.** A result is in span when its first public record is dated 2026-01-01 to 2026-12-07, or when a rung entry after the first (a check, a confirmation or a fall) is. "
   "2026-12-07 is the day before the first real morning. One written finding has an older first record and is in span through its journal check "
   + ("(" + ", ".join(f"`{s}`" for s, f in findings.items() if f["first_published"] < "2026-01-01") + ")" if any(f["first_published"] < "2026-01-01" for f in findings.values()) else "(none)") + ".")
 w("2. **Longlist (Kobol, 2026-12-10).** JL typed \"longlist go\" at 10:21 Taipei (02:21 UTC), **earlier than the spec's evening start**, and set the usage stop line at 85 per cent instead of 80 (10:22); at 18:30 Taipei (10:30 UTC) JL raised it to 90 per cent, and the held items were written under that line. "
   "Kobol read the labs' own posts (place 1), OpenAlex's 2026 papers in the leading journals (place 2), the Erdős problems list and its AI record (place 3) and the five candidates the Ledger's build could not write (place 5). "
   "Place 4 was not swept (above). The result was 68 candidates in the shortlist Doc, ranked by how much each matters and how well checked it is (`docs/reports/catchup/longlist.md`).")
 w("3. **The marks.** JL's answer on the shortlist table was \"you decide re table and proceed\" (11:31 Taipei, 03:31 UTC). **The Keep and Drop marks are Claude's, not JL's own,** "
-  "made under SPEC 12.7's rules and recorded in `docs/reports/catchup/decided.md`; JL may overrule any of them. 44 were marked Keep and 24 Drop. A second scope pass by the lead dropped three more before they were written (L-027, L-050 and L-053: clinical evaluations of a model against doctors or experts, where AI itself is what was tested) and two after they were written (L-029 and L-035: a study of AI itself, and a new climate model whose abstract shows no measured jump), each recorded in `docs/reports/catchup/unwritable/` (below).")
+  "made under the plan's marking rules (SPEC 12.7 before it was folded into 8.14) and recorded, with how each drop was decided, in `docs/reports/catchup/decided.md`; JL may overrule any of them. 44 were marked Keep and 24 Drop. A second scope pass by the lead dropped three more before they were written (L-027, L-050 and L-053: clinical evaluations of a model against doctors or experts, where AI itself is what was tested) and two after they were written (L-029 and L-035: a study of AI itself, and a new climate model whose abstract shows no measured jump), each recorded in `docs/reports/catchup/unwritable/` (below).")
 w("4. **Cards.** Kobol read each kept item's own records again in richer form (`docs/reports/catchup/cards/`: passages only, no page text) and made the later-record checks (Crossref updates and corrections, the curator's records).")
 w("5. **Writing.** Each item was written in the cloud container from its card alone by one writer and checked by an independent reviewer who read the card first. "
   "The writers may state only what a saved passage shows; a claim that no passage carries was left out, and an item that its card could not carry was not written (\"Could not be written\").")

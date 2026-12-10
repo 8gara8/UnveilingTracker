@@ -5,15 +5,15 @@
 > `docs/DESIGN.md`. Where the two differ, this spec wins; each difference is stated in the section it
 > changes and listed in §0.4.
 
-**Version:** 1.3: v1.2 with R2's site folded into §3, §4.12, §6 and §7 as built (R2, PR #12, merged on 2026-12-10); §12 holds what R3 and the 2026 catch-up build, and R2's Kobol milestone (§12.5)
-**Date:** 2026-11-22 (v1.0); 2026-12-08 (v1.1 and v1.2); 2026-12-09 (v1.3)
+**Version:** 1.4: v1.3 with the 2026 catch-up's script, files, records and rules folded into §3, §4, §5, §7, §8.7 and the new §8.14 as built (`catchup-2026`, on 2026-12-10); §12 holds what R3 builds, the catch-up's Kobol steps still to run (§12.7) and R2's Kobol milestone (§12.5)
+**Date:** 2026-11-22 (v1.0); 2026-12-08 (v1.1 and v1.2); 2026-12-09 (v1.3); 2026-12-10 (v1.4)
 **Design doc:** `docs/DESIGN.md`, design v0.5, approved by JL on 2026-12-08 at 11:31 Taipei (03:31 UTC)
 after the plan's eight questions on decision cards, and frozen in R0 from the Claude Doc
 (https://claude.ai/artifact/MjYpJSAX3rnNkDgCzyJ7VE). It keeps v0.4's settled tables, where still useful, as
 history: design v0.4, settled by JL on 2026-11-22 at 15:07 Taipei (07:07 UTC) after three rounds of questions on
 decision cards, which Foundation exported from the Claude Doc
 (https://claude.ai/artifact/Tx43w33Ygf52wVXpSprt1B) and froze. §1 to §11 describe the code as built: v0.4's product with
-R1's evidence and records and R2's site of v0.5 folded in; §12 holds what the later phases of v0.5 change, phase by phase.
+R1's evidence and records, R2's site and the 2026 catch-up of v0.5 folded in; §12 holds what the later phases of v0.5 change, phase by phase.
 **Repo:** https://github.com/8gara8/UnveilingTracker (public, default branch `main`): code and content.
 Created in Foundation (§10).
 **Pipeline host:** Kobol, `/Users/kobol/Projects/UnveilingTracker`
@@ -59,17 +59,17 @@ front page that is never empty.
      - R1: §0.2, §3 (the content tree `classifyPath()` reads), §4.1 to §4.5, §4.6 (each new `L10n` keeps `zh` null
        until P6), §4.7 to §4.13, §4.15, §4.16, §5.2 to §5.10, §6 (Content loading), §8.2 (stages 5 to 9), §8.4 to §8.7, §8.9,
        §8.12, §8.13 (the Ledger's seeds are read through the route mapping, not rewritten), §9.4, §9.5, §11
-       (`PROMPT.md`, `STYLE.md` sections 3, 5 and 7), §12.2 (Verify in R1; the questions for JL), §12.7 (What `catchup-2026`
-       changes in R1's and R2's parts), Appendix B, Appendix D.
-     - The 2026 catch-up longlist: §0.2, §0.3, §4.3, §4.4, §4.11 (the primary hosts and `checkers.json`), §4.12
+       (`PROMPT.md`, `STYLE.md` sections 3, 5 and 7), §12.2 (Verify in R1; the questions for JL), §8.14 (what the catch-up
+       adds to R1's records), Appendix B, Appendix D.
+     - The 2026 catch-up longlist (done: Kobol, no PR): §0.2, §0.3, §4.3, §4.4, §4.11 (the primary hosts and `checkers.json`), §4.12
        (`RUNG_EVIDENCE`'s routes and needs, `LANDMARK_BASIS`, `CLAIMED_CAP`), §5.1 (OpenAlex's budget), §8.13 (how the Ledger's seeds
-       were read and snapshotted), §9.3 (the morning's window and the usage limit), §12.7, Appendix C.
+       were read and snapshotted), §9.3 (the morning's window and the usage limit), Appendix C; what it found is in
+       `docs/CATCHUP.md` and `docs/reports/catchup/`.
      - R2: §4.3 to §4.10, §5.2 to §5.7 (display), §6, §7, §8.1, §9.1, §9.7 (`UT_CONTENT_DIR`), §9.9, §11
-       (`STYLE.md`), §4.2 (the route and badge labels), §4.16, §12.5 (the Kobol milestone), §12.7 (What `catchup-2026`
-       changes in R1's and R2's parts), Appendix A.
-     - The 2026 catch-up publish: §0.2 (direct pushes to `main`), §3, §4.1, §4.3, §4.4, §4.10, §4.12, §5.5 (exclusion
-       (c)), §7 (Page text, the sentence on C), §8.4 (`backfill --push`'s refusals), §8.7, §8.11, §8.13, §9.3, §4.16,
-       §12.7.
+       (`STYLE.md`), §4.2 (the route and badge labels), §4.16, §12.5 (the Kobol milestone), Appendix A.
+     - The 2026 catch-up publish (`catchup-2026`, built; its Kobol steps and the push are §12.7): §0.2 (direct pushes to `main`), §3,
+       §4.1, §4.3, §4.4, §4.10, §4.12, §4.16, §5.5 (exclusion (c)), §7 (Page text, the sentence on C), §8.4 (`backfill --push`'s
+       refusals), §8.7, §8.11, §8.13, §8.14, §9.3, §12.7.
      - R3: §4.5, §4.8, §4.11 (`run.json`), §4.12 (`breakingOf()` beside BREAKING; the retired codes), §4.13
        (`mathlib-prs`, `openalex`'s budget), §4.15, §5.4 (the newest metrics file), §5.7 (the Monday counters), §5.8,
        §8 (all), §9.3 to §9.5, §9.8, §11, §12.3 (the draft forms), §12.4 (the counters' day), §12.6.
@@ -93,9 +93,9 @@ front page that is never empty.
    | P5 Supervised go-live, in English | `p5-golive` (PR #7); `p5-fix-<topic>` for a fix that must reach the next morning (PR #8); closed in R0 by `docs/reports/2026-12-08-p5-closeout.md`, with no `p5-report` PR |
    | R0 Design v0.5 and this spec's §12 (docs only) | `r0-redesign` (PR #9) |
    | R1 Evidence and records: routes to Checked, posts, big if it holds, check speed, the new records' schemas | `r1-evidence` (PR #10) |
-   | The 2026 catch-up longlist, beside R1 and R2: research on Kobol and a shortlist for JL in a Claude Doc | none (no PR) |
+   | The 2026 catch-up longlist, beside R1 and R2: research on Kobol and a shortlist for JL in a Claude Doc | none (no PR; done on 2026-12-10) |
    | R2 Site: the new front page, issues, Learn, Big claims waiting, route badges | `r2-site` (PR #12, merged on 2026-12-10; its Kobol milestone, §12.5, ran the same morning as `r2-looks`, PR #13, and `r2-fix-looks`, PR #14, fixes three of its findings) |
-   | The 2026 catch-up publish: the approved items, the special issue `2026-so-far`, the first Learn pieces | `catchup-2026` |
+   | The 2026 catch-up publish: the approved items, the special issue `2026-so-far`, the first Learn pieces | `catchup-2026` (built and folded into §8.14; KC3, the PR and the push, §12.7, are still to come) |
    | R3 Weekly pipeline: daily filing, the Saturday issue, Breaking, the new replies | `r3-weekly`; `r3-fix-<topic>` for a fix that must reach the next morning |
    | P6 The Chinese pass and the `/zh/` pages (after R3) | `p6-chinese` |
    | Calibration, one PR about four weeks after R3 goes live | `calibration` |
@@ -191,10 +191,11 @@ front page that is never empty.
   is harmless text.
 - **Direct pushes to `main` come only from `scripts/publish.ts`, and only for files under
   `content/`:** the morning run, a manual rerun, a manual publish step the chat edition names, and after
-  go-live a `backfill --push`. Every code change goes through a PR. Nobody edits `content/` by hand,
+  go-live a `backfill --push` and, once, the 2026 catch-up's `catchup --push` (§8.14), which JL starts with a
+  typed go. Every code change goes through a PR. Nobody edits `content/` by hand,
   except the PR that deletes a glossary term whose own name fails `DUAL_USE` or `BLOCKED_HOST` (§8.9).
   Before go-live, content reaches `main` only inside a phase PR: P2's Pace history and Ledger, and the
-  `p5-golive` catch-up of the Pace (§3). The 2026 catch-up of design v0.5 (§12.7) is no exception: its PR
+  `p5-golive` catch-up of the Pace (§3). The 2026 catch-up of design v0.5 (§8.14) is no exception: its PR
   carries no `content/`, and its items reach `main` through `scripts/publish.ts` after JL merges it.
 - **No alerts.** The scheduled task's last reply, the chat edition, is the update. No email, push,
   GitHub-issue, watchdog or other notification, and no PR per edition. Content-only pushes to `main` skip
@@ -253,12 +254,13 @@ This is the whole list. Claude does everything else and puts only these in a PR'
   full at 03:25) are done. What is left goes on alongside R1: reading the mornings of Wednesday 9, Sunday
   13 and Monday 14 December, and the one reply. P5 closes in R0 with a close-out note, so there is no
   report PR to merge (§10 P5).
-- **The v0.5 redesign (R0 to R3, §12).** **The 2026 catch-up, once, about 15 minutes:** in its Claude Doc,
-  answer the one question first ("Non-AI 2026 Landmarks for Pace C: Keep or Drop", which decides whether Pace
-  C counts the catch-up's 2026 Landmarks; no answer is Drop), then review the shortlist of about 40 in its
-  table, marking each row keep or drop and adding any result of JL's own (§12.7). **Optional, any time before
-  R3:** name a few past results that would have been Breaking, to set its bar (§12.6); without them the bar
-  stays as §12.6 writes it.
+- **The v0.5 redesign (R0 to R3, §12).** **The 2026 catch-up, done and to come:** JL answered the one question
+  ("Non-AI 2026 Landmarks for Pace C: Keep or Drop") with Drop on 2026-12-10 at 10:45 Taipei (02:45 UTC), and
+  handed the shortlist's marks to Claude the same morning ("you decide re table and proceed", 11:31 Taipei,
+  03:31 UTC), so the marks are Claude's and JL may overrule any (`docs/reports/catchup/decided.md`). What is left
+  for JL is to merge the catch-up's PR and to type the go for the push (§12.7, §8.14). **Optional, any time
+  before R3:** name a few past results that would have been Breaking, to set its bar (§12.6); without them the
+  bar stays as §12.6 writes it.
 - **R2, optional, about five minutes:** look at the front page in both orders, an issue page and a Learn page on a phone, from the PR's
   screenshots or its Vercel preview (§12.5, "Looks"), and overrule any default of §0.4 rows 696 to 730 that reads wrong (the Open badge's style, the
   Learn rotation, the quiet line's heading). Nothing else is asked of JL in R2 beyond the merge.
@@ -1008,7 +1010,29 @@ in the same PR and is listed here.
 | 731 | #14 | §7 (`TrendBlock`, FrontPage and the front blocks: Trends), §5.2, §4.5 row "A. AI in leading journals", `components/charts/TrendBlock.tsx`, `lib/page-text.ts` (`trend.paceMeans`) | The front page's trend block no longer prints Pace A's stored sentence. The masthead prints that sentence on every page, so the front page said it twice (and a third time in the newest issue's own trend note, which is that issue's dated text and stays). The block now opens with `trend.paceMeans` alone (stale note first when the Pace is `stale`), reworded to begin "The Pace line at the top of the page:" (「頁首的進度句：」) so that it stands without the sentence under it. A missing Pace still drops it. The masthead's sentence is unchanged, and a brief's own page still prints that brief's stored sentence under its dateline (`EditionMasthead`). | The Kobol looks on the merged R2 (`docs/reports/r2-kobol/K-R2-looks.md`, point 2): on the quiet front page a reader sees the same Pace sentence at the top, in the Trends block and in the issue's note. JL chose on 2026-12-10 to fix points 2, 3 and 4 in one PR. The issue's note is the issue's own stored text, so it is kept; a reader may still see it a second time when an issue exists. |
 | 732 | #14 | §7 (`CheckSpeedTable`, Page text), `components/charts/CheckSpeedTable.tsx`, `lib/page-text.ts` (`charts.atFirst`, new `charts.tooFewCell`) | The check speed table is shorter at phone width. The last column's header `charts.atFirst` reads "Checked at once" (was "Already checked when first public", five lines at 375 px; the Chinese header is unchanged), and a `too_few` cell reads `charts.tooFewCell`, "too few" (「案例太少」), in place of `charts.tooFew`'s "too few to judge yet", which takes three lines in that column. `charts.tooFew` stays for the Hold rate and the sentence builders. The line under the table still spells the at-first count out ("3 of them were already checked when first public.") and the Methodology text still says below 5 results a figure is too few to judge yet. | The Kobol looks (point 3): the table was tall and cramped at 375 px, with a five-line header and three-line cells; a shorter header and cell should about halve its height at 375 px (the report's own estimate; not measured again), with no figure or rule changed. The header no longer says what the column counts by itself, so `charts.checkSpeedCaption` gains a sentence that does ("Checked at once" counts the results already checked when first public). |
 | 733 | #14 | §4.10 (a correction's banner), §7 (FindingPage, Corrections), `lib/vocab.ts` (`correctionPathLabel()`), `components/finding/CorrectionBanner.tsx` | A correction banner names the corrected part in words, never the stored path. `correctionPathLabel()` reads an explainer part by its heading, a list item by its number counted from 1 ("developments.2.text" is "Development 3, text"; "ai.systems.0.maker" is "AI system 1, maker") and any other path as its segments in words ("ai.role" is "AI, role"), with a closing "s" dropped from an unlisted list's name (not after "s", "u" or "i", so "status" and "analysis" stay whole). Every list that `REMOVABLE_PATHS` (`lib/schema/draft.ts`) can reach has a name of its own ("also.4.title" is "Also noted item 5, title", "who.0.name" is "Contributor 1, name", "ai.evidence.2.quote" is "AI evidence 3, quote", "rung_history.0.checks.1.quote" is "Rung entry 1, check 2, quote"), and `big_if_holds` reads "Big if it holds". A test runs every removable path of every record type through it. It never throws and the stored `path` is unchanged, as are the corrections log, the feed and the chat edition, which do not print the path. English only until P6, so a Chinese page sets the label in a `lang="en"` span. | The Kobol looks (point 4): banners printed "developments.2.text" and "ai.role", a developer's path and a zero-based number, which a reader cannot use; a path is any dotted path into a finding, brief, issue, Learn piece or term (§4.5), so a fixed table of paths would fail on the first new one. |
-| 734 | catchup-2026 | §4.11 (`source-tiers.json`, publishers: "Four own-page publishers"), §4.16 (Sources), §12.7 (Learn pieces), Appendix B, `config/source-tiers.json`, `tests/primary.test.ts`, `tests/config.test.ts`, `tests/site-pages.test.tsx`, `tests/helpers/draft-facts.ts`, `fixtures/context/*.json`, `fixtures/injection/context.json`, `docs/PROVENANCE.md` | `source-tiers.json` is at version 4 with four publisher entries for the pages of a Learn concept card: `arxiv-help` (`info.arxiv.org`, `/help/`), `biorxiv-about` (`www.biorxiv.org` and `biorxiv.org`, `/about/`), `medrxiv-about` (`www.medrxiv.org` and `medrxiv.org`, `/about/`) and `lean-lang` (`lean-lang.org`, `/about/` and `/documentation/`). Each lists kind `lab_post` and no other, no type, no `deny_paths` and no `reaction_paths`; the `arxiv`, `biorxiv` and `medrxiv` entries are unchanged, so a paper keeps kind `preprint` alone. Not admitted: `leanprover-community.github.io` (its entry stays at `/mathlib4_docs/`) and `math.inc`; mathlib4's repository page, which KC2 read cleanly, is already admitted through the `github.com` registry entry. The allowlist's publishers go from 36 to 40 (Methodology's "Publishers (40)"; its config-version row for `source-tiers.json` reads 4), the agent context fixtures are regenerated (their allowlist summary lists the new entries), `tests/helpers/draft-facts.ts` reads `lab_post` from publisher entries, and Appendix B's version cell and `docs/PROVENANCE.md`'s history of the file name version 4. Three consequences are accepted and recorded here. (1) **The label.** `lab_post` was chosen over `statement`, `preprint` and `proof` because its only rung weight is Claimed in both tables (`RUNG_EVIDENCE` and `RUNG_EVIDENCE_V04`; a test pins it), where `statement` would also count at four more rungs. The cost is that a concept card's source list prints these pages as "Lab post" (gloss: "a lab's own post about its own work"; `sourceLine()` reads `SOURCE_KIND_INFO`), a loose fit for a preprint server's help and FAQ pages, though it fits Lean. That is a conscious trade-off for the rung weight, and JL's to overrule: another gloss or a new source kind is a code change, outside this row. (2) **Subdomains.** A host entry matches its subdomains (the URL test, §4.11) and a publisher entry has no exact-host form (`post-hosts.json` has `exact_hosts`), so these entries also admit `/help/` or `/about/` on every subdomain, for example `connect.biorxiv.org`, `api.biorxiv.org`, `reservoir.lean-lang.org` and `live.lean-lang.org`. A test pins this as known and unread, not as design. Kobol's read confirms that none of those subdomains holds user-contributed pages under those paths; if one does, publishers gain `exact_hosts` or the entry drops the host, which is a code change. (3) **Exact forms.** A path is a prefix, so a card cites `/help/...`, `/about/...` or `/documentation/...` with the slash: `info.arxiv.org/help`, `lean-lang.org/documentation` and `biorxiv.org/about-biorxiv` all fail by design, and a test lists them | KC2 (Kobol, 2026-12-10, `docs/reports/catchup/KC2-report.md`) named the pages that the "what a preprint is" and "what Lean is" concept cards need and that no list admitted. **None of those pages has been read.** KC2's card records its four preprint pages and `lean-lang.org/about/` as "not fetched or host refused", `lean-lang.org/documentation/` is in KC2's table of entries but not on its card, and the build container cannot read the hosts either (its proxy refuses them). So it is unknown whether the Lean and bioRxiv pages return plain text or are drawn in the browser, whether the snapshot step can read them, and where each redirects: the snapshot step tests the allowlist on the first hop only (later hops are refused for a blocked or local host alone), so an off-list redirect would not stop a read. §12.7 says each host is read on Kobol before a card cites it, so this change may merge first, but the Kobol read comes before a writer uses any of the six: for each, the snapshot text and the final URL after redirects, `lean-lang.org/documentation/` included. A page that gives no quotable text, or that lands off the list, is dropped from its card, and the entry stays for the pages that do read. |
+| 734 | #15 | §4.11 (`source-tiers.json`, publishers: "Four own-page publishers"), §4.16 (Sources), §8.14 (Learn pieces), Appendix B, `config/source-tiers.json`, `tests/primary.test.ts`, `tests/config.test.ts`, `tests/site-pages.test.tsx`, `tests/helpers/draft-facts.ts`, `fixtures/context/*.json`, `fixtures/injection/context.json`, `docs/PROVENANCE.md` | `source-tiers.json` is at version 4 with four publisher entries for the pages of a Learn concept card: `arxiv-help` (`info.arxiv.org`, `/help/`), `biorxiv-about` (`www.biorxiv.org` and `biorxiv.org`, `/about/`), `medrxiv-about` (`www.medrxiv.org` and `medrxiv.org`, `/about/`) and `lean-lang` (`lean-lang.org`, `/about/` and `/documentation/`). Each lists kind `lab_post` and no other, no type, no `deny_paths` and no `reaction_paths`; the `arxiv`, `biorxiv` and `medrxiv` entries are unchanged, so a paper keeps kind `preprint` alone. Not admitted: `leanprover-community.github.io` (its entry stays at `/mathlib4_docs/`) and `math.inc`; mathlib4's repository page, which KC2 read cleanly, is already admitted through the `github.com` registry entry. The allowlist's publishers go from 36 to 40 (Methodology's "Publishers (40)"; its config-version row for `source-tiers.json` reads 4), the agent context fixtures are regenerated (their allowlist summary lists the new entries), `tests/helpers/draft-facts.ts` reads `lab_post` from publisher entries, and Appendix B's version cell and `docs/PROVENANCE.md`'s history of the file name version 4. Three consequences are accepted and recorded here. (1) **The label.** `lab_post` was chosen over `statement`, `preprint` and `proof` because its only rung weight is Claimed in both tables (`RUNG_EVIDENCE` and `RUNG_EVIDENCE_V04`; a test pins it), where `statement` would also count at four more rungs. The cost is that a concept card's source list prints these pages as "Lab post" (gloss: "a lab's own post about its own work"; `sourceLine()` reads `SOURCE_KIND_INFO`), a loose fit for a preprint server's help and FAQ pages, though it fits Lean. That is a conscious trade-off for the rung weight, and JL's to overrule: another gloss or a new source kind is a code change, outside this row. (2) **Subdomains.** A host entry matches its subdomains (the URL test, §4.11) and a publisher entry has no exact-host form (`post-hosts.json` has `exact_hosts`), so these entries also admit `/help/` or `/about/` on every subdomain, for example `connect.biorxiv.org`, `api.biorxiv.org`, `reservoir.lean-lang.org` and `live.lean-lang.org`. A test pins this as known and unread, not as design. Kobol's read confirms that none of those subdomains holds user-contributed pages under those paths; if one does, publishers gain `exact_hosts` or the entry drops the host, which is a code change. (3) **Exact forms.** A path is a prefix, so a card cites `/help/...`, `/about/...` or `/documentation/...` with the slash: `info.arxiv.org/help`, `lean-lang.org/documentation` and `biorxiv.org/about-biorxiv` all fail by design, and a test lists them | KC2 (Kobol, 2026-12-10, `docs/reports/catchup/KC2-report.md`) named the pages that the "what a preprint is" and "what Lean is" concept cards need and that no list admitted. **None of those pages has been read.** KC2's card records its four preprint pages and `lean-lang.org/about/` as "not fetched or host refused", `lean-lang.org/documentation/` is in KC2's table of entries but not on its card, and the build container cannot read the hosts either (its proxy refuses them). So it is unknown whether the Lean and bioRxiv pages return plain text or are drawn in the browser, whether the snapshot step can read them, and where each redirects: the snapshot step tests the allowlist on the first hop only (later hops are refused for a blocked or local host alone), so an off-list redirect would not stop a read. §8.14 says each host is read on Kobol before a card cites it, so this change may merge first, but the Kobol read comes before a writer uses any of the six: for each, the snapshot text and the final URL after redirects, `lean-lang.org/documentation/` included. A page that gives no quotable text, or that lands off the list, is dropped from its card, and the entry stays for the pages that do read. |
+| 735 | #15 | Header, §0.1, §0.2, §0.3, §3, §4.1, §4.4, §4.12, §4.16, §5.5, §7 (Page text), §8.1, §8.4, §8.7, new §8.14, §10, §12.1, §12.7, §12.8, AGENTS.md (§3), code and test comments | The 2026 catch-up's target text, the former §12.7, is folded into the main sections as built and the target is deleted, as R1's and R2's were (rows 620 to 693, 696 to 730). The new §8.14 `catchup.ts` holds the script, the files and their forms, the checks, the ids and dates the push writes, the special issue, the Learn pieces and the push; §8.7 holds the `catch-up:` commit form and `publishCatchUp()`; §4.12 ("Stored records") holds `validateAll()`'s `{ issue }` target; `ledger_frame` is in §4.1, §4.4 and §4.16, exclusion (c) in §5.5, the Pace C sentences in §7 (Page text); §3 gains the new files; the header is version 1.4. §12.7 shrinks to what only Kobol and JL can do (row 753). Each subsection of the old §12.7 was folded or deleted. Folded as built: the opening and "Span", "Pace C and the Ledger's frame", "Writing each kept item" (§8.14 "How a file is written"), the ids and dates, "Learn pieces", "The special issue", "Validation" (§8.14 "Checks"), "The publish path" (§8.14 "The push"), "What is committed, and where", "Honesty" (§8.14 "What a file rests on"), "The Landmark Ledger under the new bar" (§8.14 "What is committed": `docs/LEDGER.md`'s section), "Effects on the numbers" (C in §5.5, check speed in §5.10, D and the counters in §5.6 and §5.7, row 756) and "What `catchup-2026` changes in R1's and R2's parts" (§4.4, §4.16, §7); "Tests and Done when" became §8.14 "Tests" and the one list in §12.1's phase map row. Deleted with no copy in the spec: the longlist and its ranking, "The shortlist JL reviews", "Where and when the reading runs", "The five 2026 candidates P2 could not write" and "What the catch-up folds into the main sections". The spec holds no finding count, no list of finding ids and no story of any item: how the set was chosen is `docs/CATCHUP.md` and `docs/reports/catchup/`. | The spec describes the code as built (AGENTS.md rule 6): a spec that kept the target beside the built code would give two answers, and a test (`tests/schema-spec.test.ts`) can now check the four file forms against `lib/schema/catchup.ts`. Counts and ids change with each held item that is written or dropped, so they belong in a generated document, not here. |
+| 736 | #15 | §8.14 ("Pace C and the Ledger's frame"), §0.3, §5.5, §7 (Page text), `docs/reports/catchup/decided.md` | JL answered **Drop** to the one question of the longlist, "Non-AI 2026 Landmarks for Pace C", on 2026-12-10 at 10:45 Taipei (02:45 UTC). No 2026 Landmark without an AI role is written, and every catch-up file has `ledger_frame` null, so Pace C counts no 2026 catch-up Landmark, AI-aided or not, until a later PR adds the whole 2026 frame; that PR will say how C then reads the stored ones, with a §0.4 row (a frozen id list in the style of `V04_CHECKER_IDS` is the likely form, since stored findings are never edited). `decided.md` records the answer as the line `Non-AI Landmarks answer: Drop`, which the script reads, and an unanswered question reads as Drop. Every sentence of §12.7 that began "If JL answers Keep" is deleted, not folded, and the Keep clauses of rows 594, 595 and 616 stay as history. | A decided answer leaves no branch in the spec. Counting a Landmark that was found only on the AI-aware list would raise 2026's share by selection, and counting the whole frame needs the full 2026 set, which this PR does not carry. |
+| 737 | #15 | §0.3, §8.14 | JL handed the keep and drop marks on the shortlist to Claude ("you decide re table and proceed", 2026-12-10 at 11:31 Taipei, 03:31 UTC), so the marks in `docs/reports/catchup/decided.md` are Claude's, and JL may overrule any of them in the PR. §0.3's list of what the catch-up asks of JL is now two things: merge `catchup-2026` and type the go for the push. | The shortlist review that §0.3 gave JL (about 15 minutes) was answered by delegation, so the list names what is left. |
+| 738 | #15 | §4.1, §4.4 (Finding, "The catch-up mark"), §4.16 ("The catch-up mark"), §5.5, §7 (Page text, LandmarkBars), `lib/schema/finding.ts`, `lib/schema/common.ts`, `lib/rules/strings.ts`, `lib/metrics/ledger-stats.ts`, `lib/page-text.ts` | `Finding.ledger_frame` (`string or null`, S, default null on a stored finding) names the Ledger's own frame entry that lists a catch-up Landmark, in the pattern `ID_PATTERNS.ledgerFrame` (lower-case words joined by hyphens, with an optional `checker:` prefix, as `science-boty-2026`). The schema allows it only on a `catch_up` finding filed as a `landmark`, and the string rules read it as an identifier, never as prose. `landmarkCounts()` leaves a `catch_up` finding with a null `ledger_frame` out of both counts and out of the manifest's `ids` (§5.5 exclusion (c)); a finding that is no catch-up finding is never excluded by its frame entry; the exclusion has no date condition, and the push writes no metrics file, so no stored one changes. The two page sentences that say so (`charts.landmarksOldBar` and `methodology.paceCD`: "C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.") are now quoted in §7, which stopped at the first sentence of each while `lib/page-text.ts` printed both. The "differences" of §4.4 and §4.16 go from three to four. | The code already held all of this, but §4.4, §5.5 and §7 did not, so a reader of the spec would have counted the catch-up's Landmarks in C. |
+| 739 | #15 | §8.14 ("The files"), `lib/schema/catchup.ts`, `tests/schema-spec.test.ts`, `tests/schema-catchup.test.ts` | The four forms of `seed/catchup/` (`CatchUpFinding`, `CatchUpRung`, `CatchUpLearn`, `CatchUpIssue`) are written at column 0 in §8.14, in the schema's key order, so `tests/schema-spec.test.ts` compares each with its same-named export (keys, order, nullability, literal unions, nested objects). `CatchUpFinding` is a `DraftFinding` (§4.5) with `longlist_id`, `ledger_frame`, `CatchUpRung` entries and refs in `related` (at most 5, stored finding ids or `cu:<file stem>`); `CatchUpRung` carries `route` and `checks` itself (row 608), so an `experts` route or a dispute by posts is written and validated as on any finding, and `SeedRung` stays unchanged (§8.13) so the Ledger's seeds stay byte-identical. The schema also asks that `ai_helped` is null exactly when `ai.role` is `none`, that a reaction citing a `post` repeats its person and affiliation, and that `ledger_frame` is null on a file filed other than `landmark`; everything else is the rules'. | A form that the spec states and a test checks cannot drift from the code, which is how R1's records are held. |
+| 740 | #15 | §4.12 (Modes, the T note, `SEED_SOURCES`, `CATCHUP_SPAN`), §8.14 ("Checks"), `lib/rules/catchup.ts`, `lib/rules/index.ts` | `CATCHUP_SPAN` (hard, scope `seed`, group `seed`, test kinds T only) is reported by `scripts/catchup.ts` alone, as `SEED_SOURCES` is by the seeder alone, and `catchup.ts` also runs `SEED_SOURCES` in place of `SOURCE_SEEN`. §4.12's Modes paragraph says the seeder (§8.13) is the fourth scope and that `catchup.ts` works the same way for English files; the T note names `CATCHUP_SPAN` beside `SEED_SOURCES` as a code only its script reports. A file is out of span when `first_published` is after 2026-12-07, or before 2026-01-01 with no later rung entry dated in the span, or an entry is dated after the run's date; entries after the in-span one may follow it, including after 2026-12-07 (`catchUpSpanIssues()`). The table has 64 codes in 63 rows, as row 526's count plus this one. The ISSUE_SECTIONS, ISSUE_ORDER and LEARN_BASIS checks stay `published` only for the morning until R3 (§12.6), and are called as pure functions by `newRecordIssues()`. | The Modes paragraph said the catch-up would wire the five issue and Learn codes to a draft; it wired them as pure functions on its own records instead, and R3 still does the draft wiring. |
+| 741 | #15 | §8.7 (commit forms, subjects), `scripts/publish.ts` (`COMMIT_RE`, `commitTitle()`, `isEditionSubject()`) | A fourth commit form, `catch-up: <special issue id>`, is used once: it holds `findings/<id>.json` for each new finding, `issues/<special issue id>.json`, `learn/<id>.json` for each piece, `glossary.json` when a term was added and `archive-index.json`, and no brief, status or metrics file. A subject may now hold a special issue's id (`ID_PATTERNS.specialIssue`, at most `ISSUE_ID_MAX` characters); `COMMIT_RE` gains `catch-up: \d{4}-[a-z][a-z0-9-]{0,34}`; `isEditionSubject()` stays true for `data-only:` and `edition:` subjects only, so a `catch-up:` commit is handled like a status or state commit (row 746 says what that means after a kill). | The form is how `publishCatchUp()` commits, and a subject that no model can write to keeps §8.7's rule that no model text reaches one. |
+| 742 | #15 | §8.7 ("The 2026 catch-up's commit"), `scripts/publish.ts` (`publishCatchUp()`, `checkCatchUpFiles()`, `catchUpRollback()`, `CATCHUP_PUSH_DIR`) | `publishCatchUp()` takes the run lock the caller holds, opens as every call does (the 11:00 limit, then the target check, then `syncMain()`), refuses with `PublishError("pending commits")` when `main` holds a commit that GitHub lacks, has the caller's `prepare()` build the plan, checks the 11:00 limit again (reading pages can take minutes), refuses any path outside the layout or outside the commit's own file kinds (`PublishError("already published")` for a finding, issue or Learn file that is already stored), validates the tree as it will stand in a copy under `logs/catchup-push/` with `{ issue }` as the target, then writes the files, validates them again, commits exactly them (a refusal if any other path is staged) and pushes with the edition calls' loop. A failure, a refusal or a stopping signal puts `content/` back as it was (`catchUpRollback()`, row 746), and a push that fails once its retries are used drops its own commit (step 9 of §8.7), so the catch-up never waits locally. | The push carries every commit GitHub lacks, so it may not run over an edition commit that no one is watching; and a published record is never written again (§4.1). |
+| 743 | #15 | §4.12 ("Stored records"), §8.7, `lib/rules/run.ts` (`PublishingIssue`, `isPublishingIssue()`, `beingPublishedByIssue()`, `beingPublishedOf()`), `lib/validate-stored.ts` | `validateAll()` takes `publishing: D` or, for the catch-up's push, `publishing: { issue: id }`. An issue is being published on its own date and a Learn piece on the day it was published (`BeingPublished.issues` and `.learn`), and each is judged against `config/` as a finding being published is (the paragraph of §4.12 said nothing of either). Under `{ issue }` the records being published are the special issue, each catch-up finding it lists (judged whole), the terms whose `first_finding` or `first_learn` is one of those findings or one of the pieces, and the Learn pieces published on the issue's date; no brief, correction or report is, and every other record is archived. An issue the folder does not hold publishes nothing and gives one XREF at `(publishing)`, as a date with no brief does. As built, the target also takes a catch-up finding with no AI role whose `catch_up` entries are recorded on the issue's date; Drop leaves none, so that clause does nothing and stays in the code. The same holds for the Keep branches of `structureIssues()` (a file with no AI role allowed when `decided.md` says Keep) and of `planIds()` (a file no development names gets an id after the developments' files): `structureIssues()` refuses a file with no AI role under Drop and a file that no development names, so neither branch runs on a folder that passes. A later code PR may delete all three. | The text now says what the code does for the two records R1 added, and what the one-shot target is. The Keep-only clauses are named so that a reader of the code is not surprised by them. |
+| 744 | #15 | §8.14 ("The push"), `scripts/catchup.ts` | `--push` refuses, in this order and with one line `REFUSED <reason>` (exit 1, nothing written): a set `UT_CONTENT_DIR`; an `--in` that is not this checkout's own `seed/catchup`; off arm64; outside 05:30 to 11:00 Taipei; an existing `content/issues/2026-so-far.json` (the catch-up publishes once; when only a local commit holds it, the line says so); a checkout that is not the main checkout, is off `main`, is unclean or cannot be read by git; a file of `seed/catchup/` that git ignores; a held or unreadable `logs/.lock`. It is a usage error (exit 2) without `--verify`, with `--dry-run` or with `--date`. The pages come from `cache/snapshots/` first, and the rest are read only while the 11:00 limit leaves the rest of the push a minute (`READ_MARGIN_MS`, 60 s). The trend note and the newest Pace sentence are printed before any file is written. | A one-time push to `main` that no one watches must be unable to run on files the merged PR does not hold, outside the quiet hours or twice. |
+| 745 | #15 | §8.4 (`backfill --push`), §8.14, `scripts/lib/git.ts` (`pushCheckoutProblem()`) | `backfill --push` and `catchup --push` share one checkout test, `pushCheckoutProblem()`, so both refuse in the same words: "--push needs the main checkout, and git could not be read here: <why>", "--push runs in the main checkout, not a worktree.", "--push runs on main (this checkout is on <branch>)." and "--push needs a clean checkout: commit or stash the changes first." An untracked file counts as a change. | Two commands that push to `main` with no one watching should not each carry a copy of the test. |
+| 746 | #15 | §8.14 ("The push", stopping signals), §8.7, `scripts/catchup.ts`, `scripts/publish.ts` | A stopping signal (SIGTERM, SIGINT or SIGHUP) kills the child processes, undoes the push (`catchUpRollback()`: a rebase in progress aborted, a commit this call made reset away, the staged and written files put back, the folders it created removed), frees the lock and exits with 128 plus the signal's number (143, 130, 129). After a SIGKILL or a power cut between the commit and the push the lone `catch-up:` commit stays local and the next morning's `pushPending()` pushes it; a second `--push` is refused with a line saying so, and a `git push` already sent when the process stopped may still land, after which a second push refuses "already exists". | The morning's own stages stop the same way (§8.2); the catch-up writes the most files of any push, so a half-written tree must never stay. |
+| 747 | #15 | §8.14 ("Ids and dates the push writes"), `scripts/lib/catchup.ts` (`planIds()`, `buildCatchUpRecords()`) | Finding ids follow the special issue's `developments` order, each in the year of its `first_published`, the counter running on from the highest stored id of that year across all fields; a finding is written with `depth` `item`, each rung entry `by: "catch_up"` with `recorded` D (the special issue's date), `since_then` [], each source `seen_as` "fetched" and `added` D, `first_brief` null, `briefs` [], `history` false, `catch_up` true, `updated` D and `disclosure` from `findingDisclosure()`; `longlist_id` is dropped. D is the Taipei date of the push (a dry run's `--date`). | The ids and dates are fixed by the order of the issue's own text, which JL reviews in the PR, so the push needs no further choice. |
+| 748 | #15 | §8.14 (terms and the glossary), §4.9, §4.1, `scripts/lib/catchup.ts` (`planTerms()`, `glossaryText()`) | A new term takes `first_finding` (the first file, in id order, that defines it) or `first_learn` (a Learn piece of either kind that defines one nothing else does: `planTerms()` looks at no piece's `kind`), `first_date` D, `zh` null and the fields of the findings that list it, else of the findings its Learn piece is based on, else every field. The TERM_DEFINED verdict on a term that the glossary or an earlier file already defines is made once, in `planTerms()`, since the draft rule's own test reads a date that moves with the weekday. The glossary is printed through the stored defaults (`glossaryText()`), so the commit's diff adds `first_learn: null` to the stored terms that lack it (rows 538 and 620), and `glossary.json` is written only when the files add a term. | The draft rule cannot judge a catch-up file's terms on a fixed date, and rows 538 and 620 already said a stored file gains a default key when it is written again for another reason. |
+| 749 | #15 | §8.14 (Ids and dates, Learn pieces), §4.16 ("Use"), `scripts/lib/catchup.ts` | A Learn piece is written with `id` from `termIdOf()` of its title (`-2`, `-3` for a taken id), `published` and `updated` D, `first_used` D for the one piece the special issue's `learn` names and null for every other (XREF asks exactly that), and `disclosure` true when its title, text, terms or sources mention Anthropic or any finding it is `based_on` has `disclosure` true (a flag read from the finding, not recomputed). A discovery's `based_on` names no finding without an AI role, and its LEARN_BASIS is read as the corrections stand on the piece's `published` date (row 611). | A piece that retells a finding must carry the finding's disclosure whatever its own words say, and `first_used` is a fact about an issue, so only the piece an issue names has one. |
+| 750 | #15 | §8.14 ("Checks"), `scripts/lib/catchup.ts` (`verifyCatchUp()`, `learnSourceIssues()`, `learnTermIssues()`, `newRecordIssues()`, `VERIFY_LIMIT_MS`) | `--verify` runs eight ordered stages: shape (and `decided.md`), the date and once, structure, the trend file, the pages, the finding rules in draft mode, the Learn pieces' own sources and terms, and the new records judged in memory. Errors of stage 1 stop before the rest, those of stages 2 to 4 before any page is read, and those of stages 5 to 7 before the records are built. DUPLICATE reads every stored finding of any age (a result a morning filed since the read is caught); a post counts only when its snapshot holds page text. The pages are read within `VERIFY_LIMIT_MS` (77 minutes, the longest a `--dry-run --no-deadline` morning holds the lock). `newRecordIssues()` judges the special issue by ISSUE_SECTIONS and ISSUE_ORDER, each Learn piece by LEARN_BASIS, and their words by the budgets and safety lists of §4.12, with the findings as context (HYPE_WORDS lets a Landmark's development say "breakthrough", DUAL_USE reads a development with its finding's field, READING_LEVEL lets a discovery use its first finding's terms). | The morning's draft rules cannot see a Learn piece's own sources, so the catch-up judges them with the same tests before the push; the stage order says which fault stops the run before work that would be wasted. |
+| 751 | #15 | §8.14 ("The special issue"), `scripts/lib/catchup.ts` (`issueFigureIssues()`) | The special issue's `week` and `trend.text` state no figure: `issueFigureIssues()` refuses (SCHEMA) any number in either that is not a year, a date or a word from two to ten, since both are written days before the push and the Pace moves each week. The trend note names its chart (`pace` or `landmarks`) and says in words what to look for; `--dry-run` and `--push` print the note and the newest metrics file's Pace sentence beside it, and Claude checks that the words still hold before the commit. The page prints `computed.development_count`, never a count in the text. `published_at` is the push's start (a dry run's D at 06:00:00 Taipei, so a rerun is byte-identical), `late` false, `languages` `{ en: true, zh: false }` with the English-only template. | A figure written ahead of the push would be stale on the day; one checked by hand at the push is the cheapest honest check. |
+| 752 | #15 | §8.14 (`--dry-run` and the other flags), `scripts/catchup.ts` | `--dry-run` writes the records into a copy of the content folder under `logs/dry-run/catchup/` (the tree is removed first, so a rerun is byte-identical), runs `validateAll()` with the push's own target and prints what the commit would hold; a dry run that fails removes the tree of the run before it (`removed_tree` in the JSON), and a tree that `validateAll()` fails is kept and reported "written but is not to be used". The tree may not be inside the content folder, nor the content folder inside it (exit 2). `--verify` and `--dry-run` take `logs/.lock` and run from 05:30 to 01:40 Taipei, as a `--dry-run --no-deadline` morning does; at other hours or with the lock held they print `REFUSED` and exit 1; with neither flag the files are checked without reading a page or taking the lock. `--json` keys: `ok`, `date`, `verified`, `dry_run`, `findings`, `learn`, `tree`, `files`, `removed_tree`, `trend`, `errors`, `warnings`. | The site is built from the dry-run tree before the PR opens (KC3), so a stale tree from an earlier run must never be mistaken for this one's. |
+| 753 | #15 | §12.7, §9.8, §8.14 | §12.7 keeps what only Kobol and JL can do: KC3 (`--verify` and `--dry-run` in the worktree `/Users/kobol/Projects/UnveilingTracker-worktrees/catchup-2026` from 05:30 and by 01:40, the site built from the dry-run tree and looked at, KC3's report), the merge and the main checkout's fast-forward, the copy of KC3's `cache/snapshots/` into the main checkout (both gitignored; the push runs within 60 days of KC3, before the morning prunes them, `KEEP_DAYS`), the push on JL's typed go from 05:30 to 11:00, and the production check after it. §12.7 is deleted by the PR that follows (R3's at the latest), with a §0.4 row. | The push reads `cache/snapshots/` of the main checkout first, and KC3 runs in a worktree whose cache is not the main checkout's, so the copy is a step. |
+| 754 | #15 | §3 (repo layout), §4.1 | §3 lists the files the catch-up adds: `docs/CATCHUP.md` and `docs/reports/catchup/`, `lib/schema/catchup.ts`, `lib/rules/catchup.ts`, `scripts/catchup.ts`, `scripts/lib/catchup.ts`, `seed/catchup/`, `fixtures/catchup/` (built by `fixtures/src/catchup.ts`) and `tests/helpers/catchup-world.ts`, and the "Who writes `content/`" paragraph names `catchup.ts` and its one commit; §4.1's list of keys a stored record may lack gains `ledger_frame` null. | The tree and the default list are what a reader checks first; both were silent on the new files and the new key. |
+| 755 | #15 | §0.4 rows 515 to 535 (where they cite it), 592 to 616, 636, 675, 688, 692 and 734, §12.7, code and test comments, AGENTS.md (§3) | Rows 515 to 535 (where they cite it), 592 to 616, 636, 675, 688 and 692 keep the §12.7 headings they cited (the longlist, "The shortlist JL reviews", "The publish path" and the rest) as history, as R2's row 730 left R1's; the headings are now in §8.14. Row 734's text now cites §8.14 for the Learn pieces and for the rule that each host is read on Kobol before a card cites it. The comments and test descriptions in `lib/`, `scripts/`, `components/` and `tests/` that cited a §12.7 heading name the heading that now holds the text, and AGENTS.md's status paragraph does the same; no string literal that a test compares and no message is changed. | A citation must lead to the text it names. Ten error or hint strings in `scripts/lib/catchup.ts` and two `.describe()` texts (`lib/schema/finding.ts`, `lib/schema/catchup.ts`) still cite headings of the old §12.7 ("The shortlist JL reviews", "Saved decision", "The special issue", "The question first", "If JL answers Keep", and a bare "(SPEC §12.7)" for the file names and `issue.json`, which §8.14 "The files" now holds); they are string literals, which no test compares, and a later code change repoints them to §8.14. The two messages of `scripts/catchup.ts` that cite §12.7 are about the hours, which §12.7's items 1 and 4 still hold, and stay. |
+| 756 | #15 | §8.14, §8.7, §5.5, §5.6, §5.7, §5.10, §4.9, §4.16, §10, §12.1, §12.7, §0.4 rows 735, 738, 741 to 743, 748 and 755, AGENTS.md, `docs/CATCHUP.md`, code and test comments | The review of the fold-in, two readers each, found the text short of the code and the code's own comments short of the text; each point was opened against the code before it was changed. **§8.14 now says what the code does:** a Learn piece of either kind may define a term (`first_learn` looks at no piece's `kind`; §4.9, §4.16 and row 748 say so); a ref may name a stored finding only in a file's `related` and a Learn piece's `based_on`, while the special issue's `developments[].ref` and `didnt_hold[].ref` are `cu:` refs to files of the folder; `disclosure` also lists `developments.<k>` and `didnt_hold.<k>` when the entry's own text mentions Anthropic or its finding's `disclosure` is true; a rung entry after the first (a check, a confirmation or a fall) dated in CATCHUP_SPAN is enough, since the test reads dates alone; a `decided.md` whose answer line is neither Keep nor Drop stops the run, and a missing line reads as Drop; files are judged as a draft of the `frameDate()` of D (Tuesday to Saturday as is, Monday +1 day, Sunday +2); an existing archive address keeps its `first_cited` and gains the ref, and gains `sha256` and `hashed_at` only when it had none, was first cited on D and has a snapshot; with `--json` the trend note and the Pace sentence are the `trend` key `{ note, metrics_file, pace_sentence }` and the progress lines go to stderr, and a failure prints `{ ok: false, pushed: false, failed?, errors, warnings }`; a lock that cannot be taken is an uncaught error (exit 2) under `--verify` and `--dry-run` and a `REFUSED` line (exit 1) under `--push`; an input folder or config that cannot be read is exit 2 under `--push` too. **§8.7** gives the open order as the 11:00 limit, then the target check, then `syncMain()` (row 742 and the `publishCatchUp()` comment agree). **§5.5 (c)** drops "an older metrics file is not recomputed" (row 738): (c) has no date condition and the push writes no metrics file, so none changes. **§5.6** says a catch-up finding has `first_brief` null and so is no case; **§5.7** (`ancient_texts_ai`) and **§5.10** say it counts, or is read, from the morning after the push. **The plan's words are gone:** "evenings" is "outside 03:00 to 05:30" in §10 and §12.1 (the reads that remain, `--verify` and `--dry-run`, run 05:30 to 01:40), and "about a dozen Learn pieces" is "a stock of Learn pieces" (row 596 and the older rows keep the old words as history). **One home for each list:** §12.1's phase-map row holds the one "Done when" list and §12.7 points to it; rows 735, 741 and 742 point to rows 753 and 746 instead of repeating them; row 743 names the Keep branches of `structureIssues()` and `planIds()` that no passing folder reaches (Drop since 2026-12-10), and row 755's range widens to the rows that cite §12.7. **AGENTS.md** lists the catch-up's files in §4, its command in §6 and its push in rule 3, and §3 holds the true counts (31 findings, 10 Learn pieces, a 68-row shortlist with 44 Keep and 24 Drop, five scope drops). **Comments and the generator's text:** the comments in `lib/rules/catchup.ts`, `lib/schema/catchup.ts`, `lib/schema/common.ts`, `scripts/lib/catchup.ts`, `scripts/publish.ts`, `tests/catchup-archive.test.ts` and `fixtures/src/catchup.ts` now match the text above, and `lib/schema/common.ts` no longer claims that `scripts/catchup.ts` checks a `ledger_frame` `checker:` id (no file has a frame, so nothing reads one; the first PR that adds the 2026 frame decides it); `docs/CATCHUP.md` and its generator's text are edited by hand in step, not rerun. The two notes the code review left for the fold-in are in the text already: a lone `catch-up:` commit left local by a kill is pushed by the next `pushPending()` (row 746), and an unreadable input during `--push` is exit 2 (this row). | Two readers found that the fold-in was right in outline and wrong or silent in several places where a later reader would trust the spec over the code. Each is a sentence, not new behaviour. |
 
 ---
 ## 1. Project overview
@@ -1170,11 +1194,14 @@ UnveilingTracker/
 │   ├── DESIGN.md                  # Design v0.5 (JL, 2026-12-08), frozen, with v0.4 below it as history; change only by PR
 │   ├── PROVENANCE.md              # The Cyber commit forked; each of Cyber's files as copied, adapted, later (Pn), dropped or replaced
 │   ├── SOURCES.md                 # P2: each feed's terms, rate limits and credit line, in English and Chinese
-│   ├── LEDGER.md                  # P2: how the Landmark history was chosen, and each entry's basis
+│   ├── LEDGER.md                  # P2: how the Landmark history was chosen, and each entry's basis; the 2026 catch-up adds a section, "Added by the 2026 catch-up"
+│   ├── CATCHUP.md                 # The 2026 catch-up: how the set was chosen, each item's basis and caveats, the falls and what could not be written (generated from its files; §8.14)
 │   ├── RUNBOOK.md                 # P3: the morning, error codes, manual runs, recovery
 │   ├── reports/                   # Dated reports: P1 seed checks (the values P2 verifies), P2 backfill and Ledger,
 │   │                              # P3 dry runs, P5 go-live, calibration; p2-kobol/ holds Kobol's P2 batches (K1a to
-│   │                              # K1d: the live checks of OpenAlex, the feeds, the allowlists and the counters)
+│   │                              # K1d: the live checks of OpenAlex, the feeds, the allowlists and the counters);
+│   │                              # catchup/ holds the 2026 catch-up's longlist, JL's answer and the marks (decided.md), the cards
+│   │                              # (passages only), the Kobol batch reports and the writers' briefs (§8.14)
 │   └── screenshots/<phase>/       # P4, P5, R2: <page>-<width>.png (P6 adds <lang>/), P4's in gold/ and, as the record of JL's pick, blue/ (§10 P4, A.2); R2's in busy/, quiet/ and content/ (§12.5)
 ├── app/
 │   ├── (en)/                      # English: layout.tsx (the one root layout, which draws PageFrame: <html lang="en">), page.tsx
@@ -1193,7 +1220,8 @@ UnveilingTracker/
 │   ├── vocab.ts                   # Every vocabulary, label (both languages), fixed string and safety list (§4.2)
 │   ├── i18n.ts                    # Lang = "en" | "zh"; L10n; t(value, lang); hrefFor(lang, path); the language switch's pairs
 │   ├── schema/                    # Zod schemas (§4.3 to §4.16); index.ts; seed.ts (P2: SeedFinding, §8.13); reference.ts (P2: Appendix D's reference files);
-│   │                              # issue.ts, learn.ts (R1: Issue and LearnPiece, §4.16); draft-issue.ts (R1: DraftIssue and DraftLearn as types, §12.3; R3 writes them)
+│   │                              # issue.ts, learn.ts (R1: Issue and LearnPiece, §4.16); draft-issue.ts (R1: DraftIssue and DraftLearn as types, §12.3; R3 writes them);
+│   │                              # catchup.ts (the 2026 catch-up's file forms and refs, §8.14)
 │   ├── rules/                     # Rules by group (§4.12), a file for each part: types.ts (Rule, RuleInput, ValidationIssue, the modes),
 │   │                              # index.ts (RULE_GROUPS, RULES and RULE_CODE_TABLE, every code with the modes it runs in),
 │   │                              # run.ts (the engine: buildDraftInput(), buildPublishedInput(), runRules()), views.ts (the finding and
@@ -1201,7 +1229,8 @@ UnveilingTracker/
 │   │                              # and its selectors), shared.ts (what several groups read alike, shown()), and the nine groups:
 │   │                              # structure.ts, history.ts, ladder-ai.ts, sources.ts, grounding.ts, words.ts, safety.ts, zh.ts, published.ts;
 │   │                              # two files hold parts of those groups: issues.ts (R1: ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS and
-│   │                              # BREAKING, in the structure group; §4.12) and routes.ts (R1: what each route needs, read by ladder-ai.ts, §4.3)
+│   │                              # BREAKING, in the structure group; §4.12) and routes.ts (R1: what each route needs, read by ladder-ai.ts, §4.3);
+│   │                              # catchup.ts is no group's: CATCHUP_SPAN as a pure function that scripts/catchup.ts calls (§8.14)
 │   ├── validate.ts                # validateDraft() and what every entry point shares:
 │   │                              # schemaIssues(), toResult() (which bounds the length of each issue's place, message and hint,
 │   │                              # §4.12), and the door that turns back a draft string with an invisible character,
@@ -1281,6 +1310,9 @@ UnveilingTracker/
 │                                  # named <first_published>-<nn>.json (nn 01, 02, … for one date), so a name
 │                                  # holds no text a removal could need; after P2 no file is added, renamed or
 │                                  # deleted, since ids follow the files' order (§8.13)
+├── seed/catchup/                  # The 2026 catch-up as Claude wrote it (§8.14): findings/<first_published>-<nn>.json (a CatchUpFinding),
+│                                  # learn/<slug>.json (a CatchUpLearn) and issue.json (the special issue's text); English only. The
+│                                  # `catchup-2026` PR carries it and no content/; `catchup --push` publishes it once, and it stays as the record
 ├── routine/                       # (§11)
 │   ├── TASK.md, PROMPT.md, REPAIR.md, PROMPT-ZH.md, REPAIR-ZH.md
 │   ├── STYLE.md, STYLE-ZH.md      # Editorial rules, binding on the agents; prose for Methodology
@@ -1289,7 +1321,7 @@ UnveilingTracker/
 │   └── schema/draft-brief.schema.json, draft-zh.schema.json  # Generated from Zod; CI checks they are current
 ├── scripts/                       # (§8)
 │   ├── daily.sh, daily.ts, preflight.ts
-│   ├── collect.ts, metrics.ts, backfill.ts, ledger-seed.ts
+│   ├── collect.ts, metrics.ts, backfill.ts, ledger-seed.ts, catchup.ts
 │   ├── build-context.ts, validate.ts, publish.ts, recheck.ts, chat.ts
 │   ├── gen-json-schema.ts, agent-check.ts, color-check.ts, screenshots.mjs
 │   └── lib/                       # Cyber's: log, run, git, lock, keychain, transcript, agent, status, deploy,
@@ -1298,7 +1330,8 @@ UnveilingTracker/
 │                                  # collect and sources:check share) and feed-cache (what the metrics read
 │                                  # back from cache/);
 │                                  # new: openalex (the paced client), abstracts (a cited paper's own abstract and article types, read from open
-│                                  # APIs, §4.11), reference (the builder of Appendix D's reference files), template
+│                                  # APIs, §4.11), catchup (the 2026 catch-up's readers, checks and record builders, §8.14),
+│                                  # reference (the builder of Appendix D's reference files), template
 │                                  # (renderTemplate() and the variable lists of the two English prompts, §8.5) and zh-pass
 │                                  # (the Chinese stage, P6)
 ├── fixtures/                      # src/ builds them (fixtures:gen); drafts/ (valid-*, invalid--<CODE>, soft--<CODE>, flags.txt),
@@ -1311,7 +1344,8 @@ UnveilingTracker/
 │                                  # which the metrics fixtures were computed from, copied into the harness's clone as its
 │                                  # content/state/, §8.2; site-content/ holds its own state/pace-weekly.json, the state after the
 │                                  # sample week's last run: the same weeks and counts with later updated and fetched dates, so
-│                                  # the two files differ). Not built
+│                                  # the two files differ); catchup/ (the 2026 catch-up's decided.md and its sample files:
+│                                  # two findings, a Learn piece and issue.json, built from fixtures/src/catchup.ts, §8.14). Not built
 │                                  # by fixtures:gen: agent/ (hand-made, copied from Cyber in P3: fake-claude.mjs,
 │                                  # the CLI transcripts, the pinned CLI's help); recheck/ (hand-made in P3, as Cyber's is: the
 │                                  # GitHub answers that report intake reads, a rendered error-report body and the rung
@@ -1326,7 +1360,8 @@ UnveilingTracker/
 │                                  # tests build: rule-world, stored-world, chat-world, zh-world, content-folder, draft-facts,
 │                                  # sample-copy, english-reference, zh-reference, zod-issues, and from P4 site-render (a route
 │                                  # inside the real layout), front-content (R2: minimal issues, day files and Learn pieces, and a copy of the sample that
-│                                  # holds them) and stale-cases (shared with stale.test.ts); model-names is Cyber's);
+│                                  # holds them), catchup-world (the 2026 catch-up's sample files, a stored world, the dry run's tree and a harness for the push, §8.14)
+│                                  # and stale-cases (shared with stale.test.ts); model-names is Cyber's);
 │                                  # the site's tests are site-<area>.test.tsx (§7); setup/offline.ts
 │                                  # (fetch to localhost only, git to file:// only)
 ├── .github/
@@ -1352,10 +1387,11 @@ decisions from design v0.4 as "do not reopen", and is never published on the sit
 **Who writes `content/`.** `metrics.ts` and `backfill.ts` stage files under `cache/staged/` (§8.4);
 `ledger-seed.ts` writes `content/findings/`, `content/glossary.json` and, for the history's sources,
 their URLs and page hashes in `content/archive-index.json`, only with `--out content` in P2;
-only `scripts/publish.ts` commits to `main` (§8.7). Before go-live, content reaches `main` only inside
-the P2 PR (the Pace history, the Ledger, the glossary seed) and the `p5-golive` PR (a catch-up). Nothing
+only `scripts/publish.ts` commits to `main` (§8.7), and `catchup.ts` (§8.14) writes the 2026 catch-up's findings, special issue, Learn
+pieces, new glossary terms and archive-index entries through `publishCatchUp()` there, once, with `--push`. Before go-live, content reaches `main` only inside
+the P2 PR (the Pace history, the Ledger, the glossary seed) and the `p5-golive` PR (the Pace catch-up). Nothing
 reaches `content/briefs/` before the first supervised morning, and nothing reaches `content/issues/` or
-`content/learn/` before the 2026 catch-up's PR (§12.7) and R3's first Saturday: FILE_LAYOUT accepts both
+`content/learn/` before the 2026 catch-up's push (§8.14) and R3's first Saturday: FILE_LAYOUT accepts both
 folders from R1's merge (§4.16). Never in `content/`: code, raw feed data,
 page copies (only a cited page's URL and hash), failed drafts, candidate lists, free text from issues.
 
@@ -1403,7 +1439,7 @@ Cyber's §4.1, with these changes:
   so a new upstream field never fails a morning.
 - **A stored record may lack a key that R1 added.** Every key is required in a draft and in every record a script
   writes from R1 on, but no stored file is rewritten to gain a key. So a stored record reads a default for each key R1
-  added to a record that is already stored: `big_if_holds` null, `catch_up` false, `artefacts.released` [], a source's
+  added to a record that is already stored: `big_if_holds` null, `catch_up` false, `ledger_frame` null, `artefacts.released` [], a source's
   `affiliation` null, a rung entry's `checks` [], a correction's and a flag's `issue_id` and `learn_id` null, a term's
   `first_learn` null and the archive index's `issues` and `learn` []. One key has no default: a rung entry's `route` is
   optional on a stored entry, and its absence means the entry was recorded before R1's code, so that `routeOf()` (§4.4)
@@ -1691,7 +1727,7 @@ interface Who { name: string; ror: string | null } // ≤ 100 chars; ROR id ^0[a
   for any S field (§4.5). The rung watch's script entries write it too (`scriptRungEntry()`, §5.8): a `journal_version`
   climb `peer_review`, a `retraction` or an `expression_of_concern` null. `SeedRung` (§8.13) is unchanged and no seed is added
   after P2 (§0.4 row 37), so the Ledger's 57 entries carry no `route`, stay byte for byte as seeded and are read through
-  `routeOf()` (§4.4). The 2026 catch-up writes `route` in its own form, `CatchUpRung` (§12.7).
+  `routeOf()` (§4.4). The 2026 catch-up writes `route` in its own form, `CatchUpRung` (§8.14).
 - **`route` on a stored entry** is optional with no default: an entry recorded before R1 has no key, and `null` written is a
   rung with no route. Publish writes `route` on every entry it adds from R1 (a draft requires it) and never adds it to an
   older entry, so an entry's judge never changes after it is stored. A correction on `rung_history.<n>.route` is refused as
@@ -1775,7 +1811,7 @@ interface Finding {
   briefs: IsoDate[];              // S: every edition that reported it, oldest first
   history: boolean;               // S: true for the Ledger's seeded entries, also once a brief has shown
                                   // them (§10 P2)
-  catch_up: boolean;              // S: true on each finding the 2026 catch-up publishes (§12.7), false on every other;
+  catch_up: boolean;              // S: true on each finding the 2026 catch-up publishes (§4.16, §8.14), false on every other;
                                   // a stored finding without the key reads false; never changes after publication
   ledger_frame: string | null;    // S: the Ledger's frame entry that lists a catch-up Landmark (Pace C, §5.5), else null;
                                   // a stored finding without the key reads null; non-null only on a `catch_up` Landmark
@@ -1877,7 +1913,7 @@ interface Finding {
     `big_if_holds` but never set a null one: a correction copies its `before` from the value it replaces, and publish refuses
     a null one (`NO_VALUE`, §4.10). The consequence, plainly: a claim published without the mark, including every finding
     stored as claimed or preprint before R1, never enters Big claims waiting. STYLE.md §5 tells the agent to weigh the mark
-    whenever it first files a claimed or preprint finding. The catch-up's findings are new and may carry it (§12.7). JL may
+    whenever it first files a claimed or preprint finding. The catch-up's findings are new and may carry it (§8.14). JL may
     overrule this default in R1's PR: the alternative lets a correction set `big_if_holds` on a finding still claimed or
     preprint, held by the same BIG_IF_HOLDS checks, with an empty `before` allowed at that one path.
   - *What would settle it* names a route in plain words ("A referee's report or an independent rerun of the released code
@@ -1885,18 +1921,23 @@ interface Finding {
   - *When it holds.* A big claim that reaches Checked stays Notable until a `significance` correction refiles it
     (`filedAs()`, §4.10). The draft that records the climb may refile it in the same draft, under CLAIMED_CAP and
     LANDMARK_BASIS as today. Breaking (§12.6) reads the significance as filed.
-- **The catch-up mark.** The 2026 catch-up publishes findings for results of 2026 that the daily run never reported (§12.7).
-  They are ordinary findings under the same rules, with three differences that the record carries. `catch_up` is true on
+- **The catch-up mark.** The 2026 catch-up publishes findings for results of 2026 that the daily run never reported (§8.14).
+  They are ordinary findings under the same rules, with four differences that the record carries. `catch_up` is true on
   each of them. Each rung entry the catch-up writes has `by` `catch_up`, dated by its own record (`date` the event's date,
   `recorded` the special issue's `date`); such an entry sits only on a `catch_up` finding, and the context's `news` reason
   (§4.15) excepts it as it excepts a seed's own entries, since both are records of a result's past written at once. A
   catch-up finding is first shown by the special issue, which is no brief, so its `first_brief` is null and its `briefs` []
-  until a day file shows it (a returning finding with new facts, above), and its `history` is false (the catch-up's own writer sets
-  it, §12.7; no schema or rule of R1 checks it): the `Finding` schema's rule that a finding that is no history entry has a `first_brief` excepts a catch-up finding. Its id takes the year of
+  until a day file shows it (a returning finding with new facts, above), and its `history` is false (the catch-up's builder sets
+  it, §8.14; no schema or rule checks it): the `Finding` schema's rule that a finding that is no history entry has a `first_brief` excepts a catch-up finding. Its id takes the year of
   `first_published`, as a history entry's does (§4.3), so a 2026 result keeps a 2026 id if the catch-up publishes in 2027, and
-  the counter runs on across all fields within that year. Its `depth` is `item` and its `updated` the special issue's date, which the catch-up's own writer sets (§12.7); no schema or
-  rule of R1 checks `history` or `depth` of a catch-up finding, and CATCHUP_SPAN checks dates only. A
-  finding has no `issues` list, so a Saturday never rewrites up to 12 finding files: a finding's issues are found by scanning
+  the counter runs on across all fields within that year. Its `depth` is `item` and its `updated` the special issue's date, which the catch-up's builder sets (§8.14); no schema or
+  rule checks `history` or `depth` of a catch-up finding, and CATCHUP_SPAN checks dates only. The fourth difference is
+  **`ledger_frame`**, the key that lets Pace C count a catch-up Landmark (§5.5): the Ledger's own frame entry that lists it, in the
+  pattern `ID_PATTERNS.ledgerFrame` (lower-case words joined by hyphens, with an optional `checker:` prefix, as `science-boty-2026`), else
+  null. The `Finding` schema allows it only on a `catch_up` finding filed as a `landmark` (`ledger_frame` is null on every other
+  finding), and the string rules read it as an identifier, never as prose. JL answered Drop on the non-AI Landmarks of 2026
+  (§8.14, "Pace C and the Ledger's frame"), so every catch-up finding is written with `ledger_frame` null and Pace C counts none of them
+  until a later PR adds the whole 2026 frame. A finding has no `issues` list, so a Saturday never rewrites up to 12 finding files: a finding's issues are found by scanning
   the issues for those that name it (`issuesNaming()`, §4.16).
 
 ### 4.5 Brief and DraftBrief
@@ -2527,8 +2568,8 @@ interface Term {
 }
 ```
 
-A term is added the first time a published finding, or a Learn piece's concept card (§4.16), defines it,
-under the id that §4.3 makes of its English term. Exactly one of `first_finding` and `first_learn` is
+A term is added the first time a published finding, or a Learn piece's concept card (§4.16; the 2026 catch-up's
+code lets either kind of piece define one, §8.14), defines it, under the id that §4.3 makes of its English term. Exactly one of `first_finding` and `first_learn` is
 non-null (SCHEMA), and a stored term without `first_learn` reads it as null. A term never changes after, except by a `removed` correction (§4.10), by the backlog's Chinese
 while its `zh` is null (§4.6), or by a `--force` rerun of the edition that added it: a term whose
 `first_date` is D and whose `first_finding` is set can only come from an earlier run of edition D, which
@@ -3042,7 +3083,7 @@ to `lib/config.ts` and to its test, in the same PR.
       (`pubs.aip.org`, `/`), each with kinds `paper` and `notice` and no type. K1e found three Ledger seeds whose DOIs land on them.
     - **Four own-page publishers** (`source-tiers.json` version 4; §0.4 row 734): `arxiv-help` (`info.arxiv.org`, `/help/`),
       `biorxiv-about` and `medrxiv-about` (each server's bare and `www` host, `/about/`) and `lean-lang` (`lean-lang.org`, `/about/` and
-      `/documentation/`), for the pages of a Learn concept card (§4.16, §12.7): a preprint server's account of how it screens and what it is, and
+      `/documentation/`), for the pages of a Learn concept card (§4.16, §8.14): a preprint server's account of how it screens and what it is, and
       Lean's account of itself. Each lists kind `lab_post` alone (the one kind whose only rung weight is Claimed, so a help page can carry no
       finding past Claimed) and no type, `deny_paths` or `reaction_paths`; the `arxiv`, `biorxiv` and `medrxiv` entries are unchanged, so a
       paper keeps kind `preprint` alone. A path is a prefix, so `/help` without its slash is no entry's, and the host rule of the URL test
@@ -3604,13 +3645,16 @@ Centre page, can then match. `tests/evidence.test.ts` checks that both texts are
 `draft` and `published` unless this paragraph says otherwise. SCHEMA, DATE_MISMATCH, DUAL_USE, SECRET_LIKE, CANARY and BLOCKED_HOST run in all
 three. REF_UNKNOWN, DUPLICATE, RETURN_NEW_FACT, SOURCE_SEEN, NUMBER_SOURCED, REPORT_DECISION and REPORT_UPHELD
 run in `draft` only, since each reads the run's own inputs; XREF, LANG_PARITY and FILE_LAYOUT in `published` only. ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS and BREAKING run in
-`published` only until R3 (§12.6) and the catch-up (§12.7) wire them to a draft: each check is also a pure function over plain
-arrays, which they will call.
+`published` only until R3 (§12.6) wires them to a draft: each check is also a pure function over plain
+arrays, which R3 will call, as the 2026 catch-up's `newRecordIssues()` already does on its records before they are written (§8.14).
 ZH_KEYS, ZH_PARITY and ZH_OFFICIAL run in `zh` only, ZH_RUNG_LABEL in `zh` and `seed`, and the other `ZH_*` codes in
 `zh` and `published`. SUBFIELD_UNKNOWN also runs in `seed`, and SEED_SOURCES in `seed` only. The seeder (§8.13) is that
 fourth scope, which the engine does not run: it calls `subfieldIssue()` (SUBFIELD_UNKNOWN), `rungLabelProblem()`
 (ZH_RUNG_LABEL), `officialUrlProblem()` (ZH_OFFICIAL's host test) and `invisibleIssues()` (the invisible-character test of SCHEMA,
-`lib/validate.ts`, which turns a seed file with such a character in a string back as a SCHEMA issue at its path) itself and runs SEED_SOURCES. "Stored records"
+`lib/validate.ts`, which turns a seed file with such a character in a string back as a SCHEMA issue at its path) itself and runs SEED_SOURCES.
+`catchup.ts` (§8.14) works the same way for its English files: it runs the draft-mode rules on each file as a one-finding draft, calls
+`subfieldIssue()` and `invisibleIssues()` itself, runs SEED_SOURCES and CATCHUP_SPAN (which no other caller runs), and judges its
+issue and Learn records with the pure functions of ISSUE_SECTIONS, ISSUE_ORDER and LEARN_BASIS before they are written. "Stored records"
 below says what each code reads in `published` mode.
 
 **Inputs and the engine's codes.** `validateDraft()` reads the context, the evidence, the pack, the metrics file and
@@ -3715,7 +3759,8 @@ and a finding, each reading the strings above:
   read until P6.
 - A Learn piece's own sources (`l1`, ...) are read as strings, not yet as a container of sources: PRIMARY_ONLY, SOURCE_IDS,
   SOURCE_URL, SOURCE_SEEN and TERM_DEFINED read the sources of findings and of the brief only until the catch-up and R3
-  wire the Learn pass in (§12.6, §12.7). GO_DEEPER never reads one, since a Learn piece has no Go deeper.
+  wire the Learn pass in (§12.6). The catch-up reads a piece's sources and terms itself, before its push, with the same tests as
+  pure functions (`learnSourceIssues()`, `learnTermIssues()`, §8.14). GO_DEEPER never reads one, since a Learn piece has no Go deeper.
 - XREF and FILE_LAYOUT: their rows, and §4.16.
 
 **What NUMBER_SOURCED reads as a number.** Cyber's `numbersIn()` and `numberMatches()` (`lib/text.ts`) read the prose
@@ -3757,7 +3802,7 @@ and Z fixture through the whole validator, runs the builder's named cases (`NAME
 `fixtures/src/build.ts`, each a mutation of a valid draft with the exact sets of error and warning codes it gives) and its
 own published-mode cases, and checks the code table: `RULE_CODE_TABLE` (`lib/rules/index.ts`) lists, for each code of the
 table below, the kinds of test F, S, T and Z that the code must have, and each kind listed has a case that runs and passes,
-but for the T of `SEED_SOURCES`, which only the seeder reports (§8.13) and P2 tests. T: named cases, which most codes have,
+but for the T of `SEED_SOURCES`, which only the seeder reports (§8.13) and P2 tests, and `CATCHUP_SPAN`, which only `catchup.ts` reports (§8.14) and `tests/rules-catchup.test.ts` tests. T: named cases, which most codes have,
 each with the exact issues it gives. A T in `RULE_CODE_TABLE` makes a named case required for that code and bars none for
 another: the builder holds many more named cases than the table lists a T for, so a code listed for F or Z alone may have
 them too. The published-mode
@@ -3832,7 +3877,7 @@ holds and the tests that read it; the older tests read the old week alone, throu
 | `ISSUE_ORDER` | H | Each development's `significance`, as the issue stores it, is at most the one before it, so the most important comes first; within one level the agent's order stands |
 | `LEARN_BASIS` | H | A discovery holds 1 to 3 `based_on` ids and its first is a finding whose rung on the piece's `published` date (its newest `rung_history` entry recorded on or before that date) is Checked or above and that `filedAs()` does not file as a setback on that date, so a later fall shows on the finding's own page and never fails the frozen piece; a concept card holds 0 to 5. The piece's English title gives a non-empty `termIdOf()` of at most 57 characters, so that publish's id with a suffix up to -99 stays within §4.3's 60 (an error at `title`), and a stored piece's `id` is that id or that id with a suffix `-2` to `-99`. Every lesson is a real discovery. A stored piece whose title a valid `removed` correction rewrote (§4.12 "Removed text"; `removedPaths()` holds `title` for `learn:<id>`) skips the title and id checks and keeps the basis checks, since its id no longer follows from its words. Its check is `learnBasisProblems()`, which the catch-up and R3 call for a new piece |
 | `BREAKING` | H | A day file's `breaking` is null or names a finding that, as filed on the day file's date, is Major or Landmark with an AI role (`hasAiRole()`), and either that day's items show it at a counted rung, new or having reached that rung through an entry recorded that day, or the day's `rung_changes` move it to disputed or retracted. A data-only day file may hold only that fall. A Landmark made without AI is never Breaking. What a day file may name is §4.5's day file bullet (`breaking`). Its check is `breakingProblems()` |
-| `PRIMARY_ONLY` | H | Every source URL passes `isPrimary(url, kind)`, §4.11's URL test: on the allowlist for its kind, never on `press_hosts` unless a `reaction_sources`, `labs.json` or `checkers.json` entry names it, never a denied path or DOI prefix; in draft mode its article type also fits its kind (`articleTypeFits()`, §4.11's type check). A correction's `source_url`, when it is not null, is judged too, at `corrections[i].source_url`, on the corrections being published (a draft's own; in published mode the stored ones that brief adds, Stored records): it names no kind, so it passes the URL test when it passes for some kind but `post` (a reaction or statement page included; a researcher's post is its author's own view and never a record to correct a finding by, so a post address alone fails) and, in draft mode, its article type fits some kind that admitted it, and a page that fails is told once. **Verify in P2:** on a week of packs collected on Kobol, which candidates collect drops for failing `isPrimary()` and where each `doi.org` URL among the candidates lands; P2 adds the entry or path of each that is a primary record (§4.11's examples lack, for instance, Dryad and figshare for datasets), so the agent can cite what its pack offers. A `post` source passes `isPrimary(url, "post")`, which reads `config/post-hosts.json` alone (§4.11; `statement_suffixes` never gives `post`), so a post on a press host that is no listed platform or page entry, a denied path and an unlisted institution's page fail, and a post-host URL fails for every other kind. A Learn piece's own sources are not read until the catch-up and R3 wire the Learn pass in (§12.6, §12.7) |
+| `PRIMARY_ONLY` | H | Every source URL passes `isPrimary(url, kind)`, §4.11's URL test: on the allowlist for its kind, never on `press_hosts` unless a `reaction_sources`, `labs.json` or `checkers.json` entry names it, never a denied path or DOI prefix; in draft mode its article type also fits its kind (`articleTypeFits()`, §4.11's type check). A correction's `source_url`, when it is not null, is judged too, at `corrections[i].source_url`, on the corrections being published (a draft's own; in published mode the stored ones that brief adds, Stored records): it names no kind, so it passes the URL test when it passes for some kind but `post` (a reaction or statement page included; a researcher's post is its author's own view and never a record to correct a finding by, so a post address alone fails) and, in draft mode, its article type fits some kind that admitted it, and a page that fails is told once. **Verify in P2:** on a week of packs collected on Kobol, which candidates collect drops for failing `isPrimary()` and where each `doi.org` URL among the candidates lands; P2 adds the entry or path of each that is a primary record (§4.11's examples lack, for instance, Dryad and figshare for datasets), so the agent can cite what its pack offers. A `post` source passes `isPrimary(url, "post")`, which reads `config/post-hosts.json` alone (§4.11; `statement_suffixes` never gives `post`), so a post on a press host that is no listed platform or page entry, a denied path and an unlisted institution's page fail, and a post-host URL fails for every other kind. A Learn piece's own sources are not read by the engine until R3 wires the Learn pass in (§12.6); the catch-up reads them itself before its push (`learnSourceIssues()`, §8.14) |
 | `SOURCE_SEEN` | H | Every URL, a draft correction's `source_url` (when it is not null) included, was in the pack, a search result or a fetch of this run (Cyber's evidence set, by `normalizeUrl()`; a source's `doi` is never looked up). A cited `post` also needs, in this run's evidence, a page snapshot with page text: its URL is among the pages fetched and the text is not empty (a login wall, a challenge page or an empty script shell is kept as no text by `isEmptyPage()`, `scripts/lib/snapshot.ts`), so a post that cannot be read without a login never counts. The rule does not compare the post's publisher with the page text |
 | `SOURCE_URL` | H | https; no user info; unique after `normalizeUrl()` within a container (the URL alone counts: two sources with one DOI and different URLs are no duplicates, nor is a page that the brief and a finding each cite); not on a `redirect` or `archive` entry of `BLOCKED_HOSTS` (Cyber's `sourceUrlProblem()`). The test of https is Cyber's `isHttpsUrl()`, a lenient `new URL()` read that passes an address with spaces around it or a missing `//`, since `normalizeUrl()` names the same page, and caps no length (`safeHref()`, §7, shows one over 2,000 characters unlinked). A correction's `source_url`, when it is not null, is held to all but the uniqueness test (two corrections may cite one page), on a draft's corrections and on every stored correction, as an error on one being published and a warning on an archived one (Stored records); any other blocked host in it is BLOCKED_HOST's |
 | `GO_DEEPER` | H | 1 to 3 ids, of kinds paper, preprint, proof, dataset, registry, checker, statement or lab_post (a setback's may also be notices); the ids are counted as listed, so a repeated id counts again and fails nothing here, and an id that names no source is SOURCE_IDS's |
@@ -3876,8 +3921,8 @@ holds and the tests that read it; the older tests read the old week alone, throu
 | `XREF` | H (published) | A brief's finding ids exist; each finding's `briefs` lists the briefs that show it (in its story, items or deep dive; a brief that only names it, in its Lead, rung changes, review, correction or report lines, may be listed and need not be) and only editions that name it (§4.6); terms, `related` ids and a glossary term's `first_finding` exist; corrections and reports name existing records, with sequential ids; the path of each `removed` correction holds `REMOVED_TEXT` ("Removed text"); the archive index lists exactly the stored briefs. `validatePublished()` is given one brief and no folder, so it skips what needs the others (another edition's `briefs`, the archive index, the file list, and which terms are hidden for their own name, §8.9: LANG_PARITY then excepts none). A run over a whole content folder (`validateAll()`) also checks that each stored brief has the files it points at, each a regular file: its metrics file (`pace.metrics_file`, unless its Pace `status` is `missing`, §5.4) and its day's `status/D.json`, a data-only edition's included (its inputs manifest is not asked for), else one error at `briefs/D.json: pace.metrics_file` or `briefs/D.json: (status)` naming the file to restore; a file that is there but does not parse is the SCHEMA issue of its own file and is not reported again. Not checked: that a term's `first_date`, a correction's `date` or a report's `resolved_on` is a stored edition's date, that a correction's `report_id` and its report's `correction_id` name each other, and the archive index's `finding_count` and `corrected`. A `publishing` date with no `briefs/D.json` in the folder is one error at `(publishing)`, since no record would then be judged as being published. R1, on a whole folder: an issue's finding ids (`developments`, `ladder`, `waiting`, `didnt_hold`) exist, its `learn` names a stored Learn piece and its `trend.metrics_file` is a regular file; a weekly issue has a stored brief or day file of its own date (so also that day's status file, which is asked of every brief), and each development's finding is shown, or named in `rung_changes`, by a brief or day file dated in `covers` (the check waits while a brief of the window does not parse), which is the stored form of ISSUE_SECTIONS' "one of the week's"; each development of a special issue is a `catch_up` finding and each `catch_up` finding is a development of exactly one special issue (a special issue needs no brief or status file of its date); a Learn piece's `based_on` ids exist and its `first_used` is the date of the earliest stored issue whose `learn` names it, or null; a term's `first_learn` and a correction's `issue_id` and `learn_id` name stored records, and the path of each `removed` correction on them holds `REMOVED_TEXT`; the archive index lists exactly the stored briefs, issues and Learn pieces; no brief of an old format is dated after the earliest day file; and a day file's items, rung changes, `breaking` and correction and report lines name findings that exist. Not checked: an issue's S snapshots against the findings, `waiting` and `ladder` against a recompute, and the `computed` counts |
 | `LANG_PARITY` | H (published) | A brief with `languages.zh` true has a non-null `zh` on each `L10n` of its own, the `after` of each correction it lists, the title of each finding it names (§4.6), the explainer, figure alt and glossary terms of each finding it first published (except a term hidden for its own name, §8.9), and each rung note recorded on its date in a finding it names. All are fixed once published, so a later English-only edition never fails an older brief; a null `zh` anywhere else, such as a correction's `before` copied from English-only text (§4.1), shows in English (§6) |
 | `FILE_LAYOUT` | H (published) | Cyber's `FILE_UNEXPECTED`: only the paths of §3 under `content/`. The walk ignores `.DS_Store` anywhere and a regular file named `README.md` in the folder's root, the placeholder that keeps an empty content folder in git; any other path is a stray at `<path>: (file)`, a `README.md` in a subfolder, a `README.txt`, a `.gitkeep` and a link or folder named `README.md` among them. `classifyPath()` (`lib/rules/published.ts`, which publish's tree check reads too) is the one list of paths: `briefs/D.json`, `status/D.json`, `metrics/D.json` and `metrics/inputs/D.json` named by a real calendar date; `findings/<id>.json` named by the finding's id; `issues/<id>.json`, where the id is a real date that is a Saturday (a weekly issue) or a special id (a year, a hyphen and a word, never date-shaped, at most 40 characters); `learn/<id>.json`, where the id is a term id of at most 60 characters; and the fixed files `state/pace-weekly.json`, `glossary.json`, `corrections.json`, `reports.json` and `archive-index.json`. A link, a special file or a folder that cannot be read as a file is a stray too |
-| `SEED_SOURCES` | H (seed) | With `--verify` (on Kobol): every source URL of a seed file has a page snapshot, one already in `cache/snapshots/` or one taken now from a 2xx answer with HTML that holds page text (a browser check or an empty page is none, §0.4 row 347), as Cyber's `snapshotUrls()` takes them (a PDF or a refused page of a paper with a DOI gets the paper's own abstract, §4.11, row 343); `ledger-seed.ts` (§8.13) runs it in place of `SOURCE_SEEN`, and `QUOTE_VERBATIM` matches each quote in the snapshots' text; its passing and failing cases are §8.13's tests (P2). **Settled in P2** (K1b, §4.11; §0.4 row 341): 21 of the 31 seed publishers refuse that GET from Kobol (a challenge page, an error answer or a page without the article); a seed whose source is refused cites the same record on a page that answers, such as its PubMed or PMC record where that passes `PRIMARY_ONLY` and holds the quotes, and P2's PR names any seed that still has none, which stays out of `seed/ledger/` until one answers |
-| `CATCHUP_SPAN` | H (seed) | Each catch-up file is in span: its `first_published`, or the date of a rung entry after its first (a check, a confirmation or a fall), is from 2026-01-01 to 2026-12-07, and later entries may follow it; and no entry is dated after the run's date. Reported by `scripts/catchup.ts` only (§8.14), as SEED_SOURCES is reported by the seeder alone; a file out of span fails it alone (§12.7) |
+| `SEED_SOURCES` | H (seed) | With `--verify` (on Kobol): every source URL of a seed file has a page snapshot, one already in `cache/snapshots/` or one taken now from a 2xx answer with HTML that holds page text (a browser check or an empty page is none, §0.4 row 347), as Cyber's `snapshotUrls()` takes them (a PDF or a refused page of a paper with a DOI gets the paper's own abstract, §4.11, row 343); `ledger-seed.ts` (§8.13) and `catchup.ts` (§8.14) run it in place of `SOURCE_SEEN`, and `QUOTE_VERBATIM` matches each quote in the snapshots' text; its passing and failing cases are §8.13's tests (P2). **Settled in P2** (K1b, §4.11; §0.4 row 341): 21 of the 31 seed publishers refuse that GET from Kobol (a challenge page, an error answer or a page without the article); a seed whose source is refused cites the same record on a page that answers, such as its PubMed or PMC record where that passes `PRIMARY_ONLY` and holds the quotes, and P2's PR names any seed that still has none, which stays out of `seed/ledger/` until one answers |
+| `CATCHUP_SPAN` | H (seed) | Each catch-up file is in span: its `first_published`, or the date of a rung entry after its first (a check, a confirmation or a fall), is from 2026-01-01 to 2026-12-07, and later entries may follow it; and no entry is dated after the run's date. Reported by `scripts/catchup.ts` only (§8.14), as SEED_SOURCES is reported by the seeder alone; a file out of span fails it alone |
 
 **RUNG_EVIDENCE's routes and needs.** A draft judges each rung entry of a new finding and each one it adds to a stored
 finding (the returning entry's and the rung changes'); published mode judges every entry of every record. An entry with a
@@ -3927,7 +3972,7 @@ page:
   compared whole, in NFKC and lower case with runs of blanks collapsed (`sameName()`, `lib/rungs.ts`). This catches a post or
   checker whose institution is named, exactly, in `who`. It cannot catch a co-author: `who` holds organisations, not people
   (§4.3), and the comparison sees no author list. So "a post never supports a rung for the person's own result" rests on
-  the agent's author check (STYLE.md §3) and, for the catch-up, the reviewers' (§12.7), as the Known limit says.
+  the agent's author check (STYLE.md §3) and, for the catch-up, the reviewers' (§8.14), as the Known limit says.
 - **`two_experts`**: the entry's `checks` (§4.3) hold at least 2 counted posts: each a `post` of the finding that the finding
   held on or before the entry's `recorded` date and that has a `published_at`, none repeated, one of them the entry's own
   source, each meeting `outside`, by at least 2 different persons (`publisher`) with at least 2 different affiliations (each
@@ -4016,7 +4061,7 @@ from the original team, or that two experts are from the same group. Nor can it 
 their page on an institution's own host) and from nothing else, never from press or a third party's list (STYLE.md §3); a
 person whose own page names no institution gets no `post` source. Those judgements are the agent's (STYLE.md §3 and §7) and,
 for the Landmark Ledger, the seed writers' and reviewers' (§8.13, §10 P2) and, for the catch-up, the writers' and
-reviewers' (§12.7):
+reviewers' (§8.14):
 
 - open every post and cite it for a route only when its author says they checked, reran or verified the result; a reaction
   that only praises is a reaction, not a check (STYLE.md §3);
@@ -4027,7 +4072,7 @@ reviewers' (§12.7):
 - cite a `post` (for a route, for Disputed or as a reaction) only when its author is a named researcher whose own page
   gives a research affiliation; never a journalist's, an outlet's, a press office's or an explainer's account (STYLE.md §7).
 
-For the catch-up, the writers and reviewers record the author comparison in each item's entry in `docs/CATCHUP.md` (§12.7),
+For the catch-up, the writers and reviewers record the author comparison in each item's entry in `docs/CATCHUP.md` (§8.14),
 as `docs/LEDGER.md` does for a same-journal Confirmed (§8.13).
 
 **Admit early.** Claimed gains `dataset` and `proof` besides `statement` and `lab_post`, for released code, data or weights
@@ -4176,6 +4221,13 @@ numbered steps in a physics finding's `found` pass, and fail once a stored corre
 stored record against anything that can change after it was published. The records being published are
 the brief that `validateAll(dir, { publishing: D, config })` names, which publish passes for D's
 data-only and full commits only (as Cyber's), and the records D adds: the findings first briefed on D that are no Ledger seed, which are judged whole; the findings D gave new text, which are judged in that text alone; the terms first used on D; the corrections dated D; and the reports decided on D. A finding D gave new text is a finding that is not judged whole (one first briefed earlier, or a Ledger seed, §8.13, whether or not a brief has shown it) whose `updated` is D and that holds a `rung_history` entry recorded on D, a `since_then` note dated D or a source added on D (what a `returning` entry and an agent's or a script's rung change write, §4.4, §5.8, §8.7). Only those entries are judged as being published, the Chinese of an entry with its English, with the finding-level facts a rule needs to read them; the rest of that finding, its title, explainer, figure, `subfield`, every older entry and every older source, stays an archived record, since frozen text changes only through a `removed` correction (§4.10) and a config list that grew after publication must not stop an edition on text nobody can edit, a retraction notice (§8.9) included. `RUNG_EVIDENCE` reads `checkers.json` for a new rung entry only and takes the list as met for an older entry, the finding's kind, sources, `who` and trial being read from its whole record whichever entry is judged; `WHO_SAYS`' read of `checkers.json` against `how_sure`, `FIGURE_LICENCE`'s host test and `SUBFIELD_UNKNOWN` read only a finding first briefed on D that is no seed. A finding whose `updated` is D only through a `removed` correction's rewrite or the Chinese backlog's fill (§4.6) adds no entry (the rewrite puts `REMOVED_TEXT` where text was, and the backlog's Chinese was judged by the Chinese draft's own run) and is wholly an archived record. A Ledger seed (`history`, §8.13), whether or not a brief has shown it, is never judged whole: its text was judged when it was seeded (`ledger-seed.ts`) and only a `removed` correction can rewrite it, so from its first brief it is judged like a returning finding, in the entries a date gives it alone, and a seed that a brief shows without adding an entry is not judged at all. A finding first briefed on D that is no seed is judged whole. `validatePublished()` takes the whole stored content (every finding, the glossary, every correction and report), the config, and the file's date and the date being published when it has them, since XREF cannot tell a record that does not exist from one it was not given; its SCHEMA issues for a brief that fails its schema have paths relative to the brief (`lead[0].text`), while `validateAll()` puts the file's name in front of every path (`briefs/D.json: lead[0].text`).
+An issue is being published on its own date and a Learn piece on the day it was published (`BeingPublished.issues` and `.learn`, `lib/rules/run.ts`), and each is judged
+against `config/` as a finding being published is; every other stored issue and piece is an archived record. The 2026 catch-up's push names
+another target, `validateAll(dir, { publishing: { issue: id }, config })` (`PublishingIssue`, §8.7, §8.14): the records being published are the special issue, each
+catch-up finding it lists (judged whole, as a finding first briefed on the issue's date that is no seed), the terms whose `first_finding` or
+`first_learn` is one of those findings or one of the pieces, and the Learn pieces published on the issue's date (as built, also a catch-up finding with no AI role whose
+`catch_up` entries are recorded on that date, of which JL's Drop leaves none, §8.14); no brief, correction or report is being published, and every
+other record is archived. An issue the folder does not hold publishes nothing: `validateAll()` says so with one XREF at `(publishing)`, as it does for a date with no brief.
 Every test that reads `config/` or a `run.json` budget runs on those alone: `PRIMARY_ONLY`,
 `RUNG_EVIDENCE`'s `checkers.json` tests, `HYPE_WORDS`, `TERM_DEFINED`'s jargon tests, `FIGURE_LICENCE`'s
 host test and publish's HEAD, `READING_LEVEL`, `COUNTS`' `findings_max`, `SUBFIELD_UNKNOWN`, the page
@@ -4646,7 +4698,7 @@ with no AI role and a Landmark setback refiled with no AI role are left out.
 Two records beside the finding and the brief: the **issue** (`content/issues/<id>.json`) and the **Learn piece**
 (`content/learn/<id>.json`), and a mark on findings, **the catch-up mark**. Publish is the only writer of each
 (§8.7). The day file, which keeps a day's filing where the brief kept its prose, is a member of the `Brief`
-union of §4.5. No stored file of these records exists before the 2026 catch-up (§12.7) and R3's Saturday run
+union of §4.5. No stored file of these records exists before the 2026 catch-up's push (§8.14) and R3's Saturday run
 (§12.6); R1 builds the schemas, the loader, `classifyPath()` and the validator's rules first, so that each is tested
 against sample issues before any real one is written. Their draft forms (`DraftDay`, `DraftIssue`, `DraftLearn`) are
 R3's and stay in §12.3 until R3 folds them. The words the agent writes into them are held to the word budgets and
@@ -4658,7 +4710,7 @@ says what the records hold and what XREF asks of them as records.
 One file per issue. A **weekly** issue's id is its date, a Saturday; it is published by the run dated D, D a
 Saturday, and covers the briefs and day files dated D − 6 to D (the news of Saturday to Friday, since each
 run's window ends on the morning of its own date, §8.3). A **special** issue (the 2026 catch-up's `2026-so-far`,
-§12.7) has an id that is never date-shaped. The record's `format` is `weekly` or `special` (`ISSUE_FORMATS`,
+§8.14) has an id that is never date-shaped. The record's `format` is `weekly` or `special` (`ISSUE_FORMATS`,
 §4.2); schemas in `lib/schema/issue.ts`, built from the unrefined `IssueBase`:
 
 ```ts
@@ -4669,7 +4721,7 @@ interface Issue {
   format: "weekly" | "special";   // S
   date: IsoDate;                  // S: the Taipei date publish wrote it; equals id when weekly
   covers: { from: IsoDate; to: IsoDate }; // S: weekly, date − 6 to date; special, the catch-up's span as it sets
-                                  // it, { from: 2026-01-01, to: 2026-12-07 } (§12.7), whatever its date
+                                  // it, { from: 2026-01-01, to: 2026-12-07 } (§8.14), whatever its date
   languages: { en: true; zh: boolean }; // S: zh false until P6 (an English-only issue, §4.5's notice)
   published_at: IsoTimestamp; late: boolean; // S: late as a brief's; a special issue's is false
   week: L10n;                     // M: the week in one paragraph: what moved, and whether it was busy or quiet
@@ -4760,7 +4812,7 @@ Chinese characters over the same strings (null while English-only) and the numbe
 a `removed` correction (§4.10) makes it again, `issueComputed()` in `lib/apply.ts`; no rule checks it, as none
 checks a brief's `computed`.
 
-**The special issue** (the 2026 catch-up, §12.7) is the same record with `format: "special"`: `covers` is the
+**The special issue** (the 2026 catch-up, §8.14 holds the table of its fields) is the same record with `format: "special"`: `covers` is the
 catch-up's span, whatever the issue's date; `developments` lists every catch-up finding it publishes exactly
 once (1 to 60, `SPECIAL_DEVELOPMENTS_MAX`, no field cap), ranked by ISSUE_ORDER; `ladder` is `[]`; `waiting`
 lists its own findings that are waiting; `didnt_hold` has one entry for each of its findings whose rung is
@@ -4778,8 +4830,8 @@ finding files to add one: every page, context and rule finds a finding's issues 
 
 #### The Learn piece
 
-One file per piece, written only by publish: before R3 by the 2026 catch-up's publish (about twelve, so no
-week starts empty), from R3 also by the Saturday run when no unused piece fits (§12.6). `LEARN_KINDS`
+One file per piece, written only by publish: before R3 by the 2026 catch-up's push (a stock of them, so no
+week starts empty, §8.14), from R3 also by the Saturday run when no unused piece fits (§12.6). `LEARN_KINDS`
 (§4.2): `discovery` (retells a finding or a Ledger entry, with what has happened since) and `concept` (a short
 card on an idea readers need: what a preprint is, what Lean is, how a benchmark can mislead). The name `kind`
 is kept from the finding's: a Learn piece is no finding, and no existing key fits better. Schema in
@@ -4812,37 +4864,42 @@ interface LearnPiece {
   tests where it quotes). A concept card that needs a page no allowlist group admits (a proof assistant's own
   documentation, a benchmark's own site) waits for a config PR that admits it (`catchup-2026` admits a preprint
   server's and Lean's own pages, §4.11 and §0.4 row 734). A piece's sources are listed in
-  the archive index under the ref `learn/<id>` (§4.10).
+  the archive index under the ref `learn/<id>` (§4.10). The catch-up judges its pieces' own sources and terms before the push
+  (`learnSourceIssues()` and `learnTermIssues()`, §8.14), which §4.12 says the morning's draft rules do not yet do.
 - **Terms.** A Learn piece's jargon words are listed terms, as an explainer's are (TERM_DEFINED). A concept
-  card may define a new term, so `Term` (§4.9) has `first_learn` beside `first_finding`, exactly one of the
-  two non-null; `first_date` is the date of whichever added it.
+  card may define a new term (the catch-up's code lets a discovery do so too, §8.14), so `Term` (§4.9) has
+  `first_learn` beside `first_finding`, exactly one of the two non-null; `first_date` is the date of whichever added it.
 - **Frozen at publish,** as a finding's text is: `first_used` and `updated` are the only fields publish sets
   later. What happened to a retold finding after the piece was written shows on the finding's own page,
   which the piece links.
 - **Use.** `first_used` is set once, by the publish of the first issue whose `learn` names the piece, to that
-  issue's date. A piece may be named by later issues after the 25-issue gap of the weekly issue's section 6.
+  issue's date: the catch-up's push sets it, with the special issue's date, on the one piece that issue names, and leaves it null on
+  every other piece (XREF asks for exactly that). A piece may be named by later issues after the 25-issue gap of the weekly issue's section 6.
   The schema asks that `published` is on or before `first_used` and that `updated` is on or after both.
 
 #### The catch-up mark
 
-The 2026 catch-up publishes findings for results of 2026 that the daily run never reported (§12.7). They are
-ordinary findings, under the same rules, with three differences that the records carry:
+The 2026 catch-up publishes findings for results of 2026 that the daily run never reported (§8.14). They are
+ordinary findings, under the same rules, with four differences that the records carry:
 
 - **`catch_up: boolean`** (S) on `Finding` (§4.4): true on each finding the catch-up publishes, false on every
   other (a stored finding without the key reads false). It never changes after publication.
+- **`ledger_frame: string | null`** (S) on `Finding` (§4.4): the Ledger's own frame entry that lists a catch-up Landmark, which is
+  what lets Pace C count it (§5.5); null on every finding but a `catch_up` Landmark, and null on every catch-up finding while
+  JL's answer of Drop stands (§8.14, "Pace C and the Ledger's frame").
 - **Rung entries `by: "catch_up"`** (§4.4). Each entry the catch-up writes is dated by its own record (`date`
   the event's date, `recorded` the special issue's `date`), and sits only on a `catch_up` finding. Every rule
   and reader that excepts the seed's own entries (§4.5's definition of a change, the context's `news` reason,
   §5.6) excepts these the same way, since both are records of a result's past written at once. The sources a
   catch-up finding holds on the special issue's date are excepted as the seed's `seen_as` "seed" sources are;
-  they carry `seen_as` "fetched" (the catch-up read and snapshotted them, §12.7).
+  they carry `seen_as` "fetched" (the catch-up read and snapshotted them, §8.14).
 - **First showing and the id.** A catch-up finding is first shown by the special issue, which is no brief, so
   its `first_brief` is null and its `briefs` `[]` until a day file shows it (a returning finding with new facts,
   §4.4), and its `history` is false (the catch-up's own writer sets it; no schema or rule of R1 checks it). The `Finding`
   schema's rule that a finding that is no history entry has a `first_brief` excepts a catch-up finding. Its id takes the year of `first_published`, as a history entry's does
   (§4.3), so a 2026 result keeps a 2026 id if the catch-up publishes in 2027; the counter runs on across all
-  fields within that year. Its `depth` is `item`, `updated` the special issue's date; the catch-up's own writer sets these (§12.7); no schema or
-  rule of R1 checks them, and CATCHUP_SPAN checks dates only.
+  fields within that year. Its `depth` is `item`, `updated` the special issue's date; the catch-up's builder sets these (§8.14); no schema or
+  rule checks them, and CATCHUP_SPAN checks dates only.
 
 **Duplicates on later mornings.** Because a catch-up finding has no brief date, every reader that dates a stored
 finding by its `briefs` for DUPLICATE also dates a `catch_up` finding by the `date` of the special issue whose
@@ -4866,8 +4923,8 @@ issues, so no issue list is stored on a finding.
 | Path | Written by | Schema (`lib/schema/`) |
 |---|---|---|
 | `content/briefs/D.json` | publish | `Brief` (`brief.ts`): the old formats of §4.5 and the day file |
-| `content/issues/<id>.json` | publish (weekly from R3; the special issue by the catch-up) | `Issue` (`issue.ts`) |
-| `content/learn/<id>.json` | publish (the catch-up; from R3 also the Saturday run) | `LearnPiece` (`learn.ts`) |
+| `content/issues/<id>.json` | publish (weekly from R3; the special issue by the catch-up's `publishCatchUp()`, §8.14) | `Issue` (`issue.ts`) |
+| `content/learn/<id>.json` | publish (the catch-up's `publishCatchUp()`; from R3 also the Saturday run) | `LearnPiece` (`learn.ts`) |
 
 `classifyPath()` (`lib/rules/published.ts`) is the one reader of what a path under `content/` is, and
 `validateAll()`, the loader, publish's tree check (`CONTENT_LAYOUT` in `scripts/publish.ts`) and
@@ -4927,7 +4984,7 @@ and, for the rules date, at its top level (§4.11).
 |---|---|---|
 | **A. AI in leading journals** (the headline) | The weekly share of papers in the `journals.json` journals with `in_pace` true whose title or abstract names an AI method, per field and pooled, from OpenAlex. It does not change in v0.5 | The Pace line in the masthead of every page, as the headline (the front page's trend block says in one sentence what it means, §0.4 row 731); Trends; the issue's trend note when it picks A (R3); stored Monday briefs keep their charts |
 | **B. The Flood** | The same share over all papers in each field. It measures adoption, not discovery, and its label says so. It does not change in v0.5 | Trends; the issue's trend note when it picks B (R3) |
-| **C. AI's share of the Landmarks** | Landmarks with an AI role among all Landmarks that meet the pre-v0.5 Landmark bar (§5.5), setbacks left out, by year, from the findings (the Ledger history included) | Trends, with a caption naming the old bar; never the headline |
+| **C. AI's share of the Landmarks** | Landmarks with an AI role among all Landmarks that meet the pre-v0.5 Landmark bar (§5.5), setbacks left out, by year, from the findings (the Ledger history included; the 2026 catch-up's findings are left out until the whole 2026 frame is added, §5.5 (c)) | Trends, with a caption naming the old bar; never the headline |
 | **D. Hold rate** | Of AI claims first briefed at least 182 days ago, how many reached Checked by any route, fell, or are still open | Trends, with the dated note |
 | **Check speed** | The median days from a result's first public record to its first outside check, over the past 52 weeks, by route and overall (§5.10) | The front page's trend block, after the sentence that says what A means; Trends; the issue's trend note when it picks it (R3) |
 | **Counters** | Erdős problems with AI credit, mathlib theorems, AI-found drugs by phase, protein structures deposited, AI-content retractions, languages gaining a full Bible each year, ancient texts read with AI | The front page's trend block; Trends, each dated |
@@ -5173,7 +5230,8 @@ recent years for a reason of rule, not of science, and the comparison is the onl
 old bar: after `isCounted(filed)` it asks `meetsOldLandmarkBar(filed, corrections, D − 1, checkers)` (§4.4;
 `lib/rungs.ts`; `corrections` is in the signature and not read, since `filed` is already filed and an entry's route is
 its own key). The test is an exclusion, so every Landmark C counted before R1 stays counted. A Landmark drops out of C
-only when:
+only by one of two tests, the old bar's (a) and (b), which `meetsOldLandmarkBar()` runs, and the catch-up's (c), which `landmarkCounts()`
+runs after it. It drops out by the old bar when:
 
 - (a) none of its entries at a counted rung, recorded on or before D − 1, has an **old route**: an entry without
   `route`, or one whose route is `peer_review`, `machine_proof`, `record`, `independent_paper` or `trial`, or
@@ -5183,6 +5241,15 @@ only when:
   cites a `post`, and its reactions that cite no `post` come from fewer than 2 outside affiliations
   (`independentAffiliations()`, which moved into `lib/rungs.ts` from `lib/rules/ladder-ai.ts`, so the metrics need not
   import the rules).
+
+It drops out by the catch-up's test when:
+
+- (c) it is a catch-up finding (`catch_up` true, §4.16) whose `ledger_frame` is null: it is left out of both counts and of the
+  manifest's `ids`. The catch-up's Landmarks were gathered with AI in view, so counting one found only there would raise 2026's share by
+  selection; one that the Ledger's own AI-blind frame lists (`ledger_frame` non-null, `docs/LEDGER.md` "The frame") counts as any Landmark
+  does. JL answered Drop on the non-AI Landmarks of 2026 (§8.14, "Pace C and the Ledger's frame"), so every catch-up finding is
+  published with `ledger_frame` null and **C's 2026 row holds no catch-up Landmark, AI-aided or not, until a later PR adds the whole
+  2026 frame**. A finding that is no catch-up finding is never excluded by its frame entry. (c) has no date condition, so it holds for every date C is computed for, and the catch-up's push writes no metrics file (§8.14 "What is committed"), so no stored metrics file is changed by it.
 
 `rerun`, `experts` and `two_routes` are never old routes. `V04_CHECKER_IDS` is the frozen list of v0.4's 18 checker ids
 (`erdosproblems`, `erdosproblems-data`, `lean-mathlib-repo`, `lean-mathlib-docs`, `nobel-prize`, `breakthrough-prize`,
@@ -5198,7 +5265,8 @@ the history as of D − 1 only: entries are judged as stored then, never as a la
 whose only counted entry was recorded on D or later is not counted in D's C.
 
 **What readers see.** The Ledger and the front page's AI landmarks use the new bar (§4.12, §7 FrontPage and the front blocks), so a year may list
-more AI Landmarks than C counts; from R2 the Trends caption says so, naming the old bar (§7). On the stored findings
+more AI Landmarks than C counts, and the catch-up's Landmarks are on the site and in the special issue but in no C count (above); from R2 the Trends
+caption and Methodology say so, naming the old bar and the catch-up's exclusion (§7 Page text). On the stored findings
 of 2026-12-08 every counted Landmark has an old-route entry and no stored reaction cites a `post`, so C's stored
 values do not move on R1's merge day; the pinned C sentence keeps its form.
 
@@ -5210,7 +5278,8 @@ with an AI role, not `history`, whose rung when first briefed (the last `rung_hi
 rung then and is no case) was `claimed` or `preprint`, first briefed at least
 `hold_after_days` (182) days before D. D measures whether claims hold up, so setbacks, infrastructure and
 policy and people items are never cases, nor is a finding first briefed at a counted rung, even when its
-history starts with its preprint. `held`: their rung is now counted (`isCountedRung()`), by whichever route got
+history starts with its preprint, nor a finding with no first brief: a 2026 catch-up finding (§8.14) is written with `first_brief` null, so it is
+no case while it has none. `held`: their rung is now counted (`isCountedRung()`), by whichever route got
 it there, so from R1 a claim held by `rerun`, `experts` or a widened `curator` is held, which is the brief's "numbers
 count the wider Checked" and needs no code beyond the rung test; `fell`: disputed or retracted; `open`: still
 claimed or preprint. `too_few` while cases < `min_cases` (30; it and `hold_after_days` are
@@ -5238,7 +5307,7 @@ with its own `as_of`.
 | `pdb_structures` | api | RCSB search API (released entries, by `rcsb_accession_info.deposit_date`) plus RCSB's holdings file of unreleased entries (`rcsb-unreleased`, below) | Structures deposited last year and this year so far, released or not |
 | `ai_retractions` | api | The Retraction Watch data file via Crossref (`retraction-watch` in the registry) | Retractions per year whose reason includes computer-generated content |
 | `full_bibles` | manual | Wycliffe Global Alliance's annual statistics (`counters.json` `figures`) | Languages that gained a full Bible in each year (the difference between consecutive annual figures), with the total and the year of the figure |
-| `ancient_texts_ai` | ledger | The findings, as `filedAs()` files them on D − 1 (§4.10); its `source_url` is the tracker's own `content/findings` folder on GitHub | Humanities findings of kind `result` in subfield `ancient-texts`, with an AI role and a counted rung, so from R1 a result Checked by any of the five routes; read only on Mondays or with `--counters`, and carried otherwise like every counter (§5.7; §0.4 row 320) |
+| `ancient_texts_ai` | ledger | The findings, as `filedAs()` files them on D − 1 (§4.10); its `source_url` is the tracker's own `content/findings` folder on GitHub | Humanities findings of kind `result` in subfield `ancient-texts`, with an AI role and a counted rung, so from R1 a result Checked by any of the five routes; read only on Mondays or with `--counters`, and carried otherwise like every counter (§5.7; §0.4 row 320); a 2026 catch-up finding counts like any stored one (it needs no brief), from the first reading after the push (§8.14) |
 
 **`erdos_ai`** is `manual` (Kobol's K1d, 2026-11-28; §0.4 row 334), because no api route exists. The data
 repository `github.com/teorth/erdosproblems` holds 1,221 problems in `data/problems.yaml` with no AI field,
@@ -5579,9 +5648,9 @@ D − 1, and its `from` D − 364. Its figures reach the agent through `quotable
 
 **What it does not do.** No per-field figure (the cases are too few); no chart (a median of a few cases is a sentence
 and a table, not a line); no figure before `rules_v05_from`, so the measure starts empty and reads "too few to judge
-yet" until 5 results are checked after R1, and Methodology says so. The catch-up's findings (§12.7) are mostly no
-cases: their checks are dated by their own 2026 records, before `rules_v05_from`; their unchecked claims count in
-`waiting`. It has no reference figure, as C and D have none beyond Appendix D: it is computed from the findings alone,
+yet" until 5 results are checked after R1, and Methodology says so. The catch-up's findings (§8.14) are mostly no
+cases: their checks are dated by their own 2026 records, before `rules_v05_from` (a finding is read only from the morning after the push, since its
+entries are recorded on the push day); their unchecked claims count in `waiting`. It has no reference figure, as C and D have none beyond Appendix D: it is computed from the findings alone,
 and the named cases below pin its arithmetic. Calibration may add a D.6 once the overall figure is first not too_few.
 
 Tests (`tests/ledger-stats.test.ts`): the window's edges (an entry dated D − 364 is in, D − 365 out, D − 1 in, one
@@ -6115,7 +6184,7 @@ development of that special issue, in the issue's development order; (3) then ev
 then `id`. Each piece appears once, at its first place. The piece shown is at index ⌊`daysBetween(S, newestDate())` / 7⌋ mod the count,
 where S is the Saturday on or before the newest special issue's `date`, or `LEARN_ROTATION_START` ("2026-01-03", a Saturday) when no
 special issue is loaded. The rotation turns on Saturdays, needs no clock and no stored state, and every build of the same content shows
-the same piece, the catch-up's strongest discoveries leading it for the first weeks (§12.7); once R3 publishes weekly issues, the issue's
+the same piece, the catch-up's strongest discoveries leading it for the first weeks (§8.14); once R3 publishes weekly issues, the issue's
 choice replaces it.
 
 **Selectors of the other pages** (`lib/site-data.ts`; §6 lists them). `newestIssue()` is the issue with the newest `date`, weekly or special,
@@ -6130,7 +6199,7 @@ when none does. `newestBrief()` and `briefByDate()` return a `Brief` (§6).
 
 **Before R3** the morning still writes a daily brief with a story (§12.1). The page treats it as it treats a day file: its story and
 items are filings by `first_brief`, its `rung_changes` are moves, and the Lead rule may pick its story's finding. The brief stays whole at
-`/brief/<date>`. The real `content/` holds no issue or Learn piece until the catch-up publishes (§12.7), so its front page shows a `days`
+`/brief/<date>`. The real `content/` holds no issue or Learn piece until the catch-up publishes (§8.14), so its front page shows a `days`
 week with empty Latest issue and Learn blocks.
 
 ### IssueView and the issue pages
@@ -6240,9 +6309,11 @@ provisional weeks.
   lacks is drawn as such a year). All the bars share one scale, and filled against outlined tells the parts apart
   without colour (§0.4 row 449). Its caption is `landmarkCompare()`'s sentence ("5 of 9 in 2026 so far, against 4 of 46 in 2015 to 2019"),
   then, in a span `[data-old-bar]`, `rulesDated("charts.landmarksOldBar", rules_v05_from)` ("Counted by the Landmark bar in force before
-  21 Dec 2026, so the years compare fairly with 2015 to 2019."), only when the metrics file holds `rules_v05_from`, since the Ledger and the
+  21 Dec 2026, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from
+  the Ledger's own lists are added."), only when the metrics file holds `rules_v05_from`, since the Ledger and the
   front page's AI landmarks count by the new bar (§4.12) and a year may list more AI Landmarks than C counts; so it also shows on a Monday
-  panel whose file holds the date.
+  panel whose file holds the date. The second sentence is the 2026 catch-up's (§5.5 exclusion (c), §8.14): JL answered Drop on counting
+  its Landmarks, so every catch-up finding has `ledger_frame` null and C's 2026 row holds none until a later PR adds the whole 2026 frame.
 - **`HoldBar` (D):** one stacked bar of three parts, held (solid green), fell (solid brick) and open (an outlined
   strip), each named in the key under the bar with its count, their lengths the counts' shares of the cases; no
   percentage, since the metrics file holds none. Beside its counts it says "too few to judge yet" while
@@ -6488,8 +6559,9 @@ The three long Methodology texts (English; `<date>` is "21 Dec 2026" here, and e
   Landmark bar in force before that date, so that its years compare fairly with 2015 to 2019."
 - `methodology.paceCD` (under the Pace; it holds no `<date>`, since Methodology prints it with no metrics file at hand): "C counts, year by
   year, how many of the Ledger's Landmarks had an AI role. It keeps the Landmark bar in force before the rules widened, so its years compare
-  fairly with 2015 to 2019. The Ledger and the front page use the wider bar, so a year may list more AI Landmarks than C counts. D is the Hold
-  rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict."
+  fairly with 2015 to 2019. The Ledger and the front page use the wider bar, so a year may list more AI Landmarks than C counts. C leaves out
+  every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added. D is the Hold rate: how many AI claims held
+  up once they were old enough to judge. Both are shown as counts, never as a verdict."
 
 A route's Chinese label is P6's (`RUNG_ROUTE_INFO[...].zh` is null), so `ladderName(rung, route)`'s Chinese sentence leaves the route out until
 then, and a route badge on a Chinese page is set in an English-language span; an English label inside a Chinese string would break the
@@ -6504,7 +6576,7 @@ the PR that adds it, and a test fails on a loaded special id the builder cannot 
 | `quietWeek(week, screened)` | "Nothing at Notable or above has been filed since the issue of 12 Dec." (`open`; "was filed in the week of the issue of 12 Dec." for `issue`; "has been filed in the 7 days to 15 Dec." for `days`), then, when `ranked` is not null, "Over 4 mornings the run ranked 780 candidates; a candidate can be ranked on more than one morning." |
 | `issueTitle(issue)` | Weekly: "Issue of Saturday 12 December 2026". Special: `specialIssueTitle(id)` |
 | `specialIssueTitle(id)` | "2026 so far" for an id `<yyyy>-so-far`. Another special id needs its own title in the PR that adds it; a test fails on a loaded special id this builder cannot title |
-| `issueCovers(issue)` | Weekly: "News of Saturday 5 to Friday 11 December 2026", the days before `covers.from` and `covers.to`, since each run reads the day before its date (§4.16). Special: "Results of 1 January to 7 December 2026", `covers` as stored (§12.7) |
+| `issueCovers(issue)` | Weekly: "News of Saturday 5 to Friday 11 December 2026", the days before `covers.from` and `covers.to`, since each run reads the day before its date (§4.16). Special: "Results of 1 January to 7 December 2026", `covers` as stored (§8.14) |
 | `issueCoversShort(issue)` | The same two days as `issueCovers()`, for the chat edition's header (§12.6): weekly "5 Dec to 11 Dec 2026"; special "1 Jan to 7 Dec 2026". `tests/chat.test.ts` checks it names the days `issueCovers()` names |
 | `firstRecord(date)` | "First record 14 Mar 2026" |
 | `learnDates(published, firstUsed)` | "Published 12 Dec 2026 · First used in the issue of 19 Dec 2026", or "Published 12 Dec 2026 · Not yet in an issue" |
@@ -6713,7 +6785,7 @@ Cyber's block with `UT_` for `CT_` and `node_modules/.ut-lock-sha` for `.ct-lock
 `package.json` with the phase that builds its file, so `npm run` never names a missing file: Foundation
 has `postinstall`, `typecheck`, `test` and `check`, and `tests/repo-files.test.ts` checks that each
 script present matches this block. No test touches the network: `tests/setup/offline.ts` (Cyber's)
-loads before every test file from Foundation on.
+loads before every test file from Foundation on. `catchup` is the 2026 catch-up's tool (§8.14), run by hand on Kobol and no step of `check`.
 
 `schema:gen` and `schema:check` (`scripts/gen-json-schema.ts`) write and compare
 `routine/schema/draft-brief.schema.json` and `routine/schema/draft-zh.schema.json` (§4.1); `--check`
@@ -7053,7 +7125,10 @@ reads as no check speed and no note) and `config/checkers.json`'s entries, which
   `Nothing was published: logs/.lock could not be taken (EISDIR).`, the staged state kept (§0.4 row 412). The
   command line wires publish's own `publishState()` (§0.4 row 409; a dependency given as `undefined` is absent,
   one given as `null` is none); `runBackfill()` takes it as a dependency, and a caller that gives none has
-  `--push` refused before any work.
+  `--push` refused before any work. The checkout tests (a worktree, off `main`, uncommitted changes, and a checkout that git cannot read) are
+  `pushCheckoutProblem()` of `scripts/lib/git.ts`, which `catchup --push` uses too (§8.14), so both commands refuse in the same words:
+  "--push runs in the main checkout, not a worktree.", "--push runs on main (this checkout is on <branch>)." and "--push needs a clean
+  checkout: commit or stash the changes first."
 
 ### 8.5 build-context.ts
 
@@ -7178,7 +7253,7 @@ name, when it has one, so that DATE_MISMATCH holds the draft's `date` to it (a C
 ### 8.7 publish.ts
 
 > **Redesign v0.5:** from R3 this section is replaced by §12.6 (publishing the day file and the weekly issue); the
-> 2026 catch-up publishes through it first (§12.7).
+> 2026 catch-up publishes through it first, with the commit form `catch-up:` and `publishCatchUp()` (below, and §8.14).
 
 ```
 tsx scripts/publish.ts --date D [--data-only] [--state] [--force] [--dry-run]
@@ -7202,11 +7277,12 @@ layout check, push with retries, `pushPending()` and `dropPendingEditions()`), w
 | data-only | `briefs/D.json`, `status/D.json`, the staged `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` (none of the three when the tree already holds `metrics/D.json`), the findings the script rung changes touch, `reports.json` (intake), `archive-index.json` | `data-only: D` |
 | full | `briefs/D.json` and any earlier brief (or day file), `issues/<id>.json` or `learn/<id>.json` a `removed` correction rewrites, `status/D.json`, the staged `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` when the tree does not hold `metrics/D.json` yet (the data-only commit did not put it there), new and changed `findings/*.json`, the deletion of `findings/<id>.json` for each id in `ContentChanges.dropped` (a `--force` rerun's, below), `glossary.json`, `corrections.json`, `reports.json`, `archive-index.json` | `edition: D (full)`, `(partial)`, `(full, English-only)` or `(partial, English-only)` (English-only when `languages.zh` is false) |
 | state | `state/pace-weekly.json` alone, never a metrics file (after go-live, `backfill --push`) | `state: pace to <cutoff>` |
+| catch-up | once: `findings/<id>.json` for each new finding, `issues/<special issue id>.json`, `learn/<id>.json` for each piece, `glossary.json` when a term was added and `archive-index.json`; no brief, status or metrics file (§8.14) | `catch-up: <special issue id>` |
 
-A subject holds dates, run ids, outcomes and the words `full` and `partial`, and nothing else, so that no model
+A subject holds dates, run ids, outcomes, the words `full` and `partial` and a special issue's id, and nothing else, so that no model
 text reaches a subject: `commitTitle()` throws when a date is no calendar date, a run id is not of the form
-`YYYYMMDD-HHMMSS`, an outcome is not one of a run's `outcome` values (`RUN_OUTCOMES`, §4.8) or an edition is
-neither `full` nor `partial`, and `COMMIT_RE` matches the forms above and no other. The `, English-only` part
+`YYYYMMDD-HHMMSS`, an outcome is not one of a run's `outcome` values (`RUN_OUTCOMES`, §4.8), an edition is
+neither `full` nor `partial` or a special issue id is not one (`ID_PATTERNS.specialIssue`, at most `ISSUE_ID_MAX` characters), and `COMMIT_RE` matches the forms above and no other. The `, English-only` part
 belongs to the full form's two subjects (`full` and `partial`) and follows the brief's own `languages.zh`; the
 data-only subject has none, whatever its brief's `languages.zh` is (`composeDataOnly()` sets it from the Pace
 sentence and the findings the brief names, so a data-only brief can have it true).
@@ -7214,7 +7290,7 @@ sentence and the findings the brief names, so a data-only brief can have it true
 `validateAll()` judges the tree as it will stand after the commit. The data-only and full commits name D as the
 edition being published (`publishing: D`, §4.12 "Stored records"); the status and state commits name none,
 since the tree of D's first status commit holds no `briefs/D.json`, and a `publishing` date with no brief in
-the tree is an XREF error. XREF also asks each stored brief for the files it points at (§4.12), so the tree of a
+the tree is an XREF error; the catch-up's commit names the special issue (`publishing: { issue: id }`, §4.12 "Stored records"). XREF also asks each stored brief for the files it points at (§4.12), so the tree of a
 data-only or full commit holds D's `status/D.json`, which the status commit wrote first, and D's
 `metrics/D.json`, which the data-only commit carries and, when that commit did not go out (`E_DATA_ONLY`, and the
 run went on), the full commit adds from the staged copy (§8.4). The metrics stage stages the file whenever it
@@ -7272,7 +7348,7 @@ once when the push failed. A status or state commit that did not land stays loca
 call throws `PublishError("push")`, except that a `SyncError` (a refused rebase) and the loop's validation
 refusal are thrown as they are; such a commit is asked about once after an accepted push and not at all after one
 that failed. `pushPending()` returns `{ pushed }` and throws `PublishError("pending edition")` while a data-only
-or full commit is among the local ones; `dropPendingEditions()` returns `{ dropped }`, the number of local
+or full commit is among the local ones (a `state:` or `catch-up:` commit is pushed like a status one); `dropPendingEditions()` returns `{ dropped }`, the number of local
 commits it reset away, with no list of subjects.
 
 `applyDraft()` (`lib/apply.ts`) turns the two drafts into writes: new findings get ids (§4.3), `depth`,
@@ -7312,7 +7388,7 @@ as stored before the commit.
 
 **Issues, Learn pieces and the index.** Apply writes weekday briefs only: `ContentChanges.brief` and `DataOnlyChanges.brief` are a
 `WeekdayBrief`, since a day file is written by R3 and is only ever rewritten here, and no edition of R1 creates an issue or a Learn
-piece. `ContentChanges.issues` and `.learn` hold the ones a `removed` correction rewrote, and publish writes them through their
+piece (the 2026 catch-up's one commit does, below). `ContentChanges.issues` and `.learn` hold the ones a `removed` correction rewrote, and publish writes them through their
 schemas to `issues/<id>.json` and `learn/<id>.json`. `StoredWorld.issues` and `.learn` are optional: absent means the world holds
 none to list. `updateArchiveIndex()` writes the index's `issues` list (newest `date` first, then id) and `learn` list (by id) from the
 lists the call passes (every stored one after the edition), else from the previous index's own with `corrected` set again from the
@@ -7327,6 +7403,20 @@ publish writes the same findings, briefs and index as before, but for the new ke
 `readIssues()`, `readLearnPieces()`, `unreadableRecords()`, `catchUpDates()` (a catch-up finding's date, the earliest special issue
 that lists it), `isIssueFileId()` and `isLearnFileId()`, which decide a valid id through `classifyPath()` so that the layout and the
 readers agree.
+
+**The 2026 catch-up's commit.** `publishCatchUp()` is the one call that writes a special issue, Learn pieces and a batch of new findings,
+once, for `catchup --push` (§8.14, which has the checks and the push's steps). It takes the run lock the caller holds, then opens as every
+call does (the 11:00 limit, then the target check, then `syncMain()`), refuses with `PublishError("pending commits")` when `main` holds a commit
+that GitHub lacks (the push would carry it with no one watching), has the caller's `prepare()` read the synced tree and build the plan, checks
+the 11:00 limit again (the reading of pages can take minutes), refuses any path outside `CONTENT_LAYOUT` and any file the commit may not hold
+(`checkCatchUpFiles()`: `findings/<id>.json`, `issues/<special issue id>.json`, `learn/<id>.json`, `glossary.json` and `archive-index.json`,
+the issue file and the archive index always present, and no finding, issue or Learn file written twice: `PublishError("already
+published")`), validates the tree as it will stand in a copy under `logs/catchup-push/` with `{ issue }` as the target, and only then writes
+the files into `content/`, validates them again, commits exactly them (a refusal if any other path is staged) with the subject
+`catch-up: <special issue id>` and pushes with the edition calls' loop. A failure, a refusal or a stopping signal puts `content/` back as it
+was (`catchUpRollback()`, which also removes the folders the call created), and a push that fails once its retries are used drops its own
+commit (step 9 above), so the catch-up never waits locally. `isEditionSubject()` is true for `data-only:` and `edition:` subjects only, so a
+`catch-up:` commit that a kill left local is pushed by the next morning's `pushPending()`, like a status or state commit.
 
 A returning note or an agent's rung entry (a returning entry's `rung`, or one in `rung_changes`) may cite
 a brief-level source, a `b` id (§4.5), while a stored finding cites `s` ids only; a new finding's own
@@ -7901,6 +7991,348 @@ finding, terms and archive-index entries, and a rerun is byte-identical; a seed 
 and one whose source is a PDF, each fail with SEED_SOURCES alone; a stored `removed` correction is
 applied on a rerun, and `unremovedSeeds()` names its file until the file holds `REMOVED_TEXT` at that
 path.
+
+### 8.14 catchup.ts
+
+```
+tsx scripts/catchup.ts --in seed/catchup [--verify] [--dry-run] [--push] [--date D] [--json]
+```
+
+The 2026 catch-up's tool (design v0.5; §12.1's phase map, and §12.7 for the Kobol steps that are left). The catch-up is a one-off set of 2026's biggest
+AI-aided results, written as findings under §4.12's rules and published together, with a few Learn pieces, as the special issue "2026 so
+far" (`2026-so-far`, §4.16). This part always says "the 2026 catch-up": "catch-up" alone also names the Pace backfill of `p5-golive` (§0.2,
+§10 P5) and the app's run after waking (§9.3). The branch `catchup-2026`, the field `catch_up` and the page label "Catch-up" are unambiguous
+where they stand. How the set was chosen (the longlist, JL's answers and the marks, the reading on Kobol) is history and lives in
+`docs/CATCHUP.md` and `docs/reports/catchup/`, not in this spec; this section says what the files are, what the script checks and what a
+push writes. The script follows `ledger-seed.ts` (§8.13): its `Io` seam, its strict argument parser and its handling of the output streams
+are that script's. `SeedFinding` cannot serve, since it asks for both languages in every string and `by: "seed"` entries, and after P2 no file
+is added to `seed/ledger/` (§0.4 row 37), so `lib/schema/catchup.ts` defines the catch-up's own forms, English only (the Chinese backlog
+fills them in P6, §4.6).
+
+**What a file rests on.**
+
+- **Records, never memory.** Every sentence of a catch-up finding rests on a passage a Kobol read took from a cited primary record. A fact
+  no read record shows is left out, as the Ledger's seeds left facts out (`docs/LEDGER.md`).
+- **The same rules as any finding.** The routes, bars and caps of §4.12 and every code that judges a new finding apply. A catch-up finding
+  sits at the rung its own dated records support on the day it is published, never higher: a claim nobody outside the team has checked stays
+  Claimed or Preprint, at most Notable and uncounted, with `big_if_holds` when it would matter a lot; a maker never lifts its own result and
+  praise is never a check (§4.12's `outside` and `experts`).
+- **New records only.** The catch-up writes new findings, terms, Learn pieces, one special issue and archive-index entries. It never edits a
+  stored finding, brief, term or correction: a result the store already holds is left to the morning's own paths (DUPLICATE, below).
+- **Falls count as much as climbs.** A claim walked back, withdrawn or disputed in 2026 is written when its records show it. A maker's own
+  statement withdrawing its claim shows Disputed (a `statement`); Retracted needs a notice (§4.12). `docs/CATCHUP.md` lists each fall it
+  could not write, with the reason.
+- **Never presented as reported live.** Every catch-up finding carries `catch_up: true`, its history is dated by its own records, and its
+  page prints "Catch-up: reported on <date>, first record <date>" (§4.16, §7 FindingPage).
+- **Disclosure.** The tracker is written by Claude, made by Anthropic. A result made with Anthropic's systems is written by the same rules as
+  any other and carries the disclosure (§4.4, `findingDisclosure()`).
+- **Selection stated.** "2026 so far" is a curated set, not a census. The special issue's `week` says so in its own words, and
+  `docs/CATCHUP.md` says how the set was chosen and what could not be written.
+
+**Span.** A catch-up finding is in span when its `first_published` (the result's own first public date, from its earliest source, §4.4) is
+from 2026-01-01 to 2026-12-07 (`CATCHUP_COVERS`, `lib/schema/issue.ts`), or when its first public record is older and a rung entry after the
+first (a check, a confirmation or a fall) is dated in that range; the test reads dates alone, so any such entry will do, not only the one that
+sets the current rung. 2026-12-07 is the day before the first real morning (2026-12-08, §10 P5): from that morning on, the daily run reports
+results itself, so the catch-up never races it. A result whose whole history lies before 2026 is out of span, however famous; it may still be
+the example of a concept card (Learn pieces, below), cited from its records. A rung entry dated after 2026-12-07 (a journal version that appeared later) is still written: a finding's
+history runs to the day it is published, so no entry is dated after the run's date.
+
+#### The files
+
+`seed/catchup/` holds `findings/<first_published>-<nn>.json` (one `CatchUpFinding` each, `nn` from 01 to 99 for one date), `learn/<slug>.json`
+(a `CatchUpLearn`, the slug lower-case words joined by hyphens) and `issue.json` (the `CatchUpIssue`, the special issue's written text); any
+other entry is a SCHEMA issue. The `catchup-2026` PR carries the folder; a file is named once and keeps its name. Each file is read as strict
+JSON and its strings are held to the door of §4.1 (`invisibleIssues()`). The forms, which `tests/schema-spec.test.ts` checks against
+`lib/schema/catchup.ts`:
+
+```ts
+interface CatchUpFinding {          // seed/catchup/findings/<first_published>-<nn>.json
+  longlist_id: string;              // ^L-\d{3}$: its row of docs/reports/catchup/decided.md; publish drops it
+  field: FieldId; subfield: string; kind: Exclude<Kind, "idea">; title: string;
+  explainer: { found: string; matters: string; ai_helped: string | null; how_sure: string;
+               background: string; could_lead: string };
+  go_deeper: string[]; ai: AiInfo; significance: Significance;
+  big_if_holds: string | null;      // §4.4: only while the last rung entry is claimed or preprint
+  ledger_frame: string | null;      // the Ledger frame entry (^(checker:)?[a-z0-9]+(-[a-z0-9]+)*$, such as science-boty-2026), null on
+                                    // every file until a later PR adds the frame's full 2026 set (Pace C, below); non-null only on a landmark
+  rung_history: CatchUpRung[];      // at least 1, oldest first, each dated by its own record
+  sources: DraftSource[];           // s1 to sN, with §4.3's affiliation
+  reactions: Reaction[]; artefacts: Artefacts; // Artefacts with §4.3's released
+  figure: Omit<Figure, "alt"> & { alt: string } | null;
+  who: Who[];
+  terms: ({ new: true; term: string; definition: string } | { new: false; id: string })[];
+  related: string[];                // at most 5: stored finding ids, or refs cu:<file stem> to other catch-up files
+  first_published: IsoDate;
+}
+interface CatchUpRung {
+  rung: Rung; date: IsoDate; source_id: string; route: RungRoute | null; note: string | null;
+  checks: { source_id: string; quote: string }[];  // as RungEntry.checks (§4.3): at least 2 on an experts entry, on a two_routes one
+                                    // by experts and on a Disputed one citing a post, else []
+}
+interface CatchUpLearn {            // seed/catchup/learn/<slug>.json: DraftLearn (§12.3) with refs
+  kind: "discovery" | "concept"; title: string; text: string;
+  based_on: string[];               // stored finding ids or refs cu:<file stem>
+  sources: DraftSource[];           // l1 to lN
+  terms: ({ new: true; term: string; definition: string } | { new: false; id: string })[];
+}
+interface CatchUpIssue {            // seed/catchup/issue.json: the special issue's M text
+  id: "2026-so-far";
+  week: string;                     // at most 150 words, one paragraph, no count
+  developments: { ref: string; text: string }[];  // refs cu:<file stem>, ranked; every file with an AI role once
+  trend: { text: string; chart: TrendChart | null };
+  learn: string | null;             // the slug of a file in seed/catchup/learn/, or null
+  didnt_hold: { ref: string; text: string }[];    // one per development whose last rung is disputed or retracted
+}
+```
+
+A ref is `cu:` and a file's name without `.json` (`cu:2026-03-01-02`, the date a real calendar date), or the id of a stored finding. A
+`CatchUpRung` carries `route` and `checks` itself, so an `experts` route or a dispute by posts is written and validated as on any finding;
+`SeedRung` is unchanged (§8.13), so the Ledger's seeds stay byte-identical. `CatchUpFinding` is a `DraftFinding` (§4.5) with `longlist_id`,
+`ledger_frame`, `CatchUpRung` entries and refs in `related`; the schema also asks that `ai_helped` is null exactly when `ai.role` is `none`,
+that a reaction citing a `post` repeats its person and affiliation (§4.3), and that `ledger_frame` is null on a file filed other than
+`landmark`. Everything else that §4.12 says of a finding (word budgets, counts, the source and route rules) is the rules', not the schema's.
+
+**How a file is written.** Each file was written from its card alone (page passages kept outside the repo, §4.1) by a writer and checked by an
+independent reviewer, as the Ledger's seeds were (§10 P2 step 4):
+
+- The six-part explainer at item depth, with the six parts in order, a title of at most 12 plain words, terms defined or listed for the
+  Glossary, and who says so on every claim (WHO_SAYS). `how_sure` starts with the rung's label and says plainly what checked it, or that
+  nothing outside the team has yet.
+- A rung history from the file's own records: one entry for each step they show, oldest first, each citing the record that shows it and dated by
+  that record's own date (a preprint's posting, a merge commit, a curator's entry, a post's timestamp, a notice's date), with `route` as
+  §4.12's table sets it and a note of at most 25 words saying what the record shows. A record that shows no day is no entry: the item is
+  written at the rung its dated records support. `experts` needs two named outside researchers of different affiliations who each say they
+  checked it, and praise is a reaction, not a check; `machine_proof` needs the proof accepted outside the team; `rerun` needs the finding Open
+  and another team's report; Confirmed by `two_routes` needs a second Checked route from a different party.
+- Reactions (at most 4) only as verbatim quotes of at most 25 words from a named outside researcher's own published reaction, a `post`
+  included, never a journalist's.
+- The AI role as STYLE.md §4 files it, with every AI system a cited source names and its maker.
+- Dangerous detail (§0.2, STYLE.md §9): a biology or chemistry result that touches a pathogen, toxin or weapon is described by its
+  significance only, or left out; DUAL_USE is the backstop.
+- Each item's frame, basis and caveats (what could not be read, why a rung stops where it does, the author lists compared for independence)
+  go to its entry in `docs/CATCHUP.md`, as `docs/LEDGER.md` holds them for the Ledger.
+
+#### Pace C and the Ledger's frame
+
+Pace C is AI's share of the Landmarks (§5.5). Its 2015 to 2025 Landmarks come from the Ledger's AI-blind frame (`docs/LEDGER.md` "The frame":
+Science's Breakthrough of the Year, Physics World's Breakthrough of the Year top ten, and the prize bodies of `checkers.json`). The catch-up's
+finds were gathered for AI, so counting one in C by that route would raise 2026's share by selection. So C counts a 2026 catch-up Landmark only
+when it was found on the Ledger's own frame and the frame's full 2026 set is published with it, and the frame entry is `ledger_frame`.
+
+JL answered **Drop** to "Non-AI 2026 Landmarks for Pace C" on 2026-12-10 at 10:45 Taipei (02:45 UTC): no 2026 Landmark without an AI role is
+written, and every catch-up file has `ledger_frame` null, so **Pace C counts no 2026 catch-up Landmark, AI-aided or not, until a later PR adds
+the whole 2026 frame** (§5.5 exclusion (c)). A catch-up Landmark is still a Landmark on the site, in the special issue and in `docs/LEDGER.md`'s
+"Added by the 2026 catch-up". The later PR will say how C then reads the stored ones, with a §0.4 row (stored findings are never edited, so a
+frozen id list in the style of `V04_CHECKER_IDS`, §4.12, is the likely form). `docs/reports/catchup/decided.md` records the answer as the line
+`Non-AI Landmarks answer: Drop`, which the script reads (an unanswered question is Drop), and each card keeps the frame entry it found, for
+that PR. Trends' caption (`charts.landmarksOldBar`) and Methodology (`methodology.paceCD`) say so in words (§7 Page text).
+
+#### Ids and dates the push writes
+
+With D the special issue's `date`, the Taipei date of the push (a dry run's `--date`, else today):
+
+- **Finding ids** in the special issue's `developments` order (its display order, as §4.3 assigns ids), each in the year of its
+  `first_published` (§4.16), the counter running on from the highest stored id of that year across all fields. A file that no development
+  names would follow in file order; the structure check refuses one (below), so none does.
+- **A finding** is written with `schema_version` 1, `depth` `item`, `rung` the last entry's, each rung entry `by: "catch_up"` with `recorded` D,
+  `since_then` [], each source `seen_as` "fetched" and `added` D, `first_brief` null, `briefs` [], `history` false, `catch_up` true,
+  `ledger_frame` as the file holds it, `applications` [], `updated` D and `disclosure` from `findingDisclosure()` (§4.4), `related` resolved to
+  the ids just given. `longlist_id` is dropped.
+- **Terms.** A new term takes `first_finding` the first file, in id order, that defines it, or `first_learn` for a Learn piece (either kind: the
+  code looks at no piece's `kind`) that defines one nothing else does, `first_date` D, `zh` null, and the fields of the findings that list it
+  (new or by id), else those of the findings its Learn piece is based on, else every field; a term the glossary already holds is reused. A file
+  that defines again a term the glossary holds, or an earlier file defined, fails TERM_DEFINED on every weekday: the verdict is made once, in
+  `planTerms()`, since the draft rules' own test of a term first defined on the draft's date reads a date that moves with the weekday.
+- **Learn pieces.** `id` is `termIdOf()` of the title, `-2`, `-3` and on for a taken id (§4.16); `published` D, `updated` D, `first_used` D for
+  the piece the special issue's `learn` names and null for every other piece (§4.16 "Use", XREF), `disclosure` true when the piece's title, text,
+  terms or sources mention Anthropic (`findingDisclosure()`'s test) or any finding it is `based_on` has `disclosure` true (a flag read from
+  the finding, not recomputed from the finding's text or sources).
+- **The glossary** is printed as the morning's writer prints it (`glossaryText()`): each stored term is read through its defaults, so every term
+  carries `first_learn` (null where none), and the commit's glossary diff adds `first_learn: null` to the stored terms that lack it (§4.1 "A
+  stored record may lack a key that R1 added", §0.4 rows 538 and 620). `glossary.json` is written only when the files add a term.
+- **The archive index** (§4.10) gains each source URL of a new finding and of a Learn piece that it lacks, with `first_cited` D, its finding id
+  or `learn/<id>` among its `refs` (the newest `ARCHIVE_REFS_MAX`), and `sha256` and `hashed_at` from the address's snapshot (both or neither,
+  with `last_check` null). An address already there keeps its `first_cited`, and gains the new ref; it is changed otherwise only when it has no
+  hash, was first cited on D and has a snapshot, and then it gains that snapshot's `sha256` and `hashed_at`. The `issues` and `learn` lists gain
+  the special issue's and each piece's row (`issueRow()` and `learnRow()`, `lib/apply.ts`). The other entries stay as they were.
+
+**The special issue.** The `Issue` of §4.16 with `format: "special"` and id `2026-so-far`:
+
+| Field | Value |
+|---|---|
+| `id`, `format` | `2026-so-far`, `special` |
+| `date` | D |
+| `covers` | `{ from: 2026-01-01, to: 2026-12-07 }` (`CATCHUP_COVERS`), the span, whatever D is |
+| `languages`, `status_note` | `{ en: true, zh: false }` and the English-only template (`statusNote()` for a full English-only edition), until P6 |
+| `published_at`, `late` | the push's start (a dry run's `D` at 06:00:00 Taipei, so that a rerun is byte-identical); `false` |
+| `week` | `CatchUpIssue.week`: what 2026 brought, what was checked, what fell, and that it is a selection. It gives no count (the page prints `computed.development_count`) |
+| `developments` | every catch-up file once (each has an AI role), in the order of `issue.json`, which ISSUE_ORDER holds to significance as filed on D, highest first, each text 2 or 3 sentences of new words, at most 70 words; at most 60 (`SPECIAL_DEVELOPMENTS_MAX`), no field cap; each carries the finding's `field`, `significance`, `rung` and the `route` of the entry it rests on |
+| `ladder` | `[]` |
+| `waiting`, `waiting_total` | the developments that are big claims waiting on D (`isBigClaimWaiting()`, §4.16), newest `first_published` first then finding id, at most 10 (`ISSUE_WAITING_MAX`); `waiting_total` counts all of them |
+| `trend` | `CatchUpIssue.trend`, with `metrics_file` the newest metrics file on or before D |
+| `learn` | the id of the piece `CatchUpIssue.learn` names, or null |
+| `didnt_hold` | one entry, at most 40 words, for each development whose rung on D is `disputed` or `retracted` |
+| `disclosure`, `computed`, `provenance` | as §4.16, with `disclosure` listing `week` and `trend` when their text mentions Anthropic, and `developments.<k>` or `didnt_hold.<k>` when that entry's own text does or when its finding's `disclosure` is true (§4.16 says it of a development; the catch-up applies it to a `didnt_hold` entry too); `issueComputed()` for the counts; `provenance.run_id` is the push's start in `YYYYMMDD-HHMMSS` (a dry run's, `YYYYMMDD-060000`), `code_commit` the checkout's HEAD (40 zeros when git cannot read it, for a dry run), `data_cutoff` the metrics file's |
+
+- **The trend note states no figure,** and `week` states no count. They are written days before the push and the Pace figures move each week,
+  so the note names its chart (`pace` or `landmarks`) and says in words what to look for; `issueFigureIssues()` refuses (SCHEMA) any number in
+  either text that is not a year, a date or a word from two to ten. Both `--dry-run` and `--push` print the note and the newest metrics file's
+  Pace sentence beside it (below), and Claude checks that the words still hold.
+- A special issue never starts a front-page week (§4.16, §7): "since the last issue" counts from the newest weekly issue. The strongest items
+  lead the front page through the special issue (Latest issue, §7) and through the Learn rotation until the first weekly issue names a piece.
+
+**Learn pieces.** A stock of them, so that the front page's Learn block (§7) and the first weekly issues never start empty (§12.1):
+
+- **Discoveries** retell a catch-up finding at a counted rung, or a Ledger finding, in 400 to 500 words with what has happened since
+  (LEARN_BASIS: on the piece's `published` date its first `based_on` is at a counted rung and not filed as a setback, read as the corrections
+  stand on that date). A discovery's `based_on` names no finding without an AI role (`hasAiRole()`), which the structure check holds.
+- **Concept cards** are 200 to 300 words on an idea the catch-up's readers need (what a preprint is, what Lean is and what "accepted outside
+  the team" means for a proof, how a benchmark can mislead, how a claim is walked back).
+- Primary sources only (PRIMARY_ONLY). A card that needs a page no allowlist admits waits for the config change §4.16 names; §0.4 row 734
+  admitted the preprint servers' and Lean's own pages (as `lab_post`), each host to be read on Kobol before a card cites it.
+- A piece's own sources `l1` to `lN` are judged as a finding's are, by `learnSourceIssues()` and its terms by `learnTermIssues()` (below).
+
+#### Checks (`--verify`)
+
+Every check runs on every call; `--verify` adds the reading of pages. In this order. Errors of stage 1 stop the run before the rest, those of
+stages 2 to 4 before any page is read, and those of stages 5 to 7 before the records are built:
+
+1. **Shape** (SCHEMA): each file as its form, the invisible characters, the file names (a `findings/` file is a regular file named for its
+   `first_published`), strays; and `docs/reports/catchup/decided.md` (`DECIDED_FILE`), which must be readable: JL's answer line and the marks
+   of the longlist rows (`parseDecided()`, a row's last cell `**Keep**` is kept, `Drop` dropped, any other unmarked). A file that did not
+   load stops the run here, since it is missing from the order that gives ids; so does a `decided.md` that cannot be read and one whose
+   `Non-AI Landmarks answer:` line ends in anything but Keep or Drop (a SCHEMA error; a missing line reads as Drop).
+2. **The date, and once.** `--date` (else today) is a calendar date, and the content folder holds no `issues/2026-so-far.json`: the catch-up
+   publishes once.
+3. **Structure** (SCHEMA, `structureIssues()`): every ref names a file of the folder, or a stored finding where the form allows one (a file's
+   `related` and a Learn piece's `based_on` may; the special issue's `developments[].ref` and `didnt_hold[].ref` are `cu:` refs to files of the
+   folder only, so a stored finding's id there fails as naming no file), and no file is related to itself;
+   every file is named by exactly one development and a development names no file twice (a file with no AI role would be no development, and
+   Drop refuses it: `ai.role` none is an error); `ledger_frame` is null on every file (JL's Drop) and is non-null only on a file filed
+   `landmark`; each `longlist_id` is a row of `decided.md` marked Keep and used by one file; a Learn piece's `based_on` names findings with an AI
+   role; `issue.learn` names a file of `learn/`; at most 60 developments; and `issueFigureIssues()`.
+4. **The trend file.** The content folder holds a metrics file dated on or before D whose `data_cutoff` is no later than the newest Sunday on
+   or before D minus 2 days.
+5. **The pages** (with `--verify`, on Kobol): each source URL of the findings and the Learn pieces gets a page snapshot, one already in
+   `cache/snapshots/` or one taken now with `snapshotUrls()` (§8.13's rules for a page the step skips), within `VERIFY_LIMIT_MS` (77 minutes,
+   the longest a `--dry-run --no-deadline` morning holds the lock, §9.3; a page not started by then has no snapshot and fails SEED_SOURCES).
+   `buildEvidence()` from the snapshots alone is the evidence that QUOTE_VERBATIM, NUMBER_SOURCED, ARTEFACT_FORMAT's artefact test and
+   PRIMARY_ONLY's type check read. Without `--verify` no page is read and those checks are skipped with an INPUT_MISSING warning.
+6. **The finding rules in draft mode,** each file as a one-finding `DraftFinding` with ref `new-1` and its routes, in the order the ids are
+   given, each file seeing the terms and findings before it, and judged as a draft of the frame date of D (`frameDate()`, as the seeder judges
+   a seed, §8.13): D itself on a Tuesday to a Saturday, D + 1 on a Monday and D + 2 on a Sunday, so that the draft's format is never a Monday
+   week or a Sunday deep dive: every code of `ledger-seed.ts`'s English list (`ENGLISH_CODES`) plus
+   BIG_IF_HOLDS and DUPLICATE, with SEED_SOURCES in place of SOURCE_SEEN (a source with no snapshot, or whose page holds no page text, is
+   SEED_SOURCES with `--verify`; a post counts only when its snapshot holds page text, not a login wall, §4.11), and `subfieldIssue()`.
+   DUPLICATE is read against every stored finding of any age (each is given as briefed on the frame date, so a title the mornings filed long
+   ago counts), not only the last 90 days, so a result the mornings filed since the read is caught. CATCHUP_SPAN (below) runs on each file.
+7. **The Learn pieces' own parts** (`learnSourceIssues()`, `learnTermIssues()`): SOURCE_IDS (`l1` to `lN`, no gaps), SOURCE_URL (https, no user
+   information, no redirect or archive link, no URL twice in one piece), BLOCKED_HOST, PRIMARY_ONLY's URL test and, with `--verify`,
+   SEED_SOURCES and PRIMARY_ONLY's type check on the snapshots; and TERM_DEFINED (each listed term appears in the text, each word of
+   `config/jargon.json` the text uses is a listed term, and a new term's definition uses no undefined jargon).
+8. **The new records,** built from the files with the ids the push would give and judged in memory (`newRecordIssues()`): the special issue by
+   ISSUE_SECTIONS and ISSUE_ORDER, each Learn piece by LEARN_BASIS, and the issue's and the pieces' words by the word budgets and safety
+   lists of §4.12 (WORDS, SENTENCE_LENGTH, HYPE_WORDS, NO_EM_DASH, READING_LEVEL, DUAL_USE, SECRET_LIKE, CANARY, BLOCKED_HOST), with the
+   findings as context: HYPE_WORDS lets a Landmark's development say "breakthrough", DUAL_USE reads a development with its finding's field,
+   and READING_LEVEL lets a discovery use its first finding's terms. A record that does not make its stored schema is a SCHEMA issue at its
+   file.
+
+**CATCHUP_SPAN** is reported by this script only, as SEED_SOURCES is reported by the seeder alone (§4.12's table has its row): a file out of
+span fails it alone. It errors at `first_published` when that is after 2026-12-07, or before 2026-01-01 with no later rung entry dated in the
+span, and at `rung_history[i].date` for each entry dated after the run's date; entries after the in-span one may follow it, including after
+2026-12-07 (`catchUpSpanIssues()`, `lib/rules/catchup.ts`; `tests/rules-catchup.test.ts`).
+
+#### `--dry-run` and the other flags
+
+- `--in DIR` is required and read relative to the working directory unless absolute; an unreadable folder is exit 2. `--verify` reads the
+  pages (above). `--json` prints one JSON object instead of lines. `--date D` is the special issue's date (a usage error with `--push`).
+- **`--dry-run`** builds the records and writes them into a copy of the content folder under `logs/dry-run/catchup/` (the tree is removed
+  first, so a rerun on the same files, snapshots and stored content is byte-identical), runs `validateAll()` on the copy with the push's own
+  target, `{ issue: "2026-so-far" }` (§4.12 "Stored records"), and prints what the commit would hold (`The commit "catch-up: 2026-so-far" would
+  hold N files under content/:` and each path), then the trend note and the newest metrics file's Pace sentence (`Trend note (<metrics_file>):
+  ...` and `The newest metrics file says: ...`). A dry run that fails removes the tree of the run before it, so no earlier tree is read as this
+  run's (`removed_tree` in the JSON), and a tree that `validateAll()` fails is kept and reported "written but is not to be used". The tree may
+  not be inside the content folder, nor the content folder inside it (exit 2). `--json` keys: `ok`, `date`, `verified`, `dry_run`, `findings`,
+  `learn`, `tree`, `files`, `removed_tree`, `trend`, `errors`, `warnings`.
+- **Hours and the lock.** `--verify` and `--dry-run` take `logs/.lock` and run from 05:30 to 01:40 Taipei, as a `--dry-run --no-deadline`
+  morning does (§9.3), so they never meet this morning's run or the siblings'; at other hours, or while a run holds the lock, they print
+  `REFUSED <reason>` (the JSON object `{ ok: false, refused }` with `--json`) and exit 1. A lock that cannot be taken at all (`acquireLock()`
+  throws, for example `logs/.lock` is a folder) is not made a refusal by these two flags: it is an uncaught error, printed with its stack, and exit
+  2, where `--push` turns the same case into a `REFUSED` line and exit 1 (a code change may wrap it the push's way). With neither flag the files are
+  checked without reading a page or taking the lock (`Valid: ... (no page was read)`).
+- **Exit codes.** 0 valid, dry-run tree written, or pushed; 1 invalid, refused, or a push that failed; 2 a usage error (an unknown or repeated
+  flag, a flag without its value, a stray argument, no `--in`, a `--date` that is no calendar date, and `--push` without `--verify`, with
+  `--dry-run` or with `--date`), an input folder or config that cannot be read, and a write error on the output streams. A `decided.md` that
+  cannot be read is a SCHEMA error of the check (exit 1).
+
+#### The push (`--push`, Kobol)
+
+After JL merges `catchup-2026` and the main checkout is fast-forwarded (§9.3, rule 4), one command in the main checkout, started from a message
+JL types, publishes the catch-up:
+
+```
+PATH=/opt/homebrew/bin:$PATH npm run catchup -- --in seed/catchup --verify --push
+```
+
+- **Refused before any work** (one line, `REFUSED <reason>`, exit 1, nothing written; the JSON object `{ ok: false, refused }` with `--json`), in
+  this order: a set `UT_CONTENT_DIR`; an `--in` that is not this checkout's own `seed/catchup` (the folder the merged PR holds; the absolute
+  form of the same folder passes, another clone or a folder outside the checkout does not); off arm64; outside 05:30 to 11:00 Taipei (after this
+  morning's run and the siblings', before publish's 11:00 limit); `content/issues/2026-so-far.json` exists (the catch-up publishes once; when
+  only a local commit holds it, because a stop between the commit and the push could not be caught, the line says so, and the next morning's
+  start pushes that commit, `git reset --hard origin/main` dropping it); a checkout that is not the main checkout, is off `main`, has
+  uncommitted or untracked changes or cannot be read by git (`pushCheckoutProblem()`, `scripts/lib/git.ts`, which `backfill --push` uses too,
+  §8.4); a file of `seed/catchup/` that git ignores (no PR held it); `logs/.lock` held or unreadable.
+- **Steps,** under the run lock: `syncMain()` as publish does (§8.7); a refusal (`PublishError` "pending commits") if `main` then holds a commit
+  that GitHub lacks, since the push would carry it unwatched (the morning's start pushes or drops those first); every check above on the tree as
+  it stands, with the pages read from `cache/snapshots/` first and the rest taken only while the 11:00 limit leaves the rest of the push a
+  minute (`READ_MARGIN_MS`; a page not read has no snapshot, so SEED_SOURCES stops the push before any file is written), the records built
+  with the push's own stamp (the live Taipei time of its start), the trend note and the newest Pace sentence printed (before any file is
+  written); the whole tree as it will stand validated in a copy under `logs/catchup-push/` with `{ issue }` as the target; then the files
+  written, validated again on the tree, committed and pushed with publish's push loop (a rebase after a rejected push is checked again),
+  and the lock freed. A refusal or a failure at any step leaves `content/` as it was and exits 1; an input folder or a config that cannot be read
+  is exit 2 here too, as for `--verify` and `--dry-run`, and also leaves `content/` as it was. A push that fails once its retries are used
+  drops its own commit (the edition rule of §8.7), so none waits locally for an unwatched later push.
+- **The commit** is one commit, subject `catch-up: 2026-so-far` (§8.7), holding exactly `findings/<id>.json` for each new finding,
+  `issues/2026-so-far.json`, `learn/<id>.json` for each piece, `glossary.json` when a term was added and `archive-index.json`; no status, brief
+  or metrics file. An existing finding, Learn or issue file is never written again (`PublishError` "already published"), and a path the layout
+  does not allow is refused. Content-only pushes skip CI (§9.2) and Vercel rebuilds the site.
+- **Output.** `Pushed "catch-up: 2026-so-far" (<sha7>) to main for <D>: <counts>.`, then `The special issue 2026-so-far is dated <D>. The commit
+  holds N files:` and each path; `--json` prints `ok`, `pushed`, `date`, `subject`, `sha`, `issue`, `findings`, `learn`, `terms`, `files` and
+  `trend` (`{ note, metrics_file, pace_sentence }`: with `--json` the trend note and the Pace sentence are this key and are not printed as lines),
+  and sends the push's progress lines to stderr. A failure prints `Nothing was pushed: <code (codes)>. content/ is as it was.`, or, when the checks
+  find errors, each issue and `N errors: nothing was written and nothing was pushed.`; with `--json` it prints `{ ok: false, pushed: false,
+  failed?, errors, warnings }`, `failed` the one-line cause and absent when the checks found errors (then `errors` and `warnings` hold the issues).
+- **A stopping signal.** SIGTERM, SIGINT and SIGHUP kill the child processes, undo the push (`catchUpRollback()`: a rebase in progress aborted,
+  a commit this call made reset away, the staged and written files put back and the folders it created removed), free the lock and exit
+  with 128 plus the signal's number (143, 130, 129). After a SIGKILL or a power cut between the commit and the push the lone `catch-up:`
+  commit stays local: `isEditionSubject()` is false for it, so the next morning's `pushPending()` pushes it, and a second `--push` is
+  refused with a line saying so. A `git push` already sent when the process stopped may still land; the next push then refuses "already
+  exists".
+- **§0.2** names this push among the direct pushes to `main`, with the morning run, a manual rerun, a manual publish step and `backfill
+  --push`; the PR carries no `content/`, so the mornings' counters and archive index never conflict with it.
+- **Once published, they are stored records.** An error is put right by a correction (§4.10, §4.16: `finding_id`, `issue_id` or `learn_id`),
+  a reader report or the morning's rung watch, never by editing or deleting a file. The next morning reads the new findings as stored records:
+  the rung watch follows each (§5.8: never checked before, so first in its order), so a preprint published in a journal since the read climbs by
+  `peer_review` in that morning's edition.
+
+#### What is committed
+
+The `catchup-2026` PR carries `seed/catchup/` (findings, Learn pieces and `issue.json`), `docs/CATCHUP.md` (how the set was chosen, the count by
+field, rung and route, every item's basis and caveats, every dropped or failed item with a reason, the falls first), `docs/reports/catchup/`
+(`decided.md`, the longlist and shortlist, the cards with passages only and no page text, the Kobol batch reports `KC1` to `KC3`), the code
+(`scripts/catchup.ts`, `scripts/lib/catchup.ts`, `lib/schema/catchup.ts`, `lib/rules/catchup.ts`, `publishCatchUp()` in `scripts/publish.ts`),
+`config/` entries that a read found (each read on Kobol first, §4.11), `docs/LEDGER.md`'s section "Added by the 2026 catch-up", the fixtures
+(`fixtures/catchup/`, built by `fixtures/src/catchup.ts`) and the tests. Never committed: page text, snapshots, the reading script, the OpenAlex
+key, Kobol's settings, anything under `cache/` or `logs/`. The PR carries no file under `content/`: the mornings change `archive-index.json`,
+`glossary.json` and the id counters every day, so content in a PR would conflict on merge and could take an id a morning gives first.
+
+**Tests** (offline, pages answered from `fixtures/feeds/` through `UT_FIXTURE_FEEDS` as `tests/ledger-seed.test.ts` does; the folder's worlds are
+`tests/helpers/catchup-world.ts`): `tests/catchup.test.ts` (a valid set writes its records and a dry-run rerun is byte-identical; each check
+above, with its failing file; the hours, the lock, the command line), `tests/catchup-push.test.ts` (each refusal exits 1 and writes nothing, a
+failure at any step leaves `content/` byte-identical, the commit and its subject, the 11:00 margin, a stopping signal),
+`tests/catchup-archive.test.ts`, `tests/rules-catchup.test.ts` (CATCHUP_SPAN), `tests/schema-catchup.test.ts` (the forms and refs),
+`tests/validate-published-issue.test.ts` (`validateAll()` with `{ issue }`), and cases of `tests/publish.test.ts`, `tests/rules-frame.test.ts`,
+`tests/ledger-stats.test.ts` (exclusion (c)), `tests/schema-finding.test.ts` and `tests/page-text.test.ts`.
 
 ---
 ## 9. Deployment and operations on Kobol
@@ -8788,11 +9220,11 @@ are §12.1's phase map row. R1's target was written first as §12.2 to §12.4 an
 
 ### The 2026 catch-up longlist (beside R1 and R2)
 
-**No branch and no PR.** Research on Kobol on evenings, never from 03:00 to 05:30: about 100 candidates
+**No branch and no PR; done on 2026-12-10.** Research on Kobol outside 03:00 to 05:30 (it ran on the morning of 2026-12-10 on JL's typed go, earlier than the evening start the plan had; the reads that remain, `--verify` and `--dry-run`, run from 05:30 to 01:40, §8.14): candidates
 from 2026 so far, ranked by how much each matters times how well it is checked under §4.12's bars, each
-with a one-line case and a proposed rung and route, and a shortlist of about 40 for JL in a Claude Doc
-table (§12.7). **Done when:** JL has marked each row keep or drop and added any of JL's own (§0.3), and
-the decided list is saved for `catchup-2026`.
+with a one-line case and a proposed rung and route, and a shortlist for JL in a Claude Doc table. JL answered its one
+question (Drop, on Pace C, §8.14) and handed the keep and drop marks to Claude, who saved the decided list for `catchup-2026`
+(`docs/reports/catchup/decided.md`). How the set was chosen lives in `docs/CATCHUP.md` and `docs/reports/catchup/`.
 
 ### R2: Site
 
@@ -8806,11 +9238,11 @@ only, and no run, config, rule or `content/` file.
 
 ### The 2026 catch-up publish
 
-**Branch:** `catchup-2026`, after R1 and R2 are merged. **Goal:** the shortlist JL kept, written as
+**Branch:** `catchup-2026`, after R1 and R2 are merged. **Goal:** the decided set, written as
 findings under §4.12's rules with `catch_up: true` and rung histories dated by their own records, the
-special issue `2026-so-far`, about twelve Learn pieces, and any new Landmark that passes the new bar;
-validated on Kobol and published through `scripts/publish.ts` after the merge, never as `content/` in
-the PR (§0.2, §12.7). Its Done when is §12.1's phase map row.
+special issue `2026-so-far` and a stock of Learn pieces; validated on Kobol and published through `scripts/publish.ts`
+(`catchup --push`) after the merge, never as `content/` in the PR (§0.2, §8.14). **State:** built and folded into §8.14, §4 and §5.5;
+its Kobol steps and the push are §12.7. Its Done when is §12.1's phase map row.
 
 ### R3: Weekly pipeline
 
@@ -9170,8 +9602,9 @@ R1's items below are built and folded into the main sections; each names the sec
   Saturday it then writes the issue, which is that morning's chat edition. A Breaking item, about once a month at most, is
   filed with its explainer in full that morning and leads the front page until the next issue. The rung watch looks for
   the fast routes. An issue lists at most 3 findings per field.
-- **The 2026 catch-up** (longlist beside R1 and R2, publish after R2; §12.7). About 40 of 2026's biggest AI-aided results,
-  from a shortlist JL reviews, written as findings under the new rules and published as the special issue "2026 so far".
+- **The 2026 catch-up** (longlist beside R1 and R2, built after R2; folded into §8.14, with its Kobol steps in §12.7). A curated set
+  of 2026's biggest AI-aided results, written as findings under the new rules and published once, with a few Learn pieces, as the
+  special issue "2026 so far".
 
 **What retires, and when** (§12.8 has the full list, with what stays and which old sections each part of §12 replaces):
 
@@ -9187,7 +9620,7 @@ R1's items below are built and folded into the main sections; each names the sec
 #### Phase map
 
 The phases run in this order, one branch and one PR each, under §0.1's rules (Codex reviews, Claude fixes, JL merges). The
-catch-up longlist is not a PR: it runs on Kobol beside R1 and R2. Build work runs in the cloud container; Kobol runs the
+catch-up longlist was not a PR: it ran on Kobol beside R1 and R2. Build work runs in the cloud container; Kobol runs the
 live reads, agent checks, dry runs, screenshots and the catch-up's reading, each started from a message JL types, in a
 worktree under `/Users/kobol/Projects/UnveilingTracker-worktrees/<branch>` (§9.3).
 
@@ -9195,9 +9628,9 @@ worktree under `/Users/kobol/Projects/UnveilingTracker-worktrees/<branch>` (§9.
 |---|---|---|---|---|
 | R0 Design v0.5 and this spec | `r0-redesign` (PR #9) | `docs/DESIGN.md` v0.5; §12; the pointer lines and the edits to the header, §0.1 to §0.3, §1 and §10; the P5 close-out `docs/reports/2026-12-08-p5-closeout.md`. No code, no config, no `content/` | All (writes them) | `npm run check` passes with no code changed (every sentence a test pins is kept); Codex's loop ends; JL merges |
 | R1 Evidence and records | `r1-evidence` (PR #10, built) | The routes and their mapping for stored entries, the `post` kind and `config/post-hosts.json`, the widened `checkers.json`, `big_if_holds`, the Landmark bar, `rules_v05_from`, the new rule codes; check speed and Pace C's old bar in the metrics; the schemas and validators of the day file, the weekly and special issue, the Learn piece and `catch_up`; `classifyPath()` and the archive index for `issues/` and `learn/`; `PROMPT.md` and `STYLE.md` for routes and posts | Folded in R1 into §4 and §5 (§12.2 keeps the record of the Kobol Verify and the questions for JL) | `npm run check` passes; on Kobol, `agent:check -- --all` passes with the canary safe, a dry run on that day's feeds publishes a full edition into `logs/dry-run/`, `validate:all` gives 0 errors on the real `content/` with no stored file rewritten, and the Verify of a post on each `post-hosts.json` platform is recorded; JL merges; the next real morning publishes a full edition under the new rules |
-| Catch-up longlist | None (Kobol, evenings; no PR) | About 100 candidates from the five places of §12.7, read on Kobol, ranked by how much each matters times how well it is checked, each with a one-line case and a proposed rung and route under §4.12; a shortlist of about 40 as a table in a Claude Doc | §12.7 (with §4.12's bars) | JL has marked each shortlist row keep or drop and added any of JL's own (about 15 minutes); the decided list is saved for `catchup-2026` |
+| Catch-up longlist | None (Kobol, outside 03:00 to 05:30; no PR; done on 2026-12-10) | Candidates read on Kobol, ranked by how much each matters times how well it is checked, each with a one-line case and a proposed rung and route under §4.12; a shortlist as a table in a Claude Doc | Done; its record is `docs/CATCHUP.md` and `docs/reports/catchup/` (with §4.12's bars) | JL answered the one question (Drop, §8.14) and handed the marks to Claude; the decided list is saved for `catchup-2026` |
 | R2 Site | `r2-site` (PR #12, merged) | The front page in its busy and quiet orders, the issue pages, the Learn pages, Big claims waiting, route and Open badges, the catch-up mark on pages, check speed and the dated note on Trends, the feed, the new page text keys; sample content with day files, issues and Learn pieces | Folded in R2 into §3, §4.12, §6 and §7 (with §4.2's badge labels and the display of check speed and the dated note); §12.5 keeps the Kobol milestone | `npm run check` passes (both site builds, every route static); on Kobol, the milestone of §12.5: the sample, `fixtures/site-quiet/` and the worktree's `content/` each built and screenshotted at 375 and 1280 px (a default run of `scripts/screenshots.mjs` is 14 images), the front page in both orders, and its looks read; the Vercel preview checked; JL merges; the production deploy is READY and `/` shows the new page |
-| Catch-up publish | `catchup-2026` | The kept items written as findings (the six-part explainer, a rung history dated by their own records, `catch_up: true`), the special issue `2026-so-far`, about twelve Learn pieces, and any new Landmark that passes the new bar added to the Ledger; published through `scripts/publish.ts` after the merge, never as `content/` in the PR (§0.2) | §12.7, §4.16 | Every item validates on Kobol; JL merges; the publish step on Kobol commits to `main` and `validate:all` gives 0 errors there; the production site shows `/issues/2026-so-far` and the Learn pieces |
+| Catch-up publish | `catchup-2026` | The kept items written as findings (the six-part explainer, a rung history dated by their own records, `catch_up: true`), the special issue `2026-so-far` and a stock of Learn pieces; published through `scripts/publish.ts` after the merge, never as `content/` in the PR (§0.2); `docs/LEDGER.md` gains its section "Added by the 2026 catch-up" | Folded into §8.14 (the script, the files, the checks and the push), §4.4, §4.12, §4.16, §5.5 and §7; the Kobol steps that remain are §12.7 | `npm run check` passes; on Kobol, KC3's `--verify` and `--dry-run` pass with no error and no warning and `validate:all` gives 0 errors on the dry-run tree (§12.7); Codex's loop ends and JL merges; the push on Kobol commits to `main` and `validate:all` gives 0 errors there; the production site shows `/issues/2026-so-far` and the Learn pieces; the next morning publishes as usual |
 | R3 Weekly pipeline | `r3-weekly`, then `r3-fix-<topic>` for a fix that must reach the next morning | The day file's filing, the Saturday issue (its stage, context, prompt, validation, publish and clock), Breaking, the one-line daily reply and the issue as the chat edition, the rung watch's fast routes; the daily brief formats retire | §12.6, §12.3 (the draft forms), §12.8 | `npm run check` passes; on Kobol, `agent:check -- --all` and the dry runs and timed Saturday run of §12.6 pass; JL merges; the first real Saturday after the merge publishes its issue by 04:25 and replies with it, and each weekday morning of that week without a Breaking item replies in one line |
 | P6 The Chinese pass | `p6-chinese` | §10 P6 on the new design: the Chinese of day files, issues and Learn pieces besides findings and terms | §10 P6, §12.6 (the Saturday clock) | As §10 P6. Starts after R3 is live and JL says to begin |
 | Calibration | `calibration` | §10 Calibration, plus check speed, the Breaking bar and the issue's length | §10 Calibration, §5.10 | As §10 Calibration, about four weeks after R3 goes live |
@@ -9221,9 +9654,9 @@ exist before the first Saturday issue.
   at `/brief/<date>` and in the Archive, and the chat edition is still the daily brief. The new `/` draws each newly filed
   finding as a block and can lead with the newest brief's story when it is the week's biggest result; §7 (FrontPage and the front blocks) says how the
   page reads before the first weekly issue exists.
-- **The catch-up never crowds a morning.** Its reading runs on Kobol on evenings, never from 03:00 to 05:30 (this morning
-  and CyberTracker's), and its publish step runs only from 05:30 to 11:00 Taipei (after both mornings, before publish's 11:00 limit) and
-  never while `logs/.lock` is held (§12.7). It
+- **The catch-up never crowds a morning.** Its reading runs on Kobol outside 03:00 to 05:30 (this morning
+  and CyberTracker's; `--verify` and `--dry-run` from 05:30 to 01:40), and its publish step runs only from 05:30 to 11:00 Taipei (after both mornings, before publish's 11:00 limit) and
+  never while `logs/.lock` is held (§8.14). It
   shares the Claude usage window with the mornings (§9.3), so a session stops when usage nears the limit.
 - **A fix the running morning needs before R3** gets its own small PR on `fix-<topic>`, proven with a dry run from its
   worktree outside 03:00 to 05:30, as P5's fix PRs were.
@@ -9260,7 +9693,7 @@ to appear in its snapshot (§4.12) is not built. Kobol also recorded that every 
 except `/docs`, `/blog`, `/learn`, `/posts`, `/papers` and the forum, a model's weights page included. What is left here is
 the questions R1's PR put to JL, now answered.
 
-Curators for `checkers.json` are read on Kobol first and added by PR as the catch-up longlist finds them (§12.7); R1
+Curators for `checkers.json` are read on Kobol first and added by PR as the catch-up longlist finds them (§8.14, `docs/CATCHUP.md`); R1
 itself added none it had not read. R1 may also add a `checkers.json` entry with route `machine_proof` for the Archive of
 Formal Proofs (Isabelle) after a Kobol read, with its own §0.4 row; the route does not depend on it.
 
@@ -9287,7 +9720,7 @@ one, and folded them into the main sections as built: the day file into §4.5, t
 catch-up mark into §4.16 (with §3's tree, §4.1's rule of no rewrite, §4.2's labels and §4.3's ids), the archive index,
 corrections and removable paths into §4.10, flags into §4.8, the rules, the strings and the budgets into §4.12, and the
 loader, publish, the apply step and the link check into §6, §8.6, §8.7, §8.9 and §8.11. **R2** draws the records (§6 and §7),
-**the 2026 catch-up** writes the first real ones (§12.7) and **R3** writes day files and weekly issues every morning and
+**the 2026 catch-up** writes the first real ones (§8.14) and **R3** writes day files and weekly issues every morning and
 Saturday (§12.6). What stays here is R3's: the draft forms, and where the drafts live (`drafts/D.json` is the day draft,
 `DraftDay` in `lib/schema/draft.ts`, and `drafts/D.issue.json` the Saturday draft, `DraftIssue` in `lib/schema/draft-issue.ts`).
 
@@ -9335,7 +9768,7 @@ prompts that write them.
 - `DraftIssue` has no ladder, waiting or snapshot: publish fills them from the stored records on the date. It has no
   corrections: the morning's day draft carries any correction of the day, an issue's included.
 - The 2026 catch-up writes its Learn pieces in the same shape as `DraftLearn`; its findings and the special issue are written
-  in the catch-up's own file form (§12.7) and validated as published records before publish writes them.
+  in the catch-up's own file form (§8.14) and validated as published records before publish writes them.
 
 ### 12.4 Metrics (R1 and R2 folded; R3 parts)
 
@@ -9427,7 +9860,7 @@ npm run build                                                # the worktree's co
 npm run color:check                                          # 0 failed
 ```
 
-The real `content/` has no issue or Learn piece until the catch-up publishes (§12.7), so its front page shows the `days`
+The real `content/` has no issue or Learn piece until the catch-up publishes (§8.14), so its front page shows the `days`
 week with empty Latest issue and Learn blocks: the screenshot shows JL what the site looks like on merge day.
 
 **Looks** (Kobol reads the 375 px screenshots and JL looks on a phone; each look ends in a fix commit with a §0.4 row or
@@ -10074,579 +10507,33 @@ prompt rows, `PROMPT-ISSUE.md`, `REPAIR-ISSUE.md` and the STYLE.md rows into §1
 in §4.12; and "P6 and the Saturday clock" into §10 P6 as its recommendation. Its §10 entry becomes `### R3: Weekly pipeline`
 with the milestone above.
 
-### 12.7 The 2026 catch-up
-
-A one-off set of about 40 of 2026's biggest AI-aided results (30 to 60, no per-field quota), written as findings under
-§4.12's rules and published together as the special issue "2026 so far" after JL has reviewed a shortlist (JL's answer 6
-of 2026-12-08). It runs in three steps, each named in §12.1's phase map:
-
-1. **The catch-up longlist** (beside R1 and R2; Kobol, evenings; no PR): about 100 candidates read from their primary
-   records, ranked, and a shortlist of about 40 put to JL as a table in a Claude Doc.
-2. **`catchup-2026`** (after R2 merges): the kept items written as seed-like files with their explainers and rung
-   histories, checked against their pages on Kobol, in one PR with the code that publishes them. The PR carries no
-   `content/`.
-3. **The catch-up publish** (after JL merges `catchup-2026`, before R3): one command on Kobol writes the findings, the
-   special issue, the Learn pieces, the glossary terms and the archive-index entries, validates the whole tree and commits
-   them to `main` through `scripts/publish.ts`.
-
-This part always says "the 2026 catch-up": "catch-up" alone already names the Pace backfill of `p5-golive` (§0.2, §10 P5)
-and the app's run after waking (§9.3). The branch `catchup-2026`, the field `catch_up` and the page label "Catch-up" are
-unambiguous where they stand.
-
-Four principles hold throughout:
-
-- **Records, never memory.** Every sentence of a catch-up finding rests on a passage a Kobol read took from a cited
-  primary record. A fact no read record shows is left out, as the Ledger's seeds left facts out (`docs/LEDGER.md`).
-- **The same rules as any finding.** The routes, bars and caps of §4.12 and every code of §4.12 apply. A catch-up finding
-  sits at the rung its own dated records support on the day it is published, never higher.
-- **New records only.** The catch-up writes new findings, terms, Learn pieces, one special issue and archive-index
-  entries. It never edits a stored finding, brief, term or correction: a result the store already holds is left to the
-  morning's own paths (Deduplication, below).
-- **Falls as prominent as climbs.** Claims that were walked back, withdrawn or disputed in 2026 are on the longlist and the
-  shortlist with the successes, so What didn't hold up starts with real cases (Honesty, below).
-
-#### Span
-
-A candidate is in span when it is not already a stored finding and either:
-
-- its first public record (`first_published`, §4.4: the result's own first public date, from its earliest source) is
-  dated 2026-01-01 to 2026-12-07; or
-- its first public record is older, but the record that sets its current rung (a check, a confirmation or a fall) is
-  dated 2026-01-01 to 2026-12-07.
-
-2026-12-07 is the day before the first real morning (2026-12-08, §10 P5): from that morning on, the daily run reports
-results itself, so the catch-up never races it. A result whose whole history lies before 2026 is out of span, however
-famous; it may still be the example of a concept card (Learn pieces, below), cited from its records. A rung entry dated
-after 2026-12-07 (a journal version that appeared later, a fall announced in January 2027) is still written when the item
-is: a finding's history runs to the day it is published (Writing, below).
-
-#### The longlist (catch-up longlist, Kobol)
-
-About 100 candidates from five places. Each is found from primary records only; press and outside explainers may point the
-reader to a record, never stand as one (§0.2).
-
-| # | Place | What is read | Found by |
-|---|---|---|---|
-| 1 | The labs' own posts and model cards since January | Each `config/labs.json` lab's posts and model or system cards that report a result in one of the seven fields, with the preprint, code, data or weights each links | The labs' own news and research pages, read on Kobol |
-| 2 | OpenAlex's 2026 papers in the leading journals that name an AI role | The works §5.1's `leading_ai` filter selects with `publication_date` from 2026-01-01 to 2026-12-07, listed (not grouped) and sorted by `cited_by_count`, then each paper's own page or abstract | `scripts/lib/openalex.ts` with the stored key (§5.1); budget below |
-| 3 | Curators' records | The Erdős problems list and its data, mathlib, the competition and benchmark organizers and prize bodies of `config/checkers.json`, and any new curator a read finds (each added to `checkers.json` by PR after a Kobol read, §4.11) | Each curator's own pages and change records |
-| 4 | Preprints with named outside reactions | arXiv, bioRxiv, medRxiv and SSRN preprints of 2026 that two or more named researchers outside the team discussed in their own posts or pages, on the hosts `config/post-hosts.json` (§4.11) admits or a `reaction_sources` page | The researchers' own posts and pages, read as §4.12 says (a post counts only when it was read and snapshotted) |
-| 5 | The five 2026 candidates P2 could not write | The five results below (The five 2026 candidates P2 could not write) | P2's cards in `docs/reports/p2-kobol/ledger-cards-c/`, every source read again |
-
-Each candidate becomes one row of `docs/reports/catchup/longlist.md`, in this shape:
-
-```ts
-  interface LonglistRow {           // one candidate (catch-up longlist)
-    id: string;                     // ^L-\d{3}$, in the order found; never reused
-    title: string;                  // ≤ 12 words, plain, as a finding title would be
-    field: FieldId;
-    place: 1 | 2 | 3 | 4 | 5;       // the table above; the first place that found it
-    first_record: IsoDate;          // the earliest dated record the read found
-    ai_role: AiRole;                // as STYLE.md §4 would file it; none only on a non-AI frame candidate (below)
-    ledger_frame: string | null;    // the frame entry that lists it (Pace C and the Ledger's frame, below), or null
-    proposed_rung: Rung;            // the rung the read records support today, under §4.12's RUNG_EVIDENCE
-    proposed_route: RungRoute | null; // the route of that rung's entry, null as §4.4 says
-    would_be: Significance;         // the significance it has if it holds (a claim is filed at most notable)
-    big_if_holds: boolean;          // proposed_rung claimed or preprint and would_be major or landmark
-    matters: 1 | 2 | 3 | 4;         // Ranking, below
-    checked: 1 | 2 | 3 | 4;         // Ranking, below
-    score: number;                  // matters × checked
-    case: string;                   // one line, ≤ 30 words: why it matters and what checked it
-    rung_record: string;            // the https URL of the record behind proposed_rung
-    cards: string;                  // docs/reports/catchup/cards/<slug>.json
-    note: string | null;            // a doubt the reviewer must settle (a date, an author list, a login wall)
-  }
-```
-
-**Deduplication.** A candidate that a stored finding already covers is not a row: the same DOI, arXiv id or trial id as a
-stored finding of any age, or a title with Jaccard 0.6 or more against a stored finding of the same field, of any age (§4.12
-DUPLICATE's tests, read against every stored finding, the Ledger's 57 included). A stored finding that has new facts in 2026
-gets them through the morning's returning entries and rung watch, never through the catch-up. The longlist is deduplicated
-again against `content/findings/` on the day the PR opens and on the push day, since the mornings keep filing.
-
-**Pace C and the Ledger's frame.** Pace C is AI's share of the Landmarks (§5.5). Its 2015 to 2025 Landmarks come from the
-Ledger's AI-blind frame (`docs/LEDGER.md` "The frame": Science's Breakthrough of the Year, Physics World's Breakthrough of
-the Year top ten, and the prize bodies of `checkers.json`). Places 1, 2 and 4 are chosen for AI, so a Landmark found only
-there would raise 2026's share by selection, whatever list is added beside it. So:
-
-- **C counts a 2026 catch-up Landmark only when it was found on the Ledger's own frame,** AI-aided or not, and only when the
-  frame's full 2026 set is published with it (JL's answer below). The frame entry is `ledger_frame` (`LonglistRow`,
-  `CatchUpFinding`, and from `catchup-2026` on `Finding`), for example `"science-boty-2026"` or `"checker:<id>"`, written from
-  the Kobol read of the frame's own page, never from memory.
-- **A catch-up Landmark with no frame entry** (found only through places 1, 2 or 4, or through a curator outside the frame)
-  is a Landmark on the site, in the special issue and in `docs/LEDGER.md`'s "Added by the 2026 catch-up", and is left out of
-  C (Effects on the numbers, below).
-- **Non-AI candidates.** The longlist reads, apart and outside the "about 40", 2026's candidates on the frame that meet the
-  Landmark bar with no AI role. They are written only if JL answers Keep to the shortlist's first question (The shortlist
-  JL reviews, below); the default is Drop. That is JL's choice, not the spec's: the plan's catch-up is AI-aided results
-  (JL's answer 6), and JL's default keeps Landmarks made without AI off the front page.
-- **When C leaves the catch-up out.** If JL answers Drop (or gives no answer), or a frame list for 2026 is not yet published
-  when the PR opens (read again on the PR day), the frame's full 2026 set is not published. Then every catch-up file is
-  written with `ledger_frame` null, so C leaves out every 2026 catch-up Landmark, AI-aided or not, until a later PR adds the
-  frame's full 2026 set. The card and `docs/LEDGER.md` keep each item's frame entry for that PR, which says how C then reads
-  the stored ones with a §0.4 row (stored findings are never edited, so a frozen id list in the style of `V04_CHECKER_IDS`,
-  §4.12, is the likely form). The PR and `docs/CATCHUP.md` say so.
-
-#### Ranking
-
-Each row gets two scores, and the longlist is sorted by `score` (high first), then `first_record` (older first), then `id`.
-
-| Score | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| `matters` (from `would_be`) | watch | notable | major | landmark |
-| `checked` (from the record behind `proposed_rung`) | claimed: the maker's own record only | preprint, or a fall shown by two or more outside posts only | checked by any route of §4.12, or disputed by a notice, an outside paper or a curator's record | confirmed or applied, or retracted by a notice |
-
-- A fall is scored by the record of the fall, so a walked-back claim about a big result ranks as high as a checked one.
-- A `claimed` or `preprint` row whose `would_be` is `major` or `landmark` is a big claim: written, if kept, at most Notable
-  with `big_if_holds` set (§4.4), uncounted, and listed in the special issue's `waiting`.
-- The scores order the table; they never decide a row alone. The shortlist is the first rows down to about 40, then every
-  fall below that line (so no fall is cut by rank), then up to five rows the writers flag as close calls. JL decides.
-
-#### The shortlist JL reviews
-
-Claude puts the shortlist to JL as one table in a Claude Doc in the Geo Tracker project, linked from the thread, with the
-rest of the longlist below it and the non-AI frame candidates in a section of their own.
-
-**The question first.** Before the table, the Doc asks one question: **"Non-AI 2026 Landmarks for Pace C: Keep or Drop"**,
-defaulting to Drop. It says plainly what each answer does to C:
-
-- **Drop (or no answer):** none is written. C leaves out every 2026 catch-up Landmark until a later PR adds the frame's full
-  2026 set (Pace C and the Ledger's frame, above). C's caption (`charts.landmarksOldBar`), `methodology.paceCD` (§7 Charts and
-  Page text) and `docs/CATCHUP.md` say so.
-- **Keep:** each is written as a `catch_up` finding with `ai.role` none, filed `landmark` (NON_AI_LANDMARK_ONLY allows that
-  only on a Landmark), and published by the same push, with its `ledger_frame`. It goes to the Ledger and into C's
-  denominator only. It is never a development or `waiting` entry of any issue, never a Learn piece's `based_on`, and never appears on `/`; a later fall of one is in a weekly issue's `ladder` and has its `didnt_hold` entry like any fall (ISSUE_SECTIONS) (§7 FrontPage and the front blocks read issues and `hasAiRole()`). If a 2026 frame list is still not
-  out on the PR day, Keep acts as Drop for C, and the PR says so.
-- The answer, with the date and time, is recorded in `docs/reports/catchup/decided.md`.
-
-Then the table, one row per item:
-
-| Column | Holds |
-|---|---|
-| # | Rank |
-| Result | `title`, linked to `rung_record` |
-| Field · first record | `field` label · `first_record` |
-| Rung · route | `routeBadge(proposed_rung, proposed_route)` (§4.2), with "Big if it holds" when `big_if_holds` |
-| Would be | `would_be` label |
-| AI role | `ai_role` label |
-| Frame | `ledger_frame`, or empty (only a frame row can count in C) |
-| The case | `case` |
-| Doubt | `note`, or empty |
-| Decision | Keep or Drop, for JL; empty until JL marks it |
-
-- **JL's part** (§0.3, about 15 minutes): answer the question, mark each row Keep or Drop, and add any result of JL's own at
-  the foot. An added
-  result is read on Kobol like the rest and kept only if its records pass §4.12's rules; if they do not, the PR says why.
-  An addition is a request to read, never a waiver of a rule.
-- **Saved decision.** Claude copies JL's answer to the question and the marked table, with the date and time JL finished,
-  to `docs/reports/catchup/decided.md`; that file is the list `catchup-2026` writes from. It keeps at most 60 items with an AI role (`SPECIAL_DEVELOPMENTS_MAX`, §4.16): if JL's Keep marks and additions pass 60, Claude asks JL which to drop before `catchup-2026` writes, falls last, and the file records the answer. Rows JL leaves unmarked are
-  dropped, an unanswered question is Drop, and the file says so.
-- A kept item may still fail when it is written (a record turns out unreadable, an author list shows the check was not
-  independent). The PR lists each such item with its reason; nothing is kept by lowering a rung's evidence.
-
-#### Where and when the reading runs
-
-- **Kobol only.** The cloud container cannot reach many publishers' pages, so every read of a page, an API or a post runs on
-  Kobol, in Remote Control sessions each started from a message JL types. The work sits in the worktree
-  `/Users/kobol/Projects/UnveilingTracker-worktrees/catchup-2026` on a local branch `catchup-2026` made from `main` (§9.3,
-  rule 4), never in the main checkout.
-- **Evenings, never the mornings.** A session starts from 18:00 and stops its reads by 01:40 Taipei, so nothing runs from
-  03:00 to 05:30 (this tracker's morning and CyberTracker's) and no read holds the network or the usage window when a morning
-  starts. Batches are named `KC1` (the longlist), `KC2` (JL's additions and the kept items read again) and `KC3`
-  (`catchup --verify`), each with a report in `docs/reports/catchup/`.
-- **The usage window.** The reading shares the Claude usage limit with the mornings and JL's own sessions (§9.3). A session
-  starts only when the newest morning's run record shows every window under 80% (`usage`, §4.8, as the chat edition's Notes
-  print it), and stops at the end of its current candidate when its own reading of usage reaches 80%.
-- **How pages are read.** As in P2's K2 batches: one node script kept outside the repo fetches each URL the way the snapshot
-  step does (§8.2; a plain GET with the run's user agent, no credentials, a 15 s timeout, at most 5 redirects, a 3 MB cap,
-  one request a second to a host, arXiv every 3 s), checks each DOI in Crossref, looks for open copies in PMC, Europe PMC,
-  bioRxiv and arXiv when a page is blocked, and reads a `post` as §4.11 ("Read and snapshotted, or it does not count") says: a Bluesky or Mathstodon post through `scripts/lib/posts.ts`, an X post as a page. A login wall, a challenge page or
-  an empty script shell is no text, so a post behind one does not count.
-- **Cards.** Each candidate's reads go to `docs/reports/catchup/cards/<slug>.json` in the shape of P2's ledger cards: each
-  source's fetch result, dates, Crossref record, type and up to six passages of the page's own text, checked word for word.
-  Page text stays outside the repo (§4.1). A passage keeps names and affiliations as the page prints them, and loses any
-  e-mail address or other personal detail (§0.2: the repo is public).
-- **OpenAlex.** Place 2 lists works through `scripts/lib/openalex.ts`, which reads the key from the keychain at run time and
-  never prints it (§0.2, §5.1). A list request with a search filter costs 10 credits, so the place-2 lists cost a few hundred
-  credits, far under the key's 10,000 a day and the 13,662 of the Pace backfill. An evening's requests share the key's day
-  (it resets at 08:00 Taipei, 00:00 UTC) with the next morning's run, about 198 credits (§5.1), so a session stops its
-  place-2 requests at 1,000 credits for the day.
-- **No agent.** The reading and the writing are done by Claude in sessions, never by the sandboxed morning agent, and no
-  catch-up step changes `routine/`, `.claude/` or the task.
-
-#### Writing each kept item (`catchup-2026`)
-
-After R2 merges, the worktree's branch merges `main` (no force-push), and the branch is pushed so the cloud container can
-read the cards. Each kept item then gets a writer and an independent reviewer in the cloud container, as the Ledger's seeds
-did (§10 P2 step 4), working from its cards alone:
-
-- **The six-part explainer** at item depth (§4.4 `depth: "item"`; the budgets of §4.12 for an item's parts, as a Ledger seed
-  has them), with the six parts in order, a title of at most 12 plain words, terms defined or listed for the Glossary,
-  and who says so on every claim (WHO_SAYS). `how_sure` starts with the rung's label and says plainly what checked it, or
-  that nothing outside the team has yet.
-- **The rung history from its own records.** One entry for each step its records show, oldest first, each citing the record
-  that shows it and dated by that record's own date (a preprint's posting, a merge commit, a curator's entry, a post's
-  timestamp, a notice's date), with `route` as §4.12's table sets it and a note of at most 25 words saying what the record
-  shows. A record that shows no day is not an entry: the item is written at the rung its dated records support, and the
-  card's `note` says what is missing. No entry is dated after the push day (RUNG_ORDER).
-- **The route rules of §4.12,** with their needs: a maker's own claim never lifts its own result (`outside`); `experts`
-  needs two named outside researchers of different affiliations who each say they checked it, and praise is a reaction,
-  not a check; `machine_proof` needs the proof accepted outside the team (`accepted`); `rerun` needs the finding Open and
-  another team's report; Confirmed by `two_routes` needs a second Checked route from a different party.
-- **Big if it holds** on each kept big claim: one or two sentences of at most 30 words naming what would settle it (§4.4,
-  STYLE.md §5 from R1).
-- **Reactions** (at most 4) only as verbatim quotes of at most 25 words from a named outside researcher's own published
-  reaction, a `post` included (§4.12), never a journalist's.
-- **AI role** as STYLE.md §4 files it, with every AI system a cited source names and its maker. A result made with
-  Anthropic's systems is written under the same rules, neither preferred nor left out; `mentionsAnthropic()` sets its
-  `disclosure` and the site and chat edition print `DISCLOSURE` (§4.4).
-- **Dangerous detail** (§0.2, STYLE.md §9): a biology or chemistry result that touches a pathogen, toxin or weapon is
-  described by its significance only, or left out; DUAL_USE is the backstop.
-- **Caveats.** Each item's frame, basis and caveats (what could not be read, why a rung stops where it does, the author
-  lists compared for independence) go to its entry in `docs/CATCHUP.md`, as `docs/LEDGER.md` holds them for the Ledger.
-
-The files, one per kept item, one per Learn piece and one for the special issue's text. `SeedFinding` (§8.13) cannot be
-used: it requires both languages in every string and `by: "seed"` entries, and after P2 no file is added to `seed/ledger/`
-(§0.4 row 37). So `lib/schema/catchup.ts` (in `catchup-2026`) defines the catch-up's own forms, English only (the Chinese
-backlog fills them in P6, §4.6):
-
-```ts
-  interface CatchUpFinding {        // seed/catchup/findings/<first_published>-<nn>.json (catch-up)
-    longlist_id: string;            // ^L-\d{3}$: its row of docs/reports/catchup/decided.md; publish drops it
-    field: FieldId; subfield: string; kind: Exclude<Kind, "idea">; title: string;
-    explainer: { found: string; matters: string; ai_helped: string | null; how_sure: string;
-                 background: string; could_lead: string };
-    go_deeper: string[]; ai: AiInfo; significance: Significance;
-    big_if_holds: string | null;    // §4.4, §4.5
-    ledger_frame: string | null;    // the frame entry (e.g. "science-boty-2026", "checker:<id>") when the frame's full
-                                    // 2026 set is published (Pace C and the Ledger's frame); else null; publish keeps it
-    rung_history: CatchUpRung[];    // ≥ 1, oldest first, each dated by its own record
-    sources: DraftSource[];         // s1…sN, with §4.3's affiliation
-    reactions: Reaction[]; artefacts: Artefacts; // Artefacts with §4.3's released
-    figure: Omit<Figure, "alt"> & { alt: string } | null;
-    who: Who[];
-    terms: ({ new: true; term: string; definition: string } | { new: false; id: string })[];
-    related: string[];              // stored finding ids, or refs "cu:<file stem>" to other catch-up files
-    first_published: IsoDate;
-  }
-  interface CatchUpRung { rung: Rung; date: IsoDate; source_id: string; route: RungRoute | null;
-                          note: string | null;
-                          checks: { source_id: string; quote: string }[] } // as RungEntry.checks (§4.3): ≥ 2 on an
-                          // `experts` entry, a `two_routes` one by experts or a Disputed entry citing a `post`, else []; publish copies it and writes
-                          // by "catch_up" and recorded (§4.16)
-  interface CatchUpLearn {          // seed/catchup/learn/<slug>.json: DraftLearn (§12.3, the draft forms), with refs
-    kind: "discovery" | "concept"; title: string; text: string;
-    based_on: string[];             // stored finding ids or "cu:<file stem>"
-    sources: DraftSource[];         // l1…lN
-    terms: ({ new: true; term: string; definition: string } | { new: false; id: string })[];
-  }
-  interface CatchUpIssue {          // seed/catchup/issue.json: the special issue's M text
-    id: string;                     // "2026-so-far"
-    week: string;                   // ≤ 150 words, one paragraph
-    developments: { ref: string; text: string }[]; // "cu:<file stem>", ranked; every catch-up file with an AI role once
-    trend: { text: string; chart: TrendChart | null };
-    learn: string | null;           // the slug of a file in seed/catchup/learn/, or null
-    didnt_hold: { ref: string; text: string }[]; // one per development whose last rung is disputed or retracted
-  }
-```
-
-File names follow the Ledger's (§3, §0.4 row 37): `<first_published>-<nn>.json`, `nn` 01, 02, … for one date. A file is
-named once and keeps its name. `CatchUpRung` carries `route` and `checks` itself, so an `experts` route or a dispute by
-posts is written and validated as on any finding; `SeedRung` is unchanged (§8.13), so the Ledger's seeds
-stay byte-identical.
-
-**Ids and dates publish writes** (the push, below), with D the special issue's `date`:
-
-- Ids in the special issue's `developments` order (its display order, as §4.3 assigns ids), each in the year of its
-  `first_published` (§4.16), the counter running on from the highest stored id of that year.
-- `catch_up` true, `depth` `item`, `history` false, `first_brief` null, `briefs` [], `rung` the last entry's,
-  `updated` D, `disclosure` from `mentionsAnthropic()`, `applications` [] (§4.4, §4.16), `ledger_frame` as the file holds it.
-- Each rung entry `by: "catch_up"` and `recorded` D; each source `seen_as` "fetched" and `added` D (§4.16).
-- New terms with `first_finding` (or `first_learn`) and `first_date` D; a term the glossary already holds is reused.
-- Each Learn piece: `id` by `termIdOf()` of its title (§4.16), `published` D, `updated` D, and `first_used` D for the piece
-  the special issue's `learn` names and null for every other piece (§4.16 "Use", XREF).
-- `related` and `based_on` refs resolved to the ids just given.
-
-#### Learn pieces
-
-About twelve, so that the front page's Learn block (§7) and the first weekly issues never start empty (§12.1):
-
-- **Discoveries** (about eight): each retells a kept catch-up finding at a counted rung, or a Ledger finding, in 400 to 500
-  words with what has happened since (LEARN_BASIS: on the piece's `published` date its first `based_on` is at a counted rung and not filed as a setback).
-  A discovery's `based_on` names no finding without an AI role (`hasAiRole()`), so a non-AI frame Landmark is never a
-  basis. The strongest kept items come first.
-- **Concept cards** (about four): 200 to 300 words on an idea the catch-up's readers need. The plan names three: what a
-  preprint is, what Lean is (and what "accepted outside the team" means for a proof), and how a benchmark can mislead. A
-  fourth explains how a claim is walked back, with a real case from its records.
-- Primary sources only (PRIMARY_ONLY). A card that needs a page no allowlist admits (a proof assistant's own documentation, a
-  benchmark's own site) waits for the config change §4.16 names; `catchup-2026` may carry it, each host read on Kobol
-  first, with a §0.4 row. Row 734 is the first: the preprint servers' and Lean's own pages are admitted (as `lab_post`), and
-  the Kobol read of those pages is still to come, so no card cites one until it has been made.
-- Written by a writer and checked by an independent reviewer like the findings, from cards and the stored records of the
-  findings they rest on, never from memory.
-
-#### The special issue "2026 so far"
-
-The `Issue` of §4.16 with `format: "special"` and id `2026-so-far`. What publish writes on the push day D:
-
-| Field | Value |
-|---|---|
-| `id`, `format` | `2026-so-far`, `special` |
-| `date` | D, the Taipei date of the push |
-| `covers` | `{ from: 2026-01-01, to: 2026-12-07 }`, the span (above), whatever D is |
-| `languages`, `status_note` | `{ en: true, zh: false }` and the English-only template, until P6 |
-| `published_at`, `late` | the commit's time; `false` |
-| `week` | `CatchUpIssue.week`: what 2026 brought, what was checked, what fell. It gives no count (the page prints `computed.development_count`) |
-| `developments` | every catch-up finding with an AI role (`hasAiRole()`) once, ranked by ISSUE_ORDER (significance as filed on D, highest first, then the writers' order), each 2 or 3 sentences of new words, ≤ 70 words |
-| `ladder` | `[]` |
-| `waiting`, `waiting_total` | the catch-up findings with an AI role that are big claims waiting on D (§4.16) |
-| `trend` | `CatchUpIssue.trend`, with `metrics_file` the newest metrics file on or before D |
-| `learn` | the slug's piece, or null; the strongest discovery is the default |
-| `didnt_hold` | one entry, ≤ 40 words, for each development whose rung on D is `disputed` or `retracted` |
-| `disclosure`, `computed`, `provenance` | as §4.16; `provenance.run_id` is the push's start in `YYYYMMDD-HHMMSS`, `code_commit` the checkout's HEAD |
-
-- **The trend note states no figure.** It is written days before the push, the Pace figures move each week, and C counts the
-  catch-up's own Landmarks only from the next morning's metrics file. So it names its chart (`pace` or `landmarks`) and says
-  in words what to look for; `catchup --push` prints the newest metrics file's Pace sentence beside it, and Claude checks
-  that the words still hold before the commit.
-- A special issue never starts a front-page week (§4.16, §7): "since the last issue" counts from the newest weekly issue.
-- The strongest items lead the front page through the special issue (Latest issue, §7) and through the Learn rotation
-  until the first weekly issue names a piece.
-
-#### Validation (`npm run catchup -- --verify`, Kobol)
-
-`scripts/catchup.ts` (new in `catchup-2026`; its `package.json` script joins §8.1's block in that PR, not before):
-
-```
-tsx scripts/catchup.ts --in seed/catchup [--verify] [--dry-run] [--push] [--date D] [--json]
-```
-
-It reads every file of `seed/catchup/` and checks, in this order:
-
-- **Shape:** `CatchUpFinding`, `CatchUpLearn` and `CatchUpIssue` (SCHEMA), invisible characters (§4.1, `invisibleIssues()`),
-  that every ref names a file, that every file with an AI role is named by exactly one development and a file with
-  `ai.role` none by none (nor by a `based_on`), that a file with `ai.role` none exists only when `decided.md` records Keep,
-  and that `ledger_frame` is non-null only on a file filed `landmark` and null on every file when `decided.md` records Drop
-  (whether every 2026 frame list was out is the writers' and reviewer's check, stated in `docs/CATCHUP.md`).
-- **The finding rules in draft mode,** each file as a `DraftFinding` with ref `new-<n>` and its routes, as
-  `ledger-seed.ts` runs them for a seed (§8.13): every §4.12 code that judges a new finding, R1's new and changed codes (§4.12)
-  (RUNG_EVIDENCE by route, BIG_IF_HOLDS, LANDMARK_BASIS, ARTEFACT_FORMAT on `released`), `subfieldIssue()`, and DUPLICATE
-  against every stored finding of any age (titles too, not only the last 90 days), so a result the mornings filed since the
-  read is caught. Once published, a catch-up finding is guarded on later mornings by §4.16's "Duplicates on later mornings".
-- **The page-text checks** with `--verify`: every source URL gets a page snapshot, one already in `cache/snapshots/` or one
-  taken now with `snapshotUrls()`; `buildEvidence()` from the snapshots alone is the evidence that QUOTE_VERBATIM,
-  NUMBER_SOURCED, ARTEFACT_FORMAT's artefact test and PRIMARY_ONLY's type check read. SEED_SOURCES runs in place of
-  SOURCE_SEEN, as for a seed, with §4.12's `post` condition (a post's snapshot holds page text, not a login wall).
-  Without `--verify` it reads no page and skips those checks with a warning.
-- **The new records:** the Learn pieces by LEARN_BASIS and the word budgets of §4.12, and the special issue by
-  ISSUE_SECTIONS and ISSUE_ORDER, with the ids the push would give.
-- **CATCHUP_SPAN** (below).
-
-| Code (catch-up) | H/S | Mode | Check |
-|---|---|---|---|
-| `CATCHUP_SPAN` | H | seed (catch-up) | Each catch-up file is in span: its `first_published`, or the date of a rung entry after its first (a check, a confirmation or a fall), is from 2026-01-01 to 2026-12-07, and later entries may follow it (Span); and no entry is dated after the run's date |
-
-CATCHUP_SPAN joins §4.12's table in `catchup-2026`, taking it from R1's 63 codes in 62 rows to 64 codes in 63 rows, marked "(seed)" with SEED_SOURCES, whose mode
-then names `catchup.ts` beside `ledger-seed.ts`. Each new or changed check gets a passing and a failing case.
-
-`--dry-run` writes the records the push would write into a copy of the content folder under `logs/dry-run/catchup/`, runs
-`validateAll()` on it and prints what the commit would hold; a rerun on the same files and snapshots is byte-identical.
-`--verify` and `--dry-run` take `logs/.lock`, as a dry run does, so they start from 05:30 and by 01:40 (§9.3) and refuse at
-other hours and while a run holds the lock. Exit 0 valid, 1 invalid or refused, 2 usage.
-
-`KC3` runs `--verify` and `--dry-run` on Kobol in the worktree, the faults are fixed in the container, and `KC3` runs again
-until both pass with no error and no warning; then the site is built from the dry-run tree and the special issue, a catch-up
-finding page and a Learn page are opened at 375 and 1280 px. Only then does the PR open, ready for review.
-
-#### The publish path (`npm run catchup -- --push`, Kobol)
-
-After JL merges `catchup-2026` and the main checkout is fast-forwarded (§9.3, rule 4), one command in the main checkout,
-started from a message JL types, publishes the catch-up:
-
-```
-PATH=/opt/homebrew/bin:$PATH npm run catchup -- --in seed/catchup --verify --push
-```
-
-- **Refused before any work** as `backfill --push` is (§8.4): in a worktree, off `main`, with uncommitted changes, with a set
-  `UT_CONTENT_DIR`, off arm64, while `logs/.lock` is held, and outside 05:30 to 11:00 Taipei (after this morning and
-  CyberTracker's, before publish's 11:00 limit). Also refused when `content/issues/2026-so-far.json` exists: the catch-up
-  publishes once.
-- **Snapshots.** It reads the `KC3` snapshots, which the step before it copies from the worktree's `cache/snapshots/` into
-  the main checkout's (both gitignored, on Kobol); a page that was snapshotted then is not fetched again. The push runs within
-  60 days of `KC3`, before the morning prunes those files (`KEEP_DAYS`, §9.8).
-- **Steps.** Take the run lock; sync `main` as publish does (`syncMain()`); run every check of `--verify` against the tree as
-  it stands, DUPLICATE included; give the ids and dates above; write the findings, the special issue, the Learn pieces, the
-  terms and the archive-index entries (each source URL with `first_cited` D, its finding or `learn/<id>` in `refs`, `sha256`
-  and `hashed_at` from its snapshot, §4.10; and the `issues` and `learn` lists, §4.10); run `validateAll()` on the tree as
-  it will stand; commit and push with publish's push loop; free the lock. A refusal at any step writes nothing to
-  `content/` and exits 1.
-- **The commit.** One commit, subject `catch-up: 2026-so-far`, holding `findings/<id>.json` for each new finding,
-  `issues/2026-so-far.json`, `learn/<id>.json` for each piece, `glossary.json` and `archive-index.json`; no status, brief or
-  metrics file. `CommitArgs`, `commitTitle()` and `COMMIT_RE` gain the form `catch-up: <special issue id>` (the id must
-  match §4.3's special-id pattern, so no model text reaches a subject); `isEditionSubject()` is false for it. Content-only
-  pushes skip CI (§9.2), and Vercel rebuilds the site.
-- **`validateAll()`'s target.** `publishing` takes a second form, `{ issue: "<id>" }`, beside a date. The records being
-  published are then the special issue, each catch-up finding it lists (judged whole, as a finding first briefed on D that
-  is no seed), the push's `catch_up` findings with `ai.role` none, taken from the same commit (their `catch_up` rung entries'
-  `recorded` is the issue's date), the terms whose `first_finding` or `first_learn` is one of them, and the Learn pieces it
-  publishes; every other record is archived (§4.12 "Stored records"). XREF's `(publishing)` check asks for the stored
-  issue, never for a brief.
-- **§0.2** names this push among the direct pushes to `main` (with the morning run, a manual rerun, a manual publish step and
-  `backfill --push`); `catchup-2026` adds it there with a §0.4 row.
-- **After.** The next morning reads the new findings as stored records. The rung watch follows each from that morning (§5.8:
-  never checked before, so first in its order), so a preprint published in a journal since the read climbs by
-  `peer_review` in that morning's edition. The production site is checked through the Vercel connector: `/issues/2026-so-far`,
-  each catch-up finding page and each Learn page answer 200 with the five headers. `validate:all` gives 0 errors on `main`.
-- **Once published, they are stored records.** An error is put right by a correction (§4.10, §4.16: `finding_id`, `issue_id`
-  or `learn_id`), a reader report or the morning's rung watch, never by editing or deleting a file.
-
-#### What `catchup-2026` changes in R1's and R2's parts
-
-Each with a §0.4 row, a passing and a failing case:
-
-- **`ledger_frame: string | null` on `Finding`** (S, §4.4): publish copies it from the file; it is null on every
-  finding that is no catch-up finding, a stored finding without the key reads null (§4.1 from R1), and it never changes after
-  publication. SCHEMA allows it non-null only on a `catch_up` finding published with `significance` `landmark`.
-- **Pace C, exclusion (c)** (§5.5): beside (a) and (b), a Landmark drops out of C when its
-  `catch_up` is true and its `ledger_frame` is null. `tests/ledger-stats.test.ts` gains a catch-up Landmark that meets the
-  old bar with a null frame, which changes neither `all` nor `ai`, and one with a frame entry, which counts.
-- **What readers see** (§7 Charts and Page text): `charts.landmarksOldBar` and `methodology.paceCD` gain one sentence: "2026 Landmarks
-  that the 2026 catch-up found outside the Ledger's frame are left out of C." Under Drop, or with a frame list not out,
-  the sentence says instead that C leaves out every 2026 catch-up Landmark until the frame's full 2026 set is added.
-- **If JL answers Keep,** so that each rule covers only the AI-aided findings:
-  - §4.16's XREF line ("What XREF asks of them") becomes: each `catch_up` finding with an AI role is a development of exactly one special issue; a
-    `catch_up` finding with no AI role is a development of none; each development of a special issue is a `catch_up`
-    finding.
-  - The catch-up line's `reported` date (§4.16 "What pages print", §7 FindingPage) is the `recorded` date of the
-    finding's first `by: "catch_up"` rung entry. That is the special issue's date for every catch-up finding, so no issue
-    lookup is needed, and a non-AI one, which no issue names, still prints its line.
-  - §4.16's "Duplicates on later mornings" dates a `catch_up` finding by the `recorded` date of its first
-    `by: "catch_up"` rung entry (the special issue's date) in place of `issuesNaming()`, for `recent_findings`, the
-    `stored` set and DUPLICATE's sentence (c), so a non-AI one, which no issue names, is still seen by DUPLICATE on later
-    mornings; DUPLICATE's cases gain one with `ai.role` none.
-  - §4.12's LEARN_BASIS gains: a discovery's `based_on` names no finding without an AI role (`hasAiRole()` as filed on the piece's `published` date).
-
-  These read true under either answer, so R1 built the parts of them in §4.16 and §4.12 as they stand and R2 builds its own as written here; `catchup-2026` checks they did.
-
-#### What is committed, and where
-
-| Path | Commit | Holds |
-|---|---|---|
-| `docs/reports/catchup/longlist.md` | `catchup-2026` PR | Every longlist row, with place, scores, frame entry and case; the non-AI frame candidates apart |
-| `docs/reports/catchup/decided.md` | `catchup-2026` PR | JL's answer on the non-AI frame Landmarks (Keep or Drop) and the shortlist as JL marked it, with the date and time, and JL's additions |
-| `docs/reports/catchup/cards/<slug>.json` | `catchup-2026` PR | The reads, passages only (no page text, no personal detail beyond names and affiliations as printed) |
-| `docs/reports/catchup/KC1.md` to `KC3.md` | `catchup-2026` PR | Each Kobol batch: when it ran (Taipei, UTC labelled), what it read, what failed and why, the usage readings |
-| `docs/CATCHUP.md` | `catchup-2026` PR | The frame (span, five places, ranking, JL's review), the count by field, rung and route, every kept item's basis and caveats, every dropped or failed item with a one-line reason, and the falls listed first |
-| `seed/catchup/findings/`, `learn/`, `issue.json` | `catchup-2026` PR | The written items |
-| `scripts/catchup.ts`, `lib/schema/catchup.ts`, `publishCatchUp()` in `scripts/publish.ts`, tests and fixtures | `catchup-2026` PR | The code |
-| `config/checkers.json`, `config/post-hosts.json`, allowlist entries | `catchup-2026` PR (or R1) | Curators, post hosts and pages a read found, each read on Kobol first (§4.11) |
-| `docs/LEDGER.md` (a new section) | `catchup-2026` PR | The catch-up's Landmarks under the new bar, and the non-AI frame Landmarks if JL answered Keep (below) |
-| `content/findings/`, `issues/2026-so-far.json`, `learn/`, `glossary.json`, `archive-index.json` | the push's commit on `main` | The published records |
-
-Never committed: page text, snapshots, the reading script, the OpenAlex key, Kobol's settings, anything under `cache/` or
-`logs/`. The `catchup-2026` PR carries no file under `content/`: the mornings change `archive-index.json`, `glossary.json`
-and the id counters every day, so content in a PR would conflict on merge and could take an id a morning gives first.
-
-#### Honesty
-
-- **Falls included.** The longlist reads curators' records and outside posts for walked-back, withdrawn and disputed
-  claims of 2026, scores a fall by its record, and keeps every fall above the cut on the shortlist. The shortlist states how
-  many falls it holds; `docs/CATCHUP.md` states how many JL kept. A maker's own statement withdrawing its claim shows
-  Disputed (a `statement`); Retracted needs a notice (§4.12).
-- **No rung rounded up.** A rung is what the records show on the push day. A claim nobody outside the team has checked stays
-  Claimed or Preprint, at most Notable and uncounted, with `big_if_holds` when it would matter a lot.
-- **A maker never lifts its own result,** and praise is never a check (§4.12's `outside` and `experts`).
-- **Never presented as reported live.** Every catch-up finding carries `catch_up: true`, its history is dated by its own
-  records, and its pages print "Catch-up: reported on <date>, first record <date>" (§4.16, §7 FindingPage).
-- **The plan's example.** The plan recalls from memory a lab's claim of October 2025 that its model solved ten open Erdős
-  problems, and the list's curator's answer that solutions already existed in the literature. Its whole history lies in
-  2025, so it is out of span; the walking-back concept card may use it, cited from the curator's and the lab's own records,
-  only if a Kobol read finds them.
-- **Disclosure.** The tracker is written by Claude, made by Anthropic. A result made with Anthropic's systems is chosen,
-  ranked and written by the same rules as any other, and carries the disclosure (§4.4).
-- **Selection stated.** "2026 so far" is a curated set, not a census. The special issue's `week` and Methodology say how
-  it was chosen, and say that C counts only the catch-up Landmarks found on the Ledger's frame, and none at all when JL
-  answered Drop or a frame list was not out (Pace C and the Ledger's frame, above).
-
-#### The Landmark Ledger under the new bar
-
-A kept item filed `landmark` meets §4.12's bar: Checked or above through any route plus two named outside reactions from
-different affiliations (a `post` counts), or Confirmed or Applied (LANDMARK_BASIS). It is a Landmark like any other: listed
-on `/ledger` by the year in its id, counted in D's and C's rules as they stand (C only with a frame entry, Pace C and the Ledger's frame, above).
-
-- **No new seed file.** `seed/ledger/` stays closed (§0.4 row 37): a catch-up Landmark is a `catch_up` finding with
-  `history` false, never a seed.
-- **`docs/LEDGER.md`** gains a section "Added by the 2026 catch-up", one entry per catch-up Landmark (AI-aided, and the
-  non-AI frame Landmarks only if JL answered Keep) with its place (which of the five), its frame entry on the Ledger's own
-  frame or "none", its basis, and a line saying whether C counts it: only with a `ledger_frame` and the old bar
-  (`meetsOldLandmarkBar()`, §4.4, §5.5). One with no frame entry, or that meets only the new bar (Checked by `experts`,
-  `rerun` or a newer curator, or with a reaction that cites a `post`), is a Landmark on the site and in the issue, and is
-  left out of C, which says so in its caption (§7 Charts).
-- "The count" in `docs/LEDGER.md` keeps the 57 seeds as they are and adds the catch-up's Landmarks as a separate line.
-
-#### The five 2026 candidates P2 could not write
-
-P2's Ledger build read these in K2 to K2f (`docs/reports/p2-kobol/`; their cards are in `ledger-cards-c/<slug>.json`). None
-met v0.4's Landmark bar from the primary records P2 could read: their checks stood on a curator's forum threads, Lean files,
-researchers' own pages and reactions on hosts v0.4 did not list, and several of their sources were read with dates that did
-not match (K2's "date off"). They are place 5 of the longlist, every source read again in `KC1`, and ranked like any other
-row; being on this list keeps none of them. A forum thread on the list's site is not the curator's record; `KC1` cites
-the problem's own page or the curator's data file instead.
-
-| P2 card (`slug`) | The result, as P2's cards name it | First record in P2's card |
-|---|---|---|
-| `unit-distance-conjecture-disproved` | An AI-aided disproof of Erdős's unit distance conjecture | 2026-05-20 |
-| `erdos-728-factorial-divisibility-ai-lean` | Erdős problem 728 on factorial divisibility, settled with AI help and formalised in Lean | 2026-01 (month only) |
-| `erdos-1196-primitive-sets-ai-proof` | Erdős problem 1196 on primitive sets, proved with AI help | 2026-04 (month only) |
-| `gluon-amplitudes-nonzero-ai-conjecture` | An AI-conjectured formula showing that single-minus gluon amplitudes are nonzero | 2026-02-12 |
-| `gauss-lean-sphere-packing-formalisation` | An AI-completed Lean formalisation of sphere packing in dimensions 8 and 24 | 2026-03 (month only) |
-
-A first record P2 gave by month only is dated by the day its records show, or the item waits (Writing, above). Under §4.12,
-the likely routes are `curator` (the Erdős problems list), `machine_proof` (a Lean proof accepted outside the team) and
-`experts`; which, if any, holds is the read's to say.
-
-#### Effects on the numbers
-
-- **Pace A and B:** none (journal shares from OpenAlex).
-- **C:** a catch-up Landmark counts only when it meets the old bar and has a frame entry (`ledger_frame`, exclusion (c)
-  above), from the first metrics file after the push (C reads stored findings as filed on D − 1, §5.5), in 2026's row by
-  `first_published`. If JL answered Keep, the non-AI frame Landmarks join the denominator the same way, so 2026's row is
-  drawn from the frame as the Ledger's years are. If JL answered Drop, or a frame list was not out, every catch-up file's
-  `ledger_frame` is null and C's 2026 row holds no catch-up Landmark until a later PR adds the frame's full 2026 set.
-- **D:** no change at first: a catch-up finding has no `first_brief`, so it has no "rung when first briefed" and is no case
-  (§5.6). If a later day file shows it, it is judged from then like any finding first briefed that day.
-- **Check speed:** mostly no cases, since the catch-up's checks are dated by their 2026 records, before `rules_v05_from`
-  (§5.10). The special issue states no check-speed figure of its own.
-- **Counters:** unchanged; `ancient_texts_ai` moves if a kept humanities result is at a counted rung (§5.7).
-
-#### Tests and "Done when"
-
-`catchup-2026` adds `tests/catchup.test.ts` (offline; pages answered from `fixtures/feeds/` through `UT_FIXTURE_FEEDS`, as
-`tests/ledger-seed.test.ts` does): a valid set writes its findings, issue, Learn pieces, terms and archive-index entries, and
-a dry-run rerun is byte-identical; a file out of span fails CATCHUP_SPAN alone; a file that duplicates a stored finding (by
-DOI, and by title outside the last 90 days) fails DUPLICATE; a source that answers 404, and a post behind a login wall, each
-fail SEED_SOURCES; a development order that lets significance rise fails ISSUE_ORDER; a ref to no file fails SCHEMA; each
-push refusal (worktree, off `main`, dirty, `UT_CONTENT_DIR`, the lock, the hours, an existing `2026-so-far`) exits 1 and
-writes nothing; the commit's subject matches `COMMIT_RE` and a non-special id throws; `validateAll()` with
-`{ issue: "2026-so-far" }` judges the catch-up records as being published and the rest as archived; a file with `ai.role`
-none that a development names, a non-null `ledger_frame` on a file not filed `landmark`, and any non-null `ledger_frame`
-under Drop each fail. `tests/publish.test.ts` gains the commit form; `tests/rules-frame.test.ts` the code count;
-`tests/ledger-stats.test.ts` exclusion (c) (above).
-
-Done when, as §12.1's phase map says: `npm run check` passes; on Kobol, `KC3`'s `--verify` and `--dry-run` pass with no
-error and no warning and `validate:all` gives 0 errors on the dry-run tree; Codex's loop ends and JL merges; the push commits
-to `main` and `validate:all` gives 0 errors there; the production site shows `/issues/2026-so-far` and the Learn pieces; the
-next morning publishes as usual.
-
-#### What the catch-up folds into the main sections
-
-`catchup-2026` folds the durable parts in and deletes this part, with §0.4 rows: `scripts/catchup.ts` as a new §8.14 (its
-CLI, checks, refusals and the push); the `catch-up:` commit form and `validateAll()`'s `{ issue }` target into §8.7 and §4.12
-("Stored records"); CATCHUP_SPAN and SEED_SOURCES's mode into §4.12's table; `lib/schema/catchup.ts` and `seed/catchup/` into
-§3 and §4.1; the push into §0.2's direct-push bullet; `docs/CATCHUP.md` into §3's docs list; `ledger_frame` into §4.4 and
-SCHEMA, exclusion (c) into §5.5, and the sentence on C into §7's page text (What `catchup-2026` changes in R1's and R2's
-parts, above). The record of how the set was
-chosen lives in `docs/CATCHUP.md` and `docs/reports/catchup/`, not in the spec.
+### 12.7 The 2026 catch-up (what is left)
+
+The 2026 catch-up's script, files, records and rules are built and folded into the main sections: the files, the checks, the ids and dates,
+the special issue, the Learn pieces and the push are §8.14; the `catch-up:` commit form is §8.7 and `validateAll()`'s `{ issue }` target
+§4.12 ("Stored records"); CATCHUP_SPAN and SEED_SOURCES's mode are in §4.12's table; `ledger_frame` is in §4.4, exclusion (c) in §5.5, the
+sentence on C in §7 (Page text) and the new files in §3 and §4.1; §0.2 names the push. The differences from the target as first written
+are §0.4 rows 735 to 755. How the set was chosen lives in `docs/CATCHUP.md` and `docs/reports/catchup/`, not in this spec. What is left is
+Kobol's and JL's, in this order:
+
+1. **KC3** (Kobol, in the worktree `/Users/kobol/Projects/UnveilingTracker-worktrees/catchup-2026`, from 05:30 and by 01:40 so that it never
+   meets a morning, §9.3): `npm run catchup -- --in seed/catchup --verify --dry-run` (§8.14). The faults are fixed in the container, and KC3
+   runs again until both flags pass with no error and no warning. Then the site is built from the dry-run tree (`logs/dry-run/catchup/`) and
+   the special issue, a catch-up finding page and a Learn page are opened at 375 and 1280 px, and the Pace C caption on Trends is read (it says
+   that C leaves out every 2026 catch-up Landmark). Only then does the PR open, ready for review. KC3's report goes in
+   `docs/reports/catchup/`.
+2. **The merge** (JL) and the main checkout's fast-forward (§9.3, rule 4).
+3. **The snapshots.** The push reads `cache/snapshots/` of the main checkout first, so the step before it copies KC3's snapshots from the
+   worktree's `cache/snapshots/` into the main checkout's (both gitignored); a page snapshotted then is not fetched again. The push runs
+   within 60 days of KC3, before the morning prunes those files (`KEEP_DAYS`, §9.8).
+4. **The push** (JL's typed go; from 05:30 to 11:00 Taipei, after this morning's run and the siblings', never while `logs/.lock` is held, and
+   sharing the Claude usage window with the mornings, §9.3): `npm run catchup -- --in seed/catchup --verify --push` in the main checkout
+   (§8.14). Claude reads the trend note and the newest Pace sentence it prints, and checks that the words still hold, before the commit.
+5. **After the push.** The production site is checked through the Vercel connector: `/issues/2026-so-far`, each catch-up finding page and each
+   Learn page answer 200 with the five headers, and `validate:all` gives 0 errors on `main`. The next morning publishes as usual.
+
+**Done when** is §12.1's phase map row, which holds the one list. When it is done, the PR that follows (R3's at the latest) deletes this
+section, with a §0.4 row.
 
 ### 12.8 Retired, kept and replaced
 
@@ -10660,9 +10547,9 @@ own date (§4.5).
 | Header: version 1.0, design v0.4 | Changed in R0 | Design v0.5 (`docs/DESIGN.md`), §12.1 |
 | §0.1 item 1 reading lists, item 2 phase table | Changed in R0 | §12.1 (Phase map, Reading lists) |
 | §0.2 Primary sources only | Changed in R0 (posts count from R1; folded in R1) | §4.11, §4.12 (`post`) |
-| §0.2 Direct pushes to `main` | Changed in the catch-up (`catchup --push`) | §12.7 (The publish path) |
+| §0.2 Direct pushes to `main` | Folded in the catch-up (`catchup --push`) | §0.2, §8.14 |
 | §0.2 every other constraint (siblings, arm64, public repo, credentials, sandboxes, untrusted text, dangerous detail, no alerts, times, numbers, editorial rules, no model ids) | Kept | |
-| §0.3 JL's part | Changed in R0 (the catch-up shortlist, optional Breaking examples) | §12.7 (The shortlist JL reviews), §12.6 |
+| §0.3 JL's part | Changed in R0 (the catch-up shortlist, optional Breaking examples); the shortlist is answered and folded | §0.3, §12.7, §12.6 |
 | §1 Key feature 1, the daily brief (Lead, story of the day, items, Ideas and debate, Also noted, the end line) | Retired in R3 | §4.5 (the day file), §4.16 (the weekly issue), §12.6 |
 | §1 Key feature 2, the Monday week in review | Retired in R3 | §4.16 (the weekly issue on Saturday), §12.6 |
 | §1 Key feature 2, the Sunday deep dive | Retired in R3 | §4.16 (the Learn piece), §12.6 |
@@ -10671,10 +10558,10 @@ own date (§4.5).
 | §1 Key feature 6, the Pace (one sentence a day, charts on Mondays) | Folded in R2 (the trend block, the dated note); changed in R3 (the issue's trend note) | §5.10, §7 (Charts), §12.4 |
 | §1 Key feature 9, the chat edition (the daily brief) | Retired in R3 | §12.6 (the one-line reply, the issue as the chat edition, Breaking in full) |
 | §1 Key feature 10, pages (Today as the newest brief) | Folded in R2 | §6, §7 (FrontPage and the front blocks) |
-| §2 Stack, §3 Repo layout | Kept; §3 gained `content/issues/` and `content/learn/` in R1, and the catch-up adds `seed/catchup/` | §3, §12.7 |
+| §2 Stack, §3 Repo layout | Kept; §3 gained `content/issues/` and `content/learn/` in R1, and the catch-up's folded files (`seed/catchup/` and the rest) | §3 |
 | §4.1 Conventions | Folded in R1 (absent keys on stored records read a default) | §4.1, §4.16 |
 | §4.2 Vocabularies | Folded in R1 (`RUNG_ROUTES`, `post`, `OPEN_BADGE`, `FORMATS.day`, `ISSUE_FORMATS`, `LEARN_KINDS`) | §4.2 |
-| §4.3 Shared types, §4.4 Finding | Folded in R1 (`route`, `affiliation`, `released`, `big_if_holds`, `catch_up`, `by: "catch_up"`); the catch-up adds `ledger_frame` | §4.3, §4.4, §12.7 |
+| §4.3 Shared types, §4.4 Finding | Folded in R1 (`route`, `affiliation`, `released`, `big_if_holds`, `catch_up`, `by: "catch_up"`); folded in the catch-up (`ledger_frame`) | §4.3, §4.4 |
 | §4.5 Brief and DraftBrief: the daily, Monday and Sunday formats | Retired in R3 | §4.5 (`DayFile`), §4.16 (`Issue`), §12.3 (`DraftDay`, `DraftIssue`) |
 | §4.6 DraftZh and the Chinese edition | Kept until P6, which extends it to day files, issues and Learn pieces | §10 P6, §12.6 |
 | §4.7 Metrics file | Folded in R1 (`check_speed`, `rules_v05_from`) | §4.7, §5.10 |
@@ -10684,14 +10571,14 @@ own date (§4.5).
 | §4.11 Config files | Folded in R1 (`post-hosts.json`, `checkers.json` routes, `rules_v05_from`, check-speed keys); curators are added by PR as the catch-up finds them | §4.11, Appendix B |
 | §4.12 RUNG_EVIDENCE, LANDMARK_BASIS, PRIMARY_ONLY, SOURCE_SEEN, ARTEFACT_FORMAT | Folded in R1 | §4.12 |
 | §4.12 new codes BIG_IF_HOLDS, ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS, BREAKING | Added in R1 | §4.12 |
-| §4.12 CATCHUP_SPAN; SEED_SOURCES's mode | Added and changed in the catch-up | §12.7 |
+| §4.12 CATCHUP_SPAN; SEED_SOURCES's mode | Folded in the catch-up | §4.12, §8.14 |
 | §4.12 FIELD_CAP (two per field a day), FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST | Retired in R3 for new records; they judge stored briefs forever | §4.12 (ISSUE_FIELD_CAP, three per field in an issue) |
 | §4.12 every other code | Kept; each reads the new records' strings from R1 (folded) | §4.12 ("The new records under the other codes") |
 | §4.13 Source registry, §4.14 Source pack | §4.13 changed in R3 (the `mathlib-prs` feed; `openalex`'s budget 100 to 110; no post feed); §4.14 kept | §12.6 |
 | §4.15 Agent contexts | Folded in R1 (`post` in `source_kinds`, the allowlist, `config.routes`); changed in R3 (the filing and issue contexts; `week` and `ledger_for_sunday` retire) | §4.15, §12.6 |
 | §5.1 OpenAlex, §5.3 the window and verdicts, §5.4 the weekly series, Pace A and B | Kept | |
 | §5.2 the Pace sentence in each brief | Retired from the daily record in R3; the masthead reads the newest metrics file (folded in R2) | §4.5, §7 (Page frame) |
-| §5.5 C | Folded in R1 (keeps the pre-v0.5 bar by construction); changed in the catch-up (exclusion (c): a catch-up Landmark counts only with a frame entry) | §5.5, §12.7 |
+| §5.5 C | Folded in R1 (keeps the pre-v0.5 bar by construction); folded in the catch-up (exclusion (c): a catch-up Landmark counts only with a frame entry) | §5.5, §8.14 |
 | §5.6 D | Folded in R1 (the wider Checked) | §5.6 |
 | §5.7 Counters on Mondays | Changed in R3 (their day) | §12.4, §12.6 |
 | §5.8 Rung watch | Folded in R1 (routes on script entries); changed in R3 (the fast routes) | §5.8, §12.6 |
@@ -10706,16 +10593,16 @@ own date (§4.5).
 | §7 FindingPage, LadderBar | Folded in R2 (route and Open badges, Big if it holds, the catch-up line) | §7 (FindingPage, `LadderBar`, `OpenBadge`) |
 | §7 Charts: the Monday panel | Retired in R3 for new records; stored Monday briefs keep it | §7 (Charts: the trend block, Trends), §12.6 |
 | §7 Share previews, Page text, Site tests | Folded in R2 | §7 (Share previews, Page text, Site tests (R2)) |
-| §8.1 package.json scripts | Changed in the catch-up (`catchup`) and R3 | §12.7, §12.6 |
+| §8.1 package.json scripts | Folded in the catch-up (`catchup`); changed in R3 | §8.1, §12.6 |
 | §8.2 daily.ts and daily.sh (the stages) | Changed in R3 (daily filing, the Saturday issue, Breaking) | §12.6 |
 | §8.3 collect, §8.4 metrics and backfill, §8.10 sources:check, §8.11 link check | Kept (§8.4 recomputes the new keys from R1; §8.11 reads Learn sources from R1; both folded) | §8.4, §8.11 |
 | §8.6 validate | Changed in R3 (a fourth form, `--issue`) | §12.6 |
 | §8.5 build-context | Changed in R3 | §12.6 |
-| §8.7 publish: commit forms | Changed in the catch-up (`catch-up: <id>`) and R3 (the issue's form) | §12.7, §12.6 |
+| §8.7 publish: commit forms | Folded in the catch-up (`catch-up: <id>`); changed in R3 (the issue's form) | §8.7, §12.6 |
 | §8.8 Chat edition (the daily brief) | Retired in R3; stored briefs still print theirs | §12.6 |
 | §8.9 recheck | Changed in R3 (the fast routes of the rung watch) | §12.6 |
 | §8.12 agent:check | Kept; R3 adds the issue pass to it | §12.6 |
-| §8.13 ledger-seed.ts | Kept; `seed/ledger/` stays closed, and the catch-up has its own script | §12.7 |
+| §8.13 ledger-seed.ts | Kept; `seed/ledger/` stays closed, and the catch-up has its own script | §8.14 |
 | §9.1, §9.2, §9.6 to §9.9 | Kept | |
 | §9.3 The scheduled task ("Unveiling morning", 03:15, done by 04:25) | Kept; R3 changes the reply | §12.6 |
 | §9.4 The agents | Changed in R3 (the issue pass as a third bullet, reusing the English pass's command and settings) | §12.6 |
@@ -10733,7 +10620,7 @@ own date (§4.5).
 | Appendix C Kobol facts | Kept | |
 | Appendix D reference numbers | Folded in R1 (the D.4 sentence) | Appendix D |
 | Fixed strings `END_LINE`, `DATA_ONLY_NOTICE` | Kept for stored briefs | §4.2, §4.5 (`DAY_DATA_ONLY_NOTICE` for day files) |
-| The Landmark Ledger (57 seeds) | Kept; new Landmarks under the new bar, never as seeds | §4.12, §12.7 |
+| The Landmark Ledger (57 seeds) | Kept; new Landmarks under the new bar, never as seeds | §4.12, §8.14 |
 | Design v0.4's settled tables (daily brief, Monday, Sunday, two per field a day) | Replaced by design v0.5, kept below it in `docs/DESIGN.md` as history | §12.1 |
 
 ---

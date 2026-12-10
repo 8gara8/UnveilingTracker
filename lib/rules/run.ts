@@ -107,7 +107,7 @@ export interface PublishedContent {
 }
 
 /**
- * The second form of `validateAll()`'s `publishing` (SPEC §12.7 "The publish path"): the stored special issue the 2026 catch-up is publishing, by
+ * The second form of `validateAll()`'s `publishing` (SPEC §8.14 "The push"): the stored special issue the 2026 catch-up is publishing, by
  * its id. No brief is being published then: the records being published are the issue, the catch-up findings it lists, the push's catch-up findings
  * with no AI role, the terms and the Learn pieces that go with them (`beingPublishedByIssue()`).
  */
@@ -158,7 +158,7 @@ function beingNone(): BeingPublished {
 }
 
 /**
- * Which stored records the run judges against `config/` when the 2026 catch-up's special issue is the target (SPEC §12.7 "The publish path"): the issue
+ * Which stored records the run judges against `config/` when the 2026 catch-up's special issue is the target (SPEC §8.14 "The push"): the issue
  * itself, each catch-up finding it lists (judged whole, as a finding first briefed on the issue's date that is no seed), the push's catch-up findings with
  * no AI role (they are no development of any issue, and their `catch_up` rung entries are recorded on the issue's date), the terms whose `first_finding` or
  * `first_learn` is one of those, and the Learn pieces published on the issue's date. No brief, correction or report is being published, and every other

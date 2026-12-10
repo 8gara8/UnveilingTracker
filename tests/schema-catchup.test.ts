@@ -1,4 +1,4 @@
-// lib/schema/catchup.ts (SPEC §12.7 "Writing each kept item"): the three file forms of the 2026 catch-up, English only, and the helpers that
+// lib/schema/catchup.ts (SPEC §8.14 "The files"): the three file forms of the 2026 catch-up, English only, and the helpers that
 // name their files and refs. A valid value of each, and a failing value for each constraint the schema owns: the keys in the spec's order,
 // the nulls, the id and ref formats, the AI part, a reaction that cites a post, and a frame entry that sits only on a Landmark. The word
 // budgets, the counts and the source rules are the rules' (scripts/catchup.ts runs them), so no case here asks for them.
@@ -221,7 +221,7 @@ describe("CatchUpFinding: a reaction that cites a post repeats its person and af
   });
 });
 
-describe("CatchUpFinding: the Ledger frame entry (SPEC §12.7, §5.5 exclusion (c))", () => {
+describe("CatchUpFinding: the Ledger frame entry (SPEC §8.14, §5.5 exclusion (c))", () => {
   it("is null or a non-empty string, on a Landmark", () => {
     expectValid(CatchUpFinding, { ...finding(), ledger_frame: null });
     expectValid(CatchUpFinding, { ...finding(), ledger_frame: "science-boty-2026" });

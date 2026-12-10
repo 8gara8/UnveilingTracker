@@ -1,12 +1,12 @@
-// CATCHUP_SPAN, the one code the 2026 catch-up adds to SPEC §4.12's table (§12.7 "Validation"): each catch-up file is in span. A
+// CATCHUP_SPAN, the one code the 2026 catch-up adds to SPEC §4.12's table (§8.14 "Checks"): each catch-up file is in span. A
 // pure check over the few values it reads, as `subfieldIssue()` and `rungLabelProblem()` are for the seeder: it is no rule of the
 // engine's nine groups, since no draft, stored record or Chinese draft is judged for it. `scripts/catchup.ts` calls it for each file
 // of `seed/catchup/findings/`, as `ledger-seed.ts` calls those two for each seed, and puts the file's name before each path
 // (`2026-03-01-02.json: first_published`).
 //
-// The span (§12.7 "Span"): a result is in span when its first public record (`first_published`) is dated `covers.from` to
-// `covers.to` (2026-01-01 to 2026-12-07, `CATCHUP_COVERS`), or when its first public record is older and the record that sets its
-// current rung (a check, a confirmation or a fall: a rung entry after its first) is dated in that range. Entries after the in-span
+// The span (§8.14 "Span"): a result is in span when its first public record (`first_published`) is dated `covers.from` to
+// `covers.to` (2026-01-01 to 2026-12-07, `CATCHUP_COVERS`), or when its first public record is older and a rung entry after the first
+// (a check, a confirmation or a fall) is dated in that range; any such entry will do, the test reads dates alone. Entries after the in-span
 // one may follow it, including after `covers.to`: a journal version that appeared later is still written, since a finding's history
 // runs to the day it is published. What may not happen is an entry dated after the run's date, a record that is not public yet.
 //

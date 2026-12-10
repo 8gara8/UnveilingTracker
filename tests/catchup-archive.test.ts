@@ -1,5 +1,5 @@
-// catchUpArchive() keeps an address's newest refs to ARCHIVE_REFS_MAX, the constant the ArchiveIndex schema holds the list to (SPEC §4.1 "archive index", §12.7
-// "The publish path"), not a number of its own. A test in tests/catchup.test.ts cannot show it: the constant is 20 there, and a literal 20 would pass. This file
+// catchUpArchive() keeps an address's newest refs to ARCHIVE_REFS_MAX, the constant the ArchiveIndex schema holds the list to (SPEC §4.1 "archive index", §8.14
+// "Ids and dates the push writes"), not a number of its own. A test in tests/catchup.test.ts cannot show it: the constant is 20 there, and a literal 20 would pass. This file
 // lowers the constant to 3 for the module under test (the schema was built with the real 20 before the mock, so the stored form still parses), so only code that reads the constant keeps 3.
 // New for this project.
 import { describe, expect, it, vi } from "vitest";

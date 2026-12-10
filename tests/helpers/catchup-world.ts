@@ -1,4 +1,4 @@
-// The worlds the catch-up's publish path is tested in (SPEC §12.7 "The publish path"): the catch-up files of `fixtures/src/catchup.ts` written as a
+// The worlds the catch-up's publish path is tested in (SPEC §8.14 "The push"): the catch-up files of `fixtures/src/catchup.ts` written as a
 // run finds them (`seed/catchup/`, `docs/reports/catchup/decided.md`), a stored world as `content/`, the tree the dry run writes (which is what a push
 // commits, with the stored records beside it), and a harness (a bare remote and a clone, tests/helpers/harness.ts) seeded with all of it. Nothing here
 // touches the network: every page the files cite is answered from `fixtures/feeds/` through `UT_FIXTURE_FEEDS`.

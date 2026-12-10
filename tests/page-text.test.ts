@@ -1248,7 +1248,7 @@ describe("the dated sentences (SPEC §7 Page text: the rules date)", () => {
     expect(PAGE_TEXT["methodology.paceCD"].en).toContain("a year may list more AI Landmarks than C counts");
   });
 
-  it("charts.landmarksOldBar and methodology.paceCD each say that C leaves out every 2026 catch-up Landmark until the Ledger's full 2026 set is added (SPEC §12.7, Drop)", () => {
+  it("charts.landmarksOldBar and methodology.paceCD each say that C leaves out every 2026 catch-up Landmark until the Ledger's full 2026 set is added (SPEC §8.14, Drop)", () => {
     for (const key of ["charts.landmarksOldBar", "methodology.paceCD"] as const) {
       expect(PAGE_TEXT[key].en, key).toContain("C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.");
       expect(PAGE_TEXT[key].zh, key).toContain("C 不計入 2026 年補登的任何里程碑發現");

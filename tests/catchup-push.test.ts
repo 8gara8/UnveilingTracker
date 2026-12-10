@@ -1,4 +1,4 @@
-// `npm run catchup -- --in seed/catchup --verify --push` and `publishCatchUp()` (SPEC §12.7 "The publish path", §8.7): the one commit that turns the checked
+// `npm run catchup -- --in seed/catchup --verify --push` and `publishCatchUp()` (SPEC §8.14 "The push", §8.7): the one commit that turns the checked
 // catch-up files into stored records and pushes it to `main`. It is a direct push to the branch the site is built from, and a published record is
 // corrected, never edited, so every sentence of the refusals is a case here: each refusal is its own case with its own message and leaves the checkout, the
 // content folder and the remote as they were; a failure at any step (verify, the validator on the copy, the validator on the tree, a staged stranger, the

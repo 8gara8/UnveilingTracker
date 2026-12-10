@@ -1256,7 +1256,7 @@ describe("the table of codes", () => {
   it("holds every code of SPEC.md's table, in its order, with its severity", () => {
     expect(start).toBeGreaterThan(0);
     // SPEC §4.12's table holds 64 codes: the 57 of P1, R1's five issue and Learn codes (after SOURCE_IDS) and BIG_IF_HOLDS (after CLAIMED_CAP), and the
-    // 2026 catch-up's CATCHUP_SPAN (after SEED_SOURCES, SPEC §12.7), in 63 rows
+    // 2026 catch-up's CATCHUP_SPAN (after SEED_SOURCES, SPEC §8.14), in 63 rows
     expect(specCodes).toHaveLength(64);
     expect(rows).toHaveLength(63);
     expect(RULE_CODE_TABLE.map((r) => r.code)).toEqual(specCodes.map((s) => s.code));

@@ -38,7 +38,7 @@ export const HOLD_KINDS = ["result", "capability", "check"] as const satisfies r
  */
 export interface LedgerFinding extends OldBarFinding {
   /**
-   * The 2026 catch-up's mark and the Ledger frame entry (§4.4, §12.7): a `Finding` has both. Absent reads as a finding that is no catch-up
+   * The 2026 catch-up's mark and the Ledger frame entry (§4.4, §8.14): a `Finding` has both. Absent reads as a finding that is no catch-up
    * finding with no frame entry, so a caller that holds neither key (a test's hand-built finding) is counted as before.
    */
   readonly catch_up?: boolean;
@@ -67,7 +67,7 @@ export interface LandmarkCount {
  * with an AI role (`ai`). A finding first published before 2015 or after the year of `date` is in no row. The baseline is the rows
  * of 2015 to 2019 added up.
  *
- * Exclusion (c), the 2026 catch-up's (§12.7 "Pace C and the Ledger's frame"): a Landmark that the catch-up published (`catch_up` true)
+ * Exclusion (c), the 2026 catch-up's (§8.14 "Pace C and the Ledger's frame"): a Landmark that the catch-up published (`catch_up` true)
  * and that carries no frame entry (`ledger_frame` null) is left out of both counts and of `ids`, since the catch-up's places are chosen
  * for AI and counting a Landmark found only there would raise 2026's share by selection. One with a frame entry, found on the Ledger's own
  * frame (`docs/LEDGER.md`), counts as any Landmark does. A finding that is no catch-up finding is never excluded by its frame entry.

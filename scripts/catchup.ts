@@ -1,4 +1,4 @@
-// `npm run catchup -- --in seed/catchup [--verify] [--dry-run] [--push] [--date D] [--json]` (SPEC §12.7): checks the 2026 catch-up's files,
+// `npm run catchup -- --in seed/catchup [--verify] [--dry-run] [--push] [--date D] [--json]` (SPEC §8.14): checks the 2026 catch-up's files,
 // builds the records the push would commit and, for `--dry-run`, writes them into a copy of the content folder. New for this project; Cyber
 // has no catch-up. It follows `scripts/ledger-seed.ts` (SPEC §8.13): the `Io` seam, `UsageError`, the strict argument parser, the
 // `startedAsScript()` guard and the output-stream handling are that script's, reused by name where it exports them.
@@ -10,7 +10,7 @@
 //                  on the copy and print what the commit would hold, with the special issue's trend note and the newest metrics file's Pace
 //                  sentence beside it (the words Claude checks before the push); a rerun on the same files is byte-identical
 //                  A dry run that fails removes the tree of the run before it, so no earlier tree is left to be read as this run's
-//   --push         the real publish (SPEC §12.7 "The publish path"): `npm run catchup -- --in seed/catchup --verify --push` in the main checkout on
+//   --push         the real publish (SPEC §8.14 "The push"): `npm run catchup -- --in seed/catchup --verify --push` in the main checkout on
 //                  Kobol, after JL has merged the PR. It is a usage error without `--verify` (a push always reads the pages) and with `--dry-run` or
 //                  `--date` (the push day is today, Taipei). Refused before any work (exit 1, one line, nothing written): with a set `UT_CONTENT_DIR`, with
 //                  an `--in` that is not this checkout's `seed/catchup` (the folder the merged PR holds), off native arm64, outside 05:30 to 11:00 Taipei,
@@ -50,10 +50,10 @@ export { InputError, UsageError };
 
 export const USAGE = "Usage: npm run catchup -- --in DIR [--verify] [--dry-run] [--push] [--date D] [--json]";
 
-/** The dry run's tree, relative to the repository root (SPEC §12.7). */
+/** The dry run's tree, relative to the repository root (SPEC §8.14). */
 export const DRY_RUN_DIR = "logs/dry-run/catchup";
 
-/** The hours the reading and the dry run keep to, Taipei: from `FROM` to the next day's `UNTIL` (SPEC §9.3, §12.7). */
+/** The hours the reading and the dry run keep to, Taipei: from `FROM` to the next day's `UNTIL` (SPEC §9.3, §8.14). */
 export const HOURS = { from: "05:30", until: "01:40" } as const;
 
 /**
@@ -105,7 +105,7 @@ export function parse(argv: string[]): Parsed {
   if (values.in === undefined) throw new UsageError("--in DIR is required.");
   if (values.date !== undefined && !isValidDate(values.date)) throw new UsageError(`--date ${JSON.stringify(values.date)} is not a calendar date (YYYY-MM-DD).`);
   if (values.push === true) {
-    // A push always reads the pages, publishes for today in Taipei and is the real thing (SPEC §12.7 "The publish path").
+    // A push always reads the pages, publishes for today in Taipei and is the real thing (SPEC §8.14 "The push").
     if (values.verify !== true) throw new UsageError("--push needs --verify: a push always reads the pages.");
     if (values["dry-run"] === true) throw new UsageError("--push and --dry-run cannot be used together: --dry-run is the rehearsal, --push the real thing.");
     if (values.date !== undefined) throw new UsageError("--push takes no --date: the push day is today in Taipei.");
@@ -210,8 +210,8 @@ export interface DryRunResult {
 }
 
 /**
- * The dry run (SPEC §12.7): a copy of the content folder with the records written into it, under `logs/dry-run/catchup/` of the root, checked
- * by `validateAll()` with the push's own target, `{ issue }` (SPEC §12.7 "The publish path"): the special issue, the catch-up findings and the pieces are
+ * The dry run (SPEC §8.14): a copy of the content folder with the records written into it, under `logs/dry-run/catchup/` of the root, checked
+ * by `validateAll()` with the push's own target, `{ issue }` (SPEC §8.14 "The push"): the special issue, the catch-up findings and the pieces are
  * judged as the records being published, every other record as archived, exactly as the push judges the tree it commits. The tree is removed first, so
  * a rerun on the same files and the same stored content is byte-identical.
  */
@@ -234,10 +234,10 @@ function counts(records: CatchUpRecords): string {
 
 // ── --push ───────────────────────────────────────────────────────────────────────────────────────
 
-/** The hours a push runs in, Taipei: after this morning's run and the siblings' (05:30), before publish's own 11:00 limit (SPEC §12.7 "The publish path"). */
+/** The hours a push runs in, Taipei: after this morning's run and the siblings' (05:30), before publish's own 11:00 limit (SPEC §8.14 "The push"). */
 export const PUSH_HOURS = { from: "05:30", until: "11:00" } as const;
 
-/** What the 11:00 limit keeps free of page reading, ms: the validations, the write, the commit and the push still have to run after the last page (SPEC §12.7). */
+/** What the 11:00 limit keeps free of page reading, ms: the validations, the write, the commit and the push still have to run after the last page (SPEC §8.14). */
 export const READ_MARGIN_MS = 60_000;
 
 /** True when `t` ("HH:MM", Taipei) is inside the push's hours: from 05:30 and before 11:00. */
@@ -257,7 +257,7 @@ interface Trend {
 }
 
 /**
- * The special issue's trend note, and the newest metrics file's Pace sentence beside it (SPEC §12.7 "The special issue": the note states no figure, so the two
+ * The special issue's trend note, and the newest metrics file's Pace sentence beside it (SPEC §8.14 "The special issue": the note states no figure, so the two
  * are read together). `content` is the content folder the metrics file is read from.
  */
 function trendOf(content: string, records: CatchUpRecords): Trend {
@@ -278,7 +278,7 @@ const trendLines = (t: Trend): string[] => [
   `The newest metrics file says: ${t.pace_sentence ?? "(its Pace sentence could not be read)"}`,
 ];
 
-/** The folder a push reads, relative to the checkout (SPEC §12.7: the merged PR's `seed/catchup/`). */
+/** The folder a push reads, relative to the checkout (SPEC §8.14: the merged PR's `seed/catchup/`). */
 export const PUSH_INPUT = "seed/catchup";
 
 /**
@@ -329,7 +329,7 @@ async function storedIssueMessage(root: string): Promise<string> {
 }
 
 /**
- * `--push` (SPEC §12.7 "The publish path"). The refusals come before any work and write nothing; then, under the run lock, `publishCatchUp()` syncs `main`,
+ * `--push` (SPEC §8.14 "The push"). The refusals come before any work and write nothing; then, under the run lock, `publishCatchUp()` syncs `main`,
  * calls back for the checks of `--verify` and the records on the synced tree, validates the tree as it will stand in a copy, writes, commits and pushes.
  * Returns 0 pushed, 1 refused or failed; an unreadable input folder or config is thrown (exit 2).
  */
@@ -344,7 +344,7 @@ async function push(args: Parsed, io: CatchUpIo, root: string, clock: () => numb
   if ((io.arch ?? process.arch) !== "arm64") return refuse(NOT_ARM64);
   const t = hhmm(start);
   if (!inPushHours(t)) {
-    return refuse(`It is ${t} Taipei. --push runs from ${PUSH_HOURS.from} and before ${PUSH_HOURS.until}, after this morning's run and the siblings' and inside publish's own limit (SPEC §12.7).`);
+    return refuse(`It is ${t} Taipei. --push runs from ${PUSH_HOURS.from} and before ${PUSH_HOURS.until}, after this morning's run and the siblings' and inside publish's own limit (SPEC §8.14).`);
   }
   if (fs.existsSync(path.join(path.resolve(root, contentDir()), "issues", `${CATCHUP_ISSUE_ID}.json`))) return refuse(await storedIssueMessage(root));
   const problem = await pushCheckoutProblem(root);
@@ -447,7 +447,7 @@ export async function main(argv: string[] = process.argv.slice(2), io: CatchUpIo
       const t = hhmm(clock());
       const refuse = (message: string): number => refusal(args, io, message);
       if (!inHours(t)) {
-        return refuse(`It is ${t} Taipei. The reading and the dry run run from ${HOURS.from} and by ${HOURS.until}, so that they never meet a morning's run (SPEC §9.3, §12.7).`);
+        return refuse(`It is ${t} Taipei. The reading and the dry run run from ${HOURS.from} and by ${HOURS.until}, so that they never meet a morning's run (SPEC §9.3, §8.14).`);
       }
       lockFile = path.join(root, "logs", ".lock");
       const lock = acquireLock(lockFile, clock());
@@ -480,7 +480,7 @@ export async function main(argv: string[] = process.argv.slice(2), io: CatchUpIo
       fs.rmSync(tree, { recursive: true, force: true });
     }
 
-    // The trend note and the newest Pace sentence of a dry run that built its tree: the words Claude checks before the push (SPEC §12.7 "The special issue").
+    // The trend note and the newest Pace sentence of a dry run that built its tree: the words Claude checks before the push (SPEC §8.14 "The special issue").
     const trend = dry !== null && result.records !== null ? trendOf(result.contentDir, result.records) : null;
     if (args.json) {
       io.out(JSON.stringify({

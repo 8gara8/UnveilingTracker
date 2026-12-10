@@ -503,7 +503,7 @@ export const PAGE_TEXT = {
 
   // R2: §7 Page text's three sentences that carry the date the rules widened. Each holds the token `<date>`, which `rulesDated()` replaces with
   // the metrics file's `rules_v05_from` in `shortDate()`'s form; a page never prints one of these keys unreplaced. `charts.landmarksOldBar` and
-  // `methodology.paceCD` end their C sentences with the 2026 catch-up's one (SPEC §12.7 "What readers see", JL's Drop answer): Pace C
+  // `methodology.paceCD` end their C sentences with the 2026 catch-up's one (SPEC §5.5 exclusion (c) and §7 Page text, JL's Drop answer): Pace C
   // leaves out every 2026 catch-up Landmark (`catch_up` true, `ledger_frame` null), whatever the date, until the Ledger's full 2026 set is added.
   "charts.landmarksOldBar": {
     en: "Counted by the Landmark bar in force before <date>, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.",

@@ -236,7 +236,7 @@ export interface FindingView {
   readonly big_if_holds: L10n | null;
   /** True on a finding the 2026 catch-up published (SPEC §4.16); false on any other; null where the run does not know it (a finding seen through the context). */
   readonly catch_up: boolean | null;
-  /** The Ledger frame entry of a catch-up Landmark (SPEC §4.4, §12.7); null on any other finding, on a new finding of a draft and where the run does not know it. */
+  /** The Ledger frame entry of a catch-up Landmark (SPEC §4.4, §8.14); null on any other finding, on a new finding of a draft and where the run does not know it. */
   readonly ledger_frame: string | null;
   /** How the finding was first published: `story` or `item`. A draft's new finding is the story when `story` is its ref. */
   readonly depth: "story" | "item" | null;

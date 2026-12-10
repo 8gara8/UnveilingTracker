@@ -29,7 +29,7 @@ const INDEX = JSON.parse(fs.readFileSync(path.join(FEEDS_DIR, "index.json"), "ut
 /** The Ledger's saved pages (P2's other half) are in the same index; no registry feed reads them. */
 const isLedgerKey = (url: string): boolean => !isSnapshotKey(url) && (/ut-sample-ledger/.test(url) || (INDEX[url]?.file ?? "").startsWith("pages/ledger-"));
 
-/** The 2026 catch-up's saved pages (SPEC §12.7) are in the same index, in a block after the Ledger's: only `tests/catchup.test.ts` reads them, through the snapshot step. */
+/** The 2026 catch-up's saved pages (SPEC §8.14) are in the same index, in a block after the Ledger's: only `tests/catchup.test.ts` reads them, through the snapshot step. */
 const isCatchUpKey = (url: string): boolean => !isSnapshotKey(url) && !isLedgerKey(url) && (/ut-sample-catchup/.test(url) || (INDEX[url]?.file ?? "").startsWith("pages/catchup-"));
 
 /** The abstract fallback's answers (§4.11, row 343): Crossref, Europe PMC and E-utilities records and the refused Science pages, read by the snapshot step only. */

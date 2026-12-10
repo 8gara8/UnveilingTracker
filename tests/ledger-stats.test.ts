@@ -234,7 +234,7 @@ describe("landmarkCounts: what is left out", () => {
   });
 });
 
-describe("landmarkCounts: exclusion (c), the 2026 catch-up's Landmarks with no frame entry (SPEC §12.7)", () => {
+describe("landmarkCounts: exclusion (c), the 2026 catch-up's Landmarks with no frame entry (SPEC §8.14)", () => {
   const base = [lf("bio-2026-0001"), lf("bio-2026-0002", { ai: { role: "none", confidence: null } }), lf("bio-2020-0001", { first_published: "2020-03-01" })];
   const without = landmarkCounts(base, [], D);
   const thisYear = (findings: LedgerFinding[]) => landmarkCounts(findings, [], D).landmarks.by_year[11];

@@ -483,7 +483,7 @@ describe("Finding: the catch-up mark (SPEC §4.16)", () => {
   });
 });
 
-describe("Finding: the Ledger frame entry of a catch-up Landmark (SPEC §4.4, §12.7)", () => {
+describe("Finding: the Ledger frame entry of a catch-up Landmark (SPEC §4.4, §8.14)", () => {
   /** A catch-up finding published as a Landmark. */
   const landmark = () => ({
     ...finding(), id: "bio-2026-0003", catch_up: true, significance: "landmark", first_brief: null, briefs: [], first_published: "2026-03-01",

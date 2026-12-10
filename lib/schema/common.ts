@@ -77,7 +77,7 @@ export const ID_PATTERNS = {
   commit: /^[0-9a-f]{40}$/,
   sha256: /^[0-9a-f]{64}$/,
   /**
-   * A Ledger frame entry (`ledger_frame`, SPEC §4.4, §12.7): a list of the Ledger's own frame in lower-case words joined by hyphens
+   * A Ledger frame entry (`ledger_frame`, SPEC §4.4, §8.14): a list of the Ledger's own frame in lower-case words joined by hyphens
    * (`science-boty-2026`), or `checker:` and the id of an entry of `config/checkers.json` (`checker:nobel-prize`). No space, no
    * capital letter, no line break and no other punctuation, so a padded or multi-line string cannot pass for a frame entry.
    */
@@ -171,7 +171,7 @@ export const IssueId = pattern(ID_PATTERNS.issue, "2026-12-12 (a weekly issue) o
 /** A Learn piece's id (SPEC §4.3): the kebab case of its English title. */
 export const LearnId = pattern(ID_PATTERNS.learn, "what-is-a-preprint")
   .max(TERM_ID_MAX, { error: `A Learn piece id is at most ${TERM_ID_MAX} characters` });
-/** A Ledger frame entry: `science-boty-2026` or `checker:nobel-prize` (SPEC §4.4, §12.7). Whether a `checker:` id names a `checkers.json` entry is `scripts/catchup.ts`'s check. */
+/** A Ledger frame entry: `science-boty-2026` or `checker:nobel-prize` (SPEC §4.4, §8.14). Whether a `checker:` id names a `checkers.json` entry is checked nowhere yet: every catch-up file's `ledger_frame` is null while JL's Drop stands (§8.14), so the later PR that adds the frame's 2026 set decides where. */
 export const LedgerFrame = pattern(ID_PATTERNS.ledgerFrame, "science-boty-2026 or checker:nobel-prize");
 export const ConfigId = pattern(ID_PATTERNS.config, "nature or ancient-texts (lower-case letters, digits, hyphens)");
 export const SubfieldId = pattern(ID_PATTERNS.config, "proteins or ancient-texts (an id under the field in config/fields.json)");

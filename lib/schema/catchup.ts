@@ -1,4 +1,4 @@
-// The 2026 catch-up's own file forms (SPEC §12.7 "Writing each kept item"): `seed/catchup/findings/<first_published>-<nn>.json` (a
+// The 2026 catch-up's own file forms (SPEC §8.14 "The files"): `seed/catchup/findings/<first_published>-<nn>.json` (a
 // `CatchUpFinding`), `seed/catchup/learn/<slug>.json` (a `CatchUpLearn`) and `seed/catchup/issue.json` (a `CatchUpIssue`, the special
 // issue's written text). English only: the Chinese backlog fills the stored records in P6 (§4.6). `SeedFinding` (seed.ts) cannot serve,
 // since it asks for both languages in every string and `by: "seed"` entries, and no file is added to `seed/ledger/` after P2.
@@ -8,12 +8,13 @@
 // fails with exactly its own code. What a file says about itself and no rule owns is checked here, as `DraftFinding` and `Finding`
 // do: the AI part, that a reaction citing a post repeats its person and affiliation, and that a Ledger frame entry sits only on a
 // Landmark. Whether a file with no AI role may exist, and whether any `ledger_frame` may be set, depend on JL's answer in
-// `docs/reports/catchup/decided.md` (Keep or Drop), which the script reads; no schema can.
+// `docs/reports/catchup/decided.md` (`Non-AI Landmarks answer:`, Drop since 2026-12-10: no file has either), which the script reads; no
+// schema can.
 //
 // The forms are the draft's own parts reused (`DraftFindingBase`, `DraftLearn`, the issue draft's text parts) with three differences:
 // a file has no `ref` (the script gives it `new-<n>` in the check) and has a `longlist_id`; its related findings and a Learn piece's
 // `based_on` may name another catch-up file by `cu:<file stem>` as well as a stored finding id (publish resolves the ref to the id it
-// gives, §12.7 "Ids and dates publish writes"); and its rung entries are `CatchUpRung`. New in the catch-up; Cyber has no counterpart.
+// gives, §8.14 "Ids and dates the push writes"); and its rung entries are `CatchUpRung`. New in the catch-up; Cyber has no counterpart.
 
 import { z } from "zod";
 import { isValidDate } from "../dates";
@@ -25,7 +26,7 @@ import { DraftFindingSource, DraftLearnSource, ID_PATTERNS, LearnId, LedgerFrame
 
 // ── File names and refs ──────────────────────────────────────────────────────────────────────────
 
-/** The date and counter of a catch-up finding's file name, `<first_published>-<nn>` with `nn` from 01 to 99 (SPEC §12.7, as the Ledger's seeds, §3). */
+/** The date and counter of a catch-up finding's file name, `<first_published>-<nn>` with `nn` from 01 to 99 (SPEC §8.14, as the Ledger's seeds, §3). */
 const STEM_SOURCE = "(\\d{4}-\\d{2}-\\d{2})-(0[1-9]|[1-9]\\d)";
 
 /** A catch-up finding file's stem: `2026-03-01-02`. Group 1 is the date, group 2 the counter. */
@@ -37,7 +38,7 @@ export const CATCHUP_FILE_RE = new RegExp(`^${STEM_SOURCE}\\.json$`);
 /** The prefix of a ref to another catch-up file (`cu:2026-03-01-02`). */
 export const CATCHUP_REF_PREFIX = "cu:";
 
-/** A longlist row's id (SPEC §12.7 `LonglistRow.id`): `L-017`. */
+/** A longlist row's id (SPEC §8.14 `longlist_id`): `L-017`. */
 export const LONGLIST_ID_RE = /^L-\d{3}$/;
 
 /** A stem whose date part is a real calendar date (the pattern alone lets `2026-13-45` through). */
@@ -97,7 +98,7 @@ const base = DraftFindingBase.shape;
 const rungBase = DraftFindingRung.shape;
 
 /**
- * A rung entry of a catch-up finding (SPEC §12.7): dated by the record that shows it, with its route and the posts an `experts` entry stands
+ * A rung entry of a catch-up finding (SPEC §8.14): dated by the record that shows it, with its route and the posts an `experts` entry stands
  * on written in the file itself. Publish writes `by: "catch_up"` and `recorded` (the special issue's date) on each. The keys are in the
  * order of the spec's interface.
  */
@@ -110,7 +111,7 @@ export const CatchUpRung = z.strictObject({
   checks: rungBase.checks,
 });
 
-/** A catch-up finding, one file of `seed/catchup/findings/` (SPEC §12.7). Unrefined, for `.shape`; `CatchUpFinding` is the checked form. */
+/** A catch-up finding, one file of `seed/catchup/findings/` (SPEC §8.14). Unrefined, for `.shape`; `CatchUpFinding` is the checked form. */
 export const CatchUpFindingBase = z.strictObject({
   longlist_id: z.string().regex(LONGLIST_ID_RE, { error: "Expected a longlist id like L-017" })
     .describe("Its row of docs/reports/catchup/decided.md; publish drops it"),
@@ -124,7 +125,7 @@ export const CatchUpFindingBase = z.strictObject({
   significance: base.significance,
   big_if_holds: base.big_if_holds,
   ledger_frame: LedgerFrame.nullable()
-    .describe("The Ledger frame entry that lists a Landmark (for example \"science-boty-2026\"), written from the Kobol read of the frame's own page, only when the frame's full 2026 set is published with it; else null (SPEC §12.7 Pace C and the Ledger's frame). Publish keeps it"),
+    .describe("The Ledger frame entry that lists a Landmark (for example \"science-boty-2026\"), written from the Kobol read of the frame's own page, only when the frame's full 2026 set is published with it; else null (SPEC §8.14). Publish keeps it"),
   rung_history: z.array(CatchUpRung).min(1, { error: "A finding has at least one rung entry" }).describe("Oldest first, each dated by its own record"),
   sources: z.array(DraftFindingSource).describe("s1 to sN, in order, no gaps; a post names its person's affiliation"),
   reactions: base.reactions,
@@ -157,7 +158,7 @@ export const CatchUpFinding = CatchUpFindingBase.superRefine((f, ctx) => {
 // ── A catch-up Learn piece ───────────────────────────────────────────────────────────────────────
 
 /**
- * One file of `seed/catchup/learn/` (SPEC §12.7 "Learn pieces"): the draft's Learn piece (`DraftLearn`) with `based_on` allowed to name a
+ * One file of `seed/catchup/learn/` (SPEC §8.14 "Learn pieces"): the draft's Learn piece (`DraftLearn`) with `based_on` allowed to name a
  * catch-up file, and a Learn piece's own `l` sources. Publish gives it its id (`termIdOf()` of the title), `published`, `updated` and `first_used`.
  */
 export const CatchUpLearn = z.strictObject({
@@ -184,7 +185,7 @@ export const CatchUpDidntHold = z.strictObject({
 });
 
 /**
- * `seed/catchup/issue.json`: the written text of the special issue "2026 so far" (SPEC §12.7 "The special issue"). Publish writes the rest:
+ * `seed/catchup/issue.json`: the written text of the special issue "2026 so far" (SPEC §8.14 "The special issue"). Publish writes the rest:
  * `date`, `covers`, the ladder, the waiting list, the snapshots of each development and the counts.
  */
 export const CatchUpIssue = z.strictObject({

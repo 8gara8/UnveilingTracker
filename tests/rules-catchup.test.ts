@@ -1,4 +1,4 @@
-// lib/rules/catchup.ts (SPEC §4.12 CATCHUP_SPAN, §12.7 "Span"): each catch-up file is in span. The check is pure, so each case hands it
+// lib/rules/catchup.ts (SPEC §4.12 CATCHUP_SPAN, §8.14 "Span"): each catch-up file is in span. The check is pure, so each case hands it
 // the two values it reads (a first public date and the dates of the rung entries) and the run's date. A passing and a failing case for
 // each way a file leaves the span: a first record after the span, an older first record with no later in-span entry, and an entry dated
 // after the run's date. The code's registry row is pinned here too, since it is no rule of the engine's.

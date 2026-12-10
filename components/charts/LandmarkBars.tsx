@@ -6,7 +6,7 @@
 // (the page prints no figure the scripts did not compute: every number here is a count that `metrics.landmarks` holds). From R2 the
 // caption adds one more sentence, `charts.landmarksOldBar`, dated from the file's `rules_v05_from` ("Counted by the Landmark bar in force before 21 Dec 2026,
 // so the years compare fairly with 2015 to 2019."), then the 2026 catch-up's: C leaves out every 2026 catch-up Landmark until the Ledger's full
-// 2026 set is added (SPEC §12.7); a file with no `rules_v05_from` has neither. The svg is
+// 2026 set is added (SPEC §8.14); a file with no `rules_v05_from` has neither. The svg is
 // `role="img"` with the same rows as its text summary. Filled against outlined tells the two parts apart without colour, and every
 // colour is a semantic token, so the chart draws the same on paper and on the Monday panel.
 //

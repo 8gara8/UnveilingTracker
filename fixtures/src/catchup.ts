@@ -1,4 +1,4 @@
-// A small catch-up folder for `scripts/catchup.ts` and its tests (SPEC §12.7, §4.12 "Fixtures and tests"): two SAMPLE finding files, one Learn
+// A small catch-up folder for `scripts/catchup.ts` and its tests (SPEC §8.14, §3, §4.12 "Fixtures and tests"): two SAMPLE finding files, one Learn
 // piece, the special issue's text and a sample `decided.md`, written to `fixtures/catchup/` in the layout of `seed/catchup/`. The text is invented:
 // no real paper, lab or result. The pages the two findings cite are in `fixtures/feeds/pages/` (`catchup-paper.html`, `catchup-preprint.html`) and
 // answer through `UT_FIXTURE_FEEDS`, with a missing page and a post that answers a login wall for the tests that need them.

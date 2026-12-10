@@ -541,7 +541,7 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
       ["iop", ["iopscience.iop.org"], ["/article/"], ["paper", "notice"], null],
       ["aip", ["pubs.aip.org"], ["/"], ["paper", "notice"], null],
     ]);
-    // Version 4 (the 2026 catch-up's concept cards, section 4.16 and 12.7): four publishers for the pages that a preprint server and Lean describe
+    // Version 4 (the 2026 catch-up's concept cards, section 4.16 and 8.14): four publishers for the pages that a preprint server and Lean describe
     // themselves on, each kind lab_post and no other (a help page is no preprint, and `statement` would count at four rungs besides Claimed), no type, no deny or reaction path.
     expect(t.publishers.filter((p) => ["arxiv-help", "biorxiv-about", "medrxiv-about", "lean-lang"].includes(p.id)).map((p) => [p.id, p.hosts, p.paths, p.kinds, p.type_field, p.deny_paths, p.reaction_paths, p.types])).toEqual([
       ["arxiv-help", ["info.arxiv.org"], ["/help/"], ["lab_post"], null, [], [], {}],

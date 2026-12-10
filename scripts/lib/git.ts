@@ -151,7 +151,7 @@ export async function syncMain(g: Git, layout: Layout): Promise<{ ahead: number;
 }
 
 /**
- * Why a `--push` command (`backfill --push`, SPEC §8.4; `catchup --push`, §12.7) may not run in `root`, or null when `root` is the main checkout on
+ * Why a `--push` command (`backfill --push`, SPEC §8.4; `catchup --push`, §8.14) may not run in `root`, or null when `root` is the main checkout on
  * `main` with nothing uncommitted: not a git checkout it can read, a worktree (its git directory is not the common one), another branch, or
  * uncommitted changes (an untracked file counts). One line of plain words, named for the flag, so that both commands refuse in the same words.
  */

@@ -1360,7 +1360,7 @@ type Kind = "F" | "S" | "T" | "Z";
 
 /**
  * The rows the table lists a kind of test for that nothing here can run: SEED_SOURCES is reported by the Landmark Ledger seeder (SPEC 8.13),
- * which P2 writes, and its T cases are that seeder's; CATCHUP_SPAN is reported by the 2026 catch-up script (SPEC 12.7), and its T cases are
+ * which P2 writes, and its T cases are that seeder's; CATCHUP_SPAN is reported by the 2026 catch-up script (SPEC §8.14), and its T cases are
  * tests/rules-catchup.test.ts's and that script's. R1's five issue and Learn codes (SPEC §4.16) run on stored issues and Learn pieces only,
  * until R3 and the catch-up wire them into the draft passes, so no draft or brief of this file can show them: their T cases are in
  * tests/rules-issues.test.ts. Any other row without its case is a missing case, and the test below lists it.

@@ -579,7 +579,7 @@ For a paper, only the finding's own `who`, the earlier entry's own source and th
 
 ## Added by the 2026 catch-up
 
-The 2026 catch-up (`docs/CATCHUP.md`, SPEC §12.7) adds **no Landmark** to the Ledger. None of its written findings is filed `landmark`, and `seed/ledger/` stays closed: a catch-up Landmark would be a `catch_up` finding, never a seed. The count above stays at 57 entries.
+The 2026 catch-up (`docs/CATCHUP.md`, SPEC §8.14) adds **no Landmark** to the Ledger. None of its written findings is filed `landmark`, and `seed/ledger/` stays closed: a catch-up Landmark would be a `catch_up` finding, never a seed. The count above stays at 57 entries.
 
 - **Place and frame.** The only longlist row that would be a Landmark if it holds is L-001, an OpenAI model's counterexample to Erdős's 1946 unit distance conjecture. It was found in place 1 (a lab's own post) and stands on place 3 (the Erdős Problems site, a curator's record). It is filed Major, not Landmark: the AI credit rests on OpenAI's own word, the check is the curator's record alone, and the card found no two named outside reactions from different affiliations. Its frame entry is none.
 - **Non-AI frame Landmarks.** JL answered Drop on 2026-12-10 at 10:45 Taipei (02:45 UTC): 2026's Landmarks without an AI role were not read and not written.

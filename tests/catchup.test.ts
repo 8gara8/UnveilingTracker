@@ -1,5 +1,5 @@
-// scripts/catchup.ts and scripts/lib/catchup.ts (SPEC §12.7, §4.12 CATCHUP_SPAN, SEED_SOURCES, DUPLICATE, ISSUE_SECTIONS, ISSUE_ORDER, LEARN_BASIS):
-// the 2026 catch-up's check and dry run. Every sentence of §12.7's "Validation" is a test here: the order of the checks (shape, refs, finding rules in
+// scripts/catchup.ts and scripts/lib/catchup.ts (SPEC §8.14, §4.12 CATCHUP_SPAN, SEED_SOURCES, DUPLICATE, ISSUE_SECTIONS, ISSUE_ORDER, LEARN_BASIS):
+// the 2026 catch-up's check and dry run. Every sentence of §8.14's "Checks" is a test here: the order of the checks (shape, refs, finding rules in
 // draft mode, page text with `--verify`, the new records, the span), what a passing and a failing file look like for each, what the dry run writes and that
 // a rerun is byte-identical, the hour and lock rules, and the command. Offline: the files are written to a temporary root that holds a copy of `config/`,
 // a stored world as the content folder and `docs/reports/catchup/decided.md`, and every page they cite is answered from `fixtures/feeds/` through

@@ -101,7 +101,7 @@ export type CommitArgs = {
   status_finished: { date: string; runId: string; outcome: RunOutcome };
   status_retry: { date: string; runId: string; outcome: RunOutcome; retryId: string };
   state: { cutoff: string };
-  /** The 2026 catch-up's one commit (SPEC §12.7 "The publish path"): the special issue's id, which must be one (§4.3's special-id pattern). */
+  /** The 2026 catch-up's one commit (SPEC §8.14 "The push"): the special issue's id, which must be one (§4.3's special-id pattern). */
   catch_up: { issue: string };
 };
 
@@ -161,7 +161,7 @@ export const COMMIT_RE = new RegExp(
 
 /**
  * A data-only or full edition commit: the subjects `pushPending()` refuses and `dropPendingEditions()` drops (SPEC §8.7). A `state:` or `catch-up:` commit is
- * not one: `publishCatchUp()` drops its own commit when its push fails (§12.7), so none waits for the morning's `pushPending()`.
+ * not one: `publishCatchUp()` drops its own commit when its push fails (§8.14), so none waits for the morning's `pushPending()`.
  */
 export const isEditionSubject = (subject: string): boolean => subject.startsWith("data-only: ") || subject.startsWith("edition: ");
 
@@ -822,7 +822,7 @@ export async function publishState(o: Omit<PublishOptions, "records" | "config">
   return { sha, files: [`content/${STATE_REL}`] };
 }
 
-// ── The 2026 catch-up (SPEC §12.7 "The publish path") ───────────────────────────────────────────────
+// ── The 2026 catch-up (SPEC §8.14 "The push") ───────────────────────────────────────────────
 
 /** The folder, under the checkout's root, where the catch-up's copy of `content/` is validated before a file of `content/` is written (`logs/` is gitignored). */
 export const CATCHUP_PUSH_DIR = "logs/catchup-push";
@@ -844,7 +844,7 @@ export interface CatchUpTree {
 export type OnStop = (cleanup: () => void) => () => void;
 
 /**
- * The files the catch-up's commit may hold (§12.7): `findings/<id>.json` for each new finding, `issues/<issueId>.json`, `learn/<id>.json` for each piece,
+ * The files the catch-up's commit may hold (§8.14): `findings/<id>.json` for each new finding, `issues/<issueId>.json`, `learn/<id>.json` for each piece,
  * `glossary.json` and `archive-index.json`; the issue and the archive index must be there. Any other path (a status, brief, metrics, corrections or reports
  * file, another issue) is refused by the layout the validator uses (`classifyPath()`), and a record a stored file already holds is never overwritten.
  */
@@ -910,9 +910,9 @@ export function catchUpRollback(root: string, dir: string, rels: Iterable<string
 }
 
 /**
- * Publishes the 2026 catch-up (SPEC §12.7 "The publish path"): one commit, `catch-up: <special issue id>`, holding the files `prepare` returns and
+ * Publishes the 2026 catch-up (SPEC §8.14 "The push"): one commit, `catch-up: <special issue id>`, holding the files `prepare` returns and
  * nothing else, pushed to `main` with the edition calls' loop. The caller holds the run lock (`logs/.lock`), as for `publishState()`. In order: the
- * target check, the 11:00 limit and `syncMain()` (as every call opens); a refusal (`PublishError` "pending commits") when `main` then holds a commit that GitHub
+ * 11:00 limit, the target check and `syncMain()` (as every call opens); a refusal (`PublishError` "pending commits") when `main` then holds a commit that GitHub
  * lacks, since the push would carry it too and no one watches it; `prepare()` on the synced tree (the checks of `--verify` and the records, which the
  * caller does: this file knows no catch-up file); the layout and what a stored record already holds; the whole tree as it will stand, validated in a
  * copy under `logs/catchup-push/` with `{ issue }` as the target before a file of `content/` is touched; then the files written and validated again on

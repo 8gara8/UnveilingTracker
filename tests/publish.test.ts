@@ -163,7 +163,7 @@ describe("commit subjects (SPEC §8.7's table)", () => {
   });
 });
 
-describe("the catch-up commit's subject (SPEC §12.7 \"The publish path\")", () => {
+describe("the catch-up commit's subject (SPEC §8.14 \"The push\")", () => {
   const ID = "2026-so-far";
 
   it("CS1 is `catch-up: <special issue id>`, matched by COMMIT_RE and no edition subject", () => {

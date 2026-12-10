@@ -16,7 +16,7 @@
 // date with no brief in the folder is one XREF issue at `(publishing)`: nothing would be published, and every safety error of the
 // folder would pass as a warning.
 //
-// `publishing` has a second form, `{ issue: "<id>" }`, for the 2026 catch-up's push (SPEC §12.7 "The publish path"): the records being
+// `publishing` has a second form, `{ issue: "<id>" }`, for the 2026 catch-up's push (SPEC §8.14 "The push"): the records being
 // published are the special issue, the catch-up findings it lists (each judged whole), the catch-up findings with no AI role that its
 // rung entries record on its date, the terms those findings or the Learn pieces first use, and the Learn pieces of its date
 // (`beingPublishedByIssue()`, lib/rules/run.ts). No brief is published then, so each brief is judged as archived. An issue the folder
@@ -149,7 +149,7 @@ export interface AllOptions {
    * The edition publish is writing (SPEC §8.7): its brief and what it adds are judged against `config/`; every other record gets the
    * archive downgrade. Its brief must be in the folder: a date with no `briefs/<date>.json` is one XREF issue at `(publishing)`.
    *
-   * Or `{ issue: "<id>" }`, the special issue of the 2026 catch-up (SPEC §12.7 "The publish path"): the records being published are then the
+   * Or `{ issue: "<id>" }`, the special issue of the 2026 catch-up (SPEC §8.14 "The push"): the records being published are then the
    * issue, each catch-up finding it lists (judged whole, as a finding first briefed on its date that is no seed), the push's catch-up findings
    * with no AI role, the terms and Learn pieces that go with them, and no brief; every other record is archived. Its file must be in the folder:
    * an id with no `issues/<id>.json` is one XREF issue at `(publishing)`.
@@ -305,7 +305,7 @@ function recordsDate(publishing: Publishing | undefined, dates: readonly string[
 function publishingIssues(publishing: Publishing | undefined, listing: readonly Listed[], otherwise: ReadonlySet<string> = new Set()): ValidationIssue[] {
   if (publishing === undefined) return [];
   if (isPublishingIssue(publishing)) {
-    // The special issue of the catch-up is the target: its own file is what is being published, never a brief (SPEC §12.7).
+    // The special issue of the catch-up is the target: its own file is what is being published, never a brief (SPEC §8.14).
     const issueFile = `issues/${publishing.issue}.json`;
     if (listing.some((entry) => entry.path === issueFile)) return [];
     return [error("XREF", "(publishing)", `publishing names the issue ${publishing.issue}, but ${issueFile} is not in the folder, so no record is being published and each is judged as one published before.`,
@@ -313,7 +313,7 @@ function publishingIssues(publishing: Publishing | undefined, listing: readonly 
   }
   const file = `briefs/${publishing}.json`;
   if (listing.some((entry) => entry.path === file)) return [];
-  // The catch-up publishes a special issue and its Learn pieces on a date with no brief (SPEC §4.16, §12.7): a stored issue dated on
+  // The catch-up publishes a special issue and its Learn pieces on a date with no brief (SPEC §4.16, §8.14): a stored issue dated on
   // that date, or a Learn piece published on it, is something being published too.
   if (otherwise.has(publishing)) return [];
   return [error("XREF", "(publishing)", `publishing names ${publishing}, but ${file} is not in the folder, so no record is being published and each is judged as one published before.`,

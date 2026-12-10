@@ -278,11 +278,11 @@ describe("the allowlist's examples", () => {
   });
 });
 
-describe("source-tiers.json version 4: a preprint server's and Lean's own pages (SPEC §4.16, §12.7: a concept card's sources)", () => {
+describe("source-tiers.json version 4: a preprint server's and Lean's own pages (SPEC §4.16, §8.14: a concept card's sources)", () => {
   // The six addresses of the catch-up's concept cards that an entry now admits (docs/reports/catchup/KC2-report.md names them): what a preprint
   // is and how a server screens it, and what Lean is. None has been read yet: KC2's card records its four preprint pages and lean-lang.org/about/
   // as "not fetched or host refused", and lean-lang.org/documentation/ is in KC2's table of entries but not on its card. The Kobol read that
-  // SPEC §12.7 asks for comes before a card cites any of them (SPEC §0.4 row 734). Each is the host's own account of itself, so each is cited
+  // SPEC §8.14 asks for comes before a card cites any of them (SPEC §0.4 row 734). Each is the host's own account of itself, so each is cited
   // as a lab_post ("a lab's own post about its own work") and as nothing else: a help page is no preprint, and `statement` would carry weight
   // in RUNG_EVIDENCE. A path is a prefix, so a card cites the forms below, with the slash; SIBLINGS holds the forms that fail by design.
   const PAGES = [

@@ -1,4 +1,4 @@
-// The 2026 catch-up's records and the checks that come before them (SPEC §12.7): what `scripts/catchup.ts` reads, checks and, for the
+// The 2026 catch-up's records and the checks that come before them (SPEC §8.14): what `scripts/catchup.ts` reads, checks and, for the
 // dry run, writes, and what the push package (`--push`, `publishCatchUp()`) imports unchanged, so that what the dry run showed is what
 // the push commits. New for this project; Cyber has no catch-up. It follows `scripts/ledger-seed.ts` (SPEC §8.13), which is the model
 // for reading a folder of files, judging each as a one-finding draft and writing byte-stable records.
@@ -8,7 +8,7 @@
 //   structureIssues(...)        every ref names a file, who is a development, `ai.role` none and `ledger_frame` against decided.md, `longlist_id`
 //   catchUpSpanIssues() (lib/rules/catchup.ts) is CATCHUP_SPAN, its one home; this file calls it for each finding
 //   planIds(...)                the finding ids the push would give: the issue's developments order, the year of `first_published`
-//   catchUpFindingOf(...)       one file as the stored `Finding` (SPEC §12.7 "Ids and dates publish writes")
+//   catchUpFindingOf(...)       one file as the stored `Finding` (SPEC §8.14 "Ids and dates the push writes")
 //   buildCatchUpRecords(...)    the findings, the special issue, the Learn pieces, the new terms and the archive index, and their file texts
 //   judgeCatchUpFinding(...)    the finding rules in draft mode on one file, DUPLICATE against every stored finding of any age
 //   learnSourceIssues(...)      a Learn piece's own sources: SOURCE_IDS, SOURCE_URL, BLOCKED_HOST, PRIMARY_ONLY and, with `--verify`, SEED_SOURCES
@@ -68,10 +68,10 @@ import type { fetchFeed } from "../../lib/feeds/http";
 
 // ── Constants ────────────────────────────────────────────────────────────────────────────────────
 
-/** Where the saved decisions are, relative to the repository root (SPEC §12.7 "Saved decision"). */
+/** Where the saved decisions are, relative to the repository root (SPEC §8.14 "Checks"). */
 export const DECIDED_FILE = "docs/reports/catchup/decided.md";
 
-/** The codes that judge a catch-up file as a new finding in draft mode (SPEC §12.7): the seeder's list, plus R1's BIG_IF_HOLDS and DUPLICATE (against every stored finding of any age). */
+/** The codes that judge a catch-up file as a new finding in draft mode (SPEC §8.14): the seeder's list, plus R1's BIG_IF_HOLDS and DUPLICATE (against every stored finding of any age). */
 export const CATCHUP_CODES: ReadonlySet<string> = new Set([...ENGLISH_CODES, "BIG_IF_HOLDS", "DUPLICATE"]);
 
 /** The codes of the in-memory pass over the special issue and the Learn pieces: their word budgets and the safety lists (published-mode rules over the new records). */
@@ -89,7 +89,7 @@ export type Mark = "keep" | "drop" | "unmarked";
 
 /** What `docs/reports/catchup/decided.md` records: JL's answer on non-AI Landmarks and the mark of each longlist row. */
 export interface Decided {
-  /** `Non-AI Landmarks answer: Keep|Drop`. An unanswered question is Drop (SPEC §12.7). */
+  /** `Non-AI Landmarks answer: Keep|Drop`. An unanswered question is Drop (SPEC §8.14). */
   nonAi: "keep" | "drop";
   /** False when the line is missing, so the answer is the default. */
   answered: boolean;
@@ -110,7 +110,7 @@ export function parseDecided(text: string): { decided: Decided; issues: Validati
       answered = true;
     } else {
       issues.push(error("SCHEMA", DECIDED_FILE, `The line "Non-AI Landmarks answer:" ends with "${answer[1]!.slice(0, 40)}"; it is Keep or Drop.`,
-        "JL's answer is recorded as Keep or Drop (SPEC §12.7 The shortlist JL reviews); an unanswered question is Drop."));
+        "JL's answer is recorded as Keep or Drop (SPEC §8.14); an unanswered question is Drop."));
     }
   }
   const marks = new Map<string, Mark>();
@@ -130,7 +130,7 @@ export function readDecided(root: string, file: string = DECIDED_FILE): { decide
   try {
     text = fs.readFileSync(path.resolve(root, file), "utf8");
   } catch {
-    return { decided: null, issues: [error("SCHEMA", file, `${file} cannot be read; it records JL's answer on non-AI Landmarks and the marks of the longlist (SPEC §12.7 Saved decision).`,
+    return { decided: null, issues: [error("SCHEMA", file, `${file} cannot be read; it records JL's answer on non-AI Landmarks and the marks of the longlist (SPEC §8.14).`,
       "Restore the file from the catchup-2026 PR.")] };
   }
   const parsed = parseDecided(text);
@@ -193,7 +193,7 @@ function entriesOf(dir: string): fs.Dirent[] | null {
 }
 
 /**
- * Reads `seed/catchup/` (SPEC §12.7): `findings/<first_published>-<nn>.json` (each the `first_published` of its name), `learn/<slug>.json`
+ * Reads `seed/catchup/` (SPEC §8.14): `findings/<first_published>-<nn>.json` (each the `first_published` of its name), `learn/<slug>.json`
  * and `issue.json`. A file that does not parse, or holds an invisible character, is an issue at its path and is left out. Throws `InputError`
  * for a folder that cannot be read. A missing `findings/` or `learn/` is an empty list; a missing `issue.json` is one issue.
  */
@@ -217,7 +217,7 @@ export function readCatchUpFiles(dir: string): { folder: CatchUpFolder; issues: 
     const name = `findings/${e.name}`;
     const match = CATCHUP_FILE_RE.exec(e.name);
     if (!e.isFile() || match === null) {
-      issues.push(error("SCHEMA", name, `${name} is not a catch-up finding file: a regular file named <first_published>-<nn>.json, such as 2026-03-02-01.json (SPEC §12.7).`,
+      issues.push(error("SCHEMA", name, `${name} is not a catch-up finding file: a regular file named <first_published>-<nn>.json, such as 2026-03-02-01.json (SPEC §8.14).`,
         "Rename the file, or move it out of seed/catchup/findings/."));
       continue;
     }
@@ -226,7 +226,7 @@ export function readCatchUpFiles(dir: string): { folder: CatchUpFolder; issues: 
       issues.push(...read.issues);
     } else if (read.value.first_published !== match[1]) {
       issues.push(error("SCHEMA", `${name}: first_published`, `The file ${e.name} is named for ${match[1]} but its first_published is ${read.value.first_published}.`,
-        "A catch-up file is named <first_published>-<nn>.json and keeps its name (SPEC §12.7)."));
+        "A catch-up file is named <first_published>-<nn>.json and keeps its name (SPEC §8.14)."));
     } else {
       folder.findings.push({ name, stem: e.name.slice(0, -".json".length), file: read.value });
     }
@@ -250,7 +250,7 @@ export function readCatchUpFiles(dir: string): { folder: CatchUpFolder; issues: 
     if (!read.ok) issues.push(...read.issues);
     else folder.issue = read.value;
   } else if (!top.some((e) => e.name === "issue.json")) {
-    issues.push(error("SCHEMA", "issue.json", "issue.json is missing: the special issue's text (SPEC §12.7) is one file of the folder.", "Write seed/catchup/issue.json."));
+    issues.push(error("SCHEMA", "issue.json", "issue.json is missing: the special issue's text (SPEC §8.14) is one file of the folder.", "Write seed/catchup/issue.json."));
   }
   return { folder, issues };
 }
@@ -267,7 +267,7 @@ export const stemOfRef = (ref: string): string | null => {
 };
 
 /**
- * "No figure" in the special issue's own words (SPEC §12.7 "The special issue"): `week` gives no count, since the page prints
+ * "No figure" in the special issue's own words (SPEC §8.14 "The special issue"): `week` gives no count, since the page prints
  * `computed.development_count`, and the trend note states no figure, since the Pace figures move each week and C counts the catch-up's own
  * Landmarks only from the next morning's metrics file. A number is a figure unless it is a year or a date (`numbersIn()` reads neither) or one of
  * the words two to ten, the same exemption NUMBER_SOURCED gives our own prose. SCHEMA issues at the file's own paths.
@@ -278,12 +278,12 @@ export function issueFigureIssues(issue: Pick<CatchUpIssue, "week" | "trend">): 
   const week = figuresIn(issue.week);
   if (week.length > 0) {
     out.push(error("SCHEMA", "issue.json: week", `issue.json: week states ${list(week)}; the week gives no count, since the page prints the number of developments itself (computed.development_count).`,
-      "Say what 2026 brought, what was checked and what fell in words; a number from two to ten written as a word, a year and a date are allowed (SPEC §12.7 The special issue)."));
+      "Say what 2026 brought, what was checked and what fell in words; a number from two to ten written as a word, a year and a date are allowed (SPEC §8.14)."));
   }
   const trend = figuresIn(issue.trend.text);
   if (trend.length > 0) {
     out.push(error("SCHEMA", "issue.json: trend.text", `issue.json: trend.text states ${list(trend)}; the trend note states no figure, since the Pace figures move each week and the push prints the newest Pace sentence beside it.`,
-      "Name the chart and say in words what to look for; a number from two to ten written as a word, a year and a date are allowed (SPEC §12.7 The special issue)."));
+      "Name the chart and say in words what to look for; a number from two to ten written as a word, a year and a date are allowed (SPEC §8.14)."));
   }
   return out;
 }
@@ -295,7 +295,7 @@ export interface StoredFindings {
 }
 
 /**
- * The first checks of `--verify` (SPEC §12.7 "Shape"), after the files load: every ref names a file, each file with an AI role is named by
+ * The first checks of `--verify` (SPEC §8.14 "Checks"), after the files load: every ref names a file, each file with an AI role is named by
  * exactly one development and a file with `ai.role` none by none (nor by a `based_on`), a file with `ai.role` none exists only when
  * `decided.md` records Keep, `ledger_frame` is non-null only on a file filed `landmark` and null on every file under Drop, and each
  * `longlist_id` is a row marked Keep, used once. All SCHEMA issues, at the file's path.
@@ -337,7 +337,7 @@ export function structureIssues(folder: CatchUpFolder, decided: Decided, stored:
     const none = !hasAiRole(f.file);
     if (none && decided.nonAi === "drop") {
       bad(`${f.name}: ai.role`, `${f.name} has ai.role none, but decided.md records Drop for non-AI Landmarks${decided.answered ? "" : " (the question is unanswered, which is Drop)"}; a file with no AI role exists only when the answer is Keep.`,
-        "Take the file out of seed/catchup/findings/ (SPEC §12.7 The question first).");
+        "Take the file out of seed/catchup/findings/ (SPEC §8.14).");
     }
     if (f.file.ledger_frame !== null) {
       if (decided.nonAi === "drop") {
@@ -362,7 +362,7 @@ export function structureIssues(folder: CatchUpFolder, decided: Decided, stored:
     l.piece.based_on.forEach((ref, i) => {
       const hit = check(ref, `${l.name}: based_on[${i}]`, null);
       if (hit !== null && !hit.ai) {
-        bad(`${l.name}: based_on[${i}]`, `${ref} has no AI role, so no Learn piece is based on it; a finding without an AI role is never a basis (SPEC §12.7 If JL answers Keep).`);
+        bad(`${l.name}: based_on[${i}]`, `${ref} has no AI role, so no Learn piece is based on it; a finding without an AI role is never a basis (SPEC §8.14).`);
       }
     });
   }
@@ -379,7 +379,7 @@ export function structureIssues(folder: CatchUpFolder, decided: Decided, stored:
         return;
       }
       if (!hasAiRole(hit.file)) {
-        bad(path, `${d.ref} has ai.role none, so it is no development of any issue.`, "A finding with no AI role is never a development or waiting entry (SPEC §12.7 If JL answers Keep).");
+        bad(path, `${d.ref} has ai.role none, so it is no development of any issue.`, "A finding with no AI role is never a development or waiting entry (SPEC §8.14).");
       }
       const before = named.get(stem);
       if (before !== undefined) bad(path, `${d.ref} is a development twice (developments[${before}] and developments[${i}]); each file is named once.`);
@@ -418,8 +418,8 @@ export interface IdPlan {
 const FINDING_ID_COUNTER = /^[a-z]+-(\d{4})-(\d{4})$/;
 
 /**
- * The finding ids (SPEC §12.7 "Ids and dates publish writes"): in the special issue's `developments` order (its display order), then the
- * files no development names (a non-AI file under Keep) in file order; each id the field's code, the year of `first_published` and a
+ * The finding ids (SPEC §8.14 "Ids and dates the push writes"): in the special issue's `developments` order (its display order), then the
+ * files no development names (none under Drop, which the structure check enforces; a non-AI file under Keep would be one) in file order; each id the field's code, the year of `first_published` and a
  * counter across all fields of that year, running on from the highest stored id of the year.
  */
 export function planIds(folder: CatchUpFolder, storedIds: Iterable<string>): IdPlan {
@@ -537,7 +537,7 @@ export function dryRunStamp(date: string, codeCommit: string): Stamp {
   return { date, publishedAt: `${date}T${clock}+08:00`, runId: `${date.replaceAll("-", "")}-${clock.replaceAll(":", "")}`, codeCommit: COMMIT.test(codeCommit) ? codeCommit : "0".repeat(40) };
 }
 
-/** The push's stamp: the Taipei time of its start (`now`) is the commit's time and the run id (SPEC §12.7: `run_id` is the push's start in `YYYYMMDD-HHMMSS`). */
+/** The push's stamp: the Taipei time of its start (`now`) is the commit's time and the run id (SPEC §8.14: `run_id` is the push's start in `YYYYMMDD-HHMMSS`). */
 export function liveStamp(now: Date, codeCommit: string): Stamp {
   const taipei = new Date(now.getTime() + 8 * 3_600_000).toISOString();
   const date = taipei.slice(0, 10);
@@ -592,7 +592,7 @@ export function planTerms(
       if (id !== null) made.get(id)?.fields.add(f.file.field);
     }
   }
-  // A concept card may define a term nothing else does (SPEC §4.9): its fields are those of the findings it is based on, or every field.
+  // A Learn piece of either kind may define a term nothing else does (SPEC §4.9, §8.14 "Ids and dates the push writes"): its fields are those of the findings it is based on, or every field.
   for (const l of folder.learn) {
     const own = new Set<FieldId>();
     for (const ref of l.piece.based_on) {
@@ -634,7 +634,7 @@ function mentionsOf(record: object, sources: readonly { readonly url: string }[]
 const mentions = (text: string): boolean => mentionsAnthropicText(text);
 
 /**
- * One catch-up file as the stored finding the push writes (SPEC §12.7 "Ids and dates publish writes"), `id` and the resolved `related` given. A throw is a
+ * One catch-up file as the stored finding the push writes (SPEC §8.14 "Ids and dates the push writes"), `id` and the resolved `related` given. A throw is a
  * `ZodError` of the stored schema (`Finding`).
  */
 export function catchUpFindingOf(item: LoadedFinding, id: string, related: readonly string[], stamp: Stamp, config: Pick<LoadedConfig, "labs">): Finding {
@@ -719,9 +719,10 @@ export function glossaryText(terms: readonly Term[]): string {
 }
 
 /**
- * The archive index after the catch-up (SPEC §12.7 "The publish path"): each source URL of a new finding and a new Learn piece with `first_cited` the date
- * (an address already there keeps its own, or an earlier one), its finding or `learn/<id>` among its `refs`, and `sha256` and `hashed_at` from its snapshot
- * (both or neither); the special issue and each piece in the `issues` and `learn` lists. The other entries stay as they were.
+ * The archive index after the catch-up (SPEC §8.14 "Ids and dates the push writes"): each source URL of a new finding and a new Learn piece that the index lacks with
+ * `first_cited` the date, its finding or `learn/<id>` among its `refs`, and `sha256` and `hashed_at` from its snapshot (both or neither); an address already there keeps
+ * its `first_cited` and gains only the ref, and the snapshot's hash when it had none and was first cited on the date; the special issue and each piece in the `issues`
+ * and `learn` lists. The other entries stay as they were.
  */
 export function catchUpArchive(
   prev: ArchiveIndex, o: { date: string; findings: readonly Finding[]; learn: readonly LearnPiece[]; issue: Issue; hashes: SnapshotHashes },
@@ -760,7 +761,7 @@ export function catchUpArchive(
 }
 
 /**
- * The records of the catch-up (SPEC §12.7, "Ids and dates publish writes" and "The special issue"), built from files that passed the checks. A schema
+ * The records of the catch-up (SPEC §8.14, "Ids and dates the push writes" and "The special issue"), built from files that passed the checks. A schema
  * failure of a record it builds is returned as SCHEMA issues at the file's path (`records` null), never thrown: a file that reads as a `CatchUpFinding`
  * can still fail the stored `Finding` (a refinement across keys).
  */
@@ -956,7 +957,7 @@ export interface Judging {
 }
 
 /**
- * The finding rules on one file in draft mode, as `ledger-seed.ts` judges a seed (SPEC §12.7 "The finding rules in draft mode"): `CATCHUP_CODES` (every §4.12 code that
+ * The finding rules on one file in draft mode, as `ledger-seed.ts` judges a seed (SPEC §8.14 "Checks"): `CATCHUP_CODES` (every §4.12 code that
  * judges a new finding, R1's included) on the file as a one-finding draft, and `subfieldIssue()` called directly. DUPLICATE is read against every stored finding of any
  * age: each is given as briefed on the frame date, so a title the mornings filed long ago is compared too (DUPLICATE's own window is the last 90 days). The issues are
  * at `findings/<name>: <path>`.
@@ -1107,7 +1108,7 @@ const problemIssues = (code: string, file: string, problems: readonly Problem[])
   problems.map((p) => error(code, `${file}: ${p.path}`, p.message, p.hint));
 
 /**
- * The checks of the new records (SPEC §12.7 "The new records"), on records built from files that passed the first checks: LEARN_BASIS on each Learn piece
+ * The checks of the new records (SPEC §8.14 "Checks"), on records built from files that passed the first checks: LEARN_BASIS on each Learn piece
  * (its first `based_on` at a counted rung and no setback on the piece's `published` date), ISSUE_SECTIONS and ISSUE_ORDER on the special issue with the
  * ids the push would give, and the word budgets and safety lists of §4.12 on the issue's and the pieces' text (WORDS, SENTENCE_LENGTH, HYPE_WORDS, NO_EM_DASH,
  * READING_LEVEL, DUAL_USE, SECRET_LIKE, CANARY and BLOCKED_HOST, run in published mode over the new records alone).
@@ -1210,7 +1211,7 @@ export function pagesOf(folder: CatchUpFolder): string[] {
 }
 
 /**
- * `--verify` (SPEC §12.7 "Validation"), in the spec's order: the shape of every file, the refs and what `decided.md` says, the finding rules in draft mode, the
+ * `--verify` (SPEC §8.14 "Checks"), in the spec's order: the shape of every file, the refs and what `decided.md` says, the finding rules in draft mode, the
  * page-text checks (with `verify`), the new records and CATCHUP_SPAN. Reads only; the records of a clean run come back for the dry run and the push to write.
  * Throws `InputError` for a catch-up folder that cannot be read.
  */

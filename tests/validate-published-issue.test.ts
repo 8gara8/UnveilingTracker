@@ -1,4 +1,4 @@
-// `validateAll()` with the second form of `publishing`, `{ issue: "<id>" }` (SPEC §12.7 "The publish path", §4.12 "Stored records"): the target the 2026
+// `validateAll()` with the second form of `publishing`, `{ issue: "<id>" }` (SPEC §8.14 "The push", §4.12 "Stored records"): the target the 2026
 // catch-up's push and its dry run validate with. The records being published are the special issue, each catch-up finding it lists (judged whole), the
 // push's catch-up findings with no AI role, the terms and Learn pieces that go with them; no brief is being published, and every other record is judged as
 // one published before. Each case runs a folder built by a real dry run of the catch-up's sample files over the stored world (tests/helpers/catchup-world.ts),
