@@ -57,6 +57,7 @@ const finding = () => ({
   briefs: ["2026-11-23"],
   history: false,
   catch_up: false,
+  ledger_frame: null,
   disclosure: false,
   applications: [],
   updated: "2026-11-23",
@@ -86,7 +87,7 @@ describe("Finding: the valid record", () => {
     const keys = [
       "schema_version", "id", "field", "subfield", "kind", "title", "depth", "explainer", "go_deeper", "ai", "significance",
       "big_if_holds", "rung", "rung_history", "since_then", "sources", "reactions", "artefacts", "figure", "who", "terms", "related",
-      "first_published", "first_brief", "briefs", "history", "catch_up", "disclosure", "applications", "updated",
+      "first_published", "first_brief", "briefs", "history", "catch_up", "ledger_frame", "disclosure", "applications", "updated",
     ];
     expect(Object.keys(Finding.shape)).toEqual(keys);
     const shuffled = Object.fromEntries(Object.entries(finding()).reverse());
@@ -118,13 +119,13 @@ describe("Finding: the valid record", () => {
 
 describe("Finding: keys, nulls and unknown keys", () => {
   it("needs every key", () => {
-    // `big_if_holds` and `catch_up` are the two keys a finding stored before R1 lacks: each reads its default (SPEC §4.4, §4.16)
-    const readsDefault = new Set(["big_if_holds", "catch_up"]);
+    // `big_if_holds`, `catch_up` and `ledger_frame` are the keys a finding stored before R1 or the catch-up lacks: each reads its default (SPEC §4.4, §4.16)
+    const readsDefault = new Set(["big_if_holds", "catch_up", "ledger_frame"]);
     for (const key of Object.keys(finding()).filter((k) => !readsDefault.has(k))) expectMutationFails(Finding, finding(), (f) => delete f[key], key);
   });
 
   it("refuses null where the spec has no null", () => {
-    const nullable = new Set(["figure", "first_brief", "big_if_holds"]);
+    const nullable = new Set(["figure", "first_brief", "big_if_holds", "ledger_frame"]);
     for (const key of Object.keys(finding()).filter((k) => !nullable.has(k))) {
       expectMutationFails(Finding, finding(), (f) => { f[key] = null; }, key);
     }
@@ -416,6 +417,7 @@ const storedBeforeR1 = () => {
   const f: any = finding();
   delete f.big_if_holds;
   delete f.catch_up;
+  delete f.ledger_frame;
   delete f.artefacts.released;
   for (const e of f.rung_history) { delete e.route; delete e.checks; }
   for (const src of f.sources) delete src.affiliation;
@@ -434,6 +436,7 @@ describe("Finding: a record stored before R1 reads the defaults (SPEC §4.12, §
     const parsed = Finding.parse(storedBeforeR1());
     expect(parsed.big_if_holds).toBeNull();
     expect(parsed.catch_up).toBe(false);
+    expect(parsed.ledger_frame).toBeNull();
     expect(parsed.artefacts.released).toEqual([]);
     expect(parsed.sources.map((x) => x.affiliation)).toEqual([null, null]);
     expect(parsed.rung_history.map((e) => e.checks)).toEqual([[], []]);
@@ -441,6 +444,7 @@ describe("Finding: a record stored before R1 reads the defaults (SPEC §4.12, §
     expect(parsed.rung_history.map((e) => "route" in e)).toEqual([false, false]);
     expectTypeOf<FindingType["big_if_holds"]>().toEqualTypeOf<{ en: string; zh: string | null } | null>();
     expectTypeOf<FindingType["catch_up"]>().toEqualTypeOf<boolean>();
+    expectTypeOf<FindingType["ledger_frame"]>().toEqualTypeOf<string | null>();
     expectTypeOf<FindingType["rung_history"][number]["route"]>().toEqualTypeOf<
       "peer_review" | "machine_proof" | "rerun" | "experts" | "curator" | "record" | "independent_paper" | "two_routes" | "trial" | null | undefined
     >();
@@ -476,6 +480,42 @@ describe("Finding: the catch-up mark (SPEC §4.16)", () => {
     expectValid(Finding, catchUp());
     expectOnlyIssue(Finding, { ...finding(), rung_history: catchUp().rung_history }, "rung_history.0.by", "catch_up");
     expectOnlyIssue(Finding, { ...historyEntry(), rung_history: catchUp().rung_history, history: true }, "rung_history.0.by");
+  });
+});
+
+describe("Finding: the Ledger frame entry of a catch-up Landmark (SPEC §4.4, §12.7)", () => {
+  /** A catch-up finding published as a Landmark. */
+  const landmark = () => ({
+    ...finding(), id: "bio-2026-0003", catch_up: true, significance: "landmark", first_brief: null, briefs: [], first_published: "2026-03-01",
+    rung_history: [{ rung: "checked", date: "2026-03-01", recorded: "2026-12-12", source_id: "s1", route: "peer_review", checks: [], by: "catch_up", note: null }],
+  });
+
+  it("reads null on a finding stored without the key", () => {
+    const stored: any = finding();
+    delete stored.ledger_frame;
+    expect(Finding.parse(stored).ledger_frame).toBeNull();
+  });
+
+  it("passes a frame entry on a catch-up finding published as a Landmark", () => {
+    expectValid(Finding, { ...landmark(), ledger_frame: "science-boty-2026" });
+    expectValid(Finding, { ...landmark(), ledger_frame: "checker:nobel-prize" });
+    expectValid(Finding, landmark());
+  });
+
+  it("fails a frame entry on a finding that is no catch-up finding, even a Landmark", () => {
+    expectOnlyIssue(Finding, { ...finding(), significance: "landmark", ledger_frame: "science-boty-2026" }, "ledger_frame", "no catch-up finding");
+    expectOnlyIssue(Finding, { ...finding(), ledger_frame: "science-boty-2026" }, "ledger_frame", "no catch-up finding");
+  });
+
+  it("fails a frame entry on a catch-up finding that was not published as a Landmark", () => {
+    for (const significance of ["watch", "notable", "major"]) {
+      expectOnlyIssue(Finding, { ...landmark(), significance, ledger_frame: "science-boty-2026" }, "ledger_frame", "not published as a Landmark");
+    }
+  });
+
+  it("fails an empty frame entry and a non-string one", () => {
+    expectMutationFails(Finding, landmark(), (f) => { f.ledger_frame = ""; }, "ledger_frame");
+    expectMutationFails(Finding, landmark(), (f) => { f.ledger_frame = 7; }, "ledger_frame");
   });
 });
 

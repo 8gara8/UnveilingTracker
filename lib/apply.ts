@@ -31,7 +31,7 @@
 //     notice checks follow the paper.
 //
 // From R1 (SPEC §4.3, §4.16) it also: writes `route` and `checks` on every rung entry it adds (an agent's from the draft, a script's from
-// `scriptRungEntry()`) and never adds `route` to an older entry; writes `big_if_holds`, `catch_up` false and each source's `affiliation`
+// `scriptRungEntry()`) and never adds `route` to an older entry; writes `big_if_holds`, `catch_up` false, `ledger_frame` null and each source's `affiliation`
 // on a new finding and appends a returning entry's `released` URLs to `artefacts.released`; files a correction under any of its five
 // targets (a finding, an edition's brief or day file, a term, an issue, a Learn piece) and rewrites a removed text in an issue or a Learn
 // piece as in a brief; refuses a correction on a rung entry's `route` or on an issue's snapshot (`correctionTruthProblem()`); and keeps the
@@ -915,6 +915,7 @@ export function applyDraft(i: ApplyInput): ContentChanges {
       briefs: [date],
       history: false,
       catch_up: false,
+      ledger_frame: null,
       disclosure: false,
       applications: [],
       updated: date,

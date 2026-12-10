@@ -133,6 +133,7 @@
   "briefs": [],
   "history": false,
   "catch_up": true,
+  "ledger_frame": null,
   "disclosure": false,
   "applications": [],
   "updated": "2026-10-20"

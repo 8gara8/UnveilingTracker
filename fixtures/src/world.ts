@@ -294,6 +294,7 @@ export function storedFinding(key: FindingKey, before?: string): Finding {
     reactions: spec.reactions.map((r) => ({ source_id: id(r.source), who: r.who, affiliation: r.affiliation, quote: r.quote })),
     big_if_holds: spec.big_if_holds === undefined ? null : l10n(spec.big_if_holds),
     catch_up: false,
+    ledger_frame: null,
     artefacts: {
       doi: [...spec.artefacts.doi], arxiv: [...spec.artefacts.arxiv], lean: [...spec.artefacts.lean], trial: [...spec.artefacts.trial],
       pdb: [...spec.artefacts.pdb], released: [...spec.artefacts.released],
