@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "id": "bio-2025-0010",
+  "field": "biology",
+  "subfield": "cells",
+  "kind": "capability",
+  "title": {
+    "en": "A general-purpose AI agent runs many biomedical research tasks, authors report",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Biomni, a general-purpose AI agent, did well in tests on many biomedical research tasks without special tuning, its authors report. Tasks include ranking likely causal genes and rare-disease diagnosis.",
+      "zh": null
+    },
+    "matters": {
+      "en": "The authors say repetitive, fragmented workflows slow biomedical discovery, and they see AI helping scientists.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Huang and colleagues built Biomni. They say it runs tasks on its own, pairing a large language model with planning and code.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. Science published the paper, which counts as peer review here. We read only its abstract. Huang and colleagues, who built Biomni, wrote the paper. No page we read shows an outside rerun.",
+      "zh": null
+    },
+    "background": {
+      "en": "An AI agent works toward a goal in several steps and chooses each next step itself, instead of answering one question.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If other teams find the same results, agents like this could help scientists with routine steps and speed discovery, as the authors suggest.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_ran",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Biomni",
+        "maker": "Huang and colleagues"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "We introduce Biomni, a general-purpose biomedical artificial intelligence agent that autonomously executes diverse research tasks.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "Its general-purpose architecture integrates large language model reasoning with retrieval-augmented planning and code-based execution, dynamically composing workflows without predefined templates.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2025-06-02",
+      "recorded": "2026-12-11",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "Crossref's record gives the preprint's posting date as 2 June 2025. bioRxiv's page refuses our reader, so Crossref's copy of the abstract was read.",
+        "zh": null
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2026-08-20",
+      "recorded": "2026-12-11",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "Crossref's record gives 20 August 2026 as the paper's print publication date.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Autonomous biomedical research with an artificial intelligence agent",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.adz4351",
+      "doi": "10.1126/science.adz4351",
+      "published_at": "2026-08-20",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Biomni: A General-Purpose Biomedical AI Agent",
+      "publisher": "bioRxiv",
+      "affiliation": null,
+      "url": "https://www.biorxiv.org/content/10.1101/2025.05.30.656746v1",
+      "doi": "10.1101/2025.05.30.656746",
+      "published_at": "2025-06-02",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.adz4351",
+      "10.1101/2025.05.30.656746"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Kexin Huang and colleagues",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "ai-agent",
+    "large-language-model",
+    "causal-gene"
+  ],
+  "related": [],
+  "first_published": "2025-06-02",
+  "first_brief": null,
+  "briefs": [],
+  "history": false,
+  "catch_up": true,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-11"
+}

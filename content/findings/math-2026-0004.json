@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "id": "math-2026-0004",
+  "field": "mathematics",
+  "subfield": "geometry-topology",
+  "kind": "result",
+  "title": {
+    "en": "OpenAI says its model disproved Erdős's 1946 unit distance conjecture",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Paul Erdős's 1946 conjecture about pairs of points exactly 1 apart in a plane has been disproved. OpenAI says its model found the disproof.",
+      "zh": null
+    },
+    "matters": {
+      "en": "A 2005 book cited in OpenAI's post calls the problem possibly the best known in combinatorial geometry.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "OpenAI says an internal OpenAI model produced the proof autonomously, and that people choose the problems and interpret the results.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. The Erdős Problems site records the conjecture as disproved. OpenAI, the model's maker, says its model found the disproof; no outside source cited here says so. OpenAI's post quotes a Thomas Bloom; the site's citation names T. Bloom.",
+      "zh": null
+    },
+    "background": {
+      "en": "Erdős asked how many pairs among n points in a plane can lie exactly 1 apart. The conjecture said the count cannot grow much faster than n. The disproof gives point sets that beat that limit, for infinitely many n.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "OpenAI says the result may give mathematicians a bridge to further related problems. That is a possibility, not a result.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "internal OpenAI model",
+        "maker": "OpenAI"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "An internal OpenAI model has disproved this longstanding conjecture, providing an infinite family of examples that yield a polynomial improvement.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "It marks the first time that a prominent open problem, central to a subfield of mathematics, has been solved autonomously by AI.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "major",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "claimed",
+      "date": "2026-05-20",
+      "recorded": "2026-12-11",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "OpenAI's own post says an internal OpenAI model disproved the conjecture and links the proof and companion remarks.",
+        "zh": null
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2026-10-16",
+      "recorded": "2026-12-11",
+      "source_id": "s2",
+      "route": "curator",
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "The problem's page says it has been disproved. Its last edit was on 16 October 2026, so the record stood by then.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "lab_post",
+      "title": "An OpenAI model has disproved a central conjecture in discrete geometry",
+      "publisher": "OpenAI",
+      "affiliation": null,
+      "url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/",
+      "doi": null,
+      "published_at": "2026-05-20",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "s2",
+      "kind": "checker",
+      "title": "Erdős Problem #90",
+      "publisher": "Erdős Problems",
+      "affiliation": null,
+      "url": "https://www.erdosproblems.com/90",
+      "doi": null,
+      "published_at": "2026-10-16",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "OpenAI",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "conjecture"
+  ],
+  "related": [],
+  "first_published": "2026-05-20",
+  "first_brief": null,
+  "briefs": [],
+  "history": false,
+  "catch_up": true,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-11"
+}

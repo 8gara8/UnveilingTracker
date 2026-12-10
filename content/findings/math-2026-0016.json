@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "id": "math-2026-0016",
+  "field": "mathematics",
+  "subfield": "number-theory",
+  "kind": "result",
+  "title": {
+    "en": "Barreto and ChatGPT-5.2 are credited with a proof on Erdős problem 728",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "The Erdős Problems site records that Barreto and ChatGPT-5.2 proved that infinitely many cases exist for Erdős problem 728, a question about factorials.",
+      "zh": null
+    },
+    "matters": {
+      "en": "The question comes from Erdős, Graham, Ruzsa and Straus. The page calls it ambiguous as written, with trivial solutions.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "The page credits Barreto and ChatGPT-5.2, an OpenAI system, with the proof. It does not say how they split the work.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. The Erdős Problems site records the proof and says it appears to answer the question in the spirit intended. The part we read names no paper and does not say who checked it.",
+      "zh": null
+    },
+    "background": {
+      "en": "A factorial is the product of every whole number from one up to a given number. The problem asks whether infinitely many cases exist where one product of factorials divides another, under size conditions.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If the proof holds up under a paper or an outside check, the question would stand answered in its intended spirit.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "confirmed",
+    "systems": [
+      {
+        "name": "ChatGPT-5.2",
+        "maker": "OpenAI"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "Barreto and ChatGPT-5.2 have proved that",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-01-06",
+      "recorded": "2026-12-11",
+      "source_id": "s1",
+      "route": "curator",
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "The problem page records the proof by Barreto and ChatGPT-5.2. Its last edit was on 06 January 2026, so the record stood by then.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "checker",
+      "title": "Erdős Problem #728",
+      "publisher": "Erdős Problems",
+      "affiliation": null,
+      "url": "https://www.erdosproblems.com/728",
+      "doi": null,
+      "published_at": "2026-01-06",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Barreto",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "factorial"
+  ],
+  "related": [],
+  "first_published": "2026-01-06",
+  "first_brief": null,
+  "briefs": [],
+  "history": false,
+  "catch_up": true,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-11"
+}

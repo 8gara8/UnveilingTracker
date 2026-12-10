@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "id": "math-2026-0018",
+  "field": "mathematics",
+  "subfield": "geometry-topology",
+  "kind": "result",
+  "title": {
+    "en": "OpenAI model credited with a lower bound on Erdős problem 960",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "The Erdős Problems site says an internal OpenAI model showed a lower bound for problem 960, a question about points and lines. For n points, it is about n squared over 12.",
+      "zh": null
+    },
+    "matters": {
+      "en": "The page asks if the number of ordinary lines needed grows slower than n squared. For k at least 4, the bound says no.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "The page says an internal OpenAI model showed the bound, and not what people did.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. The Erdős Problems site records the bound shown by OpenAI's model. The part we read does not say who checked it. We did not read the cited work.",
+      "zh": null
+    },
+    "background": {
+      "en": "Take n points in a plane, no k on one line. A line through exactly two of the points is ordinary. How many ordinary lines guarantee r points, r at least 3, with every line between them ordinary?",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "The page also gives an upper bound. If the two bounds were brought together, the exact count needed could be known.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Internal OpenAI model",
+        "maker": "OpenAI"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "An internal OpenAI model (see [APSSV26b]) has shown that in fact",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-04-09",
+      "recorded": "2026-12-11",
+      "source_id": "s1",
+      "route": "curator",
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "The problem page records the model's bound. It was last edited on 09 April 2026, so the record stood by then.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "checker",
+      "title": "Erdős Problem #960",
+      "publisher": "Erdős Problems",
+      "affiliation": null,
+      "url": "https://www.erdosproblems.com/960",
+      "doi": null,
+      "published_at": "2026-04-09",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "OpenAI",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "lower-bound",
+    "ordinary-line"
+  ],
+  "related": [],
+  "first_published": "2026-04-09",
+  "first_brief": null,
+  "briefs": [],
+  "history": false,
+  "catch_up": true,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-11"
+}

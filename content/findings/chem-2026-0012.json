@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "id": "chem-2026-0012",
+  "field": "chemistry",
+  "subfield": "materials",
+  "kind": "result",
+  "title": {
+    "en": "AI-predicted guide molecules help make three new zeolites",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A machine learning model predicted the structure-directing agents that steer how a zeolite forms. The authors say it let them make three new zeolites.",
+      "zh": null
+    },
+    "matters": {
+      "en": "The authors say zeolite growth is poorly understood, so building a chosen structure is hard, and finding agents is mostly trial and error.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Authors mostly at East China Normal University built ECNU-Zeoformer. It predicts how strongly an agent binds to a zeolite.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. The Journal of the American Chemical Society published the paper after peer review. The authors, mostly at East China Normal University, give the model's account. The records we read show no outside repeat.",
+      "zh": null
+    },
+    "background": {
+      "en": "A zeolite is a crystal built as a regular network of tiny pores. A structure-directing agent is a carbon-based molecule that steers which network forms as the crystal grows.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If it holds up, it could cut the trial and error of finding these agents. The authors claim it carries over better to different zeolite structures.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "ECNU-Zeoformer",
+        "maker": "East China Normal University"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "we develop a domain knowledge-informed machine learning model to predict OSDAs, which enables the successful synthesis of three novel zeolites",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "the ECNU-Zeoformer effectively overcomes this limitation, enabling more accurate prediction of OSDA-zeolite binding energies for selecting suitable OSDAs",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-03-04",
+      "recorded": "2026-12-11",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "The Journal of the American Chemical Society published the paper after peer review.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Artificial Intelligence Predicted OSDAs Enable Direct Synthesis of Interlayer-Expanded Zeolites",
+      "publisher": "Journal of the American Chemical Society",
+      "affiliation": null,
+      "url": "https://doi.org/10.1021/jacs.5c22724",
+      "doi": "10.1021/jacs.5c22724",
+      "published_at": "2026-03-04",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1021/jacs.5c22724"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Jilong Wang and co-authors",
+      "ror": null
+    },
+    {
+      "name": "East China Normal University",
+      "ror": null
+    },
+    {
+      "name": "ShanghaiTech University",
+      "ror": null
+    },
+    {
+      "name": "Sinopec Shanghai Research Institute of Petrochemical Technology",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "zeolite",
+    "structure-directing-agent"
+  ],
+  "related": [],
+  "first_published": "2026-03-04",
+  "first_brief": null,
+  "briefs": [],
+  "history": false,
+  "catch_up": true,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-11"
+}

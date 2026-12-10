@@ -30,8 +30,88 @@
       "corrected": false
     }
   ],
-  "issues": [],
-  "learn": [],
+  "issues": [
+    {
+      "id": "2026-so-far",
+      "format": "special",
+      "date": "2026-12-11",
+      "published_at": "2026-12-11T07:49:45+08:00",
+      "development_count": 31,
+      "corrected": false
+    }
+  ],
+  "learn": [
+    {
+      "id": "ai-coding-agent-improves-several-best-known-maths-results",
+      "kind": "discovery",
+      "published": "2026-12-11",
+      "first_used": null,
+      "corrected": false
+    },
+    {
+      "id": "ai-models-help-redesign-a-ribosome-without-one-amino-acid",
+      "kind": "discovery",
+      "published": "2026-12-11",
+      "first_used": null,
+      "corrected": false
+    },
+    {
+      "id": "how-ai-guided-a-perovskite-solar-cell-stable-at-100-c",
+      "kind": "discovery",
+      "published": "2026-12-11",
+      "first_used": null,
+      "corrected": false
+    },
+    {
+      "id": "how-ai-helped-find-a-stable-formula-for-2d-turbulence",
+      "kind": "discovery",
+      "published": "2026-12-11",
+      "first_used": null,
+      "corrected": false
+    },
+    {
+      "id": "how-an-ai-agent-resolved-nine-open-erdos-problems",
+      "kind": "discovery",
+      "published": "2026-12-11",
+      "first_used": null,
+      "corrected": false
+    },
+    {
+      "id": "machine-learning-estimates-coastal-plastic-emissions",
+      "kind": "discovery",
+      "published": "2026-12-11",
+      "first_used": null,
+      "corrected": false
+    },
+    {
+      "id": "openai-says-its-model-disproved-a-1946-erdos-conjecture",
+      "kind": "discovery",
+      "published": "2026-12-11",
+      "first_used": "2026-12-11",
+      "corrected": false
+    },
+    {
+      "id": "rfdiffusion3-an-ai-method-for-designing-biopolymers",
+      "kind": "discovery",
+      "published": "2026-12-11",
+      "first_used": null,
+      "corrected": false
+    },
+    {
+      "id": "what-a-machine-checked-proof-does-and-does-not-show",
+      "kind": "concept",
+      "published": "2026-12-11",
+      "first_used": null,
+      "corrected": false
+    },
+    {
+      "id": "what-a-preprint-is-and-why-it-is-not-yet-checked",
+      "kind": "concept",
+      "published": "2026-12-11",
+      "first_used": null,
+      "corrected": false
+    }
+  ],
   "urls": {
     "https://aaas.org/news/sciences-2021-breakthrough-ai-powered-protein-prediction": {
       "first_cited": "2026-11-28",
@@ -67,6 +147,15 @@
       ],
       "sha256": "69833f63dd27bddb6c99b4b36a2ad7a95bc363cfe91d39f615ab775ac26481f1",
       "hashed_at": "2026-12-03T15:02:34+08:00",
+      "last_check": null
+    },
+    "https://anthropic.com/research/claude-black-hole-physics": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "phys-2026-0021"
+      ],
+      "sha256": "65a38f5d56c32468e32d6cf638232eb70f76973ed6617f4dd8fcf21433e60bb4",
+      "hashed_at": "2026-12-10T19:59:07+08:00",
       "last_check": null
     },
     "https://arxiv.org/abs/1502.03807": {
@@ -339,6 +428,15 @@
       "hashed_at": "2026-12-03T15:03:03+08:00",
       "last_check": null
     },
+    "https://arxiv.org/abs/2502.18864": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0009"
+      ],
+      "sha256": "bae4a557232c21b71bfa2748787543d21996898ef1ce265611d2b0401d38fa64",
+      "hashed_at": "2026-12-10T21:22:30+08:00",
+      "last_check": null
+    },
     "https://arxiv.org/abs/2506.13131": {
       "first_cited": "2026-11-28",
       "refs": [
@@ -355,6 +453,44 @@
       ],
       "sha256": "1e55ee8d42b736de21d53dd0dc8b2d33c1a4ec972aad27291fe8c21ce66c6e1b",
       "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2509.20365": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "phys-2025-0011",
+        "learn/how-ai-helped-find-a-stable-formula-for-2d-turbulence"
+      ],
+      "sha256": "8bcf056dff3627729008dd1ce3b188bda6b9527c5b358d43a2480576d1c195b0",
+      "hashed_at": "2026-12-10T21:22:31+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2510.19804": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2025-0005"
+      ],
+      "sha256": "ebb5208addeded4fc807a47c27f66e7df8cdecff3303595d2612b86045aa6eed",
+      "hashed_at": "2026-12-10T21:22:32+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2511.02864": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2025-0004",
+        "learn/ai-coding-agent-improves-several-best-known-maths-results"
+      ],
+      "sha256": "51e310110f4fedba135ebf98f9f745bbb2bddd7805d19162814f51984ac8dd16",
+      "hashed_at": "2026-12-10T21:22:32+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2512.02968": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "phys-2025-0012"
+      ],
+      "sha256": "33e1e50f60bfc35cb761e078ced7d0c2a9c6a3a0146a241f278574e43742ce79",
+      "hashed_at": "2026-12-10T19:58:47+08:00",
       "last_check": null
     },
     "https://arxiv.org/abs/2601.05050": {
@@ -375,6 +511,16 @@
       "hashed_at": "2026-12-03T15:03:15+08:00",
       "last_check": null
     },
+    "https://arxiv.org/abs/2605.22763": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2026-0006",
+        "learn/how-an-ai-agent-resolved-nine-open-erdos-problems"
+      ],
+      "sha256": "8f4f4a656d229b35eeefbde3cfbcc9d16399de0575459554789f0c9a208fc2eb",
+      "hashed_at": "2026-12-10T21:22:32+08:00",
+      "last_check": null
+    },
     "https://arxiv.org/abs/2606.24510": {
       "first_cited": "2026-12-10",
       "refs": [
@@ -387,6 +533,15 @@
         "result": "ok",
         "http": 200
       }
+    },
+    "https://arxiv.org/abs/2609.30133": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "chem-2026-0019"
+      ],
+      "sha256": "737431e208ffeba65565b69f54d6adcc077ba2c55ea6820ed34ce7389972c757",
+      "hashed_at": "2026-12-10T19:59:04+08:00",
+      "last_check": null
     },
     "https://arxiv.org/abs/2612.06740": {
       "first_cited": "2026-12-08",
@@ -476,6 +631,78 @@
       "hashed_at": "2026-12-03T15:02:51+08:00",
       "last_check": null
     },
+    "https://biorxiv.org/content/10.1101/2024.09.02.610777v1": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2024-0005"
+      ],
+      "sha256": "822c51682c39ed18a1ba522e8eb43c4001f249dbabdf366d7c159f8b91f6905f",
+      "hashed_at": "2026-12-10T21:22:31+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.1101/2024.09.23.612957v1": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "earth-2024-0006"
+      ],
+      "sha256": "2fd5b97f0003f00ef9be56b066da02ca55f249176104e57d93fd6e64a6548b05",
+      "hashed_at": "2026-12-10T21:22:32+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.1101/2025.01.08.631726v1": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0006"
+      ],
+      "sha256": "cbde92757fafe6871f6a6bbe5e0357c85fe829ba43674a5f344e5c7599638090",
+      "hashed_at": "2026-12-10T21:22:31+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.1101/2025.02.04.636539v1": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0008"
+      ],
+      "sha256": "6e189cdf5e6d27be7383e7b9cec4d1750a4093b18ac9097452a37cf12d0ac4bc",
+      "hashed_at": "2026-12-10T21:22:32+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.1101/2025.05.30.656746v1": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0010"
+      ],
+      "sha256": "0d66297ba1ef2b69617ef98c366fdb593338186ca8c5a1463e17c838855686ef",
+      "hashed_at": "2026-12-10T21:22:32+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.64898/2025.12.08.692503v1": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0007"
+      ],
+      "sha256": "d670288f4aee90db0d546dc33507b087e67c452dde0ab30dd8c1489961364353",
+      "hashed_at": "2026-12-10T21:22:33+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.64898/2026.03.28.715023v1": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "soc-2026-0014"
+      ],
+      "sha256": "6263c3ab86ae00aa48312426ef488d598e3881d2bdce0992784d3e2a6d7c6d34",
+      "hashed_at": "2026-12-10T21:22:33+08:00",
+      "last_check": null
+    },
+    "https://biorxiv.org/content/10.64898/2026.05.21.726960v1": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2026-0009"
+      ],
+      "sha256": "815f2ddcc9bd45b04810cdbe3371495ff79a87e7120217b82567fb89e33d964d",
+      "hashed_at": "2026-12-10T21:22:33+08:00",
+      "last_check": null
+    },
     "https://clinicaltrials.gov/study/NCT05938920": {
       "first_cited": "2026-11-28",
       "refs": [
@@ -530,6 +757,15 @@
       "hashed_at": "2026-12-03T15:02:38+08:00",
       "last_check": null
     },
+    "https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2026-0020"
+      ],
+      "sha256": "15e6f666a043f1e0649ed6eee6de2319ff90cae8dcf41c05d8e4f693a67e7dd9",
+      "hashed_at": "2026-12-10T19:59:07+08:00",
+      "last_check": null
+    },
     "https://deepmind.google/blog/how-were-supporting-better-tropical-cyclone-prediction-with-ai": {
       "first_cited": "2026-11-28",
       "refs": [
@@ -548,6 +784,43 @@
       "hashed_at": "2026-12-03T15:02:22+08:00",
       "last_check": null
     },
+    "https://doi.org/10.1002/advs.202508751": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0009"
+      ],
+      "sha256": "56d1c3272166fb9aad0d8c8348499efa63128190b45b48e182ad3367267aa417",
+      "hashed_at": "2026-12-10T19:59:02+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1021/acs.est.5c15230": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "earth-2026-0015",
+        "learn/machine-learning-estimates-coastal-plastic-emissions"
+      ],
+      "sha256": "4fa0a2900d15cefaaefdc865f277675d843f69e3fb20818b016d2e4eb3e57f2a",
+      "hashed_at": "2026-12-10T19:59:02+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1021/jacs.5c22724": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "chem-2026-0012"
+      ],
+      "sha256": "57af1a8a57b204d0c88b6d7fd0e99299aef866dc639315ad791e28533766a3f1",
+      "hashed_at": "2026-12-10T19:59:00+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1029/2025gl121175": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "earth-2025-0014"
+      ],
+      "sha256": "cf806ab6710bbaf18f0ac63a2786d91cdaddcb088aa6519e59bda997465408e6",
+      "hashed_at": "2026-12-10T19:59:02+08:00",
+      "last_check": null
+    },
     "https://doi.org/10.1038/s41586-021-03819-2": {
       "first_cited": "2026-11-28",
       "refs": [
@@ -564,6 +837,15 @@
       ],
       "sha256": "934c73089eeb0d2b64e2c40320621904832c1d6e7912c817fb848772ce692e6c",
       "hashed_at": "2026-12-03T15:03:14+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1038/s41586-026-10644-y": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0009"
+      ],
+      "sha256": "af4d6d69f805f669340fff015d39dcb0f9e7c7d62b201725775a3e8ec641d1a4",
+      "hashed_at": "2026-12-10T19:59:04+08:00",
       "last_check": null
     },
     "https://doi.org/10.1038/s41587-024-02143-0": {
@@ -597,6 +879,15 @@
         "http": 200
       }
     },
+    "https://doi.org/10.1056/aics2501343": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2026-0011"
+      ],
+      "sha256": "3a87f451674cc6a80c4c127250c03bbe4b278c00cf3e658a80d4a22d1c5c5241",
+      "hashed_at": "2026-12-10T19:59:04+08:00",
+      "last_check": null
+    },
     "https://doi.org/10.1063/5.0172755": {
       "first_cited": "2026-11-28",
       "refs": [
@@ -604,6 +895,52 @@
       ],
       "sha256": "161795f3f78f1ce7637a8812ac74435a88147e6d9f219c3ed2a0309905a6a0f8",
       "hashed_at": "2026-12-03T15:03:04+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1073/pnas.2524747123": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "soc-2025-0013"
+      ],
+      "sha256": "499264858c1a6235cf5e11f32d97fb5512f18d0ff47656867b429be7243a6891",
+      "hashed_at": "2026-12-10T19:59:03+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1073/pnas.2530709123": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2026-0005"
+      ],
+      "sha256": "98f825914eff3bffe3ab375b5b8000eaa0704044183c6b5c099e30f7d4119ab4",
+      "hashed_at": "2026-12-10T19:59:01+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1073/pnas.2531760123": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2025-0005"
+      ],
+      "sha256": "f0c5f9e56df8b89c5427b23dab3a61f1799e938df5fde628add7d168ca4583a2",
+      "hashed_at": "2026-12-10T19:59:37+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1073/pnas.2536158123": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2025-0004",
+        "learn/ai-coding-agent-improves-several-best-known-maths-results"
+      ],
+      "sha256": "5f49d41e7127447a166218062a7386f0822599dbab61c621ae4556f4d6de2c79",
+      "hashed_at": "2026-12-10T19:59:23+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1073/pnas.2607372123": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "earth-2024-0006"
+      ],
+      "sha256": "10ef217eaca99d45444f431dfcfaf1820a6b182a88600953c5737b6fa7cdf7e0",
+      "hashed_at": "2026-12-10T19:59:06+08:00",
       "last_check": null
     },
     "https://doi.org/10.1090/bull/1697": {
@@ -622,6 +959,25 @@
       ],
       "sha256": "c4bc033d7b20c3ef102c718f0d1b2463466b83012e7d48e53ba3024d792c2e1c",
       "hashed_at": "2026-12-03T15:02:13+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1103/n3ld-b4wv": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "phys-2025-0012"
+      ],
+      "sha256": "4b3cf6207100ac7e0d1bc04d3432006f6f9cd85983a3fc8bdc1b0999581f23d0",
+      "hashed_at": "2026-12-10T19:58:48+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1103/v28b-5qmp": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "phys-2025-0011",
+        "learn/how-ai-helped-find-a-stable-formula-for-2d-turbulence"
+      ],
+      "sha256": "dda8e9d092f125ca955612448dc932bed46c85781f148449b64861a89c496031",
+      "hashed_at": "2026-12-10T19:58:49+08:00",
       "last_check": null
     },
     "https://doi.org/10.1111/ecin.12992": {
@@ -676,6 +1032,118 @@
       ],
       "sha256": "7a9dc424bb709c2da8147fb6d276bdbd1b40a4b6c14084fbbf903036835f4979",
       "hashed_at": "2026-12-03T15:02:54+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.adr3817": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0008"
+      ],
+      "sha256": "ee973ffb2f5a4f1f8a208d0d0fffb6651f6d2242b684b99d1616bceaabdc0bbf",
+      "hashed_at": "2026-12-10T19:59:04+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.ads9530": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2024-0005"
+      ],
+      "sha256": "cec355402522e84e10bc57d3766111247414f66de9d74b80faaf219e2d12d9a1",
+      "hashed_at": "2026-12-10T19:59:01+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.adv7924": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0006"
+      ],
+      "sha256": "285fef86f46759887ad8e70379adf6d31ea1e4fa7aa1702daf6444aec543c45f",
+      "hashed_at": "2026-12-10T19:59:00+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.adz4351": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0010"
+      ],
+      "sha256": "1efdfb0861341ed9695e5bf3442341bf2d6b23c8b5f066efdc43f9e3e989faa6",
+      "hashed_at": "2026-12-10T19:59:37+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.aeb5171": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2026-0007",
+        "learn/ai-models-help-redesign-a-ribosome-without-one-amino-acid"
+      ],
+      "sha256": "2ad3c100bb6626313e4ddea1839a7cb79465da14395892e3da854d4ac064ea7a",
+      "hashed_at": "2026-12-10T19:59:03+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.aed6123": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2025-0007"
+      ],
+      "sha256": "c08be2e0215662e349769b35ffd11b556578440ef4c43f63da19443506b9eb93",
+      "hashed_at": "2026-12-10T19:59:05+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.aee1792": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2026-0013"
+      ],
+      "sha256": "07535ecb8607dc0ba32ddc9e1b473cafd3ef0777b220e631b4ca49e89909b40b",
+      "hashed_at": "2026-12-10T19:59:22+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.aef1620": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "chem-2026-0008",
+        "learn/how-ai-guided-a-perovskite-solar-cell-stable-at-100-c"
+      ],
+      "sha256": "28aaf934ffd50b054470737a56fe1747a00fc1acd3a6ac92f042e7eb27479963",
+      "hashed_at": "2026-12-10T19:59:01+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.aeg6829": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2026-0009"
+      ],
+      "sha256": "8292c897a22e1f5eec3cf65ab02772b0d67b28c878614b398c4a6351389379e5",
+      "hashed_at": "2026-12-10T19:59:05+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.aeh2982": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2026-0010",
+        "learn/rfdiffusion3-an-ai-method-for-designing-biopolymers"
+      ],
+      "sha256": "39cdb3e6f84d16204cfd2733fcc9b1b0f25a9dea03b86f262ecd8300577d7db6",
+      "hashed_at": "2026-12-10T19:59:40+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.aeh9311": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "soc-2026-0014"
+      ],
+      "sha256": "b6884d12594b507df7a9b47b07bd3ed53c50f8bc862d29725b2ce87b9e79363e",
+      "hashed_at": "2026-12-10T19:59:07+08:00",
+      "last_check": null
+    },
+    "https://doi.org/10.1126/science.aej2213": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2026-0006",
+        "learn/how-an-ai-agent-resolved-nine-open-erdos-problems"
+      ],
+      "sha256": "3d605ade0fcdb4487af9b6057ac2facbe3c58de75bc6873c5e467c808117c3fc",
+      "hashed_at": "2026-12-10T19:59:07+08:00",
       "last_check": null
     },
     "https://doi.org/10.1175/bams-d-23-0162.1": {
@@ -750,6 +1218,15 @@
       "hashed_at": "2026-12-03T15:02:09+08:00",
       "last_check": null
     },
+    "https://eartharxiv.org/repository/view/9742": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "earth-2025-0014"
+      ],
+      "sha256": "248e2cd03edebc707a8ab951adf60d0c1640876255b2a1ae2e0524dda5f85836",
+      "hashed_at": "2026-12-10T21:22:32+08:00",
+      "last_check": null
+    },
     "https://ema.europa.eu/en/medicines/human/EPAR/ervebo": {
       "first_cited": "2026-11-28",
       "refs": [
@@ -793,6 +1270,43 @@
       ],
       "sha256": "5b88cb512f76f03507e2738fc57753a4a444734954e9fe2066219e08e7ca6339",
       "hashed_at": "2026-12-03T15:02:16+08:00",
+      "last_check": null
+    },
+    "https://erdosproblems.com/619": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2026-0017"
+      ],
+      "sha256": "251423fd979dc7673a0569013695350bf5a4c1449662fa05629ca08702e88c55",
+      "hashed_at": "2026-12-10T19:59:04+08:00",
+      "last_check": null
+    },
+    "https://erdosproblems.com/728": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2026-0016"
+      ],
+      "sha256": "361b591af963626adf204b42af86ca6ec347d247f27ced99e4052c459b63bf07",
+      "hashed_at": "2026-12-10T19:58:47+08:00",
+      "last_check": null
+    },
+    "https://erdosproblems.com/90": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2026-0004",
+        "learn/openai-says-its-model-disproved-a-1946-erdos-conjecture"
+      ],
+      "sha256": "091896a459539ba04750d2c6be64e1308fa64a7b9a0022ab8068bdcf36c3d351",
+      "hashed_at": "2026-12-10T19:59:03+08:00",
+      "last_check": null
+    },
+    "https://erdosproblems.com/960": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2026-0018"
+      ],
+      "sha256": "c61d45503cdd58307b7aae9059facaeadd64ba71408cde4be84815a374e516d9",
+      "hashed_at": "2026-12-10T19:58:49+08:00",
       "last_check": null
     },
     "https://eurekalert.org/news-releases/1067507": {
@@ -856,6 +1370,33 @@
       ],
       "sha256": "ba43f7f9fc67dfccf639380996d6dcd73e8ebb23ffef42ada9c15672b7168d34",
       "hashed_at": "2026-12-03T15:02:22+08:00",
+      "last_check": null
+    },
+    "https://github.com/dingo-gw/dingo-T1": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "phys-2025-0012"
+      ],
+      "sha256": "9cec07565c796963b4ca911b951649f0142d06c5a5b15f0fade1be2de6ef5f3a",
+      "hashed_at": "2026-12-10T19:58:47+08:00",
+      "last_check": null
+    },
+    "https://github.com/leanprover-community/mathlib4": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "learn/what-a-machine-checked-proof-does-and-does-not-show"
+      ],
+      "sha256": "69b6869bd1b3bdcbc342d56c938f6145b5e053c9b8d60ea4c8b1b8983c1c1cbb",
+      "hashed_at": "2026-12-10T19:59:09+08:00",
+      "last_check": null
+    },
+    "https://info.arxiv.org/help/moderation/index.html": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "learn/what-a-preprint-is-and-why-it-is-not-yet-checked"
+      ],
+      "sha256": "7fd5e5634d5949f6791f68f17288c14e326e07fe964b749ccc98893a21fe316e",
+      "hashed_at": "2026-12-10T19:59:10+08:00",
       "last_check": null
     },
     "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.104.142502": {
@@ -957,6 +1498,33 @@
       "hashed_at": "2026-12-03T15:02:45+08:00",
       "last_check": null
     },
+    "https://lean-lang.org/about": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "learn/what-a-machine-checked-proof-does-and-does-not-show"
+      ],
+      "sha256": "a59dbf67237b957200240cc5bef95d62fdcce5087078d3317714afbf291b2310",
+      "hashed_at": "2026-12-10T19:59:08+08:00",
+      "last_check": null
+    },
+    "https://lean-lang.org/documentation": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "learn/what-a-machine-checked-proof-does-and-does-not-show"
+      ],
+      "sha256": "4e20a8632e7f2bd2df11625c030a3da5ccf1220b9e4933ae593b4e15e3037b19",
+      "hashed_at": "2026-12-10T19:59:09+08:00",
+      "last_check": null
+    },
+    "https://lila.ai/news/how-an-ai-run-lab-cracked-open-green-hydrogens-catalyst-problem": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "chem-2026-0019"
+      ],
+      "sha256": "fc526c17e9b8fe26d96a8220e1f1192672c4ac20faac6ff77751d70d31cca370",
+      "hashed_at": "2026-12-10T19:59:05+08:00",
+      "last_check": null
+    },
     "https://link.springer.com/article/10.1038/nchem.2491": {
       "first_cited": "2026-11-28",
       "refs": [
@@ -1009,6 +1577,15 @@
       ],
       "sha256": "14e52c9c0a8880eefed065f9d0d7f28775a89f76c8d0c54f98cb30df25927680",
       "hashed_at": "2026-12-03T15:03:07+08:00",
+      "last_check": null
+    },
+    "https://medrxiv.org/about/FAQ": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "learn/what-a-preprint-is-and-why-it-is-not-yet-checked"
+      ],
+      "sha256": "9473ce17a59c9eacaf5a6ac893afb454e5f29c672cc9d0fd8c5d3745d3d7987f",
+      "hashed_at": "2026-12-10T19:59:10+08:00",
       "last_check": null
     },
     "https://nature.com/articles/d41586-018-02660-4": {
@@ -1324,6 +1901,34 @@
       ],
       "sha256": "1d073cc6f6a66409df21d3e9d915a10cfd491577db020f71f2eef454cdcbeebf",
       "hashed_at": "2026-12-03T15:02:20+08:00",
+      "last_check": null
+    },
+    "https://openai.com/index/diagnose-rare-childhood-diseases": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "bio-2026-0011"
+      ],
+      "sha256": "f143158f41361867526b4fca2761a4f8acee5b73fa106955f053849441dff194",
+      "hashed_at": "2026-12-10T19:59:04+08:00",
+      "last_check": null
+    },
+    "https://openai.com/index/model-disproves-discrete-geometry-conjecture": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "math-2026-0004",
+        "learn/openai-says-its-model-disproved-a-1946-erdos-conjecture"
+      ],
+      "sha256": "e243d172f08356b60ed826fe85afeb42d91718c24b8313b62093f4ee744da5c3",
+      "hashed_at": "2026-12-10T19:59:03+08:00",
+      "last_check": null
+    },
+    "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5118632": {
+      "first_cited": "2026-12-11",
+      "refs": [
+        "soc-2025-0013"
+      ],
+      "sha256": "5855aa631d55b4e1839cd00ca3b450a64340b81968d2a7eecb913b97e58b8e53",
+      "hashed_at": "2026-12-10T21:22:32+08:00",
       "last_check": null
     },
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC10257190": {

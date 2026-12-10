@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "how-an-ai-agent-resolved-nine-open-erdos-problems",
+  "kind": "discovery",
+  "title": {
+    "en": "How an AI agent resolved nine open Erdős problems",
+    "zh": null
+  },
+  "text": {
+    "en": "A paper in the journal Science says an AI agent resolved nine open Erdős problems. These are maths questions from a named set, and an open problem is one with no known answer. The paper is by George Tsoukalas and co-authors, mostly at Google DeepMind.\n\nWhy was this hard? The authors say that large language models, programs trained on large amounts of text, increasingly do well at maths tasks. But the programs are unreliable, they say, and that limits their use in maths research.\n\nThe authors point to a fix: make a program check the work. The model writes a formal proof, a proof in a strict computer language, so that a program can check every step. One such language is Lean. Its compiler, a program that checks the text, verifies every proof step.\n\nWhat did they find? The agent resolved nine of 353 open Erdős problems, the paper says. It also proved 44 of 492 conjectures from the On-Line Encyclopedia of Integer Sequences. A conjecture is a statement that experts expect to be true but that nobody has proved. The authors add that even a basic agent, one that alternated between a model writing and Lean checking, repeated the Erdős successes.\n\nWho did what? The authors built the agent. They say it resolved the problems autonomously, meaning on its own. That is their account of their own system.\n\nHow sure are we? We list this finding as Checked. That rung means someone outside the team has looked at the work. Here the outside check is peer review, in which other scientists read a paper before a journal prints it. Science published the paper that way on 8 October 2026. A version had been public on the arXiv website since 21 May 2026. Our record does not name the reviewers, and peer review is not a rerun of the work.\n\nThe next rung up, Confirmed, needs more, such as a team other than the authors reproducing the result. Our record shows no such repeat. The basic agent's repeat is the authors' own report, not an outside check. So the account of what the agent did is still the authors' own claim.\n\nWhat has happened since? On 10 December we looked at the paper's record in Crossref, a public index of journal papers. We looked for a correction, a retraction or an expression of concern. We found none in that record.\n\nWhat is still missing? Most of the 353 problems and 492 conjectures are not among the paper's results. We hold the paper's abstract, not its full text. The authors say the agent is being used in areas such as graph theory and quantum optics. Outside checks would show how far that holds.\n\nWhat can you take from this? Ask who checked an AI result, and how. In their method a program checks each proof step, and Science's reviewers read the paper. A team outside the authors repeating the work would be a further check. Our record shows none.",
+    "zh": null
+  },
+  "based_on": [
+    "math-2026-0006"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "paper",
+      "title": "Advancing mathematics research with AI-driven formal proof search",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.aej2213",
+      "doi": "10.1126/science.aej2213",
+      "published_at": "2026-10-08",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "l2",
+      "kind": "preprint",
+      "title": "Advancing Mathematics Research with AI-Driven Formal Proof Search",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2605.22763",
+      "doi": null,
+      "published_at": "2026-05-21",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "terms": [
+    "large-language-model",
+    "formal-proof",
+    "lean",
+    "conjecture"
+  ],
+  "disclosure": false,
+  "published": "2026-12-11",
+  "first_used": null,
+  "updated": "2026-12-11"
+}

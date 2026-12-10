@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "openai-says-its-model-disproved-a-1946-erdos-conjecture",
+  "kind": "discovery",
+  "title": {
+    "en": "OpenAI says its model disproved a 1946 Erdős conjecture",
+    "zh": null
+  },
+  "text": {
+    "en": "Paul Erdős posed a question in 1946 that is easy to state. Place n points on a flat plane. How many pairs of them can lie exactly 1 apart?\n\nErdős guessed that the number of such pairs cannot grow much faster than n. A guess that experts expect to be true, but that nobody has proved, is called a conjecture. A 2005 book quoted in OpenAI's post calls it possibly the best known and simplest to explain problem in its area.\n\nMathematicians studied the problem for nearly 80 years. The Erdős Problems page explains part of the difficulty. A limit proved by Spencer, Szemerédi and Trotter allows more pairs than the conjecture does. The method behind that limit also works for another way of measuring distance, where some point sets reach it. So proving a better limit takes something special about ordinary distance.\n\nOn 20 May 2026, OpenAI posted that an internal OpenAI model had disproved the conjecture. The Erdős Problems page states the result. For infinitely many values of n, some sets of n points have at least n to the power of 1 plus c such pairs. Here c is a fixed number above zero. So the pairs can grow faster than the conjecture allowed.\n\nWhat did the AI do, and what did people do? OpenAI says the model produced the proof autonomously. It also says that people choose the problems, interpret the results and decide what to ask next. No outside source we cite says the model found the disproof. That part rests on OpenAI's word.\n\nHow sure are we? The result is Checked on our ladder of sureness. That rung means someone outside the team that made the result has recorded it, by a public route. Here the route is a curator's record. The Erdős Problems site, which lists Erdős's problems, records the conjecture as disproved. The page was last edited on 16 October 2026, so the record stood by that date.\n\nA caution: OpenAI's post also says external mathematicians checked the proof. That is the maker speaking, so it does not lift the rung. The post also quotes a Thomas Bloom, and the site's citation names T. Bloom. These pages do not say whether they are one person.\n\nWhat has happened since? We read the same pages again on 10 December 2026. We found no later record, and no correction, retraction or expression of concern.\n\nWhat is still missing? OpenAI calls this the first time AI has solved a prominent open problem on its own. Among our sources, only OpenAI's own post says so. We did not check the proof ourselves.\n\nWhat can you take from this? That the conjecture has been disproved rests on a public record. How the disproof was found rests on the maker. Keep the two apart. OpenAI says the result may give mathematicians a bridge to related problems. That is a possibility, not a result.",
+    "zh": null
+  },
+  "based_on": [
+    "math-2026-0004"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "lab_post",
+      "title": "An OpenAI model has disproved a central conjecture in discrete geometry",
+      "publisher": "OpenAI",
+      "affiliation": null,
+      "url": "https://openai.com/index/model-disproves-discrete-geometry-conjecture/",
+      "doi": null,
+      "published_at": "2026-05-20",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "l2",
+      "kind": "checker",
+      "title": "Erdős Problem #90",
+      "publisher": "Erdős Problems",
+      "affiliation": null,
+      "url": "https://www.erdosproblems.com/90",
+      "doi": null,
+      "published_at": "2026-10-16",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "terms": [
+    "conjecture"
+  ],
+  "disclosure": false,
+  "published": "2026-12-11",
+  "first_used": "2026-12-11",
+  "updated": "2026-12-11"
+}

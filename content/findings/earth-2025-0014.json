@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "id": "earth-2025-0014",
+  "field": "earth",
+  "subfield": "geology",
+  "kind": "result",
+  "title": {
+    "en": "Machine learning groups seismic signals recorded before the Blatten glacier collapse",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Researchers used unsupervised learning on 20 days of seismic data recorded before the 28 May 2025 glacier collapse at Blatten, Switzerland. Seismic activity sped up in the last 2 days.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Seismic signs before a landslide, if present, are often hard to see. The authors see potential in this method.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Esfahani et al. used an unsupervised machine learning approach to pick out three main groups of events. They separated rockfalls from signals of sliding in the glacier.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. Geophysical Research Letters published the paper after peer review. Esfahani et al. describe the AI's part themselves. No outside repeat is shown.",
+      "zh": null
+    },
+    "background": {
+      "en": "Slip-weakening means a surface that starts to slide loses grip and slides more easily. The authors say their observations are consistent with it, and with nucleation, the early stage of a failure.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If the method works on other events, it could help spot signals before a collapse. The abstract reports one event, so that is a possibility, not a result.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "unsupervised machine learning approach",
+        "maker": "Esfahani et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "using an unsupervised machine learning approach applied to 20 days of continuous seismic data recorded before the main event",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2025-07-27",
+      "recorded": "2026-12-11",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "Crossref's record gives the preprint's posting date as 27 July 2025. The EarthArXiv page itself shows no date.",
+        "zh": null
+      }
+    },
+    {
+      "rung": "checked",
+      "date": "2026-05-15",
+      "recorded": "2026-12-11",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "Geophysical Research Letters published the paper after peer review. Crossref gives its online date as 15 May 2026.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Seismic Precursors to the Blatten, Switzerland Landslide Revealed by Unsupervised Machine Learning",
+      "publisher": "Geophysical Research Letters",
+      "affiliation": null,
+      "url": "https://doi.org/10.1029/2025gl121175",
+      "doi": "10.1029/2025gl121175",
+      "published_at": "2026-05-15",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Seismic precursors to the Blatten, Switzerland landslide revealed by unsupervised machine learning",
+      "publisher": "EarthArXiv",
+      "affiliation": null,
+      "url": "https://eartharxiv.org/repository/view/9742/",
+      "doi": "10.31223/x56x6v",
+      "published_at": "2025-07-27",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1029/2025gl121175"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Reza Esfahani",
+      "ror": null
+    },
+    {
+      "name": "Michel Campillo",
+      "ror": null
+    },
+    {
+      "name": "Léonard Seydoux",
+      "ror": null
+    },
+    {
+      "name": "Kiwamu Nishida",
+      "ror": null
+    },
+    {
+      "name": "Guillaume Favre-Bulle",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "unsupervised-learning",
+    "slip-weakening",
+    "nucleation"
+  ],
+  "related": [],
+  "first_published": "2025-07-27",
+  "first_brief": null,
+  "briefs": [],
+  "history": false,
+  "catch_up": true,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-11"
+}

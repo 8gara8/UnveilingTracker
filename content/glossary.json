@@ -2,6 +2,34 @@
   "schema_version": 1,
   "terms": [
     {
+      "id": "ai-agent",
+      "en": {
+        "term": "AI agent",
+        "definition": "An AI program that plans and carries out a series of steps toward a goal, rather than giving one answer."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2025-0010",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "amino-acid",
+      "en": {
+        "term": "amino acid",
+        "definition": "A small building block of proteins. Cells use a standard set of them."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0007",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
       "id": "amyloid",
       "en": {
         "term": "amyloid",
@@ -19,6 +47,20 @@
       "first_finding": "bio-2023-0002",
       "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "angstrom",
+      "en": {
+        "term": "angstrom",
+        "definition": "A unit of length used for atoms and molecules. One angstrom is a ten-billionth of a metre."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2025-0008",
+      "first_learn": null,
+      "first_date": "2026-12-11"
     },
     {
       "id": "antibody",
@@ -40,6 +82,20 @@
       "first_date": "2026-11-28"
     },
     {
+      "id": "antigen",
+      "en": {
+        "term": "antigen",
+        "definition": "A molecule that the immune system can recognise. A vaccine can use one to train the body's defences."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2025-0008",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
       "id": "base-editing",
       "en": {
         "term": "base editing",
@@ -59,6 +115,216 @@
       "first_date": "2026-11-28"
     },
     {
+      "id": "biopolymer",
+      "en": {
+        "term": "biopolymer",
+        "definition": "A long molecule built from many repeating units, such as a protein or RNA."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0010",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "c3-and-c4-grasses",
+      "en": {
+        "term": "C3 and C4 grasses",
+        "definition": "Grasses that use one of two types of photosynthesis, the way plants make food from sunlight."
+      },
+      "zh": null,
+      "fields": [
+        "earth"
+      ],
+      "first_finding": "earth-2024-0006",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "catalyst",
+      "en": {
+        "term": "catalyst",
+        "definition": "A material that speeds up a chemical reaction without being used up."
+      },
+      "zh": null,
+      "fields": [
+        "chemistry"
+      ],
+      "first_finding": "chem-2026-0019",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "causal-gene",
+      "en": {
+        "term": "causal gene",
+        "definition": "A gene whose change helps bring about a trait or a disease."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2025-0010",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "chemical-mapping",
+      "en": {
+        "term": "chemical mapping",
+        "definition": "A lab method that treats an RNA with chemicals and reads how each building block reacts. This gives clues about how the strand is folded."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0009",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "closure",
+      "en": {
+        "term": "closure",
+        "definition": "A formula that stands in for the effect of motions too small for a simulation to track, so the simulation can still run."
+      },
+      "zh": null,
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2025-0011",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "coding-agent",
+      "en": {
+        "term": "coding agent",
+        "definition": "An AI program that writes computer code, tests it and improves it in a loop, to work toward a goal."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2025-0004",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "combinatorics",
+      "en": {
+        "term": "combinatorics",
+        "definition": "The maths of counting, choosing and arranging things."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2025-0004",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "conjecture",
+      "en": {
+        "term": "conjecture",
+        "definition": "A statement that experts expect to be true but that nobody has proved."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0004",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "construction",
+      "en": {
+        "term": "construction",
+        "definition": "In maths, a specific example, such as a shape or a list of numbers, built to meet a stated condition."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2025-0004",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "contrastive-learning",
+      "en": {
+        "term": "contrastive learning",
+        "definition": "A way of training an AI model by showing it which examples belong together and which do not."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2024-0005",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "convolutional-neural-network",
+      "en": {
+        "term": "convolutional neural network",
+        "definition": "A computer program that learns to recognise patterns in images, such as the shapes of pollen grains."
+      },
+      "zh": null,
+      "fields": [
+        "earth"
+      ],
+      "first_finding": "earth-2024-0006",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "counterexample",
+      "en": {
+        "term": "counterexample",
+        "definition": "A single case that breaks a rule claimed to hold for every case."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2025-0005",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "crispr",
+      "en": {
+        "term": "CRISPR",
+        "definition": "A tool that cuts DNA at a chosen spot. It was inspired by bacterial defences against viruses."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2025-0006",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "cryo-electron-microscopy",
+      "en": {
+        "term": "cryo-electron microscopy",
+        "definition": "A way to work out a molecule's three-dimensional shape by imaging it, frozen, with an electron microscope."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2025-0008",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
       "id": "decision-transformer",
       "en": {
         "term": "decision transformer",
@@ -69,6 +335,48 @@
         "mathematics"
       ],
       "first_finding": "math-2026-0003",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "diameter",
+      "en": {
+        "term": "diameter",
+        "definition": "The number of steps along lines between the two dots of a graph that are furthest apart."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0017",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "directed-evolution",
+      "en": {
+        "term": "directed evolution",
+        "definition": "A method that makes many versions of a protein, keeps the best ones and repeats the cycle."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0013",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "docking",
+      "en": {
+        "term": "docking",
+        "definition": "A standard computer method that tries to fit a compound onto a protein to estimate how well they bind."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2024-0005",
       "first_learn": null,
       "first_date": "2026-12-11"
     },
@@ -90,6 +398,48 @@
       "first_finding": "phys-2020-0003",
       "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "enzyme",
+      "en": {
+        "term": "enzyme",
+        "definition": "A protein that speeds up a chemical reaction in a living thing."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0005",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "escherichia-coli",
+      "en": {
+        "term": "Escherichia coli",
+        "definition": "A species of bacteria that labs use widely to study how cells work."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0007",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "factorial",
+      "en": {
+        "term": "factorial",
+        "definition": "The product of every whole number from one up to a given number."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0016",
+      "first_learn": null,
+      "first_date": "2026-12-11"
     },
     {
       "id": "fermi-arc",
@@ -130,6 +480,48 @@
       "first_date": "2026-11-28"
     },
     {
+      "id": "formal-proof",
+      "en": {
+        "term": "formal proof",
+        "definition": "A proof written in a strict computer language, so that a program can check every step."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0006",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "formal-verification",
+      "en": {
+        "term": "formal verification",
+        "definition": "Writing a proof in a strict form that a computer program can check step by step."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2025-0005",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "gene-expression",
+      "en": {
+        "term": "gene expression",
+        "definition": "How strongly a gene is switched on in a cell, which sets how much of the gene's product the cell makes."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0020",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
       "id": "gene-therapy",
       "en": {
         "term": "gene therapy",
@@ -147,6 +539,34 @@
       "first_finding": "bio-2017-0001",
       "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "generative-ai",
+      "en": {
+        "term": "generative AI",
+        "definition": "AI that creates new designs, images or text, rather than only sorting or labelling what already exists."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0010",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "genetic-variant",
+      "en": {
+        "term": "genetic variant",
+        "definition": "A place where a person's DNA differs from the standard reference DNA."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0011",
+      "first_learn": null,
+      "first_date": "2026-12-11"
     },
     {
       "id": "genome",
@@ -168,6 +588,20 @@
       "first_date": "2026-11-28"
     },
     {
+      "id": "graph",
+      "en": {
+        "term": "graph",
+        "definition": "A set of dots joined by lines."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0017",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
       "id": "gravitational-wave",
       "en": {
         "term": "gravitational wave",
@@ -185,6 +619,48 @@
       "first_finding": "phys-2016-0001",
       "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "green-hydrogen",
+      "en": {
+        "term": "green hydrogen",
+        "definition": "Hydrogen fuel made from water using electricity from clean sources."
+      },
+      "zh": null,
+      "fields": [
+        "chemistry"
+      ],
+      "first_finding": "chem-2026-0019",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "hit-rate",
+      "en": {
+        "term": "hit rate",
+        "definition": "The share of tested compounds that turn out to act on the target protein."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2024-0005",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "inverse-folding-model",
+      "en": {
+        "term": "inverse-folding model",
+        "definition": "A computer program that suggests protein sequences predicted to fold into a chosen 3D shape."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2025-0007",
+      "first_learn": null,
+      "first_date": "2026-12-11"
     },
     {
       "id": "knowledge-graph",
@@ -206,6 +682,49 @@
       "first_date": "2026-11-28"
     },
     {
+      "id": "large-language-model",
+      "en": {
+        "term": "large language model",
+        "definition": "A computer program trained on very large amounts of text. Given a prompt, it writes new text in reply."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics",
+        "biology"
+      ],
+      "first_finding": "math-2025-0004",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "lean",
+      "en": {
+        "term": "Lean",
+        "definition": "A language for writing formal proofs. Its compiler, a program that checks the text, verifies every proof step."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0006",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "ligand",
+      "en": {
+        "term": "ligand",
+        "definition": "A molecule that attaches to a protein and can change the protein's shape."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0005",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
       "id": "local-realism",
       "en": {
         "term": "local realism",
@@ -223,6 +742,34 @@
       "first_finding": "phys-2015-0008",
       "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "lower-bound",
+      "en": {
+        "term": "lower bound",
+        "definition": "A number that a quantity is shown to be at least as large as."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0018",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "membrane-protein",
+      "en": {
+        "term": "membrane protein",
+        "definition": "A protein that sits in the fatty membrane around a cell or around a compartment inside it."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2025-0008",
+      "first_learn": null,
+      "first_date": "2026-12-11"
     },
     {
       "id": "monoclonal-antibody",
@@ -263,6 +810,90 @@
       "first_date": "2026-11-28"
     },
     {
+      "id": "nucleation",
+      "en": {
+        "term": "nucleation",
+        "definition": "The early stage in which a failure begins to form."
+      },
+      "zh": null,
+      "fields": [
+        "earth"
+      ],
+      "first_finding": "earth-2025-0014",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "oomycete",
+      "en": {
+        "term": "oomycete",
+        "definition": "A microbe that looks like a fungus but is not one. Some oomycetes cause plant diseases."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0013",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "ordinary-line",
+      "en": {
+        "term": "ordinary line",
+        "definition": "A line that passes through exactly two points of a set of points."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0018",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "parameter-estimation",
+      "en": {
+        "term": "parameter estimation",
+        "definition": "Working out, from data, the values that describe whatever produced a signal."
+      },
+      "zh": null,
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2025-0012",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "perfect-difference-set",
+      "en": {
+        "term": "perfect difference set",
+        "definition": "A set of whole numbers whose differences, counted around a loop of fixed length, give each non-zero value exactly once."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2025-0005",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "perovskite",
+      "en": {
+        "term": "perovskite",
+        "definition": "A crystalline material that, in one type of solar cell, forms the layer that absorbs sunlight."
+      },
+      "zh": null,
+      "fields": [
+        "chemistry"
+      ],
+      "first_finding": "chem-2026-0008",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
       "id": "phase-3-trial",
       "en": {
         "term": "phase 3 trial",
@@ -282,6 +913,62 @@
       "first_date": "2026-11-28"
     },
     {
+      "id": "protein-data-bank",
+      "en": {
+        "term": "Protein Data Bank",
+        "definition": "A public archive of solved three-dimensional protein structures."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0005",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "protein-design",
+      "en": {
+        "term": "protein design",
+        "definition": "Planning a protein's building blocks so that it folds into a shape that does a chosen job."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0013",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "protein-language-model",
+      "en": {
+        "term": "protein language model",
+        "definition": "An AI model trained on many protein sequences. It learns their patterns and can suggest changes to a protein."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0007",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "pseudoknot",
+      "en": {
+        "term": "pseudoknot",
+        "definition": "An RNA fold in which paired stretches of the strand cross over each other."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0009",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
       "id": "pulsar",
       "en": {
         "term": "pulsar",
@@ -299,6 +986,20 @@
       "first_finding": "phys-2023-0001",
       "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "quantum-gravity",
+      "en": {
+        "term": "quantum gravity",
+        "definition": "The search for a single theory that describes both gravity and the quantum world."
+      },
+      "zh": null,
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2026-0021",
+      "first_learn": null,
+      "first_date": "2026-12-11"
     },
     {
       "id": "quark",
@@ -337,6 +1038,132 @@
       "first_finding": "phys-2022-0005",
       "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "reproducibility",
+      "en": {
+        "term": "reproducibility",
+        "definition": "Whether a published result can be obtained again, using the same data and the same computer code."
+      },
+      "zh": null,
+      "fields": [
+        "social"
+      ],
+      "first_finding": "soc-2025-0013",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "ribosome",
+      "en": {
+        "term": "ribosome",
+        "definition": "The machine in a cell that builds proteins. It is made of many parts called subunits."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0007",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "rna",
+      "en": {
+        "term": "RNA",
+        "definition": "A long molecule that cells build from the instructions in DNA. Cells use it in many ways, including to make proteins."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0010",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "rna-guided",
+      "en": {
+        "term": "RNA-guided",
+        "definition": "Steered to its target spot in DNA by a short matching piece of RNA."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2025-0007",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "sidon-set",
+      "en": {
+        "term": "Sidon set",
+        "definition": "A set of whole numbers in which different pairs of members never have the same sum."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2025-0005",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "slip-weakening",
+      "en": {
+        "term": "slip-weakening",
+        "definition": "When a surface starts to slide, its grip drops, so it slides more easily."
+      },
+      "zh": null,
+      "fields": [
+        "earth"
+      ],
+      "first_finding": "earth-2025-0014",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "spacetime",
+      "en": {
+        "term": "spacetime",
+        "definition": "Space and time treated together as one thing."
+      },
+      "zh": null,
+      "fields": [
+        "physics"
+      ],
+      "first_finding": "phys-2026-0021",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "structure-based-model",
+      "en": {
+        "term": "structure-based model",
+        "definition": "A computer model that works from the three-dimensional shape of a protein."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2026-0007",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "structure-directing-agent",
+      "en": {
+        "term": "structure-directing agent",
+        "definition": "A carbon-based molecule added when a zeolite is grown. It steers which pore network the crystal forms."
+      },
+      "zh": null,
+      "fields": [
+        "chemistry"
+      ],
+      "first_finding": "chem-2026-0012",
+      "first_learn": null,
+      "first_date": "2026-12-11"
     },
     {
       "id": "superconductivity",
@@ -391,6 +1218,48 @@
       "first_date": "2026-12-11"
     },
     {
+      "id": "triangle-free",
+      "en": {
+        "term": "triangle-free",
+        "definition": "Describes a graph in which no three dots are all joined to each other."
+      },
+      "zh": null,
+      "fields": [
+        "mathematics"
+      ],
+      "first_finding": "math-2026-0017",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "unsupervised-learning",
+      "en": {
+        "term": "unsupervised learning",
+        "definition": "A way for a computer program to find groups or patterns in data without being told the right answers in advance."
+      },
+      "zh": null,
+      "fields": [
+        "earth"
+      ],
+      "first_finding": "earth-2026-0015",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
+      "id": "virtual-screening",
+      "en": {
+        "term": "virtual screening",
+        "definition": "A computer ranks a huge library of chemical compounds by how likely each is to bind a chosen protein. Labs then test only the best."
+      },
+      "zh": null,
+      "fields": [
+        "biology"
+      ],
+      "first_finding": "bio-2024-0005",
+      "first_learn": null,
+      "first_date": "2026-12-11"
+    },
+    {
       "id": "weyl-semimetal",
       "en": {
         "term": "Weyl semimetal",
@@ -408,6 +1277,20 @@
       "first_finding": "phys-2015-0003",
       "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "zeolite",
+      "en": {
+        "term": "zeolite",
+        "definition": "A crystalline solid built as a regular network of tiny pores."
+      },
+      "zh": null,
+      "fields": [
+        "chemistry"
+      ],
+      "first_finding": "chem-2026-0012",
+      "first_learn": null,
+      "first_date": "2026-12-11"
     }
   ]
 }

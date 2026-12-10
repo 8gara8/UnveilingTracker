@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "id": "chem-2026-0019",
+  "field": "chemistry",
+  "subfield": "catalysis",
+  "kind": "result",
+  "title": {
+    "en": "Lila Sciences says its AI-directed lab screened 2,942 catalysts for green hydrogen",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Lila Sciences says its AI-directed lab screened 2,942 catalysts for green hydrogen in three months and identified six palladium-based families.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Lila says its lead catalyst matched ruthenium's performance after more than 1,000 hours of acid testing. It says palladium is far cheaper and more abundant.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Lila Sciences says its AI-directed lab did the screening, with an AI model ranking what to make next. The preprint says people supervised it.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Preprint. No peer review or outside check of the arXiv paper is shown, and the figures come from Lila Sciences' own post. So this is an uncounted claim by its makers.",
+      "zh": null
+    },
+    "background": {
+      "en": "A catalyst speeds up a chemical reaction without being used up. Green hydrogen is hydrogen fuel made from water with clean electricity.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If another lab repeats the result, palladium-based catalysts could cut the need for ruthenium, one of Earth's rarest metals, in green hydrogen. Until then the result stays a claim by its makers.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1",
+    "s2"
+  ],
+  "ai": {
+    "role": "ai_ran",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "AI-directed lab",
+        "maker": "Lila Sciences"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s2",
+        "quote": "Results flowed back into the AI model, which generated a ranked list of candidate compositions to make next.",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "artificial intelligence (AI)-guided, human-supervised closed-loop platform (>90% automation)",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": {
+    "en": "Peer review of the preprint, or an independent lab testing the lead catalyst, would settle it.",
+    "zh": null
+  },
+  "rung": "preprint",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-09-24",
+      "recorded": "2026-12-11",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "The arXiv page shows the paper submitted on 24 Sep 2026 and a second version on 25 Sep 2026.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "AI-guided high-throughput discovery of iridium- and ruthenium-free palladium-oxide catalysts for durable acidic oxygen evolution",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2609.30133",
+      "doi": null,
+      "published_at": "2026-09-24",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "s2",
+      "kind": "lab_post",
+      "title": "How an AI-run lab cracked open green hydrogen's catalyst problem",
+      "publisher": "Lila Sciences",
+      "affiliation": null,
+      "url": "https://www.lila.ai/news/how-an-ai-run-lab-cracked-open-green-hydrogens-catalyst-problem",
+      "doi": null,
+      "published_at": "2026-09-25",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2609.30133"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Lila Sciences",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "catalyst",
+    "green-hydrogen"
+  ],
+  "related": [],
+  "first_published": "2026-09-24",
+  "first_brief": null,
+  "briefs": [],
+  "history": false,
+  "catch_up": true,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-11"
+}

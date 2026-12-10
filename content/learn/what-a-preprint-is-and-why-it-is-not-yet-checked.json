@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "what-a-preprint-is-and-why-it-is-not-yet-checked",
+  "kind": "concept",
+  "title": {
+    "en": "What a preprint is and why it is not yet checked",
+    "zh": null
+  },
+  "text": {
+    "en": "A preprint is a research paper that its authors make public before peer review has certified it. The server medRxiv says peer review can be lengthy, so a preprint lets other scientists see and comment at once.\n\nPeer review is the step a preprint has not yet had. A journal's editors take advice from experts, called referees, who may find weaknesses in a paper's methods and conclusions. They typically publish only once satisfied that the authors answered those concerns.\n\nThe server arXiv says it provides rapid distribution of new research, but that its moderation is not a peer-review process. Also, medRxiv warns that its preprints might contain errors and report information the scientific or medical community has not yet accepted.\n\nNot yet checked is not the same as wrong. By our own rule, a preprint sits on the Preprint rung of our ladder, uncounted. A finding is Checked only when someone outside its team checks it by a public route. Peer review in a journal is one.\n\nLila Sciences says in its own post that its AI-directed lab screened 2,942 catalysts for green hydrogen. The paper is an arXiv preprint submitted on 24 September 2026. The pages we read show no peer review or outside check, so it stays an uncounted claim by its makers.\n\nAnnalena Kofler and colleagues put a gravitational-wave paper on arXiv on 2 December 2025. Physical Review Letters published it on 23 June 2026. Our rules count a journal paper as peer reviewed, so it counts as Checked from then. No page we read shows an outside rerun, and we found no later correction or retraction.\n\nWhen you meet a preprint, look for a journal page or another public check by people outside the team.",
+    "zh": null
+  },
+  "based_on": [
+    "chem-2026-0019",
+    "phys-2025-0012"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "lab_post",
+      "title": "arXiv moderation",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://info.arxiv.org/help/moderation/index.html",
+      "doi": null,
+      "published_at": null,
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "l2",
+      "kind": "lab_post",
+      "title": "medRxiv FAQ",
+      "publisher": "medRxiv",
+      "affiliation": null,
+      "url": "https://www.medrxiv.org/about/FAQ",
+      "doi": null,
+      "published_at": null,
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "terms": [
+    "catalyst",
+    "green-hydrogen",
+    "gravitational-wave"
+  ],
+  "disclosure": false,
+  "published": "2026-12-11",
+  "first_used": null,
+  "updated": "2026-12-11"
+}

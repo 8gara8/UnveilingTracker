@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "id": "bio-2026-0007",
+  "field": "biology",
+  "subfield": "proteins",
+  "kind": "result",
+  "title": {
+    "en": "AI models help redesign a cell's ribosome without one amino acid",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "Researchers working in Escherichia coli replaced all 382 isoleucine amino acids in the ribosome. They combined 21 redesigned subunits into a viable, evolutionarily stable cell.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Known life uses at least 20 amino acids. Whether it could use fewer was unclear.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "The abstract says protein language models and structure-based models were needed to redesign working proteins without isoleucine in most cases. People made the replacements in cells. No specific model or maker is named, so Liu et al. are listed.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. Science published the paper after peer review. Liu et al. report the AI part. No outside repeat is shown.",
+      "zh": null
+    },
+    "background": {
+      "en": "The paper calls the set of amino acids that life uses an alphabet. Early analyses suggested isoleucine could be done without. Replacing it in essential proteins confirmed this, the authors say.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "The authors call the work a roadmap to create the first 19-amino-acid organism since early evolution. If the roadmap works, such an organism could be made. The abstract reports no such organism yet.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "protein language models and structure-based models",
+        "maker": "Liu et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "protein language models and structure-based models were necessary to redesign functional Ile-less proteins in most cases",
+        "from_claimant": true
+      },
+      {
+        "source_id": "s1",
+        "quote": "through generative artificial intelligence design",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-04-30",
+      "recorded": "2026-12-11",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "by": "catch_up",
+      "note": {
+        "en": "Science published the paper after peer review. Crossref gives 30 April 2026 as its issue and print date.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Toward life with a 19–amino acid alphabet through generative artificial intelligence design",
+      "publisher": "Science",
+      "affiliation": null,
+      "url": "https://doi.org/10.1126/science.aeb5171",
+      "doi": "10.1126/science.aeb5171",
+      "published_at": "2026-04-30",
+      "seen_as": "fetched",
+      "added": "2026-12-11"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1126/science.aeb5171"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Liyuan Liu and co-authors",
+      "ror": null
+    },
+    {
+      "name": "Columbia University",
+      "ror": null
+    },
+    {
+      "name": "Harvard University",
+      "ror": null
+    },
+    {
+      "name": "Massachusetts Institute of Technology",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "amino-acid",
+    "ribosome",
+    "protein-language-model",
+    "structure-based-model",
+    "escherichia-coli"
+  ],
+  "related": [],
+  "first_published": "2026-04-30",
+  "first_brief": null,
+  "briefs": [],
+  "history": false,
+  "catch_up": true,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-11"
+}
