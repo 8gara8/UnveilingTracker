@@ -1,0 +1,963 @@
+// `npm run catchup -- --in seed/catchup --verify --push` and `publishCatchUp()` (SPEC §12.7 "The publish path", §8.7): the one commit that turns the checked
+// catch-up files into stored records and pushes it to `main`. It is a direct push to the branch the site is built from, and a published record is
+// corrected, never edited, so every sentence of the refusals is a case here: each refusal is its own case with its own message and leaves the checkout, the
+// content folder and the remote as they were; a failure at any step (verify, the validator on the copy, the validator on the tree, a staged stranger, the
+// push) leaves `content/` byte-identical with nothing committed and nothing waiting to be pushed; a signal undoes a push half done; and what a push writes is
+// what a dry run writes, the stamp aside.
+//
+// Each case runs in the shared harness (tests/helpers/harness.ts: a bare remote standing in for GitHub and a clone as the main checkout), seeded by
+// tests/helpers/catchup-world.ts with the stored world as `content/`, the sample catch-up files in `seed/catchup/` and `docs/reports/catchup/decided.md`,
+// all committed: a checkout as it stands on Kobol after the catch-up's PR is merged. Every page the files cite is answered from `fixtures/feeds/` through
+// `UT_FIXTURE_FEEDS`; nothing touches the network. The command's usage rules (exit 2) are also in tests/catchup.test.ts C61.
+// New for this project; Cyber has no catch-up. The harness and its stand-in remote are Cyber's pattern (tests/publish.test.ts).
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { catchUpSet, FILE_BIO, LEARN_SLUG, type CatchUpSet } from "@/fixtures/src/catchup";
+import { fetchFeed, type FetchOptions, type FetchResult } from "@/lib/feeds/http";
+import { loadConfig } from "@/lib/config";
+import { error } from "@/lib/rules/types";
+import { validateAll, type AllOptions, type AllResult } from "@/lib/validate";
+import { PUSH_HOURS, STOP_SIGNALS, inPushHours, installStopGuards, main, onStop, runStopHooks, type CatchUpIo, type GuardedProcess } from "@/scripts/catchup";
+import { DRY_RUN_TIME } from "@/scripts/lib/catchup";
+import { NOT_ARM64, PublishError, publishCatchUp, publishUntil, type CatchUpPlan, type PublishDeps } from "@/scripts/publish";
+import { at } from "@/lib/dates";
+import { catchUpHarness, CODE_COMMIT, PUSH_DAY, snapshotOf, type CatchUpHarnessOptions } from "./helpers/catchup-world";
+import { REPO, inRoot, type Harness } from "./helpers/harness";
+import { storedWorld } from "./helpers/stored-world";
+
+vi.setConfig({ testTimeout: 120_000 });
+
+const config = loadConfig(path.join(REPO, "config"));
+const ISSUE = "2026-so-far";
+const SUBJECT = `catch-up: ${ISSUE}`;
+const ARGV = ["--in", "seed/catchup", "--verify", "--push"];
+const BIO = "bio-2026-0004";
+const PHYS = "phys-2026-0005";
+/** The six files of the commit, in code-unit order: the issue, the two findings, the Learn piece, the glossary and the archive index. */
+const FILES = [
+  "archive-index.json", `findings/${BIO}.json`, `findings/${PHYS}.json`, "glossary.json", `issues/${ISSUE}.json`, `learn/${LEARN_SLUG}.json`,
+].map((f) => `content/${f}`);
+
+// ── The world ────────────────────────────────────────────────────────────────────────────────────
+
+const harnesses: Harness[] = [];
+const roots: string[] = [];
+afterEach(() => {
+  runStopHooks();
+  for (const h of harnesses.splice(0)) h.dispose();
+  for (const r of roots.splice(0)) fs.rmSync(r, { recursive: true, force: true });
+});
+
+function setup(o: CatchUpHarnessOptions = {}): Harness {
+  const h = catchUpHarness(o);
+  harnesses.push(h);
+  return h;
+}
+
+interface Run {
+  code: number;
+  out: string[];
+  err: string[];
+  text: string;
+  errText: string;
+}
+
+interface RunOptions {
+  argv?: string[];
+  io?: Partial<CatchUpIo>;
+  /** Environment variables set for the call (the harness unsets `UT_CONTENT_DIR` before it). */
+  env?: Record<string, string>;
+  /** The root the command is given (default the harness's clone). */
+  root?: string;
+}
+
+/** One `main()` over the harness's clone, as Kobol runs it in the main checkout: the exit code and what it printed. */
+async function push(h: Harness, o: RunOptions = {}): Promise<Run> {
+  const out: string[] = [];
+  const err: string[] = [];
+  const code = await inRoot(h, async () => {
+    const saved = new Map(Object.keys(o.env ?? {}).map((k) => [k, process.env[k]] as const));
+    Object.assign(process.env, o.env ?? {});
+    try {
+      return await main(o.argv ?? ARGV, {
+        out: (x) => out.push(x), err: (x) => err.push(x), root: o.root ?? h.root, now: h.clock, arch: "arm64", repo: h.remote, sleep: h.deps.sleep, codeCommit: CODE_COMMIT, ...o.io,
+      });
+    } finally {
+      for (const [k, v] of saved) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  });
+  return { code, out, err, text: out.join("\n"), errText: err.join("\n") };
+}
+
+/** Everything a refusal or a failed push must leave alone: HEAD, origin's main, every entry of `content/` (folders too) and `git status`. */
+interface State {
+  head: string;
+  origin: string;
+  content: Map<string, string | null>;
+  status: string;
+}
+const stateOf = (h: Harness): State => ({
+  head: h.git("rev-parse", "HEAD"),
+  origin: h.git("-C", h.remote, "rev-parse", "main"),
+  content: snapshotOf(path.join(h.root, "content")),
+  status: h.git("status", "--porcelain", "--untracked-files=all"),
+});
+const lockOf = (h: Harness): string => path.join(h.root, "logs", ".lock");
+const copyOf = (h: Harness): string => path.join(h.root, "logs", "catchup-push");
+
+/** Nothing was committed, nothing was pushed, `content/` is byte-identical with no folder made, the lock is free and the copy is gone. */
+function expectUntouched(h: Harness, before: State): void {
+  expect(stateOf(h)).toEqual(before);
+  expect(h.remoteLog()).toEqual([]);
+  expect(h.git("log", "--format=%s", "origin/main..HEAD")).toBe("");
+  expect(fs.existsSync(lockOf(h))).toBe(false);
+  expect(fs.existsSync(copyOf(h))).toBe(false);
+}
+
+/** A refusal: exit 1, the one line `REFUSED <reason>`, and nothing read or written (no `logs/`, no `cache/`). */
+function expectRefused(r: Run, reason: string | RegExp): void {
+  expect(r.code).toBe(1);
+  expect(r.out).toHaveLength(1);
+  expect(r.out[0]!.startsWith("REFUSED ")).toBe(true);
+  if (typeof reason === "string") expect(r.out[0]).toBe(`REFUSED ${reason}`);
+  else expect(r.out[0]!.slice("REFUSED ".length)).toMatch(reason);
+}
+const nothingRead = (h: Harness): void => {
+  expect(fs.existsSync(path.join(h.root, "logs"))).toBe(false);
+  expect(fs.existsSync(path.join(h.root, "cache"))).toBe(false);
+};
+
+/** A fetch that counts every URL it is asked for and answers from `fixtures/feeds/` (UT_FIXTURE_FEEDS). */
+function counting() {
+  const urls: string[] = [];
+  const fn = (async (url: string, options?: FetchOptions): Promise<FetchResult> => {
+    urls.push(url);
+    return fetchFeed(url, options);
+  }) as typeof fetchFeed;
+  return { urls, fn };
+}
+
+/** A validator that runs the real one, tells `hook` which call it is (1 is the copy under `logs/catchup-push`, 2 the tree itself) and may then fail it. */
+function validator(hook: (n: number, dir: string) => AllResult | void): { calls: string[]; deps: PublishDeps } {
+  const calls: string[] = [];
+  return {
+    calls,
+    deps: {
+      validateTree: (dir: string, opts: AllOptions) => {
+        calls.push(dir);
+        const real = validateAll(dir, opts);
+        return hook(calls.length, dir) ?? real;
+      },
+    },
+  };
+}
+const failing = (code = "XREF"): AllResult => {
+  const e = error(code, "findings/x.json: id", `${code} forced by the test`);
+  return { ok: false, errors: [e], warnings: [], issues: [e], files: [] };
+};
+
+const changedFiles = (before: State, after: State): string[] =>
+  [...after.content].filter(([k, v]) => v !== null && before.content.get(k) !== v).map(([k]) => `content/${k}`).sort();
+
+// ── The refusals, before any work ────────────────────────────────────────────────────────────────
+
+describe("catchup --push: every refusal comes before any work and leaves everything as it was", () => {
+  it("P1 UT_CONTENT_DIR set: the push reads and writes content/ only", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const r = await push(h, { env: { UT_CONTENT_DIR: "fixtures/site-content" } });
+    expectRefused(r, "UT_CONTENT_DIR is set (fixtures/site-content). --push reads and writes content/ only: unset it.");
+    expectUntouched(h, before);
+    nothingRead(h);
+  });
+
+  it("P2 not native arm64: the one line publish's own CLI gives", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    for (const arch of ["x64", "ia32", ""]) {
+      const r = await push(h, { io: { arch } });
+      expectRefused(r, NOT_ARM64);
+    }
+    expectUntouched(h, before);
+    nothingRead(h);
+  });
+
+  it("P3 before 05:30, from 11:00 and in the night: the hours of the push, and the message says what time it is", async () => {
+    for (const start of ["05:29", "04:30", "00:10", "11:00", "11:01", "23:30"]) {
+      const h = setup({ start });
+      const before = stateOf(h);
+      const r = await push(h);
+      expectRefused(r, new RegExp(`^It is ${start} Taipei\\. --push runs from 05:30 and before 11:00, after this morning's run and the siblings' and inside publish's own limit \\(SPEC §12\\.7\\)\\.$`));
+      expectUntouched(h, before);
+      nothingRead(h);
+    }
+  });
+
+  it("P4 the hours are 05:30 up to, not including, 11:00", () => {
+    expect(PUSH_HOURS).toEqual({ from: "05:30", until: "11:00" });
+    for (const [t, ok] of [["05:29", false], ["05:30", true], ["08:00", true], ["10:59", true], ["11:00", false], ["23:59", false], ["00:00", false], ["04:30", false]] as const) {
+      expect(inPushHours(t), t).toBe(ok);
+    }
+  });
+
+  it("P5 content/issues/2026-so-far.json already exists: the catch-up publishes once, a mistake is put right by a correction", async () => {
+    const h = setup({
+      seed: (hh) => {
+        fs.mkdirSync(path.join(hh.root, "content", "issues"), { recursive: true });
+        fs.writeFileSync(path.join(hh.root, "content", "issues", `${ISSUE}.json`), "{}\n");
+      },
+    });
+    const before = stateOf(h);
+    const r = await push(h);
+    expectRefused(r, `content/issues/${ISSUE}.json already exists: the catch-up publishes once. A mistake in it is put right by a correction (SPEC §4.10), never by writing it again.`);
+    expectUntouched(h, before);
+    nothingRead(h);
+  });
+
+  it("P6 in a worktree: the push runs in the main checkout", async () => {
+    const h = setup();
+    const wt = path.join(h.base, "worktree");
+    h.git("worktree", "add", "-q", "--detach", wt);
+    const r = await push(h, { root: wt });
+    expectRefused(r, "--push runs in the main checkout, not a worktree.");
+    expect(fs.existsSync(path.join(wt, "logs"))).toBe(false);
+    expect(h.remoteLog()).toEqual([]);
+  });
+
+  it("P7 on another branch than main", async () => {
+    const h = setup();
+    h.git("checkout", "-q", "-b", "feature");
+    const before = stateOf(h);
+    const r = await push(h);
+    expectRefused(r, "--push runs on main (this checkout is on feature).");
+    expectUntouched(h, before);
+    nothingRead(h);
+  });
+
+  it("P8 uncommitted changes: a changed file, a file git does not know, a staged change", async () => {
+    const edits: [string, (h: Harness) => void][] = [
+      ["a changed tracked file", (h) => fs.appendFileSync(path.join(h.root, "content", "glossary.json"), " ")],
+      ["an untracked file", (h) => fs.writeFileSync(path.join(h.root, "notes.txt"), "x")],
+      ["a staged change", (h) => { fs.writeFileSync(path.join(h.root, "seed", "catchup", "extra.json"), "{}\n"); h.git("add", "seed/catchup/extra.json"); }],
+      ["a deleted file", (h) => fs.rmSync(path.join(h.root, "seed", "catchup", "issue.json"))],
+    ];
+    for (const [label, edit] of edits) {
+      const h = setup();
+      edit(h);
+      const before = stateOf(h);
+      const r = await push(h);
+      expectRefused(r, "--push needs a clean checkout: commit or stash the changes first.");
+      expect(stateOf(h), label).toEqual(before);
+      expect(h.remoteLog(), label).toEqual([]);
+      nothingRead(h);
+    }
+  });
+
+  it("P9 where git cannot be read: the push needs the main checkout", async () => {
+    const h = setup();
+    const bare = fs.mkdtempSync(path.join(os.tmpdir(), "ut-nogit-"));
+    roots.push(bare);
+    const r = await push(h, { root: bare });
+    expectRefused(r, /^--push needs the main checkout, and git could not be read here: /);
+    expect(fs.readdirSync(bare)).toEqual([]);
+  });
+
+  it("P10 the run lock is held by another run: nothing is read or written, and the other run's lock stays", async () => {
+    const h = setup();
+    fs.mkdirSync(path.join(h.root, "logs"), { recursive: true });
+    const held = JSON.stringify({ pid: 1, started: new Date(h.clock()).toISOString() });
+    fs.writeFileSync(lockOf(h), held);
+    const before = stateOf(h);
+    const r = await push(h);
+    expectRefused(r, /^The run lock logs\/\.lock is held \(pid 1 since \d{4}-\d{2}-\d{2}T[\d:.]+Z\); nothing was read or written\.$/);
+    expect(fs.readFileSync(lockOf(h), "utf8")).toBe(held);
+    expect(stateOf(h)).toEqual(before);
+    expect(h.remoteLog()).toEqual([]);
+    expect(fs.existsSync(path.join(h.root, "cache"))).toBe(false);
+    expect(fs.existsSync(copyOf(h))).toBe(false);
+  });
+
+  it("P11 the refusal under --json is one object with the reason, and a refusal is no usage error", async () => {
+    const h = setup({ start: "11:30" });
+    const r = await push(h, { argv: [...ARGV, "--json"] });
+    expect(r.code).toBe(1);
+    expect(JSON.parse(r.text)).toEqual({ ok: false, refused: expect.stringMatching(/^It is 11:30 Taipei\. --push runs from 05:30 and before 11:00/) });
+  });
+
+  it("P12 the order of the refusals: the environment, the architecture, the hour, the stored issue, the checkout, the lock", async () => {
+    // Everything is wrong at once; each fix shows the next refusal.
+    const h = setup({ start: "12:00" });
+    const issueFile = path.join(h.root, "content", "issues", `${ISSUE}.json`);
+    fs.mkdirSync(path.dirname(issueFile), { recursive: true });
+    fs.writeFileSync(issueFile, "{}\n");
+    h.git("checkout", "-q", "-b", "feature");
+    fs.writeFileSync(path.join(h.root, "notes.txt"), "x");
+    fs.mkdirSync(path.join(h.root, "logs"), { recursive: true });
+    fs.writeFileSync(lockOf(h), JSON.stringify({ pid: 1, started: new Date(h.clock()).toISOString() }));
+    const first = async (o: RunOptions = {}): Promise<string> => (await push(h, o)).out[0]!.split(/[.:(]/)[0]!;
+    const reasons: string[] = [];
+    reasons.push(await first({ env: { UT_CONTENT_DIR: "x" }, io: { arch: "x64" } }));
+    reasons.push(await first({ io: { arch: "x64" } }));
+    reasons.push(await first());
+    h.clock.set(at(PUSH_DAY, "10:00"));
+    reasons.push(await first());
+    fs.rmSync(issueFile);
+    fs.rmdirSync(path.dirname(issueFile));
+    reasons.push(await first());
+    h.git("checkout", "-q", "main");
+    reasons.push(await first());
+    fs.rmSync(path.join(h.root, "notes.txt"));
+    reasons.push(await first());
+    expect(reasons).toEqual([
+      "REFUSED UT_CONTENT_DIR is set ", "REFUSED Not native arm64", "REFUSED It is 12", "REFUSED content/issues/2026-so-far", "REFUSED --push runs on main ",
+      "REFUSED --push needs a clean checkout", "REFUSED The run lock logs/",
+    ]);
+  });
+});
+
+// ── The usage rules, with the real checkout ──────────────────────────────────────────────────────
+
+describe("catchup --push: usage errors (exit 2) read nothing", () => {
+  it("U1 --push needs --verify, cannot be used with --dry-run, and takes no --date", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const cases: [string[], RegExp][] = [
+      [["--in", "seed/catchup", "--push"], /^--push needs --verify/],
+      [["--in", "seed/catchup", "--verify", "--dry-run", "--push"], /^--push and --dry-run cannot be used together/],
+      [["--in", "seed/catchup", "--verify", "--push", "--date", "2026-12-10"], /^--push takes no --date/],
+    ];
+    for (const [argv, message] of cases) {
+      const r = await push(h, { argv });
+      expect(r.code, argv.join(" ")).toBe(2);
+      expect(r.errText, argv.join(" ")).toMatch(message);
+      expect(r.errText).toContain("Usage: npm run catchup");
+      expect(r.out).toEqual([]);
+    }
+    expect(stateOf(h)).toEqual(before);
+    nothingRead(h);
+  });
+});
+
+// ── A push ───────────────────────────────────────────────────────────────────────────────────────
+
+describe("catchup --push: the commit", () => {
+  it("S1 pushes one commit, `catch-up: 2026-so-far`, holding exactly the six files and nothing else", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const r = await push(h);
+    expect(r.errText).toBe("");
+    expect(r.code).toBe(0);
+    const log = h.remoteLog();
+    expect(log).toHaveLength(1);
+    expect(log[0]!.subject).toBe(SUBJECT);
+    expect(log[0]!.files).toEqual(FILES);
+    // The message is the subject alone, and the commit is the checkout's HEAD, on GitHub.
+    expect(h.git("log", "-1", "--format=%B")).toBe(SUBJECT);
+    expect(h.git("rev-parse", "HEAD")).toBe(log[0]!.sha);
+    expect(h.git("-C", h.remote, "rev-parse", "main")).toBe(log[0]!.sha);
+    expect(h.git("log", "--format=%s", "origin/main..HEAD")).toBe("");
+    expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
+    // Only those files of content/ differ from before; the glossary and the archive index are changed, the other four are new, and no stored record moved.
+    const after = stateOf(h);
+    expect(changedFiles(before, after)).toEqual(FILES);
+    for (const [rel, text] of before.content) {
+      if (text !== null && !FILES.includes(`content/${rel}`)) expect(after.content.get(rel), rel).toBe(text);
+    }
+    // What is on GitHub is what is in the checkout, byte for byte.
+    for (const f of FILES) expect(h.remoteFile(f), f).toBe(fs.readFileSync(path.join(h.root, f), "utf8"));
+    expect(fs.existsSync(lockOf(h))).toBe(false);
+    expect(fs.existsSync(copyOf(h))).toBe(false);
+  });
+
+  it("S2 prints the subject, the counts, the issue and its date, the files, the trend note and the newest Pace sentence beside it", async () => {
+    const h = setup();
+    const r = await push(h);
+    expect(r.code).toBe(0);
+    const sha = h.remoteLog()[0]!.sha;
+    expect(r.out[0]).toBe(`Pushed "${SUBJECT}" (${sha.slice(0, 7)}) to main for ${PUSH_DAY}: 2 findings, 1 Learn piece, 1 new term, the special issue (133 words).`);
+    expect(r.out[1]).toBe(`The special issue ${ISSUE} is dated ${PUSH_DAY}. The commit holds 6 files:`);
+    expect(r.out.slice(2, 8)).toEqual(FILES.map((f) => `  ${f}`));
+    expect(r.out[8]).toMatch(/^Trend note \(metrics\/\d{4}-\d{2}-\d{2}\.json\): The Pace line shows how often papers in leading journals name AI methods\./);
+    expect(r.out[9]).toMatch(/^The newest metrics file says: .+ AI methods\.$/);
+    expect(r.out).toHaveLength(10);
+  });
+
+  it("S3 --json prints one object: the subject, the commit, the issue, the records, the files and the trend, and the log goes to standard error", async () => {
+    const h = setup();
+    const r = await push(h, { argv: [...ARGV, "--json"] });
+    expect(r.code).toBe(0);
+    expect(r.out).toHaveLength(1);
+    const j = JSON.parse(r.out[0]!);
+    expect(Object.keys(j)).toEqual(["ok", "pushed", "date", "subject", "sha", "issue", "findings", "learn", "terms", "files", "trend"]);
+    expect(j).toMatchObject({ ok: true, pushed: true, date: PUSH_DAY, subject: SUBJECT, issue: ISSUE, findings: [BIO, PHYS], learn: [LEARN_SLUG], terms: ["antimicrobial-resistance"], files: FILES });
+    expect(j.sha).toBe(h.remoteLog()[0]!.sha);
+    expect(j.trend).toEqual({ note: expect.stringContaining("The Pace line"), metrics_file: expect.stringMatching(/^metrics\//), pace_sentence: expect.stringContaining("AI methods") });
+    expect(r.errText).toBe("");
+  });
+
+  it("S4 takes the stamp of its own start: the issue's time, the run id, the checkout's HEAD", async () => {
+    const h = setup();
+    const head = h.git("rev-parse", "HEAD");
+    const r = await push(h, { io: { now: () => at(PUSH_DAY, "10:00") } });
+    expect(r.code).toBe(0);
+    const issue = JSON.parse(fs.readFileSync(path.join(h.root, "content", "issues", `${ISSUE}.json`), "utf8"));
+    expect(issue.date).toBe(PUSH_DAY);
+    expect(issue.published_at).toBe(`${PUSH_DAY}T10:00:00+08:00`);
+    expect(issue.provenance.run_id).toBe("20261210-100000");
+    expect(issue.provenance.code_commit).toBe(head);
+    const finding = JSON.parse(fs.readFileSync(path.join(h.root, "content", "findings", `${BIO}.json`), "utf8"));
+    expect(finding.rung_history[0].recorded).toBe(PUSH_DAY);
+    expect(finding.updated).toBe(PUSH_DAY);
+  });
+
+  it("S5 takes the lock before any work and holds it to the end", async () => {
+    const h = setup();
+    const seen: { n: number; holder: { pid: number } | null }[] = [];
+    const v = validator((n) => {
+      seen.push({ n, holder: fs.existsSync(lockOf(h)) ? JSON.parse(fs.readFileSync(lockOf(h), "utf8")) : null });
+    });
+    const r = await push(h, { io: { publishDeps: v.deps } });
+    expect(r.code).toBe(0);
+    expect(seen.map((s) => s.holder?.pid)).toEqual([process.pid, process.pid]);
+    expect(fs.existsSync(lockOf(h))).toBe(false);
+  });
+
+  it("S6 validates twice before the commit: a copy under logs/catchup-push with { issue } first, then the tree, and the copy is gone after", async () => {
+    const h = setup();
+    const opts: AllOptions[] = [];
+    const v = validator(() => undefined);
+    const spy = v.deps.validateTree!;
+    const deps: PublishDeps = { validateTree: (dir, o) => { opts.push(o); return spy(dir, o); } };
+    const r = await push(h, { io: { publishDeps: deps } });
+    expect(r.code).toBe(0);
+    expect(v.calls).toEqual([path.join(h.root, "logs", "catchup-push", "content"), path.join(h.root, "content")]);
+    for (const o of opts) expect(o.publishing).toEqual({ issue: ISSUE });
+    expect(fs.existsSync(copyOf(h))).toBe(false);
+  });
+
+  it("S7 runs the whole verify on the tree as it stands: a stored finding with the same title fails DUPLICATE and nothing is written", async () => {
+    const stored = storedWorld();
+    stored.findings.find((f) => f.id === "bio-2026-0001")!.title = { en: "SAMPLE: A model proposes an antibiotic that works in mice", zh: null };
+    const h = setup({ stored });
+    const before = stateOf(h);
+    const r = await push(h);
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/DUPLICATE/);
+    expect(r.text).toMatch(/\n\d+ errors?: nothing was written and nothing was pushed\.$/);
+    expectUntouched(h, before);
+  });
+
+  it("S8 reads the pages from cache/snapshots/ when a snapshot is there: a push after a --verify fetches nothing", async () => {
+    const h = setup();
+    const first = counting();
+    const v = await push(h, { argv: ["--in", "seed/catchup", "--verify"], io: { fetch: first.fn } });
+    expect(v.code).toBe(0);
+    expect(first.urls.length).toBeGreaterThan(0);
+    const second = counting();
+    const r = await push(h, { io: { fetch: second.fn } });
+    expect(r.errText).toBe("");
+    expect(r.code).toBe(0);
+    expect(second.urls).toEqual([]);
+    expect(h.remoteLog().map((c) => c.subject)).toEqual([SUBJECT]);
+  });
+
+  it("S9 a second push after a success is refused: the issue now exists, and nothing more is committed", async () => {
+    const h = setup();
+    expect((await push(h)).code).toBe(0);
+    const before = stateOf(h);
+    const r = await push(h);
+    expectRefused(r, /^content\/issues\/2026-so-far\.json already exists: the catch-up publishes once\./);
+    expect(stateOf(h)).toEqual(before);
+    expect(h.remoteLog()).toHaveLength(1);
+  });
+
+  it("S10 the boundaries of the hours push: 05:30 and 10:59", async () => {
+    for (const start of ["05:30", "10:59"]) {
+      const h = setup({ start });
+      const r = await push(h);
+      expect(r.code, start).toBe(0);
+      expect(h.remoteLog().map((c) => c.subject), start).toEqual([SUBJECT]);
+    }
+  });
+
+  it("S11 a dry run and a push write the same bodies for the same files, the stamp aside", async () => {
+    const h = setup();
+    const frozen = (): number => at(PUSH_DAY, "10:00");
+    const head = h.git("rev-parse", "HEAD");
+    const dry = await push(h, { argv: ["--in", "seed/catchup", "--verify", "--dry-run"], io: { now: frozen, codeCommit: head } });
+    expect(dry.code).toBe(0);
+    const tree = path.join(h.root, "logs", "dry-run", "catchup");
+    const dryText = new Map(FILES.map((f) => [f, fs.readFileSync(path.join(tree, f.slice("content/".length)), "utf8")] as const));
+    const live = await push(h, { io: { now: frozen } });
+    expect(live.code).toBe(0);
+    const stamp = (text: string): string => text.replaceAll(`${PUSH_DAY}T${DRY_RUN_TIME}+08:00`, `${PUSH_DAY}T10:00:00+08:00`).replaceAll(`20261210-${DRY_RUN_TIME.replaceAll(":", "")}`, "20261210-100000");
+    for (const f of FILES) {
+      const pushed = fs.readFileSync(path.join(h.root, f), "utf8");
+      expect(stamp(dryText.get(f)!), f).toBe(pushed);
+    }
+    // The stamp is the only difference: the unstamped dry-run text of the issue differs from the pushed one.
+    expect(dryText.get(`content/issues/${ISSUE}.json`)).not.toBe(fs.readFileSync(path.join(h.root, `content/issues/${ISSUE}.json`), "utf8"));
+  });
+});
+
+// ── A failure leaves nothing ─────────────────────────────────────────────────────────────────────
+
+describe("catchup --push: a failure at any step leaves content/ byte-identical, nothing committed and nothing waiting to be pushed", () => {
+  it("F1 --verify finds an error: the issues are printed, and nothing is written or pushed", async () => {
+    const set: CatchUpSet = catchUpSet();
+    set.findings[FILE_BIO]!.ai.evidence[0].quote = "A sentence that is on no page of the paper";
+    const h = setup({ set });
+    const before = stateOf(h);
+    const r = await push(h);
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/QUOTE_VERBATIM/);
+    expect(r.out.at(-1)).toBe("1 error: nothing was written and nothing was pushed.");
+    expectUntouched(h, before);
+    // --json: the errors and warnings of the check, no commit.
+    const j = await push(h, { argv: [...ARGV, "--json"] });
+    expect(j.code).toBe(1);
+    const parsed = JSON.parse(j.out[0]!);
+    expect(parsed).toMatchObject({ ok: false, pushed: false });
+    expect(parsed.errors.map((e: { code: string }) => e.code)).toEqual(["QUOTE_VERBATIM"]);
+    expect(parsed).not.toHaveProperty("failed");
+    expectUntouched(h, before);
+  });
+
+  it("F2 the validator fails on the copy: content/ was never touched, no folder was made, and the copy is removed", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const v = validator((n) => (n === 1 ? failing() : undefined));
+    const r = await push(h, { io: { publishDeps: v.deps } });
+    expect(r.code).toBe(1);
+    expect(r.out.at(-1)).toBe("Nothing was pushed: validation (XREF). content/ is as it was.");
+    expect(r.text).toContain("Validation: XREF at findings/x.json: id");
+    expect(v.calls).toEqual([path.join(h.root, "logs", "catchup-push", "content")]);
+    expectUntouched(h, before);
+    expect(before.content.has("issues")).toBe(false);
+    expect(stateOf(h).content.has("issues")).toBe(false);
+    expect(stateOf(h).content.has("learn")).toBe(false);
+  });
+
+  it("F3 the validator fails on the tree itself: the files written are put back, and the folders they made are removed", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    let during: Map<string, string | null> | null = null;
+    const v = validator((n) => {
+      if (n !== 2) return undefined;
+      during = snapshotOf(path.join(h.root, "content"));
+      return failing("DUAL_USE");
+    });
+    const r = await push(h, { io: { publishDeps: v.deps } });
+    expect(r.code).toBe(1);
+    expect(r.out.at(-1)).toBe("Nothing was pushed: validation (DUAL_USE). content/ is as it was.");
+    // The validator saw the files written; afterwards they are gone.
+    expect(during!.has(`issues/${ISSUE}.json`)).toBe(true);
+    expect(during!.has(`findings/${BIO}.json`)).toBe(true);
+    expectUntouched(h, before);
+  });
+
+  it("F4 a real validator error on the tree (a stored catch-up finding no issue lists) stops it before content/ is touched", async () => {
+    const stored = storedWorld();
+    const extra = structuredClone(stored.findings.find((f) => f.id === "bio-2026-0001")!);
+    Object.assign(extra, { id: "bio-2026-0002", catch_up: true, first_brief: null, briefs: [], first_published: "2026-02-03" });
+    stored.findings.push(extra);
+    const h = setup({ stored });
+    const before = stateOf(h);
+    const v = validator(() => undefined);
+    const r = await push(h, { io: { publishDeps: v.deps } });
+    expect(r.code).toBe(1);
+    expect(r.text).toContain("Validation: XREF at findings/bio-2026-0002.json: catch_up");
+    expect(r.out.at(-1)).toBe("Nothing was pushed: validation (XREF). content/ is as it was.");
+    // It was the copy that failed: the tree itself was never validated, because it was never written.
+    expect(v.calls).toEqual([path.join(h.root, "logs", "catchup-push", "content")]);
+    expectUntouched(h, before);
+  });
+
+  it("F5 a file staged in the meantime that is no file of the commit: the commit is refused and nothing is committed", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const v = validator((n) => {
+      if (n !== 2) return undefined;
+      fs.writeFileSync(path.join(h.root, "stray.txt"), "x");
+      h.git("add", "stray.txt");
+      return undefined;
+    });
+    const r = await push(h, { io: { publishDeps: v.deps } });
+    expect(r.code).toBe(1);
+    expect(r.text).toContain("stray.txt is staged but is no file of this commit.");
+    expect(r.out.at(-1)).toBe("Nothing was pushed: push. content/ is as it was.");
+    expect(h.remoteLog()).toEqual([]);
+    expect(h.git("rev-parse", "HEAD")).toBe(before.head);
+    expect(stateOf(h).content).toEqual(before.content);
+    // The stranger is unstaged again and left where it was; it is nobody's but its owner's.
+    expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("?? stray.txt");
+    expect(fs.existsSync(lockOf(h))).toBe(false);
+  });
+
+  it("F6 the push is rejected on every try: three waits of 2, 4 and 8 s, then the commit is dropped and nothing waits locally", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    h.pushes("reject");
+    const r = await push(h);
+    expect(r.code).toBe(1);
+    expect(r.out.at(-1)).toBe("Nothing was pushed: push. content/ is as it was.");
+    expect(r.text).toMatch(/is not on GitHub: reset away\./);
+    expect(h.waits()).toEqual([2000, 4000, 8000]);
+    expectUntouched(h, before);
+    // A later `pushPending()` finds nothing to carry.
+    expect(h.git("rev-list", "--count", "origin/main..HEAD")).toBe("0");
+    // And a rerun on the same checkout goes through once GitHub takes pushes again.
+    h.pushes("accept");
+    const again = await push(h);
+    expect(again.code).toBe(0);
+    expect(h.remoteLog().map((c) => c.subject)).toEqual([SUBJECT]);
+  });
+
+  it("F7 the push is rejected once and taken on the retry: one wait, one commit", async () => {
+    const h = setup();
+    h.pushes("reject");
+    const waits: number[] = [];
+    const sleep = async (ms: number): Promise<void> => {
+      waits.push(ms);
+      h.pushes("accept");
+    };
+    const r = await push(h, { io: { sleep } });
+    expect(r.code).toBe(0);
+    expect(waits).toEqual([2000]);
+    expect(h.remoteLog().map((c) => c.subject)).toEqual([SUBJECT]);
+    expect(h.git("rev-parse", "HEAD")).toBe(h.remoteLog()[0]!.sha);
+  });
+
+  it("F8 origin moved a file of this commit while it ran: the commit is not rebased over it, and it is dropped", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    let moved = "";
+    const v = validator((n) => {
+      if (n === 2) moved = h.commitOnRemote({ "content/glossary.json": '{"moved":true}\n' }, "glossary: moved on GitHub");
+      return undefined;
+    });
+    const r = await push(h, { io: { publishDeps: v.deps } });
+    expect(r.code).toBe(1);
+    expect(r.text).toContain("origin's main changed content/glossary.json, which this commit also writes.");
+    expect(r.out.at(-1)).toBe("Nothing was pushed: push. content/ is as it was.");
+    // origin has its own commit and nothing of ours; the checkout is where it was.
+    expect(h.git("-C", h.remote, "rev-parse", "main")).toBe(moved);
+    expect(h.git("rev-parse", "HEAD")).toBe(before.head);
+    expect(stateOf(h).content).toEqual(before.content);
+    expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
+    expect(h.git("log", "--format=%s", "-n", "1", moved)).toBe("glossary: moved on GitHub");
+    expect(h.remoteLog().map((c) => c.subject)).toEqual(["glossary: moved on GitHub"]);
+    expect(fs.existsSync(lockOf(h))).toBe(false);
+  });
+
+  it("F9 origin has the issue already (someone else pushed it): the sync brings it in, the push is refused, and nothing of the files is written", async () => {
+    const h = setup();
+    const issue = h.commitOnRemote({ [`content/issues/${ISSUE}.json`]: "{}\n" }, SUBJECT);
+    const r = await push(h);
+    expect(r.code).toBe(1);
+    expect(r.text).toContain(`content/issues/${ISSUE}.json already exists: a published record is never written again.`);
+    expect(r.out.at(-1)).toBe("Nothing was pushed: already published. content/ is as it was.");
+    expect(h.remoteLog().map((c) => c.subject)).toEqual([SUBJECT]);
+    expect(h.git("-C", h.remote, "rev-parse", "main")).toBe(issue);
+    expect(h.git("log", "--format=%s", "origin/main..HEAD")).toBe("");
+    expect(fs.existsSync(path.join(h.root, "content", "findings", `${BIO}.json`))).toBe(false);
+    expect(fs.existsSync(path.join(h.root, "content", "learn"))).toBe(false);
+    expect(fs.existsSync(lockOf(h))).toBe(false);
+    expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
+  });
+
+  it("F10 a wrong repository: origin is not the project's, nothing is read from or written to it", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const r = await push(h, { io: { repo: "https://github.com/someone/else.git" } });
+    expect(r.code).toBe(1);
+    expect(r.out.at(-1)).toBe("Nothing was pushed: wrong repository. content/ is as it was.");
+    expectUntouched(h, before);
+  });
+
+  it("F11 the clock passes 11:00 while the pages are read: too late, and nothing is written", async () => {
+    const h = setup({ start: "10:59" });
+    const before = stateOf(h);
+    // The command's own hour check passes at the start; the first page read takes the clock past the limit.
+    const fetch = (async (url: string, options?: FetchOptions): Promise<FetchResult> => {
+      h.clock.set(at(PUSH_DAY, "11:00") + 1000);
+      return fetchFeed(url, options);
+    }) as typeof fetchFeed;
+    const r = await push(h, { io: { fetch } });
+    expect(r.code).toBe(1);
+    expect(r.out.at(-1)).toBe("Nothing was pushed: too late. content/ is as it was.");
+    expectUntouched(h, before);
+  });
+
+  it("F12 an unreadable input folder is an input error (exit 2), and nothing is written", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const r = await push(h, { argv: ["--in", "seed/no-such-folder", "--verify", "--push"] });
+    expect(r.code).toBe(2);
+    expect(r.errText).toMatch(/^Cannot read the catch-up folder .*seed\/no-such-folder\.$/);
+    expect(r.out).toEqual([]);
+    expectUntouched(h, before);
+  });
+});
+
+// ── Signals ──────────────────────────────────────────────────────────────────────────────────────
+
+/** A stand-in for `process`: the handlers `installStopGuards()` sets, and the exit codes it asks for. */
+function fakeProcess(): { proc: GuardedProcess; handlers: Map<string, () => void>; exits: number[] } {
+  const handlers = new Map<string, () => void>();
+  const exits: number[] = [];
+  const proc = {
+    on: (name: string, f: () => void) => void handlers.set(name, f),
+    off: (name: string, f: () => void) => void (handlers.get(name) === f && handlers.delete(name)),
+    exit: (code?: number) => void exits.push(code ?? 0),
+  } as unknown as GuardedProcess;
+  return { proc, handlers, exits };
+}
+
+describe("catchup --push: a stopping signal", () => {
+  it("G1 installStopGuards() takes SIGHUP, SIGINT and SIGTERM, exits with 128 plus the number, and takes them off again", () => {
+    expect(STOP_SIGNALS).toEqual({ SIGHUP: 1, SIGINT: 2, SIGTERM: 15 });
+    const f = fakeProcess();
+    const undo = installStopGuards(f.proc);
+    expect([...f.handlers.keys()].sort()).toEqual(["SIGHUP", "SIGINT", "SIGTERM"]);
+    for (const name of ["SIGHUP", "SIGINT", "SIGTERM"]) f.handlers.get(name)!();
+    expect(f.exits).toEqual([129, 130, 143]);
+    undo();
+    expect(f.handlers.size).toBe(0);
+  });
+
+  it("G2 runs the clean-ups newest first, each once, and one that throws does not stop the others", () => {
+    const order: string[] = [];
+    const f = fakeProcess();
+    const undo = installStopGuards(f.proc);
+    // The registry of this module is the default of the command.
+    const offA = onStop(() => order.push("a"));
+    onStop(() => {
+      order.push("b");
+      throw new Error("a clean-up that fails");
+    });
+    onStop(() => order.push("c"));
+    offA();
+    onStop(() => order.push("d"));
+    f.handlers.get("SIGTERM")!();
+    f.handlers.get("SIGTERM")!();
+    expect(order).toEqual(["d", "c", "b"]);
+    expect(f.exits).toEqual([143, 143]);
+    undo();
+  });
+
+  for (const [name, code] of [["SIGHUP", 129], ["SIGINT", 130], ["SIGTERM", 143]] as const) {
+    it(`G3 ${name} while the push is being retried: the commit is gone, content/ is as it was, the lock is free, and the exit is ${code}`, async () => {
+      const h = setup();
+      const before = stateOf(h);
+      const f = fakeProcess();
+      const undo = installStopGuards(f.proc);
+      h.pushes("reject");
+      let caught: { state: State; lock: boolean; copy: boolean; exits: number[]; commitsAhead: string } | null = null;
+      const sleep = async (): Promise<void> => {
+        if (caught === null) {
+          // The commit is made and the push is failing: the worst moment.
+          expect(h.git("rev-list", "--count", "origin/main..HEAD")).toBe("1");
+          f.handlers.get(name)!();
+          caught = { state: stateOf(h), lock: fs.existsSync(lockOf(h)), copy: fs.existsSync(copyOf(h)), exits: [...f.exits], commitsAhead: h.git("rev-list", "--count", "origin/main..HEAD") };
+        }
+        throw new Error("the process is gone");
+      };
+      try {
+        await push(h, { io: { sleep } });
+      } finally {
+        undo();
+      }
+      expect(caught).not.toBeNull();
+      expect(caught!.exits).toEqual([code]);
+      expect(caught!.lock).toBe(false);
+      expect(caught!.copy).toBe(false);
+      expect(caught!.commitsAhead).toBe("0");
+      expect(caught!.state).toEqual(before);
+    });
+  }
+
+  it("G4 SIGINT after the files are written and before the commit: the files are put back and the folders removed", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const f = fakeProcess();
+    const undo = installStopGuards(f.proc);
+    let at: { state: State; lock: boolean; exits: number[] } | null = null;
+    const v = validator((n) => {
+      if (n !== 2) return undefined;
+      expect(snapshotOf(path.join(h.root, "content")).has(`issues/${ISSUE}.json`)).toBe(true);
+      f.handlers.get("SIGINT")!();
+      at = { state: stateOf(h), lock: fs.existsSync(lockOf(h)), exits: [...f.exits] };
+      return failing();
+    });
+    try {
+      await push(h, { io: { publishDeps: v.deps } });
+    } finally {
+      undo();
+    }
+    expect(at!.exits).toEqual([130]);
+    expect(at!.lock).toBe(false);
+    expect(at!.state).toEqual(before);
+  });
+
+  it("G5 SIGTERM while the pages are read: the lock is free", async () => {
+    const h = setup();
+    const f = fakeProcess();
+    const undo = installStopGuards(f.proc);
+    let at: { lock: boolean; held: boolean; exits: number[] } | null = null;
+    const fetch = (async (): Promise<FetchResult> => {
+      if (at === null) {
+        const held = fs.existsSync(lockOf(h));
+        f.handlers.get("SIGTERM")!();
+        at = { held, lock: fs.existsSync(lockOf(h)), exits: [...f.exits] };
+      }
+      throw new Error("the process is gone");
+    }) as unknown as typeof fetchFeed;
+    try {
+      await push(h, { io: { fetch } });
+    } finally {
+      undo();
+    }
+    expect(at!.held).toBe(true);
+    expect(at!.lock).toBe(false);
+    expect(at!.exits).toEqual([143]);
+    expect(h.remoteLog()).toEqual([]);
+  });
+
+  it("G6 a finished push leaves nothing registered: a later signal has nothing to run", async () => {
+    const h = setup();
+    expect((await push(h)).code).toBe(0);
+    const f = fakeProcess();
+    const undo = installStopGuards(f.proc);
+    const before = stateOf(h);
+    f.handlers.get("SIGTERM")!();
+    expect(stateOf(h)).toEqual(before);
+    expect(f.exits).toEqual([143]);
+    undo();
+  });
+});
+
+// ── publishCatchUp() ─────────────────────────────────────────────────────────────────────────────
+
+describe("publishCatchUp(): what it takes and what it refuses", () => {
+  const files = (over: Record<string, string> = {}): CatchUpPlan => ({
+    issueId: ISSUE,
+    files: new Map([["archive-index.json", "{}\n"], [`issues/${ISSUE}.json`, "{}\n"], ...Object.entries(over)]),
+  });
+
+  async function call(h: Harness, prepare: Parameters<typeof publishCatchUp>[0]["prepare"], over: Partial<Parameters<typeof publishCatchUp>[0]> = {}, deps: PublishDeps = {}) {
+    const lines: string[] = [];
+    const result = await inRoot(h, () => publishCatchUp({
+      root: h.root, date: PUSH_DAY, deadline: publishUntil(config, PUSH_DAY), now: h.clock, config, repo: h.remote, sleep: h.deps.sleep, log: (l) => void lines.push(l), prepare, ...over,
+    }, deps)).then((v) => ({ ok: true as const, v, lines }), (e: unknown) => ({ ok: false as const, e, lines }));
+    return result;
+  }
+
+  const failure = (r: Awaited<ReturnType<typeof call>>): Error & { code?: string } => {
+    if (r.ok) throw new Error("expected publishCatchUp() to fail");
+    return r.e as Error & { code?: string };
+  };
+
+  it("C1 a file that is no file of the catch-up's commit is refused before anything is written: a status, a brief, a metrics file, another issue, the state, a correction", async () => {
+    for (const bad of ["status/2026-12-10.json", "briefs/2026-12-10.json", "metrics/2026-12-10.json", "issues/2026-other.json", "corrections.json", "reports.json", "state/pace-weekly.json"]) {
+      const h = setup();
+      const before = stateOf(h);
+      const r = await call(h, async () => files({ [bad]: "{}\n" }));
+      expect(failure(r).message, bad).toBe(`publishCatchUp: content/${bad} is no file of the catch-up's commit.`);
+      expect(stateOf(h), bad).toEqual(before);
+      expect(h.remoteLog(), bad).toEqual([]);
+    }
+  });
+
+  it("C2 a path outside the content layout is refused", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const r = await call(h, async () => files({ "../seed/catchup/issue.json": "{}\n" }));
+    expect(failure(r).message).toBe("publishCatchUp: content/../seed/catchup/issue.json is outside the content layout");
+    expect(stateOf(h)).toEqual(before);
+  });
+
+  it("C3 the issue and the archive index must be among the files", async () => {
+    for (const [skip, need] of [["archive-index.json", "archive-index.json"], [`issues/${ISSUE}.json`, `issues/${ISSUE}.json`]] as const) {
+      const h = setup();
+      const before = stateOf(h);
+      const plan = files();
+      (plan.files as Map<string, string>).delete(skip);
+      const r = await call(h, async () => plan);
+      expect(failure(r).message, skip).toBe(`publishCatchUp: the catch-up's files hold no ${need}.`);
+      expect(stateOf(h), skip).toEqual(before);
+    }
+  });
+
+  it("C4 a record a stored file already holds is never written again: PublishError already published, and it says which file", async () => {
+    for (const rel of ["findings/bio-2026-0001.json"]) {
+      const h = setup();
+      const before = stateOf(h);
+      const r = await call(h, async () => files({ [rel]: "{}\n" }));
+      expect(failure(r)).toBeInstanceOf(PublishError);
+      expect(failure(r).code).toBe("already published");
+      expect(r.lines).toContain(`content/${rel} already exists: a published record is never written again.`);
+      expect(stateOf(h)).toEqual(before);
+    }
+  });
+
+  it("C5 an id that is no special issue's id cannot make a subject: refused, with nothing written", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const r = await call(h, async () => ({ ...files(), issueId: "2026-11-19" }));
+    expect(failure(r).message).toMatch(/not a special issue id/);
+    expect(stateOf(h)).toEqual(before);
+  });
+
+  it("C6 what prepare throws comes out as it is, with nothing written", async () => {
+    const h = setup();
+    const before = stateOf(h);
+    const r = await call(h, async () => { throw new Error("the files did not pass --verify"); });
+    expect(failure(r).message).toBe("the files did not pass --verify");
+    expect(stateOf(h)).toEqual(before);
+  });
+
+  it("C7 the 11:00 limit is checked when the call opens, before prepare runs, and again after it", async () => {
+    const early = setup({ start: "11:00" });
+    let ran = false;
+    const r1 = await call(early, async () => { ran = true; return files(); });
+    expect(failure(r1)).toMatchObject({ code: "too late" });
+    expect(ran).toBe(false);
+    const h = setup({ start: "10:30" });
+    const before = stateOf(h);
+    const r2 = await call(h, async () => { h.clock.jump(31 * 60_000); return files(); });
+    expect(failure(r2)).toMatchObject({ code: "too late" });
+    expect(stateOf(h)).toEqual(before);
+  });
+
+  it("C8 a checkout whose origin is not the project's is a wrong repository, before anything is read", async () => {
+    const h = setup();
+    let ran = false;
+    const r = await call(h, async () => { ran = true; return files(); }, { repo: "https://github.com/someone/else.git" });
+    expect(failure(r)).toMatchObject({ code: "wrong repository" });
+    expect(ran).toBe(false);
+  });
+
+  it("C9 syncs main first: prepare is given the tree as the sync left it, with origin's newer HEAD", async () => {
+    const h = setup();
+    const moved = h.commitOnRemote({ "content/status/2026-12-09.json": "{}\n" }, `status: 2026-12-09 \u00b7 run 20261209-031500 started`);
+    let seen: { root: string; dir: string; head: string } | null = null;
+    const r = await call(h, async (tree) => { seen = tree; throw new Error("stop here"); });
+    expect(failure(r).message).toBe("stop here");
+    expect(seen).toEqual({ root: h.root, dir: path.join(h.root, "content"), head: moved });
+    expect(fs.existsSync(path.join(h.root, "content", "status", "2026-12-09.json"))).toBe(true);
+  });
+
+  it("C10 gives prepare the checkout's root, its content folder and its HEAD", async () => {
+    const h = setup();
+    const head = h.git("rev-parse", "HEAD");
+    let seen: { root: string; dir: string; head: string } | null = null;
+    await call(h, async (tree) => { seen = tree; throw new Error("stop here"); });
+    expect(seen).toEqual({ root: h.root, dir: path.join(h.root, "content"), head });
+  });
+});

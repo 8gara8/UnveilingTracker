@@ -48,6 +48,17 @@ export function filesOf(dir: string): Map<string, string> {
   return out;
 }
 
+/** Every entry under `dir`, folders included (a folder is `null`): what "byte-identical, no folder made" is compared on. A folder that is not there is empty. */
+export function snapshotOf(dir: string): Map<string, string | null> {
+  const out = new Map<string, string | null>();
+  if (!fs.existsSync(dir)) return out;
+  for (const rel of fs.readdirSync(dir, { recursive: true, encoding: "utf8" }).sort()) {
+    const file = path.join(dir, rel);
+    out.set(rel.split(path.sep).join("/"), fs.statSync(file).isDirectory() ? null : fs.readFileSync(file, "utf8"));
+  }
+  return out;
+}
+
 // ── The tree a dry run writes ────────────────────────────────────────────────────────────────────
 
 const roots: string[] = [];
