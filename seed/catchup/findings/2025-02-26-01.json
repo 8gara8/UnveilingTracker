@@ -14,7 +14,8 @@
   },
   "go_deeper": [
     "s1",
-    "s2"
+    "s2",
+    "s3"
   ],
   "ai": {
     "role": "ai_proposed",
@@ -41,6 +42,14 @@
   "big_if_holds": null,
   "ledger_frame": null,
   "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2025-02-26",
+      "source_id": "s3",
+      "route": null,
+      "checks": [],
+      "note": "The arXiv page shows the first version submitted on 26 February 2025."
+    },
     {
       "rung": "checked",
       "date": "2026-05-19",
@@ -70,6 +79,16 @@
       "url": "https://doi.org/10.1002/advs.202508751",
       "doi": "10.1002/advs.202508751",
       "published_at": "2025-09-14"
+    },
+    {
+      "id": "s3",
+      "kind": "preprint",
+      "title": "Accelerating scientific discovery with Co-Scientist",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2502.18864",
+      "doi": null,
+      "published_at": "2025-02-26"
     }
   ],
   "reactions": [],
@@ -77,7 +96,9 @@
     "doi": [
       "10.1038/s41586-026-10644-y"
     ],
-    "arxiv": [],
+    "arxiv": [
+      "2502.18864"
+    ],
     "lean": [],
     "trial": [],
     "pdb": [],
@@ -92,5 +113,5 @@
   ],
   "terms": [],
   "related": [],
-  "first_published": "2026-05-19"
+  "first_published": "2025-02-26"
 }

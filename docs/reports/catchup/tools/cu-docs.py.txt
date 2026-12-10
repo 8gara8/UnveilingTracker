@@ -225,11 +225,18 @@ w("")
 w("## Limits to read before the push")
 w("")
 w("- **Read from abstracts.** Most journal items were written from the paper's abstract and Crossref record, because the full text was not read; each such item says so in its caveats.")
-w("- **Crossref corrections.** The PNAS paper behind `2026-05-28-01` has a correction listed by Crossref, dated 2026-07-06, which has not been read. Kobol tried on 2026-12-10 (note `docs/reports/catchup/L-033-correction-note.md`): the correction is a record of its own (PNAS, 10.1073/pnas.2621051123, issued 6 July 2026, titled as a correction for that paper), but its page would not load, so only the publisher's catalogue entry is known. The finding names the correction and its date, and says we have not read it; it does not say what the correction changed.")
-w("- **An earlier preprint.** Other repository records point to a November 2025 arXiv preprint of the paper behind `2026-09-30-01`. The finding cites no such source, so its first record is the journal's date, which the Learn piece also uses.")
+w("- **Crossref corrections.** The PNAS paper behind `" + fmap["L-033"][:-5] + "` has a correction listed by Crossref, dated 2026-07-06, which has not been read. Kobol tried on 2026-12-10 (note `docs/reports/catchup/L-033-correction-note.md`): the correction is a record of its own (PNAS, 10.1073/pnas.2621051123, issued 6 July 2026, titled as a correction for that paper), but its page would not load, so only the publisher's catalogue entry is known. The finding names the correction and its date, and says we have not read it; it does not say what the correction changed.")
+pre = [(k, v) for k, v in findings.items() if v["rung_history"][0]["rung"] == "preprint" and len(v["rung_history"]) > 1]
+before_2026 = sorted(k for k, v in pre if v["first_published"] < "2026-01-01")
+arxiv_n = sum(1 for k, v in pre if v["sources"][-1]["publisher"] == "arXiv" or any(x["publisher"] == "arXiv" for x in v["sources"]))
+w(f"- **Earlier public records.** {len(pre)} of the {len(findings)} findings were first public as a preprint before the journal's check, and each is recorded as the finding's first rung entry, with its own source and date. "
+  "The writers had cited only the journal for all but one of them, so Codex's review of the PR found the first case, and Kobol then swept every journal DOI through OpenAlex's repository locations and Crossref's relations (`docs/reports/catchup/KC3-preprint-sweep.md`). "
+  f"{arxiv_n} were read as arXiv pages, whose own submission lines are the evidence; the other {len(pre) - arxiv_n} come from Crossref's record for the preprint (bioRxiv, EarthArXiv and SSRN), because those pages do not load for our reader, and each entry's note says so. "
+  "A date is the preprint's posting date as its record gives it; where Crossref gave only a year (the SSRN one), the date of the record's creation is used, and the note says so. "
+  f"{len(before_2026)} of them were first public before 2026 (the oldest on {min(findings[k]['first_published'] for k in before_2026)}); they stay in the catch-up because a check dated in 2026 follows (SPEC 8.14, Span), and the finding's page shows both dates. "
+  "The sweep can miss a preprint that neither source lists, and a finding with no DOI (a post or a curator's page) was not swept, so a finding's first record is the earliest one we found, not proof that none is earlier.")
 w("- **The week and trend notes** in the special issue state no figure; `catchup --push` prints the newest Pace sentence beside the trend note, and Claude checks that the words still hold before the commit.")
 w("- **Every row marked Keep was written or dropped with a reason.** None is held. A later pull request may add items, and the week, the ranking and the developments are then revised with them.")
-w("- **A possible earlier preprint of `2026-08-20-01`.** The reviewer recalls, from memory and not from any saved record, that the Biomni agent was first described in a 2025 bioRxiv preprint; its card shows none. The finding's first record is the journal's date.")
 w("")
 open(OUT, "w", encoding="utf8").write("\n".join(L) + "\n")
 print("wrote", OUT, len("\n".join(L).split()), "words")

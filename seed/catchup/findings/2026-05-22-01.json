@@ -13,7 +13,8 @@
     "could_lead": "The authors suggest that some difficult RNA design tasks may be possible without first solving 3D structure prediction. Other teams could test that on different RNA shapes."
   },
   "go_deeper": [
-    "s1"
+    "s1",
+    "s2"
   ],
   "ai": {
     "role": "ai_proposed",
@@ -47,6 +48,14 @@
   "ledger_frame": null,
   "rung_history": [
     {
+      "rung": "preprint",
+      "date": "2026-05-22",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "Crossref's record for the preprint gives its posting date as 22 May 2026. The preprint page could not be read."
+    },
+    {
       "rung": "checked",
       "date": "2026-08-27",
       "source_id": "s1",
@@ -65,12 +74,23 @@
       "url": "https://doi.org/10.1126/science.aeg6829",
       "doi": "10.1126/science.aeg6829",
       "published_at": "2026-08-27"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "De novo design of RNA pseudoknots with deep learning",
+      "publisher": "bioRxiv",
+      "affiliation": null,
+      "url": "https://doi.org/10.64898/2026.05.21.726960",
+      "doi": "10.64898/2026.05.21.726960",
+      "published_at": "2026-05-22"
     }
   ],
   "reactions": [],
   "artefacts": {
     "doi": [
-      "10.1126/science.aeg6829"
+      "10.1126/science.aeg6829",
+      "10.64898/2026.05.21.726960"
     ],
     "arxiv": [],
     "lean": [],
@@ -110,5 +130,5 @@
     }
   ],
   "related": [],
-  "first_published": "2026-08-27"
+  "first_published": "2026-05-22"
 }

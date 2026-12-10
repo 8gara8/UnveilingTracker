@@ -13,7 +13,8 @@
     "could_lead": "The paper's title calls the formula generalizable. If it works on other turbulent flows, it could make simulations of them more stable. The text we read shows no such test."
   },
   "go_deeper": [
-    "s1"
+    "s1",
+    "s2"
   ],
   "ai": {
     "role": "ai_proposed",
@@ -37,6 +38,14 @@
   "ledger_frame": null,
   "rung_history": [
     {
+      "rung": "preprint",
+      "date": "2025-09-05",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "The arXiv page shows the first version submitted on 5 September 2025."
+    },
+    {
       "rung": "checked",
       "date": "2026-02-10",
       "source_id": "s1",
@@ -55,6 +64,16 @@
       "url": "https://doi.org/10.1103/v28b-5qmp",
       "doi": "10.1103/v28b-5qmp",
       "published_at": "2026-02-10"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "An Analytical and AI-discovered Stable, Accurate, and Generalizable Subgrid-scale Closure for Geophysical Turbulence",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2509.20365",
+      "doi": null,
+      "published_at": "2025-09-05"
     }
   ],
   "reactions": [],
@@ -62,7 +81,9 @@
     "doi": [
       "10.1103/v28b-5qmp"
     ],
-    "arxiv": [],
+    "arxiv": [
+      "2509.20365"
+    ],
     "lean": [],
     "trial": [],
     "pdb": [],
@@ -95,5 +116,5 @@
     }
   ],
   "related": [],
-  "first_published": "2026-02-10"
+  "first_published": "2025-09-05"
 }

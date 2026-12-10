@@ -13,7 +13,8 @@
     "could_lead": "The authors say the work establishes a strategy for creating non-natural RNA-guided enzymes and other proteins that bind DNA or RNA. Wider use is a possibility, not a result."
   },
   "go_deeper": [
-    "s1"
+    "s1",
+    "s2"
   ],
   "ai": {
     "role": "ai_proposed",
@@ -42,6 +43,14 @@
   "ledger_frame": null,
   "rung_history": [
     {
+      "rung": "preprint",
+      "date": "2025-12-08",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "Crossref's record for the preprint gives its posting date as 8 December 2025. The preprint page could not be read."
+    },
+    {
       "rung": "checked",
       "date": "2026-07-16",
       "source_id": "s1",
@@ -60,12 +69,23 @@
       "url": "https://doi.org/10.1126/science.aed6123",
       "doi": "10.1126/science.aed6123",
       "published_at": "2026-07-16"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Structure and evolution-guided design of minimal RNA-guided nucleases",
+      "publisher": "bioRxiv",
+      "affiliation": null,
+      "url": "https://doi.org/10.64898/2025.12.08.692503",
+      "doi": "10.64898/2025.12.08.692503",
+      "published_at": "2025-12-08"
     }
   ],
   "reactions": [],
   "artefacts": {
     "doi": [
-      "10.1126/science.aed6123"
+      "10.1126/science.aed6123",
+      "10.64898/2025.12.08.692503"
     ],
     "arxiv": [],
     "lean": [],
@@ -105,5 +125,5 @@
     }
   ],
   "related": [],
-  "first_published": "2026-07-16"
+  "first_published": "2025-12-08"
 }

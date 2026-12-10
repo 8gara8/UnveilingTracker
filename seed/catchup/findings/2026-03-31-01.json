@@ -13,7 +13,8 @@
     "could_lead": "The authors propose that child-specific models could be used to test theories of how children learn language. They say three internal settings of each model governed its learning pace and captured differences between children."
   },
   "go_deeper": [
-    "s1"
+    "s1",
+    "s2"
   ],
   "ai": {
     "role": "ai_tool",
@@ -42,6 +43,14 @@
   "ledger_frame": null,
   "rung_history": [
     {
+      "rung": "preprint",
+      "date": "2026-03-31",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "Crossref's record for the earlier preprint, titled differently, gives its posting date as 31 March 2026. Its page could not be read."
+    },
+    {
       "rung": "checked",
       "date": "2026-11-05",
       "source_id": "s1",
@@ -60,12 +69,23 @@
       "url": "https://doi.org/10.1126/science.aeh9311",
       "doi": "10.1126/science.aeh9311",
       "published_at": "2026-11-05"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "The First 1000 Days: An Agent-Based Model of Early Language Acquisition",
+      "publisher": "bioRxiv",
+      "affiliation": null,
+      "url": "https://doi.org/10.64898/2026.03.28.715023",
+      "doi": "10.64898/2026.03.28.715023",
+      "published_at": "2026-03-31"
     }
   ],
   "reactions": [],
   "artefacts": {
     "doi": [
-      "10.1126/science.aeh9311"
+      "10.1126/science.aeh9311",
+      "10.64898/2026.03.28.715023"
     ],
     "arxiv": [],
     "lean": [],
@@ -86,5 +106,5 @@
   ],
   "terms": [],
   "related": [],
-  "first_published": "2026-11-05"
+  "first_published": "2026-03-31"
 }
