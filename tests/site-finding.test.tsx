@@ -65,7 +65,7 @@ import { blockedEntry, safeHref } from "@/lib/urls";
 import { contentSecurityPolicy, figureHosts } from "@/next.config";
 import {
   AI_ROLES, AI_ROLE_INFO, ALL_RUNGS, DISCLOSURE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FELL_RUNGS, FIELDS, FIELD_INFO, GO_DEEPER_LABEL, ITEM_PARTS,
-  FORMAT_INFO, KIND_INFO, NO_AI_PART, OPEN_BADGE, routeBadge, RUNG_ROUTES, RUNG_ROUTE_INFO, REMOVED_TEXT, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO, blockedHostEntries, fieldGlyph,
+  FORMAT_INFO, KIND_INFO, NO_AI_PART, OPEN_BADGE, routeBadge, RUNG_ROUTES, RUNG_ROUTE_INFO, REMOVED_TEXT, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO, blockedHostEntries, correctionPathLabel, fieldGlyph,
 } from "@/lib/vocab";
 import { R2_IDS } from "@/fixtures/src/site-r2";
 import { SITE_CONTENT_DIR, clone, copyContent, dom, html, inLayout, params, repoPath, restoreSiteEnv, setSiteEnv } from "@/tests/helpers/site-render";
@@ -1127,8 +1127,31 @@ describe("CorrectionBanner", () => {
     const $ = banner(c);
     expect($("div[role=note]").attr("id")).toBe("C-0001");
     expect($("div[role=note] p").first().text()).toContain(`${correctionWord(c.type).en} ${dateIn(c.date, "en")}`);
-    expect($("div[role=note] p").first().text()).toContain(c.path);
+    expect($("div[role=note] p").first().text()).toContain(correctionPathLabel(c.path));
+    expect($("div[role=note] p").first().text(), "the path is read in words, not as stored").not.toContain(c.path);
     expect($("time").attr("datetime")).toBe(c.date);
+  });
+
+  it("names the corrected part in words, never as the stored path or a zero-based number (SPEC §0.4 row 733)", () => {
+    for (const [stored, words] of [
+      ["developments.2.text", "Development 3, text"], ["explainer.how_sure", "How sure we are"], ["ai.role", "AI, role"], ["title", "Title"],
+    ] as const) {
+      const c = correctionOf("C-0001");
+      c.path = stored;
+      const $ = banner(c);
+      const head = $("div[role=note] p").first();
+      expect(head.find("span").last().text(), stored).toBe(words);
+      expect(head.text(), stored).not.toContain(stored);
+      expect(head.find("span[lang]"), "an English page sets no language span").toHaveLength(0);
+    }
+  });
+
+  it("sets the English words in an English-language span on a Chinese page", () => {
+    const c = correctionOf("C-0001");
+    c.path = "developments.2.text";
+    const span = banner(c, "zh")("div[role=note] p").first().find("span[lang=en]");
+    expect(span).toHaveLength(1);
+    expect(span.text()).toBe("Development 3, text");
   });
 
   it("at a free-text path says what the text now is, in quotes, then the reason and a Source link", () => {

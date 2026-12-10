@@ -318,11 +318,12 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "brief.filed": ["Filed today", "今日歸檔"],
   "charts.checkSpeed": ["Check speed", "查核速度"],
   "charts.checkSpeedTableName": ["Check speed table", "查核速度表"],
-  "charts.checkSpeedCaption": ["The median days from a result's first public record to its first outside check, over the past 52 weeks.", "從成果首次公開紀錄到首次外部查核的天數中位數，涵蓋過去 52 週。"],
+  "charts.checkSpeedCaption": ["The median days from a result's first public record to its first outside check, over the past 52 weeks. \"Checked at once\" counts the results already checked when first public.", "從成果首次公開紀錄到首次外部查核的天數中位數，涵蓋過去 52 週。「首次公開時已查核」欄計算首次公開時就已查核的成果數。"],
   "charts.route": ["Route", "查核途徑"],
   "charts.cases": ["Results", "成果數"],
   "charts.median": ["Median days", "中位天數"],
-  "charts.atFirst": ["Already checked when first public", "首次公開時已查核"],
+  "charts.atFirst": ["Checked at once", "首次公開時已查核"],
+  "charts.tooFewCell": ["too few", "案例太少"],
   "charts.allRoutes": ["All routes", "所有途徑"],
   "methodology.routes": ["Five routes to Checked", "通往「已查核」的五種途徑"],
   "methodology.checkSpeedTitle": ["How check speed is measured", "查核速度的計算方式"],
@@ -336,7 +337,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "trend.counter.ai_retractions": ["Papers retracted for computer-generated content: one measure of the harm AI does to science.", "因電腦生成內容而遭撤稿的論文：這是衡量 AI 對科學造成傷害的一種方式。"],
   "trend.counter.full_bibles": ["Languages that gained a full Bible; translation tools, AI among them, are one input.", "新增完整聖經譯本的語言；翻譯工具（AI 也是其中之一）是促成因素之一。"],
   "trend.counter.ancient_texts_ai": ["Our own count of ancient-text findings with an AI role, at Checked or above.", "我們自己統計的古代文本發現，只計有 AI 角色、且達「已查核」或更高層級者。"],
-  "trend.paceMeans": ["A rising share means more of the leading journals' papers use AI methods. It does not say the work is better.", "比例上升，代表主要期刊中有更多論文使用 AI 方法；這不代表研究變得更好。"],
+  "trend.paceMeans": ["The Pace line at the top of the page: a rising share means more of the leading journals' papers use AI methods. It does not say the work is better.", "頁首的進度句：比例上升，代表主要期刊中有更多論文使用 AI 方法；這不代表研究變得更好。"],
   "trend.checkSpeedMeans": ["A shorter time means outside checks are keeping up with AI-aided results. It does not say the results are right.", "時間愈短，代表外部查核跟得上 AI 輔助的成果；這不代表成果一定正確。"],
   "charts.landmarksOldBar": ["Counted by the Landmark bar in force before <date>, so the years compare fairly with 2015 to 2019.", "依 <date>之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。"],
   "methodology.checkSpeed": ["Check speed is the median number of days from a result's first public record to its first outside check at Checked or above, over the past 52 weeks, overall and by route. It counts AI results checked on or after <date>, when the rules widened. Results first published before that date count only when their check came after it. A result checked on the day it became public, as a journal paper usually is, counts as 0 days, and the table says how many did. Below 5 results a figure reads too few to judge yet.", "查核速度，是指從一項成果首次公開紀錄，到它首次獲得「已查核」或更高層級的外部查核，所經過天數的中位數，涵蓋過去 52 週，並分別列出整體與各途徑的數字。它只計入在 <date>（規則放寬之日）或之後完成查核的 AI 成果。在該日之前首次發表的成果，只有在查核發生於該日之後時才計入。一項成果在公開當天就已完成查核（期刊論文通常如此），算作 0 天，表格會註明有多少項屬於這種情況。少於 5 項成果時，數字只顯示「案例太少，尚無法判斷」。"],
@@ -1153,7 +1154,7 @@ describe("R2's page text keys (SPEC §7 \"Page text\", \"R2's keys and builders\
     const rows = specRows();
     const expected = [
       "nav.today", "nav.issues", "nav.learn", "finding.bigIfHolds", "finding.released", "badge.openName", "brief.filed", "charts.checkSpeed",
-      "charts.checkSpeedCaption", "charts.route", "charts.cases", "charts.median", "charts.atFirst", "charts.allRoutes", "methodology.routes",
+      "charts.checkSpeedCaption", "charts.route", "charts.cases", "charts.median", "charts.atFirst", "charts.tooFewCell", "charts.allRoutes", "methodology.routes",
       "methodology.checkSpeedTitle", "empty.issues", "empty.learn", "log.issue", "log.learn", "trend.paceMeans", "trend.checkSpeedMeans", ...R2_KEYS,
     ];
     expect(R2_KEYS.length).toBeGreaterThanOrEqual(48);

@@ -1,5 +1,5 @@
-// Trends (SPEC §7 "FrontPage and the front blocks", `#trends`; §7 "Charts"): the trend block of the newest metrics file (`TrendBlock`: Pace A's stored
-// sentence and its meaning, check speed with its meaning and the dated note, the counters), then the newest weekly issue's trend note under `front.issueTrend`, linked
+// Trends (SPEC §7 "FrontPage and the front blocks", `#trends`; §7 "Charts"): the trend block of the newest metrics file (`TrendBlock`: what Pace A means, which
+// points up at the masthead's Pace line, check speed with its meaning and the dated note, the counters), then the newest weekly issue's trend note under `front.issueTrend`, linked
 // to `/issues/<id>#trend`, and `front.toTrends` linked to `/trends`. §7 owns the block's place only: the block's pieces are D's. With no metrics file loaded the block
 // is the empty state `empty.trends`. The issue's note is the issue's own stored text; no other model text is printed here.
 //

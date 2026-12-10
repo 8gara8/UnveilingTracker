@@ -1617,7 +1617,7 @@ describe("CheckSpeedTable (SPEC §7 Charts)", () => {
     expect($("table")).toHaveLength(1);
     expect($("svg")).toHaveLength(0);
     expect($("caption span").map((_, sp) => $(sp).text()).toArray()).toEqual([pageText("charts.checkSpeed", "en"), pageText("charts.checkSpeedCaption", "en")]);
-    expect($("thead th").map((_, th) => $(th).text()).toArray()).toEqual(["Route", "Results", "Median days", "Already checked when first public"]);
+    expect($("thead th").map((_, th) => $(th).text()).toArray()).toEqual(["Route", "Results", "Median days", "Checked at once"]);
     expect($("thead th").map((_, th) => $(th).attr("scope")).toArray()).toEqual(["col", "col", "col", "col"]);
     expect($("tbody th").map((_, th) => $(th).attr("scope")).toArray().every((s) => s === "row")).toBe(true);
   });
@@ -1651,13 +1651,13 @@ describe("CheckSpeedTable (SPEC §7 Charts)", () => {
       const [, n, median, first] = cells(group);
       expect(n, group).toBe(String(cell.cases));
       expect(first, group).toBe(String(cell.at_first_record));
-      expect(median, group).toBe(cell.too_few ? "too few to judge yet" : String(cell.median_days));
+      expect(median, group).toBe(cell.too_few ? "too few" : String(cell.median_days));
     }
   });
 
-  it("prints a too_few cell's results and 'too few to judge yet' in place of its median, and only a too_few one", () => {
-    expect(cells("machine_proof")).toEqual(["Checked · machine-checked proof", "1", "too few to judge yet", "0"]);
-    expect(cells("applied")).toEqual(["Applied", "0", "too few to judge yet", "0"]);
+  it("prints a too_few cell's results and the short 'too few' in place of its median, and only a too_few one", () => {
+    expect(cells("machine_proof")).toEqual(["Checked · machine-checked proof", "1", "too few", "0"]);
+    expect(cells("applied")).toEqual(["Applied", "0", "too few", "0"]);
     expect(cells("peer_review")[2]).toBe("0");
     // The other rule would pick differently: a cell with enough results prints its median, one made too few loses it.
     const flipped = copyBusy((d) => {
@@ -1668,7 +1668,7 @@ describe("CheckSpeedTable (SPEC §7 Charts)", () => {
     const f = dom(<CheckSpeedTable data={flipped} lang="en" />);
     const row = (g: string) => f(`tbody tr[data-group='${g}']`).children().map((_, c) => squash(f(c).text())).toArray();
     expect(row("machine_proof")).toEqual(["Checked · machine-checked proof", "6", "9", "2"]);
-    expect(row("peer_review")).toEqual(["Checked · peer review", "3", "too few to judge yet", "3"]);
+    expect(row("peer_review")).toEqual(["Checked · peer review", "3", "too few", "3"]);
   });
 
   it("prints a result checked when first public as 0 days in the median and counts it in its own column", () => {
@@ -1742,7 +1742,7 @@ describe("CheckSpeedTable (SPEC §7 Charts)", () => {
     expect(z("thead th").map((_, th) => z(th).text()).toArray()).toEqual(["查核途徑", "成果數", "中位天數", "首次公開時已查核"]);
     expect(squash(z("tbody tr").first().children().first().text())).toBe("所有途徑");
     expect(z("tbody tr[data-group='peer_review'] th span[lang='en']").text()).toBe("Checked · peer review");
-    expect(z("tbody tr[data-group='machine_proof'] td").eq(1).text()).toBe("案例太少，尚無法判斷");
+    expect(z("tbody tr[data-group='machine_proof'] td").eq(1).text()).toBe("案例太少");
     expect(z("#check-speed-table > p").first().text()).toContain("查核速度：過去一年有 17 項成果");
     expect(z("#check-speed-table > p").last().text()).toBe(rulesWidened(RULES_FROM).zh);
   });
@@ -1893,9 +1893,10 @@ describe("TrendBlock (SPEC §7 'FrontPage and the front blocks', the Trends row,
   const speed = data.metrics.check_speed!;
   const speedLine = checkSpeedLine(speed.overall, speed.waiting, speed.overall.at_first_record, RULES_FROM).en;
 
-  it("opens with Pace A's stored sentence, then trend.paceMeans, then check speed, its meaning and the note once, then the counters", () => {
+  it("opens with trend.paceMeans, then check speed, its meaning and the note once, then the counters, and never prints Pace A's stored sentence (the masthead has it)", () => {
     const all = lines($);
-    expect(all.slice(0, 5)).toEqual([data.metrics.pace.sentence.en, pageText("trend.paceMeans", "en"), speedLine, pageText("trend.checkSpeedMeans", "en"), NOTE]);
+    expect(all.slice(0, 4)).toEqual([pageText("trend.paceMeans", "en"), speedLine, pageText("trend.checkSpeedMeans", "en"), NOTE]);
+    expect(all.join("\n")).not.toContain(data.metrics.pace.sentence.en);
     expect(block.children().length).toBe(3);
     expect($("[data-rules-note]")).toHaveLength(1);
     expect($("[data-trend='check-speed'] [data-rules-note]")).toHaveLength(1);
@@ -1931,8 +1932,8 @@ describe("TrendBlock (SPEC §7 'FrontPage and the front blocks', the Trends row,
   it("leaves out check speed, its meaning and the note for a file without check speed, and keeps Pace A and the counters", () => {
     const q = dom(<TrendBlock data={quietNewest()} lang="en" />);
     const all = lines(q);
-    expect(all[0]).toBe(quietNewest().metrics.pace.sentence.en);
-    expect(all[1]).toBe(pageText("trend.paceMeans", "en"));
+    expect(all[0]).toBe(pageText("trend.paceMeans", "en"));
+    expect(all.join("\n")).not.toContain(quietNewest().metrics.pace.sentence.en);
     expect(all.join("\n")).not.toContain("Check speed");
     expect(all.join("\n")).not.toContain(pageText("trend.checkSpeedMeans", "en"));
     expect(q("[data-rules-note]")).toHaveLength(0);
@@ -1947,7 +1948,7 @@ describe("TrendBlock (SPEC §7 'FrontPage and the front blocks', the Trends row,
     expect(lines(noDate)).toContain(speedLine);
   });
 
-  it("drops Pace A and its meaning when the Pace is missing, and keeps check speed and the counters", () => {
+  it("drops Pace A's meaning when the Pace is missing, and keeps check speed and the counters", () => {
     const missing = dom(<TrendBlock data={copyBusy((d) => { d.metrics.status = "missing"; })} lang="en" />);
     const all = lines(missing);
     expect(all).not.toContain(pageText("trend.paceMeans", "en"));
@@ -1956,10 +1957,11 @@ describe("TrendBlock (SPEC §7 'FrontPage and the front blocks', the Trends row,
     expect(missing("li[data-counter]")).toHaveLength(6);
   });
 
-  it("says a stale Pace is stale once and keeps its sentence", () => {
+  it("says a stale Pace is stale once and keeps its meaning sentence", () => {
     const stale = dom(<TrendBlock data={copyBusy((d) => { d.metrics.status = "stale"; })} lang="en" />);
     expect(stale("[role='note']:not([data-rules-note])").map((_, n) => stale(n).text()).toArray()).toEqual([pageText("charts.paceStale", "en")]);
-    expect(lines(stale)).toContain(data.metrics.pace.sentence.en);
+    expect(lines(stale)).toContain(pageText("trend.paceMeans", "en"));
+    expect(lines(stale).join("\n")).not.toContain(data.metrics.pace.sentence.en);
   });
 
   it("is the empty state alone with no metrics file", () => {
@@ -1985,10 +1987,10 @@ describe("TrendBlock (SPEC §7 'FrontPage and the front blocks', the Trends row,
   it("draws in Chinese", () => {
     const z = dom(<TrendBlock data={data} lang="zh" />);
     const all = lines(z);
-    expect(all[1]).toBe(pageText("trend.paceMeans", "zh"));
-    expect(all[2]).toContain("查核速度：過去一年有 17 項成果");
-    expect(all[3]).toBe(pageText("trend.checkSpeedMeans", "zh"));
-    expect(all[4]).toBe(rulesWidened(RULES_FROM).zh);
+    expect(all[0]).toBe(pageText("trend.paceMeans", "zh"));
+    expect(all[1]).toContain("查核速度：過去一年有 17 項成果");
+    expect(all[2]).toBe(pageText("trend.checkSpeedMeans", "zh"));
+    expect(all[3]).toBe(rulesWidened(RULES_FROM).zh);
   });
 });
 

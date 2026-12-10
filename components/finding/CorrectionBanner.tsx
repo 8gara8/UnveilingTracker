@@ -1,5 +1,6 @@
 // One correction's banner (SPEC §4.10, §7 "FindingPage"): `role="note"`, a left rule on the panel colour. The type word and the date in
-// mono ("Corrected 14 Oct 2026") and the path the correction names, then what it now says, then the reason with the source link when it
+// mono ("Corrected 14 Oct 2026") and the part the correction names in words (`correctionPathLabel()` of lib/vocab.ts: "Development 3, text", never the stored
+// path "developments.2.text"; SPEC §0.4 row 733; English until P6, so a Chinese page sets it in an English-language span), then what it now says, then the reason with the source link when it
 // has one and, when it refiles the finding, the sentence that says so. What it now says is `correctionText()` of lib/site-data.ts: at a path that holds
 // one id of a vocabulary (`field`, `kind`, `significance`, `ai.role`, `ai.confidence`) the id's label, "AI-solved", never `ai_solved`, with
 // the label it replaces ("AI-tool → AI-solved"); at a free-text path the stored text, `now "<text>"`. A `removed` correction says which part
@@ -14,6 +15,7 @@ import { ExternalLink } from "@/components/ui/ExternalLink";
 import { PlainText } from "@/components/ui/PlainText";
 import { correctionWord, pageText } from "@/lib/page-text";
 import { correctionText, isIdPath } from "@/lib/site-data";
+import { correctionPathLabel } from "@/lib/vocab";
 import type { CorrectionBannerProps } from "./props";
 import { L10nText } from "./parts";
 import { dateIn } from "./text";
@@ -31,7 +33,7 @@ export function CorrectionBanner({ correction, lang }: CorrectionBannerProps) {
           {correctionWord(correction.type)[lang]} <time dateTime={correction.date}>{dateIn(correction.date, lang)}</time>
         </span>
         {" · "}
-        <span className="font-mono text-[12px] [overflow-wrap:anywhere]"><PlainText text={correction.path} /></span>
+        <span className="font-mono text-[12px] [overflow-wrap:anywhere]" lang={lang === "zh" ? "en" : undefined}><PlainText text={correctionPathLabel(correction.path)} /></span>
       </p>
       <p className="mt-0.5 leading-[24px]">
         {correction.type === "removed" ? (

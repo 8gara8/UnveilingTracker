@@ -655,19 +655,19 @@ describe("Trends (#trends)", () => {
     expect(flat(scope.find("[data-trend-block]").html()!)).toBe(flat(block.html()!));
   });
 
-  it("draws Pace A's stored sentence then `trend.paceMeans`, check speed's line then `trend.checkSpeedMeans`, and the counters with their sentences", () => {
+  it("draws `trend.paceMeans`, check speed's line then `trend.checkSpeedMeans`, and the counters with their sentences, and not Pace A's stored sentence again", () => {
     const content = copyOfSample();
     const { scope } = blockOf(content);
     const metrics = newestMetrics(content)!;
     const speed = metrics.check_speed!;
     const body = flat(scope.text());
-    const pace = body.indexOf(metrics.pace.sentence.en);
     const paceMeans = body.indexOf(pageText("trend.paceMeans", "en"));
     const line = checkSpeedLine(speed.overall, speed.waiting, speed.overall.at_first_record, checkSpeedSince(speed, metrics.rules_v05_from));
     const speedLine = body.indexOf(say(line, "en"));
     const speedMeans = body.indexOf(pageText("trend.checkSpeedMeans", "en"));
-    expect([pace, paceMeans, speedLine, speedMeans].every((i) => i >= 0)).toBe(true);
-    expect(pace).toBeLessThan(paceMeans);
+    expect([paceMeans, speedLine, speedMeans].every((i) => i >= 0)).toBe(true);
+    // The masthead holds the stored Pace sentence on every page, so the block does not print it a second time (SPEC §0.4 row 731).
+    expect(body).not.toContain(metrics.pace.sentence.en);
     expect(paceMeans).toBeLessThan(speedLine);
     expect(speedLine).toBeLessThan(speedMeans);
     for (const id of ["mathlib_theorems", "ai_drugs", "pdb_structures", "ai_retractions", "full_bibles", "ancient_texts_ai"]) {
@@ -705,7 +705,7 @@ describe("Trends (#trends)", () => {
     expect(scope.find("[data-trend=check-speed]")).toHaveLength(1);
   });
 
-  it("drops Pace A's sentence and `trend.paceMeans` when the Pace is missing, and keeps check speed and the counters", () => {
+  it("drops `trend.paceMeans` when the Pace is missing, and keeps check speed and the counters", () => {
     const content = copyOfSample();
     (newestMetrics(content) as { status: string }).status = "missing";
     const { scope } = blockOf(content);
