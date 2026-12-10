@@ -333,6 +333,23 @@ describe("catchup --push: every refusal comes before any work and leaves everyth
     expect(h.remoteLog()).toEqual([]);
   });
 
+  it("P15 a file of seed/catchup/ that git ignores is refused: a clean git status does not show it, and no PR held it", async () => {
+    const h = setup();
+    fs.appendFileSync(path.join(h.root, ".git", "info", "exclude"), "seed/catchup/findings/2026-05-05-01.json\n");
+    const extra = JSON.parse(fs.readFileSync(path.join(h.root, "seed", "catchup", "findings", `${FILE_BIO}.json`), "utf8"));
+    fs.writeFileSync(path.join(h.root, "seed", "catchup", "findings", "2026-05-05-01.json"), `${JSON.stringify(extra, null, 2)}\n`);
+    const before = stateOf(h);
+    expect(before.status).toBe("");
+    const r = await push(h);
+    expectRefused(r, '--push reads only what git tracks in seed/catchup, and git ignores "seed/catchup/findings/2026-05-05-01.json": no PR held it.');
+    expect(stateOf(h)).toEqual(before);
+    expect(h.remoteLog()).toEqual([]);
+    nothingRead(h);
+    // The control: with the file gone the same checkout pushes.
+    fs.rmSync(path.join(h.root, "seed", "catchup", "findings", "2026-05-05-01.json"));
+    expect((await push(h)).code).toBe(0);
+  });
+
   it("P14 the checkout's seed/catchup in any spelling is the folder: a trailing slash, ./, an absolute path, a path that comes back to it", async () => {
     for (const spelling of ["seed/catchup/", "./seed/catchup", "seed/../seed/catchup", "ABS"]) {
       const h = setup();
@@ -1150,6 +1167,13 @@ describe("catchup --push: a stopping signal", () => {
     f.handlers.get("SIGINT")!();
     expect(ran).toEqual(["cleaned"]);
     expect(f.exits).toEqual([130]);
+  });
+
+  it("G11 the script's own tail starts the command through start(), the one that takes the stop signals, and through nothing else", () => {
+    const source = fs.readFileSync(path.join(REPO, "scripts", "catchup.ts"), "utf8");
+    // The tail runs only when the file is the script that was started; a test cannot start it, so its one line is read.
+    expect(source.trimEnd().split("\n").at(-1)).toBe("if (startedAsScript()) void start().then(exitWith);");
+    expect(source).not.toMatch(/^\s*(void )?main\(\)\.then\(/m);
   });
 });
 

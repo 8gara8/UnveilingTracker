@@ -14,8 +14,8 @@
 //                  Kobol, after JL has merged the PR. It is a usage error without `--verify` (a push always reads the pages) and with `--dry-run` or
 //                  `--date` (the push day is today, Taipei). Refused before any work (exit 1, one line, nothing written): with a set `UT_CONTENT_DIR`, with
 //                  an `--in` that is not this checkout's `seed/catchup` (the folder the merged PR holds), off native arm64, outside 05:30 to 11:00 Taipei,
-//                  when `content/issues/2026-so-far.json` exists (the catch-up publishes once), in a worktree, off `main`, with uncommitted changes and while
-//                  `logs/.lock` is held. Then, under the lock: `syncMain()` (a refusal if `main` then holds a commit GitHub lacks: the push carries its own
+//                  when `content/issues/2026-so-far.json` exists (the catch-up publishes once), in a worktree, off `main`, with uncommitted changes, with a file in
+//                  `seed/catchup/` that git ignores and while `logs/.lock` is held. Then, under the lock: `syncMain()` (a refusal if `main` then holds a commit GitHub lacks: the push carries its own
 //                  commit alone), every check of `--verify` on the tree as it stands (the pages are read only while the 11:00 limit leaves a minute), the records
 //                  (`buildCatchUpRecords()`, the dry run's own builder, with the push's stamp), the trend note and the newest Pace sentence printed, `validateAll()`
 //                  with `{ issue }` as the target on a copy, the files written, the commit `catch-up: 2026-so-far` and publish's push loop (`publishCatchUp()`,
@@ -298,6 +298,15 @@ function isPushInput(root: string, inDir: string): boolean {
 }
 
 /**
+ * The first file of `seed/catchup/` that git ignores, or null. A clean `git status` does not list an ignored file, and the command reads every file of the folder,
+ * so a file there that no PR held (a rule of `.git/info/exclude` hides it) would be published unreviewed.
+ */
+async function ignoredInInput(root: string): Promise<string | null> {
+  const out = await git(root)(["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", PUSH_INPUT]);
+  return out.split("\0").find((f) => f !== "") ?? null;
+}
+
+/**
  * Why `content/issues/<id>.json` is there. Most often the catch-up was published (origin's `main` holds it). After a stop that could not be caught (SIGKILL, a power
  * cut) between the commit and the push, only a local commit holds it, and the plain "published once" line would be false.
  */
@@ -340,6 +349,8 @@ async function push(args: Parsed, io: CatchUpIo, root: string, clock: () => numb
   if (fs.existsSync(path.join(path.resolve(root, contentDir()), "issues", `${CATCHUP_ISSUE_ID}.json`))) return refuse(await storedIssueMessage(root));
   const problem = await pushCheckoutProblem(root);
   if (problem !== null) return refuse(problem);
+  const hidden = await ignoredInInput(root);
+  if (hidden !== null) return refuse(`--push reads only what git tracks in ${PUSH_INPUT}, and git ignores ${JSON.stringify(hidden)}: no PR held it.`);
 
   const lockFile = path.join(root, "logs", ".lock");
   let lock: ReturnType<typeof acquireLock>;
