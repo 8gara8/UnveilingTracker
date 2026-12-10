@@ -13,7 +13,8 @@
     "could_lead": "The authors say the results point to new ways for mathematicians and AI systems to interact. That is their view of what could follow."
   },
   "go_deeper": [
-    "s1"
+    "s1",
+    "s2"
   ],
   "ai": {
     "role": "ai_solved",
@@ -50,6 +51,14 @@
   "ledger_frame": null,
   "rung_history": [
     {
+      "rung": "preprint",
+      "date": "2025-11-03",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "The arXiv page shows the first version submitted on 3 November 2025."
+    },
+    {
       "rung": "checked",
       "date": "2026-09-30",
       "source_id": "s1",
@@ -68,6 +77,16 @@
       "url": "https://doi.org/10.1073/pnas.2536158123",
       "doi": "10.1073/pnas.2536158123",
       "published_at": "2026-09-30"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Mathematical exploration and discovery at scale",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2511.02864",
+      "doi": null,
+      "published_at": "2025-11-03"
     }
   ],
   "reactions": [],
@@ -75,7 +94,9 @@
     "doi": [
       "10.1073/pnas.2536158123"
     ],
-    "arxiv": [],
+    "arxiv": [
+      "2511.02864"
+    ],
     "lean": [],
     "trial": [],
     "pdb": [],
@@ -127,5 +148,5 @@
     }
   ],
   "related": [],
-  "first_published": "2026-09-30"
+  "first_published": "2025-11-03"
 }

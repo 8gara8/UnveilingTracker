@@ -13,7 +13,8 @@
     "could_lead": "Formal proofs written by AI might become an extra check on claimed counterexamples. That is a possibility; the abstract reports two such checks."
   },
   "go_deeper": [
-    "s1"
+    "s1",
+    "s2"
   ],
   "ai": {
     "role": "ai_checked",
@@ -42,6 +43,14 @@
   "ledger_frame": null,
   "rung_history": [
     {
+      "rung": "preprint",
+      "date": "2025-10-22",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "The arXiv page shows the first version submitted on 22 October 2025."
+    },
+    {
       "rung": "checked",
       "date": "2026-05-22",
       "source_id": "s1",
@@ -60,6 +69,16 @@
       "url": "https://doi.org/10.1073/pnas.2531760123",
       "doi": "10.1073/pnas.2531760123",
       "published_at": "2026-05-22"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Forbidden Sidon subsets of perfect difference sets, featuring a human-assisted proof",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2510.19804",
+      "doi": null,
+      "published_at": "2025-10-22"
     }
   ],
   "reactions": [],
@@ -67,7 +86,9 @@
     "doi": [
       "10.1073/pnas.2531760123"
     ],
-    "arxiv": [],
+    "arxiv": [
+      "2510.19804"
+    ],
     "lean": [],
     "trial": [],
     "pdb": [],
@@ -119,5 +140,5 @@
     }
   ],
   "related": [],
-  "first_published": "2026-05-22"
+  "first_published": "2025-10-22"
 }

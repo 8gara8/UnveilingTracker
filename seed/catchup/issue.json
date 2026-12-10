@@ -11,15 +11,15 @@
       "text": "Researchers tested AlphaFold 3's predictions of how 82 enzymes, proteins that speed up reactions, move. They found the predictions depend heavily on how many structures each enzyme has on record, a pattern the authors call memorization. The Proceedings of the National Academy of Sciences published it after peer review; the abstract does not say any published result was wrong."
     },
     {
-      "ref": "cu:2026-10-08-01",
+      "ref": "cu:2026-05-21-01",
       "text": "Authors mostly at Google DeepMind say their AI agent resolved nine of 353 open Erdős maths problems on its own. Science published the paper after peer review. No outside repeat is shown, so the account of what the agent did is the authors' own claim."
     },
     {
-      "ref": "cu:2026-09-30-01",
+      "ref": "cu:2025-11-03-01",
       "text": "A paper reports that AlphaEvolve, an AI coding agent, matched the best known solutions to most of 67 maths problems and improved on several. The Proceedings of the National Academy of Sciences published it after peer review. Two of the four authors work at Google DeepMind, which made AlphaEvolve, and no outside repeat is shown."
     },
     {
-      "ref": "cu:2026-05-22-01",
+      "ref": "cu:2025-10-22-01",
       "text": "Boris Alexeev and Dustin Mixon report a case that breaks an Erdős conjecture about sets of whole numbers. They say ChatGPT, made by OpenAI, produced formal verification of their case in Lean, a language whose proofs a program checks. The Proceedings of the National Academy of Sciences published it after peer review; the abstract does not say how the case was found."
     },
     {

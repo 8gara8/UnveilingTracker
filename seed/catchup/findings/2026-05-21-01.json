@@ -13,7 +13,8 @@
     "could_lead": "The authors say the agent is being deployed in research areas such as graph theory and quantum optics. If it works there too, it could help settle more open questions. Outside checks would show how far that holds."
   },
   "go_deeper": [
-    "s1"
+    "s1",
+    "s2"
   ],
   "ai": {
     "role": "ai_solved",
@@ -42,6 +43,14 @@
   "ledger_frame": null,
   "rung_history": [
     {
+      "rung": "preprint",
+      "date": "2026-05-21",
+      "source_id": "s2",
+      "route": null,
+      "checks": [],
+      "note": "The arXiv page shows the first version submitted on 21 May 2026."
+    },
+    {
       "rung": "checked",
       "date": "2026-10-08",
       "source_id": "s1",
@@ -60,6 +69,16 @@
       "url": "https://doi.org/10.1126/science.aej2213",
       "doi": "10.1126/science.aej2213",
       "published_at": "2026-10-08"
+    },
+    {
+      "id": "s2",
+      "kind": "preprint",
+      "title": "Advancing Mathematics Research with AI-Driven Formal Proof Search",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2605.22763",
+      "doi": null,
+      "published_at": "2026-05-21"
     }
   ],
   "reactions": [],
@@ -67,7 +86,9 @@
     "doi": [
       "10.1126/science.aej2213"
     ],
-    "arxiv": [],
+    "arxiv": [
+      "2605.22763"
+    ],
     "lean": [],
     "trial": [],
     "pdb": [],
@@ -101,5 +122,5 @@
     }
   ],
   "related": [],
-  "first_published": "2026-10-08"
+  "first_published": "2026-05-21"
 }
