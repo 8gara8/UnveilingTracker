@@ -91,9 +91,8 @@
       "definition": "A long molecule built from many repeating units, such as a protein or RNA."
     },
     {
-      "new": true,
-      "term": "enzyme",
-      "definition": "A molecule, usually a protein, that speeds up a chemical reaction in a living thing."
+      "new": false,
+      "id": "enzyme"
     },
     {
       "new": true,

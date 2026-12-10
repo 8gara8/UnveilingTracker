@@ -1,0 +1,92 @@
+// Judges a catch-up folder offline the way `npm run catchup -- --in DIR --verify` would, over the snapshots build-snapshots.ts made from the Kobol cards.
+// Usage, from /home/user/unveilingtracker:
+//   npx tsx <this file> [--findings DIR] [--learn FILE ...] [--learn-dir DIR] [--issue FILE] [--date 2026-12-11] [--all] [--only PATTERN]
+//   --findings DIR   the catch-up findings (default seed/catchup/findings)
+//   --learn FILE     one Learn file (repeatable); --learn-dir DIR all .json files in a folder
+//   --issue FILE     the special issue's text; without it a placeholder issue is made (one dated development for each finding with an AI role,
+//                    ranked by significance, valid placeholder words) so the Learn pieces can be judged
+//   --all            print every issue (default: only issues about the Learn files and, with --issue, issue.json)
+//   --only PATTERN   print only issues whose path or message matches this regular expression
+// Exit 0 no error shown, 1 an error shown.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { parseArgs } from "node:util";
+import { verifyCatchUp, dryRunStamp } from "/home/user/unveilingtracker/scripts/lib/catchup";
+
+const root = "/home/user/unveilingtracker";
+const { values } = parseArgs({
+  options: {
+    findings: { type: "string" },
+    learn: { type: "string", multiple: true },
+    "learn-dir": { type: "string" },
+    issue: { type: "string" },
+    date: { type: "string" },
+    all: { type: "boolean" },
+    only: { type: "string" },
+  },
+  allowPositionals: false,
+});
+const date = values.date ?? "2026-12-11";
+const findingsDir = path.resolve(root, values.findings ?? "seed/catchup/findings");
+const learnFiles = [...(values.learn ?? []).map((f) => path.resolve(f))];
+if (values["learn-dir"] !== undefined) {
+  const d = path.resolve(values["learn-dir"]);
+  for (const f of fs.readdirSync(d).sort()) if (f.endsWith(".json")) learnFiles.push(path.join(d, f));
+}
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cu-assemble-"));
+fs.mkdirSync(path.join(tmp, "findings"));
+fs.mkdirSync(path.join(tmp, "learn"));
+const findings: { stem: string; file: any }[] = [];
+for (const f of fs.readdirSync(findingsDir).sort()) {
+  if (!f.endsWith(".json")) continue;
+  fs.copyFileSync(path.join(findingsDir, f), path.join(tmp, "findings", f));
+  findings.push({ stem: f.replace(/\.json$/, ""), file: JSON.parse(fs.readFileSync(path.join(findingsDir, f), "utf8")) });
+}
+const slugs: string[] = [];
+for (const f of learnFiles) {
+  const slug = path.basename(f).replace(/\.json$/, "");
+  fs.copyFileSync(f, path.join(tmp, "learn", `${slug}.json`));
+  slugs.push(slug);
+}
+
+const SIG = ["landmark", "major", "notable", "watch"];
+const lastRung = (x: any): string => x.rung_history[x.rung_history.length - 1].rung;
+if (values.issue !== undefined) {
+  fs.copyFileSync(path.resolve(values.issue), path.join(tmp, "issue.json"));
+} else {
+  const ai = findings.filter((x) => x.file.ai.role !== "none");
+  const ranked = [...ai].sort((a, b) => SIG.indexOf(a.file.significance) - SIG.indexOf(b.file.significance));
+  const issue = {
+    id: "2026-so-far",
+    week: "Placeholder paragraph for the week. It says nothing about any result and holds no count. It stands only so that the folder can be judged as a whole.",
+    developments: ranked.map((x) => ({ ref: `cu:${x.stem}`, text: "Placeholder words for this development. They stand only so that the folder can be judged. The real text comes later." })),
+    trend: { text: "Placeholder note about the trend. It names the chart and states no figure.", chart: "pace" },
+    learn: slugs[0] ?? null,
+    didnt_hold: ai.filter((x) => ["disputed", "retracted"].includes(lastRung(x.file))).map((x) => ({ ref: `cu:${x.stem}`, text: "Placeholder words about what did not hold. They stand only so that the folder can be judged." })),
+  };
+  fs.writeFileSync(path.join(tmp, "issue.json"), JSON.stringify(issue, null, 2));
+}
+
+async function main(): Promise<void> {
+const result = await verifyCatchUp({
+  root, inDir: tmp, stamp: dryRunStamp(date, "0".repeat(40)), verify: true,
+});
+fs.rmSync(tmp, { recursive: true, force: true });
+
+const only = values.only !== undefined ? new RegExp(values.only) : null;
+const learnRe = new RegExp(`learn/(${slugs.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") || "NONE"})\\.json`);
+const shown = result.issues.filter((i) => {
+  if (only !== null) return only.test(i.path) || only.test(i.message);
+  if (values.all) return true;
+  return learnRe.test(i.path) || learnRe.test(i.message) || (values.issue !== undefined && /issue\.json|issue/.test(i.path));
+});
+const errors = shown.filter((i) => i.severity === "error");
+const warnings = shown.filter((i) => i.severity !== "error");
+for (const i of [...errors, ...warnings]) console.log(`${i.severity.toUpperCase()} ${i.code} ${i.path}\n    ${i.message.slice(0, 900)}${i.hint ? `\n    fix: ${i.hint.slice(0, 300)}` : ""}`);
+const hidden = result.issues.length - shown.length;
+console.log(`${errors.length === 0 ? "OK" : "FAIL"}: ${errors.length} error(s) and ${warnings.length} warning(s) shown${hidden > 0 ? `, ${hidden} more hidden (use --all)` : ""}; whole folder ${result.ok ? "valid" : "INVALID"} (${result.issues.filter((i) => i.severity === "error").length} errors in all)`);
+process.exit(errors.length === 0 ? 0 : 1);
+}
+main().catch((e) => { console.error(e); process.exit(2); });

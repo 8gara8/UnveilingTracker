@@ -96,9 +96,8 @@
       "definition": "A language for writing formal proofs. Its compiler, a program that checks the text, verifies every proof step."
     },
     {
-      "new": true,
-      "term": "conjecture",
-      "definition": "A statement that people think is true but that has not been proved."
+      "new": false,
+      "id": "conjecture"
     }
   ],
   "related": [],
