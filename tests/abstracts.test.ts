@@ -80,6 +80,38 @@ describe("identifiersOf", () => {
     expect(identifiersOf("https://www.ncbi.nlm.nih.gov/pubmed/99000001")).toEqual(NONE);
   });
 
+  it("I4b a bioRxiv or medRxiv /content/ path gives its DOI, without the version or the page kind (the catch-up cites the canonical page)", () => {
+    const doi = "10.1101/2099.01.02.999999";
+    for (const url of [
+      `https://www.biorxiv.org/content/${doi}`, `https://www.biorxiv.org/content/${doi}v1`, `https://biorxiv.org/content/${doi}v12`,
+      `https://www.biorxiv.org/content/${doi}v1.full`, `https://www.biorxiv.org/content/${doi}v1.full.pdf`, `https://www.biorxiv.org/content/${doi}v2.abstract/`,
+      `https://www.medrxiv.org/content/${doi}v1?versioned=true#sec`,
+    ]) expect(identifiersOf(url), url).toEqual({ ...NONE, doi });
+    expect(identifiersOf("https://www.biorxiv.org/content/10.64898/2099.12.08.999999v1")).toEqual({ ...NONE, doi: "10.64898/2099.12.08.999999" });
+    expect(identifiersOf("https://www.biorxiv.org/content/10.1101/123456v3")).toEqual({ ...NONE, doi: "10.1101/123456" });
+    // A lookup address is not a /content/ path and falls through to the generic /doi/ rule, which names its DOI (the allowlist does not admit the path, so nothing reaches it today).
+    expect(identifiersOf("https://www.biorxiv.org/lookup/doi/10.1101/2099.01.02.999999")).toEqual({ ...NONE, doi });
+    // A path outside the two admitted prefixes, a page of the site and a path with something after the kind of page: none.
+    for (const url of [
+      "https://www.biorxiv.org/content/10.1234/2099.01.02.999999v1", "https://www.biorxiv.org/about/ut-sample",
+      "https://www.biorxiv.org/content/10.1101/2099.01.02.999999v1.full/extra", "https://www.biorxiv.org/content/early/2099/01/02/2099.01.02.999999",
+      "https://www.biorxiv.org/content/10.1101/", "https://www.biorxiv.org/content/10.1101/2099.01.02.999999v1.unknownkind",
+    ]) expect(identifiersOf(url), url).toEqual(NONE);
+  });
+
+  it("I4c an SSRN abstract address gives the DOI 10.2139/ssrn.<n>, from the page's own address or the short form, and nothing else does", () => {
+    const doi = "10.2139/ssrn.9900001";
+    for (const url of [
+      "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=9900001", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=9900001&download=yes",
+      "https://papers.ssrn.com/abstract=9900001", "https://www.ssrn.com/abstract=9900001/", "https://ssrn.com/abstract=9900001",
+    ]) expect(identifiersOf(url), url).toEqual({ ...NONE, doi });
+    for (const url of [
+      "https://papers.ssrn.com/sol3/papers.cfm", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=ut-sample",
+      "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=12", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=99000019900001", "https://papers.ssrn.com/sol3/other.cfm?abstract_id=9900001",
+      "https://papers.ssrn.com/sol3/JELJOUR_Results.cfm?form_name=journalBrowse", "https://www.ssrn.com/abstract=ut-sample", "https://www.ssrn.com/index.cfm/en/",
+    ]) expect(identifiersOf(url), url).toEqual(NONE);
+  });
+
   it("I5 a path with no identifier gives none: Oxford, Cell Press and The Lancet carry no DOI in their article paths", () => {
     for (const url of [
       "https://academic.oup.com/jnci/article/117/1/12/ut-sample", "https://www.cell.com/cell/fulltext/S0092-8674(99)00001-1",

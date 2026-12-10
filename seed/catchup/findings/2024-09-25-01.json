@@ -48,7 +48,7 @@
       "source_id": "s2",
       "route": null,
       "checks": [],
-      "note": "Crossref's record for the preprint gives its posting date as 25 September 2024. The preprint page could not be read."
+      "note": "Crossref's record gives the preprint's posting date as 25 September 2024. bioRxiv's page refuses our reader, so Crossref's copy of the abstract was read."
     },
     {
       "rung": "checked",
@@ -76,7 +76,7 @@
       "title": "Deep learning of fossil pollen morphology reveals 25,000 years of ecological change in East African grasslands",
       "publisher": "bioRxiv",
       "affiliation": null,
-      "url": "https://doi.org/10.1101/2024.09.23.612957",
+      "url": "https://www.biorxiv.org/content/10.1101/2024.09.23.612957v1",
       "doi": "10.1101/2024.09.23.612957",
       "published_at": "2024-09-25"
     }

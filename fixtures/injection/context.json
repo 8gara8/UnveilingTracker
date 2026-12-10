@@ -1280,6 +1280,17 @@
         ]
       },
       {
+        "id": "eartharxiv",
+        "name": "EarthArXiv",
+        "hosts": [
+          "eartharxiv.org",
+          "www.eartharxiv.org"
+        ],
+        "kinds": [
+          "preprint"
+        ]
+      },
+      {
         "id": "doi",
         "name": "DOI resolver",
         "hosts": [

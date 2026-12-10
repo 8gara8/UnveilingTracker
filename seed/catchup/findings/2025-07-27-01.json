@@ -43,7 +43,7 @@
       "source_id": "s2",
       "route": null,
       "checks": [],
-      "note": "Crossref's record for the preprint gives its posting date as 27 July 2025. The preprint page could not be read."
+      "note": "Crossref's record gives the preprint's posting date as 27 July 2025. The EarthArXiv page itself shows no date."
     },
     {
       "rung": "checked",
@@ -71,7 +71,7 @@
       "title": "Seismic precursors to the Blatten, Switzerland landslide revealed by unsupervised machine learning",
       "publisher": "EarthArXiv",
       "affiliation": null,
-      "url": "https://doi.org/10.31223/x56x6v",
+      "url": "https://eartharxiv.org/repository/view/9742/",
       "doi": "10.31223/x56x6v",
       "published_at": "2025-07-27"
     }
@@ -79,8 +79,7 @@
   "reactions": [],
   "artefacts": {
     "doi": [
-      "10.1029/2025gl121175",
-      "10.31223/x56x6v"
+      "10.1029/2025gl121175"
     ],
     "arxiv": [],
     "lean": [],

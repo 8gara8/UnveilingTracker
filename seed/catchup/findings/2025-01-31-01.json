@@ -43,7 +43,7 @@
       "source_id": "s2",
       "route": null,
       "checks": [],
-      "note": "Crossref gives only the year; its record for the preprint was created on 31 January 2025, the date used. The page could not be read."
+      "note": "Crossref gives only the year 2025; its record was created on 31 January 2025, the date used. SSRN's page refuses our reader."
     },
     {
       "rung": "checked",
@@ -71,7 +71,7 @@
       "title": "Comparing Human-Only, Ai-Assisted, and Ai-Led Teams on Assessing Research Reproducibility in Quantitative Social Science",
       "publisher": "SSRN",
       "affiliation": null,
-      "url": "https://doi.org/10.2139/ssrn.5118632",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5118632",
       "doi": "10.2139/ssrn.5118632",
       "published_at": "2025-01-31"
     }
@@ -79,8 +79,7 @@
   "reactions": [],
   "artefacts": {
     "doi": [
-      "10.1073/pnas.2524747123",
-      "10.2139/ssrn.5118632"
+      "10.1073/pnas.2524747123"
     ],
     "arxiv": [],
     "lean": [],

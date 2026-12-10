@@ -534,7 +534,7 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
 
   it("holds K1b's source-tiers: the refusal lists of the two registries, the DOI prefixes, the suffixes and the reaction sources", () => {
     const t = SEED.sourceTiers;
-    expect(t.version).toBe(4);
+    expect(t.version).toBe(5);
     // Version 3 (K1e, section 0.4 row 347): three publishers whose DOIs land on their own pages, kinds paper and notice, no type.
     expect(t.publishers.filter((p) => ["ametsoc", "iop", "aip"].includes(p.id)).map((p) => [p.id, p.hosts, p.paths, p.kinds, p.type_field])).toEqual([
       ["ametsoc", ["journals.ametsoc.org"], ["/view/journals/"], ["paper", "notice"], null],
@@ -551,6 +551,11 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
     ]);
     // only those four entries list lab_post: the labs' posts come from labs.json, so a publisher entry that gave the kind would be new
     expect(t.publishers.filter((p) => p.kinds.includes("lab_post")).map((p) => p.id)).toEqual(["arxiv-help", "biorxiv-about", "medrxiv-about", "lean-lang"]);
+    // Version 5 (the 2026 catch-up's earlier records, section 8.14): EarthArXiv, a preprint server whose own page cites a result the journal published later.
+    // Kind preprint alone, no type, no deny or reaction path; the page's address is /repository/view/<n>/ and the DOI 10.31223/... lands there.
+    expect(t.publishers.filter((p) => p.id === "eartharxiv").map((p) => [p.hosts, p.paths, p.kinds, p.type_field, p.deny_paths, p.reaction_paths, p.types])).toEqual([
+      [["eartharxiv.org", "www.eartharxiv.org"], ["/repository/view/"], ["preprint"], null, [], [], {}],
+    ]);
     expect(Object.fromEntries(t.registries.filter((r) => r.deny_hosts.length + r.deny_paths.length > 0).map((r) => [r.id, [r.deny_hosts, r.deny_paths]]))).toEqual({
       github: [["docs.github.com"], []],
       huggingface: [["discuss.huggingface.co"], ["/docs", "/blog", "/learn", "/posts", "/papers"]],

@@ -48,7 +48,7 @@
       "source_id": "s2",
       "route": null,
       "checks": [],
-      "note": "Crossref's record for the preprint gives its posting date as 5 February 2025. The preprint page could not be read."
+      "note": "Crossref's record gives the preprint's posting date as 5 February 2025. bioRxiv's page refuses our reader, so Crossref's copy of the abstract was read."
     },
     {
       "rung": "checked",
@@ -76,7 +76,7 @@
       "title": "Solubilization of Membrane Proteins using designed protein WRAPS",
       "publisher": "bioRxiv",
       "affiliation": null,
-      "url": "https://doi.org/10.1101/2025.02.04.636539",
+      "url": "https://www.biorxiv.org/content/10.1101/2025.02.04.636539v1",
       "doi": "10.1101/2025.02.04.636539",
       "published_at": "2025-02-05"
     }

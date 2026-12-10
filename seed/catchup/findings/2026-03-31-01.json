@@ -48,7 +48,7 @@
       "source_id": "s2",
       "route": null,
       "checks": [],
-      "note": "Crossref's record for the earlier preprint, titled differently, gives its posting date as 31 March 2026. Its page could not be read."
+      "note": "Crossref's record for the earlier, differently titled preprint gives its posting date as 31 March 2026. bioRxiv's page refuses our reader."
     },
     {
       "rung": "checked",
@@ -76,7 +76,7 @@
       "title": "The First 1000 Days: An Agent-Based Model of Early Language Acquisition",
       "publisher": "bioRxiv",
       "affiliation": null,
-      "url": "https://doi.org/10.64898/2026.03.28.715023",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.03.28.715023v1",
       "doi": "10.64898/2026.03.28.715023",
       "published_at": "2026-03-31"
     }

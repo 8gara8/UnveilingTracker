@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": 4,
+  "version": 5,
   "publishers": [
     {
       "id": "nature",
@@ -845,6 +845,24 @@
       "paths": [
         "/about/",
         "/documentation/"
+      ],
+      "deny_paths": [],
+      "reaction_paths": [],
+      "type_field": null,
+      "types": {}
+    },
+    {
+      "id": "eartharxiv",
+      "name": "EarthArXiv",
+      "hosts": [
+        "eartharxiv.org",
+        "www.eartharxiv.org"
+      ],
+      "kinds": [
+        "preprint"
+      ],
+      "paths": [
+        "/repository/view/"
       ],
       "deny_paths": [],
       "reaction_paths": [],

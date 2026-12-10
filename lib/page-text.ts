@@ -1060,7 +1060,7 @@ const ALLOWLIST_LABEL: Readonly<Record<AllowlistGroup, Bilingual>> = {
   reactions: { en: "Expert-reaction sources", zh: "專家評論來源" },
 };
 
-/** A group of the allowlist with its size (§6 `/methodology`): "Publishers (40)" and 「出版機構（40）」. */
+/** A group of the allowlist with its size (§6 `/methodology`): "Publishers (41)" and 「出版機構（41）」. */
 export function allowlistGroup(group: AllowlistGroup, n: number): Bilingual {
   const label = ALLOWLIST_LABEL[group];
   return { en: `${label.en} (${count(n)})`, zh: `${label.zh}（${count(n)}）` };

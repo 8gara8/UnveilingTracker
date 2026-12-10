@@ -51,8 +51,22 @@ const NO_IDS: Identifiers = { doi: null, pmid: null, pmcid: null };
 const DOI_IN_PATH = /\/doi\/(?:(?:full|abs|abstract|pdf|epdf|pdfdirect|epub|book)\/)?(10\.\d{4,9}\/[^?#]+)/i;
 
 /**
+ * A bioRxiv or medRxiv article path: `/content/<DOI>` with an optional version (`v1`) and an optional kind of page (`.full`, `.full.pdf`,
+ * `.abstract` and the like). The DOI stays inside the two prefixes the allowlist admits (`config/source-tiers.json`, `/content/10.1101/` and
+ * `/content/10.64898/`), so a path outside them gets no identifier. The DOI is the two forms bioRxiv uses (`YYYY.MM.DD.<n>` and the older `<n>`),
+ * so a path with an unknown kind of page after the version gets none rather than a made-up DOI.
+ */
+const PREPRINT_SERVER_PATH =
+  /^\/content\/(10\.(?:1101|64898)\/(?:\d{4}\.\d{2}\.\d{2}\.\d+|\d+))(?:v\d+)?(?:\.(?:full(?:\.pdf|-text)?|abstract|article-info|article-metrics|supplementary-material|figures-only))?\/?$/i;
+
+/** An SSRN abstract number: the part of an SSRN DOI (`10.2139/ssrn.<n>`) after `ssrn.`. */
+const SSRN_ID = /^\d{4,10}$/;
+
+/**
  * The identifiers a URL carries (never a request): a `doi.org` or `dx.doi.org` URL its DOI; a path holding `/doi/<DOI>` (Science, PNAS,
- * NEJM, Wiley, ACS and the like) that DOI; `nature.com/articles/<id>` the DOI `10.1038/<id>`; `pubmed.ncbi.nlm.nih.gov/<pmid>/` a PMID;
+ * NEJM, Wiley, ACS and the like) that DOI; a `biorxiv.org` or `medrxiv.org` `/content/<DOI>` path (with or without a version and a page kind)
+ * that DOI; `papers.ssrn.com/sol3/papers.cfm?abstract_id=<n>` and `ssrn.com/abstract=<n>` the DOI `10.2139/ssrn.<n>`;
+ * `nature.com/articles/<id>` the DOI `10.1038/<id>`; `pubmed.ncbi.nlm.nih.gov/<pmid>/` a PMID;
  * `pmc.ncbi.nlm.nih.gov/articles/PMC<n>/` and the older `www.ncbi.nlm.nih.gov/pmc/articles/PMC<n>/` a PMCID. A path with no identifier
  * (Oxford's `academic.oup.com/<journal>/article/<volume>/<issue>/<page>/<id>`, Cell Press's `cell.com/cell/fulltext/S...`, The Lancet's
  * `PIIS...`) gets none. A DOI is the form `normalizeDoi()` returns, so it is lower case and matches `^10\.\d{4,9}/\S+$`.
@@ -80,6 +94,16 @@ export function identifiersOf(url: string): Identifiers {
   if (host === "nature.com") {
     const id = /^\/articles\/([A-Za-z0-9][A-Za-z0-9._-]*)\/?$/.exec(path)?.[1];
     return id === undefined ? NO_IDS : { ...NO_IDS, doi: normalizeDoi(`10.1038/${id}`) };
+  }
+  if (host === "biorxiv.org" || host === "medrxiv.org") {
+    // A `/content/<DOI>` path is read here; any other path falls through to the generic `/doi/` rule below (a `/lookup/doi/<DOI>` address gives its DOI).
+    const doi = PREPRINT_SERVER_PATH.exec(path)?.[1];
+    if (doi !== undefined) return { ...NO_IDS, doi: normalizeDoi(doi) };
+  }
+  if (host === "papers.ssrn.com" || host === "ssrn.com") {
+    // `papers.cfm?abstract_id=<n>` (the page's own address) and the short form `/abstract=<n>`; nothing else names a paper.
+    const id = host === "papers.ssrn.com" && path === "/sol3/papers.cfm" ? u.searchParams.get("abstract_id") : /^\/abstract=(\d+)\/?$/.exec(path)?.[1];
+    return id === null || id === undefined || !SSRN_ID.test(id) ? NO_IDS : { ...NO_IDS, doi: normalizeDoi(`10.2139/ssrn.${id}`) };
   }
   let decoded: string;
   try {

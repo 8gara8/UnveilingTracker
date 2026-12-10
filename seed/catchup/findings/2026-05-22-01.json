@@ -53,7 +53,7 @@
       "source_id": "s2",
       "route": null,
       "checks": [],
-      "note": "Crossref's record for the preprint gives its posting date as 22 May 2026. The preprint page could not be read."
+      "note": "Crossref's record gives the preprint's posting date as 22 May 2026. bioRxiv's page refuses our reader, so Crossref's copy of the abstract was read."
     },
     {
       "rung": "checked",
@@ -81,7 +81,7 @@
       "title": "De novo design of RNA pseudoknots with deep learning",
       "publisher": "bioRxiv",
       "affiliation": null,
-      "url": "https://doi.org/10.64898/2026.05.21.726960",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.05.21.726960v1",
       "doi": "10.64898/2026.05.21.726960",
       "published_at": "2026-05-22"
     }

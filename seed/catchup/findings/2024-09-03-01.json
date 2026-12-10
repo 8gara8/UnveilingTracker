@@ -53,14 +53,14 @@
       "source_id": "s2",
       "route": null,
       "checks": [],
-      "note": "Crossref's record for the preprint gives its posting date as 3 September 2024. The preprint page could not be read."
+      "note": "Crossref's record gives the preprint's posting date as 3 September 2024. bioRxiv's page refuses our reader, so Crossref's copy of the abstract was read."
     },
     {
       "rung": "checked",
       "date": "2026-01-08",
       "source_id": "s1",
       "route": "peer_review",
-      "note": "Science published the paper after peer review. We read its abstract only; its Crossref record lists a bioRxiv preprint we did not date.",
+      "note": "Science published the paper after peer review. We read its abstract only.",
       "checks": []
     }
   ],
@@ -81,7 +81,7 @@
       "title": "Deep contrastive learning enables genome-wide virtual screening",
       "publisher": "bioRxiv",
       "affiliation": null,
-      "url": "https://doi.org/10.1101/2024.09.02.610777",
+      "url": "https://www.biorxiv.org/content/10.1101/2024.09.02.610777v1",
       "doi": "10.1101/2024.09.02.610777",
       "published_at": "2024-09-03"
     }

@@ -1403,6 +1403,21 @@ describe("snapshotUrls: the abstract fallback and E-utilities typing (SPEC §4.1
     expect(r.resolved).toEqual({});
   });
 
+  it("B25 a refused bioRxiv /content/ page and a refused SSRN abstract page read as the paper's abstract from Crossref, under the address the brief cites", async () => {
+    const cases = [
+      { url: "https://www.biorxiv.org/content/10.1101/2099.01.02.999999v1", doi: "10.1101/2099.01.02.999999" },
+      { url: "https://www.biorxiv.org/content/10.64898/2099.12.08.999999v1", doi: "10.64898/2099.12.08.999999" },
+      { url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=9900001", doi: "10.2139/ssrn.9900001" },
+    ];
+    for (const c of cases) {
+      const body = JSON.stringify({ message: { DOI: c.doi, title: ["A sample preprint on invented glaciers"], abstract: "<jats:p>SAMPLE preprint abstract. Invented glaciers lost 3 percent of their ice.</jats:p>" } });
+      const f = fakeFetch({ [c.url]: refusal(c.url), [crossrefWorkUrl(c.doi)]: api(body) });
+      const r = await snapshotUrls({ root: tmpRoot(), urls: [c.url], deadline: soon(), config, fetch: f.fn, now: NOW });
+      expect(r.failed, c.url).toEqual([]);
+      expect(r.taken[0], c.url).toMatchObject({ url: c.url, via: "crossref", status: 200, text: "A sample preprint on invented glaciers\nSAMPLE preprint abstract. Invented glaciers lost 3 percent of their ice." });
+    }
+  });
+
   const CHALLENGE = "<html><head><title>Just a moment...</title></head><body><p>Checking your browser before accessing pmc.ncbi.nlm.nih.gov. This process is automatic.</p></body></html>";
   /** A fetch that answers `url` from `seq` in turn (the last answer repeats) and every other URL from `others`. */
   const sequenced = (url: string, seq: string[], others: Record<string, Partial<FetchResult> & { html?: string }> = {}) => {

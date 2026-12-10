@@ -15,6 +15,16 @@
       "url": "https://doi.org/10.1073/pnas.2536158123",
       "doi": "10.1073/pnas.2536158123",
       "published_at": "2026-09-30"
+    },
+    {
+      "id": "l2",
+      "kind": "preprint",
+      "title": "Mathematical exploration and discovery at scale",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2511.02864",
+      "doi": null,
+      "published_at": "2025-11-03"
     }
   ],
   "terms": [

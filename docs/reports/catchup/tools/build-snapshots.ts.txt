@@ -11,9 +11,15 @@ const cards = path.join(root, "docs/reports/catchup/cards");
 type Src = { url: string; final_url?: string; status?: number; fetched_at?: string; article_types?: string[]; via?: string; passages?: string[]; login_wall?: boolean };
 const write = (s: Src, tag: string, seen: Set<string>): number => {
   const passages = s.passages ?? [];
-  if (s.status !== 200 || s.login_wall === true || passages.length === 0) return 0;
+  // A Crossref or Europe PMC record read through the abstract fallback (an _earlier-records-2 item) has no status: it is a read that worked.
+  const status = s.status ?? ((s as { via?: string }).via ? 200 : undefined);
+  if (status !== 200 || s.login_wall === true || passages.length === 0) return 0;
   let n = 0;
-  for (const url of new Set([s.url, s.final_url ?? s.url])) {
+  // A Crossref record of a bioRxiv or SSRN preprint is what the live reader keeps under the page's own address when that page refuses a GET
+  // (scripts/lib/abstracts.ts identifiersOf() reads the DOI from the address), so the same text is written under that address too.
+  const doi = (s as { doi?: string }).doi ?? "";
+  const canonical = /^10\.(?:1101|64898)\//.test(doi) ? [`https://www.biorxiv.org/content/${doi}v1`] : /^10\.2139\/ssrn\.(\d+)$/.test(doi) ? [`https://papers.ssrn.com/sol3/papers.cfm?abstract_id=${/(\d+)$/.exec(doi)![1]}`] : [];
+  for (const url of new Set([s.url, s.final_url ?? s.url, ...canonical])) {
     const file = snapshotFile(root, url);
     const text = passages.join("\n\n");
     const prev = seen.has(file);
@@ -42,6 +48,9 @@ for (const f of fs.readdirSync(cards).sort()) {
   const card = JSON.parse(fs.readFileSync(path.join(cards, f), "utf8"));
   if (f === "learn-concepts.json") {
     for (const list of Object.values(card.concepts ?? {}) as Src[][]) for (const s of list) total += write(s, f, seen);
+  } else if (f.startsWith("_earlier-records")) {
+    // KC3's earlier public records (a preprint page, or a Crossref record of one): a list of items, each with the page's passages.
+    for (const s of (card.items ?? []) as Src[]) total += write(s, f, seen);
   } else {
     for (const s of (card.sources ?? []) as Src[]) total += write(s, f, seen);
   }

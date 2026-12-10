@@ -422,6 +422,39 @@ describe("source-tiers.json version 4: a preprint server's and Lean's own pages 
   });
 });
 
+describe("source-tiers.json version 5: EarthArXiv, a preprint server (SPEC §8.14: a finding's earlier public record)", () => {
+  const PAGE = "https://eartharxiv.org/repository/view/9742/";
+  const PAGES = [PAGE, "https://eartharxiv.org/repository/view/9742", "https://www.eartharxiv.org/repository/view/9742/", "https://eartharxiv.org/repository/view/9742/#abstract"];
+
+  it("a repository page passes for kind preprint and for no other kind, with no type read", () => {
+    for (const url of PAGES) {
+      expect(kinds(url), url).toEqual(["preprint"]);
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: ["preprint"], refusal: null, by: null });
+      for (const k of SOURCE_KINDS) expect(isPrimary(url, k, SEED), `${url} ${k}`).toBe(k === "preprint");
+      expect(passesFor(url, null), url).toEqual(["preprint"]);
+      expect(passesFor(url, NO_TYPES), url).toEqual(["preprint"]);
+      expect(typePlanFor(url, SEED), url).toEqual({ branch: "none" });
+    }
+  });
+
+  it("the rest of the site and other schemes, ports and user info are not what the entry admits", () => {
+    for (const url of [
+      "https://eartharxiv.org/", "https://eartharxiv.org/repository/", "https://eartharxiv.org/repository/list/", "https://eartharxiv.org/about/", "https://eartharxiv.org/repository/viewx/9742/",
+      "https://eartharxiv.org/news/ut-sample",
+    ]) expect(kinds(url), url).toEqual([]);
+    expect(primaryTest("http://eartharxiv.org/repository/view/9742/", SEED).refusal).toBe("not_https");
+    expect(primaryTest("https://eartharxiv.org:8443/repository/view/9742/", SEED).refusal).toBe("port");
+    expect(primaryTest("https://user@eartharxiv.org/repository/view/9742/", SEED).refusal).toBe("user_info");
+  });
+
+  it("holds only through this entry: without it the page is unlisted, and the file's other entries are the same", () => {
+    const without = variant({ tiers: (t) => { t.publishers = t.publishers.filter((p: any) => p.id !== "eartharxiv"); } });
+    expect(primaryTest(PAGE, without)).toEqual({ kinds: [], refusal: "unlisted", by: null });
+    expect(without.sourceTiers.publishers.length + 1).toBe(SEED.sourceTiers.publishers.length);
+    for (const url of [ARXIV, NATURE_PAPER, MATHLIB, TRIAL]) expect(primaryTest(url, without), url).toEqual(primaryTest(url, SEED));
+  });
+});
+
 describe("decision 1: BLOCKED_HOSTS is read before any allowlist", () => {
   it("gist, api and codeload under github.com fail for every kind, though github.com is a registry host", () => {
     for (const url of [
