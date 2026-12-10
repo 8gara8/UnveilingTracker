@@ -1777,6 +1777,8 @@ interface Finding {
                                   // them (§10 P2)
   catch_up: boolean;              // S: true on each finding the 2026 catch-up publishes (§12.7), false on every other;
                                   // a stored finding without the key reads false; never changes after publication
+  ledger_frame: string | null;    // S: the Ledger's frame entry that lists a catch-up Landmark (Pace C, §5.5), else null;
+                                  // a stored finding without the key reads null; non-null only on a `catch_up` Landmark
   disclosure: boolean;            // S: mentionsAnthropic() matched its text, systems or sources (§4.4)
   applications: [];               // reserved for the application layer; always [] in v1
   updated: IsoDate;               // S: the last edition that changed the file (a returning entry, a script
@@ -3637,7 +3639,7 @@ DUPLICATE and RETURN_NEW_FACT read the pack's candidates and dates), and whose h
 which the message calls the Chinese evidence. In `zh` mode only the evidence can be missing;
 in `published` mode no input is. A rule that throws, or reports a code it does not declare (that issue is dropped),
 gives one `RULE_ERROR`, and the other rules still run. SCHEMA, `INPUT_MISSING` and `RULE_ERROR` are the engine's; the
-config loader's `CONFIG_*` codes (§4.11) are no rows of the table below, which holds 63 codes in 62 rows (SECRET_LIKE
+config loader's `CONFIG_*` codes (§4.11) are no rows of the table below, which holds 64 codes in 63 rows (SECRET_LIKE
 and CANARY share one). Issues are sorted by path, then code, and a repeat is dropped. A message prints a value of the
 record or the draft (an address, a host, an artefact, a licence quote, a number as written, a key) whole up to 120
 characters, and otherwise its first 117 and three dots, counted in code points so that a character outside the Basic
@@ -3875,6 +3877,7 @@ holds and the tests that read it; the older tests read the old week alone, throu
 | `LANG_PARITY` | H (published) | A brief with `languages.zh` true has a non-null `zh` on each `L10n` of its own, the `after` of each correction it lists, the title of each finding it names (§4.6), the explainer, figure alt and glossary terms of each finding it first published (except a term hidden for its own name, §8.9), and each rung note recorded on its date in a finding it names. All are fixed once published, so a later English-only edition never fails an older brief; a null `zh` anywhere else, such as a correction's `before` copied from English-only text (§4.1), shows in English (§6) |
 | `FILE_LAYOUT` | H (published) | Cyber's `FILE_UNEXPECTED`: only the paths of §3 under `content/`. The walk ignores `.DS_Store` anywhere and a regular file named `README.md` in the folder's root, the placeholder that keeps an empty content folder in git; any other path is a stray at `<path>: (file)`, a `README.md` in a subfolder, a `README.txt`, a `.gitkeep` and a link or folder named `README.md` among them. `classifyPath()` (`lib/rules/published.ts`, which publish's tree check reads too) is the one list of paths: `briefs/D.json`, `status/D.json`, `metrics/D.json` and `metrics/inputs/D.json` named by a real calendar date; `findings/<id>.json` named by the finding's id; `issues/<id>.json`, where the id is a real date that is a Saturday (a weekly issue) or a special id (a year, a hyphen and a word, never date-shaped, at most 40 characters); `learn/<id>.json`, where the id is a term id of at most 60 characters; and the fixed files `state/pace-weekly.json`, `glossary.json`, `corrections.json`, `reports.json` and `archive-index.json`. A link, a special file or a folder that cannot be read as a file is a stray too |
 | `SEED_SOURCES` | H (seed) | With `--verify` (on Kobol): every source URL of a seed file has a page snapshot, one already in `cache/snapshots/` or one taken now from a 2xx answer with HTML that holds page text (a browser check or an empty page is none, §0.4 row 347), as Cyber's `snapshotUrls()` takes them (a PDF or a refused page of a paper with a DOI gets the paper's own abstract, §4.11, row 343); `ledger-seed.ts` (§8.13) runs it in place of `SOURCE_SEEN`, and `QUOTE_VERBATIM` matches each quote in the snapshots' text; its passing and failing cases are §8.13's tests (P2). **Settled in P2** (K1b, §4.11; §0.4 row 341): 21 of the 31 seed publishers refuse that GET from Kobol (a challenge page, an error answer or a page without the article); a seed whose source is refused cites the same record on a page that answers, such as its PubMed or PMC record where that passes `PRIMARY_ONLY` and holds the quotes, and P2's PR names any seed that still has none, which stays out of `seed/ledger/` until one answers |
+| `CATCHUP_SPAN` | H (seed) | Each catch-up file is in span: its `first_published`, or the date of a rung entry after its first (a check, a confirmation or a fall), is from 2026-01-01 to 2026-12-07, and later entries may follow it; and no entry is dated after the run's date. Reported by `scripts/catchup.ts` only (§8.14), as SEED_SOURCES is reported by the seeder alone; a file out of span fails it alone (§12.7) |
 
 **RUNG_EVIDENCE's routes and needs.** A draft judges each rung entry of a new finding and each one it adds to a stored
 finding (the returning entry's and the rung changes'); published mode judges every entry of every record. An entry with a
@@ -6692,6 +6695,7 @@ Cyber's block with `UT_` for `CT_` and `node_modules/.ut-lock-sha` for `.ct-lock
     "backfill": "tsx scripts/backfill.ts",
     "samples": "tsx scripts/pace-samples.ts",
     "ledger:seed": "tsx scripts/ledger-seed.ts",
+    "catchup": "tsx scripts/catchup.ts",
     "context": "tsx scripts/build-context.ts",
     "daily": "tsx scripts/daily.ts",
     "publish": "tsx scripts/publish.ts",
