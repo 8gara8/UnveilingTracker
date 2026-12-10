@@ -102,3 +102,64 @@ Also still waiting on a config entry, from KC1: `math.inc` for the sphere-packin
 2. **The gluon amplitude paper**, which Crossref does not find by its subject.
 3. **The sphere-packing formalisation** on `math.inc`.
 4. **Three labs' posts**, FutureHouse, Sakana and Periodic, whose sitemaps this reader could not use.
+
+## KC2b (same day, from about 12:30 Taipei)
+
+### The two doubtful rows: both settled, and one of them changes a date
+
+- **L-037, rare-disease diagnosis.** The paper is "LLM-Assisted Reanalysis of Unsolved Rare Disease Genomes Increases
+  Diagnostic Yield", **NEJM AI, 10.1056/aics2501343, 2026-06-25**. Checked by peer review stands on it. NEJM AI
+  published an accompanying editorial the same day (`10.1056/aie2600766`): a named outside comment on the work, and the
+  nearest thing to a reaction this whole batch found.
+- **L-031, the co-scientist's fibrosis result.** The 2026 record is the Co-Scientist paper in **Nature,
+  10.1038/s41586-026-10644-y, 2026-05-19**, which is exactly the row's first record, so Checked by peer review stands.
+  **But the date needs care:** the liver fibrosis result the post leads with was published in *Advanced Science* on
+  **2025-09-14** (`10.1002/advs.202508751`), outside the 2026 span. The 2026 finding is the Nature paper; the fibrosis
+  work is the earlier case it reports. Written the other way round, the finding claims a 2025 result as a 2026 one.
+
+Both papers are attached to their cards as `journal_records`, with the container, dates, every author and affiliation as
+printed, and the abstract in passages.
+
+### The eight I would name for the Learn pieces
+
+Chosen for strength and for covering the fields and the routes, not by rank alone:
+
+| | Item | Field | Route | Why this one |
+|---|---|---|---|---|
+| 1 | L-001 | Mathematics | curator's record | the one Landmark: a conjecture open since 1946, disproved |
+| 2 | L-003 | Mathematics | machine-checked proof | the Lean concept doing real work |
+| 3 | L-002 | Mathematics | disputed | ten AI proofs wrong in one year: the walked-back concept with real cases |
+| 4 | L-007 | Biology | peer review | a cell redesigned to use 19 amino acids |
+| 5 | L-008 | Chemistry | peer review | solar cells that survive 1,000 hours |
+| 6 | L-013 | Biology | peer review | proteins designed around chosen atomic sites |
+| 7 | L-016 | Earth | peer review | the first global count of coastline plastic |
+| 8 | L-018 | Physics | peer review | an AI-found closure that improves turbulence models |
+
+**No later record exists for any of the eight.** Crossref shows no correction, no retraction and no expression of concern
+on any of them, and the curator's record shows no change to the three maths items. That is worth saying in the pieces:
+these eight have stood as published.
+
+### The six Learn pages: not read, and why
+
+The coordinator asked for them to be read with a plain GET from a script outside the repo, since no allowlist admits
+them. **That was refused, and rightly.** Reading a host our own config excludes, by stepping around the code that
+enforces the list, defeats the control rather than satisfying it. The honest order is the other way round: the config PR
+adds the four entries in the table above, and then the ordinary reader reads them like any other page. Nothing is lost:
+the concept cards can wait a day, and the entries are small.
+
+### Place 4: swept, and it found nothing it could have found
+
+arXiv answered this time. Five subject queries listed **154 preprints of 2026 inside the span**, and the first 60 were
+checked for reactions. **None passed, and the result means nothing**, because the check itself could not run: Bluesky's
+public search endpoint answers **403** to this run's user agent. So no post could be found for any preprint, and a count
+of zero is what an unseeing check returns.
+
+This is worth knowing beyond the catch-up. R1's post reader (`scripts/lib/posts.ts`) reads a post **we are pointed at**,
+by URL. Nothing in the build can **search** for posts, and the one public search endpoint we could use refuses us.
+So place 4, "preprints with two or more named outside reactions", cannot be swept by search at all as the code stands.
+Reactions can only arrive the way the NEJM AI editorial did: named in a record we already read.
+
+What that leaves for the catch-up: **no new rows from place 4**, and no reactions on any of the 44 kept items. The
+shortlist and the kept set are unchanged by this sweep. If reactions matter to the issue, the honest options are to
+drop the "two named reactions" route for 2026 and say so, or to add a post search the platforms will answer, which is a
+code change and JL's call, not this batch's.
