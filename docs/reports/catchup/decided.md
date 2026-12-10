@@ -54,7 +54,7 @@ climate 3, physics 3, theology and humanities 1. Of the kept rows, 8 are falls a
 - **Eight falls**, so What didn't hold up starts with real cases: L-002 (ten wrong AI proofs the curator records), L-014, L-017,
   L-022, L-029, L-034, L-041, L-057.
 - **Three big claims waiting** (L-059, L-060, L-061), each to be written at Notable with "Big if it holds", counted in no number.
-- **Three rows rest on Anthropic's own systems** (L-001, L-010, L-061) and a fourth in part (L-002). Each carries the disclosure.
+- **Two rows rest on Anthropic's own systems** (L-010, L-061). Each carries the disclosure. L-001 was listed with them on a note that an Anthropic model reached the same result on 2026-05-26; KC2e found no record of that, so L-001 carries no disclosure (lead, 2026-12-10). L-002, listed in part, is out of the PR.
 
 **Corrected on 2026-12-10:** the first version of this file listed L-030 among the falls and gave L-030 and
 L-034 the wrong subjects. L-030 is the landslide paper, a plain result. The count of eight falls was right.

@@ -16,7 +16,7 @@
  "setback": false,
  "big_if_holds": false,
  "case": "OpenAI's model produced a counterexample to Erdős problem 90, open since 1946; the problem list's curator records it as disproved.",
- "note": "the curator's page and the wiki both record it; Claude Mythos reached the same result on 2026-05-26, so the finding carries the Anthropic disclosure",
+ "note": "the curator's page and the wiki both record it (KC2e saved the curator's table row). An earlier note here said Claude Mythos reached the same result on 2026-05-26; KC2e found no record of that, so it is not used and no disclosure is claimed on it (lead, 2026-12-10)",
  "crossref": null,
  "doi": null,
  "links_followed": [
