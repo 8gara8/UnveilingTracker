@@ -120,9 +120,8 @@
       "id": "gravitational-wave"
     },
     {
-      "new": true,
-      "term": "transformer",
-      "definition": "A type of AI model that weighs how each part of its input relates to the other parts."
+      "new": false,
+      "id": "transformer"
     },
     {
       "new": true,
