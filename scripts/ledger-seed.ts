@@ -350,13 +350,13 @@ export function findingOf(item: IdentifiedSeed, config: Pick<LoadedConfig, "labs
 
 /**
  * The file text of a seed's finding: the legacy shape its stored file has (SPEC §4.1 "A stored record may lack a key that R1 added"). The stored schema reads the keys R1
- * added with defaults (`big_if_holds`, `catch_up`, `artefacts.released`, each source's `affiliation`, each rung entry's `checks`), and
+ * added with defaults (`big_if_holds`, `catch_up`, `ledger_frame`, `artefacts.released`, each source's `affiliation`, each rung entry's `checks`), and
  * printing it as parsed would add them to every seeded file. A seed is never rewritten and publish adds a key only to an entry it
  * writes, so the text leaves those keys out: it is what the script wrote before R1, byte for byte. A rung entry never gets a `route`
  * (`routeOf()` reads an entry without one by the earlier rules). The result still reads as a `Finding`.
  */
 export function seedFindingText(f: Finding): string {
-  const { big_if_holds: _b, catch_up: _c, ...rest } = f;
+  const { big_if_holds: _b, catch_up: _c, ledger_frame: _l, ...rest } = f;
   const legacy = {
     ...rest,
     artefacts: (({ released: _r, ...a }) => a)(f.artefacts),
@@ -495,7 +495,7 @@ function archiveUrls(items: readonly IdentifiedSeed[], hashes: ReturnType<typeof
 // ── Judging a seed ───────────────────────────────────────────────────────────────────────────────
 
 /** The codes of the English draft rules that judge one finding (§4.12); SOURCE_SEEN is SEED_SOURCES here, SUBFIELD_UNKNOWN is called directly. */
-const ENGLISH_CODES: ReadonlySet<string> = new Set([
+export const ENGLISH_CODES: ReadonlySet<string> = new Set([
   "COUNTS", "SOURCE_IDS", "RUNG_EVIDENCE", "RUNG_ORDER", "CLAIMED_CAP", "LANDMARK_BASIS", "NON_AI_LANDMARK_ONLY", "SETBACK_MAJOR",
   "AI_CONFIDENCE", "AI_SYSTEM_NAMED", "WHO_SAYS", "POSSIBILITY", "PRIMARY_ONLY", "SOURCE_URL", "GO_DEEPER", "FIGURE_LICENCE", "ARTEFACT_FORMAT",
   "QUOTE_VERBATIM", "NUMBER_SOURCED", "WORDS", "SENTENCE_LENGTH", "HYPE_WORDS", "TERM_DEFINED", "READING_LEVEL", "NO_EM_DASH", "DUAL_USE",
@@ -508,7 +508,7 @@ const CHINESE_CODES: ReadonlySet<string> = new Set([
   "DUAL_USE", "SECRET_LIKE", "CANARY", "BLOCKED_HOST",
 ]);
 
-const rulesFor = (mode: "draft" | "zh", codes: ReadonlySet<string>): Rule[] => RULES.filter((r) => r.scope.includes(mode) && r.codes.some((c) => codes.has(c)));
+export const rulesFor = (mode: "draft" | "zh", codes: ReadonlySet<string>): Rule[] => RULES.filter((r) => r.scope.includes(mode) && r.codes.some((c) => codes.has(c)));
 
 /** The seed's own date moved to the next weekday from Tuesday to Saturday: the edition date the frame of a judging run needs (no Monday week, no Sunday deep dive). */
 export function frameDate(seeded: string): string {
@@ -517,7 +517,7 @@ export function frameDate(seeded: string): string {
 }
 
 /** The agent context of a judging run: the day's budgets and the config's lists, with no pack, no findings and no reports (nothing else is read by the finding rules). */
-function contextFor(config: LoadedConfig, date: string): AgentContext {
+export function contextFor(config: LoadedConfig, date: string): AgentContext {
   const b = config.run.budgets;
   return AgentContext.parse({
     date,

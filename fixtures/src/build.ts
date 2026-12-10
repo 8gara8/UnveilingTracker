@@ -25,6 +25,7 @@ import { DraftZh } from "../../lib/schema/draft-zh";
 import { MetricsFile } from "../../lib/schema/metrics";
 import { Evidence } from "../../lib/schema/misc";
 import { Pack } from "../../lib/schema/pack";
+import { catchupOutputs } from "./catchup";
 import { editionDraft } from "./drafts";
 import { FLAGS_LINE, editionContext, editionEvidence, editionMetrics, editionPack } from "./inputs";
 import { injectionOutputs } from "./injection";
@@ -271,7 +272,7 @@ export function zhSoftOutputs(cases: readonly ZhSoftCase[] = ZH_SOFT_CASES): Out
 
 /** Every generator, in writing order. Each later part of the fixtures adds its own here. */
 export const GENERATORS: readonly (() => Output[])[] = [
-  validOutputs, invalidOutputs, softOutputs, injectionOutputs, zhOutputs, zhInvalidOutputs, zhSoftOutputs, siteOutputs, stateOutputs,
+  validOutputs, invalidOutputs, softOutputs, injectionOutputs, zhOutputs, zhInvalidOutputs, zhSoftOutputs, siteOutputs, stateOutputs, catchupOutputs,
 ];
 
 /**
@@ -281,7 +282,7 @@ export const GENERATORS: readonly (() => Output[])[] = [
  */
 export const FIXTURE_DIRS: readonly string[] = [
   "fixtures/drafts", "fixtures/drafts-zh", "fixtures/context", "fixtures/evidence", "fixtures/metrics", "fixtures/packs",
-  "fixtures/injection", "fixtures/site-content", "fixtures/site-quiet", "fixtures/empty-content", "fixtures/state",
+  "fixtures/injection", "fixtures/site-content", "fixtures/site-quiet", "fixtures/empty-content", "fixtures/state", "fixtures/catchup",
 ];
 
 const underOwnedFolder = (p: string): boolean => FIXTURE_DIRS.some((d) => p.startsWith(`${d}/`));

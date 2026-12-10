@@ -473,7 +473,7 @@ function globalRe(word: string): RegExp {
 }
 
 /** The jargon words `text` uses, each once as the text first writes it, the longest word first so that a phrase (isotope dating) hides the word inside it (isotope). */
-function jargonUsed(text: string, jargon: readonly string[]): string[] {
+export function jargonUsed(text: string, jargon: readonly string[]): string[] {
   const found: string[] = [];
   let rest = text;
   for (const word of jargon) {
@@ -486,7 +486,7 @@ function jargonUsed(text: string, jargon: readonly string[]): string[] {
 }
 
 /** True when `name` is `word`, in any case and with a regular plural either way ("manifolds" is the term "manifold"). */
-function sameTerm(word: string, name: string): boolean {
+export function sameTerm(word: string, name: string): boolean {
   const whole = (re: RegExp, text: string): boolean => {
     const m = re.exec(text.trim());
     return m !== null && m.index === 0 && m[0].length === text.trim().length;
@@ -495,7 +495,7 @@ function sameTerm(word: string, name: string): boolean {
 }
 
 /** True when `text` uses the term `name`: its words in any case, the last with a regular plural either way ("genomes" is used by "a genome"). */
-function usesTerm(text: string, name: string): boolean {
+export function usesTerm(text: string, name: string): boolean {
   const term = name.trim();
   // The name (read as a word in y when it ends in "ies", which `wordRe()` matches in the plural) and its singular with each regular ending taken
   // off: "genomes" gives "genom" and "genome", and no text holds the wrong stem.

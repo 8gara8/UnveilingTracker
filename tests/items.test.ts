@@ -60,6 +60,7 @@ const STORED: Finding = {
   applications: [],
   updated: "2026-05-04",
   catch_up: false,
+  ledger_frame: null,
 };
 
 const correction = (id: string, date: string, path: string, after: string, over: Partial<FilingCorrection> = {}): FilingCorrection => ({

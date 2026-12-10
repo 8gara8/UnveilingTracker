@@ -197,12 +197,13 @@ const DRAFT_RUNG = { rung: V, date: V, source_id: V, route: V, "checks.*.source_
 
 /** A stored finding (`content/findings/<id>.json`, SPEC §4.4). */
 const FINDING_TABLE: Table = table(
-  { id: V, field: V, subfield: V, kind: V, title: prose("title"), depth: V, "go_deeper.*": V, significance: V, big_if_holds: prose("big_if_holds"), rung: V },
+  { id: V, field: V, subfield: V, kind: V, title: prose("title"), depth: V, "go_deeper.*": V, significance: V, big_if_holds: prose("big_if_holds"), ledger_frame: V, rung: V },
   under("explainer", EXPLAINER), under("ai", AI),
   under("rung_history.*", STORED_RUNG),
   { "since_then.*.date": V, "since_then.*.text": prose("since_then"), "since_then.*.source_ids.*": V },
   under("sources.*", SOURCE), under("reactions.*", REACTION), under("artefacts", ARTEFACTS), under("figure", FIGURE), under("who.*", WHO),
-  { "terms.*": V, "related.*": V, first_published: V, first_brief: V, "briefs.*": V, updated: V },
+  // `ledger_frame` is an identifier (the frame entry, "science-boty-2026"), never prose (SPEC §12.7).
+  { "terms.*": V, "related.*": V, first_published: V, first_brief: V, "briefs.*": V, ledger_frame: V, updated: V },
 );
 
 /** A new finding of a draft (SPEC §4.5 `DraftFinding`). */

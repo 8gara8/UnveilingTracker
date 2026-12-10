@@ -528,6 +528,7 @@ export function publishDraft(input: PublishInput): Published {
       briefs: [date],
       history: false,
       catch_up: false,
+      ledger_frame: null,
       disclosure: false,
       applications: [],
       updated: date,

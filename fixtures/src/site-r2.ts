@@ -243,6 +243,7 @@ function findingAsOf(spec: R2Finding, v: Variant, asOf: string): Finding | null 
     briefs,
     history: false,
     catch_up: spec.catch_up,
+    ledger_frame: null,
     disclosure: false,
     applications: [],
     updated: stamps.reduce((a, b) => (a > b ? a : b)),
