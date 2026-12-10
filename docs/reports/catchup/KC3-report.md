@@ -39,3 +39,48 @@ verify error blocks the dry-run tree the build needs, so they could not have run
 
 The snapshots were not copied into the main checkout and `--push` was not run. Both wait for JL's merge and JL's own
 word.
+
+## Re-run on 601d89a
+
+Run in the worktree on 2026-12-10 from about 21:25 Taipei, weekly usage at 87 per cent (stop line 90, resets
+2026-12-11 at 21:00 Taipei). Merged `origin/catchup-2026` at `601d89a`; `package-lock.json` unchanged, so no install.
+`config/source-tiers.json` is at version 5.
+
+**Both runs pass.**
+
+`npm run catchup -- --in seed/catchup --verify` exited 0:
+
+> Valid: 31 findings, 10 Learn pieces, 64 new terms, the special issue (2001 words).
+
+No QUOTE_VERBATIM, PRIMARY_ONLY, ARTEFACT_FORMAT or INPUT_MISSING error, and no warning. The L-054 quote that was
+the one error in part one now passes, as expected: the sentence is from the Science abstract this reader holds.
+
+`npm run catchup -- --in seed/catchup --verify --dry-run` exited 0:
+
+> Dry run for 2026-12-10: 31 findings, 10 Learn pieces, 64 new terms, the special issue (2001 words).
+> Wrote the tree to logs/dry-run/catchup/ and validateAll() found no error on it.
+
+The commit would hold 44 files under `content/`: 31 findings, 10 Learn pieces, the special issue, the glossary and the
+archive index. `npm run validate:all` on the dry-run tree: **0 errors, 0 warnings**.
+
+### How each refused page behaved
+
+The fallback works exactly as intended, and the log says so for every one:
+
+- **Eight bioRxiv and medRxiv pages.** Each was refused `not read (http_403, HTTP 403)` and then `read as the
+  abstract from crossref`. The cited address stays the `/content/<DOI>v1` form, and the text behind it is the
+  publisher's abstract.
+- **SSRN.** `papers.ssrn.com/sol3/papers.cfm not read (http_403, HTTP 403)`, then `read as the abstract from
+  crossref`. Same shape.
+- **EarthArXiv.** No log line at all, which here means the page read plainly: the reader logs only a refusal or a
+  fallback. The finding is now `2025-07-27-01.json`, its `first_published` is 2025-07-27 and its preprint source is
+  `https://eartharxiv.org/repository/view/9742/`, so the version 5 config entry is doing its work.
+
+So of the ten records, one is cited to a page we read and nine to an abstract we read under the page's address, which
+is what the evidence actually supports.
+
+### Not done, and why
+
+The site build from the dry-run tree, the screenshots at 375 and 1280 px and the looks wait for the usage reset on
+2026-12-11 at 21:00 Taipei. `--push` was not run and no snapshot was copied into the main checkout: both wait for JL's
+merge and JL's own typed go. The main checkout was not touched.
