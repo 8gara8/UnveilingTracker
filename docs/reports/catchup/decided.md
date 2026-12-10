@@ -33,9 +33,9 @@ climate 3, physics 3, theology and humanities 1. Of the kept rows, 8 are falls a
    harm to science: the sycophancy experiment (L-004), the Turing test (L-009) and the study of who codes with AI (L-019). They
    would have led the issue with findings that are not discoveries. Dropped on scope, not on quality.
    Studies of AI's harm to science itself stay, because the setback kind is exactly for them: model text spreading through the
-   literature (L-030), model-made survey data that fails the tests real data passes (L-029), AI-led teams judging replication worse
-   than people (L-034), the spread of answers when agents analyse one dataset (L-041), AlphaFold3's bias on enzyme motion (L-022),
-   and the virtual cell contest where models still trail the experiment (L-057).
+   literature (L-034), model-made survey data that fails the tests real data passes (L-029), the spread of answers when agents
+   analyse one dataset (L-041), AlphaFold3's bias on enzyme motion (L-022), and the virtual cell contest where models still trail
+   the experiment (L-057). L-033, AI-led teams judging whether studies replicate worse than people, stays as an ordinary result.
 2. **AI as an ordinary tool (9 rows).** L-020, L-023, L-028, L-036, L-040, L-044, L-046, L-048, L-055: real results, but the model
    is an instrument inside them, and the finding is not about what AI helped find.
 3. **Covered better by a kept row (4 rows).** L-025, L-043, L-052, L-056.
@@ -47,9 +47,12 @@ climate 3, physics 3, theology and humanities 1. Of the kept rows, 8 are falls a
 - **One Landmark if it holds:** L-001, an OpenAI model's counterexample to a conjecture open since 1946, recorded by the Erdős
   problems list's own curator.
 - **Eight falls**, so What didn't hold up starts with real cases: L-002 (ten wrong AI proofs the curator records), L-014, L-017,
-  L-022, L-029, L-030, L-034, L-041, L-057.
+  L-022, L-029, L-034, L-041, L-057.
 - **Three big claims waiting** (L-059, L-060, L-061), each to be written at Notable with "Big if it holds", counted in no number.
-- **Four rows rest on Anthropic's own systems** (L-001, L-010, L-061) or in part (L-002). Each carries the disclosure.
+- **Three rows rest on Anthropic's own systems** (L-001, L-010, L-061) and a fourth in part (L-002). Each carries the disclosure.
+
+**Corrected on 2026-12-10:** the first version of this file listed L-030 among the falls and gave L-030 and
+L-034 the wrong subjects. L-030 is the landslide paper, a plain result. The count of eight falls was right.
 
 ## Still out, and why
 
