@@ -38,7 +38,7 @@ climate 3, physics 3, theology and humanities 1. Of the kept rows, 8 are falls a
    harm to science: the sycophancy experiment (L-004), the Turing test (L-009) and the study of who codes with AI (L-019). They
    would have led the issue with findings that are not discoveries. Dropped on scope, not on quality.
    Studies of AI's harm to science itself stay, because the setback kind is exactly for them: model text spreading through the
-   literature (L-034), model-made survey data that fails the tests real data passes (L-029), the spread of answers when agents
+   literature (L-034), the spread of answers when agents
    analyse one dataset (L-041), AlphaFold3's bias on enzyme motion (L-022), and the virtual cell contest where models still trail
    the experiment (L-057). L-033, AI-led teams judging whether studies replicate worse than people, stays as an ordinary result.
 2. **AI as an ordinary tool (9 rows).** L-020, L-023, L-028, L-036, L-040, L-044, L-046, L-048, L-055: real results, but the model
@@ -52,7 +52,9 @@ climate 3, physics 3, theology and humanities 1. Of the kept rows, 8 are falls a
 - **One Landmark if it holds:** L-001, an OpenAI model's counterexample to a conjecture open since 1946, recorded by the Erdős
   problems list's own curator.
 - **Eight falls**, so What didn't hold up starts with real cases: L-002 (ten wrong AI proofs the curator records), L-014, L-017,
-  L-022, L-029, L-034, L-041, L-057.
+  L-022, L-034, L-041, L-057. (Corrected 2026-12-10: L-029, the model-made survey data study, was listed among them and is dropped
+  on scope after it was written, because its own text says AI is the subject and it shows no harm to science; the falls of the
+  first count that could be written are listed in `docs/CATCHUP.md`.)
 - **Three big claims waiting** (L-059, L-060, L-061), each to be written at Notable with "Big if it holds", counted in no number.
 - **Two rows rest on Anthropic's own systems** (L-010, L-061). Each carries the disclosure. L-001 was listed with them on a note that an Anthropic model reached the same result on 2026-05-26; KC2e found no record of that, so L-001 carries no disclosure (lead, 2026-12-10). L-002, listed in part, is out of the PR.
 
@@ -98,7 +100,7 @@ L-034 the wrong subjects. L-030 is the landslide paper, a plain result. The coun
 | L-026 | [AI finds the key step in a proof about primitive sets](https://github.com/teorth/erdosproblems/wiki/AI-contributions-to-Erd%C5%91s-problems) | Mathematics, 2026-04-13 | checked, curator | notable | **Keep** |
 | L-027 | [A language model matches physicians on clinical reasoning tests](https://doi.org/10.1126/science.adz4433) | Biology and medicine, 2026-04-30 | checked, peer_review | notable | **Keep** |
 | L-028 | [Protein language models speed up directed evolution](https://doi.org/10.1126/science.aea1820) | Biology and medicine, 2026-05-07 | checked, peer_review | notable | Drop. a method speed-up with no single result to point at |
-| L-029 | [Model-made survey data still fails the tests real data passes](https://doi.org/10.1073/pnas.2538145123) | Social science, 2026-05-08 | checked, peer_review | notable | **Keep** |
+| L-029 | [Model-made survey data still fails the tests real data passes](https://doi.org/10.1073/pnas.2538145123) | Social science, 2026-05-08 | checked, peer_review | notable | Drop (lead's scope pass, 2026-12-10). The written file says in its own words that AI is the subject, not the helper, and it shows no harm to science, so it is a study of AI itself on the same footing as L-004, L-009 and L-019 (rule 1 above) and cannot be a setback |
 | L-030 | [Unsupervised learning finds warning signs before a major landslide](https://doi.org/10.1029/2025gl121175) | Earth and climate, 2026-05-15 | checked, peer_review | notable | **Keep** |
 | L-031 | [An AI co-scientist's drug suggestion blocks scarring in the lab](https://deepmind.google/blog/co-scientist-a-multi-agent-ai-partner-to-accelerate-research/) | Biology and medicine, 2026-05-19 | checked, peer_review | notable | **Keep** |
 | L-032 | [A human-assisted proof settles a question about perfect difference sets](https://doi.org/10.1073/pnas.2531760123) | Mathematics, 2026-05-22 | checked, peer_review | notable | **Keep** |
