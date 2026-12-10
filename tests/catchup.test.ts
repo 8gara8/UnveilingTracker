@@ -22,8 +22,9 @@ import {
 } from "@/fixtures/src/catchup";
 import {
   DECIDED_FILE, DRY_RUN_TIME, VERIFY_LIMIT_MS, buildCatchUpRecords, catchUpFindingOf, dryRunStamp, glossaryText, headCommit, issueFigureIssues, liveStamp, newRecordIssues, newestMetrics, parseDecided,
-  planIds, planLearnIds, readCatchUpFiles, readDecided, resolveRef, spanIssues, readStored, stemOfRef, structureIssues, verifyCatchUp, type CatchUpFolder, type Decided, type Stamp,
+  planIds, planLearnIds, readCatchUpFiles, readDecided, resolveRef, readStored, stemOfRef, structureIssues, verifyCatchUp, type CatchUpFolder, type Decided, type Stamp,
 } from "@/scripts/lib/catchup";
+import { catchUpSpanIssues } from "@/lib/rules/catchup";
 import { DRY_RUN_DIR, HOURS, dryRun, inHours, main, parse, type CatchUpIo } from "@/scripts/catchup";
 import { InputError, UsageError } from "@/scripts/ledger-seed";
 import { acquireLock, releaseLock } from "@/scripts/lib/lock";
@@ -295,30 +296,30 @@ describe("CATCHUP_SPAN", () => {
   const file = (first: string, ...dates: string[]) => ({ first_published: first, rung_history: [first, ...dates].map((date) => ({ date })) });
 
   it("C11 a file is in span when its first_published, or a rung entry after its first, is from 2026-01-01 to 2026-12-07", () => {
-    for (const first of ["2026-01-01", "2026-06-15", "2026-12-07"]) expect(spanIssues(file(first), D), first).toEqual([]);
+    for (const first of ["2026-01-01", "2026-06-15", "2026-12-07"]) expect(catchUpSpanIssues(file(first), D), first).toEqual([]);
     // Out of span by first_published, put in span by a later entry (a check, a confirmation or a fall dated in the span).
-    expect(spanIssues(file("2025-12-20", "2026-02-01"), D)).toEqual([]);
-    expect(spanIssues(file("2025-12-20", "2025-12-30", "2026-12-07"), D)).toEqual([]);
+    expect(catchUpSpanIssues(file("2025-12-20", "2026-02-01"), D)).toEqual([]);
+    expect(catchUpSpanIssues(file("2025-12-20", "2025-12-30", "2026-12-07"), D)).toEqual([]);
     // Later entries may follow an entry in span, even past the span, up to the run date.
-    expect(spanIssues(file("2026-03-02", "2026-12-09"), D)).toEqual([]);
+    expect(catchUpSpanIssues(file("2026-03-02", "2026-12-09"), D)).toEqual([]);
   });
 
   it("C12 a file with no date in the span fails CATCHUP_SPAN at first_published", () => {
     for (const first of ["2025-12-31", "2026-12-08", "2019-05-01"]) {
-      const out = spanIssues(file(first), D);
+      const out = catchUpSpanIssues(file(first), D);
       expect(out.map((i) => [i.code, i.severity, i.path]), first).toEqual([["CATCHUP_SPAN", "error", "first_published"]]);
       expect(out[0]!.message).toContain("2026-01-01 to 2026-12-07");
     }
     // The first entry does not rescue a file: only the entries after it do.
-    expect(codes(spanIssues(file("2025-12-20", "2025-12-25"), D))).toEqual(["CATCHUP_SPAN"]);
+    expect(codes(catchUpSpanIssues(file("2025-12-20", "2025-12-25"), D))).toEqual(["CATCHUP_SPAN"]);
   });
 
   it("C13 a rung entry dated after the run's date fails, at its own path", () => {
-    const out = spanIssues(file("2026-03-02", "2026-12-11"), D);
+    const out = catchUpSpanIssues(file("2026-03-02", "2026-12-11"), D);
     expect(out.map((i) => [i.code, i.path])).toEqual([["CATCHUP_SPAN", "rung_history[1].date"]]);
     expect(out[0]!.message).toContain("2026-12-11");
-    expect(spanIssues(file("2026-03-02", "2026-12-10"), D)).toEqual([]);
-    expect(spanIssues(file("2026-03-02", "2026-12-10"), addDays(D, -1)).map((i) => i.path)).toEqual(["rung_history[1].date"]);
+    expect(catchUpSpanIssues(file("2026-03-02", "2026-12-10"), D)).toEqual([]);
+    expect(catchUpSpanIssues(file("2026-03-02", "2026-12-10"), addDays(D, -1)).map((i) => i.path)).toEqual(["rung_history[1].date"]);
   });
 
   it("C14 a file out of the span fails --verify with CATCHUP_SPAN alone", async () => {

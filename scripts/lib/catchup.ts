@@ -6,7 +6,7 @@
 //   readCatchUpFiles(dir)       the files of `seed/catchup/` as `CatchUpFinding`, `CatchUpLearn` and `CatchUpIssue` (shape, invisible characters)
 //   parseDecided(text)          `docs/reports/catchup/decided.md`: JL's answer on non-AI Landmarks and the marks of the longlist rows
 //   structureIssues(...)        every ref names a file, who is a development, `ai.role` none and `ledger_frame` against decided.md, `longlist_id`
-//   spanIssues(file, runDate)   CATCHUP_SPAN, a pure function over one file
+//   catchUpSpanIssues() (lib/rules/catchup.ts) is CATCHUP_SPAN, its one home; this file calls it for each finding
 //   planIds(...)                the finding ids the push would give: the issue's developments order, the year of `first_published`
 //   catchUpFindingOf(...)       one file as the stored `Finding` (SPEC §12.7 "Ids and dates publish writes")
 //   buildCatchUpRecords(...)    the findings, the special issue, the Learn pieces, the new terms and the archive index, and their file texts
@@ -40,6 +40,7 @@ import {
   issueOrderProblems, issueSectionsProblems, learnBasisProblems, learnFirstFacts, type Problem,
 } from "../../lib/rules/issues";
 import { RULES } from "../../lib/rules";
+import { catchUpSpanIssues } from "../../lib/rules/catchup";
 import { error, list, warning, type ValidationIssue } from "../../lib/rules/types";
 import { readArchiveIndex, readCorrections, readFindings, readGlossary } from "../../lib/run-inputs";
 import {
@@ -252,34 +253,6 @@ export function readCatchUpFiles(dir: string): { folder: CatchUpFolder; issues: 
     issues.push(error("SCHEMA", "issue.json", "issue.json is missing: the special issue's text (SPEC §12.7) is one file of the folder.", "Write seed/catchup/issue.json."));
   }
   return { folder, issues };
-}
-
-// ── CATCHUP_SPAN ─────────────────────────────────────────────────────────────────────────────────
-
-/**
- * CATCHUP_SPAN (SPEC §12.7): a file is in span when its `first_published`, or the date of a rung entry after its first (a check, a
- * confirmation or a fall), is from 2026-01-01 to 2026-12-07, and later entries may follow it; and no entry is dated after the run's
- * date. A pure function over the two parts of a file it reads. The paths are inside the file (`first_published`, `rung_history[2].date`);
- * the caller puts the file in front of them. The registry row of the code is the lead's.
- */
-export function spanIssues(
-  file: { readonly first_published: string; readonly rung_history: readonly { readonly date: string }[] }, runDate: string,
-): ValidationIssue[] {
-  const out: ValidationIssue[] = [];
-  const inSpan = (date: string): boolean => date >= CATCHUP_COVERS.from && date <= CATCHUP_COVERS.to;
-  if (!inSpan(file.first_published) && !file.rung_history.slice(1).some((e) => inSpan(e.date))) {
-    out.push(error("CATCHUP_SPAN", "first_published",
-      `first_published is ${file.first_published}, outside the catch-up's span ${CATCHUP_COVERS.from} to ${CATCHUP_COVERS.to}, and no rung entry after the first is dated in it.`,
-      "A catch-up result is in span when its first public record, or the record that checked, confirmed or fell it, is dated in the span (SPEC §12.7 Span)."));
-  }
-  file.rung_history.forEach((e, i) => {
-    if (e.date > runDate) {
-      out.push(error("CATCHUP_SPAN", `rung_history[${i}].date`,
-        `rung_history[${i}] is dated ${e.date}, after the run's date ${runDate}; a finding's history runs to the day it is published, no later.`,
-        "Date each entry by its own record, and leave out a record that does not exist yet."));
-    }
-  });
-  return out;
 }
 
 /** A Learn file's name: `<slug>.json`, the slug lower-case words joined by hyphens (the Learn id's own shape, `ID_PATTERNS.learn`). Group 1 is the slug. */
@@ -1353,7 +1326,7 @@ export async function verifyCatchUp(o: VerifyOptions): Promise<VerifyResult> {
       config, date: stamp.date, evidence, related,
       stored: { findings: [...stored.findings, ...built], corrections: stored.corrections, terms: termsBefore },
     }).filter((x) => !(x.code === "TERM_DEFINED" && told.has(x.path))));
-    issues.push(...spanIssues(item.file, stamp.date).map((x) => ({ ...x, path: `${item.name}: ${x.path}` })));
+    issues.push(...catchUpSpanIssues(item.file, stamp.date).map((x) => ({ ...x, path: `${item.name}: ${x.path}` })));
     try {
       built.push(catchUpFindingOf(item, plan.ids.get(stem)!, related, stamp, config));
     } catch (e) {
