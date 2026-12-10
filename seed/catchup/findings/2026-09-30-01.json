@@ -111,8 +111,9 @@
       "definition": "An AI program that writes computer code, tests it and improves it in a loop, to work toward a goal."
     },
     {
-      "new": false,
-      "id": "large-language-model"
+      "new": true,
+      "term": "large language model",
+      "definition": "A computer program trained on very large amounts of text. Given a prompt, it writes new text in reply."
     },
     {
       "new": true,

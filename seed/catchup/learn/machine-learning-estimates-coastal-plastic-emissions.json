@@ -1,0 +1,26 @@
+{
+  "kind": "discovery",
+  "title": "Machine learning estimates coastal plastic emissions",
+  "text": "A paper in Environmental Science & Technology describes a computer method that estimates how much plastic enters the sea from the world's coastlines. The journal published it online on 12 January 2026. Yishi Han and co-authors at Tianjin, Nankai, Hainan and Tsinghua universities wrote it.\n\nWhy does it matter? The authors call marine plastic pollution a major concern for marine life and possibly human health. They say research on coastal sources remains limited, which hinders effective plans to reduce it.\n\nWhat did the team do? They built a machine learning framework. Machine learning means a computer program learns patterns from data, rather than following rules written by hand. The team used 25,892 data points from 3468 coastal sampling sites. The framework includes 38 features, which are kinds of information, such as social and economic factors and plastic waste sectors. It also adds the shape of the coast and its tides, to account for natural processes that regulate plastic emissions.\n\nHow are the sites sorted? They proposed the Coastal Plastic Pollution Index. It sorts coastal input sites into four levels, I to IV, by how much plastic is estimated to be emitted. The authors also grouped the sampling data with unsupervised learning. That is a way for a program to find groups in data without being told the right answers first. Countries in the same group showed a high degree of consistency in how the index was distributed.\n\nWhat did the AI do, and what did people do? The AI part is the machine learning framework. The authors built it. The authors also wrote the paper, so the account is theirs.\n\nHow sure are we? We list this result as Checked, from 12 January 2026. That rung means someone outside the team has checked the work by a public route. Here the route is peer review: a journal asks other experts to read a paper before it prints it. Peer review is a read of the paper. It does not usually repeat the work. Our record does not name the reviewers, and it shows no outside repeat of the estimates.\n\nWhat has happened since? On 10 December 2026 we looked at the paper's record in Crossref, a public registry of scholarly papers. We looked for a correction, a retraction or an expression of concern. We found none in that record.\n\nWhat is still missing? Our record holds only some sentences of the paper's abstract, its short summary, not the full paper. Those sentences give no total for plastic emissions and no error ranges. They do not say whether the estimates were tested against new measurements.\n\nWhat can you take from this? An estimate from a model is not a measurement. Ask how many places were measured, and whether the estimates were tested where nobody measured. Until another team repeats the work, read the index and its levels as the authors' result.",
+  "based_on": [
+    "cu:2026-01-12-01"
+  ],
+  "sources": [
+    {
+      "id": "l1",
+      "kind": "paper",
+      "title": "Global Coastline Plastic Emissions into the Oceans",
+      "publisher": "Environmental Science & Technology",
+      "affiliation": null,
+      "url": "https://doi.org/10.1021/acs.est.5c15230",
+      "doi": "10.1021/acs.est.5c15230",
+      "published_at": "2026-01-12"
+    }
+  ],
+  "terms": [
+    {
+      "new": false,
+      "id": "unsupervised-learning"
+    }
+  ]
+}

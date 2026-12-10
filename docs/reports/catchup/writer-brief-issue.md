@@ -7,13 +7,13 @@ written findings in `seed/catchup/findings/` at once, as one special issue, with
 
 ## Where things are
 
-- Findings: `/home/user/unveilingtracker/seed/catchup/findings/<stem>.json` (22 files). Learn pieces: `/home/user/cu-out/learn/<slug>.json`
-  (those that exist; a `.unwritable.json` means no piece). Output: `/home/user/cu-out/issue.json`.
+- Findings: `/home/user/unveilingtracker/seed/catchup/findings/<stem>.json` (22 files). Learn pieces: the eight discovery pieces in `/home/user/cu-out/learn-disc/<slug>.json`
+  (concept cards are being written elsewhere and are not yours to name). Output: `/home/user/cu-out/issue.json`.
 - The schema is `CatchUpIssue` in `lib/schema/catchup.ts` (`id` is `"2026-so-far"`), the table of fields is in SPEC.md section 12.7 "The special issue
   '2026 so far'" (`grep -n 'special issue "2026 so far"' SPEC.md`), the rules for words are STYLE.md section 8 and SPEC.md section 4.12 "Word budgets"
   (Issue week 150, Development text 70, Trend note 120, Didn't hold entry 40).
 - The checker (run until it says OK for the issue):
-  `cd /home/user/unveilingtracker && npx tsx /tmp/claude-0/-home-user/8017d9f9-d622-5e85-882c-d3d9bb3f1cdd/scratchpad/cu/tools/cu-assemble.ts --learn-dir /home/user/cu-out/learn --issue /home/user/cu-out/issue.json`
+  `cd /home/user/unveilingtracker && npx tsx /tmp/claude-0/-home-user/8017d9f9-d622-5e85-882c-d3d9bb3f1cdd/scratchpad/cu/tools/cu-assemble.ts --learn-dir /home/user/cu-out/learn-disc --issue /home/user/cu-out/issue.json`
   (add `--all` to see every issue of the whole folder, not only the issue's and the Learn pieces' own). It checks the shape, that every written finding
   with an AI role is a development exactly once and ranked by significance (ISSUE_ORDER), the word budgets, HYPE_WORDS, READING_LEVEL, the figure rule
   (below) and ISSUE_SECTIONS.
@@ -43,7 +43,7 @@ written findings in `seed/catchup/findings/` at once, as one special issue, with
   the leading journals that use AI, compared with 2015 to 2019, the newest weeks provisional) and what to look for, and that the catch-up's own 2026
   Landmarks are not counted in the Landmark measure yet (Pace C counts none of them until a later update adds the whole 2026 frame). Read `lib/page-text.ts`
   and `content/metrics/` (the newest file) for how the Pace is described, never to copy a number.
-- `learn`: the slug of the strongest discovery that exists in `/home/user/cu-out/learn/` (the one retelling the highest-significance, best-checked finding), or
+- `learn`: the slug (the file name without .json) of the strongest discovery in `/home/user/cu-out/learn-disc/` (the one retelling the highest-significance, best-checked finding), or
   null if there is no discovery.
 - `didnt_hold`: one entry for each development whose last rung is `disputed` or `retracted` (at most 40 words each: what fell and who says so). If none of the
   written findings is at those rungs, `[]`.

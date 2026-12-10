@@ -85,9 +85,8 @@
       "definition": "A fixed set of tests used to compare how well different systems do the same task."
     },
     {
-      "new": true,
-      "term": "large language model",
-      "definition": "A computer program trained on very large amounts of text. Given a prompt, it writes new text in reply."
+      "new": false,
+      "id": "large-language-model"
     }
   ],
   "related": [],
