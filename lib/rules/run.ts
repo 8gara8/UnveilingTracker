@@ -12,7 +12,7 @@
 // data-only edition reads `input.edition`).
 
 import type { LoadedConfig } from "../config";
-import { draftFilings } from "../items";
+import { draftFilings, hasAiRole } from "../items";
 import { byCodeUnit } from "../ids";
 import type { Brief } from "../schema/brief";
 import type { IsoDate } from "../schema/common";
@@ -106,6 +106,22 @@ export interface PublishedContent {
   readonly learn?: readonly LearnPiece[];
 }
 
+/**
+ * The second form of `validateAll()`'s `publishing` (SPEC §12.7 "The publish path"): the stored special issue the 2026 catch-up is publishing, by
+ * its id. No brief is being published then: the records being published are the issue, the catch-up findings it lists, the push's catch-up findings
+ * with no AI role, the terms and the Learn pieces that go with them (`beingPublishedByIssue()`).
+ */
+export interface PublishingIssue {
+  readonly issue: string;
+}
+
+/** What `validateAll()` is told it is publishing: an edition's date, or the special issue of the catch-up. */
+export type Publishing = IsoDate | PublishingIssue;
+
+/** True for the issue form of `Publishing`. */
+export const isPublishingIssue = (publishing: Publishing | null | undefined): publishing is PublishingIssue =>
+  typeof publishing === "object" && publishing !== null;
+
 export interface PublishedOptions {
   config: LoadedConfig;
   /** The date in a `YYYY-MM-DD.json` file name, when a file is validated. */
@@ -114,9 +130,9 @@ export interface PublishedOptions {
    * The date being published (`validateAll()`'s `publishing`): the brief of that date, the findings first briefed on it (whole) or
    * given text by it (that text alone, `beingPublishedOf()`; a Ledger seed is one of these from its first brief), the terms first
    * used on it, the corrections dated on it and the reports decided on it are being published and are judged against `config/`
-   * (SPEC §4.12 "Stored records"). Absent or null: none is.
+   * (SPEC §4.12 "Stored records"). Or `{ issue }`, the special issue of the 2026 catch-up (`PublishingIssue`). Absent or null: none is.
    */
-  publishing?: IsoDate | null;
+  publishing?: Publishing | null;
   /** D for a run with no brief: the date a stored record is filed on. Ignored when there is a brief, whose own date is D. */
   date?: IsoDate;
   /** The rules to run; default RULES (tests pass their own). */
@@ -136,6 +152,33 @@ function newPartsOf(finding: Finding, date: IsoDate): NewParts {
   };
 }
 
+/** Nothing is being published: every stored record is an archived one. */
+function beingNone(): BeingPublished {
+  return { brief: false, findings: new Set(), parts: new Map(), terms: new Set(), corrections: new Set(), reports: new Set(), issues: new Set(), learn: new Set() };
+}
+
+/**
+ * Which stored records the run judges against `config/` when the 2026 catch-up's special issue is the target (SPEC §12.7 "The publish path"): the issue
+ * itself, each catch-up finding it lists (judged whole, as a finding first briefed on the issue's date that is no seed), the push's catch-up findings with
+ * no AI role (they are no development of any issue, and their `catch_up` rung entries are recorded on the issue's date), the terms whose `first_finding` or
+ * `first_learn` is one of those, and the Learn pieces published on the issue's date. No brief, correction or report is being published, and every other
+ * record is archived. An issue the folder does not hold publishes nothing (`validateAll()` says so with one XREF at `(publishing)`).
+ */
+export function beingPublishedByIssue(content: PublishedContent, issueId: string): BeingPublished {
+  const issue = (content.issues ?? []).find((i) => i.id === issueId);
+  if (issue === undefined) return beingNone();
+  const listed = new Set(issue.developments.map((d) => d.finding_id));
+  const findings = new Set<string>();
+  for (const f of content.findings) {
+    if (!f.catch_up || f.history) continue;
+    if (listed.has(f.id) || (!hasAiRole(f) && f.rung_history.some((e) => e.by === "catch_up" && e.recorded === issue.date))) findings.add(f.id);
+  }
+  const learn = new Set((content.learn ?? []).filter((l) => l.published === issue.date).map((l) => l.id));
+  const ofRecords = (t: Term): boolean => (t.first_finding !== null && findings.has(t.first_finding)) || (t.first_learn !== null && learn.has(t.first_learn));
+  const terms = new Set(content.terms.filter(ofRecords).map((t) => t.id));
+  return { brief: false, findings, parts: new Map(), terms, corrections: new Set(), reports: new Set(), issues: new Set([issue.id]), learn };
+}
+
 /**
  * Which stored records the run judges against `config/` (SPEC §4.12 "Stored records"), given the date being published. A finding
  * first briefed on that date is judged whole, a Ledger seed (`history`, §8.13) excepted: its title, explainer and figure were written
@@ -145,12 +188,11 @@ function newPartsOf(finding: Finding, date: IsoDate): NewParts {
  * the finding stays an archived record (`parts`). `updated` also moves when a `removed` correction rewrites a finding (§4.10) or the
  * Chinese backlog fills it (§4.6); neither adds text, so a finding changed only that way is no record being published.
  */
-export function beingPublishedOf(brief: Brief | null, content: PublishedContent, publishing: IsoDate | null): BeingPublished {
+export function beingPublishedOf(brief: Brief | null, content: PublishedContent, publishing: Publishing | null): BeingPublished {
   const findings = new Set<string>();
   const parts = new Map<string, NewParts>();
-  if (publishing === null) {
-    return { brief: false, findings, parts, terms: new Set(), corrections: new Set(), reports: new Set(), issues: new Set(), learn: new Set() };
-  }
+  if (publishing === null) return beingNone();
+  if (isPublishingIssue(publishing)) return beingPublishedByIssue(content, publishing.issue);
   for (const f of content.findings) {
     if (f.first_brief === publishing && !f.history) {
       findings.add(f.id);
