@@ -34,7 +34,7 @@ import { DEFAULT_CLAUDE_BIN, DEFAULT_CLAUDE_CONFIG_DIR } from "@/scripts/lib/age
 import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
 import { KEYCHAIN_SERVICE } from "@/scripts/lib/keychain";
 import { STALE_AFTER_MS } from "@/scripts/lib/lock";
-import { agentTranscript, runPaths } from "@/scripts/lib/paths";
+import { agentTranscript, issueTranscript, runPaths } from "@/scripts/lib/paths";
 import { KEEP_DAYS, pruneCache, pruneRunFiles } from "@/scripts/lib/prune";
 import { LINES, parseRunLine } from "@/scripts/lib/run-lines";
 import { SNAPSHOT_HEADERS, SNAPSHOT_LIMITS } from "@/scripts/lib/snapshot";
@@ -1292,8 +1292,9 @@ describe("docs/RUNBOOK.md against the code", () => {
     // The placeholder is DATE alone or the start of a file name this run writes (runPaths); never DATE with letters after it.
     expect(RUNBOOK.match(/\bDATE[A-Za-z]/g)).toBeNull();
     const p = runPaths(ROOT, D);
-    const names = [...Object.values(p).filter((v): v is string => typeof v === "string"), agentTranscript(p, 7), agentTranscript(p, 7, 8)]
-      .map((f) => path.relative(ROOT, f).replaceAll(path.sep, "/").replaceAll(D, DATE).replace(/agent-7-repair-8/, "agent-N-repair-K").replace(/agent-7/, "agent-N"));
+    // The issue pass's transcripts (SPEC §8.2 stage 9a) have the repair round written K, as the agent's do.
+    const names = [...Object.values(p).filter((v): v is string => typeof v === "string"), agentTranscript(p, 7), agentTranscript(p, 7, 8), issueTranscript(p), issueTranscript(p, 8)]
+      .map((f) => path.relative(ROOT, f).replaceAll(path.sep, "/").replaceAll(D, DATE).replace(/agent-7-repair-8/, "agent-N-repair-K").replace(/agent-7/, "agent-N").replace(/issue-1-repair-8/, "issue-1-repair-K"));
     for (const t of new Set(RUNBOOK.match(/\bDATE\.[A-Za-z][\w.-]*[A-Za-z0-9]/g))) {
       const generic = t.replace(/agent-\d+-repair-\d+/, "agent-N-repair-K").replace(/agent-\d+/, "agent-N");
       expect(names.some((n) => n.includes(generic)), `${t} is no file name of runPaths()`).toBe(true);
