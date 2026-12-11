@@ -6023,7 +6023,7 @@ reach, `proposals` the number made, and `requests` the requests made to each sou
 requests and retries against the feed's budget of 6, `curator` page requests, and
 `openalex` requests asked of the client, failures included). The standalone `npm run recheck` passes
 no key and fills `rungs.fast`. The morning run (§8.2, stage 4) passes no key either, copies no `fast`
-into its log and does not call `forgetProposed()`.
+into its log and takes its proposals back with `forgetProposed()` (§8.2, "The re-check's memory").
 
 **To verify live (Kobol).** The GitHub search `search/issues?q=repo:leanprover-community/mathlib4 is:pr
 is:merged "<arXiv id>"&per_page=5` and the contents request for a known file answer unauthenticated
@@ -7521,6 +7521,15 @@ is stored as two notes, each kept or dropped whole by that cap.
 | 10 | `deploy` | Cyber's `waitForEdition()`: the site's `ut-edition` meta tag shows D's edition, and on a Saturday whose issue published its `ut-issue` meta shows D too (Deploy check, below). It compares the date and the edition, not `published_at`, so when a `--force` run replaces an edition with one of the same kind, the replaced edition's page already matches: the check is a note, not a gate | A note |
 | 11 | `links` | Cyber's post-publish link check on the URLs first cited today (a new Learn piece's own sources included) | A note |
 | | finish | End record, the run's summary and reply file (§8.8: a day's one line, or on a Saturday the issue as the chat edition), `pruneRunFiles()` (the run's own date stays, however old it is, §0.4 row 401), `needs-review/D/` on an `error_code` | Cyber's |
+
+**The re-check's memory (§5.8).** The rung watch remembers the fast routes' proposals when stage 4 runs, before the filing pass sees them,
+so a run that hands them to no published full edition takes them back: `finish()` calls `forgetProposed(root, proposals)` with the
+re-check's proposals when the run is not a dry run or an `issue_due` rerun (neither wrote any memory), the re-check ran, and no full
+edition was published by this run (`state.full` is null: the filing pass failed, `--data-only`, or the run was too late; a retry
+whose attempt 2 publishes the full edition keeps them). The function takes back only the addresses it finds in the remembered list, so
+the proposals of every kind are passed. A run a signal or the watchdog stopped never reaches `finish()`, so a run of a morning with no
+full edition stored (`new` or `resume`) takes back, at the start of its stage 4 and before it removes `logs/D.recheck.json`, the
+proposals that file lists. The weekly issue's context carries no proposals, so stage 9a takes none back.
 
 **Repairs and soft gates.** Each attempt has one validate loop, so its repair rounds are numbered from 1
 (`logs/D.agent-N-repair-K.jsonl`) and counted against `repair_rounds` for that attempt alone. Round 1 runs

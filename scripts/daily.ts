@@ -84,7 +84,7 @@ import {
   PublishError, publishDataOnly, publishFull, publishIssue, publishStatus, failedFeedNames, realSleep, type PublishOptions, type Sleep, type StatusEvent,
 } from "./publish";
 import {
-  applyLinkResults, checkLinks, intakeReports, recheckFindings, recheckRecord, safetyFlags, writeRecheckLog, type IntakeResult,
+  applyLinkResults, checkLinks, forgetProposed, intakeReports, readRecheckLog, recheckFindings, recheckRecord, safetyFlags, writeRecheckLog, type IntakeResult,
   type LinkResult, type LinksOutcome, type RungWatchResult,
 } from "./recheck";
 import type { FlaggedRecord } from "../lib/schema/misc";
@@ -811,6 +811,17 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     const mf = state.mf;
 
     // 4. The re-check (at least 6 min before the run's end limit): the rung watch, the safety flags and the reports intake.
+    // An earlier run of this morning that was stopped before its finish (a signal, the watchdog) left its proposals remembered with no edition that
+    // carries them: the proposals its log lists are taken back first, so this run proposes them again (§8.2 stage 4). Only a morning with no full
+    // edition stored can have such a log, and a dry run remembered nothing.
+    if (!dryRun && (idem.state === "new" || idem.state === "resume")) {
+      try {
+        const earlier = readRecheckLog(root, D);
+        if (earlier) forgetProposed(root, earlier.proposals, line);
+      } catch (e) {
+        line(errorText(e));
+      }
+    }
     fs.rmSync(P.recheck, { force: true });
     if (sch.endLimit - now() < P3_LIMITS.linksMinLeftMs) {
       setStage(cur(), "recheck", { status: "skipped", note: NOTES.tooLittleTime(hhmm(sch.endLimit)) });
@@ -1379,6 +1390,16 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     const issueCarries = state.code === null || rec.issue !== null;
     const dueEdition = idem.state === "issue_due" && issueCarries && (idem.existing?.edition === "full" || idem.existing?.edition === "partial") ? idem.existing.edition : null;
     const outcome = outcomeFor({ dryRun, skipped: state.skipped, full: state.full, dataOnly: state.dataOnly, issueDue: dueEdition });
+    // The rung watch remembered its fast proposals at stage 4, before the filing pass. A run that published no full edition (the pass failed, `--data-only`,
+    // too late) did not hand them to an edition, so they are taken back: the next run, or the next morning, reads those findings first and proposes
+    // them again (§8.2 stage 4). A dry run and an `issue_due` rerun wrote no memory, and a published full edition carried them.
+    if (!dryRun && idem.state !== "issue_due" && watch !== null && !state.full) {
+      try {
+        forgetProposed(root, watch.proposals, line);
+      } catch (e) {
+        line(errorText(e));
+      }
+    }
     // The code stages 4 to 9 raised, else `E_ISSUE` when the issue failed and the run has no other; a full or partial edition whose issue failed keeps
     // `E_ISSUE` too (a code that does not fail the run: the edition is out, exit 0). §8.2 "Finish", "E_ISSUE".
     let errorCode = runErrorCode({ outcome, code: state.code, issue: rec.issue });
