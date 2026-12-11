@@ -1112,20 +1112,30 @@ describe("step 6: idempotency on a Saturday, the issue_due state (SPEC §8.2 \"R
     expect(fs.existsSync(path.join(SITE_CONTENT, "briefs", "2026-11-07.json"))).toBe(false);
   });
 
-  it("PF7 a full day file with no issue on a Saturday is issue_due, with the issueDue note, the day file and no issue returned", () => {
-    for (const clock of ["normal", "after_hard_stop"] as const) {
-      const r = idem(dayFile("full"), { clock });
-      expect(r.state, clock).toBe("issue_due");
-      expect(r.note, clock).toBe(NOTES.issueDue);
-      expect(r.existing?.edition, clock).toBe("full");
-      expect(r.existingIssue, clock).toBeNull();
-    }
+  it("PF7 a full day file with no issue on a Saturday is issue_due on the normal clock, with the issueDue note, the day file and no issue returned", () => {
+    const r = idem(dayFile("full"), { clock: "normal" });
+    expect(r.state).toBe("issue_due");
+    expect(r.note).toBe(NOTES.issueDue);
+    expect(r.existing?.edition).toBe("full");
+    expect(r.existingIssue).toBeNull();
     // The same for a partial one.
     const partial = idem(dayFile("partial"));
     expect(partial).toMatchObject({ state: "issue_due", note: NOTES.issueDue, existingIssue: null });
     expect(partial.existing?.edition).toBe("partial");
     // The old-style brief the sample holds for 2026-10-17 counts as a stored day file here too: the issue is what is missing.
     expect(idem(SITE_CONTENT, { date: SAT_NO_ISSUE })).toMatchObject({ state: "issue_due", note: NOTES.issueDue, existingIssue: null });
+  });
+
+  it("PF7 after the hard stop a Saturday day file with no issue is skip_published as before R3, never issue_due (the issue pass could only end skipped_late)", () => {
+    // `after_hard_stop` is a start without --no-deadline after 04:25; a `--no-deadline` rerun has the normal clock and is the remedy.
+    for (const edition of ["full", "partial"] as const) {
+      const r = idem(dayFile(edition), { clock: "after_hard_stop" });
+      expect(r.state, edition).toBe("skip_published");
+      expect(r.note, edition).toBe(NOTES.alreadyPublished(taipeiTime(r.existing!.published_at)));
+      expect(r.existing?.edition, edition).toBe(edition);
+      expect(r.existingIssue, edition).toBeNull();
+    }
+    expect(idem(SITE_CONTENT, { date: SAT_NO_ISSUE, clock: "after_hard_stop" }).state).toBe("skip_published");
   });
 
   it("PF7 both stored: skipped as published, with the issue returned and the alreadyPublished note", () => {

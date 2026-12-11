@@ -378,9 +378,11 @@ export type IdempotencyState = "new" | "resume" | "skip_published" | "skip_late"
  *
  * R3 (§8.2 "Reruns"): a full or partial day file on a Saturday with no issues/D.json is `issue_due` with the issueDue note, instead of
  * skip_published: the run skips the filing (stages 5 to 9) and writes only the issue. That needs `!force` (a forced run replaces the day file
- * and writes the issue after it, so it is `replace`), `!dataOnly` and `!noIssue` (the run then has nothing to do, so skip_published stands) and a
- * clock that lets a run draft or finish (normal, or after_hard_stop, where stage 9a ends `skipped_late` and says so in the reply; too_late,
- * too_early and cyber_run were decided above). Both stored on a Saturday: skip_published as on any day, unless --force.
+ * and writes the issue after it, so it is `replace`), `!dataOnly` and `!noIssue` (the run then has nothing to do, so skip_published stands) and
+ * the normal clock, where the issue pass can still start (too_late, too_early and cyber_run were decided above). After the hard stop
+ * (`after_hard_stop`, a start without --no-deadline after 04:25) the issue pass can never start in time (stage 9a would end `skipped_late`
+ * after two status commits and the re-check's reads), so it is skip_published as before R3; the remedy is the `--no-deadline` rerun, whose
+ * clock is normal. Both stored on a Saturday: skip_published as on any day, unless --force.
  */
 export function idempotency(o: { contentDir: string; date: string; clock: ClockState; force: boolean; dataOnly?: boolean; noIssue?: boolean }):
   { state: IdempotencyState; existing: Brief | null; existingIssue: Issue | null; note: string | null } {
@@ -393,7 +395,7 @@ export function idempotency(o: { contentDir: string; date: string; clock: ClockS
   if (!existing) return out("new", null);
   if (existing.edition === "data_only") return out("resume", null);
   if (o.force && o.clock === "normal" && !o.dataOnly) return out("replace", null);
-  if (isSaturday(o.date) && existingIssue === null && !o.force && !o.dataOnly && !o.noIssue) return out("issue_due", NOTES.issueDue);
+  if (isSaturday(o.date) && existingIssue === null && o.clock === "normal" && !o.force && !o.dataOnly && !o.noIssue) return out("issue_due", NOTES.issueDue);
   return out("skip_published", NOTES.alreadyPublished(taipeiTime(existing.published_at)));
 }
 

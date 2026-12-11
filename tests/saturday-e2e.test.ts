@@ -596,6 +596,82 @@ describe("a Saturday that already has an issue", () => {
     expectContentOnly(h);
     expectWholeTree(h);
   }, TIMEOUT);
+
+  /** The card of E16: a concept card that defines one term, so a rollback of its issue would take the card, the term and the issue's file out. */
+  const cardWithTerm = () => newCard({
+    text: `A lab notebook is a dated record of what a lab did. ${conceptText(19)}`,
+    terms: [{ new: true, term: "Lab notebook", definition: "A dated record of what a lab did and saw." }],
+  });
+
+  /** A Saturday whose filing failed (no draft) but whose issue was written from the data-only day file: four commits, exit 3, the clock two minutes on. */
+  async function filingFailedIssuePublished(h: Harness): Promise<{ issue: string; learn: string; glossary: string }> {
+    h.fakeAgent({ mode: "nodraft", issue: issuePass(issueDraftOf(ctx, { learn: { id: null, new: cardWithTerm() } })) });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(3);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "issue", "status"]);
+    expect(JSON.parse(h.remoteFile(`content/briefs/${S}.json`)!)).toMatchObject({ format: "day", edition: "data_only" });
+    expect(lastRun(h).issue).toMatchObject({ outcome: "ok", learn: "new" });
+    h.clock.set(h.clock() + 2 * MIN);
+    return { issue: h.remoteFile(`content/issues/${S}.json`)!, learn: h.remoteFile("content/learn/what-a-lab-notebook-is.json")!, glossary: h.remoteFile("content/glossary.json")! };
+  }
+
+  it("E40 a plain rerun of a Saturday whose filing failed but whose issue published keeps the issue: the filing's edition commit deletes nothing of the issue, its Learn piece or its term, and stage 9a logs that the issue is stored", async () => {
+    const h = sat();
+    const first = await filingFailedIssuePublished(h);
+    // The rerun's filing succeeds. Its day file replaces the data-only one; the issue was built from that day file and names none of the rerun's findings, so it stands.
+    fakeMorning(h, issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("03:22") })));
+    const callsBefore = issueCalls(h).length;
+    expect(await morning(h, ["--trigger", "manual"]), logOf(h)).toBe(0);
+    expect(subjects(h).map((x) => x.replace(/ run \d{8}-\d{6}/, "")).slice(4)).toEqual([
+      `status: ${S} · started`, `edition: ${S} (full, English-only)`, `status: ${S} · finished (published_full)`,
+    ]);
+    const log = h.remoteLog();
+    expect(log[5]!.files).toContain(`content/briefs/${S}.json`);
+    expect(log[5]!.files).not.toContain(`content/issues/${S}.json`);
+    expect(log[5]!.files).not.toContain("content/learn/what-a-lab-notebook-is.json");
+    expect(log[5]!.files).not.toContain("content/glossary.json");
+    expect(h.remoteFile(`content/issues/${S}.json`)).toBe(first.issue);
+    expect(h.remoteFile("content/learn/what-a-lab-notebook-is.json")).toBe(first.learn);
+    expect(h.remoteFile("content/glossary.json")).toBe(first.glossary);
+    expect(JSON.parse(h.remoteFile(`content/briefs/${S}.json`)!)).toMatchObject({ format: "day", edition: "full" });
+    // Stage 9a finds the issue stored: no second issue pass, and the record of the earlier run stays the newest with an issue.
+    expect(issueCalls(h)).toHaveLength(callsBefore);
+    expect(logOf(h)).toContain("Issue: skipped (an issue is already stored).");
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_full", error_code: null, issue: null });
+    expect(statusOf(h).runs.find((x) => x.issue !== null)?.issue).toMatchObject({ outcome: "ok" });
+    expect(Issue.parse(issueFile(h))).toMatchObject({ id: S, learn: "what-a-lab-notebook-is" });
+    expect(contentOf(h).learn.find((l) => l.id === "what-a-lab-notebook-is")).toMatchObject({ first_used: S });
+    // The run pushed the day file and no issue, so the deploy check waits for the edition alone (`shows_issue` is set only when an issue was waited for).
+    expect(r.deploy).toMatchObject({ triggered: true, shows_date: S, shows_issue: null });
+    expectContentOnly(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E41 the same rerun with --force replaces both records: the edition commit takes the issue, its Learn piece and its term out, and stage 9a writes the new issue and defines the term again", async () => {
+    const h = sat();
+    await filingFailedIssuePublished(h);
+    const callsBefore = issueCalls(h).length;
+    fakeMorning(h, issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("03:22"), learn: { id: null, new: cardWithTerm() } })));
+    expect(await morning(h, ["--trigger", "manual", "--force"]), logOf(h)).toBe(0);
+    expect(subjects(h).map((x) => x.replace(/ run \d{8}-\d{6}/, "")).slice(4)).toEqual([
+      `status: ${S} · started`, `edition: ${S} (full, English-only)`, `issue: ${S}`, `status: ${S} · finished (published_full)`,
+    ]);
+    const log = h.remoteLog();
+    expect(log[5]!.files).toEqual(expect.arrayContaining([`content/briefs/${S}.json`, `content/issues/${S}.json`, "content/learn/what-a-lab-notebook-is.json", "content/glossary.json"]));
+    expect(issueCalls(h)).toHaveLength(callsBefore + 1);
+    expect(logOf(h)).not.toContain("Issue: skipped (an issue is already stored).");
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", learn: "new" });
+    expect(Issue.parse(issueFile(h))).toMatchObject({ id: S, learn: "what-a-lab-notebook-is" });
+    const glossary = JSON.parse(h.remoteFile("content/glossary.json")!) as { terms: { id: string; first_learn?: string | null }[] };
+    expect(glossary.terms.filter((t) => t.id === "lab-notebook")).toHaveLength(1);
+    expect(glossary.terms.find((t) => t.id === "lab-notebook")).toMatchObject({ first_learn: "what-a-lab-notebook-is" });
+    expect(contentOf(h).learn.find((l) => l.id === "what-a-lab-notebook-is")).toMatchObject({ first_used: S });
+    expectDeployShowsIssue(h);
+    expectContentOnly(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
 });
 
 // ── Weekdays, and the week around the Saturday ───────────────────────────────────────────────────

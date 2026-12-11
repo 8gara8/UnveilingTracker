@@ -6,9 +6,11 @@
 //   tsx scripts/validate.ts FILE --issue [--context F] [--evidence F] [--json]
 //   tsx scripts/validate.ts --all [--dir DIR] [--json]
 //
-// The first form runs `validateDraft()` on the English agent's draft, the second `validateZh()` on the Chinese pass's draft against the
-// English draft EN_FILE it translates, the third `validateIssueDraft()` on the Saturday issue's draft (`drafts/D.issue.json`), the fourth
-// `validateAll()` on a content folder (`--dir`, else `UT_CONTENT_DIR`, else `content/`;
+// The first form runs `validateDay()` on the English agent's day draft (`drafts/D.json`) when its context is the filing context (format "day",
+// SPEC §4.15), which is every morning's, and `validateDraft()` on a draft whose context is one of the old weekday, Monday or Sunday formats
+// (the legacy fixtures); the context is the run's truth, never the draft's own `schema_version`. The second form runs `validateZh()` on the
+// Chinese pass's draft against the English draft EN_FILE it translates, the third `validateIssueDraft()` on the Saturday issue's draft
+// (`drafts/D.issue.json`), the fourth `validateAll()` on a content folder (`--dir`, else `UT_CONTENT_DIR`, else `content/`;
 // an empty or missing folder passes). Exit 0 valid, 1 invalid, 2 usage, an input that cannot be read or a report that cannot be written,
 // so a run that could not judge is never taken for a draft that failed. The forms' flags do not mix (`--context` and `--evidence` belong
 // to the English form and to the issue form, each with its own default file), a flag is given once, and a flag needs a value.
@@ -26,7 +28,8 @@
 // SCHEMA error at `(file)` (the text `validateAll()` gives a stored file), exit 1; a file that is missing or is not a file is exit 2.
 //
 // Stored records. The English form reads the content folder (`contentDir()` of lib/site.ts: `UT_CONTENT_DIR`, else `content/`) and gives
-// `validateDraft()` its `stored`: every stored finding briefed in the 90 days up to D (DUPLICATE's window), every older finding the
+// the validator its `stored`, as the folder stands (the validate loop and the hand publish judge a rerun against the records before the earlier run
+// of D, `beforeEarlierRun()`, which this command does not): every stored finding briefed in the 90 days up to D (DUPLICATE's window), every older finding the
 // context lists or a string of the draft names, every stored correction and every glossary term. The Chinese form gives `validateZh()`
 // the findings the English draft names and every backlog finding its context lists (`zhBacklogIds()`), with the corrections and terms. The issue
 // form gives `validateIssueDraft()` the findings the issue draft names and every finding its context lists, with the corrections and terms, and, when
@@ -68,7 +71,7 @@ import { error } from "../lib/rules/types";
 import { contextFindingIds } from "../lib/rules/views";
 import { ID_PATTERNS } from "../lib/schema/common";
 import { Brief } from "../lib/schema/brief";
-import { AgentContext, IssueContext } from "../lib/schema/context";
+import { AgentContext, IssueContext, isFilingContext } from "../lib/schema/context";
 import { ZhContext } from "../lib/schema/draft-zh";
 import { Finding } from "../lib/schema/finding";
 import { GlossaryFile } from "../lib/schema/glossary";
@@ -76,7 +79,7 @@ import { MetricsFile } from "../lib/schema/metrics";
 import { ArchiveIndex, CorrectionsFile, Evidence, ReportsFile } from "../lib/schema/misc";
 import { Pack } from "../lib/schema/pack";
 import { contentDir } from "../lib/site";
-import { toResult, validateAll, validateDraft, validateZh, zhBacklogIds, type StoredRecords, type ValidationIssue, type ValidationResult } from "../lib/validate";
+import { toResult, validateAll, validateDay, validateDraft, validateZh, zhBacklogIds, type StoredRecords, type ValidationIssue, type ValidationResult } from "../lib/validate";
 import { catchUpDates, readIssues, readLearnPieces, unreadableRecords } from "../lib/stored-records";
 import { validateIssueDraft } from "../lib/validate-issue";
 import { jsonFromBytes } from "../lib/validate-stored";
@@ -496,7 +499,9 @@ function runEnglish(file: string, values: Values, root: string, io: Io): number 
 
   const ids = new Set([...findingIdsIn(draft.value), ...contextFindingIds(context)]);
   const stored = readStoredRecords(path.resolve(root, contentDir()), { date: context.date, ids }, contentDir());
-  const result = validateDraft(draft.value, { context, evidence, metrics, pack, stored, config: loadConfigAt(root), fileDate });
+  const inputs = { evidence, metrics, pack, stored, config: loadConfigAt(root), fileDate };
+  // The context is the run's truth: a filing context (every morning's) takes the day draft's judge, any other the legacy one (SPEC §8.6).
+  const result = isFilingContext(context) ? validateDay(draft.value, { ...inputs, context }) : validateDraft(draft.value, { ...inputs, context });
   return report(io, file, result, values.json === true);
 }
 

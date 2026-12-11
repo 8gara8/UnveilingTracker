@@ -66,6 +66,7 @@ import { rollbackIssue } from "./apply-issue";
 import { breakingOf, filedAs, isFilingPath, type FilingPath } from "./items";
 import type { MetricsFile } from "./schema/metrics";
 import { PACE_MISSING } from "./metrics/pace";
+import { issueFieldCapProblems, issueSectionsProblems } from "./rules/issues";
 import { isL10nShape } from "./rules/published";
 import { CHANGE_ROUTE, isCountedRung, isFellRung, rungOf, scriptRungChange, scriptRungEntry, type ScriptChange } from "./rungs";
 import { Brief, DayFile, isDayFile, type BriefComputed, type DayRungChange, type WeekReview, type WeekdayBrief } from "./schema/brief";
@@ -100,7 +101,7 @@ import { countZhChars } from "./zh";
  */
 export type ApplyErrorCode =
   | "DATE" | "ZH_NOT_BUILT" | "NO_FINDING" | "NO_SOURCE" | "NO_REF" | "NO_VALUE" | "NO_EDITION" | "NO_REPORT" | "REPORT_STATE"
-  | "NO_ISSUE" | "NO_LEARN" | "TERM_EXISTS" | "ID_RANGE" | "SCHEMA" | "STORED_INVALID"
+  | "NO_ISSUE" | "NO_LEARN" | "TERM_EXISTS" | "TERM_IN_USE" | "ID_RANGE" | "SCHEMA" | "STORED_INVALID"
   // The Saturday issue's (lib/apply-issue.ts, SPEC §8.7): no day file D is stored, D is no Saturday, an issue D is stored and the run does not replace
   // it, a stored correction names the issue or a record a rollback would drop.
   | "NO_DAY" | "NOT_SATURDAY" | "ISSUE_EXISTS" | "ISSUE_CORRECTED";
@@ -227,6 +228,13 @@ export interface ApplyInput {
    * when the record has none, which leaves the note's second clause out.
    */
   readonly screened?: number | null;
+  /**
+   * The run replaces what an earlier run of D wrote (`--force`, and a dry run, which works on a copy; SPEC §8.7): the issue D stored goes out with
+   * the edition (`rollbackIssue()`), since it names the earlier edition's findings. Absent or false, a plain rerun (the `resume` of a data-only day
+   * file) keeps the issue D, which was written from that very day file, unless the new day file's Breaking finding or a field's places would break the
+   * issue's own rules (`issueStandsBeside()`); the issue then goes out as on a forced run, and stage 9a writes a new one.
+   */
+  readonly force?: boolean;
 }
 
 /** What an edition writes. A file's field is null when the edition leaves it as it was. */
@@ -441,6 +449,11 @@ export function applyScriptChanges(
  * The script's entries recorded D stay: the data-only edition wrote them, and `applyScriptChanges()` holds them. Corrections, reports and
  * the other terms stay as the earlier run left them (a correction is a published record, §4.10). On a first run of the edition nothing
  * carries these marks and nothing changes.
+ *
+ * A history seed or a catch-up finding that the earlier run listed as an item was not first published on D: it takes the second branch, so its
+ * file stays and only D, the agent's entries and the dated note D come out. A term a dropped finding first used stays out of the drop only if no
+ * finding that stays lists it; otherwise the rerun is refused (`ApplyError` TERM_IN_USE, naming the term and the finding), since the stored finding
+ * would name a term the glossary no longer holds. The maps are changed in place, and a refusal leaves them as they were after the finding loop.
  */
 export function rollbackEdition(
   findings: Map<string, Finding>, glossary: Map<string, Term>, date: IsoDate,
@@ -448,7 +461,9 @@ export function rollbackEdition(
   const dropped: string[] = [];
   const touched = new Set<string>();
   for (const f of [...findings.values()]) {
-    if (f.first_brief === date && !f.history) {
+    // A history seed or a catch-up finding was first published long before D whatever `first_brief` says (the schema dates both by `first_published`,
+    // SPEC §4.3), so a day file that listed it only gave it D among its `briefs`: it is taken out of that list below, never deleted.
+    if (f.first_brief === date && !f.history && !f.catch_up) {
       if (f.briefs.every((b) => b === date)) {
         findings.delete(f.id);
         dropped.push(f.id);
@@ -484,14 +499,17 @@ export function rollbackEdition(
     touched.add(f.id);
   }
   const gone = new Set(dropped);
-  let termsDropped = false;
-  for (const t of [...glossary.values()]) {
-    if (t.first_date === date && t.first_finding !== null && gone.has(t.first_finding)) {
-      glossary.delete(t.id);
-      termsDropped = true;
+  const outTerms = [...glossary.values()].filter((t) => t.first_date === date && t.first_finding !== null && gone.has(t.first_finding));
+  // A term the rerun takes out must be listed by no finding that stays: the stored finding would name a term the glossary lacks (XREF). That is a finding
+  // another edition showed or one stored after D (such as a catch-up finding), so the rerun is refused, by ids, and a person resolves it first (SPEC §8.7).
+  for (const t of outTerms) {
+    const user = [...findings.values()].find((f) => f.terms.includes(t.id));
+    if (user !== undefined) {
+      throw new ApplyError("TERM_IN_USE", `the term ${t.id} was first used by ${t.first_finding}, which the rerun of ${date} takes out, and ${user.id} still lists it, so the edition is not replaced`);
     }
   }
-  return { dropped: dropped.sort(compareFindingIds), touched, termsDropped };
+  for (const t of outTerms) glossary.delete(t.id);
+  return { dropped: dropped.sort(compareFindingIds), touched, termsDropped: outTerms.length > 0 };
 }
 
 // ── Ids (§4.3) ───────────────────────────────────────────────────────────────────────────────────
@@ -804,10 +822,44 @@ function invalid(what: string, result: ValidationResult): ApplyError {
 }
 
 /**
+ * Whether the stored weekly issue D can stand beside `after`, the world after a plain rerun's filing (SPEC §8.7 "A rerun of D"). The issue was written
+ * from the day file D it found stored, a data-only one, so what the new day file changes under it that the issue's own rules read from the day files of
+ * its window is the Breaking findings, which ISSUE_SECTIONS and ISSUE_FIELD_CAP ask. Both rules are asked with the stored issue and the window's Breaking
+ * findings as `after` holds them, the functions the stored-record rules run, so this answer and `validateAll()`'s never differ on those two codes. An issue
+ * that is not weekly has no such rule. A rung entry the filing records on D for the first finding of a Learn piece the issue published (LEARN_BASIS) is
+ * not asked here: it is rare, and stage 9's `validateAll()` of the tree judges it.
+ */
+export function issueStandsBeside(issue: Issue, after: Pick<StoredWorld, "briefs" | "findings" | "corrections">): boolean {
+  if (issue.format !== "weekly") return true;
+  const ids = [...new Set(after.briefs
+    .filter((b) => b.date >= issue.covers.from && b.date <= issue.covers.to)
+    .flatMap((b) => (isDayFile(b) && b.breaking !== null ? [b.breaking] : [])))];
+  const findingBy = new Map(after.findings.map((f) => [f.id, f]));
+  const breaking = ids.flatMap((id) => {
+    const f = findingBy.get(id);
+    return f === undefined ? [] : [{ id, field: filedAs(f, after.corrections, issue.date).field }];
+  });
+  return issueSectionsProblems(issue, { weekFindings: null, breaking: ids, earlierLearn: [] }).length === 0 && issueFieldCapProblems(issue, breaking).length === 0;
+}
+
+/**
  * The records a morning's filing writes (SPEC §8.7; see the header): the day file and what it files. Does not check the draft: the
  * caller has validated it. Throws `ApplyError` for an input it cannot write and, last, when the result fails `validatePublished()`.
+ *
+ * A run that replaces an earlier run of D (`input.force`) takes the issue D out first. A plain rerun, the `resume` of a data-only day file, keeps it:
+ * the issue stands beside the new day file when `issueStandsBeside()` says so, and otherwise the run is composed again as a replacement, so stage 9a
+ * finds no issue and writes a new one, and the rerun does not end with a tree the stored-record rules refuse.
  */
 export function applyDraft(i: ApplyInput): ContentChanges {
+  const replace = i.force === true;
+  const kept = applyEdition(i, replace);
+  const issue = replace ? undefined : (i.world.issues ?? []).find((x) => x.id === i.date);
+  if (issue === undefined || issueStandsBeside(issue, kept.world)) return kept;
+  return applyEdition(i, true);
+}
+
+/** `applyDraft()`'s composition. `replaceIssue` runs `rollbackIssue()`: the issue D stored goes out of the world, with what only it wrote. */
+function applyEdition(i: ApplyInput, replaceIssue: boolean): ContentChanges {
   const { date, draft, config, world } = i;
   if (i.zh !== undefined && i.zh !== null) throw new ApplyError("ZH_NOT_BUILT", "the Chinese join is built in P6; P3 passes no Chinese draft");
   if (draft.date !== date) throw new ApplyError("DATE", "the draft is for another date");
@@ -821,10 +873,12 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     if (problem !== null) throw new ApplyError("SCHEMA", `correction ${k} of the draft is refused: ${problem.slice(0, 160)}`);
   });
 
-  // A rerun of the edition first takes the earlier run's writes out: the issue D and what only it introduced (`rollbackIssue()`, which
-  // changes nothing when no issue D is stored), then what the earlier filing wrote (`rollbackEdition()`). The counter still counts the
-  // findings it drops, since an id is never reused (§4.3).
-  const issueUndone = rollbackIssue(world, date);
+  // A rerun of the edition first takes the earlier run's writes out: the issue D and what only it introduced, when the run replaces it
+  // (`rollbackIssue()`, which changes nothing when no issue D is stored; a plain rerun keeps the issue, `applyDraft()`), then what the earlier filing
+  // wrote (`rollbackEdition()`). The counter still counts the findings it drops, since an id is never reused (§4.3).
+  const issueUndone: ReturnType<typeof rollbackIssue> = replaceIssue
+    ? rollbackIssue(world, date)
+    : { world, issuesDropped: [], learnDropped: [], learnRewritten: [], termsDropped: [] };
   const base = issueUndone.world;
   const findings = new Map(base.findings.map((f) => [f.id, clone(f)]));
   const glossary = new Map(base.glossary.map((t) => [t.id, clone(t)]));
