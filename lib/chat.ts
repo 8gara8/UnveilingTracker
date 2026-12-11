@@ -833,9 +833,9 @@ function capped(entries: readonly string[], max = 3): string {
   return [...entries.slice(0, max), ...(entries.length > max ? [`and ${entries.length - max} more`] : [])].join("; ");
 }
 
-/** The "target" a correction names: its finding, edition date or term id. */
-const targetOf = (c: { finding_id: string | null; edition_date: string | null; term_id: string | null }) =>
-  c.finding_id ?? c.edition_date ?? c.term_id ?? "";
+/** The "target" a correction names: its finding, edition date, term, issue or Learn piece (a day file's correction may name the last two). */
+const targetOf = (c: { finding_id: string | null; edition_date: string | null; term_id: string | null; issue_id?: string | null; learn_id?: string | null }) =>
+  c.finding_id ?? c.edition_date ?? c.term_id ?? c.issue_id ?? c.learn_id ?? "";
 
 /**
  * The corrections of a brief that the site shows: one stored in `corrections.json` and whose target is an edition, a finding that

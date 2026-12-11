@@ -10,11 +10,12 @@ import os from "node:os";
 import path from "node:path";
 import { expect } from "vitest";
 import { loadContent, weekdayBriefs, type Content } from "../../lib/content";
-import type { WeekdayBrief } from "../../lib/schema/brief";
-import { RunRecord, RUN_STAGES, type RunStage, type StageRecord } from "../../lib/schema/status";
+import { isDayFile, type DayFile, type WeekdayBrief } from "../../lib/schema/brief";
+import type { Issue } from "../../lib/schema/issue";
+import { IssueRecord, RunRecord, RUN_STAGES, type RunStage, type StageRecord } from "../../lib/schema/status";
 import { CANARY_TOKEN } from "../../lib/vocab";
 
-/** The sample folder (R2's busy variant: it holds day files, which have no chat edition before R3, so this world reads `weekdayBriefs()` only), from the repository root. */
+/** The sample folder (R2's busy variant: weekday briefs up to 2026-10-18, then day files and the weekly issues of the two Saturdays after), from the repository root. */
 export const SAMPLE_DIR = path.join(__dirname, "..", "..", "fixtures", "site-content");
 /** The quiet sample folder (SPEC §7). */
 export const SAMPLE_QUIET_DIR = path.join(__dirname, "..", "..", "fixtures", "site-quiet");
@@ -55,7 +56,7 @@ type Brief = WeekdayBrief;
 export function picks(content: Content = sample()): {
   monday: Brief; sunday: Brief; busiest: Brief; englishOnly: Brief; dataOnly: Brief; noFindings: Brief; alsoOnly: Brief;
 } {
-  // The sample holds weekday briefs only; a day file has no chat edition before R3 (SPEC §4.5).
+  // The weekday formats' picks read the weekday briefs; the day files and the issues have their own pickers below.
   const briefs = weekdayBriefs(content);
   const daily = briefs.filter((b) => b.format === "daily" && b.edition === "full");
   const size = (b: Brief) => b.items.length + (b.story === null ? 0 : 1) + b.corrections.length + b.reports.length + b.ideas.length + b.also.length;
@@ -69,6 +70,15 @@ export function picks(content: Content = sample()): {
     alsoOnly: must(daily.find((b) => b.story === null && b.items.length === 0 && b.also.length > 0), "daily with Also noted lines only"),
   };
 }
+
+/** The day files of a content folder, oldest first. */
+export const dayFilesOf = (content: Content = sample()): DayFile[] => content.briefs.filter(isDayFile);
+
+/** The stored weekly issues of a content folder, newest first (the loader's order). */
+export const weeklyIssues = (content: Content = sample()): Issue[] => content.issues.filter((i) => i.format === "weekly");
+
+/** The sample's special issue (`2026-so-far`). */
+export const specialIssue = (content: Content = sample()): Issue => must(content.issues.find((i) => i.format === "special"), "special issue");
 
 /** The status file's records of a sample date. */
 export function statusRuns(content: Content, date: string): RunRecord[] {
@@ -116,6 +126,21 @@ export function runRecord(date: string, over: Partial<RunRecord> = {}): RunRecor
     deploy: { triggered: true, ready_at: at(date, "03:58", "53"), shows_date: date, shows_edition: "full", shows_issue: null },
     recheck: { findings_checked: 4, rung_changes: 0, proposals: 0, reports_new: 0, reports_decided: 0, flagged: [] },
     links: { checked_at: at(date, "04:01", "13"), checked: 4, ok: 4, unknown: 0, broken: [] },
+    ...over,
+  });
+}
+
+/**
+ * One valid `issue` record of a run (SPEC §8.2): a published issue by default (5 developments, a stored Learn piece, 0 repairs, run at 03:30 on
+ * `date`); `skipped_late`, `skipped_flag` and `not_run` make no agent call and carry no times, `failed` an attempt with its note.
+ */
+export function issueRecord(date: string, outcome: IssueRecord["outcome"] = "ok", over: Partial<IssueRecord> = {}): IssueRecord {
+  const ran = outcome === "ok" || outcome === "failed";
+  return IssueRecord.parse({
+    attempted: ran, repair_rounds: 0, outcome,
+    started_at: ran ? at(date, "03:30", "10") : null, ended_at: ran ? at(date, "03:31", "40") : null,
+    development_count: outcome === "ok" ? 5 : null, learn: outcome === "ok" ? "stored" : null,
+    note: outcome === "failed" ? "Weekly issue not published (E_ISSUE)." : null,
     ...over,
   });
 }
