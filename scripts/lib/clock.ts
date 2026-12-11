@@ -48,7 +48,7 @@ export function hhmm(ms: number): string {
 
 /**
  * §8.2's TIMEOUTS, which tests pin (P3's daily.ts re-exports them as TIMEOUTS): Cyber's values, except the
- * two --no-deadline gaps. The values config/run.json also holds (agent 30 min, the Chinese pass 12 min,
+ * two --no-deadline gaps (R3 adds a third, the issue's, and the Saturday issue stage's own limits). The values config/run.json also holds (agent 30 min, the Chinese pass 12 min,
  * repairs, attempts, the publish reserve 4 min, the deploy wait 8 min, web fetches) are read from the
  * config at run time; these are the fixed ones. P3 checks each against SPEC §8.2 before daily.ts uses it.
  */
@@ -76,10 +76,25 @@ export const P3_LIMITS = {
   lockStaleMs: 2 * 60 * MIN,
   watchdogGraceMs: 2 * MIN,
   watchdogLateStartMs: 10 * MIN,
-  /** --no-deadline: hardStop = start + 75 min, retryCutoff = hardStop − 35 min, zhStartBy = hardStop − 20 min (SPEC §8.2). */
+  /**
+   * --no-deadline: hardStop = start + 75 min, retryCutoff = hardStop − 35 min, issueStartBy = hardStop − 25 min, zhStartBy = hardStop − 20 min
+   * (SPEC §8.2).
+   */
   noDeadlineMs: 75 * MIN,
   noDeadlineRetryGapMs: 35 * MIN,
+  noDeadlineIssueGapMs: 25 * MIN,
   noDeadlineZhGapMs: 20 * MIN,
+  /**
+   * A Saturday's issue stage (SPEC §8.2 stage 9a, "The Saturday clock"): a repair round runs at most 6 minutes and is not started under 2; the
+   * snapshot round is at most 3 minutes and ends a minute before the stage does; `issuePassSlackMs` is the 2 minutes the pass's own formula keeps
+   * free before the publish reserve; `issueTailMs` is the snapshot round (3 min) and the repair (6 min) held back from the first call's timeout.
+   */
+  issueRepairMaxMs: 6 * MIN,
+  issueRepairFloorMs: 2 * MIN,
+  issueSnapshotRoundMs: 3 * MIN,
+  issueSnapshotReserveMs: 1 * MIN,
+  issuePassSlackMs: 2 * MIN,
+  issueTailMs: 9 * MIN,
   /** A run that starts at most this long before the news window ends (03:15) waits for it; earlier, it skips (SPEC §8.2 "Too early", Cyber's §0.4 row 185). */
   windowWaitMs: 15 * MIN,
   cliVersionMs: 30_000,

@@ -111,9 +111,30 @@ describe("P3_LIMITS", () => {
     const hardStop = start + P3_LIMITS.noDeadlineMs;
     expect(hhmm(hardStop)).toBe("04:30");
     expect(hhmm(hardStop - P3_LIMITS.noDeadlineRetryGapMs)).toBe("03:55");
+    expect(hhmm(hardStop - P3_LIMITS.noDeadlineIssueGapMs)).toBe("04:05");
     expect(hhmm(hardStop - P3_LIMITS.noDeadlineZhGapMs)).toBe("04:10");
     // From 03:00 a run waits for the 03:15 news window; before 03:00 it is too early.
     expect(hhmm(at("2026-11-23", "03:15") - P3_LIMITS.windowWaitMs)).toBe("03:00");
     expect(P3_LIMITS.lockStaleMs).toBe(2 * 60 * MIN);
+  });
+
+  it("CK10: a Saturday's issue stage keeps SPEC §8.2's numbers: a 25-minute gap, a 6-minute repair of at least 2, a 3-minute snapshot round ending a minute early, 2 minutes of slack and a 9-minute tail", () => {
+    expect(P3_LIMITS.noDeadlineIssueGapMs).toBe(25 * MIN);
+    expect(P3_LIMITS.issueRepairMaxMs).toBe(6 * MIN);
+    expect(P3_LIMITS.issueRepairFloorMs).toBe(2 * MIN);
+    expect(P3_LIMITS.issueSnapshotRoundMs).toBe(3 * MIN);
+    expect(P3_LIMITS.issueSnapshotReserveMs).toBe(1 * MIN);
+    expect(P3_LIMITS.issuePassSlackMs).toBe(2 * MIN);
+    expect(P3_LIMITS.issueTailMs).toBe(9 * MIN);
+    // The tail is what the first call leaves for the rest of the stage: the snapshot round and a repair.
+    expect(P3_LIMITS.issueTailMs).toBe(P3_LIMITS.issueSnapshotRoundMs + P3_LIMITS.issueRepairMaxMs);
+    // The issue's repair and snapshot round are the filing pass's own (repairMaxMs, repairFloorMs, snapshotRoundMs), kept apart so one can move without the other.
+    expect(P3_LIMITS.issueRepairMaxMs).toBe(P3_LIMITS.repairMaxMs);
+    expect(P3_LIMITS.issueRepairFloorMs).toBe(P3_LIMITS.repairFloorMs);
+    expect(P3_LIMITS.issueSnapshotRoundMs).toBe(P3_LIMITS.snapshotRoundMs);
+    // The 04:00 start-by plus the 25-minute gap is the 04:25 hard stop, and the --no-deadline gaps are ordered as the clock table is.
+    expect(hhmm(at("2026-11-23", "04:25") - P3_LIMITS.noDeadlineIssueGapMs)).toBe("04:00");
+    expect(P3_LIMITS.noDeadlineRetryGapMs).toBeGreaterThan(P3_LIMITS.noDeadlineIssueGapMs);
+    expect(P3_LIMITS.noDeadlineIssueGapMs).toBeGreaterThan(P3_LIMITS.noDeadlineZhGapMs);
   });
 });
