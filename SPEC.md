@@ -6844,8 +6844,9 @@ tsx scripts/daily.ts [--date YYYY-MM-DD] [--trigger schedule|manual] [--dry-run]
 
 Cyber's flags, plus `--no-zh` (skip stage 8; the edition is English-only, for tests and for a rerun
 that must finish quickly) and `--no-issue`, `--simulate-issue-failure` and `--clock-from` (below).
-The script's own usage line is the block above on one line, prefixed `Usage: ` and printed with every argument error;
-`tests/daily.test.ts` and `tests/p3-contract.test.ts` pin it, and the runbook names every flag in a bullet of its own.
+The script's own usage line is the block above on one line, prefixed `Usage: ` and printed after a parse error (the first kind
+in the argument checks, below) and after no other; `tests/daily.test.ts` and `tests/p3-contract.test.ts` pin it, and the runbook
+names every flag in a bullet of its own.
 `--no-deadline` sets `hardStop = start + 75 min` (never past 11:00 unless
 `--dry-run`), `retryCutoff = hardStop − 35 min`, `issueStartBy = hardStop − 25 min` (06:20 for a 06:45 hard stop, 10:35
 under the 11:00 cap, and 11:20 for a dry run started at 10:30, whose hard stop is 11:45), `zhStartBy = hardStop − 20 min`,
@@ -6883,10 +6884,12 @@ with HH:MM, and a timed Saturday can be rehearsed at 03:22, or a late wake at 03
 morning. Two things stay on the real clock: the lock file's `started` (so a rehearsal at 14:05 is not taken for a lock held
 since 03:22, and never breaks another run's lock by age) and the "today" of `pruneRunFiles()`. D never comes from the moved
 clock, and the moved clock does not turn on `--no-deadline`: a rehearsal of a manual rerun at 05:30 passes both flags. With a
-past `--date` the run is the usual past-date dry run, timed from HH:MM.
+past `--date` the moved clock is on that date, so the run is a timed rehearsal of that morning from HH:MM and not the no-deadline
+run that a past-date dry run without `--clock-from` is.
 
-**The argument checks** run in this order, before the lock, and each ends with exit 2 and no record: a parse error (an unknown
-flag, a missing value, a malformed `--clock-from` value), an invalid date, `--simulate-zh-failure`, `--simulate-issue-failure`
+**The argument checks** run in this order, before the lock, and each ends with exit 2 and no record: a parse error, which
+prints the one-line usage after its sentence (an unknown flag, a positional argument, a flag without its value, a `--trigger`
+other than `schedule` or `manual`, a malformed `--clock-from` value), an invalid date ("Invalid --date D"), `--simulate-zh-failure`, `--simulate-issue-failure`
 without `--dry-run`, `--clock-from` without `--dry-run`, a date other than today without `--dry-run`, `UT_FIXTURE_FEEDS` and
 `UT_CONTENT_DIR`.
 
@@ -6917,7 +6920,7 @@ they are, and these rules hold on a Saturday only. The first real morning (2026-
 
 | Name | Value | Rule (Saturdays only) |
 |---|---|---|
-| Filing attempts | one, on a Saturday that writes the issue (`issueRun()`) | No second filing attempt: a failed filing leaves the data-only day file, and its candidates come back on Sunday through the pack's lookback (§8.3), while the issue keeps its time. `issueRun()` is true for a Saturday with neither `--no-issue` nor `--data-only` that does the filing; an `issue_due` rerun skips stages 5 to 9, so it files nothing. `attempts_max` is unchanged |
+| Filing attempts | one, on a Saturday that writes the issue (`issueRun()`) | No second filing attempt: a failed filing leaves the data-only day file, and its candidates come back on Sunday through the pack's lookback (§8.3), while the issue keeps its time. `issueRun()` is true for a Saturday with neither `--no-issue` nor `--data-only`, an `issue_due` rerun included, but that rerun skips stages 5 to 9, so no filing rule is ever applied to it. `attempts_max` is unchanged |
 | Filing time | `agent_minutes` 30 | `filingBudget()`: attempt 1 is `min(30 min, issueStartBy − now − repair_rounds × 6 min − 4 min)`, the weekday formula with `issueStartBy` in `zhStartBy`'s place: 19 minutes from a 03:25 start, 10 from 03:34. Under 10 min (a draft starting after 03:34, after a late wake) it is 0: no filing attempt starts, with `E_TIMEOUT` as on a weekday, and the issue goes first. A weekday's attempt 1 falls back to attempt 2's budget at this point; a Saturday's does not, and any other attempt number is 0 |
 | Filing repair | `repair_rounds` 2 | `filingRepairBudget(issueStartBy, now) = min(6 min, issueStartBy − now − 1 min)`, 0 under 2 min (6 minutes at 03:53, 2 at 03:57, 0 at 03:58), so a repair that cannot end a minute before `issueStartBy` is not started and the day file is published by 04:00. The filing's snapshot round ends by `min(now + 3 min, issueStartBy − 4 min)` |
 | Issue pass time | `issue_minutes` 25 | `issuePassMs() = min(25 min, hardStop − now − publish_reserve_minutes − 2 min)`, set when stage 9a starts, its snapshot round and repair included; the stage ends by `issueEnd`, its start plus the pass. The first call's timeout, `issueFirstCallMs()`, is the pass less 9 min (a 3-minute snapshot round and a 6-minute repair kept): 16 minutes from 03:31, 10 from 04:00. The pass is 25 minutes up to a 03:54 start, 19 at 04:00 and 0 at 04:19. A pass of 9 minutes or less leaves the first call no time (`issueFits()` is false) and the stage is `skipped_late`; the shipped clock never gets there from a start by `issueStartBy` |
@@ -7035,8 +7038,8 @@ stop; a weekday's line is unchanged. The steps, in order; the stage never throws
 
 1. **An issue already stored.** When the stage starts and `issues/D.json` is stored (the dry-run copy in a dry run that has one),
    the log line is `Issue: skipped (an issue is already stored).` and `issue` stays null, so the record of an earlier run stays the
-   newest non-null one. A `resume` of a data-only day file whose issue was already written meets this; a `--force` rerun never does,
-   because `rollbackIssue()` took the issue out when the new edition was applied (Reruns, below).
+   newest non-null one. A `resume` of a data-only day file whose issue was already written meets this. A `--force` rerun meets it
+   only when its own filing failed, since `rollbackIssue()` takes the issue out only when the new edition is applied (Reruns, below).
 2. **Start check** (`issueStartCheck()`, in this order). Not a Saturday: no record, never `not_run`, whatever the flags say.
    `--no-issue` or `--data-only`: `skipped_flag`, note `NOTES.issueFlag`. No `briefs/D.json` in the tree after stage 9: `not_run`,
    note `NOTES.issueNoDay`. `now > issueStartBy`: `skipped_late`, note `NOTES.issueTooLate`. Else the pass time is set (`issuePassMs()`),
@@ -7060,9 +7063,9 @@ stop; a weekday's line is unchanged. The steps, in order; the stage never throws
    `ENGLISH_PASS`, timeout `issuePass − 9 min`); `agentStopCode()` gives `E_SANDBOX`, `E_AUTH` or `E_LIMIT` before the file is looked
    for, and a call that ends with no draft file is `E_TIMEOUT` when it timed out and `E_AGENT` when it did not. The outcome is the
    draft file, never the exit code. The check then runs. The addresses `issueCitedUrls()` of `lib/validate-issue.ts` lists that the run
-   has no page text for (a new Learn piece's own sources, and the sources of each finding the draft's developments, `week` and
-   `didnt_hold` name and of each `based_on` finding, since NUMBER_SOURCED reads their text and snapshots older than `KEEP_DAYS`, 60,
-   are pruned) go through one snapshot round, stopped at `min(now + 3 min, issueEnd − 1 min)` and not started at or past `issueEnd`;
+   has no page text for (the sources of each finding the draft's `developments` and `didnt_hold` name, of each finding in the
+   context's `ladder`, which the `week` paragraph is held to, and of each `based_on` finding, and a new Learn piece's own sources,
+   since NUMBER_SOURCED reads their text and snapshots older than `KEEP_DAYS`, 60, are pruned) go through one snapshot round, stopped at `min(now + 3 min, issueEnd − 1 min)` and not started at or past `issueEnd`;
    each later check takes a round of the addresses still without text, so a repair that adds a source has it read. The evidence is
    rebuilt from the snapshots and from every address the transcripts show (`addTranscriptUrls()` of `scripts/lib/evidence.ts`: a
    fetch that answered is `fetched`, an address only seen is `search`), with an empty pack, and written to `logs/D.issue-evidence.json`.
@@ -7132,8 +7135,9 @@ or not an issue is stored); a full or partial one is `skip_published`, unless it
   rerun is allowed, and stage 9a then ends `skipped_late` and the reply says so.
 - `--no-issue` or `--data-only` on a Saturday with a published day file and no issue leaves nothing to do, so the state stays
   `skip_published`.
-- A Saturday whose `issues/D.json` cannot be read reads as having no issue, so it is `issue_due`; `publishIssue()` then refuses to write
-  over the unreadable file (§8.7, `unreadableRecords()`), the issue is `failed`, and the runbook gives the hand fix.
+- A Saturday whose `issues/D.json` cannot be read reads as having no issue, so it is `issue_due`; `publishIssue()` then refuses (the
+  file exists, and a stored world with an unreadable record is refused by `unreadableRecords()` on a forced publish, §8.7), the issue
+  is `failed` with `E_PUBLISH`, and the unreadable file stays until a person removes it.
 - A Saturday whose filing failed but whose issue published has an `issue: D` commit and a data-only day file; its rerun is `resume`:
   the filing, then stage 9a, which finds the issue stored and logs that. The full day file then stands beside the issue.
 - A Saturday whose stage 3 ended `E_METRICS` has only a data-only day file, so its rerun after the state push (§5.4) is `resume`, not
@@ -7200,15 +7204,19 @@ started after 04:00 has no filing time either, so it ends with the data-only day
 **Commits.** As Cyber's: a weekday's normal morning makes four (the start record, the data-only edition, the full
 edition, the end record), each a publish call on `main` under `content/`, subjects never holding model
 text. Each push starts a Vercel production build. A Saturday that writes the issue makes five, the same four with `issue: D`
-between the edition and the end record. The other mornings, in order:
+between the edition and the end record. The subjects are `status: D · run RUN_ID started`, `data-only: D`,
+`edition: D (full)` (`partial`, and `, English-only` after either when stage 8 did not run), `issue: D` and
+`status: D · run RUN_ID finished (OUTCOME)` (`commitTitle()`, `scripts/publish.ts`); the table writes the start and end
+records as start and end. The mornings, in order:
 
 | Morning | Commits |
 |---|---|
-| Weekday, full | `status: D started`, `data-only: D`, `edition: D (...)`, `status: D finished (...)` (4) |
+| Weekday, full | start, `data-only: D`, `edition: D (...)`, end (4) |
 | Saturday, filing and issue | the same with `issue: D` after the edition (5) |
 | Saturday, filing failed or skipped (`E_TIMEOUT`, `E_VALIDATION`, `--simulate-failure`), issue written | start, `data-only: D`, `issue: D`, end (4) |
 | Saturday, issue failed or skipped (`--no-issue`, `skipped_late` after a published edition, a failed issue) | a weekday's four, or three when the filing did not publish either |
 | Saturday started after 04:00 | start, `data-only: D`, end (3): no filing (budget 0) and no issue (`skipped_late`), the run's code `E_TIMEOUT` |
+| `--force` on a Saturday, new edition and issue published | start, `edition: D (...)`, `issue: D`, end (4): the data-only stage is skipped, and the issue replaces the stored one |
 | `issue_due` rerun | start, `issue: D`, end (3) |
 | `--data-only` | start, `data-only: D`, end (3) |
 
