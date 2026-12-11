@@ -149,7 +149,7 @@ export const NOTES: Notes = {
   issueFailed: (code) => `Weekly issue not published (${code}).`,
   issueTooLate: `Weekly issue not written: too late (it can be rerun from ${RERUN_FROM}).`,
   issueNoDay: "Weekly issue not written: no day file is stored for this date.",
-  issueFlag: "Weekly issue not written: --no-issue or --data-only.",
+  issueFlag: "Weekly issue not written: --no-issue or --data-only was set.",
   issueSimulated: "Simulated issue failure (--simulate-issue-failure).",
   issueDue: "Weekly issue due: the day file is published and the issue is not.",
 };
