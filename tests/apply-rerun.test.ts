@@ -274,6 +274,72 @@ describe("a --force rerun of a day that listed a catch-up finding as an item (th
   });
 });
 
+// ── A catch-up finding a day file first files is judged like a seed (SPEC §4.12 "Stored records") ───
+
+describe("a day file that first files a catch-up finding: only the text the edition gives it is judged", () => {
+  // The catch-up judged the finding whole when it stored it (SPEC §8.14), so its explainer is an archived record from its first brief on, as a Ledger seed's
+  // is. A hype word that the list gained after the push, and that the stored explainer holds ("malaria"), must not stop the edition that files the finding.
+  const catchUp = (): Finding => Finding.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "fixtures", "site-content", "findings", "bio-2026-0161.json"), "utf8")));
+  const HYPE = "malaria";
+  const drifted = { ...config, hypeWords: { ...config.hypeWords, en: [...config.hypeWords.en, HYPE] } } as typeof config;
+  const draftOf = (f: Finding, update: string, over: Partial<DraftDay["sources"][number]> = {}): DraftDay => ({
+    ...quietDraft(), items: [f.id], new_findings: [],
+    returning: [{ finding_id: f.id, update, source_ids: ["b1"], rung: null, released: [] }],
+    sources: [{ id: "b1", kind: "preprint", title: "A note on the second figure", publisher: "arXiv", url: "https://arxiv.org/abs/2610.00001", doi: null, published_at: D, affiliation: null, ...over }],
+  } as DraftDay);
+  const worldWith = (f: Finding): StoredWorld => ({ ...clone(worldState("weekday")), archive: null, findings: [...worldState("weekday").findings, f] });
+  const refusal = (run: () => unknown): { code: string; message: string } => {
+    try {
+      run();
+    } catch (e) {
+      return { code: (e as { code?: string }).code ?? "", message: (e as Error).message };
+    }
+    throw new Error("the edition was applied");
+  };
+  const NOTE = "The authors posted a note about the second figure.";
+
+  it("the stored explainer is not read as new text: the first run and the --force rerun both publish, on a list that gained a word the explainer holds", () => {
+    const f = catchUp();
+    expect(JSON.stringify(f.explainer)).toContain(HYPE);
+    expect(config.hypeWords.en).not.toContain(HYPE);
+    const inp = input(worldWith(f), { draft: draftOf(f, NOTE), config: drifted, force: false });
+    const first = applyDraft(inp);
+    expect(first.validation.ok).toBe(true);
+    // What is stored is as before: the finding keeps `catch_up`, gets D as its first brief and its note, and its explainer is the catch-up's.
+    const filed = first.world.findings.find((x) => x.id === f.id)!;
+    expect(filed).toMatchObject({ catch_up: true, history: false, first_brief: D, briefs: [D], updated: D });
+    expect(filed.since_then.map((n) => n.date)).toEqual([D]);
+    expect(filed.explainer).toEqual(f.explainer);
+    const rerun = applyDraft({ ...inp, world: first.world, force: true });
+    expect(rerun.validation.ok).toBe(true);
+    expect(rerun.dropped).toEqual([]);
+    expect(rerun.world.findings.find((x) => x.id === f.id)).toMatchObject({ catch_up: true, first_brief: D, briefs: [D] });
+  });
+
+  it("still judges what the edition gives it: a note with the hype word, and a source that is no primary record, are refused at their own paths", () => {
+    const f = catchUp();
+    const note = refusal(() => applyDraft(input(worldWith(f), { draft: draftOf(f, `The authors posted a ${HYPE} note about the second figure.`), config: drifted, force: false })));
+    expect(note.code).toBe("STORED_INVALID");
+    expect(note.message).toMatch(/HYPE_WORDS at findings\/bio-2026-0161\.json: since_then\[0\]\.text/);
+    expect(note.message).not.toMatch(/explainer|title\.en/);
+    // The drift is no part of this case: a source that is press, on today's config, is refused in the stored finding as the edition gave it.
+    const press = { url: "https://www.nytimes.com/2026/10/17/science/ut-sample.html" };
+    const source = refusal(() => applyDraft(input(worldWith(f), { draft: draftOf(f, NOTE, press), config, force: false })));
+    expect(source.code).toBe("STORED_INVALID");
+    expect(source.message).toMatch(/PRIMARY_ONLY at findings\/bio-2026-0161\.json: sources\[1\]/);
+    // The same filing with a primary source is applied: the refusal above is the new source's, not the finding's.
+    expect(applyDraft(input(worldWith(f), { draft: draftOf(f, NOTE), config, force: false })).validation.ok).toBe(true);
+  });
+
+  it("judges a finding the catch-up did not publish whole when the day file first files it, as before", () => {
+    // The same record with `catch_up` false is an ordinary new finding of D (a first brief D, no seed): its explainer is judged whole, so the word is refused there.
+    const f = { ...catchUp(), catch_up: false, ledger_frame: null, first_published: D, id: "bio-2026-0161" } as Finding;
+    const err = refusal(() => applyDraft(input(worldWith({ ...f, rung_history: f.rung_history.map((r) => ({ ...r, by: "agent" as const })) }), { draft: draftOf(f, NOTE), config: drifted, force: false })));
+    expect(err.code).toBe("STORED_INVALID");
+    expect(err.message).toMatch(/HYPE_WORDS at findings\/bio-2026-0161\.json: explainer\./);
+  });
+});
+
 // ── A term that a finding stored after the first run lists ─────────────────────────────────────
 
 describe("a --force rerun that would take out a term another stored finding lists", () => {

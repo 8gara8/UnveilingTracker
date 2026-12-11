@@ -10,7 +10,8 @@
 //     with the cross-file rules (XREF, LANG_PARITY, FILE_LAYOUT) reading every brief, issue and Learn piece, the archive index and
 //     the list of files found (`PublishedFolder`, lib/rules/types.ts); the issue and Learn rules (lib/rules/issues.ts) read the
 //     same folder (SPEC §4.16).
-// The records being published are the brief of `opts.publishing` and the findings first briefed on that date or given text by it, the
+// The records being published are the brief of `opts.publishing` and the findings first briefed on that date or given text by it (a Ledger
+// seed or a catch-up finding first briefed on it is given text only: its own was judged when it was stored), the
 // terms first used on it, the corrections dated on it and the reports decided on it (`beingPublishedOf()`, lib/rules/run.ts). The tests that read
 // `config/` run on them alone, and the safety codes are warnings on every other record (SPEC §4.12 "Stored records"). A `publishing`
 // date with no brief in the folder is one XREF issue at `(publishing)`: nothing would be published, and every safety error of the
