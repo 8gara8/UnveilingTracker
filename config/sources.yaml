@@ -698,7 +698,7 @@ feeds:
     date_zone: null
     fields: []
     parser: json
-    budget: 100
+    budget: 110
   - id: crossref-updates
     name: Crossref retractions, corrections and expressions of concern for stored DOIs (SPEC §5.8)
     kind: api
@@ -775,6 +775,18 @@ feeds:
     fields: [mathematics]
     parser: html
     budget: 1
+  - id: mathlib-prs
+    name: Merged mathlib4 pull requests that name a finding's paper, by GitHub's issue search (rung watch, SPEC §5.8)
+    kind: api
+    url: https://github.com/leanprover-community/mathlib4/pulls
+    fallback_url: null
+    priority: 3
+    fresh_days: null
+    must_match: false
+    date_zone: null
+    fields: [mathematics]
+    parser: json
+    budget: 6
   - id: erdos
     name: erdosproblems.com, its home page with the forum and blog threads (the counter erdos_ai is manual, SPEC §5.7)
     kind: page

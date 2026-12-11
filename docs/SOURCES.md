@@ -591,6 +591,16 @@ Credit (zh): RCSB 蛋白質資料庫（RCSB.org），資料採 CC0 1.0。
 Credit: Statistics from the mathlib community (mathlib.org), Apache License 2.0.
 Credit (zh): 統計數字來自 mathlib 社群（mathlib.org），採 Apache 2.0 授權。
 
+### `mathlib-prs`
+
+- **What:** The merged pull requests of `leanprover-community/mathlib4` that name a finding's paper, found through GitHub's issue search (the rung watch's machine-proof read, SPEC §5.8). The tracker reads only a pull request's address and the day it was merged.
+- **Read at:** `https://github.com/leanprover-community/mathlib4/pulls`, through GitHub's search API (`GET /search/issues`, the address built in code: the registry cannot name `api.github.com`, which is on the blocked list of SPEC §9.5).
+- **Limits:** GitHub allows an unauthenticated client 10 search requests a minute. The tracker sends no token, asks for no more than 6 a morning, one at a time, and stops every GitHub read for the morning on an answer of HTTP 403 or 429 (SPEC §4.13).
+- **Terms:** The repository is licensed under the Apache License 2.0. The search is GitHub's public REST API, used under its terms for an unauthenticated client; nothing is stored beyond an address, a number and a date.
+
+Credit: Merged-pull-request records from the mathlib community on GitHub (github.com/leanprover-community/mathlib4), Apache License 2.0.
+Credit (zh): 合併請求紀錄來自 GitHub 上的 mathlib 社群（github.com/leanprover-community/mathlib4），採 Apache 2.0 授權。
+
 ### `erdos`
 
 - **What:** erdosproblems.com, its home page with the forum and blog threads (the counter `erdos_ai` is manual and reads no feed, SPEC §5.7).

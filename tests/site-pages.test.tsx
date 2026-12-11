@@ -953,9 +953,9 @@ describe("Methodology (SPEC §6 /methodology)", () => {
   it("shows each feed of the registry with its latest status, the days it was ok and when it went stale, from the last 14 status files", () => {
     const rows = feedRows(SAMPLE.status, CONFIG.sources);
     expect(rows).toHaveLength(CONFIG.sources.feeds.length);
-    expect(rows).toHaveLength(61);
+    expect(rows).toHaveLength(62);
     expect($("#feeds th").map((_, th) => $(th).text()).get()).toEqual(["colFeed", "colLatest", "colDaysOk", "colStale"].map((k) => pageText(`methodology.${k}` as "methodology.colFeed", "en")));
-    expect($("#feeds tbody tr")).toHaveLength(61);
+    expect($("#feeds tbody tr")).toHaveLength(62);
     const first = $("#feeds tbody tr").first().find("td").map((_, td) => squash($(td).text())).get();
     expect(first).toEqual([rows[0]!.name, feedStatusLabel(rows[0]!.latest?.status ?? "not_run").en, feedDaysOk(rows[0]!.okDays, rows[0]!.days).en, ""]);
     const days = lastStatusDays(SAMPLE.status);

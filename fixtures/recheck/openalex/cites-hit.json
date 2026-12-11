@@ -1,0 +1,12 @@
+{
+  "meta": { "count": 1, "page": 1, "per_page": 5 },
+  "results": [
+    {
+      "id": "https://openalex.org/W99900000011",
+      "doi": "https://doi.org/10.1000/ut-sample-rerun-0001",
+      "title": "SAMPLE: A rerun of a sample result with the released code",
+      "publication_date": "2026-10-19",
+      "primary_location": { "landing_page_url": "https://example.org/ut-sample/rerun-0001" }
+    }
+  ]
+}

@@ -111,8 +111,11 @@ const P4_SCRIPTS = ["scripts/color-check.ts"] as const;
 /** The script helpers that R1 added (SPEC §4.11 "Read and snapshotted, or it does not count"): a post read from its platform's public data. */
 const R1_SCRIPTS = ["scripts/lib/posts.ts"] as const;
 
-/** The script helpers that R3 added (SPEC §8.2 stage 9a): the Saturday issue stage's seam, whose body runs the issue pass, its snapshot round and its repair. */
-const R3_SCRIPTS = ["scripts/lib/issue-loop.ts"] as const;
+/**
+ * The script helpers that R3 added: the Saturday issue stage's seam, whose body runs the issue pass, its snapshot round and its repair (SPEC §8.2 stage 9a), and the rung watch's fast routes
+ * (SPEC §5.8): `fast-routes.ts` and `page-hash.ts`, the page-text hash that the link check and the curator read share.
+ */
+const R3_SCRIPTS = ["scripts/lib/issue-loop.ts", "scripts/lib/fast-routes.ts", "scripts/lib/page-hash.ts"] as const;
 
 /** The scripts that the 2026 catch-up added (SPEC §8.14): the command and its reader. They are not P3's and carry no P3 contract; `tests/catchup.test.ts` holds theirs. */
 const CATCHUP_SCRIPTS = ["scripts/catchup.ts", "scripts/lib/catchup.ts"] as const;

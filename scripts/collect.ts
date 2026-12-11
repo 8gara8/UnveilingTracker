@@ -32,7 +32,7 @@ import { Pack } from "../lib/schema/pack";
 import type { FeedEntry } from "../lib/schema/registry";
 import { realDeadline } from "./lib/clock";
 import {
-  feedCtx, get, isCandidateFeed, probeDataFeed, readArxivList, readFeed, readerKind, spendOf, type FeedCtx, type FeedData, type FeedRun, type Read,
+  FAST_OPENALEX_REQUESTS, feedCtx, get, isCandidateFeed, probeDataFeed, readArxivList, readFeed, readerKind, spendOf, type FeedCtx, type FeedData, type FeedRun, type Read,
 } from "./lib/feeds";
 import {
   FeedIndexFile, candidateFacts, dataFacts, feedIndexEntry, pruneArxivLists, writeFeedIndex, type FeedFacts, type FeedIndexEntry,
@@ -41,7 +41,10 @@ import { createOpenAlexClient, lookupDois, paceQuery, readOpenAlexKey, type DoiL
 
 // ── The run ──────────────────────────────────────────────────────────────────────────────────────
 
-/** The requests of `openalex`'s budget that stage 3 may make (§4.13): collect's DOI lookup may use what is left. */
+/**
+ * The requests of `openalex`'s budget that stage 3 may make (§4.13). Collect's DOI lookup may use what is left after them and after the rung watch's rerun
+ * read (`FAST_OPENALEX_REQUESTS`, §5.8): the registry's 110 is 88, 12 and 10.
+ */
 export const STAGE3_REQUESTS = 88;
 /** Feeds read at once (§8.3). */
 export const POOL = 8;
@@ -252,7 +255,7 @@ export async function collect(o: CollectOptions): Promise<CollectResult> {
   const client = o.deps && "openalex" in o.deps ? o.deps.openalex ?? null : lookupClient(root, config, D, now, o.deadline, fixture, log);
   if (asking.length > 0 && alex !== undefined && client !== null && now() < o.deadline) {
     try {
-      lookup = await lookupDois(client, asking, { maxRequests: Math.max(0, alex.budget - STAGE3_REQUESTS) });
+      lookup = await lookupDois(client, asking, { maxRequests: Math.max(0, alex.budget - STAGE3_REQUESTS - FAST_OPENALEX_REQUESTS) });
       const s = lookup.stats;
       log(`openalex: ${s.asked} of ${s.askable} DOIs asked in ${s.requests} requests (${s.failed_requests} failed); ${s.mapped} took a field, ${s.not_indexed} not indexed yet.`);
     } catch (e) {

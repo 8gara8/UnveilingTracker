@@ -189,8 +189,11 @@ const isFeedXml = (file: string): boolean => /^fixtures\/feeds\/(?:[^/]+\/)*[^/]
 /** A scheme other than http(s) in front of "://". */
 const OTHER_SCHEME = /(?<![A-Za-z0-9+.-])(?![hH][tT][tT][pP][sS]?:\/\/)[A-Za-z][A-Za-z0-9+.-]{1,31}:\/\/\S{0,40}/g;
 
-/** The key of a field in OpenAlex's group-by answers (fixtures/openalex/): an id, not a page. */
-const OPENALEX_FIELD_ID = /^https:\/\/openalex\.org\/fields\/\d{1,3}$/;
+/**
+ * The key of a field in OpenAlex's group-by answers (fixtures/openalex/): an id, not a page; and an invented work id of the rung watch's saved answers (fixtures/recheck/openalex/): `W`
+ * and a number that begins 999, as an invented Zenodo record does, so that no real work is named.
+ */
+const OPENALEX_FIELD_ID = /^https:\/\/openalex\.org\/(?:fields\/\d{1,3}|W999\d{8,9})$/;
 
 /** A request of bioRxiv's or medRxiv's date-range API (`details/<server>/<from>/<to>/<cursor>`): its dates and cursor are the run's own, so it names no page that may exist (P2, the feed readers' fixtures). */
 const RANGE_REQUEST = /^api\.biorxiv\.org\/details\/(?:biorxiv|medrxiv)\/\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}\/\d+$/;
@@ -439,8 +442,8 @@ function invisibleProblems(texts: readonly FixtureText[]): string[] {
 const RAW_TAG = /<\/?[A-Za-z][A-Za-z0-9:-]*(?:\s[^<>]*)?\/?>|<!--|<\?[A-Za-z]|<!\[CDATA\[|<!DOCTYPE/i;
 /** Files that are markup on purpose: the planted page and item. The wrapper tag of untrusted text (SPEC §4.14) is the only tag any other file may hold. */
 const MARKUP_FILES = new Set(["fixtures/injection/page.html", "fixtures/injection/item.xml"]);
-/** The Ledger's saved pages (fixtures/feeds/pages/*.html) and the feed captures (fixtures/feeds/**\/*.xml): the formats a reader parses, with invented prose. Only the tag check skips them. */
-const FEED_MARKUP = /^fixtures\/(?:feeds\/(?:pages\/[^/]+\.html|(?:[^/]+\/)*[^/]+\.xml)|recheck\/arxiv\/[^/]+\.xml)$/;
+/** The Ledger's saved pages (fixtures/feeds/pages/*.html), the feed captures (fixtures/feeds/**\/*.xml) and the rung watch's invented curator pages (fixtures/recheck/curator/*.html): the formats a reader parses, with invented prose. Only the tag check skips them. */
+const FEED_MARKUP = /^fixtures\/(?:feeds\/(?:pages\/[^/]+\.html|(?:[^/]+\/)*[^/]+\.xml)|recheck\/arxiv\/[^/]+\.xml|recheck\/curator\/[^/]+\.html)$/;
 /** API answers whose JSON strings carry the markup the real service sends (Crossref's JATS abstract, Europe PMC's headings): data the abstract reader strips, never an instruction. */
 const MARKUP_STRING_JSON: ReadonlySet<string> = new Set(["fixtures/feeds/api/crossref-work-abstract.json", "fixtures/feeds/api/europepmc-result.json"]);
 /** The pinned CLI help (placeholders like <agent> in its usage lines) and the fake CLI's code (which writes <model> into its events): text and code, never data a run reads. */

@@ -154,7 +154,7 @@ describe("config/sources.yaml (SPEC §4.13)", () => {
   it("S2: holds a feed for every row of the spec's table", () => {
     const ids = reg.feeds.map((f) => String(f.id));
     for (const id of ["biorxiv", "medrxiv", "pubmed", "crossref-journals", "eurekalert", "smc-reactions", "openalex", "crossref-updates",
-      "retraction-watch", "ctgov", "rcsb", "rcsb-unreleased", "mathlib-stats", "erdos", "scrollprize", "naer-terms"]) {
+      "retraction-watch", "ctgov", "rcsb", "rcsb-unreleased", "mathlib-stats", "mathlib-prs", "erdos", "scrollprize", "naer-terms"]) {
       expect(ids, id).toContain(id);
     }
     for (const prefix of ["arxiv-", "journal-", "lab-"]) expect(ids.some((i) => i.startsWith(prefix)), prefix).toBe(true);
@@ -165,7 +165,7 @@ describe("config/sources.yaml (SPEC §4.13)", () => {
 
   it("S3: the families have the counts §4.13's table gives, and every journal has its feed but the five with none", () => {
     const ids = reg.feeds.map((f) => String(f.id));
-    expect(reg.feeds).toHaveLength(61);
+    expect(reg.feeds).toHaveLength(62);
     expect(ids.filter((i) => i.startsWith("arxiv-"))).toHaveLength(8);
     expect(ids.filter((i) => i.startsWith("journal-"))).toHaveLength(25);
     expect(ids.filter((i) => i.startsWith("lab-"))).toHaveLength(12);

@@ -23,7 +23,7 @@ import type { FieldId } from "@/lib/vocab";
 import {
   BUDGET_MS, CLI_DEADLINE_MS, CollectTimeout, alsoAtOf, FixtureGuardError, POOL, STAGE3_REQUESTS, collect, fixtureGuard, main as collectMain, type CollectOptions,
 } from "../scripts/collect";
-import { arxivApiUrl, isCandidateFeed } from "../scripts/lib/feeds";
+import { FAST_OPENALEX_REQUESTS, arxivApiUrl, isCandidateFeed } from "../scripts/lib/feeds";
 import { cachePaths } from "@/lib/feeds/cache";
 import { FeedIndexFile, readFeedIndex } from "../scripts/lib/feed-cache";
 import { paceQuery } from "../scripts/lib/openalex";
@@ -573,7 +573,7 @@ describe("collect on the fixture morning", () => {
 
   it("reads each candidate feed once, in two waves of pool 8 (the light kinds first, the APIs after), and the whole of it inside the budget", async () => {
     process.env.UT_FIXTURE_FEEDS = FEEDS_DIR;
-    expect([POOL, STAGE3_REQUESTS, BUDGET_MS, CLI_DEADLINE_MS]).toEqual([8, 88, 240_000, 300_000]);
+    expect([POOL, STAGE3_REQUESTS, FAST_OPENALEX_REQUESTS, BUDGET_MS, CLI_DEADLINE_MS]).toEqual([8, 88, 10, 240_000, 300_000]);
     const calls: string[] = [];
     const { fetchFeed } = await import("@/lib/feeds/http");
     const { index } = await collectOn(world(), FIXTURE_DATE, { fetch: (async (url: string, opts: Parameters<typeof fetchFeed>[1]) => { calls.push(url); return fetchFeed(url, opts); }) as typeof fetchFeed });
@@ -823,15 +823,15 @@ describe("collect and the OpenAlex topic lookup", () => {
     expect(decodeURIComponent(s.requested[1]!.split("filter=doi:")[1]!.split("&")[0]!).split("|")).toHaveLength(50);
   });
 
-  it("makes at most the requests `openalex`'s budget leaves after stage 3's 88: 12 at the registry's 100, 1 at 89, none at 88", async () => {
+  it("makes at most the requests `openalex`'s budget leaves after stage 3's 88 and the rung watch's 10: 12 at the registry's 110, 1 at 99, none at 98", async () => {
     const big = Array.from({ length: 1400 }, (_, i) => rssItem(i + 1));
     const asked: Record<number, number> = {};
-    for (const budget of [100, 89, 88]) {
+    for (const budget of [110, 99, 98]) {
       const s = stub((dois) => dois.map((d) => record(d, 26)));
       await onNature(big, s.client, world({ feeds: ["journal-nature"], openalexBudget: budget }));
       asked[budget] = s.requested.length;
     }
-    expect(asked).toEqual({ 100: 12, 89: 1, 88: 0 });
+    expect(asked).toEqual({ 110: 12, 99: 1, 98: 0 });
   }, 60_000);
 
   it("does not ask for a DOI that holds a comma or a bar, for a feed that gives its own fields, or for an item with no DOI", async () => {
