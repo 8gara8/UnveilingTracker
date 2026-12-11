@@ -8,6 +8,8 @@
 // the Sunday that ends the newest week of data (SPEC §5.3), where Cyber's gave a UTC cutoff of its own feeds; the line for a hidden
 // item is gone with Cyber's domain; the parser is new. P6 adds the Chinese pass's lines (SPEC §8.2 stage 8) to LINES and to
 // parseRunLine() beside these.
+// R3 adds a Saturday's issue stage lines (SPEC §8.2 stage 9a): the first line's `issue by HH:MM` clause on a Saturday, and `Issue: ...` lines for the
+// stage's start, a skip, a publish and a failure (the issue pass's own lines, which also begin `Issue: `, are the issue loop's).
 
 import { SITE_NAME } from "../../lib/site";
 import { RUN_OUTCOMES, type RunOutcome } from "../../lib/schema/status";
@@ -23,6 +25,8 @@ export interface FirstLine {
   dataCutoff: string;
   hardStop: string;
   retryCutoff: string;
+  /** Set on a Saturday's `issueRun()` only (SPEC §8.2 "The Saturday clock"): `issueStartBy` as HH:MM; the weekday line has no such clause. */
+  issueBy?: string;
 }
 
 export interface AgentLine {
@@ -44,10 +48,34 @@ export interface AgentLine {
 
 export type NoRetryReason = "cutoff" | "not_retryable" | "too_little_time";
 
+/** Why a Saturday's issue stage did not start: `flag` (`--no-issue` or `--data-only`), `no_day` (no day file D is stored) or `late` (past `issueStartBy`). */
+export type IssueSkipReason = "flag" | "no_day" | "late";
+
+/** What `LINES.issueStart()` is given: the start-by time, the stage's whole time, its first call's timeout and its end. */
+export interface IssueStartLine {
+  /** `issueStartBy`, HH:MM. */
+  startBy: string;
+  /** `issuePass`, whole minutes. */
+  passMin: number;
+  /** The first call's timeout, whole minutes. */
+  firstCallMin: number;
+  /** `issueEnd`, HH:MM. */
+  end: string;
+}
+
+/** What `LINES.issuePublished()` is given: the publish time, its commit (null in a dry run, which commits nothing), the developments and which Learn piece. */
+export interface IssuePublishedLine {
+  hhmm: string;
+  sha7: string | null;
+  developments: number;
+  learn: "stored" | "new";
+}
+
 export const LINES = {
-  /** "<site name> daily run for D (schedule|manual)[ (dry run)]; Pace data to <dataCutoff>; hard stop HH:MM; retry cutoff HH:MM." */
+  /** "<site name> daily run for D (schedule|manual)[ (dry run)]; Pace data to <dataCutoff>; hard stop HH:MM; retry cutoff HH:MM[; issue by HH:MM]." (the last clause on a Saturday's issue run only) */
   first(o: FirstLine): string {
-    return `${SITE_NAME} daily run for ${o.date} (${o.trigger})${o.dryRun ? " (dry run)" : ""}; Pace data to ${o.dataCutoff}; hard stop ${o.hardStop}; retry cutoff ${o.retryCutoff}.`;
+    const issue = o.issueBy === undefined ? "" : `; issue by ${o.issueBy}`;
+    return `${SITE_NAME} daily run for ${o.date} (${o.trigger})${o.dryRun ? " (dry run)" : ""}; Pace data to ${o.dataCutoff}; hard stop ${o.hardStop}; retry cutoff ${o.retryCutoff}${issue}.`;
   },
   /** "Agent CLI <version>." (preflight step 7). */
   cli(version: string): string {
@@ -110,11 +138,28 @@ export const LINES = {
   runEnded(outcome: RunOutcome): string {
     return `Run ended: ${outcome}.`;
   },
+  /** "Issue: starting, to be started by HH:MM; pass N min to HH:MM, first call M min." (stage 9a's step 2, once its start check passed) */
+  issueStart(o: IssueStartLine): string {
+    return `Issue: starting, to be started by ${o.startBy}; pass ${o.passMin} min to ${o.end}, first call ${o.firstCallMin} min.`;
+  },
+  /** "Issue: skipped (--no-issue or --data-only)." / "Issue: skipped (no day file is stored)." / "Issue: skipped (past HH:MM)." */
+  issueSkipped(why: IssueSkipReason, startBy: string): string {
+    const text = why === "flag" ? "--no-issue or --data-only" : why === "no_day" ? "no day file is stored" : `past ${startBy}`;
+    return `Issue: skipped (${text}).`;
+  },
+  /** "Issue published at HH:MM (<sha7>): N developments, Learn piece stored|new." (no "(<sha7>)" in a dry run) */
+  issuePublished(o: IssuePublishedLine): string {
+    return `Issue published at ${o.hhmm}${o.sha7 === null ? "" : ` (${o.sha7})`}: ${plural(o.developments, "development")}, Learn piece ${o.learn}.`;
+  },
+  /** "Issue: failed (CODE)." CODE is the cause: E_SANDBOX, E_AUTH, E_LIMIT, E_TIMEOUT, E_AGENT, E_VALIDATION, E_PUBLISH, E_SIMULATED, E_METRICS or E_INTERNAL. */
+  issueFailed(code: string): string {
+    return `Issue: failed (${code}).`;
+  },
 } as const;
 
 /** A line of the daily log read back: `kind` names the writer of LINES that made it, the rest is that writer's input. */
 export type ParsedLine =
-  | { kind: "first"; date: string; trigger: "schedule" | "manual"; dryRun: boolean; dataCutoff: string; hardStop: string; retryCutoff: string }
+  | { kind: "first"; date: string; trigger: "schedule" | "manual"; dryRun: boolean; dataCutoff: string; hardStop: string; retryCutoff: string; issueBy: string | null }
   | { kind: "cli"; version: string }
   | { kind: "agent"; attempt: number; repair: number | null; exitCode: number | null; timedOutMin: number | null; turns: number;
       tools: Record<string, number>; fetches: number; budget: number; isError: boolean }
@@ -127,14 +172,18 @@ export type ParsedLine =
   | { kind: "waiting"; time: string }
   | { kind: "restarting"; sha7: string }
   | { kind: "watchdog"; time: string }
-  | { kind: "run_ended"; outcome: RunOutcome };
+  | { kind: "run_ended"; outcome: RunOutcome }
+  | { kind: "issue_start"; startBy: string; passMin: number; firstCallMin: number; end: string }
+  | { kind: "issue_skipped"; reason: IssueSkipReason; startBy: string | null }
+  | { kind: "issue_published"; time: string; sha7: string | null; developments: number; learn: "stored" | "new" }
+  | { kind: "issue_failed"; code: string };
 
 const DATE = String.raw`\d{4}-\d{2}-\d{2}`;
 const HHMM = String.raw`\d{2}:\d{2}`;
 const COUNT = String.raw`(\d+)`;
 const stampRe = /^\d{2}:\d{2}:\d{2} /;
 
-const FIRST_RE = new RegExp(`^(.+) daily run for (${DATE}) \\((schedule|manual)\\)( \\(dry run\\))?; Pace data to (${DATE}); hard stop (${HHMM}); retry cutoff (${HHMM})\\.$`);
+const FIRST_RE = new RegExp(`^(.+) daily run for (${DATE}) \\((schedule|manual)\\)( \\(dry run\\))?; Pace data to (${DATE}); hard stop (${HHMM}); retry cutoff (${HHMM})(?:; issue by (${HHMM}))?\\.$`);
 const CLI_RE = /^Agent CLI (.+)\.$/;
 const AGENT_RE = new RegExp(
   `^Attempt ${COUNT}: (?:repair ${COUNT}: )?(?:(timed out after ${COUNT} min)|agent was stopped|agent exited (-?\\d+)) · ${COUNT} turns? · tools (\\{.*\\}) · fetches ${COUNT}/${COUNT}( · reported an error)?\\.$`);
@@ -148,6 +197,10 @@ const WAITING_RE = new RegExp(`^Waiting until (${HHMM}), when the news window en
 const RESTARTING_RE = /^Restarting on the code synced from main \(([^()]+)\)\.$/;
 const WATCHDOG_RE = new RegExp(`^Watchdog: the run passed (${HHMM}); ending\\.$`);
 const RUN_ENDED_RE = new RegExp(`^Run ended: (${RUN_OUTCOMES.join("|")})\\.$`);
+const ISSUE_START_RE = new RegExp(`^Issue: starting, to be started by (${HHMM}); pass ${COUNT} min to (${HHMM}), first call ${COUNT} min\\.$`);
+const ISSUE_SKIPPED_RE = new RegExp(`^Issue: skipped \\((?:(--no-issue or --data-only)|(no day file is stored)|past (${HHMM}))\\)\\.$`);
+const ISSUE_PUBLISHED_RE = new RegExp(`^Issue published at (${HHMM})(?: \\(([^()]+)\\))?: ${COUNT} developments?, Learn piece (stored|new)\\.$`);
+const ISSUE_FAILED_RE = /^Issue: failed \(([A-Z][A-Z_]*)\)\.$/;
 
 /**
  * Reads one line of `logs/D.daily.log` back into the parts a LINES writer was given, or null when the line is none of LINES' forms
@@ -160,7 +213,10 @@ export function parseRunLine(text: string): ParsedLine | null {
   const line = text.replace(stampRe, "");
   let m: RegExpExecArray | null;
   if ((m = FIRST_RE.exec(line)) && m[1] === SITE_NAME) {
-    return { kind: "first", date: m[2]!, trigger: m[3] as "schedule" | "manual", dryRun: m[4] !== undefined, dataCutoff: m[5]!, hardStop: m[6]!, retryCutoff: m[7]! };
+    return {
+      kind: "first", date: m[2]!, trigger: m[3] as "schedule" | "manual", dryRun: m[4] !== undefined, dataCutoff: m[5]!, hardStop: m[6]!, retryCutoff: m[7]!,
+      issueBy: m[8] ?? null,
+    };
   }
   if ((m = CLI_RE.exec(line))) return { kind: "cli", version: m[1]! };
   if ((m = AGENT_RE.exec(line))) {
@@ -186,6 +242,14 @@ export function parseRunLine(text: string): ParsedLine | null {
   if ((m = RESTARTING_RE.exec(line))) return { kind: "restarting", sha7: m[1]! };
   if ((m = WATCHDOG_RE.exec(line))) return { kind: "watchdog", time: m[1]! };
   if ((m = RUN_ENDED_RE.exec(line))) return { kind: "run_ended", outcome: m[1] as RunOutcome };
+  if ((m = ISSUE_START_RE.exec(line))) return { kind: "issue_start", startBy: m[1]!, passMin: Number(m[2]), end: m[3]!, firstCallMin: Number(m[4]) };
+  if ((m = ISSUE_SKIPPED_RE.exec(line))) {
+    return { kind: "issue_skipped", reason: m[1] !== undefined ? "flag" : m[2] !== undefined ? "no_day" : "late", startBy: m[3] ?? null };
+  }
+  if ((m = ISSUE_PUBLISHED_RE.exec(line))) {
+    return { kind: "issue_published", time: m[1]!, sha7: m[2] ?? null, developments: Number(m[3]), learn: m[4] as "stored" | "new" };
+  }
+  if ((m = ISSUE_FAILED_RE.exec(line))) return { kind: "issue_failed", code: m[1]! };
   return null;
 }
 
