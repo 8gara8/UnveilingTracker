@@ -277,6 +277,8 @@ async function run(o: FastWatchOptions, counts: FastWatchResult["requests"]): Pr
   }
   const chosen = fastRouteFindings(candidates, max).map((id) => plans.get(id)!);
   const result = emptyResult(o);
+  /** True when this address, normalized as a proposal stores it, was proposed for the finding on an earlier morning (`o.proposed`) or earlier in this one (`result.proposed`): it is not proposed again (§5.8, Memory). */
+  const proposedBefore = (id: string, url: string): boolean => (o.proposed[id] ?? []).includes(url) || (result.proposed[id] ?? []).includes(url);
   if (chosen.length === 0) {
     log("rung watch fast routes: no finding to read this morning.");
     return result;
@@ -406,9 +408,10 @@ async function run(o: FastWatchOptions, counts: FastWatchResult["requests"]): Pr
         if (cited !== null && own.has(cited)) continue;
         const landing = isObj(w.primary_location) && typeof w.primary_location.landing_page_url === "string" ? w.primary_location.landing_page_url : null;
         // A citing work's DOI is a pattern-checked identifier, so its resolver address is safe to give. Its landing page is a free address that whoever published the work chose, and the filing pass is
-        // told to fetch and cite a proposal's `url`: it is proposed only when it passes the URL test of §4.11 (a primary host), else the next citing work is looked at.
+        // told to fetch and cite a proposal's `url`: it is proposed only when it passes the URL test of §4.11 (a primary host), else the next citing work is looked at. A work whose address was proposed
+        // for this finding before is passed over the same way: the proposals stage below would drop it, and the one work this loop takes would then hide a newer reproduction behind it.
         const url = cited !== null ? doiUrl(cited) : landing !== null && primaryTest(landing, config).refusal === null ? landing : null;
-        if (url === null || !requestable(url)) continue;
+        if (url === null || !requestable(url) || proposedBefore(p.f.id, normalizeUrl(url))) continue;
         hit(p, { kind: "rerun_candidate", url, date: typeof w.publication_date === "string" && isValidDate(w.publication_date) ? w.publication_date : null });
         break;
       }
@@ -426,7 +429,7 @@ async function run(o: FastWatchOptions, counts: FastWatchResult["requests"]): Pr
         log(`rung watch fast routes: an address found for ${p.f.id} is not one a proposal may carry and is left out.`);
         continue;
       }
-      if ((o.proposed[p.f.id] ?? []).includes(url) || (result.proposed[p.f.id] ?? []).includes(url)) continue;
+      if (proposedBefore(p.f.id, url)) continue;
       const proposal: RungProposal = { finding_id: p.f.id, kind: h.kind, to: nextRung(p.f.rung), date: h.date, url, note: FAST_PROPOSAL_NOTES[h.kind] };
       if (!RungProposal.safeParse(proposal).success) {
         log(`rung watch fast routes: a proposal for ${p.f.id} breaks its schema and is left out.`);

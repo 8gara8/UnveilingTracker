@@ -678,6 +678,53 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
     expect(r2.proposals.map((p) => p.url)).toEqual(["https://arxiv.org/abs/2610.99903"]);
   });
 
+  describe("a citing work whose address was proposed before is passed over for the next one (SPEC §5.8, Memory)", () => {
+    const edit = (f: any) => { f.artefacts.doi = ["10.1017/ut-sample-0300"]; };
+    const works = JSON.stringify({ results: [{ id: `https://openalex.org/${W_EARTH}`, doi: "https://doi.org/10.1017/ut-sample-0300" }] });
+    const FIRST = "https://doi.org/10.1000/ut-sample-rerun-0101";
+    const SECOND = "https://doi.org/10.1000/ut-sample-rerun-0102";
+    const citing = (...dois: string[]) => JSON.stringify({
+      results: dois.map((d, i) => ({ id: `https://openalex.org/W9990000004${i}`, doi: `https://doi.org/${d}`, publication_date: `2026-10-0${i + 1}`, primary_location: null })),
+    });
+    const run = (w: World, results: string, proposed: Record<string, string[]>) =>
+      runFast(w, fake(), { findings: [openFinding(edit)], openalex: alexFake({ doi: works, cites: { [W_EARTH]: results } }).reader, proposed });
+
+    it("proposes the second work when the first was proposed on an earlier morning, and keeps the finding's earlier addresses in `proposed`", async () => {
+      const r = await run(world(), citing("10.1000/ut-sample-rerun-0101", "10.1000/ut-sample-rerun-0102"), { [OPEN_EARTH]: [FIRST] });
+      expect(r.proposals.map((p) => [p.finding_id, p.kind, p.url, p.date])).toEqual([[OPEN_EARTH, "rerun_candidate", SECOND, "2026-10-02"]]);
+      expect(r.proposed[OPEN_EARTH]).toEqual([FIRST, SECOND]);
+      expect(r.read).toEqual([OPEN_EARTH]);
+    });
+
+    it("compares the address as a proposal stores it: a landing page is remembered in its normalized form, with no tracking parameter, no `www.` and no closing slash", async () => {
+      const results = JSON.stringify({
+        results: [
+          { id: "https://openalex.org/W99900000051", doi: null, publication_date: "2026-10-01", primary_location: { landing_page_url: "https://www.arxiv.org/abs/2610.99902/?utm_source=feed" } },
+          { id: "https://openalex.org/W99900000052", doi: null, publication_date: "2026-10-02", primary_location: { landing_page_url: "https://arxiv.org/abs/2610.99903" } },
+        ],
+      });
+      const r = await run(world(), results, { [OPEN_EARTH]: ["https://arxiv.org/abs/2610.99902"] });
+      expect(r.proposals.map((p) => p.url)).toEqual(["https://arxiv.org/abs/2610.99903"]);
+    });
+
+    it("skips every remembered work, not only the first: the third is proposed when the first two were", async () => {
+      const r = await run(world(), citing("10.1000/ut-sample-rerun-0101", "10.1000/ut-sample-rerun-0102", "10.1000/ut-sample-rerun-0103"), { [OPEN_EARTH]: [FIRST, SECOND] });
+      expect(r.proposals.map((p) => p.url)).toEqual(["https://doi.org/10.1000/ut-sample-rerun-0103"]);
+    });
+
+    it("proposes nothing when every citing work was proposed, and the finding's read was answered all the same: it takes the morning's turn", async () => {
+      const r = await run(world(), citing("10.1000/ut-sample-rerun-0101", "10.1000/ut-sample-rerun-0102"), { [OPEN_EARTH]: [FIRST, SECOND] });
+      expect(r.proposals).toEqual([]);
+      expect(r.proposed[OPEN_EARTH]).toEqual([FIRST, SECOND]);
+      expect([r.read, r.not_reached, r.fast]).toEqual([[OPEN_EARTH], [], { [OPEN_EARTH]: TODAY }]);
+    });
+
+    it("looks only at the finding's own remembered addresses: an address proposed for another finding does not hide a work", async () => {
+      const r = await run(world(), citing("10.1000/ut-sample-rerun-0101", "10.1000/ut-sample-rerun-0102"), { "math-2026-0151": [FIRST] });
+      expect(r.proposals.map((p) => p.url)).toEqual([FIRST]);
+    });
+  });
+
   it("reads no work for a finding that is not Open, for a finding with no DOI or arXiv id, or when the run has no OpenAlex client", async () => {
     const w = world();
     const alex = alexFake();

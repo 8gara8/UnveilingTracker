@@ -6024,7 +6024,7 @@ RUNG_EVIDENCE then checks against the cited source (§4.12). The journal-version
 | `peer_review` | The journal-version check above | Script change, as above | Unchanged |
 | `machine_proof` | The merged pull requests of `leanprover-community/mathlib4` that name the arXiv id or DOI of a finding of a field the feed covers (its `fields`, mathematics), and the `artefacts.lean` files a finding of any field cites under that repository, on `master` (the feed `mathlib-prs`, §4.13) | `proof_accepted` (`url` the pull request or the file) | Opens it, and records `machine_proof` only when the proof states the finding's result |
 | `curator` | A cited source with a `curator` entry in `checkers.json` (§4.11), read again and compared with the archive index's `sha256` for that URL | `curator_record` (`url` the page) | Reads the page and records `curator` only when the curator lists the result as solved, verified or recorded |
-| `rerun` | For an Open finding (`isOpen()`) with a DOI or an arXiv id (as `10.48550/arxiv.<id>`): the works OpenAlex lists as citing it since its `first_published`, whose title or abstract names a reproduction or replication | `rerun_candidate` (`url` the citing work: its DOI's address, else its landing page when that passes the URL test of §4.11) | Reads it and records `rerun` only when another team reports rerunning the result with the released code, data or weights |
+| `rerun` | For an Open finding (`isOpen()`) with a DOI or an arXiv id (as `10.48550/arxiv.<id>`): the works OpenAlex lists as citing it since its `first_published`, whose title or abstract names a reproduction or replication | `rerun_candidate` (`url` the first citing work not proposed before: its DOI's address, else its landing page when that passes the URL test of §4.11) | Reads it and records `rerun` only when another team reports rerunning the result with the released code, data or weights |
 | `experts` | Nothing: no platform on `config/post-hosts.json` offers a search without signing in, and the run never signs in (§0.2) | None | Searches for named researchers' posts about each `open_claims` finding, `big_if_holds` first, and records `experts` on two outside posts from different affiliations, each snapshotted (SOURCE_SEEN) |
 | `two_routes` | Nothing new: a proposal above on a finding already Checked is its second route | As above | Records `two_routes` when a second Checked route from another party holds |
 
@@ -6104,7 +6104,12 @@ a morning (`FAST_PROPOSALS_MAX`, in the order the findings were chosen), and non
   finding's own DOI and has an https address (`https://doi.org/<doi>` when it has a DOI, else its landing
   page, which is a free address whoever published the work chose, so it counts only when `primaryTest()`
   (§4.11) passes it for some source kind: a work whose only address is a blog or an unlisted host is
-  passed over for the next) is the proposal, its `date` the work's `publication_date` when that is a date, else null. At
+  passed over for the next) that was not proposed for the finding before (its address, normalized as a
+  proposal stores it, is not in the finding's `proposed` list, **Memory** below: a work already proposed
+  is passed over for the next, so a paper the filing pass did not accept does not hide a newer reproduction
+  that OpenAlex lists after it) is the proposal, its `date` the work's `publication_date` when that is a date, else null. When every work of the
+  answer is passed over there is no proposal, and the read was answered all the same. The answer holds
+  at most `CITING_PER_PAGE` (5) works, so only those are looked at. At
   most 10 requests a morning (`FAST_OPENALEX_REQUESTS`, `scripts/lib/feeds.ts`), each carrying the run's
   key when it has one, and a search filter costs 10 credits (`requestCredits()`, §5.1); an answer
   that says the budget is spent (HTTP 402 or 429) ends the OpenAlex reads of the morning. A 4xx other
@@ -6121,7 +6126,8 @@ ends every GitHub read of the morning. Each proposal made adds its address to th
 whether or not all of the finding's reads were sent; a proposal the cap dropped adds none.
 
 **Memory.** `proposed` holds the addresses already proposed for each finding, in the order sent, at most
-50. The proposal of an address in the list is not made again, for any kind, so a curator's page, whose
+50. The proposal of an address in the list is not made again, for any kind (the `rerun` read passes over a
+citing work with such an address and takes the next, as above), so a curator's page, whose
 address is the page, is proposed once, and an unanswered proposal does not return every morning, unlike
 the erratum proposals above. `forgetProposed(root, proposals)` (`scripts/recheck.ts`) takes back a
 morning's proposals: it removes the given addresses from the finding's `proposed` list and the finding's
