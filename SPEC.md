@@ -6760,7 +6760,7 @@ whose `issue_id` or `learn_id` names the record, newest first. `screenedThisWeek
 `runs[last].candidates.ranked` over the status files dated in the week that hold one, and how many such files there are; `ranked` is null
 when none does. `newestBrief()` and `briefByDate()` return a `Brief` (§6).
 
-**Before R3** the morning still writes a daily brief with a story (§12.1). The page treats it as it treats a day file: its story and
+A daily, Monday or Sunday brief stored from before R3 carries a story (§4.5). The page treats one as it treats a day file: its story and
 items are filings by `first_brief`, its `rung_changes` are moves, and the Lead rule may pick its story's finding. The brief stays whole at
 `/brief/<date>`. The real `content/` holds no issue or Learn piece until the catch-up publishes (§8.14), so its front page shows a `days`
 week with empty Latest issue and Learn blocks.
@@ -7140,7 +7140,7 @@ the PR that adds it, and a test fails on a loaded special id the builder cannot 
 | `issueTitle(issue)` | Weekly: "Issue of Saturday 12 December 2026". Special: `specialIssueTitle(id)` |
 | `specialIssueTitle(id)` | "2026 so far" for an id `<yyyy>-so-far`. Another special id needs its own title in the PR that adds it; a test fails on a loaded special id this builder cannot title |
 | `issueCovers(issue)` | Weekly: "News of Saturday 5 to Friday 11 December 2026", the days before `covers.from` and `covers.to`, since each run reads the day before its date (§4.16). Special: "Results of 1 January to 7 December 2026", `covers` as stored (§8.14) |
-| `issueCoversShort(issue)` | The same two days as `issueCovers()`, for the chat edition's header (§12.6): weekly "5 Dec to 11 Dec 2026"; special "1 Jan to 7 Dec 2026". `tests/chat.test.ts` checks it names the days `issueCovers()` names |
+| `issueCoversShort(issue)` | The same two days as `issueCovers()`, for the chat edition's header (§8.8): weekly "5 Dec to 11 Dec 2026"; special "1 Jan to 7 Dec 2026". `tests/chat.test.ts` checks it names the days `issueCovers()` names |
 | `firstRecord(date)` | "First record 14 Mar 2026" |
 | `learnDates(published, firstUsed)` | "Published 12 Dec 2026 · First used in the issue of 19 Dec 2026", or "Published 12 Dec 2026 · Not yet in an issue" |
 | `waitingSince(date)` | "Waiting since 3 Oct 2026" |
@@ -9168,7 +9168,7 @@ path.
 tsx scripts/catchup.ts --in seed/catchup [--verify] [--dry-run] [--push] [--date D] [--json]
 ```
 
-The 2026 catch-up's tool (design v0.5; §12.1's phase map, and §12.7 for the Kobol steps that are left). The catch-up is a one-off set of 2026's biggest
+The 2026 catch-up's tool (design v0.5; the phase is §10's "The 2026 catch-up publish", and the end of this section says what happened and what is left). The catch-up is a one-off set of 2026's biggest
 AI-aided results, written as findings under §4.12's rules and published together, with a few Learn pieces, as the special issue "2026 so
 far" (`2026-so-far`, §4.16). This part always says "the 2026 catch-up": "catch-up" alone also names the Pace backfill of `p5-golive` (§0.2,
 §10 P5) and the app's run after waking (§9.3). The branch `catchup-2026`, the field `catch_up` and the page label "Catch-up" are unambiguous
@@ -9248,7 +9248,7 @@ interface CatchUpRung {
   checks: { source_id: string; quote: string }[];  // as RungEntry.checks (§4.3): at least 2 on an experts entry, on a two_routes one
                                     // by experts and on a Disputed one citing a post, else []
 }
-interface CatchUpLearn {            // seed/catchup/learn/<slug>.json: DraftLearn (§12.3) with refs
+interface CatchUpLearn {            // seed/catchup/learn/<slug>.json: DraftLearn (§4.5) with refs
   kind: "discovery" | "concept"; title: string; text: string;
   based_on: string[];               // stored finding ids or refs cu:<file stem>
   sources: DraftSource[];           // l1 to lN
@@ -9360,7 +9360,7 @@ With D the special issue's `date`, the Taipei date of the push (a dry run's `--d
 - A special issue never starts a front-page week (§4.16, §7): "since the last issue" counts from the newest weekly issue. The strongest items
   lead the front page through the special issue (Latest issue, §7) and through the Learn rotation until the first weekly issue names a piece.
 
-**Learn pieces.** A stock of them, so that the front page's Learn block (§7) and the first weekly issues never start empty (§12.1):
+**Learn pieces.** A stock of them, so that the front page's Learn block (§7) and the first weekly issues never start empty (§10, "The 2026 catch-up publish"):
 
 - **Discoveries** retell a catch-up finding at a counted rung, or a Ledger finding, in 400 to 500 words with what has happened since
   (LEARN_BASIS: on the piece's `published` date its first `based_on` is at a counted rung and not filed as a setback, read as the corrections
@@ -9512,6 +9512,27 @@ failure at any step leaves `content/` byte-identical, the commit and its subject
 `tests/catchup-archive.test.ts`, `tests/rules-catchup.test.ts` (CATCHUP_SPAN), `tests/schema-catchup.test.ts` (the forms and refs),
 `tests/validate-published-issue.test.ts` (`validateAll()` with `{ issue }`), and cases of `tests/publish.test.ts`, `tests/rules-frame.test.ts`,
 `tests/ledger-stats.test.ts` (exclusion (c)), `tests/schema-finding.test.ts` and `tests/page-text.test.ts`.
+
+#### What happened, and what is left
+
+The Kobol steps ran on 2026-12-10 and 11. KC3 (`docs/reports/catchup/KC3-report.md`) found one quotation that the page did not hold
+and the findings first filed under a later date than an earlier preprint's (`KC3-preprint-sweep.md`, §0.4 row 757); after the fixes,
+`--verify` and `--verify --dry-run` passed on `601d89a` with 0 errors and no warning (31 findings, 10 Learn pieces, 64 new terms, a commit
+of 44 files). JL merged the PR on 2026-12-10 at 21:54 Taipei (13:54 UTC), and Kobol fast-forwarded the main
+checkout, copied the worktree's 57 snapshots into its `cache/snapshots/` and ran a clean dry run there. The first push, at 06:31 on
+2026-12-11 (22:31 UTC on the 10th), refused with TERM_DEFINED and wrote nothing, because that morning's edition had defined a term that a
+catch-up file also defined; PR #16 lists that term by id (§0.4 row 758), and since then a `--verify --dry-run` in the same checkout, on the
+same `main`, comes just before the push. JL ran the push in a terminal on Kobol at 07:49 Taipei (23:49 UTC on the 10th): one commit,
+`catch-up: 2026-so-far`, of 44 files (31 findings, 10 Learn pieces, the special issue, the glossary and the archive index). `validate:all` gave
+0 errors on `main`, and the production deploy was READY, with `/issues/2026-so-far` (31 findings), a finding page, a Learn page, `/issues`
+and `/learn` answering 200 with the security headers. One test that pinned `content/` to no finding that names a lab failed on `main`; a
+tests-only PR fixed it (§0.4 row 759).
+
+What is left, none of it blocking a morning: a config PR with two `checkers.json` entries, `math.inc` for the sphere-packing formalisation (the
+page was refused unread, since no allowlist admitted its host, and the entry waits for a Kobol read) and the Archive of Formal Proofs
+(route `machine_proof`, on `isa-afp.org` and `www.isa-afp.org`, path `/entries/`, where a Kobol read found an entry page readable); the PR
+for the 2026 Landmark frame, which adds the whole 2026 frame so that Pace C can count the stored catch-up Landmarks (§5.5 exclusion (c), "Pace
+C and the Ledger's frame" above); and Kobol's build of the site from the main checkout, with screenshots and looks at 375 and 1280 px.
 
 ---
 ## 9. Deployment and operations on Kobol
