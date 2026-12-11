@@ -6809,10 +6809,12 @@ has `postinstall`, `typecheck`, `test` and `check`, and `tests/repo-files.test.t
 script present matches this block. No test touches the network: `tests/setup/offline.ts` (Cyber's)
 loads before every test file from Foundation on. `catchup` is the 2026 catch-up's tool (§8.14), run by hand on Kobol and no step of `check`.
 
-`schema:gen` and `schema:check` (`scripts/gen-json-schema.ts`) write and compare
-`routine/schema/draft-brief.schema.json` and `routine/schema/draft-zh.schema.json` (§4.1); `--check`
-never writes. Exit 0 written or current, 1 a stale or missing file or a schema line of 1,000 characters
-or more (nothing is written then), 2 an argument other than `--check`.
+`schema:gen` and `schema:check` (`scripts/gen-json-schema.ts`) write and compare three files in
+`routine/schema/` (§4.1): `draft-brief.schema.json`, generated from `DraftDay` (the day's filing; the file
+keeps its name so that the prompts and the agent's settings need no change), `draft-zh.schema.json`, and
+`draft-issue.schema.json`, generated from `DraftIssue` (the weekly issue's draft). The legacy `DraftBrief`
+has no JSON Schema file. `--check` never writes. Exit 0 written or current, 1 a stale or missing file or a
+schema line of 1,000 characters or more (nothing is written then), 2 an argument other than `--check`.
 
 ### 8.2 daily.ts and daily.sh
 
