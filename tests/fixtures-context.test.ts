@@ -24,7 +24,7 @@ const ROOT = path.resolve(__dirname, "..");
 const read = (rel: string): unknown => JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8"));
 const text = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const config = fixtureConfig();
-const DASHES = /[–—]/;
+const DASHES = /[\u2013\u2014]/; // the en-dash and em-dash, written as escapes so this file holds neither
 
 describe("the day edition's inputs (SPEC §4.15 'The filing context')", () => {
   const day = (name: DayName): FilingContext => FilingContext.parse(read(`fixtures/context/${name}.json`));

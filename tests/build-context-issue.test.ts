@@ -3,30 +3,14 @@
 // rule (a Saturday only), the default file `drafts/issue-context.json`, the window of briefs read (D minus 6 to D, oldest first, D's own file last), the
 // lock rule for the issue's two files and the metrics' reason.
 //
-// The window's facts come from lib/issue-window.ts, lane B's function. Until it is built the module is replaced here by the same function with a fallback
-// to the fixture builder's reading (`fixtures/src/issue-inputs.ts`); once the real function answers, the fallback is never taken and the mock changes nothing.
+// The window's facts come from lib/issue-window.ts, the function publish's `applyIssue()` also calls; the expected context in these tests is built from the
+// fixture builder's own reading of the week (`fixtures/src/issue-inputs.ts`, through the seam of `buildIssueContext()`), so the command, which uses the
+// real function, is held to a second reading.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-// The fallback is set after the imports below: a mock factory that imports the fixture builder itself would wait on the module it is replacing.
-const fallback = vi.hoisted(() => ({ facts: null as null | ((world: unknown, date: string) => unknown) }));
-vi.mock("../lib/issue-window", async (importOriginal) => {
-  const real = await importOriginal<typeof import("../lib/issue-window")>();
-  return {
-    ...real,
-    issueWindowFacts: (world: Parameters<typeof real.issueWindowFacts>[0], date: string) => {
-      try {
-        return real.issueWindowFacts(world, date);
-      } catch (e) {
-        if (e instanceof Error && e.message === "R3: not built" && fallback.facts !== null) return fallback.facts(world, date);
-        throw e;
-      }
-    },
-  };
-});
 
 import { buildIssueContext, type IssueContextInput } from "../lib/context";
 import { loadConfig } from "../lib/config";
@@ -42,8 +26,6 @@ import { CorrectionsFile } from "../lib/schema/misc";
 import { main as buildContextCli, readIssueContextInput } from "../scripts/build-context";
 import { issueFactsFromWorld } from "../fixtures/src/issue-inputs";
 import { clone, type Json } from "./helpers/stored-world";
-
-fallback.facts = issueFactsFromWorld as (world: unknown, date: string) => unknown;
 
 const REPO = path.resolve(__dirname, "..");
 const D = "2026-10-31"; // a Saturday of the busy sample: it holds a stored issue, day files for the whole window and metrics/D.json

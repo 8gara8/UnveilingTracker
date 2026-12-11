@@ -763,7 +763,7 @@ function wordRange(field: StringField): [number, number] {
 
 /** Where `buildIssueContext()` gets what it does not compute: the window's facts, which lib/issue-window.ts holds (a test passes its own). */
 export interface IssueContextDeps {
-  windowFacts?: (world: StoredWorld, date: IsoDate) => IssueWindowFacts;
+  windowFacts?: (world: StoredWorld, date: IsoDate, checkers?: readonly Checker[]) => IssueWindowFacts;
 }
 
 /**
@@ -787,7 +787,8 @@ export function buildIssueContext(i: IssueContextInput, log?: (line: string) => 
   const b = i.config.run.budgets;
   const checkers = i.config.checkers.checkers;
   const world: StoredWorld = { findings: i.findings, glossary: [], corrections: i.corrections, reports: [], briefs: i.briefs, archive: null, issues: i.issues, learn: i.learn };
-  const facts = (deps.windowFacts ?? issueWindowFacts)(world, i.date);
+  // The `checkers.json` entries go to the facts too: a rung move recorded before R1 has no stored route, and its route is read through them, as publish reads it.
+  const facts = (deps.windowFacts ?? issueWindowFacts)(world, i.date, checkers);
   const byId = new Map(i.findings.map((f) => [f.id, f] as const));
 
   const findings: IssueFinding[] = [];
