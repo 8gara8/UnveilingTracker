@@ -1016,11 +1016,14 @@ const readFindings = (dir: string): Finding[] =>
 
 describe("disclosure", () => {
   it("reads a finding as the Ledger seeder does: the same answer on every stored finding of content/ and of the sample", () => {
-    const all = [...readFindings(path.join(REPO_ROOT, "content", "findings")), ...readFindings(path.join(REPO_ROOT, "fixtures", "site-content", "findings"))];
+    const stored = readFindings(path.join(REPO_ROOT, "content", "findings"));
+    const sample = readFindings(path.join(REPO_ROOT, "fixtures", "site-content", "findings"));
+    const all = [...stored, ...sample];
     expect(all.length).toBeGreaterThan(60);
     for (const f of all) expect(findingDisclosure(f, config), f.id).toBe(disclosureOf(f, config));
-    // No stored finding names a lab, so the agreement above is on the false answer; the true answer is held to the seeder below.
-    expect(all.every((f) => !disclosureOf(f, config))).toBe(true);
+    // No sample finding names a lab, so the agreement on the sample is on the false answer; the true answer is held to the seeder below.
+    // content/ is not pinned to the false answer: the 2026 catch-up stores findings that rest on a lab's own systems and say so (SPEC §8.14).
+    expect(sample.every((f) => !disclosureOf(f, config))).toBe(true);
     const named = clone(all[0]!);
     named.explainer.matters = { en: `${named.explainer.matters.en} Anthropic is named.`, zh: named.explainer.matters.zh };
     expect(disclosureOf(named, config)).toBe(true);
