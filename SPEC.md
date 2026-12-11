@@ -1570,6 +1570,12 @@ seed (Appendix B), and JL may change any of them in a PR.
 | `REPORT_KINDS` (the form shows each option as `en · zh`, §9.2) | `fact` A fact or number is wrong · 事實或數字有誤 · `source` The source does not say this · 來源沒有這樣說 · `rung` The ladder rung or AI role is wrong · 查證階梯的層級或 AI 角色有誤 · `link` A link is broken or goes to the wrong page · 連結失效或連到錯誤的頁面 · `dangerous` It gives detail that could help cause harm · 內容提供了可能被用來造成危害的細節 |
 | `EXPLAINER_PARTS` (order and labels) | `found` What was found · 發現了什麼 · `matters` Why it matters · 為什麼重要 · `ai_helped` How AI helped · AI 怎麼幫忙 · `how_sure` How sure we are · 我們有多確定 · `background` Background · 背景 · `could_lead` What it could lead to · 可能帶來什麼; then Go deeper · 延伸閱讀 |
 
+**Which format a run writes.** `RUN_FORMAT` is `"day"`, the format of every new morning whatever its weekday, and
+`formatForRun(date?)` returns it (its argument is accepted and not read, since no weekday decides the format any more); the
+morning's context carries it (§4.15). `formatForWeekday(weekday)` is the mapping of the stored weekday briefs only: Monday
+is `monday_review`, Sunday `sunday_deep_dive`, every other day `daily`, never `day`. It still judges a stored brief and a
+legacy context (§4.5, §4.15).
+
 **Routes to a rung** (`RUNG_ROUTES`, `lib/vocab.ts`, beside `RUNGS`). A route says which public outside record lifted a
 finding to its rung. Only a `checked` or a `confirmed` entry has one; the entry of every other rung has `route` null
 (§4.3).
@@ -1960,12 +1966,10 @@ interface Finding {
 
 ### 4.5 Brief and DraftBrief
 
-> **Redesign v0.5:** `Brief` is a union on `format` (below). The three weekday formats are the daily, Monday and Sunday
-> briefs, which keep this section's rules for as long as they are stored; from R3 the morning writes a day file instead
-> (§12.6), and the weekly issue is §4.16's.
-
-`content/briefs/D.json`, written only by publish, is a `Brief`: the interface below for the three formats a weekday decides
-(the code's `WeekdayBrief`, `schema_version` 1), or a `DayFile` (after this section's rules for a brief):
+`content/briefs/D.json`, written only by publish, is a `Brief`, a union on `format`: the interface below for the three formats
+a weekday decides (the code's `WeekdayBrief`, `schema_version` 1: the daily, Monday and Sunday briefs, which keep these rules
+for as long as they are stored), or a `DayFile` (after this section's rules for a brief), which every new morning writes. The
+weekly issue is §4.16's.
 
 ```ts
 interface Brief {
@@ -2084,13 +2088,14 @@ interface WeekReview {
   finding once: `REF_UNKNOWN` holds that in a draft (§4.12).
 
 **The day file** (`format: "day"`, `schema_version` 2) is what the morning filed, and nothing written for a reader to read
-through. It keeps the daily record's path and its writer (publish) and is the record of every morning from R3's first
-(§12.6); the record's marker is the `format` key a brief already has. `FORMATS` has `day` (§4.2), and `lib/schema/brief.ts`
+through. It keeps the daily record's path and its writer (publish) and is the record of every morning since the first one that
+wrote it (below, "How stored briefs stay readable"); the record's marker is the `format` key a brief already has. `FORMATS`
+has `day` (§4.2), and `lib/schema/brief.ts`
 reads `Brief` as a union on `format`: the interface above, unchanged, for the three formats a weekday decides, and
 `DayFile`:
 
 ```ts
-interface DayFile {               // content/briefs/D.json from R3; written only by publish
+interface DayFile {               // content/briefs/D.json for a new morning; written only by publish
   schema_version: 2; date: IsoDate;
   edition: "full" | "partial" | "data_only";
   format: "day";                  // S
@@ -2126,50 +2131,64 @@ interface DayCorrection { id: string; finding_id: string | null; edition_date: I
 - **What goes:** `lead`, `story`, `ideas`, `also`, `deep_dive`, `review` (with `WeekReview`) and `disclosure` (a day file
   has no brief-level prose for `mentionsAnthropic()` to read; each finding keeps its own `disclosure`), and `pace.sentence`:
   the site's masthead reads the Pace sentence from the newest metrics file instead (§7 Page frame). Ideas and debate lines and Also
-  noted have no place in the day file or the issue: they end with the daily brief (§12.8). The Monday review's `field_counts`
+  noted have no place in the day file or the issue. The Monday review's `field_counts`
   and `setbacks` end with it too: a setback filed in a week is one of the issue's developments like any finding.
-- **`breaking`** names a finding; it is never a separate text. Publish sets it after the day's draft validates, from records
-  only: a finding the day file's `items` show that `filedAs()` (§4.10) files on D as `major` or `landmark` with an AI role
-  (`hasAiRole()`: `ai.role` is not `none`, as filed on D), at a rung in `COUNTED_RUNGS`, and that either is new (`new` true)
-  or reached that counted rung through an entry recorded on D; or a stored finding filed `major` or `landmark` with an AI role
-  on D whose `rung_changes` entry of D moves it to `disputed` or `retracted`. A Landmark made without AI is never Breaking: it
-  stays in the Ledger, off the front page (§7 FrontPage and the front blocks). There is at most one; §12.6 gives the order when several qualify. BREAKING
-  (§4.12) holds the field to this. A finding's `depth` is `item` for every finding a day file files, a Breaking one included
-  (the Breaking reply prints the item's six parts in full, §12.6), so `depth: "story"` stays on the findings first published
-  as the story of a daily, Monday or Sunday brief, and no explainer budget changes.
+- **`breaking`** names a finding; it is never a separate text. `breakingOf(day, tree, D)` (`lib/items.ts`, a pure function
+  whose third argument must be the day file's own date, else it throws a `RangeError`) sets it from records only, as the commit
+  will store them: publish runs it after the day's draft validates and over the day's whole file and every correction of the
+  day, and `composeDataOnly()` runs it over falls only. A finding is a candidate when `breakingCause()`, the one test BREAKING
+  (§4.12) also applies, finds nothing against it: `filedAs()` (§4.10) files it on D as `major` or `landmark` with an AI role
+  (`hasAiRole()`: `ai.role` is not `none`, as filed on D), and either (a) the day file's `rung_changes` move it to `disputed` or
+  `retracted` (a fall; a data-only day file may hold only this), or (b) the day file's `items` show it, at a rung in
+  `COUNTED_RUNGS`, and it is new (`new` true) or reached that counted rung through an entry recorded on D. Of the candidates the
+  first in this order wins: `landmark` before `major`, as filed on D; at the same level a fall before a success, so a famous result
+  that falls is never pushed aside by a new one; then a new finding before a returning one (a fall is never new); then the
+  day file's order (an item by its place in `items`, a fall by the place of its first move to a fell rung in `rung_changes`); then
+  the finding id (`compareFindingIds()`). The order of `rung_changes` is part of the rule: newest recorded date first, and on one date
+  the script's lines before the agent's. There is at most one: the other candidates of a morning have no special place, and lead the
+  week's issue by significance (ISSUE_ORDER). A Landmark made without AI is never Breaking: it stays in the Ledger, off the front
+  page (§7 FrontPage and the front blocks). A script fall that the rung watch finds is set by the data-only day file, so the front
+  page leads with it even when the filing fails; the full commit's value is the recompute, so a filing that adds a higher candidate
+  replaces it, and one that adds none keeps it for as long as the fall is still a candidate (a correction of the day that refiles the
+  fallen finding below Major or to no AI role removes it, since the recompute is authoritative). BREAKING (§4.12) holds the field to
+  this. A big claim that reaches Checked becomes Breaking only when the draft that records its climb also refiles it `major` or
+  `landmark` by a `significance` correction (§4.4, "When it holds"), since the pick reads the significance as filed. A finding's `depth` is
+  `item` for every finding a day file files, a Breaking one included (the Breaking reply prints the item's six parts in full, §8.8),
+  so `depth: "story"` stays on the findings first published as the story of a daily, Monday or Sunday brief, and no explainer budget
+  changes.
 - **`note`** is S, never model text: `dayNote(filed, screened)` (`lib/vocab.ts`), in both languages, where `filed` is the
   length of `items` and `screened` is the run record's `candidates.ranked` (§4.8), or null when the run has none. With
   `filed` 1 or more it reads "Filed 2 findings; 194 candidates screened." · 「今天歸檔 2 項發現；篩選了 194 個候選項目。」
   ("Filed 1 finding; 1 candidate screened." for one of each); with `filed` 0, "Nothing filed today; 194 candidates
   screened." · 「今天沒有歸檔發現；篩選了 194 個候選項目。」; with `screened` null, the clause after the semicolon is left out
-  in both languages ("Filed 2 findings." · 「今天歸檔 2 項發現。」). The reply line of §12.6 ("Filed 2: <titles>.") is built
-  from `items` and the finding titles, since the stored `note` holds no titles. It has both languages from its first day,
-  whatever `languages.zh` is.
+  in both languages ("Filed 2 findings." · 「今天歸檔 2 項發現。」). The chat edition's day line (§8.8, "Filed 2: <titles>.") is
+  built from `items` and the finding titles, since the stored `note` holds no titles. `note` has both languages from its
+  first day, whatever `languages.zh` is.
 - **A data-only day file** has `note` null and its `status_note` is `DAY_DATA_ONLY_NOTICE`: "Data-only edition. No findings
   were filed today. It shows any earlier findings whose rung changed." · 「僅數據版。今天沒有歸檔新的發現，這一版只列出層級有變動的先前發現。」
   `DATA_ONLY_NOTICE` (§4.2) stays as written, true of the stored data-only briefs, which show the Pace.
 - **The day file's schema** keeps the old refinements that still apply: `metrics_file` is `metrics/D.json`, rung changes run
   newest first, `data_cutoff` is a Sunday as §4.1 says, and a data-only day file has `items`, `corrections` and `sources`
-  empty and `note` null (its `breaking` is null or names a script fall that BREAKING allows, as stage 5 of §12.6 sets it; its
+  empty and `note` null (its `breaking` is null or names a script fall that BREAKING allows, as stage 5 of §8.2 sets it; its
   script `rung_changes`, `reports` and `status_note` are as a data-only brief's). FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST and
   FIELD_CAP never judge a day file (it has no story, review or deep dive, and the field cap moves to the issue); COUNTS judges
   its `items` against `findings_max` (5) as it judges a brief's story and items; every other code reads it as it reads a
   brief.
 - **How stored briefs stay readable.** The switch is the first day file, not a config date. A `Brief` of an old format has
   `format` its weekday's and `schema_version` 1, a day file has `day` and `schema_version` 2, and XREF over a whole folder
-  adds one check: no brief of an old format is dated after the earliest stored day file. So no date has to be set in config
-  when R3 merges, a morning that runs the old code after R3's merge and before the fast-forward still writes a valid brief,
-  and from the first day file on every morning's record is a day file. Published mode judges each stored brief on its own
+  adds one check: no brief of an old format is dated after the earliest stored day file. So no date is set in config, a
+  morning that runs the code before the switch still writes a valid brief, and from the first day file on every morning's
+  record is a day file. Published mode judges each stored brief on its own
   `date` (§4.12 "Stored records"), so FORMAT_SECTIONS, WEEK_AGAINST, STORY_PICK, FIELD_CAP and COUNTS keep judging the
   daily, Monday and Sunday briefs in `content/briefs/` forever. `loadContent()` (§6) parses each `briefs/D.json` by its
   `format`, and `Content.briefs` holds both shapes; `newestDate()` stays the newest brief's or day file's date;
-  `/brief/<date>` renders every format (§7 BriefView and section order) and `npm run chat -- --date D` prints a stored brief's chat edition as
-  before (§8.8). `END_LINE` and `DATA_ONLY_NOTICE` stay, since stored briefs use them. `briefs` lists the briefs and day
+  `/brief/<date>` renders every format (§7 BriefView and section order) and `npm run chat -- --date D` prints a stored brief's chat
+  edition as it always did and a day file's day line (§8.8). `END_LINE` and `DATA_ONLY_NOTICE` stay, since stored briefs use them. `briefs` lists the briefs and day
   files that show a finding: a day file shows the findings in its `items`, and names those in `rung_changes`, `breaking`,
   `corrections` and `reports`.
 
-**`DraftBrief`** (`drafts/D.json`, the English agent's one file; `routine/schema/draft-brief.schema.json`)
-holds only M fields, English only:
+**`DraftBrief`** is the draft of the three weekday formats, kept for the old formats' contexts (§4.15), the Ledger seeder and the
+catch-up; the English agent no longer writes it, and no JSON Schema file is generated from it. It holds only M fields, English only:
 
 ```ts
 interface DraftBrief {
@@ -2241,13 +2260,76 @@ interface DraftCorrection {
 `DraftBrief` has no key for any S or C field, so a draft that writes one fails `SCHEMA` ("Unknown key")
 and the repair prompt says to remove it (as Cyber).
 
+**`DraftDay`** (`drafts/D.json`, the English agent's one file for a new morning, `schema_version` 2;
+`routine/schema/draft-brief.schema.json` is generated from it) is a `DraftBrief` without its reader-facing prose: no `lead`,
+`story`, `ideas`, `also`, `deep_dive` or `review`, so every finding it files is an item. The pieces it holds (`DraftFinding`,
+`DraftRung`, `DraftSource`, `DraftCorrection`, the report decisions) are the ones above, and publish adds `breaking`, `note`
+and every S field:
+
+```ts
+interface DraftDay {
+  schema_version: 2; date: IsoDate;
+  generated_at: IsoTimestamp;     // within [window end, deadline] (DATE_MISMATCH)
+  items: string[];                // refs, the findings filed this morning in the agent's order: new-N or an existing
+                                  // finding id, each once; at most budgets.findings_max (COUNTS)
+  new_findings: DraftFinding[];   // one for each new-N ref, in order
+  returning: { finding_id: string; update: string; source_ids: string[]; // update ≤ 60 words
+               rung: DraftRung | null;              // one entry for each existing finding that items shows,
+                                  // and none for another
+               released: string[] }[];              // as DraftBrief's
+  rung_changes: { finding_id: string; rung: DraftRung }[]; // agent rung changes on findings that items does not show
+  corrections: DraftCorrection[]; // as DraftBrief's
+  report_decisions: { report_id: string; outcome: "upheld" | "rejected"; reason: string; // reason ≤ 40 words
+                      correction: number | null }[];  // open reports only; index into corrections when upheld
+  sources: DraftSource[];         // b1…bN, in order, no gaps: cited only by returning entries and rung changes
+}
+```
+
+The validator reads a day draft through `dayAsBrief()`, the draft with the keys it lacks empty and `schema_version` 1, so every
+rule that reads a brief's draft reads a day draft unchanged (§4.12, "Inputs and the engine's codes"). A `DraftDay` that writes an
+S key fails `SCHEMA` like any other draft.
+
+**`DraftIssue`** (`drafts/D.issue.json`, the Saturday pass's one file, English only, `schema_version` 1;
+`routine/schema/draft-issue.schema.json` is generated from it) holds the M fields of an issue (§4.16) and nothing else: it has
+no key for the id, `covers`, `ladder`, `waiting` or any snapshot, which publish fills from the stored records of the date, and
+no `corrections`, since the day draft carries any correction of the day, an issue's included. Its `generated_at` is between the
+issue context's `built_at` and its `deadline` (DATE_MISMATCH):
+
+```ts
+interface DraftIssue {
+  schema_version: 1; date: IsoDate; // date: the Saturday, from the issue context
+  generated_at: IsoTimestamp;     // after the issue context's built_at and before its deadline
+  week: string;                   // ≤ 150 words, one paragraph: what moved, and whether it was busy or quiet
+  developments: { finding_id: string; text: string }[]; // ranked, most important first; ≤ 12, ≤ 3 for each field;
+                                  // each a finding of the issue context's findings; text 2 or 3 sentences, ≤ 70 words
+  trend: { text: string;          // ≤ 120 words; every number is one of the metrics file's quotable values
+           chart: TrendChart | null };
+  learn: { id: string | null;     // the id of a piece of the issue context's learn.stored, or null
+           new: DraftLearn | null }; // a new piece, only when learn.stored is empty; else null: exactly one of the two is set
+  didnt_hold: { finding_id: string; text: string }[]; // exactly one for each ladder move to disputed or retracted,
+                                  // in the ladder's order; text ≤ 40 words: what fell and who says so
+}
+interface DraftLearn {            // a new Learn piece; the 2026 catch-up writes its Learn pieces in this shape too (§8.14)
+  kind: "discovery" | "concept";
+  title: string;                  // ≤ 12 words, plain, no hype word
+  text: string;                   // discovery 400 to 500 words, concept 200 to 300; short paragraphs in one string
+  based_on: string[];             // finding ids: a discovery 1 to 3, the first the finding it retells; a concept 0 to 5
+  sources: DraftLearnSource[];    // l1…lN, in order, no gaps: what the text cites beyond the findings it is based on
+  terms: ({ new: true; term: string; definition: string } | { new: false; id: string })[];
+                                  // as a new finding's terms (above)
+}
+```
+
+`DraftLearnSource` is `DraftSource` with an `l` id. A new piece's own id, its terms' ids and its dates are publish's (§4.16).
+
 A source id in a draft is the container's: a new finding's `sources`, `go_deeper` and `rung_history`
 entries (a rung entry's `checks` too) use `s` ids only, and brief-level text (`ideas`, `also`, `deep_dive`, the review) uses
-`b` ids. A returning entry's `source_ids` and a `DraftRung`'s `source_id` (and each of its `checks`' `source_id`) on a
+`b` ids (a day draft has no brief-level text, so its `b` sources are cited by its returning entries and rung changes alone, and
+a new Learn piece's sources are `l` ids, one list for the piece). A returning entry's `source_ids` and a `DraftRung`'s `source_id` (and each of its `checks`' `source_id`) on a
 returning entry or in `rung_changes` take either an `s` id (one of the finding's own) or a `b` id (one of this draft's
 brief-level `sources`, which publish copies into the finding, §8.7). A returning entry's `released` URLs are each the URL
 of one of the sources it cites. A finding reference is a ref (`new-N` or an existing id)
-only in the Lead's `refs`, `story` and `items`; `related` and every other reference name an existing
+only in the Lead's `refs`, `story` and `items` (a day draft has `items` alone); `related` and every other reference name an existing
 finding, since a stored finding cannot name a draft's `new-N`. `REF_UNKNOWN` (§4.12) holds the Lead's
 `refs`, `story` and `items`, and the existing findings that `returning`, `rung_changes`, the corrections,
 `related` and the strongest evidence against name, to the context's lists (the deep dive's and the
@@ -2530,8 +2612,8 @@ three, `Chinese not run`. Until the Chinese pass is built (§10 P6) a run writes
 English draft reached stage 8 and the pass is switched off: `--no-zh`, and every run of P3, since the English
 pass has the morning to itself) and `not_run` (no valid English draft reached stage 8), through `zhNotRun()`
 (`scripts/lib/status.ts`); `ok`, `failed` and `skipped_late` are P6's. A run whose draft stage never ran has a
-null `zh`. `budgets` adds `zh_agent_seconds`; the Gap-specific fields go
-and `pace_status` replaces them; `recheck` and `links` hold the records below. Notes come only from
+null `zh`. `budgets` adds `zh_agent_seconds` and `issue_agent_seconds` (the Saturday issue pass and its repair); the Gap-specific fields go
+and `pace_status` replaces them; `issue` and `deploy.shows_issue` are the Saturday issue's (below); `recheck` and `links` hold the records below. Notes come only from
 `scripts/lib/status.ts` templates. `error_code` is null or a string of `E_` followed by capital letters or
 underscores, which is all the schema checks (`ErrorCode`, `lib/schema/common.ts`); `closeRecord()`
 (`scripts/lib/status.ts`) is the one gate that holds a code to the 22 codes of §8.2 (`ERROR_CODES`,
@@ -2561,7 +2643,30 @@ interface LinkCheck {
             result: "broken" | "changed";
             http: number | null }[]; // 100 to 599; null when no HTTP answer came, never 0
 }
+interface IssueRecord {           // RunRecord.issue: the Saturday issue stage (§8.2), beside zh
+  attempted: boolean;             // an agent call was made for the issue (false for a skipped stage, and for a context
+                                  // that could not be built)
+  repair_rounds: number;          // 0 or 1 (budgets.issue_repair_rounds)
+  outcome: "ok" | "failed" | "skipped_late" | "skipped_flag" | "not_run";
+  started_at: IsoTimestamp | null; ended_at: IsoTimestamp | null; // the stage's own times; null for a skipped stage
+  development_count: number | null; // the published issue's developments; null unless outcome is ok
+  learn: "stored" | "new" | null; // which Learn piece the issue named; null unless outcome is ok
+  note: string | null;            // 1 to 200 chars, a template of scripts/lib/status.ts (§8.2) and never model text
+}
 ```
+
+**The issue record.** `RunRecord.issue` is null on a run that ended before the issue stage and on any run that is no Saturday's
+(the stage runs only when the date is a Saturday, §8.2); it is not one of the `RUN_STAGES`, whose exact length and order every stored
+status file holds. Its outcomes: `ok`, the issue is published; `failed`, no valid issue draft or the issue's publish failed (the run's
+`error_code` is `E_ISSUE` and the day's findings stay published); `skipped_late`, the stage could not start by `issue_start_by`
+(§4.11); `skipped_flag`, `--no-issue` or `--data-only`; `not_run`, no day file of the date is stored when the stage would start.
+The schema holds the record to these facts: an `ok` record has `attempted` true, both times, a development count and a `learn`;
+any other outcome has the last two null; a skipped or `not_run` record has `attempted` false, no repair and no times; a repair
+follows a call, so `repair_rounds` above 0 needs `attempted` true. `attempted` is false for a context that could not be built, and
+a `failed` record is otherwise unconstrained on it. `deploy.shows_issue` is the date of the `ut-issue` meta the site showed at the
+last poll of the deploy stage (§8.2), null when no issue was waited for. A status file written before the weekly pipeline reads
+`issue` as null, `budgets.issue_agent_seconds` as 0 and `deploy.shows_issue` as null, and no stored file is rewritten to
+gain them.
 
 A run's `run_id` is `YYYYMMDD-HHMMSS`, the Taipei time it started. A brief's `provenance.run_id` (§4.5) is the
 `run_id` of the run that wrote it, but no rule compares it with the runs of `status/D.json` or with a run's
