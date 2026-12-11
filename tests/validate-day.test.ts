@@ -298,7 +298,7 @@ describe("validateDay(): COUNTS, DATE_MISMATCH and the rest of the draft rules j
     expect(late.issues[0]!.message).toContain(context.deadline);
   });
   it("runs the other draft rules on a day's strings: an em dash, a source id outside the draft's sources, a missing report decision", () => {
-    const dash = validateDay(edited((d) => { d.returning[0].update = `${d.returning[0].update.replace(/\.$/, "")} — and more.`; }), dayDraftInputs());
+    const dash = validateDay(edited((d) => { d.returning[0].update = `${d.returning[0].update.replace(/\.$/, "")} \u2014 and more.`; }), dayDraftInputs());
     expect(codesOf(dash.errors)).toContain("NO_EM_DASH");
     const source = validateDay(edited((d) => { d.rung_changes[0].rung.source_id = "b9"; }), dayDraftInputs());
     expect(codesOf(source.errors)).toContain("SOURCE_IDS");
