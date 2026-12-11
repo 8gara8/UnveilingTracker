@@ -668,7 +668,12 @@ function buildEvidence(name: EditionName): Evidence {
 
 /** A stored finding as the context carries it (§4.15): its English record, filed on `date`. */
 export function toStoredFinding(f: Finding, date: string): StoredFinding {
-  const filed = filedAs(f, correctionsBefore(date), date);
+  return toStoredFindingWith(f, correctionsBefore(date), date);
+}
+
+/** `toStoredFinding()` for a world whose stored corrections are not the weekday world's (the issue fixtures read the sample's). */
+export function toStoredFindingWith(f: Finding, corrections: readonly FilingCorrection[], date: string): StoredFinding {
+  const filed = filedAs(f, corrections, date);
   const e = f.explainer;
   return {
     id: f.id, title: f.title.en, field: filed.field, kind: filed.kind, significance: filed.significance,
@@ -680,7 +685,7 @@ export function toStoredFinding(f: Finding, date: string): StoredFinding {
     big_if_holds: f.big_if_holds === null ? null : f.big_if_holds.en,
     released: [...f.artefacts.released],
     rung_history: f.rung_history.map((r) => ({
-      ...r, route: routeOf(r, f, correctionsBefore(date), fixtureConfig().checkers.checkers), note: r.note === null ? null : r.note.en,
+      ...r, route: routeOf(r, f, corrections, fixtureConfig().checkers.checkers), note: r.note === null ? null : r.note.en,
     })),
     since_then: f.since_then.map((s) => ({ date: s.date, text: s.text.en, source_ids: [...s.source_ids] })),
     sources: structuredClone(f.sources),

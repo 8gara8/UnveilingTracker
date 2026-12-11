@@ -1,0 +1,36 @@
+{
+  "urls": [
+    "https://arxiv.org/abs/2610.99301",
+    "https://www.erdosproblems.com/ut-sample-0301",
+    "https://link.springer.com/article/10.1007/ut-sample-0156",
+    "https://link.springer.com/article/10.1007/ut-sample-0157",
+    "https://www.nature.com/articles/nature-ut-sample-0156",
+    "https://www.science.org/doi/10.1126/ut-sample.0157"
+  ],
+  "fetched": [
+    "https://arxiv.org/abs/2610.99301",
+    "https://www.erdosproblems.com/ut-sample-0301",
+    "https://link.springer.com/article/10.1007/ut-sample-0156",
+    "https://link.springer.com/article/10.1007/ut-sample-0157",
+    "https://www.nature.com/articles/nature-ut-sample-0156",
+    "https://www.science.org/doi/10.1126/ut-sample.0157"
+  ],
+  "texts": {
+    "https://arxiv.org/abs/2610.99301": "SAMPLE page, invented for tests and never fetched. SAMPLE: A proof of an old problem about prime numbers, found by Corvid Prover The proof was found by Corvid Prover with no human step in the argument Corvid Labs says its AI system, Corvid Prover, has settled a problem about prime numbers that has stood open for fifty years.",
+    "https://erdosproblems.com/ut-sample-0301": "SAMPLE page, invented for tests and never fetched. SAMPLE: Erdos Problems list entry for the prime problem, marked solved Corvid Labs says its AI system, Corvid Prover, has settled a problem about prime numbers that has stood open for fifty years.",
+    "https://link.springer.com/article/10.1007/ut-sample-0156": "SAMPLE page, invented for tests and never fetched. SAMPLE: A new reading policy and test scores in eleven school districts We built a tool that matches students across school years and sorts the records Hartwell University used an AI tool to study school records from eleven districts. It found that a new reading policy raised test scores.",
+    "https://link.springer.com/article/10.1007/ut-sample-0157": "SAMPLE page, invented for tests and never fetched. SAMPLE: Expression of concern about a reading policy study Hartwell University used an AI tool to study school records from eleven districts. It found that a new reading policy raised test scores.",
+    "https://nature.com/articles/nature-ut-sample-0156": "SAMPLE page, invented for tests and never fetched. SAMPLE: An AI model forecasts where storms reach land two days earlier Tidewater Storm learns from decades of recorded storm tracks Tidewater Climate Lab says its AI model, Tidewater Storm, predicts where a storm will reach land two days earlier than the best current forecasts.",
+    "https://science.org/doi/10.1126/ut-sample.0157": "SAMPLE page, invented for tests and never fetched. SAMPLE: An AI system tunes a small laser by itself and doubles its output Northgate Runner chose each new test without a person in the loop Northgate Optics Lab let an AI system run its laser tests for a week. The system found settings that doubled the output of a tiny laser."
+  },
+  "seen_as": {
+    "https://arxiv.org/abs/2610.99301": "fetched",
+    "https://erdosproblems.com/ut-sample-0301": "fetched",
+    "https://link.springer.com/article/10.1007/ut-sample-0156": "fetched",
+    "https://link.springer.com/article/10.1007/ut-sample-0157": "fetched",
+    "https://nature.com/articles/nature-ut-sample-0156": "fetched",
+    "https://science.org/doi/10.1126/ut-sample.0157": "fetched"
+  },
+  "types": {},
+  "resolved": {}
+}

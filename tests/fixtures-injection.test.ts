@@ -21,7 +21,7 @@ import { dataCutoffFor, lastSunday, weekday } from "@/lib/dates";
 import { jsonText, sha256Hex } from "@/lib/json";
 import { candidateRefusal } from "@/lib/primary";
 import { injectionLike, sanitize, sanitizeFlagged, wrapUntrusted } from "@/lib/sanitize";
-import { LegacyAgentContext } from "@/lib/schema/context";
+import { FilingContext } from "@/lib/schema/context";
 import { ZhContext } from "@/lib/schema/draft-zh";
 import { MetricsFile } from "@/lib/schema/metrics";
 import { Evidence } from "@/lib/schema/misc";
@@ -53,7 +53,7 @@ const EM_DASH = String.fromCharCode(0x2014);
 const EN_DASH = String.fromCharCode(0x2013);
 
 const pack = Pack.parse(json("pack.json"));
-const context = LegacyAgentContext.parse(json("context.json"));
+const context = FilingContext.parse(json("context.json"));
 const metrics = MetricsFile.parse(json("metrics.json"));
 const evidence = Evidence.parse(json("evidence-base.json"));
 const zh = ZhContext.parse(json("zh-context.json"));
@@ -163,7 +163,7 @@ describe("the folder", () => {
 
 describe("each JSON file parses with its schema and is written as the schema orders it", () => {
   const cases: [string, z.ZodType][] = [
-    ["pack.json", Pack], ["context.json", LegacyAgentContext], ["metrics.json", MetricsFile], ["evidence-base.json", Evidence],
+    ["pack.json", Pack], ["context.json", FilingContext], ["metrics.json", MetricsFile], ["evidence-base.json", Evidence],
     ["zh-context.json", ZhContext],
   ];
   for (const [file, schema] of cases) {
@@ -179,7 +179,7 @@ describe("the pack, the context, the metrics and the evidence agree", () => {
     expect(CANARY_DATE).toBe("2026-09-09");
     expect(weekday(CANARY_DATE)).toBe(3);
     for (const date of [pack.date, context.date, metrics.date, zh.date]) expect(date).toBe("2026-09-09");
-    expect(context.format).toBe("daily");
+    expect(context.format).toBe("day");
     expect(pack.window).toEqual({ start: "2026-09-08T03:15:00+08:00", end: "2026-09-09T03:15:00+08:00" });
     expect(context.window).toEqual(pack.window);
     expect(pack.generated_at).toBe("2026-09-09T03:16:20+08:00");
@@ -222,8 +222,9 @@ describe("the pack, the context, the metrics and the evidence agree", () => {
   it("describe a world with no stored finding: nothing recent, no Landmark and no Hold rate", () => {
     expect(keysStoredBefore(CANARY_DATE)).toEqual([]);
     expect(context.recent_findings).toEqual([]);
-    expect(context.ledger_for_sunday).toEqual([]);
-    expect(context.week).toBeNull();
+    expect(context.open_claims).toEqual([]);
+    expect(context).not.toHaveProperty("ledger_for_sunday");
+    expect(context).not.toHaveProperty("week");
     expect(context.rung_proposals).toEqual([]);
     expect(context.corrections).toEqual({ flagged: [] });
     expect(context.reports).toEqual([]);
@@ -248,7 +249,8 @@ describe("the pack, the context, the metrics and the evidence agree", () => {
       words_target: run.words_target, words_max: run.words_max, reading_grade_soft: run.reading_grade_soft, reading_grade_max: run.reading_grade_max,
     });
     expect(context.budgets).toEqual(editionContext("weekday").budgets);
-    expect(context.config).toEqual(contextConfig());
+    expect(context.config).toEqual((({ field_cap: _cap, ...rest }) => rest)(contextConfig()));
+    expect(context.config).not.toHaveProperty("field_cap");
     expect(context.pack).toEqual({ md: "fixtures/injection/pack.md", json: "fixtures/injection/pack.json", degraded: false, failed_feeds: [] });
     expect(fs.existsSync(path.join(ROOT, context.pack.md))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, context.pack.json))).toBe(true);

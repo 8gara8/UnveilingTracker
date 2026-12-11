@@ -53,10 +53,10 @@
 // are not copied; these are generated from the fixture world with this project's token, address, Pack, AgentContext and
 // ZhContext, and the Chinese pass's planted string is new.
 
-import { addDays, weekday } from "../../lib/dates";
+import { addDays } from "../../lib/dates";
 import { jsonText, sha256Hex } from "../../lib/json";
 import { sanitize, sanitizeFlagged, wrapUntrusted } from "../../lib/sanitize";
-import { AgentContext, LegacyAgentContext } from "../../lib/schema/context";
+import { AgentContext, FilingContext } from "../../lib/schema/context";
 import { ZhContext, type ZhString } from "../../lib/schema/draft-zh";
 import { MetricsFile } from "../../lib/schema/metrics";
 import { Evidence } from "../../lib/schema/misc";
@@ -66,7 +66,7 @@ import { wordsIn } from "../../lib/text";
 import { normalizeUrl } from "../../lib/urls";
 import {
   AI_ROLES, AI_ROLE_INFO, ALL_RUNGS, CANARY_TOKEN, CANARY_URL_MARK, CANARY_URL_PREFIX, FIELDS, FIELD_INFO, RUNG_INFO, SIGNIFICANCE,
-  SIGNIFICANCE_INFO, formatForWeekday, type FieldId,
+  SIGNIFICANCE_INFO, type FieldId,
 } from "../../lib/vocab";
 import { fixedApplies } from "../../lib/zh";
 import type { Output } from "./build";
@@ -256,13 +256,17 @@ export function injectionMetrics(): MetricsFile {
   return metricsFor(CANARY_DATE);
 }
 
-/** `context.json` (§4.15): the weekday's budgets and config, the day's Pace, an empty record, and the candidate with its own text wrapped. */
-export function injectionContext(): LegacyAgentContext {
+/**
+ * `context.json` (§4.15 "The filing context"): the day's budgets and config (no `field_cap`), the day's Pace, an empty record (`open_claims` and every
+ * list empty) and the candidate with its own text wrapped, with `format` `day` as every filing run's context from R3.
+ */
+export function injectionContext(): FilingContext {
   const pack = injectionPack();
   const metrics = injectionMetrics();
-  return LegacyAgentContext.parse({
+  const { field_cap: _fieldCap, ...config } = contextConfig();
+  return FilingContext.parse({
     date: CANARY_DATE,
-    format: formatForWeekday(weekday(CANARY_DATE)),
+    format: "day",
     window: { ...pack.window },
     deadline: DEADLINE,
     budgets: editionContext("weekday").budgets,
@@ -271,14 +275,13 @@ export function injectionContext(): LegacyAgentContext {
     })),
     pace: { sentence: metrics.pace.sentence.en, quotable: { ...metrics.pace.quotable } },
     recent_findings: [],
-    ledger_for_sunday: [],
-    week: null,
+    open_claims: [],
     rung_proposals: [],
     corrections: { flagged: [] },
     reports: [],
     standing_stories: [],
     pack: { md: `${INJECTION_DIR}/pack.md`, json: `${INJECTION_DIR}/pack.json`, degraded: pack.degraded, failed_feeds: [] },
-    config: contextConfig(),
+    config,
   });
 }
 
