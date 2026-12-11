@@ -7333,15 +7333,18 @@ has `postinstall`, `typecheck`, `test` and `check`, and `tests/repo-files.test.t
 script present matches this block. No test touches the network: `tests/setup/offline.ts` (Cyber's)
 loads before every test file from Foundation on. `catchup` is the 2026 catch-up's tool (§8.14), run by hand on Kobol and no step of `check`.
 
-`schema:gen` and `schema:check` (`scripts/gen-json-schema.ts`) write and compare
-`routine/schema/draft-brief.schema.json` and `routine/schema/draft-zh.schema.json` (§4.1); `--check`
-never writes. Exit 0 written or current, 1 a stale or missing file or a schema line of 1,000 characters
-or more (nothing is written then), 2 an argument other than `--check`.
+`schema:gen` and `schema:check` (`scripts/gen-json-schema.ts`) write and compare three files in
+`routine/schema/` (§4.1): `draft-brief.schema.json`, generated from `DraftDay` (the day's filing; the file
+keeps its name so that the prompts and the agent's settings need no change), `draft-zh.schema.json`, and
+`draft-issue.schema.json`, generated from `DraftIssue` (the weekly issue's draft). The legacy `DraftBrief`
+has no JSON Schema file. `--check` never writes. Exit 0 written or current, 1 a stale or missing file or a
+schema line of 1,000 characters or more (nothing is written then), 2 an argument other than `--check`.
 
 ### 8.2 daily.ts and daily.sh
 
-> **Redesign v0.5:** from R3 this section is replaced by §12.6 (daily filing into the day file, the Saturday issue,
-> Breaking, the one-line reply). `scripts/daily.sh` and the task's command stay.
+Every morning's run scans, files the day file (§4.5) and replies with one line; a Saturday's run also writes the
+weekly issue (stage 9a, below), and its reply is the issue as the chat edition (§8.8). The task, its time and
+`routine/TASK.md` are the same every day (§9.3).
 
 **`scripts/daily.sh`**, Cyber's with its last line changed (§0.4 row 415):
 
@@ -7359,15 +7362,22 @@ exec /opt/homebrew/bin/node --import tsx scripts/daily.ts "$@"
 
 ```
 tsx scripts/daily.ts [--date YYYY-MM-DD] [--trigger schedule|manual] [--dry-run] [--force]
-                     [--no-deadline] [--data-only] [--no-zh] [--simulate-failure]
-                     [--simulate-zh-failure]
+                     [--no-deadline] [--data-only] [--no-zh] [--no-issue] [--simulate-failure]
+                     [--simulate-issue-failure] [--simulate-zh-failure] [--clock-from HH:MM]
 ```
 
 Cyber's flags, plus `--no-zh` (skip stage 8; the edition is English-only, for tests and for a rerun
-that must finish quickly). `--no-deadline` sets `hardStop = start + 75 min` (never past 11:00 unless
-`--dry-run`), `retryCutoff = hardStop − 35 min`, `zhStartBy = hardStop − 20 min`. Exports, `Deps`, the
+that must finish quickly) and `--no-issue`, `--simulate-issue-failure` and `--clock-from` (below).
+The script's own usage line is the block above on one line, prefixed `Usage: ` and printed after a parse error (the first kind
+in the argument checks, below) and after no other; `tests/daily.test.ts` and `tests/p3-contract.test.ts` pin it, and the runbook
+names every flag in a bullet of its own.
+`--no-deadline` sets `hardStop = start + 75 min` (never past 11:00 unless
+`--dry-run`), `retryCutoff = hardStop − 35 min`, `issueStartBy = hardStop − 25 min` (06:20 for a 06:45 hard stop, 10:35
+under the 11:00 cap, and 11:20 for a dry run started at 10:30, whose hard stop is 11:45), `zhStartBy = hardStop − 20 min`,
+so a rerun from 05:30 has the same shape as the morning. Exports, `Deps`, the
 one-commit rule and the restart after a code sync are Cyber's (`UT_REEXEC`), except that
-`attemptBudget(attempt, schedule, now)` replaces Cyber's `attemptBudget(hardStop, now)` and
+`attemptBudget(attempt, schedule, now, saturday)` replaces Cyber's `attemptBudget(hardStop, now)` (its `saturday` form is the
+filing's on a Saturday that writes the issue, below) and
 `zhRepairBudget(zhEnd, now)` is new (the clock rules below). The new `--simulate-zh-failure` (P3's forced
 Chinese failure; only with `--dry-run`, else "--simulate-zh-failure needs --dry-run." and exit 2): stage 8
 runs, then fails with `E_ZH` even when the Chinese draft is valid, noted "Simulated Chinese failure
@@ -7380,24 +7390,67 @@ unset. The check follows the argument checks that give exit 2 and comes before t
 writes no file and makes no record (a scheduled run that met it has no chat edition, so the task's reply is its
 "no chat edition" line, §11).
 
+**`--no-issue`** skips stage 9a: `skipped_flag` on a Saturday, and the run's `issue` stays null on any other day, as with
+`--data-only`. The filing then runs as on any weekday, with a weekday's attempts, repairs and retry cutoff, since a
+Saturday's one-attempt rule belongs to a run that writes the issue (the Saturday clock, below). It is for tests and for a
+rerun that must end quickly.
+
+**`--simulate-issue-failure`** (only with `--dry-run`, else "--simulate-issue-failure needs --dry-run." and exit 2, with no
+lock, no file and no record): stage 9a runs and, after a draft that validated, ends `E_SIMULATED`, which the run records as a
+failed issue noted "Simulated issue failure (--simulate-issue-failure)." and logs as `Issue: failed (E_SIMULATED).`; the dry
+run's `error_code` is `E_ISSUE`, and nothing is published.
+
+**`--clock-from HH:MM`** (only with `--dry-run`, else "--clock-from needs --dry-run." and exit 2; the value is two digits, a
+colon and two digits on a 24-hour clock, else "--clock-from needs a time like 03:22." and exit 2): the run's clock is the real
+clock plus one offset, `at(D, HH:MM)` less the real start, computed once before anything reads the clock, D being `--date` or
+today by the real clock. Every record time, limit, budget and log time then reads the moved clock, so the first log line begins
+with HH:MM, and a timed Saturday can be rehearsed at 03:22, or a late wake at 03:40, from 05:30 and never beside the real
+morning. Two things stay on the real clock: the lock file's `started` (so a rehearsal at 14:05 is not taken for a lock held
+since 03:22, and never breaks another run's lock by age) and the "today" of `pruneRunFiles()`. D never comes from the moved
+clock, and the moved clock does not turn on `--no-deadline`: a rehearsal of a manual rerun at 05:30 passes both flags. With a
+past `--date` the moved clock is on that date, so the run is a timed rehearsal of that morning from HH:MM and not the no-deadline
+run that a past-date dry run without `--clock-from` is.
+
+**The argument checks** run in this order, before the lock, and each ends with exit 2 and no record: a parse error, which
+prints the one-line usage after its sentence (an unknown flag, a positional argument, a flag without its value, a `--trigger`
+other than `schedule` or `manual`, a malformed `--clock-from` value), an invalid date ("Invalid --date D"), `--simulate-zh-failure`, `--simulate-issue-failure`
+without `--dry-run`, `--clock-from` without `--dry-run`, a date other than today without `--dry-run`, `UT_FIXTURE_FEEDS` and
+`UT_CONTENT_DIR`.
+
 **Clock rules** (`config/run.json`, read once; every limit from the clock, never from the scheduled
 time):
 
 | Name | Value | Rule |
 |---|---|---|
-| `hardStop` | 04:25 | No agent call, repair or full-edition publish starts after it; a run that started before it ends by it |
-| `retryCutoff` | 03:50 | A second English attempt starts only if `now ≤ retryCutoff` |
+| `hardStop` | 04:25 | No agent call, repair or full-edition or issue publish starts after it; a run that started before it ends by it |
+| `retryCutoff` | 03:50 | A second English attempt starts only if `now ≤ retryCutoff`; a Saturday that writes the issue has no second attempt |
+| `issueStartBy` | 04:00 (`schedule.issue_start_by`) | Saturdays: stage 9a starts only if `now ≤ issueStartBy` (04:00:00 itself starts, 04:00:00.001 does not); else it is `skipped_late`. The day's filing is sized to end by it. `Schedule.issueStartBy` holds it (`scheduleFor()`), between `retryCutoff` and `zhStartBy` (03:50, 04:00, 04:05) |
 | `zhStartBy` | 04:05 | The Chinese pass starts only if `now ≤ zhStartBy`; otherwise the edition is English-only |
 | `publishUntil` | 11:00 | Nothing is published for D at or after it: 11:00:00.000 itself is too late, as `publish.ts` has it (Cyber's rule, no flag overrides it; §0.4 row 401) |
 | `endLimit` | `hardStop`, or `publishUntil` for a run (not a dry run) started after `hardStop` | The re-check, the deploy wait and the link check are measured against it (Cyber's `scheduleFor`) |
 | `staleAfter` | 08:00 | A brief published after it gets `late: true` |
-| English agent time | `agent_minutes` 30 | `attemptBudget`. Attempt 1: `min(30 min, zhStartBy − now − repair_rounds × 6 min − 4 min)`, so that its repair rounds (at most 6 minutes each) and the first check's snapshot round (3 minutes; a later check snapshots only cited pages still without text, types or a landing, §4.11, such as those a repair newly cites) end before `zhStartBy` with a minute to spare: 20 minutes from a 03:29 start. When that is under 10 min (a draft starting after 03:39), attempt 1 gets attempt 2's budget instead. Attempt 2: `min(30 min, hardStop − now − zh_reserve_minutes − 10 min)`. Under 10 min an attempt is not started (with the shipped times attempt 2 gets 11 minutes at the 03:50 retry cutoff, so that branch is reached only if `zh_start_by` moves later than `hard_stop` less 8 minutes) |
+| English agent time | `agent_minutes` 30 | `attemptBudget`, for a weekday and for a Saturday run with `--no-issue` (a Saturday that writes the issue has the filing time below). Attempt 1: `min(30 min, zhStartBy − now − repair_rounds × 6 min − 4 min)`, so that its repair rounds (at most 6 minutes each) and the first check's snapshot round (3 minutes; a later check snapshots only cited pages still without text, types or a landing, §4.11, such as those a repair newly cites) end before `zhStartBy` with a minute to spare: 20 minutes from a 03:29 start. When that is under 10 min (a draft starting after 03:39), attempt 1 gets attempt 2's budget instead. Attempt 2: `min(30 min, hardStop − now − zh_reserve_minutes − 10 min)`. Under 10 min an attempt is not started (with the shipped times attempt 2 gets 11 minutes at the 03:50 retry cutoff, so that branch is reached only if `zh_start_by` moves later than `hard_stop` less 8 minutes) |
 | Chinese pass time | `zh_minutes` 12 | `min(12 min, hardStop − now − publish_reserve_minutes − 2 min)`; under 5 min it is not started |
-| Repairs, attempts | `repair_rounds` 2, `attempts_max` 2, `zh_repair_rounds` 1 | English repairs: Cyber's `repairBudget`, against `hardStop`, so a draft whose repairs run past `zhStartBy` still publishes, English-only. The Chinese repair: `zhRepairBudget(zhEnd, now) = min(6 min, zhEnd − now)`, `zhEnd` being the end of `zhPass`; under 2 min it is not started |
+| Repairs, attempts | `repair_rounds` 2, `attempts_max` 2, `zh_repair_rounds` 1 | English repairs: Cyber's `repairBudget`, against `hardStop` (a Saturday that writes the issue has the filing repair below), so a draft whose repairs run past `zhStartBy` still publishes, English-only. The Chinese repair: `zhRepairBudget(zhEnd, now) = min(6 min, zhEnd − now)`, `zhEnd` being the end of `zhPass`; under 2 min it is not started |
 | Cutoff day | before 08:00 on D − 1 | `E_CLOCK` at preflight step 3, a dry run too: the Pace's data cutoff is D − 2 (§4.1), whose day is complete only from 00:00 UTC on D − 1, which is 08:00 Taipei. The next step reads "run this date after 08:00 Taipei on the day before". The hour is the edge of the UTC day, not a `run.json` setting |
 | Too early | before 03:00 | `skipped`, "Too early: the news window ends at 03:15; start the run then."; from 03:00 to 03:15 it waits for 03:15 (Cyber's rule) |
 | Cyber's run | 04:30 to 05:30 (Appendix C) | Not a dry run, `--no-deadline`, a start before 05:30 whose `hardStop` is after 04:30 (that is, any start after 03:15:00 and before 05:30; a start from 03:00 to 03:15 has a `hardStop` from 04:15 to 04:30, which is not after 04:30, so it waits for 03:15 and runs, and 03:15:00 is the last start that does): `skipped`, `--force` or not, "Cyber's morning run is from 04:30 to 05:30: start the rerun from 05:30." (at preflight step 6, so the record is still committed; `chatInputFor()` reads the note back as the skipped edition's reason, as it reads Cyber's "Too early" note). Without `--no-deadline` a rerun keeps the morning's clock: started by 04:25 it is over by its 04:27 watchdog; started later it has no editorial pass (Cyber's rule after the hard stop), so it makes no agent call and meets Cyber's run only with fetches, pushes and a deploy |
 | Targets | `data_only_target` 03:35, `full_target` 04:15 | Not enforced; a miss adds a stage note |
+
+**The Saturday clock.** A Saturday's run writes the weekly issue after the day's filing, so the clock protects the issue before
+the filing: `hard_stop` 04:25, the watchdog at 04:27, `endLimit`, `retry_cutoff`, `zh_start_by` and every weekday rule above stay as
+they are, and these rules hold on a Saturday only. The first real morning (2026-12-08) took about 3 minutes of the 70 from 03:15 to
+04:25; the issue fits in what is left for the English editions, and P6's Chinese pass does not (§10 P6).
+
+| Name | Value | Rule (Saturdays only) |
+|---|---|---|
+| Filing attempts | one, on a Saturday that writes the issue (`issueRun()`) | No second filing attempt: a failed filing leaves the data-only day file, and its candidates come back on Sunday through the pack's lookback (§8.3), while the issue keeps its time. `issueRun()` is true for a Saturday with neither `--no-issue` nor `--data-only`, an `issue_due` rerun included, but that rerun skips stages 5 to 9, so no filing rule is ever applied to it. `attempts_max` is unchanged |
+| Filing time | `agent_minutes` 30 | `filingBudget()`: attempt 1 is `min(30 min, issueStartBy − now − repair_rounds × 6 min − 4 min)`, the weekday formula with `issueStartBy` in `zhStartBy`'s place: 19 minutes from a 03:25 start, 10 from 03:34. Under 10 min (a draft starting after 03:34, after a late wake) it is 0: no filing attempt starts, with `E_TIMEOUT` as on a weekday, and the issue goes first. A weekday's attempt 1 falls back to attempt 2's budget at this point; a Saturday's does not, and any other attempt number is 0 |
+| Filing repair | `repair_rounds` 2 | `filingRepairBudget(issueStartBy, now) = min(6 min, issueStartBy − now − 1 min)`, 0 under 2 min (6 minutes at 03:53, 2 at 03:57, 0 at 03:58), so a repair that cannot end a minute before `issueStartBy` is not started and the day file is published by 04:00. The filing's snapshot round ends by `min(now + 3 min, issueStartBy − 4 min)` |
+| Issue pass time | `issue_minutes` 25 | `issuePassMs() = min(25 min, hardStop − now − publish_reserve_minutes − 2 min)`, set when stage 9a starts, its snapshot round and repair included; the stage ends by `issueEnd`, its start plus the pass. The first call's timeout, `issueFirstCallMs()`, is the pass less 9 min (a 3-minute snapshot round and a 6-minute repair kept): 16 minutes from 03:31, 10 from 04:00. The pass is 25 minutes up to a 03:54 start, 19 at 04:00 and 0 at 04:19. A pass of 9 minutes or less leaves the first call no time (`issueFits()` is false) and the stage is `skipped_late`; the shipped clock never gets there from a start by `issueStartBy` |
+| Issue snapshot round | 3 minutes | The round's deadline is `issueSnapshotDeadline() = min(now + 3 min, issueEnd − 1 min)`, which may already be past |
+| Issue repair | `issue_repair_rounds` 1 | `issueRepairBudget(issueEnd, now) = min(6 min, issueEnd − now)`; under 2 min it is not started, and the first draft's verdict stands |
+| Issue fetches | `issue_fetches` 15 | The pass's fetch budget (`FETCH_BUDGET` of its prompt), used only for a new Learn piece's sources |
 
 `TIMEOUTS` are Cyber's, measured on this clock: `deployWait` is `min(UT_DEPLOY_WAIT_MS, endLimit − now −
 90 s)` (a blank or non-numeric `UT_DEPLOY_WAIT_MS` is ignored and `deploy_wait_minutes` in ms stands, §9.7; a
@@ -7405,7 +7458,11 @@ wait below 0 or not finite is 0, which is one request), the re-check and `links`
 fires at `hardStop + 2 min`, at `publishUntil + 2 min` (11:02) for a run (not a dry run) started after
 `hardStop`, at start + 10 min for one started after `publishUntil`, and at start + 77 min for a dry run
 started after `hardStop`, as in Cyber's `scheduleFor`. The new `zhPass` is the Chinese pass time above,
-set when the pass starts, its repair included: the pass ends by `zhEnd`, its start plus `zhPass`.
+set when the pass starts, its repair included: the pass ends by `zhEnd`, its start plus `zhPass`. The Saturday clock's numbers are
+constants of `P3_LIMITS` (`scripts/lib/clock.ts`), none a literal in code: `noDeadlineIssueGapMs` 25 min, `issueRepairMaxMs` 6 min,
+`issueRepairFloorMs` 2 min, `issueSnapshotRoundMs` 3 min, `issueSnapshotReserveMs` 1 min, `issuePassSlackMs` 2 min (the "2 min" of the
+pass formula) and `issueTailMs` 9 min (`issueSnapshotRoundMs + issueRepairMaxMs`, held back from the first call). The issue's repair and
+snapshot round equal the filing's today but are kept apart so that one can move without the other, and a test holds them equal.
 
 **A run that is stopped** (§0.4 row 398, 415). Nothing a run has going outlives it into the next task's start. The script starts Node itself, with `tsx` as its loader, so the pid the app or a terminal knows is the entry's own and a signal sent to it arrives at its handlers: `tsx` as a command relays only SIGINT and SIGTERM, and `caffeinate` as the parent passes on no SIGHUP, so a run started through them and stopped by SIGHUP kept running with its lock. `caffeinate -i -w` watches that pid from the side and ends with it. The watchdog's timer
 counts real time while every limit is on `Deps.now`, which a sleep or a clock step can move apart, so a timer that fires with `Deps.now`
@@ -7451,18 +7508,19 @@ is stored as two notes, each kept or dropped whole by that cap.
 
 | # | Stage | What it does | On failure |
 |---|---|---|---|
-| 1 | `preflight` | Cyber's | Cyber's codes |
+| 1 | `preflight` | Cyber's, with step 6's state `issue_due` (Reruns, below) | Cyber's codes |
 | 2 | `collect` | `collect({ date, deadline: now + 5 min })` (§8.3): `packs/D.json` and `.md`, `cache/feeds/` | Empty degraded pack; the run goes on |
-| 3 | `metrics` | `runMetrics()` (§8.4), given the OpenAlex key that the keychain holds as its `apiKey` (§5.1, §9.6; none in a fixture run, never logged or recorded; §0.4 row 399): A and B from OpenAlex (36 requests, and up to 52 more for older weeks after a backfill or missed mornings, §5.4), counters on Mondays, C and D from the findings; staged in `cache/staged/D/` | `status: "stale"` (last good state reused) or `missing`, with `metrics/D.json` written either way (§8.4); `E_METRICS` only for a version mismatch, which stages no file (§4.7), after which the data-only edition still goes out with the Pace missing |
-| 4 | `recheck` | `recheckFindings()`, the safety flags and `intakeReports()` (§8.9): script rung changes, proposals, flagged records, new reports and JL's closes | Notes; flags skipped |
-| 5 | `data_only` | `composeDataOnly()` and `publishDataOnly()`: the Pace sentence, the script rung changes, the reports intake, the data-only notice; commits `data-only: D` with the metrics files the stage staged | `E_DATA_ONLY`; the run goes on to the draft |
-| 6 | `draft` | `buildContext()` (§4.15), its `deadline` being the end of the call's time less 5 minutes (`contextReserveMs` of `TIMEOUTS`, kept for writing the file), then the English agent (§9.4) | `E_AGENT`, `E_TIMEOUT`, `E_LIMIT`, `E_SANDBOX`, `E_AUTH`. `E_SANDBOX`, `E_AUTH` and `E_LIMIT` are decided first, before the draft is looked for, never from the exit code, and are never retried; a call that shows more than one stops with the first of `E_SANDBOX` (the sandbox guard stopped the call: its init event showed tools, an MCP server or a permission mode other than §9.4's), `E_AUTH` (the transcript shows a lost sign-in) and `E_LIMIT` (it shows the usage limit), in that order, so that a sandbox stop that also leaves an auth or limit marker is `E_SANDBOX`. With none of them and no draft: `E_TIMEOUT` when the call timed out or too little time was left to start it, else `E_AGENT` |
-| 7 | `validate` | `validateDraft()` (§8.6), given as `stored` the records it reads from `content/`: the stored findings the draft names or the context lists and each that a brief carried in the 90 days up to D, every stored correction and every glossary term; up to 2 repairs with `routine/REPAIR.md`; attempt 2 with a fresh session if allowed | `E_VALIDATION`: the data-only edition stands |
+| 3 | `metrics` | `runMetrics()` (§8.4), given the OpenAlex key that the keychain holds as its `apiKey` (§5.1, §9.6; none in a fixture run, never logged or recorded; §0.4 row 399): A and B from OpenAlex (36 requests, and up to 52 more for older weeks after a backfill or missed mornings, §5.4), counters on Saturdays (`countersDue()`, §5.7), C and D from the findings; staged in `cache/staged/D/` | `status: "stale"` (last good state reused) or `missing`, with `metrics/D.json` written either way (§8.4); `E_METRICS` only for a version mismatch, which stages no file (§4.7), after which the data-only edition still goes out with the Pace missing |
+| 4 | `recheck` | `recheckFindings()` (the rung watch: its usual checks inside 3 minutes, then the fast routes inside at most 2 more, and on Saturdays the Retraction Watch match, §5.8), the safety flags and `intakeReports()` (§8.9): script rung changes, proposals, flagged records, new reports and JL's closes. Both parts are cut by `endLimit` | Notes; flags skipped |
+| 5 | `data_only` | `composeDataOnly()` and `publishDataOnly()`: a data-only day file (§4.5: no Pace sentence, `note` null, `DAY_DATA_ONLY_NOTICE`), the script's rung changes each with its route, `breaking` when a script fall qualifies (`breakingOf()`, §4.12), the reports intake; commits `data-only: D` with the metrics files the stage staged | `E_DATA_ONLY`; the run goes on to the draft |
+| 6 | `draft` | `buildContext()` (§4.15) builds the filing context (`format` `day`), its `deadline` being the end of the call's time less 5 minutes (`contextReserveMs` of `TIMEOUTS`, kept for writing the file), then the English agent (§9.4) writes a `DraftDay` (§4.5) to `drafts/D.json` | `E_AGENT`, `E_TIMEOUT`, `E_LIMIT`, `E_SANDBOX`, `E_AUTH`. `E_SANDBOX`, `E_AUTH` and `E_LIMIT` are decided first, before the draft is looked for, never from the exit code, and are never retried; a call that shows more than one stops with the first of `E_SANDBOX` (the sandbox guard stopped the call: its init event showed tools, an MCP server or a permission mode other than §9.4's), `E_AUTH` (the transcript shows a lost sign-in) and `E_LIMIT` (it shows the usage limit), in that order, so that a sandbox stop that also leaves an auth or limit marker is `E_SANDBOX`. With none of them and no draft: `E_TIMEOUT` when the call timed out or too little time was left to start it, else `E_AGENT` |
+| 7 | `validate` | `validateDay()` (§8.6; FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST and FIELD_CAP judge old formats only, §4.12), given as `stored` the records it reads from `content/`: the stored findings the draft names or the context lists and each that a brief or day file carried in the 90 days up to D, every stored correction and every glossary term; up to 2 repairs with `routine/REPAIR.md`; attempt 2 with a fresh session if allowed | `E_VALIDATION`: the data-only edition stands |
 | 8 | `zh` | If `now ≤ zhStartBy` and the Chinese pass time is at least 5 min: `buildZhContext()` (§4.6: today's strings, every untranslated finding the edition names, and up to 5 other backlog findings; its `deadline` is `zhEnd`) in memory from stage 7's validated draft, also held in memory; `drafts/D.zh.json` deleted, the context written to `drafts/D.zh-context.json` for the pass and to `logs/D.zh-context.json`; the Chinese pass (§9.4, `routine/PROMPT-ZH.md`, which is told the English draft's `generated_at` as `EN_GENERATED_AT`, §8.5: the Chinese `generated_at` may be neither before it nor after the context's `deadline`, DATE_MISMATCH, §4.12); before each `validateZh()`, a snapshot round (Cyber's `snapshotUrls()`, with Cyber's round deadline `min(now + 3 min, hardStop − 4 min)`) of the 樂詞網 pages the pass fetched, every `official_url` among them (the pass is allowed `zh_fetches`, 10, so at Cyber's 6 at a time, 15 s a GET and one retry a round takes at most about a minute, and the round after the repair fits in the 2 minutes or more that the Chinese pass time leaves before the publish reserve), then `logs/D.zh-evidence.json` written: Cyber's `buildEvidence()` over `logs/D.zh.jsonl` and those snapshots, with an empty pack (§8.6, ZH_OFFICIAL); `validateZh()` of `drafts/D.zh.json` against that evidence and the context and English draft held in memory, never their copies in `drafts/`, with `stored` records (its findings, every stored correction and every glossary term) read from `content/` as stage 7 reads them (§8.6's Chinese form), except that its findings, whatever their age, are those its English draft names and every backlog finding that a `backlog.<id>.*` key of its context names (`zhBacklogIds()` of the context's string keys, so that ZH_HYPE can tell a Landmark's text and DUAL_USE a biology or chemistry finding's; a backlog finding whose record `content/` lacks is a partial view, where ZH_HYPE does not judge 突破 and DUAL_USE does not read numbered steps, §4.12); one repair with `routine/REPAIR-ZH.md`. The `zh` record's `outcome` (§4.8) is `skipped_late` when the pass cannot start in time, `skipped_flag` with `--no-zh` and `not_run` when no valid English draft reaches the stage | `E_ZH`: publish goes on English-only (`languages.zh` false, the English-only notice); not a run failure |
-| 9 | `publish` | `publishFull()` (§8.7): brief, findings (a finding the backlog fills gets `updated` D, §4.6), glossary, corrections, reports, archive index (and the day's `metrics/D.json`, when the data-only commit did not put it in the tree), from the validated drafts held in memory, never read again from `drafts/` (Cyber's `publishFull()` takes its draft so; a manual `publish.ts` reads the drafts from `drafts/` and validates them again against the run's copies in `logs/`, as Cyber's does) | `E_PUBLISH`. A draft that validates after `hardStop` but before 11:00 ends here too: `publishFull()` is given the deadline `hardStop` less 30 seconds, so its first git call refuses to start ("the run's deadline has passed") and the data-only edition stands (§0.4 row 402) |
-| 10 | `deploy` | Cyber's `waitForEdition()`: the site's `ut-edition` meta tag shows D's edition. It compares the date and the edition, not `published_at`, so when a `--force` run replaces an edition with one of the same kind, the replaced edition's page already matches: the check is a note, not a gate | A note |
-| 11 | `links` | Cyber's post-publish link check on the URLs first cited today | A note |
-| | finish | End record, chat edition and reply file (§8.8), `pruneRunFiles()` (the run's own date stays, however old it is, §0.4 row 401), `needs-review/D/` on an `error_code` | Cyber's |
+| 9 | `publish` | `publishFull()` (§8.7): the day file (`applyDraft()`: `note` from `dayNote()`, `breaking` from `breakingOf()`), findings (a finding the backlog fills gets `updated` D, §4.6), glossary, corrections, reports, archive index (and the day's `metrics/D.json`, when the data-only commit did not put it in the tree), from the validated drafts held in memory, never read again from `drafts/` (Cyber's `publishFull()` takes its draft so; a manual `publish.ts` reads the drafts from `drafts/` and validates them again against the run's copies in `logs/`, as Cyber's does) | `E_PUBLISH`. A draft that validates after `hardStop` but before 11:00 ends here too: `publishFull()` is given the deadline `hardStop` less 30 seconds, so its first git call refuses to start ("the run's deadline has passed") and the data-only edition stands (§0.4 row 402) |
+| 9a | issue (Saturdays) | Not an entry of `RUN_STAGES`: the run's `issue` record (§4.8). Builds the issue context, runs the issue pass, validates, repairs and publishes `issues/D.json` (Stage 9a, below). Commit `issue: D` | `E_ISSUE`: the day file stands (Finish, below) |
+| 10 | `deploy` | Cyber's `waitForEdition()`: the site's `ut-edition` meta tag shows D's edition, and on a Saturday whose issue published its `ut-issue` meta shows D too (Deploy check, below). It compares the date and the edition, not `published_at`, so when a `--force` run replaces an edition with one of the same kind, the replaced edition's page already matches: the check is a note, not a gate | A note |
+| 11 | `links` | Cyber's post-publish link check on the URLs first cited today (a new Learn piece's own sources included) | A note |
+| | finish | End record, the run's summary and reply file (§8.8: a day's one line, or on a Saturday the issue as the chat edition), `pruneRunFiles()` (the run's own date stays, however old it is, §0.4 row 401), `needs-review/D/` on an `error_code` | Cyber's |
 
 **Repairs and soft gates.** Each attempt has one validate loop, so its repair rounds are numbered from 1
 (`logs/D.agent-N-repair-K.jsonl`) and counted against `repair_rounds` for that attempt alone. Round 1 runs
@@ -7493,6 +7551,151 @@ into an id by §4.3's rule. That rule is one function, `termIdOf()` in `lib/ids.
 `buildZhContext()` and `applyDraft()` all call it, so that the context's term ids, the keys of the Chinese
 draft's `terms` and the glossary's ids cannot differ.
 
+**Stage 9a: the weekly issue** (`issueStage()` of `scripts/daily.ts`). The issue is not an entry of `RUN_STAGES` (§4.8), which
+keeps its eleven: it has a record of its own, `RunRecord.issue`, null on a run that is no Saturday and on a run that ends before
+the stage. The stage runs on a Saturday only (`isSaturday()`, `lib/dates.ts`), after stage 9, whether that stage published a full
+edition, a partial one or nothing (the data-only day file then covers D), and a rerun of D reaches it too (Reruns, below). The
+issue covers the briefs and day files dated D − 6 to D, D's own day file among them (§4.16), and reads the newest full Pace week
+from `metrics/D.json`, whose `data_cutoff` is the Sunday D − 6 (§4.16, the issue's trend), so the metrics stage needs no change. On
+a Saturday that writes the issue (`issueRun()`) the run log's first line gains `; issue by HH:MM`, `issueStartBy`, before its full
+stop; a weekday's line is unchanged. The steps, in order; the stage never throws:
+
+1. **An issue already stored.** When the stage starts and `issues/D.json` is stored (the dry-run copy in a dry run that has one),
+   the log line is `Issue: skipped (an issue is already stored).` and `issue` stays null, so the record of an earlier run stays the
+   newest non-null one. A `resume` of a data-only day file whose issue was already written meets this. A `--force` rerun meets it
+   only when its own filing failed, since `rollbackIssue()` takes the issue out only when the new edition is applied (Reruns, below).
+2. **Start check** (`issueStartCheck()`, in this order). Not a Saturday: no record, never `not_run`, whatever the flags say.
+   `--no-issue` or `--data-only`: `skipped_flag`, note `NOTES.issueFlag`. No `briefs/D.json` in the tree after stage 9: `not_run`,
+   note `NOTES.issueNoDay`. `now > issueStartBy`: `skipped_late`, note `NOTES.issueTooLate`. Else the pass time is set (`issuePassMs()`),
+   and a pass whose first call would have no time is `skipped_late` as well. A skip writes the record (`issueNotRun()`) and the log
+   line `Issue: skipped (--no-issue or --data-only).`, `Issue: skipped (no day file is stored).` or `Issue: skipped (past HH:MM).`;
+   a start writes `Issue: starting, to be started by HH:MM; pass N min to HH:MM, first call M min.`
+3. **No pass can run.** No metrics file for D (stage 3 ended `E_METRICS`, so nothing is committed or staged) leaves the context
+   nothing to point `trend.metrics_file` at, and a missing CLI or token (`E_CLI` or `E_AUTH` at preflight) leaves no agent to call.
+   Either is `failed` with `attempted` false and no agent call, and the run keeps its own earlier code; `E_ISSUE` is only the
+   fallback (Finish, below).
+4. **Context.** `drafts/D.issue.json` is deleted (a folder left at its path too). `readIssueContextInput()` reads the tree as stages
+   5 and 9 left it (the dry-run copy in a dry run), `buildIssueContext()` (§4.15) builds the context with its `deadline` the first
+   call's end less 5 minutes, and the text is written to `drafts/issue-context.json` for the pass and to `logs/D.issue-context.json`
+   for the validator and a hand publish. A context that cannot be built is `failed` with `E_INTERNAL` and `attempted` false, the log
+   holding the error text.
+5. **The issue pass** (§9.4's English pass, run by `runIssueStage()` of `scripts/lib/issue-loop.ts`, which does this step to the end
+   of the validate loop and returns a draft or a cause). `scripts/daily.ts` owns the start check, every clock number, the context's
+   two files, the `IssueRecord`, `publishIssue()` and the commits, and calls the stage once with the context in memory, the metrics
+   file, the loaded config, the agent's configuration, the stage's clock and the two injected functions `log` and `scrubToken`. The
+   stage deletes `drafts/D.issue.json`, renders `routine/PROMPT-ISSUE.md` and makes the pass's one call (a new session,
+   `ENGLISH_PASS`, timeout `issuePass − 9 min`); `agentStopCode()` gives `E_SANDBOX`, `E_AUTH` or `E_LIMIT` before the file is looked
+   for, and a call that ends with no draft file is `E_TIMEOUT` when it timed out and `E_AGENT` when it did not. The outcome is the
+   draft file, never the exit code. The check then runs. The addresses `issueCitedUrls()` of `lib/validate-issue.ts` lists that the run
+   has no page text for (the sources of each finding the draft's `developments` and `didnt_hold` name, of each finding in the
+   context's `ladder`, which the `week` paragraph is held to, and of each `based_on` finding, and a new Learn piece's own sources,
+   since NUMBER_SOURCED reads their text and snapshots older than `KEEP_DAYS`, 60, are pruned) go through one snapshot round, stopped at `min(now + 3 min, issueEnd − 1 min)` and not started at or past `issueEnd`;
+   each later check takes a round of the addresses still without text, so a repair that adds a source has it read. The evidence is
+   rebuilt from the snapshots and from every address the transcripts show (`addTranscriptUrls()` of `scripts/lib/evidence.ts`: a
+   fetch that answered is `fetched`, an address only seen is `search`), with an empty pack, and written to `logs/D.issue-evidence.json`.
+   The stored records are read afresh and judged as they stood before an earlier run of the same issue (`beforeEarlierIssue()`, so a
+   rerun's new Learn piece is not judged to redefine the terms its own earlier run added). When the content folder holds the day file
+   for D the check also reads the whole stored world (`readStoredWorld()`, as §8.6's issue form reads it) and hands it over, so
+   `validateIssueDraft()` builds the issue in memory and judges it as `publishIssue()` will (§4.12, "The issue scope"): a rule that only the
+   stored records can break is repaired in the loop and not first met at publish. With no day file stored there is no world and the
+   draft is judged alone; a stored folder that cannot be read is one `RULE_ERROR` at `(stored records)`. A draft that is not JSON or
+   fails its schema is one SCHEMA issue and may be repaired like any other. One repair follows a hard error or a soft-gate warning
+   while `issueRepairBudget()` is above 0, in the same session with `routine/REPAIR-ISSUE.md`, and a check again; a second only
+   while `issue_repair_rounds` allows, and the repair's time is asked just before the round and is its call's timeout. A repair
+   that leaves a hard error where the first check had none puts the first draft back (`droppedRepair`, with that check's own
+   evidence and validation rewritten to their files), and the daily log says "Issue: the repair left a worse draft, so the earlier draft
+   that passed is the one published." A repair call that shows `E_SANDBOX`, `E_AUTH` or `E_LIMIT` ends the stage with that code.
+   Every line the stage logs begins "Issue: ", so the daily log tells it from the filing pass's "Attempt N:" lines (they live in
+   `scripts/lib/issue-loop.ts`, not in `scripts/lib/run-lines.ts`); one line gives each call's exit, turns, fetches and seconds,
+   repairs included. A stage that finds no time (`firstCallMs` of 0 or below, or `now` at or past `issueEnd`) makes no call and returns
+   `E_TIMEOUT` with `attempted` false; an error the stage did not expect is logged and returned as `E_INTERNAL`;
+   `--simulate-issue-failure` returns `E_SIMULATED` after a draft that validated. The stage writes the transcripts
+   `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-1.jsonl` (each scrubbed of the sign-in token by `scrubToken()` before anything
+   else reads it), `logs/D.issue-evidence.json` and `logs/D.issue-validation.json`, and the snapshots under `cache/snapshots/`. It
+   writes nothing under the content folder, never the status record and not the two context files. A throw from it, which it
+   should never make, is `E_INTERNAL` with `attempted` false.
+6. **Publish.** `publishIssue()` (§8.7) is given the deadline `issueEnd + publish_reserve_minutes` less 30 seconds (none in a dry
+   run), so a publish that cannot start in time refuses as stage 9's does, and `force` true in a dry run (its copy may hold an issue)
+   and with `--force`. A refused or failed publish is `failed` with cause `E_PUBLISH`, and the draft stays in `drafts/D.issue.json`
+   for the hand publish (`npm run publish -- --date D --issue`). Success sets the record to `ok` with `development_count` (the draft's
+   developments) and `learn` (`new` when the draft carries a new Learn piece, else `stored`), and the log line is `Issue published
+   at HH:MM (sha7): N developments, Learn piece new|stored.` (no `(sha7)` in a dry run, and `1 development` for one). The record's
+   `started_at` and `ended_at` are on the run's clock.
+
+**On failure** the record is `failed` with the note `NOTES.issueFailed(cause)`, "Weekly issue not published (CODE).", and the log
+line is `Issue: failed (CODE).`; the cause is one of `E_SANDBOX`, `E_AUTH`, `E_LIMIT`, `E_TIMEOUT`, `E_AGENT`, `E_VALIDATION`,
+`E_PUBLISH`, `E_SIMULATED` (whose note is `NOTES.issueSimulated`), `E_METRICS`, `E_CLI` or `E_INTERNAL`. The code is the whole fact of
+the note: the reply reads it back with a pattern (§8.8), and the facts the stage knows go to its `Issue: ...` log lines. The day file
+stands as published and the run's outcome is unchanged; like `E_ZH`, it is no run failure (Finish, below). The next step names a
+rerun or a hand publish (Error codes and next steps, below).
+
+**Budgets.** The stage's transcripts add to `RunRecord.budgets` whether it succeeded or not: `issue_agent_seconds` is
+`round(agentMs / 1000)`, and `web_fetches`, `web_searches`, `tokens_in`, `tokens_out` and `safety_stops` are summed with the filing's
+(a null token count stays null when both are null); `usage` is the issue pass's last reading when it has one, else the filing's;
+`agent_seconds` and `repair_rounds` stay the filing's (the issue's repair rounds are in its own record), so the usage note ("usage N%
+of weekly limit" at 80% or more) sees both passes.
+
+**Staged metrics.** `scripts/daily.ts` copies no staged `metrics/D.json` into `content/` before stage 9a, since an uncommitted file
+there would be left behind, a dirty checkout, whenever the issue then failed or was skipped. `metricsFor()` reads the staged file from
+`cache/staged/D/` when the tree lacks it, the stage is given the parsed file, and `publishIssue()` writes the staged `metrics/D.json` and
+its inputs manifest into the `issue: D` commit when the tree lacks them (§8.7).
+
+**Reruns** (preflight step 6, `idempotency()`). It returns the state, `existing` (the stored `briefs/D.json`, a day file counting
+as a brief), `existingIssue` (the stored `issues/D.json`: read on a Saturday only, null when none is stored or the file cannot be
+read as the issue of D, and always null on any other day) and a note. Too late, too early and Cyber's run skip first, as for every
+state. Otherwise no brief is `new`; a data-only day file is `resume` on any day (the filing runs, then on a Saturday stage 9a, whether
+or not an issue is stored); a full or partial one is `skip_published`, unless it is `replace` (`--force` on a normal clock, without
+`--data-only`) or the state below.
+
+- **`issue_due`**: D is a Saturday, `briefs/D.json` is a stored full or partial brief or day file (a Saturday brief of the old format
+  counts too, and the issue is written over it), `issues/D.json` is not stored, the run is not `--force`, `--data-only` or
+  `--no-issue`, and the clock state is `normal` or `after_hard_stop`. The note is "Weekly issue due: the day file is published and the
+  issue is not." (`NOTES.issueDue`). The run skips the filing: collect is `skipped` (no pack, so the chat edition reads the stored status
+  file's feed rows), metrics is the normal stage and finds the committed `metrics/D.json` (reused with `NOTES.reusedMetrics(D)`, so no
+  metrics call), the re-check runs with `writeState: false` (the rung watch's memory stays as the morning's own run left it, and the
+  reader-report intake still runs), stages 5 to 9 are `skipped` with no note, and `late` is false. Then stage 9a, deploy (waiting for
+  `ut-issue`) and links. Its outcome is `published_full` or `published_partial` as the stored day file says, never `failed`, with exit
+  0, and `full_published_at` is untouched; its `error_code` is `E_ISSUE` only when the issue failed. After the hard stop an `issue_due`
+  rerun is allowed, and stage 9a then ends `skipped_late` and the reply says so.
+- `--no-issue` or `--data-only` on a Saturday with a published day file and no issue leaves nothing to do, so the state stays
+  `skip_published`.
+- A Saturday whose `issues/D.json` cannot be read reads as having no issue, so it is `issue_due`; `publishIssue()` then refuses (the
+  file exists, and a stored world with an unreadable record is refused by `unreadableRecords()` on a forced publish, §8.7), the issue
+  is `failed` with `E_PUBLISH`, and the unreadable file stays until a person removes it.
+- A Saturday whose filing failed but whose issue published has an `issue: D` commit and a data-only day file; its rerun is `resume`:
+  the filing, then stage 9a, which finds the issue stored and logs that. The full day file then stands beside the issue.
+- A Saturday whose stage 3 ended `E_METRICS` has only a data-only day file, so its rerun after the state push (§5.4) is `resume`, not
+  `issue_due`: the filing, then stage 9a from stage 3's fresh metrics.
+- `--force` on a Saturday is `replace`. When the new edition publishes, `applyDraft()` (§8.7) takes the stored issue D out first
+  (`rollbackIssue()`, before `rollbackEdition()`), so stage 9a finds none and writes a new one with `force` true; when the filing fails,
+  the earlier edition and its issue stand and stage 9a logs that an issue is stored.
+
+**Deploy check.** Stage 10 compares the site's `ut-edition` meta with D's day file, as on a weekday. On a Saturday whose issue this
+run published it also waits for `ut-issue` (`ISSUE_META_NAME`, beside `EDITION_META_NAME` in `lib/site-meta.ts`; `scripts/lib/deploy.ts`
+holds a copy of each name, which `tests/deploy.test.ts` pins to the site's), whose content is the newest weekly issue's date, to show D.
+One GET of `/` carries both metas (`parseEditionMeta()` and `parseIssueMeta()` read the same page), and `waitForEdition(date, edition,
+maxMs, { now, fetchImpl, issueDate })` matches only when both show, `issueDate` being D when `state.pushedIssue` (never in a dry run) and
+null otherwise. `DeployCheck.shows_issue`, stored as `RunRecord.deploy.shows_issue`, is the `ut-issue` date of the last response
+that arrived, set only when an issue was waited for and null otherwise; `deploy.triggered` is true when the run pushed a brief or an
+issue. The site writes the meta on every page from the newest stored weekly issue (§6, Metadata), so the check needs no site change.
+It is still a note, never a failure: `deployShortfall()` decides which, and the note is `NOTES.siteNotShowing(minutes)`, "The site did
+not show this edition within N minutes.", when D's edition was not showing, and `NOTES.siteNotShowing(minutes, "issue")`, "The site did
+not show this issue within N minutes.", when the site showed D's edition and only the issue was missing. A deploy check that throws is a
+`failed` stage with `deploy` all null.
+
+**Finish.** The outcome is `outcomeFor({ dryRun, skipped, full, dataOnly, issueDue })`: `issueDue` is the stored day file's edition on an
+`issue_due` run, which published no edition itself, and makes the outcome `published_full` or `published_partial`, never `failed`; a run's
+own `full` wins, and a dry run and a skip win over both. The run's `error_code` is `runErrorCode({ outcome, code, issue })`, before the
+fallbacks: `failed`, `published_data_only` and `dry_run` carry the stage's code, else `E_ISSUE` when the issue record's outcome is `failed`;
+`published_full` and `published_partial` carry `E_ISSUE` when the issue failed and otherwise none (the filing's own code is dropped on a
+published edition); `skipped` carries none. So a published edition whose issue failed keeps `E_ISSUE` with exit 0, which also starts the
+failure bundle, since a morning with an `error_code` needs a look. `finish()`'s fallbacks for a run that published nothing, `E_DATA_ONLY` and
+`E_INTERNAL`, apply only when no code is set. The failure bundle `needs-review/D/` (any run with an `error_code` that is not a dry run)
+copies `drafts/D.json`, `drafts/context.json`, `drafts/D.issue.json`, `drafts/issue-context.json`, `packs/D.md` and every `logs/D.*` file,
+among them the issue's context, evidence, validation and transcripts. The exit code is 0 for `published_full`, `published_partial`,
+`skipped` and `dry_run`, 3 for `published_data_only` and 1 for `failed`; a failed issue changes none of them. The reply is rendered by §8.8's
+formats and receives the config's `checkers` and the short labels of the feeds the run could not read.
+
 **A normal morning** (estimates for P3 to check): preflight 03:15 to 03:16, collect to about 03:21,
 metrics to 03:23, recheck to 03:26, data-only published about 03:28, draft about 03:29 to 03:49 at most
 (attempt 1's budget: 20 minutes from a 03:29 start, and up to 30 from an earlier one, as the budget row says), validate with a repair to about 03:55, the Chinese pass 03:55 to 04:05, publish
@@ -7509,15 +7712,43 @@ timed run (§10 P3) finishes its English draft inside attempt 1's budget (up to 
 PR proposes a later `zh_start_by` or fewer `repair_rounds`, with a §0.4 row. P3 also times a Chinese pass
 on the largest backlog that §4.5's caps allow (§4.6's backlog Verify).
 
-**Commits.** As Cyber's: a normal morning makes four (the start record, the data-only edition, the full
+**A Saturday morning** (estimates for the timed Saturday run to check): the app starts the task at about 03:22; preflight,
+collect, metrics with the counters and recheck to about 03:25, data-only published about 03:25; the filing pass about 03:25 to
+03:30 (44 seconds on 2026-12-08; 19 minutes at most), the day file published about 03:31; the issue context at 03:31, the issue
+pass to about 03:45, its snapshot round and check to about 03:48, a repair to about 03:54, the issue published about 03:55; deploy
+and links by about 04:05; the run ends by about 04:06. Worst case: the filing takes its full 19, 3, 6 and 6 minutes and its day
+file is published by 04:00; the issue starts at 04:00 with 19 minutes (10, 3 and 6) and is published by about 04:21; the deploy
+wait is then about 2 minutes (`endLimit` less its 90-second reserve) and may end with the note "The site did not show this issue
+within N minutes."; links does not start (under 6 minutes before `endLimit`); the run ends by 04:25 (watchdog 04:27). A filing that
+would start after 03:34 gets no time: it is skipped with `E_TIMEOUT` and no agent call, and the issue is written from the
+data-only day file as soon as that is published. A run that reaches stage 9a after 04:00 writes no issue (`skipped_late`); one that
+started after 04:00 has no filing time either, so it ends with the data-only day file and `E_TIMEOUT`, and a rerun from 05:30
+(`resume`, Reruns, above) files and then writes the issue.
+
+**Commits.** As Cyber's: a weekday's normal morning makes four (the start record, the data-only edition, the full
 edition, the end record), each a publish call on `main` under `content/`, subjects never holding model
-text. Each push starts a Vercel production build.
+text. Each push starts a Vercel production build. A Saturday that writes the issue makes five, the same four with `issue: D`
+between the edition and the end record. The subjects are `status: D · run RUN_ID started`, `data-only: D`,
+`edition: D (full)` or `(partial)`, either as `(full, English-only)` when the brief's `languages.zh` is false, `issue: D` and
+`status: D · run RUN_ID finished (OUTCOME)` (`commitTitle()`, `scripts/publish.ts`); the table writes the start and end
+records as start and end. The mornings, in order:
+
+| Morning | Commits |
+|---|---|
+| Weekday, full | start, `data-only: D`, `edition: D (...)`, end (4) |
+| Saturday, filing and issue | the same with `issue: D` after the edition (5) |
+| Saturday, filing failed or skipped (`E_TIMEOUT`, `E_VALIDATION`, `--simulate-failure`), issue written | start, `data-only: D`, `issue: D`, end (4) |
+| Saturday, issue failed or skipped (`--no-issue`, `skipped_late` after a published edition, a failed issue) | a weekday's four, or three when the filing did not publish either |
+| Saturday started after 04:00 | start, `data-only: D`, end (3): no filing (budget 0) and no issue (`skipped_late`), the run's code `E_TIMEOUT` |
+| `--force` on a Saturday, new edition and issue published | start, `edition: D (...)`, `issue: D`, end (4): the data-only stage is skipped, and the issue replaces the stored one |
+| `issue_due` rerun | start, `issue: D`, end (3) |
+| `--data-only` | start, `data-only: D`, end (3) |
 
 **Error codes and next steps** (`NEXT_STEP` in `lib/chat.ts`). Cyber's codes and texts, adapted:
 `E_ARCH`, `E_NODE`, `E_CONFIG`, `E_NET`, `E_GIT`, `E_CLOCK`, `E_CLI`, `E_AUTH`, `E_PUSH`, `E_METRICS`,
 `E_DATA_ONLY`, `E_SANDBOX`, `E_LIMIT`, `E_AGENT`, `E_TIMEOUT`, `E_VALIDATION`, `E_PUBLISH`, `E_TOO_LATE`,
 `E_SIMULATED`, `E_INTERNAL`; new `E_ZH` ("The Chinese pass did not produce a valid edition; the English
-edition is published. Later runs translate its findings.") and, from R3, `E_ISSUE` ("The weekly issue did not
+edition is published. Later runs translate its findings.") and `E_ISSUE` ("The weekly issue did not
 produce a valid draft or did not publish; the day's findings are published."), 22 codes in all, `E_ISSUE` listed
 after `E_ZH` in `ERROR_CODES`. Gone: `E_WITHHOLD`. Exit codes: 0
 published (full, partial or English-only), skipped or dry run; 1 failed; 2 usage; 3 data-only. The set of codes is closed: `closeRecord()`
@@ -7537,6 +7768,19 @@ committed is a full or partial edition (a failed `--force` run left the earlier 
 edition only with it (§8.7; `withForce()`, `lib/chat.ts`). `E_ARCH` has its own next step, apart from `E_NODE`'s Node-version one: the
 run was not on native arm64 Node, so it names `/opt/homebrew/bin/node` (arm64, never an Intel build) and `scripts/daily.sh`'s PATH
 (Appendix C, rule 2), then the rerun (§0.4 row 401).
+
+`E_ISSUE` and `E_ZH` are the two codes that do not fail the run, and `closeRecord()`'s closed set has all 22 members. `E_ISSUE` is the
+run's `error_code` when the issue failed, except that a failed, data-only or dry run keeps the code of its own stage first (Finish,
+above); the `issue` record's `failed` outcome and its note always carry the cause. Its `WHAT_HAPPENED` is "The weekly issue did not produce a valid draft or did
+not publish; the day's findings are published." Its next step, word for word (`NEXT_STEP.E_ISSUE`, `{date}` filled by `nextStepFor()`): "if
+the issue draft validated, in /Users/kobol/Projects/UnveilingTracker run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date}
+--issue before 11:00; otherwise rerun from 05:30 to 09:45: zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --no-deadline, which
+finds the issue due and writes only the issue; after E_METRICS, first run npm run backfill -- --pace --refresh --push in
+/Users/kobol/Projects/UnveilingTracker, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun". `E_AUTH`, `E_LIMIT` and
+`E_SANDBOX` in the issue pass have a step of their own in the reply (`issueNextStep()`, §8.8): the token renewal, the window's reset or
+the settings, each ending in the rerun, the day's findings being published. A dry run's next step is the default dry-run line, as
+`E_ZH`'s. There is no `NOTE_ORDER` or `CHAT_NOTES` entry for it: the reply's issue line, "Weekly issue not published (E_ISSUE):
+<next step>", carries it, and §8.8 words the other issue lines.
 
 **Tests** (`tests/daily.test.ts`, Cyber's harness: a clone with a bare remote, the fake CLI, a test
 clock): a normal morning; attempt 2; a Chinese pass that fails, is too late, or is skipped with
@@ -7559,6 +7803,29 @@ publishing the data-only edition after its re-check, with its watchdog at 11:02;
 at 03:16 or 05:29 skipped for Cyber's run (its chat edition giving that reason), one at 03:00 waiting
 for 03:15 and drafting, and those at 03:15:00 and 05:30 drafting; a run for D started before 08:00 Taipei on
 D − 1 failing with `E_CLOCK`, a dry run too.
+
+The Saturday's tests. The pure helpers of the Saturday clock (`tests/daily.test.ts`, D25f to D25n): `issueRun()`; `filingBudget()`
+(19 minutes from 03:25, 10 from 03:34, 0 from 03:35); `attemptBudget()`'s Saturday form (attempt 1 only, 0 under 10 minutes and never
+attempt 2's budget, and `issueStartBy` 25 minutes before the hard stop under `--no-deadline`); `filingRepairBudget()` (6 at 03:53, 2 at
+03:57, 0 at 03:58); `issuePassMs()` (25 minutes from 03:31, 19 from 04:00, 0 from 04:19); `issueFirstCallMs()` (16 and 10);
+`issueRepairBudget()`; `issueSnapshotDeadline()`; and `issueStartCheck()` (04:00:00 starts and 04:00:00.001 is late, the flags, no
+day file, a weekday giving no record). The describe "daily.ts: a Saturday and its weekly issue" (D99 to D123), on a Saturday world with
+a stand-in `publishIssue()` and `runIssueStage()` mocked: a weekday (four commits, `issue` null); a Saturday (five commits in order,
+the deploy check waiting for `ut-issue`, exit 0); a filing that fails (one attempt with its two repairs, four commits, exit 3, the issue
+written); a 03:36 start (no filing, `E_TIMEOUT`, the issue written); the worst case (a filing ending at 03:59:50, the stage's clock
+numbers and its log line); a start at 04:01 (`skipped_late`, three commits); `--no-issue`; `--data-only`; `--simulate-issue-failure`
+(and its refusal without `--dry-run`); `--clock-from` (its refusals, a 03:22 and a 05:30 rehearsal with the lock on the real clock,
+and a past `--date`); `issue_due` (no collect, no filing, the re-check's `writeState` false, `published_full`, three commits);
+`--force` replacing the day file and the issue; a stage that fails after `issueEnd`; `E_SANDBOX`, `E_AUTH`, `E_LIMIT`, `E_AGENT` and
+`E_VALIDATION` each as a failed issue with its note, `E_ISSUE` and the bundle's issue files; `E_METRICS` on a Saturday (the issue failed
+without a call, the run keeping `E_METRICS`, exit 3); no token (the filing skipped, the issue failed with `attempted` false); a context
+that cannot be built (`E_INTERNAL`) and a publish the remote refuses (`E_PUBLISH`); an issue already stored; the budgets; a deploy
+check that names the issue; `--simulate-failure` on a Saturday (the issue still runs); no day file at all (`not_run`); a filing repair
+measured against `issueStartBy`; a filing snapshot round's deadline. The rest is pinned where it lives: `tests/clock.test.ts` (the
+`--no-deadline` gaps and the Saturday constants), `tests/preflight.test.ts` (`issue_due`, `existingIssue`, `Schedule.issueStartBy`),
+`tests/deploy.test.ts` (`ut-issue`, `shows_issue`, `deployShortfall()`), `tests/status.test.ts` (the notes, `outcomeFor()`,
+`runErrorCode()`), `tests/run-lines.test.ts` (the Saturday's log lines), `tests/issue-loop.test.ts` (the stage: the pass, the
+snapshot round, the repair and its limits) and `tests/p3-contract.test.ts` (the usage line, the runbook's times).
 
 ### 8.3 collect.ts
 
@@ -11420,7 +11687,7 @@ finishes. After P1, `config/` governs.
 
 - **`source-tiers.json` `reaction_sources`:** `smc` and `scimex` (R1 moved `terence-tao` to `post-hosts.json`; `version` stayed 3 through R1, and is 4 and then 5 from `catchup-2026`'s allowlist changes).
 - **`run.json`** (R1): `rules_v05_from` `"2026-12-10"` (provisional: the PR that merges R1 moves it to the morning after the
-  merge, §4.11), and `pace` with `check_speed_weeks` 52 and `check_speed_min_cases` 5 after `hold_after_days`. (R3):
+  merge, §4.11), and `pace` with `check_speed_weeks` 52 and `check_speed_min_cases` 5 after `hold_after_days`;
   `schedule.issue_start_by` `"04:00"` after `retry_cutoff`, and the budgets `issue_minutes` 25, `issue_repair_rounds` 1,
   `issue_fetches` 15, `open_claims_max` 15 and `fast_route_max` 20 after `deploy_wait_minutes`, as §4.11's block prints them.
 - **`journals.json`, `ai-terms.json`, `fields.json`, `source-tiers.json`, `labs.json`, `checkers.json`,

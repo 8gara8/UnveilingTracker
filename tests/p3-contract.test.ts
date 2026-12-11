@@ -1108,8 +1108,8 @@ describe("docs/RUNBOOK.md against the code", () => {
       CYBER_RUN.start, CYBER_RUN.end, RERUN_FROM, RERUN_BEFORE, run.pack.window_end,
       // The watchdog and the task's reply, the 15 minutes' wait before the window, and the dry run's latest start (SPEC §9.3, §10 P3).
       "04:27", "04:28", "03:00", "01:40",
-      // The spec's estimates for a normal morning, and the backfill's hours (SPEC §5.4, §8.4).
-      ...fromSpec("**A normal morning**"), "02:00",
+      // The spec's estimates for a normal morning and for a Saturday (§8.2), and the backfill's hours (SPEC §5.4, §8.4).
+      ...fromSpec("**A normal morning**"), ...fromSpec("**A Saturday morning**"), "02:00",
       // The runbook's own: the Pace's cutoff hour (00:00 UTC), the start in UTC the day before, the reply that is late, the 06:00 session.
       "00:00", "19:15", "04:35", "06:00",
     ]);
