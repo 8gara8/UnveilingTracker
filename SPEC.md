@@ -8558,6 +8558,12 @@ the finding's rung history holds the entry with that rung, the change's date and
 The six parts print as stored. A Breaking finding that did not load prints no block (the day line stands alone). A Breaking item that is also
 in `items` is named by its title in the line, as every item is, and its text prints once, in the block.
 
+**A Breaking item on a data-only morning.** A weekday whose day file is data-only prints the data-only format whether or not the file's
+`breaking` is set (a script fall can set it, §4.5, when the filing then fails): no Breaking block, no `breakingBlock()` call and no change to the
+format's lines, so `BREAKING_REPLY_MAX_LINES` does not apply to it. The fall shows in `Climbed or fell:` with its route badge, and the finding's
+explainer is in the reply file, which prints the Breaking block first whatever the edition. The Saturday issue edition prints the block from the
+day file's `breaking` whatever its `edition` (above). `tests/chat.test.ts` pins both.
+
 **Saturday: the weekly issue as the chat edition** (`renderIssueChat()`, from the stored issue, its findings, the day file D and the run
 records, as committed; the special issue through `--issue` too, with the differences noted):
 

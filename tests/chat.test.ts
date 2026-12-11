@@ -3444,6 +3444,25 @@ describe("a Breaking morning (SPEC §8.8)", () => {
     expect(lines(chatFor(old, "2026-10-30")).some((l) => l.startsWith("What changed:"))).toBe(false);
   });
 
+  it("prints no Breaking block on a weekday data-only morning: the fall shows in 'Climbed or fell' and the explainer is in the reply file", () => {
+    const c = copyOfSample();
+    const fall = dayIn(c, "2026-10-30");
+    const id = fall.items[0]!.finding_id;
+    fall.breaking = id;
+    Object.assign(fall, { edition: "data_only", items: [], corrections: [], sources: [], note: null });
+    const run = runRecord(fall.date, { outcome: "published_data_only", edition: "data_only", error_code: "E_AGENT", full_published_at: null, deploy: { triggered: true, ready_at: at(fall.date, "03:58"), shows_date: fall.date, shows_edition: "data_only", shows_issue: null } });
+    const ls = checkChat(chatFor(c, fall.date, { runs: [run] }), SITE, { cap: CHAT_MAX_LINES });
+    expect(ls[0]).toBe(`**${SITE_NAME} ${fall.date} · data-only edition, published ${hm(fall.published_at)}** (E_AGENT)`);
+    expect(ls[1]).toBe(`Climbed or fell: ${norm(filed(c, id, fall.date).title.en)} ${RUNG_INFO.checked.en} → ${RUNG_INFO.disputed.en}`);
+    expect(ls.some((l) => l.startsWith("**Breaking") || l.startsWith("What was found.") || l.startsWith("**What was found."))).toBe(false);
+    expect(ls.length).toBeLessThan(BREAKING_REPLY_MAX_LINES);
+    // The reply file of the same morning does hold it, first.
+    const reply = lines(renderReply(fall, c, SITE));
+    expect(reply[2]).toBe("");
+    expect(reply[3]).toBe(`**Breaking: ${norm(filed(c, id, fall.date).title.en)}** (${id})`);
+    expect(reply.some((l) => l.startsWith("**What was found.**"))).toBe(true);
+  });
+
   it("prints no block when the Breaking finding did not load, and names nothing of it", () => {
     const c = copyOfSample();
     const id = day.breaking!;
