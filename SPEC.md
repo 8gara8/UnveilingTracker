@@ -4499,9 +4499,9 @@ feed names its zone or dates an item by a calendar day, which none of its publis
 The file's header comment repeats these definitions. Drafted in Foundation and finalised in P2: Kobol's
 batch K1c (`docs/reports/p2-kobol/K1c-feeds.md`, with K1a's `K1a-openalex.md` for OpenAlex) read
 every URL below on 2026-11-28, and `config/sources.yaml` holds what it found, less the one feed that P5 dropped
-(`journal-jams`, whose host blocks automated clients, §0.4 row 499): 61 feeds, the 27
-of the Foundation draft (some with a new address, kind or budget) and 34 new (22 journal feeds, 11 lab
-feeds and `rcsb-unreleased`, which K1d's reading of the RCSB's files added). `npm run sources:check` on Kobol reads them again whenever a feed is in doubt. **Not settled in
+(`journal-jams`, whose host blocks automated clients, §0.4 row 499): 62 feeds, the 27
+of the Foundation draft (some with a new address, kind or budget), 34 new (22 journal feeds, 11 lab
+feeds and `rcsb-unreleased`, which K1d's reading of the RCSB's files added) and `mathlib-prs`, which the rung watch reads (§5.8). `npm run sources:check` on Kobol reads them again whenever a feed is in doubt. **Not settled in
 P2** (`sources:check` or P3's dry runs settle them, each change with a §0.4 row): the Sunday and
 Monday arXiv announcements against `arxiv.org/list/<cat>/new` (below), the queries of `arxiv-physics`
 beyond `physics*` and of `arxiv-stat-ml`, the cadence of `lab-microsoft-ai-for-science`'s feed (14 days is
@@ -4520,11 +4520,12 @@ that `crossref-journals` returns beside the papers (below).
 | `smc-reactions` | rss | Science Media Centre expert reactions, each a named scientist's own published reaction (kind `reaction`, §4.11 `reaction_sources`): its feed `/feed/`, which mixes post kinds, so only paths that begin `/expert-reaction-to-` or `/experts-react-` are kept; the fallback is its home page | rss-parser; the fallback via cheerio |
 | `openalex` | api | The Pace (§5.1) | JSON |
 | `crossref-updates` | api | Retractions, corrections and expressions of concern for stored DOIs (§5.8) | JSON |
-| `retraction-watch` | file | The Retraction Watch data file Crossref publishes (counter, §5.7; the rung watch's Monday match, §5.8): 74,173 rows, 68.4 MB on 2026-11-28 | CSV |
+| `retraction-watch` | file | The Retraction Watch data file Crossref publishes (counter, §5.7; the rung watch's Saturday match, §5.8): 74,173 rows, 68.4 MB on 2026-11-28 | CSV |
 | `ctgov` | api | ClinicalTrials.gov API v2, the trials in `ai-drugs.json` and in stored findings | JSON |
 | `rcsb` | api | RCSB search API: released entries by deposit date (counter, §5.7) | JSON |
 | `rcsb-unreleased` | file | RCSB's holdings file of unreleased entries, `files.rcsb.org/pub/pdb/holdings/unreleased_entries.json.gz` (counter, §5.7): one keyless GET of 1.16 MB gzipped, 16.1 MB of JSON and 36,382 entries keyed by PDB id on 2026-11-28, each with its `status_code` and `deposit_date` (17,898 of them withdrawn, `WDRN`) | JSON, unzipped first |
 | `mathlib-stats` | page | mathlib's statistics page at `mathlib.org/mathlib_stats.html` (counter; the old address is a one-kilobyte page that redirects by script) | cheerio |
+| `mathlib-prs` | api | The merged pull requests of `leanprover-community/mathlib4` that name a finding's paper, and whether a `.lean` file a finding cites is on `master` (the rung watch's `machine_proof` read, §5.8; GitHub's search and contents APIs, unauthenticated; never read by collect) | JSON |
 | `erdos` | page | erdosproblems.com's home page (its forum and blog threads). The counter `erdos_ai` reads nothing: the site no longer shows statuses and the repository has no AI field, so the counter is manual (K1d, §5.7) | cheerio |
 | `scrollprize` | rss | The Vesuvius Challenge's own announcements (its Substack feed) | rss-parser |
 | `naer-terms` | page | 樂詞網 search and term pages: the Chinese pass fetches them (its one allowed host, §9.5), and stage 8 snapshots those it fetched, as `ledger-seed --verify` does each seed term's `official_url` (ZH_OFFICIAL, §4.12) | none (never read by collect) |
@@ -4553,6 +4554,20 @@ checked against `arxiv.org/list/<cat>/new` (K1c read `math*` and `physics*` only
 fallback, and a listing feed holds one archive's papers (`rss.arxiv.org/atom/physics` is the physics archive
 alone), so on a morning when the API fails `arxiv-physics` reads its fallback and loses the `hep`, `gr-qc` and
 `nucl` papers; the other seven's fallbacks name the archive or category of their query.
+
+**`mathlib-prs`** is read by the rung watch (§5.8) and by `sources:check`, never by collect (`readerKind()` gives `mathlib-prs` and
+`isCandidateFeed()` is false). Its registry `url` is the repository's pull request page,
+`https://github.com/leanprover-community/mathlib4/pulls`, the record it reads; it has no fallback, `priority` 3, `fresh_days` null,
+`must_match` false, `date_zone` null, `fields` `[mathematics]`, `parser` `json` and `budget` 6. The API requests are built in code from
+`GITHUB_API_ORIGIN` (`scripts/lib/feeds.ts`), because `api.github.com` is on `BLOCKED_HOSTS` (§9.5) and `loadConfig()` refuses a feed that
+names a blocked host (`CONFIG_BLOCKED`, §4.11): the search `GET https://api.github.com/search/issues?q=repo:leanprover-community/mathlib4 is:pr
+is:merged "<id>"&per_page=5` (`mathlibSearchUrl()`), and for a file `GET
+https://api.github.com/repos/leanprover-community/mathlib4/contents/<path>?ref=master` (`mathlibContentsUrl()`), each with `Accept:
+application/vnd.github+json` and no credentials. The reader takes the first of the at most 5 items that is `closed`, has a `pull_request.merged_at`
+timestamp and an `html_url` that is a pull request of that repository, and keeps that address and the merge day in Taipei time; it reads no other
+field. A request is serial, the feed's budget counts every request and retry of the morning, and an answer of HTTP 403 or 429 ends every
+GitHub read of the morning. `sources:check` asks the fixed query `repo:leanprover-community/mathlib4 is:pr is:merged` with `per_page=1` and keeps the
+answer as `cache/check/feeds/mathlib-prs.json`.
 
 A feed that fails degrades the pack (the pack's `degraded`, and `failed_feeds` in the context's `pack`
 block, which lists the feeds whose `ok` is false in the pack's `feeds`, §4.15), never the run. A
@@ -4703,14 +4718,15 @@ comment. A PR adds each later notice, from the same two pages.
 never the agents' fetches, which `web_fetches` and `zh_fetches` count, nor a snapshot round's GETs
 (§4.11; stage 8's 樂詞網 pages, §8.2), which the round's deadline bounds. The Crossref requests of the rung
 watch's notice checks count against `crossref-updates`' budget (§8.9). The watch's trial checks and the
-`ai_drugs` counter's reads on Mondays (§5.7) count against `ctgov`'s, each request asking for up to 100
+`ai_drugs` counter's reads on Saturdays (§5.7) count against `ctgov`'s, each request asking for up to 100
 trials (`filter.ids`, with `pageSize` set to their number plus one, since it defaults to 10 and a full page carries a `nextPageToken` even when nothing follows, §0.4 row 349). The watch's other
 lookups, for a climb (§5.8: arXiv's records of the findings' `artefacts.arxiv` ids, bioRxiv's and
 medRxiv's `pubs`, and Crossref's records of a preprint and of its journal version), belong to no feed:
-`rung_watch_max` and the watch's 3 minutes (§8.9) bound them. `openalex`'s 100 keeps 88 for stage 3, the
+`rung_watch_max` and the watch's 3 minutes (§8.9) bound them. `openalex`'s 110 keeps 88 for stage 3, the
 most it asks for (§5.4: four requests for each of the 8 provisional weeks, the newest firm week and up to
-`window_weeks` (13) older ones). Collect, which runs before it, makes at most 12 OpenAlex requests for
-its candidates' topics (§8.3).
+`window_weeks` (13) older ones), leaves 12 for collect, which runs before it and makes at most 12 OpenAlex requests for
+its candidates' topics (§8.3), and 10 for the rung watch's rerun read (§5.8; `FAST_OPENALEX_REQUESTS`, `scripts/lib/feeds.ts`).
+`mathlib-prs` has 6.
 
 The registry's budgets (K1c's reading of each feed, 2026-11-28; a change to a feed's shape changes its
 budget): a feed with one address 1, with a fallback 2 (the `arxiv-<cat>` feeds: the API's one request and
@@ -4719,7 +4735,7 @@ pages of 30, with two to spare) and `medrxiv` 5 (111 items, 4 pages); `pubmed` 1
 `esummary` and `efetch` at 200 PMIDs a request, 5 each for the `retmax` of 1,000, with one to spare);
 `crossref-journals` 40 (one request for each of the 30 journals and 10 for a second page or a retry);
 `eurekalert` 2 (two browse pages of 12 releases, a small part of a weekday's 150 or so); `lab-anthropic`,
-`smc-reactions`, `erdos` and `rcsb` 2, `rcsb-unreleased` 1 (one GET); `crossref-updates` 10 and `ctgov` 10 (above); `openalex` 100.
+`smc-reactions`, `erdos` and `rcsb` 2, `rcsb-unreleased` 1 (one GET); `crossref-updates` 10 and `ctgov` 10 (above); `mathlib-prs` 6; `openalex` 110.
 
 **Body caps and timeouts** (`fetchFeed()`, `lib/feeds/http.ts`). A body is cut at 5 MiB and a request
 times out after 15 seconds, except for two feeds that need more: an arXiv list (10 MiB, 45 seconds; the
