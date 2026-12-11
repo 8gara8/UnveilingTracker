@@ -6,9 +6,10 @@
 // Two layers, so that each rule is written once for the stored record and for the draft that will become it:
 //   - A PURE CHECK FUNCTION over plain values (`issueSectionsProblems()`, `issueFieldCapProblems()`, `issueOrderProblems()`,
 //     `learnBasisProblems()`, `breakingProblems()` and `issueLearnChoiceProblems()`). It reads no input, no file and no clock, and
-//     names each problem by a path inside the record it judges. R3 wires the same functions to the issue context for a draft
-//     issue (SPEC §12.6, which owns that context), and the 2026 catch-up wires them to its own file forms (§8.14), with no
-//     redesign: they take plain arrays.
+//     names each problem by a path inside the record it judges. `validateIssueDraft()` (`lib/validate-issue.ts`, SPEC §4.12 "The
+//     issue scope") wires the issue's checks (all but `breakingProblems()`, which judges a day file) to the issue context for a draft
+//     issue (SPEC §4.15, `IssueContext`), and the 2026 catch-up wires them to its own file forms (§8.14), with no redesign: they take
+//     plain arrays.
 //   - A RULE in published mode, over the stored records of a whole content folder (`PublishedFolder`, types.ts): every stored issue
 //     with the briefs and day files of its week, every stored Learn piece with the findings it is based on, and every stored day
 //     file with the finding it calls Breaking. These run on the run over every stored record (`validateAll()`); a run for one
@@ -74,7 +75,7 @@ export interface SectionsIssue {
 /** What ISSUE_SECTIONS reads besides the issue. */
 export interface SectionsContext {
   /**
-   * The findings of the week, as a draft's context lists them (`findings`, SPEC §12.6); null on a stored issue, whose test that each
+   * The findings of the week, as a draft's context lists them (`findings`, SPEC §4.15, `IssueContext`); null on a stored issue, whose test that each
    * development is one of the week's is XREF's (a stored brief or day file dated in `covers` shows or names it), so it is not made twice.
    */
   readonly weekFindings: ReadonlySet<string> | null;
@@ -146,7 +147,7 @@ export function issueSectionsProblems(issue: SectionsIssue, ctx: SectionsContext
 }
 
 /**
- * The draft form of ISSUE_SECTIONS' Learn test (SPEC §12.3, R3's writer and §12.6's context): `learn.id` names a piece of the issue
+ * The draft form of ISSUE_SECTIONS' Learn test (SPEC §4.5, `DraftIssue`, and the issue context of §4.15): `learn.id` names a piece of the issue
  * context's `learn.stored`, and `learn.new` is set only when `learn.stored` is empty; exactly one of the two is set. A stored piece
  * is also named by none of the 25 weekly issues before it (`earlierLearn`).
  */

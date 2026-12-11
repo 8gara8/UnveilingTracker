@@ -434,8 +434,8 @@ export const DraftBrief = z.strictObject({
 });
 
 /**
- * The day file's draft (SPEC §12.3 "The draft forms"), `drafts/D.json` from R3: a `DraftBrief` without its reader-facing prose
- * (no `lead`, `story`, `ideas`, `also`, `deep_dive` or `review`). The schema and its type are R1's; R3 writes it. Publish adds
+ * The day file's draft (SPEC §4.5, `DraftDay`), `drafts/D.json` of every new morning: a `DraftBrief` without its reader-facing prose
+ * (no `lead`, `story`, `ideas`, `also`, `deep_dive` or `review`). The schema and its type are R1's; the morning's English pass writes it. Publish adds
  * `breaking`, `note` and the S fields; the agent writes each new entry's `route` in its `DraftRung`.
  */
 export const DraftDay = z.strictObject({

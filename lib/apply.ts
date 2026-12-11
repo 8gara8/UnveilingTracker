@@ -200,7 +200,7 @@ export interface ApplyInput {
   readonly date: IsoDate;
   /** "partial" when feeds failed: the notice names `feeds`. */
   readonly edition: "full" | "partial";
-  /** A valid day draft (`validateDay()` passed it, SPEC §4.5 "The draft forms"). */
+  /** A valid day draft (`validateDay()` passed it, SPEC §4.5, `DraftDay`). */
   readonly draft: DraftDay;
   /** Always null in P3 (every edition is English-only). */
   readonly zh?: ZhJoin | null;
