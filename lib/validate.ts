@@ -19,7 +19,8 @@ import { RULES } from "./rules/index";
 import { error, formatPath, plural, type ValidationIssue } from "./rules/types";
 import { shown, shownTo } from "./rules/shared";
 import { INVISIBLE } from "./sanitize";
-import { DraftBrief } from "./schema/draft";
+import type { FilingContext } from "./schema/context";
+import { DraftBrief, type DraftDay } from "./schema/draft";
 
 export { formatPath } from "./rules/types";
 export type { Rule, RuleInput, StoredRecords, ValidationIssue } from "./rules/types";
@@ -240,4 +241,21 @@ export function validateDraft(input: unknown, inputs: DraftInputs): ValidationRe
     issues = [error("RULE_ERROR", "(engine)", `The validator could not read its inputs (${why}).`, "This is a fault in the validator or its inputs, not in the draft: report it.")];
   }
   return { ...toResult(issues), draft: parsed.data };
+}
+
+// ── The day file's draft (R3) ────────────────────────────────────────────────────────────────────
+
+/**
+ * Everything `validateDay()` reads besides the draft: `DraftInputs` with the filing context (SPEC §4.15), whose `format` is "day".
+ * `DraftInputs.context` stays the union of both contexts so that the legacy `validateDraft()` and every reader of it compile as before.
+ */
+export type DayInputs = DraftInputs & { context: FilingContext };
+
+/**
+ * Validates the agent's day draft (`DraftDay`, SPEC §4.5, §4.12, §8.6): the same door as `validateDraft()` (SCHEMA, then the invisible
+ * characters, then every rule that runs in draft mode) for a morning's one file.
+ * Seam stub: R3's validator lane builds the body; this one throws so that nothing can call it unbuilt.
+ */
+export function validateDay(_input: unknown, _inputs: DayInputs): ValidationResult & { draft: DraftDay | null } {
+  throw new Error("R3: not built");
 }

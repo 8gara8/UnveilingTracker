@@ -47,8 +47,9 @@ import {
 import type { WeekdayBrief } from "../lib/schema/brief";
 import { Brief } from "../lib/schema/brief";
 import { ID_PATTERNS, ISSUE_ID_MAX } from "../lib/schema/common";
-import { AgentContext } from "../lib/schema/context";
+import { AgentContext, type IssueContext } from "../lib/schema/context";
 import type { DraftBrief } from "../lib/schema/draft";
+import type { DraftIssue } from "../lib/schema/draft-issue";
 import { Finding } from "../lib/schema/finding";
 import { Issue } from "../lib/schema/issue";
 import { LearnPiece } from "../lib/schema/learn";
@@ -751,6 +752,28 @@ export async function publishFull(o: PublishOptions & {
   const title = commitTitle("full", { date: D, edition: o.edition, englishOnly: !changes.brief.languages.zh });
   const sha = await runPlan(ctx, { files, title, validate: { publishing: D, config: o.config } }, deps);
   return { sha, publishedAt, record, files: [...files.keys()].map((rel) => `content/${rel}`) };
+}
+
+/**
+ * Publishes the Saturday issue (SPEC §8.7): `issues/D.json`, the Learn piece it names, the glossary terms a new piece adds and the archive
+ * index, in one commit titled `issue: D`, on a tree that already holds D's day file; the hand form is
+ * `npm run publish -- --date D --issue` (`--force` replaces an issue already stored). It writes no status file: the end-of-run status commit
+ * carries the run's `issue` record.
+ * Seam stub (R3's foundation commit): the signature is the contract that the issue loop and the run write against; the body throws until the
+ * publish lane builds it.
+ */
+export async function publishIssue(_o: PublishOptions & {
+  force: boolean;
+  /** The validated issue draft, held in memory. */
+  draft: DraftIssue;
+  /** The in-memory copy of the issue context the draft was validated against. */
+  context: IssueContext;
+  /** logs/D.issue-evidence.json: how the run saw each cited address (`seen_as`). */
+  evidence: Evidence | null;
+  /** The snapshots' hashes, for the archive index entries of addresses first cited today. */
+  snapshots: SnapshotHashes;
+}, _deps: PublishDeps = {}): Promise<PublishResult> {
+  throw new Error("R3: not built");
 }
 
 export type StatusEvent =

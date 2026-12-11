@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { ZodError } from "zod";
 import { CONFIG_DIR, loadConfig } from "../lib/config";
-import { DEEP_DIVE_LOOKBACK_DAYS, buildContext, type ContextInput } from "../lib/context";
+import { DEEP_DIVE_LOOKBACK_DAYS, buildContext, type ContextInput, type IssueContextInput } from "../lib/context";
 import { at, isValidDate } from "../lib/dates";
 import { metricsFor, readCorrections, readFindings, readHistory, readReports } from "../lib/run-inputs";
 import { Pack } from "../lib/schema/pack";
@@ -114,6 +114,17 @@ export function readContextInput(o: { root: string; date: string; deadline: numb
     reports: recheck?.reports ?? readReports(p.content)?.reports ?? [],
     recheck: recheck === null ? null : { proposals: recheck.proposals, flagged: recheck.flagged },
   };
+}
+
+/**
+ * The issue context's inputs for a Saturday (SPEC §4.15, §8.5): the config, every stored finding, correction, issue and Learn piece, the briefs
+ * and day files dated D minus 6 to D (D's own file last) and `metrics/D.json`, committed else staged (an Error whose message names it when
+ * neither exists). `log` gets the readers' lines. Reads files only: no clock, no network.
+ * Seam stub (R3's foundation commit): the signature is the contract that the run's issue stage writes against; the body throws until the
+ * context lane builds it.
+ */
+export function readIssueContextInput(_o: { root: string; date: string; builtAt: number; deadline: number; log?: (line: string) => void }): IssueContextInput {
+  throw new Error("R3: not built");
 }
 
 /** 0 written, 1 error, 2 usage. */
