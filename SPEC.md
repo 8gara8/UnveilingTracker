@@ -7156,21 +7156,29 @@ reads as no check speed and no note) and `config/checkers.json`'s entries, which
 
 ### 8.5 build-context.ts
 
-> **Redesign v0.5:** from R3 this section is replaced by §12.6 (the filing and issue contexts).
+`tsx scripts/build-context.ts --date D [--issue] [--deadline HH:MM] [--out FILE] [--zh]` writes a context as the
+morning builds it. Without `--issue` it is the filing context (§4.15) in `drafts/context.json`, built from the pack, the
+day's metrics, the stored findings, corrections, issues and reports, config and `logs/D.recheck.json` when it exists; it
+reads no brief, since `recent_findings` reads each finding's own `briefs`. The stored issues (`readIssues()`,
+`lib/stored-records.ts`) date a catch-up finding for the context's `recent_findings` (§4.15). With `--issue` it is the
+issue context (§4.15) in `drafts/issue-context.json` for a Saturday D, built from config, every stored finding,
+correction, issue and Learn piece, the briefs and day files dated D minus 6 to D (oldest first, D's own file last; one
+that cannot be read is left out and logged as `run-inputs: left out briefs/D.json (why)`) and `metrics/D.json`,
+committed or else staged in `cache/staged/D/`; it reads no pack. A date that is not a Saturday is a usage error with
+`--issue`. `--date` is required: a missing or invalid one is a usage error, since a default of today would build the
+wrong day after midnight. `--deadline` is HH:MM Taipei on D and defaults to now plus 30 minutes, with the seconds kept;
+`--out` defaults to the file named above. The file is `printJson()`'s text of the context (`lib/json-schema.ts`) and a
+newline, and the context fixtures in `fixtures/context/`, written with two-space `JSON.stringify`, equal a built context
+as values, not as bytes. The Chinese context is P6's: until then `--zh` is refused as a usage error (exit 2), before any
+other check. Exit 0 written; 1 an input missing or unusable (the metrics are named by their path: `metrics/D.json is
+neither committed nor staged in cache/staged/D.`), an issue build that is not before its deadline (`The issue context
+must be built before its deadline.`), or a live run: while `logs/.lock` is held (§8.12) the command rewrites neither of
+the two files the run reads its context from, which are `drafts/context.json` and `logs/D.context.json`, or with
+`--issue` `drafts/issue-context.json` and `logs/D.issue-context.json`, and prints one line instead, any other `--out`
+being free; 2 usage. `readContextInput()` and `readIssueContextInput()` (`scripts/build-context.ts`) are the reading
+itself, so the morning's stages and this command cannot read differently. The usage line is `Usage: tsx
+scripts/build-context.ts --date YYYY-MM-DD [--issue] [--deadline HH:MM] [--out FILE]`.
 
-`tsx scripts/build-context.ts --date D [--deadline HH:MM] [--out FILE] [--zh]` writes
-`drafts/context.json` (§4.15) as the morning builds it, or with `--zh` the Chinese context from a valid
-`drafts/D.json` (§4.6). `--date` is required: a missing or invalid one is a usage error, since a default of
-today would build the wrong day after midnight. `--deadline` is HH:MM Taipei on D and defaults to now plus 30
-minutes; `--out` defaults to `drafts/context.json`. Besides the pack, the day's metrics, the stored findings, corrections, reports
-and the briefs of the lookback, it reads the stored issues (`readIssues()`, `lib/stored-records.ts`) and passes them as
-`issues`: they date a catch-up finding for the context's `recent_findings` (§4.15), and until the 2026 catch-up publishes a special
-issue there are none. The file is `printJson()`'s text of the context
-(`lib/json-schema.ts`) and a newline, and the context fixtures in `fixtures/context/`, written with two-space
-`JSON.stringify`, equal a built context as values, not as bytes. The Chinese context is P6's: until then `--zh`
-is refused as a usage error (exit 2). Exit 0 written; 1 an input missing or unusable, or a live run: while `logs/.lock`
-is held (§8.12) the command rewrites neither `drafts/context.json`, the agent's file, nor `logs/D.context.json`,
-the validator's copy of it (§8.6), and prints one line instead, any other `--out` being free; 2 usage.
 `renderTemplate()` variables for `PROMPT.md` and `REPAIR.md` are Cyber's
 (`DATE`, `CONTEXT_PATH`, `SCHEMA_PATH`, `PACK_MD_PATH`, `STYLE_PATH`, `DRAFT_PATH`, `WINDOW_START`,
 `WINDOW_END`, `FETCH_BUDGET`, `MAX_FINDINGS`, `FORMAT`, `DEADLINE_LOCAL`, `ERRORS_JSON`); `PROMPT_VARS`,
@@ -7187,11 +7195,22 @@ the context the prompt reads, as HH:MM Taipei; for the Chinese prompts it is `zh
 `EN_GENERATED_AT` is the `generated_at` of the English draft that the Chinese context was built from, as
 written in it: the earliest `generated_at` the Chinese draft may give (DATE_MISMATCH, §4.12).
 
+The Saturday issue pass has two lists of its own in `scripts/lib/template.ts`, which `scripts/lib/agent.ts`
+re-exports: `ISSUE_PROMPT_VARS` for `PROMPT-ISSUE.md` (`DATE`, `ISSUE_CONTEXT_PATH`, `ISSUE_SCHEMA_PATH`,
+`STYLE_PATH`, `ISSUE_DRAFT_PATH`, `FETCH_BUDGET`, `DEADLINE_LOCAL`) and `ISSUE_REPAIR_VARS` for `REPAIR-ISSUE.md`
+(the same seven and `ERRORS_JSON`). `issuePromptVars()` and `issueRepairVars()` of `scripts/lib/agent.ts` fill them:
+the paths are absolute, `ISSUE_SCHEMA_PATH` is `routine/schema/draft-issue.schema.json`, `FETCH_BUDGET` is the
+WebFetch calls left of the run's `issue_fetches` (spent only on the sources of a new Learn piece) and `DEADLINE_LOCAL`
+is the issue context's `deadline` as HH:MM Taipei. The issue lists share only `DATE`, `STYLE_PATH`, `FETCH_BUDGET` and
+`DEADLINE_LOCAL` with the filing pass's, and the three issue paths belong to no filing list. `FORMAT` of a
+`PROMPT.md` run is `day`.
+
 ### 8.6 validate.ts
 
 ```
 tsx scripts/validate.ts FILE [--context F] [--evidence F] [--metrics F] [--pack F] [--json]
 tsx scripts/validate.ts FILE --zh EN_FILE [--zh-context F] [--zh-evidence F] [--json]
+tsx scripts/validate.ts FILE --issue [--context F] [--evidence F] [--json]
 tsx scripts/validate.ts --all [--dir DIR] [--json]
 ```
 
@@ -7207,7 +7226,8 @@ with nothing on standard output, is a FILE that is missing or is a folder, an in
 its flag), a stored record that cannot be used (named by its file), a `config/` that does not load, a refused
 context copy, a report that cannot be written and any mistake in the command line (forms mixed, a flag given twice
 or without a value), so that a run that could not judge is never taken for a draft that failed. The first form
-runs `validateDraft()` on an English draft; its inputs default, as Cyber's do, to the run's files for the draft's
+runs `validateDraft()` on an English draft (a weekday, Monday or Sunday draft, `schema_version` 1; a day draft is
+`validateDay()`'s, below); its inputs default, as Cyber's do, to the run's files for the draft's
 date D (the date in its file name, `D.json` or `D.zh.json`, else its own `date`): `logs/D.context.json`,
 `logs/D.evidence.json`, `<content folder>/metrics/D.json` (the content folder is `UT_CONTENT_DIR`, else `content/`;
 else the staged copy `cache/staged/D/metrics/D.json`, §8.4, when that one is there and the committed file is not) and
@@ -7217,14 +7237,15 @@ inputs default to `logs/D.zh-context.json`, the copy of the Chinese context that
 over the Chinese transcript `logs/D.zh.jsonl` and stage 8's snapshots of the 樂詞網 pages the pass
 fetched (every `official_url` among them), with an empty pack, so ZH_OFFICIAL reads each page's own text
 (§4.12). An input that is missing, is not a file, is not JSON or fails its schema is a usage error naming its
-flag and the path read, and the two forms' flags do not mix. As Cyber's refuses `drafts/context.json`,
-validate.ts refuses the agent-writable copies `drafts/context.json` and `drafts/D.zh-context.json` (give the
-copy in `logs/`). Whether a 樂詞網
+flag and the path read, and the forms' flags do not mix (`--context` and `--evidence` belong to the English form and the
+issue form, each naming both in the message of a flag given to a third form). As Cyber's refuses `drafts/context.json`,
+validate.ts refuses the agent-writable copies `drafts/context.json`, `drafts/issue-context.json` and
+`drafts/D.zh-context.json` (give the copy in `logs/`). Whether a 樂詞網
 page's snapshot holds its term as the page shows it is ZH_OFFICIAL's Verify in P3 (§4.12). `--all`
 runs `validateAll()` on the folder `--dir DIR` names, else the content folder (a folder that is missing, is
 empty or holds only `.DS_Store` or a root `README.md`, §3, passes; `.DS_Store` anywhere and a regular file named
 `README.md` in the folder's root are never listed, so FILE_LAYOUT never sees them, while a folder or link of that
-name and a `README.md` deeper down are reported as any other path). A stored file with an invisible character in a string is reported as one SCHEMA error for each such string, at `<file>: <path>`, for example `ERROR SCHEMA corrections.json: corrections[0].reason.en: Has an invisible character, U+200B, at character 110 (counting from 1).` (§0.4 row 475). `--json`, which all three forms take,
+name and a `README.md` deeper down are reported as any other path). A stored file with an invisible character in a string is reported as one SCHEMA error for each such string, at `<file>: <path>`, for example `ERROR SCHEMA corrections.json: corrections[0].reason.en: Has an invisible character, U+200B, at character 110 (counting from 1).` (§0.4 row 475). `--json`, which all four forms take,
 prints the findings (`{ code, path, message, severity }`) as one array, `[]` for a clean run, and nothing
 else on standard output; the text output is one `ERROR CODE path: message Hint: ...` or `WARN ...` line for
 each issue, errors first, then `<file or folder>: N errors, M warnings.`. A message that quotes a key or a
@@ -7237,7 +7258,31 @@ command prints what the engine gives, and the text checks of the Chinese rules t
 a string and never throw (§4.12), so that such a draft costs the validator little. A line of the text
 output holds no control, line-separator or direction character as it is (each is written as an escape).
 
-Both forms also read the stored records that the rules judge a draft against (`DraftInputs.stored`,
+`validateDay(input, inputs: DayInputs)` (`lib/validate.ts`) is the entry point for the day draft (`DraftDay`,
+`schema_version` 2): the same door as `validateDraft()` (the `DraftDay` schema and `invisibleIssues()`, SCHEMA alone
+on failure), then the same rules in `draft` mode on `buildDraftInput()`, which for a `DraftDay` reads its views from
+`dayAsBrief()` (`lib/schema/draft.ts`: the draft as a `DraftBrief` whose `lead`, `ideas` and `also` are empty and whose
+`story`, `deep_dive` and `review` are null) and its strings from `dayDraftInventory()`. `DayInputs` is `DraftInputs`
+with a `FilingContext` (§4.15); a context that is not one gives one RULE_ERROR at `(engine)` and judges nothing.
+`validateDraft()` stays for the weekday, Monday and Sunday drafts and refuses a day draft as SCHEMA; `isDraftDay()`
+tells the two apart. The stage 7 loop (§8.2) and the hand publish (§8.7) call `validateDay()`; this command's first
+form calls `validateDraft()` only.
+
+The third form runs `validateIssueDraft()` (`lib/validate-issue.ts`, §4.12) on the Saturday issue's draft
+`drafts/D.issue.json` (`FILE --issue`); its inputs default, for the date D in the file name (`D.issue.json`, else the
+draft's own `date`), to `logs/D.issue-context.json`, the copy of the issue context that stage 9a keeps (§8.2), and
+`logs/D.issue-evidence.json`, which stage 9a writes before each `validateIssueDraft()`. It reads no metrics file and no
+pack: the issue context carries the figures the draft may quote (`trend.quotable`, §4.15). `--context` and `--evidence`
+serve this form and the English form (their defaults follow the form), and `--issue` serves this form alone. An input
+that is missing, is not a file, is not JSON or fails its schema is a usage error naming its flag and the path read, as
+for the other forms. The stored records it judges the draft against are the findings the draft names and every finding
+the context lists, all corrections and all glossary terms, and, when the content folder holds the briefs file or day
+file `briefs/D.json` for the context's date, the whole stored world as publish reads it (every finding, day file or
+brief, issue and Learn piece, the glossary, the corrections, the reports and the archive index, read strictly: a record
+that cannot be read is exit 2 naming its file), so that the checks of the `issue` scope (§4.12) can build the issue in
+memory. Without that file the pure checks still run and the in-memory check is skipped.
+
+The English and Chinese forms also read the stored records that the rules judge a draft against (`DraftInputs.stored`,
 `ZhInputs.stored`) from the content folder, with no flag for it: the `findings/<id>.json` of each stored
 finding that the draft names or the context lists (the Chinese form: that its English draft names, and every
 backlog finding that a `backlog.<id>.*` key of its context names, `zhBacklogIds()`, whatever its age: that form
@@ -7271,8 +7316,8 @@ of the draft may not take, except those of a term whose `first_date` is D, which
 wrote (§4.12; with no stored records those two tests are skipped). A draft that fails its schema, or holds a
 string with an invisible character (§4.1), is judged by its SCHEMA issues alone and no rule runs; in the Chinese
 form that holds for either file (only the Chinese draft's strings are read for invisible characters), and the English
-draft's issues have `en.` in front of their paths. Each form hands the engine the date in its draft's file
-name, when it has one, so that DATE_MISMATCH holds the draft's `date` to it (a Chinese draft's too, §4.12).
+draft's issues have `en.` in front of their paths. Each draft form hands the engine the date in its draft's file
+name, when it has one, so that DATE_MISMATCH holds the draft's `date` to it (a Chinese draft's and an issue draft's too, §4.12).
 
 ### 8.7 publish.ts
 
