@@ -2,7 +2,7 @@
 //   tsx scripts/metrics.ts --date YYYY-MM-DD [--recompute] [--counters] [--out DIR]
 // stages `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` in `cache/staged/D/` (or `--out`): §5.4's refetch of the
 // weekly Pace state (the weeks `weeksToFetch()` names, fetched through the OpenAlex client one at a time, an answer cache reused by §5.4's
-// rule), §5.2's sentence, C and D from the stored findings, and the counters (§5.7: read on Mondays or with `--counters`, else carried).
+// rule), §5.2's sentence, C and D from the stored findings, and the counters (§5.7: read on Saturdays or with `--counters`, else carried).
 // `runMetrics()` is what stage 3 of the morning calls in-process, what the backfill calls at its end (`frozen`: the state it just built,
 // unchanged, and the answers it came from), and what the command line wraps.
 //
@@ -32,7 +32,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { CONFIG_DIR, loadConfig, rulesV05From, type LoadedConfig } from "../lib/config";
 import { loadContent, contentLogLines, contentDir } from "../lib/content";
-import { addDays, isMonday, isValidDate, taipeiDateOf, taipeiTimestamp, taipeiToday } from "../lib/dates";
+import { addDays, isValidDate, taipeiDateOf, taipeiTimestamp, taipeiToday } from "../lib/dates";
 import { cachePaths } from "../lib/feeds/cache";
 import { byCodeUnit } from "../lib/ids";
 import { jsonText } from "../lib/json";
@@ -68,7 +68,7 @@ export interface RunMetricsOptions {
   out?: string;
   /** Rebuild D's file from its manifest and the cache and compare bytes. Takes no `out` and no `counters`. */
   recompute?: boolean;
-  /** Read the counters today although it is not a Monday (§5.7). */
+  /** Read the counters today although it is not a Saturday (§5.7). */
   counters?: boolean;
   /** Epoch ms: nothing starts and nothing is written past it. */
   deadline?: number;
@@ -525,7 +525,10 @@ async function recomputeWith(o: RunMetricsOptions, root: string, commit: string 
     else attempts[counter.id] = readAttempt(back, row.requests);
   }
   const ledger = committed.counters.find((c) => config.counters.counters.some((k) => k.id === c.id && k.kind === "ledger"));
-  const readToday = isMonday(D) || (ledger !== undefined && ledger.as_of === addDays(D, -1));
+  // The ledger counter was read on D only when its stored reading is stamped D - 1: a read always stamps D - 1 and a carried reading keeps the
+  // `as_of` of the day it was last read (D - 2 at the newest), so the stamp alone tells a read day from a carried one on any weekday. Testing
+  // the weekday would count a carried Saturday reading again on every Monday and fail to reproduce the stored file (§5.7, §8.4).
+  const readToday = ledger !== undefined && ledger.as_of === addDays(D, -1);
   const result = computeMetrics({
     date: D, computedAt: committed.computed_at, settings: metricsSettings(config), versions: config.versions, weekly,
     findings: stored.findings, corrections: stored.corrections, checkers: config.checkers.checkers,

@@ -274,7 +274,7 @@ export interface MetricsInput {
   readonly counters: {
     /** `config/counters.json`'s `counters`, in its order. */
     readonly config: readonly Counter[];
-    /** Today is a day the counters are read: a Monday, or `metrics --counters` (`countersDue()`). */
+    /** Today is a day the counters are read: a Saturday, or `metrics --counters` (`countersDue()`). */
     readonly readToday: boolean;
     /** What the script got for each API counter it tried today, by id; an API counter with no entry is carried. */
     readonly attempts: Readonly<Record<string, CounterAttempt | undefined>>;

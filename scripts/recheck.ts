@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { loadConfig, type LoadedConfig } from "../lib/config";
-import { addDays, isMonday, isValidDate, taipeiDateOf, taipeiTimestamp, taipeiToday } from "../lib/dates";
+import { addDays, isSaturday, isValidDate, taipeiDateOf, taipeiTimestamp, taipeiToday } from "../lib/dates";
 import type { ScriptInput } from "../lib/apply";
 import { parseArxivEntries } from "../lib/feeds/arxiv";
 import { checkCachePaths } from "../lib/feeds/cache";
@@ -709,8 +709,8 @@ function preprintRefs(f: Finding): PreprintRefs {
 
 /**
  * The rung watch (§5.8, §8.9): script changes and proposals for at most `rung_watch_max` followed findings, chosen by
- * `rungWatchOrder()` from `cache/rung-watch.json`, and on Mondays the Retraction Watch match for every finding not retracted. Crossref's
- * notice checks run first (on Mondays the record of each matched Retraction Watch notice not yet among its finding's sources, then the
+ * `rungWatchOrder()` from `cache/rung-watch.json`, and on Saturdays the Retraction Watch match for every finding not retracted. Crossref's
+ * notice checks run first (on Saturdays the record of each matched Retraction Watch notice not yet among its finding's sources, then the
  * `updates:` batches, both inside `crossref-updates`' budget), then ClinicalTrials.gov (inside `ctgov`'s budget, less what the
  * `ai_drugs` counter spent today), then the climb lookups for claimed and preprint findings (arXiv, bioRxiv and medRxiv, Crossref); all
  * inside 3 minutes. A finding all of whose checks answered is complete; with `writeState`, it takes D in `cache/rung-watch.json` unless
@@ -753,11 +753,12 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
     extra.set(id, list);
   };
 
-  // Crossref: one budget for the Monday notice records and the `updates:` batches.
+  // Crossref: one budget for the Saturday notice records and the `updates:` batches.
   const crossref = feedOf("crossref-updates");
   const crossrefSpend: Spend | null = crossref === undefined ? null : spendOf(crossref);
-  const monday = isMonday(date);
-  const mondayMatches = monday ? await retractionWatchMatches({ ...o, followed, ctx, crossref, spend: crossrefSpend, incomplete, addRecord }) : null;
+  // The match runs on the day the counters are read (`countersDue()`, §5.7): stage 3 has just fetched the Retraction Watch file, which the match reads back.
+  const saturday = isSaturday(date);
+  const saturdayMatches = saturday ? await retractionWatchMatches({ ...o, followed, ctx, crossref, spend: crossrefSpend, incomplete, addRecord }) : null;
 
   // The notice checks of the morning's list.
   const dois: string[] = [];
@@ -839,7 +840,7 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
   const script: ScriptInput[] = [];
   const proposals: RungProposal[] = [];
   const withChange = new Set<string>();
-  for (const id of [...new Set([...order, ...(mondayMatches ?? [])])].sort(compareFindingIds)) {
+  for (const id of [...new Set([...order, ...(saturdayMatches ?? [])])].sort(compareFindingIds)) {
     const f = byId.get(id);
     if (f === undefined || !isFollowed(f.rung)) continue;
     const watched: WatchedFinding = { id, rung: f.rung, lastRungDate: lastRungDate(f.rung_history), sourceDois: sourceDoisOf(f), ownDois: doisOf(f) };
@@ -882,7 +883,7 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
 }
 
 /**
- * The Monday match of the Retraction Watch file (§5.8): for every followed finding with DOIs, the rows of nature `Retraction` or
+ * The Saturday match of the Retraction Watch file (§5.8): for every followed finding with DOIs, the rows of nature `Retraction` or
  * `Expression of concern` whose `OriginalPaperDOI` is one of its DOIs. The notice's Crossref record is read first (inside the
  * `crossref-updates` budget) unless its DOI is already among the finding's sources; no record (404, or a row whose notice is no DOI) is a
  * `no_record` notice for the decision, and a read that failed leaves the finding's check incomplete. Skipped, with a line, when the
