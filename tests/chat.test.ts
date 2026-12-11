@@ -3468,6 +3468,21 @@ describe("a Breaking morning (SPEC §8.8)", () => {
     expect(reply.some((l) => l.startsWith("**What was found.**"))).toBe(true);
   });
 
+  it("prints the Breaking block of a Saturday's issue edition from the day file's breaking, whatever the day file's edition (SPEC §8.8)", () => {
+    const w = saturday();
+    const id = w.issue.developments[0]!.finding_id;
+    Object.assign(w.day, { edition: "data_only", items: [], corrections: [], sources: [], note: null, breaking: id });
+    const base = runRecord(w.date);
+    const run = runRecord(w.date, {
+      outcome: "published_data_only", edition: "data_only", error_code: "E_AGENT", issue: issueRecord(w.date), full_published_at: null,
+      deploy: { ...base.deploy, shows_edition: "data_only", shows_issue: w.date },
+    });
+    const ls = lines(chatFor(w.content, w.date, { runs: [run] }));
+    expect(ls[2]).toBe(`**Breaking: ${norm(filed(w.content, id, w.date).title.en)}**`);
+    expect(ls.filter((l) => l.startsWith("**Breaking: "))).toHaveLength(1);
+    expect(ls.some((l) => l.startsWith("Today: Data-only edition: "))).toBe(true);
+  });
+
   it("prints no block when the Breaking finding did not load, and names nothing of it", () => {
     const c = copyOfSample();
     const id = day.breaking!;
