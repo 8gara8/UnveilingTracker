@@ -451,6 +451,24 @@ export const DraftDay = z.strictObject({
   sources: z.array(DraftBriefSource).describe("b1 to bN, in order, no gaps: cited only by returning entries and rung changes"),
 });
 
+/**
+ * True for a day draft: `schema_version` 2 (SPEC §4.5). A narrowing of a draft already parsed by one of the two schemas, not a check of
+ * its other keys: the validator parses a day draft with `DraftDay` and a legacy one with `DraftBrief`, whose literals tell the two apart.
+ */
+export function isDraftDay(draft: { readonly schema_version: number }): draft is DraftDay {
+  return draft.schema_version === 2;
+}
+
+/**
+ * A day draft lifted to the shape the validator's views and its draft side read (`DraftBrief`): the keys a day draft does not have are
+ * empty (no Lead, no story, no ideas, no Also noted, no deep dive, no review) and `schema_version` is 1. The lift is for the views only
+ * (`buildDraftInput()`); it is never stored, never shown to the agent and never parsed by a schema. Its `items` are the day's own, and
+ * with no story every new finding is an item, which is what a day file's findings are (`depth` `item`, SPEC §4.5).
+ */
+export function dayAsBrief(draft: DraftDay): DraftBrief {
+  return { ...draft, schema_version: 1, lead: [], story: null, ideas: [], also: [], deep_dive: null, review: null };
+}
+
 export type FindingRef = z.infer<typeof FindingRef>;
 export type DraftRung = z.infer<typeof DraftRung>;
 export type DraftFindingRung = z.infer<typeof DraftFindingRung>;

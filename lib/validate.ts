@@ -1,6 +1,7 @@
-// The validator's entry points (SPEC §4.12, §8.6): `validateDraft()` for the agent's English draft and the pieces every entry
-// point shares (`schemaIssues()`, `toResult()`, `ValidationResult`, and the engine's names re-exported from lib/rules/run.ts).
-// A draft is parsed with the DraftBrief schema first; a draft that fails is judged by its SCHEMA issues alone and no rule
+// The validator's entry points (SPEC §4.12, §8.6): `validateDraft()` for the agent's English draft of the weekday formats, `validateDay()`
+// for the day draft of R3's morning, and the pieces every entry point shares (`schemaIssues()`, `toResult()`, `ValidationResult`, and
+// the engine's names re-exported from lib/rules/run.ts).
+// A draft is parsed with its schema first (DraftBrief, or DraftDay for a day); a draft that fails is judged by its SCHEMA issues alone and no rule
 // runs, so the repair prompt never mixes a malformed record's schema errors with rule errors that read it. The draft's own
 // strings are read at the same door (`invisibleIssues()`): one that holds an invisible character is one more SCHEMA issue,
 // whether or not the schema passed, since such a character defeats the word counts and the word lists that the rules read.
@@ -13,14 +14,14 @@
 // lib/rules/types.ts and is re-exported; Cyber's best-effort rules on a schema failure and its published and content-folder
 // engines (the Gap, the manifest, the cross-file references) belong to Cyber's domain parts or to the engines written later.
 
-import type { ZodError } from "zod";
+import type { ZodError, ZodType } from "zod";
 import { buildDraftInput, runRules, sortIssues, type DraftInputs } from "./rules/run";
 import { RULES } from "./rules/index";
-import { error, formatPath, plural, type ValidationIssue } from "./rules/types";
+import { error, formatPath, plural, type DraftInput, type ValidationIssue } from "./rules/types";
 import { shown, shownTo } from "./rules/shared";
 import { INVISIBLE } from "./sanitize";
 import type { FilingContext } from "./schema/context";
-import { DraftBrief, type DraftDay } from "./schema/draft";
+import { DraftBrief, DraftDay } from "./schema/draft";
 
 export { formatPath } from "./rules/types";
 export type { Rule, RuleInput, StoredRecords, ValidationIssue } from "./rules/types";
@@ -221,26 +222,39 @@ export function doorIssues(schema: readonly ValidationIssue[], scan: InvisibleSc
 // ── The English draft ────────────────────────────────────────────────────────────────────────────
 
 /**
- * Validates the agent's English draft: SCHEMA (the DraftBrief schema, unknown keys and the draft corrections' checks
- * included, and a string that holds an invisible character, `invisibleIssues()`), then, for a draft that passes, every
- * registered rule that runs in draft mode. A draft that fails SCHEMA either way returns its SCHEMA issues alone, both
- * kinds together, in the engine's order, and `draft` null. A run input that is missing gives one INPUT_MISSING warning
- * and skips the checks that need it; a rule that throws gives one RULE_ERROR issue (SPEC §4.12 "Fixtures and tests").
+ * The door and the engine every draft entry point shares: parse `input` with `schema` (a draft that fails, or whose strings hold an
+ * invisible character, is judged by its SCHEMA issues alone and `draft` is null), then run `inputs.rules` (default RULES) on the input
+ * `build` makes of the parsed draft, with a rule that throws or an input that cannot be read turned into one RULE_ERROR issue.
  */
-export function validateDraft(input: unknown, inputs: DraftInputs): ValidationResult & { draft: DraftBrief | null } {
-  const parsed = DraftBrief.safeParse(input);
+function validateParsed<D extends { date: string }>(
+  schema: ZodType<D>, input: unknown, inputs: DraftInputs, build: (draft: D, inputs: DraftInputs) => DraftInput,
+): ValidationResult & { draft: D | null } {
+  const parsed = schema.safeParse(input);
   const invisible = invisibleIssues(input);
   if (!parsed.success || invisible.listed.length > 0) {
     return { ...toResult(doorIssues(parsed.success ? [] : schemaIssues(parsed.error, input), invisible)), draft: null };
   }
   let issues: ValidationIssue[];
   try {
-    issues = runRules(buildDraftInput(parsed.data, inputs), inputs.rules ?? RULES);
+    issues = runRules(build(parsed.data, inputs), inputs.rules ?? RULES);
   } catch (err) {
     const why = (err instanceof Error ? err.message : String(err)).slice(0, 200);
     issues = [error("RULE_ERROR", "(engine)", `The validator could not read its inputs (${why}).`, "This is a fault in the validator or its inputs, not in the draft: report it.")];
   }
   return { ...toResult(issues), draft: parsed.data };
+}
+
+/**
+ * Validates the agent's English draft: SCHEMA (the DraftBrief schema, unknown keys and the draft corrections' checks
+ * included, and a string that holds an invisible character, `invisibleIssues()`), then, for a draft that passes, every
+ * registered rule that runs in draft mode. A draft that fails SCHEMA either way returns its SCHEMA issues alone, both
+ * kinds together, in the engine's order, and `draft` null. A run input that is missing gives one INPUT_MISSING warning
+ * and skips the checks that need it; a rule that throws gives one RULE_ERROR issue (SPEC §4.12 "Fixtures and tests").
+ * This is the entry point of the weekday formats, kept for the stored briefs' fixtures and the legacy context; a morning's day draft goes
+ * through `validateDay()`.
+ */
+export function validateDraft(input: unknown, inputs: DraftInputs): ValidationResult & { draft: DraftBrief | null } {
+  return validateParsed(DraftBrief, input, inputs, buildDraftInput);
 }
 
 // ── The day file's draft (R3) ────────────────────────────────────────────────────────────────────
@@ -252,10 +266,21 @@ export function validateDraft(input: unknown, inputs: DraftInputs): ValidationRe
 export type DayInputs = DraftInputs & { context: FilingContext };
 
 /**
- * Validates the agent's day draft (`DraftDay`, SPEC §4.5, §4.12, §8.6): the same door as `validateDraft()` (SCHEMA, then the invisible
- * characters, then every rule that runs in draft mode) for a morning's one file.
- * Seam stub: R3's validator lane builds the body; this one throws so that nothing can call it unbuilt.
+ * Validates the agent's day draft (`DraftDay`, SPEC §4.5, §4.12, §8.6), the one file a morning's filing pass writes from R3: the same
+ * door and the same engine as `validateDraft()` (SCHEMA with the invisible characters, then every rule that runs in draft mode), on the
+ * views and the string inventory of a day draft (`buildDraftInput()`: `dayAsBrief()` and `dayDraftInventory()`). A draft of
+ * `schema_version` 1, the old shape, fails SCHEMA on that literal. FORMAT_SECTIONS, WEEK_AGAINST, STORY_PICK and FIELD_CAP judge the
+ * old formats only (`OLD_FORMAT_ONLY`) and report nothing here, and the Lead's minimum is not asked of a day. A context that is not
+ * a filing context is the caller's fault, reported as one RULE_ERROR (nothing is judged against the wrong context).
  */
-export function validateDay(_input: unknown, _inputs: DayInputs): ValidationResult & { draft: DraftDay | null } {
-  throw new Error("R3: not built");
+export function validateDay(input: unknown, inputs: DayInputs): ValidationResult & { draft: DraftDay | null } {
+  const format: string = inputs.context.format;
+  if (format !== "day") {
+    return {
+      ...toResult([error("RULE_ERROR", "(engine)", `validateDay() reads a filing context (format "day"); this context's format is "${shown(format)}".`,
+        "This is a fault in the caller, not in the draft: a day draft is judged against drafts/context.json as the morning's filing stage builds it.")]),
+      draft: null,
+    };
+  }
+  return validateParsed(DraftDay, input, inputs, buildDraftInput);
 }

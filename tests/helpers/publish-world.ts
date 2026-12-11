@@ -11,8 +11,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, vi } from "vitest";
-import { editionDraft } from "@/fixtures/src/drafts";
-import { editionContext, editionEvidence, editionPack, paceState } from "@/fixtures/src/inputs";
+import { dayContext, dayDraft } from "@/fixtures/src/day";
+import { editionEvidence, editionPack, paceState } from "@/fixtures/src/inputs";
 import { SAMPLE_COMMIT, buildSample, type SampleDay, type SampleState } from "@/fixtures/src/site";
 import { morningLeavesIt } from "@/fixtures/src/state";
 import { CONFIG_DIR, loadConfig, type LoadedConfig } from "@/lib/config";
@@ -127,12 +127,12 @@ export interface PublishWorld {
   closed(rec: RunRecord, outcome: NonNullable<RunRecord["outcome"]>, edition?: RunRecord["edition"]): RunRecord;
   /** The options every call shares; the clock, the remote, the config, the log, the instant sleep. */
   opts(over?: Partial<PublishOptions>): PublishOptions;
-  /** The arguments `publishFull()` takes beyond `opts()`, for the sample's weekday draft. */
+  /** The arguments `publishFull()` takes beyond `opts()`, for the day draft of the sample's weekday (`dayDraft()`, SPEC §4.5). */
   fullArgs(): {
-    force: false; edition: "full"; draft: ReturnType<typeof editionDraft>; context: ReturnType<typeof editionContext>;
+    force: false; edition: "full"; draft: ReturnType<typeof dayDraft>; context: ReturnType<typeof dayContext>;
     evidence: ReturnType<typeof editionEvidence>; snapshots: Record<string, { sha256: string; fetched_at: string }>; script: []; intake: SampleState["reports"]; feeds: string[];
   };
-  /** Writes the run files the manual CLI reads: drafts/D.json, logs/D.context.json, logs/D.evidence.json and packs/D.json. */
+  /** Writes the run files the manual CLI reads: drafts/D.json (a day draft), logs/D.context.json (a filing context), logs/D.evidence.json and packs/D.json. */
   runFiles(over?: { draft?: unknown }): void;
   /** A commit on origin's main that moves `from` to `to` (paths in the repository) through a scratch clone; the hook is not run. */
   moveOnRemote(from: string, to: string, subject: string): string;
@@ -201,15 +201,15 @@ export function makePublishWorld(o: WorldOptions = {}): PublishWorld {
     },
     fullArgs() {
       return {
-        force: false, edition: "full", draft: clone(editionDraft("weekday")), context: clone(editionContext("weekday")), evidence: clone(editionEvidence("weekday")),
+        force: false, edition: "full", draft: dayDraft(), context: dayContext(), evidence: clone(editionEvidence("weekday")),
         snapshots: {}, script: [], intake: clone(w.before.reports), feeds: [],
       };
     },
     runFiles(over = {}) {
       const P = runPaths(h.root, D);
       const files = new Map<string, string>([
-        [path.relative(h.root, P.draft), jsonText(over.draft ?? editionDraft("weekday"))],
-        [path.relative(h.root, P.contextLog), jsonText(editionContext("weekday"))],
+        [path.relative(h.root, P.draft), jsonText(over.draft ?? dayDraft())],
+        [path.relative(h.root, P.contextLog), jsonText(dayContext())],
         [path.relative(h.root, P.evidence), jsonText(editionEvidence("weekday"))],
         [path.relative(h.root, P.pack), jsonText(editionPack("weekday"))],
       ]);

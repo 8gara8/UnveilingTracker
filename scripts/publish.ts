@@ -20,7 +20,7 @@
 // composers read the folder themselves), the layout is `classifyPath()`'s, a finding the composer drops is deleted in the same
 // commit, and the push loop and `pushPending()` gained the checks above. Cyber's domain parts and its soft pass in the manual path
 // are not here, so `dropPendingEditions()` has nothing to make again after its reset and the manual CLI validates the draft with
-// `validateDraft()`.
+// `validateDay()`.
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -44,11 +44,10 @@ import { contextFindingIds } from "../lib/rules/views";
 import {
   metricsFor, readArchiveIndex, readBrief, readCorrections, readFindings, readGlossary, readReports, readStatus,
 } from "../lib/run-inputs";
-import type { WeekdayBrief } from "../lib/schema/brief";
 import { Brief } from "../lib/schema/brief";
 import { ID_PATTERNS, ISSUE_ID_MAX } from "../lib/schema/common";
-import { AgentContext, type IssueContext } from "../lib/schema/context";
-import type { DraftBrief } from "../lib/schema/draft";
+import { AgentContext, FilingContext, type IssueContext } from "../lib/schema/context";
+import type { DraftDay } from "../lib/schema/draft";
 import type { DraftIssue } from "../lib/schema/draft-issue";
 import { Finding } from "../lib/schema/finding";
 import { Issue } from "../lib/schema/issue";
@@ -59,7 +58,7 @@ import { GlossaryFile } from "../lib/schema/glossary";
 import { Pack } from "../lib/schema/pack";
 import { RUN_OUTCOMES, RunRecord, type RunOutcome } from "../lib/schema/status";
 import { contentDir } from "../lib/site";
-import { validateAll, validateDraft, type AllOptions, type AllResult } from "../lib/validate";
+import { validateAll, validateDay, type AllOptions, type AllResult } from "../lib/validate";
 import { feedLabel } from "../lib/vocab";
 import { isCandidateFeed } from "./lib/feeds";
 import { P3_LIMITS, realDeadline, type Clock } from "./lib/clock";
@@ -658,12 +657,17 @@ function composed<T>(ctx: Ctx, edition: string, compose: () => T): T {
 }
 
 /**
- * The files a composer's result writes: the brief, the findings written, the issues and Learn pieces a removal rewrote, and the lists it
- * changed (each only when it did). A file is written through its schema, so a stored record without a key R1 added gains its default.
+ * The files a composer's result writes: the day file (or an older brief), the findings written, the issues and Learn pieces a removal or a
+ * rollback rewrote, and the lists it changed (each only when it did). A file is written through its schema, so a stored record without a key R1
+ * added gains its default. What a rerun's rollback takes out is deleted in the same commit (`null`): the findings only the earlier run published
+ * (`dropped`), the issue D it wrote (`issuesDropped`) and the Learn pieces only that issue published (`learnDropped`; SPEC §8.7).
  */
 function changeFiles(
-  brief: WeekdayBrief, findings: readonly Finding[],
-  more: { glossary?: GlossaryFile | null; corrections?: CorrectionsFile | null; reports?: ReportsFile | null; issues?: readonly Issue[]; learn?: readonly LearnPiece[] },
+  brief: Brief, findings: readonly Finding[],
+  more: {
+    glossary?: GlossaryFile | null; corrections?: CorrectionsFile | null; reports?: ReportsFile | null; issues?: readonly Issue[]; learn?: readonly LearnPiece[];
+    rewritten?: readonly Brief[]; dropped?: readonly string[]; issuesDropped?: readonly string[]; learnDropped?: readonly string[];
+  },
   archive: ArchiveIndex,
 ): Files {
   const out: Files = new Map();
@@ -675,6 +679,10 @@ function changeFiles(
   if (more.corrections) out.set("corrections.json", jsonText(more.corrections, CorrectionsFile));
   if (more.reports) out.set("reports.json", jsonText(more.reports, ReportsFile));
   out.set("archive-index.json", jsonText(archive, ArchiveIndex));
+  for (const b of more.rewritten ?? []) out.set(`briefs/${b.date}.json`, jsonText(b, Brief));
+  for (const id of more.dropped ?? []) out.set(`findings/${id}.json`, null);
+  for (const id of more.issuesDropped ?? []) out.set(`issues/${id}.json`, null);
+  for (const id of more.learnDropped ?? []) out.set(`learn/${id}.json`, null);
   return out;
 }
 
@@ -708,8 +716,8 @@ export async function publishDataOnly(o: PublishOptions & {
 export async function publishFull(o: PublishOptions & {
   force: boolean;
   edition: "full" | "partial";
-  /** The validated draft, held in memory. */
-  draft: DraftBrief;
+  /** The validated day draft, held in memory. */
+  draft: DraftDay;
   /** The in-memory copy: its `corrections.flagged` marks which `removed` corrections answer a safety flag. */
   context: AgentContext;
   /** logs/D.evidence.json: how the run saw each cited address (`seen_as`). */
@@ -736,13 +744,11 @@ export async function publishFull(o: PublishOptions & {
   const input: ApplyInput = {
     date: D, edition: o.edition, draft: o.draft, ...(o.zh === undefined ? {} : { zh: o.zh }), world, config: o.config, pace: paceOf(ctx, D), publishedAt,
     runId: last.run_id, codeCommit: last.code_commit, feeds: o.feeds, flagged: o.context.corrections.flagged, evidence: o.evidence,
-    snapshots: o.snapshots, script: o.script,
+    snapshots: o.snapshots, script: o.script, screened: last.candidates?.ranked ?? null,
   };
   const changes: ContentChanges = composed(ctx, "full", () => (deps.applyDraft ?? applyDraft)(input));
   if (changes.brief.date !== D || changes.brief.edition !== o.edition) throw new Error(`publish: applyDraft returned the ${changes.brief.edition} edition of ${changes.brief.date}, not the ${o.edition} edition of ${D}`);
   const files: Files = new Map([...stagedFiles(ctx, D), ...changeFiles(changes.brief, changes.findings, changes, changes.archiveIndex)]);
-  for (const b of changes.rewritten) files.set(`briefs/${b.date}.json`, jsonText(b, Brief));
-  for (const id of changes.dropped) files.set(`findings/${id}.json`, null);
   if (changes.reports === null && o.intake !== null && !isDeepStrictEqual([...o.intake], [...tree.reports])) {
     // The intake changed the list but no decision did: the edition carries it, as the data-only edition would have.
     files.set("reports.json", jsonText(ReportsFile.parse({ schema_version: 1, reports: changes.world.reports }), ReportsFile));
@@ -1142,10 +1148,10 @@ function failureLine(e: unknown): string {
 }
 
 /** Validates drafts/D.json against the run's files and the stored records (SPEC §8.6's defaults), as the CLI's full mode needs. */
-function validateManualDraft(root: string, date: string, config: LoadedConfig): { draft: DraftBrief; context: AgentContext; evidence: Evidence; warnings: string[] } {
+function validateManualDraft(root: string, date: string, config: LoadedConfig): { draft: DraftDay; context: FilingContext; evidence: Evidence; warnings: string[] } {
   const P = runPaths(root, date);
   const raw = readJsonOf(P.draft, root, { parse: (v: unknown) => v });
-  const context = readJsonOf(P.contextLog, root, AgentContext);
+  const context = readJsonOf(P.contextLog, root, FilingContext);
   const evidence = readJsonOf(P.evidence, root, Evidence);
   const mf = metricsFor(root, P.content, date);
   const ids = new Set([...findingIdsIn(raw), ...contextFindingIds(context)]);
@@ -1156,7 +1162,7 @@ function validateManualDraft(root: string, date: string, config: LoadedConfig): 
     if (e instanceof InputError) throw new CliRefusal(`${e.message.slice(0, 300)} Nothing was published.`);
     throw e;
   }
-  const result = validateDraft(raw, { context, evidence, metrics: mf?.metrics ?? null, pack: readPack(root, date), stored, config, fileDate: date });
+  const result = validateDay(raw, { context, evidence, metrics: mf?.metrics ?? null, pack: readPack(root, date), stored, config, fileDate: date });
   if (!result.ok || result.draft === null) {
     const codes = [...new Set(result.errors.map((e) => e.code))].sort();
     throw new CliRefusal(`drafts/${date}.json has ${result.errors.length} validation errors (${codes.join(", ")}): nothing was published.`);

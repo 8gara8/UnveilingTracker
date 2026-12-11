@@ -1,30 +1,38 @@
-// composeDataOnly() (lib/data-only.ts; SPEC §4.5 "data-only", §8.2 stage 5, §8.7): the data-only edition the script writes when the drafting
+// composeDataOnly() (lib/data-only.ts; SPEC §4.5 "data-only", §8.2 stage 5, §8.7): the data-only day file the script writes when the drafting
 // agent's run cannot go on, tested against the sample builder's own version of the same function (`publishDataOnly()` in
-// fixtures/src/site.ts), against the stored-record rules (`validatePublished()`) and against the full edition that may follow it. Each sentence
-// of the spec's description of a data-only edition has a test whose name quotes it; the readings the spec leaves open (when a data-only
-// edition is `languages.zh`, what the reports intake writes, a rerun) are named in the tests of them and listed in the report of the build.
+// fixtures/src/site.ts, which still writes the weekday brief: the two are compared on the fields a day file and a weekday brief share),
+// against the stored-record rules (`validatePublished()`) and against the full edition that may follow it. Each sentence of the spec's
+// description of a data-only day file has a test whose name quotes it; the readings the spec leaves open (when a data-only day file is
+// `languages.zh`, what the reports intake writes, a rerun) are named in the tests of them and listed in the report of the build.
 // Everything is offline and pure: no file is read except the fixtures, no clock and no network.
 // Cyber's tests/data-only.test.ts at the fork commit 3ced1fb, adapted: its habit of holding the composer to the sample's own data-only
 // editions and of reading the result back through the validator is kept; its domain-specific rows, headline templates and blocks
 // are Cyber's domain parts and are not here.
 
-import type { WeekdayBrief } from "@/lib/schema/brief";
-import { describe, expect, it } from "vitest";
+import type { DayFile, WeekdayBrief } from "@/lib/schema/brief";
+import { DayFile as DayFileSchema } from "@/lib/schema/brief";
+import { describe, expect, it, vi } from "vitest";
 import { ApplyError, applyDraft, correctionId, missingPaceInput, nextCorrectionNumber, paceInputOf, type ScriptInput, type StoredWorld } from "@/lib/apply";
 import { composeDataOnly, type DataOnlyInput } from "@/lib/data-only";
-import { weekday } from "@/lib/dates";
 import { byCodeUnit } from "@/lib/ids";
-import { climbNote } from "@/lib/rungs";
+import { CHANGE_ROUTE, climbNote } from "@/lib/rungs";
 import { Correction, Report, ReportsFile } from "@/lib/schema/misc";
 import type { SeenAs } from "@/lib/schema/common";
 import { normalizeUrl } from "@/lib/urls";
 import { validatePublished } from "@/lib/validate-stored";
-import { DATA_ONLY_NOTICE, formatForWeekday } from "@/lib/vocab";
+import { DAY_DATA_ONLY_NOTICE, RUN_FORMAT } from "@/lib/vocab";
 import { editionDraft } from "@/fixtures/src/drafts";
 import { editionMetrics, fixtureConfig, metricsFor } from "@/fixtures/src/inputs";
 import { SAMPLE_COMMIT, buildSample, publishDataOnly, worldPublished, worldState } from "@/fixtures/src/site";
 import { EDITION_NAMES } from "@/fixtures/src/world";
+import { dayDraftOf, dayView, weekdayView } from "./helpers/day-world";
 import { deepFreeze } from "./helpers/stored-world";
+
+// The issue lane's `rollbackIssue()` is not under test here (applyDraft calls it first, SPEC §8.7): it changes nothing when no issue D is stored.
+vi.mock("@/lib/apply-issue", () => ({
+  applyIssue: vi.fn(() => { throw new Error("applyIssue is not under test here"); }),
+  rollbackIssue: vi.fn((world: StoredWorld) => ({ world, issuesDropped: [], learnDropped: [], learnRewritten: [], termsDropped: [] })),
+}));
 
 const config = fixtureConfig();
 const clone = <T>(v: T): T => structuredClone(v);
@@ -82,16 +90,23 @@ const fail = (fn: () => unknown): ApplyError => {
 
 const stored = (w: StoredWorld, id: string) => w.findings.find((f) => f.id === id)!;
 
+/** What a data-only day file and the oracle's weekday brief share, for `toEqual`: the day file's side first. */
+const shared = (m: { brief: DayFile }, o: { brief: WeekdayBrief }) => [dayView(m.brief), weekdayView(o.brief)] as const;
+const sameBrief = (m: { brief: DayFile }, o: { brief: WeekdayBrief }, what?: string): void => {
+  const [a, b] = shared(m, o);
+  expect(a, what).toEqual(b);
+};
+
 // ── Agreement with the sample builder ────────────────────────────────────────────────────────────
 
 describe("agreement with the sample builder (fixtures/src/site.ts publishDataOnly)", () => {
-  it("composes the sample's Thursday as publishDataOnly() does: the brief, the finding the retraction notice touched, every stored finding, 0 stored-record errors", () => {
+  it("composes the sample's Thursday as publishDataOnly() does: the day file on the fields it shares with the brief, the finding the retraction notice touched, every stored finding, 0 stored-record errors", () => {
     const c = thursday();
     const m = composeDataOnly(c.input);
-    expect(m.brief).toEqual(c.oracle.brief);
+    sameBrief(m, c.oracle);
     expect(m.findings).toEqual(c.oracle.written);
     expect(m.world.findings).toEqual(c.oracle.state.findings);
-    expect(m.world.briefs.at(-1)).toEqual(c.oracle.brief);
+    expect(m.world.briefs.at(-1)).toEqual(m.brief);
     expect(m.validation.ok).toBe(true);
     expect(m.validation.errors).toEqual([]);
     expect(m.reports).toBeNull();
@@ -106,7 +121,7 @@ describe("agreement with the sample builder (fixtures/src/site.ts publishDataOnl
       const common = { publishedAt: published.brief.published_at, runId: published.brief.provenance.run_id };
       const oracle = publishDataOnly({ date, state: clone(state), pace: { sentence: metrics.pace.sentence, status: metrics.status }, script: [], ...common });
       const m = composeDataOnly({ date, config, world: { ...clone(state), archive: null }, pace: paceInputOf(metrics), script: [], intake: null, codeCommit: SAMPLE_COMMIT, ...common });
-      expect(m.brief, name).toEqual(oracle.brief);
+      sameBrief(m, oracle, name);
       expect(m.findings, name).toEqual([]);
       expect(m.world.findings, name).toEqual(state.findings);
       expect(m.validation.ok, name).toBe(true);
@@ -136,27 +151,29 @@ describe("agreement with the sample builder (fixtures/src/site.ts publishDataOnl
     expect(o.written.map((f) => f.id)).toEqual(["phys-2026-0134", "bio-2026-0143"]);
     expect(o.brief.rung_changes.map((x) => [x.finding_id, x.date])).toEqual([["bio-2026-0143", "2026-10-09"], ["phys-2026-0134", "2026-10-08"]]);
     expect(m.findings).toEqual(o.written);
-    expect(m.brief).toEqual(o.brief);
+    sameBrief(m, o);
+    // The day file puts the script's lines in the same order, each with its route (a retraction has none).
+    expect(m.brief.rung_changes.map((x) => [x.finding_id, x.date, x.route])).toEqual([["bio-2026-0143", "2026-10-09", null], ["phys-2026-0134", "2026-10-08", null]]);
     expect(m.validation.ok).toBe(true);
   });
 
-  it("agrees on languages.zh false when the Pace sentence has no Chinese, whether or not the edition names a finding, and on true when it has", () => {
+  it("does not read the Pace for languages.zh, which the weekday builder does: a day file has no Pace sentence, so one without Chinese leaves true, whether or not the edition names a finding", () => {
     const c = thursday();
     const sentence = { en: c.input.pace.sentence.en, zh: null };
+    // The oracle's weekday brief reads its Pace sentence's Chinese into languages.zh; the day file's pace is a status and a file, and says nothing in a language.
     const named = bothWith(c, { pace: { sentence, status: c.oracleInput.pace.status } }, { pace: { ...c.input.pace, sentence } });
     expect(named.o.brief.languages).toEqual({ en: true, zh: false });
-    expect(named.o.brief.computed.zh_chars).toBeNull();
-    expect(named.m.brief).toEqual(named.o.brief);
+    expect(named.m.brief.languages).toEqual({ en: true, zh: true });
+    expect(Object.keys(named.m.brief.pace)).toEqual(["status", "metrics_file"]);
     const none = bothWith(c, { pace: { sentence, status: c.oracleInput.pace.status }, script: [] }, { pace: { ...c.input.pace, sentence }, script: [] });
-    expect(none.o.brief.languages).toEqual({ en: true, zh: false });
     expect(none.o.brief.rung_changes).toEqual([]);
-    expect(none.m.brief).toEqual(none.o.brief);
-    // With the Chinese the sample's own sentence has, both say true.
+    expect(none.m.brief.languages).toEqual({ en: true, zh: true });
+    // With the sample's own sentence, which has Chinese, the two agree on the whole of what they share.
     expect(c.oracle.brief.languages).toEqual({ en: true, zh: true });
-    expect(composeDataOnly(c.input).brief).toEqual(c.oracle.brief);
+    sameBrief(composeDataOnly(c.input), c.oracle);
     const noneWithZh = bothWith(c, { script: [] }, { script: [] });
     expect(noneWithZh.o.brief.languages.zh).toBe(true);
-    expect(noneWithZh.m.brief).toEqual(noneWithZh.o.brief);
+    sameBrief(noneWithZh.m, noneWithZh.o);
   });
 
   it("agrees on languages.zh false when a rung note recorded on D has no Chinese, and the note is the one the finding holds", () => {
@@ -172,7 +189,7 @@ describe("agreement with the sample builder (fixtures/src/site.ts publishDataOnl
     expect(o.written[0]!.rung_history.at(-1)!.note).toEqual(note);
     expect(o.brief.languages).toEqual({ en: true, zh: false });
     expect(o.brief.computed.zh_chars).toBeNull();
-    expect(m.brief).toEqual(o.brief);
+    sameBrief(m, o);
     expect(m.findings).toEqual(o.written);
   });
 
@@ -187,7 +204,7 @@ describe("agreement with the sample builder (fixtures/src/site.ts publishDataOnl
     (g.rung_history.find((r) => r.recorded !== THURSDAY) as { note: { en: string; zh: string | null } | null }).note = { en: "An earlier note, recorded on another day.", zh: null };
     const { o, m } = bothWith(c, { state }, { world });
     expect(o.brief.languages.zh).toBe(true);
-    expect(m.brief).toEqual(o.brief);
+    sameBrief(m, o);
   });
 
   it("agrees on languages.zh for the title of the named finding: false when it has no Chinese, true when only another finding lacks it", () => {
@@ -201,11 +218,11 @@ describe("agreement with the sample builder (fixtures/src/site.ts publishDataOnl
     const named = titled("phys-2026-0134");
     const a = bothWith(c, { state: named.state }, { world: named.world });
     expect(a.o.brief.languages.zh).toBe(false);
-    expect(a.m.brief).toEqual(a.o.brief);
+    sameBrief(a.m, a.o);
     const other = titled("math-2026-0151");
     const b = bothWith(c, { state: other.state }, { world: other.world });
     expect(b.o.brief.languages.zh).toBe(true);
-    expect(b.m.brief).toEqual(b.o.brief);
+    sameBrief(b.m, b.o);
   });
 
   it("agrees that a finding named only through a report decided on D counts for languages.zh: false when its title has no Chinese, true when it has or when the report was decided on another day", () => {
@@ -228,74 +245,75 @@ describe("agreement with the sample builder (fixtures/src/site.ts publishDataOnl
     expect(missing.o.brief.reports.map((r) => r.id)).toEqual([REPORT]);
     expect(missing.o.brief.languages).toEqual({ en: true, zh: false });
     expect(missing.o.brief.computed.zh_chars).toBeNull();
-    expect(missing.m.brief).toEqual(missing.o.brief);
+    sameBrief(missing.m, missing.o);
     const present = decidedOnD(false, THURSDAY);
     expect(present.o.brief.reports.map((r) => r.id)).toEqual([REPORT]);
     expect(present.o.brief.languages.zh).toBe(true);
-    expect(present.m.brief).toEqual(present.o.brief);
+    sameBrief(present.m, present.o);
     // The same title without Chinese, but the report decided on Tuesday: Thursday names no such finding, and both say true.
     const other = decidedOnD(true, "2026-10-13");
     expect(other.o.brief.reports).toEqual([]);
     expect(other.o.brief.languages.zh).toBe(true);
-    expect(other.m.brief).toEqual(other.o.brief);
+    sameBrief(other.m, other.o);
   });
 });
 
 // ── What a data-only brief is (SPEC §4.5) ────────────────────────────────────────────────────────
 
-describe("the brief", () => {
-  it("is edition data_only with no lead, story, items, ideas, also, deep dive, review, corrections, sources or disclosure, and the data-only notice", () => {
+describe("the day file", () => {
+  it("is edition data_only, a version 2 day file with no items, note, correction or source, no Pace sentence, and the data-only notice", () => {
     const b = composeDataOnly(thursday().input).brief;
+    expect(DayFileSchema.safeParse(b).success).toBe(true);
     expect(b.edition).toBe("data_only");
-    expect(b.lead).toEqual([]);
-    expect(b.story).toBeNull();
+    expect([b.schema_version, b.format]).toEqual([2, "day"]);
     expect(b.items).toEqual([]);
-    expect(b.ideas).toEqual([]);
-    expect(b.also).toEqual([]);
-    expect(b.deep_dive).toBeNull();
-    expect(b.review).toBeNull();
+    expect(b.note).toBeNull();
     expect(b.corrections).toEqual([]);
     expect(b.sources).toEqual([]);
-    expect(b.disclosure).toEqual([]);
-    expect(b.status_note).toEqual(DATA_ONLY_NOTICE);
-    expect(b.schema_version).toBe(1);
+    expect(b.status_note).toEqual(DAY_DATA_ONLY_NOTICE);
     expect(b.date).toBe(THURSDAY);
+    // None of the weekday brief's prose is a key of a day file.
+    for (const key of ["lead", "story", "ideas", "also", "deep_dive", "review", "disclosure"]) expect(key in b, key).toBe(false);
+    expect(Object.keys(b)).toEqual([
+      "schema_version", "date", "edition", "format", "languages", "published_at", "late", "pace", "items", "rung_changes", "breaking", "note",
+      "corrections", "reports", "sources", "status_note", "computed", "provenance",
+    ]);
   });
 
-  it("counts nothing: every computed number is 0, and the Chinese characters 0 when the brief has Chinese and null when it has none", () => {
+  it("counts nothing: every computed number is 0, and the Chinese characters 0 when the day file has Chinese and null when it has none", () => {
     const zh = composeDataOnly(thursday().input).brief;
     expect(zh.languages).toEqual({ en: true, zh: true });
     expect(zh.computed).toEqual({ word_count: 0, zh_chars: 0, finding_count: 0, source_count: 0 });
     const c = thursday();
-    const en = composeDataOnly(withInput(c, { pace: { ...c.input.pace, sentence: { en: c.input.pace.sentence.en, zh: null } } })).brief;
+    const world = clone(c.input.world);
+    const f = world.findings.find((x) => x.id === "phys-2026-0134")!;
+    (f as { title: { en: string; zh: string | null } }).title = { en: f.title.en, zh: null };
+    const en = composeDataOnly(withInput(c, { world })).brief;
     expect(en.languages).toEqual({ en: true, zh: false });
     expect(en.computed).toEqual({ word_count: 0, zh_chars: null, finding_count: 0, source_count: 0 });
   });
 
-  it("takes its format from the day of the week, on every day of a week (a data-only Monday has no review, and a data-only Sunday no deep dive)", () => {
+  it("has the run's format on every day of a week, whatever the weekday: a data-only Monday has no review and a data-only Sunday no deep dive, since no day file has either", () => {
     const c = thursday();
     const days = ["2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21"];
-    const formats = new Set<string>();
     for (const date of days) {
       const world = { ...clone(c.input.world), briefs: [] };
       const m = composeDataOnly(withInput(c, { date, world, script: [], intake: null, pace: missingPaceInput(date) }));
-      expect(m.brief.format, date).toBe(formatForWeekday(weekday(date)));
-      expect(m.brief.review, date).toBeNull();
-      expect(m.brief.deep_dive, date).toBeNull();
+      expect(m.brief.format, date).toBe(RUN_FORMAT);
+      expect(m.brief.format, date).toBe("day");
+      expect("review" in m.brief || "deep_dive" in m.brief, date).toBe(false);
       expect(m.brief.pace.metrics_file, date).toBe(`metrics/${date}.json`);
-      formats.add(m.brief.format);
     }
-    expect(formats.size).toBeGreaterThan(1);
   });
 
-  it("carries the Pace's sentence and status and the metrics file it came from, and the run's id, the code commit and the Sunday the data runs to as provenance", () => {
+  it("carries the Pace's status and the metrics file it came from and no sentence, and the run's id, the code commit and the Sunday the data runs to as provenance", () => {
     const c = thursday();
     const m = composeDataOnly(c.input).brief;
-    expect(m.pace).toEqual({ sentence: c.input.pace.sentence, status: c.input.pace.status, metrics_file: `metrics/${THURSDAY}.json` });
+    expect(m.pace).toEqual({ status: c.input.pace.status, metrics_file: `metrics/${THURSDAY}.json` });
     expect(m.provenance).toEqual({ run_id: c.input.runId, code_commit: SAMPLE_COMMIT, data_cutoff: c.input.pace.data_cutoff });
     const missing = missingPaceInput(THURSDAY);
     const out = composeDataOnly(withInput(c, { pace: missing })).brief;
-    expect(out.pace).toEqual({ sentence: missing.sentence, status: "missing", metrics_file: `metrics/${THURSDAY}.json` });
+    expect(out.pace).toEqual({ status: "missing", metrics_file: `metrics/${THURSDAY}.json` });
     expect(out.provenance.data_cutoff).toBe(missing.data_cutoff);
   });
 
@@ -309,7 +327,7 @@ describe("the brief", () => {
     expect(composeDataOnly(c.input).brief.published_at).toBe(c.input.publishedAt);
   });
 
-  it("lists the script's rung changes newest first (by the notice's date), each with by script", () => {
+  it("lists the script's rung changes newest first (by the notice's date), each with by script and the route of its change", () => {
     const c = thursday();
     const base = c.input.script[0]!;
     const second: ScriptInput = {
@@ -321,10 +339,86 @@ describe("the brief", () => {
       source: { ...base.source, url: "https://doi.org/10.1007/ut-sample-0098", doi: "10.1007/ut-sample-0098", seen_as: "fetched" },
     };
     const m = composeDataOnly(withInput(c, { script: [base, second, third] }));
-    expect(m.brief.rung_changes.map((r) => [r.finding_id, r.date, r.by])).toEqual([
-      ["chem-2026-0142", "2026-10-14", "script"], ["soc-2026-0144", "2026-10-13", "script"], ["phys-2026-0134", "2026-10-08", "script"],
+    expect(m.brief.rung_changes.map((r) => [r.finding_id, r.date, r.by, r.route])).toEqual([
+      ["chem-2026-0142", "2026-10-14", "script", null], ["soc-2026-0144", "2026-10-13", "script", null], ["phys-2026-0134", "2026-10-08", "script", null],
     ]);
     expect(m.findings.map((f) => f.id)).toEqual(["phys-2026-0134", "chem-2026-0142", "soc-2026-0144"]);
+  });
+
+  it("gives a journal version's line the route peer_review, a retraction's and an expression of concern's none (CHANGE_ROUTE), and the finding's entry the same route", () => {
+    const world = { ...clone(worldState("weekday")), archive: null };
+    const date = worldPublished("weekday").brief.date;
+    const doi = "10.1234/ut-sample-climb";
+    const climb: ScriptInput = {
+      change: { finding_id: "soc-2026-0146", kind: "journal_version", from: "preprint", to: "checked", date: "2026-10-13", doi, title: "A published paper", publisher: "Sample Journal", note: climbNote("Sample Journal") },
+      source: { kind: "paper", title: "A published paper", publisher: "Sample Journal", url: `https://doi.org/${doi}`, doi, published_at: "2026-10-13", seen_as: "fetched" },
+    };
+    const input: DataOnlyInput = {
+      date, config, world, pace: paceInputOf(editionMetrics("weekday")), script: [climb], intake: null,
+      publishedAt: "2026-10-14T03:20:00+08:00", runId: worldPublished("weekday").brief.provenance.run_id, codeCommit: SAMPLE_COMMIT,
+    };
+    const m = composeDataOnly(input);
+    expect(m.brief.rung_changes.map((r) => [r.finding_id, r.route])).toEqual([["soc-2026-0146", "peer_review"]]);
+    expect(CHANGE_ROUTE.journal_version).toBe("peer_review");
+    expect(stored(m.world, "soc-2026-0146").rung_history.at(-1)!.route).toBe("peer_review");
+    const t = thursday();
+    for (const kind of ["retraction", "expression_of_concern"] as const) {
+      const s = t.input.script[0]!;
+      const out = composeDataOnly(withInput(t, { script: [{ ...s, change: { ...s.change, kind } }] }));
+      expect(out.brief.rung_changes[0]!.route, kind).toBe(CHANGE_ROUTE[kind]);
+    }
+  });
+});
+
+describe("breaking", () => {
+  // SPEC §4.5: a data-only day file holds no filing, so its `breaking` is a fall among the script's lines: a Major or Landmark finding with an
+  // AI role that fell. The front page can lead with it even when the filing fails; the full commit recomputes it over the day's whole file.
+  it("names the finding of a fall the script lists when it is a Major or Landmark with an AI role", () => {
+    const c = thursday();
+    const m = composeDataOnly(c.input);
+    expect(m.brief.rung_changes.map((r) => r.to)).toEqual(["retracted"]);
+    expect(m.brief.breaking).toBe("phys-2026-0134");
+  });
+
+  it("is null for a climb, which a data-only day file never leads with, and for a fall of a finding that is not Major or Landmark", () => {
+    const world = { ...clone(worldState("weekday")), archive: null };
+    const date = worldPublished("weekday").brief.date;
+    const doi = "10.1234/ut-sample-climb";
+    const climb: ScriptInput = {
+      change: { finding_id: "soc-2026-0146", kind: "journal_version", from: "preprint", to: "checked", date: "2026-10-13", doi, title: "A published paper", publisher: "Sample Journal", note: climbNote("Sample Journal") },
+      source: { kind: "paper", title: "A published paper", publisher: "Sample Journal", url: `https://doi.org/${doi}`, doi, published_at: "2026-10-13", seen_as: "fetched" },
+    };
+    const common = { publishedAt: "2026-10-14T03:20:00+08:00", runId: worldPublished("weekday").brief.provenance.run_id, codeCommit: SAMPLE_COMMIT };
+    const up = composeDataOnly({ date, config, world, pace: paceInputOf(editionMetrics("weekday")), script: [climb], intake: null, ...common });
+    expect(up.brief.rung_changes).toHaveLength(1);
+    expect(up.brief.breaking).toBeNull();
+    // chem-2026-0142 is Notable: its fall is a line of the file and not a Breaking item.
+    const base = thursday().input.script[0]!;
+    const notable: ScriptInput = { change: { ...base.change, finding_id: "chem-2026-0142", date: "2026-10-13", note: { en: "Retracted by Sample Physics Letters on 13 Oct 2026.", zh: null } }, source: { ...base.source, seen_as: "fetched" } };
+    const down = composeDataOnly({ date, config, world, pace: paceInputOf(editionMetrics("weekday")), script: [notable], intake: null, ...common });
+    expect(down.brief.rung_changes.map((r) => r.finding_id)).toEqual(["chem-2026-0142"]);
+    expect(down.brief.breaking).toBeNull();
+  });
+
+  it("is null when no finding is named, and is read from the findings as this commit stores them", () => {
+    const c = thursday();
+    expect(composeDataOnly(withInput(c, { script: [], pace: missingPaceInput(THURSDAY) })).brief.breaking).toBeNull();
+    // The same fall of a finding stored as Notable is no Breaking item.
+    const world = clone(c.input.world);
+    (world.findings.find((x) => x.id === "phys-2026-0134")! as { significance: string }).significance = "notable";
+    expect(composeDataOnly(withInput(c, { world })).brief.breaking).toBeNull();
+  });
+
+  it("is a finding the day's stored corrections have not refiled: a significance correction of the finding that is in force takes it out", () => {
+    const c = thursday();
+    const world = clone(c.input.world);
+    const fix = Correction.parse({
+      id: correctionId(nextCorrectionNumber(world.corrections)), date: "2026-10-14", finding_id: "phys-2026-0134", edition_date: null, term_id: null, type: "update",
+      path: "significance", before: { en: "major", zh: null }, after: { en: "notable", zh: null }, reason: { en: "A plainer weight.", zh: null }, source_url: null, trigger: "editor", report_id: null,
+    });
+    const f = world.findings.find((x) => x.id === "phys-2026-0134")! as { significance: string };
+    f.significance = "notable";
+    expect(composeDataOnly(withInput(c, { world: { ...world, corrections: [...world.corrections, fix] } })).brief.breaking).toBeNull();
   });
 });
 
@@ -391,8 +485,8 @@ describe("the script's rung changes", () => {
     const m = composeDataOnly(withInput(c, { script: [lab] }));
     expect(m.findings[0]!.disclosure).toBe(true);
     expect(stored(m.world, "phys-2026-0134").disclosure).toBe(true);
-    // The brief's own disclosure list stays empty: a data-only edition names no finding's text.
-    expect(m.brief.disclosure).toEqual([]);
+    // A day file has no disclosure list of its own: each written finding carries its flag, and the day file names none.
+    expect("disclosure" in m.brief).toBe(false);
   });
 
   it("does not write a change its finding already holds, and lists it again: a rerun over the edition's own world changes nothing", () => {
@@ -482,14 +576,14 @@ describe("the reports intake", () => {
 // ── Chinese or not (SPEC §4.5, §4.12 LANG_PARITY) ────────────────────────────────────────────────
 
 describe("languages.zh", () => {
-  it("is true when the Pace has Chinese and every finding the edition names has a Chinese title and a Chinese note for each entry recorded on D", () => {
+  it("is true when every finding the day file names has a Chinese title and a Chinese note for each entry recorded on D", () => {
     const m = composeDataOnly(thursday().input);
     expect(m.brief.languages).toEqual({ en: true, zh: true });
-    expect(m.brief.status_note).toEqual(DATA_ONLY_NOTICE);
+    expect(m.brief.status_note).toEqual(DAY_DATA_ONLY_NOTICE);
     expect(m.validation.ok).toBe(true);
   });
 
-  it("is true for a data-only edition that names no finding at all, when the Pace has Chinese", () => {
+  it("is true for a data-only day file that names no finding at all", () => {
     const c = thursday();
     const m = composeDataOnly(withInput(c, { script: [], pace: missingPaceInput(THURSDAY) }));
     expect(m.brief.languages.zh).toBe(true);
@@ -498,11 +592,16 @@ describe("languages.zh", () => {
     expect(m.findings).toEqual([]);
   });
 
-  it("is false when the Pace sentence has no Chinese", () => {
+  it("is not changed by the Pace sentence: a day file has none, so the Pace has no say in a language (SPEC §4.5)", () => {
     const c = thursday();
     const m = composeDataOnly(withInput(c, { pace: { ...c.input.pace, sentence: { en: c.input.pace.sentence.en, zh: null } } }));
-    expect(m.brief.languages).toEqual({ en: true, zh: false });
-    expect(m.brief.status_note).toEqual(DATA_ONLY_NOTICE);
+    expect(m.brief.languages).toEqual({ en: true, zh: true });
+    expect(m.brief.status_note).toEqual(DAY_DATA_ONLY_NOTICE);
+    // ... but a finding it names with no Chinese title still makes the day file English-only.
+    const world = clone(c.input.world);
+    const f = world.findings.find((x) => x.id === "phys-2026-0134")!;
+    (f as { title: { en: string; zh: string | null } }).title = { en: f.title.en, zh: null };
+    expect(composeDataOnly(withInput(c, { world, pace: { ...c.input.pace, sentence: { en: c.input.pace.sentence.en, zh: null } } })).brief.languages.zh).toBe(false);
   });
 
   it("is false when a finding the script names has no Chinese title", () => {
@@ -603,7 +702,7 @@ describe("the archive index", () => {
     const prior = sample.days.filter((d) => d.date < THURSDAY).map((d) => clone(d.brief));
     const m = composeDataOnly(withInput(c, { world: { ...clone(c.input.world), briefs: prior } }));
     expect(m.archiveIndex.editions.map((e) => e.date)).toEqual([THURSDAY, ...prior.map((b) => b.date).sort(byCodeUnit).reverse()]);
-    const weekdayBrief = prior.find((b) => b.date === "2026-10-14")! as WeekdayBrief;
+    const weekdayBrief = prior.find((b) => b.date === "2026-10-14")! as WeekdayBrief; // a stored weekday brief stays readable, and a correction may name it
     const edition = Correction.parse({
       id: correctionId(nextCorrectionNumber(c.input.world.corrections)), date: "2026-10-14", finding_id: null, edition_date: "2026-10-14", term_id: null, type: "clarification",
       path: "lead.0.text", before: weekdayBrief.lead[0]!.text, after: { en: "The lead, worded more plainly.", zh: null }, reason: { en: "A plainer wording.", zh: null },
@@ -645,11 +744,11 @@ describe("validation", () => {
     for (const x of err.issues.slice(0, 5)) expect(err.message).toContain(`${x.code} at ${x.path}`);
   });
 
-  it("refuses a Pace sentence that does not make a brief (SCHEMA)", () => {
+  it("refuses a Pace status that does not make a day file (SCHEMA)", () => {
     const c = thursday();
-    const err = fail(() => composeDataOnly(withInput(c, { pace: { ...c.input.pace, sentence: { en: "", zh: null } } })));
+    const err = fail(() => composeDataOnly(withInput(c, { pace: { ...c.input.pace, status: "nonsense" as never } })));
     expect(err.code).toBe("SCHEMA");
-    expect(err.message).toMatch(/pace\.sentence\.en/);
+    expect(err.message).toMatch(/pace\.status/);
   });
 });
 
@@ -677,7 +776,8 @@ describe("the world", () => {
     const twice = composeDataOnly(frozen);
     expect(twice).toEqual(once);
     expect(frozen).toEqual(c.input);
-    once.brief.lead.push({ finding_id: "x", text: { en: "x", zh: null } } as never);
+    once.brief.rung_changes.push({ finding_id: "x" } as never);
+    once.brief.status_note!.en = "changed";
     once.world.findings[0]!.title.en = "changed";
     expect(composeDataOnly(c.input).world.findings[0]!.title.en).not.toBe("changed");
   });
@@ -697,7 +797,7 @@ describe("the world", () => {
     const seen: Record<string, SeenAs> = {};
     for (const s of [...published.brief.sources, ...published.state.findings.flatMap((f) => f.sources)]) if (s.added === date) seen[normalizeUrl(s.url)] = s.seen_as;
     const full = applyDraft({
-      date, edition: "full", draft: clone(editionDraft("weekday")), world: clone(dataOnly.world), config, pace: paceInputOf(editionMetrics("weekday")), script: [script],
+      date, edition: "full", draft: dayDraftOf(editionDraft("weekday")), world: clone(dataOnly.world), config, pace: paceInputOf(editionMetrics("weekday")), script: [script],
       evidence: { seen_as: seen }, ...common,
     });
     const f = stored(full.world, "soc-2026-0144");
