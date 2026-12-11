@@ -826,3 +826,66 @@ describe("the causes of a failed issue pass, with the real fake agent", () => {
     expectWholeTree(h);
   }, TIMEOUT);
 });
+
+// ── Flags and the deploy check, with nothing stood in ────────────────────────────────────────────
+
+describe("flags and the deploy check of a Saturday", () => {
+  it("E26 --data-only stops after the data-only day file: three commits, no agent call, the issue skipped_flag, exit 3", async () => {
+    const h = sat();
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    expect(await morning(h, ["--trigger", "schedule", "--data-only"]), logOf(h)).toBe(3);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "status"]);
+    expect(agentRuns(h)).toEqual([]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only" });
+    expect(r.issue).toMatchObject({ outcome: "skipped_flag", attempted: false, note: NOTES.issueFlag });
+    expectNoIssueFiles(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E27 --simulate-failure on a Saturday stops the filing after a valid draft (E_SIMULATED, the data-only day file stands) and the issue is still written from it: four commits, exit 3", async () => {
+    const h = sat();
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    expect(await morning(h, ["--trigger", "manual", "--simulate-failure"]), logOf(h)).toBe(3);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "issue", "status"]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_SIMULATED" });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true });
+    expect(agentRuns(h)).toHaveLength(2);
+    expectDeployShowsIssue(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E28 --simulate-issue-failure needs --dry-run (exit 2); in a dry run the real stage's valid draft is a failed issue with the simulated note, the run's code is E_ISSUE, and nothing is written to the checkout", async () => {
+    const h = sat();
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    expect(await morning(h, ["--trigger", "schedule", "--simulate-issue-failure"])).toBe(2);
+    expect(h.remoteLog()).toEqual([]);
+    const g = sat({ start: "14:05" });
+    fakeMorning(g, issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("03:22") })));
+    expect(await morning(g, ["--trigger", "schedule", "--dry-run", "--clock-from", "03:22", "--simulate-issue-failure"]), logOf(g)).toBe(0);
+    expect(logOf(g)).toContain("Issue: failed (E_SIMULATED).");
+    expect(g.remoteLog()).toEqual([]);
+    expect(g.git("status", "--porcelain", "--untracked-files=all")).toBe("");
+    const copy = path.join(g.root, "logs", "dry-run", S);
+    const r = StatusFile.parse(JSON.parse(fs.readFileSync(path.join(copy, "status", `${S}.json`), "utf8"))).runs.at(-1)!;
+    expect(r).toMatchObject({ outcome: "dry_run", error_code: "E_ISSUE" });
+    expect(r.issue).toMatchObject({ outcome: "failed", note: NOTES.issueSimulated });
+    expect(fs.existsSync(path.join(copy, "issues", `${S}.json`))).toBe(false);
+    expect(summaryOf(g)).toContain("E_ISSUE");
+  }, TIMEOUT);
+
+  it("E29 a site that shows the edition but not the issue leaves the issue published and the run clean, with the deploy noted as the issue not showing", async () => {
+    const h = sat();
+    h.siteIssue(null);
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full" });
+    expect(r.issue).toMatchObject({ outcome: "ok" });
+    expect(r.deploy).toMatchObject({ triggered: true, shows_date: S, shows_edition: "full", shows_issue: null });
+    expect(r.stages.find((x) => x.id === "deploy")).toMatchObject({ status: "ok", note: NOTES.siteNotShowing(0, "issue") });
+    expect(Issue.parse(issueFile(h))).toMatchObject({ id: S });
+    expectWholeTree(h);
+  }, TIMEOUT);
+});
