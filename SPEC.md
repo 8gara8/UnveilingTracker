@@ -1205,7 +1205,7 @@ UnveilingTracker/
 │   │                              # K1d: the live checks of OpenAlex, the feeds, the allowlists and the counters);
 │   │                              # catchup/ holds the 2026 catch-up's longlist, JL's answer and the marks (decided.md), the cards
 │   │                              # (passages only), the Kobol batch reports and the writers' briefs (§8.14)
-│   └── screenshots/<phase>/       # P4, P5, R2: <page>-<width>.png (P6 adds <lang>/), P4's in gold/ and, as the record of JL's pick, blue/ (§10 P4, A.2); R2's in busy/, quiet/ and content/ (§12.5)
+│   └── screenshots/<phase>/       # P4, P5, R2: <page>-<width>.png (P6 adds <lang>/), P4's in gold/ and, as the record of JL's pick, blue/ (§10 P4, A.2); R2's in busy/, quiet/ and content/ (§10 R2)
 ├── app/
 │   ├── (en)/                      # English: layout.tsx (the one root layout, which draws PageFrame: <html lang="en">), page.tsx
 │   │                              # (the front page, from R2), issues, issues/[id], learn, learn/[id] (R2), brief/[date] (a brief or a day file),
@@ -1223,22 +1223,25 @@ UnveilingTracker/
 │   ├── vocab.ts                   # Every vocabulary, label (both languages), fixed string and safety list (§4.2)
 │   ├── i18n.ts                    # Lang = "en" | "zh"; L10n; t(value, lang); hrefFor(lang, path); the language switch's pairs
 │   ├── schema/                    # Zod schemas (§4.3 to §4.16); index.ts; seed.ts (P2: SeedFinding, §8.13); reference.ts (P2: Appendix D's reference files);
-│   │                              # issue.ts, learn.ts (R1: Issue and LearnPiece, §4.16); draft-issue.ts (R1: DraftIssue and DraftLearn as types, §12.3; R3 writes them);
+│   │                              # issue.ts, learn.ts (R1: Issue and LearnPiece, §4.16); draft-issue.ts (DraftIssue and DraftLearn, §4.5);
+│   │                              # context.ts also holds the contexts' own schemas: FilingContext, IssueContext and the legacy AgentContext (§4.15);
 │   │                              # catchup.ts (the 2026 catch-up's file forms and refs, §8.14)
 │   ├── rules/                     # Rules by group (§4.12), a file for each part: types.ts (Rule, RuleInput, ValidationIssue, the modes),
-│   │                              # index.ts (RULE_GROUPS, RULES and RULE_CODE_TABLE, every code with the modes it runs in),
+│   │                              # index.ts (RULE_GROUPS, RULES and RULE_CODE_TABLE, every code with the scopes it runs in: draft, zh, published, seed and issue),
 │   │                              # run.ts (the engine: buildDraftInput(), buildPublishedInput(), runRules()), views.ts (the finding and
 │   │                              # brief views: one normal form for a draft and a stored record), strings.ts (the string inventory
 │   │                              # and its selectors), shared.ts (what several groups read alike, shown()), and the nine groups:
 │   │                              # structure.ts, history.ts, ladder-ai.ts, sources.ts, grounding.ts, words.ts, safety.ts, zh.ts, published.ts;
-│   │                              # two files hold parts of those groups: issues.ts (R1: ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS and
-│   │                              # BREAKING, in the structure group; §4.12) and routes.ts (R1: what each route needs, read by ladder-ai.ts, §4.3);
+│   │                              # two files hold parts of those groups: issues.ts (ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS and
+│   │                              # BREAKING, in the structure group, as pure functions; §4.12) and routes.ts (what each route needs, read by ladder-ai.ts, §4.3);
 │   │                              # catchup.ts is no group's: CATCHUP_SPAN as a pure function that scripts/catchup.ts calls (§8.14)
-│   ├── validate.ts                # validateDraft() and what every entry point shares:
+│   ├── validate.ts                # validateDraft() (the old formats' drafts), validateDay() (the day draft) and what every entry point shares:
 │   │                              # schemaIssues(), toResult() (which bounds the length of each issue's place, message and hint,
 │   │                              # §4.12), and the door that turns back a draft string with an invisible character,
 │   │                              # invisibleIssues() and doorIssues() (§4.1, §4.12 SCHEMA; ledger-seed.ts reads each seed file
 │   │                              # through invisibleIssues() too, §8.13). It re-exports the entry points of the two files below
+│   ├── validate-issue.ts          # validateIssueDraft(), issueCitedUrls(): the Saturday issue's draft against its context, evidence and the
+│   │                              # stored records, the `issue` scope (§4.12)
 │   ├── validate-zh.ts             # validateZh(), buildZhInput(): the Chinese draft against the English one (§4.12);
 │   │                              # zhBacklogIds(): the ids of the stored findings whose Chinese is still owed, as a Chinese
 │   │                              # context's backlog.<id>.* keys name them (§4.6); the Chinese stage and the Chinese form of
@@ -1261,20 +1264,25 @@ UnveilingTracker/
 │   │                              # (pure: the config and the evidence are passed in): isPrimary(url, kind): the allowlist;
 │   │                              # articleTypeFits(url, kind, evidence): the type check (§4.11)
 │   ├── collect.ts, rank.ts        # Pure collector parts and the source pack; ranking and the 40 cap (§5.9)
-│   ├── context.ts, apply.ts       # buildContext() (§4.15), buildZhContext() (§4.6); drafts to Brief and Finding writes
+│   ├── context.ts, apply.ts       # buildContext() (the filing context) and buildIssueContext() (§4.15), buildZhContext() (§4.6); the day draft to a
+│   │                              # DayFile and Finding writes (applyDraft(), §8.7)
+│   ├── issue-window.ts            # issueWindowFacts(): the one reading of a Saturday's week that the issue context and applyIssue() share (§4.16)
+│   ├── apply-issue.ts             # applyIssue(), rollbackIssue(): the draft issue to Issue and LearnPiece writes, and what a forced rerun takes out (§8.7)
 │   ├── run-inputs.ts              # Cyber's, adapted: the reads the run's stages share; its KEV, regions,
 │   │                              # Scoreboard and withheld reads go
 │   ├── html-text.ts               # Cyber's: htmlText(), the page text that quote checks and page hashes read
-│   ├── data-only.ts, chat.ts      # data-only.ts (P3): the data-only edition (§8.2); chat.ts (P1): renderChat() and renderReply() (§8.8),
-│   │                              # chatGuard(), and the notes NEXT_STEP and WHAT_HAPPENED with chatInputFor()
+│   ├── data-only.ts, chat.ts      # data-only.ts (P3): the data-only day file (§8.2); chat.ts (P1): renderChat(), renderIssueChat(), renderDayLine() and
+│   │                              # renderReply() (§8.8), chatGuard(), and the notes NEXT_STEP and WHAT_HAPPENED with chatInputFor()
 │   ├── stored-records.ts          # R1: readIssue(), readLearnPiece(), readIssues(), readLearnPieces(), unreadableRecords(), catchUpDates():
 │   │                              # the readers of `issues/` and `learn/` that publish, the validator's stored-records reader and the re-check share,
 │   │                              # deciding a valid id through classifyPath() (§4.16)
 │   ├── rungs.ts                   # The ladder: order, counted rungs, a finding's rung and route from its history; RUNG_EVIDENCE, the
 │   │                              # table of what may cite each rung, as data (§4.12); the pure parts of the rung watch: its
-│   │                              # order, script change or proposal, and the fixed notes of a script change (§5.8)
+│   │                              # order, the findings its fast routes read, script change or proposal, and the fixed notes of a script change and of
+│   │                              # a fast route's proposal (§5.8)
 │   ├── items.ts                   # Cyber's, adapted: display order, the fields computed from a finding alone,
-│   │                              # and filedAs(): a finding as corrections refile it (§4.10)
+│   │                              # filedAs(): a finding as corrections refile it (§4.10), and Breaking: breakingOf() and the test it shares with
+│   │                              # the BREAKING rule, breakingCause() (§4.12)
 │   ├── config.ts, content.ts      # loadConfig() (and its replay mode for `--recompute`, §4.7); loadContent(): the content folder re-checked, with
 │   │                              # its issues and Learn pieces, weekdayBriefs() and issuesNaming() (§6, §4.16)
 │   ├── page-text.ts               # pageText(key, lang): every fixed string of §6 and §7 in both languages, keyed, but not the
@@ -1300,7 +1308,7 @@ UnveilingTracker/
 │   ├── jargon.json, hype-words.json, dual-use.json  # Words that need a definition; banned hype words; DUAL_USE word lists
 │   └── standing-stories.json      # Long-running stories that return only on new facts
 ├── content/                       # Published data; on main only scripts/publish.ts pushes here
-│   ├── briefs/YYYY-MM-DD.json     # One edition per Taipei date: a brief (§4.5), or from R3 a day file (§4.5)
+│   ├── briefs/YYYY-MM-DD.json     # One record per Taipei date: a day file (§4.5), or for a date before the switch a brief of an old format (§4.5)
 │   ├── findings/<id>.json         # One file per finding, long-lived (§4.4)
 │   ├── issues/<id>.json           # One weekly issue per Saturday, and the special issues (§4.16)
 │   ├── learn/<id>.json            # One Learn piece per file (§4.16)
@@ -1317,11 +1325,12 @@ UnveilingTracker/
 │                                  # learn/<slug>.json (a CatchUpLearn) and issue.json (the special issue's text); English only. The
 │                                  # `catchup-2026` PR carries it and no content/; `catchup --push` publishes it once, and it stays as the record
 ├── routine/                       # (§11)
-│   ├── TASK.md, PROMPT.md, REPAIR.md, PROMPT-ZH.md, REPAIR-ZH.md
+│   ├── TASK.md, PROMPT.md, REPAIR.md, PROMPT-ISSUE.md, REPAIR-ISSUE.md, PROMPT-ZH.md, REPAIR-ZH.md
+│   │                              # PROMPT.md and REPAIR.md are the day file's pass, PROMPT-ISSUE.md and REPAIR-ISSUE.md the Saturday issue's
 │   ├── STYLE.md, STYLE-ZH.md      # Editorial rules, binding on the agents; prose for Methodology
 │   ├── STYLE-METHOD-ZH.md         # P6: Methodology's Chinese prose (/zh/methodology); binding on no agent
 │   ├── agent-settings.json, agent-settings-zh.json  # The two sandboxes (§9.5)
-│   └── schema/draft-brief.schema.json, draft-zh.schema.json  # Generated from Zod; CI checks they are current
+│   └── schema/draft-brief.schema.json, draft-zh.schema.json, draft-issue.schema.json  # Generated from Zod; CI checks they are current
 ├── scripts/                       # (§8)
 │   ├── daily.sh, daily.ts, preflight.ts
 │   ├── collect.ts, metrics.ts, backfill.ts, ledger-seed.ts, catchup.ts
@@ -1335,11 +1344,15 @@ UnveilingTracker/
 │                                  # new: openalex (the paced client), abstracts (a cited paper's own abstract and article types, read from open
 │                                  # APIs, §4.11), catchup (the 2026 catch-up's readers, checks and record builders, §8.14),
 │                                  # reference (the builder of Appendix D's reference files), template
-│                                  # (renderTemplate() and the variable lists of the two English prompts, §8.5) and zh-pass
-│                                  # (the Chinese stage, P6)
+│                                  # (renderTemplate() and the variable lists of the English prompts, §8.5), issue-loop (the Saturday
+│                                  # issue pass, its snapshot round, validate loop and repair: runIssueStage(), §8.2), fast-routes (the rung
+│                                  # watch's fast routes: the reads and their proposals, §5.8), page-hash (the page-text hash the link check and the
+│                                  # curator read share, §8.11) and zh-pass (the Chinese stage, P6)
 ├── fixtures/                      # src/ builds them (fixtures:gen); drafts/ (valid-*, invalid--<CODE>, soft--<CODE>, flags.txt),
 │                                  # drafts-zh/ (the Chinese drafts, their contexts and evidence, flags.txt),
-│                                  # context/, evidence/, metrics/, packs/, injection/ (the canary), site-content/ (SAMPLE, the busy one:
+│                                  # context/ (the weekday formats' contexts, the filing contexts day.json and day-quiet.json and the issue contexts
+│                                  # issue-busy, issue-quiet, issue-old-week and issue-no-stored), evidence/, metrics/ (issue.json beside the weekday
+│                                  # files), packs/, injection/ (the canary, with the issue pass's own planted files), site-content/ (SAMPLE, the busy one:
 │                                  # the old week with a Monday review and a Sunday deep dive, then from R2 17 day files, two weekly issues,
 │                                  # the special issue and three Learn pieces, §4.12 "Fixtures and tests"), site-quiet/ (R2: the same with a
 │                                  # quiet open week), empty-content/ (README.md alone: git
@@ -1352,7 +1365,8 @@ UnveilingTracker/
 │                                  # by fixtures:gen: agent/ (hand-made, copied from Cyber in P3: fake-claude.mjs,
 │                                  # the CLI transcripts, the pinned CLI's help); recheck/ (hand-made in P3, as Cyber's is: the
 │                                  # GitHub answers that report intake reads, a rendered error-report body and the rung
-│                                  # watch's saved answers, for tests/recheck.test.ts, §8.9; its arXiv Atom files, arxiv/*.xml, are markup on purpose and
+│                                  # watch's saved answers, for tests/recheck.test.ts, §8.9, and, for the fast routes (§5.8), mathlib/, openalex/ and
+│                                  # curator/ (the saved GitHub, OpenAlex and curator-page answers); its arXiv Atom files, arxiv/*.xml, are markup on purpose and
 │                                  # carry no XML namespace, and tests/fixture-safety.test.ts reads the folder as one of its families and
 │                                  # skips those files in its raw-tag check); openalex/ and reference/
 │                                  # (Appendix D's saved group-by answers and reference counts, frozen from the
@@ -1361,7 +1375,8 @@ UnveilingTracker/
 ├── tests/                         # Vitest: a file for each module or rule group (rules-<group>.test.ts, schema-<file>.test.ts,
 │                                  # fixtures-<part>.test.ts, validate-<entry point>.test.ts); helpers/ (the worlds and folders the
 │                                  # tests build: rule-world, stored-world, chat-world, zh-world, content-folder, draft-facts,
-│                                  # sample-copy, english-reference, zh-reference, zod-issues, and from P4 site-render (a route
+│                                  # sample-copy, english-reference, zh-reference, zod-issues, day-world (a day draft and its world), issue-world and
+│                                  # issue-draft (the Saturday's world and a valid issue draft), issue-loop-draft, prompt-world, and from P4 site-render (a route
 │                                  # inside the real layout), front-content (R2: minimal issues, day files and Learn pieces, and a copy of the sample that
 │                                  # holds them), catchup-world (the 2026 catch-up's sample files, a stored world, the dry run's tree and a harness for the push, §8.14)
 │                                  # and stale-cases (shared with stale.test.ts); model-names is Cyber's);
@@ -1393,9 +1408,9 @@ their URLs and page hashes in `content/archive-index.json`, only with `--out con
 only `scripts/publish.ts` commits to `main` (§8.7), and `catchup.ts` (§8.14) writes the 2026 catch-up's findings, special issue, Learn
 pieces, new glossary terms and archive-index entries through `publishCatchUp()` there, once, with `--push`. Before go-live, content reaches `main` only inside
 the P2 PR (the Pace history, the Ledger, the glossary seed) and the `p5-golive` PR (the Pace catch-up). Nothing
-reaches `content/briefs/` before the first supervised morning, and nothing reaches `content/issues/` or
-`content/learn/` before the 2026 catch-up's push (§8.14) and R3's first Saturday: FILE_LAYOUT accepts both
-folders from R1's merge (§4.16). Never in `content/`: code, raw feed data,
+reaches `content/briefs/` before the first supervised morning. `content/issues/` and `content/learn/` hold what the 2026 catch-up's push wrote
+(the special issue and its Learn pieces, §8.14) and what each Saturday's run writes (a weekly issue and, when it names a new one, a Learn piece, §8.7):
+FILE_LAYOUT accepts both folders (§4.16). Never in `content/`: code, raw feed data,
 page copies (only a cited page's URL and hash), failed drafts, candidate lists, free text from issues.
 
 **Which paths count.** `validateAll()` reads the paths of the tree above and no others (a stray path is FILE_LAYOUT,
@@ -1408,10 +1423,10 @@ subfolder, a `README.txt`, a `.gitkeep` and a link or folder named `README.md` a
 
 | Folder | Holds |
 |---|---|
-| `/cache/` | Raw feed responses, the Pace's OpenAlex answers (`cache/openalex/`, never pruned, §9.8), the Retraction Watch file, snapshots of cited pages, the rung watch's last checks (`cache/rung-watch.json`) and last-read trial statuses (`cache/rung-watch-trials.json`, both §5.8), staged files for publish (`cache/staged/`) |
+| `/cache/` | Raw feed responses, the Pace's OpenAlex answers (`cache/openalex/`, never pruned, §9.8), the Retraction Watch file, snapshots of cited pages, the rung watch's last checks, the addresses its fast routes proposed and the last morning each finding's fast reads were sent (`cache/rung-watch.json`) and last-read trial statuses (`cache/rung-watch-trials.json`, both §5.8), staged files for publish (`cache/staged/`) |
 | `/packs/` | The day's ranked candidates and source pack, `YYYY-MM-DD.json` and `.md` (§4.14) |
-| `/drafts/` | Both drafts and their contexts (§4.4 to §4.6, §4.15); the only place the agents may write |
-| `/logs/` | The run log, transcripts, evidence, `YYYY-MM-DD.summary.md` (the chat edition) and `.reply.md` (what a reply to it is answered from, §8.8), dry runs' `dry-run/` |
+| `/drafts/` | The day draft and the Saturday issue draft, the Chinese draft and their contexts (§4.4 to §4.6, §4.15); the only place the agents may write |
+| `/logs/` | The run log, transcripts, evidence, the issue pass's context copy, evidence and transcripts (`YYYY-MM-DD.issue-context.json`, `.issue-evidence.json`, `.issue-1.jsonl`, §8.2), `YYYY-MM-DD.summary.md` (the chat edition) and `.reply.md` (what a reply to it is answered from, §8.8), dry runs' `dry-run/` |
 | `/needs-review/` | A failed run's drafts, contexts and validator reports |
 
 ---
