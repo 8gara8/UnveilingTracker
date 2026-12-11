@@ -652,4 +652,68 @@ describe("a weekday morning", () => {
     expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
     expect(validateAll(path.join(h.root, "content")).errors).toEqual([]);
   }, TIMEOUT);
+
+  it("E20 the Saturday after a Friday whose filing failed: the Friday's data-only day file stands, the Saturday files and writes its issue on the same clone, 0 errors", async () => {
+    const F = "2026-10-16";
+    const h = makeHarness({ date: F, start: "03:20", seed: seedBeforeD });
+    harnesses.push(h);
+    h.env.UT_FIXTURE_FEEDS = feedsOf(F).dir;
+    h.siteIssue("from-remote");
+    h.fakeAgent({ mode: "nodraft", draft: quietDraft(F, true) });
+    // Friday: the filing pass writes no draft in either of its attempts, so the data-only day file stands (the retry run is the same morning's).
+    expect(await morning(h, ["--trigger", "schedule"])).toBe(3);
+    const fridayStatus = StatusFile.parse(JSON.parse(h.remoteFile(`content/status/${F}.json`)!));
+    expect(fridayStatus.runs.map((r) => r.outcome)).toEqual(["published_data_only", "published_data_only"]);
+    expect(fridayStatus.runs[0]).toMatchObject({ error_code: "E_AGENT", issue: null });
+    const fridayDay = h.remoteFile(`content/briefs/${F}.json`)!;
+    expect(JSON.parse(fridayDay)).toMatchObject({ format: "day", edition: "data_only" });
+    const fridayCommits = h.remoteLog().length;
+
+    // Saturday, on the same clone: the clock moves on, the feeds are the Saturday's, and the site shows the Saturday's day file.
+    h.clock.set(at(S, "03:20"));
+    h.env.UT_FIXTURE_FEEDS = feedsOf(S).dir;
+    h.siteDate(S);
+    h.fakeAgent({ mode: "ok", draft: quietDraft(S, true), fetches: pipelineSaturdayUrls(), issue: issuePass(issueDraftOf(ctx)) });
+    expect(await morning(h, ["--trigger", "schedule"])).toBe(0);
+    expect(h.remoteLog().slice(fridayCommits).map((c) => c.subject.replace(/ run \d{8}-\d{6}/, ""))).toEqual([
+      `status: ${S} · started`, `data-only: ${S}`, `edition: ${S} (full, English-only)`, `issue: ${S}`, `status: ${S} · finished (published_full)`,
+    ]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true, development_count: ctx.findings.length });
+    expectDeployShowsIssue(h);
+    // The Friday is not refiled by the Saturday, and the issue covers the week all the same.
+    expect(h.remoteFile(`content/briefs/${F}.json`)).toBe(fridayDay);
+    expect(Issue.parse(issueFile(h))).toMatchObject({ id: S });
+    expectContentOnly(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E21 the week after the issue: a Sunday and a Monday file their day files on the same clone with no issue stage, the Saturday's issue stands and stays the newest, every tree whole", async () => {
+    const h = sat();
+    await firstSaturday(h, 0);
+    const issueText = h.remoteFile(`content/issues/${S}.json`);
+    for (const date of ["2026-10-18", "2026-10-19"]) {
+      h.clock.set(at(date, "03:20"));
+      h.env.UT_FIXTURE_FEEDS = feedsOf(date).dir;
+      h.siteDate(date);
+      h.fakeAgent({ mode: "ok", draft: quietDraft(date), fetches: pipelineSaturdayUrls() });
+      const before = h.remoteLog().length;
+      expect(await morning(h, ["--trigger", "schedule"]), date).toBe(0);
+      expect(h.remoteLog().slice(before).map((c) => c.subject.replace(/ run \d{8}-\d{6}/, "")), date).toEqual([
+        `status: ${date} · started`, `data-only: ${date}`, `edition: ${date} (full, English-only)`, `status: ${date} · finished (published_full)`,
+      ]);
+      const r = StatusFile.parse(JSON.parse(h.remoteFile(`content/status/${date}.json`)!)).runs.at(-1)!;
+      expect(r, date).toMatchObject({ outcome: "published_full", error_code: null, issue: null });
+      expect(r.deploy, date).toMatchObject({ shows_date: date, shows_edition: "full", shows_issue: null });
+      const summary = fs.readFileSync(path.join(h.root, "logs", `${date}.summary.md`), "utf8");
+      expect(summary, date).toContain("Nothing filed today");
+      expect(summary.trim().split("\n"), date).toHaveLength(1);
+      expect(h.remoteFile(`content/issues/${S}.json`), date).toBe(issueText);
+      expect(h.git("status", "--porcelain", "--untracked-files=all"), date).toBe("");
+      expect(validateAll(path.join(h.root, "content")).errors, date).toEqual([]);
+    }
+    // The issue is still the newest, and the site (as the harness serves it) still names it.
+    expect(contentOf(h).issues.map((i) => i.id)).toEqual([S]);
+  }, TIMEOUT);
 });
