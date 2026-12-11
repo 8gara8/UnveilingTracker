@@ -1023,6 +1023,14 @@ describe("recheckFindings() with the fast routes (SPEC §5.8, §8.9)", () => {
       // the run's proposals hold the watch's own as well (a correction's notice, a page that changed): the finding has a remembered list, and this address is not in it
       expect(forgetProposed(root, [{ finding_id: "math-2026-0151", url: "https://doi.org/10.1000/ut-sample-correction" }])).toBe(0);
       expect(fs.readFileSync(stateFile(root), "utf8")).toBe(before);
+      // beside a proposal that is remembered, it still changes nothing of its own finding
+      expect(forgetProposed(root, [
+        { finding_id: "math-2026-0151", url: PR_URL },
+        { finding_id: "math-2026-0153", url: "https://doi.org/10.1000/ut-sample-correction" },
+      ])).toBe(1);
+      const state = readRungWatchState(root);
+      expect(state.proposed).toEqual({ "math-2026-0151": ["https://example.org/ut-sample/b"], "math-2026-0153": ["https://erdosproblems.com/ut-sample-0301"] });
+      expect(state.fast).toEqual({ "math-2026-0153": TODAY, "earth-2026-0136": "2026-10-01" });
     });
 
     it("changes only the keys it names, and nothing for no proposals, an unknown finding or a missing file", () => {
