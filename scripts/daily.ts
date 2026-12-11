@@ -362,7 +362,7 @@ function parseCli(argv: string[]): Args {
 const restartChildren = new Set<Pick<ChildProcess, "kill">>();
 
 /**
- * Re-executes this file once with the same argv and UT_REEXEC=1 (§8.2 "Code and files of one commit"); resolves with its exit code. The
+ * Re-executes this file once with the same argv and UT_REEXEC=1 (§8.2, the one-commit rule and the restart after a code sync); resolves with its exit code. The
  * restarted copy runs the whole morning, so it is remembered while it runs: a SIGTERM to this process is passed on to it. `bin` and `script`
  * are the tsx binary and this file's path (the tests start another program).
  */
@@ -387,7 +387,7 @@ export const TOKEN_REMOVED = "[token removed]";
 /**
  * The agent's own files of one call, its transcript and its stderr (scripts/lib/agent.ts writes both raw), keep nothing of the sign-in token the run
  * gave it: a model that echoed its environment, or an error that quotes it, leaves TOKEN_REMOVED there, so no file under logs/ (and no copy in
- * needs-review/) holds the token (§8.2 "Secrets"). A token shorter than 8 characters is not one, and a missing file is nothing to clean.
+ * needs-review/) holds the token (§8.2, where the token goes to the agent's environment only; §0.4 row 402). A token shorter than 8 characters is not one, and a missing file is nothing to clean.
  */
 export function scrubToken(transcriptFile: string, token: string | null): void {
   if (token === null || token.length < 8) return;

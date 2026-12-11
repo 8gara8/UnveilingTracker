@@ -1,5 +1,5 @@
 // Date and time formatters for page text, the chat edition and the site (SPEC §5.2's `<d Mon>`, §5.8's
-// `<d Mon YYYY>` and the Chinese forms beside them, §7 "Script-written page text"). Pure string work on
+// `<d Mon YYYY>` and the Chinese forms beside them, §7 "Page text"). Pure string work on
 // "YYYY-MM-DD" calendar dates, so no machine time zone leaks in; clock times are Taipei (UTC+8, no daylight
 // saving, lib/dates.ts). §5.2's number helpers (pct1, fmtPct, fmtInt, fmt1, fmtDate) are in
 // lib/metrics/stats.ts.

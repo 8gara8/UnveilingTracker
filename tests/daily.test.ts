@@ -84,7 +84,7 @@ vi.mock("@/lib/context", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/context")>();
   return { ...actual, buildContext: vi.fn(actual.buildContext), buildIssueContext: vi.fn(actual.buildIssueContext) };
 });
-// The issue pass and its publish are seams of lane C and lane B (SPEC §8.2 stage 9a): the Saturday cases below give each a stand-in and read what
+// The issue pass (scripts/lib/issue-loop.ts) and its publish (scripts/publish.ts) are seams of daily.ts (SPEC §8.2 stage 9a): the Saturday cases below give each a stand-in and read what
 // the run gave it and did with the answer. A case that does not name one gets the original, which a weekday never calls.
 vi.mock("@/scripts/lib/issue-loop", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/lib/issue-loop")>();
@@ -3805,7 +3805,7 @@ function issueFailed(cause: IssueStageCause, o: { attempted?: boolean; repairs?:
 }
 
 /**
- * Stands in for `publishIssue()` (lane B owns the records it writes): an empty commit `issue: D` pushed through the clone, so the pre-receive hook
+ * Stands in for `publishIssue()` (the real one writes the issue's records, which are tested in tests/publish-issue.test.ts): an empty commit `issue: D` pushed through the clone, so the pre-receive hook
  * judges it, and the site's `ut-issue` meta then shows D. The commit holds no file because the status commit after it validates the whole tree,
  * and a made-up issue record would not pass. A push the remote refuses leaves nothing behind and throws the error publish throws. A dry run commits nothing.
  */

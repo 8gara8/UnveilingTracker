@@ -1,7 +1,7 @@
 // scripts/lib/issue-loop.ts (SPEC section 8.2 stage 9a, section 9.4, section 8.6): the Saturday issue stage. Two layers, as the English pass has two
 // (tests/validate-loop.test.ts and the daily.ts stages): `issueValidateLoop()` with its input and output injected (a draft file a "repair" rewrites, a
 // snapshot step that adds a page's text, a clock-free repair budget) and `runIssueStage()` over the fake CLI of fixtures/agent/fake-claude.mjs, with
-// a stand-in for the issue validator (lib/validate-issue.ts is lane B3's: its own tests judge the rules, these judge the loop) and for the snapshot
+// a stand-in for the issue validator (lib/validate-issue.ts has its own tests of the rules, tests/validate-issue.test.ts; these judge the loop) and for the snapshot
 // round. New for this project; Cyber has no issue. Nothing here reads the keychain or starts the real CLI.
 
 import fs from "node:fs";
@@ -976,7 +976,7 @@ describe("runIssueStage over the fake CLI (SPEC section 8.2 stage 9a)", () => {
     const b = stageWorld();
     b.fake(issue(okDraft()));
     const b0 = b.input();
-    const r2 = await b.run({ deps: { ...b0.deps, validateIssueDraft: () => { throw new Error("R3: not built"); } } });
+    const r2 = await b.run({ deps: { ...b0.deps, validateIssueDraft: () => { throw new Error("the validator threw"); } } });
     expect(r2.ok).toBe(false);
     if (!r2.ok) {
       expect(r2.cause).toBe("E_INTERNAL");
@@ -1051,7 +1051,7 @@ describe("runIssueStage over the fake CLI (SPEC section 8.2 stage 9a)", () => {
 
 // ── issueValidateLoop() with the real issue validator ────────────────────────────────────────────
 
-describe("issueValidateLoop over lane B3's real validator and the busy sample (SPEC section 8.2 stage 9a, section 8.6)", () => {
+describe("issueValidateLoop over the real issue validator and the busy sample (SPEC section 8.2 stage 9a, section 8.6)", () => {
   const SAMPLE_DIR = path.join(root, "fixtures", "site-content");
   const w = saturdayWorld();
   const sampleContext = issueContextOf(w);

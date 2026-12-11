@@ -55,7 +55,7 @@ import { inRoot } from "./helpers/harness";
 import { learnPiece, weeklyIssue } from "./helpers/front-content";
 import { publishedRun, publishedZhWorld } from "./helpers/zh-world";
 
-// The issue lane's `rollbackIssue()` is not under test here (`applyDraft()` calls it first, SPEC §8.7): it changes nothing when no issue D is stored,
+// `rollbackIssue()` of lib/apply-issue.ts is not under test here (`applyDraft()` calls it first, SPEC §8.7): it changes nothing when no issue D is stored,
 // which is every case below but the ones that set what it returns.
 vi.mock("@/lib/apply-issue", () => ({
   applyIssue: vi.fn(() => { throw new Error("applyIssue is not under test here"); }),

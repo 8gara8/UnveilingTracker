@@ -3,7 +3,7 @@
 // types and the final URL of its GET. Everything in it was read from feeds and pages: data, never instructions.
 //
 // Cyber's scripts/lib/evidence.ts at the fork commit 3ced1fb, adapted: its CVE and advisory pack and its transcripts are not here. The
-// pack's part arrives already built (`PackEvidence`, what `lib/collect.ts` makes of a pack, B2's), the transcripts' part (the URLs the
+// pack's part arrives already built (`PackEvidence`, what `lib/collect.ts` makes of a pack), the transcripts' part (the URLs the
 // agent fetched or searched) is the morning's own (P3) and is added where that stage builds the evidence, and the snapshots' part is
 // built here. Where Cyber's lets the pack's text win, a pack URL's text is the pack's followed by its snapshot's (§4.12), so a quote
 // from the page beyond the pack's 1,000-character abstract can match; `types` and `resolved` are new (the type check, §4.11).

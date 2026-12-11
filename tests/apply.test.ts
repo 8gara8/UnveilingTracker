@@ -5,8 +5,7 @@
 // total (`pageProseOf()`) and against the Ledger seeder's disclosure reading (`scripts/ledger-seed.ts`). Each sentence of SPEC §8.7's
 // description of `applyDraft()` has a test whose name quotes it; the readings of those sentences that the spec leaves open are named in
 // the tests of them and listed in the report of the build.
-// Everything is offline and pure: no file is read except the fixtures, no clock and no network. `rollbackIssue()` (lib/apply-issue.ts, the
-// issue lane's) is replaced by a function that changes nothing, which is what it does on every day with no stored issue; the cases that need
+// Everything is offline and pure: no file is read except the fixtures, no clock and no network. `rollbackIssue()` (lib/apply-issue.ts) is replaced by a function that changes nothing, which is what it does on every day with no stored issue; the cases that need
 // it to remove an issue set what it returns.
 // Cyber's tests/apply.test.ts at the fork commit 3ced1fb, adapted: its habit of rebuilding the sample's editions from the fixture drafts
 // and holding the result to the builder and to the validator is kept; its domain-specific blocks are Cyber's domain parts
@@ -51,7 +50,7 @@ import { deepFreeze } from "./helpers/stored-world";
 import { asItem, dayDraftOf, dayView, weekdayView } from "./helpers/day-world";
 import { learnPiece, weeklyIssue } from "./helpers/front-content";
 
-// The issue lane's `rollbackIssue()` is not under test here: it changes nothing when no issue D is stored, which is every case below but the
+// `rollbackIssue()` of lib/apply-issue.ts is not under test here: it changes nothing when no issue D is stored, which is every case below but the
 // ones that set what it returns (SPEC §8.7).
 vi.mock("@/lib/apply-issue", () => ({
   applyIssue: vi.fn(() => { throw new Error("applyIssue is not under test here"); }),

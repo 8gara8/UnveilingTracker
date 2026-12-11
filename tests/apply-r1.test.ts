@@ -37,7 +37,7 @@ import { normalizeUrl } from "@/lib/urls";
 import { REMOVED_BEFORE, REMOVED_TEXT } from "@/lib/vocab";
 import { dayDraftOf } from "./helpers/day-world";
 
-// `applyDraft()` calls the issue lane's `rollbackIssue()` first (SPEC §8.7); it changes nothing when no issue D is stored, which is every case below.
+// `applyDraft()` calls `rollbackIssue()` of lib/apply-issue.ts first (SPEC §8.7); it changes nothing when no issue D is stored, which is every case below.
 vi.mock("@/lib/apply-issue", () => ({
   applyIssue: vi.fn(() => { throw new Error("applyIssue is not under test here"); }),
   rollbackIssue: vi.fn((world: StoredWorld) => ({ world, issuesDropped: [], learnDropped: [], learnRewritten: [], termsDropped: [] })),

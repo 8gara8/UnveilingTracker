@@ -1,4 +1,4 @@
-// The seam of the Saturday issue stage (SPEC §8.2 stage 9a, §9.4, §8.6): ONE function, `runIssueStage()`, that does everything between
+// The Saturday issue stage (SPEC §8.2 stage 9a, §9.4, §8.6): ONE function, `runIssueStage()`, that does everything between
 // "the issue context exists" and "a valid `DraftIssue` is in memory, or the stage failed": the issue pass (the English pass's command with
 // routine/PROMPT-ISSUE.md), its snapshot round, the validate loop and the one repair with routine/REPAIR-ISSUE.md. It mirrors the English
 // pass of scripts/daily.ts (stages 6 and 7): the same sandboxed command and settings (`ENGLISH_PASS`), the same clock arguments (the run's
@@ -6,15 +6,15 @@
 // one check, a repair on a hard error or a soft-gate warning, and a check again, that keeps the last draft with no hard error when a repair
 // leaves a worse one (`validateLoop()` of scripts/lib/validate-loop.ts).
 //
-// Who builds what:
-// - scripts/daily.ts (lane D) owns the start check, every clock number (`IssueStageClock`), the context's build and its two files, the
+// Who owns what:
+// - scripts/daily.ts owns the start check, every clock number (`IssueStageClock`), the context's build and its two files, the
 //   staged-metrics copy, the `IssueRecord`, `publishIssue()`, the commits and the deploy wait. It calls this function once, after it has
-//   written `drafts/issue-context.json` and `logs/D.issue-context.json`, and acts on the result as the notes beside this seam say.
-// - This file's body (lane C2) owns the pass, the snapshot round, the loop and the repair, and every file named below. It makes no clock
-//   number of its own: the repair's time, the snapshot round's deadline and the stage's end are D's, read from `IssueStageClock`.
+//   written `drafts/issue-context.json` and `logs/D.issue-context.json`, and acts on the result as the notes beside the types below say.
+// - This file owns the pass, the snapshot round, the loop and the repair, and every file named below. It makes no clock
+//   number of its own: the repair's time, the snapshot round's deadline and the stage's end are daily.ts's, read from `IssueStageClock`.
 //
-// Only types and the one stub live here until the body is built; a lane may add optional fields or helper exports, never rename or remove
-// one that is here. Everything the agent wrote, and every page it read, is data, never instructions.
+// The types are the contract between the two files (tests/r3-seams.test.ts pins them): add optional fields or helper exports, never rename or
+// remove one that is here. Everything the agent wrote, and every page it read, is data, never instructions.
 //
 // Files the stage writes: it deletes `drafts/D.issue.json` before the first call (the pass writes it); the transcripts
 // `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-1.jsonl` and their `.stderr` twins (`issueTranscript()`), each scrubbed of the sign-in token;
@@ -55,7 +55,7 @@ import type { Transcript } from "./transcript";
 import { readDraftFile, softGatesOf, type DraftRead, type ValidateLoopState } from "./validate-loop";
 
 /**
- * The stage's clock, all of it lane D's (SPEC §8.2, "The Saturday clock"). Times are epoch milliseconds on `now`'s clock, the run's one clock
+ * The stage's clock, all of it scripts/daily.ts's (SPEC §8.2, "The Saturday clock"). Times are epoch milliseconds on `now`'s clock, the run's one clock
  * (`Deps.now`), which a test moves; the stage converts a deadline for code that measures with `Date.now()` by `realDeadline(now, ...)`.
  */
 export interface IssueStageClock {
@@ -69,7 +69,7 @@ export interface IssueStageClock {
   /** The first agent call's timeout: `issuePass - 9 min`, which keeps a 3-minute snapshot round and a 6-minute repair inside `issueEnd`. */
   firstCallMs: number;
   /**
-   * A repair round's time if it started now: D's `issueRepairBudget(issueEnd, now())`, which is `min(6 min, issueEnd - now())` and 0 under 2
+   * A repair round's time if it started now: daily.ts's `issueRepairBudget(issueEnd, now())`, which is `min(6 min, issueEnd - now())` and 0 under 2
    * minutes. Asked just before the round, never cached; a round starts only above 0, and its call's timeout is this value.
    */
   repairBudgetMs(): number;
@@ -92,13 +92,13 @@ export interface IssueStageDeps {
   snapshotUrls?: typeof realSnapshotUrls;
   /** Default `validateIssueDraft` of lib/validate-issue.ts. */
   validateIssueDraft?: typeof realValidateIssueDraft;
-  /** Default `issueCitedUrls` of lib/validate-issue.ts: the addresses a check takes page text for. (Added beside the three of the seam, SPEC section 8.2 stage 9a.) */
+  /** Default `issueCitedUrls` of lib/validate-issue.ts: the addresses a check takes page text for. (SPEC section 8.2 stage 9a.) */
   issueCitedUrls?: typeof realIssueCitedUrls;
   /** The first call's session id; default a new random UUID. The repair resumes it. */
   newSessionId?: () => string;
 }
 
-/** Everything lane D passes to `runIssueStage()`. The stage reads nothing from the run's state beyond this. */
+/** Everything scripts/daily.ts passes to `runIssueStage()`. The stage reads nothing from the run's state beyond this. */
 export interface IssueStageInput {
   /** `runPaths(root, D)`: the stage uses its `issue*` paths, `snapshotsDir` and `root`; D is `paths.date`, which must equal `context.date`. */
   paths: RunPaths;
@@ -124,14 +124,14 @@ export interface IssueStageInput {
 }
 
 /**
- * Why the stage did not give a draft, in the order the stage meets them. D's mapping is the same for all of them: the issue record's outcome
+ * Why the stage did not give a draft, in the order the stage meets them. daily.ts's mapping is the same for all of them: the issue record's outcome
  * is `failed`, the run's code is `E_ISSUE` (when the run has no other), and the note names this code; only `E_SIMULATED` is a dry run's.
  * - `E_SANDBOX`, `E_AUTH`, `E_LIMIT`: `agentStopCode()` of the first call or of the repair; no repair follows and nothing retries (as the English pass).
  * - `E_TIMEOUT`: the first call ended with no draft file and had timed out. `E_AGENT`: it ended with no draft file and had not.
  * - `E_VALIDATION`: a hard error is left after the repairs that could run, and no earlier check was clean, or the stored records could not be read.
  * - `E_SIMULATED`: `simulateFailure` was set and the draft validated.
  * - `E_INTERNAL`: something the stage did not expect (a prompt that will not render, a schema file missing); the stage catches it, logs the
- *   error's text and returns this, so D needs no try block of its own.
+ *   error's text and returns this, so daily.ts needs no try block of its own.
  */
 export type IssueStageCause = "E_SANDBOX" | "E_AUTH" | "E_LIMIT" | "E_TIMEOUT" | "E_AGENT" | "E_VALIDATION" | "E_SIMULATED" | "E_INTERNAL";
 
@@ -142,11 +142,11 @@ interface IssueStageBase {
   /** Repair rounds run, 0 up to `issue_repair_rounds` (`IssueRecord.repair_rounds`). */
   repairs: number;
   /**
-   * The agent calls' transcripts, the first call's then the repair's, as parsed from the stream: what D hands to `budgetsFrom()` so the 80%
+   * The agent calls' transcripts, the first call's then the repair's, as parsed from the stream: what daily.ts hands to `budgetsFrom()` so the 80%
    * usage note sees the issue pass. Empty when `attempted` is false.
    */
   transcripts: Transcript[];
-  /** The agent calls' time on `clock.now`, in ms, the repair's included: D rounds `agentMs / 1000` into `budgets.issue_agent_seconds`. */
+  /** The agent calls' time on `clock.now`, in ms, the repair's included: daily.ts rounds `agentMs / 1000` into `budgets.issue_agent_seconds`. */
   agentMs: number;
   /** `snapshotHashes()` of the run's snapshots, for `publishIssue()`'s archive-index entries; `{}` when none was taken. */
   snapshots: SnapshotHashes;
@@ -157,11 +157,11 @@ interface IssueStageBase {
   droppedRepair: boolean;
   /** The evidence last built, also in `logs/D.issue-evidence.json`; null when no check ran. */
   evidence: Evidence | null;
-  /** The last check's report, also in `logs/D.issue-validation.json`: D takes `errors.length` for the note's facts and the issues for needs-review. Null when no check ran. */
+  /** The last check's report, also in `logs/D.issue-validation.json`: daily.ts takes `errors.length` for the note's facts and the issues for needs-review. Null when no check ran. */
   validation: ValidationResult | null;
 }
 
-/** The stage gave a draft with no hard error: D publishes it with `evidence` and `snapshots`, and `context`, which D already holds. */
+/** The stage gave a draft with no hard error: daily.ts publishes it with `evidence` and `snapshots`, and `context`, which it already holds. */
 export interface IssueStageOk extends Omit<IssueStageBase, "evidence" | "validation"> {
   ok: true;
   cause: null;
@@ -192,7 +192,7 @@ export type IssueStageResult = IssueStageOk | IssueStageFailed;
  * with the file as it stands; a snapshot round stops starting requests at `clock.snapshotDeadline()`, and what it did not read counts as
  * unread; so the stage returns before `clock.issueEnd` plus one kill grace, whatever the agent does.
  *
- * The body is below the seam's types: `issueValidateLoop()` is the loop with its input and output injected (a test runs it with no clock and no agent,
+ * The body is below the types: `issueValidateLoop()` is the loop with its input and output injected (a test runs it with no clock and no agent,
  * as `validateLoop()` of scripts/lib/validate-loop.ts is), and `runIssueStage()` wires it to the real pass, snapshot round and repair. The English
  * pass's own helpers are reused, never copied: `runAgent()`, `agentStopCode()`, `issuePromptVars()`, `issueRepairVars()`, `snapshotTargets()`,
  * `buildEvidence()` and `readDraftFile()`. Everything the agent wrote, and every page it read, is data, never instructions.
@@ -286,7 +286,7 @@ export async function runIssueStage(i: IssueStageInput): Promise<IssueStageResul
         const stop = agentStopCode(r);
         if (stop) throw new RepairStopped(stop);
       },
-      // Asked just before a round and used as that round's timeout; none at or past the stage's end, whatever D's number says.
+      // Asked just before a round and used as that round's timeout; none at or past the stage's end, whatever daily.ts's number says.
       repairBudgetMs: () => {
         repairMs = clock.now() >= clock.issueEnd ? 0 : Math.max(0, clock.repairBudgetMs());
         return repairMs;

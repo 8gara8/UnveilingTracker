@@ -28,7 +28,7 @@ import { EDITION_NAMES } from "@/fixtures/src/world";
 import { dayDraftOf, dayView, weekdayView } from "./helpers/day-world";
 import { deepFreeze } from "./helpers/stored-world";
 
-// The issue lane's `rollbackIssue()` is not under test here (applyDraft calls it first, SPEC §8.7): it changes nothing when no issue D is stored.
+// `rollbackIssue()` of lib/apply-issue.ts is not under test here (applyDraft calls it first, SPEC §8.7): it changes nothing when no issue D is stored.
 vi.mock("@/lib/apply-issue", () => ({
   applyIssue: vi.fn(() => { throw new Error("applyIssue is not under test here"); }),
   rollbackIssue: vi.fn((world: StoredWorld) => ({ world, issuesDropped: [], learnDropped: [], learnRewritten: [], termsDropped: [] })),

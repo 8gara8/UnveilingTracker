@@ -739,8 +739,8 @@ describe("PR7: PROMPT.md's self-check mirrors the hard rules (§11 item 8)", () 
 
   /**
    * The four codes that judge the old brief formats only (SPEC §4.12): the day file has no story, no review, no deep dive and no field cap, so the
-   * day prompt's checklist never names them. Lane B's `OLD_FORMAT_ONLY` and `dayDraftCodes()` (`lib/rules`) hold the same list and the same codes
-   * of the table when they exist; this file keeps its own copy so that it fails on a change of either side.
+   * day prompt's checklist never names them. `OLD_FORMAT_ONLY` and `dayDraftCodes()` (`lib/rules`) hold the same list and the same codes
+   * of the table; this file keeps its own copy so that it fails on a change of either side.
    */
   const OLD_FORMAT_ONLY = ["FORMAT_SECTIONS", "WEEK_AGAINST", "FIELD_CAP", "STORY_PICK"];
   const dayDraftCodes = (): string[] => RULE_CODE_TABLE.filter((r) => r.scopes.includes("draft") && !OLD_FORMAT_ONLY.includes(r.code)).map((r) => r.code).sort();

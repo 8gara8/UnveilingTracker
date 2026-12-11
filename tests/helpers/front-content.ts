@@ -4,7 +4,7 @@
 // Sunday 2026-10-18 (its newest edition is 2026-10-18); the Saturday 2026-10-17 and the Saturday 2026-10-10 sit inside and just before it.
 // Nothing here reads a clock or a file.
 //
-// New in R2; the FRONT lane's page tests reuse it.
+// New in R2; the front page's tests reuse it.
 
 import type { Content } from "@/lib/content";
 import { addDays, dataCutoffFor, lastSunday } from "@/lib/dates";

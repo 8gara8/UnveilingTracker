@@ -1,6 +1,6 @@
 // A whole Saturday morning of the weekly pipeline, end to end (SPEC §8.2 "A Saturday morning", stage 9a; §8.7 `publishIssue()`; §8.8 the issue as the chat edition).
-// tests/daily.test.ts D99 to D123 run the same morning harness for a Saturday but stand in for the issue's four seams: `runIssueStage()` (lane C2's issue loop),
-// `publishIssue()` (lane B3) and `buildIssueContext()` (lane C1) are mocks there, and the stand-in `publishIssue()` makes an empty `issue: D` commit. Nothing in this
+// tests/daily.test.ts D99 to D123 run the same morning harness for a Saturday but stand in for the issue's seams: `runIssueStage()` (scripts/lib/issue-loop.ts) and
+// `publishIssue()` (scripts/publish.ts) are replaced there, `buildIssueContext()` (lib/context.ts) and `readIssue()` (lib/stored-records.ts) are spies that a case can replace, and the stand-in `publishIssue()` makes an empty `issue: D` commit. Nothing in this
 // file is mocked: the fake agent CLI writes a valid day draft in stage 6 and an issue draft in stage 9a, the real issue loop snapshots, validates (the REAL
 // `validateIssueDraft()` against the REAL issue context the run builds from its own tree), repairs and hands the draft to the REAL `publishIssue()`, which writes
 // `issues/D.json`, the new Learn piece and the archive index into a commit the harness's remote takes; the status commit after it then judges the whole tree again.

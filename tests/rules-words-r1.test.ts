@@ -1,8 +1,8 @@
 // The words rules on the new records (SPEC §4.4 "Big if it holds", §4.12 "Word budgets" and "The new records under the other codes"): the
 // issue, the Learn piece and a finding's `big_if_holds`. Each rule is checked in two ways, as the spec note says:
 //   (a) published mode, over the stored issues and Learn pieces of a run (`buildPublishedInput()` and `runRules()`), and
-//   (b) the pure functions R3's draft run and the catch-up call over plain entries (`issueWordIssues()`, `gradeIssueStrings()`),
-// each with a passing and a failing named case. The draft form of the Saturday issue has no run of its own before R3 wires it.
+//   (b) the pure functions that the Saturday issue's draft run (`validateIssueDraft()` of lib/validate-issue.ts) and the catch-up call over plain entries
+// (`issueWordIssues()`, `gradeIssueStrings()`), each with a passing and a failing named case.
 
 import { describe, expect, it } from "vitest";
 import { buildPublishedInput, runRules } from "../lib/rules/run";
@@ -165,7 +165,7 @@ describe("WORDS on a Learn piece (published mode)", () => {
   });
 });
 
-describe("issueWordIssues over plain entries (the form R3's draft run calls)", () => {
+describe("issueWordIssues over plain entries (the form the issue's draft run calls)", () => {
   const draft = (over: (d: any) => void = () => {}) => {
     const d = structuredClone(make<any>(DraftIssue).value);
     d.date = SATURDAY;

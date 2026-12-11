@@ -349,7 +349,7 @@ export function isIndependent(
   return independenceClash(publisher, kind, original, confirming) === null;
 }
 
-/** A name as other lanes compare it too: Unicode compatibility form, lower case, runs of space collapsed (SPEC §4.12, `outside`). Exported so a rule and this file compare alike. */
+/** A name as the rules compare it too: Unicode compatibility form, lower case, runs of space collapsed (SPEC §4.12, `outside`). Exported so a rule and this file compare alike. */
 export const nameKey = (name: string): string => name.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
 
 /** True when two names are the same after `nameKey()`. */
