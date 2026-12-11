@@ -16,10 +16,24 @@ import { DraftIssue, type DraftLearn } from "@/lib/schema/draft-issue";
 import { normalizeUrl } from "@/lib/urls";
 import { SIGNIFICANCE } from "@/lib/vocab";
 import { inRoot, makeHarness, type FakePassConfig, type Harness, type HarnessOptions } from "./harness";
-import { buildPipelineFeeds, PIPELINE_SATURDAY, pageHtml, pipelineSaturdayDraft, pipelineSaturdayUrls, seedBeforeD, type PipelineFeeds } from "./pipeline-world";
+import { buildPipelineFeeds, PIPELINE_SATURDAY, pageHtml, pipelineDraft, pipelineSaturdayDraft, pipelineSaturdayUrls, pipelineUrls, seedBeforeD, type PipelineFeeds } from "./pipeline-world";
 
 /** The Saturday the cases run. */
 export const S = PIPELINE_SATURDAY;
+
+/**
+ * A Saturday whose filing files findings: the Wednesday's day draft (four new findings, a Breaking one among them, a rung change and a correction) moved to
+ * the Saturday, its two dates (the Wednesday's and the day before) moved to the Saturday and the Friday. Its pages are in every pipeline feeds folder, so the
+ * snapshots read them; the date shift is all a Saturday needs of it (the validator judged the first try).
+ */
+export function busyFiling(): Record<string, unknown> {
+  const moved = JSON.parse(JSON.stringify(pipelineDraft()).replaceAll("2026-10-14", S).replaceAll("2026-10-13", "2026-10-16")) as Record<string, unknown>;
+  moved.generated_at = `${S}T03:36:00+08:00`;
+  return moved;
+}
+
+/** The pages `busyFiling()` cites: what the fake agent reports as fetched. */
+export const busyUrls = (): string[] => pipelineUrls();
 
 /** The one source of the new concept card: a made-up preprint on a server the primary-source list takes (the card is a made-up example, never a real record). */
 export const LEARN_URL = "https://arxiv.org/abs/2610.88888";
@@ -136,10 +150,10 @@ export async function morning(h: Harness, argv: string[], extra: Partial<Deps> =
  * The seed, the feeds and the clock are the cases' own, so the findings, the ladder and the Learn list of a later run are these; only `built_at` and `deadline`
  * move with the real time the run takes.
  */
-export async function probeIssueContext(feeds: PipelineFeeds): Promise<IssueContext> {
+export async function probeIssueContext(feeds: PipelineFeeds, filing?: Record<string, unknown>): Promise<IssueContext> {
   const h = saturdayHarness(feeds);
   try {
-    fakeMorning(h, { mode: "nodraft" });
+    fakeMorning(h, { mode: "nodraft" }, filing);
     await morning(h, ["--trigger", "schedule"]);
     return IssueContext.parse(JSON.parse(fs.readFileSync(path.join(h.root, "logs", `${S}.issue-context.json`), "utf8")));
   } finally {

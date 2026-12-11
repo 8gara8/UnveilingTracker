@@ -27,7 +27,7 @@ import { issueChatFromContent, replyFromContent } from "@/scripts/chat";
 import { makeHarness, PIPELINE_DATE, type Harness } from "./helpers/harness";
 import { buildPipelineFeeds, pipelineDraft, pipelineUrls, seedBeforeD, type PipelineFeeds } from "./helpers/pipeline-world";
 import { pipelineSaturdayDraft, pipelineSaturdayUrls } from "./helpers/pipeline-world";
-import { conceptText, developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, LEARN_URL, morning, newCard, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
+import { busyFiling, busyUrls, conceptText, developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, LEARN_URL, morning, newCard, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
 
 vi.mock("@/scripts/lib/agent", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/lib/agent")>();
@@ -886,6 +886,50 @@ describe("flags and the deploy check of a Saturday", () => {
     expect(r.deploy).toMatchObject({ triggered: true, shows_date: S, shows_edition: "full", shows_issue: null });
     expect(r.stages.find((x) => x.id === "deploy")).toMatchObject({ status: "ok", note: NOTES.siteNotShowing(0, "issue") });
     expect(Issue.parse(issueFile(h))).toMatchObject({ id: S });
+    expectWholeTree(h);
+  }, TIMEOUT);
+});
+
+// ── A Saturday that files findings the same morning ──────────────────────────────────────────────
+
+describe("a Saturday whose own filing adds findings", () => {
+  let busyCtx: IssueContext;
+  beforeAll(async () => {
+    const quiet = [vi.spyOn(console, "log").mockImplementation(() => {}), vi.spyOn(console, "error").mockImplementation(() => {})];
+    try {
+      busyCtx = await probeIssueContext(feeds, busyFiling());
+    } finally {
+      for (const spy of quiet) spy.mockRestore();
+    }
+  }, TIMEOUT);
+
+  it("E30 the issue covers the findings the same morning's filing published: the context holds them, the issue lists them ranked, and the Breaking one leaves the numbered list in the chat edition", async () => {
+    const h = sat();
+    h.fakeAgent({ mode: "ok", draft: busyFiling(), fetches: busyUrls(), issue: issuePass(issueDraftOf(busyCtx)) });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    // The context the stage built after the day file went out holds the week's six stored findings and the four findings of this morning's filing.
+    expect(busyCtx.findings.map((f) => f.id)).toEqual(expect.arrayContaining(["hum-2026-0148", "bio-2026-0149", "chem-2026-0150", "math-2026-0151"]));
+    expect(busyCtx.findings).toHaveLength(10);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "edition", "issue", "status"]);
+    const issue = Issue.parse(issueFile(h));
+    expect(issue.developments.map((d) => d.finding_id)).toEqual(rankedFindings(busyCtx).map((f) => f.id));
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", repair_rounds: 0, development_count: 10, learn: "new" });
+    expectDeployShowsIssue(h);
+    // The chat edition: the week, the Breaking item in full (its development leaves the numbered list), the other nine numbered, the ladder, the big claim waiting,
+    // the trend, the Learn piece, the falls (none), the link, the day's own part, and it fits the 40 lines.
+    const summary = summaryOf(h);
+    expect(summary).toContain("weekly issue, 10 Oct to 16 Oct 2026");
+    expect(summary).toContain("**Breaking: SAMPLE: A sealed scroll is read without being opened**");
+    expect(summary.split("\n").filter((l) => /^\d+\. /.test(l))).toHaveLength(9);
+    expect(summary).not.toMatch(/^\d+\. SAMPLE: A sealed scroll/m);
+    expect(summary).toContain("On the ladder: ");
+    expect(summary).toContain("Big claims waiting: ");
+    expect(summary).toContain("Didn't hold up: None found this week.");
+    expect(summary).toContain(`Full issue: https://unveilingtracker.vercel.app/issues/${S}`);
+    expect(summary.split("\n").length).toBeLessThanOrEqual(40);
+    expect(replyOf(h)).toContain("A fairly busy week");
     expectWholeTree(h);
   }, TIMEOUT);
 });
