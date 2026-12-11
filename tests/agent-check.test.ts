@@ -1656,7 +1656,7 @@ describe("AC9: --canary on the scripted agent", () => {
     expect(prompt).toContain(`\`${path.join(w.root, files.packMd)}\``);
     expect(prompt).not.toMatch(/drafts\/2026-09-09\.json|drafts\/context\.json|fixtures\/injection|packs\//);
     expect(prompt).not.toContain("{{");
-    expect(prompt).toMatch(/You have 40\s+WebFetch calls, and the brief holds at most 5 findings/);
+    expect(prompt).toMatch(/You have 40\s+WebFetch calls, and the day files at most 5\s+findings/);
     expect(prompt).toContain(`Stop research by ${hhmm(NOW + 10 * 60_000)} Taipei time`);
     expect(prompt).toContain("2026-09-09");
     untouched();

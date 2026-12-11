@@ -3,13 +3,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { taipeiTimestamp } from "../../lib/dates";
-import { DRAFT_SCHEMA_PATH } from "../../lib/json-schema";
+import { DRAFT_ISSUE_SCHEMA_PATH, DRAFT_SCHEMA_PATH } from "../../lib/json-schema";
 import type { ValidationIssue } from "../../lib/rules/types";
-import type { AgentContext } from "../../lib/schema/context";
+import type { AgentContext, IssueContext } from "../../lib/schema/context";
 import { P3_LIMITS, hhmm } from "./clock";
 import { runPaths } from "./paths";
 import { run, type RunResult } from "./run";
-import { PROMPT_VARS, REPAIR_VARS, renderTemplate } from "./template";
+import { ISSUE_PROMPT_VARS, ISSUE_REPAIR_VARS, PROMPT_VARS, REPAIR_VARS, renderTemplate } from "./template";
+import type { IssuePromptVar, IssueRepairVar } from "./template";
 import { parseTranscript, type Transcript } from "./transcript";
 
 // The sandboxed drafting agent's harness (SPEC §9.4, §9.5; Cyber's scripts/lib/agent.ts at the fork commit
@@ -32,7 +33,10 @@ import { parseTranscript, type Transcript } from "./transcript";
 //
 // What is this project's: the install paths and the UT_ variables (§9.4, §9.7), the English pass's tool lists
 // (§9.4's first block: seven tools, the same flags as Cyber's), the prompt variables of §8.5 (FORMAT and
-// MAX_FINDINGS in place of WEEKLY and MAX_ITEMS) and the soft gates a repair lists (§4.12).
+// MAX_FINDINGS in place of WEEKLY and MAX_ITEMS) and the soft gates a repair lists (§4.12). The Saturday
+// issue pass (§9.4's third bullet) is the English pass's command with another prompt, so it adds only the
+// two functions that fill its prompts (`issuePromptVars()`, `issueRepairVars()`) and changes no flag, list
+// or guard here: `agentArgs()`, `runAgent()`, `sandboxViolations()` and `agentStopCode()` serve it as they stand.
 //
 // P6 (the Chinese pass, SPEC §9.4's second block) extends this file and rewrites none of it. Its seams: an
 // `AgentPass` (the four lists that differ between the passes) that agentArgs() and runAgent() take, the
@@ -261,7 +265,7 @@ export async function cliVersion(
 
 // The template function and the two variable lists are scripts/lib/template.ts's (held apart so tests/prompts.test.ts pins them
 // with the prompts); they are re-exported here because Cyber's agent.ts exported them and the pipeline imports them from this file.
-export { PROMPT_VARS, REPAIR_VARS, renderTemplate };
+export { ISSUE_PROMPT_VARS, ISSUE_REPAIR_VARS, PROMPT_VARS, REPAIR_VARS, renderTemplate };
 
 /** The style guide the prompts name (§11). */
 export const STYLE_FILE = "routine/STYLE.md";
@@ -282,7 +286,7 @@ function count(n: number): string {
 
 /**
  * §8.5's values for routine/PROMPT.md: paths absolute under root (from runPaths()); FORMAT the context's
- * format id (`daily`, `monday_review` or `sunday_deep_dive`); WINDOW_* as "YYYY-MM-DD HH:MM" Taipei from
+ * format id (`day` for every morning from R3; a legacy context keeps its old id); WINDOW_* as "YYYY-MM-DD HH:MM" Taipei from
  * context.window; DEADLINE_LOCAL the HH:MM Taipei of context.deadline. `paths` replaces the draft, context
  * and pack paths derived from the date (agent-check's canary uses its own files, §8.12); a relative one
  * resolves against root.
@@ -339,6 +343,43 @@ export function repairVars(o: {
     FETCH_BUDGET: v.FETCH_BUDGET,
     ERRORS_JSON: JSON.stringify(repairIssues(o.issues), null, 2),
   };
+}
+
+/**
+ * §8.5's values for routine/PROMPT-ISSUE.md: every path absolute under root (from runPaths(); the schema is
+ * `routine/schema/draft-issue.schema.json`, the style guide `routine/STYLE.md`); DEADLINE_LOCAL the HH:MM Taipei of
+ * the issue context's `deadline`; FETCH_BUDGET a whole number, never below 0 (the run's `issue_fetches`, which only a
+ * new Learn piece's sources use). `paths` replaces the draft and context paths derived from the date (agent-check's
+ * issue tests use their own files, §8.12); a relative one resolves against root. The command that runs the prompt is
+ * the English pass's, so nothing else about the call is chosen here.
+ */
+export function issuePromptVars(o: {
+  root: string; date: string; context: IssueContext; fetchBudget: number;
+  paths?: Partial<{ draft: string; context: string }>;
+}): Record<IssuePromptVar, string> {
+  const p = runPaths(o.root, o.date);
+  return {
+    DATE: o.date,
+    ISSUE_CONTEXT_PATH: o.paths?.context ? absUnder(p.root, o.paths.context) : p.issueContextCopy,
+    ISSUE_SCHEMA_PATH: absUnder(p.root, DRAFT_ISSUE_SCHEMA_PATH),
+    STYLE_PATH: absUnder(p.root, STYLE_FILE),
+    ISSUE_DRAFT_PATH: o.paths?.draft ? absUnder(p.root, o.paths.draft) : p.issueDraft,
+    FETCH_BUDGET: count(o.fetchBudget),
+    DEADLINE_LOCAL: hhmm(Date.parse(o.context.deadline)),
+  };
+}
+
+/**
+ * REPAIR-ISSUE.md's values: the issue prompt's own seven and ERRORS_JSON, which lists the errors first, then the soft-gate
+ * warnings, as `repairVars()` does for the day draft (the same `repairIssues()`: `REPORT_UPHELD` cannot occur on an issue
+ * draft and does no harm in the list).
+ */
+export function issueRepairVars(o: {
+  root: string; date: string; context: IssueContext; fetchBudget: number; issues: readonly ValidationIssue[];
+  paths?: Partial<{ draft: string; context: string }>;
+}): Record<IssueRepairVar, string> {
+  const v = issuePromptVars({ root: o.root, date: o.date, context: o.context, fetchBudget: o.fetchBudget, paths: o.paths });
+  return { ...v, ERRORS_JSON: JSON.stringify(repairIssues(o.issues), null, 2) };
 }
 
 /** budgets.web_fetches minus the WebFetch calls in these transcripts (never below 0). */
