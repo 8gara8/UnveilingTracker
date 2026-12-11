@@ -186,6 +186,27 @@ describe("run records (§4.8)", () => {
     expect(RUN_STAGES).not.toContain("issue");
   });
 
+  it("a run record with an issue, an issue pass's seconds and a deploy that showed the issue round-trips through JSON and the schema (SPEC §4.8)", () => {
+    const rec = record({ date: "2026-10-24" });
+    rec.issue = {
+      attempted: true, repair_rounds: 1, outcome: "ok", started_at: "2026-10-24T04:00:00+08:00", ended_at: "2026-10-24T04:14:30+08:00",
+      development_count: 5, learn: "new", note: null,
+    };
+    rec.budgets = budgetsFrom([], { agentSeconds: 700, repairRounds: 1, issueAgentSeconds: 612 });
+    rec.deploy = { ...rec.deploy, triggered: true, ready_at: "2026-10-24T04:16:10+08:00", shows_date: "2026-10-24", shows_edition: "full", shows_issue: "2026-10-24" };
+    closeRecord(rec, { outcome: "published_full", errorCode: "E_ISSUE", edition: "full", late: false, finishedAt: at("2026-10-24", "04:17") });
+    const back = RunRecord.parse(JSON.parse(JSON.stringify(rec)));
+    expect(back).toEqual(rec);
+    expect(back.issue?.outcome).toBe("ok");
+    expect(back.budgets.issue_agent_seconds).toBe(612);
+    expect(back.deploy.shows_issue).toBe("2026-10-24");
+    // A failed issue on a published edition keeps E_ISSUE as the record's code, and the run line still reads one outcome.
+    expect(back.error_code).toBe("E_ISSUE");
+    // The deploy block is strict: a key of another shape is refused, and shows_issue is one date or null.
+    expect(RunRecord.safeParse({ ...rec, deploy: { ...rec.deploy, shows_issue: 5 } }).success).toBe(false);
+    expect(RunRecord.safeParse({ ...rec, deploy: { ...rec.deploy, shows_issues: "2026-10-24" } }).success).toBe(false);
+  });
+
   it("setStage writes Taipei times and adds the note; closeRecord fills the end of the record", () => {
     const rec = record();
     const t0 = at(D, "03:20");
