@@ -1373,8 +1373,11 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   const finish = async (): Promise<number> => {
     if (state.noRecordCode || state.records.length === 0) return finishNoRecord(state.noRecordCode ?? "E_INTERNAL");
     const rec = cur();
-    // An `issue_due` rerun published no edition itself; the stored day file's edition (full or partial) is the run's outcome (§8.2 "Reruns").
-    const dueEdition = idem.state === "issue_due" && (idem.existing?.edition === "full" || idem.existing?.edition === "partial") ? idem.existing.edition : null;
+    // An `issue_due` rerun published no edition itself; the stored day file's edition (full or partial) is the run's outcome (§8.2 "Reruns"), but only
+    // when the issue stage had a chance to carry the failure: a code set with no issue record (the start record refused, `E_PUSH`, or a throw before
+    // stage 9a, `E_INTERNAL`) is a failed run with that code. A code beside an issue record (`E_AUTH`, `E_CLI`, `E_METRICS` fail the issue) stays `E_ISSUE`.
+    const issueCarries = state.code === null || rec.issue !== null;
+    const dueEdition = idem.state === "issue_due" && issueCarries && (idem.existing?.edition === "full" || idem.existing?.edition === "partial") ? idem.existing.edition : null;
     const outcome = outcomeFor({ dryRun, skipped: state.skipped, full: state.full, dataOnly: state.dataOnly, issueDue: dueEdition });
     // The code stages 4 to 9 raised, else `E_ISSUE` when the issue failed and the run has no other; a full or partial edition whose issue failed keeps
     // `E_ISSUE` too (a code that does not fail the run: the edition is out, exit 0). §8.2 "Finish", "E_ISSUE".

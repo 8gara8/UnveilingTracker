@@ -3955,6 +3955,69 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
     expectContentOnly(h);
   }, TIMEOUT);
 
+  it("D109a an issue_due rerun whose start record is rejected (E_PUSH) is failed with the code and a needs-review bundle, not a published_full with no code", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    expect(subjects(h)).toHaveLength(4);
+    h.clock.set(h.clock() + 2 * MIN);
+    h.pushes("reject");
+    expect(await run(h, ["--trigger", "manual"])).toBe(1);
+    // The stage never ran: no issue record, no call, nothing past the refused start record.
+    expect(inputs).toEqual([]);
+    expect(subjects(h)).toHaveLength(4);
+    const last = runsJsonl(h).at(-1)!;
+    expect(last).toMatchObject({ outcome: "failed", error_code: "E_PUSH" });
+    expect(satLog(h)).toContain("Run ended: failed.");
+    expect(satSummary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${S} · failed** (E_PUSH)`);
+    expect(fs.existsSync(path.join(h.root, "needs-review", S, `${S}.daily.log`))).toBe(true);
+  }, TIMEOUT);
+
+  it("D109b an issue_due rerun that throws before stage 9a (E_INTERNAL) is failed with the code and a bundle, while one whose issue stage fails (E_AUTH) stays published_full with E_ISSUE", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    h.clock.set(h.clock() + 2 * MIN);
+    // The rerun's re-check runs after the preflight's own reads and before stage 9a: the next read of the stored issue after it throws once.
+    const real = await vi.importActual<typeof import("@/lib/stored-records")>("@/lib/stored-records");
+    const recheck = vi.mocked(recheckFindings).getMockImplementation()!;
+    let armed = false;
+    vi.mocked(recheckFindings).mockImplementationOnce(async (...args) => {
+      armed = true;
+      return recheck(...args);
+    });
+    vi.mocked(readIssue).mockImplementation((...args) => {
+      if (armed) {
+        armed = false;
+        throw new Error("stored issue unreadable");
+      }
+      return real.readIssue(...args);
+    });
+    expect(await run(h, ["--trigger", "manual"])).toBe(1);
+    expect(satLog(h)).toContain("stored issue unreadable");
+    expect(runsJsonl(h).at(-1)).toMatchObject({ outcome: "failed", error_code: "E_INTERNAL" });
+    expect(lastRun(h)).toMatchObject({ outcome: "failed", error_code: "E_INTERNAL", issue: null });
+    expect(fs.existsSync(path.join(h.root, "needs-review", S, `${S}.daily.log`))).toBe(true);
+    drop(h);
+
+    // An issue that fails inside the stage carries the failure itself: the day file stands, the run keeps exit 0 and E_ISSUE (§8.2 "Reruns").
+    vi.mocked(readIssue).mockReset();
+    const g = sat();
+    satAgent(g);
+    standInPublishIssue(g);
+    stage(issueOk());
+    expect(await run(g, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    g.clock.set(g.clock() + 2 * MIN);
+    g.token(null);
+    expect(await run(g, ["--trigger", "manual"])).toBe(0);
+    expect(lastRun(g)).toMatchObject({ outcome: "published_full", error_code: "E_ISSUE" });
+    expect(lastRun(g).issue).toMatchObject({ outcome: "failed", attempted: false });
+  }, TIMEOUT * 2);
+
   it("D110 --force on a Saturday replaces the day file and then writes the issue again: publishIssue is told to replace, the issue stage runs after the new day file", async () => {
     const h = sat();
     satAgent(h);

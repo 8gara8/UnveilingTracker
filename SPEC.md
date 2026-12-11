@@ -7654,8 +7654,10 @@ or not an issue is stored); a full or partial one is `skip_published`, unless it
   file's feed rows), metrics is the normal stage and finds the committed `metrics/D.json` (reused with `NOTES.reusedMetrics(D)`, so no
   metrics call), the re-check runs with `writeState: false` (the rung watch's memory stays as the morning's own run left it, and the
   reader-report intake still runs), stages 5 to 9 are `skipped` with no note, and `late` is false. Then stage 9a, deploy (waiting for
-  `ut-issue`) and links. Its outcome is `published_full` or `published_partial` as the stored day file says, never `failed`, with exit
-  0, and `full_published_at` is untouched; its `error_code` is `E_ISSUE` only when the issue failed. After the hard stop an `issue_due`
+  `ut-issue`) and links. Its outcome is `published_full` or `published_partial` as the stored day file says, with exit 0, and
+  `full_published_at` is untouched; its `error_code` is `E_ISSUE` only when the issue failed. The one exception is a run that failed
+  before the issue stage could carry the failure: when the start record's push is refused (`E_PUSH`) or something throws before stage 9a
+  (`E_INTERNAL`) the run has a code and no issue record, so it is `failed` with that code, exit 1, and the failure bundle. After the hard stop an `issue_due`
   rerun is allowed, and stage 9a then ends `skipped_late` and the reply says so.
 - `--no-issue` or `--data-only` on a Saturday with a published day file and no issue leaves nothing to do, so the state stays
   `skip_published`.
@@ -7684,8 +7686,10 @@ not show this issue within N minutes.", when the site showed D's edition and onl
 `failed` stage with `deploy` all null.
 
 **Finish.** The outcome is `outcomeFor({ dryRun, skipped, full, dataOnly, issueDue })`: `issueDue` is the stored day file's edition on an
-`issue_due` run, which published no edition itself, and makes the outcome `published_full` or `published_partial`, never `failed`; a run's
-own `full` wins, and a dry run and a skip win over both. The run's `error_code` is `runErrorCode({ outcome, code, issue })`, before the
+`issue_due` run, which published no edition itself, and makes the outcome `published_full` or `published_partial`; `finish()` passes it
+null when the run has a code and no issue record (the start record refused, or a throw before stage 9a), so that run is `failed` with its
+code, while an issue that fails inside stage 9a (`E_AUTH`, `E_CLI`, `E_METRICS` at the issue stage, or its own cause) leaves it
+`published_full` with `E_ISSUE`; a run's own `full` wins, and a dry run and a skip win over both. The run's `error_code` is `runErrorCode({ outcome, code, issue })`, before the
 fallbacks: `failed`, `published_data_only` and `dry_run` carry the stage's code, else `E_ISSUE` when the issue record's outcome is `failed`;
 `published_full` and `published_partial` carry `E_ISSUE` when the issue failed and otherwise none (the filing's own code is dropped on a
 published edition); `skipped` carries none. So a published edition whose issue failed keeps `E_ISSUE` with exit 0, which also starts the
