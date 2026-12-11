@@ -2,17 +2,19 @@
 
 What AI is helping us discover, explained.
 
-A daily morning brief, on Taipei time, on what AI is helping humanity discover in science, mathematics,
-the social sciences, theology and the humanities. Each finding is explained in plain words, linked to its
-primary sources and marked with how sure we are. It starts in English; the Traditional Chinese edition
-and pages follow in P6.
+A morning scan, on Taipei time, of what AI is helping humanity discover in science, mathematics, the
+social sciences, theology and the humanities. Each finding is explained in plain words, linked to its
+primary sources and marked with how sure we are. The site files what the scan finds every morning, and
+one weekly issue is published on Saturday morning, which is also the chat edition. The other mornings
+get a one-line reply. It is in English; the Traditional Chinese edition and pages follow in P6.
 
-Status: being built, in phases (SPEC.md §10). The Foundation (the repository's scaffolding, forked from
-CyberTracker's machinery), the data contract, the feeds and the Landmark Ledger, and the English morning
-pipeline are merged. The English site (P4) is being built; the first brief follows the supervised go-live
-in P5.
+Status: built in phases (SPEC.md §10). The Foundation, the data contract, the feeds and the Landmark
+Ledger, the English morning pipeline, the English site, the supervised go-live, the evidence rules and
+records of design v0.5 (R1), the new site (R2) and the 2026 catch-up are merged. The weekly pipeline (R3,
+branch `r3-weekly`) is built and awaits its Kobol checks and review; until it merges, the morning runs the
+old way.
 
-- Design: [docs/DESIGN.md](docs/DESIGN.md) (settled v0.4, frozen)
+- Design: [docs/DESIGN.md](docs/DESIGN.md) (v0.5, frozen; v0.4 below it as history)
 - Build spec: [SPEC.md](SPEC.md)
 - Agent guide: [AGENTS.md](AGENTS.md)
 - What came from CyberTracker: [docs/PROVENANCE.md](docs/PROVENANCE.md)
