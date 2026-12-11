@@ -17,7 +17,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import runConfig from "../config/run.json";
 import {
   BRIEF_LEFT_OUT, BREAKING_REPLY_MAX_LINES, CHAT_MAX_LINES, CHAT_NOTES, CHECKOUT, DRY_RUN_FILES, DRY_RUN_NEXT_STEP, ERROR_CODES, ISSUE_CHAT_MAX_LINES,
-  ISSUE_LINES, ISSUE_NOTE_RES, NEXT_STEP, NOT_VALID, REPLY_INTRO, RERUN_BEFORE, RERUN_FROM, STAGE_NOTES, WHAT_HAPPENED, breakingBlock, chatGuard, clockOf,
+  ISSUE_LINES, ISSUE_NOTE_RES, ITEMS_FILED_TODAY, NEXT_STEP, NOT_VALID, REPLY_INTRO, RERUN_BEFORE, RERUN_FROM, STAGE_NOTES, WHAT_HAPPENED, breakingBlock, chatGuard, clockOf,
   minutesOf, chatInputFor, dryRunNextStepFor, fallbackChat, heldLockLine, issueNextStep, kicker, lastRunRecords, nextStepFor, orderNotes, renderChat,
   renderDayLine, renderIssueChat, renderReply, routedKicker, runCounts, runSpan, safePath, whatHappened, withForce,
   type ChatInput, type ChatSource, type ErrorCode, type WhatFacts,
@@ -26,7 +26,7 @@ import { addDays, weekday } from "../lib/dates";
 import { weekdayBriefs, type Content } from "../lib/content";
 import { isDayFile, type DayFile, type WeekdayBrief } from "../lib/schema/brief";
 import type { Issue } from "../lib/schema/issue";
-import { issueCovers, issueCoversShort } from "../lib/page-text";
+import { issueCovers, issueCoversShort, pageText } from "../lib/page-text";
 import { changeEntry, routeOf } from "../lib/rungs";
 import { filedAs } from "../lib/items";
 import type { RunRecord, RunStage } from "../lib/schema/status";
@@ -1503,9 +1503,14 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
   it("E_ISSUE (R3) has three next steps in one line: the hand publish of a valid issue draft, the rerun, and the backfill first after E_METRICS (SPEC §8.2)", () => {
     const text = NEXT_STEP.E_ISSUE;
     expect(text).toContain(`if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before 11:00`);
-    expect(text).toContain(`otherwise ${rerun}, which finds the issue due and writes only the issue`);
+    expect(text).toContain(`otherwise ${rerun}, which finds the issue due and writes only the issue when the day file is full or partial; after a data-only day file (E_METRICS, a late start or a failed filing) it redoes the filing first, which takes up to about 30 minutes; after E_METRICS, first run`);
     expect(text).toContain("after E_METRICS, first run npm run backfill -- --pace --refresh --push");
     expect(text.endsWith("and then that rerun")).toBe(true);
+    // One line, since the reply prints it; and the rerun is not 'only the issue' after a data-only day file (E_METRICS, a late start, a failed filing): it
+    // resumes the filing first, which the step says before it names the backfill.
+    expect(text).not.toContain("\n");
+    expect(text).not.toContain("writes only the issue;");
+    expect(text.indexOf("redoes the filing first")).toBeLessThan(text.indexOf("after E_METRICS, first run"));
     // The backfill clause is E_METRICS's own text, so the two codes cannot drift apart.
     expect(text).toContain(NEXT_STEP.E_METRICS);
     expect(WHAT_HAPPENED.E_ISSUE(facts)).toBe("The weekly issue did not produce a valid draft or did not publish; the day's findings are published.");
@@ -1574,7 +1579,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
       E_PUSH: `the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6), then ${rerun}`,
       E_METRICS: `run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4)`,
       E_DATA_ONLY: `read logs/{date}.daily.log, then ${rerun}`, E_ZH: "nothing: the English edition is published and later runs translate its findings",
-      E_ISSUE: `if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before 11:00; otherwise ${rerun}, which finds the issue due and writes only the issue; after E_METRICS, first run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun`,
+      E_ISSUE: `if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before 11:00; otherwise ${rerun}, which finds the issue due and writes only the issue when the day file is full or partial; after a data-only day file (E_METRICS, a late start or a failed filing) it redoes the filing first, which takes up to about 30 minutes; after E_METRICS, first run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun`,
       E_SANDBOX: "the agent's sandbox is wrong; run npm run agent:check -- --sandbox and fix SPEC §9.5's settings before the next run",
       E_LIMIT: "the account's usage limit stopped the agent; the data-only edition stands; runs resume when the limit window resets",
       E_AGENT: rerun, E_TIMEOUT: rerun, E_VALIDATION: `${rerun}; the draft is in needs-review/{date}/`,
@@ -3455,6 +3460,40 @@ describe("a Breaking morning (SPEC §8.8)", () => {
     expect(lines(chatFor(old, "2026-10-30")).some((l) => l.startsWith("What changed:"))).toBe(false);
   });
 
+  it("prints no Breaking block on a weekday data-only morning: the fall shows in 'Climbed or fell' and the explainer is in the reply file", () => {
+    const c = copyOfSample();
+    const fall = dayIn(c, "2026-10-30");
+    const id = fall.items[0]!.finding_id;
+    fall.breaking = id;
+    Object.assign(fall, { edition: "data_only", items: [], corrections: [], sources: [], note: null });
+    const run = runRecord(fall.date, { outcome: "published_data_only", edition: "data_only", error_code: "E_AGENT", full_published_at: null, deploy: { triggered: true, ready_at: at(fall.date, "03:58"), shows_date: fall.date, shows_edition: "data_only", shows_issue: null } });
+    const ls = checkChat(chatFor(c, fall.date, { runs: [run] }), SITE, { cap: CHAT_MAX_LINES });
+    expect(ls[0]).toBe(`**${SITE_NAME} ${fall.date} · data-only edition, published ${hm(fall.published_at)}** (E_AGENT)`);
+    expect(ls[1]).toBe(`Climbed or fell: ${norm(filed(c, id, fall.date).title.en)} ${RUNG_INFO.checked.en} → ${RUNG_INFO.disputed.en}`);
+    expect(ls.some((l) => l.startsWith("**Breaking") || l.startsWith("What was found.") || l.startsWith("**What was found."))).toBe(false);
+    expect(ls.length).toBeLessThan(BREAKING_REPLY_MAX_LINES);
+    // The reply file of the same morning does hold it, first.
+    const reply = lines(renderReply(fall, c, SITE));
+    expect(reply[2]).toBe("");
+    expect(reply[3]).toBe(`**Breaking: ${norm(filed(c, id, fall.date).title.en)}** (${id})`);
+    expect(reply.some((l) => l.startsWith("**What was found.**"))).toBe(true);
+  });
+
+  it("prints the Breaking block of a Saturday's issue edition from the day file's breaking, whatever the day file's edition (SPEC §8.8)", () => {
+    const w = saturday();
+    const id = w.issue.developments[0]!.finding_id;
+    Object.assign(w.day, { edition: "data_only", items: [], corrections: [], sources: [], note: null, breaking: id });
+    const base = runRecord(w.date);
+    const run = runRecord(w.date, {
+      outcome: "published_data_only", edition: "data_only", error_code: "E_AGENT", issue: issueRecord(w.date), full_published_at: null,
+      deploy: { ...base.deploy, shows_edition: "data_only", shows_issue: w.date },
+    });
+    const ls = lines(chatFor(w.content, w.date, { runs: [run] }));
+    expect(ls[2]).toBe(`**Breaking: ${norm(filed(w.content, id, w.date).title.en)}**`);
+    expect(ls.filter((l) => l.startsWith("**Breaking: "))).toHaveLength(1);
+    expect(ls.some((l) => l.startsWith("Today: Data-only edition: "))).toBe(true);
+  });
+
   it("prints no block when the Breaking finding did not load, and names nothing of it", () => {
     const c = copyOfSample();
     const id = day.breaking!;
@@ -3523,6 +3562,9 @@ function spanDays(text: string): [string, string] {
   return [`${y}-${ISO_MONTHS[m1 ?? m2!]}-${pad(d1!)}`, `${y}-${ISO_MONTHS[m2!]}-${pad(d2!)}`];
 }
 
+/** Sentences joined by "; " as §8.8 reads: a full stop that ends an entry followed by another is dropped (never `.;`), the last entry keeps its own. */
+const semicolons = (list: string[]) => list.map((e, i) => (i < list.length - 1 ? e.replace(/\.$/, "") : e)).join("; ");
+
 /** The weekly or special issue as the chat edition, every line, written from the issue, the day file, the findings and the runs. */
 function expectedIssue(
   c: Content, issue: Issue, day: DayFile | null, runs: RunRecord[],
@@ -3540,7 +3582,7 @@ function expectedIssue(
   ];
   if (breakingId !== null) out.push(...expectedBreaking(c, day!));
   const numbered = issue.developments.flatMap((d, i) => (known(d.finding_id) && d.finding_id !== breakingId ? [{ d, i }] : []));
-  if (numbered.length) out.push("**This week**");
+  if (numbered.length) out.push(`**${issue.format === "weekly" ? "This week" : "The developments"}**`);
   numbered.forEach(({ d, i }, n) => {
     const f = filed(c, d.finding_id, D);
     const s = SIGNIFICANCE_INFO[d.significance];
@@ -3552,7 +3594,7 @@ function expectedIssue(
   const waiting = issue.waiting.filter((id) => known(id) && filed(c, id, D).big_if_holds !== null).slice(0, 3);
   if (waiting.length) {
     const more = issue.waiting_total - waiting.length;
-    out.push(`Big claims waiting: ${[...waiting.map((id) => `${title(id)}: ${norm(filed(c, id, D).big_if_holds!.en)}`), ...(more > 0 ? [`and ${more} more`] : [])].join("; ")}`);
+    out.push(`Big claims waiting: ${semicolons([...waiting.map((id) => `${title(id)}: ${norm(filed(c, id, D).big_if_holds!.en)}`), ...(more > 0 ? [`and ${more} more`] : [])])}`);
   }
   out.push(`Trend: ${norm(issue.trend.text.en)} ${SITE}/trends`, ...disclosed("trend"));
   const piece = c.learn.find((p) => p.id === issue.learn);
@@ -3561,7 +3603,7 @@ function expectedIssue(
   if (held.length) {
     const shown = held.slice(0, 3).map((h) => norm(h.text.en));
     const flagged = issue.didnt_hold.some((h, i) => known(h.finding_id) && i < 3 && issue.disclosure.includes(`didnt_hold.${i}`));
-    out.push(`Didn't hold up: ${[...shown, ...(held.length > 3 ? [`and ${held.length - 3} more`] : [])].join("; ")}${flagged ? ` ${DISCLOSURE.en}` : ""}`);
+    out.push(`Didn't hold up: ${semicolons([...shown, ...(held.length > 3 ? [`and ${held.length - 3} more`] : [])])}${flagged ? ` ${DISCLOSURE.en}` : ""}`);
   } else if (issue.didnt_hold.length === 0) {
     out.push(`Didn't hold up: ${NONE_FOUND.en}`);
   }
@@ -3710,7 +3752,7 @@ describe("the issue as the chat edition (SPEC §8.8)", () => {
     const id = w.issue.developments[0]!.finding_id;
     w.issue.didnt_hold = Array.from({ length: 5 }, (_, i) => ({ finding_id: id, text: { en: `Held-up text ${i}.`, zh: null } }));
     const line = lines(chatFor(w.content, w.date)).find((l) => l.startsWith("Didn't hold up: "))!;
-    expect(line).toBe("Didn't hold up: Held-up text 0.; Held-up text 1.; Held-up text 2.; and 2 more");
+    expect(line).toBe("Didn't hold up: Held-up text 0; Held-up text 1; Held-up text 2; and 2 more");
     // Entries whose finding did not load are left out, and with none left the line goes rather than claiming there was none.
     w.content.findings = w.content.findings.filter((f) => f.id !== id);
     expect(lines(chatFor(w.content, w.date)).some((l) => l.startsWith("Didn't hold up"))).toBe(false);
@@ -3728,6 +3770,56 @@ describe("the issue as the chat edition (SPEC §8.8)", () => {
     const w = saturday();
     const ls = lines(renderChat({ ...(chatInputFor({ date: w.date, content: w.content, runs: w.runs, siteUrl: SITE }) as Extract<ChatInput, { kind: "issue" }>), runs: [] }, SITE));
     expect(ls.some((l) => l.startsWith("Run "))).toBe(false);
+  });
+
+  it("heads the special issue's developments 'The developments' (page text issue.developments) and a weekly issue's 'This week'", () => {
+    const special = specialIssue(content);
+    const ls = lines(issueChatFromContent(content, special.id, SITE)!);
+    expect(special.developments.length).toBeGreaterThan(0);
+    expect(ls).toContain("**The developments**");
+    expect(ls).not.toContain("**This week**");
+    expect(pageText("issue.developments", "en")).toBe("The developments");
+    expect(ls.indexOf("**The developments**")).toBe(ls.findIndex((l) => l.startsWith("1. ")) - 1);
+    const w = saturday();
+    expect(lines(chatFor(w.content, w.date, { runs: w.runs }))).toContain("**This week**");
+    expect(lines(chatFor(w.content, w.date, { runs: w.runs }))).not.toContain("**The developments**");
+    // With no development loaded, neither heading prints.
+    for (const f of special.developments) w.content.findings = w.content.findings.filter((x) => x.id !== f.finding_id);
+    expect(lines(issueChatFromContent(w.content, special.id, SITE)!).some((l) => l === "**The developments**" || l === "**This week**")).toBe(false);
+  });
+
+  it("never prints '.;' in Big claims waiting or Didn't hold up: an entry's closing full stop is dropped before the '; ', the last keeps its own", () => {
+    const w = saturday();
+    const renderOf = () => lines(chatFor(w.content, w.date, { runs: w.runs }));
+    w.issue.waiting = w.issue.developments.slice(0, 3).map((d) => d.finding_id);
+    for (const id of w.issue.waiting) findingIn(w.content, id).big_if_holds = { en: "It would settle the question.", zh: null };
+    w.issue.waiting_total = 3;
+    const three = renderOf();
+    const claims = three.find((l) => l.startsWith("Big claims waiting: "))!;
+    expect(claims).not.toContain(".;");
+    expect(claims.split("; ")).toHaveLength(3);
+    expect(claims.endsWith("It would settle the question.")).toBe(true);
+    expect(claims.split("; ").slice(0, 2).every((e) => !e.endsWith("."))).toBe(true);
+    // The 'and k more' tail is an entry of its own: no stop is added to it, and the entry before it loses its stop.
+    w.issue.waiting_total = 5;
+    const tail = renderOf().find((l) => l.startsWith("Big claims waiting: "))!;
+    expect(tail.endsWith("It would settle the question; and 2 more")).toBe(true);
+    expect(tail).not.toContain(".;");
+    // An ellipsis is not a stop to drop.
+    findingIn(w.content, w.issue.waiting[0]!).big_if_holds!.en = "It would settle the question...";
+    expect(renderOf().find((l) => l.startsWith("Big claims waiting: "))).toContain("settle the question...; ");
+    // Didn't hold up: three entries and a tail, each a sentence.
+    const held = w.issue.developments.map((d, i) => ({ finding_id: d.finding_id, text: { en: `It did not hold, case ${i + 1}.`, zh: null } }));
+    w.issue.didnt_hold = held;
+    const down = renderOf().find((l) => l.startsWith("Didn't hold up: "))!;
+    expect(down).toBe(`Didn't hold up: It did not hold, case 1; It did not hold, case 2; It did not hold, case 3; and ${held.length - 3} more`);
+    w.issue.didnt_hold = held.slice(0, 2);
+    expect(renderOf().find((l) => l.startsWith("Didn't hold up: "))).toBe("Didn't hold up: It did not hold, case 1; It did not hold, case 2.");
+    // Every sample edition: no '.;' anywhere in an issue's chat.
+    for (const issue of content.issues) {
+      const text = issue.format === "special" ? issueChatFromContent(content, issue.id, SITE)! : chatFor(content, issue.date);
+      expect(text, issue.id).not.toContain(".;");
+    }
   });
 
   it("prints the special issue through issueChatFromContent with no Today, Notes or Run line, and not as the Saturday edition", () => {
@@ -3887,9 +3979,9 @@ describe("the issue edition's Breaking block, its fit and its disclosure (SPEC �
     const id = w.issue.developments[0]!.finding_id;
     w.issue.didnt_hold = [{ finding_id: id, text: { en: "First thing.", zh: null } }, { finding_id: id, text: { en: "Second thing.", zh: null } }];
     w.issue.disclosure = ["didnt_hold.1"];
-    expect(renderOf(w)).toContain(`Didn't hold up: First thing.; Second thing. ${DISCLOSURE.en}`);
+    expect(renderOf(w)).toContain(`Didn't hold up: First thing; Second thing. ${DISCLOSURE.en}`);
     w.issue.disclosure = [];
-    expect(renderOf(w)).toContain("Didn't hold up: First thing.; Second thing.");
+    expect(renderOf(w)).toContain("Didn't hold up: First thing; Second thing.");
   });
 });
 
@@ -4301,8 +4393,8 @@ function expectedReplyBlock(c: Content, date: string, label: string, entry: { id
   ];
 }
 
-/** The day file's own part of the reply file: its items, the findings it only names, the lists and the note. */
-function expectedDayReply(c: Content, day: DayFile): string[] {
+/** The day file's own part of the reply file: its items (numbered with `itemWord`: `Item`, or `Filed today` on a Saturday), the findings it only names, the lists and the note. */
+function expectedDayReply(c: Content, day: DayFile, itemWord: string = "Item"): string[] {
   const D = day.date;
   const known = (id: string) => c.findings.some((f) => f.id === id);
   const out: string[] = [];
@@ -4314,7 +4406,7 @@ function expectedDayReply(c: Content, day: DayFile): string[] {
   };
   const items = day.items.filter((e) => known(e.finding_id));
   if (day.breaking !== null && known(day.breaking) && !items.some((e) => e.finding_id === day.breaking)) block("Breaking: ", day.breaking, null);
-  items.forEach((e, i) => block(`Item ${i + 1}${e.finding_id === day.breaking ? " (Breaking)" : ""}: `, e.finding_id, e.new ? null : e.update!.en));
+  items.forEach((e, i) => block(`${itemWord} ${i + 1}${e.finding_id === day.breaking ? " (Breaking)" : ""}: `, e.finding_id, e.new ? null : e.update!.en));
   for (const id of [...day.rung_changes.map((m) => m.finding_id), ...day.corrections.flatMap((x) => (x.finding_id === null ? [] : [x.finding_id])), ...day.reports.map((r) => r.finding_id)]) {
     block("Also named: ", id, null);
   }
@@ -4370,20 +4462,20 @@ function expectedSaturdayReply(c: Content, issue: Issue, day: DayFile): string[]
   const held = issue.didnt_hold.filter((h) => known(h.finding_id)).flatMap((h) => [`- ${norm(h.text.en)} (${h.finding_id})`, ...disclosed(`didnt_hold.${issue.didnt_hold.indexOf(h)}`)]);
   out.push("", "**Didn't hold up**", ...(issue.didnt_hold.length === 0 ? [NONE_FOUND.en] : held));
   // The day file's part, with no finding twice.
-  const rest = expectedDayReplyWithout(c, day, printed);
+  const rest = expectedDayReplyWithout(c, day, printed, "Filed today");
   if (rest.length) out.push("", "**Today**", ...rest);
   return out;
 }
 
 /** `expectedDayReply()` for a day file whose findings in `printed` the reply has already printed. */
-function expectedDayReplyWithout(c: Content, day: DayFile, printed: Set<string>): string[] {
-  const full = expectedDayReply(c, day);
+function expectedDayReplyWithout(c: Content, day: DayFile, printed: Set<string>, itemWord: string): string[] {
+  const full = expectedDayReply(c, day, itemWord);
   const out: string[] = [];
   let skipping = false;
   for (let i = 0; i < full.length; i += 1) {
     const line = full[i]!;
-    const heading = /^\*\*(?:Breaking|Item \d+(?: \(Breaking\))?|Also named): .*\*\* \(([^)]+)\)$/.exec(line);
-    if (line === "" && full[i + 1] !== undefined && /^\*\*(?:Breaking|Item \d+|Also named): /.test(full[i + 1]!)) {
+    const heading = /^\*\*(?:Breaking|(?:Item|Filed today) \d+(?: \(Breaking\))?|Also named): .*\*\* \(([^)]+)\)$/.exec(line);
+    if (line === "" && full[i + 1] !== undefined && /^\*\*(?:Breaking|(?:Item|Filed today) \d+|Also named): /.test(full[i + 1]!)) {
       const id = /\(([^)]+)\)$/.exec(full[i + 1]!)?.[1];
       skipping = id !== undefined && printed.has(id);
       if (skipping) continue;
@@ -4491,6 +4583,39 @@ describe("the reply file of a day file and of a Saturday (SPEC §8.8)", () => {
     const at = ls.findIndex((l) => l.startsWith("**Development 2: "));
     expect(ls[at + 1]).toBe(norm(issue.developments[1]!.text.en));
     expect(ls[at + 2]).toBe(`Page: ${SITE}/findings/${issue.developments[1]!.finding_id}`);
+  });
+
+  it("numbers a Saturday's own filings 'Filed today N', so 'Item N' never names a second finding next to 'Development N' (explain item 2 is development 2)", () => {
+    const w = saturday();
+    const inIssue = new Set(w.issue.developments.map((d) => d.finding_id));
+    const [a, b] = w.content.findings.filter((f) => !inIssue.has(f.id)).map((f) => f.id);
+    w.day.items = [{ finding_id: a!, new: false, update: { en: "Back. A later fact.", zh: null } }, { finding_id: b!, new: true, update: null }];
+    const ls = lines(renderReply(w.day, w.content, SITE));
+    expect(ls).toEqual([...head(w.date), ...expectedSaturdayReply(w.content, w.issue, w.day)]);
+    expect(ITEMS_FILED_TODAY).toBe("Filed today");
+    expect(ls.filter((l) => l.startsWith("**Item "))).toEqual([]);
+    expect(ls.filter((l) => l.startsWith("**Filed today ")).map((l) => l.split(":")[0])).toEqual(["**Filed today 1", "**Filed today 2"]);
+    expect(ls.indexOf("**Today**")).toBeLessThan(ls.findIndex((l) => l.startsWith("**Filed today 1: ")));
+    // The chat edition's numbers and the reply's: each 'Development N' appears once, and no other heading uses a bare number.
+    const numbered = ls.filter((l) => /^\*\*(?:Development|Item|Filed today) \d+/.test(l)).map((l) => /^\*\*([A-Za-z ]+ \d+)/.exec(l)![1]);
+    expect(new Set(numbered).size).toBe(numbered.length);
+    // A finding that is both a development and a filing prints once, as the development, and the filings keep their own count.
+    w.day.items = [{ finding_id: w.issue.developments[0]!.finding_id, new: true, update: null }, { finding_id: b!, new: true, update: null }];
+    const both = lines(renderReply(w.day, w.content, SITE));
+    expect(both.filter((l) => l.includes(`(${w.issue.developments[0]!.finding_id})`) && l.startsWith("**"))).toHaveLength(1);
+    expect(both.filter((l) => l.startsWith("**Filed today ")).map((l) => l.split(":")[0])).toEqual(["**Filed today 2"]);
+    expect(both.some((l) => l.startsWith("**Item "))).toBe(false);
+  });
+
+  it("keeps 'Item N' for a weekday day file, and for a Saturday whose issue is not stored", () => {
+    const w = saturday();
+    const gone = withoutIssue(w.content, w.date);
+    const day = dayIn(gone, w.date);
+    day.items = [{ finding_id: gone.findings[0]!.id, new: true, update: null }];
+    const ls = lines(renderReply(day, gone, SITE));
+    expect(ls.filter((l) => l.startsWith("**Item 1: "))).toHaveLength(1);
+    expect(ls.some((l) => l.startsWith("**Filed today "))).toBe(false);
+    expect(ls).toEqual([...head(w.date), ...expectedDayReply(gone, day)]);
   });
 
   it("puts the Breaking block first on a Saturday, numbers the developments without it, and prints a finding that is both a development and an item once", () => {

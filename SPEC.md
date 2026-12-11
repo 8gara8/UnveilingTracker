@@ -6832,8 +6832,9 @@ the order an issue's `waiting` uses (§4.16). `aiLandmarks()` is the findings fi
 order. `learnByKind()` returns `{ discovery, concept }`, each with the used pieces first (newest `first_used`, then newest `published`, then
 `id`) and then the unused (newest `published`, then `id`). `correctionsForIssue()` and `correctionsForLearn()` return the stored corrections
 whose `issue_id` or `learn_id` names the record, newest first. `screenedThisWeek()` returns `{ ranked, mornings }`: the sum of
-`runs[last].candidates.ranked` over the status files dated in the week that hold one, and how many such files there are; `ranked` is null
-when none does. `newestBrief()` and `briefByDate()` return a `Brief` (§6).
+`candidates.ranked` of the newest run record that has candidates, over the status files dated in the week that hold one, and how many such
+files there are; `ranked` is null when none does. A later record with no candidates (an issue-only rerun skips collect; a skipped Run now
+adds a record) leaves the morning's count in place, the rule the chat edition's day line uses for `R screened` (§8.8). `newestBrief()` and `briefByDate()` return a `Brief` (§6).
 
 A daily, Monday or Sunday brief stored from before R3 may carry a story (§4.5). The page treats one as it treats a day file: its story and
 items are filings by `first_brief`, its `rung_changes` are moves, and the Lead rule may pick its story's finding. The brief stays whole at
@@ -7779,7 +7780,10 @@ or not an issue is stored); a full or partial one is `skip_published`, unless it
   keeps the stored issue, and `applyDraft()` takes it out only when the new day file's Breaking finding or a field's places would make
   the issue fail ISSUE_SECTIONS or ISSUE_FIELD_CAP (`issueStandsBeside()`, §8.7), when stage 9a writes a new one as on a forced rerun.
 - A Saturday whose stage 3 ended `E_METRICS` has only a data-only day file, so its rerun after the state push (§5.4) is `resume`, not
-  `issue_due`: the filing, then stage 9a from stage 3's fresh metrics.
+  `issue_due`: collect, the filing (at most 30 minutes before the issue pass under `--no-deadline`), the full edition with the staged
+  metrics, then stage 9a from stage 3's fresh metrics; the whole rerun can take most of the 75 minutes. The same holds for a Saturday that
+  started too late to file or whose filing failed. `tests/daily.test.ts` covers the first run (`published_data_only`, three commits) and
+  `tests/preflight.test.ts` the state (a data-only day file on a Saturday is `resume`).
 - `--force` on a Saturday is `replace`. When the new edition publishes, `applyDraft()` (§8.7, called with `force`) takes the stored issue D out first
   (`rollbackIssue()`, before `rollbackEdition()`), so stage 9a finds none and writes a new one with `force` true; when the filing fails,
   the earlier edition and its issue stand and stage 9a logs that an issue is stored.
@@ -7891,8 +7895,11 @@ above); the `issue` record's `failed` outcome and its note always carry the caus
 not publish; the day's findings are published." Its next step, word for word (`NEXT_STEP.E_ISSUE`, `{date}` filled by `nextStepFor()`): "if
 the issue draft validated, in /Users/kobol/Projects/UnveilingTracker run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date}
 --issue before 11:00; otherwise rerun from 05:30 to 09:45: zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --no-deadline, which
-finds the issue due and writes only the issue; after E_METRICS, first run npm run backfill -- --pace --refresh --push in
-/Users/kobol/Projects/UnveilingTracker, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun". `E_AUTH`, `E_LIMIT` and
+finds the issue due and writes only the issue when the day file is full or partial; after a data-only day file (E_METRICS, a late start or a
+failed filing) it redoes the filing first, which takes up to about 30 minutes; after E_METRICS, first run npm run backfill -- --pace --refresh
+--push in /Users/kobol/Projects/UnveilingTracker, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun". Which rerun
+it is follows the stored day file (Reruns, above): a data-only day file is `resume`, so the rerun files again and then writes the issue, and
+only a full or partial one is `issue_due`, which writes the issue alone. `E_AUTH`, `E_LIMIT` and
 `E_SANDBOX` in the issue pass have a step of their own in the reply (`issueNextStep()`, §8.8): the token renewal, the window's reset or
 the settings, each ending in the rerun, the day's findings being published. A dry run's next step is the default dry-run line, as
 `E_ZH`'s. There is no `NOTE_ORDER` or `CHAT_NOTES` entry for it: the reply's issue line, "Weekly issue not published (E_ISSUE):
@@ -8695,6 +8702,12 @@ the finding's rung history holds the entry with that rung, the change's date and
 The six parts print as stored. A Breaking finding that did not load prints no block (the day line stands alone). A Breaking item that is also
 in `items` is named by its title in the line, as every item is, and its text prints once, in the block.
 
+**A Breaking item on a data-only morning.** A weekday whose day file is data-only prints the data-only format whether or not the file's
+`breaking` is set (a script fall can set it, §4.5, when the filing then fails): no Breaking block, no `breakingBlock()` call and no change to the
+format's lines, so `BREAKING_REPLY_MAX_LINES` does not apply to it. The fall shows in `Climbed or fell:` with its route badge, and the finding's
+explainer is in the reply file, which prints the Breaking block first whatever the edition. The Saturday issue edition prints the block from the
+day file's `breaking` whatever its `edition` (the next paragraph). `tests/chat.test.ts` pins both.
+
 **Saturday: the weekly issue as the chat edition** (`renderIssueChat()`, from the stored issue, its findings, the day file D and the run
 records, as committed; the special issue through `--issue` too, with the differences noted):
 
@@ -8703,7 +8716,7 @@ records, as committed; the special issue through `--issue` too, with the differe
 <week>
 [DISCLOSURE, when the issue's `disclosure` lists `week`]
 [the Breaking block, when D's day file has one that loaded]
-**This week**
+**This week**   (the special issue: **The developments**, the page text `issue.developments`)
 1. <title> · <pips WORD> · <field> · <badge> · <text>[ DISCLOSURE] <siteUrl>/findings/<id>
 2. …
 On the ladder: <title> <From> → <badge>; … (at most 5, then "; and k more")
@@ -8727,7 +8740,11 @@ Run HH:MM to HH:MM · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] 
   stored them. A development whose finding is the morning's Breaking item leaves the numbered list (the block carries it) and the numbers run
   on without a gap. The ladder lines read the issue's `ladder`; `Big claims waiting` prints each finding's `big_if_holds.en`; `Didn't hold
   up` prints each `didnt_hold` text, or `NONE_FOUND` when the issue has none, and is left out when it has entries but none loaded. A line is
-  left out when its findings did not load. The numbered lines carry the route badge only, never ` · Open` (the Breaking block and the reply
+  left out when its findings did not load. In `Big claims waiting` and `Didn't hold up` the entries are stored sentences, so a closing full
+  stop is dropped from each entry that another follows (the line never reads `.;`); the last entry keeps its own, an ellipsis is kept, and
+  the `and k more` tail has none.
+  The developments' heading is `**This week**` for a weekly issue and `**The developments**` for the special issue (`issue.developments`),
+  which covers the year so far; with no development loaded there is no heading. The numbered lines carry the route badge only, never ` · Open` (the Breaking block and the reply
   file's `Filed as:` carry it).
 - **Disclosure.** `DISCLOSURE` follows a development's text when the issue's `disclosure` lists `developments.<i>` or the finding is flagged;
   stands once at the end of the `Didn't hold up` line when the issue lists `didnt_hold.<i>` for an entry shown; and stands on its own line
@@ -8761,7 +8778,8 @@ from the newest run record that holds an `issue` record (`IssueRecord`, §4.8):
 | `ok` with no stored issue | no line (it cannot happen: publish stores the issue first) |
 
 The line names `E_ISSUE` whatever the cause; the cause shows in the next step (`issueNextStep()`): `NEXT_STEP.E_ISSUE` for an `E_ISSUE` or any
-other cause (its three branches: the hand publish, the rerun that finds the issue due, and the backfill after `E_METRICS`); for `E_AUTH`, its
+other cause (its three branches: the hand publish, the rerun, which writes only the issue after a full or partial day file and files first after a
+data-only one, and the backfill after `E_METRICS`); for `E_AUTH`, its
 own step (JL renews the token, then the rerun); for `E_LIMIT`, `the account's usage limit stopped the agent, but the day's findings are
 published; when the limit window resets, <the rerun>`; for `E_SANDBOX`, its step then the rerun; in a dry run `DRY_RUN_NEXT_STEP.E_ISSUE`.
 The cause is read from the record's `note` (`ISSUE_NOTE_RES.failed`, the text `NOTES.issueFailed(code)` writes), so there is no Notes entry
@@ -8856,7 +8874,9 @@ A day file's reply and a Saturday's keep these rules (validated model text and f
 
 **A day file's reply** has the heading `**Unveiling Tracker D · reply file**` and the `REPLY_INTRO` line, a Breaking block first when its
 finding is not an item (`Breaking: <title>`), each item that loaded as `Item N: <title>` (N counts the items that loaded, so "explain item
-2" is the second filed finding; the Breaking one reads `Item N (Breaking): <title>`), the other findings the day file names (rung changes,
+2" is the second filed finding; the Breaking one reads `Item N (Breaking): <title>`; on a Saturday whose weekly issue the reply prints, the
+items read `Filed today N: <title>` instead, `ITEMS_FILED_TODAY`, with the same count, so that `Item N` there can only be development N), the
+other findings the day file names (rung changes,
 corrections, reports) as `Also named: <title>`, each block as a weekday reply holds it (id, `Page:`, `Filed as:` with the route badge and
 Open mark, the whole of a returning update as `Back:`, the six parts, `Rung:` and `Rung history:` with route badges, `Since then:`,
 `Terms:`), then `**Climbed or fell**` (with routes), `**Corrections**` (a correction aimed at an issue or a Learn piece names its id),
@@ -8867,7 +8887,10 @@ week text, the Breaking block, `Development N: <title>` blocks (the development'
 inline when the issue lists it, then the finding's block), `**On the ladder**`, `**Big claims waiting**` (title, id and `big_if_holds`,
 then `- and k more`), `**Trend**`, `**Learn: <title>** (id)` with the piece's whole text, and `**Didn't hold up**` (or `NONE_FOUND`). The
 numbers are the chat edition's: the Breaking development is first and unnumbered and the others run from 1, so "explain item 2" reads the
-same development in both files.
+same development in both files. The reply file has no `Item N` heading on a Saturday whose issue is stored: the day file's own filings
+under `**Today**` read `Filed today N: <title>` (and `Filed today N (Breaking): <title>`), counted as a day file's items are, and a
+finding that is both a development and a filing prints once, as the development, with the day file's `Back:` line, so the filings keep their
+own count. A Saturday whose issue is not stored prints its day file as a weekday day file does, with `Item N`.
 
 ### 8.9 recheck.ts
 
@@ -9791,7 +9814,8 @@ Codex's settings (the link in the PR).
   by about 04:21; the deploy check may end as a note ("The site did not show this issue within N minutes.") and the links check does not
   start. Nothing to do (§8.2, A Saturday morning).
 - **The issue pass fails or runs out of time.** `E_ISSUE`; the day file stands and the reply says the issue is not out. A rerun from 05:30
-  to 09:45 writes only the issue, or, when the draft validated, the hand publish `npm run publish -- --date D --issue` before 11:00 does
+  to 09:45 writes only the issue when the day file is full or partial (after a data-only day file it files again first, which takes up to
+  about 30 minutes more), or, when the draft validated, the hand publish `npm run publish -- --date D --issue` before 11:00 does
   (the manual runs above; §8.7).
 - **`E_LIMIT` or `E_AUTH` during the issue pass.** The issue is not published and the day file stands; the issue record's note names the
   cause, and the run's code is `E_ISSUE` when it has no other. The usage window resets, or JL renews the token (§9.6), and then the

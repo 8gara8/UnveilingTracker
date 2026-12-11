@@ -37,7 +37,7 @@ import type { Issue } from "./schema/issue";
 import type { Correction } from "./schema/misc";
 import type { RunRecord, RunStage } from "./schema/status";
 import { SITE_NAME, siteUrl as configuredSiteUrl } from "./site";
-import { issueCoversShort } from "./page-text";
+import { issueCoversShort, pageText } from "./page-text";
 import { escapeRegExp, splitSentences } from "./text";
 import {
   AI_ROLE_INFO, CANARY_TOKEN, DISCLOSURE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FIELD_INFO, ISSUE_FORMAT_INFO, NONE_FOUND, NO_AI_PART, OPEN_BADGE,
@@ -129,7 +129,7 @@ export const NEXT_STEP: Readonly<Record<ErrorCode, string>> = {
   E_METRICS: BACKFILL_FIX,
   E_DATA_ONLY: `read logs/{date}.daily.log, then ${RERUN}`,
   E_ZH: "nothing: the English edition is published and later runs translate its findings",
-  E_ISSUE: `if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before ${SCHEDULE.publish_until}; otherwise ${RERUN}, which finds the issue due and writes only the issue; after E_METRICS, first ${BACKFILL_FIX} and then that rerun`,
+  E_ISSUE: `if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before ${SCHEDULE.publish_until}; otherwise ${RERUN}, which finds the issue due and writes only the issue when the day file is full or partial; after a data-only day file (E_METRICS, a late start or a failed filing) it redoes the filing first, which takes up to about 30 minutes; after E_METRICS, first ${BACKFILL_FIX} and then that rerun`,
   E_SANDBOX: "the agent's sandbox is wrong; run npm run agent:check -- --sandbox and fix SPEC §9.5's settings before the next run",
   E_LIMIT: "the account's usage limit stopped the agent; the data-only edition stands; runs resume when the limit window resets",
   E_AGENT: RERUN,
@@ -305,7 +305,8 @@ export const ISSUE_NOTE_RES = { failed: /^Weekly issue not published \((E_[A-Z_]
 
 /**
  * The next step of a failed issue (§8.2): a dry run's `DRY_RUN_NEXT_STEP.E_ISSUE`. Otherwise `NEXT_STEP.E_ISSUE`, which holds all three branches
- * (the hand publish, the rerun that finds the issue due, and §5.4's fix after `E_METRICS`), except for the three causes with a fix of their own:
+ * (the hand publish, the rerun, which writes only the issue after a full or partial day file and files first after a data-only one, and §5.4's fix
+ * after `E_METRICS`), except for the three causes with a fix of their own:
  * `E_AUTH` (its own step, which ends in the rerun), `E_LIMIT` (the window resets, then the rerun: the day file stands) and `E_SANDBOX` (the
  * settings, then the rerun). `{date}` is filled.
  */
@@ -835,9 +836,17 @@ function changeEntries(brief: Brief, find: (id: string) => Finding | undefined):
   });
 }
 
-/** At most `max` (3) entries, then "and k more", joined by "; ". */
-function capped(entries: readonly string[], max = 3): string {
-  return [...entries.slice(0, max), ...(entries.length > max ? [`and ${entries.length - max} more`] : [])].join("; ");
+/**
+ * Entries joined by "; ". With `sentences` (each entry is a stored sentence, so it may end in a full stop), the stop that ends an entry followed by
+ * another is dropped, so a line never reads `.;` (§8.8); the last entry keeps its own, and an `and k more` tail is an entry that has none.
+ */
+function joined(list: readonly string[], sentences = false): string {
+  return (sentences ? list.map((e, i) => (i < list.length - 1 ? e.replace(/(?<!\.)\.$/, "") : e)) : list).join("; ");
+}
+
+/** At most `max` (3) entries, then "and k more", joined by "; " (`sentences`: see `joined()`). */
+function capped(entries: readonly string[], max = 3, sentences = false): string {
+  return joined([...entries.slice(0, max), ...(entries.length > max ? [`and ${entries.length - max} more`] : [])], sentences);
 }
 
 /** The "target" a correction names: its finding, edition date, term, issue or Learn piece (a day file's correction may name the last two). */
@@ -1186,7 +1195,8 @@ function issueRunLine(input: Extract<ChatInput, { kind: "issue" }>): string | nu
 /**
  * The issue as the chat edition (§8.8, "The weekly issue"), as raw lines (`renderChat()` guards them): the header with the two days the page names
  * (`issueCoversShort()`), `week`, the Breaking block when D's day file has one (its development leaves the numbered list and the numbers run on
- * with no gap), `**This week**` with a line for each development (its field, significance, rung and route as the issue stored them), the ladder
+ * with no gap), `**This week**` (`**The developments**` for the special issue, which covers more than a week) with a line for each development (its field,
+ * significance, rung and route as the issue stored them), the ladder
  * (at most 5), the big claims waiting (at most 3; `and k more` counts `waiting_total`), the trend, the Learn piece, what did not hold up (at most 3,
  * or `NONE_FOUND`), the full issue's link, the Today part, Notes and the Run line. A development whose finding did not load is left out. The
  * disclosure follows the line it belongs to. When there are more than `ISSUE_CHAT_MAX_LINES` lines the developments from the end become one
@@ -1236,16 +1246,16 @@ export function renderIssueChat(input: Extract<ChatInput, { kind: "issue" }>, si
 
   const before = [
     header, oneLine(issue.week.en), ...disclosed("week"), ...breaking,
-    ...(numbered.length > 0 ? ["**This week**"] : []),
+    ...(numbered.length > 0 ? [`**${issue.format === "weekly" ? "This week" : pageText("issue.developments", "en")}**`] : []),
   ];
   const after = [
     moves.length > 0 ? `On the ladder: ${capped(moves, 5)}` : null,
-    waiting.length > 0 ? `Big claims waiting: ${[...waiting, ...(waitingMore > 0 ? [`and ${waitingMore} more`] : [])].join("; ")}` : null,
+    waiting.length > 0 ? `Big claims waiting: ${joined([...waiting, ...(waitingMore > 0 ? [`and ${waitingMore} more`] : [])], true)}` : null,
     `Trend: ${oneLine(issue.trend.text.en)} ${site}/trends`,
     ...disclosed("trend"),
     piece === undefined ? null : `Learn: ${oneLine(piece.title.en)} ${site}/learn/${piece.id}`,
     heldUp.length > 0
-      ? `Didn't hold up: ${capped(heldUp.map((h) => h.text))}${heldShown.some((h) => h.disclosed) ? ` ${DISCLOSURE.en}` : ""}`
+      ? `Didn't hold up: ${capped(heldUp.map((h) => h.text), 3, true)}${heldShown.some((h) => h.disclosed) ? ` ${DISCLOSURE.en}` : ""}`
       : issue.didnt_hold.length === 0 ? `Didn't hold up: ${NONE_FOUND.en}` : null,
     input.dryRun ? dryRunLine(D) : `Full issue: ${site}/issues/${issue.id}`,
     todayLine(input, site),
@@ -1562,6 +1572,9 @@ export function fallbackChat(date: string, error: unknown): string {
 
 // ── The reply file (§8.8) ────────────────────────────────────────────────────────────────────────
 
+/** The word that numbers a Saturday reply's own filings in place of `Item` (§8.8): `Item N` there is the chat edition's development N. */
+export const ITEMS_FILED_TODAY = "Filed today";
+
 /** The fixed line under the reply file's heading. */
 export const REPLY_INTRO = "This file holds the text of this edition, for answering a reader's reply. Answer only from it.";
 
@@ -1693,9 +1706,11 @@ function issueReplyLines(issue: Issue, day: DayFile, content: ChatContent, block
 /**
  * A day file's part of the reply (§8.8): a Breaking block first when its finding is not an item, each item as `Item N: ` (N counts the items that
  * loaded; `Item N (Breaking): ` for the Breaking one), the other findings the day file names as `Also named: `, the climbed or fell list with routes,
- * the corrections and report decisions, and the day file's note. `block` prints each finding once across the whole reply.
+ * the corrections and report decisions, and the day file's note. `block` prints each finding once across the whole reply. On a Saturday whose stored
+ * issue the reply prints, `itemWord` is `ITEMS_FILED_TODAY`: the chat edition numbers the issue's developments, so `Item 2` must name only the
+ * second development there, and the day's own filings read `Filed today N: `.
  */
-function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock): string[] {
+function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock, itemWord: string = "Item"): string[] {
   const find = filedLookup(content, day.date);
   const out: string[] = [];
   const items = day.items.flatMap((e) => shownOf(e, find) ?? []);
@@ -1703,7 +1718,7 @@ function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock): s
   const breakingEntry = breaking === undefined ? null : namedOnly(breaking.id, find);
   const inItems = breaking !== undefined && items.some((s) => s.f.id === breaking.id);
   if (breakingEntry !== null && !inItems) out.push(...block("Breaking: ", breakingEntry));
-  items.forEach((s, i) => out.push(...block(`Item ${i + 1}${breaking !== undefined && s.f.id === breaking.id ? " (Breaking)" : ""}: `, s)));
+  items.forEach((s, i) => out.push(...block(`${itemWord} ${i + 1}${breaking !== undefined && s.f.id === breaking.id ? " (Breaking)" : ""}: `, s)));
   const others = [
     ...day.rung_changes.map((c) => c.finding_id),
     ...day.corrections.flatMap((c) => (c.finding_id === null ? [] : [c.finding_id])),
@@ -1726,7 +1741,8 @@ function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock): s
  * Also noted line, the Climbed or fell entries, and the reasons of the corrections and report decisions the brief lists, with `DISCLOSURE` under
  * each part that carries it. A day file's reply holds the same for what it files, with route badges, a Breaking block first and its note; a
  * Saturday's holds the stored weekly issue first (the week, the Breaking block, each development with the finding's full block, the ladder, the big
- * claims waiting, the trend, the Learn piece's text and what did not hold up), then the day file's own part, no finding twice. Never a source's
+ * claims waiting, the trend, the Learn piece's text and what did not hold up), then the day file's own part under `**Today**` (its items as `Filed today N`,
+ * never `Item N`, which on a Saturday is the issue's development N), no finding twice. Never a source's
  * title, publisher or URL, a quote, a `who` name or a reaction. `o.checkers` is `config/checkers.json`'s entries, which a legacy rung entry's route needs.
  */
 export function renderReply(stored: Brief, content: ChatContent, siteUrl: string, o: { checkers?: readonly Checker[] } = {}): string {
@@ -1746,7 +1762,7 @@ export function renderReply(stored: Brief, content: ChatContent, siteUrl: string
     };
     const issue = weekday(D) === 6 ? content.issues.find((i) => i.format === "weekly" && i.date === D) : undefined;
     if (issue !== undefined) out.push(...issueReplyLines(issue, stored, content, block));
-    const part = dayReplyLines(stored, content, block);
+    const part = dayReplyLines(stored, content, block, issue === undefined ? "Item" : ITEMS_FILED_TODAY);
     out.push(...(issue !== undefined && part.length > 0 ? ["", "**Today**"] : []), ...part);
     return `${out.map((l) => chatGuard(l, site)).join("\n")}\n`;
   }
