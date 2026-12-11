@@ -713,21 +713,24 @@ describe("settleCounter: read, failed and not read today", () => {
   });
 });
 
-describe("countersDue: counters are read on Mondays, and when forced", () => {
-  it("is true on a Monday and false on every other day", () => {
-    expect(countersDue("2026-11-23")).toBe(true);
-    for (const d of ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29"]) expect(countersDue(d)).toBe(false);
+describe("countersDue: counters are read on Saturdays, the day of the weekly issue, and when forced (SPEC §5.7)", () => {
+  it("is true on a Saturday and false on every other day, the Monday of the old rhythm included", () => {
+    expect(countersDue("2026-10-24")).toBe(true);
+    expect(countersDue("2026-11-21")).toBe(true);
+    // The six days after Saturday 2026-10-24 (Sunday to Friday) and the six after Saturday 2026-11-21, which include both Mondays
+    for (const d of ["2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30"]) expect(countersDue(d), d).toBe(false);
+    for (const d of ["2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27"]) expect(countersDue(d), d).toBe(false);
   });
 
-  it("is true on any day when forced (`metrics --counters`)", () => {
-    expect(countersDue("2026-11-25", true)).toBe(true);
+  it("is true on every day of a week when forced (`metrics --counters`), and a forced Saturday stays true", () => {
+    for (const d of ["2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30"]) expect(countersDue(d, true), d).toBe(true);
     expect(countersDue("2026-11-25", false)).toBe(false);
   });
 });
 
 describe("computeCounters: the seven readings of a day", () => {
   const configCounters = SEED.counters.counters;
-  const MONDAY = "2026-11-23";
+  const SATURDAY = "2026-11-21";
   const TUESDAY = "2026-11-24";
   const ok = (id: string, over: Partial<CounterReading> = {}): CounterReading => {
     const c = counter(id);
@@ -739,7 +742,7 @@ describe("computeCounters: the seven readings of a day", () => {
     inputs: ["erdos_ai", "mathlib_theorems", "ai_drugs", "pdb_structures", "ai_retractions"].map((id) => ({ id, requests: [REQ], value: id === "mathlib_theorems" ? 100 : id === "ai_drugs" ? 20 : id === "pdb_structures" ? 300 : id === "ai_retractions" ? 400 : 7 })),
   };
   const run = (over: Partial<Parameters<typeof computeCounters>[0]> = {}) => computeCounters({
-    counters: configCounters, date: MONDAY, readToday: true, attempts: {}, previous: null, findings: [], corrections: [], ...over,
+    counters: configCounters, date: SATURDAY, readToday: true, attempts: {}, previous: null, findings: [], corrections: [], ...over,
   });
 
   it("returns one reading and one manifest row for each counter, in the config's order", () => {
@@ -751,12 +754,12 @@ describe("computeCounters: the seven readings of a day", () => {
   });
 
   it("reads each API counter from its attempt on a day it is read", () => {
-    const attempts = { mathlib_theorems: attemptFor(mathlibTheorems(mathlib, 150, MONDAY)), pdb_structures: attemptFor(ok("pdb_structures", { value: 0, as_of: MONDAY }), [REQ]) };
+    const attempts = { mathlib_theorems: attemptFor(mathlibTheorems(mathlib, 150, SATURDAY)), pdb_structures: attemptFor(ok("pdb_structures", { value: 0, as_of: SATURDAY }), [REQ]) };
     const r = run({ attempts, previous: previousWeek });
     const m = r.readings.find((x) => x.id === "mathlib_theorems")!;
-    expect(m).toMatchObject({ value: 150, as_of: MONDAY, status: "ok" });
+    expect(m).toMatchObject({ value: 150, as_of: SATURDAY, status: "ok" });
     expect(r.inputs.find((x) => x.id === "mathlib_theorems")).toEqual({ id: "mathlib_theorems", requests: [REQ2], value: 150 });
-    expect(r.readings.find((x) => x.id === "pdb_structures")).toMatchObject({ value: 0, as_of: MONDAY });
+    expect(r.readings.find((x) => x.id === "pdb_structures")).toMatchObject({ value: 0, as_of: SATURDAY });
   });
 
   it("keeps the last reading of an API counter stale when its attempt failed, and says so in the log", () => {
@@ -781,7 +784,7 @@ describe("computeCounters: the seven readings of a day", () => {
     const withFigures = configCounters.map((c) => (c.id === "full_bibles"
       ? { ...c, figures: [{ as_of: "2024-09-30", total: 756, source_url: "https://www.wycliffe.net/ut-sample/a" }, { as_of: "2025-09-30", total: 775, source_url: "https://www.wycliffe.net/ut-sample/b" }] }
       : c));
-    for (const [date, readToday] of [[MONDAY, true], [TUESDAY, false]] as const) {
+    for (const [date, readToday] of [[SATURDAY, true], [TUESDAY, false]] as const) {
       const r = run({ counters: withFigures, date, readToday });
       expect(r.readings.find((x) => x.id === "full_bibles")).toMatchObject({ value: 19, as_of: "2025-09-30", status: "ok" });
       expect(r.inputs.find((x) => x.id === "full_bibles")).toEqual({ id: "full_bibles", requests: [], value: 19 });
@@ -792,7 +795,7 @@ describe("computeCounters: the seven readings of a day", () => {
 
   it("reads a manual counter other than full_bibles from the config every day, so a pull request shows at once", () => {
     const manualErdos = configCounters.map((c) => (c.id === "erdos_ai" ? { ...c, kind: "manual" as const, value: 41, as_of: "2026-11-20" } : c));
-    for (const [date, readToday] of [[MONDAY, true], [TUESDAY, false]] as const) {
+    for (const [date, readToday] of [[SATURDAY, true], [TUESDAY, false]] as const) {
       const r = run({ counters: manualErdos, date, readToday, previous: previousWeek });
       expect(r.readings.find((x) => x.id === "erdos_ai")).toEqual({ id: "erdos_ai", kind: "manual", value: 41, as_of: "2026-11-20", breakdown: [], source_url: counter("erdos_ai").source_url, status: "ok" });
       expect(r.inputs.find((x) => x.id === "erdos_ai")).toEqual({ id: "erdos_ai", requests: [], value: 41 });
@@ -801,38 +804,39 @@ describe("computeCounters: the seven readings of a day", () => {
 
   it("computes the ledger counter on a day the counters are read, and carries it on another", () => {
     const f = fnd("hum-2026-0001");
-    const monday = run({ findings: [f], previous: previousWeek });
-    expect(monday.readings.find((x) => x.id === "ancient_texts_ai")).toMatchObject({ value: 1, as_of: "2026-11-22", status: "ok" });
-    expect(monday.inputs.find((x) => x.id === "ancient_texts_ai")).toEqual({ id: "ancient_texts_ai", requests: [], value: 1 });
+    const saturday = run({ findings: [f], previous: previousWeek });
+    expect(saturday.readings.find((x) => x.id === "ancient_texts_ai")).toMatchObject({ value: 1, as_of: "2026-11-20", status: "ok" });
+    expect(saturday.inputs.find((x) => x.id === "ancient_texts_ai")).toEqual({ id: "ancient_texts_ai", requests: [], value: 1 });
     const tuesday = run({ date: TUESDAY, readToday: false, findings: [f], previous: previousWeek });
     expect(tuesday.readings.find((x) => x.id === "ancient_texts_ai")).toMatchObject({ value: 2, as_of: "2026-11-15", status: "ok" });
     expect(run({ date: TUESDAY, readToday: false, findings: [f] }).readings.find((x) => x.id === "ancient_texts_ai")!.status).toBe("missing");
   });
 
-  it("counts a finding refiled by a correction from the first Monday reading after the correction's date (§4.10)", () => {
+  it("counts a finding refiled by a correction from the first Saturday reading after the correction's date (§4.10)", () => {
     const f = fnd("bio-2026-0001", { field: "biology", subfield: "proteins" });
     const corrections = [refile("C-0001", "2026-11-25", f.id, "field", "humanities"), refile("C-0002", "2026-11-25", f.id, "subfield", "ancient-texts")];
-    const prior: PreviousCounters = { readings: [ok("ancient_texts_ai", { value: 0, as_of: "2026-11-22" })], inputs: [] };
-    // Wednesday the correction is dated, Thursday the morning after: both days carry Monday's reading
-    for (const date of ["2026-11-25", "2026-11-26", "2026-11-29"]) {
-      expect(run({ date, readToday: false, findings: [f], corrections, previous: prior }).readings.find((x) => x.id === "ancient_texts_ai")).toMatchObject({ value: 0, as_of: "2026-11-22" });
+    const prior: PreviousCounters = { readings: [ok("ancient_texts_ai", { value: 0, as_of: "2026-11-20" })], inputs: [] };
+    // Wednesday the correction is dated, Thursday and Friday the days after: each carries Saturday's reading
+    for (const date of ["2026-11-25", "2026-11-26", "2026-11-27"]) {
+      expect(run({ date, readToday: countersDue(date), findings: [f], corrections, previous: prior }).readings.find((x) => x.id === "ancient_texts_ai"), date).toMatchObject({ value: 0, as_of: "2026-11-20" });
     }
-    // The next Monday reads it, as filed on Sunday 2026-11-29
-    expect(run({ date: "2026-11-30", readToday: true, findings: [f], corrections, previous: prior }).readings.find((x) => x.id === "ancient_texts_ai")).toMatchObject({ value: 1, as_of: "2026-11-29" });
+    // The next Saturday reads it, as filed on Friday 2026-11-27
+    expect(run({ date: "2026-11-28", readToday: countersDue("2026-11-28"), findings: [f], corrections, previous: prior }).readings.find((x) => x.id === "ancient_texts_ai")).toMatchObject({ value: 1, as_of: "2026-11-27" });
     // and a forced reading on a Thursday reads it too (`metrics --counters`)
     expect(run({ date: "2026-11-26", readToday: countersDue("2026-11-26", true), findings: [f], corrections, previous: prior }).readings.find((x) => x.id === "ancient_texts_ai")).toMatchObject({ value: 1, as_of: "2026-11-25" });
   });
 
-  it("counts a humanities finding whose subfield becomes ancient-texts from the first Monday reading after the correction's date (§4.10)", () => {
+  it("counts a humanities finding whose subfield becomes ancient-texts from the first Saturday reading after the correction's date (§4.10)", () => {
     const f = fnd("hum-2026-0001", { subfield: "theology" });
     const corrections = [refile("C-0001", "2026-11-26", f.id, "subfield", "ancient-texts")];
-    const prior: PreviousCounters = { readings: [ok("ancient_texts_ai", { value: 0, as_of: "2026-11-22" })], inputs: [] };
-    for (const date of ["2026-11-26", "2026-11-27", "2026-12-06"]) {
+    const prior: PreviousCounters = { readings: [ok("ancient_texts_ai", { value: 0, as_of: "2026-11-20" })], inputs: [] };
+    // Thursday the correction is dated, Friday, and Sunday and Monday after the reading of Saturday: Monday no longer reads
+    for (const date of ["2026-11-26", "2026-11-27", "2026-11-23", "2026-11-30"]) {
       expect(run({ date, readToday: countersDue(date), findings: [f], corrections, previous: prior }).readings.find((x) => x.id === "ancient_texts_ai"), date)
-        .toMatchObject({ value: 0, as_of: "2026-11-22" });
+        .toMatchObject({ value: 0, as_of: "2026-11-20" });
     }
-    expect(run({ date: "2026-11-30", readToday: countersDue("2026-11-30"), findings: [f], corrections, previous: prior }).readings.find((x) => x.id === "ancient_texts_ai"))
-      .toMatchObject({ value: 1, as_of: "2026-11-29" });
+    expect(run({ date: "2026-11-28", readToday: countersDue("2026-11-28"), findings: [f], corrections, previous: prior }).readings.find((x) => x.id === "ancient_texts_ai"))
+      .toMatchObject({ value: 1, as_of: "2026-11-27" });
   });
 
   it("refuses a ledger counter that is not ancient_texts_ai", () => {

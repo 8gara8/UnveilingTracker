@@ -17,7 +17,7 @@
 // `PackFeed` is Cyber's with `kind` from the registry's four kinds and `newest` a `PublishedAt`; `injection_flags` and
 // the `injection_like` flag are Cyber's; `data_cutoff_utc` is dropped (the Pace has its own cutoff, §5.2) and
 // `arxiv_announcement` is new (§4.14); `TimeWindow` is Cyber's from its common.ts, with the check that the window has a
-// length; `RungWatchFile` is new.
+// length; `RungWatchFile` is new (R3 adds its `proposed` and `fast`).
 
 import { z } from "zod";
 import {
@@ -93,21 +93,36 @@ export const Pack = z.strictObject({
   injection_flags: Count.describe("How many candidates carry a flag"),
 });
 
+/** The most URLs `cache/rung-watch.json` keeps for one finding in `proposed`: the fast routes' memory of what they proposed (SPEC §5.8). */
+export const PROPOSED_MAX = 50;
+
 /**
- * `cache/rung-watch.json` (SPEC §5.8): the date of each followed finding's last complete check, in id order. A finding
- * not in it counts as never checked, and a missing file or one that fails this schema counts every finding so, which only
- * restarts the rotation. Only the `recheck` stage of a morning run writes it.
+ * `cache/rung-watch.json` (SPEC §5.8): the date of each followed finding's last complete check (`checked`), the addresses the fast routes
+ * already proposed for a finding (`proposed`, in the order sent, so an unanswered proposal does not return every morning) and the last
+ * morning all of a finding's fast reads were sent (`fast`, the rotation's memory), each in id order. A finding not in `checked` counts as
+ * never checked, and a missing file or one that fails this schema counts every finding so and forgets every proposal, which only restarts
+ * the rotation. `proposed` and `fast` default to empty, so a file written before R3 still reads. Only the `recheck` stage of a morning run
+ * writes it.
  */
 export const RungWatchFile = z.strictObject({
   schema_version: z.literal(1),
   checked: z.record(FindingId, IsoDate),
+  proposed: z.record(FindingId, z.array(HttpsUrl).max(PROPOSED_MAX)).default({}),
+  fast: z.record(FindingId, IsoDate).default({}),
 }).superRefine((f, ctx) => {
-  const ids = Object.keys(f.checked);
-  ids.forEach((id, i) => {
-    if (i > 0 && id <= ids[i - 1]!) {
-      ctx.addIssue({ code: "custom", message: "checked is in id order, with no id twice", path: ["checked", id] });
-    }
-  });
+  for (const key of ["checked", "proposed", "fast"] as const) {
+    const ids = Object.keys(f[key]);
+    ids.forEach((id, i) => {
+      if (i > 0 && id <= ids[i - 1]!) {
+        ctx.addIssue({ code: "custom", message: `${key} is in id order, with no id twice`, path: [key, id] });
+      }
+    });
+  }
+  for (const [id, urls] of Object.entries(f.proposed)) {
+    urls.forEach((url, i) => {
+      if (urls.indexOf(url) !== i) ctx.addIssue({ code: "custom", message: "A proposed address is listed once for a finding", path: ["proposed", id, i] });
+    });
+  }
 });
 
 export type TimeWindow = z.infer<typeof TimeWindow>;

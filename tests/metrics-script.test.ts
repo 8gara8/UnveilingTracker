@@ -489,37 +489,37 @@ describe("the version check (SPEC §5.4: E_METRICS)", () => {
 });
 
 describe("the counters (SPEC §5.7, §8.4)", () => {
-  /** A Monday, whose run reads the counters; its cutoff is the same Sunday as the Thursday's. */
-  const MONDAY = "2026-10-26";
-  const monday = (over: Partial<RunMetricsOptions> = {}) => runMetrics({ date: MONDAY, root, now: new Date(`${MONDAY}T03:20:00+08:00`), apiKey: null, ...over });
+  /** A Saturday, the day of the weekly issue, whose run reads the counters; its cutoff is the same Sunday as the Thursday's. */
+  const SATURDAY = "2026-10-24";
+  const saturday = (over: Partial<RunMetricsOptions> = {}) => runMetrics({ date: SATURDAY, root, now: new Date(`${SATURDAY}T03:20:00+08:00`), apiKey: null, ...over });
 
-  it("reads the four API counters on a Monday, dated the day they were read, with the requests and the bodies' hashes in the manifest", async () => {
+  it("reads the four API counters on a Saturday, dated the day they were read, with the requests and the bodies' hashes in the manifest", async () => {
     seedState({ cutoff: CUTOFF, updated: "2026-10-21" });
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
-    const w = serveCounterSources(world, config, MONDAY);
-    const r = await monday();
+    const w = serveCounterSources(world, config, SATURDAY);
+    const r = await saturday();
     expect(r.code).toBe(0);
-    const metrics = MetricsFile.parse(readJson(path.join(staged(MONDAY), "metrics", `${MONDAY}.json`)));
+    const metrics = MetricsFile.parse(readJson(path.join(staged(SATURDAY), "metrics", `${SATURDAY}.json`)));
     const by = new Map(metrics.counters.map((c) => [c.id, c]));
-    expect(by.get("mathlib_theorems")).toMatchObject({ value: w.mathlib, as_of: MONDAY, status: "ok", breakdown: [] });
+    expect(by.get("mathlib_theorems")).toMatchObject({ value: w.mathlib, as_of: SATURDAY, status: "ok", breakdown: [] });
     const drugs = config.aiDrugs.drugs.filter((d) => d.approved !== null || d.trials.length > 0).length;
     const approved = config.aiDrugs.drugs.filter((d) => d.approved !== null).length;
-    expect(by.get("ai_drugs")).toMatchObject({ value: drugs, as_of: MONDAY, status: "ok" });
+    expect(by.get("ai_drugs")).toMatchObject({ value: drugs, as_of: SATURDAY, status: "ok" });
     expect(by.get("ai_drugs")!.breakdown).toEqual([
       { key: "1", value: 0 }, { key: "2", value: drugs - approved }, { key: "3", value: 0 }, { key: "approved", value: approved },
     ]);
-    expect(by.get("pdb_structures")).toMatchObject({ value: 4_632 + 3, as_of: MONDAY, status: "ok" });
+    expect(by.get("pdb_structures")).toMatchObject({ value: 4_632 + 3, as_of: SATURDAY, status: "ok" });
     expect(by.get("pdb_structures")!.breakdown).toEqual([{ key: "2025", value: 17_052 + 1 }, { key: "2026", value: 4_635 }]);
-    expect(by.get("ai_retractions")).toMatchObject({ value: 2, as_of: MONDAY, status: "ok" });
+    expect(by.get("ai_retractions")).toMatchObject({ value: 2, as_of: SATURDAY, status: "ok" });
     expect(by.get("ai_retractions")!.breakdown).toEqual([{ key: "2025", value: 1 }, { key: "2026", value: 2 }]);
     expect(by.get("erdos_ai")).toMatchObject({ kind: "manual", value: 69, as_of: "2026-06-30" });
     expect(by.get("full_bibles")).toMatchObject({ kind: "manual", value: 20, as_of: "2025-08-01" });
-    expect(by.get("ancient_texts_ai")).toMatchObject({ kind: "ledger", value: 0, as_of: "2026-10-25" });
+    expect(by.get("ancient_texts_ai")).toMatchObject({ kind: "ledger", value: 0, as_of: "2026-10-23" });
 
-    const manifest = InputsManifest.parse(readJson(path.join(staged(MONDAY), "metrics", "inputs", `${MONDAY}.json`)));
+    const manifest = InputsManifest.parse(readJson(path.join(staged(SATURDAY), "metrics", "inputs", `${SATURDAY}.json`)));
     const row = new Map(manifest.counters.map((c) => [c.id, c]));
     expect(row.get("mathlib_theorems")!.requests).toEqual([
-      { url: config.sources.feeds.find((f) => f.id === "mathlib-stats")!.url, fetched_at: "2026-10-26T03:20:00+08:00", sha256: expect.stringMatching(/^[0-9a-f]{64}$/) },
+      { url: config.sources.feeds.find((f) => f.id === "mathlib-stats")!.url, fetched_at: "2026-10-24T03:20:00+08:00", sha256: expect.stringMatching(/^[0-9a-f]{64}$/) },
     ]);
     expect(row.get("pdb_structures")!.requests).toHaveLength(3);
     expect(row.get("pdb_structures")!.requests[2]!.url).toBe(config.sources.feeds.find((f) => f.id === "rcsb-unreleased")!.url);
@@ -532,24 +532,25 @@ describe("the counters (SPEC §5.7, §8.4)", () => {
     );
   });
 
-  it("does not read the counters on another day, and carries each last reading with its own date, status and requests", async () => {
+  it("does not read the counters on another day, a Monday included, and carries each last reading with its own date, status and requests", async () => {
     seedState({ cutoff: CUTOFF, updated: "2026-10-21" });
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
-    serveCounterSources(world, config, MONDAY);
-    await monday();
-    adopt(MONDAY);
-    const before = MetricsFile.parse(readJson(path.join(root, "content", "metrics", `${MONDAY}.json`)));
-    const beforeRows = InputsManifest.parse(readJson(path.join(root, "content", "metrics", "inputs", `${MONDAY}.json`))).counters;
-    // The counters' sources answer nothing on Tuesday: a read would show.
+    serveCounterSources(world, config, SATURDAY);
+    await saturday();
+    adopt(SATURDAY);
+    const before = MetricsFile.parse(readJson(path.join(root, "content", "metrics", `${SATURDAY}.json`)));
+    const beforeRows = InputsManifest.parse(readJson(path.join(root, "content", "metrics", "inputs", `${SATURDAY}.json`))).counters;
+    // The counters' sources answer nothing on the Monday: a read would show.
     world.close();
     world = new OpenAlexWorld(paceQuery(config.index));
     world.use();
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
-    const tuesday = "2026-10-27";
-    const r = await runMetrics({ date: tuesday, root, now: new Date(`${tuesday}T03:20:00+08:00`), apiKey: null });
+    // The Monday after: the day the counters were read before the weekly issue, and no longer.
+    const monday = "2026-10-26";
+    const r = await runMetrics({ date: monday, root, now: new Date(`${monday}T03:20:00+08:00`), apiKey: null });
     expect(r.code).toBe(0);
-    const after = MetricsFile.parse(readJson(path.join(staged(tuesday), "metrics", `${tuesday}.json`)));
-    const rows = InputsManifest.parse(readJson(path.join(staged(tuesday), "metrics", "inputs", `${tuesday}.json`))).counters;
+    const after = MetricsFile.parse(readJson(path.join(staged(monday), "metrics", `${monday}.json`)));
+    const rows = InputsManifest.parse(readJson(path.join(staged(monday), "metrics", "inputs", `${monday}.json`))).counters;
     for (const id of ["mathlib_theorems", "ai_drugs", "pdb_structures", "ai_retractions"]) {
       expect(after.counters.find((c) => c.id === id), id).toEqual(before.counters.find((c) => c.id === id));
       expect(rows.find((c) => c.id === id), id).toEqual(beforeRows.find((c) => c.id === id));
@@ -561,13 +562,13 @@ describe("the counters (SPEC §5.7, §8.4)", () => {
   it("carries from the newest earlier metrics file, not an older one or a later one, and passes a stray file by", async () => {
     seedState({ cutoff: CUTOFF, updated: "2026-10-21" });
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
-    serveCounterSources(world, config, MONDAY);
-    await monday();
-    adopt(MONDAY);
+    serveCounterSources(world, config, SATURDAY);
+    await saturday();
+    adopt(SATURDAY);
     const dir = path.join(root, "content", "metrics");
-    // A file's name is the date the run reads it by; its own `date` stays the Monday's, so that it is a metrics file the schema accepts.
+    // A file's name is the date the run reads it by; its own `date` stays the Saturday's, so that it is a metrics file the schema accepts.
     const asIf = (name: string, mathlib: number): void => {
-      const file = MetricsFile.parse(readJson(path.join(dir, `${MONDAY}.json`)));
+      const file = MetricsFile.parse(readJson(path.join(dir, `${SATURDAY}.json`)));
       const counters = file.counters.map((c) => (c.id === "mathlib_theorems" ? { ...c, value: mathlib } : c));
       fs.writeFileSync(path.join(dir, `${name}.json`), jsonText(MetricsFile.parse({ ...file, counters }), MetricsFile));
     };
@@ -638,7 +639,7 @@ describe("the counters (SPEC §5.7, §8.4)", () => {
     }
   });
 
-  it("reads them on any day with --counters, and not on a Tuesday without it", async () => {
+  it("reads them on any day with --counters, and not on a Thursday without it", async () => {
     seedState();
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
     const w = serveCounterSources(world, config, D);
@@ -662,15 +663,15 @@ describe("the counters (SPEC §5.7, §8.4)", () => {
     adopt();
     const first = MetricsFile.parse(readJson(path.join(root, "content", "metrics", `${D}.json`)));
     const firstRows = InputsManifest.parse(readJson(path.join(root, "content", "metrics", "inputs", `${D}.json`))).counters;
-    // Monday: every counter source fails (the fixture folder has no answer for them), OpenAlex answers.
+    // Saturday: every counter source fails (the fixture folder has no answer for them), OpenAlex answers.
     world.close();
     world = new OpenAlexWorld(paceQuery(config.index));
     world.use();
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
-    const r = await monday();
+    const r = await saturday();
     expect(r.code).toBe(0);
-    const metrics = MetricsFile.parse(readJson(path.join(staged(MONDAY), "metrics", `${MONDAY}.json`)));
-    const rows = InputsManifest.parse(readJson(path.join(staged(MONDAY), "metrics", "inputs", `${MONDAY}.json`))).counters;
+    const metrics = MetricsFile.parse(readJson(path.join(staged(SATURDAY), "metrics", `${SATURDAY}.json`)));
+    const rows = InputsManifest.parse(readJson(path.join(staged(SATURDAY), "metrics", "inputs", `${SATURDAY}.json`))).counters;
     for (const id of ["mathlib_theorems", "ai_drugs", "pdb_structures", "ai_retractions"]) {
       const was = first.counters.find((c) => c.id === id)!;
       expect(metrics.counters.find((c) => c.id === id), id).toEqual({ ...was, status: "stale" });
@@ -678,15 +679,15 @@ describe("the counters (SPEC §5.7, §8.4)", () => {
       expect(r.lines).toContain(`Counter ${id}: its source failed, the reading of ${D} is kept.`);
       expect(r.lines).toContain(`Counter ${id}: its source gave no reading today.`);
     }
-    expect(metrics.counters.find((c) => c.id === "ancient_texts_ai")).toMatchObject({ as_of: "2026-10-25", status: "ok" });
+    expect(metrics.counters.find((c) => c.id === "ancient_texts_ai")).toMatchObject({ as_of: "2026-10-23", status: "ok" });
   });
 
   it("leaves a counter that fails with no earlier reading missing", async () => {
     seedState({ cutoff: CUTOFF, updated: "2026-10-21" });
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
-    const r = await monday();
+    const r = await saturday();
     expect(r.code).toBe(0);
-    const metrics = MetricsFile.parse(readJson(path.join(staged(MONDAY), "metrics", `${MONDAY}.json`)));
+    const metrics = MetricsFile.parse(readJson(path.join(staged(SATURDAY), "metrics", `${SATURDAY}.json`)));
     for (const id of ["mathlib_theorems", "ai_drugs", "pdb_structures", "ai_retractions"]) {
       expect(metrics.counters.find((c) => c.id === id), id).toMatchObject({ value: null, as_of: null, status: "missing" });
       expect(r.lines).toContain(`Counter ${id}: no reading.`);
@@ -696,10 +697,10 @@ describe("the counters (SPEC §5.7, §8.4)", () => {
   it("does not take half of a counter for a reading: pdb_structures needs both of its sources", async () => {
     seedState({ cutoff: CUTOFF, updated: "2026-10-21" });
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
-    serveCounterSources(world, config, MONDAY);
+    serveCounterSources(world, config, SATURDAY);
     world.serveRaw(config.sources.feeds.find((f) => f.id === "rcsb-unreleased")!.url, "not a holdings file", "text/plain");
-    const r = await monday();
-    const metrics = MetricsFile.parse(readJson(path.join(staged(MONDAY), "metrics", `${MONDAY}.json`)));
+    const r = await saturday();
+    const metrics = MetricsFile.parse(readJson(path.join(staged(SATURDAY), "metrics", `${SATURDAY}.json`)));
     expect(metrics.counters.find((c) => c.id === "pdb_structures")).toMatchObject({ value: null, status: "missing" });
     expect(metrics.counters.find((c) => c.id === "mathlib_theorems")).toMatchObject({ status: "ok" });
     expect(r.lines).toContain("Counter pdb_structures: its source gave no reading today.");
@@ -870,15 +871,15 @@ describe("--recompute (SPEC §8.4: rebuilds D's file from inputs and the cache, 
   it("keeps the committed reading of a counter whose manifest row lists no request: there is nothing to read back, and no crash", async () => {
     seedState();
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
-    const monday = "2026-10-26";
-    serveCounterSources(world, config, monday);
-    await runMetrics({ date: monday, root, now: new Date(`${monday}T03:20:00+08:00`), apiKey: null });
-    committed(monday);
-    const file = path.join(root, "content", "metrics", "inputs", `${monday}.json`);
+    const saturday = "2026-10-24";
+    serveCounterSources(world, config, saturday);
+    await runMetrics({ date: saturday, root, now: new Date(`${saturday}T03:20:00+08:00`), apiKey: null });
+    committed(saturday);
+    const file = path.join(root, "content", "metrics", "inputs", `${saturday}.json`);
     const doc = readJson(file) as { counters: { id: string; requests: unknown[] }[] };
     doc.counters.find((c) => c.id === "mathlib_theorems")!.requests = [];
     fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
-    const r = await runMetrics({ date: monday, root, recompute: true, now: new Date(`${monday}T03:20:00+08:00`), apiKey: null });
+    const r = await runMetrics({ date: saturday, root, recompute: true, now: new Date(`${saturday}T03:20:00+08:00`), apiKey: null });
     expect(r.lines.join("\n")).not.toContain("Cannot read");
     expect(r.code, r.lines.join("\n")).toBe(0);
     expect(r.firstLine).toBe("Reproduced.");
@@ -968,7 +969,7 @@ describe("--recompute (SPEC §8.4: rebuilds D's file from inputs and the cache, 
     expect((await recompute()).lines).toEqual([`metrics/inputs/${D}.json is missing or does not parse: nothing to recompute from.`]);
   });
 
-  it("computes the ledger counter from the findings as they are now when the run read it (a Monday, or --counters, dated the day before D): a finding added since is a difference of that counter alone", async () => {
+  it("computes the ledger counter from the findings as they are now when the run read it (a Saturday, or --counters, dated the day before D): a finding added since is a difference of that counter alone", async () => {
     seedState();
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
     serveCounterSources(world, config, D);
@@ -987,7 +988,7 @@ describe("--recompute (SPEC §8.4: rebuilds D's file from inputs and the cache, 
     expect(r.lines).toContain("C, D and the ledger counter were computed from the findings as they are now.");
   });
 
-  it("leaves the ledger counter a run carried as the file has it: dated another day than the day before D, on a day that is no Monday, it is not computed again", async () => {
+  it("leaves the ledger counter a run carried as the file has it: dated another day than the day before D, on a day that is no Saturday, it is not computed again", async () => {
     seedState();
     world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
     serveCounterSources(world, config, D);
@@ -1001,6 +1002,77 @@ describe("--recompute (SPEC §8.4: rebuilds D's file from inputs and the cache, 
     const r = await recompute();
     // The counter is carried with its date as the file has it, not computed again from the findings added since: the file reproduces.
     expect(r.firstLine).toBe("Reproduced.");
+  });
+
+  describe("the ledger counter's reading day from R3 (SPEC §8.4, §5.7: `readToday` is `as_of` = D - 1, the weekday is not tested)", () => {
+    const SATURDAY = "2026-10-24";
+    const MONDAY = "2026-10-26";
+    const at = (day: string) => new Date(`${day}T03:20:00+08:00`);
+    const metricsOf = (day: string) => MetricsFile.parse(readJson(path.join(root, "content", "metrics", `${day}.json`)));
+    const ledgerIndex = (day: string) => metricsOf(day).counters.findIndex((c) => c.id === "ancient_texts_ai");
+    const recomputeOn = (day: string) => runMetrics({ date: day, root, recompute: true, now: at(day), apiKey: null });
+    /** The run of a day whose counters are read: its API counters from the fixture folder, its ledger counter dated the day before. */
+    async function readOn(day: string, over: Partial<RunMetricsOptions> = {}): Promise<void> {
+      serveCounterSources(world, config, day);
+      const r = await runMetrics({ date: day, root, now: at(day), apiKey: null, ...over });
+      expect(r.code, r.lines.join("\n")).toBe(0);
+      committed(day);
+    }
+
+    it("reproduces a Saturday file from before R3 whose ledger reading was carried (as_of earlier than D - 1), and does not count a finding added since", async () => {
+      seedState({ cutoff: CUTOFF, updated: "2026-10-21" });
+      world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
+      await readOn(SATURDAY);
+      // A file of the old rhythm: Monday 2026-10-19 read the ledger counter (dated Sunday 2026-10-18) and the Saturday carried it.
+      const file = path.join(root, "content", "metrics", `${SATURDAY}.json`);
+      const metrics = metricsOf(SATURDAY);
+      const i = ledgerIndex(SATURDAY);
+      expect(metrics.counters[i]).toMatchObject({ value: 0, as_of: "2026-10-23" });
+      fs.writeFileSync(file, jsonText({ ...metrics, counters: metrics.counters.map((c, k) => (k === i ? { ...c, as_of: "2026-10-18" } : c)) }, MetricsFile));
+      addAncientTextsFinding(root);
+      const r = await recomputeOn(SATURDAY);
+      expect(r.code, r.lines.join("\n")).toBe(0);
+      expect(r.firstLine).toBe("Reproduced.");
+    });
+
+    it("reproduces a Monday file from before R3 whose ledger reading was taken that day (as_of D - 1), and counts a finding added since as that counter's one difference", async () => {
+      seedState({ cutoff: CUTOFF, updated: "2026-10-21" });
+      world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
+      // The old Monday read the counters on its own; `--counters` forces the same read today.
+      await readOn(MONDAY, { counters: true });
+      const i = ledgerIndex(MONDAY);
+      expect(metricsOf(MONDAY).counters[i]).toMatchObject({ value: 0, as_of: "2026-10-25" });
+      expect((await recomputeOn(MONDAY)).firstLine).toBe("Reproduced.");
+      addAncientTextsFinding(root);
+      const r = await recomputeOn(MONDAY);
+      expect(r.code).toBe(1);
+      expect(r.firstLine).toBe(`Not reproduced: the first difference is in metrics/${MONDAY}.json at counters[${i}].value.`);
+    });
+
+    it("reproduces a Monday file from R3 on whose ledger reading was carried from the Saturday (as_of that Friday) and does not count it again", async () => {
+      seedState({ cutoff: CUTOFF, updated: "2026-10-21" });
+      world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
+      await readOn(SATURDAY);
+      expect(metricsOf(SATURDAY).counters[ledgerIndex(SATURDAY)]).toMatchObject({ value: 0, as_of: "2026-10-23" });
+      // The Monday after: its counters' sources answer nothing, and a read would show.
+      world.close();
+      world = new OpenAlexWorld(paceQuery(config.index));
+      world.use();
+      world.serveWeeks(FIRST_FETCHED, LAST_MONDAY);
+      const monday = await runMetrics({ date: MONDAY, root, now: at(MONDAY), apiKey: null });
+      expect(monday.code, monday.lines.join("\n")).toBe(0);
+      committed(MONDAY);
+      expect(metricsOf(MONDAY).counters[ledgerIndex(MONDAY)]).toMatchObject({ value: 0, as_of: "2026-10-23" });
+      addAncientTextsFinding(root);
+      // The weekday is not the test: a Monday that carried its reading is carried again (the old `isMonday(D)` clause would count the finding and fail).
+      const again = await recomputeOn(MONDAY);
+      expect(again.code, again.lines.join("\n")).toBe(0);
+      expect(again.firstLine).toBe("Reproduced.");
+      // The Saturday that did read it sees the finding as the one difference of that counter.
+      const saturday = await recomputeOn(SATURDAY);
+      expect(saturday.code).toBe(1);
+      expect(saturday.firstLine).toBe(`Not reproduced: the first difference is in metrics/${SATURDAY}.json at counters[${ledgerIndex(SATURDAY)}].value.`);
+    });
   });
 
   it("fails when an ok file has no state to join the answers to", async () => {

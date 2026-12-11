@@ -18,17 +18,18 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { loadConfig, type LoadedConfig } from "../lib/config";
-import { addDays, isMonday, isValidDate, taipeiDateOf, taipeiTimestamp, taipeiToday } from "../lib/dates";
+import { addDays, isSaturday, isValidDate, taipeiDateOf, taipeiTimestamp, taipeiToday } from "../lib/dates";
 import type { ScriptInput } from "../lib/apply";
 import { parseArxivEntries } from "../lib/feeds/arxiv";
 import { checkCachePaths } from "../lib/feeds/cache";
 import { fetchBudget, fetchFeed as realFetchFeed, pool, type fetchFeed, type FetchResult } from "../lib/feeds/http";
 import { htmlText, textSha256 } from "../lib/html-text";
 import { byCodeUnit, compareFindingIds } from "../lib/ids";
+import { isBigClaimWaiting } from "../lib/items";
 import { jsonText } from "../lib/json";
 import { isPrimary, primaryKindsFor, type PrimaryConfig } from "../lib/primary";
 import {
-  decideRungChange, isClaimedRung, isFollowed, lastRungDate, rungWatchOrder,
+  FAST_PROPOSAL_NOTES, decideRungChange, isClaimedRung, isFollowed, lastRungDate, rungWatchOrder,
   type JournalRecord, type NoticeRecord, type WatchRecord, type WatchedFinding,
 } from "../lib/rungs";
 import { hiddenTermIds } from "../lib/rules/published";
@@ -42,7 +43,7 @@ import type { LearnPiece } from "../lib/schema/learn";
 import {
   FlaggedRecord, Report, type ArchiveIndex, type ArchiveRef, type Correction, type CorrectionsFile, type ReportsFile,
 } from "../lib/schema/misc";
-import { RungWatchFile } from "../lib/schema/pack";
+import { PROPOSED_MAX, RungWatchFile } from "../lib/schema/pack";
 import { isRemovablePath, correctionRecord } from "../lib/schema/draft";
 import { LinkCheck, type Recheck } from "../lib/schema/status";
 import { contentDir as contentDirSetting } from "../lib/site";
@@ -456,6 +457,8 @@ export const PROPOSAL_NOTES = {
   trial_change: "The registry's status or phase for a trial of this finding changed since the last check. A rung change needs a paper or statement, so the script left it to you.",
   source_missing: "A page this finding cites did not answer at the link check. The script left it to you; correct or replace the source if it is gone.",
   source_changed: "A page this finding cites changed since it was first cited. The script left it to you; check that the finding still matches its source.",
+  // The three kinds the fast routes add (§5.8, "Fast routes"): `lib/rungs.ts` holds their words, since a note is a fixed template of the kind alone.
+  ...FAST_PROPOSAL_NOTES,
 } as const;
 
 export interface RungWatchOptions {
@@ -486,28 +489,62 @@ export interface RungWatchResult {
   not_reached: string[];
   /** The last-check file as this morning leaves it (written only with `writeState`). */
   checked: Record<string, string>;
+  /** What the fast routes did (§5.8, "Fast routes"); null when they did not run this morning. */
+  fast: FastWatchSummary | null;
+}
+
+/** The fast routes' part of a morning, as the run's log shows it: the findings whose reads were all sent, the ones a budget or the time did not reach, and the requests made. */
+export interface FastWatchSummary {
+  /** Ids whose reads were all sent this morning, in id order. */
+  read: string[];
+  /** Ids chosen for this morning that a budget or the time did not reach, in id order. */
+  not_reached: string[];
+  /** How many proposals the fast routes made. */
+  proposals: number;
+  /** Requests made, by what they asked of. */
+  requests: { mathlib_prs: number; openalex: number; curator: number };
 }
 
 const emptyWatch = (checked: Record<string, string>, listed = 0, notReached: string[] = []): RungWatchResult =>
-  ({ script: [], proposals: [], listed, findings_checked: 0, not_reached: notReached, checked });
+  ({ script: [], proposals: [], listed, findings_checked: 0, not_reached: notReached, checked, fast: null });
 
-/** `cache/rung-watch.json`'s `checked`; empty (every finding never checked) when the file is missing or fails its schema. */
-export function readRungWatch(root: string, log: (line: string) => void = noop): Record<string, string> {
+/** What `cache/rung-watch.json` holds (§5.8): the last complete check of each followed finding, the addresses the fast routes proposed, and the last morning a finding's fast reads were all sent. */
+export interface RungWatchState {
+  checked: Record<string, string>;
+  proposed: Record<string, string[]>;
+  fast: Record<string, string>;
+}
+
+const EMPTY_STATE = (): RungWatchState => ({ checked: {}, proposed: {}, fast: {} });
+
+/** `cache/rung-watch.json` read whole; empty (every finding never checked, no proposal remembered) when the file is missing or fails its schema. */
+export function readRungWatchState(root: string, log: (line: string) => void = noop): RungWatchState {
   const file = path.join(root, "cache", "rung-watch.json");
   let text: string;
   try {
     text = fs.readFileSync(file, "utf8");
   } catch {
-    return {};
+    return EMPTY_STATE();
   }
   try {
     const parsed = RungWatchFile.safeParse(JSON.parse(text));
-    if (parsed.success) return { ...parsed.data.checked };
+    if (parsed.success) {
+      return {
+        checked: { ...parsed.data.checked },
+        proposed: Object.fromEntries(Object.entries(parsed.data.proposed).map(([id, urls]) => [id, [...urls]])),
+        fast: { ...parsed.data.fast },
+      };
+    }
   } catch {
     // not JSON
   }
   log("rung watch: cache/rung-watch.json is not valid; every finding counts as never checked.");
-  return {};
+  return EMPTY_STATE();
+}
+
+/** `cache/rung-watch.json`'s `checked`; empty (every finding never checked) when the file is missing or fails its schema. */
+export function readRungWatch(root: string, log: (line: string) => void = noop): Record<string, string> {
+  return readRungWatchState(root, log).checked;
 }
 
 function writeFileAtomic(file: string, text: string): void {
@@ -517,10 +554,24 @@ function writeFileAtomic(file: string, text: string): void {
   fs.renameSync(tmp, file);
 }
 
-/** Writes `cache/rung-watch.json` in code-unit id order, through its schema. */
-export function writeRungWatch(root: string, checked: Readonly<Record<string, string>>): void {
-  const ids = Object.keys(checked).sort(byCodeUnit);
-  const file = { schema_version: 1 as const, checked: Object.fromEntries(ids.map((id) => [id, checked[id]!])) };
+/** True for a whole state, false for the plain `checked` map older callers pass: a state's `checked` is an object, a map's value for such an id is a date. */
+const isWatchState = (x: RungWatchState | Readonly<Record<string, string>>): x is RungWatchState => typeof (x as { checked?: unknown }).checked === "object" && (x as { checked?: unknown }).checked !== null;
+
+/**
+ * Writes `cache/rung-watch.json` in code-unit id order, through its schema. A plain map is the `checked` of a state with nothing proposed and
+ * no fast read remembered (what every caller before R3 meant); a whole state is written as it is. The caller prunes ids that are no longer
+ * stored findings (`recheckFindings()` does, so the file never keeps a retired id's list). A finding's list of proposed addresses is kept to
+ * the newest `PROPOSED_MAX`, the oldest forgotten, so a long list never makes the write throw and lose the morning's state (§5.8).
+ */
+export function writeRungWatch(root: string, state: RungWatchState | Readonly<Record<string, string>>): void {
+  const whole: RungWatchState = isWatchState(state) ? state : { checked: { ...state }, proposed: {}, fast: {} };
+  const ordered = <T>(m: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.keys(m).sort(byCodeUnit).map((id) => [id, m[id]!]));
+  const file = {
+    schema_version: 1 as const,
+    checked: ordered(whole.checked),
+    proposed: ordered(Object.fromEntries(Object.entries(whole.proposed).filter(([, urls]) => urls.length > 0).map(([id, urls]) => [id, urls.slice(-PROPOSED_MAX)]))),
+    fast: ordered(whole.fast),
+  };
   writeFileAtomic(path.join(root, "cache", "rung-watch.json"), jsonText(file, RungWatchFile));
 }
 
@@ -709,8 +760,8 @@ function preprintRefs(f: Finding): PreprintRefs {
 
 /**
  * The rung watch (§5.8, §8.9): script changes and proposals for at most `rung_watch_max` followed findings, chosen by
- * `rungWatchOrder()` from `cache/rung-watch.json`, and on Mondays the Retraction Watch match for every finding not retracted. Crossref's
- * notice checks run first (on Mondays the record of each matched Retraction Watch notice not yet among its finding's sources, then the
+ * `rungWatchOrder()` from `cache/rung-watch.json`, and on Saturdays the Retraction Watch match for every finding not retracted. Crossref's
+ * notice checks run first (on Saturdays the record of each matched Retraction Watch notice not yet among its finding's sources, then the
  * `updates:` batches, both inside `crossref-updates`' budget), then ClinicalTrials.gov (inside `ctgov`'s budget, less what the
  * `ai_drugs` counter spent today), then the climb lookups for claimed and preprint findings (arXiv, bioRxiv and medRxiv, Crossref); all
  * inside 3 minutes. A finding all of whose checks answered is complete; with `writeState`, it takes D in `cache/rung-watch.json` unless
@@ -724,8 +775,12 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
   const findings = readFindings(o.contentDir, log);
   const byId = new Map(findings.map((f) => [f.id, f]));
   const followed = findings.filter((f) => isFollowed(f.rung));
-  const checked = readRungWatch(o.root, log);
-  const order = rungWatchOrder(findings.map((f) => ({ id: f.id, rung: f.rung, first_brief: f.briefs[0] ?? null })), checked, date, config.run.budgets.rung_watch_max);
+  const watchState = readRungWatchState(o.root, log);
+  const checked = watchState.checked;
+  const order = rungWatchOrder(
+    findings.map((f) => ({ id: f.id, rung: f.rung, first_brief: f.briefs[0] ?? null, big_if_holds: isBigClaimWaiting(f) })),
+    checked, date, config.run.budgets.rung_watch_max,
+  );
   const listed = new Set(order);
   const stop = Math.min(o.now() + RUNGS_LIMITS.roundMs, o.endLimit ?? Number.POSITIVE_INFINITY);
   if (stop <= o.now()) {
@@ -753,11 +808,12 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
     extra.set(id, list);
   };
 
-  // Crossref: one budget for the Monday notice records and the `updates:` batches.
+  // Crossref: one budget for the Saturday notice records and the `updates:` batches.
   const crossref = feedOf("crossref-updates");
   const crossrefSpend: Spend | null = crossref === undefined ? null : spendOf(crossref);
-  const monday = isMonday(date);
-  const mondayMatches = monday ? await retractionWatchMatches({ ...o, followed, ctx, crossref, spend: crossrefSpend, incomplete, addRecord }) : null;
+  // The match runs on the day the counters are read (`countersDue()`, §5.7): stage 3 has just fetched the Retraction Watch file, which the match reads back.
+  const saturday = isSaturday(date);
+  const saturdayMatches = saturday ? await retractionWatchMatches({ ...o, followed, ctx, crossref, spend: crossrefSpend, incomplete, addRecord }) : null;
 
   // The notice checks of the morning's list.
   const dois: string[] = [];
@@ -839,7 +895,7 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
   const script: ScriptInput[] = [];
   const proposals: RungProposal[] = [];
   const withChange = new Set<string>();
-  for (const id of [...new Set([...order, ...(mondayMatches ?? [])])].sort(compareFindingIds)) {
+  for (const id of [...new Set([...order, ...(saturdayMatches ?? [])])].sort(compareFindingIds)) {
     const f = byId.get(id);
     if (f === undefined || !isFollowed(f.rung)) continue;
     const watched: WatchedFinding = { id, rung: f.rung, lastRungDate: lastRungDate(f.rung_history), sourceDois: sourceDoisOf(f), ownDois: doisOf(f) };
@@ -873,16 +929,19 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
   for (const id of complete) if (!withChange.has(id)) next[id] = date;
   const notReached = order.filter((id) => incomplete.has(id)).sort(compareFindingIds);
   if (o.writeState === true) {
-    writeRungWatch(o.root, next);
+    // `proposed` and `fast` are kept as they were, less the ids that are no longer stored findings (§5.8).
+    const stored = new Set(findings.map((f) => f.id));
+    const kept = <T>(m: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.entries(m).filter(([id]) => stored.has(id)));
+    writeRungWatch(o.root, { checked: next, proposed: kept(watchState.proposed), fast: kept(watchState.fast) });
     const seen = Object.keys(newBaseline).length > 0 || Object.keys(trialBaseline).length > 0;
     if (seen) writeFileAtomic(trialBaselinePath(o.root), jsonText({ schema_version: 1, trials: Object.fromEntries(Object.keys(newBaseline).sort(byCodeUnit).map((k) => [k, newBaseline[k]!])) }, TrialBaselineFile));
   }
   log(`rung watch: ${complete.length} of ${order.length} findings checked, ${script.length} script change${script.length === 1 ? "" : "s"}, ${valid.length} proposal${valid.length === 1 ? "" : "s"}${notReached.length > 0 ? `, ${notReached.length} not reached` : ""}.`);
-  return { script, proposals: valid, listed: order.length, findings_checked: complete.length, not_reached: notReached, checked: next };
+  return { script, proposals: valid, listed: order.length, findings_checked: complete.length, not_reached: notReached, checked: next, fast: null };
 }
 
 /**
- * The Monday match of the Retraction Watch file (§5.8): for every followed finding with DOIs, the rows of nature `Retraction` or
+ * The Saturday match of the Retraction Watch file (§5.8): for every followed finding with DOIs, the rows of nature `Retraction` or
  * `Expression of concern` whose `OriginalPaperDOI` is one of its DOIs. The notice's Crossref record is read first (inside the
  * `crossref-updates` budget) unless its DOI is already among the finding's sources; no record (404, or a row whose notice is no DOI) is a
  * `no_record` notice for the decision, and a read that failed leaves the finding's check incomplete. Skipped, with a line, when the
@@ -1438,7 +1497,14 @@ export const RecheckLog = z.strictObject({
   proposals: z.array(RungProposal),
   flagged: z.array(FlaggedRecord),
   reports: z.array(Report).nullable(),
-  rungs: z.strictObject({ listed: z.int().min(0), findings_checked: z.int().min(0), not_reached: z.array(FindingId) }).nullable(),
+  rungs: z.strictObject({
+    listed: z.int().min(0), findings_checked: z.int().min(0), not_reached: z.array(FindingId),
+    // The fast routes' part (§5.8); absent or null when they did not run, and absent in a log written before R3.
+    fast: z.strictObject({
+      read: z.array(FindingId), not_reached: z.array(FindingId), proposals: z.int().min(0),
+      requests: z.strictObject({ mathlib_prs: z.int().min(0), openalex: z.int().min(0), curator: z.int().min(0) }),
+    }).nullable().optional(),
+  }).nullable(),
   intake: z.strictObject({
     ok: z.boolean(), added: z.int().min(0), decided: z.int().min(0), ignored: z.array(z.int()), duplicates: z.array(z.int()), requests: z.int().min(0),
   }).nullable(),
