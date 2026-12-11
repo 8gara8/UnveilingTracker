@@ -7649,14 +7649,16 @@ or not an issue is stored); a full or partial one is `skip_published`, unless it
 
 - **`issue_due`**: D is a Saturday, `briefs/D.json` is a stored full or partial brief or day file (a Saturday brief of the old format
   counts too, and the issue is written over it), `issues/D.json` is not stored, the run is not `--force`, `--data-only` or
-  `--no-issue`, and the clock state is `normal` or `after_hard_stop`. The note is "Weekly issue due: the day file is published and the
+  `--no-issue`, and the clock state is `normal`. The note is "Weekly issue due: the day file is published and the
   issue is not." (`NOTES.issueDue`). The run skips the filing: collect is `skipped` (no pack, so the chat edition reads the stored status
   file's feed rows), metrics is the normal stage and finds the committed `metrics/D.json` (reused with `NOTES.reusedMetrics(D)`, so no
   metrics call), the re-check runs with `writeState: false` (the rung watch's memory stays as the morning's own run left it, and the
   reader-report intake still runs), stages 5 to 9 are `skipped` with no note, and `late` is false. Then stage 9a, deploy (waiting for
   `ut-issue`) and links. Its outcome is `published_full` or `published_partial` as the stored day file says, never `failed`, with exit
-  0, and `full_published_at` is untouched; its `error_code` is `E_ISSUE` only when the issue failed. After the hard stop an `issue_due`
-  rerun is allowed, and stage 9a then ends `skipped_late` and the reply says so.
+  0, and `full_published_at` is untouched; its `error_code` is `E_ISSUE` only when the issue failed. After the hard stop (a start without
+  `--no-deadline` after 04:25, the clock state `after_hard_stop`) a full or partial day file with no issue is `skip_published` as on any
+  day: the issue pass could only end `skipped_late`, after two status commits and the re-check's reads, so the run does none of that; the
+  remedy is the `--no-deadline` rerun from 05:30, whose clock is `normal`.
 - `--no-issue` or `--data-only` on a Saturday with a published day file and no issue leaves nothing to do, so the state stays
   `skip_published`.
 - A Saturday whose `issues/D.json` cannot be read reads as having no issue, so it is `issue_due`; `publishIssue()` then refuses (the
