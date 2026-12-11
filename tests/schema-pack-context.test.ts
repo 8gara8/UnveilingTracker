@@ -958,6 +958,12 @@ describe("RungProposal", () => {
     expectTypeOf<RungProposalType["url"]>().toEqualTypeOf<string | null>();
   });
 
+  it("holds an address of at most 2,000 characters, the longest one a link or a stored source may have", () => {
+    const url = (n: number): string => `https://arxiv.org/abs/${"1".repeat(n - "https://arxiv.org/abs/".length)}`;
+    expectValid(RungProposal, { ...proposal(), url: url(2000) });
+    expectMutationFails(RungProposal, proposal(), (p) => { p.url = url(2001); }, "url");
+  });
+
   it("names one of the ten things a check can find, in the order proposals are sorted by (SPEC §5.8)", () => {
     expect([...PROPOSAL_KINDS]).toEqual([
       "retraction", "expression_of_concern", "journal_version", "proof_accepted", "curator_record", "rerun_candidate",

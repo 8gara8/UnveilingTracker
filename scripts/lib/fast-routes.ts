@@ -12,6 +12,7 @@ import type { LoadedConfig } from "../../lib/config";
 import { pool } from "../../lib/feeds/http";
 import { byCodeUnit, compareFindingIds } from "../../lib/ids";
 import { filedAs, hasAiRole, isBigClaimWaiting, isOpen } from "../../lib/items";
+import { primaryTest } from "../../lib/primary";
 import {
   FAST_PROPOSAL_NOTES, FAST_READS, FAST_ROUTE_ROUTE, checkerEntryFor, fastRouteFindings, isCountedRung, routeOf,
   type FastCandidate, type FastRead,
@@ -404,7 +405,9 @@ async function run(o: FastWatchOptions, counts: FastWatchResult["requests"]): Pr
         const cited = typeof w.doi === "string" ? normalizeDoi(w.doi) : null;
         if (cited !== null && own.has(cited)) continue;
         const landing = isObj(w.primary_location) && typeof w.primary_location.landing_page_url === "string" ? w.primary_location.landing_page_url : null;
-        const url = cited !== null ? doiUrl(cited) : landing;
+        // A citing work's DOI is a pattern-checked identifier, so its resolver address is safe to give. Its landing page is a free address that whoever published the work chose, and the filing pass is
+        // told to fetch and cite a proposal's `url`: it is proposed only when it passes the URL test of §4.11 (a primary host), else the next citing work is looked at.
+        const url = cited !== null ? doiUrl(cited) : landing !== null && primaryTest(landing, config).refusal === null ? landing : null;
         if (url === null || !requestable(url)) continue;
         hit(p, { kind: "rerun_candidate", url, date: typeof w.publication_date === "string" && isValidDate(w.publication_date) ? w.publication_date : null });
         break;

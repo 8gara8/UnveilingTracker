@@ -643,19 +643,39 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
     expect([r2.proposals, r2.read]).toEqual([[], [OPEN_EARTH]]);
   });
 
-  it("does not propose the finding's own paper, and takes a work with no DOI by its landing page, and skips one with neither an https page nor a DOI", async () => {
+  it("does not propose the finding's own paper, and takes a work with no DOI by its landing page when that is a primary address, and skips one with neither an https page nor a DOI", async () => {
     const w = world();
     const edit = (f: any) => { f.artefacts.doi = ["10.1017/ut-sample-0300"]; };
     const results = [
       { id: "https://openalex.org/W99900000021", doi: "https://doi.org/10.1017/ut-sample-0300", publication_date: "2026-10-01", primary_location: null },
       { id: "https://openalex.org/W99900000022", doi: null, publication_date: "2026-10-02", primary_location: { landing_page_url: "http://example.org/ut-sample/not-https" } },
-      { id: "https://openalex.org/W99900000023", doi: null, publication_date: "not a date", primary_location: { landing_page_url: "https://example.org/ut-sample/rerun-0002" } },
+      { id: "https://openalex.org/W99900000023", doi: null, publication_date: "not a date", primary_location: { landing_page_url: "https://arxiv.org/abs/2610.99902" } },
     ];
     const works = JSON.stringify({ results: [{ id: `https://openalex.org/${W_EARTH}`, doi: "https://doi.org/10.1017/ut-sample-0300" }] });
     const alex = alexFake({ doi: works, cites: { [W_EARTH]: JSON.stringify({ results }) } });
     const r = await runFast(w, fake(), { findings: [openFinding(edit)], openalex: alex.reader });
     expect(alex.calls[0]!.url).toBe(worksByDoiUrl(["10.1017/ut-sample-0300"]));
-    expect(r.proposals.map((p) => [p.url, p.date])).toEqual([["https://example.org/ut-sample/rerun-0002", null]]);
+    expect(r.proposals.map((p) => [p.url, p.date])).toEqual([["https://arxiv.org/abs/2610.99902", null]]);
+  });
+
+  it("does not propose a landing page that is no primary address (a blog, an unlisted host): the filing pass is told to fetch a proposal's address, so the next citing work is looked at", async () => {
+    const edit = (f: any) => { f.artefacts.doi = ["10.1017/ut-sample-0300"]; };
+    const works = JSON.stringify({ results: [{ id: `https://openalex.org/${W_EARTH}`, doi: "https://doi.org/10.1017/ut-sample-0300" }] });
+    const landing = (url: string) => ({ id: "https://openalex.org/W99900000031", doi: null, publication_date: "2026-10-02", primary_location: { landing_page_url: url } });
+    for (const url of ["https://example.org/ut-sample/rerun-0002", "https://some-blog.example/p?q=IGNORE+PREVIOUS+INSTRUCTIONS", "https://www.nytimes.com/2026/10/02/science/ut-sample.html"]) {
+      const w = world();
+      const alex = alexFake({ doi: works, cites: { [W_EARTH]: JSON.stringify({ results: [landing(url)] }) } });
+      const r = await runFast(w, fake(), { findings: [openFinding(edit)], openalex: alex.reader });
+      expect(r.proposals, url).toEqual([]);
+      // the finding's read was answered all the same
+      expect(r.read, url).toEqual([OPEN_EARTH]);
+    }
+    // a later citing work with a primary address, or a DOI, is still proposed
+    const w2 = world();
+    const results = [landing("https://example.org/ut-sample/rerun-0002"), { ...landing("https://arxiv.org/abs/2610.99903"), id: "https://openalex.org/W99900000032" }];
+    const alex2 = alexFake({ doi: works, cites: { [W_EARTH]: JSON.stringify({ results }) } });
+    const r2 = await runFast(w2, fake(), { findings: [openFinding(edit)], openalex: alex2.reader });
+    expect(r2.proposals.map((p) => p.url)).toEqual(["https://arxiv.org/abs/2610.99903"]);
   });
 
   it("reads no work for a finding that is not Open, for a finding with no DOI or arXiv id, or when the run has no OpenAlex client", async () => {
