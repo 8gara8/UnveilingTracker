@@ -176,7 +176,7 @@ describe("step 3: scheduleFor, every limit of the clock table", () => {
       overrides: {
         run: {
           ...base,
-          schedule: { ...base.schedule, start: "03:10", retry_cutoff: "03:40", zh_start_by: "04:00", hard_stop: "04:20", stale_after: "07:30", publish_until: "10:30" },
+          schedule: { ...base.schedule, start: "03:10", retry_cutoff: "03:40", issue_start_by: "03:50", zh_start_by: "04:00", hard_stop: "04:20", stale_after: "07:30", publish_until: "10:30" },
           pack: { ...base.pack, window_end: "03:20" },
         },
       },

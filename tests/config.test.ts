@@ -273,14 +273,14 @@ describe("config/run.json", () => {
       },
       repos: { repo: "8gara8/UnveilingTracker", branch: "main" },
       schedule: {
-        timezone: "Asia/Taipei", start: "03:15", data_only_target: "03:35", full_target: "04:15", retry_cutoff: "03:50", zh_start_by: "04:05",
-        hard_stop: "04:25", stale_after: "08:00", publish_until: "11:00",
+        timezone: "Asia/Taipei", start: "03:15", data_only_target: "03:35", full_target: "04:15", retry_cutoff: "03:50", issue_start_by: "04:00",
+        zh_start_by: "04:05", hard_stop: "04:25", stale_after: "08:00", publish_until: "11:00",
       },
       budgets: {
         agent_minutes: 30, zh_minutes: 12, zh_reserve_minutes: 14, web_fetches: 40, zh_fetches: 10, repair_rounds: 2, zh_repair_rounds: 1,
         attempts_max: 2, candidates_max: 40, deep_read_max: 15, findings_max: 5, typical_findings: [3, 5], words_target: 1000, words_max: 1300,
         zh_factor: 1.8, reading_grade_soft: 12, reading_grade_max: 14, reports_max: 5, zh_backlog_max: 5, rung_watch_max: 300,
-        publish_reserve_minutes: 4, deploy_wait_minutes: 8,
+        publish_reserve_minutes: 4, deploy_wait_minutes: 8, issue_minutes: 25, issue_repair_rounds: 1, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20,
       },
       pack: { window_end: "03:15", window_hours: 24, lookback_hours: 48 },
       pace: { window_weeks: 13, provisional_weeks: 8, min_cases: 30, min_ratio: 1.25, hold_after_days: 182, check_speed_weeks: 52, check_speed_min_cases: 5 },
@@ -948,12 +948,13 @@ describe("RunFile", () => {
     expectValid(RunFile, run());
     expect(Object.keys(RunFile.shape)).toEqual(["schema_version", "rules_v05_from", "site", "repos", "siblings", "schedule", "budgets", "pack", "pace", "paths", "user_agent", "task_name"]);
     expect(Object.keys(RunFile.shape.schedule.shape)).toEqual([
-      "timezone", "start", "data_only_target", "full_target", "retry_cutoff", "zh_start_by", "hard_stop", "stale_after", "publish_until",
+      "timezone", "start", "data_only_target", "full_target", "retry_cutoff", "issue_start_by", "zh_start_by", "hard_stop", "stale_after", "publish_until",
     ]);
     expect(Object.keys(RunFile.shape.budgets.shape)).toEqual([
       "agent_minutes", "zh_minutes", "zh_reserve_minutes", "web_fetches", "zh_fetches", "repair_rounds", "zh_repair_rounds", "attempts_max", "candidates_max",
       "deep_read_max", "findings_max", "typical_findings", "words_target", "words_max", "zh_factor", "reading_grade_soft", "reading_grade_max", "reports_max",
       "zh_backlog_max", "rung_watch_max", "publish_reserve_minutes", "deploy_wait_minutes",
+      "issue_minutes", "issue_repair_rounds", "issue_fetches", "open_claims_max", "fast_route_max",
     ]);
     expect(Object.keys(RunFile.parse(Object.fromEntries(Object.entries(run()).reverse())))).toEqual(Object.keys(RunFile.shape));
   });
@@ -969,7 +970,7 @@ describe("RunFile", () => {
   });
 
   it("holds each clock time as HH:MM, and a bad time gives that one issue and no ordering noise", () => {
-    for (const key of ["start", "data_only_target", "full_target", "retry_cutoff", "zh_start_by", "hard_stop", "stale_after", "publish_until"]) {
+    for (const key of ["start", "data_only_target", "full_target", "retry_cutoff", "issue_start_by", "zh_start_by", "hard_stop", "stale_after", "publish_until"]) {
       const bad = run();
       bad.schedule[key] = "3:15";
       expectOnlyIssue(RunFile, bad, `schedule.${key}`, "HH:MM");
@@ -985,8 +986,8 @@ describe("RunFile", () => {
     }
   });
 
-  it("puts the clock in order: start, retry_cutoff, zh_start_by, hard_stop, stale_after, publish_until", () => {
-    const chain = ["start", "retry_cutoff", "zh_start_by", "hard_stop", "stale_after", "publish_until"];
+  it("puts the clock in order: start, retry_cutoff, issue_start_by, zh_start_by, hard_stop, stale_after, publish_until", () => {
+    const chain = ["start", "retry_cutoff", "issue_start_by", "zh_start_by", "hard_stop", "stale_after", "publish_until"];
     for (let i = 1; i < chain.length; i++) {
       const [before, after] = [chain[i - 1]!, chain[i]!];
       for (const when of ["equal", "earlier"]) {
@@ -1049,12 +1050,16 @@ describe("RunFile", () => {
     const positive = [
       ["budgets", "agent_minutes"], ["budgets", "zh_minutes"], ["budgets", "zh_reserve_minutes"], ["budgets", "attempts_max"], ["budgets", "candidates_max"],
       ["budgets", "deep_read_max"], ["budgets", "findings_max"], ["budgets", "words_target"], ["budgets", "words_max"], ["budgets", "rung_watch_max"],
+      ["budgets", "issue_minutes"], ["budgets", "open_claims_max"], ["budgets", "fast_route_max"],
       ["pack", "window_hours"], ["pack", "lookback_hours"], ["pace", "window_weeks"], ["pace", "provisional_weeks"], ["pace", "min_cases"], ["pace", "hold_after_days"],
     ] as const;
     for (const [group, key] of positive) {
       for (const bad of [0, -1, 1.5, "3", null]) expectMutationFails(RunFile, run(), (r) => { r[group][key] = bad; }, `${group}.${key}`);
     }
-    const counts = ["web_fetches", "zh_fetches", "repair_rounds", "zh_repair_rounds", "reports_max", "zh_backlog_max", "publish_reserve_minutes", "deploy_wait_minutes"];
+    const counts = [
+      "web_fetches", "zh_fetches", "repair_rounds", "zh_repair_rounds", "reports_max", "zh_backlog_max", "publish_reserve_minutes", "deploy_wait_minutes",
+      "issue_repair_rounds", "issue_fetches",
+    ];
     for (const key of counts) {
       const zero = run();
       zero.budgets[key] = 0;

@@ -45,7 +45,7 @@ describe("config/run.json", () => {
 
   it("R2: the schedule runs in order and ends before 04:30, when Cyber's run starts (SPEC §0.2, §8.2)", () => {
     const s = run.schedule;
-    const order = [s.start, s.data_only_target, s.retry_cutoff, s.zh_start_by, s.full_target, s.hard_stop, "04:30"];
+    const order = [s.start, s.data_only_target, s.retry_cutoff, s.issue_start_by, s.zh_start_by, s.full_target, s.hard_stop, "04:30"];
     expect([...order].sort()).toEqual(order);
     expect(new Set(order).size).toBe(order.length);
     expect([s.timezone, s.start, s.hard_stop, s.stale_after, s.publish_until]).toEqual(["Asia/Taipei", "03:15", "04:25", "08:00", "11:00"]);
