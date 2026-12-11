@@ -260,15 +260,28 @@ function pageTotalIssues(input: RuleInput, out: ValidationIssue[]): void {
   }
 }
 
-/** WORDS: the fixed budgets on every record, and the page total on a draft and on the brief being published. */
-function checkWords(input: RuleInput): ValidationIssue[] {
+/**
+ * WORDS' per-string caps (SPEC §4.12 Budgets): each string whose field has a fixed cap (`FIELD_BUDGET`: the title, a returning update, a rung note,
+ * a definition, an issue's week, a development, the trend note, a didn't-hold entry, a Learn title and the rest) is at most that many words. Over
+ * plain entries, so the published run reads a stored record's entries and R3's Saturday draft run (`validateIssueDraft()`) reads
+ * `draftIssueInventory()`'s through the one function; an entry whose field has no fixed cap, or that is not model prose, is left alone.
+ */
+export function fieldBudgetIssues(entries: readonly StringEntry[]): ValidationIssue[] {
   const out: ValidationIssue[] = [];
-  const prose = modelProse(input.inventory);
-  for (const e of prose) {
+  for (const e of entries) {
+    if (e.kind !== "prose" || e.lang !== "en" || e.removed || e.correction === "before") continue;
     const budget = e.field === null ? undefined : FIELD_BUDGET.get(e.field);
     const found = budget === undefined ? null : outOfRange(e.path, budget.label, countWords(e.text), { min: 0, max: budget.max });
     if (found !== null) out.push(found);
   }
+  return out;
+}
+
+/** WORDS: the fixed budgets on every record, and the page total on a draft and on the brief being published. */
+function checkWords(input: RuleInput): ValidationIssue[] {
+  const out: ValidationIssue[] = [];
+  const prose = modelProse(input.inventory);
+  out.push(...fieldBudgetIssues(prose));
   explainerIssues(input, out);
   correctionIssues(input, out);
   leadIssues(input, prose, removedProse(input.inventory), out);
