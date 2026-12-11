@@ -11125,7 +11125,7 @@ finishes. After P1, `config/` governs.
 
 - **`source-tiers.json` `reaction_sources`:** `smc` and `scimex` (R1 moved `terence-tao` to `post-hosts.json`; `version` stayed 3 through R1, and is 4 and then 5 from `catchup-2026`'s allowlist changes).
 - **`run.json`** (R1): `rules_v05_from` `"2026-12-10"` (provisional: the PR that merges R1 moves it to the morning after the
-  merge, §4.11), and `pace` with `check_speed_weeks` 52 and `check_speed_min_cases` 5 after `hold_after_days`. (R3):
+  merge, §4.11), and `pace` with `check_speed_weeks` 52 and `check_speed_min_cases` 5 after `hold_after_days`;
   `schedule.issue_start_by` `"04:00"` after `retry_cutoff`, and the budgets `issue_minutes` 25, `issue_repair_rounds` 1,
   `issue_fetches` 15, `open_claims_max` 15 and `fast_route_max` 20 after `deploy_wait_minutes`, as §4.11's block prints them.
 - **`journals.json`, `ai-terms.json`, `fields.json`, `source-tiers.json`, `labs.json`, `checkers.json`,
