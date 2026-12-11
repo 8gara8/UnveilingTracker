@@ -7780,9 +7780,9 @@ the issue draft validated, in /Users/kobol/Projects/UnveilingTracker run PATH=/o
 --issue before 11:00; otherwise rerun from 05:30 to 09:45: zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --no-deadline, which
 finds the issue due and writes only the issue when the day file is full or partial; after a data-only day file (E_METRICS, a late start or a
 failed filing) it redoes the filing first, which takes up to about 30 minutes; after E_METRICS, first run npm run backfill -- --pace --refresh
---push in /Users/kobol/Projects/UnveilingTracker, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun". The two rerun
-sentences are one rule: a stored data-only day file is `resume` (Reruns, above), so the rerun files again and then writes the issue, and only a
-stored full or partial day file is `issue_due`, which writes the issue alone. `E_AUTH`, `E_LIMIT` and
+--push in /Users/kobol/Projects/UnveilingTracker, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun". Which rerun
+it is follows the stored day file (Reruns, above): a data-only day file is `resume`, so the rerun files again and then writes the issue, and
+only a full or partial one is `issue_due`, which writes the issue alone. `E_AUTH`, `E_LIMIT` and
 `E_SANDBOX` in the issue pass have a step of their own in the reply (`issueNextStep()`, §8.8): the token renewal, the window's reset or
 the settings, each ending in the rerun, the day's findings being published. A dry run's next step is the default dry-run line, as
 `E_ZH`'s. There is no `NOTE_ORDER` or `CHAT_NOTES` entry for it: the reply's issue line, "Weekly issue not published (E_ISSUE):
@@ -8602,8 +8602,9 @@ Run HH:MM to HH:MM · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] 
   stored them. A development whose finding is the morning's Breaking item leaves the numbered list (the block carries it) and the numbers run
   on without a gap. The ladder lines read the issue's `ladder`; `Big claims waiting` prints each finding's `big_if_holds.en`; `Didn't hold
   up` prints each `didnt_hold` text, or `NONE_FOUND` when the issue has none, and is left out when it has entries but none loaded. A line is
-  left out when its findings did not load. In those two lines the entries are stored sentences, so a closing full stop is dropped from each
-  entry that another follows (the line never reads `.;`); the last entry keeps its own, an ellipsis is kept, and the `and k more` tail has none.
+  left out when its findings did not load. In `Big claims waiting` and `Didn't hold up` the entries are stored sentences, so a closing full
+  stop is dropped from each entry that another follows (the line never reads `.;`); the last entry keeps its own, an ellipsis is kept, and
+  the `and k more` tail has none.
   The developments' heading is `**This week**` for a weekly issue and `**The developments**` for the special issue (`issue.developments`),
   which covers the year so far; with no development loaded there is no heading. The numbered lines carry the route badge only, never ` · Open` (the Breaking block and the reply
   file's `Filed as:` carry it).
