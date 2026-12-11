@@ -21,10 +21,11 @@ import type { IssueContext } from "@/lib/schema/context";
 import { StatusFile, type RunRecord } from "@/lib/schema/status";
 import { validateAll } from "@/lib/validate-stored";
 import { runAgent } from "@/scripts/lib/agent";
+import { main as publishMain } from "@/scripts/publish";
 import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
 import { NOTES } from "@/scripts/lib/status";
 import { issueChatFromContent, replyFromContent } from "@/scripts/chat";
-import { makeHarness, PIPELINE_DATE, type Harness } from "./helpers/harness";
+import { inRoot, makeHarness, PIPELINE_DATE, type Harness } from "./helpers/harness";
 import { buildPipelineFeeds, pipelineDraft, pipelineUrls, seedBeforeD, type PipelineFeeds } from "./helpers/pipeline-world";
 import { pipelineSaturdayDraft, pipelineSaturdayUrls } from "./helpers/pipeline-world";
 import { busyFiling, busyUrls, conceptText, developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, LEARN_URL, morning, newCard, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
@@ -1105,5 +1106,40 @@ describe("a filing that hangs, then the issue, on one clock", () => {
     expect(logOf(h)).toContain("Issue: starting, to be started by 06:20; pass 25 min to 05:55, first call 16 min.");
     expectDeployShowsIssue(h);
     expectWholeTree(h);
+  }, TIMEOUT);
+});
+
+// ── The hand publish the failure's next step names ───────────────────────────────────────────────
+
+describe("the hand publish of a Saturday's issue", () => {
+  it("E36 after E_PUBLISH (the remote refused the issue's push) `publish --date D --issue` publishes the kept draft against the run's own logs: one issue commit with the same three files, the tree whole, the clone clean", async () => {
+    const h = sat();
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    h.pushes("reject-issues");
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    expect(lastRun(h).issue).toMatchObject({ outcome: "failed", note: NOTES.issueFailed("E_PUBLISH") });
+    expectNoIssueFiles(h);
+    h.pushes("accept");
+    h.clock.set(at(S, "05:40"));
+    const out = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    const err = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    const code = await inRoot(h, () => publishMain(["--date", S, "--issue"], { arch: "arm64", now: h.clock, repo: h.remote, sleep: h.deps.sleep }));
+    expect(code).toBe(0);
+    const log = h.remoteLog();
+    expect(log.map((c) => c.subject.replace(/ run \d{8}-\d{6}/, "")).at(-1)).toBe(`issue: ${S}`);
+    expect(log.at(-1)!.files.sort()).toEqual(["content/archive-index.json", `content/issues/${S}.json`, "content/learn/what-a-lab-notebook-is.json"]);
+    expect(Issue.parse(issueFile(h))).toMatchObject({ id: S, learn: "what-a-lab-notebook-is" });
+    expect(h.git("rev-parse", "HEAD")).toBe(h.git("rev-parse", "origin/main"));
+    expectContentOnly(h);
+    expectWholeTree(h);
+    // The issue is now stored, so the same call again is refused without --force and changes nothing.
+    const head = h.git("rev-parse", "origin/main");
+    try {
+      expect(await inRoot(h, () => publishMain(["--date", S, "--issue"], { arch: "arm64", now: h.clock, repo: h.remote, sleep: h.deps.sleep }))).toBe(1);
+    } finally {
+      out.mockRestore();
+      err.mockRestore();
+    }
+    expect(h.git("rev-parse", "origin/main")).toBe(head);
   }, TIMEOUT);
 });
