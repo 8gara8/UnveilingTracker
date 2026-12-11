@@ -103,6 +103,8 @@ export type CommitArgs = {
   state: { cutoff: string };
   /** The 2026 catch-up's one commit (SPEC §8.14 "The push"): the special issue's id, which must be one (§4.3's special-id pattern). */
   catch_up: { issue: string };
+  /** The Saturday issue's commit (SPEC §8.7 "Commit forms"): the issue's date, which is all its subject holds. */
+  issue: { date: string };
 };
 
 /** The run id or outcome of a status subject, checked where the subject is made: a subject holds dates, run ids and outcomes and nothing else. */
@@ -144,6 +146,8 @@ export function commitTitle<K extends keyof CommitArgs>(kind: K, args: CommitArg
     }
     case "state":
       return `state: pace to ${date}`;
+    case "issue":
+      return `issue: ${date}`;
     default:
       throw new Error(`commitTitle: unknown kind ${String(kind)}`);
   }
@@ -155,15 +159,16 @@ export const COMMIT_RE = new RegExp(
   + "|data-only: \\d{4}-\\d{2}-\\d{2}"
   + "|edition: \\d{4}-\\d{2}-\\d{2} \\((?:full|partial)(?:, English-only)?\\)"
   + "|state: pace to \\d{4}-\\d{2}-\\d{2}"
+  + "|issue: \\d{4}-\\d{2}-\\d{2}"
   // A special issue's id (§4.3): a year, a hyphen, a letter and up to 34 more lower-case letters, digits and hyphens (at most ISSUE_ID_MAX characters).
   + "|catch-up: \\d{4}-[a-z][a-z0-9-]{0,34})$",
 );
 
 /**
- * A data-only or full edition commit: the subjects `pushPending()` refuses and `dropPendingEditions()` drops (SPEC §8.7). A `state:` or `catch-up:` commit is
+ * A data-only, full edition or issue commit: the subjects `pushPending()` refuses and `dropPendingEditions()` drops (SPEC §8.7). A `state:` or `catch-up:` commit is
  * not one: `publishCatchUp()` drops its own commit when its push fails (§8.14), so none waits for the morning's `pushPending()`.
  */
-export const isEditionSubject = (subject: string): boolean => subject.startsWith("data-only: ") || subject.startsWith("edition: ");
+export const isEditionSubject = (subject: string): boolean => subject.startsWith("data-only: ") || subject.startsWith("edition: ") || subject.startsWith("issue: ");
 
 export interface PublishOptions {
   root: string;
