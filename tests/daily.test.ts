@@ -29,8 +29,9 @@ import { ENGLISH_ONLY_NOTICE, feedLabel, partialNotice } from "@/lib/vocab";
 import { siteUrl } from "@/lib/site";
 import { validateAll } from "@/lib/validate";
 import {
-  attemptBudget, CONFIG, FIRST_ATTEMPT_SPARE_MS, installEntryGuards, main, metricsKey, NEXT_STEP, repairBudget, runEvidence, scrubToken, spawnSelf, STOP_SIGNALS,
-  TIMEOUTS, TOKEN_REMOVED, WatchdogTimeout, zhSeamP3, type Deps, type GuardedProcess, type ZhSeamInput, type ZhSeamResult,
+  attemptBudget, CONFIG, FILING_REPAIR_RESERVE_MS, filingBudget, filingRepairBudget, FIRST_ATTEMPT_SPARE_MS, installEntryGuards, issueFirstCallMs, issueFits,
+  issuePassMs, issueRepairBudget, issueRun, issueSnapshotDeadline, issueStartCheck, main, metricsKey, NEXT_STEP, repairBudget, runEvidence, scrubToken, spawnSelf,
+  STOP_SIGNALS, TIMEOUTS, TOKEN_REMOVED, WatchdogTimeout, zhSeamP3, type Deps, type GuardedProcess, type ZhSeamInput, type ZhSeamResult,
 } from "@/scripts/daily";
 import { collect, CollectTimeout } from "@/scripts/collect";
 import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
@@ -347,6 +348,234 @@ describe("daily.ts budgets and exports", () => {
     expect(again.urls.filter((u) => u === a)).toHaveLength(1);
     expect(again.seen_as[a!]).toBe("search");
     expect(again.fetched).toEqual(base.fetched);
+  });
+});
+
+// ── A Saturday's clock: the pure helpers (SPEC §8.2 "The Saturday clock", "Filing time", "Issue pass time", "Issue repair") ─────────────────────
+
+describe("daily.ts Saturday clock: the pure helpers", () => {
+  const SAT = "2026-10-24";   // a Saturday
+  const sch = (o: { noDeadline?: boolean; start?: string } = {}) =>
+    scheduleFor({ date: SAT, start: at(SAT, o.start ?? "03:20"), config, noDeadline: o.noDeadline ?? false, dryRun: false });
+  const t = (hhmm: string, plusMs = 0) => at(SAT, hhmm) + plusMs;
+
+  it("D25f issueRun is true on a Saturday unless --no-issue or --data-only, and never on another day", () => {
+    expect(issueRun({}, SAT)).toBe(true);
+    expect(issueRun({ noIssue: false, dataOnly: false }, SAT)).toBe(true);
+    expect(issueRun({ noIssue: true }, SAT)).toBe(false);
+    expect(issueRun({ dataOnly: true }, SAT)).toBe(false);
+    expect(issueRun({ noIssue: true, dataOnly: true }, SAT)).toBe(false);
+    for (const date of ["2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-25"]) {
+      expect(issueRun({}, date), date).toBe(false);
+      expect(issueRun({ noIssue: false, dataOnly: false }, date), date).toBe(false);
+    }
+  });
+
+  it("D25g filingBudget is min(30, issueStartBy - now - 12 min - 4 min): 19 minutes from 03:25, 10 from 03:34, 0 from 03:35, 29 from 03:15", () => {
+    const s = sch();
+    expect(s.issueStartBy).toBe(t("04:00"));
+    expect(filingBudget(s, t("03:25"), 2)).toBe(19 * MIN);
+    expect(filingBudget(s, t("03:34"), 2)).toBe(10 * MIN);
+    expect(filingBudget(s, t("03:34") + 1, 2)).toBe(0);   // a millisecond later it is 9 min 59.999 s, under agentMinMs
+    expect(filingBudget(s, t("03:35"), 2)).toBe(0);
+    expect(filingBudget(s, t("03:58"), 2)).toBe(0);
+    expect(filingBudget(s, t("04:30"), 2)).toBe(0);   // past the start-by time: never negative
+    expect(filingBudget(s, t("03:15"), 2)).toBe(29 * MIN);
+    expect(filingBudget(s, t("03:14"), 2)).toBe(30 * MIN);
+    expect(filingBudget(s, t("03:00"), 2)).toBe(30 * MIN);
+    // The limit is agent_minutes of the config, and the repair rounds are the ones the caller gives.
+    expect(CONFIG.budgets.agent_minutes).toBe(30);
+    expect(filingBudget(s, t("03:25"), 1)).toBe(25 * MIN);
+  });
+
+  it("D25g filingBudget with 0 repair rounds is capped at agent_minutes (35 - 4 = 31 becomes 30), and 3 rounds take 18 minutes off (13 at 03:25)", () => {
+    const s = sch();
+    expect(filingBudget(s, t("03:25"), 0)).toBe(30 * MIN);
+    expect(filingBudget(s, t("03:25"), 3)).toBe(13 * MIN);
+    expect(filingBudget(s, t("03:25"), 4)).toBe(0);   // 35 - 24 - 4 = 7 minutes, under agentMinMs
+  });
+
+  it("D25g the filing's whole worst case ends before issueStartBy: the first call, then the two repair rounds and the 4-minute spare", () => {
+    const s = sch();
+    for (let m = t("03:00"); m <= t("03:34"); m += MIN) {
+      const b = filingBudget(s, m, CONFIG.budgets.repair_rounds);
+      if (b === 0) continue;
+      expect(m + b + CONFIG.budgets.repair_rounds * P3_LIMITS.repairMaxMs + FIRST_ATTEMPT_SPARE_MS, String(m)).toBeLessThanOrEqual(s.issueStartBy);
+    }
+    // At 03:25 the numbers the spec states: 19 minutes of agent, 16 minutes after it (two repairs of 6 and the 4-minute spare).
+    expect(s.issueStartBy - (t("03:25") + filingBudget(s, t("03:25"), 2))).toBe(16 * MIN);
+  });
+
+  it("D25h attemptBudget on a Saturday is the filing's: attempt 1 is filingBudget, 0 (never attempt 2's budget) under 10 minutes, and there is no attempt 2", () => {
+    const s = sch();
+    expect(attemptBudget(1, s, t("03:25"), true)).toBe(19 * MIN);
+    expect(attemptBudget(1, s, t("03:34"), true)).toBe(10 * MIN);
+    expect(attemptBudget(1, s, t("03:35"), true)).toBe(0);
+    expect(attemptBudget(1, s, t("03:40"), true)).toBe(0);   // a weekday's attempt 1 would get attempt 2's 21 minutes here
+    expect(attemptBudget(1, s, t("03:40"), false)).toBe(21 * MIN);
+    expect(attemptBudget(1, s, t("03:40"))).toBe(21 * MIN);
+    for (const attempt of [2, 3]) expect(attemptBudget(attempt, s, t("03:20"), true), String(attempt)).toBe(0);
+    expect(attemptBudget(2, s, t("03:20"))).toBe(30 * MIN);
+    // Without the flag nothing about a weekday changed: the same numbers as D25b.
+    expect(attemptBudget(1, s, t("03:29"), false)).toBe(20 * MIN);
+    expect(attemptBudget(1, s, t("03:29"))).toBe(20 * MIN);
+  });
+
+  it("D25h attemptBudget on a Saturday reads issueStartBy, and a --no-deadline Saturday has it 25 minutes before its hard stop", () => {
+    const nd = sch({ noDeadline: true, start: "05:30" });
+    expect(nd.issueStartBy).toBe(nd.hardStop - 25 * MIN);
+    expect(attemptBudget(1, nd, t("05:30"), true)).toBe(30 * MIN);   // 50 minutes to issueStartBy less 16 is 34, capped at 30
+    expect(attemptBudget(1, nd, t("05:40"), true)).toBe(24 * MIN);   // issueStartBy is 06:20: 40 - 16
+    expect(attemptBudget(1, nd, t("05:54"), true)).toBe(10 * MIN);
+    expect(attemptBudget(1, nd, t("05:55"), true)).toBe(0);
+  });
+
+  it("D25i filingRepairBudget is issueStartBy - now - 1 min at most 6 minutes, and 0 under 2 minutes: 6 at 03:53, 2 at 03:57, 0 at 03:58", () => {
+    const by = t("04:00");
+    expect(FILING_REPAIR_RESERVE_MS).toBe(MIN);
+    expect(filingRepairBudget(by, t("03:53"))).toBe(6 * MIN);
+    expect(filingRepairBudget(by, t("03:52"))).toBe(6 * MIN);
+    expect(filingRepairBudget(by, t("03:40"))).toBe(6 * MIN);
+    expect(filingRepairBudget(by, t("03:54"))).toBe(5 * MIN);
+    expect(filingRepairBudget(by, t("03:55"))).toBe(4 * MIN);
+    expect(filingRepairBudget(by, t("03:56"))).toBe(3 * MIN);
+    expect(filingRepairBudget(by, t("03:57"))).toBe(2 * MIN);
+    expect(filingRepairBudget(by, t("03:57") + 1)).toBe(0);   // a millisecond past: 1 min 59.999 s of room is under the 2-minute floor
+    expect(filingRepairBudget(by, t("03:58"))).toBe(0);
+    expect(filingRepairBudget(by, t("03:59"))).toBe(0);
+    expect(filingRepairBudget(by, t("04:00"))).toBe(0);
+    expect(filingRepairBudget(by, t("04:10"))).toBe(0);
+    // It measures against the start-by time it is given, not the hard stop: the weekday rule (repairBudget) still gives a whole 6 minutes at 03:58.
+    expect(repairBudget(t("04:25"), t("03:58"))).toBe(6 * MIN);
+    expect(filingRepairBudget(by, t("03:58"))).toBe(0);
+    expect(filingRepairBudget(t("06:20"), t("06:13"))).toBe(6 * MIN);
+    expect(filingRepairBudget(t("06:20"), t("06:18"))).toBe(0);   // 2 minutes to the start-by time, less the 1-minute reserve
+  });
+
+  it("D25j issuePassMs is min(25, hardStop - now - 4 - 2 min): 25 minutes from 03:31, 19 from 04:00, 0 from 04:19, never reported as more than the config's issue_minutes", () => {
+    const stop = t("04:25");
+    expect(CONFIG.budgets.issue_minutes).toBe(25);
+    const reserve = CONFIG.budgets.publish_reserve_minutes;
+    expect(reserve).toBe(4);
+    expect(issuePassMs(stop, t("03:00"), reserve)).toBe(25 * MIN);
+    expect(issuePassMs(stop, t("03:31"), reserve)).toBe(25 * MIN);
+    expect(issuePassMs(stop, t("03:54"), reserve)).toBe(25 * MIN);   // the last start that gets the whole 25
+    expect(issuePassMs(stop, t("03:55"), reserve)).toBe(24 * MIN);
+    expect(issuePassMs(stop, t("04:00"), reserve)).toBe(19 * MIN);
+    expect(issuePassMs(stop, t("04:10"), reserve)).toBe(9 * MIN);
+    expect(issuePassMs(stop, t("04:19"), reserve)).toBe(0);
+    expect(issuePassMs(stop, t("04:20"), reserve)).toBe(-1 * MIN);   // raw: the caller decides with issueFits()
+    expect(issuePassMs(stop, t("04:25"), reserve)).toBeLessThan(0);
+    // The reserve is the config's, passed in, and a later hard stop (a --no-deadline run) moves the whole line.
+    expect(issuePassMs(stop, t("04:00"), 0)).toBe(23 * MIN);
+    expect(issuePassMs(t("06:45"), t("06:20"), reserve)).toBe(19 * MIN);
+  });
+
+  it("D25k issueFirstCallMs is issuePass - 9 minutes: 16 minutes from 03:31, 10 from 04:00; it keeps a 3-minute snapshot round and a 6-minute repair inside the pass", () => {
+    expect(issueFirstCallMs(25 * MIN)).toBe(16 * MIN);
+    expect(issueFirstCallMs(19 * MIN)).toBe(10 * MIN);
+    expect(issueFirstCallMs(10 * MIN)).toBe(1 * MIN);
+    expect(issueFirstCallMs(9 * MIN)).toBe(0);
+    expect(issueFirstCallMs(5 * MIN)).toBe(-4 * MIN);
+    expect(P3_LIMITS.issueTailMs).toBe(P3_LIMITS.issueSnapshotRoundMs + P3_LIMITS.issueRepairMaxMs);
+    expect(issueFirstCallMs(25 * MIN) + P3_LIMITS.issueSnapshotRoundMs + P3_LIMITS.issueRepairMaxMs).toBe(25 * MIN);
+    // From the clock: the first call of an issue stage started at 03:31 and at 04:00 on the config's numbers.
+    const stop = t("04:25");
+    expect(issueFirstCallMs(issuePassMs(stop, t("03:31"), 4))).toBe(16 * MIN);
+    expect(issueFirstCallMs(issuePassMs(stop, t("04:00"), 4))).toBe(10 * MIN);
+    // issueFits is true exactly while the first call has time.
+    expect(issueFits(19 * MIN)).toBe(true);
+    expect(issueFits(9 * MIN + 1)).toBe(true);
+    expect(issueFits(9 * MIN)).toBe(false);
+    expect(issueFits(0)).toBe(false);
+    expect(issueFits(-1)).toBe(false);
+  });
+
+  it("D25l issueRepairBudget is min(6 min, issueEnd - now), and 0 under 2 minutes, asked just before the round", () => {
+    const end = t("04:25");
+    expect(issueRepairBudget(end, t("04:19"))).toBe(6 * MIN);
+    expect(issueRepairBudget(end, t("04:00"))).toBe(6 * MIN);
+    expect(issueRepairBudget(end, t("04:20"))).toBe(5 * MIN);
+    expect(issueRepairBudget(end, t("04:23"))).toBe(2 * MIN);
+    expect(issueRepairBudget(end, t("04:23") + 1)).toBe(0);   // 1 min 59.999 s left is under the floor
+    expect(issueRepairBudget(end, t("04:24"))).toBe(0);
+    expect(issueRepairBudget(end, t("04:25"))).toBe(0);
+    expect(issueRepairBudget(end, t("04:40"))).toBe(0);
+    // Exactly 2 minutes and exactly 6 minutes are whole rounds.
+    expect(issueRepairBudget(t("05:00"), t("05:00") - 2 * MIN)).toBe(2 * MIN);
+    expect(issueRepairBudget(t("05:00"), t("05:00") - 6 * MIN)).toBe(6 * MIN);
+    expect(issueRepairBudget(t("05:00"), t("05:00") - 6 * MIN - 1)).toBe(6 * MIN);
+  });
+
+  it("D25m issueSnapshotDeadline is min(now + 3 min, issueEnd - 1 min), which may already be past", () => {
+    const end = t("04:25");
+    expect(issueSnapshotDeadline(end, t("04:10"))).toBe(t("04:13"));
+    expect(issueSnapshotDeadline(end, t("04:21"))).toBe(t("04:24"));
+    expect(issueSnapshotDeadline(end, t("04:22"))).toBe(t("04:24"));
+    expect(issueSnapshotDeadline(end, t("04:23"))).toBe(t("04:24"));
+    expect(issueSnapshotDeadline(end, t("04:24"))).toBe(t("04:24"));
+    expect(issueSnapshotDeadline(end, t("04:24") + 1)).toBe(t("04:24"));
+    expect(issueSnapshotDeadline(end, t("04:26"))).toBeLessThan(t("04:26"));   // already past: the round gets no time
+  });
+
+  describe("issueStartCheck, stage 9a's step 1", () => {
+    const base = { date: SAT, noIssue: false, dataOnly: false, dayFile: true, now: t("03:50"), issueStartBy: t("04:00"), hardStop: t("04:25") };
+
+    it("D25n runs with the issue pass on a Saturday with a day file before issueStartBy", () => {
+      expect(issueStartCheck(base)).toEqual({ run: true, outcome: null, note: null, issuePass: 25 * MIN });
+      expect(issueStartCheck({ ...base, now: t("04:00") })).toEqual({ run: true, outcome: null, note: null, issuePass: 19 * MIN });
+      expect(issueStartCheck({ ...base, now: t("03:00") })).toMatchObject({ run: true, issuePass: 25 * MIN });
+    });
+
+    it("D25n 04:00:00 itself starts and 04:00:00.001 and 04:00:01 are late, with the too-late note", () => {
+      expect(issueStartCheck({ ...base, now: t("04:00") }).run).toBe(true);
+      for (const plus of [1, 1_000]) {
+        expect(issueStartCheck({ ...base, now: t("04:00", plus) }), String(plus)).toEqual({ run: false, outcome: "skipped_late", note: NOTES.issueTooLate });
+      }
+      expect(issueStartCheck({ ...base, now: t("04:20") }).outcome).toBe("skipped_late");
+      expect(issueStartCheck({ ...base, now: t("09:00") }).outcome).toBe("skipped_late");
+    });
+
+    it("D25n --no-issue and --data-only are skipped_flag, whatever else is true, with the flag note", () => {
+      for (const o of [{ noIssue: true }, { dataOnly: true }, { noIssue: true, dataOnly: true }]) {
+        expect(issueStartCheck({ ...base, ...o }), JSON.stringify(o)).toEqual({ run: false, outcome: "skipped_flag", note: NOTES.issueFlag });
+        // The flag wins over a missing day file and over lateness.
+        expect(issueStartCheck({ ...base, ...o, dayFile: false, now: t("05:00") }).outcome, JSON.stringify(o)).toBe("skipped_flag");
+      }
+    });
+
+    it("D25n no day file D in the tree is not_run, with the no-day note, and wins over lateness", () => {
+      expect(issueStartCheck({ ...base, dayFile: false })).toEqual({ run: false, outcome: "not_run", note: NOTES.issueNoDay });
+      expect(issueStartCheck({ ...base, dayFile: false, now: t("05:00") })).toEqual({ run: false, outcome: "not_run", note: NOTES.issueNoDay });
+    });
+
+    it("D25n a day other than a Saturday gives no record at all, flags or not", () => {
+      for (const date of ["2026-10-19", "2026-10-23", "2026-10-25"]) {
+        for (const o of [{}, { noIssue: true }, { dataOnly: true }, { dayFile: false }, { now: t("09:00") }]) {
+          expect(issueStartCheck({ ...base, date, ...o }), `${date} ${JSON.stringify(o)}`).toEqual({ run: false, outcome: null, note: null });
+        }
+      }
+    });
+
+    it("D25n a pass whose first call would have no time is skipped_late too; the shipped config never gets there from a start by issueStartBy", () => {
+      // A start by 04:00 under the hard stop 04:25 always has the 19 minutes at least: the guard is for a configured start-by time later than that.
+      expect(issueStartCheck({ ...base, now: t("04:18"), issueStartBy: t("04:30") })).toEqual({ run: false, outcome: "skipped_late", note: NOTES.issueTooLate });
+      expect(issueStartCheck({ ...base, now: t("04:09"), issueStartBy: t("04:30") })).toEqual({ run: true, outcome: null, note: null, issuePass: 10 * MIN });
+      expect(issueStartCheck({ ...base, now: t("04:10"), issueStartBy: t("04:30") })).toEqual({ run: false, outcome: "skipped_late", note: NOTES.issueTooLate });
+    });
+
+    it("D25n a --no-deadline Saturday starts by hardStop - 25 minutes and its pass is the 19 minutes at the latest", () => {
+      const nd = sch({ noDeadline: true, start: "05:30" });
+      const o = { ...base, now: nd.issueStartBy, issueStartBy: nd.issueStartBy, hardStop: nd.hardStop };
+      expect(issueStartCheck(o)).toEqual({ run: true, outcome: null, note: null, issuePass: 19 * MIN });
+      expect(issueStartCheck({ ...o, now: nd.issueStartBy + 1 }).outcome).toBe("skipped_late");
+    });
+
+    it("D25n the three notes are the status templates", () => {
+      expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only.");
+      expect(NOTES.issueNoDay).toBe("Weekly issue not written: no day file is stored for this date.");
+      expect(NOTES.issueTooLate).toMatch(/^Weekly issue not written: too late/);
+    });
   });
 });
 

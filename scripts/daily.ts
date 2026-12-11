@@ -30,7 +30,7 @@ import { CHAT_NOTES, chatInputFor, fallbackChat, renderChat, renderReply, type C
 import { CandidateLogFile, emptyPack, emptyPackMd, packEvidence, packWindow } from "../lib/collect";
 import { loadContent } from "../lib/content";
 import { buildContext, type BuiltContext } from "../lib/context";
-import { dataCutoffFor, isValidDate, lastSunday, taipeiTime, taipeiTimestamp, taipeiToday } from "../lib/dates";
+import { dataCutoffFor, isSaturday, isValidDate, lastSunday, taipeiTime, taipeiTimestamp, taipeiToday } from "../lib/dates";
 import { jsonText } from "../lib/json";
 import { metricsFor, readBrief, type MetricsForResult } from "../lib/run-inputs";
 import type { LoadedConfig } from "../lib/config";
@@ -100,9 +100,19 @@ export const FIRST_ATTEMPT_SPARE_MS = 4 * MIN;
  * its repair rounds and the first check's snapshot round end before `zhStartBy`; when that is under 10 minutes (`agentMinMs`, a draft
  * starting after 03:39) attempt 1 gets attempt 2's budget instead. Attempt 2: `min(agent_minutes, hardStop − now − zh_reserve_minutes − 10
  * min)`. The caller does not start an attempt whose budget is under `P3_LIMITS.agentMinMs`.
+ *
+ * With `saturday` true (an `issueRun()`, §8.2 "The Saturday clock") the filing has one attempt and `issueStartBy` stands in `zhStartBy`'s
+ * place: attempt 1 is `filingBudget()`, which is 0, never attempt 2's budget, when it is under 10 minutes, and there is no attempt 2 (0).
  */
-export function attemptBudget(attempt: number, s: Pick<Schedule, "hardStop" | "zhStartBy">, now: number): number {
+export function attemptBudget(attempt: number, s: Pick<Schedule, "hardStop" | "zhStartBy">, now: number): number;
+export function attemptBudget(attempt: number, s: Pick<Schedule, "hardStop" | "zhStartBy" | "issueStartBy">, now: number, saturday: boolean): number;
+export function attemptBudget(attempt: number, s: Pick<Schedule, "hardStop" | "zhStartBy"> & Partial<Pick<Schedule, "issueStartBy">>, now: number, saturday = false): number {
   const b = CONFIG.budgets;
+  if (saturday) {
+    if (attempt !== 1) return 0;
+    if (s.issueStartBy === undefined) throw new Error("attemptBudget: a Saturday's filing needs the schedule's issueStartBy");
+    return filingBudget({ issueStartBy: s.issueStartBy }, now, b.repair_rounds);
+  }
   const last = Math.min(b.agent_minutes * MIN, s.hardStop - now - b.zh_reserve_minutes * MIN - P3_LIMITS.agentReserveMs);
   if (attempt !== 1) return last;
   const first = Math.min(b.agent_minutes * MIN, s.zhStartBy - now - b.repair_rounds * P3_LIMITS.repairMaxMs - FIRST_ATTEMPT_SPARE_MS);
@@ -112,6 +122,97 @@ export function attemptBudget(attempt: number, s: Pick<Schedule, "hardStop" | "z
 /** One repair round's time (Cyber's `repairBudget`, against `hardStop`): stop−20 min gives 6, stop−7 gives 3 and stop−5 gives 0 minutes. */
 export function repairBudget(hardStop: number, now: number): number {
   return loopRepairBudget(hardStop, now, CONFIG.budgets.publish_reserve_minutes);
+}
+
+// ── The Saturday clock (SPEC §8.2 "The Saturday clock"): pure helpers, so the numbers are pinned before any wiring ─────────────────────────
+
+/**
+ * What a Saturday's filing repair keeps free before `issueStartBy`, beside the repair itself: one minute, so the day file is published by
+ * the start time of the issue stage (§8.2 "The Saturday clock", "Filing time").
+ */
+export const FILING_REPAIR_RESERVE_MS = 1 * MIN;
+
+/**
+ * Whether D's run writes the weekly issue: a Saturday (`lib/dates.ts` `isSaturday()`) that neither `--no-issue` nor `--data-only` switches
+ * off. The Saturday rules of the filing (one attempt, `issueStartBy` for its limit) apply only to such a run, never to a weekday, a
+ * `--force` rerun of a weekday, an `issue_due` rerun (which skips the filing) or a run with either flag (§8.2).
+ */
+export const issueRun = (a: { noIssue?: boolean; dataOnly?: boolean }, date: string): boolean => isSaturday(date) && !a.noIssue && !a.dataOnly;
+
+/**
+ * A Saturday's filing agent time: `min(agent_minutes, issueStartBy − now − repairRounds × 6 min − 4 min)`, today's attempt 1 formula with
+ * `issueStartBy` in `zhStartBy`'s place (`repairRounds` is `budgets.repair_rounds`): 19 minutes from 03:25, 10 from 03:34. Under 10 minutes
+ * (`agentMinMs`, a draft starting after 03:34) it is 0: no filing starts, with `E_TIMEOUT` as on a weekday, and there is no fallback to attempt
+ * 2's budget, so the issue stage goes first (§8.2 "Filing time").
+ */
+export function filingBudget(sch: Pick<Schedule, "issueStartBy">, now: number, repairRounds: number): number {
+  const first = Math.min(CONFIG.budgets.agent_minutes * MIN, sch.issueStartBy - now - repairRounds * P3_LIMITS.repairMaxMs - FIRST_ATTEMPT_SPARE_MS);
+  return first >= P3_LIMITS.agentMinMs ? first : 0;
+}
+
+/**
+ * One repair round of a Saturday's filing: `issueStartBy − now − 1 min` at most 6 minutes, and 0 under 2 minutes, so a repair that cannot end a
+ * minute before `issueStartBy` is not started: 6 minutes at 03:53, 2 at 03:57, 0 at 03:58 (§8.2 "Filing time"). `repairBudget()` measures
+ * against `hardStop` and the publish reserve, which would give the third repair of the worst case 3 minutes, not 6.
+ */
+export function filingRepairBudget(issueStartBy: number, now: number): number {
+  const left = issueStartBy - now - FILING_REPAIR_RESERVE_MS;
+  return left < P3_LIMITS.repairFloorMs ? 0 : Math.min(P3_LIMITS.repairMaxMs, left);
+}
+
+/**
+ * The issue stage's whole time, set when it starts: `min(issue_minutes, hardStop − now − publish_reserve_minutes − 2 min)`, its snapshot
+ * round and repair included; the stage ends by `issueEnd`, its start plus this (§8.2 "Issue pass time"): 25 minutes from 03:31, 19 from 04:00,
+ * 0 from 04:19. A result of 0 or less is no time at all (`issueFits()`).
+ */
+export function issuePassMs(hardStop: number, now: number, publishReserveMinutes: number): number {
+  return Math.min(CONFIG.budgets.issue_minutes * MIN, hardStop - now - publishReserveMinutes * MIN - P3_LIMITS.issuePassSlackMs);
+}
+
+/**
+ * The first issue call's timeout: `issuePass − 9 min`, which keeps a 3-minute snapshot round and a 6-minute repair inside `issueEnd`
+ * (`P3_LIMITS.issueTailMs`): 16 minutes from 03:31, 10 from 04:00. Not above 0 for a pass of 9 minutes or less.
+ */
+export const issueFirstCallMs = (issuePass: number): number => issuePass - P3_LIMITS.issueTailMs;
+
+/** Whether the issue stage can start with `issuePass`: its first call has time (`issueFirstCallMs() > 0`). Never false for a start by `issueStartBy` on the shipped config (the pass is then 19 minutes or more). */
+export const issueFits = (issuePass: number): boolean => issueFirstCallMs(issuePass) > 0;
+
+/**
+ * One issue repair round: `min(6 min, issueEnd − now)`, and 0 under 2 minutes, so the first draft's verdict stands when no round fits
+ * (§8.2 "Issue repair"). Asked just before the round, never cached.
+ */
+export function issueRepairBudget(issueEnd: number, now: number): number {
+  const left = issueEnd - now;
+  return left < P3_LIMITS.issueRepairFloorMs ? 0 : Math.min(P3_LIMITS.issueRepairMaxMs, left);
+}
+
+/** The deadline of an issue snapshot round that starts now: `min(now + 3 min, issueEnd − 1 min)`, which may already be past (§8.2 stage 9a step 4). */
+export const issueSnapshotDeadline = (issueEnd: number, now: number): number =>
+  Math.min(now + P3_LIMITS.issueSnapshotRoundMs, issueEnd - P3_LIMITS.issueSnapshotReserveMs);
+
+/** What stage 9a's start check decides (§8.2 stage 9a step 1). */
+export type IssueStart =
+  | { run: false; outcome: null; note: null }
+  | { run: false; outcome: "skipped_flag" | "not_run" | "skipped_late"; note: string }
+  | { run: true; outcome: null; note: null; issuePass: number };
+
+/**
+ * Stage 9a's start check, in the spec's order: not a Saturday gives no record (`outcome` null: the run's `issue` stays null, never `not_run`);
+ * `--no-issue` or `--data-only` is `skipped_flag`; no day file D in the tree after stage 9 is `not_run`; `now > issueStartBy` is
+ * `skipped_late` (04:00:00 itself starts, 04:00:00.001 does not); a pass with no time for its first call is `skipped_late` too. Else the stage
+ * runs with `issuePass = issuePassMs(hardStop, now, publish_reserve_minutes)`. The notes are `NOTES`' templates.
+ */
+export function issueStartCheck(o: {
+  date: string; noIssue: boolean; dataOnly: boolean; dayFile: boolean; now: number; issueStartBy: number; hardStop: number;
+}): IssueStart {
+  if (!isSaturday(o.date)) return { run: false, outcome: null, note: null };
+  if (o.noIssue || o.dataOnly) return { run: false, outcome: "skipped_flag", note: NOTES.issueFlag };
+  if (!o.dayFile) return { run: false, outcome: "not_run", note: NOTES.issueNoDay };
+  if (o.now > o.issueStartBy) return { run: false, outcome: "skipped_late", note: NOTES.issueTooLate };
+  const issuePass = issuePassMs(o.hardStop, o.now, CONFIG.budgets.publish_reserve_minutes);
+  if (!issueFits(issuePass)) return { run: false, outcome: "skipped_late", note: NOTES.issueTooLate };
+  return { run: true, outcome: null, note: null, issuePass };
 }
 
 export { NEXT_STEP } from "../lib/chat";
