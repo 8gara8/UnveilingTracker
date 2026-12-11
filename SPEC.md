@@ -1944,7 +1944,7 @@ interface Finding {
     would settle it."). That the sentence names one is the agent's (STYLE.md §5), not a rule.
   - *When it holds.* A big claim that reaches Checked stays Notable until a `significance` correction refiles it
     (`filedAs()`, §4.10). The draft that records the climb may refile it in the same draft, under CLAIMED_CAP and
-    LANDMARK_BASIS as today. Breaking (§12.6) reads the significance as filed.
+    LANDMARK_BASIS as today. Breaking (§4.5, `breaking`) reads the significance as filed.
 - **The catch-up mark.** The 2026 catch-up publishes findings for results of 2026 that the daily run never reported (§8.14).
   They are ordinary findings under the same rules, with four differences that the record carries. `catch_up` is true on
   each of them. Each rung entry the catch-up writes has `by` `catch_up`, dated by its own record (`date` the event's date,
@@ -5046,10 +5046,9 @@ longer than `waiting_total`.
 Two records beside the finding and the brief: the **issue** (`content/issues/<id>.json`) and the **Learn piece**
 (`content/learn/<id>.json`), and a mark on findings, **the catch-up mark**. Publish is the only writer of each
 (§8.7). The day file, which keeps a day's filing where the brief kept its prose, is a member of the `Brief`
-union of §4.5. No stored file of these records exists before the 2026 catch-up's push (§8.14) and R3's Saturday run
-(§12.6); R1 builds the schemas, the loader, `classifyPath()` and the validator's rules first, so that each is tested
-against sample issues before any real one is written. Their draft forms (`DraftDay`, `DraftIssue`, `DraftLearn`) are
-R3's and stay in §12.3 until R3 folds them. The words the agent writes into them are held to the word budgets and
+union of §4.5. The 2026 catch-up's push (§8.14) writes the first stored files of these records, and each Saturday's run
+writes a weekly issue and sometimes a Learn piece (§8.2, A Saturday morning; §8.7). Their draft forms (`DraftDay`,
+`DraftIssue`, `DraftLearn`) are in §4.5. The words the agent writes into them are held to the word budgets and
 the codes of §4.12 (`ISSUE_SECTIONS`, `ISSUE_FIELD_CAP`, `ISSUE_ORDER`, `LEARN_BASIS`, `BREAKING`); this section
 says what the records hold and what XREF asks of them as records.
 
@@ -5111,14 +5110,16 @@ so the record says which chart.
 **The sections, in order** (the page and the chat edition print them so):
 
 1. `week`: at most 150 words, one paragraph. In a week with no development it says plainly that the week was
-   quiet and what was screened, never padded.
+   quiet and names what little the week did file, never padded.
 2. `developments`: a weekly issue holds 0 to 12 (`ISSUE_DEVELOPMENTS_MAX`), at most 3 per field as filed on
    its date (`ISSUE_FIELD_CAP`), unless a field had more Breaking findings in the window, which all stay and fill
    that field's places. Each is a finding that a brief or day file dated `covers.from` to `covers.to` shows
    (its story or items) or names in its `rung_changes`, each finding once; every day file's `breaking` finding
    in the window is one of them. Each `text` is new prose, so §4.5's "A brief never repeats a finding's text"
    holds for issues too; the page prints the finding's title, its badges from the S fields and a link to its
-   page. The week's first issue after R3 goes live may cover old-format briefs; their story and items count.
+   page. A week that holds briefs of the old formats is read the same way: a brief's story, items and `rung_changes`
+   count, a day file's items and `rung_changes` count, and a Sunday deep dive's finding does not (it is a retold
+   Landmark that the week did not report, not a development).
 3. `ladder`: every rung entry recorded (`recorded`) from `covers.from` to `covers.to`, on any stored finding, that
    is a change as §4.5 defines one (not a finding's first entry, not the seed's or the catch-up's, and for a
    finding a draft created, not recorded in the edition that first showed it), newest `recorded` first, then by
@@ -5134,13 +5135,28 @@ so the record says which chart.
 5. `trend`: one figure from the Pace, check speed or the counters, at most 120 words, held to the `quotable`
    values of its metrics file (NUMBER_SOURCED). A weekly issue dated D reads `metrics/D.json`, whose
    `data_cutoff` is the newest Sunday on or before D − 2: for a Saturday that is D − 6, the Sunday ending the
-   newest full Pace week, so no new definition is needed. A special issue reads the newest metrics file on or
-   before its date.
+   newest full Pace week, so no new definition is needed. The note quotes only `quotable` figures, and the Pace
+   sentence's window still ends `provisional_weeks` (8) weeks before that Sunday (§5.3), so neither the note nor the
+   page may say that the Pace covers the week just ended; check speed in that file runs to D − 1, the Friday. A special
+   issue reads the newest metrics file on or before its date.
 6. `learn`: one Learn piece. A weekly issue names a stored piece or one it publishes the same morning
-   (§12.6), and writes a new one only when no stored piece is eligible; never one that any of the 25 weekly
-   issues before it named (`ISSUE_SECTIONS`). The schema asks that a weekly issue names one.
+   (`DraftIssue.learn`, §4.5), and writes a new one only when the issue context's `learn.stored` is empty (§4.15);
+   never one that any of the 25 weekly issues before it named (`ISSUE_SECTIONS`). The schema asks that a weekly issue
+   names one.
 7. `didnt_hold`: exactly one entry for each `ladder` move to `disputed` or `retracted`, in `ladder`'s order,
    each at most 40 words saying what fell and who says so; with none, the page prints `NONE_FOUND` (§4.2).
+
+**One reading of the week.** `issueWindowFacts(world, date, checkers = [])` (`lib/issue-window.ts`) is the one pure function that
+reads the stored world for the issue dated D. It returns `covers` (D − 6 to D); `findingIds`, every finding that a brief or
+day file dated in `covers` shows in its story or items, names in its `rung_changes` or lists as a day file's `breaking`, each
+once, in finding-id order; `shownOn`, for each of those the dates in the window that show or name it, ascending; `breaking`,
+each day file's `breaking` finding in date order, each once; and `ladder`, `waiting` and `waiting_total` as items 3 and 4
+define them. The ladder's order is newest `recorded` first, then `date` ascending, then finding id, then the entry's place
+in its finding's history, and each move's `route` is `routeOf()` of its entry over the entries of `config/checkers.json`
+(`checkers`, which a rung entry written without a route needs). A change is the test of §4.5, the same as the old Monday review's.
+`waiting` reads each finding's rung as on D (`rungAt()`), not its current one. The issue context (`buildIssueContext()`, §4.15)
+and `applyIssue()` (§8.7) both call it, so the context the agent was shown and the stored issue cannot disagree. It reads no file
+and no clock and does not refuse a day that is no Saturday: `applyIssue()` refuses one, and no context is built for one.
 
 An issue has no `sources` of its own: every string it holds is about findings whose records hold the sources.
 A development's `text` and a `didnt_hold` entry are held to their finding's sources, `week` to the sources of
@@ -5178,8 +5194,9 @@ finding files to add one: every page, context and rule finds a finding's issues 
 
 #### The Learn piece
 
-One file per piece, written only by publish: before R3 by the 2026 catch-up's push (a stock of them, so no
-week starts empty, §8.14), from R3 also by the Saturday run when no unused piece fits (§12.6). `LEARN_KINDS`
+One file per piece, written only by publish: by the 2026 catch-up's push (a stock of them, so no
+week starts empty, §8.14), and by the Saturday run when the issue context lists no stored piece the issue may name
+(§8.2, A Saturday morning; §4.15). `LEARN_KINDS`
 (§4.2): `discovery` (retells a finding or a Ledger entry, with what has happened since) and `concept` (a short
 card on an idea readers need: what a preprint is, what Lean is, how a benchmark can mislead). The name `kind`
 is kept from the finding's: a Learn piece is no finding, and no existing key fits better. Schema in
@@ -5213,7 +5230,8 @@ interface LearnPiece {
   documentation, a benchmark's own site) waits for a config PR that admits it (`catchup-2026` admits a preprint
   server's and Lean's own pages, §4.11 and §0.4 row 734). A piece's sources are listed in
   the archive index under the ref `learn/<id>` (§4.10). The catch-up judges its pieces' own sources and terms before the push
-  (`learnSourceIssues()` and `learnTermIssues()`, §8.14), which §4.12 says the morning's draft rules do not yet do.
+  (`learnSourceIssues()` and `learnTermIssues()`, §8.14); a new piece the Saturday run writes is judged the same way by
+  the issue draft's check (§4.12, The issue scope).
 - **Terms.** A Learn piece's jargon words are listed terms, as an explainer's are (TERM_DEFINED). A concept
   card may define a new term (the catch-up's code lets a discovery do so too, §8.14), so `Term` (§4.9) has
   `first_learn` beside `first_finding`, exactly one of the two non-null; `first_date` is the date of whichever added it.
@@ -5222,7 +5240,7 @@ interface LearnPiece {
   which the piece links.
 - **Use.** `first_used` is set once, by the publish of the first issue whose `learn` names the piece, to that
   issue's date: the catch-up's push sets it, with the special issue's date, on the one piece that issue names, and leaves it null on
-  every other piece (XREF asks for exactly that). A piece may be named by later issues after the 25-issue gap of the weekly issue's section 6.
+  every other piece (XREF asks for exactly that). A piece may be named by later issues after the 25-issue gap of an issue's `learn` (item 6 above).
   The schema asks that `published` is on or before `first_used` and that `updated` is on or after both.
 
 #### The catch-up mark
@@ -5252,8 +5270,8 @@ ordinary findings, under the same rules, with four differences that the records 
 **Duplicates on later mornings.** Because a catch-up finding has no brief date, every reader that dates a stored
 finding by its `briefs` for DUPLICATE also dates a `catch_up` finding by the `date` of the special issue whose
 developments name it (the earliest, if several; `catchUpDates()` in `lib/stored-records.ts`), as if that date
-were a brief date: (a) the context's `recent_findings` (§4.15) lists it while that date is in D − 30 to D − 1,
-and so may `week`; (b) the `stored` set that stage 7 and `validate.ts` pass to `validateDraft()` (§8.2, §8.6)
+were a brief date: (a) the context's `recent_findings` (§4.15) lists it while that date is in D − 30 to D − 1;
+(b) the `stored` set that stage 7 and `validate.ts` pass to `validateDraft()` (§8.2, §8.6)
 holds it while that date is in the 90 days up to D; the reader opens `issues/` only when a finding file has
 `catch_up: true`, and an issue file it cannot read stops the run with an `InputError`, as an unreadable
 finding does; (c) DUPLICATE's sentence "a stored finding counts when any brief that carried it is in them"
@@ -5271,8 +5289,8 @@ issues, so no issue list is stored on a finding.
 | Path | Written by | Schema (`lib/schema/`) |
 |---|---|---|
 | `content/briefs/D.json` | publish | `Brief` (`brief.ts`): the old formats of §4.5 and the day file |
-| `content/issues/<id>.json` | publish (weekly from R3; the special issue by the catch-up's `publishCatchUp()`, §8.14) | `Issue` (`issue.ts`) |
-| `content/learn/<id>.json` | publish (the catch-up's `publishCatchUp()`; from R3 also the Saturday run) | `LearnPiece` (`learn.ts`) |
+| `content/issues/<id>.json` | publish (a weekly issue by the Saturday run, §8.7; the special issue by the catch-up's `publishCatchUp()`, §8.14) | `Issue` (`issue.ts`) |
+| `content/learn/<id>.json` | publish (the catch-up's `publishCatchUp()` and the Saturday run) | `LearnPiece` (`learn.ts`) |
 
 `classifyPath()` (`lib/rules/published.ts`) is the one reader of what a path under `content/` is, and
 `validateAll()`, the loader, publish's tree check (`CONTENT_LAYOUT` in `scripts/publish.ts`) and
@@ -5288,12 +5306,13 @@ also checks that a finding, issue or Learn piece's file is named by the id it ho
 it would write over what it cannot read (`PublishError`, SCHEMA, §8.7). Ids: `ID_PATTERNS.issue`,
 `ID_PATTERNS.specialIssue`, `ID_PATTERNS.learn` and `ID_PATTERNS.learnSource` (§4.3).
 
-**The rule of no rewrite.** No stored file is rewritten to gain a key. Where R1 adds a key to a record that is
-already stored (`Finding`, `RungEntry.route`, `Correction`, `FlaggedRecord`, `Term`, `ArchiveIndex`), a stored
-file without it reads the stated default (`false`, `null` or `[]`), and publish writes the key whenever it
+**The rule of no rewrite.** No stored file is rewritten to gain a key. Where a key was added to a record that was
+already stored (`Finding`, `RungEntry.route`, `Correction`, `FlaggedRecord`, `Term`, `ArchiveIndex`, and `RunRecord.issue`
+and `deploy.shows_issue` of §4.8), a stored
+file without it reads the stated default (`false`, `null`, `0` or `[]`), and publish writes the key whenever it
 writes such a file again for another reason. `RungEntry.route` has no default, so that its absence is
-detectable (§4.3). The new record types (the day file, `Issue`, `LearnPiece`) have no stored files before R3
-and the catch-up, so their keys are all required from their first file, under §4.1's conventions
+detectable (§4.3). A record type that had no stored file when it was defined (the day file, `Issue`, `LearnPiece`)
+has all its keys required from its first file, under §4.1's conventions
 (`z.strictObject`, nulls and `[]` for absent values, M, S and C as there).
 
 **What XREF asks of them** (published mode, a run over a whole folder; each fault is reported at the path that
