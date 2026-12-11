@@ -1,5 +1,6 @@
-// The only direct writer of content/ on main (SPEC §8.7): the status, data-only, full and state commits, pushPending() and
-// dropPendingEditions(), and the CLI for the manual steps NEXT_STEP names.
+// The only direct writer of content/ on main (SPEC §8.7): the status, data-only, full, state and issue commits, pushPending() and
+// dropPendingEditions(), and the CLI for the manual steps NEXT_STEP names (the full edition, the data-only edition, the state and, from R3,
+// the Saturday issue: `--issue`).
 //
 // Every call runs §8.7's steps: (1) the target check, (2) syncMain, (3) idempotency on the synced tree, (4) compose in memory
 // (lib/apply.ts and lib/data-only.ts are pure: this file reads the stored records and writes the files they return), (5) write
@@ -30,10 +31,11 @@ import { isDeepStrictEqual, parseArgs } from "node:util";
 import {
   ApplyError, applyDraft, lateOf, missingPaceInput, paceInputOf, type ApplyInput, type ContentChanges, type ScriptInput, type SnapshotHashes, type StoredWorld, type ZhJoin,
 } from "../lib/apply";
+import { applyIssue, rollbackIssue, type ApplyIssueInput, type IssueChanges } from "../lib/apply-issue";
 import { heldLockLine } from "../lib/chat";
 import { CONFIG_DIR, loadConfig, type LoadedConfig } from "../lib/config";
 import { composeDataOnly, type DataOnlyChanges, type DataOnlyInput } from "../lib/data-only";
-import { at, isValidDate, taipeiTimestamp } from "../lib/dates";
+import { at, isSaturday, isValidDate, taipeiTimestamp } from "../lib/dates";
 import { cachePaths } from "../lib/feeds/cache";
 import { byCodeUnit } from "../lib/ids";
 import { jsonText } from "../lib/json";
@@ -47,7 +49,7 @@ import {
 import type { WeekdayBrief } from "../lib/schema/brief";
 import { Brief } from "../lib/schema/brief";
 import { ID_PATTERNS, ISSUE_ID_MAX } from "../lib/schema/common";
-import { AgentContext, type IssueContext } from "../lib/schema/context";
+import { AgentContext, IssueContext } from "../lib/schema/context";
 import type { DraftBrief } from "../lib/schema/draft";
 import type { DraftIssue } from "../lib/schema/draft-issue";
 import { Finding } from "../lib/schema/finding";
@@ -59,7 +61,8 @@ import { GlossaryFile } from "../lib/schema/glossary";
 import { Pack } from "../lib/schema/pack";
 import { RUN_OUTCOMES, RunRecord, type RunOutcome } from "../lib/schema/status";
 import { contentDir } from "../lib/site";
-import { validateAll, validateDraft, type AllOptions, type AllResult } from "../lib/validate";
+import { validateAll, validateDraft, type AllOptions, type AllResult, type StoredRecords } from "../lib/validate";
+import { issueCitedUrls, validateIssueDraft } from "../lib/validate-issue";
 import { feedLabel } from "../lib/vocab";
 import { isCandidateFeed } from "./lib/feeds";
 import { P3_LIMITS, realDeadline, type Clock } from "./lib/clock";
@@ -70,10 +73,14 @@ import { citedUrls, readSnapshot, snapshotHashes, type Snapshot } from "./lib/sn
 import { readRecheckLog } from "./recheck";
 import { closeRecord, newRunRecord, runIdFor, setStage, statusFileText, zhNotRun } from "./lib/status";
 import { beforeEarlierRun } from "./lib/validate-loop";
-import { findingIdsIn, InputError, readStoredRecords } from "./validate";
+import { findingIdsIn, InputError, readStoredRecords, readStoredWorld } from "./validate";
 
-/** "compose": `applyDraft()` or `composeDataOnly()` could not build the edition (an ApplyError), nothing written. */
-export type PublishCode = "wrong repository" | "too late" | "already published" | "validation" | "push" | "pending edition" | "pending commits" | "compose";
+/**
+ * "compose": `applyDraft()`, `composeDataOnly()` or `applyIssue()` could not build the edition (an ApplyError), nothing written. "not a Saturday" and
+ * "no day file" are `publishIssue()`'s own refusals (SPEC §8.7): the issue is for a Saturday, and it is written on that morning's stored day file.
+ */
+export type PublishCode =
+  | "wrong repository" | "too late" | "already published" | "validation" | "push" | "pending edition" | "pending commits" | "compose" | "not a Saturday" | "no day file";
 
 /** A code-only error: message === code; `codes` holds rule codes only (validation), never messages. */
 export class PublishError extends Error {
@@ -214,6 +221,8 @@ export interface PublishDeps {
   composeDataOnly?: typeof composeDataOnly;
   /** default lib/apply.ts */
   applyDraft?: typeof applyDraft;
+  /** default lib/apply-issue.ts */
+  applyIssue?: typeof applyIssue;
   /** default validateAll */
   validateTree?: (dir: string, opts: AllOptions) => AllResult;
 }
@@ -221,7 +230,7 @@ export interface PublishDeps {
 // ── Shared steps ─────────────────────────────────────────────────────────────────────────────────────
 
 /** The CLI's usage line (§8.7). */
-export const USAGE = "Usage: tsx scripts/publish.ts --date YYYY-MM-DD [--data-only | --state] [--force] [--dry-run]";
+export const USAGE = "Usage: tsx scripts/publish.ts --date YYYY-MM-DD [--data-only | --state | --issue] [--force] [--dry-run]";
 /** Every CLI mode's first check (§8.7, Appendix C). */
 export const NOT_ARM64 = "Not native arm64: put /opt/homebrew/bin first on the PATH (SPEC Appendix C).";
 /** The CLI's refusal of an edition after publishUntil. */
@@ -633,12 +642,16 @@ function readWorld(ctx: Ctx): StoredWorld {
   };
 }
 
-/** The staged metrics, inputs and Pace state of cache/staged/D/, byte for byte, unless metrics/D.json is already in the tree. */
-function stagedFiles(ctx: Ctx, date: string): Files {
+/**
+ * The staged metrics and inputs of cache/staged/D/, and with `state` (the default) the Pace state, byte for byte, unless metrics/D.json is already in the
+ * tree. The issue's commit joins the metrics file and the inputs manifest alone (SPEC §8.7 "Commit forms"): the Pace state is published by the
+ * morning's data-only edition or by `--state`, never by the issue.
+ */
+function stagedFiles(ctx: Ctx, date: string, o: { state: boolean } = { state: true }): Files {
   const out: Files = new Map();
   if (fs.existsSync(path.join(ctx.dir, "metrics", `${date}.json`))) return out;
   const staged = runPaths(ctx.root, date).staged;
-  for (const rel of [`metrics/${date}.json`, `metrics/inputs/${date}.json`, STATE_REL]) {
+  for (const rel of [`metrics/${date}.json`, `metrics/inputs/${date}.json`, ...(o.state ? [STATE_REL] : [])]) {
     const file = path.join(staged, rel);
     if (fs.existsSync(file)) out.set(rel, fs.readFileSync(file));
   }
@@ -764,10 +777,16 @@ export async function publishFull(o: PublishOptions & {
  * index, in one commit titled `issue: D`, on a tree that already holds D's day file; the hand form is
  * `npm run publish -- --date D --issue` (`--force` replaces an issue already stored). It writes no status file: the end-of-run status commit
  * carries the run's `issue` record.
- * Seam stub (R3's foundation commit): the signature is the contract that the issue loop and the run write against; the body throws until the
- * publish lane builds it.
+ *
+ * Before anything is written it refuses a date that is no Saturday (`PublishError("not a Saturday")`), a tree with no `briefs/D.json`
+ * (`"no day file"`) and an `issues/D.json` already stored unless `force` (`"already published"`). It composes the issue in memory
+ * (`applyIssue()`, an ApplyError being `PublishError("compose")`), then writes through `runPlan()` these files and no other: the metrics file and
+ * the inputs manifest that stage 3 staged when the tree lacks them (never the Pace state), `issues/D.json`, the Learn piece when it is new or gains
+ * its first use (`learnWritten`), each piece a replaced issue's rollback gave back its unused state and the new issue does not name, `glossary.json` when a
+ * new piece adds a term, `archive-index.json`, and the deletion of each piece and file the rollback dropped. The tree is judged as it will stand with
+ * `publishing: D`, as for an edition.
  */
-export async function publishIssue(_o: PublishOptions & {
+export async function publishIssue(o: PublishOptions & {
   force: boolean;
   /** The validated issue draft, held in memory. */
   draft: DraftIssue;
@@ -777,8 +796,32 @@ export async function publishIssue(_o: PublishOptions & {
   evidence: Evidence | null;
   /** The snapshots' hashes, for the archive index entries of addresses first cited today. */
   snapshots: SnapshotHashes;
-}, _deps: PublishDeps = {}): Promise<PublishResult> {
-  throw new Error("R3: not built");
+}, deps: PublishDeps = {}): Promise<PublishResult> {
+  const last = lastOf(o.records);
+  const ctx = await open(o, true);
+  ctx.what = "issue";
+  const D = o.date;
+  if (!isSaturday(D)) throw new PublishError("not a Saturday");
+  if (!fs.existsSync(path.join(ctx.dir, "briefs", `${D}.json`))) throw new PublishError("no day file");
+  if (fs.existsSync(path.join(ctx.dir, "issues", `${D}.json`)) && !o.force) throw new PublishError("already published");
+  const publishedAt = taipeiTimestamp(new Date(o.now()));
+  const input: ApplyIssueInput = {
+    date: D, draft: o.draft, context: o.context, evidence: o.evidence, world: readWorld(ctx), config: o.config, publishedAt,
+    runId: last.run_id, codeCommit: last.code_commit, snapshots: o.snapshots, force: o.force,
+  };
+  const changes: IssueChanges = composed(ctx, "issue", () => (deps.applyIssue ?? applyIssue)(input));
+  if (changes.issue.id !== D || changes.issue.format !== "weekly") {
+    throw new Error(`publish: applyIssue returned the ${changes.issue.format} issue ${changes.issue.id}, not the weekly issue of ${D}`);
+  }
+  const files: Files = new Map(stagedFiles(ctx, D, { state: false }));
+  files.set(`issues/${D}.json`, jsonText(changes.issue, Issue));
+  if (changes.learnWritten) files.set(`learn/${changes.learn.id}.json`, jsonText(changes.learn, LearnPiece));
+  for (const piece of changes.learnRewritten) files.set(`learn/${piece.id}.json`, jsonText(piece, LearnPiece));
+  if (changes.glossary !== null) files.set("glossary.json", jsonText(changes.glossary, GlossaryFile));
+  files.set("archive-index.json", jsonText(changes.archiveIndex, ArchiveIndex));
+  for (const id of changes.learnDropped) files.set(`learn/${id}.json`, null);
+  const sha = await runPlan(ctx, { files, title: commitTitle("issue", { date: D }), validate: { publishing: D, config: o.config } }, deps);
+  return { sha, publishedAt, record: last, files: [...files.keys()].map((rel) => `content/${rel}`) };
 }
 
 export type StatusEvent =
@@ -1072,7 +1115,7 @@ class CliRefusal extends Error {}
 
 interface CliArgs {
   date: string;
-  mode: "full" | "data_only" | "state";
+  mode: "full" | "data_only" | "state" | "issue";
   force: boolean;
   dryRun: boolean;
 }
@@ -1082,7 +1125,9 @@ function parseCli(argv: string[]): CliArgs {
   try {
     parsed = parseArgs({
       args: argv,
-      options: { date: { type: "string" }, "data-only": { type: "boolean" }, state: { type: "boolean" }, force: { type: "boolean" }, "dry-run": { type: "boolean" } },
+      options: {
+        date: { type: "string" }, "data-only": { type: "boolean" }, state: { type: "boolean" }, issue: { type: "boolean" }, force: { type: "boolean" }, "dry-run": { type: "boolean" },
+      },
       strict: true,
       allowPositionals: true,
     });
@@ -1092,8 +1137,9 @@ function parseCli(argv: string[]): CliArgs {
   const { values, positionals } = parsed;
   if (positionals.length) throw new CliUsage(`Unexpected argument: ${positionals[0]}`);
   if (!values.date || !isValidDate(values.date)) throw new CliUsage("--date YYYY-MM-DD is required.");
-  if (values["data-only"] && values.state) throw new CliUsage("--data-only and --state cannot be used together.");
-  return { date: values.date, mode: values.state ? "state" : values["data-only"] ? "data_only" : "full", force: !!values.force, dryRun: !!values["dry-run"] };
+  if ([values["data-only"], values.state, values.issue].filter(Boolean).length > 1) throw new CliUsage("--data-only, --state and --issue cannot be used together.");
+  const mode = values.state ? "state" : values["data-only"] ? "data_only" : values.issue ? "issue" : "full";
+  return { date: values.date, mode, force: !!values.force, dryRun: !!values["dry-run"] };
 }
 
 /** The CLI's own record: opened and closed in the same commit, every stage skipped but its own. */
@@ -1169,6 +1215,45 @@ function validateManualDraft(root: string, date: string, config: LoadedConfig): 
   return { draft: result.draft, context, evidence, warnings: [...new Set(result.warnings.map((w) => w.code))].sort() };
 }
 
+/**
+ * Validates drafts/D.issue.json against the run's issue files and the stored records (SPEC §8.6's issue form and defaults), as the CLI's `--issue` mode needs:
+ * `logs/D.issue-context.json`, `logs/D.issue-evidence.json` and the content folder, through `validateIssueDraft()`, which also builds the issue in memory on the
+ * whole stored world. With `force` that world is first seen as it stands after `rollbackIssue()` took out the issue already stored, since the replacing run
+ * judges the new issue on a tree with none; a rollback the stored records refuse (a correction names the issue) is a refusal here.
+ */
+function validateManualIssue(root: string, date: string, config: LoadedConfig, force: boolean): {
+  draft: DraftIssue; context: IssueContext; evidence: Evidence; stored: StoredRecords | null; warnings: string[];
+} {
+  const P = runPaths(root, date);
+  const raw = readJsonOf(P.issueDraft, root, { parse: (v: unknown) => v });
+  const context = readJsonOf(P.issueContextLog, root, IssueContext);
+  const evidence = readJsonOf(P.issueEvidence, root, Evidence);
+  const ids = new Set([...findingIdsIn(raw), ...context.findings.map((f) => f.id)]);
+  let stored: StoredRecords | null;
+  let world: StoredWorld;
+  try {
+    stored = readStoredRecords(P.content, { date: null, ids }, "content");
+    world = readStoredWorld(P.content, "content");
+  } catch (e) {
+    if (e instanceof InputError) throw new CliRefusal(`${e.message.slice(0, 300)} Nothing was published.`);
+    throw e;
+  }
+  if (force) {
+    try {
+      world = rollbackIssue(world, date).world;
+    } catch (e) {
+      if (e instanceof ApplyError) throw new CliRefusal(`The issue of ${date} cannot be replaced (${e.code}): ${e.message.slice(0, 200)} Nothing was published.`);
+      throw e;
+    }
+  }
+  const result = validateIssueDraft(raw, { context, evidence, stored, config, fileDate: date, world });
+  if (!result.ok || result.draft === null) {
+    const codes = [...new Set(result.errors.map((e) => e.code))].sort();
+    throw new CliRefusal(`drafts/${date}.issue.json has ${result.errors.length} validation errors (${codes.join(", ")}): nothing was published.`);
+  }
+  return { draft: result.draft, context, evidence, stored, warnings: [...new Set(result.warnings.map((w) => w.code))].sort() };
+}
+
 /** The CLI. deps.arch defaults to process.arch, deps.sleep to realSleep; exit 0 published, 1 refused or failed, 2 usage. */
 export async function main(argv: string[], deps: { arch?: string; now?: Clock; repo?: string; sleep?: Sleep } = {}): Promise<number> {
   const err = (line: string) => void process.stderr.write(`${line}\n`);
@@ -1239,6 +1324,22 @@ export async function main(argv: string[], deps: { arch?: string; now?: Clock; r
       const rec = cliRecord({ date: D, at: startedAt, trigger, codeCommit, outcome: a.dryRun ? "dry_run" : "published_data_only", stage: "data_only", config });
       const r = await publishDataOnly({ ...base, deadline: until, records: [rec], script: [], intake });
       out(r.sha ? `Data-only edition for ${D} published (${sha7(r.sha)}).` : `Dry run: the data-only edition for ${D} is in logs/dry-run/${D}.`);
+      return 0;
+    }
+
+    if (a.mode === "issue") {
+      // The Saturday issue by hand: refused off Saturdays and without the day file before the draft is read (SPEC §8.7), then drafts/D.issue.json validated
+      // against the run's issue logs and the stored records, with no new fetch, and published as the morning would.
+      if (!isSaturday(D)) throw new CliRefusal(`Nothing published: ${D} is not a Saturday.`);
+      if (!fs.existsSync(path.join(P.content, "briefs", `${D}.json`))) throw new CliRefusal(`Nothing published: content/briefs/${D}.json is not stored, and the issue is written on the day file.`);
+      const checked = validateManualIssue(root, D, config, a.force);
+      const urls = issueCitedUrls(checked.draft, checked.context, checked.stored);
+      const snaps = urls.map((u) => readSnapshot(root, u)).filter((s): s is Snapshot => s !== null);
+      const rec = cliRecord({ date: D, at: startedAt, trigger, codeCommit, outcome: a.dryRun ? "dry_run" : "published_full", stage: "publish", config });
+      const r = await publishIssue({
+        ...base, deadline: until, records: [rec], force: a.force, draft: checked.draft, context: checked.context, evidence: checked.evidence, snapshots: snapshotHashes(snaps),
+      });
+      out(a.dryRun ? `Dry run: the issue for ${D} is in logs/dry-run/${D}.` : r.sha ? `Issue for ${D} published (${sha7(r.sha)}).` : `Nothing to publish: the stored issue of ${D} already holds this draft.`);
       return 0;
     }
 
