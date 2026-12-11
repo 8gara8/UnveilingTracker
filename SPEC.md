@@ -2974,11 +2974,11 @@ loader and are no rows of §4.12's table:
   freed by no entry. A message names the most specific press host when press hosts nest.
 
 `loadConfig(dir, options)` takes two options. `overrides` replaces files' contents, for tests and the fixtures
-builder; a load with overrides is never cached. `replay: true` reads a config older than R1 (or, for R3's keys, older than R3), which is how
+builder; a load with overrides is never cached. `replay: true` reads a config older than R1 (or older than the Saturday issue's six keys, below), which is how
 `--recompute` reads the config as it stood at the commit that added a metrics file (§8.4): R1 made
 `post-hosts.json` (and its `exact_hosts` and `deny_paths`), `rules_v05_from`, the two check speed keys of `pace` and `checkers.json`'s `route` and
 `deny_paths` required, so a strict load of a pre-R1 commit would throw. **Reading an older config.** In replay
-mode the loader fills in what R1 and R3 added when an older commit's config lacks it:
+mode the loader fills in what R1 and the Saturday issue added when an older commit's config lacks it:
 
 - An absent `post-hosts.json` reads as `{ "schema_version": 1, "platforms": [], "pages": [] }`
   (`REPLAY_POST_HOSTS`), and its entry in `sha256` is that default printed as the files are (two-space indent,
@@ -2987,9 +2987,9 @@ mode the loader fills in what R1 and R3 added when an older commit's config lack
 - An absent `run.json` `rules_v05_from` reads as none (`rulesV05From()` gives `null`), so the metrics file gets no
   check speed and no note; the type `RunFile` holds the key optional for this.
 - An absent `pace.check_speed_weeks` or `pace.check_speed_min_cases` reads its seed (52, 5).
-- An absent R3 key of `run.json` (`schedule.issue_start_by`, `budgets.issue_minutes`, `issue_repair_rounds`,
+- An absent Saturday-issue key of `run.json` (`schedule.issue_start_by`, `budgets.issue_minutes`, `issue_repair_rounds`,
   `issue_fetches`, `open_claims_max` or `fast_route_max`) reads its seed from `ISSUE_SEEDS` (`lib/schema/config.ts`:
-  "04:00", 25, 1, 15, 15 and 20), so `--recompute` of a commit older than R3 still loads its config. A key that is
+  "04:00", 25, 1, 15, 15 and 20), so `--recompute` of a commit older than those keys still loads its config. A key that is
   present is judged, never defaulted, and the clock order is checked with the seed in place.
 - A `checkers.json` entry without `route` reads as `curator`, and one without `deny_paths` as `[]`. The defaults
   apply to every such entry, an old regulator's included (the strict schema refuses a regulator with a route
@@ -3046,12 +3046,14 @@ to `lib/config.ts` and to its test, in the same PR.
   a replay load of a config older than R1 (above). `pace.check_speed_weeks` (52) is check speed's window in
   weeks and `pace.check_speed_min_cases` (5) the number of cases below which a cell reads "too few to judge yet"
   (§5.10); their seeds are `CHECK_SPEED_WEEKS_SEED` and `CHECK_SPEED_MIN_CASES_SEED` (`lib/schema/config.ts`).
-  R3's six keys are `schedule.issue_start_by` (04:00, between `retry_cutoff` and `zh_start_by`, so the clock chain
-  of §8.2 reads start, retry_cutoff, issue_start_by, zh_start_by, hard_stop, stale_after, publish_until) and the
-  budgets `issue_minutes` (25), `issue_repair_rounds` (1), `issue_fetches` (15), `open_claims_max` (15) and
-  `fast_route_max` (20), which close `budgets` in that order. There is no check on `issue_start_by` plus
-  `issue_minutes`, which reaches `hard_stop`: the clock trims the pass to the time left (§8.2). A replay load of a
-  config older than R3 reads each of the six as its seed (the list above).
+  The Saturday issue's six keys are `schedule.issue_start_by` (04:00, the latest start of the issue pass, between
+  `retry_cutoff` and `zh_start_by`, so the clock chain of §8.2 reads start, retry_cutoff, issue_start_by, zh_start_by,
+  hard_stop, stale_after, publish_until) and the budgets `issue_minutes` (25, the pass's ceiling, its snapshot round and
+  repair included), `issue_repair_rounds` (1), `issue_fetches` (15, used only for a new Learn piece's sources, §9.4),
+  `open_claims_max` (15, the most `open_claims` in the filing context, §4.15) and `fast_route_max` (20, the most findings
+  whose fast routes the rung watch reads in a morning, §5.8), which close `budgets` in that order. Each is positive. There is
+  no check on `issue_start_by` plus `issue_minutes`, which reaches `hard_stop`: the clock trims the pass to the time left
+  (§8.2). A replay load of a config older than the six keys reads each as its seed (the list above).
   This block and the file change together (`tests/repo-files.test.ts`).
 - **`sources.yaml`** (§4.13).
 - **`fields.json`** (`version`): the seven fields, each with `subfields` (`{ id, en, zh }`, 3 to 8 each) and
@@ -3377,7 +3379,7 @@ to `lib/config.ts` and to its test, in the same PR.
     report intake (§8.9, for some kind but `post`), the rung watch (§5.8, for `paper`),
     and collect and ranking (§8.3, §5.9), which keep a candidate that passes for some kind but
     `reaction` and `post` (so the links a lab page carries to social accounts never become candidates), or,
-    from `smc-reactions`, for `reaction`, or, from a feed that yields posts (none exists yet; R3 may add one)
+    from `smc-reactions`, for `reaction`, or, from a feed that yields posts (none exists)
     for `post`, and drop one whose `types` hold a
     `refused_pubtypes` value of any resolver, so Nature's news and PubMed's news records are never
     candidates.
