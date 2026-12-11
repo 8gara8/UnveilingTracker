@@ -48,9 +48,10 @@ export function hhmm(ms: number): string {
 
 /**
  * §8.2's TIMEOUTS, which tests pin (P3's daily.ts re-exports them as TIMEOUTS): Cyber's values, except the
- * two --no-deadline gaps (R3 adds a third, the issue's, and the Saturday issue stage's own limits). The values config/run.json also holds (agent 30 min, the Chinese pass 12 min,
- * repairs, attempts, the publish reserve 4 min, the deploy wait 8 min, web fetches) are read from the
- * config at run time; these are the fixed ones. P3 checks each against SPEC §8.2 before daily.ts uses it.
+ * two --no-deadline gaps (R3 adds a third, the issue's, and the Saturday issue stage's own limits). The values
+ * config/run.json also holds (agent 30 min, the Chinese pass 12 min, repairs, attempts, the publish reserve
+ * 4 min, the deploy wait 8 min, web fetches) are read from the config at run time; these are the fixed ones.
+ * P3 checks each against SPEC §8.2 before daily.ts uses it.
  */
 export const P3_LIMITS = {
   gitMs: 60_000,
