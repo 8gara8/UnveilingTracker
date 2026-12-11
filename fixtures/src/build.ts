@@ -28,7 +28,9 @@ import { Pack } from "../../lib/schema/pack";
 import { catchupOutputs } from "./catchup";
 import { editionDraft } from "./drafts";
 import { FLAGS_LINE, editionContext, editionEvidence, editionMetrics, editionPack } from "./inputs";
+import { dayOutputs } from "./day-inputs";
 import { injectionOutputs } from "./injection";
+import { issueOutputs } from "./issue-inputs";
 import {
   engineCases, groundingCases, groundingNamed, groundingSoft, historyCases, historyNamed, historySoft, ladderAiCases, ladderAiNamed, ladderAiSoft,
   safetyCases, safetyNamed, safetySoft, sourcesCases, sourcesNamed, sourcesSoft, structureCases, structureNamed, structureSoft,
@@ -273,6 +275,7 @@ export function zhSoftOutputs(cases: readonly ZhSoftCase[] = ZH_SOFT_CASES): Out
 /** Every generator, in writing order. Each later part of the fixtures adds its own here. */
 export const GENERATORS: readonly (() => Output[])[] = [
   validOutputs, invalidOutputs, softOutputs, injectionOutputs, zhOutputs, zhInvalidOutputs, zhSoftOutputs, siteOutputs, stateOutputs, catchupOutputs,
+  dayOutputs, issueOutputs,
 ];
 
 /**

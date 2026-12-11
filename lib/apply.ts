@@ -92,7 +92,10 @@ import { countZhChars } from "./zh";
  */
 export type ApplyErrorCode =
   | "DATE" | "ZH_NOT_BUILT" | "NO_FINDING" | "NO_SOURCE" | "NO_REF" | "NO_VALUE" | "NO_EDITION" | "NO_REPORT" | "REPORT_STATE"
-  | "NO_ISSUE" | "NO_LEARN" | "TERM_EXISTS" | "ID_RANGE" | "SCHEMA" | "STORED_INVALID";
+  | "NO_ISSUE" | "NO_LEARN" | "TERM_EXISTS" | "ID_RANGE" | "SCHEMA" | "STORED_INVALID"
+  // The Saturday issue's (lib/apply-issue.ts, SPEC §8.7): no day file D is stored, D is no Saturday, an issue D is stored and the run does not replace
+  // it, a stored correction names the issue or a record a rollback would drop.
+  | "NO_DAY" | "NOT_SATURDAY" | "ISSUE_EXISTS" | "ISSUE_CORRECTED";
 
 export class ApplyError extends Error {
   readonly code: ApplyErrorCode;

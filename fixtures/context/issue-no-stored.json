@@ -1,0 +1,3318 @@
+{
+  "date": "2026-10-31",
+  "built_at": "2026-10-31T03:42:00+08:00",
+  "deadline": "2026-10-31T04:10:00+08:00",
+  "covers": {
+    "from": "2026-10-25",
+    "to": "2026-10-31"
+  },
+  "budgets": {
+    "developments_max": 12,
+    "issue_field_cap": 3,
+    "waiting_max": 10,
+    "web_fetches": 15,
+    "words": {
+      "week": 150,
+      "development": 70,
+      "trend": 120,
+      "didnt_hold": 40,
+      "page_target": 1000,
+      "page_max": 1500,
+      "learn_title": 12,
+      "discovery": [
+        400,
+        500
+      ],
+      "concept": [
+        200,
+        300
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "math-2026-0153",
+      "title": "SAMPLE: AI claims to settle an old problem about prime numbers",
+      "field": "mathematics",
+      "kind": "result",
+      "significance": "notable",
+      "explainer": {
+        "found": "Corvid Labs says its AI system, Corvid Prover, has settled a problem about prime numbers that has stood open for fifty years.",
+        "matters": "If the proof is right, it ends a long search. No mathematician outside the lab has read it closely yet.",
+        "ai_helped": "Corvid Labs built Corvid Prover. The lab says the system found the whole argument, with no human step in it.",
+        "how_sure": "Preprint. Corvid Labs makes the claim on arXiv, and nobody outside the lab has checked it.",
+        "background": "A prime number divides only by one and itself. Some questions about how primes are spaced are very old.",
+        "could_lead": "A checked proof would show that AI can settle problems that people could not."
+      },
+      "ai": {
+        "role": "ai_solved",
+        "confidence": "claimed",
+        "systems": [
+          {
+            "name": "Corvid Prover",
+            "maker": "Corvid Labs"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "s1",
+            "quote": "The proof was found by Corvid Prover with no human step in the argument",
+            "from_claimant": true
+          }
+        ]
+      },
+      "big_if_holds": "If the proof holds, it settles a fifty-year-old problem. Outside mathematicians have not yet read it.",
+      "released": [],
+      "rung_history": [
+        {
+          "rung": "preprint",
+          "date": "2026-10-19",
+          "recorded": "2026-10-20",
+          "source_id": "s1",
+          "route": null,
+          "checks": [],
+          "by": "agent",
+          "note": null
+        },
+        {
+          "rung": "checked",
+          "date": "2026-10-29",
+          "recorded": "2026-10-29",
+          "source_id": "s2",
+          "route": "curator",
+          "checks": [],
+          "by": "agent",
+          "note": "The curator's list now marks the problem as solved."
+        }
+      ],
+      "since_then": [
+        {
+          "date": "2026-10-29",
+          "text": "Back. The list of open problems now marks this one as solved, so the claim has moved from a preprint to Checked.",
+          "source_ids": [
+            "s2"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "s1",
+          "kind": "preprint",
+          "title": "SAMPLE: A proof of an old problem about prime numbers, found by Corvid Prover",
+          "publisher": "arXiv",
+          "affiliation": null,
+          "url": "https://arxiv.org/abs/2610.99301",
+          "doi": null,
+          "published_at": "2026-10-19T08:00:00+08:00",
+          "seen_as": "pack",
+          "added": "2026-10-20"
+        },
+        {
+          "id": "s2",
+          "kind": "checker",
+          "title": "SAMPLE: Erdos Problems list entry for the prime problem, marked solved",
+          "publisher": "Erdos Problems",
+          "affiliation": null,
+          "url": "https://www.erdosproblems.com/ut-sample-0301",
+          "doi": null,
+          "published_at": "2026-10-29T10:00:00+08:00",
+          "seen_as": "fetched",
+          "added": "2026-10-29"
+        }
+      ],
+      "first_published": "2026-10-19",
+      "rung": "checked",
+      "route": "curator",
+      "catch_up": false,
+      "briefs": [
+        "2026-10-29"
+      ]
+    },
+    {
+      "id": "soc-2026-0155",
+      "title": "SAMPLE: AI tool finds a reading policy lifted test scores",
+      "field": "social",
+      "kind": "result",
+      "significance": "notable",
+      "explainer": {
+        "found": "Hartwell University used an AI tool to study school records from eleven districts. It found that a new reading policy raised test scores.",
+        "matters": "Schools spend money on policies that may not work. A clear test of one policy helps leaders decide.",
+        "ai_helped": "Hartwell University built Hartwell Matcher, a tool that matched students across the years and sorted the records. People chose the question and wrote the paper.",
+        "how_sure": "Checked. Sample Education Review published the paper after peer review. Hartwell University, which built the tool, makes the claim.",
+        "background": "Test scores can rise for many reasons. A fair study compares schools that tried the policy with similar schools that did not.",
+        "could_lead": "If other studies agree, more districts may adopt the policy."
+      },
+      "ai": {
+        "role": "ai_tool",
+        "confidence": "claimed",
+        "systems": [
+          {
+            "name": "Hartwell Matcher",
+            "maker": "Hartwell University"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "s1",
+            "quote": "We built a tool that matches students across school years and sorts the records",
+            "from_claimant": true
+          }
+        ]
+      },
+      "big_if_holds": null,
+      "released": [],
+      "rung_history": [
+        {
+          "rung": "checked",
+          "date": "2026-10-21",
+          "recorded": "2026-10-22",
+          "source_id": "s1",
+          "route": "peer_review",
+          "checks": [],
+          "by": "agent",
+          "note": null
+        },
+        {
+          "rung": "disputed",
+          "date": "2026-10-30",
+          "recorded": "2026-10-30",
+          "source_id": "s2",
+          "route": null,
+          "checks": [],
+          "by": "agent",
+          "note": "The journal says the data may be wrong."
+        }
+      ],
+      "since_then": [
+        {
+          "date": "2026-10-30",
+          "text": "Back. The journal has posted an expression of concern about the data, so the finding is now Disputed.",
+          "source_ids": [
+            "s2"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "s1",
+          "kind": "paper",
+          "title": "SAMPLE: A new reading policy and test scores in eleven school districts",
+          "publisher": "Sample Education Review",
+          "affiliation": null,
+          "url": "https://link.springer.com/article/10.1007/ut-sample-0156",
+          "doi": "10.1007/ut-sample-0156",
+          "published_at": "2026-10-21T23:00:00+08:00",
+          "seen_as": "pack",
+          "added": "2026-10-22"
+        },
+        {
+          "id": "s2",
+          "kind": "notice",
+          "title": "SAMPLE: Expression of concern about a reading policy study",
+          "publisher": "Sample Education Review",
+          "affiliation": null,
+          "url": "https://link.springer.com/article/10.1007/ut-sample-0157",
+          "doi": "10.1007/ut-sample-0157",
+          "published_at": "2026-10-30T10:00:00+08:00",
+          "seen_as": "fetched",
+          "added": "2026-10-30"
+        }
+      ],
+      "first_published": "2026-10-21",
+      "rung": "disputed",
+      "route": null,
+      "catch_up": false,
+      "briefs": [
+        "2026-10-30"
+      ]
+    },
+    {
+      "id": "earth-2026-0156",
+      "title": "SAMPLE: AI model predicts storm landfall two days earlier",
+      "field": "earth",
+      "kind": "result",
+      "significance": "major",
+      "explainer": {
+        "found": "Tidewater Climate Lab says its AI model, Tidewater Storm, predicts where a storm will reach land two days earlier than the best current forecasts.",
+        "matters": "Two more days of warning give coastal towns time to move people and boats to safety.",
+        "ai_helped": "Tidewater Climate Lab built Tidewater Storm, which learns from decades of storm tracks. Forecasters ran it beside their usual models.",
+        "how_sure": "Checked. Nature published the paper after peer review. Tidewater Climate Lab, which built the model, makes the claim.",
+        "background": "Forecasters track storms with computer models built on the laws of the air and sea. An AI model learns patterns from past storms instead.",
+        "could_lead": "National weather services may add the model to their daily forecasts."
+      },
+      "ai": {
+        "role": "ai_tool",
+        "confidence": "claimed",
+        "systems": [
+          {
+            "name": "Tidewater Storm",
+            "maker": "Tidewater Climate Lab"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "s1",
+            "quote": "Tidewater Storm learns from decades of recorded storm tracks",
+            "from_claimant": true
+          }
+        ]
+      },
+      "big_if_holds": null,
+      "released": [],
+      "rung_history": [
+        {
+          "rung": "checked",
+          "date": "2026-10-26",
+          "recorded": "2026-10-27",
+          "source_id": "s1",
+          "route": "peer_review",
+          "checks": [],
+          "by": "agent",
+          "note": null
+        }
+      ],
+      "since_then": [],
+      "sources": [
+        {
+          "id": "s1",
+          "kind": "paper",
+          "title": "SAMPLE: An AI model forecasts where storms reach land two days earlier",
+          "publisher": "Nature",
+          "affiliation": null,
+          "url": "https://www.nature.com/articles/nature-ut-sample-0156",
+          "doi": "10.1038/nature-ut-sample-0156",
+          "published_at": "2026-10-26T23:00:00+08:00",
+          "seen_as": "pack",
+          "added": "2026-10-27"
+        }
+      ],
+      "first_published": "2026-10-26",
+      "rung": "checked",
+      "route": "peer_review",
+      "catch_up": false,
+      "briefs": [
+        "2026-10-27"
+      ]
+    },
+    {
+      "id": "phys-2026-0157",
+      "title": "SAMPLE: AI-run lab doubles the output of a tiny laser",
+      "field": "physics",
+      "kind": "result",
+      "significance": "notable",
+      "explainer": {
+        "found": "Northgate Optics Lab let an AI system run its laser tests for a week. The system found settings that doubled the output of a tiny laser.",
+        "matters": "Small lasers sit inside phones, medical tools and data links. More output from the same size makes them cheaper.",
+        "ai_helped": "Northgate Optics Lab built the control system, Northgate Runner. It chose each new test by itself. People set the goal and read the results.",
+        "how_sure": "Checked. Science published the paper after peer review. Northgate Optics Lab, which ran the system, makes the claim.",
+        "background": "A laser makes light of one colour. Small changes in its settings change how much light it gives.",
+        "could_lead": "The same method could tune other lab equipment that takes people days to adjust."
+      },
+      "ai": {
+        "role": "ai_ran",
+        "confidence": "claimed",
+        "systems": [
+          {
+            "name": "Northgate Runner",
+            "maker": "Northgate Optics Lab"
+          }
+        ],
+        "evidence": [
+          {
+            "source_id": "s1",
+            "quote": "Northgate Runner chose each new test without a person in the loop",
+            "from_claimant": true
+          }
+        ]
+      },
+      "big_if_holds": null,
+      "released": [],
+      "rung_history": [
+        {
+          "rung": "checked",
+          "date": "2026-10-27",
+          "recorded": "2026-10-28",
+          "source_id": "s1",
+          "route": "peer_review",
+          "checks": [],
+          "by": "agent",
+          "note": null
+        }
+      ],
+      "since_then": [],
+      "sources": [
+        {
+          "id": "s1",
+          "kind": "paper",
+          "title": "SAMPLE: An AI system tunes a small laser by itself and doubles its output",
+          "publisher": "Science",
+          "affiliation": null,
+          "url": "https://www.science.org/doi/10.1126/ut-sample.0157",
+          "doi": "10.1126/ut-sample.0157",
+          "published_at": "2026-10-27T23:00:00+08:00",
+          "seen_as": "pack",
+          "added": "2026-10-28"
+        }
+      ],
+      "first_published": "2026-10-27",
+      "rung": "checked",
+      "route": "peer_review",
+      "catch_up": false,
+      "briefs": [
+        "2026-10-28"
+      ]
+    }
+  ],
+  "breaking": [
+    "earth-2026-0156"
+  ],
+  "ladder": [
+    {
+      "finding_id": "soc-2026-0155",
+      "from": "checked",
+      "to": "disputed",
+      "date": "2026-10-30",
+      "recorded": "2026-10-30",
+      "by": "agent",
+      "route": null
+    },
+    {
+      "finding_id": "math-2026-0153",
+      "from": "preprint",
+      "to": "checked",
+      "date": "2026-10-29",
+      "recorded": "2026-10-29",
+      "by": "agent",
+      "route": "curator"
+    }
+  ],
+  "waiting": [
+    {
+      "finding_id": "math-2026-0151",
+      "title": "SAMPLE: An AI lab claims a proof of an open problem",
+      "field": "mathematics",
+      "rung": "preprint",
+      "big_if_holds": "A Lean file that checks, or an outside mathematician who confirms the argument, would settle the claim."
+    }
+  ],
+  "waiting_total": 1,
+  "trend": {
+    "metrics_file": "metrics/2026-10-31.json",
+    "status": "ok",
+    "sentence": "The Pace: 6.7% of papers in leading journals named AI methods in the 13 weeks to 30 Aug. That is up from 1.1% in 2015 to 2019, and up from 4.9% a year earlier. Clearly above the pre-AI level in 5 of 7 fields. Too few cases to judge in 1.",
+    "quotable": {
+      "pace.leading.pooled.window": "6.7%",
+      "pace.leading.pooled.baseline": "1.1%",
+      "pace.leading.pooled.year_ago": "4.9%",
+      "pace.leading.by_field.mathematics.window": "4.4%",
+      "pace.leading.by_field.mathematics.baseline": "0.6%",
+      "pace.leading.by_field.mathematics.year_ago": "3.1%",
+      "pace.leading.by_field.physics.window": "6.5%",
+      "pace.leading.by_field.physics.baseline": "0.9%",
+      "pace.leading.by_field.physics.year_ago": "4.7%",
+      "pace.leading.by_field.chemistry.window": "7.6%",
+      "pace.leading.by_field.chemistry.baseline": "1.0%",
+      "pace.leading.by_field.chemistry.year_ago": "5.4%",
+      "pace.leading.by_field.biology.window": "8.3%",
+      "pace.leading.by_field.biology.baseline": "1.2%",
+      "pace.leading.by_field.biology.year_ago": "6.0%",
+      "pace.leading.by_field.earth.window": "7.0%",
+      "pace.leading.by_field.earth.baseline": "0.8%",
+      "pace.leading.by_field.earth.year_ago": "5.0%",
+      "pace.leading.by_field.social.window": "2.3%",
+      "pace.leading.by_field.social.baseline": "1.9%",
+      "pace.leading.by_field.social.year_ago": "2.2%",
+      "pace.leading.by_field.humanities.window": "3.3%",
+      "pace.leading.by_field.humanities.baseline": "0.5%",
+      "pace.leading.by_field.humanities.year_ago": "2.2%",
+      "pace.all.pooled.window": "3.0%",
+      "pace.all.pooled.baseline": "0.5%",
+      "pace.all.pooled.year_ago": "2.2%",
+      "pace.all.by_field.mathematics.window": "1.5%",
+      "pace.all.by_field.mathematics.baseline": "0.2%",
+      "pace.all.by_field.mathematics.year_ago": "1.1%",
+      "pace.all.by_field.physics.window": "3.1%",
+      "pace.all.by_field.physics.baseline": "0.4%",
+      "pace.all.by_field.physics.year_ago": "2.2%",
+      "pace.all.by_field.chemistry.window": "3.5%",
+      "pace.all.by_field.chemistry.baseline": "0.5%",
+      "pace.all.by_field.chemistry.year_ago": "2.5%",
+      "pace.all.by_field.biology.window": "3.9%",
+      "pace.all.by_field.biology.baseline": "0.5%",
+      "pace.all.by_field.biology.year_ago": "2.8%",
+      "pace.all.by_field.earth.window": "2.8%",
+      "pace.all.by_field.earth.baseline": "0.3%",
+      "pace.all.by_field.earth.year_ago": "2.0%",
+      "pace.all.by_field.social.window": "0.9%",
+      "pace.all.by_field.social.baseline": "0.7%",
+      "pace.all.by_field.social.year_ago": "0.9%",
+      "pace.all.by_field.humanities.window": "1.3%",
+      "pace.all.by_field.humanities.baseline": "0.1%",
+      "pace.all.by_field.humanities.year_ago": "0.9%",
+      "landmarks.this_year": "1 of 2",
+      "check_speed.overall": "0 days (16 results)",
+      "check_speed.at_first_record": "10 of 16",
+      "check_speed.peer_review": "0 days (11 results)",
+      "check_speed.waiting": "2 claims"
+    },
+    "charts": [
+      "pace",
+      "check_speed",
+      "landmarks",
+      "hold",
+      "counters"
+    ]
+  },
+  "learn": {
+    "stored": [],
+    "candidates": [
+      {
+        "id": "soc-2026-0155",
+        "title": "SAMPLE: AI tool finds a reading policy lifted test scores",
+        "field": "social",
+        "kind": "result",
+        "significance": "notable",
+        "explainer": {
+          "found": "Hartwell University used an AI tool to study school records from eleven districts. It found that a new reading policy raised test scores.",
+          "matters": "Schools spend money on policies that may not work. A clear test of one policy helps leaders decide.",
+          "ai_helped": "Hartwell University built Hartwell Matcher, a tool that matched students across the years and sorted the records. People chose the question and wrote the paper.",
+          "how_sure": "Checked. Sample Education Review published the paper after peer review. Hartwell University, which built the tool, makes the claim.",
+          "background": "Test scores can rise for many reasons. A fair study compares schools that tried the policy with similar schools that did not.",
+          "could_lead": "If other studies agree, more districts may adopt the policy."
+        },
+        "ai": {
+          "role": "ai_tool",
+          "confidence": "claimed",
+          "systems": [
+            {
+              "name": "Hartwell Matcher",
+              "maker": "Hartwell University"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "s1",
+              "quote": "We built a tool that matches students across school years and sorts the records",
+              "from_claimant": true
+            }
+          ]
+        },
+        "big_if_holds": null,
+        "released": [],
+        "rung_history": [
+          {
+            "rung": "checked",
+            "date": "2026-10-21",
+            "recorded": "2026-10-22",
+            "source_id": "s1",
+            "route": "peer_review",
+            "checks": [],
+            "by": "agent",
+            "note": null
+          },
+          {
+            "rung": "disputed",
+            "date": "2026-10-30",
+            "recorded": "2026-10-30",
+            "source_id": "s2",
+            "route": null,
+            "checks": [],
+            "by": "agent",
+            "note": "The journal says the data may be wrong."
+          }
+        ],
+        "since_then": [
+          {
+            "date": "2026-10-30",
+            "text": "Back. The journal has posted an expression of concern about the data, so the finding is now Disputed.",
+            "source_ids": [
+              "s2"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "s1",
+            "kind": "paper",
+            "title": "SAMPLE: A new reading policy and test scores in eleven school districts",
+            "publisher": "Sample Education Review",
+            "affiliation": null,
+            "url": "https://link.springer.com/article/10.1007/ut-sample-0156",
+            "doi": "10.1007/ut-sample-0156",
+            "published_at": "2026-10-21T23:00:00+08:00",
+            "seen_as": "pack",
+            "added": "2026-10-22"
+          },
+          {
+            "id": "s2",
+            "kind": "notice",
+            "title": "SAMPLE: Expression of concern about a reading policy study",
+            "publisher": "Sample Education Review",
+            "affiliation": null,
+            "url": "https://link.springer.com/article/10.1007/ut-sample-0157",
+            "doi": "10.1007/ut-sample-0157",
+            "published_at": "2026-10-30T10:00:00+08:00",
+            "seen_as": "fetched",
+            "added": "2026-10-30"
+          }
+        ],
+        "first_published": "2026-10-21",
+        "reasons": [
+          "news",
+          "rotation"
+        ]
+      },
+      {
+        "id": "math-2026-0153",
+        "title": "SAMPLE: AI claims to settle an old problem about prime numbers",
+        "field": "mathematics",
+        "kind": "result",
+        "significance": "notable",
+        "explainer": {
+          "found": "Corvid Labs says its AI system, Corvid Prover, has settled a problem about prime numbers that has stood open for fifty years.",
+          "matters": "If the proof is right, it ends a long search. No mathematician outside the lab has read it closely yet.",
+          "ai_helped": "Corvid Labs built Corvid Prover. The lab says the system found the whole argument, with no human step in it.",
+          "how_sure": "Preprint. Corvid Labs makes the claim on arXiv, and nobody outside the lab has checked it.",
+          "background": "A prime number divides only by one and itself. Some questions about how primes are spaced are very old.",
+          "could_lead": "A checked proof would show that AI can settle problems that people could not."
+        },
+        "ai": {
+          "role": "ai_solved",
+          "confidence": "claimed",
+          "systems": [
+            {
+              "name": "Corvid Prover",
+              "maker": "Corvid Labs"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "s1",
+              "quote": "The proof was found by Corvid Prover with no human step in the argument",
+              "from_claimant": true
+            }
+          ]
+        },
+        "big_if_holds": "If the proof holds, it settles a fifty-year-old problem. Outside mathematicians have not yet read it.",
+        "released": [],
+        "rung_history": [
+          {
+            "rung": "preprint",
+            "date": "2026-10-19",
+            "recorded": "2026-10-20",
+            "source_id": "s1",
+            "route": null,
+            "checks": [],
+            "by": "agent",
+            "note": null
+          },
+          {
+            "rung": "checked",
+            "date": "2026-10-29",
+            "recorded": "2026-10-29",
+            "source_id": "s2",
+            "route": "curator",
+            "checks": [],
+            "by": "agent",
+            "note": "The curator's list now marks the problem as solved."
+          }
+        ],
+        "since_then": [
+          {
+            "date": "2026-10-29",
+            "text": "Back. The list of open problems now marks this one as solved, so the claim has moved from a preprint to Checked.",
+            "source_ids": [
+              "s2"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "s1",
+            "kind": "preprint",
+            "title": "SAMPLE: A proof of an old problem about prime numbers, found by Corvid Prover",
+            "publisher": "arXiv",
+            "affiliation": null,
+            "url": "https://arxiv.org/abs/2610.99301",
+            "doi": null,
+            "published_at": "2026-10-19T08:00:00+08:00",
+            "seen_as": "pack",
+            "added": "2026-10-20"
+          },
+          {
+            "id": "s2",
+            "kind": "checker",
+            "title": "SAMPLE: Erdos Problems list entry for the prime problem, marked solved",
+            "publisher": "Erdos Problems",
+            "affiliation": null,
+            "url": "https://www.erdosproblems.com/ut-sample-0301",
+            "doi": null,
+            "published_at": "2026-10-29T10:00:00+08:00",
+            "seen_as": "fetched",
+            "added": "2026-10-29"
+          }
+        ],
+        "first_published": "2026-10-19",
+        "reasons": [
+          "news",
+          "rotation"
+        ]
+      },
+      {
+        "id": "hum-2026-0148",
+        "title": "SAMPLE: A sealed scroll is read without being opened",
+        "field": "humanities",
+        "kind": "result",
+        "significance": "landmark",
+        "explainer": {
+          "found": "A team at Eastvale University read about 1,800 Greek letters inside a papyrus scroll that cannot be unrolled. The scroll came from the library at Herculaneum. The letters fill six columns of text, and the passage is part of a prose work on friendship.",
+          "matters": "Hundreds of scrolls from the same library are still sealed. A method that reads them without opening them leaves each scroll whole. Scholars could then study many scrolls, not only this one. One expert calls it the first whole passage of connected prose from a sealed scroll.",
+          "ai_helped": "Eastvale University built a model called the Ink Reader. The team scanned the scroll with X-rays and flattened its layers in software, a step called virtual unwrapping. The Ink Reader, trained on small patches where ink had been found by hand, then marked the ink in the scans. People read the marked letters.",
+          "how_sure": "Checked. Nature published the paper after peer review. Scholars in two countries, outside the Eastvale team, checked the readings. Two experts quoted here, at Ravenhurst University and the Coldwater Institute, call the readings careful.",
+          "background": "Mount Vesuvius erupted in AD 79 and buried the Roman town of Herculaneum. The eruption charred hundreds of papyrus scrolls in its library. None of them can be unrolled.",
+          "could_lead": "The same method could open other sealed scrolls and bring back books that no one has read since the eruption. Scholars may then learn what the library held."
+        },
+        "ai": {
+          "role": "ai_tool",
+          "confidence": "confirmed",
+          "systems": [
+            {
+              "name": "Ink Reader",
+              "maker": "Eastvale University"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "s1",
+              "quote": "trained a machine-learning model to detect ink",
+              "from_claimant": true
+            },
+            {
+              "source_id": "s3",
+              "quote": "The model found ink traces that no human reader could see",
+              "from_claimant": false
+            }
+          ]
+        },
+        "big_if_holds": null,
+        "released": [],
+        "rung_history": [
+          {
+            "rung": "checked",
+            "date": "2026-10-13",
+            "recorded": "2026-10-14",
+            "source_id": "s1",
+            "route": "peer_review",
+            "checks": [],
+            "by": "agent",
+            "note": null
+          }
+        ],
+        "since_then": [],
+        "sources": [
+          {
+            "id": "s1",
+            "kind": "paper",
+            "title": "SAMPLE: Reading a sealed Herculaneum scroll with machine learning",
+            "publisher": "Nature",
+            "affiliation": null,
+            "url": "https://www.nature.com/articles/nature-ut-sample-0001",
+            "doi": "10.1038/nature-ut-sample-0001",
+            "published_at": "2026-10-13T23:00:00+08:00",
+            "seen_as": "pack",
+            "added": "2026-10-14"
+          },
+          {
+            "id": "s2",
+            "kind": "reaction",
+            "title": "SAMPLE: News and Views: A scroll gives up its text",
+            "publisher": "Nature",
+            "affiliation": null,
+            "url": "https://www.nature.com/articles/d41586-ut-sample-0002",
+            "doi": null,
+            "published_at": "2026-10-13T23:00:00+08:00",
+            "seen_as": "fetched",
+            "added": "2026-10-14"
+          },
+          {
+            "id": "s3",
+            "kind": "reaction",
+            "title": "SAMPLE: Expert reaction to a sealed scroll read without unrolling",
+            "publisher": "Science Media Centre",
+            "affiliation": null,
+            "url": "https://www.sciencemediacentre.org/expert-reaction-to-ut-sample-sealed-scroll-text/",
+            "doi": null,
+            "published_at": "2026-10-13T22:30:00+08:00",
+            "seen_as": "pack",
+            "added": "2026-10-14"
+          },
+          {
+            "id": "s4",
+            "kind": "statement",
+            "title": "SAMPLE: Eastvale team reads a sealed scroll without opening it",
+            "publisher": "Eastvale University",
+            "affiliation": null,
+            "url": "https://www.eurekalert.org/news-releases/ut-sample-0003",
+            "doi": null,
+            "published_at": "2026-10-13T20:00:00+08:00",
+            "seen_as": "pack",
+            "added": "2026-10-14"
+          }
+        ],
+        "first_published": "2026-10-13",
+        "reasons": [
+          "rotation"
+        ]
+      },
+      {
+        "id": "math-2026-0140",
+        "title": "SAMPLE: Tiles that fill a surface only without repeating",
+        "field": "mathematics",
+        "kind": "result",
+        "significance": "landmark",
+        "explainer": {
+          "found": "Two mathematicians at Eastvale University proved that tiles of one kind can fill a flat surface only in patterns that never repeat. Mathematicians had left this question open since 1968. The proof runs to 38 pages and needs no computer search. Other mathematicians can follow every step of it by hand, without special tools.",
+          "matters": "Tilings appear in computer science and in the study of materials. A proof that some tiles can never form a repeating pattern tells designers what such patterns can and cannot do. It settles a question that had stood since 1968, and it gives researchers a new method to use.",
+          "ai_helped": null,
+          "how_sure": "Checked. The Journal of Tiling Theory published the paper after peer review. Two mathematicians who were not on the paper, at Kestrel College and Northgate University, say they read the proof and found no gap. Their words are quoted on this page. The result stands on the journal's review and their reading, not on any claim by the authors.",
+          "background": "A tiling covers a surface with copies of shapes and leaves no gaps. A floor of square tiles repeats the same pattern again and again. This proof is about tiles that can never do that.",
+          "could_lead": "The method could help with the three-dimensional case, which is still open. It might also help scientists who study materials with patterns that never repeat, and designers who need such patterns in their work."
+        },
+        "ai": {
+          "role": "none",
+          "confidence": null,
+          "systems": [],
+          "evidence": []
+        },
+        "big_if_holds": null,
+        "released": [],
+        "rung_history": [
+          {
+            "rung": "checked",
+            "date": "2026-10-02",
+            "recorded": "2026-10-13",
+            "source_id": "s1",
+            "route": "peer_review",
+            "checks": [],
+            "by": "agent",
+            "note": null
+          }
+        ],
+        "since_then": [],
+        "sources": [
+          {
+            "id": "s1",
+            "kind": "paper",
+            "title": "SAMPLE: Tiles that fill the plane only without repeating",
+            "publisher": "Journal of Tiling Theory",
+            "affiliation": null,
+            "url": "https://www.cambridge.org/core/journals/ut-sample-journal-of-tiling-theory/article/ut-sample-0013",
+            "doi": "10.1017/ut-sample-0013",
+            "published_at": "2026-10-02T18:00:00+08:00",
+            "seen_as": "search",
+            "added": "2026-10-13"
+          },
+          {
+            "id": "s2",
+            "kind": "reaction",
+            "title": "SAMPLE: Expert reaction to a proof about tilings",
+            "publisher": "Science Media Centre",
+            "affiliation": null,
+            "url": "https://www.sciencemediacentre.org/expert-reaction-to-ut-sample-tiling-proof/",
+            "doi": null,
+            "published_at": "2026-10-03T10:00:00+08:00",
+            "seen_as": "search",
+            "added": "2026-10-13"
+          }
+        ],
+        "first_published": "2026-10-02",
+        "reasons": [
+          "rotation"
+        ]
+      },
+      {
+        "id": "chem-2026-0137",
+        "title": "SAMPLE: AI-designed material captures carbon dioxide with less energy",
+        "field": "chemistry",
+        "kind": "result",
+        "significance": "landmark",
+        "explainer": {
+          "found": "Tamarind Chemistry Lab used an AI system to propose a porous material that pulls carbon dioxide from air. In tests it used about 40 per cent less energy than the best earlier material.",
+          "matters": "Capturing carbon dioxide from air costs much energy today. A material that needs less makes the method cheaper.",
+          "ai_helped": "Tamarind Chemistry Lab built Tamarind Designer, which proposed the material. People made it and ran every test.",
+          "how_sure": "Checked. Science published the paper after peer review. Tamarind Chemistry Lab, which built the system, wrote it. Hana Fictional (SAMPLE) and Lars Specimen (SAMPLE), outside chemists, call it important.",
+          "background": "Some materials have tiny holes that catch gas molecules. Heating the material releases the gas again, and that heat is most of the cost.",
+          "could_lead": "If other labs repeat the tests, plants that capture carbon dioxide could use less energy. A larger test would come next."
+        },
+        "ai": {
+          "role": "ai_proposed",
+          "confidence": "claimed",
+          "systems": [
+            {
+              "name": "Tamarind Designer",
+              "maker": "Tamarind Chemistry Lab"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "s1",
+              "quote": "Tamarind Designer proposed the material from a list of thousands of candidates",
+              "from_claimant": true
+            }
+          ]
+        },
+        "big_if_holds": null,
+        "released": [],
+        "rung_history": [
+          {
+            "rung": "checked",
+            "date": "2026-09-17",
+            "recorded": "2026-10-09",
+            "source_id": "s1",
+            "route": "peer_review",
+            "checks": [],
+            "by": "seed",
+            "note": null
+          }
+        ],
+        "since_then": [],
+        "sources": [
+          {
+            "id": "s1",
+            "kind": "paper",
+            "title": "SAMPLE: An AI-designed porous material that captures carbon dioxide with less energy",
+            "publisher": "Science",
+            "affiliation": null,
+            "url": "https://www.science.org/doi/10.1126/ut-sample.0021",
+            "doi": "10.1126/ut-sample.0021",
+            "published_at": "2026-09-17T23:00:00+08:00",
+            "seen_as": "seed",
+            "added": "2026-10-09"
+          },
+          {
+            "id": "s2",
+            "kind": "post",
+            "title": "SAMPLE: Post by Hana Fictional on the carbon capture material",
+            "publisher": "Hana Fictional (SAMPLE)",
+            "affiliation": "Fernhill University",
+            "url": "https://bsky.app/profile/ut-sample-hana.bsky.social/post/3sample00000c",
+            "doi": null,
+            "published_at": "2026-09-18T09:30:00+08:00",
+            "seen_as": "seed",
+            "added": "2026-10-09"
+          },
+          {
+            "id": "s3",
+            "kind": "post",
+            "title": "SAMPLE: Post by Lars Specimen on the carbon capture material",
+            "publisher": "Lars Specimen (SAMPLE)",
+            "affiliation": "Ravenhurst University",
+            "url": "https://mathstodon.xyz/@ut_sample_lars/115100000000000003",
+            "doi": null,
+            "published_at": "2026-09-18T15:00:00+08:00",
+            "seen_as": "seed",
+            "added": "2026-10-09"
+          }
+        ],
+        "first_published": "2026-09-17",
+        "reasons": [
+          "rotation"
+        ]
+      },
+      {
+        "id": "chem-2026-0150",
+        "title": "SAMPLE: Example Press retracts 84 papers with undisclosed AI text",
+        "field": "chemistry",
+        "kind": "setback",
+        "significance": "major",
+        "explainer": {
+          "found": "Example Press retracted 84 papers in nine journals. The text and images in these papers came from an AI tool that the authors did not disclose.",
+          "matters": "Other researchers may have cited these papers, so the harm can spread beyond the journals.",
+          "ai_helped": "An AI tool made the text and images. The publisher's notices do not name the tool.",
+          "how_sure": "Checked. Example Press, the publisher of the papers, says so in its own statement and in two retraction notices.",
+          "background": "A retraction notice tells readers that a paper should no longer be relied on.",
+          "could_lead": "Publishers could check for undisclosed AI text before they accept a paper."
+        },
+        "ai": {
+          "role": "ai_tool",
+          "confidence": "confirmed",
+          "systems": [],
+          "evidence": [
+            {
+              "source_id": "s1",
+              "quote": "produced with an AI tool that the authors did not disclose",
+              "from_claimant": false
+            }
+          ]
+        },
+        "big_if_holds": null,
+        "released": [],
+        "rung_history": [
+          {
+            "rung": "checked",
+            "date": "2026-10-13",
+            "recorded": "2026-10-14",
+            "source_id": "s1",
+            "route": "record",
+            "checks": [],
+            "by": "agent",
+            "note": null
+          }
+        ],
+        "since_then": [],
+        "sources": [
+          {
+            "id": "s1",
+            "kind": "statement",
+            "title": "SAMPLE: Example Press retracts papers with AI-made text and images",
+            "publisher": "Example Press",
+            "affiliation": null,
+            "url": "https://www.eurekalert.org/news-releases/ut-sample-ai-retractions",
+            "doi": null,
+            "published_at": "2026-10-13T17:00:00+08:00",
+            "seen_as": "search",
+            "added": "2026-10-14"
+          },
+          {
+            "id": "s2",
+            "kind": "notice",
+            "title": "SAMPLE: Retraction Note: A study of alloy coatings",
+            "publisher": "Example Press",
+            "affiliation": null,
+            "url": "https://link.springer.com/article/10.1007/ut-sample-0005",
+            "doi": "10.1007/ut-sample-0005",
+            "published_at": "2026-10-13T16:00:00+08:00",
+            "seen_as": "pack",
+            "added": "2026-10-14"
+          },
+          {
+            "id": "s3",
+            "kind": "notice",
+            "title": "SAMPLE: Retraction Note: Wear tests of a new steel",
+            "publisher": "Example Press",
+            "affiliation": null,
+            "url": "https://link.springer.com/article/10.1007/ut-sample-0006",
+            "doi": "10.1007/ut-sample-0006",
+            "published_at": "2026-10-13T16:05:00+08:00",
+            "seen_as": "pack",
+            "added": "2026-10-14"
+          }
+        ],
+        "first_published": "2026-10-13",
+        "reasons": [
+          "rotation"
+        ]
+      },
+      {
+        "id": "soc-2026-0144",
+        "title": "SAMPLE: Reviewers shared unpublished papers with an AI chatbot",
+        "field": "social",
+        "kind": "setback",
+        "significance": "major",
+        "explainer": {
+          "found": "The journal Sample Review found that reviewers pasted the text of 31 unpublished manuscripts into a public AI chatbot to help write their reports.",
+          "matters": "Authors send unpublished work to a journal in confidence. Pasting it into a public tool breaks that trust and may expose the work.",
+          "ai_helped": "Reviewers used an AI chatbot to help write reports. Sample Review does not name the chatbot.",
+          "how_sure": "Checked. Sample Review, the journal involved, says so in its own statement and in an editorial note.",
+          "background": "Peer review is the step where outside experts judge a paper before it is published.",
+          "could_lead": "Journals could write clear rules and tell reviewers what they may share."
+        },
+        "ai": {
+          "role": "ai_tool",
+          "confidence": "confirmed",
+          "systems": [],
+          "evidence": [
+            {
+              "source_id": "s1",
+              "quote": "pasted the text of 31 unpublished manuscripts into a public AI chatbot",
+              "from_claimant": false
+            }
+          ]
+        },
+        "big_if_holds": null,
+        "released": [],
+        "rung_history": [
+          {
+            "rung": "checked",
+            "date": "2026-10-08",
+            "recorded": "2026-10-13",
+            "source_id": "s1",
+            "route": "record",
+            "checks": [],
+            "by": "agent",
+            "note": null
+          }
+        ],
+        "since_then": [],
+        "sources": [
+          {
+            "id": "s1",
+            "kind": "statement",
+            "title": "SAMPLE: Sample Review says reviewers shared unpublished papers with an AI chatbot",
+            "publisher": "Sample Review",
+            "affiliation": null,
+            "url": "https://www.eurekalert.org/news-releases/ut-sample-reviewer-ai-chatbot",
+            "doi": null,
+            "published_at": "2026-10-08T17:00:00+08:00",
+            "seen_as": "search",
+            "added": "2026-10-13"
+          },
+          {
+            "id": "s2",
+            "kind": "notice",
+            "title": "SAMPLE: Editorial note on the use of an AI chatbot in review",
+            "publisher": "Sample Review",
+            "affiliation": null,
+            "url": "https://link.springer.com/article/10.1007/ut-sample-0021",
+            "doi": "10.1007/ut-sample-0021",
+            "published_at": "2026-10-08T17:30:00+08:00",
+            "seen_as": "search",
+            "added": "2026-10-13"
+          }
+        ],
+        "first_published": "2026-10-08",
+        "reasons": [
+          "rotation"
+        ]
+      },
+      {
+        "id": "bio-2026-0143",
+        "title": "SAMPLE: An AI model proposes a new antibiotic that works in mice",
+        "field": "biology",
+        "kind": "result",
+        "significance": "major",
+        "explainer": {
+          "found": "An AI model proposed a new antibiotic that cleared a drug-resistant skin infection in 8 of 10 mice. The model, Halden Design, ranked about 12 million molecules. The team made and tested 40 of the top ones. Three of the 40 stopped the growth of drug-resistant bacteria in dishes.",
+          "matters": "Antimicrobial resistance makes some infections hard to treat, and doctors need new antibiotics. A first safety trial of the compound in people is registered as NCT09999001. The trial plans to enrol 24 healthy volunteers. It tests safety, not cure.",
+          "ai_helped": "Halden Research built Halden Design, which ranks molecules by their chance of killing drug-resistant bacteria. The model proposed which molecules to make. People made them and ran every test. The Coldwater Institute ran the mouse tests and runs the safety trial.",
+          "how_sure": "Checked. Cell published the paper after peer review. Halden Research, which built the model, helped write the paper, and no other lab has repeated the tests. The Coldwater Institute says it ran the mouse tests and runs the first safety trial.",
+          "background": "Drug makers once found antibiotics by testing natural samples one by one. Computers can now rank a huge list of molecules before anyone makes one. That lets labs test only the best candidates.",
+          "could_lead": "If later trials go well, the compound could become a treatment for drug-resistant infections. It might also show that AI can find other new antibiotics. First, other labs must repeat the tests."
+        },
+        "ai": {
+          "role": "ai_proposed",
+          "confidence": "claimed",
+          "systems": [
+            {
+              "name": "Halden Design",
+              "maker": "Halden Research"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "s1",
+              "quote": "Our model, Halden Design, ranked about 12 million molecules for their chance of killing drug-resistant bacteria",
+              "from_claimant": true
+            }
+          ]
+        },
+        "big_if_holds": null,
+        "released": [],
+        "rung_history": [
+          {
+            "rung": "checked",
+            "date": "2026-10-07",
+            "recorded": "2026-10-09",
+            "source_id": "s1",
+            "route": "peer_review",
+            "checks": [],
+            "by": "seed",
+            "note": null
+          },
+          {
+            "rung": "confirmed",
+            "date": "2026-10-15",
+            "recorded": "2026-10-16",
+            "source_id": "s4",
+            "route": "trial",
+            "checks": [],
+            "by": "agent",
+            "note": "A second lab with no tie to the first repeated the mouse tests."
+          }
+        ],
+        "since_then": [],
+        "sources": [
+          {
+            "id": "s1",
+            "kind": "paper",
+            "title": "SAMPLE: An AI model proposes a new antibiotic that clears resistant infections in mice",
+            "publisher": "Cell",
+            "affiliation": null,
+            "url": "https://www.cell.com/cell/abstract/ut-sample-0014",
+            "doi": "10.1016/ut-sample-0014",
+            "published_at": "2026-10-07T22:00:00+08:00",
+            "seen_as": "seed",
+            "added": "2026-10-09"
+          },
+          {
+            "id": "s2",
+            "kind": "registry",
+            "title": "SAMPLE: First safety trial of a new antibiotic",
+            "publisher": "ClinicalTrials.gov",
+            "affiliation": null,
+            "url": "https://clinicaltrials.gov/study/NCT09999001",
+            "doi": null,
+            "published_at": "2026-10-07",
+            "seen_as": "seed",
+            "added": "2026-10-09"
+          },
+          {
+            "id": "s3",
+            "kind": "statement",
+            "title": "SAMPLE: Coldwater team tests an AI-proposed antibiotic",
+            "publisher": "Coldwater Institute",
+            "affiliation": null,
+            "url": "https://www.coldwater-sample.edu/news/ut-sample-new-antibiotic",
+            "doi": null,
+            "published_at": "2026-10-07T21:00:00+08:00",
+            "seen_as": "seed",
+            "added": "2026-10-09"
+          },
+          {
+            "id": "s4",
+            "kind": "paper",
+            "title": "SAMPLE: A second lab repeats tests of an AI-proposed antibiotic in mice",
+            "publisher": "Cell Reports Medicine",
+            "affiliation": null,
+            "url": "https://www.cell.com/cell-reports-medicine/fulltext/ut-sample-0015",
+            "doi": "10.1016/ut-sample-0015",
+            "published_at": "2026-10-15T22:00:00+08:00",
+            "seen_as": "search",
+            "added": "2026-10-16"
+          }
+        ],
+        "first_published": "2026-10-07",
+        "reasons": [
+          "rotation"
+        ]
+      },
+      {
+        "id": "earth-2026-0141",
+        "title": "SAMPLE: An AI model forecasts the weather ten days ahead",
+        "field": "earth",
+        "kind": "result",
+        "significance": "major",
+        "explainer": {
+          "found": "Larch Weather Systems built an AI model, Larch Forecast, that predicts the weather up to ten days ahead. In tests on two years of past weather, its ten-day forecasts had about 12 per cent fewer errors. The comparison was with numerical weather prediction, the standard method.",
+          "matters": "Forecasts guide farmers, airlines and emergency plans. Fewer errors ten days out gives people more time to prepare for storms and heat. A small gain in accuracy reaches many people at once. Weather agencies pay close attention to any method that beats the standard one.",
+          "ai_helped": "Larch Weather Systems built Larch Forecast. The model learns from past weather records, so it finds patterns in them instead of solving the equations of the air. The company also helped write the paper. The tests in the paper are the company's own.",
+          "how_sure": "Applied. The Meridian Weather Service says it now relies on the model for its daily forecasts. Science published the paper after peer review, and Larch Weather Systems, the maker, helped write it. The tests used past weather only, so live forecasts may differ.",
+          "background": "For many years, weather agencies have forecast by solving physical equations on large computers. Tests on past weather show how a new model would have done on days that are already known.",
+          "could_lead": "If the gain holds in other seasons and other places, forecasters could trust longer forecasts and warn people earlier. Outside teams may test the model next, on live forecasts and in other regions."
+        },
+        "ai": {
+          "role": "ai_solved",
+          "confidence": "confirmed",
+          "systems": [
+            {
+              "name": "Larch Forecast",
+              "maker": "Larch Weather Systems"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "s1",
+              "quote": "Larch Forecast is an AI model that predicts weather up to ten days ahead",
+              "from_claimant": true
+            },
+            {
+              "source_id": "s2",
+              "quote": "runs Larch Forecast alongside its own system",
+              "from_claimant": false
+            }
+          ]
+        },
+        "big_if_holds": null,
+        "released": [],
+        "rung_history": [
+          {
+            "rung": "checked",
+            "date": "2026-10-05",
+            "recorded": "2026-10-12",
+            "source_id": "s1",
+            "route": "peer_review",
+            "checks": [],
+            "by": "agent",
+            "note": null
+          },
+          {
+            "rung": "applied",
+            "date": "2026-10-06",
+            "recorded": "2026-10-12",
+            "source_id": "s2",
+            "route": null,
+            "checks": [],
+            "by": "agent",
+            "note": null
+          }
+        ],
+        "since_then": [],
+        "sources": [
+          {
+            "id": "s1",
+            "kind": "paper",
+            "title": "SAMPLE: An AI model that forecasts the weather ten days ahead",
+            "publisher": "Science",
+            "affiliation": null,
+            "url": "https://www.science.org/doi/10.1126/ut-sample.0012",
+            "doi": "10.1126/ut-sample.0012",
+            "published_at": "2026-10-05T23:00:00+08:00",
+            "seen_as": "pack",
+            "added": "2026-10-12"
+          },
+          {
+            "id": "s2",
+            "kind": "statement",
+            "title": "SAMPLE: Meridian Weather Service adds an AI model to its forecasts",
+            "publisher": "Meridian Weather Service",
+            "affiliation": null,
+            "url": "https://www.meridian-weather-sample.gov/ut-sample/larch-forecast-guidance",
+            "doi": null,
+            "published_at": "2026-10-06T08:00:00+08:00",
+            "seen_as": "search",
+            "added": "2026-10-12"
+          }
+        ],
+        "first_published": "2026-10-05",
+        "reasons": [
+          "rotation"
+        ]
+      },
+      {
+        "id": "phys-2026-0134",
+        "title": "SAMPLE: A robot lab reports a magnetic material that keeps its strength",
+        "field": "physics",
+        "kind": "result",
+        "significance": "major",
+        "explainer": {
+          "found": "A robot lab run by an AI planner reported a new magnetic material that keeps its strength up to 400 degrees.",
+          "matters": "Strong magnets that work in the heat could help motors and generators, so a new material with that property would be useful.",
+          "ai_helped": "Hartwell Materials Lab built the Cobalt Planner, which chose each sample to make next. Robots made and tested the samples.",
+          "how_sure": "Checked. Sample Physics Letters published the paper after peer review. Hartwell Materials Lab, the maker of the planner, wrote the paper.",
+          "background": "A magnet loses strength as it gets hot, and each material has its own limit.",
+          "could_lead": "If other labs repeat the result, the material could be tried in real machines."
+        },
+        "ai": {
+          "role": "ai_ran",
+          "confidence": "claimed",
+          "systems": [
+            {
+              "name": "Cobalt Planner",
+              "maker": "Hartwell Materials Lab"
+            }
+          ],
+          "evidence": [
+            {
+              "source_id": "s1",
+              "quote": "The Cobalt Planner, built by Hartwell Materials Lab, chose each sample to make next",
+              "from_claimant": true
+            }
+          ]
+        },
+        "big_if_holds": null,
+        "released": [],
+        "rung_history": [
+          {
+            "rung": "checked",
+            "date": "2026-09-21",
+            "recorded": "2026-10-09",
+            "source_id": "s1",
+            "route": "peer_review",
+            "checks": [],
+            "by": "seed",
+            "note": null
+          },
+          {
+            "rung": "retracted",
+            "date": "2026-10-08",
+            "recorded": "2026-10-15",
+            "source_id": "s2",
+            "route": null,
+            "checks": [],
+            "by": "script",
+            "note": "Retracted by Sample Physics Letters on 8 Oct 2026."
+          }
+        ],
+        "since_then": [],
+        "sources": [
+          {
+            "id": "s1",
+            "kind": "paper",
+            "title": "SAMPLE: A robot lab reports a new magnetic material",
+            "publisher": "Sample Physics Letters",
+            "affiliation": null,
+            "url": "https://link.springer.com/article/10.1007/ut-sample-0016",
+            "doi": "10.1007/ut-sample-0016",
+            "published_at": "2026-09-21T23:00:00+08:00",
+            "seen_as": "seed",
+            "added": "2026-10-09"
+          },
+          {
+            "id": "s2",
+            "kind": "notice",
+            "title": "SAMPLE: Retraction: A robot lab reports a new magnetic material",
+            "publisher": "Sample Physics Letters",
+            "affiliation": null,
+            "url": "https://doi.org/10.1007/ut-sample-0017",
+            "doi": "10.1007/ut-sample-0017",
+            "published_at": "2026-10-08",
+            "seen_as": "fetched",
+            "added": "2026-10-15"
+          }
+        ],
+        "first_published": "2026-09-21",
+        "reasons": [
+          "rotation"
+        ]
+      }
+    ]
+  },
+  "config": {
+    "hype_words": [
+      "revolutionary",
+      "game-changing",
+      "groundbreaking",
+      "paradigm shift",
+      "unprecedented",
+      "stunning",
+      "mind-blowing",
+      "changes everything",
+      "breakthrough",
+      "revolutionise",
+      "revolutionises",
+      "revolutionised",
+      "revolutionising",
+      "revolutionize",
+      "revolutionizes",
+      "revolutionized",
+      "revolutionizing",
+      "gamechanging",
+      "game-changer",
+      "game-changers",
+      "gamechanger",
+      "gamechangers",
+      "ground-breaking",
+      "paradigm shifts",
+      "paradigm-shifting",
+      "unprecedentedly",
+      "stunningly",
+      "mindblowing",
+      "breakthroughs"
+    ],
+    "jargon": [
+      "algebraic geometry",
+      "algebraic topology",
+      "aperiodic tiling",
+      "asymptotic",
+      "Bayesian",
+      "cap set",
+      "category theory",
+      "combinatorics",
+      "computational complexity",
+      "conjecture",
+      "continuum hypothesis",
+      "curvature",
+      "differential geometry",
+      "Diophantine equation",
+      "eigenvalue",
+      "eigenvector",
+      "elliptic curve",
+      "entropy",
+      "formal verification",
+      "formalisation",
+      "Fourier transform",
+      "functional analysis",
+      "Galois group",
+      "geodesic",
+      "gradient descent",
+      "harmonic analysis",
+      "Hilbert space",
+      "homology",
+      "homotopy",
+      "kissing number",
+      "knot invariant",
+      "lattice",
+      "lemma",
+      "Lie algebra",
+      "Lie group",
+      "manifold",
+      "Markov chain",
+      "measure theory",
+      "modal logic",
+      "modular form",
+      "Monte Carlo method",
+      "NP-hard",
+      "partial differential equation",
+      "polynomial time",
+      "proof assistant",
+      "Ramsey number",
+      "regression",
+      "Ricci flow",
+      "SAT solver",
+      "singularity",
+      "sphere packing",
+      "stochastic process",
+      "tensor",
+      "topology",
+      "aerosol",
+      "band gap",
+      "Bose-Einstein condensate",
+      "boson",
+      "Cooper pair",
+      "cosmic microwave background",
+      "critical temperature",
+      "cryogenic",
+      "crystal structure",
+      "decoherence",
+      "density functional theory",
+      "entanglement",
+      "exciton",
+      "fermion",
+      "free-electron laser",
+      "gravitational wave",
+      "hadron",
+      "Hamiltonian",
+      "Higgs boson",
+      "inertial confinement",
+      "isotope",
+      "Josephson junction",
+      "lithography",
+      "logical qubit",
+      "magnetic confinement",
+      "metamaterial",
+      "molecular dynamics",
+      "nanoparticle",
+      "neutrino",
+      "neutron star",
+      "phase transition",
+      "phonon",
+      "photonic crystal",
+      "plasma",
+      "polymer",
+      "pulsar",
+      "quantum annealing",
+      "quantum dot",
+      "quantum error correction",
+      "quantum field theory",
+      "quantum gravity",
+      "quark",
+      "qubit",
+      "redshift",
+      "renormalisation",
+      "spectroscopy",
+      "spintronics",
+      "standard model",
+      "superconductivity",
+      "superconductor",
+      "superfluid",
+      "superposition",
+      "symmetry breaking",
+      "tokamak",
+      "topological insulator",
+      "twisted bilayer graphene",
+      "wavefunction",
+      "activation energy",
+      "adsorption",
+      "anode",
+      "bioinformatics",
+      "carbon nanotube",
+      "catalysis",
+      "catalyst",
+      "cathode",
+      "chirality",
+      "chromatography",
+      "cryo-electron microscopy",
+      "crystallography",
+      "electrocatalyst",
+      "electrochemistry",
+      "electrode",
+      "electrolysis",
+      "electrolyte",
+      "enantiomer",
+      "enzyme",
+      "force field",
+      "functional group",
+      "heterogeneous catalyst",
+      "high-entropy alloy",
+      "high-throughput screening",
+      "ligand",
+      "mass spectrometry",
+      "medicinal chemistry",
+      "metal-organic framework",
+      "monomer",
+      "nanomaterial",
+      "natural product",
+      "nuclear magnetic resonance",
+      "organic synthesis",
+      "perovskite",
+      "phase diagram",
+      "polymerisation",
+      "protein design",
+      "reaction mechanism",
+      "reagent",
+      "retrosynthesis",
+      "self-assembly",
+      "self-driving laboratory",
+      "sequencing",
+      "solid-state electrolyte",
+      "transition state",
+      "water splitting",
+      "X-ray crystallography",
+      "allele",
+      "amyloid",
+      "ancient DNA",
+      "antibody",
+      "antigen",
+      "antimicrobial resistance",
+      "bacteriophage",
+      "base editing",
+      "binding site",
+      "biomarker",
+      "brain-computer interface",
+      "checkpoint inhibitor",
+      "connectome",
+      "CRISPR",
+      "cytokine",
+      "environmental DNA",
+      "epigenetic",
+      "functional MRI",
+      "gene expression",
+      "gene therapy",
+      "genome",
+      "genome-wide association study",
+      "genotype",
+      "guide RNA",
+      "hazard ratio",
+      "heritability",
+      "hominin",
+      "immunotherapy",
+      "in silico",
+      "in vitro",
+      "in vivo",
+      "induced pluripotent stem cell",
+      "keystone species",
+      "kinase",
+      "mammography",
+      "messenger RNA",
+      "meta-analysis",
+      "metastasis",
+      "microbiome",
+      "mitochondrion",
+      "model organism",
+      "monoclonal antibody",
+      "nanobody",
+      "ontology",
+      "optogenetics",
+      "organoid",
+      "pharmacokinetics",
+      "phase 1 trial",
+      "phase 2 trial",
+      "phase 3 trial",
+      "phenology",
+      "phenotype",
+      "phylogenetics",
+      "plasmid",
+      "protein folding",
+      "proteome",
+      "randomised controlled trial",
+      "retinopathy",
+      "ribosome",
+      "single-cell sequencing",
+      "species distribution model",
+      "synthetic biology",
+      "systematic review",
+      "T cell",
+      "theory of mind",
+      "transcriptome",
+      "viral vector",
+      "working memory",
+      "zoonotic",
+      "albedo",
+      "atmospheric river",
+      "carbon cycle",
+      "carbon sequestration",
+      "carbon sink",
+      "climate sensitivity",
+      "data assimilation",
+      "dendrochronology",
+      "downscaling",
+      "ensemble forecast",
+      "general circulation model",
+      "geochemistry",
+      "geochronology",
+      "Holocene",
+      "hydrology",
+      "hyperspectral imaging",
+      "ice core",
+      "ice sheet",
+      "ice shelf",
+      "isotope dating",
+      "lidar",
+      "multispectral imaging",
+      "numerical weather prediction",
+      "ocean acidification",
+      "overturning circulation",
+      "palaeoclimate",
+      "palaeontology",
+      "parameterisation",
+      "permafrost",
+      "plate tectonics",
+      "Pleistocene",
+      "radiative forcing",
+      "radiocarbon dating",
+      "radiometric dating",
+      "reanalysis",
+      "remote sensing",
+      "sediment core",
+      "seismic wave",
+      "seismology",
+      "Southern Oscillation",
+      "stable isotope",
+      "stratigraphy",
+      "subduction zone",
+      "synthetic aperture radar",
+      "teleconnection",
+      "behavioural economics",
+      "causal inference",
+      "cliodynamics",
+      "cognitive bias",
+      "confidence interval",
+      "construct validity",
+      "content analysis",
+      "counterfactual",
+      "cross-sectional study",
+      "demography",
+      "difference-in-differences",
+      "econometrics",
+      "effect size",
+      "ethnography",
+      "factor analysis",
+      "field experiment",
+      "game theory",
+      "Gini coefficient",
+      "instrumental variable",
+      "longitudinal study",
+      "mechanism design",
+      "Nash equilibrium",
+      "natural experiment",
+      "network analysis",
+      "optical character recognition",
+      "p-hacking",
+      "p-value",
+      "panel data",
+      "preregistration",
+      "price elasticity",
+      "prosopography",
+      "psychometrics",
+      "publication bias",
+      "regression discontinuity",
+      "replication crisis",
+      "sampling bias",
+      "selection bias",
+      "sentiment analysis",
+      "statistical power",
+      "statistical significance",
+      "stylometry",
+      "survey experiment",
+      "synthetic control",
+      "topic model",
+      "treatment effect",
+      "word embedding",
+      "apocrypha",
+      "authorship attribution",
+      "canon law",
+      "Christology",
+      "codex",
+      "codicology",
+      "cognate",
+      "corpus linguistics",
+      "critical edition",
+      "cuneiform",
+      "decipherment",
+      "distant reading",
+      "epigraphy",
+      "epistemology",
+      "eschatology",
+      "exegesis",
+      "form criticism",
+      "Gnosticism",
+      "ground-penetrating radar",
+      "hadith",
+      "handwritten text recognition",
+      "hermeneutics",
+      "historical-critical method",
+      "Linear B",
+      "linguistic typology",
+      "Masoretic text",
+      "midrash",
+      "Mishnah",
+      "morphology",
+      "natural theology",
+      "ostracon",
+      "palaeography",
+      "palimpsest",
+      "papyrology",
+      "papyrus",
+      "patristic",
+      "Peshitta",
+      "philology",
+      "phonology",
+      "photogrammetry",
+      "proto-language",
+      "pseudepigrapha",
+      "recension",
+      "redaction criticism",
+      "Septuagint",
+      "soteriology",
+      "source criticism",
+      "stele",
+      "synoptic gospels",
+      "systematic theology",
+      "Targum",
+      "textual criticism",
+      "theodicy",
+      "variant reading",
+      "Vulgate",
+      "X-ray fluorescence",
+      "active learning",
+      "attention mechanism",
+      "Bayesian optimisation",
+      "chain of thought",
+      "convolutional neural network",
+      "diffusion model",
+      "embedding",
+      "emulator",
+      "fine-tuning",
+      "foundation model",
+      "generative model",
+      "graph neural network",
+      "high-performance computing",
+      "knowledge graph",
+      "latent space",
+      "neural operator",
+      "overfitting",
+      "physics-informed neural network",
+      "reinforcement learning",
+      "retrieval-augmented generation",
+      "self-supervised learning",
+      "supervised learning",
+      "surrogate model",
+      "symbolic regression",
+      "transformer",
+      "unsupervised learning"
+    ],
+    "fields": [
+      {
+        "id": "mathematics",
+        "subfields": [
+          {
+            "id": "number-theory",
+            "name": "Number theory"
+          },
+          {
+            "id": "combinatorics",
+            "name": "Combinatorics"
+          },
+          {
+            "id": "geometry-topology",
+            "name": "Geometry and topology"
+          },
+          {
+            "id": "algebra",
+            "name": "Algebra"
+          },
+          {
+            "id": "analysis-probability",
+            "name": "Analysis and probability"
+          },
+          {
+            "id": "formal-proof",
+            "name": "Formal proof"
+          }
+        ]
+      },
+      {
+        "id": "physics",
+        "subfields": [
+          {
+            "id": "particles-nuclei",
+            "name": "Particles and nuclei"
+          },
+          {
+            "id": "astronomy",
+            "name": "Astronomy and cosmology"
+          },
+          {
+            "id": "condensed-matter",
+            "name": "Condensed matter"
+          },
+          {
+            "id": "quantum",
+            "name": "Quantum physics and computing"
+          },
+          {
+            "id": "plasma-fusion",
+            "name": "Plasma and fusion"
+          },
+          {
+            "id": "atoms-optics",
+            "name": "Atomic and optical physics"
+          }
+        ]
+      },
+      {
+        "id": "chemistry",
+        "subfields": [
+          {
+            "id": "materials",
+            "name": "Materials"
+          },
+          {
+            "id": "catalysis",
+            "name": "Catalysis"
+          },
+          {
+            "id": "energy-materials",
+            "name": "Batteries and energy materials"
+          },
+          {
+            "id": "synthesis",
+            "name": "Synthesis and new molecules"
+          },
+          {
+            "id": "automated-labs",
+            "name": "Automated labs"
+          }
+        ]
+      },
+      {
+        "id": "biology",
+        "subfields": [
+          {
+            "id": "proteins",
+            "name": "Proteins and structure"
+          },
+          {
+            "id": "drugs",
+            "name": "Drugs and trials"
+          },
+          {
+            "id": "genomics",
+            "name": "Genes and genomes"
+          },
+          {
+            "id": "cells",
+            "name": "Cells and molecular biology"
+          },
+          {
+            "id": "neuroscience",
+            "name": "Neuroscience"
+          },
+          {
+            "id": "diagnosis",
+            "name": "Diagnosis and imaging"
+          },
+          {
+            "id": "infection-immunity",
+            "name": "Infection and immunity"
+          }
+        ]
+      },
+      {
+        "id": "earth",
+        "subfields": [
+          {
+            "id": "weather",
+            "name": "Weather forecasting"
+          },
+          {
+            "id": "climate",
+            "name": "Climate"
+          },
+          {
+            "id": "geology",
+            "name": "Geology and earthquakes"
+          },
+          {
+            "id": "ecology",
+            "name": "Ecology and biodiversity"
+          },
+          {
+            "id": "oceans-polar",
+            "name": "Oceans and polar regions"
+          },
+          {
+            "id": "planetary",
+            "name": "Planetary science"
+          }
+        ]
+      },
+      {
+        "id": "social",
+        "subfields": [
+          {
+            "id": "replication",
+            "name": "Replication and methods"
+          },
+          {
+            "id": "economics",
+            "name": "Economics"
+          },
+          {
+            "id": "psychology",
+            "name": "Psychology and behaviour"
+          },
+          {
+            "id": "politics-society",
+            "name": "Politics and society"
+          },
+          {
+            "id": "history-at-scale",
+            "name": "History at scale"
+          },
+          {
+            "id": "surveys-experiments",
+            "name": "Surveys and experiments"
+          }
+        ]
+      },
+      {
+        "id": "humanities",
+        "subfields": [
+          {
+            "id": "ancient-texts",
+            "name": "Ancient texts"
+          },
+          {
+            "id": "scripture-translation",
+            "name": "Scripture translation"
+          },
+          {
+            "id": "theology",
+            "name": "Theology and religious studies"
+          },
+          {
+            "id": "archaeology",
+            "name": "Archaeology and heritage"
+          },
+          {
+            "id": "languages",
+            "name": "Languages and linguistics"
+          },
+          {
+            "id": "literature-arts",
+            "name": "Literature and the arts"
+          },
+          {
+            "id": "philosophy",
+            "name": "Philosophy"
+          }
+        ]
+      }
+    ],
+    "source_kinds": [
+      {
+        "id": "paper",
+        "label": "Paper",
+        "means": "peer-reviewed article or proceedings"
+      },
+      {
+        "id": "preprint",
+        "label": "Preprint",
+        "means": "a paper posted publicly before peer review"
+      },
+      {
+        "id": "proof",
+        "label": "Proof",
+        "means": "a machine-checked proof file"
+      },
+      {
+        "id": "dataset",
+        "label": "Dataset",
+        "means": "a published set of data"
+      },
+      {
+        "id": "registry",
+        "label": "Registry entry",
+        "means": "a trial or structure record"
+      },
+      {
+        "id": "statement",
+        "label": "Statement",
+        "means": "an institution's or a prize committee's own release"
+      },
+      {
+        "id": "lab_post",
+        "label": "Lab post",
+        "means": "a lab's own post about its own work"
+      },
+      {
+        "id": "checker",
+        "label": "Checker's record",
+        "means": "a recognised checker's record"
+      },
+      {
+        "id": "reaction",
+        "label": "Reaction",
+        "means": "a named scientist's own published reaction"
+      },
+      {
+        "id": "notice",
+        "label": "Notice",
+        "means": "a retraction, correction or expression of concern"
+      },
+      {
+        "id": "post",
+        "label": "Researcher's post",
+        "means": "a named researcher's own post or page"
+      }
+    ],
+    "allowlist": [
+      {
+        "id": "nature",
+        "name": "Nature Portfolio",
+        "hosts": [
+          "www.nature.com",
+          "nature.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice",
+          "reaction"
+        ]
+      },
+      {
+        "id": "science",
+        "name": "Science (AAAS)",
+        "hosts": [
+          "www.science.org",
+          "science.org",
+          "www.sciencemag.org",
+          "science.sciencemag.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "cell-press",
+        "name": "Cell Press",
+        "hosts": [
+          "www.cell.com",
+          "cell.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "pnas",
+        "name": "Proceedings of the National Academy of Sciences",
+        "hosts": [
+          "www.pnas.org",
+          "pnas.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "aps",
+        "name": "American Physical Society journals",
+        "hosts": [
+          "journals.aps.org",
+          "link.aps.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "annals-of-mathematics",
+        "name": "Annals of Mathematics",
+        "hosts": [
+          "annals.math.princeton.edu"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "springer",
+        "name": "Springer",
+        "hosts": [
+          "link.springer.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "sciencedirect",
+        "name": "Elsevier ScienceDirect",
+        "hosts": [
+          "www.sciencedirect.com",
+          "sciencedirect.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "elsevier-linkinghub",
+        "name": "Elsevier article links (Cell Press, ScienceDirect, The Lancet)",
+        "hosts": [
+          "linkinghub.elsevier.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "wiley",
+        "name": "Wiley Online Library",
+        "hosts": [
+          "onlinelibrary.wiley.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "ams",
+        "name": "American Mathematical Society",
+        "hosts": [
+          "www.ams.org",
+          "ams.org",
+          "pubs.ams.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "plos",
+        "name": "PLOS",
+        "hosts": [
+          "journals.plos.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "elife",
+        "name": "eLife",
+        "hosts": [
+          "elifesciences.org",
+          "www.elifesciences.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "nejm",
+        "name": "The New England Journal of Medicine",
+        "hosts": [
+          "www.nejm.org",
+          "nejm.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "lancet",
+        "name": "The Lancet",
+        "hosts": [
+          "www.thelancet.com",
+          "thelancet.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "acs",
+        "name": "American Chemical Society journals",
+        "hosts": [
+          "pubs.acs.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "aea",
+        "name": "American Economic Association journals",
+        "hosts": [
+          "www.aeaweb.org",
+          "aeaweb.org",
+          "pubs.aeaweb.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "project-euclid",
+        "name": "Project Euclid",
+        "hosts": [
+          "projecteuclid.org",
+          "link.intlpress.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "cambridge-core",
+        "name": "Cambridge Core",
+        "hosts": [
+          "www.cambridge.org",
+          "cambridge.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "oxford-academic",
+        "name": "Oxford Academic",
+        "hosts": [
+          "academic.oup.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "ametsoc",
+        "name": "American Meteorological Society journals",
+        "hosts": [
+          "journals.ametsoc.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "iop",
+        "name": "IOP Publishing journals",
+        "hosts": [
+          "iopscience.iop.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "aip",
+        "name": "AIP Publishing journals",
+        "hosts": [
+          "pubs.aip.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "taylor-francis",
+        "name": "Taylor & Francis Online",
+        "hosts": [
+          "www.tandfonline.com",
+          "tandfonline.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "de-gruyter",
+        "name": "De Gruyter",
+        "hosts": [
+          "www.degruyter.com",
+          "degruyter.com",
+          "www.degruyterbrill.com",
+          "degruyterbrill.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "brill",
+        "name": "Brill",
+        "hosts": [
+          "brill.com",
+          "www.brill.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "sage",
+        "name": "SAGE Journals",
+        "hosts": [
+          "journals.sagepub.com"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "project-muse",
+        "name": "Project MUSE",
+        "hosts": [
+          "muse.jhu.edu"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "jstor",
+        "name": "JSTOR",
+        "hosts": [
+          "www.jstor.org",
+          "jstor.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "scholarly-publishing-collective",
+        "name": "Scholarly Publishing Collective (university presses' journals)",
+        "hosts": [
+          "scholarlypublishingcollective.org"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "arxiv",
+        "name": "arXiv",
+        "hosts": [
+          "arxiv.org",
+          "www.arxiv.org"
+        ],
+        "kinds": [
+          "preprint"
+        ]
+      },
+      {
+        "id": "biorxiv",
+        "name": "bioRxiv",
+        "hosts": [
+          "www.biorxiv.org",
+          "biorxiv.org"
+        ],
+        "kinds": [
+          "preprint"
+        ]
+      },
+      {
+        "id": "medrxiv",
+        "name": "medRxiv",
+        "hosts": [
+          "www.medrxiv.org",
+          "medrxiv.org"
+        ],
+        "kinds": [
+          "preprint"
+        ]
+      },
+      {
+        "id": "ssrn",
+        "name": "SSRN",
+        "hosts": [
+          "papers.ssrn.com",
+          "ssrn.com",
+          "www.ssrn.com"
+        ],
+        "kinds": [
+          "preprint"
+        ]
+      },
+      {
+        "id": "osf-preprints",
+        "name": "OSF Preprints",
+        "hosts": [
+          "osf.io"
+        ],
+        "kinds": [
+          "preprint"
+        ]
+      },
+      {
+        "id": "chemrxiv",
+        "name": "ChemRxiv",
+        "hosts": [
+          "chemrxiv.org",
+          "www.chemrxiv.org"
+        ],
+        "kinds": [
+          "preprint"
+        ]
+      },
+      {
+        "id": "arxiv-help",
+        "name": "arXiv's own help pages",
+        "hosts": [
+          "info.arxiv.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "biorxiv-about",
+        "name": "bioRxiv's own about pages",
+        "hosts": [
+          "www.biorxiv.org",
+          "biorxiv.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "medrxiv-about",
+        "name": "medRxiv's own about pages",
+        "hosts": [
+          "www.medrxiv.org",
+          "medrxiv.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "lean-lang",
+        "name": "Lean's own about and documentation pages",
+        "hosts": [
+          "lean-lang.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "eartharxiv",
+        "name": "EarthArXiv",
+        "hosts": [
+          "eartharxiv.org",
+          "www.eartharxiv.org"
+        ],
+        "kinds": [
+          "preprint"
+        ]
+      },
+      {
+        "id": "doi",
+        "name": "DOI resolver",
+        "hosts": [
+          "doi.org",
+          "dx.doi.org"
+        ],
+        "kinds": [
+          "paper",
+          "preprint",
+          "dataset",
+          "registry",
+          "notice",
+          "reaction"
+        ]
+      },
+      {
+        "id": "pubmed",
+        "name": "PubMed",
+        "hosts": [
+          "pubmed.ncbi.nlm.nih.gov"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "pmc",
+        "name": "PubMed Central",
+        "hosts": [
+          "pmc.ncbi.nlm.nih.gov"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "pmc-legacy",
+        "name": "PubMed Central (older address)",
+        "hosts": [
+          "www.ncbi.nlm.nih.gov",
+          "ncbi.nlm.nih.gov"
+        ],
+        "kinds": [
+          "paper",
+          "notice"
+        ]
+      },
+      {
+        "id": "clinicaltrials-gov",
+        "name": "ClinicalTrials.gov",
+        "hosts": [
+          "clinicaltrials.gov",
+          "www.clinicaltrials.gov"
+        ],
+        "kinds": [
+          "registry"
+        ]
+      },
+      {
+        "id": "rcsb",
+        "name": "RCSB Protein Data Bank",
+        "hosts": [
+          "www.rcsb.org",
+          "rcsb.org"
+        ],
+        "kinds": [
+          "registry"
+        ]
+      },
+      {
+        "id": "ebi",
+        "name": "EMBL-EBI",
+        "hosts": [
+          "www.ebi.ac.uk",
+          "ebi.ac.uk",
+          "alphafold.ebi.ac.uk"
+        ],
+        "kinds": [
+          "registry",
+          "dataset"
+        ]
+      },
+      {
+        "id": "zenodo",
+        "name": "Zenodo",
+        "hosts": [
+          "zenodo.org",
+          "www.zenodo.org"
+        ],
+        "kinds": [
+          "dataset"
+        ]
+      },
+      {
+        "id": "github",
+        "name": "GitHub",
+        "hosts": [
+          "github.com"
+        ],
+        "kinds": [
+          "dataset",
+          "proof"
+        ]
+      },
+      {
+        "id": "huggingface",
+        "name": "Hugging Face",
+        "hosts": [
+          "huggingface.co"
+        ],
+        "kinds": [
+          "dataset"
+        ]
+      },
+      {
+        "id": "lean-mathlib-docs",
+        "name": "Lean mathlib documentation",
+        "hosts": [
+          "leanprover-community.github.io"
+        ],
+        "kinds": [
+          "proof"
+        ]
+      },
+      {
+        "id": "smc",
+        "name": "Science Media Centre expert reactions",
+        "hosts": [
+          "www.sciencemediacentre.org",
+          "sciencemediacentre.org"
+        ],
+        "kinds": [
+          "reaction"
+        ]
+      },
+      {
+        "id": "scimex",
+        "name": "Scimex (Australian Science Media Centre) expert reactions",
+        "hosts": [
+          "www.scimex.org",
+          "scimex.org"
+        ],
+        "kinds": [
+          "reaction"
+        ]
+      },
+      {
+        "id": "google-deepmind",
+        "name": "Google DeepMind",
+        "hosts": [
+          "deepmind.google",
+          "deepmind.com"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "openai",
+        "name": "OpenAI",
+        "hosts": [
+          "openai.com",
+          "www.openai.com"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "anthropic",
+        "name": "Anthropic",
+        "hosts": [
+          "www.anthropic.com",
+          "anthropic.com",
+          "claude.com"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "meta-fair",
+        "name": "Meta FAIR",
+        "hosts": [
+          "ai.meta.com"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "microsoft-research-ai-for-science",
+        "name": "Microsoft Research AI for Science",
+        "hosts": [
+          "www.microsoft.com",
+          "microsoft.com"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "futurehouse",
+        "name": "FutureHouse",
+        "hosts": [
+          "www.futurehouse.org",
+          "futurehouse.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "periodic-labs",
+        "name": "Periodic Labs",
+        "hosts": [
+          "periodic.com",
+          "www.periodic.com"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "isomorphic-labs",
+        "name": "Isomorphic Labs",
+        "hosts": [
+          "www.isomorphiclabs.com",
+          "isomorphiclabs.com"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "lila-sciences",
+        "name": "Lila Sciences",
+        "hosts": [
+          "lila.ai",
+          "www.lila.ai"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "sakana-ai",
+        "name": "Sakana AI",
+        "hosts": [
+          "sakana.ai"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "arc-institute",
+        "name": "Arc Institute",
+        "hosts": [
+          "arcinstitute.org",
+          "www.arcinstitute.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "allen-institute-for-ai",
+        "name": "Allen Institute for AI",
+        "hosts": [
+          "allenai.org",
+          "www.allenai.org"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
+        "id": "erdosproblems",
+        "name": "Erdős Problems",
+        "hosts": [
+          "www.erdosproblems.com",
+          "erdosproblems.com"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "erdosproblems-data",
+        "name": "Erdős Problems data repository",
+        "hosts": [
+          "github.com"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "lean-mathlib-repo",
+        "name": "Lean mathlib repository",
+        "hosts": [
+          "github.com"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "lean-mathlib-docs",
+        "name": "Lean mathlib documentation",
+        "hosts": [
+          "leanprover-community.github.io",
+          "mathlib.org"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "nobel-prize",
+        "name": "Nobel Prize",
+        "hosts": [
+          "www.nobelprize.org",
+          "nobelprize.org"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "breakthrough-prize",
+        "name": "Breakthrough Prize",
+        "hosts": [
+          "breakthroughprize.org",
+          "www.breakthroughprize.org"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "fields-medal",
+        "name": "Fields Medal (International Mathematical Union)",
+        "hosts": [
+          "www.mathunion.org",
+          "mathunion.org"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "abel-prize",
+        "name": "Abel Prize",
+        "hosts": [
+          "abelprize.no",
+          "www.abelprize.no"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "wolf-prize",
+        "name": "Wolf Prize",
+        "hosts": [
+          "wolffund.org.il",
+          "www.wolffund.org.il"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "kavli-prize",
+        "name": "Kavli Prize",
+        "hosts": [
+          "www.kavliprize.org",
+          "kavliprize.org"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "lasker-awards",
+        "name": "Lasker Awards",
+        "hosts": [
+          "laskerfoundation.org",
+          "www.laskerfoundation.org"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "vesuvius-challenge",
+        "name": "Vesuvius Challenge",
+        "hosts": [
+          "scrollprize.org",
+          "www.scrollprize.org",
+          "scrollprize.substack.com"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "casp",
+        "name": "CASP Protein Structure Prediction Center",
+        "hosts": [
+          "predictioncenter.org",
+          "www.predictioncenter.org"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "fda",
+        "name": "US Food and Drug Administration",
+        "hosts": [
+          "www.fda.gov",
+          "fda.gov",
+          "www.accessdata.fda.gov",
+          "accessdata.fda.gov"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "ema",
+        "name": "European Medicines Agency",
+        "hosts": [
+          "www.ema.europa.eu",
+          "ema.europa.eu"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "taiwan-fda",
+        "name": "Taiwan Food and Drug Administration",
+        "hosts": [
+          "www.fda.gov.tw",
+          "fda.gov.tw",
+          "mcp.fda.gov.tw"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "pmda",
+        "name": "Pharmaceuticals and Medical Devices Agency (Japan)",
+        "hosts": [
+          "www.pmda.go.jp",
+          "pmda.go.jp"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "clinicaltrials-gov-results",
+        "name": "ClinicalTrials.gov results",
+        "hosts": [
+          "clinicaltrials.gov",
+          "www.clinicaltrials.gov"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "bluesky",
+        "name": "Bluesky",
+        "hosts": [
+          "bsky.app"
+        ],
+        "kinds": [
+          "post"
+        ]
+      },
+      {
+        "id": "mathstodon",
+        "name": "Mathstodon",
+        "hosts": [
+          "mathstodon.xyz"
+        ],
+        "kinds": [
+          "post"
+        ]
+      },
+      {
+        "id": "x",
+        "name": "X",
+        "hosts": [
+          "x.com",
+          "twitter.com"
+        ],
+        "kinds": [
+          "post"
+        ]
+      },
+      {
+        "id": "terence-tao",
+        "name": "Terence Tao's blog",
+        "hosts": [
+          "terrytao.wordpress.com"
+        ],
+        "kinds": [
+          "post"
+        ]
+      },
+      {
+        "id": "institutions",
+        "name": "Universities, government bodies, institutes and publishers' press offices",
+        "hosts": [
+          ".edu",
+          ".gov",
+          ".int",
+          ".europa.eu",
+          ".ac.uk",
+          ".ac.jp",
+          ".ac.kr",
+          ".ac.il",
+          ".ac.nz",
+          ".ac.za",
+          ".ac.in",
+          ".ac.cn",
+          ".ac.at",
+          ".ac.th",
+          ".ac.id",
+          ".edu.tw",
+          ".edu.cn",
+          ".edu.hk",
+          ".edu.sg",
+          ".edu.au",
+          ".gov.uk",
+          ".gov.au",
+          ".gov.tw",
+          ".gov.sg",
+          ".gov.hk",
+          ".gov.in",
+          ".gov.za",
+          ".gov.br",
+          ".gov.cn",
+          ".gov.il",
+          ".gov.ie",
+          ".go.jp",
+          ".go.kr",
+          ".gouv.fr",
+          ".gc.ca",
+          ".govt.nz",
+          "mpg.de",
+          "cnrs.fr",
+          "riken.jp",
+          "sinica.edu.tw",
+          "cern.ch",
+          "home.cern",
+          "embl.org",
+          "ethz.ch",
+          "nationalacademies.org",
+          "royalsociety.org",
+          "wycliffe.net",
+          "unitedbiblesocieties.org",
+          "sil.org",
+          "vatican.va",
+          "nobelprize.org",
+          "breakthroughprize.org",
+          "mathunion.org",
+          "abelprize.no",
+          "wolffund.org.il",
+          "kavliprize.org",
+          "laskerfoundation.org",
+          "scrollprize.org",
+          "scrollprize.substack.com",
+          "newsroom.wiley.com",
+          "group.springernature.com/gp/group/media/press-releases",
+          "elsevier.com/about/press-releases",
+          "cell.com/newsroom",
+          "aaas.org/news",
+          "elifesciences.org/for-the-press",
+          "eurekalert.org/news-releases/"
+        ],
+        "kinds": [
+          "statement"
+        ]
+      }
+    ],
+    "routes": [
+      {
+        "rung": "claimed",
+        "route": null,
+        "kinds": [
+          "statement",
+          "lab_post",
+          "dataset",
+          "proof"
+        ],
+        "needs": []
+      },
+      {
+        "rung": "preprint",
+        "route": null,
+        "kinds": [
+          "preprint"
+        ],
+        "needs": []
+      },
+      {
+        "rung": "checked",
+        "route": "peer_review",
+        "kinds": [
+          "paper"
+        ],
+        "needs": []
+      },
+      {
+        "rung": "checked",
+        "route": "machine_proof",
+        "kinds": [
+          "proof",
+          "checker"
+        ],
+        "needs": [
+          "the proof was accepted outside the team: a mathlib page or master path, a curator's record or an outside post"
+        ]
+      },
+      {
+        "rung": "checked",
+        "route": "rerun",
+        "kinds": [
+          "paper",
+          "preprint",
+          "dataset",
+          "post"
+        ],
+        "needs": [
+          "the source is from a team other than the original's",
+          "the finding is Open: its team's code, data or weights are released"
+        ]
+      },
+      {
+        "rung": "checked",
+        "route": "experts",
+        "kinds": [
+          "post"
+        ],
+        "needs": [
+          "the source's person or checker is not the finding's own team",
+          "two outside posts from two persons of two affiliations, quoted in checks"
+        ]
+      },
+      {
+        "rung": "checked",
+        "route": "curator",
+        "kinds": [
+          "checker"
+        ],
+        "needs": [
+          "the source is on a checker's page that lists this rung",
+          "the source's person or checker is not the finding's own team"
+        ]
+      },
+      {
+        "rung": "checked",
+        "route": "record",
+        "kinds": [
+          "notice",
+          "statement"
+        ],
+        "needs": [
+          "the finding is filed as a setback"
+        ]
+      },
+      {
+        "rung": "confirmed",
+        "route": "independent_paper",
+        "kinds": [
+          "paper",
+          "statement",
+          "checker"
+        ],
+        "needs": [
+          "the source is from a team other than the original's"
+        ]
+      },
+      {
+        "rung": "confirmed",
+        "route": "trial",
+        "kinds": [
+          "paper",
+          "statement"
+        ],
+        "needs": [
+          "the finding names a trial in artefacts.trial"
+        ]
+      },
+      {
+        "rung": "confirmed",
+        "route": "two_routes",
+        "kinds": [
+          "paper",
+          "proof",
+          "checker",
+          "preprint",
+          "dataset",
+          "post",
+          "notice",
+          "statement"
+        ],
+        "needs": [
+          "a different Checked route from a different party than an earlier Checked entry"
+        ]
+      },
+      {
+        "rung": "applied",
+        "route": null,
+        "kinds": [
+          "checker"
+        ],
+        "needs": [
+          "the source is on a checker's page that lists this rung"
+        ]
+      },
+      {
+        "rung": "applied",
+        "route": null,
+        "kinds": [
+          "statement"
+        ],
+        "needs": [
+          "the source is from a team other than the original's"
+        ]
+      },
+      {
+        "rung": "disputed",
+        "route": null,
+        "kinds": [
+          "notice",
+          "paper",
+          "statement"
+        ],
+        "needs": []
+      },
+      {
+        "rung": "disputed",
+        "route": null,
+        "kinds": [
+          "post"
+        ],
+        "needs": [
+          "the source's person or checker is not the finding's own team",
+          "two outside posts from two persons of two affiliations, quoted in checks"
+        ]
+      },
+      {
+        "rung": "retracted",
+        "route": null,
+        "kinds": [
+          "notice"
+        ],
+        "needs": []
+      }
+    ]
+  }
+}

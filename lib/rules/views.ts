@@ -651,7 +651,7 @@ interface ContextParts {
 
 /**
  * Every finding id the context lists, whatever the list (SPEC §4.12 REF_UNKNOWN: "a finding id in the context"): the recent
- * findings, the week's findings, setbacks and rung changes, the Sunday candidates, the reports, the rung proposals, the
+ * findings, a filing context's open claims, a weekday context's week (its findings, setbacks and rung changes) and Sunday candidates, the reports, the rung proposals, the
  * standing stories, the flagged records, and the stored finding a pack candidate matches (`stored_finding`, §4.14). A week's
  * setback or fall and a candidate's `stored_finding` may name a finding older than 30 days that no other list holds, yet a
  * draft has to name it: in a returning entry for the finding a candidate matches by its trial number (DUPLICATE), and in a
@@ -660,7 +660,9 @@ interface ContextParts {
 export function contextFindingIds(context: AgentContext): Set<string> {
   const ids = new Set<string>();
   for (const f of context.recent_findings) ids.add(f.id);
-  // A filing context (format `day`) has no week and no Sunday candidates; only the weekday formats' contexts do.
+  // A filing context (format `day`) has no week and no Sunday candidates, only the open claims a second route could lift (SPEC §4.15);
+  // the weekday formats' contexts have the week and the Sunday candidates and no open claims.
+  for (const f of context.format === "day" ? context.open_claims : []) ids.add(f.id);
   const week = context.format === "day" ? null : context.week;
   for (const f of week?.findings ?? []) ids.add(f.id);
   for (const id of week?.setbacks ?? []) ids.add(id);
