@@ -1070,4 +1070,40 @@ describe("a filing that hangs, then the issue, on one clock", () => {
     expectDeployShowsIssue(h);
     expectWholeTree(h);
   }, TIMEOUT);
+
+  it("E35 a manual --no-deadline rerun at 05:30 finds the full day file and no issue: the issue is written on that clock, its start limit is the manual rerun's hard stop less 25 minutes (06:20), three commits", async () => {
+    const h = sat();
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    expect(await morning(h, ["--trigger", "schedule", "--no-issue"]), logOf(h)).toBe(0);
+    h.clock.set(at(S, "05:30"));
+    const call = vi.mocked(runAgent).getMockImplementation()!;
+    const seen: { at: number; budget: number }[] = [];
+    vi.mocked(runAgent).mockImplementation(async (prompt, cfg, opts) => {
+      if (isIssueCall(prompt)) {
+        const now = h.clock();
+        h.fakeAgent({ mode: "ok", draft: pipelineSaturdayDraft(), fetches: pipelineSaturdayUrls(), issue: issuePass(issueDraftOf(ctx, { generated_at: taipeiTimestamp(new Date(now)) })) });
+        seen.push({ at: now, budget: opts.timeoutMs! });
+      }
+      return call(prompt, cfg, opts);
+    });
+    let code = -1;
+    try {
+      code = await morning(h, ["--trigger", "manual", "--no-deadline"]);
+    } finally {
+      vi.mocked(runAgent).mockImplementation(call);
+    }
+    expect(code, logOf(h)).toBe(0);
+    expect(subjects(h).map((x) => x.replace(/ run \d{8}-\d{6}/, "")).slice(4)).toEqual([`status: ${S} · started`, `issue: ${S}`, `status: ${S} · finished (published_full)`]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true });
+    expect(seen).toHaveLength(1);
+    expect(Math.abs(seen[0]!.at - at(S, "05:30"))).toBeLessThan(30_000);
+    expect(seen[0]!.budget).toBeGreaterThan(10 * MIN);
+    // The manual rerun's own clock: the first line shows its hard stop, and the issue's pass is the 25 minutes of a morning.
+    expect(logOf(h)).toMatch(/05:30:\d\d Unveiling Tracker daily run for 2026-10-17 \(manual\); Pace data to 2026-10-11; hard stop 06:45; retry cutoff 06:10; issue by 06:20\./);
+    expect(logOf(h)).toContain("Issue: starting, to be started by 06:20; pass 25 min to 05:55, first call 16 min.");
+    expectDeployShowsIssue(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
 });
