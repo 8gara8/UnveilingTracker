@@ -33,7 +33,7 @@ import { zhDayMonth } from "@/lib/format";
 import { HTML_LANG } from "@/lib/i18n";
 import { PACE_MISSING, paceSentence, shareOf } from "@/lib/metrics/pace";
 import { readingGrade } from "@/lib/readability";
-import { ISSUE_FIELD_CAP } from "@/lib/rules/issues";
+import { ISSUE_FIELD_CAP, LEARN_REPEAT_ISSUES } from "@/lib/rules/issues";
 import { quoteWords } from "@/lib/rules/grounding";
 import { isMathlibMasterPath } from "@/lib/rules/routes";
 import { ISSUE_PAGE_MAX, ISSUE_PAGE_TARGET } from "@/lib/rules/words";
@@ -1228,7 +1228,12 @@ describe("routine/STYLE.md: what it restates from lib/vocab.ts", () => {
     expect(text).toContain(`at most ${B.trend} words on the one chart the issue shows, with exactly one figure, taken from the context's \`quotable\` values`);
     expect(text).toContain(`one line of at most ${B.didnt} words for each finding that fell to ${RUNG_INFO.disputed.en} or ${RUNG_INFO.retracted.en} that week`);
     expect(text).toContain("told as plainly as the successes");
-    expect(text).toContain("Use a stored piece that no issue has used yet when the context lists one. Write a new piece only when it lists none.");
+    // learn.stored holds the pieces that none of the last LEARN_REPEAT_ISSUES weekly issues named (SPEC §4.15), so a piece in it may have been used before.
+    expect(LEARN_REPEAT_ISSUES).toBe(25);
+    expect(text).toContain(`Use a stored piece when the context lists one: it holds only pieces that none of the last ${LEARN_REPEAT_ISSUES} weekly issues named. Write a new piece only when it lists none.`);
+    expect(text).not.toContain("no issue has used yet");
+    // The issue context carries no list of what was screened, so a quiet week names what was filed and claims no screening count.
+    expect(text).toContain("A quiet week says plainly that it was quiet and names what little the week did file.");
     // The spec's rows for the same rules (SPEC §4.12).
     expect(specRule("ISSUE_SECTIONS")).toContain("holds 0 to 12 developments");
     expect(specRule("ISSUE_SECTIONS")).toContain("every day file's `breaking` finding of the window among them");

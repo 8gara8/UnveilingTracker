@@ -559,8 +559,8 @@ the issue's own prose and its choices; scripts write every other field.
 **The sections, in this order** (`ISSUE_SECTIONS`):
 
 - **The week:** one paragraph of at most 150 words that says plainly how the week went. A busy week names what
-  moved most. A quiet week says that it was quiet and that the record is still short. The paragraph is never
-  padded, and never says "nothing happened" when a finding was filed (`WORDS`). It has no numbered list and never
+  moved most. A quiet week says plainly that it was quiet and names what little the week did file. The paragraph
+  is never padded, and never says "nothing happened" when a finding was filed (`WORDS`). It has no numbered list and never
   the word "breakthrough" (`DUAL_USE`, `HYPE_WORDS`).
 - **Developments:** the week's findings, ranked by significance with the most significant first (`ISSUE_ORDER`),
   at most 12 in all and at most 3 from one field (`ISSUE_FIELD_CAP`). A Breaking finding of the week is always
@@ -570,8 +570,8 @@ the issue's own prose and its choices; scripts write every other field.
 - **The trend note:** at most 120 words on the one chart the issue shows, with exactly one figure, taken from
   the context's `quotable` values, copied as given and never recomputed (`NUMBER_SOURCED`). Do not rewrite the
   Pace sentence.
-- **Learn:** one piece a week. Use a stored piece that no issue has used yet when the context lists one. Write a
-  new piece only when it lists none.
+- **Learn:** one piece a week. Use a stored piece when the context lists one: it holds only pieces that none of
+  the last 25 weekly issues named. Write a new piece only when it lists none.
 - **Didn't hold up:** one line of at most 40 words for each finding that fell to Disputed or Retracted that week,
   told as plainly as the successes, with what was found and who found it.
 
