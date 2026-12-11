@@ -289,7 +289,8 @@ function contextSections(input: DraftInput): ValidationIssue[] {
   const { context } = input.draft;
   const deep = brief.deep_dive;
   if (input.edition === "sunday") {
-    const candidates = context.ledger_for_sunday;
+    // A Sunday edition is a weekday format, so its context is the legacy one; a filing context (format `day`) has no candidates.
+    const candidates = context.format === "day" ? [] : context.ledger_for_sunday;
     const ids = candidates.length === 0 ? "none" : list(candidates.map((c) => c.id));
     if (deep === null) {
       if (candidates.length > 0) {
@@ -309,7 +310,7 @@ function contextSections(input: DraftInput): ValidationIssue[] {
       }
     }
   }
-  const { week } = context;
+  const week = context.format === "day" ? null : context.week;
   const review = brief.review;
   if (isMondayEdition(input.edition) && week !== null && review !== null) {
     const remarkable = review.remarkable;
@@ -387,7 +388,8 @@ function weekProblems(input: Judged): Map<string, string[]> {
     needed.set(id, held.includes(why) ? held : [...held, why]);
   };
   if (input.mode === "draft") {
-    const { week } = input.draft.context;
+    const { context } = input.draft;
+    const week = context.format === "day" ? null : context.week;
     // The context files each finding on D already, by the stored corrections, so its own list of setbacks stands unless the
     // draft's corrections refile the finding's kind: then the finding is a setback only if the kind as filed with them says so.
     // (The draft's corrections are asked about themselves: a view of a stored finding that the run was given as a record has

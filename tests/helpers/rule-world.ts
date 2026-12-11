@@ -16,7 +16,7 @@ import { loadConfig, type LoadedConfig } from "../../lib/config";
 import { addDays } from "../../lib/dates";
 import { FIELDS, REMOVED_TEXT } from "../../lib/vocab";
 import { Brief, WeekdayBrief } from "../../lib/schema/brief";
-import { AgentContext } from "../../lib/schema/context";
+import { LegacyAgentContext } from "../../lib/schema/context";
 import { DraftBrief } from "../../lib/schema/draft";
 import { Finding } from "../../lib/schema/finding";
 import { Term } from "../../lib/schema/glossary";
@@ -305,17 +305,17 @@ const contextBase = (): Json => ({
 });
 
 /** The Tuesday's context: no week, no Sunday candidates. */
-export function weekdayContext(): AgentContext {
-  return AgentContext.parse(contextBase());
+export function weekdayContext(): LegacyAgentContext {
+  return LegacyAgentContext.parse(contextBase());
 }
 
 /** A Monday's context with `n` findings in its week (a week of fewer than 3 is a short one). */
-export function mondayContext(n = 3): AgentContext {
+export function mondayContext(n = 3): LegacyAgentContext {
   const findings = ["math-2026-0002", "phys-2026-0003", "chem-2026-0004", "bio-2026-0001"].slice(0, n).map((id) => ({
     id, title: `A made-up result of ${id}`, field: "mathematics", kind: id === SETBACK ? "setback" : "result", significance: id === SETBACK ? "major" : "notable",
     rung: "checked",
   }));
-  return AgentContext.parse({
+  return LegacyAgentContext.parse({
     ...contextBase(),
     date: MONDAY,
     format: "monday_review",
@@ -329,8 +329,8 @@ export function mondayContext(n = 3): AgentContext {
 }
 
 /** A Sunday's context with two Ledger candidates for the deep dive. */
-export function sundayContext(): AgentContext {
-  return AgentContext.parse({
+export function sundayContext(): LegacyAgentContext {
+  return LegacyAgentContext.parse({
     ...contextBase(),
     date: SUNDAY,
     format: "sunday_deep_dive",
@@ -408,7 +408,7 @@ export function metrics(): MetricsFile {
 }
 
 /** Everything `validateDraft()` takes besides the draft, for the Tuesday. */
-export function draftInputs(): { context: AgentContext; evidence: Evidence; metrics: MetricsFile; pack: Pack; config: LoadedConfig } {
+export function draftInputs(): { context: LegacyAgentContext; evidence: Evidence; metrics: MetricsFile; pack: Pack; config: LoadedConfig } {
   return { context: weekdayContext(), evidence: evidence(), metrics: metrics(), pack: pack(), config: config() };
 }
 

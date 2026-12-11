@@ -35,7 +35,7 @@ import { hiddenTermIds } from "../lib/rules/published";
 import { injectionLike, sanitize } from "../lib/sanitize";
 import type { Brief as BriefType } from "../lib/schema/brief";
 import { FindingId, ID_PATTERNS, IsoDate, L10n, PublishedAt, Rung, SeenAs } from "../lib/schema/common";
-import { RungProposal } from "../lib/schema/context";
+import { PROPOSAL_ORDER, RungProposal } from "../lib/schema/context";
 import type { Finding } from "../lib/schema/finding";
 import type { GlossaryFile } from "../lib/schema/glossary";
 import type { LearnPiece } from "../lib/schema/learn";
@@ -638,9 +638,6 @@ function answersNotice(corrections: readonly Correction[], id: string, n: { doi:
   const url = normalizeUrl(doiUrl(n.doi));
   return corrections.some((c) => c.finding_id === id && ((c.source_url !== null && normalizeUrl(c.source_url) === url) || (n.published !== null && c.date >= n.published)));
 }
-
-/** Proposal kinds in the order they are listed: a rung change first, then the rest. */
-const PROPOSAL_ORDER = ["retraction", "expression_of_concern", "journal_version", "correction", "trial_change", "source_missing", "source_changed"] as const;
 
 /** The stopped result a request gets once the watch's time is spent: no request is made. */
 const stoppedResult = (url: string): FetchResult =>

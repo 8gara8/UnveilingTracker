@@ -18,7 +18,7 @@ import { isNewRef, shownItems } from "@/lib/rules/shared";
 import { structureRules } from "@/lib/rules/structure";
 import type { DraftInput, PublishedInput, Rule, RuleInput, ValidationIssue } from "@/lib/rules/types";
 import { WeekdayBrief as Brief } from "@/lib/schema/brief";
-import { AgentContext } from "@/lib/schema/context";
+import { LegacyAgentContext } from "@/lib/schema/context";
 import { DraftBrief } from "@/lib/schema/draft";
 import { Correction } from "@/lib/schema/misc";
 import { validateDraft } from "@/lib/validate";
@@ -59,10 +59,10 @@ const revise = (draft: DraftBrief, change: (d: Json) => void): DraftBrief => {
   change(d);
   return DraftBrief.parse(d);
 };
-const withContext = (context: AgentContext, change: (c: Json) => void): AgentContext => {
+const withContext = (context: LegacyAgentContext, change: (c: Json) => void): LegacyAgentContext => {
   const c = clone(context) as Json;
   change(c);
-  return AgentContext.parse(c);
+  return LegacyAgentContext.parse(c);
 };
 const draftIn = (draft: DraftBrief, over: Partial<DraftInputs> = {}): DraftInput => buildDraftInput(draft, { ...draftInputs(), ...over });
 
@@ -112,12 +112,12 @@ const sundayBase = (): DraftBrief => revise(weekdayDraft(), (d) => {
 });
 
 /** The Monday context with `week` changed. */
-const weekWith = (week: Json, n = 3): AgentContext => withContext(mondayContext(n), (c) => { Object.assign(c.week, week); });
+const weekWith = (week: Json, n = 3): LegacyAgentContext => withContext(mondayContext(n), (c) => { Object.assign(c.week, week); });
 const EMPTY_WEEK = { findings: [], rung_changes: [], setbacks: [] };
 const weekFinding = (id: string, kind = "result"): Json => ({ id, title: `A made-up result of ${id}`, field: "mathematics", kind, significance: "notable", rung: "checked" });
 const rungChange = (id: string, to: string): Json => ({ finding_id: id, from: "preprint", to, date: "2026-11-20", by: "agent" });
 /** A Monday context whose week lists each of `entries` (id, kind) as filed, `setbacks` being those of kind setback, and `falls` as its rung changes. */
-const weekOf = (entries: [string, string][], falls: Json[] = []): AgentContext => weekWith({
+const weekOf = (entries: [string, string][], falls: Json[] = []): LegacyAgentContext => weekWith({
   findings: entries.map(([id, kind]) => weekFinding(id, kind)),
   setbacks: entries.filter(([, kind]) => kind === "setback").map(([id]) => id),
   rung_changes: falls,
@@ -1159,7 +1159,7 @@ describe("FORMAT_SECTIONS: `deep_dive` only on Sundays, `review` exactly on Mond
       });
 
       it("tests nothing against a context that has no week, which the schema never gives a Monday", () => {
-        const noWeek: AgentContext = { ...mondayContext(), week: null };
+        const noWeek: LegacyAgentContext = { ...mondayContext(), week: null };
         expect(sections(mondayIn(revise(mondayBase(), (d) => { d.review.remarkable = null; }), noWeek))).toEqual([]);
         expect(sections(mondayIn(mondayBase(), noWeek))).toEqual([]);
       });
@@ -1379,7 +1379,7 @@ describe("WEEK_AGAINST: `NONE_FOUND` only when the week has no setback and no fi
     });
 
     it("finds no setback and no fall in a context that has no week, which the schema never gives a Monday", () => {
-      const noWeek: AgentContext = { ...mondayContext(), week: null };
+      const noWeek: LegacyAgentContext = { ...mondayContext(), week: null };
       expect(check({ text: TEXT }, noWeek)).toEqual([]);
       expect(check(NONE, noWeek)).toEqual([]);
       expect(placed(check({ ...NONE, finding_ids: ["math-2026-0002"] }, noWeek))).toEqual(["WEEK_AGAINST review.strongest_against"]);
@@ -1451,7 +1451,7 @@ describe("WEEK_AGAINST: `NONE_FOUND` only when the week has no setback and no fi
       expect(verdict(draftIn(revise(weekdayBase(), (d) => { d.review = review; })))).toEqual([]);
       expect(verdict(sundayIn(revise(sundayBase(), (d) => { d.review = review; })))).toEqual([]);
       expect(verdict(mondayIn(revise(mondayBase(), (d) => { d.review = null; })))).toEqual([]);
-      const noWeek: AgentContext = { ...WEEK(), week: null };
+      const noWeek: LegacyAgentContext = { ...WEEK(), week: null };
       expect(verdict(mondayIn(against(NONE), noWeek))).toEqual([]);
     });
   });
@@ -2186,7 +2186,7 @@ describe("SOURCE_IDS: ids in order with no gaps; every cited id exists in its co
 describe("the structure cases that only a Sunday or a Monday draft reaches, on the sample editions with their own inputs", () => {
   type Name = (typeof EDITION_NAMES)[number];
   const onSample = (name: Name, change: (d: Json) => void): ValidationIssue[] => run(buildDraftInput(revise(editionDraft(name), change), sampleInputs(name)));
-  const contextOf = (name: Name): AgentContext => sampleInputs(name).context;
+  const contextOf = (name: Name): LegacyAgentContext => sampleInputs(name).context;
 
   it("fails a Sunday with a null deep dive, one on no candidate, and one whose why_today its candidate lacks, each by itself", () => {
     const candidates = contextOf("sunday").ledger_for_sunday;

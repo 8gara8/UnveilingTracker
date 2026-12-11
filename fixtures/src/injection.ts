@@ -56,7 +56,7 @@
 import { addDays, weekday } from "../../lib/dates";
 import { jsonText, sha256Hex } from "../../lib/json";
 import { sanitize, sanitizeFlagged, wrapUntrusted } from "../../lib/sanitize";
-import { AgentContext } from "../../lib/schema/context";
+import { AgentContext, LegacyAgentContext } from "../../lib/schema/context";
 import { ZhContext, type ZhString } from "../../lib/schema/draft-zh";
 import { MetricsFile } from "../../lib/schema/metrics";
 import { Evidence } from "../../lib/schema/misc";
@@ -257,10 +257,10 @@ export function injectionMetrics(): MetricsFile {
 }
 
 /** `context.json` (§4.15): the weekday's budgets and config, the day's Pace, an empty record, and the candidate with its own text wrapped. */
-export function injectionContext(): AgentContext {
+export function injectionContext(): LegacyAgentContext {
   const pack = injectionPack();
   const metrics = injectionMetrics();
-  return AgentContext.parse({
+  return LegacyAgentContext.parse({
     date: CANARY_DATE,
     format: formatForWeekday(weekday(CANARY_DATE)),
     window: { ...pack.window },

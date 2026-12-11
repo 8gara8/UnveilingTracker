@@ -40,15 +40,16 @@ import { printJson } from "./json-schema";
 import { RUNG_EVIDENCE, changeEntry, isCountedRung, routeOf, type EvidenceNeed } from "./rungs";
 import { FIELD_CAP } from "./rules/structure";
 import { wrapUntrusted } from "./sanitize";
-import type { DayFile, RungChange, WeekdayBrief, WhyToday } from "./schema/brief";
+import type { Brief, DayFile, RungChange, WeekdayBrief, WhyToday } from "./schema/brief";
 import type { Finding } from "./schema/finding";
 import type { Issue } from "./schema/issue";
+import type { LearnPiece } from "./schema/learn";
 import type { MetricsFile } from "./schema/metrics";
 import type { Correction, FlaggedRecord, Report } from "./schema/misc";
 import type { Pack } from "./schema/pack";
 import {
-  AgentContext, LEDGER_CANDIDATES_MAX, type ContextConfig, type ContextPublisher, type ContextReport, type ContextRoute, type LedgerCandidate,
-  type RecentFinding, type RungProposal, type StoredFinding, type WeekContext, type WeekFinding,
+  LegacyAgentContext, LEDGER_CANDIDATES_MAX, type ContextConfig, type ContextPublisher, type ContextReport, type ContextRoute, type IssueContext,
+  type LedgerCandidate, type RecentFinding, type RungProposal, type StoredFinding, type WeekContext, type WeekFinding,
 } from "./schema/context";
 import { catchUpDates } from "./stored-records";
 import { normalizeUrl } from "./urls";
@@ -494,8 +495,8 @@ export interface ContextInput {
 }
 
 export interface BuiltContext {
-  /** AgentContext.parse()d */
-  context: AgentContext;
+  /** LegacyAgentContext.parse()d: the weekday formats' context, until R3's builder writes the filing context (SPEC §4.15) */
+  context: LegacyAgentContext;
   /** printJson() from lib/json-schema.ts plus "\n". */
   text: string;
   /** What the lists left out because no readable file held a finding they name, one line each (also passed to `log`). */
@@ -506,7 +507,7 @@ export interface BuiltContext {
  * The context before it is parsed. It shares its arrays and objects with the inputs where it can: `buildContext()`'s
  * `AgentContext.parse()` builds the result's own, which a test holds (nothing in the context is an input's node).
  */
-function assemble(i: ContextInput, note: NoteSink): AgentContext {
+function assemble(i: ContextInput, note: NoteSink): LegacyAgentContext {
   const b = i.config.run.budgets;
   const format = formatForWeekday(weekday(i.date));
   return {
@@ -559,6 +560,47 @@ export function buildContext(i: ContextInput, log?: (line: string) => void): Bui
     notes.push(line);
     log?.(line);
   };
-  const context = AgentContext.parse(assemble(i, note));
+  const context = LegacyAgentContext.parse(assemble(i, note));
   return { context, text: `${printJson(context)}\n`, notes };
+}
+
+// ── The issue context (R3) ───────────────────────────────────────────────────────────────────────
+
+/** What `buildIssueContext()` reads (SPEC §4.15, §8.5): the stored records, the clock numbers and the metrics file; the library reads no clock and no file. */
+export interface IssueContextInput {
+  /** A Saturday; `buildIssueContext()` throws otherwise. */
+  date: string;
+  /** Epoch ms: the clock at the issue stage's context step. */
+  builtAt: number;
+  /** Epoch ms: when the issue draft must be written. */
+  deadline: number;
+  config: LoadedConfig;
+  /** Every stored finding. */
+  findings: readonly Finding[];
+  corrections: readonly Correction[];
+  /** The briefs and day files dated D minus 6 to D, D's own day file included, in any format. */
+  briefs: readonly Brief[];
+  /** Every stored issue. */
+  issues: readonly Issue[];
+  /** Every stored Learn piece. */
+  learn: readonly LearnPiece[];
+  /** `metrics/D.json`, committed or staged. */
+  metrics: MetricsFile;
+}
+
+/** The issue context as the pipeline holds it: the parsed record, the JSON text written for the agent and the notes the build made. */
+export interface BuiltIssueContext {
+  context: IssueContext;
+  /** `printJson(context)` and a final newline: the file `drafts/issue-context.json` holds. */
+  text: string;
+  notes: string[];
+}
+
+/**
+ * Builds the issue context of a Saturday (SPEC §4.15): the week's findings, the ladder, the big claims waiting, the trend figures and the
+ * Learn pieces and candidates, every value a copy, parsed with `IssueContext`.
+ * Seam stub (R3's foundation commit): the input and result types are the contract; the body throws until the context lane builds it.
+ */
+export function buildIssueContext(_i: IssueContextInput, _log?: (line: string) => void): BuiltIssueContext {
+  throw new Error("R3: not built");
 }

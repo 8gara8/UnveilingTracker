@@ -22,7 +22,7 @@ import { RUNG_EVIDENCE, isFellRung } from "../lib/rungs";
 import { FIELD_CAP } from "../lib/rules/structure";
 import { contextFindingIds } from "../lib/rules/views";
 import {
-  AgentContext, ContextReport, LEDGER_CANDIDATES_MAX, LedgerCandidate, RecentFinding, WeekContext, type RungProposal,
+  LegacyAgentContext, ContextReport, LEDGER_CANDIDATES_MAX, LedgerCandidate, RecentFinding, WeekContext, type RungProposal,
 } from "../lib/schema/context";
 import { Finding } from "../lib/schema/finding";
 import { Correction, Report } from "../lib/schema/misc";
@@ -1321,7 +1321,7 @@ describe("config (SPEC §4.15)", () => {
 
     it("builds the same table each time, and parses with the context's schema", () => {
       expect(contextRoutes()).toEqual(routes);
-      expect(AgentContext.shape.config.shape.routes.parse(routes)).toEqual(routes);
+      expect(LegacyAgentContext.shape.config.shape.routes.parse(routes)).toEqual(routes);
     });
   });
 
@@ -1469,13 +1469,13 @@ function inputOn(date: string, over: Partial<ContextInput> = {}): ContextInput {
 }
 
 describe("buildContext(): the keys and the parts", () => {
-  it("has the keys of the schema in its order, and parses with AgentContext", () => {
+  it("has the keys of the schema in its order, and parses with LegacyAgentContext", () => {
     const { context } = buildContext(worldInput("weekday"));
     expect(Object.keys(context)).toEqual([
       "date", "format", "window", "deadline", "budgets", "candidates", "pace", "recent_findings", "ledger_for_sunday", "week", "rung_proposals",
       "corrections", "reports", "standing_stories", "pack", "config",
     ]);
-    expect(AgentContext.parse(context)).toEqual(context);
+    expect(LegacyAgentContext.parse(context)).toEqual(context);
   });
 
   it("prints with printJson() and a final newline, and the text parses back to the context", () => {
@@ -1484,7 +1484,7 @@ describe("buildContext(): the keys and the parts", () => {
     expect(text.endsWith("}\n")).toBe(true);
     expect(text.endsWith("\n\n")).toBe(false);
     expect(JSON.parse(text)).toEqual(context);
-    expect(AgentContext.parse(JSON.parse(text))).toEqual(context);
+    expect(LegacyAgentContext.parse(JSON.parse(text))).toEqual(context);
   });
 
   it("is the same for the same inputs, and reads no clock", () => {
@@ -1693,7 +1693,7 @@ describe("buildContext(): the keys and the parts", () => {
     }
   });
 
-  it("parses its result with AgentContext: a value past the schema (a proposal note over 300 characters) is a ZodError, not a context", () => {
+  it("parses its result with LegacyAgentContext: a value past the schema (a proposal note over 300 characters) is a ZodError, not a context", () => {
     const input = worldInput("weekday");
     const bad = { ...WEEKDAY_PROPOSAL, note: "x".repeat(301) };
     expect(() => buildContext({ ...input, recheck: { proposals: [bad], flagged: [] } })).toThrow(/too_big|at most 300|300/);
@@ -1792,7 +1792,7 @@ describe("buildContext(): P1's fixture editions", () => {
       const built = buildContext(worldInput(name));
       expect(built.context).toEqual(editionContext(name));
       const fixture = fs.readFileSync(path.join(__dirname, "..", "fixtures", "context", `${name}.json`), "utf8");
-      const theirs = AgentContext.parse(JSON.parse(fixture));
+      const theirs = LegacyAgentContext.parse(JSON.parse(fixture));
       expect(JSON.parse(built.text)).toEqual(theirs);
       expect(`${JSON.stringify(built.context, null, 2)}\n`).toBe(`${JSON.stringify(theirs, null, 2)}\n`);
       expect(built.notes).toEqual([]);
@@ -1803,7 +1803,7 @@ describe("buildContext(): P1's fixture editions", () => {
     let journals = 0;
     let types = 0;
     for (const name of EDITION_NAMES) {
-      const file = AgentContext.parse(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "fixtures", "context", `${name}.json`), "utf8")));
+      const file = LegacyAgentContext.parse(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "fixtures", "context", `${name}.json`), "utf8")));
       const pack = editionPack(name);
       expect(file.candidates.length, name).toBe(pack.candidates.length);
       file.candidates.forEach((c, k) => {
@@ -1926,7 +1926,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     };
   }
 
-  const ledgerIds = (c: AgentContext): string[] => c.ledger_for_sunday.map((r) => r.id);
+  const ledgerIds = (c: LegacyAgentContext): string[] => c.ledger_for_sunday.map((r) => r.id);
   const openReport = (id: string, findingId: string, over: Json = {}): Report => Report.parse({
     id, received: "2026-10-17T21:10:00+08:00", issue_number: 9, finding_id: findingId, kind: "fact", evidence_url: null,
     status: "open", decided_by: null, resolved_on: null, reason: null, correction_id: null, ...over,
@@ -1938,13 +1938,13 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
   const FLAGGED = { finding_id: "bio-2026-0143", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.background", code: "BLOCKED_HOST" } as const;
   const recheckLog = (over: Json = {}): Json => ({ date: D, script: [], proposals: [], flagged: [], reports: null, rungs: null, intake: null, links: null, ...over });
 
-  it("writes drafts/context.json: the file parses with AgentContext and is the context of the files in the folder, byte for byte", async () => {
+  it("writes drafts/context.json: the file parses with LegacyAgentContext and is the context of the files in the folder, byte for byte", async () => {
     const root = world();
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r).toEqual({ code: 0, out: expect.stringMatching(/^Wrote drafts\/context\.json \(\d+ bytes\)\.\n$/), err: "" });
     const text = fs.readFileSync(at$(root, "drafts", "context.json"), "utf8");
     expect(r.out).toBe(`Wrote drafts/context.json (${Buffer.byteLength(text)} bytes).\n`);
-    const parsed = AgentContext.parse(JSON.parse(text));
+    const parsed = LegacyAgentContext.parse(JSON.parse(text));
     const expected = buildContext(inputsOf(root));
     expect(text).toBe(expected.text);
     expect(parsed).toEqual(expected.context);
@@ -1970,13 +1970,13 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     const root = world();
     for (const [flag, want] of [["00:00", "2026-10-18T00:00:00+08:00"], ["03:45", "2026-10-18T03:45:00+08:00"], ["23:59", "2026-10-18T23:59:00+08:00"], ["09:05", "2026-10-18T09:05:00+08:00"]] as const) {
       expect((await cli(root, ["--date", D, "--deadline", flag])).code, flag).toBe(0);
-      expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline, flag).toBe(want);
+      expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline, flag).toBe(want);
     }
     // No --deadline: the clock's time plus 30 minutes, with the seconds kept (03:20:05 + 30 min).
     expect((await cli(root, ["--date", D], at(D, "03:20") + 5_000)).code).toBe(0);
-    expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline).toBe("2026-10-18T03:50:05+08:00");
+    expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline).toBe("2026-10-18T03:50:05+08:00");
     expect((await cli(root, ["--date", D], at(D, "23:50")))).toMatchObject({ code: 0 });
-    expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline).toBe("2026-10-19T00:20:00+08:00");
+    expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline).toBe("2026-10-19T00:20:00+08:00");
     // The clock is read once, by `main()`, and not used for anything else: another time of day, the same file but for the deadline.
     const a = fs.readFileSync(at$(root, "drafts", "context.json"), "utf8");
     expect((await cli(root, ["--date", D, "--deadline", "03:45"], at(D, "01:00"))).code).toBe(0);
@@ -2106,13 +2106,13 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     put(staged, other);
     put(committed, metrics);
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    const both = AgentContext.parse(json(at$(root, "drafts", "context.json")));
+    const both = LegacyAgentContext.parse(json(at$(root, "drafts", "context.json")));
     expect(both.pace.sentence).toBe(MetricsFile.parse(metrics).pace.sentence.en);
     expect(both.pace.sentence).not.toContain("staged sentence");
     // Only staged, with the other sentence: it is the staged one.
     fs.rmSync(committed);
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).pace.sentence).toBe("A staged sentence that the committed file outranks.");
+    expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).pace.sentence).toBe("A staged sentence that the committed file outranks.");
   });
 
   /** The sample Sunday's brief moved to another Sunday: the fields that name its date are changed with it. */
@@ -2141,13 +2141,13 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     expect(wide.briefs.at(-1)!.date).toBe(first);
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r).toMatchObject({ code: 0, err: "" });
-    const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
+    const out = LegacyAgentContext.parse(json(at$(root, "drafts", "context.json")));
     expect(ledgerIds(out)).toEqual(["phys-2026-0134", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
     expect(out).toEqual(buildContext(inputsOf(root)).context);
     const week = addDays(D, -7);
     put(at$(root, "content", "briefs", `${week}.json`), sundayBriefOn(sunday, week, "phys-2026-0134"));
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    expect(ledgerIds(AgentContext.parse(json(at$(root, "drafts", "context.json"))))).toEqual(["soc-2026-0145", "chem-2026-0137", "math-2026-0131", "earth-2026-0136", "math-2026-0132"]);
+    expect(ledgerIds(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))))).toEqual(["soc-2026-0145", "chem-2026-0137", "math-2026-0131", "earth-2026-0136", "math-2026-0132"]);
     // A brief that does not parse is left out and logged, on D - 182 and D - 1; one a day further back is never read.
     fs.writeFileSync(at$(root, "content", "briefs", `${first}.json`), "{ broken");
     const back = addDays(D, -(DEEP_DIVE_LOOKBACK_DAYS + 1));
@@ -2171,7 +2171,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r.code).toBe(0);
     expect(r.err).toContain("run-inputs: left out findings/phys-2026-0134.json (not JSON)\n");
-    const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
+    const out = LegacyAgentContext.parse(json(at$(root, "drafts", "context.json")));
     expect(ledgerIds(out)).not.toContain("phys-2026-0134");
     expect(ledgerIds(out)).toEqual(["bio-2026-0143", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
   });
@@ -2186,7 +2186,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     // An open report on a stored finding reaches the context.
     put(at$(root, "content", "reports.json"), { schema_version: 1, reports: [openReport("R-0003", "bio-2026-0143")] });
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
+    const out = LegacyAgentContext.parse(json(at$(root, "drafts", "context.json")));
     expect(out.reports.map((x) => [x.id, x.status, x.finding_id])).toEqual([["R-0003", "open", "bio-2026-0143"]]);
     expect(out).toEqual(buildContext(inputsOf(root)).context);
     fs.rmSync(at$(root, "content", "reports.json"));
@@ -2195,7 +2195,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     expect(none.reports).toEqual([]);
     expect(none.corrections).toEqual([]);
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).reports).toEqual([]);
+    expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).reports).toEqual([]);
   });
 
   it("logs/D.recheck.json: its proposals, flagged records and reports reach the context; its reports replace the stored ones only when it has them", async () => {
@@ -2205,7 +2205,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     const build = async () => {
       const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
       expect(r.code).toBe(0);
-      return { r, out: AgentContext.parse(json(at$(root, "drafts", "context.json"))) };
+      return { r, out: LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))) };
     };
     // No log: the stored reports, no proposals.
     const none = await build();
@@ -2247,7 +2247,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
       const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
       expect(r.code, name).toBe(0);
       expect(r.err, name).toBe(line);
-      const out = AgentContext.parse(json(at$(root, "drafts", "context.json")));
+      const out = LegacyAgentContext.parse(json(at$(root, "drafts", "context.json")));
       expect(out.rung_proposals, name).toEqual([]);
       expect(out.reports.map((x) => x.id), name).toEqual(["R-0003"]);
       const lines: string[] = [];
@@ -2342,7 +2342,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r.code).toBe(0);
     expect(r.err).toBe("CONTEXT_REPORT_UNKNOWN R-0003 is about bio-2026-9999, which is not stored: it is left out\n");
-    expect(AgentContext.parse(json(at$(root, "drafts", "context.json"))).reports).toEqual([]);
+    expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).reports).toEqual([]);
   });
 
   it("a process the user may not signal (EPERM) is still alive for the lock; a gone one (ESRCH) is not; the probe is signal 0", async () => {

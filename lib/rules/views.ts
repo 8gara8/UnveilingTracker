@@ -660,11 +660,13 @@ interface ContextParts {
 export function contextFindingIds(context: AgentContext): Set<string> {
   const ids = new Set<string>();
   for (const f of context.recent_findings) ids.add(f.id);
-  for (const f of context.week?.findings ?? []) ids.add(f.id);
-  for (const id of context.week?.setbacks ?? []) ids.add(id);
-  for (const r of context.week?.rung_changes ?? []) ids.add(r.finding_id);
+  // A filing context (format `day`) has no week and no Sunday candidates; only the weekday formats' contexts do.
+  const week = context.format === "day" ? null : context.week;
+  for (const f of week?.findings ?? []) ids.add(f.id);
+  for (const id of week?.setbacks ?? []) ids.add(id);
+  for (const r of week?.rung_changes ?? []) ids.add(r.finding_id);
   for (const c of context.candidates) if (c.stored_finding !== null) ids.add(c.stored_finding);
-  for (const f of context.ledger_for_sunday) ids.add(f.id);
+  for (const f of context.format === "day" ? [] : context.ledger_for_sunday) ids.add(f.id);
   for (const r of context.reports) ids.add(r.finding_id);
   for (const p of context.rung_proposals) ids.add(p.finding_id);
   for (const s of context.standing_stories) for (const id of s.finding_ids) ids.add(id);
@@ -807,8 +809,8 @@ function buildDraftViews(src: ViewSourceDraft): Views {
   };
   if (context !== null) {
     for (const f of context.recent_findings) { part(f.id).recent = f; roster.add(f.id, "recent"); }
-    for (const f of context.week?.findings ?? []) { part(f.id).week = f; roster.add(f.id, "week"); }
-    for (const f of context.ledger_for_sunday) { part(f.id).stored = f; roster.add(f.id, "ledger"); }
+    for (const f of context.format === "day" ? [] : context.week?.findings ?? []) { part(f.id).week = f; roster.add(f.id, "week"); }
+    for (const f of context.format === "day" ? [] : context.ledger_for_sunday) { part(f.id).stored = f; roster.add(f.id, "ledger"); }
     for (const r of context.reports) { part(r.finding_id).stored = r.finding; roster.add(r.finding_id, "report"); }
   }
   for (const b of src.backlog ?? []) roster.add(b.id, "backlog");

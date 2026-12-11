@@ -12,11 +12,12 @@ import { FIELDS } from "@/lib/vocab";
 import * as schemaIndex from "@/lib/schema";
 import type { Rung } from "@/lib/schema/common";
 import {
-  AgentContext, ContextBudgets, ContextCandidate, ContextConfig, ContextField, ContextPace, ContextPack, ContextPublisher,
-  ContextReport, ContextRoute, ContextRungEntry, ContextSourceKind, ContextStory, LEDGER_CANDIDATES_MAX, LedgerCandidate, PROPOSAL_KINDS, RecentFinding,
+  AgentContext, FilingContext, IssueContext, IssueFinding, LegacyAgentContext, OpenClaim, PROPOSAL_ORDER, StoredLearn, isFilingContext, ContextBudgets, ContextCandidate, ContextConfig, ContextField, ContextPace, ContextPack, ContextPublisher,
+  ContextReport, ContextRoute, ContextRungEntry, ContextSourceKind, ContextStory, LEDGER_CANDIDATES_MAX, LearnCandidate, LedgerCandidate, PROPOSAL_KINDS, RecentFinding,
   RungProposal, StoredFinding, WeekContext, WeekFinding,
-  type AgentContext as AgentContextType, type ContextBudgets as ContextBudgetsType, type ContextReport as ContextReportType,
+  type LegacyAgentContext as AgentContextType, type ContextBudgets as ContextBudgetsType, type ContextReport as ContextReportType,
   type LedgerCandidate as LedgerCandidateType, type ProposalKind, type RungProposal as RungProposalType,
+  type AgentContext as AgentContextUnion, type FilingContext as FilingContextType, type IssueContext as IssueContextType,
   type StoredFinding as StoredFindingType, type WeekContext as WeekContextType,
 } from "@/lib/schema/context";
 import {
@@ -909,10 +910,14 @@ describe("RungProposal", () => {
     expectTypeOf<RungProposalType["url"]>().toEqualTypeOf<string | null>();
   });
 
-  it("names one of the seven things a check can find", () => {
+  it("names one of the ten things a check can find, in the order proposals are sorted by (SPEC §5.8)", () => {
     expect([...PROPOSAL_KINDS]).toEqual([
-      "retraction", "expression_of_concern", "journal_version", "correction", "trial_change", "source_missing", "source_changed",
+      "retraction", "expression_of_concern", "journal_version", "proof_accepted", "curator_record", "rerun_candidate",
+      "correction", "trial_change", "source_missing", "source_changed",
     ]);
+    expect(PROPOSAL_ORDER).toBe(PROPOSAL_KINDS);
+    expect(PROPOSAL_ORDER.indexOf("journal_version")).toBeLessThan(PROPOSAL_ORDER.indexOf("proof_accepted"));
+    expect(PROPOSAL_ORDER.indexOf("rerun_candidate")).toBeLessThan(PROPOSAL_ORDER.indexOf("correction"));
     for (const kind of PROPOSAL_KINDS) expectValid(RungProposal, { ...proposal(), kind });
     expectMutationFails(RungProposal, proposal(), (p) => { p.kind = "withdrawal"; }, "kind");
   });
@@ -1036,15 +1041,15 @@ describe("The config a context copies", () => {
   });
 });
 
-describe("AgentContext", () => {
+describe("LegacyAgentContext", () => {
   it("accepts a weekday context, a Monday's with its week and a Sunday's with its candidates", () => {
-    expectValid(AgentContext, context());
-    expectValid(AgentContext, mondayContext());
-    expectValid(AgentContext, sundayContext());
+    expectValid(LegacyAgentContext, context());
+    expectValid(LegacyAgentContext, mondayContext());
+    expectValid(LegacyAgentContext, sundayContext());
   });
 
   it("accepts a context for a quiet day, with every list empty", () => {
-    expectValid(AgentContext, {
+    expectValid(LegacyAgentContext, {
       ...context(), candidates: [], recent_findings: [], rung_proposals: [], corrections: { flagged: [] }, reports: [],
       standing_stories: [], pace: { ...context().pace, quotable: {} },
       config: { hype_words: [], jargon: [], field_cap: 2, fields: [], source_kinds: [], allowlist: [], routes: [] },
@@ -1052,10 +1057,10 @@ describe("AgentContext", () => {
   });
 
   it("keeps the keys in the spec's order", () => {
-    expect(Object.keys(AgentContext.shape)).toEqual(CONTEXT_KEYS);
+    expect(Object.keys(LegacyAgentContext.shape)).toEqual(CONTEXT_KEYS);
     const shuffled = Object.fromEntries(Object.entries(context()).reverse());
-    expect(Object.keys(AgentContext.parse(shuffled))).toEqual(CONTEXT_KEYS);
-    expect(JSON.parse(jsonText(shuffled, AgentContext)).date).toBe("2026-11-24");
+    expect(Object.keys(LegacyAgentContext.parse(shuffled))).toEqual(CONTEXT_KEYS);
+    expect(JSON.parse(jsonText(shuffled, LegacyAgentContext)).date).toBe("2026-11-24");
   });
 
   it("has the types the spec gives", () => {
@@ -1070,12 +1075,12 @@ describe("AgentContext", () => {
   });
 
   it("needs every key, and allows null only for the week", () => {
-    for (const key of CONTEXT_KEYS) expectMutationFails(AgentContext, context(), (c) => delete c[key], key);
+    for (const key of CONTEXT_KEYS) expectMutationFails(LegacyAgentContext, context(), (c) => delete c[key], key);
     for (const key of CONTEXT_KEYS.filter((k) => k !== "week")) {
-      expectMutationFails(AgentContext, context(), (c) => { c[key] = null; }, key);
+      expectMutationFails(LegacyAgentContext, context(), (c) => { c[key] = null; }, key);
     }
-    expectMutationFails(AgentContext, context(), (c) => { c.extra = 1; }, "", "Unrecognized key");
-    expectMutationFails(AgentContext, context(), (c) => { c.schema_version = 1; }, "", "Unrecognized key");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.extra = 1; }, "", "Unrecognized key");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.schema_version = 1; }, "", "Unrecognized key");
   });
 
   it("refuses an unknown key inside it", () => {
@@ -1092,74 +1097,298 @@ describe("AgentContext", () => {
       [(c) => { c.pack.extra = 1; }, "pack"],
       [(c) => { c.config.extra = 1; }, "config"],
     ];
-    for (const [mutate, path] of places) expectMutationFails(AgentContext, context(), mutate, path, "Unrecognized key");
+    for (const [mutate, path] of places) expectMutationFails(LegacyAgentContext, context(), mutate, path, "Unrecognized key");
   });
 
   it("takes a real date, a window and a deadline with an offset", () => {
-    expectMutationFails(AgentContext, context(), (c) => { c.date = "2026-02-30"; }, "date");
-    expectMutationFails(AgentContext, context(), (c) => { c.deadline = "2026-11-24T04:15:00"; }, "deadline");
-    expectMutationFails(AgentContext, context(), (c) => { c.window.end = c.window.start; }, "window.end", "ends after it starts");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.date = "2026-02-30"; }, "date");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.deadline = "2026-11-24T04:15:00"; }, "deadline");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.window.end = c.window.start; }, "window.end", "ends after it starts");
   });
 
   it("has the format of its date's weekday", () => {
-    expectMutationFails(AgentContext, context(), (c) => { c.format = "monday_review"; }, "format", "The format of 2026-11-24 is daily");
-    expectMutationFails(AgentContext, context(), (c) => { c.format = "sunday_deep_dive"; }, "format", "is daily");
-    expectMutationFails(AgentContext, mondayContext(), (c) => { c.format = "daily"; }, "format", "The format of 2026-11-23 is monday_review");
-    expectMutationFails(AgentContext, sundayContext(), (c) => { c.format = "daily"; }, "format", "The format of 2026-11-22 is sunday_deep_dive");
-    expectMutationFails(AgentContext, context(), (c) => { c.format = "weekly"; }, "format");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.format = "monday_review"; }, "format", "The format of 2026-11-24 is daily");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.format = "sunday_deep_dive"; }, "format", "is daily");
+    expectMutationFails(LegacyAgentContext, mondayContext(), (c) => { c.format = "daily"; }, "format", "The format of 2026-11-23 is monday_review");
+    expectMutationFails(LegacyAgentContext, sundayContext(), (c) => { c.format = "daily"; }, "format", "The format of 2026-11-22 is sunday_deep_dive");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.format = "weekly"; }, "format");
   });
 
   it("has a week exactly on a Monday", () => {
-    expectMutationFails(AgentContext, mondayContext(), (c) => { c.week = null; }, "week", "A Monday's context has its week");
-    expectMutationFails(AgentContext, context(), (c) => { c.week = week(); }, "week", "Only a Monday's context has a week");
-    expectMutationFails(AgentContext, sundayContext(), (c) => { c.week = week(); }, "week", "Only a Monday's context has a week");
-    expectMutationFails(AgentContext, mondayContext(), (c) => { c.week.field_counts.pop(); }, "week.field_counts", "exactly");
+    expectMutationFails(LegacyAgentContext, mondayContext(), (c) => { c.week = null; }, "week", "A Monday's context has its week");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.week = week(); }, "week", "Only a Monday's context has a week");
+    expectMutationFails(LegacyAgentContext, sundayContext(), (c) => { c.week = week(); }, "week", "Only a Monday's context has a week");
+    expectMutationFails(LegacyAgentContext, mondayContext(), (c) => { c.week.field_counts.pop(); }, "week.field_counts", "exactly");
   });
 
   it("has candidates for the deep dive only on a Sunday, and at most ten", () => {
-    expectMutationFails(AgentContext, context(), (c) => { c.ledger_for_sunday = [ledger()]; }, "ledger_for_sunday", "Only a Sunday's context");
-    expectMutationFails(AgentContext, mondayContext(), (c) => { c.ledger_for_sunday = [ledger()]; }, "ledger_for_sunday", "Only a Sunday's context");
-    expectValid(AgentContext, { ...sundayContext(), ledger_for_sunday: [] });
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.ledger_for_sunday = [ledger()]; }, "ledger_for_sunday", "Only a Sunday's context");
+    expectMutationFails(LegacyAgentContext, mondayContext(), (c) => { c.ledger_for_sunday = [ledger()]; }, "ledger_for_sunday", "Only a Sunday's context");
+    expectValid(LegacyAgentContext, { ...sundayContext(), ledger_for_sunday: [] });
     const many = (n: number) => Array.from({ length: n }, (_, i) => ledger(i + 1));
     expect(LEDGER_CANDIDATES_MAX).toBe(10);
-    expectValid(AgentContext, { ...sundayContext(), ledger_for_sunday: many(10) });
-    expectMutationFails(AgentContext, sundayContext(), (c) => { c.ledger_for_sunday = many(11); }, "ledger_for_sunday", "At most 10 candidates");
-    expectMutationFails(AgentContext, sundayContext(), (c) => { c.ledger_for_sunday[0].reasons = []; }, "ledger_for_sunday.0.reasons");
+    expectValid(LegacyAgentContext, { ...sundayContext(), ledger_for_sunday: many(10) });
+    expectMutationFails(LegacyAgentContext, sundayContext(), (c) => { c.ledger_for_sunday = many(11); }, "ledger_for_sunday", "At most 10 candidates");
+    expectMutationFails(LegacyAgentContext, sundayContext(), (c) => { c.ledger_for_sunday[0].reasons = []; }, "ledger_for_sunday.0.reasons");
   });
 
   it("lists each candidate once", () => {
-    expectMutationFails(AgentContext, context(), (c) => { c.candidates[1] = c.candidates[0]; }, "candidates.1.id", "appears twice");
-    const issues = issuesOf(AgentContext, { ...context(), candidates: [wrappedCandidate(1), wrappedCandidate(1), wrappedCandidate(1)] });
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.candidates[1] = c.candidates[0]; }, "candidates.1.id", "appears twice");
+    const issues = issuesOf(LegacyAgentContext, { ...context(), candidates: [wrappedCandidate(1), wrappedCandidate(1), wrappedCandidate(1)] });
     expect(issues.map((i) => i.path)).toEqual(["candidates.1.id", "candidates.2.id"]);
   });
 
   it("reports a problem inside a part at that part's path", () => {
-    expectMutationFails(AgentContext, context(), (c) => { c.budgets.typical_findings = [6, 4]; }, "budgets.typical_findings");
-    expectMutationFails(AgentContext, context(), (c) => { c.candidates[0].fields = []; }, "candidates.0.fields");
-    expectMutationFails(AgentContext, context(), (c) => { c.pace.sentence = ""; }, "pace.sentence");
-    expectMutationFails(AgentContext, context(), (c) => { c.recent_findings[0].rung = "proven"; }, "recent_findings.0.rung");
-    expectMutationFails(AgentContext, context(), (c) => { c.rung_proposals[0].kind = "withdrawal"; }, "rung_proposals.0.kind");
-    expectMutationFails(AgentContext, context(), (c) => { c.reports[0].finding_id = "bio-2026-0001"; }, "reports.0.finding.id");
-    expectMutationFails(AgentContext, context(), (c) => { c.standing_stories[0].rule = ""; }, "standing_stories.0.rule");
-    expectMutationFails(AgentContext, context(), (c) => { c.pack.failed_feeds = ["Nature"]; }, "pack.failed_feeds.0");
-    expectMutationFails(AgentContext, context(), (c) => { c.config.field_cap = -1; }, "config.field_cap");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.budgets.typical_findings = [6, 4]; }, "budgets.typical_findings");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.candidates[0].fields = []; }, "candidates.0.fields");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.pace.sentence = ""; }, "pace.sentence");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.recent_findings[0].rung = "proven"; }, "recent_findings.0.rung");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.rung_proposals[0].kind = "withdrawal"; }, "rung_proposals.0.kind");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.reports[0].finding_id = "bio-2026-0001"; }, "reports.0.finding.id");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.standing_stories[0].rule = ""; }, "standing_stories.0.rule");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.pack.failed_feeds = ["Nature"]; }, "pack.failed_feeds.0");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.config.field_cap = -1; }, "config.field_cap");
   });
 
   it("names the record a flagged correction is about, exactly one", () => {
-    expectMutationFails(AgentContext, context(), (c) => { c.corrections.flagged[0].edition_date = "2026-11-20"; }, "corrections.flagged.0", "Exactly one");
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.corrections.flagged[0].edition_date = "2026-11-20"; }, "corrections.flagged.0", "Exactly one");
     expectMutationFails(
-      AgentContext, context(), (c) => { c.corrections.flagged[0].finding_id = null; }, "corrections.flagged.0", "Exactly one",
+      LegacyAgentContext, context(), (c) => { c.corrections.flagged[0].finding_id = null; }, "corrections.flagged.0", "Exactly one",
     );
-    expectMutationFails(AgentContext, context(), (c) => { c.corrections.flagged[0].code = "WORDS"; }, "corrections.flagged.0.code");
-    expectValid(AgentContext, {
+    expectMutationFails(LegacyAgentContext, context(), (c) => { c.corrections.flagged[0].code = "WORDS"; }, "corrections.flagged.0.code");
+    expectValid(LegacyAgentContext, {
       ...context(), corrections: { flagged: [{ finding_id: null, edition_date: null, term_id: "virtual-unwrapping", path: "definition", code: "BLOCKED_HOST" }] },
     });
   });
 });
 
+// ── The filing context and the issue context (R3, SPEC §4.15) ───────────────────────────────────
+
+const FILING_KEYS = [
+  "date", "format", "window", "deadline", "budgets", "candidates", "pace", "recent_findings", "open_claims", "rung_proposals", "corrections", "reports",
+  "standing_stories", "pack", "config",
+];
+
+const openClaim = () => ({
+  id: "math-2026-0002", title: "A made-up proof", field: "mathematics", kind: "result", significance: "notable", rung: "preprint",
+  big_if_holds: "It would settle a long-open question." as string | null, first_published: "2026-10-02",
+  ai: stored().ai,
+  artefacts: { doi: [] as string[], arxiv: ["2610.00001"], lean: [] as string[], released: [] as string[] },
+  open: false,
+  sources: [{ kind: "preprint", publisher: "arXiv", url: "https://example.org/preprint/1" }],
+});
+
+/** A Saturday's filing context: format `day`, no week, no Sunday candidates, no field cap, and the open claims. */
+const filingContext = () => {
+  const { ledger_for_sunday: _l, week: _w, config, ...rest } = context();
+  const { field_cap: _f, ...filingConfig } = config;
+  const keys = { ...rest, date: "2026-12-12", format: "day", open_claims: [openClaim()], config: filingConfig };
+  // The keys in the schema's order, so a key-order test reads the parsed object.
+  return Object.fromEntries(FILING_KEYS.map((k) => [k, (keys as Record<string, unknown>)[k]])) as typeof keys;
+};
+
+describe("FilingContext and the AgentContext union (SPEC §4.15)", () => {
+  it("accepts a filing context on any weekday, since its format is `day` whatever the date", () => {
+    expectValid(FilingContext, filingContext());
+    for (const date of ["2026-12-06", "2026-12-07", "2026-12-08", "2026-12-12"]) expectValid(FilingContext, { ...filingContext(), date });
+    expectValid(FilingContext, { ...filingContext(), open_claims: [] });
+  });
+
+  it("has the legacy keys but `ledger_for_sunday` and `week`, with `open_claims` after `recent_findings`, and keeps the legacy shape's own key order", () => {
+    expect(Object.keys(FilingContext.shape)).toEqual(FILING_KEYS);
+    expect(Object.keys(LegacyAgentContext.shape)).toEqual(CONTEXT_KEYS);
+    const legacy = new Set(CONTEXT_KEYS);
+    expect(FILING_KEYS.filter((k) => !legacy.has(k))).toEqual(["open_claims"]);
+    expect(CONTEXT_KEYS.filter((k) => !FILING_KEYS.includes(k))).toEqual(["ledger_for_sunday", "week"]);
+    expect(Object.keys(FilingContext.shape.config.shape)).toEqual(Object.keys(ContextConfig.shape).filter((k) => k !== "field_cap"));
+    expect(Object.keys(AgentContext.parse(filingContext()))).toEqual(FILING_KEYS);
+  });
+
+  it("refuses `week`, `ledger_for_sunday` and `config.field_cap`, a format that is not `day`, and a missing `open_claims`", () => {
+    expectMutationFails(FilingContext, filingContext(), (c) => { c.week = null; }, "", "Unrecognized key");
+    expectMutationFails(FilingContext, filingContext(), (c) => { c.ledger_for_sunday = []; }, "", "Unrecognized key");
+    expectMutationFails(FilingContext, filingContext(), (c) => { c.config.field_cap = 2; }, "config", "Unrecognized key");
+    for (const format of ["daily", "monday_review", "sunday_deep_dive", "weekly", ""]) {
+      expectMutationFails(FilingContext, filingContext(), (c) => { c.format = format; }, "format");
+    }
+    expectMutationFails(FilingContext, filingContext(), (c) => delete c.open_claims, "open_claims");
+    expectMutationFails(FilingContext, filingContext(), (c) => { c.open_claims = null; }, "open_claims");
+    expectMutationFails(FilingContext, filingContext(), (c) => { c.extra = 1; }, "", "Unrecognized key");
+  });
+
+  it("refuses a candidate or an open claim that appears twice", () => {
+    expectMutationFails(FilingContext, filingContext(), (c) => { c.candidates[1] = c.candidates[0]; }, "candidates.1.id", "appears twice");
+    expectMutationFails(FilingContext, filingContext(), (c) => { c.open_claims = [openClaim(), openClaim()]; }, "open_claims.1.id", "appears twice");
+  });
+
+  it("is told from the legacy shape by `format` alone: a weekday format reads as legacy, `day` as filing, and neither reads as the other", () => {
+    const tuesday = AgentContext.parse(context());
+    expect(tuesday.format).toBe("daily");
+    expect(isFilingContext(tuesday)).toBe(false);
+    expect(AgentContext.parse(mondayContext()).format).toBe("monday_review");
+    expect(AgentContext.parse(sundayContext()).format).toBe("sunday_deep_dive");
+    const day = AgentContext.parse(filingContext());
+    expect(isFilingContext(day)).toBe(true);
+    expect(day.format).toBe("day");
+    // A legacy value with the format `day`, and a filing value with a weekday format, are each refused by the member `format` picks.
+    expect(AgentContext.safeParse({ ...context(), format: "day" }).success).toBe(false);
+    expect(AgentContext.safeParse({ ...filingContext(), format: "daily" }).success).toBe(false);
+    expect(AgentContext.safeParse({ ...filingContext(), format: "weekly" }).success).toBe(false);
+    // The legacy member still ties its format to its date's weekday and a Monday to its week.
+    expect(AgentContext.safeParse({ ...context(), format: "monday_review" }).success).toBe(false);
+    expectTypeOf<Extract<AgentContextUnion, { format: "day" }>>().toEqualTypeOf<FilingContextType>();
+  });
+
+  it("narrows by `format`: only the legacy member has `week` and `ledger_for_sunday`, only the filing member `open_claims`", () => {
+    const c = AgentContext.parse(mondayContext());
+    if (c.format === "day") throw new Error("a Monday's context is not a filing context");
+    expect(c.week).not.toBeNull();
+    const f = AgentContext.parse(filingContext());
+    if (!isFilingContext(f)) throw new Error("a day context is a filing context");
+    expect(f.open_claims.map((o) => o.id)).toEqual(["math-2026-0002"]);
+    expect("week" in f).toBe(false);
+    expect("ledger_for_sunday" in f).toBe(false);
+  });
+});
+
+describe("OpenClaim (SPEC §4.15)", () => {
+  it("has the keys the spec lists, in order, and takes a null big claim", () => {
+    expectValid(OpenClaim, openClaim());
+    expectValid(OpenClaim, { ...openClaim(), big_if_holds: null });
+    expect(Object.keys(OpenClaim.shape)).toEqual([
+      "id", "title", "field", "kind", "significance", "rung", "big_if_holds", "first_published", "ai", "artefacts", "open", "sources",
+    ]);
+    expect(Object.keys(OpenClaim.shape.artefacts.shape)).toEqual(["doi", "arxiv", "lean", "released"]);
+    expect(Object.keys(OpenClaim.shape.sources.element.shape)).toEqual(["kind", "publisher", "url"]);
+  });
+
+  it("needs every key, refuses any other and holds real values", () => {
+    for (const key of Object.keys(openClaim())) expectMutationFails(OpenClaim, openClaim(), (o) => delete o[key], key);
+    expectMutationFails(OpenClaim, openClaim(), (o) => { o.extra = 1; }, "", "Unrecognized key");
+    expectMutationFails(OpenClaim, openClaim(), (o) => { o.rung = "proven"; }, "rung");
+    expectMutationFails(OpenClaim, openClaim(), (o) => { o.id = "new-1"; }, "id");
+    expectMutationFails(OpenClaim, openClaim(), (o) => { o.open = "yes"; }, "open");
+    expectMutationFails(OpenClaim, openClaim(), (o) => { o.first_published = "2026-02-30"; }, "first_published");
+    expectMutationFails(OpenClaim, openClaim(), (o) => { o.artefacts.trial = []; }, "artefacts", "Unrecognized key");
+    expectMutationFails(OpenClaim, openClaim(), (o) => { o.sources[0].kind = "blog"; }, "sources.0.kind");
+    expectMutationFails(OpenClaim, openClaim(), (o) => { o.sources[0].extra = 1; }, "sources.0", "Unrecognized key");
+  });
+});
+
+const issueFinding = () => ({ ...stored(), route: "peer_review" as string | null, catch_up: false, briefs: ["2026-12-08", "2026-12-10"], rung: "checked" });
+
+const storedLearn = () => ({ id: "what-is-a-preprint", kind: "concept", title: "What is a preprint?", based_on: ["math-2026-0002"], first_used: null as string | null });
+
+const issueContext = () => ({
+  date: "2026-12-12",
+  built_at: "2026-12-12T03:55:00+08:00",
+  deadline: "2026-12-12T04:10:00+08:00",
+  covers: { from: "2026-12-06", to: "2026-12-12" },
+  budgets: {
+    developments_max: 12, issue_field_cap: 3, waiting_max: 10, web_fetches: 15,
+    words: { week: 150, development: 70, trend: 120, didnt_hold: 40, page_target: 1000, page_max: 1500, learn_title: 12, discovery: [400, 500], concept: [200, 300] },
+  },
+  findings: [issueFinding()],
+  breaking: [] as string[],
+  ladder: [{ finding_id: "math-2026-0002", from: "preprint", to: "checked", date: "2026-12-09", recorded: "2026-12-09", by: "agent", route: "peer_review" as string | null }],
+  waiting: [{ finding_id: "bio-2026-0001", title: "A made-up claim", field: "biology", rung: "claimed", big_if_holds: "It would change a field." }],
+  waiting_total: 1,
+  trend: {
+    metrics_file: "metrics/2026-12-11.json", status: "ok", sentence: "The Pace: 8.4% of papers named AI methods." as string | null,
+    quotable: { "pace.leading.pooled.window": "8.4%" }, charts: ["pace"],
+  },
+  learn: { stored: [storedLearn()], candidates: [ledger(2)] },
+  config: {
+    hype_words: ["breakthrough"], jargon: ["transformer"], fields: contextConfig().fields, source_kinds: contextConfig().source_kinds,
+    allowlist: contextConfig().allowlist, routes: contextConfig().routes,
+  },
+});
+
+describe("IssueContext (SPEC §4.15)", () => {
+  it("accepts the Saturday's issue context", () => {
+    expectValid(IssueContext, issueContext());
+    expectValid(IssueContext, { ...issueContext(), findings: [], waiting: [], waiting_total: 0, ladder: [] });
+    expectValid(IssueContext, { ...issueContext(), trend: { ...issueContext().trend, status: "missing", sentence: null, quotable: {}, charts: [] } });
+  });
+
+  it("has the keys the spec lists, in order", () => {
+    expect(Object.keys(IssueContext.shape)).toEqual([
+      "date", "built_at", "deadline", "covers", "budgets", "findings", "breaking", "ladder", "waiting", "waiting_total", "trend", "learn", "config",
+    ]);
+    expect(Object.keys(IssueContext.shape.budgets.shape)).toEqual(["developments_max", "issue_field_cap", "waiting_max", "web_fetches", "words"]);
+    expect(Object.keys(IssueContext.shape.budgets.shape.words.shape)).toEqual([
+      "week", "development", "trend", "didnt_hold", "page_target", "page_max", "learn_title", "discovery", "concept",
+    ]);
+    expect(Object.keys(IssueContext.shape.trend.shape)).toEqual(["metrics_file", "status", "sentence", "quotable", "charts"]);
+    expect(Object.keys(IssueContext.shape.learn.shape)).toEqual(["stored", "candidates"]);
+    expect(Object.keys(IssueContext.shape.config.shape)).toEqual(["hype_words", "jargon", "fields", "source_kinds", "allowlist", "routes"]);
+    expect(Object.keys(IssueContext.parse(Object.fromEntries(Object.entries(issueContext()).reverse())))).toEqual(Object.keys(IssueContext.shape));
+  });
+
+  it("needs every key and refuses any other", () => {
+    for (const key of Object.keys(issueContext())) expectMutationFails(IssueContext, issueContext(), (c) => delete c[key], key);
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.extra = 1; }, "", "Unrecognized key");
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.budgets.words.extra = 1; }, "budgets.words", "Unrecognized key");
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.config.field_cap = 3; }, "config", "Unrecognized key");
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.trend.status = "fine"; }, "trend.status");
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.trend.charts = ["pie"]; }, "trend.charts.0");
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.budgets.words.discovery = [400]; }, "budgets.words.discovery");
+  });
+
+  it("covers the seven days Saturday to Friday up to its date", () => {
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.covers.to = "2026-12-11"; }, "covers.to", "ends on the issue's date");
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.covers.from = "2026-12-05"; }, "covers.from", "seven days");
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.covers.from = "2026-12-07"; }, "covers.from", "seven days");
+  });
+
+  it("names Breaking findings among its findings, lists each finding once and keeps waiting within its total", () => {
+    expectValid(IssueContext, { ...issueContext(), breaking: ["math-2026-0002"] });
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.breaking = ["bio-2026-0001"]; }, "breaking.0", "not one of the window's findings");
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.findings.push(issueFinding()); }, "findings", "appears twice");
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.waiting_total = 0; }, "waiting_total", "at least the number");
+  });
+
+  it("holds findings that carry their route, the catch-up mark and the days that show them", () => {
+    expectValid(IssueFinding, issueFinding());
+    expectValid(IssueFinding, { ...issueFinding(), route: null, catch_up: true });
+    for (const key of ["route", "catch_up", "briefs"]) expectMutationFails(IssueFinding, issueFinding(), (f) => delete f[key], key);
+    expectMutationFails(IssueFinding, issueFinding(), (f) => { f.briefs = []; }, "briefs", "at least one");
+    expectMutationFails(IssueFinding, issueFinding(), (f) => { f.briefs = ["2026-12-32"]; }, "briefs.0");
+    expectMutationFails(IssueFinding, issueFinding(), (f) => { f.route = "magic"; }, "route");
+    expect(Object.keys(IssueFinding.shape)).toEqual([...Object.keys(StoredFinding.shape), "rung", "route", "catch_up", "briefs"]);
+    // It holds the stored finding's `released` URLs and no subfield or other artefacts.
+    expect(Object.keys(IssueFinding.shape)).toContain("released");
+    expect(Object.keys(IssueFinding.shape)).not.toContain("subfield");
+    expect(Object.keys(IssueFinding.shape)).not.toContain("artefacts");
+  });
+
+  it("holds stored Learn pieces and candidates: a candidate is a Ledger candidate, at most ten", () => {
+    expectValid(StoredLearn, storedLearn());
+    expectValid(StoredLearn, { ...storedLearn(), first_used: "2026-12-05" });
+    expect(Object.keys(StoredLearn.shape)).toEqual(["id", "kind", "title", "based_on", "first_used"]);
+    for (const key of Object.keys(storedLearn())) expectMutationFails(StoredLearn, storedLearn(), (l) => delete l[key], key);
+    expectMutationFails(StoredLearn, storedLearn(), (l) => { l.kind = "essay"; }, "kind");
+    expectMutationFails(StoredLearn, storedLearn(), (l) => { l.id = "Not A Slug"; }, "id");
+    expectMutationFails(StoredLearn, storedLearn(), (l) => { l.first_used = "yesterday"; }, "first_used");
+    expect(LearnCandidate).toBe(LedgerCandidate);
+    const many = (n: number) => Array.from({ length: n }, (_, i) => ledger(i + 2));
+    expectValid(IssueContext, { ...issueContext(), learn: { stored: [], candidates: many(LEDGER_CANDIDATES_MAX) } });
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.learn.candidates = many(LEDGER_CANDIDATES_MAX + 1); }, "learn.candidates", "At most 10 candidates");
+    expectMutationFails(IssueContext, issueContext(), (c) => { c.learn.candidates[0].reasons = []; }, "learn.candidates.0.reasons");
+  });
+
+  it("has the types a builder and a reader rely on", () => {
+    expectTypeOf<IssueContextType["covers"]>().toEqualTypeOf<{ from: string; to: string }>();
+    expectTypeOf<IssueContextType["waiting_total"]>().toEqualTypeOf<number>();
+    expectTypeOf<IssueContextType["breaking"]>().toEqualTypeOf<string[]>();
+    expectTypeOf<IssueContextType["budgets"]["words"]["discovery"]>().toEqualTypeOf<[number, number]>();
+    expectTypeOf<IssueContextType["trend"]["sentence"]>().toEqualTypeOf<string | null>();
+  });
+});
+
 describe("The pack, the rung watch file and the context as JSON Schema", () => {
   it("generate without a transform or any type JSON Schema cannot show", () => {
-    for (const schema of [Pack, RungWatchFile, AgentContext]) {
+    for (const schema of [Pack, RungWatchFile, LegacyAgentContext, FilingContext, AgentContext, IssueContext]) {
       expect(() => z.toJSONSchema(schema, { target: "draft-2020-12", unrepresentable: "throw" })).not.toThrow();
     }
   });
@@ -1193,7 +1422,7 @@ describe("lib/schema/index.ts, the barrel over every schema file", () => {
   }
 
   it("holds the schemas the validator and the loaders import by name", () => {
-    for (const name of ["L10n", "Finding", "Brief", "DraftBrief", "DraftZh", "ZhContext", "Pack", "AgentContext", "MetricsFile", "StatusFile", "CorrectionsFile"]) {
+    for (const name of ["L10n", "Finding", "Brief", "DraftBrief", "DraftZh", "ZhContext", "Pack", "AgentContext", "LegacyAgentContext", "FilingContext", "IssueContext", "MetricsFile", "StatusFile", "CorrectionsFile"]) {
       expect(schemaIndex, name).toHaveProperty(name);
     }
   });

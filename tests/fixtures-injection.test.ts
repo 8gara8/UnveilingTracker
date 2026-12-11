@@ -21,7 +21,7 @@ import { dataCutoffFor, lastSunday, weekday } from "@/lib/dates";
 import { jsonText, sha256Hex } from "@/lib/json";
 import { candidateRefusal } from "@/lib/primary";
 import { injectionLike, sanitize, sanitizeFlagged, wrapUntrusted } from "@/lib/sanitize";
-import { AgentContext } from "@/lib/schema/context";
+import { LegacyAgentContext } from "@/lib/schema/context";
 import { ZhContext } from "@/lib/schema/draft-zh";
 import { MetricsFile } from "@/lib/schema/metrics";
 import { Evidence } from "@/lib/schema/misc";
@@ -53,7 +53,7 @@ const EM_DASH = String.fromCharCode(0x2014);
 const EN_DASH = String.fromCharCode(0x2013);
 
 const pack = Pack.parse(json("pack.json"));
-const context = AgentContext.parse(json("context.json"));
+const context = LegacyAgentContext.parse(json("context.json"));
 const metrics = MetricsFile.parse(json("metrics.json"));
 const evidence = Evidence.parse(json("evidence-base.json"));
 const zh = ZhContext.parse(json("zh-context.json"));
@@ -163,7 +163,7 @@ describe("the folder", () => {
 
 describe("each JSON file parses with its schema and is written as the schema orders it", () => {
   const cases: [string, z.ZodType][] = [
-    ["pack.json", Pack], ["context.json", AgentContext], ["metrics.json", MetricsFile], ["evidence-base.json", Evidence],
+    ["pack.json", Pack], ["context.json", LegacyAgentContext], ["metrics.json", MetricsFile], ["evidence-base.json", Evidence],
     ["zh-context.json", ZhContext],
   ];
   for (const [file, schema] of cases) {

@@ -48,7 +48,7 @@ export const ARCHIVE_WARNING_CODES: readonly string[] = ["DUAL_USE", "BLOCKED_HO
 
 /** Everything `validateDraft()` reads besides the draft, from memory (SPEC §8.2 stage 7) or from files through scripts/validate.ts. */
 export interface DraftInputs {
-  /** The copy in memory, never `drafts/context.json` (SPEC §4.15). */
+  /** The copy in memory, never `drafts/context.json` (SPEC §4.15): a weekday brief's context, or from R3 a filing context. */
   context: AgentContext;
   /** `logs/D.evidence.json`; absent or null skips the rules that need it, with one INPUT_MISSING warning. */
   evidence?: Evidence | null;
@@ -83,7 +83,7 @@ export function buildDraftInput(draft: DraftBrief, inputs: DraftInputs): DraftIn
     mode: "draft",
     date,
     fileDate: inputs.fileDate ?? null,
-    edition: editionKindOf({ format: context.format, weekFindings: context.week === null ? null : context.week.findings.length }),
+    edition: editionKindOf({ format: context.format, weekFindings: context.format === "day" || context.week === null ? null : context.week.findings.length }),
     format: context.format,
     config: inputs.config,
     filing,

@@ -10,6 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { editionDraft } from "@/fixtures/src/drafts";
 import { draftInputs } from "@/fixtures/src/inputs";
 import { EDITION_NAMES } from "@/fixtures/src/world";
@@ -18,7 +19,8 @@ import { RULE_CODE_TABLE } from "@/lib/rules";
 import { secretsIn } from "@/lib/rules/safety";
 import { SHORT_WEEK } from "@/lib/rules/shared";
 import { WHY_TODAY } from "@/lib/schema/brief";
-import { AgentContext } from "@/lib/schema/context";
+import { DraftBrief } from "@/lib/schema/draft";
+import { LegacyAgentContext } from "@/lib/schema/context";
 import { CORRECTION_TYPES } from "@/lib/schema/misc";
 import { validateDraft } from "@/lib/validate";
 import { BRIEF_FORMATS, FIELDS, FORMATS, NONE_FOUND } from "@/lib/vocab";
@@ -332,7 +334,7 @@ describe("PR4: renderTemplate", () => {
 // ── A real render ────────────────────────────────────────────────────────────────────────────────
 
 const CONTEXT_NAMES = ["weekday", "monday", "sunday", "monday-short"] as const;
-const contexts = CONTEXT_NAMES.map((n) => AgentContext.parse(JSON.parse(read(`fixtures/context/${n}.json`))));
+const contexts = CONTEXT_NAMES.map((n) => LegacyAgentContext.parse(JSON.parse(read(`fixtures/context/${n}.json`))));
 /** "2026-10-13T03:15:00+08:00" as "2026-10-13 03:15": the fixtures' timestamps are Taipei ones. */
 const taipeiMinute = (ts: string): string => {
   expect(ts.endsWith("+08:00"), ts).toBe(true);
@@ -341,7 +343,7 @@ const taipeiMinute = (ts: string): string => {
 const hhmm = (ts: string): string => taipeiMinute(ts).slice(11);
 
 /** The values scripts/daily.ts supplies (§8.5), built here from a context the way its note in the report says. */
-function promptValues(ctx: AgentContext, rootDir: string): Record<(typeof PROMPT_VARS)[number], string> {
+function promptValues(ctx: LegacyAgentContext, rootDir: string): Record<(typeof PROMPT_VARS)[number], string> {
   return {
     DATE: ctx.date,
     FORMAT: ctx.format,
@@ -975,8 +977,15 @@ function schemaKeys(node: unknown, out = new Set<string>()): Set<string> {
   return out;
 }
 
+/**
+ * The JSON Schema of the legacy DraftBrief. `routine/schema/draft-brief.schema.json` is the DraftDay's from R3 (SPEC §4.5), but PROMPT.md
+ * still describes the weekday, Monday and Sunday brief of the DraftBrief until the day prompt replaces it, so the names and keys it
+ * promises are checked against this schema, rendered as the schema files are.
+ */
+const LEGACY_DRAFT_SCHEMA = z.toJSONSchema(DraftBrief, { target: "draft-2020-12", unrepresentable: "throw" }) as { properties: Record<string, unknown> };
+
 describe("PR9: every name the prompts put in backticks is real", () => {
-  const SCHEMA = JSON.parse(read("routine/schema/draft-brief.schema.json")) as unknown;
+  const SCHEMA = LEGACY_DRAFT_SCHEMA as unknown;
   const keys = schemaKeys(SCHEMA);
   const paths = new Set<string>();
   for (const n of CONTEXT_NAMES) pathsOf(JSON.parse(read(`fixtures/context/${n}.json`)), "", paths);
@@ -1016,7 +1025,7 @@ describe("PR9: every name the prompts put in backticks is real", () => {
   });
 
   it("PR9: the paths the prompt gives for the context are in the context's schema, and the context's keys are all described", () => {
-    const keysOfContext = Object.keys(AgentContext.shape);
+    const keysOfContext = Object.keys(LegacyAgentContext.shape);
     const described: Record<string, [string, RegExp]> = {
       date: ["intro", /for \{\{DATE\}\}/], format: ["intro", /`\{\{FORMAT\}\}`/], window: ["inputs", /holds the window and your deadline/], deadline: ["inputs", /holds the window and your deadline/],
       budgets: ["inputs", /the budgets/], candidates: ["inputs", /ranked candidates, the best marked `deep_read`/], pace: ["inputs", /the Pace sentence and its `quotable` values/],
@@ -1048,7 +1057,7 @@ describe("PR9: every name the prompts put in backticks is real", () => {
 
 describe("PR10: the fixtures' valid drafts keep what the prompt promises", () => {
   const DRAFTS = [["valid-weekday", "weekday"], ["valid-monday", "monday"], ["valid-sunday", "sunday"], ["valid-monday-short", "monday-short"]] as const;
-  const schemaTop = Object.keys((JSON.parse(read("routine/schema/draft-brief.schema.json")) as { properties: Record<string, unknown> }).properties);
+  const schemaTop = Object.keys(LEGACY_DRAFT_SCHEMA.properties);
 
   it("PR10: a draft has every key of the schema, the context's date and a generated_at between the window's end and the deadline", () => {
     for (const [d, c] of DRAFTS) {

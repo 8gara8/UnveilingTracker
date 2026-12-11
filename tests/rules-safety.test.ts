@@ -25,7 +25,7 @@ import { formatPath, type Rule, type RuleInput, type StoredRecords, type Validat
 import { Brief } from "@/lib/schema/brief";
 import { INVISIBLE } from "@/lib/sanitize";
 import { DualUseFile } from "@/lib/schema/config";
-import { AgentContext, ContextConfig } from "@/lib/schema/context";
+import { ContextConfig, FilingContext, IssueContext, LegacyAgentContext } from "@/lib/schema/context";
 import { DraftBrief } from "@/lib/schema/draft";
 import { DraftZh, ZhContext, type DraftZhTerm } from "@/lib/schema/draft-zh";
 import { Finding } from "@/lib/schema/finding";
@@ -1355,7 +1355,7 @@ describe("routine/STYLE.md section 9 names the list the pairing check reads", ()
   });
 
   it("is right that the context carries no list of agent words, procedure words or units", () => {
-    const keys = [...Object.keys(AgentContext.shape), ...Object.keys(ContextConfig.shape)];
+    const keys = [...Object.keys(LegacyAgentContext.shape), ...Object.keys(FilingContext.shape), ...Object.keys(IssueContext.shape), ...Object.keys(ContextConfig.shape)];
     expect(keys.filter((key) => /dual|agent|hazard|procedure|unit/i.test(key))).toEqual([]);
   });
 });
