@@ -57,6 +57,19 @@ function finding(id: string, edit: (f: any) => void = () => {}): Finding {
 }
 
 /**
+ * Makes the Checked entry of a stored finding stand on `route`. The sample's own Checked findings stand on `curator` (`math-2026-0153`) and `rerun` (`earth-2026-0136`), and the fast routes read a
+ * Checked finding only for a route it does not hold (SPEC section 5.8), so the tests of those two reads give each of them a peer-reviewed Checked entry in its place.
+ */
+const heldVia = (route: string | null) => (f: any): void => {
+  const entry = f.rung_history.find((e: any) => e.rung === "checked");
+  if (entry !== undefined) entry.route = route;
+};
+/** `math-2026-0153`, the sample's Checked big claim that cites a curator's page, held on a peer-reviewed route: the curator read applies to it. */
+const curatedFinding = (edit: (f: any) => void = () => {}): Finding => finding("math-2026-0153", (f) => { heldVia("peer_review")(f); edit(f); });
+/** `earth-2026-0136`, the sample's Open Checked finding, held on a peer-reviewed route: the rerun read applies to it. */
+const openFinding = (edit: (f: any) => void = () => {}): Finding => finding("earth-2026-0136", (f) => { heldVia("peer_review")(f); edit(f); });
+
+/**
  * `n` open claims for the tests of the caps: copies of the sample's big claim `math-2026-0151` (a Preprint with an AI role and a `big_if_holds` sentence) with their own ids
  * (`math-2026-0901` and on), their own arXiv ids (`2610.99101` and on), no Lean file and so not Open, and the one preprint source. `edit` changes each.
  */
@@ -418,7 +431,7 @@ describe("the machine_proof read: a merged mathlib pull request that names the p
 // ── The curator read ────────────────────────────────────────────────────────────────────────────
 
 describe("the curator read: a cited curator page whose text changed (SPEC §5.8)", () => {
-  const f0153 = (): Finding => finding("math-2026-0153");
+  const f0153 = (): Finding => curatedFinding();
   /** The sample's Checked big claim cites its curator's page; nothing else of its is read from GitHub, which an empty answer settles. */
   const fakeFor = (...routes: Route[]) => feedFake(...routes, searchRoute());
 
@@ -474,7 +487,7 @@ describe("the curator read: a cited curator page whose text changed (SPEC §5.8)
       f.sources.splice(1, 0, { ...f.sources[1], id: "s9", url: "https://www.erdosproblems.com/ut-sample-0399" });
     };
     const fake = fakeFor(pageRoute(CURATOR_SOURCE, PAGE_V2));
-    await runFast(w, fake, { findings: [finding("math-2026-0153", edit)] });
+    await runFast(w, fake, { findings: [curatedFinding(edit)] });
     expect(fake.calls.filter((u) => u.includes("erdosproblems"))).toEqual([CURATOR_SOURCE]);
   });
 
@@ -547,7 +560,7 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
   it("looks the Open finding's work up by its DOI, searches the works citing it since it was first published for the reproduction words, and proposes the first with a DOI", async () => {
     const w = world();
     const alex = alexFake({ cites: { [W_EARTH]: CITES_HIT } });
-    const r = await runFast(w, fake(), { findings: [finding(OPEN_EARTH)], openalex: alex.reader });
+    const r = await runFast(w, fake(), { findings: [openFinding()], openalex: alex.reader });
     expect(alex.calls.map((c) => c.url)).toEqual([worksByDoiUrl([EARTH_DOI]), citingWorksUrl(W_EARTH, "2026-08-26")]);
     expect(alex.calls[0]!.url).toBe(`https://api.openalex.org/works?filter=doi:${encodeURIComponent(EARTH_DOI)}&select=id,doi&per-page=100`);
     expect(alex.calls[1]!.url).toBe(
@@ -565,7 +578,7 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
   it("asks one request for the DOIs of every finding it reads, in the order it reads them, then one for each work found", async () => {
     const w = world();
     const alex = alexFake({ cites: { [W_MATH]: CITES_EMPTY, [W_EARTH]: CITES_HIT } });
-    const r = await runFast(w, fake(), { findings: [finding(OPEN_EARTH), finding(MATH_ID)], openalex: alex.reader });
+    const r = await runFast(w, fake(), { findings: [openFinding(), finding(MATH_ID)], openalex: alex.reader });
     expect(alex.calls.map((c) => c.url)).toEqual([worksByDoiUrl([MATH_DOI, EARTH_DOI]), citingWorksUrl(W_MATH, "2026-10-13"), citingWorksUrl(W_EARTH, "2026-08-26")]);
     expect(r.proposals.map((p) => [p.finding_id, p.kind])).toEqual([[OPEN_EARTH, "rerun_candidate"]]);
     expect([...r.read].sort()).toEqual([OPEN_EARTH, MATH_ID].sort());
@@ -574,12 +587,12 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
   it("proposes nothing for an empty answer, and makes no second request for a finding OpenAlex has no work for; both have been read", async () => {
     const w = world();
     const alex = alexFake();
-    const r = await runFast(w, fake(), { findings: [finding(OPEN_EARTH)], openalex: alex.reader });
+    const r = await runFast(w, fake(), { findings: [openFinding()], openalex: alex.reader });
     expect(r.proposals).toEqual([]);
     expect(r.read).toEqual([OPEN_EARTH]);
     const w2 = world();
     const none = alexFake({ doi: JSON.stringify({ meta: { count: 0 }, results: [] }) });
-    const r2 = await runFast(w2, fake(), { findings: [finding(OPEN_EARTH)], openalex: none.reader });
+    const r2 = await runFast(w2, fake(), { findings: [openFinding()], openalex: none.reader });
     expect(none.calls).toHaveLength(1);
     expect([r2.proposals, r2.read]).toEqual([[], [OPEN_EARTH]]);
   });
@@ -594,7 +607,7 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
     ];
     const works = JSON.stringify({ results: [{ id: `https://openalex.org/${W_EARTH}`, doi: "https://doi.org/10.1017/ut-sample-0300" }] });
     const alex = alexFake({ doi: works, cites: { [W_EARTH]: JSON.stringify({ results }) } });
-    const r = await runFast(w, fake(), { findings: [finding(OPEN_EARTH, edit)], openalex: alex.reader });
+    const r = await runFast(w, fake(), { findings: [openFinding(edit)], openalex: alex.reader });
     expect(alex.calls[0]!.url).toBe(worksByDoiUrl(["10.1017/ut-sample-0300"]));
     expect(r.proposals.map((p) => [p.url, p.date])).toEqual([["https://example.org/ut-sample/rerun-0002", null]]);
   });
@@ -606,11 +619,11 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
     expect(alex.calls).toEqual([]);
     const w2 = world();
     const alex2 = alexFake();
-    await runFast(w2, fake(), { findings: [finding(OPEN_EARTH, (f) => { f.artefacts.arxiv = []; })], openalex: alex2.reader });
+    await runFast(w2, fake(), { findings: [openFinding((f) => { f.artefacts.arxiv = []; })], openalex: alex2.reader });
     expect(alex2.calls).toEqual([]);
     const w3 = world();
     const f3 = fake();
-    const r3 = await runFast(w3, f3, { findings: [finding(OPEN_EARTH)], openalex: null });
+    const r3 = await runFast(w3, f3, { findings: [openFinding()], openalex: null });
     expect(r3.requests.openalex).toBe(0);
     expect(f3.calls.some((u) => u.includes("openalex"))).toBe(false);
   });
@@ -632,7 +645,7 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
   it("stops asking OpenAlex once it answers that its budget is spent, and the findings it did not answer keep their turn", async () => {
     const w = world();
     const alex = alexFake({ cites: { [W_MATH]: new OpenAlexBudgetError("https://api.openalex.org/works", 429) } });
-    const r = await runFast(w, fake(), { findings: [finding(MATH_ID), finding(OPEN_EARTH)], openalex: alex.reader });
+    const r = await runFast(w, fake(), { findings: [finding(MATH_ID), openFinding()], openalex: alex.reader });
     expect(alex.calls).toHaveLength(2);
     expect(r.requests.openalex).toBe(2);
     expect(r.read).toEqual([]);
@@ -644,7 +657,7 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
     for (const doi of [new OpenAlexError("network", "OpenAlex gave no usable answer", "https://api.openalex.org/works"), "{ not json", '{"results":"none"}', "[]"]) {
       const w = world();
       const alex = alexFake({ doi });
-      const r = await runFast(w, fake(), { findings: [finding(OPEN_EARTH)], openalex: alex.reader, last: { [OPEN_EARTH]: "2026-10-09" } });
+      const r = await runFast(w, fake(), { findings: [openFinding()], openalex: alex.reader, last: { [OPEN_EARTH]: "2026-10-09" } });
       expect(r.proposals, String(doi)).toEqual([]);
       expect(r.not_reached, String(doi)).toEqual([OPEN_EARTH]);
       expect(r.fast, String(doi)).toEqual({ [OPEN_EARTH]: "2026-10-09" });
@@ -683,6 +696,40 @@ describe("which findings the fast routes read, the proposals' caps and the memor
     expect(read.size).toBeLessThanOrEqual(BASE_CONFIG.run.budgets.fast_route_max);
   });
 
+  it("reads a Checked finding only for a route it does not hold: not a curator's page for a finding Checked on a curator's record, nor a rerun for one Checked on a rerun", async () => {
+    // the sample's own Checked findings: `math-2026-0153` stands on `curator` (and cites that curator's page), `earth-2026-0136` on `rerun` (and is Open)
+    const w = world();
+    const alex = alexFake({ cites: { [W_EARTH]: CITES_HIT } });
+    const fake = feedFake(searchRoute(), pageRoute(CURATOR_SOURCE, PAGE_V2));
+    const r = await runFast(w, fake, { findings: [finding("math-2026-0153"), finding("earth-2026-0136")], openalex: alex.reader });
+    expect(fake.calls.filter((u) => u.includes("erdosproblems"))).toEqual([]);
+    expect(alex.calls).toEqual([]);
+    // the mathlib search is a route neither holds, so both are read for that alone
+    expect(askedSearchIds(fake.calls).sort()).toEqual(["2608.99103", "2610.99301"]);
+    expect(r.proposals).toEqual([]);
+    expect(r.requests).toEqual({ mathlib_prs: 2, openalex: 0, curator: 0 });
+    expect([...r.read].sort()).toEqual(["earth-2026-0136", "math-2026-0153"]);
+    // a finding at Preprint holds no route, so every read applies to it
+    const w2 = world();
+    const alex2 = alexFake({ cites: { [W_EARTH]: CITES_HIT } });
+    const fake2 = feedFake(searchRoute(), pageRoute(CURATOR_SOURCE, PAGE_V2));
+    const preprint = (f: any) => { f.rung = "preprint"; f.rung_history = f.rung_history.slice(0, 1); };
+    const r2 = await runFast(w2, fake2, { findings: [finding("math-2026-0153", preprint), finding("earth-2026-0136", preprint)], openalex: alex2.reader });
+    expect(fake2.calls.filter((u) => u.includes("erdosproblems"))).toEqual([CURATOR_SOURCE]);
+    expect(alex2.calls).toHaveLength(2);
+    expect(r2.proposals.map((p) => [p.finding_id, p.kind, p.to]).sort()).toEqual([["earth-2026-0136", "rerun_candidate", "checked"], ["math-2026-0153", "curator_record", "checked"]]);
+  });
+
+  it("does not read a Checked finding at all when every read that applies is for a route it holds", async () => {
+    const w = world();
+    const fake = feedFake(searchRoute({ "2608.99103": fx("mathlib/search-hit.json") }));
+    // Checked on a merged proof: the mathlib search is its one read (no OpenAlex client), and a second machine proof is no second route
+    const r = await runFast(w, fake, { findings: [finding("earth-2026-0136", heldVia("machine_proof"))], openalex: null });
+    expect(fake.calls).toEqual([]);
+    expect([r.read, r.not_reached, r.proposals, r.fast]).toEqual([[], [], [], {}]);
+    expect(w.lines).toContain("rung watch fast routes: no finding to read this morning.");
+  });
+
   it("reads no finding at all at a `fast_route_max` of 0", async () => {
     const w = world();
     const fake = feedFake();
@@ -708,7 +755,7 @@ describe("which findings the fast routes read, the proposals' caps and the memor
   it("proposes a curator's page once: its address, as stored, stops a second proposal after a later change", async () => {
     const w = world();
     const r = await runFast(w, feedFake(searchRoute(), pageRoute(CURATOR_SOURCE, PAGE_V2)), {
-      findings: [finding("math-2026-0153")], proposed: { "math-2026-0153": ["https://erdosproblems.com/ut-sample-0301"] },
+      findings: [curatedFinding()], proposed: { "math-2026-0153": ["https://erdosproblems.com/ut-sample-0301"] },
     });
     expect(r.proposals).toEqual([]);
     expect(r.read).toContain("math-2026-0153");
@@ -771,7 +818,7 @@ describe("which findings the fast routes read, the proposals' caps and the memor
     const w = world();
     const alex = alexFake({ cites: { [W_EARTH]: CITES_HIT, [W_MATH]: CITES_HIT } });
     const fake = feedFake(searchRoute({ [MATH_ARXIV]: fx("mathlib/search-hit.json") }), pageRoute(CURATOR_SOURCE, PAGE_V2));
-    const r = await runFast(w, fake, { findings: [finding(MATH_ID), finding("math-2026-0153"), finding("earth-2026-0136")], openalex: alex.reader });
+    const r = await runFast(w, fake, { findings: [finding(MATH_ID), curatedFinding(), openFinding()], openalex: alex.reader });
     expect(r.proposals.map((p) => p.kind).sort()).toEqual(["curator_record", "proof_accepted", "rerun_candidate", "rerun_candidate"]);
     for (const p of r.proposals) {
       expect(RungProposal.safeParse(p).success).toBe(true);
@@ -800,6 +847,8 @@ describe("recheckFindings() with the fast routes (SPEC §5.8, §8.9)", () => {
     copy.editJson("archive-index.json", (a) => {
       Object.assign(a.urls[curatorKey(CURATOR_SOURCE)], { sha256: hashOf(PAGE_V1), hashed_at: "2026-10-19T03:15:00+08:00" });
     });
+    // The two sample findings that stand on the routes of the reads being tested get a peer-reviewed Checked entry (see `heldVia()`).
+    for (const id of ["math-2026-0153", "earth-2026-0136"]) if (keep.includes(id)) copy.editJson(`findings/${id}.json`, heldVia("peer_review"));
     extra(copy);
     return { copy, root: tempDir("ut-recheck-fast-"), clock: testClock(T0), lines: [] as string[] };
   }

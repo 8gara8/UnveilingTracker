@@ -13,7 +13,7 @@ import { pool } from "../../lib/feeds/http";
 import { byCodeUnit, compareFindingIds } from "../../lib/ids";
 import { filedAs, hasAiRole, isBigClaimWaiting, isOpen } from "../../lib/items";
 import {
-  FAST_PROPOSAL_NOTES, FAST_READS, checkerEntryFor, fastRouteFindings, isCountedRung, routeOf,
+  FAST_PROPOSAL_NOTES, FAST_READS, FAST_ROUTE_ROUTE, checkerEntryFor, fastRouteFindings, isCountedRung, routeOf,
   type FastCandidate, type FastRead,
 } from "../../lib/rungs";
 import { HttpsUrl, IsoDate, type Rung } from "../../lib/schema/common";
@@ -73,7 +73,7 @@ const firstArxivId = (f: Pick<Finding, "artefacts">): string | null => {
 /** What the watch reads for one finding, and where. */
 interface Plan {
   f: Finding;
-  /** The reads the finding has a target for (`FastCandidate.reads`). */
+  /** The reads the finding has a target for (`FastCandidate.reads`). A finding already Checked has only the reads for a route it does not hold: a second read of the same route cannot give `two_routes`. */
   reads: FastRead[];
   /** The id the mathlib search names: the finding's first arXiv id, else its first own DOI. */
   mathlibId: string | null;
@@ -154,7 +154,7 @@ interface Outcome {
 
 // ── The plan for each finding ────────────────────────────────────────────────────────────────────
 
-function planFor(f: Finding, o: FastWatchOptions, hasMathlibFeed: boolean): Plan {
+function planFor(f: Finding, o: FastWatchOptions, hasMathlibFeed: boolean, held: FastCandidate["held"]): Plan {
   const checkers = o.config.checkers.checkers;
   const mathlibId = (() => {
     const arxiv = firstArxivId(f);
@@ -181,7 +181,9 @@ function planFor(f: Finding, o: FastWatchOptions, hasMathlibFeed: boolean): Plan
   if (hasMathlibFeed && (mathlibId !== null || paths.length > 0)) reads.push("machine_proof");
   if (curator !== null) reads.push("curator");
   if (o.openalex !== null && rerunDoi !== null) reads.push("rerun");
-  return { f, reads: FAST_READS.filter((r) => reads.includes(r)), mathlibId, paths, curator, rerunDoi };
+  // A finding already Checked is read only for a route it does not hold (§5.8): a curator's page for one that already stands on a curator's record would give a proposal that is no second route.
+  const wanted = FAST_READS.filter((r) => reads.includes(r) && (f.rung !== "checked" || !held.includes(FAST_ROUTE_ROUTE[r])));
+  return { f, reads: wanted, mathlibId, paths, curator, rerunDoi };
 }
 
 /** The routes of a finding's rung entries at Checked or above: what a second outside check would have to differ from. */
@@ -258,11 +260,12 @@ async function run(o: FastWatchOptions, counts: FastWatchResult["requests"]): Pr
   const candidates: FastCandidate[] = [];
   for (const f of o.findings) {
     if (f.rung !== "claimed" && f.rung !== "preprint" && f.rung !== "checked") continue;
-    const plan = planFor(f, o, mathlibFeed !== undefined);
+    const held = heldRoutes(f, o);
+    const plan = planFor(f, o, mathlibFeed !== undefined, held);
     plans.set(f.id, plan);
     candidates.push({
       id: f.id, rung: f.rung, first_published: f.first_published, big_if_holds: isBigClaimWaiting(f), ai: hasAiRole(filedAs(f, corrections, date)),
-      reads: plan.reads, held: heldRoutes(f, o), last_read: o.last[f.id] ?? null,
+      reads: plan.reads, held, last_read: o.last[f.id] ?? null,
     });
   }
   const chosen = fastRouteFindings(candidates, max).map((id) => plans.get(id)!);
