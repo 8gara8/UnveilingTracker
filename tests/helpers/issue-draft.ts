@@ -10,7 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { addDays } from "@/lib/dates";
 import type { StoredWorld } from "@/lib/apply";
-import { standingOn } from "@/lib/apply-issue";
+import { rollbackIssue, standingOn } from "@/lib/apply-issue";
+import { jsonText } from "@/lib/json";
 import { issueWindowFacts } from "@/lib/issue-window";
 import { filedAs } from "@/lib/items";
 import { routeOf } from "@/lib/rungs";
@@ -20,8 +21,11 @@ import { DraftIssue } from "@/lib/schema/draft-issue";
 import type { Finding } from "@/lib/schema/finding";
 import type { Issue } from "@/lib/schema/issue";
 import { IssueContext as IssueContextSchema } from "@/lib/schema/context";
+import { Brief } from "@/lib/schema/brief";
+import { GlossaryFile } from "@/lib/schema/glossary";
+import { LearnPiece } from "@/lib/schema/learn";
 import { MetricsFile } from "@/lib/schema/metrics";
-import type { Evidence } from "@/lib/schema/misc";
+import { ArchiveIndex, CorrectionsFile, type Evidence } from "@/lib/schema/misc";
 import { normalizeUrl } from "@/lib/urls";
 import { FIELDS } from "@/lib/vocab";
 import { clone, config } from "./stored-world";
@@ -174,4 +178,29 @@ export function newConceptCard(over: Partial<DraftLearn> = {}): DraftLearn {
     terms: [],
     ...over,
   };
+}
+
+/**
+ * Writes the busy sample as a content folder that has no issue of `date`: the sample copied to `dest`, with the corrections that name the issue taken out and
+ * `rollbackIssue()`'s result written over it (the issue's file and the Learn piece it first published gone, the piece it first used given back its unused state,
+ * the glossary and the archive index as they stood before it). This is the tree a Saturday morning finds when the filing is done and the issue is not, and the one a
+ * publish of the issue writes back to the sample.
+ */
+export function writeContentWithoutIssue(dest: string, date: string = SATURDAY): StoredWorld {
+  fs.cpSync(path.join(ROOT, "fixtures", "site-content"), dest, { recursive: true });
+  const world = saturdayWorld();
+  const undone = rollbackIssue(world, date);
+  fs.rmSync(path.join(dest, "issues", `${date}.json`), { force: true });
+  for (const id of undone.learnDropped) fs.rmSync(path.join(dest, "learn", `${id}.json`), { force: true });
+  for (const piece of undone.learnRewritten) fs.writeFileSync(path.join(dest, "learn", `${piece.id}.json`), jsonText(piece, LearnPiece));
+  fs.writeFileSync(path.join(dest, "glossary.json"), jsonText({ schema_version: 1, terms: undone.world.glossary }, GlossaryFile));
+  fs.writeFileSync(path.join(dest, "corrections.json"), jsonText({ schema_version: 1, corrections: undone.world.corrections }, CorrectionsFile));
+  fs.writeFileSync(path.join(dest, "archive-index.json"), jsonText(undone.world.archive, ArchiveIndex));
+  // A later day file that lists a correction of the issue would point at nothing: the tree is the one before that correction was made.
+  const remaining = new Set(undone.world.corrections.map((c) => c.id));
+  for (const b of undone.world.briefs) {
+    const kept = b.corrections.filter((c) => remaining.has(c.id));
+    if (kept.length !== b.corrections.length) fs.writeFileSync(path.join(dest, "briefs", `${b.date}.json`), jsonText({ ...b, corrections: kept }, Brief));
+  }
+  return undone.world;
 }

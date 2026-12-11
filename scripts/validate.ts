@@ -1,22 +1,26 @@
 // The validator's command line (SPEC §8.6, §10 P1 milestone): the one way a person, a test or the milestone runs the validator on a
-// file or on a folder, in three forms.
+// file or on a folder, in four forms.
 //
 //   tsx scripts/validate.ts FILE [--context F] [--evidence F] [--metrics F] [--pack F] [--json]
 //   tsx scripts/validate.ts FILE --zh EN_FILE [--zh-context F] [--zh-evidence F] [--json]
+//   tsx scripts/validate.ts FILE --issue [--context F] [--evidence F] [--json]
 //   tsx scripts/validate.ts --all [--dir DIR] [--json]
 //
 // The first form runs `validateDraft()` on the English agent's draft, the second `validateZh()` on the Chinese pass's draft against the
-// English draft EN_FILE it translates, the third `validateAll()` on a content folder (`--dir`, else `UT_CONTENT_DIR`, else `content/`;
+// English draft EN_FILE it translates, the third `validateIssueDraft()` on the Saturday issue's draft (`drafts/D.issue.json`), the fourth
+// `validateAll()` on a content folder (`--dir`, else `UT_CONTENT_DIR`, else `content/`;
 // an empty or missing folder passes). Exit 0 valid, 1 invalid, 2 usage, an input that cannot be read or a report that cannot be written,
-// so a run that could not judge is never taken for a draft that failed. The forms' flags do not mix, a flag is given once, and a flag
-// needs a value.
+// so a run that could not judge is never taken for a draft that failed. The forms' flags do not mix (`--context` and `--evidence` belong
+// to the English form and to the issue form, each with its own default file), a flag is given once, and a flag needs a value.
 //
-// Inputs. A draft's inputs default to the run's files for its date D, the date in its file name (`D.json`, `D.zh.json`) or else its own
-// `date`: `logs/D.context.json`, `logs/D.evidence.json`, `<content>/metrics/D.json` (else the staged copy `cache/staged/D/metrics/D.json`,
-// SPEC §8.4) and `packs/D.json`; the Chinese form's are `logs/D.zh-context.json` and `logs/D.zh-evidence.json`. Paths are read from
+// Inputs. A draft's inputs default to the run's files for its date D, the date in its file name (`D.json`, `D.zh.json`, `D.issue.json`) or
+// else its own `date`: `logs/D.context.json`, `logs/D.evidence.json`, `<content>/metrics/D.json` (else the staged copy
+// `cache/staged/D/metrics/D.json`, SPEC §8.4) and `packs/D.json`; the Chinese form's are `logs/D.zh-context.json` and
+// `logs/D.zh-evidence.json`; the issue form's are `logs/D.issue-context.json` and `logs/D.issue-evidence.json`. Paths are read from
 // the repository root. An input that is missing, is not a file, is not JSON or fails its schema is a usage error that names its flag.
-// The two copies of a context the drafting agents can write, `drafts/context.json` and `drafts/D.zh-context.json`, are never read: they
-// are refused by name and as the same file under another name (a link, a hard link, a path through a linked folder).
+// The three copies of a context the drafting agents can write, `drafts/context.json`, `drafts/issue-context.json` and
+// `drafts/D.zh-context.json`, are never read: they are refused by name and as the same file under another name (a link, a hard link, a
+// path through a linked folder).
 //
 // The draft itself is judged, not trusted: a file that is empty, starts with a byte order mark, is not UTF-8 or is not JSON is one
 // SCHEMA error at `(file)` (the text `validateAll()` gives a stored file), exit 1; a file that is missing or is not a file is exit 2.
@@ -24,7 +28,10 @@
 // Stored records. The English form reads the content folder (`contentDir()` of lib/site.ts: `UT_CONTENT_DIR`, else `content/`) and gives
 // `validateDraft()` its `stored`: every stored finding briefed in the 90 days up to D (DUPLICATE's window), every older finding the
 // context lists or a string of the draft names, every stored correction and every glossary term. The Chinese form gives `validateZh()`
-// the findings the English draft names and every backlog finding its context lists (`zhBacklogIds()`), with the corrections and terms. A missing or empty folder, or one with none of these files,
+// the findings the English draft names and every backlog finding its context lists (`zhBacklogIds()`), with the corrections and terms. The issue
+// form gives `validateIssueDraft()` the findings the issue draft names and every finding its context lists, with the corrections and terms, and, when
+// the folder holds the day file D, the whole stored world (`readStoredWorld()`), so that the issue is built in memory and judged as publish
+// will judge it (SPEC §8.6). A missing or empty folder, or one with none of these files,
 // gives `stored: null` and no error; a path that is there but is not a folder, and a stored file that cannot be read or fails its schema,
 // stop the run with exit 2 and the name, since the verdict would rest on records the run could not read. `readStoredRecords()`,
 // `findingIdsIn()`, `readJsonFile()`, `problemsOf()`, `issueLine()`, `oneLine()`, `writeFailure()` and `STORED_WINDOW_DAYS` are exported
@@ -55,25 +62,29 @@ import type { ZodError, ZodType } from "zod";
 import { ConfigError, loadConfig, type LoadedConfig } from "../lib/config";
 import { addDays, isValidDate } from "../lib/dates";
 import { byCodeUnit, compareFindingIds } from "../lib/ids";
-import { DRAFT_SCHEMA_PATH, DRAFT_ZH_SCHEMA_PATH } from "../lib/json-schema";
+import type { StoredWorld } from "../lib/apply";
+import { DRAFT_ISSUE_SCHEMA_PATH, DRAFT_SCHEMA_PATH, DRAFT_ZH_SCHEMA_PATH } from "../lib/json-schema";
 import { error } from "../lib/rules/types";
 import { contextFindingIds } from "../lib/rules/views";
 import { ID_PATTERNS } from "../lib/schema/common";
-import { AgentContext } from "../lib/schema/context";
+import { Brief } from "../lib/schema/brief";
+import { AgentContext, IssueContext } from "../lib/schema/context";
 import { ZhContext } from "../lib/schema/draft-zh";
 import { Finding } from "../lib/schema/finding";
 import { GlossaryFile } from "../lib/schema/glossary";
 import { MetricsFile } from "../lib/schema/metrics";
-import { CorrectionsFile, Evidence } from "../lib/schema/misc";
+import { ArchiveIndex, CorrectionsFile, Evidence, ReportsFile } from "../lib/schema/misc";
 import { Pack } from "../lib/schema/pack";
 import { contentDir } from "../lib/site";
 import { toResult, validateAll, validateDraft, validateZh, zhBacklogIds, type StoredRecords, type ValidationIssue, type ValidationResult } from "../lib/validate";
-import { catchUpDates, readIssues, unreadableRecords } from "../lib/stored-records";
+import { catchUpDates, readIssues, readLearnPieces, unreadableRecords } from "../lib/stored-records";
+import { validateIssueDraft } from "../lib/validate-issue";
 import { jsonFromBytes } from "../lib/validate-stored";
 
 export const USAGE = `Usage:
   npm run validate -- FILE [--context F] [--evidence F] [--metrics F] [--pack F] [--json]
   npm run validate -- FILE --zh EN_FILE [--zh-context F] [--zh-evidence F] [--json]
+  npm run validate -- FILE --issue [--context F] [--evidence F] [--json]
   npm run validate -- --all [--dir DIR] [--json]`;
 
 /** A mistake in the command line: exit 2 with the message and the usage text on standard error. */
@@ -98,6 +109,7 @@ export const STORED_WINDOW_DAYS = 90;
 
 const OPTIONS = {
   all: { type: "boolean" },
+  issue: { type: "boolean" },
   dir: { type: "string" },
   context: { type: "string" },
   evidence: { type: "string" },
@@ -110,17 +122,19 @@ const OPTIONS = {
 } as const;
 
 type Flag = keyof typeof OPTIONS;
-type Form = "all" | "english" | "chinese";
+type Form = "all" | "english" | "chinese" | "issue";
 
-/** The form each flag belongs to; `--json` goes with all three. */
-const FLAG_FORM: Readonly<Record<Flag, Form | "any">> = {
-  all: "all", dir: "all",
-  context: "english", evidence: "english", metrics: "english", pack: "english",
+/** The form or forms each flag belongs to (`--context` and `--evidence` serve the English form and the issue form); `--json` goes with all four. */
+const FLAG_FORM: Readonly<Record<Flag, Form | readonly Form[] | "any">> = {
+  all: "all", dir: "all", issue: "issue",
+  context: ["english", "issue"], evidence: ["english", "issue"], metrics: "english", pack: "english",
   zh: "chinese", "zh-context": "chinese", "zh-evidence": "chinese",
   json: "any",
 };
 
-const FORM_NAME: Readonly<Record<Form, string>> = { all: "--all", english: "the English form (FILE alone)", chinese: "the Chinese form (FILE --zh EN_FILE)" };
+const FORM_NAME: Readonly<Record<Form, string>> = {
+  all: "--all", english: "the English form (FILE alone)", chinese: "the Chinese form (FILE --zh EN_FILE)", issue: "the issue form (FILE --issue)",
+};
 
 type Values = { [K in Flag]?: (typeof OPTIONS)[K]["type"] extends "boolean" ? boolean : string };
 
@@ -205,10 +219,10 @@ function readInput<T>(input: Input, schema: ZodType<T>, what: string): T {
 // ── The agent-writable copies of a context ───────────────────────────────────────────────────────
 
 const ZH_CONTEXT_COPY = /^\d{4}-\d{2}-\d{2}\.zh-context\.json$/;
-const isContextCopyName = (name: string): boolean => name === "context.json" || ZH_CONTEXT_COPY.test(name);
+const isContextCopyName = (name: string): boolean => name === "context.json" || name === "issue-context.json" || ZH_CONTEXT_COPY.test(name);
 
 /**
- * Refuses `drafts/context.json` and `drafts/D.zh-context.json` as the value of a context flag (SPEC §8.6): the drafting agents can write
+ * Refuses `drafts/context.json`, `drafts/issue-context.json` and `drafts/D.zh-context.json` as the value of a context flag (SPEC §8.6): the drafting agents can write
  * `drafts/` (§9.5), so a validator that read its context there would judge a draft against what the draft's own writer chose. The path is
  * refused by name, so a copy that is gone is refused too, and then as the same file under another name: a link, a hard link or a path
  * through a linked folder, which the inode shows (a case-insensitive disk too).
@@ -233,7 +247,7 @@ function refuseAgentCopy(flag: string, given: string, root: string): void {
     }
   }
   if (refused) {
-    throw new InputError(`--${flag}: ${given} is the drafting agent's writable copy of a context and is never read; give the run's own copy in logs/ (logs/D.context.json or logs/D.zh-context.json).`);
+    throw new InputError(`--${flag}: ${given} is the drafting agent's writable copy of a context and is never read; give the run's own copy in logs/ (logs/D.context.json, logs/D.zh-context.json or logs/D.issue-context.json).`);
   }
 }
 
@@ -292,14 +306,14 @@ function readStoredFile<T>(dir: string, shown: string, rel: string, schema: ZodT
   return parsed.data;
 }
 
-/** The file names in `findings/`, in code-unit order; none when there is no such folder, and an `InputError` when it cannot be listed. */
-function findingFileNames(dir: string, shown: string): string[] {
+/** The file names in `sub/` of a content folder, in code-unit order; none when there is no such folder, and an `InputError` when it cannot be listed. */
+function fileNamesIn(dir: string, shown: string, sub: string): string[] {
   try {
-    return fs.readdirSync(path.join(dir, "findings")).sort(byCodeUnit);
+    return fs.readdirSync(path.join(dir, sub)).sort(byCodeUnit);
   } catch (err) {
     const code = typeof err === "object" && err !== null && "code" in err ? String((err as { code: unknown }).code) : "an error";
     if (code === "ENOENT" || code === "ENOTDIR") return [];
-    throw new InputError(`Stored records: ${path.join(shown, "findings")} cannot be listed (${code}). ${STORED_HELP}`);
+    throw new InputError(`Stored records: ${path.join(shown, sub)} cannot be listed (${code}). ${STORED_HELP}`);
   }
 }
 
@@ -338,7 +352,7 @@ export function readStoredRecords(dir: string, wanted: StoredWanted, shown: stri
     }
     return caughtUp.get(id) ?? null;
   };
-  for (const name of findingFileNames(dir, shown)) {
+  for (const name of fileNamesIn(dir, shown, "findings")) {
     const id = name.endsWith(".json") ? name.slice(0, -".json".length) : "";
     if (!ID_PATTERNS.finding.test(id)) continue;
     const json = readStoredJson(dir, shown, path.join("findings", name));
@@ -356,6 +370,51 @@ export function readStoredRecords(dir: string, wanted: StoredWanted, shown: stri
   if (corrections === null && glossary === null && findings.length === 0) return null;
   findings.sort((a, b) => compareFindingIds(a.id, b.id));
   return { findings, corrections: corrections?.corrections ?? [], terms: glossary?.terms ?? [] };
+}
+
+/**
+ * The whole stored world of a content folder as publish reads it (`StoredWorld`, lib/apply.ts), for the issue form's in-memory publish check (SPEC §8.6):
+ * every finding, brief or day file, issue and Learn piece, the glossary, the corrections, the reports and the archive index. Strict as
+ * `readStoredRecords()` is: a path that is there and is not a regular file, and a stored file that cannot be read or fails its schema, are an `InputError`
+ * naming it, since a verdict given on a world with a record missing could pass what the whole world would fail. A file whose name is no record's is not read.
+ */
+export function readStoredWorld(dir: string, shown: string = dir): StoredWorld {
+  const corrections = readStoredFile(dir, shown, "corrections.json", CorrectionsFile, "a corrections file");
+  const glossary = readStoredFile(dir, shown, "glossary.json", GlossaryFile, "a glossary file");
+  const reports = readStoredFile(dir, shown, "reports.json", ReportsFile, "a reports file");
+  const archive = readStoredFile(dir, shown, "archive-index.json", ArchiveIndex, "an archive index");
+
+  const findings: Finding[] = [];
+  for (const name of fileNamesIn(dir, shown, "findings")) {
+    const id = name.endsWith(".json") ? name.slice(0, -".json".length) : "";
+    if (!ID_PATTERNS.finding.test(id)) continue;
+    const json = readStoredJson(dir, shown, path.join("findings", name));
+    if (json === null) continue;
+    const parsed = Finding.safeParse(json.value);
+    if (!parsed.success) throw new InputError(`Stored records: ${json.at} is not a finding (${problemsOf(parsed.error)}). ${STORED_HELP}`);
+    if (parsed.data.id !== id) throw new InputError(`Stored records: ${json.at} holds the finding ${parsed.data.id}, not ${id}. ${STORED_HELP}`);
+    findings.push(parsed.data);
+  }
+  findings.sort((a, b) => compareFindingIds(a.id, b.id));
+
+  const briefs: Brief[] = [];
+  for (const name of fileNamesIn(dir, shown, "briefs")) {
+    const m = ENGLISH_DATED_NAME.exec(name);
+    if (m === null || !isValidDate(m[1]!)) continue;
+    const json = readStoredJson(dir, shown, path.join("briefs", name));
+    if (json === null) continue;
+    const parsed = Brief.safeParse(json.value);
+    if (!parsed.success) throw new InputError(`Stored records: ${json.at} is not a brief or a day file (${problemsOf(parsed.error)}). ${STORED_HELP}`);
+    if (parsed.data.date !== m[1]) throw new InputError(`Stored records: ${json.at} holds the edition ${parsed.data.date}, not ${m[1]}. ${STORED_HELP}`);
+    briefs.push(parsed.data);
+  }
+
+  const bad = unreadableRecords(dir);
+  if (bad.length > 0) throw new InputError(`Stored records: ${path.join(shown, bad[0]!)} cannot be read as a record. ${STORED_HELP}`);
+  return {
+    findings, glossary: glossary?.terms ?? [], corrections: corrections?.corrections ?? [], reports: reports?.reports ?? [], briefs, archive,
+    issues: readIssues(dir), learn: readLearnPieces(dir),
+  };
 }
 
 // ── Output ───────────────────────────────────────────────────────────────────────────────────────
@@ -388,6 +447,7 @@ function configProblems(e: ConfigError): string {
 
 const ENGLISH_DATED_NAME = /^(\d{4}-\d{2}-\d{2})\.json$/;
 const CHINESE_DATED_NAME = /^(\d{4}-\d{2}-\d{2})\.zh\.json$/;
+const ISSUE_DATED_NAME = /^(\d{4}-\d{2}-\d{2})\.issue\.json$/;
 
 /** The date in a draft's file name, when it is a real calendar date. */
 function dateInName(file: string, pattern: RegExp): string | null {
@@ -437,6 +497,35 @@ function runEnglish(file: string, values: Values, root: string, io: Io): number 
   const ids = new Set([...findingIdsIn(draft.value), ...contextFindingIds(context)]);
   const stored = readStoredRecords(path.resolve(root, contentDir()), { date: context.date, ids }, contentDir());
   const result = validateDraft(draft.value, { context, evidence, metrics, pack, stored, config: loadConfigAt(root), fileDate });
+  return report(io, file, result, values.json === true);
+}
+
+/**
+ * The issue form (SPEC §8.6): `validateIssueDraft()` on `drafts/D.issue.json` against the run's issue context and evidence (`logs/D.issue-context.json`,
+ * `logs/D.issue-evidence.json`), the stored records the draft and the context name, and, when the content folder holds the day file D, the whole stored
+ * world, which the validator builds the issue in (in memory) and judges as publish will. The metrics file is not read: the context carries
+ * the figures the draft may quote (`trend.quotable`).
+ */
+function runIssue(file: string, values: Values, root: string, io: Io): number {
+  if (values.context !== undefined) refuseAgentCopy("context", values.context, root);
+  const abs = path.resolve(root, file);
+  const draft = readDraft(file, abs, DRAFT_ISSUE_SCHEMA_PATH);
+  if ("issue" in draft) return report(io, file, toResult([draft.issue]), values.json === true);
+
+  const fileDate = dateInName(file, ISSUE_DATED_NAME);
+  const dateOf = (): string => {
+    const date = fileDate ?? ownDate(draft.value);
+    if (date === null) throw new UsageError(`Cannot tell the issue date of ${file}: name the file YYYY-MM-DD.issue.json, or give every input flag.`);
+    return date;
+  };
+  const context = readInput(inputOf("context", values.context, root, () => path.join("logs", `${dateOf()}.issue-context.json`)), IssueContext, "an issue context");
+  const evidence = readInput(inputOf("evidence", values.evidence, root, () => path.join("logs", `${dateOf()}.issue-evidence.json`)), Evidence, "an evidence file");
+
+  const ids = new Set([...findingIdsIn(draft.value), ...context.findings.map((f) => f.id)]);
+  const dir = path.resolve(root, contentDir());
+  const stored = readStoredRecords(dir, { date: null, ids }, contentDir());
+  const world = kindOf(path.join(dir, "briefs", `${context.date}.json`)) === "missing" ? null : readStoredWorld(dir, contentDir());
+  const result = validateIssueDraft(draft.value, { context, evidence, stored, config: loadConfigAt(root), fileDate, world });
   return report(io, file, result, values.json === true);
 }
 
@@ -499,10 +588,12 @@ function run(argv: string[], io: Io): number {
   }
   if (positionals.some((p) => p === "")) throw new UsageError("A file name is empty.");
 
-  const form: Form = values.all === true ? "all" : values.zh !== undefined ? "chinese" : "english";
+  const form: Form = values.all === true ? "all" : values.zh !== undefined ? "chinese" : values.issue === true ? "issue" : "english";
   for (const flag of Object.keys(values) as Flag[]) {
     const own = FLAG_FORM[flag];
-    if (own !== "any" && own !== form) throw new UsageError(`--${flag} belongs to ${FORM_NAME[own]}, not to ${FORM_NAME[form]}.`);
+    if (own === "any") continue;
+    const owners: readonly Form[] = typeof own === "string" ? [own] : own;
+    if (!owners.includes(form)) throw new UsageError(`--${flag} belongs to ${owners.map((o) => FORM_NAME[o]).join(" or ")}, not to ${FORM_NAME[form]}.`);
   }
   if (form === "all") {
     if (positionals.length > 0) throw new UsageError("--all takes no FILE: give the folder with --dir.");
@@ -510,6 +601,7 @@ function run(argv: string[], io: Io): number {
   }
   if (positionals.length !== 1) throw new UsageError("Give exactly one FILE to validate, or --all.");
   const file = positionals[0]!;
+  if (form === "issue") return runIssue(file, values, root, io);
   return form === "english" ? runEnglish(file, values, root, io) : runChinese(file, values.zh!, values, root, io);
 }
 
