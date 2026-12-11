@@ -1,8 +1,9 @@
 // The Verification Ladder as code (SPEC §3, §4.3, §4.4, §4.12 RUNG_EVIDENCE and RUNG_ORDER, §5.8): the rung order and the
 // counted rungs, a finding's rung from its `rung_history` (now, and as the record stood on a date), the table of what may
 // cite a rung (RUNG_EVIDENCE) with its extra conditions as plain-value facts, and the pure parts of the rung watch: the
-// order findings are checked in, the fixed notes of a script change in both languages, and the decision between a script
-// change and a proposal to the agent. Pure: no file, no network, no clock; every date, setting and fact is an argument.
+// order findings are checked in, the findings the fast routes read for outside checks (R3) and their three fixed notes, the fixed
+// notes of a script change in both languages, and the decision between a script change and a proposal to the agent. Pure: no file,
+// no network, no clock; every date, setting and fact is an argument.
 // Never here: fetching a Crossref record, the RUNG_EVIDENCE, RUNG_ORDER and WHO_SAYS rules themselves (lib/rules/, which compute
 // the facts a route needs), and the files the watch writes.
 // From R1 (SPEC §4.12, §5.10) it also holds the routes: the RUNG_EVIDENCE table keyed by rung and route (with today's table kept as
@@ -570,12 +571,18 @@ export interface WatchCandidate {
   readonly id: string;
   readonly rung: Rung;
   readonly first_brief: IsoDate | null;
+  /** True for a waiting big claim, `isBigClaimWaiting()` (SPEC §4.4); absent reads as false, so a caller that sends no flag gets the order without the second group. */
+  readonly big_if_holds?: boolean;
 }
 
 /**
- * The ids to check this morning, at most `max` (`rung_watch_max`): the followed findings first briefed on D - 14 to D - 1,
- * newest first (ties by id); then the others by their last check, least recent first, a finding never checked before any
- * other (ties by id). `checked` is `cache/rung-watch.json`'s `checked`: a finding not in it was never checked.
+ * The ids to check this morning, at most `max` (`rung_watch_max`), in three groups (SPEC §5.8):
+ * 1. the followed findings first briefed on D - 14 to D - 1, newest first (ties by id);
+ * 2. the followed waiting big claims not already listed (`big_if_holds`), by their last check, least recent first, a finding never
+ *    checked before any other (ties by id), so a claim the front page lists is checked every morning while `rung_watch_max` holds
+ *    groups 1 and 2 together;
+ * 3. every other followed finding, by the same last-check order.
+ * `checked` is `cache/rung-watch.json`'s `checked`: a finding not in it was never checked.
  */
 export function rungWatchOrder(
   findings: readonly WatchCandidate[], checked: Readonly<Record<string, IsoDate>>, date: IsoDate, max: number,
@@ -589,11 +596,81 @@ export function rungWatchOrder(
   const recent = followed.filter(isRecent).sort((a, b) => byCodeUnit(b.first_brief, a.first_brief) || compareFindingIds(a.id, b.id));
   // A finding never checked has the empty string, which sorts before every date. Own properties only: `checked["constructor"]` is not a date.
   const lastCheck = (f: WatchCandidate): string => (Object.hasOwn(checked, f.id) ? checked[f.id] : "");
-  const others = followed
-    .filter((f) => !isRecent(f))
-    .sort((a, b) => byCodeUnit(lastCheck(a), lastCheck(b)) || compareFindingIds(a.id, b.id));
-  return [...recent, ...others].slice(0, max).map((f) => f.id);
+  const byLastCheck = (a: WatchCandidate, b: WatchCandidate): number => byCodeUnit(lastCheck(a), lastCheck(b)) || compareFindingIds(a.id, b.id);
+  const rest = followed.filter((f) => !isRecent(f));
+  const waiting = rest.filter((f) => f.big_if_holds === true).sort(byLastCheck);
+  const others = rest.filter((f) => f.big_if_holds !== true).sort(byLastCheck);
+  return [...recent, ...waiting, ...others].slice(0, max).map((f) => f.id);
 }
+
+// ── The rung watch: the fast routes, which open claims to read (§5.8) ────────────────────────────
+
+/**
+ * The routes the watch has a script read for: a merged mathlib pull request or a file on `master` (`machine_proof`), a curator's page that
+ * changed (`curator`) and a work citing an Open finding that names a reproduction (`rerun`). `experts` has none: no platform on
+ * `config/post-hosts.json` offers a search without signing in, and the run never signs in (SPEC §0.2), so posts enter only through the
+ * filing pass's own search.
+ */
+export type FastRead = "machine_proof" | "curator" | "rerun";
+
+/** The reads in the order the watch makes them. */
+export const FAST_READS: readonly FastRead[] = ["machine_proof", "curator", "rerun"];
+
+/** The route each read looks for an outside record of: a read that finds one gives a proposal toward that route. */
+export const FAST_ROUTE_ROUTE: Readonly<Record<FastRead, RungRoute>> = { machine_proof: "machine_proof", curator: "curator", rerun: "rerun" };
+
+/** What `fastRouteFindings()` reads of a stored finding; `scripts/lib/fast-routes.ts` builds one for each. */
+export interface FastCandidate {
+  readonly id: string;
+  /** The stored rung: only `claimed`, `preprint` and `checked` are ever selected. */
+  readonly rung: Rung;
+  readonly first_published: IsoDate;
+  /** `isBigClaimWaiting()`. */
+  readonly big_if_holds: boolean;
+  /** `hasAiRole()` of the finding as `filedAs()` files it today. */
+  readonly ai: boolean;
+  /** The reads the finding has a target for; none means there is nothing to read. */
+  readonly reads: readonly FastRead[];
+  /** The routes of its rung entries at Checked or above, by `routeOf()`: what a second outside check would have to differ from. */
+  readonly held: readonly RungRoute[];
+  /** The last morning all of the finding's reads were sent (`cache/rung-watch.json` `fast`); null when it never was. */
+  readonly last_read: IsoDate | null;
+}
+
+/**
+ * The ids whose outside checks the rung watch looks for this morning, at most `max` (`budgets.fast_route_max`), in this order (SPEC §5.8,
+ * "Fast routes"). Only findings with an AI role and at least one read are taken, and never a `confirmed`, `applied`, `disputed` or
+ * `retracted` one. First the findings at `claimed` or `preprint`: the waiting big claims, then the others; after them the findings at
+ * `checked` for which some read looks for a route the finding does not hold yet (that second route is what `two_routes` needs). Inside each
+ * of these three groups the finding whose reads were sent longest ago goes first, one never read before any other, then the newest
+ * `first_published`, then the id: the order is a rotation, so what a budget did not reach has its turn the next morning. The groups fill
+ * the cap in that order, so a Checked finding takes only a place no claim needs.
+ */
+export function fastRouteFindings(findings: readonly FastCandidate[], max: number): string[] {
+  if (!Number.isInteger(max) || max < 0) throw new RangeError(`fast_route_max must be a non-negative integer, got ${max}`);
+  const readable = findings.filter((f) => f.ai && f.reads.length > 0);
+  const claims = readable.filter((f) => isClaimedRung(f.rung));
+  const second = readable.filter((f) => f.rung === "checked" && f.reads.some((read) => !f.held.includes(FAST_ROUTE_ROUTE[read])));
+  // A finding never read has the empty string, which sorts before every date.
+  const turn = (a: FastCandidate, b: FastCandidate): number =>
+    byCodeUnit(a.last_read ?? "", b.last_read ?? "") || byCodeUnit(b.first_published, a.first_published) || compareFindingIds(a.id, b.id);
+  const ordered = [
+    ...claims.filter((f) => f.big_if_holds).sort(turn),
+    ...claims.filter((f) => !f.big_if_holds).sort(turn),
+    ...second.sort(turn),
+  ];
+  return ordered.slice(0, max).map((f) => f.id);
+}
+
+/**
+ * The fixed notes of the three proposal kinds the fast routes add (SPEC §5.8): English templates of at most 300 characters that say what was
+ * found and what the filing pass must check before any rung change, never text from the record itself.
+ */
+export const FAST_PROPOSAL_NOTES = {
+  proof_accepted: "A merged mathlib pull request names this finding's paper. Check that it proves the stated result before any rung change.",
+  curator_record: "A curator's page this finding cites has changed. Check whether it now records the result as solved or checked.",
+  rerun_candidate: "A newer work citing this finding mentions reproducing it. Check that another team reran it with the released code, data or weights.",
+} as const;
 
 // ── The rung watch: script changes and proposals (§5.8) ──────────────────────────────────────────
 

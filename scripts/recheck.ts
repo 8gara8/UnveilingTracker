@@ -25,10 +25,11 @@ import { checkCachePaths } from "../lib/feeds/cache";
 import { fetchBudget, fetchFeed as realFetchFeed, pool, type fetchFeed, type FetchResult } from "../lib/feeds/http";
 import { htmlText, textSha256 } from "../lib/html-text";
 import { byCodeUnit, compareFindingIds } from "../lib/ids";
+import { isBigClaimWaiting } from "../lib/items";
 import { jsonText } from "../lib/json";
 import { isPrimary, primaryKindsFor, type PrimaryConfig } from "../lib/primary";
 import {
-  decideRungChange, isClaimedRung, isFollowed, lastRungDate, rungWatchOrder,
+  FAST_PROPOSAL_NOTES, decideRungChange, isClaimedRung, isFollowed, lastRungDate, rungWatchOrder,
   type JournalRecord, type NoticeRecord, type WatchRecord, type WatchedFinding,
 } from "../lib/rungs";
 import { hiddenTermIds } from "../lib/rules/published";
@@ -456,6 +457,8 @@ export const PROPOSAL_NOTES = {
   trial_change: "The registry's status or phase for a trial of this finding changed since the last check. A rung change needs a paper or statement, so the script left it to you.",
   source_missing: "A page this finding cites did not answer at the link check. The script left it to you; correct or replace the source if it is gone.",
   source_changed: "A page this finding cites changed since it was first cited. The script left it to you; check that the finding still matches its source.",
+  // The three kinds the fast routes add (§5.8, "Fast routes"): `lib/rungs.ts` holds their words, since a note is a fixed template of the kind alone.
+  ...FAST_PROPOSAL_NOTES,
 } as const;
 
 export interface RungWatchOptions {
@@ -725,7 +728,10 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
   const byId = new Map(findings.map((f) => [f.id, f]));
   const followed = findings.filter((f) => isFollowed(f.rung));
   const checked = readRungWatch(o.root, log);
-  const order = rungWatchOrder(findings.map((f) => ({ id: f.id, rung: f.rung, first_brief: f.briefs[0] ?? null })), checked, date, config.run.budgets.rung_watch_max);
+  const order = rungWatchOrder(
+    findings.map((f) => ({ id: f.id, rung: f.rung, first_brief: f.briefs[0] ?? null, big_if_holds: isBigClaimWaiting(f) })),
+    checked, date, config.run.budgets.rung_watch_max,
+  );
   const listed = new Set(order);
   const stop = Math.min(o.now() + RUNGS_LIMITS.roundMs, o.endLimit ?? Number.POSITIVE_INFINITY);
   if (stop <= o.now()) {
