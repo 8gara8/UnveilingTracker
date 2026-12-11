@@ -486,7 +486,7 @@ export function injectionZhContext(): ZhContext {
 
 let cached: Output[] | undefined;
 
-/** Every file of fixtures/injection/ (the registry's generator): the same eleven files on every call, by name. */
+/** Every file of fixtures/injection/ (the registry's generator): the same twelve files on every call, by name. */
 export function injectionOutputs(): Output[] {
   cached ??= INJECTION_FILES.map((f) => ({ path: `${INJECTION_DIR}/${f.file}`, text: f.text() }));
   return cached.map((o) => ({ ...o }));

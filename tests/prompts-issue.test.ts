@@ -10,8 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { RULE_CODE_TABLE } from "@/lib/rules";
-import { OLD_FORMAT_ONLY } from "@/lib/rules";
+import { OLD_FORMAT_ONLY, RULE_CODE_TABLE, issueDraftCodes } from "@/lib/rules";
 import { secretsIn } from "@/lib/rules/safety";
 import { DraftIssue, DraftLearn } from "@/lib/schema/draft-issue";
 import { issuePromptVars, issueRepairVars } from "@/scripts/lib/agent";
@@ -465,6 +464,12 @@ describe("PI8: the self-check is the issue draft's rules", () => {
       expect(code.startsWith("ZH_"), `${code} is a Chinese code`).toBe(false);
     }
     for (const code of [...OLD_FORMAT_ONLY, "XREF", "FILE_LAYOUT", "BREAKING", "CATCHUP_SPAN", "INPUT_MISSING", "RULE_ERROR"]) expect(named, code).not.toContain(code);
+  });
+
+  it("PI8: the checklist names exactly the codes of the table that carry the `issue` scope (issueDraftCodes()), once each", () => {
+    const named = [...text.matchAll(/`([A-Z][A-Z_]{3,})`/g)].map((m) => m[1]!);
+    expect(issueDraftCodes().length).toBe(22);
+    expect([...named].sort()).toEqual([...issueDraftCodes()].sort());
   });
 
   it("PI8: the checklist names exactly the codes lib/validate-issue.ts can report on an issue draft", () => {
