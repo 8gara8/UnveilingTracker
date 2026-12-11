@@ -736,11 +736,14 @@ export function learnCandidates(i: LearnInput, note?: NoteSink): LearnCandidate[
 }
 
 /**
- * `trend.charts` (SPEC §4.15 "IssueContext", §4.16 `TrendChart`): the charts the metrics file can draw, in the vocabulary's order (`TREND_CHARTS`): all of
- * them, but `check_speed` when the file has no check speed block (a file before `rules_v05_from`) and `counters` when no counter has a reading.
+ * `trend.charts` (SPEC §4.15 "IssueContext", §4.16 `TrendChart`, §7 Charts): the charts the metrics file can draw, in the vocabulary's order (`TREND_CHARTS`):
+ * all of them, but `pace` when the Pace is `missing` (the chart shows its empty state in place of A and B, and the file's `quotable` holds no Pace share),
+ * `check_speed` when the file has no check speed block (a file before `rules_v05_from`) and `counters` when no counter has a reading. C and D, which read
+ * the findings and not OpenAlex, stay when the Pace is missing.
  */
 export function trendChartsOf(metrics: MetricsFile): TrendChart[] {
   return TREND_CHARTS.filter((chart) => {
+    if (chart === "pace") return metrics.status !== "missing";
     if (chart === "check_speed") return metrics.check_speed !== undefined;
     if (chart === "counters") return metrics.counters.some((c) => c.value !== null);
     return true;

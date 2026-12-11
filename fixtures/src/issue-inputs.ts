@@ -256,7 +256,7 @@ function buildIssueContext(name: IssueName): IssueContext {
       status: m.status,
       sentence: m.status === "missing" ? null : m.pace.sentence.en,
       quotable: { ...m.pace.quotable },
-      charts: TREND_CHARTS.filter((c) => (c === "check_speed" ? m.check_speed !== undefined : c === "counters" ? m.counters.some((r) => r.value !== null) : true)),
+      charts: TREND_CHARTS.filter((c) => (c === "pace" ? m.status !== "missing" : c === "check_speed" ? m.check_speed !== undefined : c === "counters" ? m.counters.some((r) => r.value !== null) : true)),
     },
     learn: { stored: storedLearnOf(w, date), candidates: candidatesOf(w, date) },
     config: {

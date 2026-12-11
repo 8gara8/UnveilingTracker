@@ -222,6 +222,8 @@ describe("trendChartsOf(): the charts a metrics file can draw (SPEC §4.15, §4.
     noCounters.counters = noCounters.counters.map((c) => ({ ...c, value: null }));
     expect(trendChartsOf(noCounters)).toEqual(["pace", "check_speed", "landmarks", "hold"]);
     expect(trendChartsOf({ ...noCounters, check_speed: undefined } as MetricsFile)).toEqual(["pace", "landmarks", "hold"]);
+    expect(trendChartsOf({ ...clone(metrics), status: "missing" } as MetricsFile)).toEqual(["check_speed", "landmarks", "hold", "counters"]);
+    expect(trendChartsOf({ ...clone(metrics), status: "stale" } as MetricsFile)).toEqual([...TREND_CHARTS]);
     const oneReading = clone(metrics);
     oneReading.counters = oneReading.counters.map((c, i) => ({ ...c, value: i === 0 ? c.value ?? 1 : null }));
     expect(trendChartsOf(oneReading)).toContain("counters");
@@ -380,6 +382,9 @@ describe("buildIssueContext(): the fixture Saturdays", () => {
     expect(missing.status).toBe("missing");
     expect(missing.sentence).toBeNull();
     expect(missing.metrics_file).toBe("metrics/2026-10-31.json");
+    // The Pace chart has only its empty state then; C, D, check speed and the counters, which read the findings and their own records, can still be drawn.
+    expect(missing.charts).toEqual(["check_speed", "landmarks", "hold", "counters"]);
+    expect(stale.charts).toEqual(["pace", "check_speed", "landmarks", "hold", "counters"]);
     // A copy: changing the context's figures changes no metrics.
     ok.quotable["x.y"] = "1";
     expect(w.metrics.pace.quotable).not.toHaveProperty("x.y");
