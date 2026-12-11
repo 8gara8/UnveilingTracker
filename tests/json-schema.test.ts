@@ -618,7 +618,7 @@ describe("the issue file shows what the Saturday pass must produce (SPEC §4.5)"
       "At most 150 words, one paragraph", "2 or 3 sentences, at most 70 words", "At most 40 words: what fell and who says so", "At most 120 words",
       "Ranked, most important first; at most 12, at most 3 for each field", "Exactly one for each ladder move to disputed or retracted, in the ladder's order",
       "A discovery 400 to 500 words, a concept 200 to 300", "A discovery 1 to 3 finding ids", "At most 12 words, plain, no hype word",
-      "after the day draft validated and before the issue deadline",
+      "after the issue context's built_at and before its deadline",
     ]) expect(text.includes(part), part).toBe(true);
   });
 
