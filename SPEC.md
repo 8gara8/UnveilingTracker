@@ -7858,7 +7858,8 @@ proposals go to the context and name no route, which the agent chooses when it w
   `mathlib-prs` (6) and `openalex` (the rerun read's 10, §5.8); a curator page is one request for a finding. The stage's
   log record (`logs/D.recheck.json`) holds the usual part as `rungs` (`listed`, `findings_checked`, `not_reached`) and the
   fast part as `rungs.fast` (`read`, `not_reached`, `proposals` and `requests`: `mathlib_prs`, `openalex` and `curator`,
-  §5.8); the key is absent in a log written before the fast routes and null on a morning they did not run.
+  §5.8), which the standalone command fills and the morning's stage 4 does not copy (§5.8, What a caller passes); the
+  key is absent in a log written before the fast routes and null on a morning they did not run.
   - **Tests** (`tests/recheck.test.ts`): the order (the 14 days' findings, then a waiting big claim, then never checked, then least
     recently checked, ties by id); every finding, one first briefed 200 days ago and a history entry
     among them, checked within (N − R) / (300 − R) mornings, rounded up, from a missing or invalid state
