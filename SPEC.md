@@ -10807,9 +10807,9 @@ replies, the issue's chat edition, its word count and reading grades, the timed 
   for `machine_proof`, one search each, so 4 of the feed's 6 requests, and the one Open finding at those rungs (a physics finding) for `rerun`,
   one OpenAlex request for the batch of DOIs and then one for each citing work it finds, at most 10 (`FAST_OPENALEX_REQUESTS`). No stored finding
   gives a `curator` read, since none cites a page of a `curator` entry with a stored hash. All five fit in `fast_route_max` (20), so each is read on
-  the first morning and `rungs.fast.not_reached` stays empty unless a request fails; the search is made only for a finding of a field the
-  `mathlib-prs` feed lists (mathematics), so a count of 28 findings with a read, made while it ran for every field, no longer holds. Claude
-  compares `logs/D.recheck.json`'s `rungs.fast` with these figures on the first mornings.
+  the first morning and `rungs.fast.not_reached` stays empty unless a request fails; the `machine_proof` search is made only for a finding of a
+  field the `mathlib-prs` feed lists (mathematics), not for every field. Claude compares `logs/D.recheck.json`'s `rungs.fast` with these
+  figures on the first mornings; a later morning's content changes them.
 
 ### P6: The Chinese pass and the `/zh/` pages
 
