@@ -21,12 +21,12 @@ import type { IssueContext } from "@/lib/schema/context";
 import { StatusFile, type RunRecord } from "@/lib/schema/status";
 import { validateAll } from "@/lib/validate-stored";
 import { runAgent } from "@/scripts/lib/agent";
-import { MIN } from "@/scripts/lib/clock";
+import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
 import { NOTES } from "@/scripts/lib/status";
 import { issueChatFromContent } from "@/scripts/chat";
 import type { Harness } from "./helpers/harness";
 import type { PipelineFeeds } from "./helpers/pipeline-world";
-import { fakeMorning, issueDraftOf, issuePass, morning, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
+import { developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, morning, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
 
 vi.mock("@/scripts/lib/agent", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/lib/agent")>();
@@ -151,6 +151,227 @@ describe("a clean Saturday, the real stage 9a end to end", () => {
     const chat = issueChatFromContent(content, S);
     expect(chat).not.toBeNull();
     expect(chat).toContain(issue.week.en);
+    expectWholeTree(h);
+  }, TIMEOUT);
+});
+
+// ── Helpers of the failure cases ─────────────────────────────────────────────────────────────────
+
+/** The `.issue.json` an agent call's prompt names is the issue pass's: its first call, or its repair. */
+const isIssueCall = (prompt: string): boolean => /drafts\/[^\s`'"()<>]*\.issue\.json/.test(prompt);
+
+/**
+ * Makes each issue-pass call use its whole budget on the run's clock: the real call is cut to `realMs` (a hung fake is killed by that timeout), and the clock then
+ * moves to the call's start plus the budget it was given (or to `to`, when the case wants the clock to stand somewhere else after the first call). The filing pass's
+ * call is left as it is. `seen` records each call's kind, start and budget on the run's clock.
+ */
+function burnIssueTime(h: Harness, o: { realMs?: number; afterFirst?: number } = {}) {
+  const call = vi.mocked(runAgent).getMockImplementation()!;
+  const seen: { kind: "first" | "repair"; at: number; budget: number }[] = [];
+  vi.mocked(runAgent).mockImplementation(async (prompt, cfg, opts) => {
+    if (!isIssueCall(prompt)) return call(prompt, cfg, opts);
+    const at0 = h.clock();
+    seen.push({ kind: opts.resume ? "repair" : "first", at: at0, budget: opts.timeoutMs! });
+    const r = await call(prompt, cfg, { ...opts, timeoutMs: Math.min(opts.timeoutMs!, o.realMs ?? 1_500) });
+    h.clock.set(seen.length === 1 && o.afterFirst !== undefined ? at0 + o.afterFirst : at0 + opts.timeoutMs!);
+    return r;
+  });
+  return { seen, restore: () => vi.mocked(runAgent).mockImplementation(call) };
+}
+
+/** An issue draft the real validator turns down with ISSUE_ORDER alone: the right developments, in the context's order, not ranked. */
+const unrankedDraft = (): unknown => issueDraftOf(ctx, { developments: developmentsOf(ctx.findings) });
+
+/** The repo's tree holds no file of the issue or a Learn piece, and the clone is the remote's main. */
+function expectNoIssueFiles(h: Harness): void {
+  expect(h.git("ls-files", "content/issues", "content/learn")).toBe("");
+  expect(issueFile(h)).toBeNull();
+  expect(h.git("rev-parse", "HEAD")).toBe(h.git("rev-parse", "origin/main"));
+}
+
+// ── The first draft is invalid ───────────────────────────────────────────────────────────────────
+
+describe("an invalid issue draft, the single repair", () => {
+  it("E2 the first draft fails ISSUE_ORDER, the one repair (the same session, resumed) fixes it, and the repaired draft is the one published: repair_rounds 1", async () => {
+    const h = sat();
+    fakeMorning(h, { mode: "repair", invalidDraft: unrankedDraft(), repair: issueDraftOf(ctx), fetches: issuePass(null).fetches });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+
+    const calls = issueCalls(h);
+    expect(calls).toHaveLength(2);
+    const first = calls[0]!.argv;
+    const second = calls[1]!.argv;
+    expect(first).toContain("--session-id");
+    expect(second).toContain("--resume");
+    expect(second[second.indexOf("--resume") + 1]).toBe(first[first.indexOf("--session-id") + 1]);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "edition", "issue", "status"]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ attempted: true, repair_rounds: 1, outcome: "ok", note: null });
+    const issue = Issue.parse(issueFile(h));
+    expect(issue.developments.map((d) => d.finding_id)).toEqual(rankedFindings(ctx).map((f) => f.id));
+    expect(logOf(h)).toMatch(/Issue: repair 1 for \d+ errors? and 0 soft-gate warnings \(ISSUE_ORDER\)\./);
+    for (const f of [`${S}.issue-1.jsonl`, `${S}.issue-1-repair-1.jsonl`, `${S}.issue-evidence.json`, `${S}.issue-validation.json`]) {
+      expect(fs.existsSync(path.join(h.root, "logs", f)), f).toBe(true);
+    }
+    expect(JSON.parse(fs.readFileSync(path.join(h.root, "logs", `${S}.issue-validation.json`), "utf8"))).toMatchObject({ ok: true, errors: [] });
+    expect(r.budgets.issue_agent_seconds).toBeGreaterThanOrEqual(0);
+    expect(fs.existsSync(path.join(h.root, "needs-review", S))).toBe(false);
+    expectDeployShowsIssue(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E3 a draft the repair cannot fix is E_ISSUE: the day file stands, exit 0, the reply names E_ISSUE and the next step, the bundle holds the issue's files, and no file of the issue is in content/", async () => {
+    const h = sat();
+    fakeMorning(h, { mode: "repair", invalidDraft: unrankedDraft(), repair: unrankedDraft(), fetches: issuePass(null).fetches });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "edition", "status"]);
+    expect(issueCalls(h)).toHaveLength(2);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", edition: "full", error_code: "E_ISSUE" });
+    expect(r.issue).toMatchObject({ attempted: true, repair_rounds: 1, outcome: "failed", development_count: null, learn: null, note: NOTES.issueFailed("E_VALIDATION") });
+    expect(r.deploy.shows_issue).toBeNull();
+    expect(logOf(h)).toContain("Issue: failed (E_VALIDATION).");
+    const summary = summaryOf(h);
+    expect(summary).toContain("Weekly issue not published (E_ISSUE)");
+    expect(summary).toContain("daily.sh --no-deadline");
+    expect(replyOf(h)).toContain(S);
+    expectNoIssueFiles(h);
+    // The failure bundle: the draft that failed, both copies of the context, the last validation, both transcripts.
+    const bundle = fs.readdirSync(path.join(h.root, "needs-review", S));
+    for (const f of [`${S}.issue.json`, "issue-context.json", `${S}.issue-context.json`, `${S}.issue-validation.json`, `${S}.issue-1.jsonl`, `${S}.issue-1-repair-1.jsonl`, `${S}.daily.log`]) expect(bundle, f).toContain(f);
+    expect(JSON.parse(fs.readFileSync(path.join(h.root, "needs-review", S, `${S}.issue-validation.json`), "utf8")).errors.map((e: { code: string }) => e.code)).toEqual(["ISSUE_ORDER", "ISSUE_ORDER"]);
+    expectContentOnly(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E4 a push the remote refuses after the issue validated is E_PUBLISH: the local commit is taken back, nothing of the issue is left in content/, the draft is kept for the hand publish", async () => {
+    const h = sat();
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    h.pushes("reject-issues");
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "edition", "status"]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: "E_ISSUE" });
+    expect(r.issue).toMatchObject({ attempted: true, outcome: "failed", note: NOTES.issueFailed("E_PUBLISH") });
+    expect(r.deploy.shows_issue).toBeNull();
+    expect(logOf(h)).toContain("Issue: failed (E_PUBLISH).");
+    expectNoIssueFiles(h);
+    expect(fs.existsSync(path.join(h.root, "drafts", `${S}.issue.json`))).toBe(true);
+    expect(fs.readdirSync(path.join(h.root, "needs-review", S))).toContain(`${S}.issue.json`);
+    expect(summaryOf(h)).toContain("npm run publish -- --date 2026-10-17 --issue");
+    expectWholeTree(h);
+  }, TIMEOUT);
+});
+
+// ── The agent hangs ──────────────────────────────────────────────────────────────────────────────
+
+describe("an issue pass that uses all its time", () => {
+  it("E5 a first call that hangs is killed at its timeout (E_TIMEOUT), the stage makes no snapshot round and no repair, and the morning ends before 04:25 with the day file intact", async () => {
+    const h = sat();
+    fakeMorning(h, { mode: "hang", draft: issueDraftOf(ctx) });
+    const b = burnIssueTime(h);
+    try {
+      expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    } finally {
+      b.restore();
+    }
+    expect(b.seen).toHaveLength(1);
+    const first = b.seen[0]!;
+    // 25 minutes of pass from a 03:20 start, the first call 16 of them.
+    expect(first.budget).toBeGreaterThan(15.5 * MIN);
+    expect(first.budget).toBeLessThanOrEqual(16 * MIN);
+    expect(h.clock()).toBeLessThan(at(S, "04:25"));
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: "E_ISSUE" });
+    expect(r.issue).toMatchObject({ attempted: true, repair_rounds: 0, outcome: "failed", note: NOTES.issueFailed("E_TIMEOUT") });
+    expect(r.budgets.issue_agent_seconds).toBeGreaterThanOrEqual(0);
+    expect(logOf(h)).toContain("Issue: failed (E_TIMEOUT).");
+    expect(issueCalls(h)).toHaveLength(1);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "edition", "status"]);
+    expect(Date.parse(r.finished_at!)).toBeLessThan(at(S, "04:25"));
+    expectNoIssueFiles(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E6 a repair that starts with 3 minutes left of the pass is offered those 3 minutes, is killed when they are spent, and the stage returns by the end of the pass, plus one kill grace", async () => {
+    const h = sat();
+    fakeMorning(h, { mode: "repair", resumeMode: "hang", invalidDraft: unrankedDraft(), repair: issueDraftOf(ctx), fetches: issuePass(null).fetches });
+    // The first call returns with the clock 22 minutes into the 25 minute pass.
+    const b = burnIssueTime(h, { afterFirst: 22 * MIN });
+    let start = 0;
+    try {
+      start = h.clock();
+      expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    } finally {
+      b.restore();
+    }
+    expect(b.seen.map((x) => x.kind)).toEqual(["first", "repair"]);
+    const repair = b.seen[1]!;
+    // The pass began at about 03:20 and ends at 03:45: 22 minutes in, 3 are left.
+    expect(repair.budget).toBeGreaterThan(2.5 * MIN);
+    expect(repair.budget).toBeLessThanOrEqual(3 * MIN + 5_000);
+    const issueEnd = at(S, "03:45");
+    expect(repair.at + repair.budget).toBeLessThanOrEqual(issueEnd + 30_000);
+    expect(h.clock()).toBeLessThanOrEqual(issueEnd + P3_LIMITS.killGraceMs + 60_000);
+    expect(h.clock()).toBeGreaterThan(start);
+    const r = lastRun(h);
+    expect(r.issue).toMatchObject({ attempted: true, repair_rounds: 1, outcome: "failed", note: NOTES.issueFailed("E_VALIDATION") });
+    expect(r).toMatchObject({ outcome: "published_full", error_code: "E_ISSUE" });
+    expectNoIssueFiles(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+});
+
+// ── The start check and the flags ────────────────────────────────────────────────────────────────
+
+describe("the start check of stage 9a and --no-issue", () => {
+  it("E7 a run that reaches stage 9a after 04:00 makes no agent call at all: no filing (the budget is 0 after 03:34) and no issue (skipped_late), three commits, exit 3", async () => {
+    const h = sat({ start: "04:01" });
+    fakeMorning(h, issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("04:01") })));
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(3);
+    expect(agentRuns(h)).toEqual([]);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "status"]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_TIMEOUT" });
+    expect(r.issue).toEqual({ attempted: false, repair_rounds: 0, outcome: "skipped_late", started_at: null, ended_at: null, development_count: null, learn: null, note: NOTES.issueTooLate });
+    expect(r.deploy.shows_issue).toBeNull();
+    expect(logOf(h)).toContain("Issue: skipped (past 04:00).");
+    expect(summaryOf(h)).toContain("Weekly issue not written");
+    expectNoIssueFiles(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E8 a late wake at 03:40 files nothing (E_TIMEOUT, the data-only day file) and the issue is written from that day file at once: four commits, exit 3, the issue's context built from the data-only day", async () => {
+    const h = sat({ start: "03:40" });
+    fakeMorning(h, issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("03:40") })));
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(3);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "issue", "status"]);
+    expect(agentRuns(h)).toHaveLength(1);
+    expect(issueCalls(h)).toHaveLength(1);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only", edition: "data_only", error_code: "E_TIMEOUT" });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true, learn: "new" });
+    expect(JSON.parse(h.remoteFile(`content/briefs/${S}.json`)!)).toMatchObject({ format: "day", edition: "data_only" });
+    expect(Issue.parse(issueFile(h))).toMatchObject({ id: S });
+    expectDeployShowsIssue(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E9 --no-issue files the day file and writes no issue: skipped_flag, four commits, exit 0, one agent call, and the reply is the day's own one line", async () => {
+    const h = sat();
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    expect(await morning(h, ["--trigger", "schedule", "--no-issue"]), logOf(h)).toBe(0);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "edition", "status"]);
+    expect(agentRuns(h)).toHaveLength(1);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(r.issue).toEqual({ attempted: false, repair_rounds: 0, outcome: "skipped_flag", started_at: null, ended_at: null, development_count: null, learn: null, note: NOTES.issueFlag });
+    expect(logOf(h)).toContain("Issue: skipped (--no-issue or --data-only).");
+    expect(summaryOf(h)).not.toContain("**This week**");
+    expect(summaryOf(h)).toContain("Weekly issue not written");
+    expectNoIssueFiles(h);
     expectWholeTree(h);
   }, TIMEOUT);
 });

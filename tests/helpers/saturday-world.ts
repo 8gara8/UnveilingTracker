@@ -8,7 +8,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { MIN } from "@/scripts/lib/clock";
 import { main, type Deps } from "@/scripts/daily";
+import { at, taipeiTimestamp } from "@/lib/dates";
 import { IssueContext } from "@/lib/schema/context";
 import { DraftIssue, type DraftLearn } from "@/lib/schema/draft-issue";
 import { normalizeUrl } from "@/lib/urls";
@@ -72,6 +74,13 @@ const developmentOf = (f: IssueContext["findings"][number]): string => {
 export const rankedFindings = (ctx: IssueContext): IssueContext["findings"] =>
   ctx.findings.map((f, i) => ({ f, i })).sort((a, b) => SIGNIFICANCE.indexOf(a.f.significance) - SIGNIFICANCE.indexOf(b.f.significance) || a.i - b.i).map((x) => x.f);
 
+/** The developments of `findings`, in the order given, each with the plain line of `developmentOf()`. */
+export const developmentsOf = (findings: IssueContext["findings"]): { finding_id: string; text: string }[] =>
+  findings.map((f) => ({ finding_id: f.id, text: developmentOf(f) }));
+
+/** `HH:MM` of the Saturday as an issue draft's `generated_at`, five minutes on: inside a context built at `start` with the usual deadline. */
+export const generatedAfter = (start: string): string => taipeiTimestamp(new Date(at(S, start) + 5 * MIN));
+
 /**
  * A draft that passes `validateIssueDraft()` against `ctx`: a development for each of the context's findings, ranked, a new concept card, the trend note,
  * a `didnt_hold` line for each fall of the ladder. `generated_at` lies five minutes after the context's `built_at`, inside the window a 03:20 start leaves. `over`
@@ -84,7 +93,7 @@ export function issueDraftOf(ctx: IssueContext, over: Record<string, unknown> = 
     date: ctx.date,
     generated_at: `${ctx.date}T03:26:00+08:00`,
     week: ctx.findings.length === 0 ? "A quiet week: nothing new was filed." : "A fairly busy week: several results were filed, and none of them fell.",
-    developments: rankedFindings(ctx).map((f) => ({ finding_id: f.id, text: developmentOf(f) })),
+    developments: developmentsOf(rankedFindings(ctx)),
     trend: { text: trendTextOf(ctx), chart: ctx.trend.charts[0] ?? null },
     learn: ctx.learn.stored[0] === undefined ? { id: null, new: newCard() } : { id: ctx.learn.stored[0].id, new: null },
     didnt_hold: falls.map((m) => ({ finding_id: m.finding_id, text: "This result fell. Its checkers say the claim did not hold." })),
