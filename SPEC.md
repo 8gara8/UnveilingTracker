@@ -8507,7 +8507,8 @@ Codex's settings (the link in the PR).
   to 09:45 writes only the issue, or the hand publish `npm run publish -- --date D --issue` does when the draft validated and its publish
   failed (the manual runs above; §8.7).
 - **`E_LIMIT` or `E_AUTH` during the issue pass.** The issue is not published and the day file stands; the issue record's note names the
-  cause and the run's code is `E_ISSUE`. The usage window resets, or JL renews the token (§9.6), and then the rerun above.
+  cause, and the run's code is `E_ISSUE` when it has no other. The usage window resets, or JL renews the token (§9.6), and then the
+  rerun above.
 
 **What can stop a morning** (the stale banner after 08:00 covers a morning that published no edition at all; a data-only edition counts as that day's brief, so after `E_AUTH` or `E_LIMIT` the banner stays off and the edition's own notice says that it has no new findings):
 
