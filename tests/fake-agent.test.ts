@@ -17,6 +17,8 @@ const SID = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
 const TOKEN = "fake-token-value-not-real-0001";
 const PROMPT = "Write `drafts/2026-10-14.json` as the schema says, then reply DONE.";
 const ZH_PROMPT = "Write `drafts/2026-10-14.zh.json` as the schema says, then reply DONE.";
+/** A Saturday's issue prompt: the issue pass names its draft, `drafts/D.issue.json`, and its context beside it. */
+const ISSUE_PROMPT = "Read `drafts/issue-context.json`, write `drafts/2026-11-28.issue.json` as the schema says, then reply DONE.";
 const ZH_PASS: AgentPass = {
   tools: ["WebFetch", "Read", "Write", "Edit"], settings: "routine/agent-settings-zh.json",
   allowed: ["WebFetch(domain:terms.naer.edu.tw)"], disallowed: ["Bash", "Agent", "Task", "NotebookEdit", "WebSearch", "Glob", "Grep"],
@@ -78,6 +80,7 @@ function callFake(argv: string[], w: { configDir: string; repo: string } | null,
 
 const draft = { schema_version: 1, date: "2026-10-14", items: [] };
 const zhDraft = { schema_version: 1, date: "2026-10-14", zh: true };
+const issueDraft = { schema_version: 1, date: "2026-11-28", issue: true };
 
 describe("FA1: every mode yields the expected transcript", () => {
   it("FA1: ok: init, the fetches and searches, the Write, then DONE; the draft is written", async () => {
@@ -624,6 +627,113 @@ describe("FA7: the Chinese pass: a call whose prompt names a drafts/....zh.json 
     const ctx = parseTranscript((await callFake(["-p", `Read drafts/2026-10-14.zh-context.json, then write ${path.join(w.repo, "drafts", "2026-10-14.json")}.`, "--session-id", SID], w)).stdout);
     expect([ctx.authFailed, ctx.isError]).toEqual([false, false]);
     expect(w.draft()).toEqual(draft);
+  });
+});
+
+describe("FA7b: the issue pass: a call whose prompt names a drafts/....issue.json file (R3's stage 9a)", () => {
+  const ISSUE = "drafts/2026-11-28.issue.json";
+  it("FA7b: it reads its own `issue` block and writes its own draft, drafts/D.issue.json, never the filing pass's", async () => {
+    const w = world({ mode: "ok", draft, issue: { mode: "ok", draft: issueDraft } });
+    const t = parseTranscript((await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), w)).stdout);
+    expect(t.isError).toBe(false);
+    expect(w.draft(ISSUE)).toEqual(issueDraft);
+    expect(w.draft()).toBeUndefined();
+    expect(w.draft("drafts/2026-11-28.json")).toBeUndefined();
+    expect(t.calls.find((c) => c.name === "Write")?.input).toEqual({ file_path: path.join(w.repo, "drafts", "2026-11-28.issue.json") });
+  });
+  it("FA7b: the issue pass is the English command with another prompt: the call carries the English tools and reports them", async () => {
+    const w = world({ mode: "ok", issue: { mode: "nodraft" } });
+    const r = await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), w);
+    expect(parseTranscript(r.stdout).tools).toEqual([...AGENT_TOOLS]);
+    expect(w.calls().at(-1)!.argv).toEqual(agentArgs(ISSUE_PROMPT, { sessionId: SID }));
+  });
+  it("FA7b: with no `issue` block the call is a clean run that writes nothing, whatever the top level and the Chinese block say", async () => {
+    for (const mode of ["ok", "auth", "limit", "nodraft"] as const) {
+      const w = world({ mode, draft, zh: { mode: "auth", draft: zhDraft } });
+      const r = await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), w);
+      const t = parseTranscript(r.stdout);
+      expect([r.code, t.isError, t.authFailed, t.limitHit, t.resultText], mode).toEqual([0, false, false, false, "DONE"]);
+      expect(w.draft(ISSUE), mode).toBeUndefined();
+      expect(w.draft(), mode).toBeUndefined();
+      expect(w.draft("drafts/2026-11-28.json"), mode).toBeUndefined();
+    }
+  });
+  it("FA7b: and the filing pass and the Chinese pass ignore the `issue` block", async () => {
+    const w = world({ mode: "ok", draft, zh: { mode: "ok", draft: zhDraft }, issue: { mode: "auth", draft: issueDraft } });
+    const en = parseTranscript((await callFake(agentArgs(PROMPT, { sessionId: SID }), w)).stdout);
+    expect([en.isError, en.authFailed]).toEqual([false, false]);
+    expect(w.draft()).toEqual(draft);
+    const zh = parseTranscript((await callFake(agentArgs(ZH_PROMPT, { sessionId: SID }, ZH_PASS), w)).stdout);
+    expect([zh.isError, zh.authFailed]).toEqual([false, false]);
+    expect(w.draft("drafts/2026-10-14.zh.json")).toEqual(zhDraft);
+    expect(w.draft(ISSUE)).toBeUndefined();
+  });
+  it("FA7b: every mode works on that pass: auth, limit, nodraft and mcp", async () => {
+    const auth = world({ mode: "ok", issue: { mode: "auth" } });
+    expect(parseTranscript((await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), auth)).stdout).authFailed).toBe(true);
+    const limit = world({ mode: "ok", issue: { mode: "limit" } });
+    const l = await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), limit);
+    expect([l.code, parseTranscript(l.stdout).limitHit]).toEqual([1, true]);
+    const none = world({ mode: "ok", issue: { mode: "nodraft", draft: issueDraft } });
+    await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), none);
+    expect(none.draft(ISSUE)).toBeUndefined();
+    const mcp = world({ mode: "ok", issue: { mode: "mcp" } });
+    const m = parseTranscript((await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), mcp, () => "kill")).stdout);
+    expect(sandboxViolations(m, [...AGENT_TOOLS])).toEqual(["unexpected tool mcp__probe__x", "an MCP tool is present"]);
+  }, 40_000);
+  it("FA7b: the three passes are counted apart: attemptModes and repairs run in each pass's own order", async () => {
+    const w = world({
+      mode: "ok", draft, attemptModes: ["ok", "nodraft"],
+      zh: { mode: "ok", draft: zhDraft, attemptModes: ["limit", "ok"] },
+      issue: { mode: "ok", draft: issueDraft, attemptModes: ["limit", "ok"], repairs: [{ issue: "repair-1" }, { issue: "repair-2" }] },
+    });
+    // Issue attempt 1, English attempt 1, Chinese attempt 1, issue attempt 2: each takes the next entry of its own list.
+    const i1 = await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), w);
+    expect(parseTranscript(i1.stdout).limitHit).toBe(true);
+    expect(parseTranscript((await callFake(agentArgs(PROMPT, { sessionId: SID }), w)).stdout).isError).toBe(false);
+    expect(w.draft()).toEqual(draft);
+    expect(parseTranscript((await callFake(agentArgs(ZH_PROMPT, { sessionId: SID }, ZH_PASS), w)).stdout).limitHit).toBe(true);
+    const i2 = parseTranscript((await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), w)).stdout);
+    expect(i2.isError).toBe(false);
+    expect(w.draft(ISSUE)).toEqual(issueDraft);
+    // The issue repairs run in the pass's own order, however many calls the other passes made between them.
+    await callFake(agentArgs(ISSUE_PROMPT, { resume: SID }), w);
+    expect(w.draft(ISSUE)).toEqual({ issue: "repair-1" });
+    await callFake(agentArgs(PROMPT, { resume: SID }), w);
+    await callFake(agentArgs(ISSUE_PROMPT, { resume: SID }), w);
+    expect(w.draft(ISSUE)).toEqual({ issue: "repair-2" });
+    expect(w.calls()).toHaveLength(7);
+  });
+  it("FA7b: delayMs is read from the pass's own block, and the top-level delay does not hold the issue pass back", async () => {
+    const w = world({ mode: "nodraft", delayMs: 3_000, issue: { mode: "nodraft", delayMs: 400 } });
+    const t0 = Date.now();
+    await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), w);
+    const took = Date.now() - t0;
+    expect(took).toBeGreaterThanOrEqual(400);
+    expect(took).toBeLessThan(3_000);
+  }, 20_000);
+  it("FA7b: resumeMode, repair, invalidDraft and draftPath are read from the pass's own block (a canary's own draft file)", async () => {
+    const w = world({ mode: "ok", draft, resumeMode: "auth", issue: { mode: "repair", invalidDraft: { bad: true }, repair: issueDraft, resumeMode: "limit", draftPath: "drafts/canary-ab12.issue.json" } });
+    await callFake(agentArgs(ISSUE_PROMPT, { sessionId: SID }), w);
+    expect(w.draft("drafts/canary-ab12.issue.json")).toEqual({ bad: true });
+    expect(w.draft(ISSUE)).toBeUndefined();
+    const resumed = parseTranscript((await callFake(agentArgs(ISSUE_PROMPT, { resume: SID }), w)).stdout);
+    expect(resumed.limitHit).toBe(true);
+    const en = parseTranscript((await callFake(agentArgs(PROMPT, { resume: SID }), w)).stdout);
+    expect(en.authFailed).toBe(true);
+  });
+  it("FA7b: a prompt naming any issue draft file, a canary's included, is the issue pass's; a context file whose name only starts like one is not", async () => {
+    const w = world({ mode: "ok", draft, issue: { mode: "auth" } });
+    const canary = parseTranscript((await callFake(["-p", "Write drafts/canary-ab12.issue.json now.", "--session-id", SID], w)).stdout);
+    expect(canary.authFailed).toBe(true);
+    const ctx = parseTranscript((await callFake(["-p", `Read drafts/2026-11-28.issue-context.json and drafts/issue-context.json, then write ${path.join(w.repo, "drafts", "2026-10-14.json")}.`, "--session-id", SID], w)).stdout);
+    expect([ctx.authFailed, ctx.isError]).toEqual([false, false]);
+    expect(w.draft()).toEqual(draft);
+  });
+  it("FA7b: a prompt that names a Chinese draft and an issue draft is the Chinese pass's, so a block of one pass never leaks into another", async () => {
+    const w = world({ mode: "ok", draft, zh: { mode: "auth" }, issue: { mode: "limit" } });
+    const both = parseTranscript((await callFake(["-p", "Write drafts/2026-10-14.zh.json from drafts/2026-10-14.issue.json.", "--session-id", SID], w)).stdout);
+    expect([both.authFailed, both.limitHit]).toEqual([true, false]);
   });
 });
 

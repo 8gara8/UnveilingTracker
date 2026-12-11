@@ -101,6 +101,12 @@ export interface FakeAgentConfig extends FakePassConfig {
    * apart from the English pass's calls. With no `zh` such a call is a clean run that writes nothing.
    */
   zh?: FakePassConfig;
+  /**
+   * What a call does whose prompt names a `drafts/....issue.json` file, the Saturday issue pass (SPEC §8.2 stage 9a): its own keys, counted
+   * apart from the filing pass's calls and the Chinese pass's, so a test gives the day draft and the issue draft apart. With no `issue`
+   * such a call is a clean run that writes nothing. A prompt that names a Chinese draft too is the Chinese pass's.
+   */
+  issue?: FakePassConfig;
 }
 
 /** One call the fake agent recorded: its argv, the names (never values) of its environment, its cwd. */

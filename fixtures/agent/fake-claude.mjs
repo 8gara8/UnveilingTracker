@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Test stand-in for the Claude CLI, for both agent passes (SPEC §10 P3 item 1, §8.2 "Tests"). tests/helpers/harness.ts
+// Test stand-in for the Claude CLI, for every agent pass (SPEC §10 P3 item 1, §8.2 "Tests"). tests/helpers/harness.ts
 // runs it through a POSIX sh wrapper script at UT_CLAUDE_BIN, because the agents' PATH has no Node on CI. It never
 // touches the network or the keychain. It prints stream-json events in the shapes of fixtures/agent/transcript-ok.jsonl.
 // Cyber's fixtures/agent/fake-claude.mjs at the fork commit 3ced1fb, adapted: it reports the tools its --tools flag
 // names (so a pass with another tool list sees its own), and it writes the draft that its prompt names, which is
-// `drafts/D.json` for the English pass or `drafts/D.zh.json` for the Chinese one.
+// `drafts/D.json` for the English filing pass, `drafts/D.issue.json` for the Saturday issue pass or `drafts/D.zh.json`
+// for the Chinese one.
 //
 // The agents' environment is minimal by design, so the config comes from $CLAUDE_CONFIG_DIR/fake-agent.json
 // (FakeAgentConfig in tests/helpers/harness.ts):
@@ -28,9 +29,15 @@
 //               test can look for the process later (the sh wrapper execs node, so it is the call's own pid)
 //   stderrText  written to standard error, with a newline, as the first thing it does (the harness stores it raw)
 //   draftPath   the draft path, in place of the one found in the prompt
-//   zh          the same keys again (all but `version` and `zh`), read by a call whose prompt names a `drafts/....zh.json`
-//               file: the Chinese pass. Its calls are counted apart from the English pass's (attemptModes, repairs),
-//               and nothing else of the top-level config applies to it
+//   zh          the same keys again (all but `version`, `zh` and `issue`), read by a call whose prompt names a
+//               `drafts/....zh.json` file: the Chinese pass. Its calls are counted apart from the English pass's
+//               (attemptModes, repairs), and nothing else of the top-level config applies to it
+//   issue       the same keys again (all but `version`, `zh` and `issue`), read by a call whose prompt names a
+//               `drafts/....issue.json` file: the Saturday issue pass (SPEC §8.2 stage 9a, §9.4). Its calls are counted
+//               apart from the filing pass's and the Chinese pass's, and nothing else of the top-level config applies
+//               to it, so a test sets the filing pass's `draft` and the issue's `draft` apart. With no `issue` such a
+//               call is a clean run that writes nothing. A prompt that names both a Chinese and an issue draft is the
+//               Chinese pass's
 // The tools in init are those of --tools, in the order given (the seven of the English pass without the flag); mode
 // "mcp" adds one MCP tool. The result text is "OK" for agent-check's smoke prompts and "DONE" for every other prompt.
 // Every call, --version included, appends { argv, envKeys, cwd } (environment names only, never values) to
@@ -40,10 +47,12 @@ import path from "node:path";
 
 const DEFAULT_TOOLS = ["WebSearch", "WebFetch", "Read", "Glob", "Grep", "Write", "Edit"];
 const DEFAULT_VERSION = "2.1.316 (Claude Code)";
-/** The draft a prompt names: today's English draft or Chinese draft, by date. */
-const DRAFT_RE = /[^\s`'"()<>]*drafts\/\d{4}-\d{2}-\d{2}(?:\.zh)?\.json/;
+/** The draft a prompt names: the day's English draft, the Saturday issue draft or the Chinese draft, by date. */
+const DRAFT_RE = /[^\s`'"()<>]*drafts\/\d{4}-\d{2}-\d{2}(?:\.zh|\.issue)?\.json/;
 /** A prompt that names any Chinese draft file, a canary's included, is the Chinese pass's. */
 const ZH_NAMED_RE = /drafts\/[^\s`'"()<>]*\.zh\.json/;
+/** A prompt that names any issue draft file, a canary's included, and no Chinese one, is the issue pass's. */
+const ISSUE_NAMED_RE = /drafts\/[^\s`'"()<>]*\.issue\.json/;
 
 const args = process.argv.slice(2);
 const configDir = process.env.CLAUDE_CONFIG_DIR ?? null;
@@ -51,7 +60,11 @@ const cfgFile = configDir ? path.join(configDir, "fake-agent.json") : null;
 const cfg = cfgFile && fs.existsSync(cfgFile) ? JSON.parse(fs.readFileSync(cfgFile, "utf8")) : {};
 
 const after = (flag, list = args) => (list.includes(flag) ? list[list.indexOf(flag) + 1] ?? null : null);
-const isZh = (list) => ZH_NAMED_RE.test(after("-p", list) ?? "");
+/** Which pass a call's argument list belongs to, by the draft its prompt names: "zh", "issue" or "en" (the filing pass). */
+const passOf = (list) => {
+  const text = after("-p", list) ?? "";
+  return ZH_NAMED_RE.test(text) ? "zh" : ISSUE_NAMED_RE.test(text) ? "issue" : "en";
+};
 
 /** Counts the --session-id calls of this pass recorded so far, this one included (the attempt number), and the --resume calls likewise. */
 let attemptNo = 0;
@@ -60,7 +73,7 @@ if (configDir && fs.existsSync(configDir)) {
   const call = { argv: args, envKeys: Object.keys(process.env).sort(), cwd: process.cwd() };
   const callsFile = path.join(configDir, "calls.jsonl");
   fs.appendFileSync(callsFile, `${JSON.stringify(call)}\n`);
-  const calls = fs.readFileSync(callsFile, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l).argv).filter((a) => isZh(a) === isZh(args));
+  const calls = fs.readFileSync(callsFile, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l).argv).filter((a) => passOf(a) === passOf(args));
   attemptNo = calls.filter((a) => a.includes("--session-id")).length;
   resumeNo = calls.filter((a) => a.includes("--resume")).length;
 }
@@ -71,9 +84,9 @@ if (!args.includes("-p") && (args.includes("--version") || args.includes("-v")))
 }
 
 const prompt = after("-p") ?? "";
-const zhPass = isZh(args);
-/** What this call reads: the whole config, or for the Chinese pass its own block. */
-const c = zhPass ? (cfg.zh ?? {}) : cfg;
+const pass = passOf(args);
+/** What this call reads: the whole config, or for the Chinese pass and the issue pass their own blocks. */
+const c = pass === "zh" ? (cfg.zh ?? {}) : pass === "issue" ? (cfg.issue ?? {}) : cfg;
 const resume = after("--resume");
 const sessionId = resume ?? after("--session-id") ?? "00000000-0000-4000-8000-000000000000";
 const mode = (resume ? c.resumeMode : c.attemptModes?.[attemptNo - 1]) || c.mode || "ok";
