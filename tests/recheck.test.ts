@@ -55,7 +55,14 @@ const TUESDAY = "2026-10-20";
 const SATURDAY = "2026-10-24";
 /** 03:20 Taipei on the Monday, as epoch ms. */
 const T0 = Date.parse(`${MONDAY}T03:20:00+08:00`);
-const config = sampleConfig();
+/**
+ * The repo's config with `fast_route_max` at 0: this file counts the usual watch's calls and budgets, so its watches read no fast route (a strict no-op, §5.8). The fast routes
+ * are tested in tests/recheck-fast.test.ts.
+ */
+const config: LoadedConfig = (() => {
+  const real = sampleConfig();
+  return { ...real, run: { ...real.run, budgets: { ...real.run.budgets, fast_route_max: 0 } } };
+})();
 
 let copies: SampleCopy[] = [];
 /**
