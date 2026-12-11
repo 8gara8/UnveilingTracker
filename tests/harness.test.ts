@@ -237,7 +237,7 @@ describe("the pre-receive hook (pushes)", () => {
     expect(commitAndPush(h, "content/state/days.json", "{}\n", "state: pace to 2026-10-06")).toBe(true);
 
     h.pushes("accept");
-    expect(["reject-pushes", "reject-briefs", "slow-pushes"].filter((m) => fs.existsSync(path.join(h.base, m)))).toEqual([]);
+    expect(["reject-pushes", "reject-briefs", "reject-issues", "slow-pushes"].filter((m) => fs.existsSync(path.join(h.base, m)))).toEqual([]);
     expect(commitAndPush(h, "content/briefs/2026-10-14.json", "{}\n", "edition: 2026-10-14 (full)")).toBe(true);
 
     const log = h.remoteLog();
@@ -245,6 +245,24 @@ describe("the pre-receive hook (pushes)", () => {
     expect(log.map((c) => c.files)).toEqual([["content/state/a.json"], ["content/state/days.json"], ["content/briefs/2026-10-14.json"]]);
     expect(log.every((c) => /^[0-9a-f]{40}$/.test(c.sha))).toBe(true);
     expect(log.at(-1)?.sha).toBe(h.git("rev-parse", "HEAD"));
+  }, T);
+
+  it("HN5e: reject-issues refuses the weekly issue's commit by its subject (`issue: D`, SPEC §8.7) and nothing else, and the other modes clear it", () => {
+    const h = harness();
+    h.pushes("reject-issues");
+    expect(fs.existsSync(path.join(h.base, "reject-issues"))).toBe(true);
+    expect(commitAndPush(h, "content/issues/2026-10-17.json", "{}\n", "issue: 2026-10-17")).toBe(false);
+    expect(commitAndPush(h, "content/briefs/2026-10-17.json", "{}\n", "edition: 2026-10-17 (full)")).toBe(true);
+    expect(commitAndPush(h, "content/briefs/2026-10-16.json", "{}\n", "data-only: 2026-10-16")).toBe(true);
+    expect(commitAndPush(h, "content/briefs/2026-10-15.json", "{}\n", "fix: the issue: 2026-10-17 note")).toBe(true);
+    h.pushes("reject-briefs");
+    expect(fs.existsSync(path.join(h.base, "reject-issues"))).toBe(false);
+    h.git("reset", "-q", "--hard", "origin/main");
+    expect(commitAndPush(h, "content/issues/2026-10-17.json", "{}\n", "issue: 2026-10-17")).toBe(true);
+    h.pushes("accept");
+    expect(h.remoteLog().map((c) => c.subject)).toEqual([
+      "edition: 2026-10-17 (full)", "data-only: 2026-10-16", "fix: the issue: 2026-10-17 note", "issue: 2026-10-17",
+    ]);
   }, T);
 
   it("HN5b: reject-briefs reads the subject, not the files: an edition subject is refused wherever its files are, and a subject that only mentions one is let through", () => {
@@ -330,7 +348,7 @@ describe("the pre-receive hook (pushes)", () => {
     expect(() => h.pushes({ slowSeconds: Number.NaN })).toThrow(/slowSeconds/);
     // Switching mode clears the others.
     h.pushes("accept");
-    expect(fs.readdirSync(h.base).filter((n) => ["slow-pushes", "reject-pushes", "reject-briefs"].includes(n))).toEqual([]);
+    expect(fs.readdirSync(h.base).filter((n) => ["slow-pushes", "reject-pushes", "reject-briefs", "reject-issues"].includes(n))).toEqual([]);
   }, T);
 
   it("HN7: commitOnRemote moves remote main past the hook, and the clone can fetch it", () => {
@@ -429,6 +447,27 @@ describe("the router behind deps.fetchImpl", () => {
     expect(await (await f(`${siteUrl()}/`)).text()).toContain(`content="${h.date} partial 2026-10-14T04:12:00+08:00"`);
   }, T);
 
+  it("HN8e: the site's page also writes the ut-issue meta, the date of the newest weekly issue of the remote (siteIssue overrides it), and none when the remote holds none", async () => {
+    const h = harness();
+    const f = h.deps.fetchImpl;
+    const page = async () => (await f(`${siteUrl()}/`)).text();
+    expect(commitAndPush(h, `content/briefs/${h.date}.json`, briefJson(h.date, "full", "2026-10-14T04:10:00+08:00"), "edition: x")).toBe(true);
+    expect(await page()).not.toContain("ut-issue");
+    expect(commitAndPush(h, "content/issues/2026-10-10.json", "{}\n", "issue: 2026-10-10")).toBe(true);
+    expect(commitAndPush(h, "content/issues/2026-10-17.json", "{}\n", "issue: 2026-10-17")).toBe(true);
+    expect(commitAndPush(h, "content/issues/notes.txt", "x\n", "fix: a file that is not an issue")).toBe(true);
+    expect(await page()).toContain('<meta name="ut-issue" content="2026-10-17">');
+    expect(await page()).toContain(`<meta name="ut-edition" content="${h.date} full 2026-10-14T04:10:00+08:00">`);
+    h.siteIssue("2026-10-03");
+    expect(await page()).toContain('<meta name="ut-issue" content="2026-10-03">');
+    h.siteIssue(null);
+    expect(await page()).not.toContain("ut-issue");
+    h.siteIssue("from-remote");
+    expect(await page()).toContain('content="2026-10-17"');
+    h.site(null);
+    expect((await f(`${siteUrl()}/`)).status).toBe(404);
+  }, T);
+
   it("HN8c: a single issue, as the owner-close reads of §8.9 ask for it (an issue of the list, its closer and all; 404 for a number the list lacks)", async () => {
     const h = harness();
     const f = h.deps.fetchImpl;
@@ -489,6 +528,14 @@ describe("the fake agent's files, inRoot and dispose", () => {
     });
     h.fakeAgent({ mode: "nodraft" });
     expect(JSON.parse(fs.readFileSync(path.join(h.claudeDir, "fake-agent.json"), "utf8"))).toEqual({ mode: "nodraft" });
+  }, T);
+
+  it("HN10d: the issue pass has its own block, beside the English keys and the `zh` block", () => {
+    const h = harness();
+    h.fakeAgent({ mode: "ok", draft: { day: true }, issue: { mode: "limit", draft: { issue: true }, attemptModes: ["ok"] }, zh: { mode: "nodraft" } });
+    expect(JSON.parse(fs.readFileSync(path.join(h.claudeDir, "fake-agent.json"), "utf8"))).toEqual({
+      mode: "ok", draft: { day: true }, issue: { mode: "limit", draft: { issue: true }, attemptModes: ["ok"] }, zh: { mode: "nodraft" },
+    });
   }, T);
 
   it("HN10c: the harness's fake runs through the harness's wrapper in the clone: a draft lands under root, the call is recorded", () => {

@@ -27,6 +27,7 @@ import { editionEvidence } from "@/fixtures/src/inputs";
 import { CONFIG_DIR, loadConfig, type LoadedConfig } from "@/lib/config";
 import { buildContext } from "@/lib/context";
 import { at } from "@/lib/dates";
+import { windowAnnouncement } from "@/lib/feeds/arxiv";
 import { metricsFor } from "@/lib/run-inputs";
 import type { AgentContext } from "@/lib/schema/context";
 import type { DraftBrief, DraftDay } from "@/lib/schema/draft";
@@ -36,6 +37,7 @@ import { Pack } from "@/lib/schema/pack";
 import { normalizeUrl } from "@/lib/urls";
 import { readContextInput } from "@/scripts/build-context";
 import { collect } from "@/scripts/collect";
+import { arxivApiUrl } from "@/scripts/lib/feeds";
 import { runPaths, type RunPaths } from "@/scripts/lib/paths";
 import { citedUrls } from "@/scripts/lib/snapshot";
 import { runMetrics } from "@/scripts/metrics";
@@ -45,6 +47,34 @@ import { contentBeforeD } from "./publish-world";
 
 /** A pipeline draft's `generated_at` when none is given: inside the news window's end and the deadline of every normal start from 03:20 to 03:40. */
 export const PIPELINE_GENERATED_AT = "2026-10-14T03:41:18+08:00";
+
+/**
+ * The pipeline's Saturday (SPEC §8.2 stage 9a): a Saturday of the sample's calendar with no stored issue (the sample's own issue is dated
+ * 2026-10-24), run over the records stored before 2026-10-14 like the Wednesday, with the feeds of `buildPipelineFeeds(PIPELINE_SATURDAY)`.
+ */
+export const PIPELINE_SATURDAY = "2026-10-17";
+
+/**
+ * A Saturday filing's `generated_at`: inside the news window's end (03:15) and the context's deadline, which a filing that starts from 03:20 to
+ * 03:25 gets as 03:39 (`filingBudget()` ends 12 + 4 minutes before `issueStartBy`, less the 5 minute context reserve).
+ */
+export const SATURDAY_GENERATED_AT = `${PIPELINE_SATURDAY}T03:36:00+08:00`;
+
+/**
+ * The Saturday's day draft (SPEC §4.5 `DraftDay`): a quiet day, no finding filed, no rung change and no decision. It keeps the one correction that
+ * answers the report JL closed before the run (the weekday draft's own), so that the validator has no REPORT_UPHELD to repair and the only page the
+ * agent reads is that correction's. `date` and `generatedAt` replace the Saturday's.
+ */
+export function pipelineSaturdayDraft(o: { date?: string; generatedAt?: string } = {}): Record<string, unknown> {
+  const { corrections } = filteredWeekdayDraft({});
+  return {
+    schema_version: 2, date: o.date ?? PIPELINE_SATURDAY, generated_at: o.generatedAt ?? SATURDAY_GENERATED_AT,
+    items: [], new_findings: [], returning: [], rung_changes: [], corrections, report_decisions: [], sources: [],
+  };
+}
+
+/** Every URL the Saturday's draft cites: what the fake agent reports as fetched. */
+export const pipelineSaturdayUrls = (): string[] => citedUrls(pipelineSaturdayDraft());
 
 /**
  * The stored findings that no brief of the 30 days before D carries (their `briefs` are empty in the sample): the sample's context lists them
@@ -105,14 +135,17 @@ export function pageHtml(text: string, types: readonly string[]): string {
   ].join("\n");
 }
 
-/** The days between the feeds' fixture morning (2026-10-22, the window the P2 fixtures were made for) and the pipeline's (2026-10-14). */
-const FEED_SHIFT_DAYS = 8;
+/** The feeds' fixture morning: the window the P2 fixtures were made for. */
+export const FEED_FIXTURE_DATE = "2026-10-22";
 
-/** `url` with every `2026-10-20` or `2026/10/20` date it carries moved back by FEED_SHIFT_DAYS (arXiv's windows are not shifted: those feeds stay stale). */
-function shiftedBack(url: string): string {
+/** The days between the feeds' fixture morning and `date`: 8 for the pipeline's Wednesday (2026-10-14), 5 for its Saturday. */
+export const feedShiftDays = (date: string): number => Math.round((Date.parse(`${FEED_FIXTURE_DATE}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86_400_000);
+
+/** `url` with every `2026-10-20` or `2026/10/20` date it carries moved back by `days` (arXiv's windows are not shifted: those feeds stay stale). */
+function shiftedBack(url: string, days: number): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return url.replace(/(?<!\d)(\d{4})([-/])(\d{2})\2(\d{2})(?!\d)/g, (_, y: string, sep: string, m: string, d: string) => {
-    const t = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d) - FEED_SHIFT_DAYS));
+    const t = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d) - days));
     return `${t.getUTCFullYear()}${sep}${pad(t.getUTCMonth() + 1)}${sep}${pad(t.getUTCDate())}`;
   });
 }
@@ -127,16 +160,31 @@ export interface PipelineFeeds {
   dispose(): void;
 }
 
-/** Writes the feeds folder (about 700 KB) under the system temp folder; the caller disposes it. */
-export function buildPipelineFeeds(): PipelineFeeds {
+/**
+ * Writes the feeds folder (about 700 KB) under the system temp folder; the caller disposes it. `date` is the morning the feeds are for (the
+ * pipeline's Wednesday by default, or `PIPELINE_SATURDAY`): the date-bearing requests of that morning answer with the fixture morning's bodies.
+ */
+export function buildPipelineFeeds(date: string = PIPELINE_DATE): PipelineFeeds {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ut-pipeline-feeds-")));
   fs.cpSync(path.join(REPO, "fixtures", "feeds"), dir, { recursive: true });
   const index = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8")) as Record<string, { file?: string; content_type?: string; status?: number }>;
-  // The date-bearing requests of the morning of 2026-10-14 (bioRxiv, medRxiv, PubMed, Crossref) are answered with the fixture morning's
-  // bodies, so that no feed fails: a failed feed makes the edition partial (SPEC §4.5) and tests/daily.test.ts D-PARTIAL reads that case alone.
+  // The date-bearing requests of the morning (bioRxiv, medRxiv, PubMed, Crossref) are answered with the fixture morning's bodies, so that no
+  // feed fails: a failed feed makes the edition partial (SPEC §4.5) and tests/daily.test.ts D-PARTIAL reads that case alone.
+  const days = feedShiftDays(date);
   for (const [key, entry] of Object.entries(index)) {
-    const shifted = shiftedBack(key);
+    const shifted = shiftedBack(key, days);
     if (shifted !== key && !Object.hasOwn(index, shifted)) index[shifted] = entry;
+  }
+  if (date !== PIPELINE_DATE) {
+    // arXiv reads the announcement of the morning's window in full and fails the feed when it cannot (SPEC §4.13); the fixtures hold the lists of
+    // the fixture morning only, so a morning on another date is given an empty list for each arXiv feed's window, which is a valid empty list.
+    const feeds = loadConfig(path.join(REPO, CONFIG_DIR)).sources;
+    const win = windowAnnouncement(date, feeds.arxiv_skipped);
+    if (win !== null) {
+      for (const feed of feeds.feeds.filter((f) => f.id.startsWith("arxiv-"))) {
+        index[arxivApiUrl(feed.url, feed.id, win)] = { file: "arxiv/empty.xml", content_type: "application/atom+xml; charset=UTF-8" };
+      }
+    }
   }
   const evidence = editionEvidence("weekday");
   const urls = pipelineUrls();

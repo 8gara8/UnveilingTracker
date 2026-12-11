@@ -8,8 +8,8 @@
 // from the remote is data.
 // Cyber's tests/helpers/harness.ts at the fork commit 3ced1fb, adapted: the UT_ variables and the `.ut-lock-sha`
 // marker, the `ut-edition` meta of the site (§6), the error-report intake of §8.9 (the issue list and a single issue,
-// which owner closes read), a hook that rejects the data-only and full edition commits of §8.7, and a fake agent for
-// both passes. `Sleep` and `EditionMeta` are spelled here as publish.ts and scripts/lib/deploy.ts spell them, so that
+// which owner closes read), a hook that rejects the data-only and full edition commits of §8.7 (and, from R3, the weekly issue's `issue: `
+// commit), a router that also writes the `ut-issue` meta, and a fake agent for the filing pass, the issue pass and the Chinese pass. `Sleep` and `EditionMeta` are spelled here as publish.ts and scripts/lib/deploy.ts spell them, so that
 // this file imports neither.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -117,7 +117,7 @@ export interface AgentCall {
 }
 
 /** How the stand-in GitHub treats pushes from now on (marker files in base). */
-export type PushMode = "accept" | "reject" | "reject-briefs" | { slowSeconds: number; reject?: boolean };
+export type PushMode = "accept" | "reject" | "reject-briefs" | "reject-issues" | { slowSeconds: number; reject?: boolean };
 
 export interface Harness {
   /** mkdtemp */
@@ -162,6 +162,11 @@ export interface Harness {
   issues(list: unknown[] | "fail"): void;
   /** The router's answer for `${siteUrl()}/` (default "from-remote": built from the remote's briefs/D.json, 404 when absent). */
   site(meta: EditionMeta | null | "from-remote"): void;
+  /**
+   * The `ut-issue` meta of that page (SPEC §6, §8.2 "Deploy check"): a date writes `<meta name="ut-issue" content="DATE">`, null leaves it out,
+   * and the default "from-remote" writes the date of the newest `content/issues/DATE.json` of the remote's main (none: no meta).
+   */
+  siteIssue(date: string | null | "from-remote"): void;
   /** Every request the router answered or refused, in order. */
   requests(): { method: string; url: string }[];
   /** A commit on remote main through a scratch clone (e.g. a code commit touching scripts/); the hook is not run. Returns its sha. */
@@ -205,7 +210,8 @@ const gitIn = (cwd: string, args: readonly string[]) => gitRaw(cwd, args).replac
 
 /**
  * The pre-receive hook: sleeps on slow-pushes, rejects on reject-pushes, rejects a range holding a data-only or a full
- * edition commit (subjects `data-only: ` and `edition: `, SPEC §8.7) on reject-briefs. Fixed text only.
+ * edition commit (subjects `data-only: ` and `edition: `, SPEC §8.7) on reject-briefs and a range holding a weekly issue's
+ * commit (subject `issue: `, SPEC §8.7) on reject-issues. Fixed text only.
  */
 function hookScript(base: string): string {
   return [
@@ -221,12 +227,19 @@ function hookScript(base: string): string {
     `    if git log --format=%s "$range" | grep -q -e '^data-only: ' -e '^edition: '; then echo "harness: edition commits are rejected" >&2; exit 1; fi`,
     "  done",
     "fi",
+    'if [ -f "$base/reject-issues" ]; then',
+    "  while read -r old new ref; do",
+    '    case "$new" in *[!0]*) ;; *) continue ;; esac',
+    '    case "$old" in *[!0]*) range="$old..$new" ;; *) range="$new" ;; esac',
+    `    if git log --format=%s "$range" | grep -q -e '^issue: '; then echo "harness: issue commits are rejected" >&2; exit 1; fi`,
+    "  done",
+    "fi",
     "exit 0",
     "",
   ].join("\n");
 }
 
-const MARKERS = ["reject-pushes", "reject-briefs", "slow-pushes"] as const;
+const MARKERS = ["reject-pushes", "reject-briefs", "reject-issues", "slow-pushes"] as const;
 
 function urlOf(input: RequestInfo | URL): string {
   if (typeof input === "string") return input;
@@ -234,11 +247,12 @@ function urlOf(input: RequestInfo | URL): string {
   return input.url;
 }
 
-function editionHtml(meta: EditionMeta): string {
+function editionHtml(meta: EditionMeta, issueDate: string | null = null): string {
   return [
     "<!DOCTYPE html>",
     '<html lang="en"><head><meta charset="utf-8">',
     `<meta name="ut-edition" content="${meta.date} ${meta.edition} ${meta.published_at}">`,
+    ...(issueDate === null ? [] : [`<meta name="ut-issue" content="${issueDate}">`]),
     "<title>Unveiling Tracker</title></head><body><p>Harness site.</p></body></html>",
     "",
   ].join("\n");
@@ -258,6 +272,7 @@ export function makeHarness(o: HarnessOptions = {}): Harness {
   let token: string | null = "test-token";
   let issueList: unknown[] | "fail" = [];
   let siteMode: EditionMeta | null | "from-remote" = "from-remote";
+  let issueMode: string | null | "from-remote" = "from-remote";
   let seedSha = "";
   const seen: { method: string; url: string }[] = [];
   const waits: number[] = [];
@@ -271,6 +286,18 @@ export function makeHarness(o: HarnessOptions = {}): Harness {
     } catch {
       return null;
     }
+  };
+
+  /** The date of the newest `content/issues/DATE.json` of the remote's main, or null (the site's `ut-issue` meta, SPEC §6). */
+  const newestIssue = (): string | null => {
+    let names: string;
+    try {
+      names = gitRaw(remote, ["ls-tree", "--name-only", "main", "content/issues/"]);
+    } catch {
+      return null;
+    }
+    const dates = names.split("\n").map((n) => /^content\/issues\/(\d{4}-\d{2}-\d{2})\.json$/.exec(n.trim())?.[1]).filter((d): d is string => d !== undefined).sort();
+    return dates.at(-1) ?? null;
   };
 
   const issuesBase = `https://api.github.com/repos/${run.repos.repo}/issues`;
@@ -309,7 +336,7 @@ export function makeHarness(o: HarnessOptions = {}): Harness {
         meta = siteMode;
       }
       if (!meta) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain" } });
-      return new Response(editionHtml(meta), { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+      return new Response(editionHtml(meta, issueMode === "from-remote" ? newestIssue() : issueMode), { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
     throw new TypeError(`harness router: unexpected ${method} ${url}`);
   }) as typeof fetch;
@@ -346,6 +373,7 @@ export function makeHarness(o: HarnessOptions = {}): Harness {
       if (mode === "accept") return;
       if (mode === "reject") fs.writeFileSync(path.join(base, "reject-pushes"), "");
       else if (mode === "reject-briefs") fs.writeFileSync(path.join(base, "reject-briefs"), "");
+      else if (mode === "reject-issues") fs.writeFileSync(path.join(base, "reject-issues"), "");
       else {
         if (!Number.isFinite(mode.slowSeconds) || mode.slowSeconds < 0) throw new Error(`pushes: invalid slowSeconds ${mode.slowSeconds}`);
         fs.writeFileSync(path.join(base, "slow-pushes"), `${mode.slowSeconds}\n`);
@@ -368,6 +396,9 @@ export function makeHarness(o: HarnessOptions = {}): Harness {
     },
     site(meta) {
       siteMode = meta;
+    },
+    siteIssue(d) {
+      issueMode = d;
     },
     requests: () => seen.map((r) => ({ ...r })),
     commitOnRemote(files, subject) {
