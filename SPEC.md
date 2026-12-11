@@ -7321,11 +7321,8 @@ name, when it has one, so that DATE_MISMATCH holds the draft's `date` to it (a C
 
 ### 8.7 publish.ts
 
-> **Redesign v0.5:** from R3 this section is replaced by §12.6 (publishing the day file and the weekly issue); the
-> 2026 catch-up publishes through it first, with the commit form `catch-up:` and `publishCatchUp()` (below, and §8.14).
-
 ```
-tsx scripts/publish.ts --date D [--data-only] [--state] [--force] [--dry-run]
+tsx scripts/publish.ts --date D [--data-only | --state | --issue] [--force] [--dry-run]
 ```
 
 Exit 0 published, 1 refused or failed, 2 usage. A publish that is not `--dry-run` reads and writes `content/` only,
@@ -7343,20 +7340,21 @@ layout check, push with retries, `pushPending()` and `dropPendingEditions()`), w
 | Form | Files | Subject |
 |---|---|---|
 | status | `status/D.json`; a run's end commit also `archive-index.json` when the link check has results (§8.11) | `status: D · run <run_id> started`, `status: D · run <run_id> finished (<outcome>)`, or, closing attempt 1 and opening attempt 2 in one commit, `status: D · run <run_id> finished (<outcome>); retry <retry_id> started` |
-| data-only | `briefs/D.json`, `status/D.json`, the staged `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` (none of the three when the tree already holds `metrics/D.json`), the findings the script rung changes touch, `reports.json` (intake), `archive-index.json` | `data-only: D` |
-| full | `briefs/D.json` and any earlier brief (or day file), `issues/<id>.json` or `learn/<id>.json` a `removed` correction rewrites, `status/D.json`, the staged `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` when the tree does not hold `metrics/D.json` yet (the data-only commit did not put it there), new and changed `findings/*.json`, the deletion of `findings/<id>.json` for each id in `ContentChanges.dropped` (a `--force` rerun's, below), `glossary.json`, `corrections.json`, `reports.json`, `archive-index.json` | `edition: D (full)`, `(partial)`, `(full, English-only)` or `(partial, English-only)` (English-only when `languages.zh` is false) |
+| data-only | the day file `briefs/D.json`, `status/D.json`, the staged `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` (none of the three when the tree already holds `metrics/D.json`), the findings the script rung changes touch, `reports.json` (intake), `archive-index.json` | `data-only: D` |
+| full | the day file `briefs/D.json` and any earlier brief or day file, `issues/<id>.json` or `learn/<id>.json` a `removed` correction rewrites, `status/D.json`, the staged `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` when the tree does not hold `metrics/D.json` yet (the data-only commit did not put it there), new and changed `findings/*.json`, the deletion of `findings/<id>.json` for each id in `ContentChanges.dropped`, of `issues/<id>.json` for each in `issuesDropped` and of `learn/<id>.json` for each in `learnDropped` (a `--force` rerun's, below), `glossary.json`, `corrections.json`, `reports.json`, `archive-index.json` | `edition: D (full)`, `(partial)`, `(full, English-only)` or `(partial, English-only)` (English-only when `languages.zh` is false) |
 | state | `state/pace-weekly.json` alone, never a metrics file (after go-live, `backfill --push`) | `state: pace to <cutoff>` |
 | catch-up | once: `findings/<id>.json` for each new finding, `issues/<special issue id>.json`, `learn/<id>.json` for each piece, `glossary.json` when a term was added and `archive-index.json`; no brief, status or metrics file (§8.14) | `catch-up: <special issue id>` |
+| issue | `issues/D.json`, the Learn piece it names when its file changes (a new piece, or a stored one that gains its first use), each Learn piece a forced replace gives back its unused state, the deletion of each Learn piece the replaced issue first published, `glossary.json` when a new piece adds a term, `archive-index.json`, and on an `issue_due` run the staged `metrics/D.json` and `metrics/inputs/D.json` when the tree lacks them; never the Pace state, which is the `state` form's alone; no day file, status or finding file | `issue: D` |
 
 A subject holds dates, run ids, outcomes, the words `full` and `partial` and a special issue's id, and nothing else, so that no model
 text reaches a subject: `commitTitle()` throws when a date is no calendar date, a run id is not of the form
 `YYYYMMDD-HHMMSS`, an outcome is not one of a run's `outcome` values (`RUN_OUTCOMES`, §4.8), an edition is
-neither `full` nor `partial` or a special issue id is not one (`ID_PATTERNS.specialIssue`, at most `ISSUE_ID_MAX` characters), and `COMMIT_RE` matches the forms above and no other. The `, English-only` part
+neither `full` nor `partial` or a special issue id is not one (`ID_PATTERNS.specialIssue`, at most `ISSUE_ID_MAX` characters), and `COMMIT_RE` matches the forms above and no other (the issue form's subject as `issue: YYYY-MM-DD`, with no suffix, time or label; `CommitArgs.issue` is `{ date }`). The `, English-only` part
 belongs to the full form's two subjects (`full` and `partial`) and follows the brief's own `languages.zh`; the
-data-only subject has none, whatever its brief's `languages.zh` is (`composeDataOnly()` sets it from the Pace
-sentence and the findings the brief names, so a data-only brief can have it true).
+data-only subject has none, whatever its day file's `languages.zh` is (`composeDataOnly()` sets it from the findings
+the day file names, so a data-only day file can have it true).
 
-`validateAll()` judges the tree as it will stand after the commit. The data-only and full commits name D as the
+`validateAll()` judges the tree as it will stand after the commit. The data-only, full and issue commits name D as the
 edition being published (`publishing: D`, §4.12 "Stored records"); the status and state commits name none,
 since the tree of D's first status commit holds no `briefs/D.json`, and a `publishing` date with no brief in
 the tree is an XREF error; the catch-up's commit names the special issue (`publishing: { issue: id }`, §4.12 "Stored records"). XREF also asks each stored brief for the files it points at (§4.12), so the tree of a
@@ -7369,10 +7367,12 @@ layout error in that tree either (§3).
 
 **Before anything is written.** The edition calls read the tree after the sync of `main` (below), so an edition that another machine
 pushed since the last fetch counts. `publishDataOnly()` refuses when `briefs/D.json` is in that tree, whatever its
-edition, since a data-only brief composed over a full or partial one would leave that edition's findings pointing
-at a brief that no longer lists them; `publishFull()` refuses a full or partial brief D unless `--force` is given,
+edition, since a data-only day file composed over a full or partial one would leave that edition's findings pointing
+at a day file that no longer lists them; `publishFull()` refuses a full or partial brief D unless `--force` is given,
 and replaces a data-only one. Both refuse with `PublishError("already published")` and write nothing, and neither
-replaces a committed metrics file. A stored file that is there and cannot be read (it is not JSON, or it fails
+replaces a committed metrics file. `publishIssue()` refuses, in this order and before it composes anything, a date that
+is no Saturday (`PublishError("not a Saturday")`), a tree with no `briefs/D.json` (`"no day file"`: the issue is written
+on the day file) and a stored `issues/D.json` unless `--force` is given (`"already published"`). A stored file that is there and cannot be read (it is not JSON, or it fails
 its schema) is never replaced by what the call composes: for `glossary.json`, `corrections.json`, `reports.json`
 and `archive-index.json`, and for a `findings/<id>.json` named for a finding id (a file that holds another finding's id counts as
 unreadable; a new finding could take that id, since ids count from the findings read, and overwrite the file), the call stops with
@@ -7409,19 +7409,31 @@ and main is back where the loop started. Either way nothing reaches origin's `ma
 
 After the push, Cyber's step 9 asks `git ls-remote origin refs/heads/main` (15 s, on a git handle with no
 deadline) whether origin's `main` is the commit. A commit that origin does not show and an answer that cannot be
-read (the command fails or times out) both count as not landed. An edition commit that did not land is removed,
+read (the command fails or times out) both count as not landed. An edition or issue commit that did not land is removed,
 so that an edition never waits locally for a later push: `git reset --hard HEAD^` (the tree was clean before the
 call) and `PublishError("push")`, or the `PublishError("validation")` that the push loop raised when a rebased
 tree failed its check. Before the removal it is asked about once more: twice in all when the push was accepted,
 once when the push failed. A status or state commit that did not land stays local for `pushPending()` and the
 call throws `PublishError("push")`, except that a `SyncError` (a refused rebase) and the loop's validation
 refusal are thrown as they are; such a commit is asked about once after an accepted push and not at all after one
-that failed. `pushPending()` returns `{ pushed }` and throws `PublishError("pending edition")` while a data-only
-or full commit is among the local ones (a `state:` or `catch-up:` commit is pushed like a status one); `dropPendingEditions()` returns `{ dropped }`, the number of local
+that failed. `pushPending()` returns `{ pushed }` and throws `PublishError("pending edition")` while a data-only,
+full or issue commit is among the local ones (a `state:` or `catch-up:` commit is pushed like a status one); `dropPendingEditions()` returns `{ dropped }`, the number of local
 commits it reset away, with no list of subjects.
 
-`applyDraft()` (`lib/apply.ts`) turns the two drafts into writes: new findings get ids (§4.3), `depth`,
-`first_brief`, `briefs`, `terms`, `seen_as` and `added`; returning findings get their `since_then` note,
+`composeDataOnly()` (`lib/data-only.ts`) writes a data-only day file (§4.5): `edition` `data_only`, `format` `day`, `pace` `{ status,
+metrics_file }` (no sentence), `items` `[]`, `note` null, `corrections` `[]`, `sources` `[]`, `status_note` `DAY_DATA_ONLY_NOTICE` and `computed`
+all zero, with the script's rung changes (§5.8) as `rung_changes` lines each carrying the route of its entry (`CHANGE_ROUTE`: a retraction
+and an expression of concern null, a journal version `peer_review`), newest first. Its `breaking` is the finding `breakingOf()` picks among
+those lines (a data-only day file holds falls only, §4.12 BREAKING), so the front page can lead with it even when the filing pass fails;
+the full edition's `applyDraft()` recomputes it over the whole day. Its `languages.zh` is true unless a finding the day file names (a rung
+line, `breaking` or a decided report) has `title.zh` null or a D rung note without `zh`. `publishDataOnly()` writes it through the same
+`changeFiles()` as the full edition, and never rolls back an issue: it files nothing, and a Saturday issue D is written only after the
+filing.
+
+`applyDraft()` (`lib/apply.ts`) turns the day draft (`DraftDay`, §4.5) and, from P6, the Chinese draft into writes. It first calls
+`rollbackIssue()` and then `rollbackEdition()` (below) on the world it was given, so that a rerun starts from the records as they
+stood before the earlier run. Then new findings get ids (§4.3), `depth` `item` (a day file has no story, so every new
+finding is filed at item size), `first_brief`, `briefs`, `terms`, `seen_as` and `added`; returning findings get their `since_then` note,
 new sources (ids continuing their list) and rung entries; every finding written gets `updated` D and its
 `disclosure` (§4.4). A new finding's rung entries are written with the draft's `route` and `checks` (each check's source id mapped
 through the finding's own source ids), its `big_if_holds` English-only (`zh` null until P6), `catch_up` false and each source's
@@ -7450,28 +7462,86 @@ to D, the last date that changed the file. A correction that names an issue or a
 `applyDraft()` also refuses (`ApplyError` `SCHEMA`, "correction K of the draft is refused") a correction that
 `correctionTruthProblem()` refuses: one on `rung`, on a rung entry's `rung` or `route`, or on an issue's snapshot (`developments.*.rung`,
 `route`, `field`, `significance`, and the issue's `ladder` and `waiting`); the validator refuses the same with SCHEMA (§4.5), and the write
-refuses it too, whatever its caller. A day file's `computed` has no Lead, ideas, also-noted or review words and its `finding_count` is
-its `items`. The brief's `computed.zh_chars` is the Chinese page total that ZH_CHARS counts (`zhPageTotal()`,
+refuses it too, whatever its caller. A day file's `computed` has no Lead, ideas, also-noted or review words, its `word_count` is the English words of the updates
+its `items` carry and of the title and the first four explainer parts of each item that is new (a removed text counting none),
+its `finding_count` is the length of `items` and its `source_count` is its own `sources` plus the sources its new findings added
+that day. Its `sources` hold only the brief-level sources that a returning entry or a rung entry of the day cites (`b1`, `b2`, ...;
+a new finding's sources are its own `s` ids and are not listed). Its `note` is `dayNote(items.length, screened)` (§4.5), `screened`
+being the run record's `candidates.ranked` (`ApplyInput.screened`, which `publishFull()` passes from the record it reads, so the
+note holds the number the summary prints; null when that record has no `candidates`, as a hand publish's own record has none, and the note
+then has no "candidates screened" clause). Its `breaking` is `breakingOf()` over the day's whole file, the
+script's lines carried from a data-only day file included, from the findings as the commit stores them and every correction in force,
+the day's own among them: it is recomputed after the corrections are applied, so a stored data-only `breaking` is overwritten. Its
+`status_note` is the partial or English-only notice as for any edition, never `DAY_DATA_ONLY_NOTICE`. The brief's `computed.zh_chars` is the Chinese page total that ZH_CHARS counts (`zhPageTotal()`,
 §4.12), null for an English-only edition; no stored-record rule recounts it. Everything is validated again
 as stored before the commit.
 
-**Issues, Learn pieces and the index.** Apply writes weekday briefs only: `ContentChanges.brief` and `DataOnlyChanges.brief` are a
-`WeekdayBrief`, since a day file is written by R3 and is only ever rewritten here, and no edition of R1 creates an issue or a Learn
-piece (the 2026 catch-up's one commit does, below). `ContentChanges.issues` and `.learn` hold the ones a `removed` correction rewrote, and publish writes them through their
-schemas to `issues/<id>.json` and `learn/<id>.json`. `StoredWorld.issues` and `.learn` are optional: absent means the world holds
-none to list. `updateArchiveIndex()` writes the index's `issues` list (newest `date` first, then id) and `learn` list (by id) from the
-lists the call passes (every stored one after the edition), else from the previous index's own with `corrected` set again from the
-corrections; a Learn piece the call wrote or rewrote has its sources registered under the ref `learn/<id>`, and an issue cites no source
-and has no ref (`issueRow()`, `learnRow()`, `sortIssueRows()` and `sortLearnRows()` build and order the rows). `publishStatus()`'s
-default index has both lists empty. No stored file is rewritten to gain a key (§4.1): a stored file without a key R1 added reads the
-key's default, and publish writes the key whenever it writes that file again for another reason, through the schema. So a normal weekday
-publish writes the same findings, briefs and index as before, but for the new keys: `route`, `checks`, `big_if_holds`, `catch_up`,
-`affiliation` and `released` on the entries it writes anew, and `issues: []` and `learn: []` in the index. The tree check
-(`CONTENT_LAYOUT`) reads `classifyPath()`, so it accepts `issues/<id>.json` and `learn/<id>.json` where FILE_LAYOUT does (§3, §4.12).
+**Day files, issues, Learn pieces and the index.** `ContentChanges.brief` and `DataOnlyChanges.brief` are a `DayFile` (§4.5): a run
+never writes a weekday brief, and the old formats are only read (`rollbackEdition()` reads one as it reads a day file, and a
+`removed` correction rewrites an old brief where it must, §4.10). `applyDraft()` writes no issue and no Learn piece of its own:
+`ContentChanges.issues` and `.learn` hold the ones a `removed` correction rewrote and the Learn pieces whose `first_used` a rolled-back
+issue gave back (`learnRewritten`), a removal's rewrite of the same piece winning, and publish writes them through their schemas to
+`issues/<id>.json` and `learn/<id>.json`. `ContentChanges.issuesDropped` and `.learnDropped` list, by id, the issue D that an earlier run
+wrote and the Learn pieces only that issue published, which `rollbackIssue()` took out; publish deletes their files in the same commit as
+the findings in `dropped` (`changeFiles()` sets `issues/<id>.json` and `learn/<id>.json` to null), and the archive index loses their rows
+and their `learn/<id>` refs (`updateArchiveIndex()`'s `droppedRefs` option, which also names the dropped findings). `changeFiles()` writes
+the files a composer's result names: the day file, the findings written, the issues and Learn pieces rewritten, the rewritten earlier
+briefs (`rewritten`) and those deletions. `StoredWorld.issues` and `.learn` are optional: absent means the world holds none to list.
+`updateArchiveIndex()` writes the index's `issues` list (newest `date` first, then id) and `learn` list (by id) from the lists the call
+passes (every stored one after the edition), else from the previous index's own with `corrected` set again from the corrections; a Learn
+piece the call wrote or rewrote has its sources registered under the ref `learn/<id>`, and an issue cites no source and has no ref
+(`issueRow()`, `learnRow()`, `sortIssueRows()` and `sortLearnRows()` build and order the rows). `publishStatus()`'s default index has both
+lists empty. No stored file is rewritten to gain a key (§4.1): a stored file without a newer key reads the key's default, and publish
+writes the key whenever it writes that file again for another reason, through the schema. The entries a publish writes anew carry
+`route`, `checks`, `big_if_holds`, `catch_up`, `affiliation` and `released`, and the index carries its `issues` and `learn` lists. The tree
+check (`CONTENT_LAYOUT`) reads `classifyPath()`, so it accepts `issues/<id>.json` and `learn/<id>.json` where FILE_LAYOUT does (§3, §4.12).
 `lib/stored-records.ts` holds the readers that publish, `validate.ts` and the context share: `readIssue()`, `readLearnPiece()`,
 `readIssues()`, `readLearnPieces()`, `unreadableRecords()`, `catchUpDates()` (a catch-up finding's date, the earliest special issue
 that lists it), `isIssueFileId()` and `isLearnFileId()`, which decide a valid id through `classifyPath()` so that the layout and the
 readers agree.
+
+**The weekly issue's apply.** `applyIssue()` (`lib/apply-issue.ts`) builds the Saturday issue from a validated `DraftIssue`, the run's
+`IssueContext` and the stored world, as pure as `applyDraft()`. It refuses with an `ApplyError`, in this order: `NOT_SATURDAY` when D is no
+Saturday, `DATE` when the draft or the context is for another date, `NO_DAY` when no day file or brief D is stored, `ISSUE_EXISTS` when
+`issues/D.json` is stored and `force` is not set; then, as it builds, `NO_FINDING` for a development whose finding is not stored (a `based_on`
+finding that is not stored is left to LEARN_BASIS and XREF), `NO_LEARN` for a `learn.id` that names no stored piece, `ID_RANGE` when the
+Learn id and its `-2` to `-99` suffixes are all taken, `TERM_EXISTS` for a new term whose id the glossary (or the piece itself) already holds,
+`ISSUE_CORRECTED` (from the rollback below), `SCHEMA` and `STORED_INVALID`. With `force` it first calls `rollbackIssue()` on the world.
+It writes the issue's own fields: `id` D, `format` `weekly`, `covers`, `languages` `{ en: true, zh: false }`, `published_at`, `late`
+(`lateOf()`), each development's `field` and `significance` (as `filedAs()` files the finding on D) and its `rung` and `route` as the record
+stood on D (the last entry recorded on or before D, and the route of the entry that put the finding there, `routeOf()`), `ladder`, `waiting`
+and `waiting_total` from `issueWindowFacts()` (which takes `config.checkers.checkers`, as the issue context's builder passes it too),
+`trend.metrics_file` (`metrics/D.json`), `disclosure` (the paths `week`, `developments.<i>`, `trend` and `didnt_hold.<i>`, in that order,
+where `mentionsAnthropic()` matches or a development's finding has `disclosure` true), `status_note` (`statusNote()` as for a full
+English-only edition), `computed` (`issueComputed()`) and `provenance` (`run_id`, `code_commit`, and `data_cutoff` of the day file D). The
+result is parsed with the `Issue` schema.
+
+The Learn piece of an issue: a new piece (`learn.new`) gets the id `termIdOf(title)` (`-2` to `-99` when taken), its sources numbered
+`l1` to `lN` with `affiliation`, `seen_as` (from the run's evidence) and `added` D, a term for each `new` term (id `termIdOf(term)`, `zh` null,
+`first_finding` null, `first_learn` the piece, `first_date` D, `fields` the fields, as filed on D, of the findings the piece is based on, in
+`FIELDS` order, or every field when it is based on none), `disclosure` (`findingDisclosure()` over its words and sources, or a `based_on`
+finding with `disclosure` true), and `published`, `first_used` and `updated` D. A stored piece (`learn.id`) that has no `first_used` gains
+`first_used` D and `updated` the later of its own `updated` and D; one that was used before is left exactly as stored. The glossary is
+returned only when its terms changed, and the archive index is `updateArchiveIndex()` with the issues and Learn pieces after the call.
+Before it returns, `applyIssue()` runs the stored-record rules over the day file D, the issue and the piece as the records being published
+(`validatePublished()` with `publishing: D`) and throws `STORED_INVALID` on an error; the rules that read the whole folder (ISSUE_SECTIONS,
+ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS and XREF's issue checks) run in `validateAll()` before the commit, as for an edition. It returns
+`IssueChanges`: `issue`, `learn`, `learnIsNew` (the draft wrote the piece), `learnWritten` (the piece differs from the stored file or there is
+none, so its file is written; a caller reads this, never `learnIsNew`), `replaced` (an issue D was stored and this call replaced it),
+`glossary` (null when unchanged), `archiveIndex`, `world`, `issuesDropped` (always `[]`: a replaced issue is overwritten), `learnDropped`,
+`learnRewritten` (from the rollback, without the piece the new issue names, which is overwritten or left as it was) and `validation`.
+
+`rollbackIssue(world, D)` (`lib/apply-issue.ts`) takes issue D out of the stored world, for a run that replaces it. It is a no-op (the same
+world, empty lists) when no issue D is stored. Otherwise it removes `issues/D.json`; the Learn piece the issue names when that piece was
+first published on D and no other stored issue names it, with the glossary terms whose `first_learn` is that piece and their rows and
+`learn/<id>` references in the archive index (an address left with no reference is dropped); and the first use the issue set on a stored
+piece: `first_used` goes back to null (or to the date of the earliest other issue that names the piece) and `updated` to the newest of the
+piece's `published`, the date of a `removed` correction of it and that `first_used` (`updated` is never null). It refuses with
+`ISSUE_CORRECTED` when a stored correction names the issue (`issue_id` D), a piece it would drop (`learn_id`) or a term it would drop
+(`term_id`): the correction would point at nothing. It returns `{ world, issuesDropped, learnDropped, learnRewritten, termsDropped }`. It is
+called by `applyDraft()` first, so that a `--force` rerun's edition commit carries the drops and stage 9's `validateAll()` judges a tree with
+no issue D (the run then fails with the day file D standing when it refuses, and a person resolves the correction first), and by
+`applyIssue()` when `force` replaces an issue alone.
 
 **The 2026 catch-up's commit.** `publishCatchUp()` is the one call that writes a special issue, Learn pieces and a batch of new findings,
 once, for `catchup --push` (§8.14, which has the checks and the push's steps). It takes the run lock the caller holds, then opens as every
@@ -7484,7 +7554,7 @@ published")`), validates the tree as it will stand in a copy under `logs/catchup
 the files into `content/`, validates them again, commits exactly them (a refusal if any other path is staged) with the subject
 `catch-up: <special issue id>` and pushes with the edition calls' loop. A failure, a refusal or a stopping signal puts `content/` back as it
 was (`catchUpRollback()`, which also removes the folders the call created), and a push that fails once its retries are used drops its own
-commit (step 9 above), so the catch-up never waits locally. `isEditionSubject()` is true for `data-only:` and `edition:` subjects only, so a
+commit (step 9 above), so the catch-up never waits locally. `isEditionSubject()` is true for `data-only:`, `edition:` and `issue:` subjects only, so a
 `catch-up:` commit that a kill left local is pushed by the next morning's `pushPending()`, like a status or state commit.
 
 A returning note or an agent's rung entry (a returning entry's `rung`, or one in `rung_changes`) may cite
@@ -7493,25 +7563,30 @@ rung entries cite its `s` ids already. So `applyDraft()` copies each brief-level
 entry cites into that finding with the next `s` id, its `seen_as` and `added` set as for a new finding's
 source, and rewrites the note's `source_ids` or the entry's `source_id` to it; a source whose address the
 finding already holds (by `normalizeUrl()`) is not added again, and its id is cited. The edition's date
-joins `briefs` for each finding the edition shows (its story, its items and its deep dive's finding), and
+joins `briefs` for each finding the day file shows (its items, new and returning), and
 `first_brief` where that is null (a Ledger seed that the edition shows first, which keeps `history` true, §8.13);
-a finding that the brief only names (in the Lead, `rung_changes`, a correction, a report or the review) keeps its
+a finding that the day file only names (in `rung_changes`, `breaking`, a correction or a report) keeps its
 `briefs`, which XREF does not ask of it (§4.12).
 
 A rerun of D (`--force` over a full or partial edition) starts from the stored records as they stood before
-the earlier run: `rollbackEdition()` (`lib/apply.ts`) takes out what that run wrote, and the validate loop
-and the manual publish judge the rerun's draft against the same earlier world (`beforeEarlierRun()`), so
-that the draft is no duplicate of its own earlier edition. A finding that run first published on D, and that
+the earlier run: `applyDraft()` calls `rollbackIssue()` first and `rollbackEdition()` (`lib/apply.ts`) after it, so that the
+edition commit carries the drops of an issue D too, and the validate loop and the manual publish judge the rerun's draft against the
+earlier world that `beforeEarlierRun()` makes by `rollbackEdition()` alone, so that the draft is no duplicate of its own earlier edition.
+`rollbackEdition()` reads the stored brief of D as it finds it: a day file's script lines (each with its `route`) are carried into
+`rung_changes` as stored, and a line carried from an older stored brief has `route` null. A finding that run first published on D, and that
 no later edition shows, is dropped with the terms first used in it: the full commit deletes its
 `findings/<id>.json` (`ContentChanges.dropped`), the archive index loses its references (an address left
 with none leaves the index), and its id stays used (§4.3), so the rerun's new findings number on from the
 highest stored counter. In any other finding the earlier run wrote, its agent rung entries recorded on D,
 its dated note D and the trailing sources that only those cited are taken out, and D leaves `briefs` until
 the rerun adds it again. A source that a rung entry's `checks` cite counts as cited (a check never loses its post); a release in
-`artefacts.released` goes with a source the rollback takes out, and stays when a remaining source holds its address; and a term is dropped only when it has a `first_finding` that was dropped, so a term a Learn piece first defined is
-never dropped by a rerun. The script's rung entries recorded on D stay, since the data-only edition wrote
-them: when brief D is stored, its script lines are carried into `rung_changes`, and an entry that a finding
-already holds is not written twice. Corrections and reports stay as the earlier run left them: a correction
+`artefacts.released` goes with a source the rollback takes out, and stays when a remaining source holds its address; and `rollbackEdition()` drops a term only when it has a `first_finding` that was dropped, so a term a Learn piece first
+defined survives it, while `rollbackIssue()` drops such a term with its piece. A term that the rolled-back piece first defined
+stays when a finding of the rerun lists it as an existing term (`new: false`, which the filing context permits because the glossary it
+shows is the stored one): `applyDraft()` re-creates it from the stored term with `first_finding` the new finding, `first_learn` null and
+`first_date` D, its `fields` widened by the finding's field, so the finding becomes its first use. The script's rung entries recorded on D
+stay, since the data-only edition wrote them: when brief D is stored, its script lines are carried into the day file's `rung_changes`,
+and an entry that a finding already holds is not written twice. Corrections and reports stay as the earlier run left them: a correction
 identical in date, target, type, path, text, reason and report to a stored one is reused under its id and
 never added twice, and a report that the agent decided on D may be decided again. A first run of D has none
 of these marks, and nothing changes.
@@ -7525,9 +7600,10 @@ A correction that answers a report, through the `correction` of a decision on an
 its own `report_id` for a report JL upheld (§8.9), is stored with `trigger: "reader_report"` and that
 report's id as `report_id`, and the report gets the correction's id as `correction_id`.
 
-A manual `publish.ts --date D` validates `drafts/D.json` against §8.6's defaults (the run's files and the
-stored records, the latter as they stood before any earlier run of D) and refuses an invalid draft, or a missing or
-unreadable `logs/D.context.json` or `logs/D.evidence.json` (exit 1, nothing published). A missing, invalid or
+A manual `publish.ts --date D` reads `logs/D.context.json` as the filing context (`FilingContext`, §4.15), validates
+`drafts/D.json` against §8.6's defaults with `validateDay()` (the run's files and the stored records, the latter as they stood
+before any earlier run of D) and refuses an invalid draft (a draft that is not a day draft is refused with SCHEMA), or a missing,
+unreadable or other-format `logs/D.context.json` or a missing or unreadable `logs/D.evidence.json` (exit 1, nothing published). A missing, invalid or
 other-day `packs/D.json` is no pack and no refusal: the draft is judged without it, with §8.6's `INPUT_MISSING`
 warning naming the checks that were skipped (`scripts/validate.ts`, by contrast, makes a missing default pack a
 usage error). A manual publish gives the archive index the same hashes the morning's does: the hash of the
@@ -7539,6 +7615,30 @@ with the edition; a missing or unreadable log is no intake and leaves `reports.j
 edition is published English-only (`languages.zh` false, the English-only notice), as after `E_ZH`, and
 publish prints why. Until P6 builds the Chinese pass (§10), it reads no Chinese draft: every manual edition is
 English-only, and it prints `English-only edition: this version builds no Chinese edition (SPEC §10 P6).`
+
+**The Saturday issue.** `publishIssue(options, deps)` (`scripts/publish.ts`) takes one options object, `PublishOptions` and `{ force, draft,
+context, evidence, snapshots }` (the validated `DraftIssue`, the in-memory copy of the issue context, `logs/D.issue-evidence.json` read or
+null, and the snapshots' hashes for the archive entries of addresses first cited today), and returns the commit's `PublishResult`. It opens
+the repository as every form does (the target check, the clone, the sync), refuses as "Before anything is written" says, then builds the
+issue in memory with `applyIssue()` (an `ApplyError` is `PublishError("compose")`) and writes through the plan these files and no other: the
+staged `metrics/D.json` and its inputs manifest when the tree lacks them (stage 3 stages them on an `issue_due` run; never the Pace state),
+`issues/D.json`, the Learn piece when `learnWritten`, each piece in `learnRewritten`, `glossary.json` when `glossary` is not null,
+`archive-index.json`, and the deletion of each piece in `learnDropped`. The plan validates the tree as it will stand with `publishing: D`
+before the commit, as for an edition, so a record that fails publish's own rules (XREF, the stored-record rules) is
+`PublishError("validation")` and nothing is committed. The commit is `issue: D`; it carries no status file, since the end-of-run status
+commit carries the run's `issue` record.
+
+By hand, `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D --issue` reads `drafts/D.issue.json`, `logs/D.issue-context.json`,
+`logs/D.issue-evidence.json` and the stored records, judges the draft with `validateIssueDraft()` (§8.6, the whole stored world included) and
+publishes it, giving the archive index the hashes of the snapshots in `cache/snapshots/` of each address `issueCitedUrls()` lists (§4.12). It
+is refused before the draft is read off Saturdays (`Nothing published: D is not a Saturday.`) and without a stored day file D
+(`Nothing published: content/briefs/D.json is not stored, and the issue is written on the day file.`), and as the other forms are: while
+`logs/.lock` is held, off arm64, with a set `UT_CONTENT_DIR` unless `--dry-run`, and after 11:00. `--dry-run` writes the issue into
+`logs/dry-run/D/` and prints `Dry run: the issue for D is in logs/dry-run/D.`; a real publish prints `Issue for D published (sha7).`, and an
+issue stored with the same words prints `Nothing to publish: the stored issue of D already holds this draft.` `--force` replaces an issue
+already stored: the draft is judged against the world as it stands after `rollbackIssue()` took the earlier issue out (a rollback the stored
+records refuse is a refusal of the command, exit 1), and `publishIssue()` writes the replacement and the drops in one commit. `--issue` is
+exclusive of `--data-only` and `--state` (`--data-only, --state and --issue cannot be used together.`, exit 2).
 
 ### 8.8 Chat edition
 
