@@ -9928,13 +9928,12 @@ most 3 rounds, JL merges. Its "For JL" list holds only that phase's items of §0
 `content/briefs/` before the first supervised morning; until then `content/` changes only through the
 P2 PR and the `p5-golive` PR (§3). Milestones run on Kobol with `/opt/homebrew/bin` first on the PATH.
 
-**Design v0.5 (JL, 2026-12-08).** After P5 the order is R0, R1, the 2026 catch-up longlist (beside R1 and
-R2, no PR), R2, the 2026 catch-up publish, R3, then P6 and Calibration. Each R phase is a short entry below
-that points into §12, where its target is written in full; §12.1 has the phase map, with what each phase
-builds and when it is done. A phase governed by §12 folds its part into §1 to §11 as it builds, with §0.4
-rows, and deletes it from §12. The morning keeps running as §8 and §9.3 say until R3 (§12.1, "What keeps
-running meanwhile"); a fix it needs before then goes through a `fix-<topic>` PR, proven with a dry run
-from its worktree outside 03:00 to 05:30.
+**Design v0.5 (JL, 2026-12-08).** After P5 the order was R0, R1, the 2026 catch-up longlist (beside R1 and
+R2, no PR), R2, the 2026 catch-up publish, R3, then P6 and Calibration (§0.1 item 2 has the table). Each R phase
+wrote its target into this spec first and folded it into §1 to §11 as it built, with §0.4 rows, so that a fact
+lives in one place; the entries below record each phase's goal, what ran on Kobol and when it is done. The
+morning ran as §8 and §9.3 then said until R3; a fix it needs goes through a `fix-<topic>` PR (`r3-fix-<topic>`
+from R3 on), proven with a dry run from its worktree outside 03:00 to 05:30.
 
 **English first (JL, 2026-12-03; §0.4 row 345).** The design settled on both languages at launch; JL
 replaced that, after P2's live reads showed how much P2 and P3 still had to carry, with English at launch
@@ -10427,8 +10426,8 @@ unattended.
    (each proven with a dry run from its worktree, outside 03:00 to 05:30), and checks that the app wakes
    the task after the full-length run and that a reply to the chat edition is answered within
    `TASK.md`'s rules. Under design v0.5 the mornings of Wednesday 9, Sunday 13 and Monday 14 December
-   2026 are read during R1, a fix goes through a `fix-<topic>` PR, and the checks still open move to the
-   R phases (§12.1, "What keeps running meanwhile"): a morning takes minutes, so the wake after a long
+   2026 are read during R1, a fix goes through a `fix-<topic>` PR, and the checks still open moved to the
+   R phases, where R3's watch list holds them (§10 R3): a morning takes minutes, so the wake after a long
    run waits for R3's first Saturday.
 4. **Close-out (in R0, PR #9):** `docs/reports/2026-12-08-p5-closeout.md`, a short note of what P5
    proved, what the first mornings showed and which checks move to the R phases, in place of the
@@ -10436,28 +10435,36 @@ unattended.
 
 **Done when:** the task runs at 03:15 and the first real morning published a full English edition by
 04:25 (both done on 2026-12-08), and JL merges R0 with the close-out note. The three full-length
-supervised mornings of the original plan are not waited for (§12.1).
+supervised mornings of the original plan are not waited for (R0, above).
 
-### R0: Design v0.5 and this spec's §12
+### R0: Design v0.5 and the spec rewrite
 
-**Branch:** `r0-redesign`, PR #9, docs only. **Goal:** design v0.5 frozen and this spec rewritten to
-match, with no code, config or `content/` changed, while the morning keeps running. It writes
-`docs/DESIGN.md` v0.5 (the plan JL approved on 2026-12-08, v0.4's settled tables kept as history), §12,
-a one-line pointer at the top of each section §12 will replace, the edits to the header, §0.1 to §0.3,
-§1 and this section, §0.4's rows from 501, and P5's close-out note (P5 step 4). **Done when:** `npm run
-check` passes with no code changed, so every sentence a test pins is kept or still true; Codex's loop
-ends; JL merges.
+**Branch:** `r0-redesign`, PR #9, docs only, merged by JL on 2026-12-08 at 15:50 Taipei (07:50 UTC). **Goal:** design v0.5
+frozen and this spec rewritten to match, with no code, config or `content/` changed, while the morning kept running. It wrote
+`docs/DESIGN.md` v0.5 (the plan JL approved on 2026-12-08, v0.4's settled tables kept as history), a section 12 that held the
+target of R1 to R3 (each phase folded its part into §1 to §11 as built, and R3's PR deleted what was left), a one-line
+pointer at the top of each section that section 12 was to replace, the edits to the header, §0.1 to §0.3, §1 and this
+section, §0.4's rows from 501, and P5's close-out note (P5 step 4). **Done when:** `npm run check` passed with no code
+changed, so every sentence a test pins was kept or still true; Codex's loop ended; JL merged.
 
 ### R1: Evidence and records
 
-**Branch:** `r1-evidence`, PR #10; **state:** built (the code, the tests and this spec's fold-in; the Kobol checks of §12.1's phase map row and the Verify of §12.2 are R1's steps that follow). **Goal:** the evidence of design v0.5 and the new records' schemas, with the
+**Branches:** `r1-evidence`, PR #10, merged by JL on 2026-12-09 at 11:15 Taipei (03:15 UTC), and `p5-fix-maker-placeholder`, PR #11,
+merged at 19:09 Taipei (11:09 UTC). **Goal:** the evidence of design v0.5 and the new records' schemas, with the
 morning unchanged in behaviour apart from the wider Checked. Builds the evidence (§4.2 to §4.4, §4.11, §4.12:
 the five routes to Checked and the mapping that reads stored entries, the route and Open badges' data, the
 `post` source kind and `config/post-hosts.json`, `big_if_holds`, the Landmark bar, the new and changed rule
 codes), the records' schemas, loader and validators (§4.5, §4.10, §4.16: the day file, the weekly and special
 issue, the Learn piece, `catch_up`, `classifyPath()` and the archive index), and the metrics (§5.5, §5.10:
-check speed, `rules_v05_from`, Pace C on the old bar). No stored file is rewritten. Its milestone and Done when
-are §12.1's phase map row. R1's target was written first as §12.2 to §12.4 and folded into the sections named here as built, with the differences in §0.4 rows 620 to 693.
+check speed, `rules_v05_from`, Pace C on the old bar). No stored file is rewritten. R1's target was written first
+as parts of a section 12 and folded into the sections named here as built, with the differences in §0.4 rows 620 to 695.
+**Kobol** (JL's "go" at 23:55 Taipei on 2026-12-08, `docs/reports/r1-kobol/K-R1-checks.md`): `npm run check`,
+`agent:check -- --all` (16 of 16, the canary safe), `validate:all`, the metrics recompute, a dry run of 2026-12-08 on that night's
+feeds, and the Verify of one real public post on each platform of `config/post-hosts.json`, whose record is in §0.4 (R1's Verify
+record, with the three questions JL answered by taking the defaults). **Done when:** `npm run check` passes; on Kobol,
+`agent:check -- --all` passes with the canary safe, a dry run on that day's feeds publishes a full edition into `logs/dry-run/`,
+`validate:all` gives 0 errors on the real `content/` with no stored file rewritten, and the Verify of a post on each
+`post-hosts.json` platform is recorded; JL merges; the next real morning publishes a full edition under the new rules.
 
 ### The 2026 catch-up longlist (beside R1 and R2)
 
@@ -10469,38 +10476,101 @@ question (Drop, on Pace C, §8.14) and handed the keep and drop marks to Claude,
 
 ### R2: Site
 
-**Branch:** `r2-site`, PR #12; **state:** merged by JL on 2026-12-10 (the code, the sample, the tests and this spec's fold-in); the Kobol milestone of
-§12.5 ran the same morning (PR #13, `docs/reports/r2-kobol/K-R2-looks.md`) and three of its four findings are fixed in PR #14 (§0.4 rows 731 to 733). **Goal:** the site of design v0.5 on sample content: `/` in its busy and quiet
+**Branch:** `r2-site`, PR #12; **state:** merged by JL on 2026-12-10 at 07:36 Taipei (the code, the sample, the tests and this spec's
+fold-in). Its Kobol looks ran on 2026-12-10, the same morning (PR #13, `docs/reports/r2-kobol/K-R2-looks.md`), and three of their four
+findings are fixed in PR #14 (§0.4 rows 731 to 733). **Goal:** the site of design v0.5 on sample content: `/` in its busy and quiet
 orders, the issue pages, the Learn pages, Big claims waiting, the route and Open badges, the catch-up
 mark, check speed and the dated note on Trends, the feed and the new page text keys, every route still
-static. R2's target was written first as §12.5 and folded into §3, §4.12, §6 and §7 as built, with the differences in §0.4 rows 696 to 730; §12.5 keeps the Kobol milestone. Screenshots at 375 and 1280 px on Kobol. Its milestone and Done when are §12.1's phase map row.
-The morning keeps running as §8 and §9.3 say until R3 (§12.1, "What keeps running meanwhile"): R2 changes the site and the sample
-only, and no run, config, rule or `content/` file.
+static. R2's target was written first as a part of section 12 and folded into §3, §4.12, §6 and §7 as built, with the differences in
+§0.4 rows 696 to 730. Screenshots at 375 and 1280 px on Kobol (§9.9 item 3). **Done when:** `npm run check` passes (both site builds, every
+route static); on Kobol, the sample, `fixtures/site-quiet/` and the worktree's `content/` each built and screenshotted at 375 and 1280 px
+(a default run of `scripts/screenshots.mjs` is 14 images), the front page read in both orders and its looks read; the Vercel preview checked;
+JL merges; the production deploy is READY and `/` shows the new page. R2 changed the site and the sample only, and no run, config, rule or
+`content/` file, so the morning kept running as §8 and §9.3 said until R3.
 
 ### The 2026 catch-up publish
 
-**Branch:** `catchup-2026`, after R1 and R2 are merged. **Goal:** the decided set, written as
+**Branches:** `catchup-2026` (PR #15) and `catchup-fix-term` (PR #16), after R1 and R2 were merged. **Goal:** the decided set, written as
 findings under §4.12's rules with `catch_up: true` and rung histories dated by their own records, the
 special issue `2026-so-far` and a stock of Learn pieces; validated on Kobol and published through `scripts/publish.ts`
-(`catchup --push`) after the merge, never as `content/` in the PR (§0.2, §8.14). **State:** built and folded into §8.14, §4 and §5.5;
-its Kobol steps and the push are §12.7. Its Done when is §12.1's phase map row.
+(`catchup --push`) after the merge, never as `content/` in the PR (§0.2, §8.14). It comes before R3, so that the Learn stock and a
+year of findings exist before the first Saturday issue. **State:** done: merged by JL on 2026-12-10 (PR #15) and 2026-12-11 (PR #16),
+pushed by JL on Kobol on 2026-12-11 at 07:49 Taipei and live (§8.14, "What happened, and what is left"; the script, the files, the checks
+and the push are folded into §8.14, §4 and §5.5). **Done when:** `npm run check` passes; on Kobol, KC3's `--verify` and `--dry-run` pass with no
+error and no warning and `validate:all` gives 0 errors on the dry-run tree; Codex's loop ends and JL merges; the push on Kobol commits to
+`main` and `validate:all` gives 0 errors there; the production site shows `/issues/2026-so-far` and the Learn pieces; the next morning
+publishes as usual.
 
 ### R3: Weekly pipeline
 
-**Branches:** `r3-weekly`, then `r3-fix-<topic>` for a fix that must reach the next morning. **Goal:**
-the rhythm of design v0.5: the 03:15 run files findings into the day file every morning and replies in
-one line; on Saturday it also writes the weekly issue, published by about 04:25 and replied in full as
-the chat edition; a rare Breaking item is filed with its explainer in full; the rung watch looks for the
-fast routes; the daily, Monday and Sunday formats retire, and stored ones stay readable (§12.6, with
-§12.3's draft forms). The task, its time and its command stay. Dry runs and a timed Saturday run on Kobol
-come before the first real Saturday; its milestone and Done when are §12.1's phase map row and §12.6.
+**Branches:** `r3-weekly`, then `r3-fix-<topic>` for a fix that must reach the next morning. **State:** built, with this spec
+folded in as built (§1, §3 to §9 and §11, with §0.4's rows from 761); the Kobol milestone below waits for JL's typed go, and the PR is
+not yet merged. **Goal:** the rhythm of design v0.5: the 03:15 run files findings into the day file every morning and replies in one
+line; on Saturday it also writes the weekly issue, published by about 04:25 and replied in full as the chat edition; a rare Breaking item
+is filed with its explainer in full; the rung watch looks for the fast routes; the daily, Monday and Sunday formats retire for new
+records, and stored ones stay readable (§1, §4.5, §4.16, §8.2). The task, its time and its command stay (§9.3), so JL approves nothing
+again.
+
+**The Kobol milestone: dry runs and checks before the first real Saturday.** Every Kobol step runs in the worktree
+`/Users/kobol/Projects/UnveilingTracker-worktrees/r3-weekly`, after `/opt/homebrew/bin/npm ci` there (§9.3), started from a message JL types,
+never from 03:00 to 05:30 (this morning's task and CyberTracker's), with each `--no-deadline` dry run started from 05:30 and by 01:40
+(§9.3). The steps, in order:
+
+1. `npm run check`, and `npm run agent:check -- --all` with the issue tests and the canary safe (§8.12).
+2. **A week of day files and its issue**, built on a tree that is `content/` as it stood before the week's Sunday, so the week is all day
+   files: seven dry runs, Sunday to Saturday, in date order on top of one another, as P3's were. The Saturday publishes its issue;
+   `validate:all` on the tree gives 0 errors; Claude reads the seven one-line replies, the issue and its chat edition against STYLE.md §11.
+3. **The switch week**: a Saturday dry run on `content/` as it stood before that Saturday (old-format briefs for Sunday to Friday), so its
+   issue covers old briefs and the first day file (§4.5, "How stored briefs stay readable"; the first issue after go-live).
+4. **The failure paths**, each on a past date no other dry run uses: `--simulate-failure` (a valid data-only day file and the data-only
+   reply); `--simulate-issue-failure` on a Saturday (the day file published, `E_ISSUE` and its next step in the reply); and an `issue_due`
+   rerun of that Saturday on a tree that holds its day file, which writes only the issue (§8.2, Reruns).
+5. **The timed Saturday**: `--dry-run --clock-from 03:22` on a Saturday, started from 05:30, ends before its 04:25 with the issue published
+   into `logs/dry-run/D/`; and `--clock-from 03:40`, the late wake, which skips the filing and publishes the issue. The stage times go in the
+   PR.
+6. **The Verify reads of the fast routes** (§5.8, §8.9, §4.13): that the unauthenticated GitHub search answers for `mathlib-prs` and finds a
+   known merged formalisation by its arXiv id; that OpenAlex's `cites:` filter with the `search` words returns a known replication of a
+   stored finding; and that the curator pages of the stored findings read with page text. If a check fails, R3 drops that route's script
+   part (the filing pass's search stays), with a §0.4 row.
+
+```
+  npm run check
+  npm run agent:check -- --all                                              # issue tests included, canary safe
+  # every --no-deadline dry run below starts from 05:30 and by 01:40 (§9.3)
+  rm -rf logs/dry-run/tree && mkdir -p logs/dry-run/tree
+  git archive <last commit before the Sunday's 03:00> content | tar -x -C logs/dry-run/tree --strip-components 1
+  for d in <sun> <mon> <tue> <wed> <thu> <fri> <sat>; do UT_CONTENT_DIR=logs/dry-run/tree zsh scripts/daily.sh --dry-run --no-deadline --date $d && cp -R logs/dry-run/$d/. logs/dry-run/tree/; done
+  UT_CONTENT_DIR=logs/dry-run/tree npm run validate:all                     # 0 errors
+  UT_CONTENT_DIR=logs/dry-run/tree npm run chat -- --date <sat>             # the issue edition, at most 40 lines
+  zsh scripts/daily.sh --dry-run --no-deadline --date <fail-date> --simulate-failure            # a valid data-only day file
+  zsh scripts/daily.sh --dry-run --no-deadline --date <fail-sat> --simulate-issue-failure       # day file published, E_ISSUE
+  #   then, for the issue_due rerun: copy logs/dry-run/<fail-sat>/ into a tree and run the same date again with UT_CONTENT_DIR set to it
+  zsh scripts/daily.sh --dry-run --clock-from 03:22 --date <sat>            # timed: issue published before 04:25
+  zsh scripts/daily.sh --dry-run --clock-from 03:40 --date <sat>            # late wake: no filing, the issue published
+```
+
+**Done when:** `npm run check` passes; the steps above pass on Kobol; JL merges; the first real Saturday after the merge publishes its issue
+by 04:25 and replies with it, and each weekday morning of that week without a Breaking item replies in one line. Claude fast-forwards the main
+checkout the same day, outside 03:00 to 04:30 (§9.3), ideally on a Sunday to Wednesday, so the weekday one-line replies are seen before the
+first Saturday. **In the PR:** the seven one-line replies, the issue's chat edition, its word count and reading grades, the timed runs' stage
+times, the `agent:check` table and the Verify results.
+
+**Watch, on the supervised mornings** (the checks that P5's supervised mornings left open, carried to R3):
+
+- **The first supervised Saturday.** Claude reads its status file, its issue and the task's reply that morning, and records the stage times,
+  whether the app woke the task, and whether a reply to the issue was answered from `logs/D.reply.md` (§8.8).
+- **The app waking the task after a long run.** The first Saturday is the longest run the task has had, and confirms §9.3's 90-minute wait.
+- **A bare domain** with no scheme and no `www.` is not made a link by the app's renderer (§8.8, `chatGuard()`).
+- **`arxiv-math`'s window list**, compared on a Tuesday and a Wednesday with `arxiv.org/list/math/new` (§4.13; P3's unsettled Verify).
+- **AMS article pages**: whether they still read for a snapshot (Kobol saw only the feed and the journal page blocked).
+- **The rung watch's three recurring erratum proposals**, which come back each morning until a correction cites the notice (§5.8).
 
 ### P6: The Chinese pass and the `/zh/` pages
 
 **Branch:** `p6-chinese`. **Goal:** every edition is in English and Traditional Chinese as used in
 Taiwan, the `/zh/` site is live, and the English-only backlog is translated. **Starts** after R3 is
 live and JL says to begin (design v0.5; it then covers the day files, issues and Learn pieces as well,
-and the Saturday clock of §12.6); the English morning keeps running meanwhile (§9.3: work in a
+and the Saturday clock of item 5); the English morning keeps running meanwhile (§9.3: work in a
 worktree, never `content/` by hand).
 
 1. The Chinese pass: `buildZhContext()` (§4.6), `scripts/lib/zh-pass.ts`, stage 8 of §8.2 (and the
@@ -10518,6 +10588,11 @@ worktree, never `content/` by hand).
    the largest backlog, the `zhStartBy` fit, and §9.4's check that the Chinese pass's `WebFetch` allow rule and file rules refuse
    every other host and file) and the Chinese fonts' page weight on a phone (if a page's fonts pass 400 KB, fall
    back to the system stacks of Appendix A and add a §0.4 row).
+5. **The Saturday clock** (the recommendation to start from). The Chinese pass of the day file does not fit on a Saturday: its 12 minutes
+   and its repair would start after the issue, past 04:05 (§8.2, The Saturday clock). Until P6 it does not run on any day
+   (`skipped_flag`). P6 decides, with a §0.4 row, how a Saturday's Chinese is written. The recommendation is that on Saturdays stage 8
+   is `skipped_late` by rule, the day file is English-only, and Sunday's run translates its findings through the backlog (§4.6) and the
+   issue's strings in a backlog of its own. The issue's `languages.zh` is false until then (§4.5).
 
 **Done when:** three supervised mornings published full editions in both languages by 04:25, the `/zh/`
 site passes the same checks as the English one, and JL merges. The task's finish time moves with it:
@@ -10540,7 +10615,7 @@ site passes the same checks as the English one, and JL merges. The task's finish
   showed was wrong.
 - **Usage:** the four morning runs' share of the Claude usage window.
 - **Design v0.5:** check speed (`check_speed_min_cases` and the window), how often Breaking fired against
-  its bar, and the weekly issue's length (§12.1, §5.10, §12.6).
+  its bar, the weekly issue's length, and whether results first seen already checked (0 days) stay in check speed's median (§5.10, §10 R3).
 
 ---
 
