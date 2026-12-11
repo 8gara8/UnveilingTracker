@@ -4387,6 +4387,8 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
     const r = lastRun(h);
     expect(stageOf(r, "data_only")).toMatchObject({ status: "skipped", note: NOTES.dataOnlyUpSince(upAt) });
     expect(stageOf(r, "preflight").note ?? "").not.toContain(NOTES.issueDue);
+    // D109's issue_due rerun has collect, draft, validate and publish all `skipped`; here the filing's stages ran.
+    expect(statuses(r)).toMatchObject({ collect: "ok", data_only: "skipped", draft: "ok", validate: "ok", publish: "ok", deploy: "ok" });
     expect(vi.mocked(collect).mock.calls.length).toBe(before.collect + 1);
     expect(vi.mocked(runMetrics).mock.calls.length).toBe(before.metrics + 1);
     expect(agentRuns(h)).toHaveLength(1);

@@ -1,6 +1,6 @@
 // The stored issues and Learn pieces a run reads from `content/` (SPEC §4.16 "Files, ids and the layout"), beside the readers of `lib/run-inputs.ts`
 // for briefs, findings and the lists. R1 built the schemas and these readers before any phase wrote one of the records (the catch-up and the Saturday run
-// do), so publish, the validator's stored-records reader and the re-check can read, rewrite and flag them from the first day.
+// were the first to), so publish, the validator's stored-records reader and the re-check can read, rewrite and flag them from the first day.
 //
 // Pure reads, as run-inputs.ts: nothing writes, and a file that is missing, is not JSON or breaks its schema is `null` (or left out of a list,
 // with a line to the optional `log`). `contentDir` is an absolute folder (`RunPaths.content`). A file is named for its record's id
