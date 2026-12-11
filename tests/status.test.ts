@@ -119,6 +119,16 @@ describe("run records (§4.8)", () => {
     expect(zhNotRun("not_run")).not.toBe(zhNotRun("not_run"));
   });
 
+  it("the issue notes are exactly the words the chat edition's reply lines build on, each with a final full stop (SPEC §8.2, §8.8)", () => {
+    // lib/chat.ts's ISSUE_LINES (R3's chat lane) are these texts without the full stop; changing a word here changes the reply.
+    expect(NOTES.issueFailed("E_ISSUE")).toBe("Weekly issue not published (E_ISSUE).");
+    expect(NOTES.issueFailed("E_AUTH")).toBe("Weekly issue not published (E_AUTH).");
+    expect(NOTES.issueTooLate).toBe("Weekly issue not written: too late (it can be rerun from 05:30).");
+    expect(NOTES.issueNoDay).toBe("Weekly issue not written: no day file is stored for this date.");
+    expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only was set.");
+    expect(NOTES.issueSimulated).toBe("Simulated issue failure (--simulate-issue-failure).");
+  });
+
   it("the issue record (R3) has eight keys in order, is null on a new record, and issueNotRun gives the three not-attempted forms (SPEC §4.8)", () => {
     const rec = record();
     expect(rec.issue).toBeNull();

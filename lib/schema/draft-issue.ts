@@ -47,7 +47,7 @@ export const DraftIssueLearn = z.strictObject({
 export const DraftIssue = z.strictObject({
   schema_version: z.literal(1),
   date: IsoDate.describe("The Saturday, from the issue context"),
-  generated_at: IsoTimestamp.describe("When you finished: after the day draft validated and before the issue deadline"),
+  generated_at: IsoTimestamp.describe("When you finished: after the issue context's built_at and before its deadline"),
   week: words("At most 150 words, one paragraph: what moved, and whether it was busy or quiet"),
   developments: z.array(DraftIssueDevelopment).describe("Ranked, most important first; at most 12, at most 3 for each field"),
   trend: DraftIssueTrend,

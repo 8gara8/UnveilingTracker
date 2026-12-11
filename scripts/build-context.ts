@@ -123,25 +123,28 @@ export function readContextInput(o: { root: string; date: string; deadline: numb
 /**
  * The issue context's inputs for a Saturday (SPEC §4.15, §8.5): the config, every stored finding, correction, issue and Learn piece, the briefs
  * and day files dated D minus 6 to D (oldest first, D's own file last) and `metrics/D.json`, committed else staged (an Error whose message names
- * it when neither exists). `log` gets the readers' lines. Reads files only: no clock, no network.
+ * it when neither exists). `contentDir` is the folder the stored records are read from, default the run's content folder (`runPaths(root, date).content`);
+ * a dry run passes its dry-run copy (`runPaths(root, date).dryRunCopy`), where stage 9 wrote D's day file and `content/` does not hold it. `log`
+ * gets the readers' lines. Reads files only: no clock, no network.
  */
-export function readIssueContextInput(o: { root: string; date: string; builtAt: number; deadline: number; log?: (line: string) => void }): IssueContextInput {
+export function readIssueContextInput(o: { root: string; date: string; builtAt: number; deadline: number; contentDir?: string; log?: (line: string) => void }): IssueContextInput {
   const log = o.log ?? (() => {});
   const p = runPaths(o.root, o.date);
+  const dir = o.contentDir ?? p.content;
   const config = loadConfig(path.join(p.root, CONFIG_DIR));
-  const m = metricsFor(p.root, p.content, o.date);
+  const m = metricsFor(p.root, dir, o.date);
   if (!m) throw new Error(`metrics/${o.date}.json is neither committed nor staged in ${path.relative(p.root, p.staged)}.`);
-  const own = readBrief(p.content, o.date, log);
+  const own = readBrief(dir, o.date, log);
   return {
     date: o.date,
     builtAt: o.builtAt,
     deadline: o.deadline,
     config,
-    findings: readFindings(p.content, log),
-    corrections: readCorrections(p.content)?.corrections ?? [],
-    briefs: [...readHistory(p.content, o.date, ISSUE_WINDOW_DAYS, log).reverse(), ...(own === null ? [] : [own])],
-    issues: readIssues(p.content, log),
-    learn: readLearnPieces(p.content, log),
+    findings: readFindings(dir, log),
+    corrections: readCorrections(dir)?.corrections ?? [],
+    briefs: [...readHistory(dir, o.date, ISSUE_WINDOW_DAYS, log).reverse(), ...(own === null ? [] : [own])],
+    issues: readIssues(dir, log),
+    learn: readLearnPieces(dir, log),
     metrics: m.metrics,
   };
 }
