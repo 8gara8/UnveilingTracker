@@ -926,7 +926,17 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     findings.set(fid, f);
     touched.add(fid);
     for (const t of nf.terms) {
-      if (!t.new) continue;
+      if (!t.new) {
+        // A term only the issue D's Learn piece defined, which the rerun's rollback took out with the piece, and which this finding lists as an
+        // existing one (the filing context shows the glossary as stored): the finding is now where it was first used, so the term stays (SPEC §8.7).
+        const gone = glossary.has(t.id) || !issueUndone.termsDropped.includes(t.id) ? undefined : world.glossary.find((x) => x.id === t.id);
+        if (gone !== undefined) {
+          const fields = FIELDS.filter((x) => x === nf.field || gone.fields.includes(x));
+          glossary.set(t.id, parsed(Term, { ...clone(gone), fields, first_finding: fid, first_learn: null, first_date: date }, `the term ${t.id}`));
+          glossaryChanged = true;
+        }
+        continue;
+      }
       const id = termIdOf(t.term);
       const have = glossary.get(id);
       if (have !== undefined && have.first_date !== date) throw new ApplyError("TERM_EXISTS", `the term ${id} is already in the glossary from another date`);

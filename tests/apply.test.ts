@@ -2322,6 +2322,22 @@ describe("the day file: what only a day file has", () => {
     }
   });
 
+  it("keeps the route of a script line a stored data-only day file already lists (the full edition's script may be empty), and gives a line carried from an older brief that has none the route null", () => {
+    const s = plainSunday();
+    const climbed = { ...climb(), source: { ...climb().source, seen_as: "fetched" as const } };
+    const dataOnly = composeDataOnly({
+      date: s.date, config, world: s.world, pace: s.input.pace, script: [climbed], intake: null, publishedAt: "2026-10-18T03:20:00+08:00", runId: s.input.runId, codeCommit: SAMPLE_COMMIT,
+    });
+    expect(dataOnly.brief.rung_changes.map((c) => c.route)).toEqual(["peer_review"]);
+    const full = run(s, { world: openWorld(dataOnly.world), script: [] });
+    expect(full.brief.rung_changes.map((c) => [c.finding_id, c.by, c.route])).toEqual([["soc-2026-0146", "script", "peer_review"]]);
+    // The data-only edition of the morning R3 first ran is a weekday brief: its lines record no route, and none is guessed.
+    const old = clone(dataOnly.brief) as unknown as Record<string, unknown>;
+    old.rung_changes = (old.rung_changes as Record<string, unknown>[]).map(({ route: _route, ...line }) => line);
+    const carried = run(s, { world: { ...openWorld(dataOnly.world), briefs: [...dataOnly.world.briefs.filter((b) => b.date !== s.date), old as never] }, script: [] });
+    expect(carried.brief.rung_changes.map((c) => [c.finding_id, c.route])).toEqual([["soc-2026-0146", null]]);
+  });
+
   it("writes new findings at depth item and a day's explainer of the item size, whatever place in the day they take", () => {
     for (const name of EDITION_NAMES) {
       const m = run(setup(name));
@@ -2354,9 +2370,12 @@ describe("the day file: what only a day file has", () => {
     expect(DayFileSchema.safeParse(m.brief).success).toBe(true);
   });
 
-  it("refuses a draft of the weekday format: the day draft is version 2 and a day file never carries a story", () => {
+  it("does not judge the draft's shape: the version and the keys of the old weekday draft are the validator's to refuse (SPEC §4.12 SCHEMA), and a day file never carries a story either way", () => {
     const s = setup("weekday");
-    expect(() => run(s, { draft: { ...s.draft, schema_version: 1, lead: [], story: null } as never })).not.toThrow();
+    const m = run(s, { draft: { ...s.draft, schema_version: 1, lead: [], story: null } as never });
+    expect(Object.keys(m.brief)).not.toContain("story");
+    expect(Object.keys(m.brief)).not.toContain("lead");
+    expect(m.brief.schema_version).toBe(2);
   });
 });
 
@@ -2404,6 +2423,44 @@ describe("rollbackIssue: the first thing a filing does, so that a --force rerun 
     expect(m.glossary).not.toBeNull();
     expect(m.glossary!.terms.map((t) => t.id)).not.toContain("ink-reader");
     expect(m.learn).toEqual([]);
+  });
+
+  it("keeps a term the rollback took out with its piece when a new finding of the rerun lists it as an existing one: the finding becomes the term's first use, and no other term changes (SPEC §8.7)", () => {
+    const s = setup("weekday");
+    const piece = learnPiece("a-card");
+    const term: Term = {
+      id: "ink-reader", en: { term: "ink reader", definition: "A made-up term only the issue's Learn piece defined." }, zh: null, fields: ["humanities", "social"],
+      first_finding: null, first_learn: "a-card", first_date: "2026-10-17",
+    };
+    s.world.issues = [weeklyIssue("2026-10-17")];
+    s.world.learn = [piece];
+    s.world.glossary.push(term);
+    s.world.glossary.sort((a, b) => byCodeUnit(a.id, b.id));
+    const nf = s.draft.new_findings[0]!;
+    (nf.terms as unknown[]).push({ new: false, id: "ink-reader" });
+    const dropped = (world: StoredWorld) => ({
+      world: { ...world, issues: [], learn: [], glossary: world.glossary.filter((t) => t.id !== "ink-reader") },
+      issuesDropped: ["2026-10-17"], learnDropped: [piece.id], learnRewritten: [], termsDropped: ["ink-reader"],
+    });
+    vi.mocked(rollbackIssue).mockImplementationOnce(dropped);
+    const m = run(s);
+    const kept = m.world.glossary.find((t) => t.id === "ink-reader")!;
+    expect(kept).toBeDefined();
+    expect(kept).toMatchObject({ first_finding: m.ids[nf.ref], first_learn: null, first_date: s.date, en: term.en });
+    expect(kept.fields).toEqual(FIELDS.filter((x) => x === nf.field || term.fields.includes(x)));
+    expect(m.glossary!.terms.map((t) => t.id)).toContain("ink-reader");
+    expect(m.learnDropped).toEqual([piece.id]);
+    expect(m.validation.ok).toBe(true);
+    // A rerun of the same day drops the term again with the finding that now holds it (SPEC §4.3: the term follows its first finding).
+    const again = rollbackEdition(new Map(m.world.findings.map((f) => [f.id, clone(f)])), new Map(m.world.glossary.map((t) => [t.id, clone(t)])), s.date);
+    expect(again.termsDropped).toBe(true);
+    // A term the rollback did not take out is left as it was, even when a finding lists it.
+    const t = setup("weekday");
+    t.world.glossary.push({ ...term, first_learn: null, first_finding: "soc-2026-0145", first_date: "2026-10-10" });
+    t.world.glossary.sort((a, b) => byCodeUnit(a.id, b.id));
+    (t.draft.new_findings[0]!.terms as unknown[]).push({ new: false, id: "ink-reader" });
+    const plain = run(t);
+    expect(plain.world.glossary.find((x) => x.id === "ink-reader")).toMatchObject({ first_finding: "soc-2026-0145", first_date: "2026-10-10" });
   });
 
   it("reports a Learn piece whose first_used the rollback took off as written, with a removal's rewrite of the same piece winning, and keeps a piece it did not touch out of the result", () => {
