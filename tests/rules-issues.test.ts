@@ -46,13 +46,14 @@ const CTX: SectionsContext = { weekFindings: new Set(["a", "b"]), breaking: [], 
 const messages = (problems: { message: string }[]): string => problems.map((p) => p.message).join("\n");
 
 describe("the code table", () => {
-  it("lists the five issue codes as published-mode, hard rules of the structure group", () => {
+  it("lists the five issue codes as published-mode, hard rules of the structure group, four of them also in the issue scope of the Saturday draft", () => {
     for (const code of ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"]) {
       const row = codeInfo(code);
       expect(row, code).toBeDefined();
       expect(row!.group, code).toBe("structure");
       expect(row!.severity, code).toBe("H");
-      expect(row!.scopes, code).toEqual(["published"]);
+      // BREAKING judges the day file, a stored record in every mode; the other four also judge the Saturday issue's draft (SPEC §4.12 "Modes")
+      expect(row!.scopes, code).toEqual(code === "BREAKING" ? ["published"] : ["published", "issue"]);
     }
     expect(issuesRules.map((r) => r.codes[0])).toEqual(["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"]);
   });

@@ -298,7 +298,7 @@ function textOfEvidence(evidence: Evidence | null, url: string): string {
  * TERM_DEFINED on `learn.new` (SPEC §4.12 "The new records under the other codes": a piece's jargon words are listed terms, as an explainer's are): each listed
  * term is used in the text, each `jargon.json` word the text uses is a listed term of the piece, a new term's definition uses no jargon word that no term defines
  * (the piece's own terms and the glossary's), and a new term gives publish an id it can store: not empty, at most `TERM_ID_MAX` characters, not another new term's and
- * not the glossary's (unless the glossary entry was first defined on the issue's date, a rerun of the issue). A listed id is a glossary term when the run holds the glossary.
+ * not the glossary's (unless a Learn piece of the issue's own date first defined the glossary entry, a rerun of the issue). A listed id is a glossary term when the run holds the glossary.
  */
 function termIssues(piece: DraftLearn, draft: DraftIssue, inputs: IssueDraftInputs): ValidationIssue[] {
   const out: ValidationIssue[] = [];
@@ -337,7 +337,10 @@ function termIssues(piece: DraftLearn, draft: DraftIssue, inputs: IssueDraftInpu
     } else {
       firstIdOf.set(id, at);
       const existing = held.get(id);
-      if (existing !== undefined && existing.first_date !== draft.date) {
+      // A glossary entry that a Learn piece first defined on the issue's own date is the earlier issue's own, which a rerun takes out and replaces. One that is no
+      // Learn piece's (`first_learn` null: the day file of that morning defined it) stays, so a new term of the same name is a clash that publish would refuse.
+      const rerun = existing !== undefined && existing.first_learn !== null && existing.first_date === draft.date;
+      if (existing !== undefined && !rerun) {
         out.push(error("TERM_DEFINED", at, `${at} defines the term "${t.term}", whose id "${id}" is already in the glossary. List the existing term (new: false, with its id), or give this one another English name.`));
       }
     }
@@ -368,14 +371,15 @@ function wordIssues(draft: DraftIssue, inputs: IssueDraftInputs, stringsInput: P
 
 /**
  * NUMBER_SOURCED on the issue's model prose (SPEC §4.12 "Which sources a string is held to"): a development and a didn't-hold entry are held to their finding's sources,
- * the week to those of every finding it ranks, the trend note to the quotable figures alone, and a new Learn piece's strings to its own sources and its `based_on`
+ * the week to those of every finding in its developments and in the context's ladder, the trend note to the quotable figures alone, and a new Learn piece's strings to its own sources and its `based_on`
  * findings'. The quotable figures are the context's and the metrics file's. Runs only with the run's evidence (it reads the fetched text).
  */
 function numberIssues(draft: DraftIssue, inputs: IssueDraftInputs, facts: Facts, stringsInput: PublishedInput): ValidationIssue[] {
   const evidence = inputs.evidence ?? null;
   if (evidence === null) return [];
   const ofFindings = (ids: readonly string[]): { label: string; url: string }[] => ids.flatMap((id) => sourcesOf(facts, id));
-  const ranked = [...draft.developments.map((d) => d.finding_id), ...draft.didnt_hold.map((d) => d.finding_id)];
+  // The week is held to the sources of every finding in `developments` and `ladder` (SPEC §4.12 "Which sources a string is held to"): a climb that is no development is one.
+  const ranked = [...draft.developments.map((d) => d.finding_id), ...inputs.context.ladder.map((m) => m.finding_id), ...draft.didnt_hold.map((d) => d.finding_id)];
   const own = (draft.learn.new?.sources ?? []).map((s) => ({ label: s.id, url: s.url }));
   const learnPages = [...own, ...ofFindings(draft.learn.new?.based_on ?? [])];
   const subjects: NumberSubject[] = modelProse(stringsInput.inventory).map((entry) => {
@@ -512,7 +516,7 @@ export function validateIssueDraft(input: unknown, inputs: IssueDraftInputs): Va
 
 /**
  * The addresses the validator needs page text for (SPEC §8.2 stage 9a): every source the issue draft cites, the new Learn piece's own sources included, and the
- * sources of each finding its developments, its didn't-hold entries and a new piece's `based_on` name (NUMBER_SOURCED reads their text, and a snapshot of a source
+ * sources of each finding its developments, its didn't-hold entries, the context's ladder (the week is held to it) and a new piece's `based_on` name (NUMBER_SOURCED reads their text, and a snapshot of a source
  * older than `KEEP_DAYS` is pruned). A finding is read from the context, else from the stored records (null reads none); each address once, by `normalizeUrl()`,
  * in the order the draft names them.
  */
@@ -528,6 +532,7 @@ export function issueCitedUrls(draft: DraftIssue, context: IssueContext, stored:
   };
   for (const d of draft.developments) sourcesOf(facts, d.finding_id).forEach((s) => add(s.url));
   for (const d of draft.didnt_hold) sourcesOf(facts, d.finding_id).forEach((s) => add(s.url));
+  for (const m of context.ladder) sourcesOf(facts, m.finding_id).forEach((s) => add(s.url));
   for (const id of draft.learn.new?.based_on ?? []) sourcesOf(facts, id).forEach((s) => add(s.url));
   for (const s of draft.learn.new?.sources ?? []) add(s.url);
   return urls;

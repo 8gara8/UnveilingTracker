@@ -827,7 +827,7 @@ describe("docs/RUNBOOK.md against the code", () => {
     const flagsIn = (s: string): string[] => [...s.matchAll(/--[a-z-]+/g)].map((m) => m[0]);
     expect(flagsIn(recheck)).toEqual(["--date", "--rungs", "--intake", "--links", "--dry-run", "--json"]);
     expect(flagsIn(context)).toEqual(["--date", "--issue", "--deadline", "--out"]);
-    expect(flagsIn(PUBLISH_USAGE)).toEqual(["--date", "--data-only", "--state", "--force", "--dry-run"]);
+    expect(flagsIn(PUBLISH_USAGE)).toEqual(["--date", "--data-only", "--state", "--issue", "--force", "--dry-run"]);
     expect(flagsIn(AGENT_CHECK_USAGE)).toEqual(["--sandbox", "--canary", "--issue", "--all", "--json"]);
     for (const f of [...flagsIn(recheck), ...flagsIn(context), ...flagsIn(PUBLISH_USAGE), ...flagsIn(AGENT_CHECK_USAGE)]) {
       expect(RUNBOOK, f).toMatch(new RegExp(`(?:^|[ \`])${f}(?![a-z-])`, "m"));
