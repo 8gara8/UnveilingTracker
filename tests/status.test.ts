@@ -382,7 +382,7 @@ describe("stage notes (§4.8: notes come only from these templates)", () => {
     expect(NOTES.issueFailed("E_ISSUE")).toBe("Weekly issue not published (E_ISSUE).");
     expect(NOTES.issueTooLate).toBe("Weekly issue not written: too late (it can be rerun from 05:30).");
     expect(NOTES.issueNoDay).toBe("Weekly issue not written: no day file is stored for this date.");
-    expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only.");
+    expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only was set.");
     expect(NOTES.issueSimulated).toBe("Simulated issue failure (--simulate-issue-failure).");
     expect(NOTES.issueDue).toBe("Weekly issue due: the day file is published and the issue is not.");
     // Lane E (the reply's one line for a failed issue) reads the code back out of this note; keep its shape exactly.

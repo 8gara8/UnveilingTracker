@@ -3893,7 +3893,7 @@ describe("a Saturday's reply always says whether the issue is out (SPEC §8.8)",
   const LINES = {
     failed: `Weekly issue not published (E_ISSUE): ${NEXT_ISSUE(date)}`,
     skipped_late: `Weekly issue not written: too late (it can be rerun from ${RERUN_FROM})`,
-    skipped_flag: "Weekly issue not written: --no-issue or --data-only",
+    skipped_flag: "Weekly issue not written: --no-issue or --data-only was set",
     not_run: "Weekly issue not written: no day file is stored for this date",
     none: `Weekly issue not written: the run stopped before the issue stage (it can be rerun from ${RERUN_FROM})`,
   };

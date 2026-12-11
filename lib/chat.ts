@@ -293,7 +293,7 @@ export const ISSUE_LINES = {
   /** The issue stage ended `failed`: `nextStep` is `issueNextStep()`'s. */
   failed: (nextStep: string) => `Weekly issue not published (E_ISSUE): ${nextStep}`,
   tooLate: `Weekly issue not written: too late (it can be rerun from ${RERUN_FROM})`,
-  flag: "Weekly issue not written: --no-issue or --data-only",
+  flag: "Weekly issue not written: --no-issue or --data-only was set",
   noDay: "Weekly issue not written: no day file is stored for this date",
   /** No run record holds an `issue` record: the run ended before the issue stage. */
   stopped: `Weekly issue not written: the run stopped before the issue stage (it can be rerun from ${RERUN_FROM})`,
