@@ -7477,8 +7477,8 @@ the day's own among them: it is recomputed after the corrections are applied, so
 as stored before the commit.
 
 **Day files, issues, Learn pieces and the index.** `ContentChanges.brief` and `DataOnlyChanges.brief` are a `DayFile` (§4.5): a run
-never writes a weekday brief, and the old formats are only read (`rollbackEdition()` reads one as it reads a day file, and a
-`removed` correction rewrites an old brief where it must, §4.10). `applyDraft()` writes no issue and no Learn piece of its own:
+never writes a weekday brief, and the old formats are only read (`applyDraft()` carries the script lines of a stored brief of an old format as it
+carries those of a day file, and a `removed` correction rewrites an old brief where it must, §4.10). `applyDraft()` writes no issue and no Learn piece of its own:
 `ContentChanges.issues` and `.learn` hold the ones a `removed` correction rewrote and the Learn pieces whose `first_used` a rolled-back
 issue gave back (`learnRewritten`), a removal's rewrite of the same piece winning, and publish writes them through their schemas to
 `issues/<id>.json` and `learn/<id>.json`. `ContentChanges.issuesDropped` and `.learnDropped` list, by id, the issue D that an earlier run
@@ -7503,16 +7503,18 @@ readers agree.
 **The weekly issue's apply.** `applyIssue()` (`lib/apply-issue.ts`) builds the Saturday issue from a validated `DraftIssue`, the run's
 `IssueContext` and the stored world, as pure as `applyDraft()`. It refuses with an `ApplyError`, in this order: `NOT_SATURDAY` when D is no
 Saturday, `DATE` when the draft or the context is for another date, `NO_DAY` when no day file or brief D is stored, `ISSUE_EXISTS` when
-`issues/D.json` is stored and `force` is not set; then, as it builds, `NO_FINDING` for a development whose finding is not stored (a `based_on`
-finding that is not stored is left to LEARN_BASIS and XREF), `NO_LEARN` for a `learn.id` that names no stored piece, `ID_RANGE` when the
-Learn id and its `-2` to `-99` suffixes are all taken, `TERM_EXISTS` for a new term whose id the glossary (or the piece itself) already holds,
-`ISSUE_CORRECTED` (from the rollback below), `SCHEMA` and `STORED_INVALID`. With `force` it first calls `rollbackIssue()` on the world.
+`issues/D.json` is stored and `force` is not set, and `ISSUE_CORRECTED` from `rollbackIssue()` (below), which it calls on the world before it
+builds anything (a no-op when no issue D is stored); then, as it builds, `NO_FINDING` for a development whose finding is not stored (a
+`based_on` finding that is not stored is left to LEARN_BASIS and XREF), `NO_LEARN` for a `learn.id` that names no stored piece, `ID_RANGE`
+when the Learn id and its `-2` to `-99` suffixes are all taken, `TERM_EXISTS` for a new term whose id the glossary (or the piece itself)
+already holds, and `SCHEMA` and `STORED_INVALID` when a record it builds does not parse or the result fails the stored-record rules.
 It writes the issue's own fields: `id` D, `format` `weekly`, `covers`, `languages` `{ en: true, zh: false }`, `published_at`, `late`
 (`lateOf()`), each development's `field` and `significance` (as `filedAs()` files the finding on D) and its `rung` and `route` as the record
 stood on D (the last entry recorded on or before D, and the route of the entry that put the finding there, `routeOf()`), `ladder`, `waiting`
 and `waiting_total` from `issueWindowFacts()` (which takes `config.checkers.checkers`, as the issue context's builder passes it too),
-`trend.metrics_file` (`metrics/D.json`), `disclosure` (the paths `week`, `developments.<i>`, `trend` and `didnt_hold.<i>`, in that order,
-where `mentionsAnthropic()` matches or a development's finding has `disclosure` true), `status_note` (`statusNote()` as for a full
+`trend.metrics_file` (`metrics/D.json`), `disclosure` (the paths `week`, `developments.<i>`, `trend` and `didnt_hold.<i>`, in that order:
+`week` and `trend` where `mentionsAnthropicText()` matches the text, and a development or a "didn't hold" entry where it matches the entry's text
+or the entry's own finding has `disclosure` true), `status_note` (`statusNote()` as for a full
 English-only edition), `computed` (`issueComputed()`) and `provenance` (`run_id`, `code_commit`, and `data_cutoff` of the day file D). The
 result is parsed with the `Issue` schema.
 
@@ -7572,7 +7574,7 @@ A rerun of D (`--force` over a full or partial edition) starts from the stored r
 the earlier run: `applyDraft()` calls `rollbackIssue()` first and `rollbackEdition()` (`lib/apply.ts`) after it, so that the
 edition commit carries the drops of an issue D too, and the validate loop and the manual publish judge the rerun's draft against the
 earlier world that `beforeEarlierRun()` makes by `rollbackEdition()` alone, so that the draft is no duplicate of its own earlier edition.
-`rollbackEdition()` reads the stored brief of D as it finds it: a day file's script lines (each with its `route`) are carried into
+`applyDraft()` reads the stored brief of D as it finds it: a day file's script lines (each with its `route`) are carried into
 `rung_changes` as stored, and a line carried from an older stored brief has `route` null. A finding that run first published on D, and that
 no later edition shows, is dropped with the terms first used in it: the full commit deletes its
 `findings/<id>.json` (`ContentChanges.dropped`), the archive index loses its references (an address left
@@ -7654,8 +7656,8 @@ shows, as every stored weekday edition always was (byte for byte; `tests/chat.te
 **day line** (below) when it is full or partial, and the data-only format when it is data-only (its Pace line is left out, since a day file
 has none, and its `Climbed or fell` entries carry route badges). On a Saturday whose weekly issue is stored and whose run left an edition
 published, the **weekly issue** is the chat edition, whatever the day file holds: the stored issue decides, never the run record, so a
-status file written before the issue existed still reads. Any other Saturday prints the day's own format followed by one line that says
-why the issue is not out (below). `chatInputFor()` builds the kinds `published`, `data_only`, `failed`, `skipped`, `day` and `issue`.
+status file written before the issue existed still reads. Any other Saturday prints the day's own format, followed, when D's issue is not
+stored, by one line that says why the issue is not out (below). `chatInputFor()` builds the kinds `published`, `data_only`, `failed`, `skipped`, `day` and `issue`.
 
 **Published** (daily):
 
@@ -7799,8 +7801,8 @@ Run HH:MM to HH:MM · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] 
   repair; it carries no attempt count and no Chinese word.
 - **Fitting the cap.** At most `ISSUE_CHAT_MAX_LINES` (40) lines. When the edition has more, the developments from the end become one `and k
   more: <siteUrl>/issues/<id>` line and no other line is ever cut; the rule applies to a special issue too (it can list up to 60
-  developments). With 12 developments, a Breaking block and Notes the edition is at most 36 lines, so a weekly issue meets the cap only
-  through a later rule. The words are bounded by the records (about 1,000 in a typical week, at most about 2,000; `tests/chat.test.ts`
+  developments). A weekly issue lists at most 12 developments (`ISSUE_DEVELOPMENTS_MAX`), so with a Breaking block and Notes it is at most
+  36 lines (`tests/chat.test.ts`) and the fitting changes it only for a special issue. The words are bounded by the records (about 1,000 in a typical week, at most about 2,000; `tests/chat.test.ts`
   renders the sample's two issues and a synthetic busy one and checks both limits).
 - If `renderIssueChat()` throws, the reply is the day's own format followed by `Weekly issue could not be rendered; see the site` (the issue
   heading, that line and the link when there is no day file), so a render error never costs a Saturday its reply.
