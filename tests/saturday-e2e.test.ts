@@ -28,7 +28,7 @@ import { issueChatFromContent, replyFromContent } from "@/scripts/chat";
 import { inRoot, makeHarness, PIPELINE_DATE, type Harness } from "./helpers/harness";
 import { buildPipelineFeeds, pipelineDraft, pipelineUrls, seedBeforeD, type PipelineFeeds } from "./helpers/pipeline-world";
 import { pipelineSaturdayDraft, pipelineSaturdayUrls } from "./helpers/pipeline-world";
-import { busyFiling, busyUrls, conceptText, developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, LEARN_URL, morning, newCard, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
+import { busyFiling, busyUrls, conceptText, developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, LEARN_URL, morning, newCard, FALL_ID, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness, seedWithFall } from "./helpers/saturday-world";
 
 vi.mock("@/scripts/lib/agent", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/lib/agent")>();
@@ -1171,5 +1171,55 @@ describe("a Saturday with a failed feed", () => {
     } finally {
       f.dispose();
     }
+  }, TIMEOUT);
+});
+
+// ── A week with a fall ───────────────────────────────────────────────────────────────────────────
+
+describe("a Saturday whose week has a fall", () => {
+  let fallCtx: IssueContext;
+  beforeAll(async () => {
+    const quiet = [vi.spyOn(console, "log").mockImplementation(() => {}), vi.spyOn(console, "error").mockImplementation(() => {})];
+    try {
+      fallCtx = await probeIssueContext(feeds, undefined, seedWithFall);
+    } finally {
+      for (const spy of quiet) spy.mockRestore();
+    }
+  }, TIMEOUT);
+  const fall = "This result fell. The journal has posted an expression of concern, and its checkers say the claim did not hold.";
+
+  it("E38 the stored fall is in the context's ladder, the draft's didnt_hold line for it is published with the ladder record, the chat edition prints it, and the tree is whole", async () => {
+    expect(fallCtx.ladder.map((m) => [m.finding_id, m.from, m.to, m.recorded])).toEqual([[FALL_ID, "checked", "disputed", "2026-10-15"]]);
+    const h = sat({ seed: seedWithFall });
+    fakeMorning(h, issuePass(issueDraftOf(fallCtx, { didnt_hold: [{ finding_id: FALL_ID, text: fall }] })));
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "edition", "issue", "status"]);
+    const issue = Issue.parse(issueFile(h));
+    expect(issue.didnt_hold.map((d) => [d.finding_id, d.text.en])).toEqual([[FALL_ID, fall]]);
+    expect(issue.ladder.map((m) => [m.finding_id, m.to])).toEqual([[FALL_ID, "disputed"]]);
+    expect(issue.developments.find((d) => d.finding_id === FALL_ID)).toMatchObject({ rung: "disputed" });
+    expect(lastRun(h)).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(lastRun(h).issue).toMatchObject({ outcome: "ok", repair_rounds: 0, development_count: fallCtx.findings.length });
+    expect(summaryOf(h)).toContain(fall);
+    expect(replyOf(h)).toContain(fall);
+    expect(issueChatFromContent(contentOf(h), S)).toContain(fall);
+    expectDeployShowsIssue(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E39 a draft that leaves the fall out is turned down by the real validator, and the one repair adds the didnt_hold line: repair_rounds 1", async () => {
+    const h = sat({ seed: seedWithFall });
+    fakeMorning(h, {
+      mode: "repair", invalidDraft: issueDraftOf(fallCtx, { didnt_hold: [] }),
+      repair: issueDraftOf(fallCtx, { didnt_hold: [{ finding_id: FALL_ID, text: fall }] }), fetches: issuePass(null).fetches,
+    });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+
+    expect(issueCalls(h)).toHaveLength(2);
+    expect(logOf(h)).toMatch(/Issue: repair 1 for \d+ errors? and 0 soft-gate warnings \(ISSUE_SECTIONS\)\./);
+    expect(lastRun(h).issue).toMatchObject({ outcome: "ok", repair_rounds: 1 });
+    expect(Issue.parse(issueFile(h)).didnt_hold.map((d) => d.finding_id)).toEqual([FALL_ID]);
+    expectWholeTree(h);
   }, TIMEOUT);
 });

@@ -150,8 +150,8 @@ export async function morning(h: Harness, argv: string[], extra: Partial<Deps> =
  * The seed, the feeds and the clock are the cases' own, so the findings, the ladder and the Learn list of a later run are these; only `built_at` and `deadline`
  * move with the real time the run takes.
  */
-export async function probeIssueContext(feeds: PipelineFeeds, filing?: Record<string, unknown>): Promise<IssueContext> {
-  const h = saturdayHarness(feeds);
+export async function probeIssueContext(feeds: PipelineFeeds, filing?: Record<string, unknown>, seed?: (h: Harness) => void): Promise<IssueContext> {
+  const h = saturdayHarness(feeds, seed === undefined ? {} : { seed });
   try {
     fakeMorning(h, { mode: "nodraft" }, filing);
     await morning(h, ["--trigger", "schedule"]);
@@ -159,6 +159,30 @@ export async function probeIssueContext(feeds: PipelineFeeds, filing?: Record<st
   } finally {
     h.dispose();
   }
+}
+
+/** The stored finding that `seedWithFall()` moves to Disputed on the Thursday of the week, so the Saturday's ladder holds a fall. */
+export const FALL_ID = "soc-2026-0144";
+
+/**
+ * `seedBeforeD()` and one fall in the week: the editorial-note finding of the stored sample gets an expression of concern (a new `notice` source) and a rung entry to
+ * Disputed dated and recorded on the Thursday, so `issueWindowFacts()` lists it in `ladder` and the issue draft owes a `didnt_hold` line for it (SPEC §4.12). The tree
+ * still passes `validateAll()`: the finding's own history, sources and `since_then` agree.
+ */
+export function seedWithFall(h: Harness): void {
+  seedBeforeD(h);
+  const file = path.join(h.root, "content", "findings", `${FALL_ID}.json`);
+  const f = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, any>;
+  const thursday = "2026-10-15";
+  f.rung = "disputed";
+  f.sources.push({
+    id: "s3", kind: "notice", title: "SAMPLE: Expression of concern about the chatbot review study", publisher: "Sample Review", affiliation: null,
+    url: "https://link.springer.com/article/10.1007/ut-sample-0022", doi: "10.1007/ut-sample-0022", published_at: `${thursday}T10:00:00+08:00`, seen_as: "fetched", added: thursday,
+  });
+  f.rung_history.push({ rung: "disputed", date: thursday, recorded: thursday, source_id: "s3", route: null, checks: [], by: "agent", note: { en: "The journal says the account may be wrong.", zh: null } });
+  f.since_then.push({ date: thursday, text: { en: "The journal has posted an expression of concern, so the finding is now Disputed.", zh: null }, source_ids: ["s3"] });
+  f.updated = thursday;
+  fs.writeFileSync(file, `${JSON.stringify(f, null, 2)}\n`);
 }
 
 /** The addresses of a context's findings' sources, normalised, for a test that asks which pages the stage read. */
