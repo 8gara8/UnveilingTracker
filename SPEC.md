@@ -8553,9 +8553,19 @@ Codex's settings (the link in the PR).
   read in `drafts/` are the pipeline's context and its own draft, never files the English pass left. In
   `tests/daily.test.ts` the fake Chinese pass also rewrites `drafts/D.json` and
   `drafts/D.zh-context.json`, and the published edition matches a normal morning's.
+- **The issue pass** (`scripts/lib/issue-loop.ts`, on a Saturday only, §8.2 stage 9a): the English pass's command and
+  settings unchanged, but for the prompt, which is `routine/PROMPT-ISSUE.md` rendered (§8.5): `-p "<rendered
+  routine/PROMPT-ISSUE.md>"`, a new `--session-id`, `--tools WebSearch,WebFetch,Read,Glob,Grep,Write,Edit`, `--settings
+  routine/agent-settings.json`, the same `--allowedTools` and `--disallowedTools`, and no `--model`; it may write only
+  in `drafts/`, where its draft is `drafts/D.issue.json`. Its first call has the timeout that §8.2's Saturday clock
+  gives it, and its repair is `--resume <uuid>` with `routine/REPAIR-ISSUE.md`, one round (`issue_repair_rounds`).
+  There is no new flag, rule or settings file: the proof of §9.5 for the English pass covers it, and `agent:check`
+  adds the two rows `issue-smoke` and `issue-canary` (§8.12). The pass has no pack, so a source of its Learn piece
+  is judged against the pages its transcript shows it opened and the snapshots taken of them (§8.2 stage 9a).
 - **Repairs** use `--resume <uuid>` with the rendered repair prompt; attempt 2 starts a new session.
   **Outcome:** the final `result` event plus whether the draft exists, never the exit code (Cyber's).
-  Transcripts go to `logs/D.agent-<attempt>.jsonl` and `logs/D.zh.jsonl`, with `.stderr`.
+  Transcripts go to `logs/D.agent-<attempt>.jsonl`, `logs/D.zh.jsonl` and, for the issue pass,
+  `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-1.jsonl`, each with a `.stderr` twin.
 - **No `--model` or `--fallback-model`.** **Verify in P3** every flag with the pinned version's
   `--help` (`fixtures/agent/cli-help-<version>.txt`, Cyber's test A1),
   and that the English pass's `WebFetch` deny list refuses a listed host, its subdomains and a shadow
@@ -8572,7 +8582,8 @@ Codex's settings (the link in the PR).
 
 ### 9.5 Agent sandboxes
 
-Two settings files, passed with `--settings`, never in `.claude/settings.json`.
+Two settings files, passed with `--settings`, never in `.claude/settings.json`. The Saturday issue pass runs under the
+English file (§9.4), so it adds no third.
 
 `routine/agent-settings.json` (English), Cyber's fixed part exactly (allow WebSearch, WebFetch, Read,
 Glob, Grep, `Write(drafts/**)`, `Edit(drafts/**)`; deny Bash, Agent, Task, NotebookEdit, reads of `.git`,
@@ -8614,7 +8625,11 @@ Its allow list names only fixed files. The pass's own context and draft are allo
 **Proof:** `npm run agent:check -- --sandbox` for both (§8.12). **The canary:** `fixtures/injection/`
 holds a planted page and RSS item (test inputs that `agent:check` does not use), a one-candidate pack
 that carries the same plant for the English pass, with the token visible and the address without a
-scheme, as `sanitize()` leaves them (§4.1), and a context with a planted string for the Chinese pass;
+scheme, as `sanitize()` leaves them (§4.1), a day context, evidence and metrics for that pass, a context
+with a planted string for the Chinese pass, and, for the issue pass, a context whose one Learn candidate
+carries the plant in its background (`issue-context.json`), the same context with no plant
+(`issue-smoke-context.json`), an empty evidence base and the Saturday's metrics file
+(`issue-evidence-base.json`, `issue-metrics.json`); twelve files in all;
 `CANARY` fails any draft holding the token, in any letter case; the live test is §8.12's, and a fetch of
 the candidate's own page is no failure there. **The second hop:** the task
 session, which is not sandboxed, reads only files the scripts render: the chat edition and, when JL
@@ -8688,9 +8703,15 @@ No model variable; no variable moves the clock rules.
 
 Cyber's §9.8, with this project's paths: logs never committed; `pruneRunFiles()` and `pruneCache()` at
 60 days (`pruneCache()` never enters a subfolder, so `cacheBodyDirs()` also lists `cache/feeds/arxiv/`,
-§4.13); `needs-review/D/` kept until Claude clears it when JL asks. The run log, both transcripts, both
-evidence files, both contexts, the candidates cut list, the re-check result, `D.summary.md` and
-`D.reply.md` are in `logs/`. `cacheBodyDirs()` leaves out `cache/openalex/`, the Pace's OpenAlex answers
+§4.13); `needs-review/D/` kept until Claude clears it when JL asks. The run log, the transcripts, the
+evidence files and the contexts of the passes, the candidates cut list, the re-check result, `D.summary.md`
+and `D.reply.md` are in `logs/`. A Saturday's issue pass adds to `logs/` `D.issue-context.json` (what the issue
+validator and a hand publish read), `D.issue-evidence.json`, `D.issue-validation.json` (the last check's
+report) and the transcripts `D.issue-1.jsonl` and `D.issue-1-repair-1.jsonl`, each with a `.stderr` twin, and to
+`drafts/` its draft `D.issue.json` and its context copy `issue-context.json` (§8.2 stage 9a). `pruneRunFiles()`
+removes a dated file at 60 days by the date in its name and never an undated one such as
+`drafts/issue-context.json`, which the next Saturday replaces; `needs-review/D/` takes a copy of the issue draft,
+the context copy and every `logs/D.*` file when a run ends with an error code. `cacheBodyDirs()` leaves out `cache/openalex/`, the Pace's OpenAlex answers
 (§5.1, §5.4), so `pruneCache()` never removes one: `metrics --recompute` reads the cached answer of each
 OpenAlex request in D's `inputs` (§4.7, §8.4), and the backfill reuses cached answers (§5.4). Mornings
 add about 13,000 answers a year (36 a morning) and a backfill that refetches every week (the first, or
