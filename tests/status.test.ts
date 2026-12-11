@@ -9,7 +9,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import run from "@/config/run.json";
 import {
-  CYBER_RUN, ERROR_CODES, NOT_VALID, STAGE_NOTES, chatInputFor, lastRunRecords, renderChat, runCounts, runSpan, whatHappened,
+  CYBER_RUN, ERROR_CODES, ISSUE_LINES, ISSUE_NOTE_RES, NOT_VALID, STAGE_NOTES, chatInputFor, lastRunRecords, renderChat, runCounts, runSpan, whatHappened,
   type ChatInput, type WhatFacts,
 } from "@/lib/chat";
 import { loadConfig } from "@/lib/config";
@@ -24,7 +24,7 @@ import type { FeedIndexEntry, FeedIndexFile } from "@/scripts/lib/feed-cache";
 import { isCandidateFeed } from "@/scripts/lib/feeds";
 import { LINES } from "@/scripts/lib/run-lines";
 import {
-  CHAT_READ_NOTES, NOTES, NOTE_MAX, addNote, budgetsFrom, candidateCounts, closeRecord, exitCodeFor, feedRecords, mergeRuns, newRunRecord,
+  CHAT_READ_NOTES, NOTES, NOTE_MAX, addNote, budgetsFrom, candidateCounts, closeRecord, exitCodeFor, failedFeedNames, feedRecords, mergeRuns, newRunRecord,
   issueNotRun, outcomeFor, priorStatus, runIdFor, runsJsonlLine, setStage, splitNotes, statusFileText, zhNotRun, type BudgetTranscript,
 } from "@/scripts/lib/status";
 import { checkChat, copyFolder, deepFreeze, removeCopies, sample } from "./helpers/chat-world";
@@ -1140,5 +1140,40 @@ describe("cache paths the records are built from", () => {
   it("the feed index feedRecords() reads is the one collect writes, cache/feeds/index.json", () => {
     expect(path.relative("/r", cachePaths("/r").feedIndex)).toBe("cache/feeds/index.json");
     expect(path.basename(cachePaths("/r").feedIndex)).toBe("index.json");
+  });
+});
+
+describe("the issue notes the status file writes and the chat edition reads (SPEC §4.8, §8.8)", () => {
+  it("reads the cause of a failed issue back from NOTES.issueFailed for every error code, and from nothing else", () => {
+    for (const code of ERROR_CODES) {
+      const note = NOTES.issueFailed(code);
+      expect(ISSUE_NOTE_RES.failed.exec(note)?.[1], code).toBe(code);
+    }
+    for (const other of [NOTES.issueTooLate, NOTES.issueNoDay, NOTES.issueFlag, NOTES.issueSimulated, "Weekly issue not published.", "Weekly issue not published (e_issue)."]) {
+      expect(ISSUE_NOTE_RES.failed.exec(other), other).toBeNull();
+    }
+  });
+
+  it("writes the three not-written notes as the chat edition's issue lines plus a full stop, so the two cannot drift apart", () => {
+    expect(NOTES.issueTooLate).toBe(`${ISSUE_LINES.tooLate}.`);
+    expect(NOTES.issueFlag).toBe(`${ISSUE_LINES.flag}.`);
+    expect(NOTES.issueNoDay).toBe(`${ISSUE_LINES.noDay}.`);
+  });
+
+  it("carries a skipped or failed issue record's note unchanged into the record issueNotRun builds", () => {
+    for (const [outcome, note] of [["skipped_late", NOTES.issueTooLate], ["skipped_flag", NOTES.issueFlag], ["not_run", NOTES.issueNoDay]] as const) {
+      const record = issueNotRun(outcome, note);
+      expect(IssueRecord.parse(record).note).toBe(note);
+      expect(record.attempted).toBe(false);
+    }
+  });
+});
+
+describe("failedFeedNames() lives with the other status helpers (SPEC §8.7, §8.8)", () => {
+  it("is exported from scripts/lib/status.ts and is the function scripts/publish.ts re-exports", async () => {
+    const publish = await import("@/scripts/publish");
+    expect(typeof failedFeedNames).toBe("function");
+    expect(publish.failedFeedNames).toBe(failedFeedNames);
+    expect(failedFeedNames([], config)).toEqual([]);
   });
 });
