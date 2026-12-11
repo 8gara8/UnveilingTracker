@@ -840,13 +840,17 @@ const targetOf = (c: { finding_id: string | null; edition_date: string | null; t
 
 /**
  * The corrections of a brief that the site shows: one stored in `corrections.json` and whose target is an edition, a finding that
- * loaded or a term that loaded (a term's id holds its name, so a hidden term is never named, §8.9).
+ * loaded, a term that loaded (a term's id holds its name, so a hidden term is never named, §8.9), or an issue or a Learn piece that
+ * loaded (a Learn piece's id holds its title, so a piece the loader left out is never named either).
  */
 function shownCorrections(brief: Brief, content: ChatContent, find: (id: string) => Finding | undefined): Brief["corrections"] {
   const stored = new Set(content.corrections.map((c) => c.id));
   const terms = new Set(content.terms.map((t) => t.id));
+  const issues = new Set(content.issues.map((i) => i.id));
+  const pieces = new Set(content.learn.map((p) => p.id));
   return brief.corrections.filter((c) =>
-    stored.has(c.id) && (c.finding_id === null || find(c.finding_id) !== undefined) && (c.term_id === null || terms.has(c.term_id)));
+    stored.has(c.id) && (c.finding_id === null || find(c.finding_id) !== undefined) && (c.term_id === null || terms.has(c.term_id))
+    && (c.issue_id == null || issues.has(c.issue_id)) && (c.learn_id == null || pieces.has(c.learn_id)));
 }
 
 /** The decided reports of a brief that the site shows: one stored in `reports.json` about a finding that loaded. */

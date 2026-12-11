@@ -4401,6 +4401,39 @@ describe("the reply file of a day file and of a Saturday (SPEC §8.8)", () => {
     checkChat(reply, SITE, { blank: true });
   });
 
+  it("names a correction aimed at an issue or a Learn piece only while that record loads (a piece's id holds its title)", () => {
+    const day = dayFilesOf(content).find((d) => !SATURDAYS.includes(d.date) && d.corrections.length === 0 && d.items.length > 0)!;
+    const piece = content.learn[0]!;
+    const issue = weeklyIssues(content)[0]!;
+    const make = (id: string, over: object) => ({
+      id, date: day.date, finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction" as const, path: "week",
+      before: { en: "x", zh: null }, after: { en: "y", zh: null }, reason: { en: "A reason.", zh: null }, source_url: null, trigger: "editor" as const, report_id: null, ...over,
+    });
+    const build = (keepLearn: boolean, keepIssue: boolean) => {
+      const c = copyOfSample();
+      const stored = [make("C-0096", { learn_id: piece.id }), make("C-0097", { issue_id: issue.id })];
+      c.corrections = [...c.corrections, ...stored] as Content["corrections"];
+      dayIn(c, day.date).corrections = stored.map((x) => ({ id: x.id, finding_id: null, edition_date: null, term_id: null, issue_id: x.issue_id, learn_id: x.learn_id, type: x.type, reason: x.reason })) as DayFile["corrections"];
+      if (!keepLearn) c.learn = c.learn.filter((p) => p.id !== piece.id);
+      if (!keepIssue) c.issues = c.issues.filter((i) => i.id !== issue.id);
+      return c;
+    };
+    const both = renderReply(dayIn(build(true, true), day.date), build(true, true), SITE);
+    expect(both).toContain(`- C-0096 correction to ${piece.id}: A reason.\n`);
+    expect(both).toContain(`- C-0097 correction to ${issue.id}: A reason.\n`);
+    expect(chatFor(build(true, true), day.date)).toContain("Corrections: 2; reports decided: 0.");
+    const noPiece = build(false, true);
+    const gone = renderReply(dayIn(noPiece, day.date), noPiece, SITE);
+    expect(gone).not.toContain(piece.id);
+    expect(gone).toContain(`- C-0097 correction to ${issue.id}`);
+    expect(chatFor(noPiece, day.date)).toContain("Corrections: 1; reports decided: 0.");
+    const noIssue = build(true, false);
+    expect(renderReply(dayIn(noIssue, day.date), noIssue, SITE)).not.toContain("C-0097");
+    const none = build(false, false);
+    expect(renderReply(dayIn(none, day.date), none, SITE)).not.toContain("**Corrections**");
+    expect(chatFor(none, day.date)).not.toContain("Corrections:");
+  });
+
   it("prints every day file of the sample as its template says, with no blank pair of lines and one finding at most once", () => {
     for (const day of dayFilesOf(content).filter((d) => !SATURDAYS.includes(d.date))) {
       const ls = lines(renderReply(day, content, SITE));
