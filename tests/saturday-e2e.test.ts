@@ -561,4 +561,38 @@ describe("a Saturday that already has an issue", () => {
     expectDeployShowsIssue(h);
     expectWholeTree(h);
   }, TIMEOUT);
+
+  it("E18 a stored correction of the issue makes --force refuse the replacement: ISSUE_CORRECTED, the issue, the piece and the day file stand as they were, and the run says so", async () => {
+    const h = sat();
+    await firstSaturday(h);
+    const corrections = JSON.parse(h.remoteFile("content/corrections.json")!) as { corrections: Record<string, unknown>[] };
+    const stored = Issue.parse(issueFile(h));
+    const next = `C-${String(Math.max(...corrections.corrections.map((c) => Number((c.id as string).slice(2)))) + 1).padStart(4, "0")}`;
+    corrections.corrections.push({
+      id: next, date: S, finding_id: null, edition_date: null, term_id: null, issue_id: S, learn_id: null, type: "correction", path: "developments.0.text",
+      before: { en: "An older line.", zh: null }, after: { en: stored.developments[0]!.text.en, zh: null }, reason: { en: "The first text left something out.", zh: null },
+      source_url: null, trigger: "editor", report_id: null,
+    });
+    const archive = JSON.parse(h.remoteFile("content/archive-index.json")!) as { issues: { id: string; corrected: boolean }[] };
+    for (const i of archive.issues) if (i.id === S) i.corrected = true;
+    h.commitOnRemote({ "content/corrections.json": `${JSON.stringify(corrections, null, 2)}\n`, "content/archive-index.json": `${JSON.stringify(archive, null, 2)}\n` }, "correction of the issue");
+    h.git("pull", "-q", "--ff-only", "origin", "main");
+    const before = { issue: h.remoteFile(`content/issues/${S}.json`), brief: h.remoteFile(`content/briefs/${S}.json`) };
+    h.fakeAgent({ mode: "ok", draft: { ...pipelineSaturdayDraft(), corrections: [] }, fetches: pipelineSaturdayUrls(), issue: issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("03:22") })) });
+    expect(await morning(h, ["--trigger", "manual", "--force"]), logOf(h)).toBe(1);
+    // The refusal is publish's compose step: nothing was written, so the issue, its piece and the day file are as the first run left them.
+    expect(subjects(h).map((x) => x.replace(/ run \d{8}-\d{6}/, "")).slice(5)).toEqual([
+      "correction of the issue", `status: ${S} · started`, `status: ${S} · finished (failed)`,
+    ]);
+    expect(h.remoteFile(`content/issues/${S}.json`)).toBe(before.issue);
+    expect(h.remoteFile(`content/briefs/${S}.json`)).toBe(before.brief);
+    expect(h.remoteFile("content/learn/what-a-lab-notebook-is.json")).not.toBeNull();
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "failed", error_code: "E_PUBLISH", issue: null });
+    expect(logOf(h)).toContain("ISSUE_CORRECTED");
+    expect(logOf(h)).toContain("Issue: skipped (an issue is already stored).");
+    expect(summaryOf(h)).toContain("E_PUBLISH");
+    expectContentOnly(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
 });
