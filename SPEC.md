@@ -5004,11 +5004,11 @@ and, for the rules date, at its top level (§4.11).
 
 | Measure | What it counts | Shown (from R2, §6 and §7) |
 |---|---|---|
-| **A. AI in leading journals** (the headline) | The weekly share of papers in the `journals.json` journals with `in_pace` true whose title or abstract names an AI method, per field and pooled, from OpenAlex. It does not change in v0.5 | The Pace line in the masthead of every page, as the headline (the front page's trend block says in one sentence what it means, §0.4 row 731); Trends; the issue's trend note when it picks A (R3); stored Monday briefs keep their charts |
-| **B. The Flood** | The same share over all papers in each field. It measures adoption, not discovery, and its label says so. It does not change in v0.5 | Trends; the issue's trend note when it picks B (R3) |
+| **A. AI in leading journals** (the headline) | The weekly share of papers in the `journals.json` journals with `in_pace` true whose title or abstract names an AI method, per field and pooled, from OpenAlex. It does not change in v0.5 | The Pace line in the masthead of every page, as the headline (the front page's trend block says in one sentence what it means, §0.4 row 731); Trends; the issue's trend note when it picks A (§4.16); stored Monday briefs keep their charts |
+| **B. The Flood** | The same share over all papers in each field. It measures adoption, not discovery, and its label says so. It does not change in v0.5 | Trends; the issue's trend note when it picks B (§4.16) |
 | **C. AI's share of the Landmarks** | Landmarks with an AI role among all Landmarks that meet the pre-v0.5 Landmark bar (§5.5), setbacks left out, by year, from the findings (the Ledger history included; the 2026 catch-up's findings are left out until the whole 2026 frame is added, §5.5 (c)) | Trends, with a caption naming the old bar; never the headline |
 | **D. Hold rate** | Of AI claims first briefed at least 182 days ago, how many reached Checked by any route, fell, or are still open | Trends, with the dated note |
-| **Check speed** | The median days from a result's first public record to its first outside check, over the past 52 weeks, by route and overall (§5.10) | The front page's trend block, after the sentence that says what A means; Trends; the issue's trend note when it picks it (R3) |
+| **Check speed** | The median days from a result's first public record to its first outside check, over the past 52 weeks, by route and overall (§5.10) | The front page's trend block, after the sentence that says what A means; Trends; the issue's trend note when it picks it (§4.16) |
 | **Counters** | Erdős problems with AI credit, mathlib theorems, AI-found drugs by phase, protein structures deposited, AI-content retractions, languages gaining a full Bible each year, ancient texts read with AI | The front page's trend block; Trends, each dated |
 
 **What counts in the numbers.** The counted rungs are `checked`, `confirmed` and `applied` (`COUNTED_RUNGS`,
@@ -5314,12 +5314,13 @@ is held, and a claim whose Checked entry has route `rerun`, `experts` or a widen
 
 ### 5.7 Counters
 
-> **Redesign v0.5:** from R3 counters are read on Saturdays, not Mondays, and `--recompute` stops testing the weekday
-> (§12.4, §12.6).
-
 `config/counters.json` lists them; each reading is dated and names its primary record (§4.7). Counters
-are fetched on Monday runs (and by `metrics --counters`), and otherwise carried from the last reading
-with its own `as_of`.
+are fetched on Saturday runs (and by `metrics --counters`), and otherwise carried from the last reading
+with its own `as_of`. `countersDue(date, forced)` (`lib/metrics/counters.ts`) is true on a Saturday and when
+forced, and false on every other day. The Saturday is the issue's day (§8.2, A Saturday morning), so the issue's
+trend note quotes counters read that morning, and the rung watch's Retraction Watch match (§5.8) runs on the same
+day, against the file the `ai_retractions` counter fetched. A reading keeps its own `as_of`: a stored reading taken on
+another weekday stays as it was stored, and `CounterReading` (§4.7) holds the same keys as before.
 
 | Id | Kind | Source | Value |
 |---|---|---|---|
@@ -5329,7 +5330,7 @@ with its own `as_of`.
 | `pdb_structures` | api | RCSB search API (released entries, by `rcsb_accession_info.deposit_date`) plus RCSB's holdings file of unreleased entries (`rcsb-unreleased`, below) | Structures deposited last year and this year so far, released or not |
 | `ai_retractions` | api | The Retraction Watch data file via Crossref (`retraction-watch` in the registry) | Retractions per year whose reason includes computer-generated content |
 | `full_bibles` | manual | Wycliffe Global Alliance's annual statistics (`counters.json` `figures`) | Languages that gained a full Bible in each year (the difference between consecutive annual figures), with the total and the year of the figure |
-| `ancient_texts_ai` | ledger | The findings, as `filedAs()` files them on D − 1 (§4.10); its `source_url` is the tracker's own `content/findings` folder on GitHub | Humanities findings of kind `result` in subfield `ancient-texts`, with an AI role and a counted rung, so from R1 a result Checked by any of the five routes; read only on Mondays or with `--counters`, and carried otherwise like every counter (§5.7; §0.4 row 320); a 2026 catch-up finding counts like any stored one (it needs no brief), from the first reading after the push (§8.14) |
+| `ancient_texts_ai` | ledger | The findings, as `filedAs()` files them on D − 1 (§4.10); its `source_url` is the tracker's own `content/findings` folder on GitHub | Humanities findings of kind `result` in subfield `ancient-texts`, with an AI role and a counted rung, so a result Checked by any of the five routes; read only on Saturdays or with `--counters`, and carried otherwise like every counter (§5.7; §0.4 row 320); a 2026 catch-up finding counts like any stored one (it needs no brief), from the first reading after the push (§8.14) |
 
 **`erdos_ai`** is `manual` (Kobol's K1d, 2026-11-28; §0.4 row 334), because no api route exists. The data
 repository `github.com/teorth/erdosproblems` holds 1,221 problems in `data/problems.yaml` with no AI field,
@@ -5400,7 +5401,8 @@ address `www.wycliffe.net/resources/statistics/` redirects there.
 Tests (`tests/counters.test.ts`, on fixtures): a trial not yet recruiting or withdrawn adds no phase; a
 trial listing phases 1 and 2 counts as phase 1; an entry with `approved` set is approved whatever its
 trials; `full_bibles` gives the difference of its two newest figures; `ancient_texts_ai` counts a checked
-`result` in `ancient-texts` and leaves out a setback, an infrastructure item and a preprint there; and
+`result` in `ancient-texts` and leaves out a setback, an infrastructure item and a preprint there;
+`countersDue()` is true on each Saturday and on a forced day and on no other, a Monday included; and
 `fields.json` has `ancient-texts` among the humanities' subfields.
 
 A counter whose source fails keeps its last reading with `status: "stale"`; a manual counter shows its
@@ -5413,14 +5415,15 @@ prints the dated note "Rules widened on <date>" (§5, "What counts in the number
 
 ### 5.8 Rung watch
 
-> **Redesign v0.5:** from R3 the watch also looks for the fast routes (§12.6: outside checks of open claims every
-> morning, each a proposal).
-
 `lib/rungs.ts` and `recheckFindings()` (§8.9) follow every stored finding whose rung is not `retracted`,
 history entries included, so that none drops out with age, and check at most `rung_watch_max` (300) of
-them every morning. The order: the findings first briefed on D − 14 to D − 1, newest first; then the
-others by their last check (below), least recent first, a finding never checked before any other; ties
-by id. A `disputed` finding is checked only for a retraction (the first row and the Retraction Watch
+them every morning. The order has three groups: the findings first briefed on D − 14 to D − 1, newest
+first; then the waiting big claims (`isBigClaimWaiting()`, §4.4) not already listed, by their last check
+(below), least recent first, a finding never checked before any other, ties by id; then every other
+finding by the same last-check order. So a claim the front page lists is checked every morning while
+`rung_watch_max` holds the first two groups together, which it does at any size the site is likely to
+reach (far fewer than 300 stored findings). `rungWatchOrder()` reads a claim's flag from
+`WatchCandidate.big_if_holds`; a caller that sends none gets the order without the second group. A `disputed` finding is checked only for a retraction (the first row and the Retraction Watch
 row) and gets no proposal of any other kind (a correction, a trial's change, a cited page that broke or
 changed), so no check climbs it back. A finding's DOIs are its `artefacts.doi`, never the DOIs of
 sources it only cites:
@@ -5429,7 +5432,7 @@ sources it only cites:
 |---|---|---|
 | A retraction notice for a finding's DOI | Crossref `works?filter=updates:<doi>`, update type `retraction` | **Script change** to `retracted`, source the notice (kind `notice`, from its record in the answer), note `Retracted by <publisher> on <d Mon YYYY>.` |
 | An expression of concern | the same, type `expression_of_concern` | **Script change** to `disputed`, source the notice (kind `notice`, from its record in the answer), note `<publisher> issued an expression of concern on <date>.` |
-| A retraction or expression of concern in the Retraction Watch file | On Mondays, the file the `ai_retractions` counter fetched that morning (§5.7; skipped when it was not fetched), for every stored finding not `retracted`, not only the 300: a row whose `RetractionNature` is `Retraction` or `Expression of concern` and whose `OriginalPaperDOI`, read as §4.1 stores DOIs, is one of the finding's DOIs | **Script change** as in the two rows above (`Retraction` to `retracted`, `Expression of concern` to `disputed`, with their notes; a `disputed` finding takes only a `Retraction`), the source the notice (kind `notice`), from its Crossref record (`works/<RetractionDOI>`, below); a **Proposal** when `RetractionDOI` is not a DOI or has no Crossref record (Retraction Watch only points to the journal's own notice) |
+| A retraction or expression of concern in the Retraction Watch file | On Saturdays, the file the `ai_retractions` counter fetched that morning (§5.7; skipped when it was not fetched), for every stored finding not `retracted`, not only the 300: a row whose `RetractionNature` is `Retraction` or `Expression of concern` and whose `OriginalPaperDOI`, read as §4.1 stores DOIs, is one of the finding's DOIs | **Script change** as in the two rows above (`Retraction` to `retracted`, `Expression of concern` to `disputed`, with their notes; a `disputed` finding takes only a `Retraction`), the source the notice (kind `notice`), from its Crossref record (`works/<RetractionDOI>`, below); a **Proposal** when `RetractionDOI` is not a DOI or has no Crossref record (Retraction Watch only points to the journal's own notice) |
 | A preprint published in a journal, for a finding still `claimed` or `preprint` | arXiv metadata `doi` and `journal_ref`; bioRxiv and medRxiv `pubs` API; Crossref `relation.is-preprint-of` | **Script change** to `checked` when the published DOI's Crossref type is `journal-article` and its URL passes `isPrimary(url, "paper")` (a doi.org address passes unless its DOI starts with a
 `deny_doi_prefixes` entry, §4.11, so the host the journal publishes on is not looked up); note `Published in <journal> after peer review.`; the paper joins `sources` (kind `paper`, from that DOI's Crossref record) and its DOI `artefacts.doi`, so the notice checks follow it; a **Proposal** instead when another stored finding already holds that DOI in its `artefacts.doi` |
 | A correction or erratum | Crossref, type `correction` or `erratum` | **Proposal** to the agent (it may write a correction), unless the notice's DOI is already one of the finding's sources or a stored correction on the finding cites the notice as its source or is dated on or after the notice's day; the agent's fix (citing the notice, or a correction) stops it, and until then it comes again each time the finding is checked |
@@ -5490,18 +5493,27 @@ alone. The rung entry the change writes is dated by that `published_at`.
 
 **The last check.** `cache/rung-watch.json` holds the date of each followed finding's last complete
 check, in plain code-unit order of the ids (§4.1's `byCodeUnit()`, not `compareFindingIds()`'s order;
-`RungWatchFile` in `lib/schema/pack.ts`: `schema_version` 1 and `checked`, a `Record<string, IsoDate>`
-with no id twice); a finding not in it counts as never checked. Only the `recheck` stage of a
-morning run (§8.2) writes it, never a dry run or a manual `recheck`, and `pruneCache()` never removes
-it. After the watch, each finding all of whose checks answered gets D. One with a script change keeps
+`RungWatchFile` in `lib/schema/pack.ts`: `schema_version` 1, `checked`, a `Record<string, IsoDate>`
+with no id twice, `proposed`, the https addresses the fast routes have already proposed for each finding
+(below; in the order sent, at most 50 for a finding and none twice), and `fast`, the last morning all of a
+finding's fast reads were sent (below); each of the three maps is in code-unit id order, and `proposed` and
+`fast` default to empty); a finding not in `checked` counts as never checked. Only the `recheck` stage of
+a morning run (§8.2) writes it, never a dry run, a manual `recheck` or a morning that only writes the
+issue (§8.2), and `pruneCache()` never removes it. `writeRungWatch()` (`scripts/recheck.ts`) writes it
+whole through its schema: `checked` as the watch leaves it, and `proposed` and `fast` as the fast routes
+leave them (as they were read when those did not run), less the ids that are no longer stored findings (a
+retracted finding is still stored, so its entries stay). A finding with no proposed address has no
+`proposed` entry, and a finding's list keeps its newest 50 addresses, the oldest dropped as the file is
+written. After the watch, each finding all of whose checks answered gets D. One with a script change keeps
 its date instead, so it stays ahead of every finding checked that morning, and its next check finds
 nothing new if an edition recorded the change, or the change again if none did; a change from the
-Retraction Watch file comes again with the next Monday's match. A finding that the 3 minutes or a budget
+Retraction Watch file comes again with the next Saturday's match. A finding that the 3 minutes or a budget
 did not reach keeps its date too. The re-check record's `findings_checked` (§4.8) counts the findings of the
 morning's list all of whose checks answered, one with a script change included; the rest, those cut off by
 the 3 minutes or a budget or whose answer did not cover them, are listed by id as `rungs.not_reached` in
-`logs/D.recheck.json` (§8.9). A missing file, or one that fails its schema, counts every finding as
-never checked, which only restarts the rotation. With 1,500 followed findings, 40 of them first briefed
+`logs/D.recheck.json` (§8.9). A missing file, one that is not JSON and one that fails its schema
+read as empty: every finding counts as never checked and no proposal is remembered, which only restarts
+the rotation. With 1,500 followed findings, 40 of them first briefed
 in the last 14 days, each of the others comes round about every 6 mornings.
 
 **Trials.** `cache/rung-watch-trials.json` (gitignored; `schema_version` 1 and `trials`, a map from NCT
@@ -5513,6 +5525,158 @@ missing file, or one that fails its schema, restarts every baseline. Only
 outcome is not seen. As for the last check, only the `recheck` stage of a morning run writes the file,
 never a dry run or a manual `recheck`; it keeps every trial it has seen, and `pruneCache()` never
 removes it. The trials of a `disputed` finding are not read.
+
+**Fast routes.** After the usual checks the watch looks every morning for outside checks of open claims,
+instead of waiting for a claim's turn in the rotation. Each reads a record outside the team and gives a
+**proposal**, never a script change: whether a merged proof states the right theorem, a curator's page
+records the result, or a citing paper is a rerun with the released code is a judgement, which
+RUNG_EVIDENCE then checks against the cited source (§4.12). The journal-version check above is the
+`peer_review` route and stays a script change.
+
+| Route | What the watch reads (script) | Proposal kind | What the filing pass does |
+|---|---|---|---|
+| `peer_review` | The journal-version check above | Script change, as above | Unchanged |
+| `machine_proof` | The merged pull requests of `leanprover-community/mathlib4` that name the finding's arXiv id or DOI, and the `artefacts.lean` files the finding cites under that repository, on `master` (the feed `mathlib-prs`, §4.13) | `proof_accepted` (`url` the pull request or the file) | Opens it, and records `machine_proof` only when the proof states the finding's result |
+| `curator` | A cited source with a `curator` entry in `checkers.json` (§4.11), read again and compared with the archive index's `sha256` for that URL | `curator_record` (`url` the page) | Reads the page and records `curator` only when the curator lists the result as solved, verified or recorded |
+| `rerun` | For an Open finding (`isOpen()`) with a DOI or an arXiv id (as `10.48550/arxiv.<id>`): the works OpenAlex lists as citing it since its `first_published`, whose title or abstract names a reproduction or replication | `rerun_candidate` (`url` the citing work) | Reads it and records `rerun` only when another team reports rerunning the result with the released code, data or weights |
+| `experts` | Nothing: no platform on `config/post-hosts.json` offers a search without signing in, and the run never signs in (§0.2) | None | Searches for named researchers' posts about each `open_claims` finding, `big_if_holds` first, and records `experts` on two outside posts from different affiliations, each snapshotted (SOURCE_SEEN) |
+| `two_routes` | Nothing new: a proposal above on a finding already Checked is its second route | As above | Records `two_routes` when a second Checked route from another party holds |
+
+**Which findings.** `fastRouteFindings(findings, max)` (`lib/rungs.ts`) takes one `FastCandidate` for each
+stored finding (`id`, `rung`, `first_published`, `big_if_holds` as `isBigClaimWaiting()` gives it, `ai`
+true when the finding has an AI role as `filedAs()` reads it with the stored corrections, `reads` the
+fast reads that apply to it, `held` the routes it already holds, and `last_read`, its entry in `fast`,
+null when it was never read) and returns at most `max` ids (`fast_route_max`, 20; a `max` that is not a
+non-negative integer throws a `RangeError`), in three groups:
+
+1. the findings with an AI role at `claimed` or `preprint` that are waiting big claims;
+2. the other findings with an AI role at `claimed` or `preprint`;
+3. the findings with an AI role at `checked` for which some read in `reads` looks for a route the finding
+   does not already hold, since an outside check on another route would give `two_routes`.
+
+Each group has the same order: a finding never read first, then the least recently read (`last_read`),
+then the newest `first_published`, then the id. The cap takes the first `max` in group order, so a claim
+is never crowded out by a Checked finding. A finding with no AI role, a finding with no read that
+applies, and any finding at `disputed`, `retracted`, `confirmed` or `applied` is never chosen. The
+order by `last_read` is what lets a finding that a budget did not reach keep its turn: the watch stamps
+`fast[id]` with D only when all of the finding's reads were sent (Sent, below), so a finding that a
+budget or the time cut off keeps its older date, or none, and is first in its group the next morning.
+
+**What a read gives.** `fastRouteWatch()` (`scripts/lib/fast-routes.ts`) takes the stored findings, the
+archive index, the stored corrections, the `proposed` and `fast` maps and a time limit, reads the chosen
+findings route by route, and returns the proposals, the two maps as the morning leaves them, the ids
+read and not reached, and the requests made. It never throws: an error inside is logged, and the fast
+part leaves the maps as they were. A proposal is `{ finding_id, kind, to, date, url, note }`: `to` is
+`checked` for a finding at `claimed` or `preprint` and `confirmed` for one already Checked; `url` is
+the record, run through `normalizeUrl()`, `HttpsUrl` and `blockedEntry()` before it is emitted; `note`
+is the kind's fixed note (below). A finding already at `checked` is read only for the routes it does
+not hold (`routeOf()` of its Checked and later entries), because a second read of a route it stands
+on cannot give `two_routes`, which needs a different route (§4.12): a finding Checked on a curator's
+record is not read for a curator, nor one Checked on a rerun for a rerun. A finding at `claimed` or
+`preprint` keeps every read. There is at most one proposal for each finding and kind, and at most 20 in
+a morning (`FAST_PROPOSALS_MAX`, in finding order), and none for an address already in the finding's
+`proposed`.
+
+- **`machine_proof`** (kind `proof_accepted`). A finding has this read when it has an arXiv id or a DOI
+  that can stand inside the quotes of a search, or a `.lean` file under `leanprover-community/mathlib4`.
+  The files come first: for each of at most 2 paths of the finding's `artefacts.lean` that sit under
+  the repository (`mathlibFilePath()`: a `.lean` path in an address
+  `github.com/<repo>/blob/<ref>/<path>` or `raw.githubusercontent.com/<repo>/<ref>/<path>`, with
+  segments of letters, digits, `_`, `.`, `'` and `-` only), one contents request; a 200 is a proposal
+  for the file's address on `master` (`https://github.com/leanprover-community/mathlib4/blob/master/<path>`),
+  with `date` null, since a file has no merge day. A finding with a file found is not searched. Then
+  one search for each other finding, for its first arXiv id (without `arxiv:` and the version), else its
+  first own DOI; the first merged pull request of the answer is the proposal, its `date` the Taipei day
+  it was merged. A 404, an empty answer and an answer with open pull requests only are an answer of
+  none. The requests are the `mathlib-prs` feed's (§4.13).
+- **`curator`** (kind `curator_record`). A finding has this read when one of its cited sources has an
+  entry in `checkers.json` with route `curator` and `checked` among its rungs, is not blocked or local,
+  and has a stored `sha256` in the archive index that is the hash of the page and not of an abstract
+  (`holdsAbstractHash()`). The first such source is read once, as the link check reads a page
+  (`SNAPSHOT_LIMITS`, `SNAPSHOT_HEADERS`, the run's user agent, no retry, a redirect into a blocked host
+  or to a local address refused), and its text is hashed as a snapshot is (`pageHash()`,
+  `scripts/lib/page-hash.ts`, the one home of that rule); a hash that differs from the stored one is a
+  proposal for the page, with `date` D. Four pages are read at once (`CURATOR_CONCURRENCY`). A page
+  that answers 4xx, or is not HTML, is an answer of none; one that fails, times out, is refused a
+  redirect or answers 5xx is not an answer.
+- **`rerun`** (kind `rerun_candidate`). A finding has this read when it is Open (`isOpen()`), has a DOI
+  or an arXiv id (as `10.48550/arxiv.<id>`) without a comma or a bar, and the run has an OpenAlex
+  client. One request `works?filter=doi:<a>|<b>|...&select=id,doi&per-page=100` names the DOIs of every
+  finding read (`worksByDoiUrl()`); then each work found takes one request
+  `works?filter=cites:<W id>,from_publication_date:<first_published>,title_and_abstract.search:replicat*|reproduc*|rerun&select=id,doi,title,publication_date,primary_location&per-page=5`
+  (`citingWorksUrl()`, the words `RERUN_WORDS`). The first work of the answer that is not the
+  finding's own DOI and has an https address (`https://doi.org/<doi>` when it has a DOI, else its landing
+  page) is the proposal, its `date` the work's `publication_date` when that is a date, else null. At
+  most 10 requests a morning (`FAST_OPENALEX_REQUESTS`, `scripts/lib/feeds.ts`), each carrying the run's
+  key when it has one, and a search filter costs 10 credits (`requestCredits()`, §5.1); an answer
+  that says the budget is spent (HTTP 402 or 429) ends the OpenAlex reads of the morning. A 4xx other
+  than those is not an answer, so the finding keeps its turn.
+
+**Sent.** A finding takes D in `fast` only when every read it has was sent and answered. An answer is a
+usable one: any 2xx that parses, an empty one included, or a 4xx that is no limit, since GitHub or the
+page has refused the query and will refuse it tomorrow. A finding for which a read made no request (a
+budget, the time or a limit stopped it), got a 403 or 429, failed, timed out, answered 5xx or answered
+something that does not parse, or whose proposal the morning's cap dropped, keeps its old date in `fast`
+and is in `not_reached`, so it is first in its group the next morning. A GitHub answer of 403 or 429
+ends every GitHub read of the morning. A read finding with a proposal has the proposal's address added
+to `proposed`.
+
+**Memory.** `proposed` holds the addresses already proposed for each finding, in the order sent, at most
+50. The proposal of an address in the list is not made again, for any kind, so a curator's page, whose
+address is the page, is proposed once, and an unanswered proposal does not return every morning, unlike
+the erratum proposals above. `forgetProposed(root, proposals)` (`scripts/recheck.ts`) takes back a
+morning's proposals: it removes the given addresses from the finding's `proposed` list and the finding's
+`fast` stamp, only for an address it finds in the remembered list (every kind may be passed, since a
+correction's address was never remembered), and writes nothing when it removed none; the next morning
+reads those findings first and proposes the addresses again.
+
+**Time and limits.** The fast part starts after the usual checks and has 2 minutes of its own
+(`RUNGS_LIMITS.fastMs`, starting when the usual checks end, so a usual part that used its whole 3
+minutes leaves them intact), cut by the run's `endLimit`, and is skipped with a log line when under 5
+seconds are left (`FAST_MIN_MS`). It shortens nothing before it and writes nothing but the two maps. With
+`fast_route_max` 0 it is not started at all: no request, no change to the file, and `RungWatchResult.fast`
+is null. Everything a read sees is data: each answer is parsed inside a try, and only the fields named
+above are read.
+
+**Proposal kinds.** `PROPOSAL_KINDS` (`lib/schema/context.ts`) has ten kinds, `retraction`,
+`expression_of_concern`, `journal_version`, `proof_accepted`, `curator_record`, `rerun_candidate`,
+`correction`, `trial_change`, `source_missing` and `source_changed`, and `PROPOSAL_ORDER`, the order a
+morning's proposals are sorted in (then by finding id and address), is that array. The notes of the three
+fast kinds are fixed English templates of at most 300 characters, `FAST_PROPOSAL_NOTES` (`lib/rungs.ts`), which
+`PROPOSAL_NOTES` in `scripts/recheck.ts` holds with the notes of the four kinds above that a rung change
+does not settle (a retraction, an expression of concern and a journal version are built from the reason
+of each check):
+
+- `proof_accepted`: "A merged mathlib pull request names this finding's paper. Check that it proves the stated result before any rung change."
+- `curator_record`: "A curator's page this finding cites has changed. Check whether it now records the result as solved or checked."
+- `rerun_candidate`: "A newer work citing this finding mentions reproducing it. Check that another team reran it with the released code, data or weights."
+
+**No post feed.** The watch reads no feed of researchers' posts: a candidate that passes only for `post`
+stays dropped (§4.11), and posts enter only as sources the agent cites.
+
+**What a caller passes.** `recheckFindings()` takes an optional `openalexKey` (the key `readOpenAlexKey()`
+reads, §9.6; null or absent: the rerun read is keyless, and OpenAlex shares its keyless budget, §5.1)
+and an optional `openalex` client (null: no rerun read); the client is made when its first request is
+asked, so a morning with no rerun read makes none. The result's `fast` and the log's `rungs.fast`
+(§8.9) are the same summary, `{ read, not_reached, proposals, requests: { mathlib_prs, openalex, curator } }`:
+`read` the ids whose reads were all sent, `not_reached` the ids a budget, the time or a failure did not
+reach, `proposals` the number made, and `requests` the requests made to each source (`mathlib_prs` counts
+requests and retries against the feed's budget of 6, `curator` page requests including retries, and
+`openalex` requests asked of the client, failures included). The standalone `npm run recheck` passes
+no key and fills `rungs.fast`. The morning run (§8.2, stage 4) passes no key either, copies no `fast`
+into its log and does not call `forgetProposed()`.
+
+**To verify live (Kobol).** The GitHub search `search/issues?q=repo:leanprover-community/mathlib4 is:pr
+is:merged "<arXiv id>"&per_page=5` and the contents request for a known file answer unauthenticated
+(the search allows 10 a minute, the contents API 60 an hour for an address, shared with the report
+intake of §8.9, so a 403 in practice drops the file check); a title-only mention is found; OpenAlex does not
+refuse or ignore the `*` wildcard in `title_and_abstract.search` (if it does, the stems `replicat|reproduc|rerun`
+replace `RERUN_WORDS` with its test) and holds a work for the arXiv form of a DOI; the curator pages the
+stored findings cite read with page text, and a page's hash stays the same between two reads a day
+apart when nothing changed, since a hit counter or a time stamp would turn every morning into a
+proposal and spend the address at once; and `npm run sources:check -- --id mathlib-prs` answers and
+writes `cache/check/feeds/mathlib-prs.json`. A route whose check fails drops that route's script part (the
+filing pass's search stays) with a section 0.4 row.
 
 **Settled in P2 (K1c, 2026-11-28):** one Crossref request with 50 `updates:` filters answers as their OR
 (50 filters gave 72 notices naming 49 of the 50 works, one DOI having been asked twice), so a batch is 50
