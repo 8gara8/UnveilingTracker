@@ -5,15 +5,15 @@
 > `docs/DESIGN.md`. Where the two differ, this spec wins; each difference is stated in the section it
 > changes and listed in §0.4.
 
-**Version:** 1.4: v1.3 with the 2026 catch-up's script, files, records and rules folded into §3, §4, §5, §7, §8.7 and the new §8.14 as built (`catchup-2026`, on 2026-12-10); §12 holds what R3 builds, the catch-up's Kobol steps still to run (§12.7) and R2's Kobol milestone (§12.5)
-**Date:** 2026-11-22 (v1.0); 2026-12-08 (v1.1 and v1.2); 2026-12-09 (v1.3); 2026-12-10 (v1.4)
+**Version:** 1.5: v1.4 with R3's weekly pipeline (the day file's filing, the Saturday issue, Breaking, the one-line replies and the issue as the chat edition, the rung watch's fast routes) folded into §1, §3 to §9, §10 and §11 as built (`r3-weekly`, on 2026-12-11), and §12 deleted
+**Date:** 2026-11-22 (v1.0); 2026-12-08 (v1.1 and v1.2); 2026-12-09 (v1.3); 2026-12-10 (v1.4); 2026-12-11 (v1.5)
 **Design doc:** `docs/DESIGN.md`, design v0.5, approved by JL on 2026-12-08 at 11:31 Taipei (03:31 UTC)
 after the plan's eight questions on decision cards, and frozen in R0 from the Claude Doc
 (https://claude.ai/artifact/MjYpJSAX3rnNkDgCzyJ7VE). It keeps v0.4's settled tables, where still useful, as
 history: design v0.4, settled by JL on 2026-11-22 at 15:07 Taipei (07:07 UTC) after three rounds of questions on
 decision cards, which Foundation exported from the Claude Doc
-(https://claude.ai/artifact/Tx43w33Ygf52wVXpSprt1B) and froze. §1 to §11 describe the code as built: v0.4's product with
-R1's evidence and records, R2's site and the 2026 catch-up of v0.5 folded in; §12 holds what the later phases of v0.5 change, phase by phase.
+(https://claude.ai/artifact/Tx43w33Ygf52wVXpSprt1B) and froze. §1 to §11 describe the code as built: v0.4's product with all of v0.5
+folded in, phase by phase (R1's evidence and records, R2's site, the 2026 catch-up and R3's weekly pipeline; §0.4, §10).
 **Repo:** https://github.com/8gara8/UnveilingTracker (public, default branch `main`): code and content.
 Created in Foundation (§10).
 **Pipeline host:** Kobol, `/Users/kobol/Projects/UnveilingTracker`
@@ -29,8 +29,8 @@ and run their way: one public repo, a Claude desktop scheduled task on Kobol, a 
 agent, scripts that compute every number, Vercel, no alerts. Its subject and its purpose differ. It
 keeps JL, and the people JL shares it with, up to date on what AI is helping humanity discover, explains
 each finding so a curious generalist understands it, links only primary sources, and says plainly how
-sure we are. Measurement is secondary: one Pace line a day and charts on Mondays. From R3 (design v0.5,
-§12) the product becomes a weekly issue on Saturday, with a scan and a one-line reply every morning and a
+sure we are. Measurement is secondary: the Pace sentence in the site's masthead every day, and a trend note with a chart in each
+weekly issue. From R3 (design v0.5) the product is a weekly issue on Saturday, with a scan and a one-line reply every morning and a
 front page that is never empty.
 
 ---
@@ -53,35 +53,35 @@ front page that is never empty.
    - P4: §4.3 to §4.10, §5.2 to §5.7 (display), §6, §7, §8.1, §9.1, §9.7 (`UT_CONTENT_DIR`), §9.9, §11
      (`STYLE.md`), Appendix A.
    - P5: §8.2, §8.8, §9.3, §9.9, §10, §11.
-   - The v0.5 redesign (§12): every R phase and both catch-up steps also read §12.1 and §12.8.
-     - R0: the header, §0, §1, §10, §12 (all), and the sentences of §1 to §11 that tests pin (grep `tests/` for
+   - The v0.5 redesign (R0 to R3 and the 2026 catch-up):
+     - R0: the header, §0, §1, §10, and the sentences of §1 to §11 that tests pin (grep `tests/` for
        `SPEC.md`).
      - R1: §0.2, §3 (the content tree `classifyPath()` reads), §4.1 to §4.5, §4.6 (each new `L10n` keeps `zh` null
        until P6), §4.7 to §4.13, §4.15, §4.16, §5.2 to §5.10, §6 (Content loading), §8.2 (stages 5 to 9), §8.4 to §8.7, §8.9,
        §8.12, §8.13 (the Ledger's seeds are read through the route mapping, not rewritten), §9.4, §9.5, §11
-       (`PROMPT.md`, `STYLE.md` sections 3, 5 and 7), §12.2 (Verify in R1; the questions for JL), §8.14 (what the catch-up
-       adds to R1's records), Appendix B, Appendix D.
+       (`PROMPT.md`, `STYLE.md` sections 3, 5 and 7), §8.14 (what the catch-up adds to R1's records), Appendix B, Appendix D, and
+       §0.4's record of R1's Verify of posts.
      - The 2026 catch-up longlist (done: Kobol, no PR): §0.2, §0.3, §4.3, §4.4, §4.11 (the primary hosts and `checkers.json`), §4.12
        (`RUNG_EVIDENCE`'s routes and needs, `LANDMARK_BASIS`, `CLAIMED_CAP`), §5.1 (OpenAlex's budget), §8.13 (how the Ledger's seeds
        were read and snapshotted), §9.3 (the morning's window and the usage limit), Appendix C; what it found is in
        `docs/CATCHUP.md` and `docs/reports/catchup/`.
      - R2: §4.3 to §4.10, §5.2 to §5.7 (display), §6, §7, §8.1, §9.1, §9.7 (`UT_CONTENT_DIR`), §9.9, §11
-       (`STYLE.md`), §4.2 (the route and badge labels), §4.16, §12.5 (the Kobol milestone), Appendix A.
-     - The 2026 catch-up publish (`catchup-2026`, built; its Kobol steps and the push are §12.7): §0.2 (direct pushes to `main`), §3,
+       (`STYLE.md`), §4.2 (the route and badge labels), §4.16, Appendix A.
+     - The 2026 catch-up publish (`catchup-2026`, done: merged and pushed on 2026-12-10 and 11): §0.2 (direct pushes to `main`), §3,
        §4.1, §4.3, §4.4, §4.10, §4.12, §4.16, §5.5 (exclusion (c)), §7 (Page text, the sentence on C), §8.4 (`backfill --push`'s
-       refusals), §8.7, §8.11, §8.13, §8.14, §9.3, §12.7.
+       refusals), §8.7, §8.11, §8.13, §8.14, §9.3.
      - R3: §4.5, §4.8, §4.11 (`run.json`), §4.12 (`breakingOf()` beside BREAKING; the retired codes), §4.13
-       (`mathlib-prs`, `openalex`'s budget), §4.15, §5.4 (the newest metrics file), §5.7 (the Monday counters), §5.8,
-       §8 (all), §9.3 to §9.5, §9.8, §11, §12.3 (the draft forms), §12.4 (the counters' day), §12.6.
-   - P6: §4.6, §4.12 (the Chinese rules), §6, §7, §8.2 (stage 8), §8.5, §8.6, §9.5, §10 P6, §11 (the Chinese prompts and
-     style files, `STYLE-METHOD-ZH.md` among them), Appendix A.4, and the Saturday clock that R3 folds into §8.2 and §9.3 from §12.6.
+       (`mathlib-prs`, `openalex`'s budget), §4.15, §4.16, §5.4 (the newest metrics file), §5.7 (the counters' day), §5.8,
+       §8 (all), §9.3 to §9.5, §9.8, §11.
+   - P6: §4.6, §4.12 (the Chinese rules), §6, §7, §8.2 (stage 8 and the Saturday clock), §8.5, §8.6, §9.3, §9.5, §10 P6, §11 (the Chinese
+     prompts and style files, `STYLE-METHOD-ZH.md` among them), Appendix A.4.
    - Calibration: §4.12 (writing rules), §5, §9.3, §10, and check speed (§5.10) and the dated note that R2 folded into
      §7 (Charts).
 2. Build the phases of §10 in order, one branch and one PR each (P5 and R3 add fix PRs; the 2026 catch-up
    longlist is research on Kobol with no PR). **English first (JL, 2026-12-03; §0.4 row 345):** P3 to P5 build
    and launch the English run and site; the Chinese pass and the `/zh/` pages are P6. **Design v0.5 (JL,
    2026-12-08):** P5 closes in R0 with a close-out note instead of a report PR, the redesign's phases R1 to R3
-   and the 2026 catch-up follow (§12.1 has the phase map), and P6 and Calibration move after R3 (§10):
+   and the 2026 catch-up follow (the table below has them in order), and P6 and Calibration move after R3 (§10):
 
    | Phase | Branch |
    |---|---|
@@ -91,14 +91,14 @@ front page that is never empty.
    | P3 Morning pipeline (English), reader reports, dry runs on Kobol | `p3-pipeline` |
    | P4 Site in English | `p4-site` |
    | P5 Supervised go-live, in English | `p5-golive` (PR #7); `p5-fix-<topic>` for a fix that must reach the next morning (PR #8); closed in R0 by `docs/reports/2026-12-08-p5-closeout.md`, with no `p5-report` PR |
-   | R0 Design v0.5 and this spec's §12 (docs only) | `r0-redesign` (PR #9) |
-   | R1 Evidence and records: routes to Checked, posts, big if it holds, check speed, the new records' schemas | `r1-evidence` (PR #10) |
+   | R0 Design v0.5 and the spec rewrite (docs only) | `r0-redesign` (PR #9, merged on 2026-12-08 at 15:50 Taipei) |
+   | R1 Evidence and records: routes to Checked, posts, big if it holds, check speed, the new records' schemas | `r1-evidence` (PR #10, merged on 2026-12-09 at 11:15 Taipei); `p5-fix-maker-placeholder` (PR #11, merged on 2026-12-09 at 19:09 Taipei) |
    | The 2026 catch-up longlist, beside R1 and R2: research on Kobol and a shortlist for JL in a Claude Doc | none (no PR; done on 2026-12-10) |
-   | R2 Site: the new front page, issues, Learn, Big claims waiting, route badges | `r2-site` (PR #12, merged on 2026-12-10; its Kobol milestone, §12.5, ran the same morning as `r2-looks`, PR #13, and `r2-fix-looks`, PR #14, fixes three of its findings) |
-   | The 2026 catch-up publish: the approved items, the special issue `2026-so-far`, the first Learn pieces | `catchup-2026` (built and folded into §8.14; KC3, the PR and the push, §12.7, are still to come) |
-   | R3 Weekly pipeline: daily filing, the Saturday issue, Breaking, the new replies | `r3-weekly`; `r3-fix-<topic>` for a fix that must reach the next morning |
-   | P6 The Chinese pass and the `/zh/` pages (after R3) | `p6-chinese` |
-   | Calibration, one PR about four weeks after R3 goes live | `calibration` |
+   | R2 Site: the new front page, issues, Learn, Big claims waiting, route badges | `r2-site` (PR #12, merged on 2026-12-10 at 07:36 Taipei); its Kobol looks ran the same morning as `r2-looks` (PR #13, merged at 08:12), and `r2-fix-looks` (PR #14, merged at 10:08) fixed three of their findings |
+   | The 2026 catch-up publish: the approved items, the special issue `2026-so-far`, the first Learn pieces | `catchup-2026` (PR #15, merged on 2026-12-10 at 21:54 Taipei) and `catchup-fix-term` (PR #16, merged on 2026-12-11 at 07:34); JL pushed it from Kobol on 2026-12-11 at 07:49 Taipei (§8.14) and it is live |
+   | R3 Weekly pipeline: daily filing, the Saturday issue, Breaking, the new replies | `r3-weekly` (built, with this spec folded in; its Kobol milestone, §10 R3, waits for JL's typed go; not yet merged); `r3-fix-<topic>` for a fix that must reach the next morning |
+   | P6 The Chinese pass and the `/zh/` pages (after R3) | `p6-chinese` (next, once R3 is live and JL says to begin) |
+   | Calibration, one PR about four weeks after R3 goes live | `calibration` (not started) |
 
 3. Code is written in the project's cloud container, on the phase branch pushed to GitHub, or in a
    Remote Control session on Kobol, as CyberTracker's phases were. Kobol, with JL's existing `gh` keyring
@@ -254,16 +254,17 @@ This is the whole list. Claude does everything else and puts only these in a PR'
   full at 03:25) are done. What is left goes on alongside R1: reading the mornings of Wednesday 9, Sunday
   13 and Monday 14 December, and the one reply. P5 closes in R0 with a close-out note, so there is no
   report PR to merge (§10 P5).
-- **The v0.5 redesign (R0 to R3, §12).** **The 2026 catch-up, done and to come:** JL answered the one question
+- **The v0.5 redesign (R0 to R3).** **The 2026 catch-up, done:** JL answered the one question
   ("Non-AI 2026 Landmarks for Pace C: Keep or Drop") with Drop on 2026-12-10 at 10:45 Taipei (02:45 UTC), and
   handed the shortlist's marks to Claude the same morning ("you decide re table and proceed", 11:31 Taipei,
-  03:31 UTC), so the marks are Claude's and JL may overrule any (`docs/reports/catchup/decided.md`). What is left
-  for JL is to merge the catch-up's PR and to type the go for the push (§12.7, §8.14). **Optional, any time
-  before R3:** name a few past results that would have been Breaking, to set its bar (§12.6); without them the
-  bar stays as §12.6 writes it.
-- **R2, optional, about five minutes:** look at the front page in both orders, an issue page and a Learn page on a phone, from the PR's
-  screenshots or its Vercel preview (§12.5, "Looks"), and overrule any default of §0.4 rows 696 to 730 that reads wrong (the Open badge's style, the
-  Learn rotation, the quiet line's heading). Nothing else is asked of JL in R2 beyond the merge.
+  03:31 UTC), so the marks are Claude's and JL may overrule any (`docs/reports/catchup/decided.md`). JL merged the
+  catch-up's PR and typed the go for the push, which ran on 2026-12-11 (§8.14). **R3:** merge the PR once Codex is
+  done, and type the go for Kobol's milestone (§10 R3), since each Kobol step starts from a message JL types.
+  **Optional, any time before R3 merges:** name a few past results that would have been Breaking, to set its bar
+  (§4.5, §4.12 BREAKING); without them the bar stays as the spec writes it.
+- **R2, optional, about five minutes:** look at the front page in both orders, an issue page and a Learn page on a phone, from Kobol's
+  screenshots in `docs/screenshots/r2/` or the live site, and overrule any default of §0.4 rows 696 to 730 that reads wrong (the Open badge's
+  style, the Learn rotation, the quiet line's heading). Nothing else is asked of JL in R2 beyond the merge.
 - **Calibration:** read five explainers at different reading grades and say which read best, and answer
   the decision cards in the thread (§10 Calibration).
 - **After go-live, only when it comes up:** renew the agent's token within a year or when the chat
@@ -1040,39 +1041,40 @@ in the same PR and is listed here.
 ---
 ## 1. Project overview
 
-The Unveiling Tracker publishes one brief every morning, on Taipei time, on what AI is helping humanity
-discover in mathematics, physics, chemistry and materials, biology and medicine, earth and climate,
-social science, and theology and the humanities. Each morning it answers three questions: what was
-found, what it means in words a curious generalist understands, and how sure we are. Over the weeks it
-also answers JL's hunch, that AI-driven discoveries are picking up, with one script-computed measure:
+The Unveiling Tracker scans every morning, on Taipei time, for what AI is helping humanity discover in
+mathematics, physics, chemistry and materials, biology and medicine, earth and climate, social science,
+and theology and the humanities, and publishes one issue a week, on Saturday morning. Each finding
+answers three questions: what was found, what it means in words a curious generalist understands, and
+how sure we are. Over the weeks it also answers JL's hunch, that AI-driven discoveries are picking up,
+with one script-computed measure:
 the share of papers in leading journals that name AI methods, against 2015 to 2019 and against a year
 earlier (the Pace, §5). It is not a news feed and not a paper database: it picks the few findings that
 matter, tells each in the same six short parts, and links only the primary record it rests on.
 
-**Design v0.5 (JL, 2026-12-08; §12).** This section describes the product as built and running today, with R1 of the
-redesign folded in: the five routes to Checked and their badge data, the Open mark, Big if it holds, researchers' own posts,
-check speed, and the records of the weekly issue, the Learn piece and the day file (stored and validated, not yet written or
-drawn). The redesign makes a weekly issue on Saturday (Saturday to Friday, ready by about 04:25) the product and
-that morning's chat edition; the 03:15 run still scans every morning, files findings on the site and
-replies in one line, with a rare Breaking item in full. The front page is never empty, Checked widens to
-five public routes by someone outside the team, each shown as a badge, and researchers' own posts count as
-a record of their own view. Primary sources only, the six-part explainer, the rungs, the Pace A to D, the
-Ledger and no alerts stay. §12 says what changes in which phase; until each part is built, the key
-features below hold.
+**Design v0.5 (JL, 2026-12-08).** The product is a weekly issue, which covers Saturday to Friday and is ready by about
+04:25 on Saturday morning, and which is that morning's chat edition. The 03:15 run still scans every morning: it files what
+it finds into the day file, which is on the site that morning, and replies in one line, with a rare Breaking item in full.
+The front page is never empty: this week's developments when there are some, else a Learn piece, the trends and the big
+claims waiting (§7). Checked has five public routes by someone outside the team, each shown as a badge, and researchers' own
+posts count as a record of their own view. Primary sources only, the six-part explainer, the rungs, the Pace A to D, the
+Ledger and no alerts stay. The 2026 catch-up (§8.14) published the year so far as one special issue. The design was built in
+R1 (evidence and records), R2 (the site), the catch-up and R3 (the weekly pipeline), each folded into this spec as built
+(§0.4, §10).
 
-A scheduled task in the Claude desktop app on Kobol runs `scripts/daily.sh` at 03:15 Taipei (19:15 UTC
-the day before). Scripts collect the feeds, compute the Pace and the counters, and publish a data-only
-edition by about 03:35. A sandboxed headless Claude Code agent then picks and writes the English brief;
-scripts validate it (at most two repair rounds an attempt). A second sandboxed pass writes the
-Traditional Chinese edition from the validated English draft; scripts validate it against the English
-(one repair round). Publish commits the full edition by about 04:15, and Vercel rebuilds the site. When
-the pipeline exits, the task replies with the chat edition, rendered by script from the same JSON. A
-retry starts only before 03:50, the hard stop is 04:25 (before CyberTracker's 04:30 start), nothing is
-published after 11:00, and the site shows a stale banner when no edition is up by 08:00
-(`config/run.json` `schedule`, §8.2).
+A scheduled task in the Claude desktop app on Kobol runs `scripts/daily.sh` at 03:15 Taipei (19:15 UTC the day
+before). Scripts collect the feeds, compute the Pace and the counters, and publish a data-only day file by about 03:35. A
+sandboxed headless Claude Code agent then files the morning's findings: it picks which candidates to file, writes each new
+finding's explainer and the update on each returning one; scripts validate the draft (at most two repair rounds an attempt)
+and publish commits the full day file by about 04:15. On a Saturday a second sandboxed pass then writes the weekly issue from
+the week's stored records; scripts validate it (one repair round) and publish commits it, with the run ending by about 04:06
+on a typical Saturday and by 04:25 at worst (§8.2). The Chinese pass of P6 is not built yet, so every edition is English-only
+(§10). When the pipeline exits, the task replies with the chat edition, rendered by script from the same JSON. A retry starts
+only before 03:50 (a Saturday that writes the issue has none), the issue starts by 04:00, the hard stop is 04:25 (before
+CyberTracker's 04:30 start), nothing is published after 11:00, and the site shows a stale banner when no edition is up by
+08:00 (`config/run.json` `schedule`, §8.2).
 
 - **Site:** `config/run.json` `site.url`, https://unveilingtracker.vercel.app, which Vercel assigned to
-  the project (§9.1). Two languages: English at `/`, Traditional Chinese at `/zh/`, the same data in both.
+  the project (§9.1). English at `/`; Traditional Chinese at `/zh/` comes with P6 (§10), from the same data.
 - **Repo and host:** the public repo (header) holds the site, pipeline, config, tests and `content/`.
   Kobol is JL's always-on MacBook Pro (Apple silicon, macOS, user `kobol`); facts in Appendix C.
 - **Readers:** JL, college-educated with a wide background, not a working scientist, wary of
@@ -1085,45 +1087,60 @@ published after 11:00, and the site shows a stale banner when no edition is up b
 
 **Key features**
 
-1. **Daily brief:** a masthead with the Taipei date, the edition time and the Pace sentence; the Lead
-   (at most 60 words, written last); the story of the day in all six parts (about 250 words), with the
-   paper's own figure on the site when its licence allows; two to four more findings in their first four
-   parts (about 90 words each); Climbed or fell (rung changes); Ideas and debate (at most two unscored
-   lines); Also noted (at most five one-line links); sources, collapsed; "That's today's brief." About
-   1,000 words, at most 1,300; the Chinese edition has its own cap in characters (§4.12).
-2. **Mondays:** the week in review: the big picture (about 300 words, less in a quiet week),
-   the week's most remarkable finding, the Pace charts, the week's field counts, What didn't hold up, and
-   "Strongest evidence against", which gathers the week's setbacks and falls. **Sundays:** a deep dive,
-   one finding from the Ledger retold in about 500 words with what has happened since. Both may also
-   carry up to two findings, new or returning, the story included (§4.5).
+1. **The weekly issue,** published on Saturday and covering Saturday to Friday (§4.16, §7): the week in one paragraph (at most
+   150 words, and plainly quiet in a quiet week); up to 12 developments, ranked with the most important first and at most
+   three from one field, each in two or three new sentences with its badges and a link to its page; the week's climbs and falls
+   on the ladder; Big claims waiting; one trend, a number or a chart (at most 120 words); one Learn piece, a retold discovery
+   or a short concept card; and What didn't hold up. It is also that morning's chat edition. The special issue "2026 so far"
+   holds the catch-up's year in one (§8.14).
+2. **The day file,** every morning: what the run filed that morning (§4.5), which is the new findings, each with its six-part
+   explainer on its own page, the updates on returning findings, the rung changes and the corrections of the day, with no
+   story, no Lead, no Pace sentence and no review of the week. It is on the site that morning and the run replies in one line.
+   A **Breaking** item, at most about once a month, is a finding that is Major or a Landmark, has an AI role and reached a
+   counted rung that morning, or fell; it is filed with its explainer in full that morning, printed in the reply, and leads the
+   front page until the next issue. A script picks it (`breakingOf()`, §4.5), never the model.
 3. **The six-part explainer** on every finding: What was found, Why it matters, How AI helped, How sure
    we are, Background, What it could lead to, then Go deeper (the paper, its data or proof, the lab's own
-   post). Jargon is defined or linked to the Glossary, which grows with every brief.
+   post). Jargon is defined or linked to the Glossary, which grows with the findings.
 4. **The Verification Ladder** on every finding: Claimed, Preprint, Checked, Confirmed, Applied; Disputed
    and Retracted move it to What didn't hold up. Every rung change is dated and sourced. Only Checked and
    above count in any number. Checked has five public routes by someone outside the team (peer review, a
    machine-checked proof, an independent rerun, named outside experts, a curator's record), and each rung entry
-   names its route (§4.12). The data for a route badge and an Open mark (released code, data or weights) is stored or
-   derived from R1 (§4.4); the site draws them from R2. An unchecked claim that would matter a lot carries
-   `big_if_holds`, stays at most Notable and is never counted.
+   names its route (§4.12). A finding shows its route as a badge and an Open mark when its code, data or weights are
+   released (§4.4, §7). An unchecked claim that would matter a lot carries `big_if_holds`, stays at most Notable, is
+   listed under Big claims waiting and is never counted. The rung watch looks for outside checks of open claims every
+   morning (§5.8).
 5. **An AI role on every finding,** with a confidence (Confirmed by someone other than the claimant, or
    Claimed by the lab that benefits), including "No AI role" on the rare Landmark made without AI.
 6. **The Pace** (§5): A, AI in leading journals (the headline); B, the Flood, the same share over all
-   papers; C, AI's share of the Landmarks; D, the Hold rate; and dated field counters. One sentence a day;
-   charts on Mondays and on the Trends page.
+   papers; C, AI's share of the Landmarks; D, the Hold rate; and dated field counters, read on Saturdays. The Pace sentence
+   is in the site's masthead every day, from the newest metrics file; each issue's trend note quotes one figure, with a chart
+   when it helps; the Trends page draws them all. Check speed, the median days from a result's first public record to its first
+   outside check, sits beside it (§5.10).
 7. **Primary sources only, enforced.** Every link is on a configured allowlist of primary records
    (`PRIMARY_ONLY`, §4.12). Press is never a source or a link. A named researcher's own post or page (kind `post`, on the
    hosts of `config/post-hosts.json`) is primary as a record of that person's own view, counted only when the run read it
    and kept a snapshot (§4.11).
-8. **Degrades in steps:** full, partial (the feeds that failed are named), English-only (the Chinese pass failed),
-   data-only, then a stale banner after 08:00. Corrections never silently edit an archived page; reader
+8. **Degrades in steps:** full, partial (the feeds that failed are named), English-only (every edition until P6),
+   data-only, then a stale banner after 08:00. A Saturday whose issue fails or runs out of time leaves the day file published,
+   and the reply says the issue is not out (§9.3). Corrections never silently edit an archived page; reader
    reports are checked by the next morning's run.
-9. **Chat edition:** the task's reply, rendered by script from the validated JSON: the Pace sentence,
-   the story of the day in full and one line per other item with its link; about three minutes to read
-   (§8.8).
-10. **Pages,** each in English and Chinese: Today, an edition by date, a finding by id, Ledger, Trends,
-    Glossary, What didn't hold up, Archive, Methodology, About, an RSS feed per language (§6). Every
-    finding has its own link, share preview and "Report an error" link.
+9. **Chat edition:** the task's reply, rendered by script from the validated JSON: on a weekday, one line for the day's filing
+   (what was filed and what climbed or fell), with the Breaking item in full on the morning one is filed; on Saturday, the
+   issue, at most 40 lines and about 1,000 words in a typical week (§8.8).
+10. **Pages,** in English (the Chinese pages are P6): This week (the front page, never empty), Issues and an issue by date,
+    Learn and a Learn piece by id, a day's filing by date, a finding by id, Ledger, Trends, Glossary, What didn't hold up,
+    Archive, Methodology, About, and an RSS feed that carries the issues and the day files (§6). Every finding has its own
+    link, share preview and "Report an error" link.
+
+**What retired with R3.** For every new record: the daily brief as the product and as the daily chat edition, the Monday
+week in review and the Sunday deep dive (their formats, the story of the day, the Lead, Ideas and debate, Also noted, the Pace
+sentence in the record and the Monday panel of charts) and FIELD_CAP's two findings per field a day. The weekly issue, the day
+file and the Learn piece, which retells a discovery as the Sunday deep dive retold a Landmark, replace them, with
+ISSUE_FIELD_CAP's three per field a week. Nothing is deleted: the briefs already stored stay readable in the Archive and at
+`/brief/<date>`, so the three old formats and their rules (FORMAT_SECTIONS, STORY_PICK, WEEK_AGAINST and FIELD_CAP) still judge
+and print them (§4.5, §4.12, §7, §8.8). What stays is key features 3, 5, 7 and 8, the Pace A to D, the Ledger, the Chinese
+schemas that P6 builds on, the task, its time and its command (§9.3).
 
 **Built so the application layer can come later.** A finding is a long-lived record that briefs point
 at (§4.4); its `applications` list stays empty and the Applied rung and "What it could lead to" line keep
