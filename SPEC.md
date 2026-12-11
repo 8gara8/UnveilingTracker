@@ -8027,8 +8027,10 @@ with nothing on standard output, is a FILE that is missing or is a folder, an in
 its flag), a stored record that cannot be used (named by its file), a `config/` that does not load, a refused
 context copy, a report that cannot be written and any mistake in the command line (forms mixed, a flag given twice
 or without a value), so that a run that could not judge is never taken for a draft that failed. The first form
-runs `validateDraft()` on an English draft (a weekday, Monday or Sunday draft, `schema_version` 1; a day draft is
-`validateDay()`'s, below); its inputs default, as Cyber's do, to the run's files for the draft's
+runs `validateDay()` on an English day draft (`drafts/D.json` as the morning's agent writes it, `schema_version` 2) when the run's context
+is a filing context (`format` `"day"`, §4.15: `isFilingContext()`), which every morning's is, and `validateDraft()` on a weekday, Monday or
+Sunday draft (`schema_version` 1) when the context is one of those older formats; the context, not the draft's own `schema_version`, picks
+the judge, so a draft of the other shape is the SCHEMA or RULE_ERROR the judge gives. Its inputs default, as Cyber's do, to the run's files for the draft's
 date D (the date in its file name, `D.json` or `D.zh.json`, else its own `date`): `logs/D.context.json`,
 `logs/D.evidence.json`, `<content folder>/metrics/D.json` (the content folder is `UT_CONTENT_DIR`, else `content/`;
 else the staged copy `cache/staged/D/metrics/D.json`, §8.4, when that one is there and the committed file is not) and
@@ -8066,8 +8068,10 @@ on failure), then the same rules in `draft` mode on `buildDraftInput()`, which f
 `story`, `deep_dive` and `review` are null) and its strings from `dayDraftInventory()`. `DayInputs` is `DraftInputs`
 with a `FilingContext` (§4.15); a context that is not one gives one RULE_ERROR at `(engine)` and judges nothing.
 `validateDraft()` stays for the weekday, Monday and Sunday drafts and refuses a day draft as SCHEMA; `isDraftDay()`
-tells the two apart. The stage 7 loop (§8.2) and the hand publish (§8.7) call `validateDay()`; this command's first
-form calls `validateDraft()` only.
+tells the two apart. The stage 7 loop (§8.2), the hand publish (§8.7) and this command's first form (for a filing context, above) call
+`validateDay()`. The loop and the hand publish read the stored records as they stood before any earlier run of D (§4.12, `beforeEarlierRun()`);
+this command reads the content folder as it stands, so on a rerun of a published day a hand check of the draft can report DUPLICATE or
+RUNG_EVIDENCE against the earlier edition that the loop's own judgement did not.
 
 The third form runs `validateIssueDraft()` (`lib/validate-issue.ts`, §4.12) on the Saturday issue's draft
 `drafts/D.issue.json` (`FILE --issue`); its inputs default, for the date D in the file name (`D.issue.json`, else the

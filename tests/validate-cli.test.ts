@@ -32,8 +32,9 @@ import { Finding } from "@/lib/schema/finding";
 import { MetricsFile } from "@/lib/schema/metrics";
 import { Evidence } from "@/lib/schema/misc";
 import { Pack } from "@/lib/schema/pack";
-import { toResult, validateAll, validateDraft, validateZh, type DraftInputs, type ValidationIssue, type ValidationResult, type ZhInputs } from "@/lib/validate";
+import { toResult, validateAll, validateDay, validateDraft, validateZh, type DraftInputs, type ValidationIssue, type ValidationResult, type ZhInputs } from "@/lib/validate";
 import { jsonFromBytes } from "@/lib/validate-stored";
+import { dayContext, dayDraft, dayDraftInputs } from "@/fixtures/src/day";
 import { EDITIONS, findingKeyOfId, storedFinding, storedFindingsBefore, storedGlossary, storedWeekdayCorrections, type EditionName } from "@/fixtures/src/world";
 import {
   InputError, STORED_WINDOW_DAYS, USAGE, UsageError, findingIdsIn, issueLine, main, oneLine, problemsOf, readJsonFile, readStoredRecords, writeFailure, type Io,
@@ -43,7 +44,9 @@ import { removeTempDirs, storedWorld, tempDir, worldDir, writeJson, writeRaw } f
 // The real engines, wrapped so a case can see what the command gave them or replace one answer.
 vi.mock("@/lib/validate", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/validate")>();
-  return { ...actual, validateDraft: vi.fn(actual.validateDraft), validateZh: vi.fn(actual.validateZh), validateAll: vi.fn(actual.validateAll) };
+  return {
+    ...actual, validateDay: vi.fn(actual.validateDay), validateDraft: vi.fn(actual.validateDraft), validateZh: vi.fn(actual.validateZh), validateAll: vi.fn(actual.validateAll),
+  };
 });
 
 // A case that validates a draft loads the config and runs every rule, which takes seconds on a busy machine.
@@ -51,9 +54,11 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const ROOT = path.join(__dirname, "..");
 const EM_DASH = String.fromCharCode(0x2014);
+const dayDraftSpy = vi.mocked(validateDay);
 const draftSpy = vi.mocked(validateDraft);
 const zhSpy = vi.mocked(validateZh);
 const allSpy = vi.mocked(validateAll);
+const REAL_DAY = dayDraftSpy.getMockImplementation()!;
 const REAL_DRAFT = draftSpy.getMockImplementation()!;
 const REAL_ZH = zhSpy.getMockImplementation()!;
 const REAL_ALL = allSpy.getMockImplementation()!;
@@ -67,6 +72,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
+  dayDraftSpy.mockReset().mockImplementation(REAL_DAY);
   draftSpy.mockReset().mockImplementation(REAL_DRAFT);
   zhSpy.mockReset().mockImplementation(REAL_ZH);
   allSpy.mockReset().mockImplementation(REAL_ALL);
@@ -745,6 +751,70 @@ describe("the English form's inputs", () => {
     expect(inputs.config.fields).toEqual(readJ("config/fields.json"));
     expect(inputs.stored).toBeNull();
     expect(draftSpy.mock.calls.at(-1)![0]).toEqual(readJ(`fixtures/drafts/valid-weekday.json`));
+  });
+});
+
+// ── The English form: the judge follows the context's format ────────────────────────────────────
+
+describe("the English form judges a day draft with validateDay() when the run's context is a filing context (SPEC §8.6)", () => {
+  const DATE = EDITIONS.weekday.date;
+
+  /** A root laid out as a filing morning is: the day draft, the filing context, and the weekday's evidence, metrics and pack, the config linked. */
+  function dayRun(draft: unknown = dayDraft(), context: unknown = dayContext()): string {
+    vi.stubEnv("UT_CONTENT_DIR", "");
+    const root = tempDir("vcli-day");
+    const inputs = dayDraftInputs();
+    writeJson(root, `drafts/${DATE}.json`, draft);
+    writeJson(root, `logs/${DATE}.context.json`, context);
+    writeJson(root, `logs/${DATE}.evidence.json`, inputs.evidence);
+    writeJson(root, `content/metrics/${DATE}.json`, inputs.metrics);
+    writeJson(root, `packs/${DATE}.json`, inputs.pack);
+    fs.symlinkSync(path.join(ROOT, "config"), path.join(root, "config"), "dir");
+    return root;
+  }
+
+  it("D1: a valid day draft against its filing context is exit 0 with nothing found, judged by validateDay() and not validateDraft()", () => {
+    const root = dayRun();
+    const r = cli([`drafts/${DATE}.json`, "--json"], root);
+    expect(found(r)).toEqual([]);
+    expect(r.code).toBe(0);
+    expect(dayDraftSpy).toHaveBeenCalledTimes(1);
+    expect(draftSpy).not.toHaveBeenCalled();
+    const call = dayDraftSpy.mock.calls.at(-1)!;
+    expect(call[0]).toEqual(JSON.parse(JSON.stringify(dayDraft())));
+    expect(call[1].context.format).toBe("day");
+    expect(call[1].fileDate).toBe(DATE);
+  });
+
+  it("D2: the text output of that run is the summary line alone", () => {
+    const root = dayRun();
+    expect(cli([`drafts/${DATE}.json`], root)).toEqual({ code: 0, out: [`drafts/${DATE}.json: 0 errors, 0 warnings.`], err: [] });
+  });
+
+  it("D3: a day draft that breaks a rule is exit 1 with that rule's code, not a SCHEMA error from the old draft schema", () => {
+    const bad = JSON.parse(JSON.stringify(dayDraft()));
+    bad.items = [...bad.items, "new-1"];
+    const r = cli([`drafts/${DATE}.json`, "--json"], dayRun(bad));
+    expect(r.code).toBe(1);
+    const items = found(r);
+    expect(items.length).toBeGreaterThan(0);
+    expect(codesOf(items, "error")).not.toContain("SCHEMA");
+  });
+
+  it("D4: a legacy context still goes to validateDraft(): the weekday fixtures are exit 0 and validateDay() is not called", () => {
+    const { root } = makeRun();
+    expect(cli([`drafts/${WEEKDAY}.json`, "--json"], root).code).toBe(0);
+    expect(draftSpy).toHaveBeenCalledTimes(1);
+    expect(dayDraftSpy).not.toHaveBeenCalled();
+  });
+
+  it("D5: the context, not the draft's schema_version, picks the judge: a weekday draft against a filing context is exit 1 with SCHEMA", () => {
+    const root = dayRun(readJ("fixtures/drafts/valid-weekday.json"));
+    const r = cli([`drafts/${DATE}.json`, "--json"], root);
+    expect(r.code).toBe(1);
+    expect(dayDraftSpy).toHaveBeenCalledTimes(1);
+    expect(draftSpy).not.toHaveBeenCalled();
+    expect(codesOf(found(r), "error")).toContain("SCHEMA");
   });
 });
 
