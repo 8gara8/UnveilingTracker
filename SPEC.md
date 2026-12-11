@@ -8572,7 +8572,7 @@ records, as committed; the special issue through `--issue` too, with the differe
 <week>
 [DISCLOSURE, when the issue's `disclosure` lists `week`]
 [the Breaking block, when D's day file has one that loaded]
-**This week**
+**This week**   (the special issue: **The developments**, the page text `issue.developments`)
 1. <title> · <pips WORD> · <field> · <badge> · <text>[ DISCLOSURE] <siteUrl>/findings/<id>
 2. …
 On the ladder: <title> <From> → <badge>; … (at most 5, then "; and k more")
@@ -8596,7 +8596,10 @@ Run HH:MM to HH:MM · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] 
   stored them. A development whose finding is the morning's Breaking item leaves the numbered list (the block carries it) and the numbers run
   on without a gap. The ladder lines read the issue's `ladder`; `Big claims waiting` prints each finding's `big_if_holds.en`; `Didn't hold
   up` prints each `didnt_hold` text, or `NONE_FOUND` when the issue has none, and is left out when it has entries but none loaded. A line is
-  left out when its findings did not load. The numbered lines carry the route badge only, never ` · Open` (the Breaking block and the reply
+  left out when its findings did not load. In those two lines the entries are stored sentences, so a closing full stop is dropped from each
+  entry that another follows (the line never reads `.;`); the last entry keeps its own, an ellipsis is kept, and the `and k more` tail has none.
+  The developments' heading is `**This week**` for a weekly issue and `**The developments**` for the special issue (`issue.developments`),
+  which covers the year so far; with no development loaded there is no heading. The numbered lines carry the route badge only, never ` · Open` (the Breaking block and the reply
   file's `Filed as:` carry it).
 - **Disclosure.** `DISCLOSURE` follows a development's text when the issue's `disclosure` lists `developments.<i>` or the finding is flagged;
   stands once at the end of the `Didn't hold up` line when the issue lists `didnt_hold.<i>` for an entry shown; and stands on its own line

@@ -37,7 +37,7 @@ import type { Issue } from "./schema/issue";
 import type { Correction } from "./schema/misc";
 import type { RunRecord, RunStage } from "./schema/status";
 import { SITE_NAME, siteUrl as configuredSiteUrl } from "./site";
-import { issueCoversShort } from "./page-text";
+import { issueCoversShort, pageText } from "./page-text";
 import { escapeRegExp, splitSentences } from "./text";
 import {
   AI_ROLE_INFO, CANARY_TOKEN, DISCLOSURE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FIELD_INFO, ISSUE_FORMAT_INFO, NONE_FOUND, NO_AI_PART, OPEN_BADGE,
@@ -829,9 +829,17 @@ function changeEntries(brief: Brief, find: (id: string) => Finding | undefined):
   });
 }
 
-/** At most `max` (3) entries, then "and k more", joined by "; ". */
-function capped(entries: readonly string[], max = 3): string {
-  return [...entries.slice(0, max), ...(entries.length > max ? [`and ${entries.length - max} more`] : [])].join("; ");
+/**
+ * Entries joined by "; ". With `sentences` (each entry is a stored sentence, so it may end in a full stop), the stop that ends an entry followed by
+ * another is dropped, so a line never reads `.;` (§8.8); the last entry keeps its own, and an `and k more` tail is an entry that has none.
+ */
+function joined(list: readonly string[], sentences = false): string {
+  return (sentences ? list.map((e, i) => (i < list.length - 1 ? e.replace(/(?<!\.)\.$/, "") : e)) : list).join("; ");
+}
+
+/** At most `max` (3) entries, then "and k more", joined by "; " (`sentences`: see `joined()`). */
+function capped(entries: readonly string[], max = 3, sentences = false): string {
+  return joined([...entries.slice(0, max), ...(entries.length > max ? [`and ${entries.length - max} more`] : [])], sentences);
 }
 
 /** The "target" a correction names: its finding, edition date, term, issue or Learn piece (a day file's correction may name the last two). */
@@ -1180,7 +1188,8 @@ function issueRunLine(input: Extract<ChatInput, { kind: "issue" }>): string | nu
 /**
  * The issue as the chat edition (§8.8, "The weekly issue"), as raw lines (`renderChat()` guards them): the header with the two days the page names
  * (`issueCoversShort()`), `week`, the Breaking block when D's day file has one (its development leaves the numbered list and the numbers run on
- * with no gap), `**This week**` with a line for each development (its field, significance, rung and route as the issue stored them), the ladder
+ * with no gap), `**This week**` (`**The developments**` for the special issue, which covers more than a week) with a line for each development (its field,
+ * significance, rung and route as the issue stored them), the ladder
  * (at most 5), the big claims waiting (at most 3; `and k more` counts `waiting_total`), the trend, the Learn piece, what did not hold up (at most 3,
  * or `NONE_FOUND`), the full issue's link, the Today part, Notes and the Run line. A development whose finding did not load is left out. The
  * disclosure follows the line it belongs to. When there are more than `ISSUE_CHAT_MAX_LINES` lines the developments from the end become one
@@ -1230,16 +1239,16 @@ export function renderIssueChat(input: Extract<ChatInput, { kind: "issue" }>, si
 
   const before = [
     header, oneLine(issue.week.en), ...disclosed("week"), ...breaking,
-    ...(numbered.length > 0 ? ["**This week**"] : []),
+    ...(numbered.length > 0 ? [`**${issue.format === "weekly" ? "This week" : pageText("issue.developments", "en")}**`] : []),
   ];
   const after = [
     moves.length > 0 ? `On the ladder: ${capped(moves, 5)}` : null,
-    waiting.length > 0 ? `Big claims waiting: ${[...waiting, ...(waitingMore > 0 ? [`and ${waitingMore} more`] : [])].join("; ")}` : null,
+    waiting.length > 0 ? `Big claims waiting: ${joined([...waiting, ...(waitingMore > 0 ? [`and ${waitingMore} more`] : [])], true)}` : null,
     `Trend: ${oneLine(issue.trend.text.en)} ${site}/trends`,
     ...disclosed("trend"),
     piece === undefined ? null : `Learn: ${oneLine(piece.title.en)} ${site}/learn/${piece.id}`,
     heldUp.length > 0
-      ? `Didn't hold up: ${capped(heldUp.map((h) => h.text))}${heldShown.some((h) => h.disclosed) ? ` ${DISCLOSURE.en}` : ""}`
+      ? `Didn't hold up: ${capped(heldUp.map((h) => h.text), 3, true)}${heldShown.some((h) => h.disclosed) ? ` ${DISCLOSURE.en}` : ""}`
       : issue.didnt_hold.length === 0 ? `Didn't hold up: ${NONE_FOUND.en}` : null,
     input.dryRun ? dryRunLine(D) : `Full issue: ${site}/issues/${issue.id}`,
     todayLine(input, site),

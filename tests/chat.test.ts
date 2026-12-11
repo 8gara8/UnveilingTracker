@@ -26,7 +26,7 @@ import { addDays, weekday } from "../lib/dates";
 import { weekdayBriefs, type Content } from "../lib/content";
 import { isDayFile, type DayFile, type WeekdayBrief } from "../lib/schema/brief";
 import type { Issue } from "../lib/schema/issue";
-import { issueCovers, issueCoversShort } from "../lib/page-text";
+import { issueCovers, issueCoversShort, pageText } from "../lib/page-text";
 import { changeEntry, routeOf } from "../lib/rungs";
 import { filedAs } from "../lib/items";
 import type { RunRecord, RunStage } from "../lib/schema/status";
@@ -3531,6 +3531,9 @@ function spanDays(text: string): [string, string] {
   return [`${y}-${ISO_MONTHS[m1 ?? m2!]}-${pad(d1!)}`, `${y}-${ISO_MONTHS[m2!]}-${pad(d2!)}`];
 }
 
+/** Sentences joined by "; " as §8.8 reads: a full stop that ends an entry followed by another is dropped (never `.;`), the last entry keeps its own. */
+const semicolons = (list: string[]) => list.map((e, i) => (i < list.length - 1 ? e.replace(/\.$/, "") : e)).join("; ");
+
 /** The weekly or special issue as the chat edition, every line, written from the issue, the day file, the findings and the runs. */
 function expectedIssue(
   c: Content, issue: Issue, day: DayFile | null, runs: RunRecord[],
@@ -3548,7 +3551,7 @@ function expectedIssue(
   ];
   if (breakingId !== null) out.push(...expectedBreaking(c, day!));
   const numbered = issue.developments.flatMap((d, i) => (known(d.finding_id) && d.finding_id !== breakingId ? [{ d, i }] : []));
-  if (numbered.length) out.push("**This week**");
+  if (numbered.length) out.push(`**${issue.format === "weekly" ? "This week" : "The developments"}**`);
   numbered.forEach(({ d, i }, n) => {
     const f = filed(c, d.finding_id, D);
     const s = SIGNIFICANCE_INFO[d.significance];
@@ -3560,7 +3563,7 @@ function expectedIssue(
   const waiting = issue.waiting.filter((id) => known(id) && filed(c, id, D).big_if_holds !== null).slice(0, 3);
   if (waiting.length) {
     const more = issue.waiting_total - waiting.length;
-    out.push(`Big claims waiting: ${[...waiting.map((id) => `${title(id)}: ${norm(filed(c, id, D).big_if_holds!.en)}`), ...(more > 0 ? [`and ${more} more`] : [])].join("; ")}`);
+    out.push(`Big claims waiting: ${semicolons([...waiting.map((id) => `${title(id)}: ${norm(filed(c, id, D).big_if_holds!.en)}`), ...(more > 0 ? [`and ${more} more`] : [])])}`);
   }
   out.push(`Trend: ${norm(issue.trend.text.en)} ${SITE}/trends`, ...disclosed("trend"));
   const piece = c.learn.find((p) => p.id === issue.learn);
@@ -3569,7 +3572,7 @@ function expectedIssue(
   if (held.length) {
     const shown = held.slice(0, 3).map((h) => norm(h.text.en));
     const flagged = issue.didnt_hold.some((h, i) => known(h.finding_id) && i < 3 && issue.disclosure.includes(`didnt_hold.${i}`));
-    out.push(`Didn't hold up: ${[...shown, ...(held.length > 3 ? [`and ${held.length - 3} more`] : [])].join("; ")}${flagged ? ` ${DISCLOSURE.en}` : ""}`);
+    out.push(`Didn't hold up: ${semicolons([...shown, ...(held.length > 3 ? [`and ${held.length - 3} more`] : [])])}${flagged ? ` ${DISCLOSURE.en}` : ""}`);
   } else if (issue.didnt_hold.length === 0) {
     out.push(`Didn't hold up: ${NONE_FOUND.en}`);
   }
@@ -3718,7 +3721,7 @@ describe("the issue as the chat edition (SPEC §8.8)", () => {
     const id = w.issue.developments[0]!.finding_id;
     w.issue.didnt_hold = Array.from({ length: 5 }, (_, i) => ({ finding_id: id, text: { en: `Held-up text ${i}.`, zh: null } }));
     const line = lines(chatFor(w.content, w.date)).find((l) => l.startsWith("Didn't hold up: "))!;
-    expect(line).toBe("Didn't hold up: Held-up text 0.; Held-up text 1.; Held-up text 2.; and 2 more");
+    expect(line).toBe("Didn't hold up: Held-up text 0; Held-up text 1; Held-up text 2; and 2 more");
     // Entries whose finding did not load are left out, and with none left the line goes rather than claiming there was none.
     w.content.findings = w.content.findings.filter((f) => f.id !== id);
     expect(lines(chatFor(w.content, w.date)).some((l) => l.startsWith("Didn't hold up"))).toBe(false);
@@ -3736,6 +3739,56 @@ describe("the issue as the chat edition (SPEC §8.8)", () => {
     const w = saturday();
     const ls = lines(renderChat({ ...(chatInputFor({ date: w.date, content: w.content, runs: w.runs, siteUrl: SITE }) as Extract<ChatInput, { kind: "issue" }>), runs: [] }, SITE));
     expect(ls.some((l) => l.startsWith("Run "))).toBe(false);
+  });
+
+  it("heads the special issue's developments 'The developments' (page text issue.developments) and a weekly issue's 'This week'", () => {
+    const special = specialIssue(content);
+    const ls = lines(issueChatFromContent(content, special.id, SITE)!);
+    expect(special.developments.length).toBeGreaterThan(0);
+    expect(ls).toContain("**The developments**");
+    expect(ls).not.toContain("**This week**");
+    expect(pageText("issue.developments", "en")).toBe("The developments");
+    expect(ls.indexOf("**The developments**")).toBe(ls.findIndex((l) => l.startsWith("1. ")) - 1);
+    const w = saturday();
+    expect(lines(chatFor(w.content, w.date, { runs: w.runs }))).toContain("**This week**");
+    expect(lines(chatFor(w.content, w.date, { runs: w.runs }))).not.toContain("**The developments**");
+    // With no development loaded, neither heading prints.
+    for (const f of special.developments) w.content.findings = w.content.findings.filter((x) => x.id !== f.finding_id);
+    expect(lines(issueChatFromContent(w.content, special.id, SITE)!).some((l) => l === "**The developments**" || l === "**This week**")).toBe(false);
+  });
+
+  it("never prints '.;' in Big claims waiting or Didn't hold up: an entry's closing full stop is dropped before the '; ', the last keeps its own", () => {
+    const w = saturday();
+    const renderOf = () => lines(chatFor(w.content, w.date, { runs: w.runs }));
+    w.issue.waiting = w.issue.developments.slice(0, 3).map((d) => d.finding_id);
+    for (const id of w.issue.waiting) findingIn(w.content, id).big_if_holds = { en: "It would settle the question.", zh: null };
+    w.issue.waiting_total = 3;
+    const three = renderOf();
+    const claims = three.find((l) => l.startsWith("Big claims waiting: "))!;
+    expect(claims).not.toContain(".;");
+    expect(claims.split("; ")).toHaveLength(3);
+    expect(claims.endsWith("It would settle the question.")).toBe(true);
+    expect(claims.split("; ").slice(0, 2).every((e) => !e.endsWith("."))).toBe(true);
+    // The 'and k more' tail is an entry of its own: no stop is added to it, and the entry before it loses its stop.
+    w.issue.waiting_total = 5;
+    const tail = renderOf().find((l) => l.startsWith("Big claims waiting: "))!;
+    expect(tail.endsWith("It would settle the question; and 2 more")).toBe(true);
+    expect(tail).not.toContain(".;");
+    // An ellipsis is not a stop to drop.
+    findingIn(w.content, w.issue.waiting[0]!).big_if_holds!.en = "It would settle the question...";
+    expect(renderOf().find((l) => l.startsWith("Big claims waiting: "))).toContain("settle the question...; ");
+    // Didn't hold up: three entries and a tail, each a sentence.
+    const held = w.issue.developments.map((d, i) => ({ finding_id: d.finding_id, text: { en: `It did not hold, case ${i + 1}.`, zh: null } }));
+    w.issue.didnt_hold = held;
+    const down = renderOf().find((l) => l.startsWith("Didn't hold up: "))!;
+    expect(down).toBe(`Didn't hold up: It did not hold, case 1; It did not hold, case 2; It did not hold, case 3; and ${held.length - 3} more`);
+    w.issue.didnt_hold = held.slice(0, 2);
+    expect(renderOf().find((l) => l.startsWith("Didn't hold up: "))).toBe("Didn't hold up: It did not hold, case 1; It did not hold, case 2.");
+    // Every sample edition: no '.;' anywhere in an issue's chat.
+    for (const issue of content.issues) {
+      const text = issue.format === "special" ? issueChatFromContent(content, issue.id, SITE)! : chatFor(content, issue.date);
+      expect(text, issue.id).not.toContain(".;");
+    }
   });
 
   it("prints the special issue through issueChatFromContent with no Today, Notes or Run line, and not as the Saturday edition", () => {
@@ -3895,9 +3948,9 @@ describe("the issue edition's Breaking block, its fit and its disclosure (SPEC �
     const id = w.issue.developments[0]!.finding_id;
     w.issue.didnt_hold = [{ finding_id: id, text: { en: "First thing.", zh: null } }, { finding_id: id, text: { en: "Second thing.", zh: null } }];
     w.issue.disclosure = ["didnt_hold.1"];
-    expect(renderOf(w)).toContain(`Didn't hold up: First thing.; Second thing. ${DISCLOSURE.en}`);
+    expect(renderOf(w)).toContain(`Didn't hold up: First thing; Second thing. ${DISCLOSURE.en}`);
     w.issue.disclosure = [];
-    expect(renderOf(w)).toContain("Didn't hold up: First thing.; Second thing.");
+    expect(renderOf(w)).toContain("Didn't hold up: First thing; Second thing.");
   });
 });
 
