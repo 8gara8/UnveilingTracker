@@ -3676,9 +3676,15 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
   it("D100 a Saturday files the day file then the weekly issue: five commits in order, the issue ok, the deploy check waits for the ut-issue meta, exit 0", async () => {
     const h = sat();
     satAgent(h);
-    standInPublishIssue(h);
-    vi.mocked(runIssueStage).mockResolvedValue(issueOk({ developments: 4, learnNew: true }));
+    const calls: Parameters<typeof publishIssue>[0][] = [];
+    standInPublishIssue(h, calls);
+    const inputs = stage(issueOk({ developments: 4, learnNew: true }));
     expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    // The publish is given the stage's end plus the publish reserve, less 30 seconds (SPEC §8.2 stage 9a step 6), the stage's own results and the context it built.
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.deadline).toBe(inputs[0]!.clock.issueEnd + CONFIG.budgets.publish_reserve_minutes * MIN - 30_000);
+    expect(calls[0]).toMatchObject({ date: S, dryRun: false, force: false });
+    expect(calls[0]!.context).toBe(inputs[0]!.context);
     const s = subjects(h);
     expect(s).toHaveLength(5);
     expect(s[0]).toMatch(new RegExp(`^status: ${S} · run \\d{8}-\\d{6} started$`));
@@ -4162,4 +4168,61 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
     expect(inputs[0]!.simulateFailure).toBe(false);
     expect(agentRuns(h)).toHaveLength(1);
   }, TIMEOUT);
+
+  it("D120 a Saturday on which neither the data-only nor the full day file is published has no day file for the issue to cover: not_run with its note, no stage call, exit 1", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    h.pushes("reject-briefs");
+    expect(await run(h, ["--trigger", "schedule"])).toBe(1);
+    expect(h.remoteFile(`content/briefs/${S}.json`)).toBeNull();
+    expect(subjects(h).every((x) => x.startsWith("status:"))).toBe(true);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "failed", edition: null });
+    expect(r.error_code).not.toBeNull();
+    expect(r.error_code).not.toBe("E_ISSUE");
+    expect(r.issue).toEqual({ attempted: false, repair_rounds: 0, outcome: "not_run", started_at: null, ended_at: null, development_count: null, learn: null, note: NOTES.issueNoDay });
+    expect(inputs).toEqual([]);
+    expect(vi.mocked(buildIssueContext)).not.toHaveBeenCalled();
+    expect(satLog(h)).toContain("Issue: skipped (no day file is stored).");
+    expect(r.deploy.shows_issue).toBeNull();
+    expect(satSummary(h)).toContain("Weekly issue not written");
+  }, TIMEOUT);
+
+  it("D121 a Saturday filing's repair is measured against issueStartBy, not the hard stop: from 03:56:30 it gets under 3 minutes (a weekday's gets 6), and from 03:58:30 none is started", async () => {
+    // The fake clock stands still while the repairs run, so from 03:56:30 each of the run's repair rounds is offered the same 2.5 minutes.
+    const rounds = CONFIG.budgets.repair_rounds;
+    for (const c of [{ jump: at(S, "03:56") + 30_000, repairs: rounds, repair: true }, { jump: at(S, "03:58") + 30_000, repairs: 0, repair: false }]) {
+      const h = sat();
+      h.fakeAgent({ mode: "ok", draft: { ...pipelineSaturdayDraft(), items: ["new-9"] }, fetches: pipelineSaturdayUrls() });
+      standInPublishIssue(h);
+      const inputs = stage(issueOk());
+      const call = vi.mocked(runAgent).getMockImplementation()!;
+      const budgets: number[] = [];
+      vi.mocked(runAgent).mockImplementation(async (prompt, cfg, o) => {
+        budgets.push(o.timeoutMs!);
+        const r = await call(prompt, cfg, o);
+        if (budgets.length === 1) h.clock.set(c.jump);
+        return r;
+      });
+      try {
+        expect(await run(h, ["--trigger", "schedule"]), String(c.jump)).toBe(3);
+      } finally {
+        vi.mocked(runAgent).mockImplementation(call);
+      }
+      expect(budgets, String(c.jump)).toHaveLength(1 + c.repairs);
+      for (const repairMs of budgets.slice(1)) {
+        expect(repairMs).toBeGreaterThanOrEqual(2 * MIN);
+        expect(repairMs).toBeLessThan(3 * MIN);
+      }
+      const r = lastRun(h);
+      expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_VALIDATION" });
+      expect(r.budgets.repair_rounds).toBe(c.repairs);
+      // The filing ended before 04:00, so the issue stage still started.
+      expect(inputs, String(c.jump)).toHaveLength(1);
+      expect(r.issue).toMatchObject({ outcome: "ok" });
+      drop(h);
+    }
+  }, TIMEOUT * 2);
 });
