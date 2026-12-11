@@ -404,6 +404,19 @@ describe("ISSUE_FIELD_CAP and ISSUE_ORDER", () => {
     expect(withCode(run(d).errors, "ISSUE_FIELD_CAP")).toEqual([]);
   });
 
+  it("F4: a development the context does not list shifts nothing: the path of a field-cap or an order error is the draft's own index", () => {
+    const wide = { ...context, findings: [...context.findings, ...moreMath] };
+    const four = draftOf();
+    four.developments.unshift(developmentOf("bio-2026-0161"));
+    four.developments.push(...moreMath.map((m) => developmentOf(m.id)));
+    // (the unlisted finding is a stored one, so the world knows it: the only errors are the two rules' own)
+    expect(withCode(run(four, { context: wide }).errors, "ISSUE_FIELD_CAP").map((e) => e.path)).toEqual(["developments[7].field"]);
+    const reversed = draftOf();
+    reversed.developments.reverse();
+    reversed.developments.unshift(developmentOf("bio-2026-0161"));
+    expect(withCode(run(reversed).errors, "ISSUE_ORDER").map((e) => e.path)).toEqual(["developments[4].significance"]);
+  });
+
   it("O1: a development that outranks the one before it is ISSUE_ORDER at its significance, and the order within a level is free", () => {
     const reversed = draftOf();
     reversed.developments.reverse();
