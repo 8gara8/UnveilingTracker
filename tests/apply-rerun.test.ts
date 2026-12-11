@@ -200,6 +200,9 @@ describe.skipIf(!rollbackBuilt)("a plain rerun of a Saturday whose filing failed
     expect(rerun.learnDropped).toEqual([piece.id]);
     expect(rerun.world.issues).toEqual([]);
     expect(rerun.validation.ok).toBe(true);
+    // The composition done again is a forced run's, whole: the same records and writes as `--force` over the same stored world, and the first
+    // composition changed nothing it could have carried into the second (the input world and draft are the caller's).
+    expect(JSON.stringify(rerun)).toBe(JSON.stringify(applyDraft(input(dataOnlyWithIssue().world, { force: true }))));
   });
 
   it("is judged by the stored-record rules' own function: the issue it replaces would have drawn ISSUE_SECTIONS for the day file's Breaking finding", () => {

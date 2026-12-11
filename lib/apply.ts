@@ -823,9 +823,11 @@ function invalid(what: string, result: ValidationResult): ApplyError {
 
 /**
  * Whether the stored weekly issue D can stand beside `after`, the world after a plain rerun's filing (SPEC §8.7 "A rerun of D"). The issue was written
- * from the day file D it found stored, a data-only one, so what the new day file can change under it is what ISSUE_SECTIONS and ISSUE_FIELD_CAP read from
- * every day file of the issue's window: the Breaking findings. Both rules are asked with the stored issue and the window's Breaking findings as `after`
- * holds them, the functions the stored-record rules run, so this answer and `validateAll()`'s never differ. An issue that is not weekly has no such rule.
+ * from the day file D it found stored, a data-only one, so what the new day file changes under it that the issue's own rules read from the day files of
+ * its window is the Breaking findings, which ISSUE_SECTIONS and ISSUE_FIELD_CAP ask. Both rules are asked with the stored issue and the window's Breaking
+ * findings as `after` holds them, the functions the stored-record rules run, so this answer and `validateAll()`'s never differ on those two codes. An issue
+ * that is not weekly has no such rule. A rung entry the filing records on D for the first finding of a Learn piece the issue published (LEARN_BASIS) is
+ * not asked here: it is rare, and stage 9's `validateAll()` of the tree judges it.
  */
 export function issueStandsBeside(issue: Issue, after: Pick<StoredWorld, "briefs" | "findings" | "corrections">): boolean {
   if (issue.format !== "weekly") return true;

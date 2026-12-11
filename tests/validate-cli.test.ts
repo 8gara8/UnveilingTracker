@@ -797,8 +797,7 @@ describe("the English form judges a day draft with validateDay() when the run's 
     const r = cli([`drafts/${DATE}.json`, "--json"], dayRun(bad));
     expect(r.code).toBe(1);
     const items = found(r);
-    expect(items.length).toBeGreaterThan(0);
-    expect(codesOf(items, "error")).not.toContain("SCHEMA");
+    expect(codesOf(items, "error")).toEqual(["REF_UNKNOWN"]);
   });
 
   it("D4: a legacy context still goes to validateDraft(): the weekday fixtures are exit 0 and validateDay() is not called", () => {
