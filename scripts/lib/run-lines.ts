@@ -48,8 +48,11 @@ export interface AgentLine {
 
 export type NoRetryReason = "cutoff" | "not_retryable" | "too_little_time";
 
-/** Why a Saturday's issue stage did not start: `flag` (`--no-issue` or `--data-only`), `no_day` (no day file D is stored) or `late` (past `issueStartBy`). */
-export type IssueSkipReason = "flag" | "no_day" | "late";
+/**
+ * Why a Saturday's issue stage did not start: `flag` (`--no-issue` or `--data-only`), `no_day` (no day file D is stored), `late` (past `issueStartBy`)
+ * or `stored` (the issue D is already stored, as on a `resume` rerun after a filing failed, so the run leaves it and keeps no `issue` record).
+ */
+export type IssueSkipReason = "flag" | "no_day" | "late" | "stored";
 
 /** What `LINES.issueStart()` is given: the start-by time, the stage's whole time, its first call's timeout and its end. */
 export interface IssueStartLine {
@@ -142,9 +145,9 @@ export const LINES = {
   issueStart(o: IssueStartLine): string {
     return `Issue: starting, to be started by ${o.startBy}; pass ${o.passMin} min to ${o.end}, first call ${o.firstCallMin} min.`;
   },
-  /** "Issue: skipped (--no-issue or --data-only)." / "Issue: skipped (no day file is stored)." / "Issue: skipped (past HH:MM)." */
+  /** "Issue: skipped (--no-issue or --data-only)." / "(no day file is stored)." / "(past HH:MM)." / "(an issue is already stored)." */
   issueSkipped(why: IssueSkipReason, startBy: string): string {
-    const text = why === "flag" ? "--no-issue or --data-only" : why === "no_day" ? "no day file is stored" : `past ${startBy}`;
+    const text = why === "flag" ? "--no-issue or --data-only" : why === "no_day" ? "no day file is stored" : why === "stored" ? "an issue is already stored" : `past ${startBy}`;
     return `Issue: skipped (${text}).`;
   },
   /** "Issue published at HH:MM (<sha7>): N developments, Learn piece stored|new." (no "(<sha7>)" in a dry run) */
@@ -198,7 +201,7 @@ const RESTARTING_RE = /^Restarting on the code synced from main \(([^()]+)\)\.$/
 const WATCHDOG_RE = new RegExp(`^Watchdog: the run passed (${HHMM}); ending\\.$`);
 const RUN_ENDED_RE = new RegExp(`^Run ended: (${RUN_OUTCOMES.join("|")})\\.$`);
 const ISSUE_START_RE = new RegExp(`^Issue: starting, to be started by (${HHMM}); pass ${COUNT} min to (${HHMM}), first call ${COUNT} min\\.$`);
-const ISSUE_SKIPPED_RE = new RegExp(`^Issue: skipped \\((?:(--no-issue or --data-only)|(no day file is stored)|past (${HHMM}))\\)\\.$`);
+const ISSUE_SKIPPED_RE = new RegExp(`^Issue: skipped \\((?:(--no-issue or --data-only)|(no day file is stored)|(an issue is already stored)|past (${HHMM}))\\)\\.$`);
 const ISSUE_PUBLISHED_RE = new RegExp(`^Issue published at (${HHMM})(?: \\(([^()]+)\\))?: ${COUNT} developments?, Learn piece (stored|new)\\.$`);
 const ISSUE_FAILED_RE = /^Issue: failed \(([A-Z][A-Z_]*)\)\.$/;
 
@@ -244,7 +247,7 @@ export function parseRunLine(text: string): ParsedLine | null {
   if ((m = RUN_ENDED_RE.exec(line))) return { kind: "run_ended", outcome: m[1] as RunOutcome };
   if ((m = ISSUE_START_RE.exec(line))) return { kind: "issue_start", startBy: m[1]!, passMin: Number(m[2]), end: m[3]!, firstCallMin: Number(m[4]) };
   if ((m = ISSUE_SKIPPED_RE.exec(line))) {
-    return { kind: "issue_skipped", reason: m[1] !== undefined ? "flag" : m[2] !== undefined ? "no_day" : "late", startBy: m[3] ?? null };
+    return { kind: "issue_skipped", reason: m[1] !== undefined ? "flag" : m[2] !== undefined ? "no_day" : m[3] !== undefined ? "stored" : "late", startBy: m[4] ?? null };
   }
   if ((m = ISSUE_PUBLISHED_RE.exec(line))) {
     return { kind: "issue_published", time: m[1]!, sha7: m[2] ?? null, developments: Number(m[3]), learn: m[4] as "stored" | "new" };

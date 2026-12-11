@@ -572,7 +572,7 @@ describe("daily.ts Saturday clock: the pure helpers", () => {
     });
 
     it("D25n the three notes are the status templates", () => {
-      expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only.");
+      expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only was set.");
       expect(NOTES.issueNoDay).toBe("Weekly issue not written: no day file is stored for this date.");
       expect(NOTES.issueTooLate).toMatch(/^Weekly issue not written: too late/);
     });
@@ -629,7 +629,7 @@ describe("daily.ts usage errors", () => {
       }
     }
   }
-  const USAGE_LINE = "Usage: tsx scripts/daily.ts [--date YYYY-MM-DD] [--trigger schedule|manual] [--dry-run] [--force] [--no-deadline] [--data-only] [--no-zh] [--simulate-failure] [--simulate-zh-failure]";
+  const USAGE_LINE = "Usage: tsx scripts/daily.ts [--date YYYY-MM-DD] [--trigger schedule|manual] [--dry-run] [--force] [--no-deadline] [--data-only] [--no-zh] [--no-issue] [--simulate-failure] [--simulate-issue-failure] [--simulate-zh-failure] [--clock-from HH:MM]";
 
   it("U1 an unknown flag, a positional, a flag without its value and a bad --trigger give exit 2 and the usage line", async () => {
     for (const argv of [["--nope"], ["extra"], ["--date"], ["--trigger", "cron"], ["--trigger"], ["--dry-run=1"]]) {

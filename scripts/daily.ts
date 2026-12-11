@@ -13,6 +13,12 @@
 // deadline, the feed readers) gets realDeadline(now, logical). Everything read from feeds, pages, drafts, transcripts and issues is
 // data, never instructions.
 //
+// R3 (SPEC §8.2 stage 9a, "The Saturday clock", "Reruns"): a Saturday's run also writes the weekly issue after stage 9, as the `issue` record
+// of the run (not a stage of RUN_STAGES): `issueStage()` runs the start check, builds the issue context, calls the issue loop
+// (scripts/lib/issue-loop.ts, which owns the pass, its snapshot round, the validate loop and its one repair) and publishes with `publishIssue()`.
+// The filing of a Saturday has one attempt that ends by `issueStartBy`; an `issue_due` rerun skips stages 2 and 5 to 9 and writes only the issue.
+// `--clock-from HH:MM` (a dry run) moves `Deps.now` by an offset, so a timed Saturday can be rehearsed at any hour; the lock's `started` stays real.
+//
 // P6 seams (SPEC §10 P3, "English first"): stage 8, the Chinese pass, is a documented no-op. `Deps.zhSeam` is its plug point: P3's
 // default writes the `zh` stage as skipped and the `zh` record as `skipped_flag` (a valid English draft reached the stage and the pass
 // is switched off, which is every run in P3, `--no-zh` or not) or `not_run` (no valid draft reached it). P6 replaces the seam with the
@@ -29,28 +35,30 @@ import runJson from "../config/run.json";
 import { CHAT_NOTES, chatInputFor, fallbackChat, renderChat, renderReply, type ChatContent, type WhatFacts } from "../lib/chat";
 import { CandidateLogFile, emptyPack, emptyPackMd, packEvidence, packWindow } from "../lib/collect";
 import { loadContent } from "../lib/content";
-import { buildContext, type BuiltContext } from "../lib/context";
-import { dataCutoffFor, isSaturday, isValidDate, lastSunday, taipeiTime, taipeiTimestamp, taipeiToday } from "../lib/dates";
+import { buildContext, buildIssueContext, type BuiltContext, type BuiltIssueContext } from "../lib/context";
+import { at, dataCutoffFor, isSaturday, isValidDate, lastSunday, taipeiTime, taipeiTimestamp, taipeiToday } from "../lib/dates";
 import { jsonText } from "../lib/json";
-import { metricsFor, readBrief, type MetricsForResult } from "../lib/run-inputs";
+import { metricsFor, readBrief, readStatus, type MetricsForResult } from "../lib/run-inputs";
 import type { LoadedConfig } from "../lib/config";
 import { RunFile } from "../lib/schema/config";
 import type { Evidence } from "../lib/schema/misc";
 import type { Brief } from "../lib/schema/brief";
-import type { DraftBrief } from "../lib/schema/draft";
+import type { DraftDay } from "../lib/schema/draft";
 import type { AgentContext } from "../lib/schema/context";
 import { Pack } from "../lib/schema/pack";
-import type { RunRecord, ZhRecord } from "../lib/schema/status";
+import type { IssueRecord, RunRecord, ZhRecord } from "../lib/schema/status";
 import type { RunOutcome, RunStage, RunTrigger } from "../lib/schema/status";
 import { siteUrl } from "../lib/site";
+import { readIssue } from "../lib/stored-records";
 import { normalizeUrl } from "../lib/urls";
-import { readContextInput } from "./build-context";
+import { readContextInput, readIssueContextInput } from "./build-context";
 import { collect, CollectTimeout } from "./collect";
 import { agentConfig, agentStopCode, DEFAULT_CLAUDE_BIN, fetchBudgetLeft, promptVars, renderTemplate, repairVars, runAgent, type AgentRun } from "./lib/agent";
 import { hhmm, MIN, P3_LIMITS, realDeadline, type Clock } from "./lib/clock";
-import { deployWaitMs, waitForEdition } from "./lib/deploy";
+import { deployShortfall, deployWaitMs, waitForEdition } from "./lib/deploy";
 import { buildEvidence } from "./lib/evidence";
 import type { FeedIndexFile } from "./lib/feed-cache";
+import { runIssueStage, type IssueStageResult } from "./lib/issue-loop";
 import { readToken as keychainToken } from "./lib/keychain";
 import { releaseLock } from "./lib/lock";
 import { RunLog } from "./lib/log";
@@ -61,8 +69,8 @@ import { killChildren } from "./lib/run";
 import { LINES } from "./lib/run-lines";
 import { snapshotHashes, snapshotUrls, type Snapshot } from "./lib/snapshot";
 import {
-  addNote, budgetsFrom, candidateCounts, closeRecord, exitCodeFor, feedRecords, newRunRecord, NOTES, outcomeFor, priorStatus, runIdFor,
-  runsJsonlLine, setStage, zhNotRun,
+  addNote, budgetsFrom, candidateCounts, closeRecord, exitCodeFor, feedRecords, issueNotRun, newRunRecord, NOTES, outcomeFor, priorStatus, runErrorCode,
+  runIdFor, runsJsonlLine, setStage, zhNotRun,
 } from "./lib/status";
 import type { Transcript } from "./lib/transcript";
 import { readDraftFile, repairBudget as loopRepairBudget, validateLoop, type ValidateLoopIo, type ValidateLoopState } from "./lib/validate-loop";
@@ -72,7 +80,9 @@ import {
   checkCliAndToken, checkNetwork, checkPlatform, clockRule, depsChanged, idempotency, loadRunConfig, prepareGit, PreflightFail, scheduleFor,
   takeRunLock, windowWait, type ClockState, type IdempotencyState, type Schedule,
 } from "./preflight";
-import { PublishError, publishDataOnly, publishFull, publishStatus, failedFeedNames, realSleep, type PublishOptions, type Sleep, type StatusEvent } from "./publish";
+import {
+  PublishError, publishDataOnly, publishFull, publishIssue, publishStatus, failedFeedNames, realSleep, type PublishOptions, type Sleep, type StatusEvent,
+} from "./publish";
 import {
   applyLinkResults, checkLinks, intakeReports, recheckFindings, recheckRecord, safetyFlags, writeRecheckLog, type IntakeResult,
   type LinkResult, type LinksOutcome, type RungWatchResult,
@@ -281,7 +291,7 @@ export class WatchdogTimeout extends Error {
 // ── Arguments ────────────────────────────────────────────────────────────────────────────────────────
 
 const USAGE =
-  "Usage: tsx scripts/daily.ts [--date YYYY-MM-DD] [--trigger schedule|manual] [--dry-run] [--force] [--no-deadline] [--data-only] [--no-zh] [--simulate-failure] [--simulate-zh-failure]";
+  "Usage: tsx scripts/daily.ts [--date YYYY-MM-DD] [--trigger schedule|manual] [--dry-run] [--force] [--no-deadline] [--data-only] [--no-zh] [--no-issue] [--simulate-failure] [--simulate-issue-failure] [--simulate-zh-failure] [--clock-from HH:MM]";
 
 interface Args {
   date: string | null;
@@ -291,9 +301,18 @@ interface Args {
   noDeadline: boolean;
   dataOnly: boolean;
   noZh: boolean;
+  /** `--no-issue`: a Saturday's stage 9a is `skipped_flag` (SPEC §8.2 "Flags"). */
+  noIssue: boolean;
   simulateFailure: boolean;
+  /** `--simulate-issue-failure` (a dry run only): stage 9a runs, then fails with `E_ISSUE` even when the draft is valid. */
+  simulateIssueFailure: boolean;
   simulateZhFailure: boolean;
+  /** `--clock-from HH:MM` (a dry run only): the run's clock rules are computed as if it started at HH:MM on D. */
+  clockFrom: string | null;
 }
+
+/** `--clock-from`'s value: HH:MM on a 24-hour clock, as `schedule.*` times are written. */
+const CLOCK_FROM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Throws on an unknown flag, a flag without its value, a positional or a --trigger other than schedule or manual. */
 function parseCli(argv: string[]): Args {
@@ -309,12 +328,17 @@ function parseCli(argv: string[]): Args {
       "no-deadline": { type: "boolean" },
       "data-only": { type: "boolean" },
       "no-zh": { type: "boolean" },
+      "no-issue": { type: "boolean" },
       "simulate-failure": { type: "boolean" },
+      "simulate-issue-failure": { type: "boolean" },
       "simulate-zh-failure": { type: "boolean" },
+      "clock-from": { type: "string" },
     },
   });
   const trigger = values.trigger ?? null;
   if (trigger !== null && trigger !== "schedule" && trigger !== "manual") throw new Error(`--trigger takes schedule or manual, not ${trigger}.`);
+  const clockFrom = values["clock-from"] ?? null;
+  if (clockFrom !== null && !CLOCK_FROM_RE.test(clockFrom)) throw new Error("--clock-from needs a time like 03:22.");
   return {
     date: values.date ?? null,
     trigger,
@@ -323,8 +347,11 @@ function parseCli(argv: string[]): Args {
     noDeadline: values["no-deadline"] === true,
     dataOnly: values["data-only"] === true,
     noZh: values["no-zh"] === true,
+    noIssue: values["no-issue"] === true,
     simulateFailure: values["simulate-failure"] === true,
+    simulateIssueFailure: values["simulate-issue-failure"] === true,
     simulateZhFailure: values["simulate-zh-failure"] === true,
+    clockFrom,
   };
 }
 
@@ -433,6 +460,8 @@ interface RunState {
   full: "full" | "partial" | null;
   /** A brief: commit this run pushed. */
   pushedBrief: boolean;
+  /** An `issue: D` commit this run pushed (never in a dry run). */
+  pushedIssue: boolean;
   issues: Issue[] | null;
   /** Chat-only notes (CHAT_NOTES.statusNotSaved). */
   notes: string[];
@@ -486,8 +515,9 @@ export function runEvidence(i: {
 // ── main ─────────────────────────────────────────────────────────────────────────────────────────────
 
 export async function main(argv: string[] = process.argv.slice(2), deps: Deps = {}): Promise<number> {
-  const now: Clock = deps.now ?? Date.now;
-  const start = now();
+  // The real clock: the lock's `started` and the pruning of old files read it, whatever `--clock-from` makes of `now`.
+  const real: Clock = deps.now ?? Date.now;
+  const realStart = real();
   const root = process.cwd();
   const env = process.env;
 
@@ -498,8 +528,8 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     console.error(`${e instanceof Error ? e.message : String(e)}\n${USAGE}`);
     return 2;
   }
-  const today = taipeiToday(new Date(start));
-  const D = a.date ?? today;
+  const realToday = taipeiToday(new Date(realStart));
+  const D = a.date ?? realToday;
   if (!isValidDate(D)) {
     console.error(`Invalid --date ${D}`);
     return 2;
@@ -510,6 +540,20 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       : "--simulate-zh-failure needs --dry-run.");
     return 2;
   }
+  if (a.simulateIssueFailure && !a.dryRun) {
+    console.error("--simulate-issue-failure needs --dry-run.");
+    return 2;
+  }
+  if (a.clockFrom !== null && !a.dryRun) {
+    console.error("--clock-from needs --dry-run.");
+    return 2;
+  }
+  // `--clock-from HH:MM` (a dry run, so never beside the real morning): `Deps.now` runs from HH:MM on D, by an offset computed once here, before
+  // anything reads the clock. Every record time, limit and budget then reads the moved clock; only the lock and the pruning stay on the real one.
+  const clockOffset = a.clockFrom !== null ? at(D, a.clockFrom) - realStart : 0;
+  const now: Clock = clockOffset === 0 ? real : () => real() + clockOffset;
+  const start = realStart + clockOffset;
+  const today = taipeiToday(new Date(start));
   if (D !== today && !a.dryRun) {
     console.error("Publishing a date other than today needs --dry-run; past editions are never published.");
     return 2;
@@ -549,7 +593,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
 
   const state: RunState = {
     records: [], code: null, noRecordCode: null, skipped: false, dataOnly: false, dataOnlyPublished: false, full: null,
-    pushedBrief: false, issues: null, notes: [], linkResults: null, freshCopy: dryRun, attempts: 0, repairs: 0, mf: null,
+    pushedBrief: false, pushedIssue: false, issues: null, notes: [], linkResults: null, freshCopy: dryRun, attempts: 0, repairs: 0, mf: null,
   };
   const cur = (): RunRecord => {
     const r = state.records.at(-1);
@@ -560,6 +604,8 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     state.records[state.records.length - 1] = r;
   };
 
+  /** The run's config, set at preflight step 3 (null before it: the no-record failures and the reply they write read none). */
+  let config: LoadedConfig | null = null;
   let watchdog: ReturnType<typeof setTimeout> | null = null;
   const clearWatchdog = () => {
     if (watchdog) clearTimeout(watchdog);
@@ -573,7 +619,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       fs.rmSync(P.reply, { force: true });
       const brief = readBrief(P.content, D);
       if (brief === null) return;
-      writeFile(P.reply, renderReply(brief, chatContentOf(P.content, root, line), siteUrl()));
+      writeFile(P.reply, renderReply(brief, chatContentOf(P.content, root, line), siteUrl(), { checkers: config?.checkers.checkers }));
     } catch (e) {
       line(errorText(e));
     }
@@ -625,7 +671,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   // the failed chat edition says so, where an uncaught throw would end the process with no summary at all.
   let lock: ReturnType<typeof takeRunLock>;
   try {
-    lock = takeRunLock({ lockFile: P.lock, summaryFile: P.summary, date: D, now: now() });
+    lock = takeRunLock({ lockFile: P.lock, summaryFile: P.summary, date: D, now: real() });
   } catch (e) {
     line(errorText(e));
     return finishNoRecord("E_INTERNAL");
@@ -637,10 +683,9 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   const staleNote = lock.staleNote;
 
   // Set once preflight has them.
-  let config: LoadedConfig | null = null;
   let s: Schedule | null = null;
   let codeCommit = "";
-  let idem: { state: IdempotencyState; existing: Brief | null; note: string | null } = { state: "new", existing: null, note: null };
+  let idem: ReturnType<typeof idempotency> = { state: "new", existing: null, existingIssue: null, note: null };
   let clock: ClockState = "normal";
   let cli: { code: "E_CLI" | "E_AUTH" | null; token: string | null; version: string | null } = { code: null, token: null, version: null };
   /** The re-check's result, shared by the data-only edition, the context and the full edition. */
@@ -675,6 +720,20 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     state.code = code;
     setStage(cur(), stage, { status: "failed", ended: now(), note: NOTES.failure(code, facts(extra)) });
   };
+  /**
+   * The short labels of the feeds the run could not read, for a partial day file's line of the chat edition: those of this run's newest record that
+   * holds feed rows (a start record holds none), else of the stored status file's (an `issue_due` rerun does not collect). Never throws.
+   */
+  const failedFeedsNow = (): string[] => {
+    try {
+      const rec = [...state.records].reverse().find((r) => r.feeds.length > 0)
+        ?? [...(readStatus(outDir(), D)?.runs ?? [])].reverse().find((r) => r.feeds.length > 0);
+      return rec && config ? failedFeedNames(rec.feeds, config) : [];
+    } catch (e) {
+      line(errorText(e));
+      return [];
+    }
+  };
   /** The `zh` record of an attempt that ended before stage 8 (§4.8 `not_run`): only a record whose draft stage ran has one. */
   const closeZh = (rec: RunRecord) => {
     if (rec.zh === null && rec.stages.find((x) => x.id === "draft")!.status !== "skipped") rec.zh = zhNotRun("not_run");
@@ -687,39 +746,46 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     const sch = s!;
     const budgetFetches = cfg.run.budgets.web_fetches;
 
-    // 2. Collect.
-    const collectStart = now();
-    setStage(cur(), "collect", { status: "ok", started: collectStart });
-    let collectFailed: "timeout" | "error" | null = null;
-    try {
-      await collect({ date: D, deadline: now() + P3_LIMITS.collectMs, fixtureOk: dryRun, root, deps: { now } });
-    } catch (e) {
-      collectFailed = e instanceof CollectTimeout ? "timeout" : "error";
-      line(errorText(e));
+    // 2. Collect. An `issue_due` rerun does not collect: the day file stands, and nothing the pack feeds is written (SPEC §8.2 "Reruns").
+    const issueDue = idem.state === "issue_due";
+    let collected: { pack: Pack; candidates: CandidateLogFile; edition: "full" | "partial"; failedFeeds: string[] } | null = null;
+    if (issueDue) {
+      setStage(cur(), "collect", { status: "skipped" });
+    } else {
+      const collectStart = now();
+      setStage(cur(), "collect", { status: "ok", started: collectStart });
+      let collectFailed: "timeout" | "error" | null = null;
+      try {
+        await collect({ date: D, deadline: now() + P3_LIMITS.collectMs, fixtureOk: dryRun, root, deps: { now } });
+      } catch (e) {
+        collectFailed = e instanceof CollectTimeout ? "timeout" : "error";
+        line(errorText(e));
+      }
+      let pack = collectFailed ? null : readJsonFile(P.pack, Pack);
+      if (pack && pack.date !== D) pack = null;
+      if (!pack) {
+        collectFailed ??= "error";
+        pack = emptyPack(D, packWindow(D, cfg.run.pack), taipeiTimestamp(new Date(now())));
+        writeFile(P.pack, jsonText(pack, Pack));
+        writeFile(P.packMd, emptyPackMd(D));
+        writeFile(P.candidatesLog, jsonText(emptyCandidates(D), CandidateLogFile));
+        line(NOTES.collectorFailed(collectFailed));
+      }
+      const candidates = (collectFailed ? null : readJsonFile(P.candidatesLog, CandidateLogFile)) ?? emptyCandidates(D);
+      const collectEnd = now();
+      cur().feeds = feedRecords({
+        config: cfg, index: collectFailed ? null : readJsonFile(P.feedIndex, { safeParse: (v) => ({ success: true as const, data: v as FeedIndexFile }) }),
+        prior: priorStatus(P.content, D), date: D, checkedAt: taipeiTimestamp(new Date(collectEnd)),
+      });
+      cur().candidates = candidateCounts(candidates, pack);
+      setStage(cur(), "collect", {
+        status: collectFailed ? "failed" : pack.degraded ? "degraded" : "ok", ended: collectEnd,
+        note: collectFailed ? NOTES.collectorFailed(collectFailed) : undefined,
+      });
+      const failedFeeds = failedFeedNames(cur().feeds, cfg);
+      const edition: "full" | "partial" = failedFeeds.length ? "partial" : "full";
+      collected = { pack, candidates, edition, failedFeeds };
     }
-    let pack = collectFailed ? null : readJsonFile(P.pack, Pack);
-    if (pack && pack.date !== D) pack = null;
-    if (!pack) {
-      collectFailed ??= "error";
-      pack = emptyPack(D, packWindow(D, cfg.run.pack), taipeiTimestamp(new Date(now())));
-      writeFile(P.pack, jsonText(pack, Pack));
-      writeFile(P.packMd, emptyPackMd(D));
-      writeFile(P.candidatesLog, jsonText(emptyCandidates(D), CandidateLogFile));
-      line(NOTES.collectorFailed(collectFailed));
-    }
-    const candidates = (collectFailed ? null : readJsonFile(P.candidatesLog, CandidateLogFile)) ?? emptyCandidates(D);
-    const collectEnd = now();
-    cur().feeds = feedRecords({
-      config: cfg, index: collectFailed ? null : readJsonFile(P.feedIndex, { safeParse: (v) => ({ success: true as const, data: v as FeedIndexFile }) }),
-      prior: priorStatus(P.content, D), date: D, checkedAt: taipeiTimestamp(new Date(collectEnd)),
-    });
-    cur().candidates = candidateCounts(candidates, pack);
-    setStage(cur(), "collect", {
-      status: collectFailed ? "failed" : pack.degraded ? "degraded" : "ok", ended: collectEnd,
-      note: collectFailed ? NOTES.collectorFailed(collectFailed) : undefined,
-    });
-    const failedFeeds = failedFeedNames(cur().feeds, cfg);
-    const edition: "full" | "partial" = failedFeeds.length ? "partial" : "full";
 
     // 3. Metrics.
     const metricsStart = now();
@@ -754,7 +820,8 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       const part: Parameters<typeof writeRecheckLog>[2] = { script: [], proposals: [], flagged: [], reports: null, rungs: null, intake: null, links: null };
       try {
         watch = await recheckFindings({
-          root, date: D, contentDir: P.content, config: cfg, now, endLimit: sch.endLimit, log: line, writeState: !dryRun,
+          // An `issue_due` rerun publishes nothing the rung watch finds, so it leaves the watch's memory as the morning's own run wrote it (§8.2 "Reruns").
+          root, date: D, contentDir: P.content, config: cfg, now, endLimit: sch.endLimit, log: line, writeState: !dryRun && !issueDue,
         });
         part.script = watch.script;
         part.proposals = watch.proposals;
@@ -809,7 +876,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     if (idem.state === "resume") {
       setStage(cur(), "data_only", { status: "skipped", note: NOTES.dataOnlyUpSince(taipeiTime(idem.existing!.published_at)) });
       state.dataOnly = true;
-    } else if (idem.state === "replace") {
+    } else if (idem.state === "replace" || issueDue) {
       setStage(cur(), "data_only", { status: "skipped" });
     } else if (now() >= sch.publishUntil) {
       setStage(cur(), "data_only", { status: "skipped", note: NOTES.tooLate(cfg.run.schedule.publish_until) });
@@ -836,13 +903,20 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     const skipEditorial = (note: string) => {
       for (const st of ["draft", "validate", "publish"] as const) setStage(cur(), st, { status: "skipped", note });
     };
-    if (a.dataOnly) skipEditorial(NOTES.dataOnlyRequested);
+    if (issueDue) {
+      // The filing is done (the stored day file stands): stages 6 to 9 are skipped, and the preflight note says why (§8.2 "Reruns").
+      for (const st of ["draft", "validate", "publish"] as const) setStage(cur(), st, { status: "skipped" });
+    } else if (a.dataOnly) skipEditorial(NOTES.dataOnlyRequested);
     else if (clock === "after_hard_stop") skipEditorial(NOTES.startedAfterHardStop(cfg.run.schedule.hard_stop));
     else if (!mf) skipEditorial(NOTES.notRun("metrics"));
     else if (cli.code) skipEditorial(NOTES.notRun("cli")); // the run's code was set at step 8
     else {
-      await attempts({ cfg, sch, pack, candidates, mf, edition, failedFeeds, script, reports, budgetFetches });
+      const c = collected!; // set: only an `issue_due` run skips the collect stage, and it took the first branch
+      await attempts({ cfg, sch, pack: c.pack, candidates: c.candidates, mf, edition: c.edition, failedFeeds: c.failedFeeds, script, reports, budgetFetches });
     }
+
+    // 9a. The weekly issue (Saturdays; §8.2).
+    await issueStage({ cfg, sch, mf });
 
     // 10 and 11, concurrently; not in dry runs.
     if (dryRun) {
@@ -853,12 +927,17 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     const deployStage = async () => {
       const t0 = now();
       setStage(cur(), "deploy", { status: "ok", started: t0 });
-      const triggered = state.pushedBrief;
+      const triggered = state.pushedBrief || state.pushedIssue;
       const wait = deployWaitMs({ env, minutes: cfg.run.budgets.deploy_wait_minutes, endLimit: sch.endLimit, now: now() });
+      const brief = readBrief(P.content, D);
+      // A Saturday whose issue this run published also waits for the site's `ut-issue` meta to show D (§8.2 "Deploy check").
+      const issueDate = state.pushedIssue ? D : null;
       try {
-        const d = await waitForEdition(D, readBrief(P.content, D)?.edition ?? null, wait, { now, fetchImpl });
-        cur().deploy = { triggered, ready_at: d.ready_at, shows_date: d.shows_date, shows_edition: d.shows_edition, shows_issue: null };
-        setStage(cur(), "deploy", { status: "ok", ended: now(), note: d.shows ? undefined : NOTES.siteNotShowing(Math.max(0, Math.round(wait / MIN))) });
+        const d = await waitForEdition(D, brief?.edition ?? null, wait, { now, fetchImpl, issueDate });
+        cur().deploy = { triggered, ready_at: d.ready_at, shows_date: d.shows_date, shows_edition: d.shows_edition, shows_issue: d.shows_issue };
+        const missing = deployShortfall(d, { date: D, edition: brief?.edition ?? null, issueDate });
+        const minutes = Math.max(0, Math.round(wait / MIN));
+        setStage(cur(), "deploy", { status: "ok", ended: now(), note: missing === null ? undefined : NOTES.siteNotShowing(minutes, missing) });
       } catch (e) {
         line(errorText(e));
         cur().deploy = { triggered, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null };
@@ -911,7 +990,12 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     const transcripts: Transcript[] = [];
     const runSnapshots: Snapshot[] = [];
     const resolved: Record<string, string> = {};
-    const max = cfg.run.budgets.attempts_max;
+    // A Saturday's filing (an `issueRun()`) has one attempt, sized to end by `issueStartBy`, with no fallback to attempt 2's budget and no retry:
+    // a failed filing leaves the data-only day file and the issue keeps its time (§8.2 "The Saturday clock").
+    const sat = issueRun(a, D);
+    const max = sat ? 1 : cfg.run.budgets.attempts_max;
+    /** One repair round's time (§8.2): a weekday's against `hardStop`, a Saturday's filing's against `issueStartBy`. */
+    const repairMs = (t: number) => (sat ? filingRepairBudget(sch.issueStartBy, t) : repairBudget(sch.hardStop, t));
     const readRoutine = (name: string) => fs.readFileSync(path.join(root, "routine", name), "utf8");
 
     /** After attempt N failed with `code`: true when a retry record was opened and attempt N + 1 should run. */
@@ -958,7 +1042,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       // Each attempt has its own repair rounds (§8.2); the run's count adds them up.
       const loopState: ValidateLoopState = { repairsUsed: 0, maxRepairs: cfg.run.budgets.repair_rounds };
       const repairsBefore = state.repairs;
-      const t = attemptBudget(attempt, sch, now());
+      const t = attemptBudget(attempt, sch, now(), sat);
       if (t < P3_LIMITS.agentMinMs) {
         fail("E_TIMEOUT", "draft", { agentMinutes: null });
         if (attempt === 1) await maybeRetry("E_TIMEOUT", attempt);
@@ -1025,7 +1109,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       const io: ValidateLoopIo = {
         readDraft: () => readDraftFile(P.draft),
         snapshot: async (urls) => {
-          const deadline = realDeadline(now, Math.min(now() + P3_LIMITS.snapshotRoundMs, sch.hardStop - P3_LIMITS.snapshotReserveMs));
+          const deadline = realDeadline(now, Math.min(now() + P3_LIMITS.snapshotRoundMs, (sat ? sch.issueStartBy : sch.hardStop) - P3_LIMITS.snapshotReserveMs));
           const r = await snapshotUrls({ root, urls, deadline, config: cfg, now, log: line });
           runSnapshots.push(...r.taken);
           Object.assign(resolved, r.resolved);
@@ -1035,7 +1119,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
         repair: async (k, issues) => {
           const vars = repairVars({ root, date: D, context: built.context, fetchBudget: fetchBudgetLeft(x.budgetFetches, transcripts), issues });
           const t1 = now();
-          const tr = repairBudget(sch.hardStop, t1);
+          const tr = repairMs(t1);
           const r = await runAgent(renderTemplate(readRoutine("REPAIR.md"), vars), agentCfg, {
             resume: ar.sessionId, timeoutMs: tr, transcriptFile: agentTranscript(P, attempt, k),
           });
@@ -1053,7 +1137,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
             throw new RepairStopped(stop);
           }
         },
-        repairBudgetMs: () => repairBudget(sch.hardStop, now()),
+        repairBudgetMs: () => repairMs(now()),
         log: line,
         writeValidation: (r) => writeFile(P.validation, jsonText(r)),
       };
@@ -1100,7 +1184,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   };
 
   /** Stage 9: the full (or partial) edition. */
-  const publishStage = async (x: AttemptInputs, draft: DraftBrief, context: AgentContext, evidence: Evidence, runSnapshots: readonly Snapshot[]) => {
+  const publishStage = async (x: AttemptInputs, draft: DraftDay, context: AgentContext, evidence: Evidence, runSnapshots: readonly Snapshot[]) => {
     const { cfg, sch } = x;
     const t0 = now();
     if (!dryRun && now() >= sch.publishUntil) {
@@ -1136,13 +1220,165 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   /** `late` for a record: the brief's, when this run published it. */
   const lateOf = (brief: Brief | null) => ((state.full || state.dataOnlyPublished) && brief ? brief.late : false);
 
+  // ── Stage 9a: the weekly issue (SPEC §8.2) ───────────────────────────────────────────────────────
+
+  /**
+   * Where stage 9a reads the stored records: the dry-run copy once a publish made it (stage 5 or 9 wrote D's day file there), else `content/`,
+   * which is where a dry run of a rerun finds the day file the earlier run published.
+   */
+  const issueDir = () => (dryRun && state.freshCopy ? P.content : outDir());
+
+  /** The issue record's closing fields: its start (a time on this run's clock) and now. */
+  const issueRecord = (
+    started: number, o: Pick<IssueRecord, "attempted" | "repair_rounds" | "outcome" | "development_count" | "learn" | "note">,
+  ): IssueRecord => ({ ...o, started_at: taipeiTimestamp(new Date(started)), ended_at: taipeiTimestamp(new Date(now())) });
+
+  /**
+   * The issue pass's share of `RunRecord.budgets` (§4.8): its time in `issue_agent_seconds`, and its fetches, searches, tokens and safety stops added
+   * to the filing's, so the usage note sees both; `agent_seconds` and `repair_rounds` stay the filing's (the issue's repair is in its own record).
+   * `usage` is the last window either pass saw.
+   */
+  const addIssueBudgets = (res: IssueStageResult) => {
+    if (res.transcripts.length === 0 && res.agentMs === 0) return;
+    const add = budgetsFrom(res.transcripts, { agentSeconds: 0, repairRounds: 0, issueAgentSeconds: res.agentMs / 1000 });
+    const b = cur().budgets;
+    const sum = (x: number | null, y: number | null) => (x === null && y === null ? null : (x ?? 0) + (y ?? 0));
+    cur().budgets = {
+      ...b,
+      issue_agent_seconds: add.issue_agent_seconds,
+      web_fetches: b.web_fetches + add.web_fetches,
+      web_searches: b.web_searches + add.web_searches,
+      tokens_in: sum(b.tokens_in, add.tokens_in),
+      tokens_out: sum(b.tokens_out, add.tokens_out),
+      usage: add.usage ?? b.usage,
+      safety_stops: b.safety_stops + add.safety_stops,
+    };
+  };
+
+  /**
+   * Stage 9a (§8.2): the start check, the issue context and its two files, the issue loop (`runIssueStage()`: the pass, its snapshot round, the
+   * validate loop and the one repair), then `publishIssue()`, which commits `issue: D`. The result is `cur().issue`, the run's `IssueRecord`: null on
+   * a run that is no Saturday (and, with a log line, on a `resume` or `--force` run that finds the issue already stored). A failure is the record's
+   * `failed` outcome with the cause in its note, never a failure of the run: the day file stands, the run goes on to the deploy check and the links
+   * (`finish()` gives the run `E_ISSUE` when it has no other code). `runIssueStage()` returns every failure it can name and does not throw, but one
+   * that does ends the stage `failed` with `E_INTERNAL` all the same.
+   */
+  const issueStage = async (x: { cfg: LoadedConfig; sch: Schedule; mf: MetricsForResult | null }): Promise<void> => {
+    const { cfg, sch } = x;
+    if (!isSaturday(D)) return;
+    const dir = issueDir();
+    if (readIssue(dir, D) !== null) {
+      line(LINES.issueSkipped("stored", hhmm(sch.issueStartBy)));
+      return;
+    }
+    const t0 = now();
+    const chk = issueStartCheck({
+      date: D, noIssue: a.noIssue, dataOnly: a.dataOnly, dayFile: readBrief(dir, D) !== null, now: t0, issueStartBy: sch.issueStartBy, hardStop: sch.hardStop,
+    });
+    if (!chk.run) {
+      if (chk.outcome === null) return;
+      cur().issue = issueNotRun(chk.outcome, chk.note);
+      line(LINES.issueSkipped(chk.outcome === "skipped_flag" ? "flag" : chk.outcome === "not_run" ? "no_day" : "late", hhmm(sch.issueStartBy)));
+      return;
+    }
+    const issuePass = chk.issuePass;
+    const issueEnd = t0 + issuePass;
+    const firstCallMs = issueFirstCallMs(issuePass);
+    line(LINES.issueStart({ startBy: hhmm(sch.issueStartBy), passMin: Math.round(issuePass / MIN), firstCallMin: Math.round(firstCallMs / MIN), end: hhmm(issueEnd) }));
+
+    /** The stage ends `failed`: `cause` is named in the note and the log line. */
+    const failIssue = (cause: string, o: { attempted: boolean; repairs: number; note?: string }) => {
+      cur().issue = issueRecord(t0, {
+        attempted: o.attempted, repair_rounds: o.repairs, outcome: "failed", development_count: null, learn: null, note: o.note ?? NOTES.issueFailed(cause),
+      });
+      line(LINES.issueFailed(cause));
+    };
+
+    try {
+      // No metrics file (E_METRICS at stage 3, neither committed nor staged) leaves the context nothing to point `trend.metrics_file` at; a missing
+      // CLI or token (E_CLI, E_AUTH at preflight) leaves no agent to call. Neither makes a call, and the run's own code stays the earlier one.
+      if (!x.mf) return failIssue("E_METRICS", { attempted: false, repairs: 0 });
+      if (cli.code) return failIssue(cli.code, { attempted: false, repairs: 0 });
+
+      // The context: from the tree as stages 5 and 9 left it (the dry-run copy in a dry run); its deadline is when the first call must have written
+      // its draft, less the reserve the filing's context keeps. A metrics file only staged (the tree lacks it) is read from cache/staged/D/ by
+      // metricsFor() and joins the `issue: D` commit in publishIssue(), so nothing is copied into the tree here.
+      let built: BuiltIssueContext;
+      try {
+        fs.rmSync(P.issueDraft, { force: true, recursive: true }); // a stale draft goes, and a folder left at its path: the pass writes a file there
+        built = buildIssueContext(
+          readIssueContextInput({ root, date: D, builtAt: now(), deadline: t0 + firstCallMs - P3_LIMITS.contextReserveMs, contentDir: dir, log: line }), line,
+        );
+        writeFile(P.issueContextCopy, built.text);
+        writeFile(P.issueContextLog, built.text);
+      } catch (e) {
+        line(errorText(e));
+        return failIssue("E_INTERNAL", { attempted: false, repairs: 0 });
+      }
+
+      let res: IssueStageResult | null = null;
+      try {
+        res = await runIssueStage({
+          paths: P,
+          contentDir: dir,
+          context: built.context,
+          metrics: x.mf.metrics,
+          config: cfg,
+          agent: agentConfig(root, cli.token ?? ""),
+          clock: {
+            now, issueEnd, firstCallMs, repairBudgetMs: () => issueRepairBudget(issueEnd, now()), snapshotDeadline: () => issueSnapshotDeadline(issueEnd, now()),
+          },
+          simulateFailure: a.simulateIssueFailure,
+          deps: { log: line, scrubToken: (f) => scrubToken(f, cli.token) },
+        });
+      } catch (e) {
+        line(errorText(e));
+      }
+      if (res === null) return failIssue("E_INTERNAL", { attempted: false, repairs: 0 });
+      addIssueBudgets(res);
+      if (!res.ok) {
+        return failIssue(res.cause, {
+          attempted: res.attempted, repairs: res.repairs, note: res.cause === "E_SIMULATED" ? NOTES.issueSimulated : undefined,
+        });
+      }
+      if (res.droppedRepair) line("Issue: the repair left a worse draft, so the earlier draft that passed is the one published.");
+
+      let published: Awaited<ReturnType<typeof publishIssue>>;
+      try {
+        published = await publishIssue({
+          // The deadline is the stage's end plus the publish reserve, less 30 seconds, so a publish that cannot start in time refuses as stage 9's does.
+          ...base(dryRun ? Number.POSITIVE_INFINITY : issueEnd + cfg.run.budgets.publish_reserve_minutes * MIN - 30_000),
+          force: dryRun || a.force, // a dry run's copy may hold an issue already; a replace is a `--force` run
+          draft: res.draft, context: built.context, evidence: res.evidence, snapshots: res.snapshots,
+        });
+      } catch (e) {
+        line(errorText(e));
+        return failIssue("E_PUBLISH", { attempted: res.attempted, repairs: res.repairs });
+      }
+      const developments = res.draft.developments.length;
+      const learn = res.draft.learn.new !== null ? "new" : "stored";
+      if (!dryRun) state.pushedIssue = true;
+      cur().issue = issueRecord(t0, { attempted: res.attempted, repair_rounds: res.repairs, outcome: "ok", development_count: developments, learn, note: null });
+      line(LINES.issuePublished({
+        hhmm: hhmm(Date.parse(published.publishedAt)), sha7: dryRun ? null : (published.sha ?? "").slice(0, 7), developments, learn,
+      }));
+    } catch (e) {
+      line(errorText(e));
+      if (cur().issue === null) failIssue("E_INTERNAL", { attempted: false, repairs: 0 });
+    }
+  };
+
   // ── Finish ───────────────────────────────────────────────────────────────────────────────────────
 
   const finish = async (): Promise<number> => {
     if (state.noRecordCode || state.records.length === 0) return finishNoRecord(state.noRecordCode ?? "E_INTERNAL");
     const rec = cur();
-    const outcome = outcomeFor({ dryRun, skipped: state.skipped, full: state.full, dataOnly: state.dataOnly });
-    let errorCode = outcome === "failed" || outcome === "published_data_only" || outcome === "dry_run" ? state.code : null;
+    // An `issue_due` rerun published no edition itself; the stored day file's edition (full or partial) is the run's outcome (§8.2 "Reruns").
+    const dueEdition = idem.state === "issue_due" && (idem.existing?.edition === "full" || idem.existing?.edition === "partial") ? idem.existing.edition : null;
+    const outcome = outcomeFor({ dryRun, skipped: state.skipped, full: state.full, dataOnly: state.dataOnly, issueDue: dueEdition });
+    // The code stages 4 to 9 raised, else `E_ISSUE` when the issue failed and the run has no other; a full or partial edition whose issue failed keeps
+    // `E_ISSUE` too (a code that does not fail the run: the edition is out, exit 0). §8.2 "Finish", "E_ISSUE".
+    let errorCode = runErrorCode({ outcome, code: state.code, issue: rec.issue });
     // Nothing published and no stage named why (a dry run: nothing written to its copy): with no editorial code, the data-only
     // edition's own failure, else an unexpected one.
     const nothingOut = outcome === "failed" || (dryRun && !state.skipped && !state.full && !state.dataOnly);
@@ -1159,7 +1395,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     if (errorCode && !dryRun) {
       try {
         const logsDir = path.dirname(P.dailyLog);
-        const files = [P.draft, P.contextCopy, P.packMd, ...fs.readdirSync(logsDir).filter((n) => n.startsWith(`${D}.`)).map((n) => path.join(logsDir, n))];
+        const files = [P.draft, P.contextCopy, P.issueDraft, P.issueContextCopy, P.packMd, ...fs.readdirSync(logsDir).filter((n) => n.startsWith(`${D}.`)).map((n) => path.join(logsDir, n))];
         fs.mkdirSync(P.needsReview, { recursive: true });
         for (const f of files) {
           if (fs.existsSync(f) && fs.statSync(f).isFile()) fs.copyFileSync(f, path.join(P.needsReview, path.basename(f)));
@@ -1191,7 +1427,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       }
       summary = renderChat(chatInputFor({
         date: D, content, runs: state.records, notes: state.notes, issues: state.issues, siteShows: newestEdition(content as never, D),
-        unremovedSeeds: seeds, needsReview: !!errorCode && !dryRun,
+        unremovedSeeds: seeds, needsReview: !!errorCode && !dryRun, checkers: config?.checkers.checkers, failedFeeds: failedFeedsNow(),
       }), siteUrl());
     } catch (e) {
       line(errorText(e));
@@ -1210,7 +1446,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     }
     writeReply();
     // The run's own date stays, however old (a dry run for a past date keeps what it just wrote).
-    pruneRunFiles(root, today, KEEP_DAYS, D);
+    pruneRunFiles(root, realToday, KEEP_DAYS, D);
     // File times are on the real clock, whatever deps.now says.
     pruneCache(root, Date.now());
     clearWatchdog();
@@ -1249,6 +1485,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     armWatchdog();
     line(LINES.first({
       date: D, trigger: cliTrigger, dryRun, dataCutoff: lastSunday(dataCutoffFor(D)), hardStop: hhmm(sch.hardStop), retryCutoff: hhmm(sch.retryCutoff),
+      ...(issueRun(a, D) ? { issueBy: hhmm(sch.issueStartBy) } : {}),
     }));
     clock = clockRule({ date: D, now: now(), dryRun, noDeadline, schedule: sch });
     // A start at most 15 min before the news window ends waits for it, so the draft's generated_at can fall after the window (DATE_MISMATCH)
@@ -1275,7 +1512,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     const preNotes = [staleNote, ...gp.notes, depsChanged(root) ? NOTES.depsChanged : null].filter((n): n is string => n !== null);
 
     // Step 6, and the skip decided at once: a skipped run makes exactly one status commit, in finish.
-    idem = idempotency({ contentDir: P.content, date: D, clock, force: a.force, dataOnly: a.dataOnly });
+    idem = idempotency({ contentDir: P.content, date: D, clock, force: a.force, dataOnly: a.dataOnly, noIssue: a.noIssue });
     const newRecord = () => newRunRecord({ runId: runIdFor(start), trigger, attempt: 1, startedAt: start, codeCommit });
     if (idem.state.startsWith("skip_")) {
       const rec = newRecord();

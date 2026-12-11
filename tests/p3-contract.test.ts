@@ -632,7 +632,7 @@ describe("the lock, the files and the pruning the runbook describes", () => {
     expect(pruneRunFiles(root, "2026-12-04", KEEP_DAYS, "2026-01-01").removed).toBe(1);
     for (const f of own) expect(fs.existsSync(f), f).toBe(true);
     expect(fs.existsSync(other)).toBe(false);
-    expect(read("scripts", "daily.ts")).toContain("pruneRunFiles(root, today, KEEP_DAYS, D);");
+    expect(read("scripts", "daily.ts")).toContain("pruneRunFiles(root, realToday, KEEP_DAYS, D);");
     expect(has(read("docs", "RUNBOOK.md"), "except the files of the run's own date")).toBe(true);
   });
 });
@@ -817,7 +817,7 @@ describe("docs/RUNBOOK.md against the code", () => {
     const usage = text.split("\n").at(-1)!;
     expect(usage).toMatch(/^Usage: tsx scripts\/daily\.ts /);
     const flags = [...usage.matchAll(/--[a-z-]+/g)].map((m) => m[0]);
-    expect(flags).toEqual(["--date", "--trigger", "--dry-run", "--force", "--no-deadline", "--data-only", "--no-zh", "--simulate-failure", "--simulate-zh-failure"]);
+    expect(flags).toEqual(["--date", "--trigger", "--dry-run", "--force", "--no-deadline", "--data-only", "--no-zh", "--no-issue", "--simulate-failure", "--simulate-issue-failure", "--simulate-zh-failure", "--clock-from"]);
     const section = sectionOf("## Manual runs and dry runs");
     for (const f of flags) expect(section, f).toMatch(new RegExp(`^- \`${f}[ \`]`, "m"));
     expect(section).toContain("Every flag of `daily.sh` is listed here");

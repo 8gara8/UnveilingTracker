@@ -79,15 +79,17 @@ describe("the writers", () => {
     expect(LINES.first({ ...first, issueBy: undefined })).toBe(weekday);
   });
 
-  it("the issue stage's lines give the spec's words: a start, three kinds of skip, a publish (with and without a commit) and a failure", () => {
+  it("the issue stage's lines give the spec's words: a start, four kinds of skip, a publish (with and without a commit) and a failure", () => {
     expect(LINES.issueStart({ startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" }))
       .toBe("Issue: starting, to be started by 04:00; pass 25 min to 04:25, first call 16 min.");
     expect(LINES.issueSkipped("flag", "04:00")).toBe("Issue: skipped (--no-issue or --data-only).");
     expect(LINES.issueSkipped("no_day", "04:00")).toBe("Issue: skipped (no day file is stored).");
     expect(LINES.issueSkipped("late", "04:00")).toBe("Issue: skipped (past 04:00).");
+    expect(LINES.issueSkipped("stored", "04:00")).toBe("Issue: skipped (an issue is already stored).");
     // Only a late skip names the time; the other two read the same whatever start-by time is passed.
     expect(LINES.issueSkipped("flag", "03:50")).toBe(LINES.issueSkipped("flag", "04:00"));
     expect(LINES.issueSkipped("no_day", "03:50")).toBe(LINES.issueSkipped("no_day", "04:00"));
+    expect(LINES.issueSkipped("stored", "03:50")).toBe(LINES.issueSkipped("stored", "04:00"));
     expect(LINES.issueSkipped("late", "03:50")).toBe("Issue: skipped (past 03:50).");
     expect(LINES.issuePublished({ hhmm: "04:12", sha7: "abc1234", developments: 6, learn: "new" }))
       .toBe("Issue published at 04:12 (abc1234): 6 developments, Learn piece new.");
@@ -116,7 +118,7 @@ describe("the writers", () => {
       LINES.fullPublished("04:07", "abc1234"), LINES.waitingForWindow("03:15"), LINES.restarting("abc1234"), LINES.watchdog("04:27"),
       ...RUN_OUTCOMES.map((o) => LINES.runEnded(o)),
       LINES.first({ ...first, issueBy: "04:00" }), LINES.issueStart({ startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" }),
-      ...(["flag", "no_day", "late"] as const).map((why) => LINES.issueSkipped(why, "04:00")),
+      ...(["flag", "no_day", "late", "stored"] as const).map((why) => LINES.issueSkipped(why, "04:00")),
       LINES.issuePublished({ hhmm: "04:12", sha7: "abc1234", developments: 6, learn: "new" }), LINES.issuePublished({ hhmm: "04:12", sha7: null, developments: 1, learn: "stored" }),
       LINES.issueFailed("E_ISSUE_X"),
     ];
@@ -161,7 +163,7 @@ describe("parseRunLine", () => {
       .toEqual({ kind: "issue_start", startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" });
     expect(parseRunLine(LINES.issueStart({ startBy: "03:50", passMin: 19, firstCallMin: 10, end: "04:09" })))
       .toEqual({ kind: "issue_start", startBy: "03:50", passMin: 19, firstCallMin: 10, end: "04:09" });
-    const reasons: IssueSkipReason[] = ["flag", "no_day", "late"];
+    const reasons: IssueSkipReason[] = ["flag", "no_day", "late", "stored"];
     for (const reason of reasons) {
       expect(parseRunLine(LINES.issueSkipped(reason, "04:00"))).toEqual({ kind: "issue_skipped", reason, startBy: reason === "late" ? "04:00" : null });
     }
