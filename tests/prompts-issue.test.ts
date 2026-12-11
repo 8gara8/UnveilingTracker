@@ -17,7 +17,7 @@ import { DraftIssue, DraftLearn } from "@/lib/schema/draft-issue";
 import { issuePromptVars, issueRepairVars } from "@/scripts/lib/agent";
 import { ISSUE_PROMPT_VARS, ISSUE_REPAIR_VARS, PROMPT_VARS, REPAIR_VARS, renderTemplate } from "@/scripts/lib/template";
 import { MODEL_FAMILIES, MODEL_FLAG_SOURCE, MODEL_ID_SOURCE } from "./helpers/model-names";
-import { issueDraftFor, issueFixtureContext } from "./helpers/issue-draft";
+import { issueDraftFor, issueFixtureContext } from "./helpers/issue-loop-draft";
 import type { ValidationIssue } from "@/lib/rules/types";
 
 const root = path.join(__dirname, "..");

@@ -274,10 +274,12 @@ export type DayInputs = DraftInputs & { context: FilingContext };
  * a filing context is the caller's fault, reported as one RULE_ERROR (nothing is judged against the wrong context).
  */
 export function validateDay(input: unknown, inputs: DayInputs): ValidationResult & { draft: DraftDay | null } {
-  const format: string = inputs.context.format;
+  // `inputs.context` is typed, but a context read by hand may be anything: one that is missing or is not a filing context is the same fault,
+  // one RULE_ERROR and never a throw (as a rule that cannot read its inputs is, in `validateParsed()`).
+  const format: unknown = (inputs.context as { readonly format?: unknown } | null | undefined)?.format;
   if (format !== "day") {
     return {
-      ...toResult([error("RULE_ERROR", "(engine)", `validateDay() reads a filing context (format "day"); this context's format is "${shown(format)}".`,
+      ...toResult([error("RULE_ERROR", "(engine)", `validateDay() reads a filing context (format "day"); this context's format is "${shown(String(format))}".`,
         "This is a fault in the caller, not in the draft: a day draft is judged against drafts/context.json as the morning's filing stage builds it.")]),
       draft: null,
     };

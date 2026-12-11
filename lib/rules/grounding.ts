@@ -442,7 +442,7 @@ const quoteVerbatim = defineRule({
 // ── Numbers ──────────────────────────────────────────────────────────────────────────────────────
 
 /** One page that may source a number: how a message names it, and its URL. */
-interface Page {
+export interface Page {
   readonly label: string;
   readonly url: string;
 }
@@ -531,36 +531,50 @@ interface PageFigures {
   readonly years: ReadonlySet<number>;
 }
 
-function numberIssues(input: DraftInput): ValidationIssue[] {
+/** One string NUMBER_SOURCED reads, with the pages whose fetched text may source its numbers (a finding's own sources, or those a brief-level or issue string is held to). */
+export interface NumberSubject {
+  readonly path: string;
+  readonly text: string;
+  readonly pages: readonly Page[];
+}
+
+/**
+ * NUMBER_SOURCED over plain subjects (SPEC §4.12), so the draft run reads a brief's strings (`numberIssues()`) and R3's Saturday draft run
+ * (`validateIssueDraft()`) an issue's through the one function: each number of a subject's text is a `quotable` figure (`quotable`, the strings of
+ * the context's and the metrics' values, matched by value and kind) or is shown by the fetched text (`textOf(url)`, "" for a page not read) of one
+ * of its pages by `numberMatches()`, a percentage only against a percentage; a number written as a word up to ten is exempt. A page is read only for
+ * a number that needs it.
+ */
+export function numberSourcedIssues(
+  subjects: readonly NumberSubject[], quotable: readonly string[], textOf: (url: string) => string,
+): ValidationIssue[] {
   const out: ValidationIssue[] = [];
-  const quotable = [...Object.values(input.draft.context.pace.quotable), ...Object.values(input.draft.metrics?.pace.quotable ?? {})]
-    .flatMap((figure) => numbersIn(figure, { words: true }));
+  const figures = quotable.flatMap((figure) => numbersIn(figure, { words: true }));
   const read = new Map<string, PageFigures>();
-  const index = indexFindings(input.views);
   const figuresOf = (url: string): PageFigures => {
     const key = normalizeUrl(url);
     const known = read.get(key);
     if (known !== undefined) return known;
-    const text = blankUrls(seenText(input, url));
+    const text = blankUrls(textOf(url));
     // NFKC first, as numbersIn() reads it, so a page's full-width digits are the year they are read as there.
-    const figures = { numbers: numbersIn(text, { words: true }), years: new Set([...text.normalize("NFKC").matchAll(BARE_YEAR)].map((m) => Number(m[0]))) };
-    read.set(key, figures);
-    return figures;
+    const pageFigures = { numbers: numbersIn(text, { words: true }), years: new Set([...text.normalize("NFKC").matchAll(BARE_YEAR)].map((m) => Number(m[0]))) };
+    read.set(key, pageFigures);
+    return pageFigures;
   };
-  for (const entry of modelProse(input.inventory)) {
-    const pages = pagesFor(input.views, index, entry);
+  for (const subject of subjects) {
+    const pages = subject.pages;
     // A page is read only for a number that needs it, so a string with no number (or only words up to ten) reads none.
     const shownBy = (n: NumberToken): boolean => pages.some((p) => {
       const page = figuresOf(p.url);
       return page.numbers.some((t) => t.percent === n.percent && numberMatches(n, t.value)) || (!n.percent && page.years.has(n.value));
     });
-    const missing = distinctNumbers(entry.text).filter((n) => !exempt(n)
-      && !quotable.some((q) => q.percent === n.percent && q.value === n.value) && !shownBy(n));
+    const missing = distinctNumbers(subject.text).filter((n) => !exempt(n)
+      && !figures.some((q) => q.percent === n.percent && q.value === n.value) && !shownBy(n));
     if (missing.length === 0) continue;
     const found = list(missing.map((n) => shown(n.raw)));
     const named = `(${list(pages.map((p) => p.label))})`;
-    const unread = pages.every((p) => seenText(input, p.url).trim() === "");
-    out.push(error("NUMBER_SOURCED", entry.path,
+    const unread = pages.every((p) => textOf(p.url).trim() === "");
+    out.push(error("NUMBER_SOURCED", subject.path,
       pages.length === 0
         ? `This text holds ${found}, but it has no cited source whose fetched text could show ${missing.length === 1 ? "that number" : "those numbers"}.`
         : unread
@@ -569,6 +583,13 @@ function numberIssues(input: DraftInput): ValidationIssue[] {
       "Copy each number as a cited source writes it (2,000 and 2000, 5% and 5 per cent are the same), copy a quotable figure exactly, write a number up to ten as a word, or take the number out. Never add, subtract or compare numbers."));
   }
   return out;
+}
+
+function numberIssues(input: DraftInput): ValidationIssue[] {
+  const index = indexFindings(input.views);
+  const quotable = [...Object.values(input.draft.context.pace.quotable), ...Object.values(input.draft.metrics?.pace.quotable ?? {})];
+  const subjects = modelProse(input.inventory).map((entry) => ({ path: entry.path, text: entry.text, pages: pagesFor(input.views, index, entry) }));
+  return numberSourcedIssues(subjects, quotable, (url) => seenText(input, url));
 }
 
 /**

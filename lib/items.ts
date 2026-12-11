@@ -333,7 +333,7 @@ function compareBreaking(a: BreakingCandidate, b: BreakingCandidate): number {
  * Of the candidates the first in this order wins: a Landmark before a Major, as filed on the date; at the same level a fall before a
  * success (a famous result that falls is never pushed aside by a new one); then a new finding before a returning one (a fall is
  * never new, and a stored finding that is not in `items` is returning); then the position in the day file (an item by its place in
- * `items`, a fall by its place in `rung_changes`, which lists the newest first); then the finding id (`compareFindingIds()`). A
+ * `items`, a fall by the place of its first fell move in `rung_changes`); then the finding id (`compareFindingIds()`). A
  * data-only day file passes only falls. `tree` holds the findings and the corrections as the commit will store them, and `date` is the
  * day file's own date (the third argument repeats it and is checked).
  */

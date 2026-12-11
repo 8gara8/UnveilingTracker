@@ -1,54 +1,177 @@
-// A schema-valid Saturday issue draft built from an issue context, for the tests of the issue stage (SPEC section 8.2 stage 9a, section 4.5). It is
-// valid to the shape `DraftIssue` only: the issue rules (word budgets, ISSUE_SECTIONS, NUMBER_SOURCED and the rest) are the validator's, and the loop's
-// tests give the loop a stand-in for it. New for this project; Cyber has no issue.
+// The Saturday issue draft's inputs, built over the busy sample (`fixtures/site-content/`, SPEC §4.16, §8.6) for the tests of `validateIssueDraft()`, the validate
+// CLI's `--issue` form and publish's `publishIssue()`. The sample's issue of Saturday 2026-10-31 is the valid draft: its own words, which the stored-record rules
+// already passed, are the agent's draft. The context is built here from the stored records with `issueWindowFacts()` (the function the real builder reads too), so the
+// draft is judged against the week the issue itself reports. Nothing is written to `fixtures/`: the sample is itself generated, and a generator must not read its
+// own output, so these builders live with the tests.
+//
+// New for this project; Cyber has no issue.
 
 import fs from "node:fs";
 import path from "node:path";
-import { taipeiTimestamp } from "@/lib/dates";
-import { DraftIssue, type DraftLearn } from "@/lib/schema/draft-issue";
-import { IssueContext } from "@/lib/schema/context";
+import { addDays } from "@/lib/dates";
+import type { StoredWorld } from "@/lib/apply";
+import { standingOn } from "@/lib/apply-issue";
+import { issueWindowFacts } from "@/lib/issue-window";
+import { filedAs } from "@/lib/items";
+import { routeOf } from "@/lib/rungs";
+import type { IssueContext, IssueFinding } from "@/lib/schema/context";
+import type { DraftLearn } from "@/lib/schema/draft-issue";
+import { DraftIssue } from "@/lib/schema/draft-issue";
+import type { Finding } from "@/lib/schema/finding";
+import type { Issue } from "@/lib/schema/issue";
+import { IssueContext as IssueContextSchema } from "@/lib/schema/context";
+import { MetricsFile } from "@/lib/schema/metrics";
+import type { Evidence } from "@/lib/schema/misc";
+import { normalizeUrl } from "@/lib/urls";
+import { FIELDS } from "@/lib/vocab";
+import { clone, config } from "./stored-world";
+import { applyWorldOfFolder } from "./issue-world";
 
-const root = path.join(__dirname, "..", "..");
+/** The sample's second weekly issue: a Saturday whose week has a Breaking finding, a rung move to Checked and a fall to Disputed. */
+export const SATURDAY = "2026-10-31";
+/** The Saturday before, whose issue first published its Learn piece. */
+export const EARLIER_SATURDAY = "2026-10-24";
+/** A stored concept card that no issue has named yet. */
+export const UNUSED_PIECE = "sample-what-a-preprint-is-and-why-it-needs-checking";
+/** The stored piece the sample's issue of `SATURDAY` names. */
+export const NAMED_PIECE = "sample-how-an-ai-predicted-a-malaria-protein-s-shape";
 
-/** `fixtures/context/issue-<name>.json` as the schema reads it. */
-export function issueFixtureContext(name: "busy" | "quiet" | "old-week" | "no-stored" = "busy"): IssueContext {
-  return IssueContext.parse(JSON.parse(fs.readFileSync(path.join(root, "fixtures", "context", `issue-${name}.json`), "utf8")));
+const ROOT = path.resolve(__dirname, "..", "..");
+
+/** The sample's metrics file for `date` (the issue's trend note quotes its `pace.quotable` figures). */
+export const sampleMetrics = (date: string = SATURDAY): MetricsFile =>
+  MetricsFile.parse(JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures", "site-content", "metrics", `${date}.json`), "utf8")));
+
+/** The busy sample's world, read fresh, with the corrections that name the issue of `SATURDAY` taken out (a forced replace refuses an issue a correction names). */
+export function saturdayWorld(): StoredWorld {
+  const w = applyWorldOfFolder("fixtures/site-content");
+  return { ...w, corrections: w.corrections.filter((c) => c.issue_id !== SATURDAY) };
 }
 
-/** A new Learn piece of the draft's shape: a concept card with one `l1` source on an example address and one new term. */
-export function newLearn(over: Partial<DraftLearn> = {}): DraftLearn {
+export const issueOfWorld = (w: StoredWorld, id: string = SATURDAY): Issue => w.issues!.find((i) => i.id === id)!;
+
+/** A stored finding in English as the issue context lists it, with the rung and route that put it on its rung on `date` and the days of the week that show it. */
+function issueFindingOf(f: Finding, w: StoredWorld, date: string, shownOn: readonly string[]): IssueFinding {
+  const filed = filedAs(f, w.corrections, date);
+  const e = f.explainer;
+  const standing = standingOn(f, date);
+  const checkers = config().checkers.checkers;
   return {
-    kind: "concept",
-    title: "SAMPLE: What a preprint is",
-    text: "A preprint is a paper that its authors share before other scientists have reviewed it. Readers can see the work early.\n\nIt is not yet checked, so the paper is a claim and nothing more.",
-    based_on: [],
-    sources: [{
-      id: "l1", kind: "preprint", title: "A sample preprint", publisher: "arXiv", affiliation: null, url: "https://arxiv.org/abs/2610.00001", doi: null, published_at: "2026-10-01",
-    }],
-    terms: [{ new: true, term: "Preprint", definition: "A paper shared before it has been reviewed by other scientists." }],
-    ...over,
+    id: f.id,
+    title: f.title.en,
+    field: filed.field,
+    kind: filed.kind,
+    significance: filed.significance,
+    explainer: {
+      found: e.found.en, matters: e.matters.en, ai_helped: e.ai_helped === null ? null : e.ai_helped.en, how_sure: e.how_sure.en,
+      background: e.background.en, could_lead: e.could_lead.en,
+    },
+    ai: clone(filed.ai),
+    big_if_holds: f.big_if_holds === null ? null : f.big_if_holds.en,
+    released: [...f.artefacts.released],
+    rung_history: f.rung_history.map((r) => ({ ...clone(r), route: routeOf(r, f, w.corrections, checkers), note: r.note === null ? null : r.note.en })),
+    since_then: f.since_then.map((s) => ({ date: s.date, text: s.text.en, source_ids: [...s.source_ids] })),
+    sources: clone(f.sources),
+    first_published: f.first_published,
+    rung: standing.rung,
+    route: routeOf(standing.entry, f, w.corrections, checkers),
+    catch_up: f.catch_up,
+    briefs: [...shownOn],
   };
 }
 
-/**
- * A draft that fits the context's shape: a development for each finding of the week, the first stored Learn piece (else a new concept card), the
- * first quotable figure in the trend note and a `didnt_hold` line for each fall in the ladder, in the ladder's order. `generated_at` is the
- * context's `deadline` less one minute. `over` replaces any key.
- */
-export function issueDraftFor(context: IssueContext, over: Partial<DraftIssue> = {}): DraftIssue {
-  const stored = context.learn.stored[0];
-  const figure = Object.values(context.trend.quotable)[0];
-  const falls = context.ladder.filter((m) => m.to === "disputed" || m.to === "retracted");
-  const deadline = Date.parse(context.deadline);
-  return DraftIssue.parse({
-    schema_version: 1,
-    date: context.date,
-    generated_at: taipeiTimestamp(new Date(deadline - 60_000)),
-    week: context.findings.length === 0 ? "A quiet week: nothing new was filed." : "A busy week: several results were filed, and one fell.",
-    developments: context.findings.map((f) => ({ finding_id: f.id, text: `A new result in ${f.field}. Its makers say what they found. Nobody has checked it yet.` })),
-    trend: { text: figure === undefined ? "The trend data is missing." : `The share of papers that name AI methods is ${figure}.`, chart: context.trend.charts[0] ?? null },
-    learn: stored === undefined ? { id: null, new: newLearn() } : { id: stored.id, new: null },
-    didnt_hold: falls.map((m) => ({ finding_id: m.finding_id, text: "This result fell. Its checkers say the claim did not hold." })),
+/** The issue context of Saturday `date` over `w`, as the builder would make it at 03:20 on the morning with a deadline at 04:10 (Asia/Taipei). */
+export function issueContextOf(w: StoredWorld, date: string = SATURDAY, over: Partial<IssueContext> = {}): IssueContext {
+  const facts = issueWindowFacts(w, date);
+  const byId = new Map(w.findings.map((f) => [f.id, f] as const));
+  const cfg = config();
+  const issue = w.issues?.find((i) => i.id === date);
+  const metrics = sampleMetrics(date);
+  const stored = (w.learn ?? []).filter((l) => !(w.issues ?? []).some((i) => i.format === "weekly" && i.date < date && i.date >= addDays(date, -175) && i.learn === l.id));
+  return IssueContextSchema.parse({
+    date,
+    built_at: `${date}T03:20:00+08:00`,
+    deadline: `${date}T04:10:00+08:00`,
+    covers: facts.covers,
+    budgets: {
+      developments_max: 12, issue_field_cap: 3, waiting_max: 5, web_fetches: 12,
+      words: { week: 150, development: 70, trend: 120, didnt_hold: 40, page_target: 1000, page_max: 1500, learn_title: 12, discovery: [400, 500], concept: [200, 300] },
+    },
+    findings: facts.findingIds.map((id) => issueFindingOf(byId.get(id)!, w, date, facts.shownOn[id]!)),
+    breaking: facts.breaking,
+    ladder: facts.ladder,
+    waiting: facts.waiting.map((id) => {
+      const f = byId.get(id)!;
+      return { finding_id: id, title: f.title.en, field: f.field, rung: f.rung, big_if_holds: f.big_if_holds?.en ?? "A claim that would matter if it holds." };
+    }),
+    waiting_total: facts.waiting_total,
+    trend: {
+      metrics_file: `metrics/${date}.json`, status: "ok", sentence: metrics.pace.sentence.en, quotable: metrics.pace.quotable,
+      charts: ["pace"],
+    },
+    learn: {
+      stored: stored.map((l) => ({ id: l.id, kind: l.kind, title: l.title.en, based_on: l.based_on, first_used: l.first_used })),
+      candidates: [],
+    },
+    config: {
+      hype_words: cfg.hypeWords.en, jargon: cfg.jargon.words.map((w) => w.en), fields: [...FIELDS].map((id) => ({ id, subfields: [] })) as never,
+      source_kinds: [], allowlist: [], routes: [],
+    } as never,
     ...over,
   });
+}
+
+/** A trend note whose every number is one of the sample metrics' quotable figures (6.7%, 1.1% and 4.9%). */
+export const TREND_TEXT =
+  "The Pace: 6.7% of papers in leading journals named AI methods in the newest weeks. That is up from 1.1% in 2015 to 2019, and up from 4.9% a year earlier. The line counts only findings at Checked or above.";
+
+/** The sample issue's own words as the agent's draft: it passes `validateIssueDraft()` against `issueContextOf()` with the world's stored records. */
+export function validIssueDraft(w: StoredWorld = saturdayWorld(), over: Record<string, unknown> = {}): DraftIssue {
+  const issue = issueOfWorld(w);
+  return DraftIssue.parse({
+    schema_version: 1,
+    date: issue.date,
+    generated_at: `${issue.date}T04:05:00+08:00`,
+    week: issue.week.en,
+    developments: issue.developments.map((d) => ({ finding_id: d.finding_id, text: d.text.en })),
+    // The sample's own trend note counts weeks and fields, numbers that no quotable figure holds; the agent's note uses figures of `pace.quotable` alone.
+    trend: { text: TREND_TEXT, chart: issue.trend.chart },
+    learn: { id: issue.learn, new: null },
+    didnt_hold: issue.didnt_hold.map((d) => ({ finding_id: d.finding_id, text: d.text.en })),
+    ...over,
+  });
+}
+
+/** A plain run's evidence: every source of the week's findings was seen and fetched, with the stored findings' own quotes as page text. */
+export function issueEvidenceOf(w: StoredWorld, context: IssueContext, extraUrls: readonly string[] = []): Evidence {
+  const urls = [...new Set([...context.findings.flatMap((f) => f.sources.map((s) => s.url)), ...extraUrls])];
+  return {
+    urls,
+    fetched: urls,
+    texts: Object.fromEntries(urls.map((u) => [normalizeUrl(u), `A page of ${u} with no numbers on it.`])),
+    seen_as: Object.fromEntries(urls.map((u) => [normalizeUrl(u), "search"])) as never,
+    types: {},
+    resolved: {},
+  };
+}
+
+/** `n` short plain sentences in paragraphs of five: a concept card's text of about 10 n words that reads at an easy grade. */
+export const conceptText = (n: number): string =>
+  Array.from({ length: n }, (_, i) => `Each small step of a careful proof is checked by hand today${i % 2 === 0 ? "" : " too"}.`)
+    .reduce((out, line, i) => `${out}${i === 0 ? "" : i % 5 === 0 ? "\n\n" : " "}${line}`, "");
+
+/** A new concept card as the agent would write it: one source, a made-up preprint on a server the allowlist takes. */
+export function newConceptCard(over: Partial<DraftLearn> = {}): DraftLearn {
+  return {
+    kind: "concept",
+    title: "What a lab notebook is",
+    text: conceptText(20),
+    based_on: [],
+    sources: [{
+      id: "l1", kind: "preprint", title: "A made-up preprint on notebooks", publisher: "arXiv", affiliation: null, url: "https://arxiv.org/abs/2610.88888",
+      doi: null, published_at: "2026-10-12",
+    }],
+    terms: [],
+    ...over,
+  };
 }

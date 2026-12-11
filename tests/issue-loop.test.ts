@@ -28,7 +28,7 @@ import { parseTranscript } from "@/scripts/lib/transcript";
 import type { ValidateLoopState } from "@/scripts/lib/validate-loop";
 import { readStoredRecords } from "@/scripts/validate";
 import { FAKE_CLAUDE, type FakeAgentConfig } from "./helpers/harness";
-import { issueDraftFor, issueFixtureContext, newLearn } from "./helpers/issue-draft";
+import { issueDraftFor, issueFixtureContext, newLearn } from "./helpers/issue-loop-draft";
 
 const root = path.join(__dirname, "..");
 const clone = <T>(v: T): T => structuredClone(v);
