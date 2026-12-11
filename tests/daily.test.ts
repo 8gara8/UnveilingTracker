@@ -4249,4 +4249,15 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
     expect(lastRun(h)).toMatchObject({ outcome: "published_full", error_code: null });
     drop(h);
   }, TIMEOUT);
+
+  it("D123 --clock-from with a past --date is a timed rehearsal of that morning, not a no-deadline run: the first line shows the morning's own hard stop", async () => {
+    const h = sat({ start: "14:05" });
+    satAgent(h);
+    standInPublishIssue(h);
+    stage(issueOk());
+    h.clock.set(at(S, "14:05") + 3 * 24 * 60 * MIN);
+    expect(await run(h, ["--trigger", "schedule", "--dry-run", "--date", S, "--clock-from", "03:22"])).toBe(0);
+    expect(satLog(h).split("\n")[0]).toMatch(/^03:22:\d\d Unveiling Tracker daily run for 2026-10-17 \(schedule\) \(dry run\); Pace data to 2026-10-11; hard stop 04:25; retry cutoff 03:50; issue by 04:00\.$/);
+    drop(h);
+  }, TIMEOUT);
 });
