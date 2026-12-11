@@ -21,7 +21,8 @@
 // `logs/D.issue-evidence.json` (rebuilt at each check) and `logs/D.issue-validation.json` (each check's report); and the page snapshots under
 // `cache/snapshots/`. It writes nothing under the content folder, never the status record, and not the two context files.
 // Files it reads: `routine/PROMPT-ISSUE.md`, `routine/REPAIR-ISSUE.md`, and the stored records of `contentDir`, read afresh at each check and
-// judged as they stood before an earlier run of the same issue (`rollbackIssue()`), so a `--force` rerun's draft is not a duplicate of its own.
+// judged as they stood before an earlier run of the same issue (`rollbackIssue()`), so a `--force` rerun's draft is not a duplicate of its own; and,
+// when `contentDir` holds the day file D, the whole stored world as publish reads it, which `validateIssueDraft()` builds the issue in (SPEC section 4.12).
 // Every line it logs begins "Issue: ", so the daily log tells it from the filing pass's "Attempt N:" lines.
 
 import { randomUUID } from "node:crypto";
@@ -41,7 +42,7 @@ import type { Evidence } from "../../lib/schema/misc";
 import { readIssue, readIssues, readLearnPieces } from "../../lib/stored-records";
 import { toResult, type ValidationIssue, type ValidationResult } from "../../lib/validate";
 import { issueCitedUrls as realIssueCitedUrls, validateIssueDraft as realValidateIssueDraft } from "../../lib/validate-issue";
-import { findingIdsIn, InputError, readStoredRecords } from "../validate";
+import { findingIdsIn, InputError, readStoredRecords, readStoredWorld } from "../validate";
 import {
   agentStopCode, ENGLISH_PASS, fetchBudgetLeft, issuePromptVars, issueRepairVars, renderTemplate, runAgent as realRunAgent,
   type AgentConfig, type AgentRun, type AgentStopCode,
@@ -473,8 +474,8 @@ interface Checked {
  * Stage 9a's loop (SPEC section 8.2) for the one attempt: check, a repair, check, and a second repair and check only while `maxRepairs` allows
  * (`issue_repair_rounds` is 1). A check reads the draft, finds the pages the draft cites that the run has no text, type or landing for (the new Learn
  * piece's sources: `issueCitedUrls()`, through `snapshotTargets()`), takes one snapshot round of them, rebuilds the evidence from everything the run has
- * seen, reads the stored records afresh (a repair may name another finding) as they stood before an earlier run of the issue, and runs
- * `validateIssueDraft()`. A repair round runs while `state.repairsUsed < state.maxRepairs` and `io.repairBudgetMs()` is above 0: round 1 on any hard
+ * seen, reads the stored records afresh (a repair may name another finding) as they stood before an earlier run of the issue, reads the whole stored
+ * world when the day file D is stored (so the validator builds the issue in memory as publish will), and runs `validateIssueDraft()`. A repair round runs while `state.repairsUsed < state.maxRepairs` and `io.repairBudgetMs()` is above 0: round 1 on any hard
  * error or soft-gate warning, round 2 on a hard error that is left (a warning left after round 1 is the agent's honest "cannot clear" and spends no
  * more time: soft gates are recorded and never block publish).
  *
@@ -507,9 +508,14 @@ export async function issueValidateLoop(inputs: IssueLoopInputs, io: IssueLoopIo
     }
     const value = read.value;
     let stored: StoredRecords | null;
+    let world: StoredWorld | null = null;
     try {
       const ids = new Set([...findingIdsIn(value), ...findingIdsIn(context)]);
       stored = beforeEarlierIssue(readStoredRecords(contentDir, { date: context.date, ids }, shown ?? "content"), contentDir, context.date);
+      // With the day file D stored, the whole stored world as publish reads it, so that `validateIssueDraft()` builds the issue in memory and judges it as
+      // publish will (SPEC section 4.12, "The issue scope"): a text rule that only runs on stored records is then repaired in the loop, not first met at
+      // publish. The same condition and reader as `validate.ts --issue` (SPEC section 8.6); an issue D already stored is replaced in memory by that check.
+      if (fs.existsSync(path.join(contentDir, "briefs", `${context.date}.json`))) world = readStoredWorld(contentDir, shown ?? "content");
     } catch (e) {
       if (!(e instanceof InputError)) throw e;
       const result = toResult([error("RULE_ERROR", "(stored records)", `The validator could not read its inputs (${e.message.slice(0, 300)}).`,
@@ -529,7 +535,7 @@ export async function issueValidateLoop(inputs: IssueLoopInputs, io: IssueLoopIo
     }
     io.writeEvidence(evidence);
     lastEvidence = evidence;
-    const v = validate(value, { context, evidence, metrics: inputs.metrics, stored, config: inputs.config, fileDate: context.date });
+    const v = validate(value, { context, evidence, metrics: inputs.metrics, stored, config: inputs.config, fileDate: context.date, world });
     const result: ValidationResult = { ok: v.ok, errors: v.errors, warnings: v.warnings, issues: v.issues };
     record(result);
     if (v.draft !== null && result.errors.length === 0) fallback = { draft: v.draft, result, evidence };

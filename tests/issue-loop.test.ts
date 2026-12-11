@@ -31,6 +31,7 @@ import { readStoredRecords } from "@/scripts/validate";
 import { FAKE_CLAUDE, type FakeAgentConfig } from "./helpers/harness";
 import { issueDraftFor, issueFixtureContext, newLearn } from "./helpers/issue-loop-draft";
 import { SATURDAY, issueContextOf, issueEvidenceOf, sampleMetrics, saturdayWorld, validIssueDraft } from "./helpers/issue-draft";
+import { SITE_BUSY_DIR, SampleCopy } from "./helpers/sample-copy";
 import { config as sampleConfig } from "./helpers/stored-world";
 
 const root = path.join(__dirname, "..");
@@ -1054,7 +1055,17 @@ describe("issueValidateLoop over lane B3's real validator and the busy sample (S
   const SAMPLE_DIR = path.join(root, "fixtures", "site-content");
   const w = saturdayWorld();
   const sampleContext = issueContextOf(w);
-  const sampleInputs = () => ({ context: clone(sampleContext), metrics: sampleMetrics(), config: sampleConfig(), contentDir: SAMPLE_DIR });
+  /**
+   * A copy of the busy sample without the correction that names its issue of 2026-10-31 (as `saturdayWorld()` leaves it out): the loop hands the validator
+   * the whole stored world of this folder, whose in-memory build refuses to replace an issue a correction names (ISSUE_CORRECTED).
+   */
+  const uncorrectedSample = (): string => {
+    const copy = new SampleCopy(SITE_BUSY_DIR);
+    dirs.push(copy.dir);
+    copy.editJson("corrections.json", (f) => { f.corrections = f.corrections.filter((c: { issue_id: string | null }) => c.issue_id !== SATURDAY); });
+    return copy.dir;
+  };
+  const sampleInputs = (contentDir: string = uncorrectedSample()) => ({ context: clone(sampleContext), metrics: sampleMetrics(), config: sampleConfig(), contentDir });
   const realFake = (draft: unknown, steps: unknown[] = []): Fake => {
     const f = fake(draft, steps);
     f.io.evidence = () => issueEvidenceOf(w, sampleContext);
@@ -1099,4 +1110,46 @@ describe("issueValidateLoop over lane B3's real validator and the busy sample (S
     expect(out.ok).toBe(false);
     expect(out.result.errors.map((e) => e.code)).toContain("CANARY");
   });
+
+  it("IR5 the whole stored world reaches the validator, so the in-memory build runs: the sample's own issue, which a correction names, is refused as a RULE_ERROR", async () => {
+    const f = realFake(validIssueDraft(w));
+    const out = await issueValidateLoop(sampleInputs(SAMPLE_DIR), f.io, state(0));
+    expect(out.ok).toBe(false);
+    expect(out.unjudged).toBe(false);
+    const e = out.result.errors.find((x) => x.code === "RULE_ERROR" && x.path === "(engine)");
+    expect(e?.message).toContain("ISSUE_CORRECTED");
+  });
+
+  it("IR6 the world is read when the day file D is stored and not otherwise, and the validator is handed that world", async () => {
+    const calls: JudgeCall[] = [];
+    const withDay = sampleInputs();
+    await issueValidateLoop(withDay, realFake(validIssueDraft(w)).io, state(0), { validate: judge(calls) });
+    const given = calls[0]!.inputs.world;
+    expect(given?.briefs.some((b) => b.date === SATURDAY)).toBe(true);
+    expect(given?.issues?.some((i) => i.id === SATURDAY)).toBe(true);
+    // No day file D in the folder, no world: the pure checks still run.
+    const copy = new SampleCopy(SITE_BUSY_DIR);
+    dirs.push(copy.dir);
+    copy.remove(`briefs/${SATURDAY}.json`);
+    await issueValidateLoop(sampleInputs(copy.dir), realFake(validIssueDraft(w)).io, state(0), { validate: judge(calls) });
+    expect(calls[1]!.inputs.world).toBeNull();
+    // A folder that does not exist: no stored records and no world.
+    await issueValidateLoop(loopInputs(), fake(okDraft()).io, state(0), { validate: judge(calls) });
+    expect(calls[2]!.inputs.stored).toBeNull();
+    expect(calls[2]!.inputs.world).toBeNull();
+  });
+
+  it("IR7 a record of the world that cannot be read is one RULE_ERROR at (stored records), unjudged, with no repair, as for the stored records", async () => {
+    const copy = new SampleCopy(SITE_BUSY_DIR);
+    dirs.push(copy.dir);
+    copy.writeRaw("reports.json", "this is not JSON");
+    const f = realFake(validIssueDraft(w), [validIssueDraft(w)]);
+    const out = await issueValidateLoop(sampleInputs(copy.dir), f.io, state(1));
+    expect(out.ok).toBe(false);
+    expect(out.unjudged).toBe(true);
+    expect(out.repairs).toBe(0);
+    expect(f.repairs).toEqual([]);
+    expect(out.result.errors.map((e) => `${e.code} ${e.path}`)).toEqual(["RULE_ERROR (stored records)"]);
+  });
+
 });
