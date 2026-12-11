@@ -1,6 +1,6 @@
-// The seams of the R3 weekly pipeline that the foundation commit fixes for every lane (SPEC §4.5, §4.15, §8.2, §8.5, §8.6, §8.7): the names
-// and kinds each lane writes against. Each is a function today whose body throws "R3: not built"; this file pins only that the name is
-// exported and callable, so a lane that builds its body changes nothing here, and a lane that renames or drops a seam fails here first.
+// The seams of the R3 weekly pipeline (SPEC §4.5, §4.15, §8.2, §8.5, §8.6, §8.7): the names and kinds that the stages of the morning call
+// across files. Every body is built; this file pins only that the name is exported and callable, so a rename or a dropped export fails here first
+// and not in the file that calls it.
 
 import { describe, expect, expectTypeOf, it } from "vitest";
 import * as applyIssue from "@/lib/apply-issue";
@@ -40,8 +40,8 @@ describe("the R3 seams (SPEC §8.7, §8.5, §8.6)", () => {
   });
 });
 
-// The issue stage's seam (SPEC §8.2 stage 9a): lane D's daily.ts codes against these types and lane C2 fills the body, so a rename or a loosened
-// type fails here before it fails in two lanes. The checks are of types only and cost nothing at run time; `tsc --noEmit -p .` is what runs them.
+// The issue stage's seam (SPEC §8.2 stage 9a): daily.ts codes against these types and scripts/lib/issue-loop.ts fills the body, so a rename or a
+// loosened type fails here before it fails in both files. The checks are of types only and cost nothing at run time; `tsc --noEmit -p .` is what runs them.
 describe("the issue stage seam (SPEC §8.2 stage 9a)", () => {
   it("takes one input and gives a promise of a result that is a draft or a cause, never both", () => {
     expectTypeOf(issueLoop.runIssueStage).parameters.toEqualTypeOf<[IssueStageInput]>();
