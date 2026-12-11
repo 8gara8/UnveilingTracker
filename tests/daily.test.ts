@@ -3811,6 +3811,8 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
     expect(inputs).toEqual([]);
     expect(agentRuns(h)).toEqual([]);
     expect(subjects(h).some((x) => x.startsWith("issue:"))).toBe(false);
+    // No filing (the budget is 0 after 03:34) and no issue: the start record, the data-only day file and the end record.
+    expect(subjects(h)).toHaveLength(3);
     expect(satLog(h)).toContain("Issue: skipped (past 04:00).");
     expect(r.error_code).toBe("E_TIMEOUT");
     expect(r.deploy.shows_issue).toBeNull();
