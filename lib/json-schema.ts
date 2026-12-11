@@ -1,7 +1,9 @@
-// The JSON Schema files the two drafting agents read (SPEC §4.1, §4.5, §4.6, §8.1, §9.5, §10 P1 item 4):
-// `routine/schema/draft-brief.schema.json` from `DraftBrief` (the English agent's drafts/D.json) and
-// `routine/schema/draft-zh.schema.json` from `DraftZh` (the Chinese pass's drafts/D.zh.json). `npm run schema:gen`
-// (scripts/gen-json-schema.ts) writes both; `npm run schema:check` fails when either is stale (CI runs it).
+// The JSON Schema files the drafting agents read (SPEC §4.1, §4.5, §4.6, §8.1, §9.5, §10 P1 item 4):
+// `routine/schema/draft-brief.schema.json` from `DraftDay` (the English agent's drafts/D.json; from R3 the day file's draft, the file name
+// is kept so the agent's settings and the prompts' path stay as they are), `routine/schema/draft-issue.schema.json` from `DraftIssue` (the
+// Saturday pass's drafts/D.issue.json, R3) and `routine/schema/draft-zh.schema.json` from `DraftZh` (the Chinese pass's drafts/D.zh.json).
+// `npm run schema:gen` (scripts/gen-json-schema.ts) writes all three; `npm run schema:check` fails when any is stale (CI runs it). The
+// legacy `DraftBrief` has no file of its own any more: no reader of one remains, since the validator parses with Zod and not with the file.
 //
 // A JSON Schema can state structure only: the keys of every object (all required, none extra), types, null-ability,
 // enums, id patterns, lengths and item counts. Zod's refinements (a real calendar date, `ai_helped` null exactly
@@ -16,15 +18,18 @@
 //
 // Cyber's lib/json-schema.ts at the fork commit 3ced1fb, adapted: `printJson()`, the line limit, `renderDraftSchema()`
 // and `schemaFileStats()` are Cyber's in their roles (`schemaFileStats()` counts an empty text as no lines); the
-// Chinese pass's file, `SCHEMA_FILES` (both files in one list, so the script and the tests loop over it) and the
-// two files' headers are new.
+// Chinese pass's file, `SCHEMA_FILES` (the files in one list, so the script and the tests loop over it) and the
+// files' headers are new.
 
 import { z } from "zod";
-import { DraftBrief } from "./schema/draft";
+import { DraftDay } from "./schema/draft";
+import { DraftIssue } from "./schema/draft-issue";
 import { DraftZh } from "./schema/draft-zh";
 
+/** The day file's draft schema (R3: the content is `DraftDay`'s; the path is the one before R3, which the prompts and the agent's settings name). */
 export const DRAFT_SCHEMA_PATH = "routine/schema/draft-brief.schema.json";
 export const DRAFT_ZH_SCHEMA_PATH = "routine/schema/draft-zh.schema.json";
+export const DRAFT_ISSUE_SCHEMA_PATH = "routine/schema/draft-issue.schema.json";
 
 /** No line of a schema file may reach this many characters, so the agent's file reader never cuts one. */
 export const SCHEMA_LINE_LIMIT = 1000;
@@ -49,16 +54,30 @@ function schemaObject(schema: z.ZodType, title: string, description: string): Re
   return { $schema, title, description, ...rest };
 }
 
-/** The DraftBrief JSON Schema: the English agent's output, drafts/YYYY-MM-DD.json (SPEC §4.5). */
+/** The DraftDay JSON Schema: the English agent's output, drafts/YYYY-MM-DD.json (SPEC §4.5; from R3 the day file's draft). */
 export function draftSchema(): Record<string, unknown> {
   return schemaObject(
-    DraftBrief,
-    "Unveiling Tracker DraftBrief",
-    "The English drafting agent's one output file, drafts/YYYY-MM-DD.json (SPEC.md §4.5). "
+    DraftDay,
+    "Unveiling Tracker DraftDay",
+    "The English drafting agent's one output file of a morning, drafts/YYYY-MM-DD.json (SPEC.md §4.5). "
       + "Generated from lib/schema/draft.ts by `npm run schema:gen`; do not edit by hand. "
       + "This file shows structure only: every key of an object is required, no other key is allowed, and each value has the type, enum, id pattern, length or item count shown. "
       + "The word budgets, counts, cross-references and other rules in the descriptions are enforced by the validator (SPEC.md §4.12), "
       + "together with checks no JSON Schema keyword can state, such as a real calendar date and ai_helped agreeing with ai.role. "
+      + "A draft that satisfies this file can still fail validation.",
+  );
+}
+
+/** The DraftIssue JSON Schema: the Saturday pass's output, drafts/YYYY-MM-DD.issue.json (SPEC §4.5). */
+export function draftIssueSchema(): Record<string, unknown> {
+  return schemaObject(
+    DraftIssue,
+    "Unveiling Tracker DraftIssue",
+    "The English drafting agent's one output file of a Saturday's issue pass, drafts/YYYY-MM-DD.issue.json (SPEC.md §4.5). "
+      + "Generated from lib/schema/draft-issue.ts by `npm run schema:gen`; do not edit by hand. "
+      + "This file shows structure only: every key of an object is required, no other key is allowed, and each value has the type, enum, id pattern, length or item count shown. "
+      + "The word budgets, counts, cross-references and other rules in the descriptions are enforced by the validator (SPEC.md §4.12), "
+      + "together with checks no JSON Schema keyword can state, such as a real calendar date. "
       + "A draft that satisfies this file can still fail validation.",
   );
 }
@@ -78,9 +97,14 @@ export function draftZhSchema(): Record<string, unknown> {
   );
 }
 
-/** The English file's exact text: the compact-printed schema and a final newline. */
+/** The English day draft's file text: the compact-printed schema and a final newline. */
 export function renderDraftSchema(): string {
   return `${printJson(draftSchema())}\n`;
+}
+
+/** The issue draft's file text: the compact-printed schema and a final newline. */
+export function renderDraftIssueSchema(): string {
+  return `${printJson(draftIssueSchema())}\n`;
 }
 
 /** The Chinese file's exact text: the compact-printed schema and a final newline. */
@@ -95,10 +119,11 @@ export interface SchemaFile {
   render: () => string;
 }
 
-/** Both files, so that the script and the tests treat them alike. */
+/** All three files, so that the script and the tests treat them alike. */
 export const SCHEMA_FILES: readonly SchemaFile[] = [
   { path: DRAFT_SCHEMA_PATH, render: renderDraftSchema },
   { path: DRAFT_ZH_SCHEMA_PATH, render: renderDraftZhSchema },
+  { path: DRAFT_ISSUE_SCHEMA_PATH, render: renderDraftIssueSchema },
 ];
 
 /** Size facts for the PR description and the tests: bytes, lines and the longest line (in UTF-16 units, as a reader counts). */
