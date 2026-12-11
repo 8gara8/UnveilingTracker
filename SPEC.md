@@ -1351,8 +1351,8 @@ UnveilingTracker/
 ├── fixtures/                      # src/ builds them (fixtures:gen); drafts/ (valid-*, invalid--<CODE>, soft--<CODE>, flags.txt),
 │                                  # drafts-zh/ (the Chinese drafts, their contexts and evidence, flags.txt),
 │                                  # context/ (the weekday formats' contexts, the filing contexts day.json and day-quiet.json and the issue contexts
-│                                  # issue-busy, issue-quiet, issue-old-week and issue-no-stored), evidence/, metrics/ (issue.json beside the weekday
-│                                  # files), packs/, injection/ (the canary, with the issue pass's own planted files), site-content/ (SAMPLE, the busy one:
+│                                  # issue-busy, issue-quiet, issue-old-week and issue-no-stored), evidence/, metrics/ (day.json, day-quiet.json and
+│                                  # issue.json beside the weekday files), packs/, injection/ (the canary, with the issue pass's own planted files), site-content/ (SAMPLE, the busy one:
 │                                  # the old week with a Monday review and a Sunday deep dive, then from R2 17 day files, two weekly issues,
 │                                  # the special issue and three Learn pieces, §4.12 "Fixtures and tests"), site-quiet/ (R2: the same with a
 │                                  # quiet open week), empty-content/ (README.md alone: git
@@ -1373,7 +1373,10 @@ UnveilingTracker/
 │                                  # backfill in P2); feeds/ (P2: scrubbed captures and samples, real formats with
 │                                  # invented prose, and the pages the tests fetch, each URL's file named in index.json)
 ├── tests/                         # Vitest: a file for each module or rule group (rules-<group>.test.ts, schema-<file>.test.ts,
-│                                  # fixtures-<part>.test.ts, validate-<entry point>.test.ts); helpers/ (the worlds and folders the
+│                                  # fixtures-<part>.test.ts, validate-<entry point>.test.ts); the weekly pipeline's own are breaking, apply-issue,
+│                                  # apply-issue-tree, apply-rerun, issue-window, issue-loop, build-context-issue, context-issue, context-issue-parity,
+│                                  # schema-day, schema-issue, validate-day, validate-issue, validate-cli-issue, prompts-issue, publish-issue,
+│                                  # recheck-fast, rungs-fast and r3-seams; helpers/ (the worlds and folders the
 │                                  # tests build: rule-world, stored-world, chat-world, zh-world, content-folder, draft-facts,
 │                                  # sample-copy, english-reference, zh-reference, zod-issues, day-world (a day draft and its world), issue-world and
 │                                  # issue-draft (the Saturday's world and a valid issue draft), issue-loop-draft, prompt-world, and from P4 site-render (a route
@@ -2658,7 +2661,7 @@ interface IssueRecord {           // RunRecord.issue: the Saturday issue stage (
 **The issue record.** `RunRecord.issue` is null on a run that ended before the issue stage and on any run that is no Saturday's
 (the stage runs only when the date is a Saturday, §8.2); it is not one of the `RUN_STAGES`, whose exact length and order every stored
 status file holds. Its outcomes: `ok`, the issue is published; `failed`, no valid issue draft or the issue's publish failed (the run's
-`error_code` is `E_ISSUE` and the day's findings stay published); `skipped_late`, the stage could not start by `issue_start_by`
+`error_code` is `E_ISSUE` unless an earlier stage already gave one, and the day's findings stay published); `skipped_late`, the stage could not start by `issue_start_by`
 (§4.11); `skipped_flag`, `--no-issue` or `--data-only`; `not_run`, no day file of the date is stored when the stage would start.
 The schema holds the record to these facts: an `ok` record has `attempted` true, both times, a development count and a `learn`;
 any other outcome has the last two null; a skipped or `not_run` record has `attempted` false, no repair and no times; a repair
@@ -3053,8 +3056,9 @@ to `lib/config.ts` and to its test, in the same PR.
   hard_stop, stale_after, publish_until) and the budgets `issue_minutes` (25, the pass's ceiling, its snapshot round and
   repair included), `issue_repair_rounds` (1), `issue_fetches` (15, used only for a new Learn piece's sources, §9.4),
   `open_claims_max` (15, the most `open_claims` in the filing context, §4.15) and `fast_route_max` (20, the most findings
-  whose fast routes the rung watch reads in a morning, §5.8), which close `budgets` in that order. Each is positive. There is
-  no check on `issue_start_by` plus `issue_minutes`, which reaches `hard_stop`: the clock trims the pass to the time left
+  whose fast routes the rung watch reads in a morning, §5.8), which close `budgets` in that order. `issue_minutes`,
+  `open_claims_max` and `fast_route_max` are whole numbers of 1 or more, and `issue_repair_rounds` and `issue_fetches` whole
+  numbers of 0 or more. There is no check on `issue_start_by` plus `issue_minutes`, which reaches `hard_stop`: the clock trims the pass to the time left
   (§8.2). A replay load of a config older than the six keys reads each as its seed (the list above).
   This block and the file change together (`tests/repo-files.test.ts`).
 - **`sources.yaml`** (§4.13).
@@ -5309,8 +5313,8 @@ it would write over what it cannot read (`PublishError`, SCHEMA, §8.7). Ids: `I
 `ID_PATTERNS.specialIssue`, `ID_PATTERNS.learn` and `ID_PATTERNS.learnSource` (§4.3).
 
 **The rule of no rewrite.** No stored file is rewritten to gain a key. Where a key was added to a record that was
-already stored (`Finding`, `RungEntry.route`, `Correction`, `FlaggedRecord`, `Term`, `ArchiveIndex`, and `RunRecord.issue`
-and `deploy.shows_issue` of §4.8), a stored
+already stored (`Finding`, `RungEntry.route`, `Correction`, `FlaggedRecord`, `Term`, `ArchiveIndex`, and `RunRecord.issue`,
+`budgets.issue_agent_seconds` and `deploy.shows_issue` of §4.8), a stored
 file without it reads the stated default (`false`, `null`, `0` or `[]`), and publish writes the key whenever it
 writes such a file again for another reason. `RungEntry.route` has no default, so that its absence is
 detectable (§4.3). A record type that had no stored file when it was defined (the day file, `Issue`, `LearnPiece`)
