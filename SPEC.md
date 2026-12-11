@@ -8719,7 +8719,9 @@ A day file's reply and a Saturday's keep these rules (validated model text and f
 
 **A day file's reply** has the heading `**Unveiling Tracker D · reply file**` and the `REPLY_INTRO` line, a Breaking block first when its
 finding is not an item (`Breaking: <title>`), each item that loaded as `Item N: <title>` (N counts the items that loaded, so "explain item
-2" is the second filed finding; the Breaking one reads `Item N (Breaking): <title>`), the other findings the day file names (rung changes,
+2" is the second filed finding; the Breaking one reads `Item N (Breaking): <title>`; on a Saturday whose weekly issue the reply prints, the
+items read `Filed today N: <title>` instead, `ITEMS_FILED_TODAY`, with the same count, so that `Item N` there can only be development N), the
+other findings the day file names (rung changes,
 corrections, reports) as `Also named: <title>`, each block as a weekday reply holds it (id, `Page:`, `Filed as:` with the route badge and
 Open mark, the whole of a returning update as `Back:`, the six parts, `Rung:` and `Rung history:` with route badges, `Since then:`,
 `Terms:`), then `**Climbed or fell**` (with routes), `**Corrections**` (a correction aimed at an issue or a Learn piece names its id),
@@ -8730,7 +8732,10 @@ week text, the Breaking block, `Development N: <title>` blocks (the development'
 inline when the issue lists it, then the finding's block), `**On the ladder**`, `**Big claims waiting**` (title, id and `big_if_holds`,
 then `- and k more`), `**Trend**`, `**Learn: <title>** (id)` with the piece's whole text, and `**Didn't hold up**` (or `NONE_FOUND`). The
 numbers are the chat edition's: the Breaking development is first and unnumbered and the others run from 1, so "explain item 2" reads the
-same development in both files.
+same development in both files. The reply file has no `Item N` heading on a Saturday whose issue is stored: the day file's own filings
+under `**Today**` read `Filed today N: <title>` (and `Filed today N (Breaking): <title>`), counted as a day file's items are, and a
+finding that is both a development and a filing prints once, as the development, with the day file's `Back:` line, so the filings keep their
+own count. A Saturday whose issue is not stored prints its day file as a weekday day file does, with `Item N`.
 
 ### 8.9 recheck.ts
 

@@ -1556,6 +1556,9 @@ export function fallbackChat(date: string, error: unknown): string {
 
 // ── The reply file (§8.8) ────────────────────────────────────────────────────────────────────────
 
+/** The word that numbers a Saturday reply's own filings in place of `Item` (§8.8): `Item N` there is the chat edition's development N. */
+export const ITEMS_FILED_TODAY = "Filed today";
+
 /** The fixed line under the reply file's heading. */
 export const REPLY_INTRO = "This file holds the text of this edition, for answering a reader's reply. Answer only from it.";
 
@@ -1687,9 +1690,11 @@ function issueReplyLines(issue: Issue, day: DayFile, content: ChatContent, block
 /**
  * A day file's part of the reply (§8.8): a Breaking block first when its finding is not an item, each item as `Item N: ` (N counts the items that
  * loaded; `Item N (Breaking): ` for the Breaking one), the other findings the day file names as `Also named: `, the climbed or fell list with routes,
- * the corrections and report decisions, and the day file's note. `block` prints each finding once across the whole reply.
+ * the corrections and report decisions, and the day file's note. `block` prints each finding once across the whole reply. On a Saturday whose stored
+ * issue the reply prints, `itemWord` is `ITEMS_FILED_TODAY`: the chat edition numbers the issue's developments, so `Item 2` must name only the
+ * second development there, and the day's own filings read `Filed today N: `.
  */
-function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock): string[] {
+function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock, itemWord: string = "Item"): string[] {
   const find = filedLookup(content, day.date);
   const out: string[] = [];
   const items = day.items.flatMap((e) => shownOf(e, find) ?? []);
@@ -1697,7 +1702,7 @@ function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock): s
   const breakingEntry = breaking === undefined ? null : namedOnly(breaking.id, find);
   const inItems = breaking !== undefined && items.some((s) => s.f.id === breaking.id);
   if (breakingEntry !== null && !inItems) out.push(...block("Breaking: ", breakingEntry));
-  items.forEach((s, i) => out.push(...block(`Item ${i + 1}${breaking !== undefined && s.f.id === breaking.id ? " (Breaking)" : ""}: `, s)));
+  items.forEach((s, i) => out.push(...block(`${itemWord} ${i + 1}${breaking !== undefined && s.f.id === breaking.id ? " (Breaking)" : ""}: `, s)));
   const others = [
     ...day.rung_changes.map((c) => c.finding_id),
     ...day.corrections.flatMap((c) => (c.finding_id === null ? [] : [c.finding_id])),
@@ -1720,7 +1725,8 @@ function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock): s
  * Also noted line, the Climbed or fell entries, and the reasons of the corrections and report decisions the brief lists, with `DISCLOSURE` under
  * each part that carries it. A day file's reply holds the same for what it files, with route badges, a Breaking block first and its note; a
  * Saturday's holds the stored weekly issue first (the week, the Breaking block, each development with the finding's full block, the ladder, the big
- * claims waiting, the trend, the Learn piece's text and what did not hold up), then the day file's own part, no finding twice. Never a source's
+ * claims waiting, the trend, the Learn piece's text and what did not hold up), then the day file's own part under `**Today**` (its items as `Filed today N`,
+ * never `Item N`, which on a Saturday is the issue's development N), no finding twice. Never a source's
  * title, publisher or URL, a quote, a `who` name or a reaction. `o.checkers` is `config/checkers.json`'s entries, which a legacy rung entry's route needs.
  */
 export function renderReply(stored: Brief, content: ChatContent, siteUrl: string, o: { checkers?: readonly Checker[] } = {}): string {
@@ -1740,7 +1746,7 @@ export function renderReply(stored: Brief, content: ChatContent, siteUrl: string
     };
     const issue = weekday(D) === 6 ? content.issues.find((i) => i.format === "weekly" && i.date === D) : undefined;
     if (issue !== undefined) out.push(...issueReplyLines(issue, stored, content, block));
-    const part = dayReplyLines(stored, content, block);
+    const part = dayReplyLines(stored, content, block, issue === undefined ? "Item" : ITEMS_FILED_TODAY);
     out.push(...(issue !== undefined && part.length > 0 ? ["", "**Today**"] : []), ...part);
     return `${out.map((l) => chatGuard(l, site)).join("\n")}\n`;
   }

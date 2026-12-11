@@ -17,7 +17,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import runConfig from "../config/run.json";
 import {
   BRIEF_LEFT_OUT, BREAKING_REPLY_MAX_LINES, CHAT_MAX_LINES, CHAT_NOTES, CHECKOUT, DRY_RUN_FILES, DRY_RUN_NEXT_STEP, ERROR_CODES, ISSUE_CHAT_MAX_LINES,
-  ISSUE_LINES, ISSUE_NOTE_RES, NEXT_STEP, NOT_VALID, REPLY_INTRO, RERUN_BEFORE, RERUN_FROM, STAGE_NOTES, WHAT_HAPPENED, breakingBlock, chatGuard, clockOf,
+  ISSUE_LINES, ISSUE_NOTE_RES, ITEMS_FILED_TODAY, NEXT_STEP, NOT_VALID, REPLY_INTRO, RERUN_BEFORE, RERUN_FROM, STAGE_NOTES, WHAT_HAPPENED, breakingBlock, chatGuard, clockOf,
   minutesOf, chatInputFor, dryRunNextStepFor, fallbackChat, heldLockLine, issueNextStep, kicker, lastRunRecords, nextStepFor, orderNotes, renderChat,
   renderDayLine, renderIssueChat, renderReply, routedKicker, runCounts, runSpan, safePath, whatHappened, withForce,
   type ChatInput, type ChatSource, type ErrorCode, type WhatFacts,
@@ -4290,8 +4290,8 @@ function expectedReplyBlock(c: Content, date: string, label: string, entry: { id
   ];
 }
 
-/** The day file's own part of the reply file: its items, the findings it only names, the lists and the note. */
-function expectedDayReply(c: Content, day: DayFile): string[] {
+/** The day file's own part of the reply file: its items (numbered with `itemWord`: `Item`, or `Filed today` on a Saturday), the findings it only names, the lists and the note. */
+function expectedDayReply(c: Content, day: DayFile, itemWord: string = "Item"): string[] {
   const D = day.date;
   const known = (id: string) => c.findings.some((f) => f.id === id);
   const out: string[] = [];
@@ -4303,7 +4303,7 @@ function expectedDayReply(c: Content, day: DayFile): string[] {
   };
   const items = day.items.filter((e) => known(e.finding_id));
   if (day.breaking !== null && known(day.breaking) && !items.some((e) => e.finding_id === day.breaking)) block("Breaking: ", day.breaking, null);
-  items.forEach((e, i) => block(`Item ${i + 1}${e.finding_id === day.breaking ? " (Breaking)" : ""}: `, e.finding_id, e.new ? null : e.update!.en));
+  items.forEach((e, i) => block(`${itemWord} ${i + 1}${e.finding_id === day.breaking ? " (Breaking)" : ""}: `, e.finding_id, e.new ? null : e.update!.en));
   for (const id of [...day.rung_changes.map((m) => m.finding_id), ...day.corrections.flatMap((x) => (x.finding_id === null ? [] : [x.finding_id])), ...day.reports.map((r) => r.finding_id)]) {
     block("Also named: ", id, null);
   }
@@ -4359,20 +4359,20 @@ function expectedSaturdayReply(c: Content, issue: Issue, day: DayFile): string[]
   const held = issue.didnt_hold.filter((h) => known(h.finding_id)).flatMap((h) => [`- ${norm(h.text.en)} (${h.finding_id})`, ...disclosed(`didnt_hold.${issue.didnt_hold.indexOf(h)}`)]);
   out.push("", "**Didn't hold up**", ...(issue.didnt_hold.length === 0 ? [NONE_FOUND.en] : held));
   // The day file's part, with no finding twice.
-  const rest = expectedDayReplyWithout(c, day, printed);
+  const rest = expectedDayReplyWithout(c, day, printed, "Filed today");
   if (rest.length) out.push("", "**Today**", ...rest);
   return out;
 }
 
 /** `expectedDayReply()` for a day file whose findings in `printed` the reply has already printed. */
-function expectedDayReplyWithout(c: Content, day: DayFile, printed: Set<string>): string[] {
-  const full = expectedDayReply(c, day);
+function expectedDayReplyWithout(c: Content, day: DayFile, printed: Set<string>, itemWord: string): string[] {
+  const full = expectedDayReply(c, day, itemWord);
   const out: string[] = [];
   let skipping = false;
   for (let i = 0; i < full.length; i += 1) {
     const line = full[i]!;
-    const heading = /^\*\*(?:Breaking|Item \d+(?: \(Breaking\))?|Also named): .*\*\* \(([^)]+)\)$/.exec(line);
-    if (line === "" && full[i + 1] !== undefined && /^\*\*(?:Breaking|Item \d+|Also named): /.test(full[i + 1]!)) {
+    const heading = /^\*\*(?:Breaking|(?:Item|Filed today) \d+(?: \(Breaking\))?|Also named): .*\*\* \(([^)]+)\)$/.exec(line);
+    if (line === "" && full[i + 1] !== undefined && /^\*\*(?:Breaking|(?:Item|Filed today) \d+|Also named): /.test(full[i + 1]!)) {
       const id = /\(([^)]+)\)$/.exec(full[i + 1]!)?.[1];
       skipping = id !== undefined && printed.has(id);
       if (skipping) continue;
@@ -4480,6 +4480,39 @@ describe("the reply file of a day file and of a Saturday (SPEC §8.8)", () => {
     const at = ls.findIndex((l) => l.startsWith("**Development 2: "));
     expect(ls[at + 1]).toBe(norm(issue.developments[1]!.text.en));
     expect(ls[at + 2]).toBe(`Page: ${SITE}/findings/${issue.developments[1]!.finding_id}`);
+  });
+
+  it("numbers a Saturday's own filings 'Filed today N', so 'Item N' never names a second finding next to 'Development N' (explain item 2 is development 2)", () => {
+    const w = saturday();
+    const inIssue = new Set(w.issue.developments.map((d) => d.finding_id));
+    const [a, b] = w.content.findings.filter((f) => !inIssue.has(f.id)).map((f) => f.id);
+    w.day.items = [{ finding_id: a!, new: false, update: { en: "Back. A later fact.", zh: null } }, { finding_id: b!, new: true, update: null }];
+    const ls = lines(renderReply(w.day, w.content, SITE));
+    expect(ls).toEqual([...head(w.date), ...expectedSaturdayReply(w.content, w.issue, w.day)]);
+    expect(ITEMS_FILED_TODAY).toBe("Filed today");
+    expect(ls.filter((l) => l.startsWith("**Item "))).toEqual([]);
+    expect(ls.filter((l) => l.startsWith("**Filed today ")).map((l) => l.split(":")[0])).toEqual(["**Filed today 1", "**Filed today 2"]);
+    expect(ls.indexOf("**Today**")).toBeLessThan(ls.findIndex((l) => l.startsWith("**Filed today 1: ")));
+    // The chat edition's numbers and the reply's: each 'Development N' appears once, and no other heading uses a bare number.
+    const numbered = ls.filter((l) => /^\*\*(?:Development|Item|Filed today) \d+/.test(l)).map((l) => /^\*\*([A-Za-z ]+ \d+)/.exec(l)![1]);
+    expect(new Set(numbered).size).toBe(numbered.length);
+    // A finding that is both a development and a filing prints once, as the development, and the filings keep their own count.
+    w.day.items = [{ finding_id: w.issue.developments[0]!.finding_id, new: true, update: null }, { finding_id: b!, new: true, update: null }];
+    const both = lines(renderReply(w.day, w.content, SITE));
+    expect(both.filter((l) => l.includes(`(${w.issue.developments[0]!.finding_id})`) && l.startsWith("**"))).toHaveLength(1);
+    expect(both.filter((l) => l.startsWith("**Filed today ")).map((l) => l.split(":")[0])).toEqual(["**Filed today 2"]);
+    expect(both.some((l) => l.startsWith("**Item "))).toBe(false);
+  });
+
+  it("keeps 'Item N' for a weekday day file, and for a Saturday whose issue is not stored", () => {
+    const w = saturday();
+    const gone = withoutIssue(w.content, w.date);
+    const day = dayIn(gone, w.date);
+    day.items = [{ finding_id: gone.findings[0]!.id, new: true, update: null }];
+    const ls = lines(renderReply(day, gone, SITE));
+    expect(ls.filter((l) => l.startsWith("**Item 1: "))).toHaveLength(1);
+    expect(ls.some((l) => l.startsWith("**Filed today "))).toBe(false);
+    expect(ls).toEqual([...head(w.date), ...expectedDayReply(gone, day)]);
   });
 
   it("puts the Breaking block first on a Saturday, numbers the developments without it, and prints a finding that is both a development and an item once", () => {
