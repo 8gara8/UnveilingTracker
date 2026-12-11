@@ -7642,22 +7642,20 @@ exclusive of `--data-only` and `--state` (`--data-only, --state and --issue cann
 
 ### 8.8 Chat edition
 
-> **Redesign v0.5:** from R3 this section is replaced by §12.6 (a one-line reply each morning but
-> Saturday, a Breaking item in full, and on Saturday the weekly issue as the chat edition).
-
 `logs/D.summary.md`, rendered by `renderChat()` (`lib/chat.ts`) from the brief and findings as committed,
 each finding as `filedAs()` files it on D (§4.10), and the run records, so it matches the site: like the
 reply file (below), it leaves out each record `loadContent()` skips (§6), such as a finding that a safety
 code now fails (`tests/chat.test.ts`: no line for a climbed finding whose `found` holds a made-up
-sequence that `DUAL_USE` fails). English only. No tables, no emoji, no HTML, at most `CHAT_MAX_LINES` (32) lines;
-every link starts with `siteUrl()`; Cyber's `chatGuard()` is the last step of every line (below). `npm run chat -- --date D [--reply]` (`scripts/chat.ts`) prints D's chat edition, or with `--reply` its reply file, from the content folder alone (`UT_CONTENT_DIR`, else `run.json`'s `paths.content_dir`) and writes nothing but standard output and error; exit 0 printed, 1 D has no status file (with `--reply`, no brief), the folder cannot be loaded or D's brief is a day file (below), 2 a usage error.
+sequence that `DUAL_USE` fails). English only. No tables, no emoji, no HTML, at most `CHAT_MAX_LINES` (32) lines (the weekday formats), `BREAKING_REPLY_MAX_LINES` (14) for a
+Breaking morning and `ISSUE_CHAT_MAX_LINES` (40) for the issue edition; every link starts with `siteUrl()`; Cyber's `chatGuard()` is the last step of every line (below). `npm run chat -- --date D [--reply]` (`scripts/chat.ts`) prints D's chat edition, or with `--reply` its reply file, from the content folder alone (`UT_CONTENT_DIR`, else `run.json`'s `paths.content_dir`) and writes nothing but standard output and error; `npm run chat -- --issue ID` prints the chat edition of a stored issue (a weekly issue by its date, the special issue by its id) the same way, with no Breaking block, Today part, Notes or Run line, since it is not a morning's run. Exit 0 printed; 1 D has no status file (with `--reply`, no brief), the folder cannot be loaded, or the issue is not stored (one line on standard error); 2 a usage error (an unknown flag, a missing or bad value, `--issue` with `--date` or with `--reply`, or an id that is no issue id). The usage line is `Usage: npm run chat -- --date YYYY-MM-DD [--reply]   or   npm run chat -- --issue ID`.
 
-**Before R3 a day file has no chat edition.** The chat edition and the reply file read the three weekday formats alone: a day file
-(§4.5) stored as any brief of the date makes `chatInputFor()`, `renderChat()` and `renderReply()` throw `day files have no chat
-edition before R3` (`DAY_FILE_NO_CHAT`, `lib/chat.ts`; `weekdayBrief()` narrows the union), and `scripts/chat.ts` prints the message
-and exits 1. That holds for a failed or skipped run of such a date too, since the input narrows the brief before it picks a format. No
-day file exists before R3, so no run reaches it, and every stored weekday chat edition and reply is byte for byte as before
-(`tests/chat.test.ts` on the sample's editions).
+**Which format.** A brief of the date that is one of the three weekday formats is rendered exactly as the Published block below
+shows, as every stored weekday edition always was (byte for byte; `tests/chat.test.ts` renders the sample's). A day file (§4.5) gives the
+**day line** (below) when it is full or partial, and the data-only format when it is data-only (its Pace line is left out, since a day file
+has none, and its `Climbed or fell` entries carry route badges). On a Saturday whose weekly issue is stored and whose run left an edition
+published, the **weekly issue** is the chat edition, whatever the day file holds: the stored issue decides, never the run record, so a
+status file written before the issue existed still reads. Any other Saturday prints the day's own format followed by one line that says
+why the issue is not out (below). `chatInputFor()` builds the kinds `published`, `data_only`, `failed`, `skipped`, `day` and `issue`.
 
 **Published** (daily):
 
@@ -7685,7 +7683,7 @@ Corrections: <id> <type> to <finding id, edition date or term id>; … (at most 
 Reports: <id> <upheld|rejected> (<finding id>); … (at most 3, then "; and k more")
 Full brief: <siteUrl>/brief/D · 中文: <siteUrl>/zh/brief/D
 Notes: <note> · <note>
-Run HH:MM–HH:MM · data-only HH:MM · <A> attempt[s][, <R> repair[s]] · Chinese <done|failed|not run> · <S> sources · Pace data to <d Mon>
+Run HH:MM to HH:MM · data-only HH:MM · <A> attempt[s][, <R> repair[s]] · Chinese <done|failed|not run> · <S> sources · Pace data to <d Mon>
 ```
 
 A returning story shows the `Back:` line under its kicker, and a returning finding in More shows "Back:
@@ -7705,7 +7703,7 @@ sentence as the data line and the script rung changes in place of the KEV line. 
 `WHAT_HAPPENED` are Cyber's texts with
 this project's times. Notes, in order, when they apply: `N findings dropped (unverified)`, `feeds stale:
 <ids>` (the first 5 ids, then `and N more`, as the partial notice does, §4.2), `Pace stale: data to <d Mon>`, `Chinese edition not ready (E_ZH)`, `links: N broken, M changed`,
-`site not yet showing this edition`, `usage NN% of <window> limit`, `status not saved`, `replaced the
+`site not yet showing this edition` (or, in the same place, `site not yet showing this issue`: printed when the newest run record that holds an `issue` record says `ok` and its `deploy.shows_issue` is not D, §8.2, and not in a dry run), `usage NN% of <window> limit`, `status not saved`, `replaced the
 HH:MM edition (--force)`, `Dependencies changed since the last npm ci`, one `seed/ledger/<file> still
 holds removed text` for each file `unremovedSeeds()` lists (§8.13), one `term first used in <finding id>
 hidden: <CODE> in its name; a PR removes it` for each code that a term in `glossary.json` as committed
@@ -7714,12 +7712,129 @@ piece <id>` from its `first_learn`), since its id holds the name
 (§8.9), and one `report R-NNNN (upheld by JL) has no correction yet` for each report in `reports.json`
 as committed that JL upheld (`upheld`, `decided_by: "jl"`) and that has no `correction_id` (§8.9).
 
+**The day line** (`renderDayLine()`, `lib/chat.ts`): a published full or partial day file, not a Saturday with its issue out, with no
+Breaking item, is one line, its pieces joined by single spaces in this order.
+
+```
+Unveiling Tracker D[ (late)] · Filed N: <title>; <title> (update).[ Ladder: <title> <From> → <badge>; ….][ Corrections: N; reports decided: N.][ Partial edition: <labels> failed.][ Notes: <note> · <note>.] <siteUrl>/
+Unveiling Tracker D · Nothing filed today; R screened. …
+```
+
+`N` counts the findings that printed, each as `filedAs()` files it on D (§4.10), by its whole `title.en`, a returning finding's followed by
+` (update)`; a finding that did not load (§6) is left out, so the number matches the titles, and when the day file has items but none loaded
+the clause is `Filed N: not shown, the site's checks leave them out.` (N then the stored count). With no items the clause is `Nothing filed
+today; R screened.`, `R` the `candidates.ranked` of the newest run record that has candidates, and `Nothing filed today.` when none has.
+`Ladder:` lists the day file's `rung_changes` with `routeBadge(to, route)` (§4.2), at most 3, then `and k more`. `Corrections: N; reports
+decided: N.` is printed when either is above 0, counting the corrections and reports that loaded. `Partial edition: <labels> failed.` is
+printed only for a partial day file with failed feeds named (`failedFeedNames()` of the newest run record that has feeds, at most
+`PARTIAL_NAMED_MAX` (5), then `and k more`). `Notes:` keeps the order of the Notes paragraph above and ends the line before the site link,
+the notes joined by ` · `. Every clause ends in a full stop (a clause whose text already ends in `.`, `!` or `?` gets none added). A quiet
+day is about 15 words and the busiest day a test can build (3 items, 4 climbs, corrections, a partial clause, notes) about 120, never over
+125 (`tests/chat.test.ts` pins both); the Run line is not part of a day's reply, since its figures stay in `status/D.json` and the daily log.
+A dry run is headed `**Unveiling Tracker D · dry run (<full|partial> edition)**`, prints the line without its header and link, and ends with
+the dry-run line (`dryRunLine()`). The data-only day file reads `Data-only edition: <what happened> Next step: <next step>` (the run's own
+`what` and `nextStep`; `Data-only edition.` when there is none), between the same header and link.
+
+**A Breaking morning** (`breakingBlock()`): when the day file's `breaking` names a finding that loaded, the reply is the day line without
+its Notes clause, then the block, then the issue line when the day is a Saturday whose issue is not out, then a `Notes:` line when a note
+applies; at most `BREAKING_REPLY_MAX_LINES` (14) lines, and the block at most about 190 words and 11 lines.
+
+```
+**Breaking: <title>**
+<●●●○ MAJOR · <field> · <role>[ (claimed by <maker>)] · <rung>[ · <route>][ · Open]>
+[What changed: <the rung note of D's entry>]
+**What was found.** <found>  (then Why it matters, How AI helped, How sure we are, Background, What it could lead to, as the story's parts are written)
+[This tracker is written by Claude, made by Anthropic.]
+Read it: <siteUrl>/findings/<id>
+```
+
+The kicker is the weekday kicker (`kicker()`) with its rung part replaced by `routeBadge(rung, route)` (`routedKicker()`, the route read from
+the stored entry, else from the entry's source through `config/checkers.json` as `legacyRoute()` reads it), and ` · Open` after it when
+`isOpen()` (§4.4). `What changed:` is printed only for a fall: the day file has a rung change of this finding to `disputed` or `retracted`,
+the finding's rung history holds the entry with that rung, the change's date and `recorded` on D, and that entry has a note (its `note.en`).
+The six parts print as stored. A Breaking finding that did not load prints no block (the day line stands alone). A Breaking item that is also
+in `items` is named by its title in the line, as every item is, and its text prints once, in the block.
+
+**Saturday: the weekly issue as the chat edition** (`renderIssueChat()`, from the stored issue, its findings, the day file D and the run
+records, as committed; the special issue through `--issue` too, with the differences noted):
+
+```
+**Unveiling Tracker · weekly issue, <d Mon> to <d Mon YYYY>**[ (late)]
+<week>
+[DISCLOSURE, when the issue's `disclosure` lists `week`]
+[the Breaking block, when D's day file has one that loaded]
+**This week**
+1. <title> · <pips WORD> · <field> · <badge> · <text>[ DISCLOSURE] <siteUrl>/findings/<id>
+2. …
+On the ladder: <title> <From> → <badge>; … (at most 5, then "; and k more")
+Big claims waiting: <title>: <big_if_holds>; … (at most 3, then "; and k more", k from `waiting_total`)
+Trend: <trend.text> <siteUrl>/trends
+[DISCLOSURE, when the issue lists `trend`]
+Learn: <learn title> <siteUrl>/learn/<id>
+Didn't hold up: <text>; … (at most 3, then "; and k more"), or NONE_FOUND
+Full issue: <siteUrl>/issues/<id>
+Today: <the day's line without its header, Notes clause and link, or the data-only words>
+Notes: <note> · <note>
+Run HH:MM to HH:MM · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] · <S> sources · Pace data to <d Mon>
+```
+
+- **Header.** The two days come from `issueCoversShort()` (`lib/page-text.ts`), the same two days `issueCovers()` names on the page (the news
+  days: for the weekly issue the day before `covers.from` and the day before `covers.to`); `tests/chat.test.ts` parses both and checks that
+  they agree for the two sample Saturdays and the special issue. The special issue is headed `special issue` where the weekly one says
+  `weekly issue`; `(late)` follows the header when the issue is late. A dry run is headed `**Unveiling Tracker D · dry run (weekly issue)**`,
+  with no covers, and `dryRunLine()` stands where `Full issue:` would.
+- **Lines.** One line for each development that loaded, in the issue's order, with its field, significance, rung and route as the issue
+  stored them. A development whose finding is the morning's Breaking item leaves the numbered list (the block carries it) and the numbers run
+  on without a gap. The ladder lines read the issue's `ladder`; `Big claims waiting` prints each finding's `big_if_holds.en`; `Didn't hold
+  up` prints each `didnt_hold` text, or `NONE_FOUND` when the issue has none, and is left out when it has entries but none loaded. A line is
+  left out when its findings did not load. The numbered lines carry the route badge only, never ` · Open` (the Breaking block and the reply
+  file's `Filed as:` carry it).
+- **Disclosure.** `DISCLOSURE` follows a development's text when the issue's `disclosure` lists `developments.<i>` or the finding is flagged;
+  stands once at the end of the `Didn't hold up` line when the issue lists `didnt_hold.<i>` for an entry shown; and stands on its own line
+  after `week` and after `Trend:` when the issue lists them.
+- **Today** is printed for a weekly issue whose day file is stored, never for the special issue or an issue printed with `--issue`. **Notes**
+  and the **Run line** are printed only for a morning's run (not with `--issue`). The Run line's two times are joined by the range mark
+  U+2013 (`TIME_RANGE` in `lib/chat.ts`, written `to` here); it carries `data-only` when the run published a data-only edition, `filed` and
+  the day file's `computed.source_count` only for a full or partial day file, and `issue` with `, 1 repair` when the issue pass needed its
+  repair; it carries no attempt count and no Chinese word.
+- **Fitting the cap.** At most `ISSUE_CHAT_MAX_LINES` (40) lines. When the edition has more, the developments from the end become one `and k
+  more: <siteUrl>/issues/<id>` line and no other line is ever cut; the rule applies to a special issue too (it can list up to 60
+  developments). With 12 developments, a Breaking block and Notes the edition is at most 36 lines, so a weekly issue meets the cap only
+  through a later rule. The words are bounded by the records (about 1,000 in a typical week, at most about 2,000; `tests/chat.test.ts`
+  renders the sample's two issues and a synthetic busy one and checks both limits).
+- If `renderIssueChat()` throws, the reply is the day's own format followed by `Weekly issue could not be rendered; see the site` (the issue
+  heading, that line and the link when there is no day file), so a render error never costs a Saturday its reply.
+
+**When the issue is not out.** A Saturday's reply always says whether the issue is out. When the issue is not stored, or no edition was left
+published, the reply is the day's own format (the one line, a Breaking block, or the data-only, failed or skipped format), then one issue
+line, just before the `Notes:` line (on the one-line format it is the second line, after any Breaking block, and the Notes clause moves to
+its own `Notes:` line). The line is printed only when D's weekly issue is not stored, and not for a brief of the weekday formats. It is read
+from the newest run record that holds an `issue` record (`IssueRecord`, §4.8):
+
+| `outcome` | Line |
+|---|---|
+| `failed` | `Weekly issue not published (E_ISSUE): <next step>` |
+| `skipped_late` | `Weekly issue not written: too late (it can be rerun from 05:30)` |
+| `skipped_flag` | `Weekly issue not written: --no-issue or --data-only was set` |
+| `not_run` | `Weekly issue not written: no day file is stored for this date` |
+| no record at all | `Weekly issue not written: the run stopped before the issue stage (it can be rerun from 05:30)` |
+| `ok` with no stored issue | no line (it cannot happen: publish stores the issue first) |
+
+The line names `E_ISSUE` whatever the cause; the cause shows in the next step (`issueNextStep()`): `NEXT_STEP.E_ISSUE` for an `E_ISSUE` or any
+other cause (its three branches: the hand publish, the rerun that finds the issue due, and the backfill after `E_METRICS`); for `E_AUTH`, its
+own step (JL renews the token, then the rerun); for `E_LIMIT`, `the account's usage limit stopped the agent, but the day's findings are
+published; when the limit window resets, <the rerun>`; for `E_SANDBOX`, its step then the rerun; in a dry run `DRY_RUN_NEXT_STEP.E_ISSUE`.
+The cause is read from the record's `note` (`ISSUE_NOTE_RES.failed`, the text `NOTES.issueFailed(code)` writes), so there is no Notes entry
+for a failed issue: it would say the same thing twice. The three "not written" texts are `NOTES.issueTooLate`, `issueFlag` and `issueNoDay`
+without their last full stop (`tests/status.test.ts` pins that).
+
 **Fitting the cap.** The big picture and the deep dive print a line for each paragraph. When the edition then
 has more than `CHAT_MAX_LINES` lines, each of those texts goes on one line, which drops no word; and when it
 is still over, the More lines from the end of the list are replaced by one `and k more: <siteUrl>/brief/D`
 line, never any other line. With each long text on one line the cap always holds.
 
-**Run line.** `Pace data to <d Mon>` is the brief's `provenance.data_cutoff` (§5.3), the Sunday that ends the
+**Run line.** The two times of `Run HH:MM to HH:MM` are joined by the range mark U+2013 (`TIME_RANGE`, `lib/chat.ts`), written `to` in this
+section, and are the run's first start and last end. `Pace data to <d Mon>` is the brief's `provenance.data_cutoff` (§5.3), the Sunday that ends the
 newest week of data used; the Pace sentence's own windows end before the provisional weeks, so its dates are
 earlier than this one. The Chinese word is read from the last run record that has a `zh` record (§4.8): `done`
 for `ok`, `failed` for `failed`, and `not run` for `skipped_late`, `skipped_flag` and `not_run` and when no
@@ -7762,11 +7877,15 @@ even run does not; a `<siteUrl...>` autolink is kept and one that is not a plain
 between the pieces of a tag, a link or the canary do not let them through; a destination that a removal creates
 is removed; random lines of text, URLs, tags, addresses, destinations and Markdown leave no `<`
 that opens HTML and nothing a renderer could still link, and give the same line when guarded again; a chain of 1.2
-million characters of destination openers with no end is guarded in about a second; and every sample chat edition
-and reply file is unchanged by it.
+million characters of destination openers with no end is guarded in about a second; every sample chat edition
+and reply file is unchanged by it; and a hostile string set in each field the new formats print (the week, a development's text, a
+finding's title in a development, a ladder title, `big_if_holds`, the trend text, a Learn title and text, a `didnt_hold` text, the day
+note, a correction reason, a feed label, a caller's note) leaves nothing off the site, no tag and no e-mail address in any of them. The
+issue's `week`, `developments.*.text`, `trend.text` and `didnt_hold.*.text`, `big_if_holds` and a Learn title reach the chat edition; the
+issue's `id` reaches it only as the page address; the Learn text and the day note reach only the reply file.
 
 **Replies to the chat edition.** JL may reply in the task's conversation, for example "explain item 2
-more simply". At finish, whenever D has a committed brief and the run is not a dry run, `daily.ts` also
+more simply". At finish, whenever D has a committed brief or day file and the run is not a dry run, `daily.ts` also
 writes `logs/D.reply.md` (`renderReply()`, `lib/chat.ts`) from the brief as committed and the findings,
 terms and reports it names: English only, no line cap, every line through `chatGuard()`; an older copy
 is removed first, so a render error leaves none. Under fixed labels (the chat edition's and
@@ -7783,11 +7902,32 @@ fixed templates, never a source's title, publisher or URL, an evidence or licenc
 reaction or a link off the site (the prose still names who says so, as WHO_SAYS asks).
 `tests/chat.test.ts` checks every part on the sample's Monday, its copy with `remarkable` set and the
 sample's Sunday, and that marker strings put in every source title, publisher and URL, quote, `who` name
-and reaction never appear. The reply file leaves out each record `loadContent()` skips (§6).
+and reaction never appear. The reply file leaves out each record `loadContent()` skips (§6): a finding, a term, an issue or a Learn piece, so
+that a correction aimed at one that did not load is left out too.
 `routine/TASK.md` (§11) lets the runner answer only from that file, with the Read tool, never from the
 content files, the pack or the web. **Verify in P5** that
 a reply in a scheduled task's conversation reaches the runner and that it answers within these rules;
 if it reads any other file, a `p5-fix-<topic>` PR tightens `TASK.md`'s reply step.
+
+A day file's reply and a Saturday's keep these rules (validated model text and fixed templates only; no source title, publisher, URL, quote,
+`who` name or reaction; every line through `chatGuard()`; no line cap; each finding's block printed once for the whole file).
+`renderReply(stored, content, siteUrl, o?)` takes the stored status file, the loaded content and the site address, with `o.checkers`
+(`config/checkers.json`'s entries, which a legacy rung entry's route needs) optional, and finds the issue in `content.issues`.
+
+**A day file's reply** has the heading `**Unveiling Tracker D · reply file**` and the `REPLY_INTRO` line, a Breaking block first when its
+finding is not an item (`Breaking: <title>`), each item that loaded as `Item N: <title>` (N counts the items that loaded, so "explain item
+2" is the second filed finding; the Breaking one reads `Item N (Breaking): <title>`), the other findings the day file names (rung changes,
+corrections, reports) as `Also named: <title>`, each block as a weekday reply holds it (id, `Page:`, `Filed as:` with the route badge and
+Open mark, the whole of a returning update as `Back:`, the six parts, `Rung:` and `Rung history:` with route badges, `Since then:`,
+`Terms:`), then `**Climbed or fell**` (with routes), `**Corrections**` (a correction aimed at an issue or a Learn piece names its id),
+`**Reports**`, and `Note: <day.note>` when set. A day file has no Lead and no Pace paragraph.
+
+**A Saturday's reply** is the stored weekly issue first, then `**Today**` and the day file's part when it has one: `**The week**` and the
+week text, the Breaking block, `Development N: <title>` blocks (the development's text as the first line after the heading, its disclosure
+inline when the issue lists it, then the finding's block), `**On the ladder**`, `**Big claims waiting**` (title, id and `big_if_holds`,
+then `- and k more`), `**Trend**`, `**Learn: <title>** (id)` with the piece's whole text, and `**Didn't hold up**` (or `NONE_FOUND`). The
+numbers are the chat edition's: the Breaking development is first and unnumbered and the others run from 1, so "explain item 2" reads the
+same development in both files.
 
 ### 8.9 recheck.ts
 
