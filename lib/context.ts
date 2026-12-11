@@ -46,7 +46,7 @@ import { compareSignificance, filedAs, hasAiRole, isBigClaimWaiting, isBriefable
 import { issueWindowFacts, type IssueWindowFacts } from "./issue-window";
 import { printJson } from "./json-schema";
 import type { StoredWorld } from "./apply";
-import { RUNG_EVIDENCE, changeEntry, isClaimedRung, isCountedRung, isFellRung, routeOf, rungAt, type EvidenceNeed } from "./rungs";
+import { RUNG_EVIDENCE, changeEntry, isClaimedRung, isCountedRung, isFellRung, routeOf, rungAt, standingOn, type EvidenceNeed } from "./rungs";
 import { FIELD_CAP } from "./rules/structure";
 import { FIELD_BUDGET, ISSUE_PAGE_MAX, ISSUE_PAGE_TARGET, LEARN_TEXT } from "./rules/words";
 import { ISSUE_FIELD_CAP, LEARN_REPEAT_ISSUES } from "./rules/issues";
@@ -776,6 +776,24 @@ function wordRange(field: StringField): [number, number] {
   return [budget.range.min, budget.range.max];
 }
 
+/**
+ * A stored finding as the record stood on `date` (SPEC §4.15 "IssueContext"): the rung entries recorded after `date` (§5.6) and the notes dated after it are
+ * left out, and `rung` is the one `standingOn()` reads, which is what `applyIssue()` writes for the finding. On a real Saturday nothing was recorded after
+ * D and the finding itself comes back, untouched; on a past one (a dry run with `--date D` over today's records) the agent is not shown a later
+ * confirmation, fall or note beside the rung and route of that morning. Sources stay whole: a kept entry or note names one of them, and a source says
+ * nothing of a rung by itself. Nothing is copied unless something is cut.
+ */
+function recordedOn(f: Finding, date: IsoDate): Finding {
+  if (!f.rung_history.some((r) => r.recorded > date) && !f.since_then.some((s) => s.date > date)) return f;
+  const cut = f.rung_history.filter((r) => r.recorded <= date);
+  return {
+    ...f,
+    rung: standingOn(f, date).rung,
+    rung_history: cut.length > 0 ? cut : f.rung_history,
+    since_then: f.since_then.filter((s) => s.date <= date),
+  };
+}
+
 /** Where `buildIssueContext()` gets what it does not compute: the window's facts, which lib/issue-window.ts holds (a test passes its own). */
 export interface IssueContextDeps {
   windowFacts?: (world: StoredWorld, date: IsoDate, checkers?: readonly Checker[]) => IssueWindowFacts;
@@ -804,7 +822,9 @@ export function buildIssueContext(i: IssueContextInput, log?: (line: string) => 
   const world: StoredWorld = { findings: i.findings, glossary: [], corrections: i.corrections, reports: [], briefs: i.briefs, archive: null, issues: i.issues, learn: i.learn };
   // The `checkers.json` entries go to the facts too: a rung move recorded before R1 has no stored route, and its route is read through them, as publish reads it.
   const facts = (deps.windowFacts ?? issueWindowFacts)(world, i.date, checkers);
-  const byId = new Map(i.findings.map((f) => [f.id, f] as const));
+  // Everything else reads the findings as the record stood on D, as `applyIssue()` does (`recordedOn()`); the facts above read the stored ones, as it also does.
+  const stood = i.findings.map((f) => recordedOn(f, i.date));
+  const byId = new Map(stood.map((f) => [f.id, f] as const));
 
   const findings: IssueFinding[] = [];
   for (const id of [...facts.findingIds].sort(compareFindingIds)) {
@@ -813,10 +833,11 @@ export function buildIssueContext(i: IssueContextInput, log?: (line: string) => 
       note(`CONTEXT_ISSUE_UNKNOWN the week shows ${id}, which is not stored: it is not in the issue's findings`);
       continue;
     }
+    const standing = standingOn(f, i.date);
     findings.push({
       ...storedFindingOf(f, i.corrections, i.date, checkers),
-      rung: f.rung,
-      route: routeOf(changeEntry(f), f, i.corrections, checkers),
+      rung: standing.rung,
+      route: routeOf(standing.entry, f, i.corrections, checkers),
       catch_up: f.catch_up,
       briefs: [...(facts.shownOn[id] ?? [])].sort(byCodeUnit),
     });
@@ -833,7 +854,7 @@ export function buildIssueContext(i: IssueContextInput, log?: (line: string) => 
       note(`CONTEXT_ISSUE_UNKNOWN ${id} waits for a check and has no stored big claim: it is left out of waiting`);
       continue;
     }
-    waiting.push({ finding_id: id, title: f.title.en, field: filedAs(f, i.corrections, i.date).field, rung: f.rung, big_if_holds: f.big_if_holds.en });
+    waiting.push({ finding_id: id, title: f.title.en, field: filedAs(f, i.corrections, i.date).field, rung: standingOn(f, i.date).rung, big_if_holds: f.big_if_holds.en });
   }
 
   const config = filingConfig(i.config);
@@ -872,8 +893,8 @@ export function buildIssueContext(i: IssueContextInput, log?: (line: string) => 
       charts: trendChartsOf(i.metrics),
     },
     learn: {
-      stored: storedLearn({ date: i.date, issues: i.issues, learn: i.learn, findings: i.findings }),
-      candidates: learnCandidates({ date: i.date, findings: i.findings, corrections: i.corrections, issues: i.issues, learn: i.learn, checkers }, note),
+      stored: storedLearn({ date: i.date, issues: i.issues, learn: i.learn, findings: stood }),
+      candidates: learnCandidates({ date: i.date, findings: stood, corrections: i.corrections, issues: i.issues, learn: i.learn, checkers }, note),
     },
     config: {
       hype_words: config.hype_words, jargon: config.jargon, fields: config.fields, source_kinds: config.source_kinds, allowlist: config.allowlist,

@@ -5134,23 +5134,33 @@ Its keys, in this order:
   ("Word budgets": `FIELD_BUDGET`, `LEARN_TEXT`, `ISSUE_PAGE_TARGET` and `ISSUE_PAGE_MAX`), so the agent is told the numbers the validator
   enforces, and a test pins each to the table.
 - `findings`: the findings that `issueWindowFacts()` (`lib/issue-window.ts`, §4.16; the function `applyIssue()` also calls, so the context
-  the agent reads and the issue that is stored cannot disagree) names for the window, in id order (§4.1), each once, each as `filedAs()` files it on D. An
-  `IssueFinding` is the stored finding's English record (`id`, `title`, `field`, `kind`, `significance`, `explainer`, `ai`, `big_if_holds`, `released`,
+  the agent reads and the issue that is stored cannot disagree) names for the window, in id order (§4.1), each once, each as `filedAs()` files it on D and as
+  the record stood on D ("The records as they stood on D", below). An `IssueFinding` is the stored finding's English record (`id`, `title`, `field`, `kind`, `significance`, `explainer`, `ai`, `big_if_holds`, `released`,
   `rung_history` with each entry's `route` as `routeOf()` reads it, its `checks` and its note, `since_then`, `sources` and `first_published`: a
-  `ledger_for_sunday` candidate's record without `reasons`, above) plus `rung` and `route` (`routeOf()` of the entry that put the finding on its rung),
-  `catch_up` (the stored flag) and `briefs`, the dates of the briefs and day files of the window that show or name it, oldest first, at least one. It
+  `ledger_for_sunday` candidate's record without `reasons`, above) plus `rung` (its rung on D) and `route` (`routeOf()` of the entry that put the finding on
+  that rung, `standingOn()`), `catch_up` (the stored flag) and `briefs`, the dates of the briefs and day files of the window that show or name it, oldest first, at least one. It
   has no `subfield` and, of the artefacts, only `released`. A finding the facts name that no readable file holds is left out and reported to the
   build's notes (`CONTEXT_ISSUE_UNKNOWN`), never invented.
 - `breaking`: the facts' Breaking ids (§4.5, `breakingOf()`), oldest first, each one of `findings`.
 - `ladder`: the facts' rung moves, exactly what publish will store (§4.16), newest recorded first, so that `didnt_hold` can answer each fall.
-- `waiting`: the big claims still waiting at D, as the facts list them (at most `waiting_max`): `finding_id`, `title`, `field` as filed on D, `rung` and
-  `big_if_holds` in English; and `waiting_total`, how many wait before the cut.
+- `waiting`: the big claims still waiting at D, as the facts list them (at most `waiting_max`): `finding_id`, `title`, `field` as filed on D, `rung` (on D,
+  `standingOn()`) and `big_if_holds` in English; and `waiting_total`, how many wait before the cut.
 - `trend`: `metrics_file` (`metrics/D.json`), `status` (the file's own `ok`, `stale` or `missing`), `sentence` (the Pace sentence in English, verbatim,
   null when the status is `missing`), `quotable` (the file's `pace.quotable`: the only figures the trend text may give, NUMBER_SOURCED) and `charts`
   (`trendChartsOf()`: the charts of `TREND_CHARTS` (§4.2), in that order, that the file can draw, which is all of them but `pace` when the status is
   `missing`, `check_speed` when the file has no check speed block (a file before `rules_v05_from`) and `counters` when no counter has a reading).
 - `learn`: `stored` and `candidates`, below.
 - `config`: `hype_words`, `jargon`, `fields`, `source_kinds`, `allowlist` and `routes`, as the filing context's `config` holds them.
+
+**The records as they stood on D.** The issue context shows every stored finding it carries, the week's `findings` and the `learn.candidates`, as the record
+stood on D (§5.6): a `rung_history` entry recorded after D and a `since_then` note dated after D are left out, and the `rung` and `route` of a finding and
+the `rung` of a `waiting` entry are what `standingOn()` (`lib/rungs.ts`; `applyIssue()` calls the same function for each development) reads: the last entry
+recorded on or before D, and the route of the entry that put the finding on that rung (the whole history when no entry was recorded by D, so the result is
+always an entry of the record). A source is not cut: a kept entry or note names one, and a source says nothing of a rung by itself. On a real Saturday nothing
+was recorded after D, so the records are the stored ones and the file is the same byte for byte. The cut is for a dry run with `--date D` over today's records
+(§8.2): there a finding may have been confirmed, or may have fallen, since D, and the agent must not read that beside the rung and route that the issue will
+store, nor write a development about it. `issueWindowFacts()` reads the stored findings, as `applyIssue()` does; its `ladder` is the entries recorded in the
+window and its `waiting` the rung on D (`rungAt()`), so a later entry changes neither.
 
 `learn.stored` (`storedLearn()`) lists the stored Learn pieces the issue may name: those that none of the 25 weekly issues before D names
 (`LEARN_REPEAT_ISSUES`, ISSUE_SECTIONS, §4.12), with a piece whose English title was removed left out, and a discovery whose first `based_on` finding is
@@ -5166,7 +5176,7 @@ id, kind, English title, `based_on` and `first_used`; the pass does not need its
 `reasons` (`news`, `anniversary`, `rotation`), which is the `ledger_for_sunday` candidate above. They are ranked by the same function, so the reasons, the
 order and the cut of 10 cannot differ, and the eligibility is the same (a history entry, or a finding whose `first_brief` is before D − 6, that `filedAs()`
 does not exclude as that paragraph says). Two things change. A finding is out when it is the first `based_on` of any stored Learn piece, of any date (the
-26-Sunday exclusion is gone). And `rotation` reads the discoveries of the last 6 weekly issues before D (`LEARN_ROTATION_ISSUES`, the 6 newest such issues
+26-Sunday exclusion is gone), and a candidate's record is the finding as it stood on D, like a finding of the week's. And `rotation` reads the discoveries of the last 6 weekly issues before D (`LEARN_ROTATION_ISSUES`, the 6 newest such issues
 in the store) in place of the deep dives: a discovery piece covers the field, as filed on D, of the first finding it is based on, a concept card covers no
 field, and a piece whose first finding is not stored covers nothing and is reported to the notes (`CONTEXT_ROTATION_UNKNOWN`). A catch-up finding has
 neither a `first_brief` nor `history`, so it is never a candidate.
@@ -5290,7 +5300,8 @@ each day file's `breaking` finding in date order, each once; and `ladder`, `wait
 define them. The ladder's order is newest `recorded` first, then `date` ascending, then finding id, then the entry's place
 in its finding's history, and each move's `route` is `routeOf()` of its entry over the entries of `config/checkers.json`
 (`checkers`, which a rung entry written without a route needs). A change is the test of §4.5, the same as the old Monday review's.
-`waiting` reads each finding's rung as on D (`rungAt()`), not its current one. The issue context (`buildIssueContext()`, §4.15)
+`waiting` reads each finding's rung as on D (`rungAt()`), not its current one, and the issue context shows a finding's `rung`, `route`, `rung_history` and `since_then` as
+on D too (§4.15, "The records as they stood on D"). The issue context (`buildIssueContext()`, §4.15)
 and `applyIssue()` (§8.7) both call it, so the context the agent was shown and the stored issue cannot disagree. It reads no file
 and no clock and does not refuse a day that is no Saturday: `applyIssue()` refuses one, and no context is built for one.
 
@@ -8153,7 +8164,7 @@ morning builds it. Without `--issue` it is the filing context (§4.15) in `draft
 day's metrics, the stored findings, corrections, issues and reports, config and `logs/D.recheck.json` when it exists; it
 reads no brief, since `recent_findings` reads each finding's own `briefs`. The stored issues (`readIssues()`,
 `lib/stored-records.ts`) date a catch-up finding for the context's `recent_findings` (§4.15). With `--issue` it is the
-issue context (§4.15) in `drafts/issue-context.json` for a Saturday D, built from config, every stored finding,
+issue context (§4.15) in `drafts/issue-context.json` for a Saturday D, built from config, every stored finding (as its record stood on D, §4.15),
 correction, issue and Learn piece, the briefs and day files dated D minus 6 to D (oldest first, D's own file last; one
 that cannot be read is left out and logged as `run-inputs: left out briefs/D.json (why)`) and `metrics/D.json`,
 committed or else staged in `cache/staged/D/`; it reads no pack. A date that is not a Saturday is a usage error with
@@ -8512,7 +8523,7 @@ when the Learn id and its `-2` to `-99` suffixes are all taken, `TERM_EXISTS` fo
 already holds, and `SCHEMA` and `STORED_INVALID` when a record it builds does not parse or the result fails the stored-record rules.
 It writes the issue's own fields: `id` D, `format` `weekly`, `covers`, `languages` `{ en: true, zh: false }`, `published_at`, `late`
 (`lateOf()`), each development's `field` and `significance` (as `filedAs()` files the finding on D) and its `rung` and `route` as the record
-stood on D (the last entry recorded on or before D, and the route of the entry that put the finding there, `routeOf()`), `ladder`, `waiting`
+stood on D (`standingOn()` of `lib/rungs.ts`, which the issue context reads too: the last entry recorded on or before D, and the route of the entry that put the finding there, `routeOf()`), `ladder`, `waiting`
 and `waiting_total` from `issueWindowFacts()` (which takes `config.checkers.checkers`, as the issue context's builder passes it too),
 `trend.metrics_file` (`metrics/D.json`), `disclosure` (the paths `week`, `developments.<i>`, `trend` and `didnt_hold.<i>`, in that order:
 `week` and `trend` where `mentionsAnthropicText()` matches the text, and a development or a "didn't hold" entry where it matches the entry's text

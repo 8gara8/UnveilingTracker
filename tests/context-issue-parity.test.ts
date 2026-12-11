@@ -15,6 +15,7 @@ import { DraftIssue } from "../lib/schema/draft-issue";
 import type { Issue } from "../lib/schema/issue";
 import { issueWorld, type IssueName } from "../fixtures/src/issue-inputs";
 import { fixtureConfig } from "../fixtures/src/inputs";
+import { loadContent } from "../lib/content";
 import { clone, deepFreeze } from "./helpers/stored-world";
 import { applyWorldOfFolder } from "./helpers/issue-world";
 
@@ -116,5 +117,51 @@ describe("the issue context and the stored issue agree on the week (SPEC §4.15,
     }).issue;
     expect(out.ladder).toEqual(ctx.ladder);
     expect(out.waiting).toEqual(ctx.waiting.map((w) => w.finding_id));
+  });
+});
+
+// A Saturday that is already in the past (a dry run with `--date D` over today's `content/`, SPEC §8.2): the stored findings hold what was recorded after D.
+// The issue is written from each finding as the record stood on D (`standingOn()`), so the context must show the same rung and route, and no later entry.
+describe("a past Saturday read from the whole stored world: the context and the stored issue still agree (SPEC §4.15, §8.7)", () => {
+  const date = "2026-10-24";
+  const stored = issueOf(SAMPLE, date);
+  const content = loadContent("fixtures/site-content", { fresh: true, log: () => {} });
+  // The issue of the 24th first published its Learn piece, which a forced replace takes out first, so the rebuilt draft names a stored piece no issue has used.
+  const made = appliedOn(date, draftOf(stored, { learn: { id: "sample-what-a-preprint-is-and-why-it-needs-checking", new: null } }));
+  const input: IssueContextInput = {
+    date, builtAt: clock(date, "03:42"), deadline: clock(date, "04:10"), config, findings: SAMPLE.findings, corrections: SAMPLE.corrections.filter((c) => c.issue_id !== date),
+    briefs: SAMPLE.briefs, issues: SAMPLE.issues!, learn: SAMPLE.learn!, metrics: content.metrics.find((m) => m.date === date)!,
+  };
+  const context = buildIssueContext(input).context;
+
+  it("is a real past-date case: a finding the issue develops has climbed since D", () => {
+    const climbed = made.developments.filter((d) => SAMPLE.findings.find((f) => f.id === d.finding_id)!.rung !== d.rung);
+    expect(climbed.length).toBeGreaterThan(0);
+  });
+
+  it("shows each developed finding with the rung and route that the issue stores for it", () => {
+    // The sample's stored issue of the 24th also develops a finding that the window's briefs do not show (the sample was written by hand), so only the findings
+    // the context lists are compared: the three that moved since D (a climb to Checked, a confirmation and a fall) are among them.
+    const both = made.developments.filter((d) => context.findings.some((f) => f.id === d.finding_id));
+    expect(both.map((d) => d.finding_id)).toEqual(expect.arrayContaining(["math-2026-0153", "bio-2026-0154", "soc-2026-0155"]));
+    for (const d of both) {
+      const shown = context.findings.find((f) => f.id === d.finding_id)!;
+      expect({ rung: shown.rung, route: shown.route }, d.finding_id).toEqual({ rung: d.rung, route: d.route });
+    }
+  });
+
+  it("shows the waiting claims at the rung the facts waited on, and no entry recorded after D anywhere in the findings or the candidates", () => {
+    const rungOn = new Map(SAMPLE.findings.map((f) => [f.id, f.rung_history.filter((r) => r.recorded <= date).at(-1)?.rung] as const));
+    for (const w of context.waiting) expect(w.rung, w.finding_id).toBe(rungOn.get(w.finding_id));
+    for (const f of [...context.findings, ...context.learn.candidates]) {
+      expect(f.rung_history.every((r) => r.recorded <= date), f.id).toBe(true);
+      expect(f.since_then.every((s) => s.date <= date), f.id).toBe(true);
+    }
+    for (const f of context.findings) expect(f.rung, f.id).toBe(rungOn.get(f.id));
+  });
+
+  it("shows the ladder and the waiting list that the issue stores", () => {
+    expect(context.ladder).toEqual(made.ladder);
+    expect(context.waiting.map((w) => w.finding_id)).toEqual(made.waiting);
   });
 });

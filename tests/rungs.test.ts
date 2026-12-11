@@ -5,11 +5,12 @@
 // between a script change and a proposal on one table of scenarios. New for this project; Cyber has no counterpart.
 import { describe, expect, it } from "vitest";
 import { addDays } from "@/lib/dates";
+import { standingOn as applyIssueStandingOn } from "@/lib/apply-issue";
 import {
-  CHANGE_ORDER, CHANGE_ROUTE, CHANGE_RUNG, climbNote, concernNote, decideRungChange, evidenceFits, evidenceFitsV04, evidenceKinds,
+  CHANGE_ORDER, CHANGE_ROUTE, CHANGE_RUNG, changeEntry, climbNote, concernNote, decideRungChange, evidenceFits, evidenceFitsV04, evidenceKinds,
   evidenceKindsV04, isClaimedRung, isCountedRung,
   isFellRung, independenceClash, isFollowed, isIndependent, ladderIndex, lastRungDate, proposalNote, retractionNote, rungAt, rungDateProblem, rungMove,
-  routeFitsRung, rungOf, rungOrderProblem, RUNG_EVIDENCE, RUNG_EVIDENCE_V04, rungWatchOrder, scriptRungChange, scriptRungEntry,
+  routeFitsRung, rungOf, rungOrderProblem, RUNG_EVIDENCE, RUNG_EVIDENCE_V04, rungWatchOrder, scriptRungChange, scriptRungEntry, standingOn,
   type ChangeKind, type EvidenceFacts, type EvidenceNeed, type JournalRecord, type NoticeRecord, type ProposalReason, type RouteFacts,
   type RungMove, type ScriptChange, type WatchCandidate, type WatchedFinding,
 } from "@/lib/rungs";
@@ -136,6 +137,40 @@ describe("rungAt: the rung the record showed on a date", () => {
     expect(rungAt(outOfOrder, "2026-06-01")).toBe("preprint");
     expect(rungAt(outOfOrder, "2026-04-01")).toBe("preprint");
     expect(rungAt(outOfOrder, "2026-03-04")).toBeNull();
+  });
+});
+
+describe("standingOn: a finding's rung and the entry that put it there, as the record stood on a date (SPEC §4.15, §4.16)", () => {
+  const checked = { ...entry("checked", "2026-05-01", "2026-05-04"), route: "peer_review" as const };
+  const later = { ...entry("checked", "2026-06-01", "2026-06-02"), route: "curator" as const };
+  const fell = entry("retracted", "2026-08-01");
+  const history = [entry("preprint", "2026-03-01", "2026-03-05"), checked, later, fell];
+
+  it("reads the last entry recorded on or before the date, and the newest entry holding that rung among them", () => {
+    expect(standingOn({ rung_history: history }, "2026-03-05")).toEqual({ rung: "preprint", entry: history[0] });
+    expect(standingOn({ rung_history: history }, "2026-05-31")).toEqual({ rung: "checked", entry: checked });
+    // A later entry on the same rung by another route is the one that put the finding there only from its own morning.
+    expect(standingOn({ rung_history: history }, "2026-06-02").entry).toBe(later);
+    expect(standingOn({ rung_history: history }, "2026-07-31")).toEqual({ rung: "checked", entry: later });
+    expect(standingOn({ rung_history: history }, "2027-01-01")).toEqual({ rung: "retracted", entry: fell });
+  });
+
+  it("agrees with rungAt() and changeEntry() wherever an entry was recorded by the date", () => {
+    for (const day of ["2026-03-05", "2026-05-04", "2026-06-02", "2026-08-01", "2026-12-31"]) {
+      const cut = history.filter((r) => r.recorded <= day);
+      const stood = standingOn({ rung_history: history }, day);
+      expect(stood.rung).toBe(rungAt(history, day));
+      expect(stood.entry).toBe(changeEntry({ rung: stood.rung, rung_history: cut }));
+    }
+  });
+
+  it("reads the whole history when no entry was recorded by the date, so the result is always an entry of the record", () => {
+    expect(rungAt(history, "2026-03-04")).toBeNull();
+    expect(standingOn({ rung_history: history }, "2026-03-04")).toEqual({ rung: "retracted", entry: fell });
+  });
+
+  it("is the function lib/apply-issue.ts exports for the issue's writer", () => {
+    expect(applyIssueStandingOn).toBe(standingOn);
   });
 });
 
