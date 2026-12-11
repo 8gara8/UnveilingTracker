@@ -13,6 +13,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApplyError, type StoredWorld } from "@/lib/apply";
 import { applyIssue } from "@/lib/apply-issue";
+import { storedLearn } from "@/lib/context";
 import { normalizeUrl } from "@/lib/urls";
 import { issueDraftCodes } from "@/lib/rules/index";
 import type { StoredRecords, ValidationIssue } from "@/lib/rules/types";
@@ -366,6 +367,22 @@ describe("the Learn choice (ISSUE_SECTIONS)", () => {
   it("L3: a stored id when the context lists none is ISSUE_SECTIONS at learn.id", () => {
     const e = only(run(draftOf(), { context: newPieceContext, evidence: newPieceEvidence }), "ISSUE_SECTIONS", "learn.id");
     expect(e.message).toContain("(none)");
+  });
+
+  it("L4: a discovery whose first finding has fallen is not in the context's learn.stored, so naming it is ISSUE_SECTIONS at learn.id", () => {
+    const piece = NAMED();
+    const first = world.learn!.find((p) => p.id === piece)!.based_on[0]!;
+    const findings = world.findings.map((f) => (f.id !== first ? f : {
+      ...structuredClone(f), rung: "retracted" as const, rung_history: [...f.rung_history, { ...structuredClone(f.rung_history.at(-1)!), rung: "retracted" as const, date: "2026-10-25", recorded: "2026-10-25", note: null }],
+    }));
+    // The context as the real builder lists the pieces over the stored findings: the fallen piece is not offered.
+    const stored = storedLearn({ date: SATURDAY, issues: world.issues!, learn: world.learn!, findings });
+    expect(stored.map((p) => p.id)).not.toContain(piece);
+    const offered = issueContextOf(world, SATURDAY, { learn: { stored, candidates: [] } });
+    const e = only(run(draftOf(), { context: offered }), "ISSUE_SECTIONS", "learn.id");
+    expect(e.message).toContain(`learn.id is ${piece}`);
+    // The piece that stays offered is still a valid choice.
+    expect(run(draftOf({ learn: { id: stored[0]!.id, new: null } }), { context: offered }).ok).toBe(true);
   });
 });
 

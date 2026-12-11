@@ -159,9 +159,17 @@ function windowFacts(w: WindowWorld, date: string): { ids: string[]; shownOn: Ma
 const earlierWeekly = (issues: readonly Issue[], date: string): Issue[] =>
   issues.filter((i) => i.format === "weekly" && i.date < date).sort((a, b) => byCodeUnit(b.date, a.date));
 
+/** A discovery whose first `based_on` finding stands Disputed or Retracted on `date` is not offered (SPEC §4.15 `learn.stored`); a concept card, or a first finding that is not stored, stays. */
+function firstFindingFell(w: World, p: LearnPiece, date: string): boolean {
+  const first = p.kind === "discovery" ? w.findings.find((f) => f.id === p.based_on[0]) : undefined;
+  if (first === undefined) return false;
+  const stood = first.rung_history.filter((r) => r.recorded <= date).at(-1)?.rung;
+  return stood === "disputed" || stood === "retracted";
+}
+
 function storedLearnOf(w: World, date: string): StoredLearn[] {
   const named = new Set(earlierWeekly(w.issues, date).slice(0, 25).flatMap((i) => (i.learn === null ? [] : [i.learn])));
-  return w.learn.filter((p) => !named.has(p.id) && p.title.en !== REMOVED_TEXT.en)
+  return w.learn.filter((p) => !named.has(p.id) && p.title.en !== REMOVED_TEXT.en && !firstFindingFell(w, p, date))
     .sort((a, b) => Number(a.first_used !== null) - Number(b.first_used !== null) || byCodeUnit(a.published, b.published) || byCodeUnit(a.id, b.id))
     .map((p) => ({ id: p.id, kind: p.kind, title: p.title.en, based_on: [...p.based_on], first_used: p.first_used }));
 }

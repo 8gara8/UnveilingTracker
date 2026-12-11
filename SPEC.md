@@ -5028,7 +5028,11 @@ Its keys, in this order:
 - `config`: `hype_words`, `jargon`, `fields`, `source_kinds`, `allowlist` and `routes`, as the filing context's `config` holds them.
 
 `learn.stored` (`storedLearn()`) lists the stored Learn pieces the issue may name: those that none of the 25 weekly issues before D names
-(`LEARN_REPEAT_ISSUES`, ISSUE_SECTIONS, §4.12), with a piece whose English title was removed left out. Only a weekly issue dated before D counts (a special
+(`LEARN_REPEAT_ISSUES`, ISSUE_SECTIONS, §4.12), with a piece whose English title was removed left out, and a discovery whose first `based_on` finding is
+Disputed or Retracted on D (its rung on D by `rungAt()`, from the stored findings the context is built from) left out too, so that the issue never
+retells a fallen result as a discovery: LEARN_BASIS judges a piece on its own `published` date and never fails it for a later fall, so the offer is
+where a fall is read. A finding back on the ladder offers its piece again, a concept card stays (its findings are examples), and so does a discovery whose
+first finding is not stored. Only a weekly issue dated before D counts (a special
 issue, D's own issue on a rerun and a later issue hide no piece), and the 25 are the 25 newest such issues in the store, not 25 calendar weeks. The
 list is ordered with the pieces never used (`first_used` null) first, then the oldest `published`, then id, and each entry is a `StoredLearn`: a piece's
 id, kind, English title, `based_on` and `first_used`; the pass does not need its text to name it.
