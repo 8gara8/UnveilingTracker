@@ -385,7 +385,7 @@ describe("ISSUE_LINES: every line begins 'Issue: ' and reads no run-line form", 
     for (const l of lines) {
       expect(l.startsWith("Issue: ")).toBe(true);
       expect(l.includes("\n")).toBe(false);
-      expect(l).not.toMatch(/[–—]/);
+      expect(l).not.toMatch(/[\u2013\u2014]/);
     }
     expect(lines[0]).toBe("Issue: agent exited 0 · 14 turns · fetches 2/15 · 187 s.");
     expect(lines[1]).toBe("Issue: repair 1: agent was stopped · 1 turn · fetches 0/15 · 5 s · reported an error.");
