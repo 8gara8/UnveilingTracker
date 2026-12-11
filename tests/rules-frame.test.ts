@@ -692,6 +692,21 @@ describe("beingPublishedOf() and buildPublishedInput()", () => {
         expect(beingOf(briefed(dated("rung")), "2026-11-25")).toEqual([]);
       });
 
+      it("never judges a catch-up finding whole on its first brief either: a day file that first files it gives it entries, and those alone are judged (SPEC §4.12)", () => {
+        const caught = (finding: Finding): Finding => ({ ...finding, history: false, catch_up: true, first_brief: D, briefs: [D] });
+        // the catch-up's push judged its text whole (`beingPublishedByIssue()`), so the day file's entries are all that is new
+        expect(partsOf(caught(dated("rung")))).toEqual({ size: 1, parts: { rung_history: [1], since_then: [], sources: [] } });
+        expect(partsOf(caught(dated("note")))).toEqual({ size: 1, parts: { rung_history: [], since_then: [0], sources: [] } });
+        expect(partsOf(caught(dated("source")))).toEqual({ size: 1, parts: { rung_history: [], since_then: [], sources: [0] } });
+        expect(beingOf(caught(dated("note")))).toEqual([PHYS]);
+        // a catch-up finding that a brief shows without adding an entry is not judged at all, where a finding that is no seed and no catch-up finding is judged whole
+        expect(beingOf(caught(dated(null)))).toEqual([]);
+        expect(beingOf({ ...dated(null), first_brief: D, briefs: [D] })).toEqual([PHYS]);
+        expect(beingOf(caught(dated("note", EARLIER)))).toEqual([]);
+        expect(beingOf(caught(dated("note")), null)).toEqual([]);
+        expect(beingOf(caught(dated("note")), "2026-11-25")).toEqual([]);
+      });
+
       it("names only the findings of `findings` in `parts`", () => {
         const being = beingPublishedOf(world.brief, returningPhys(world), D);
         expect([...being.findings].sort()).toEqual(["bio-2026-0001", "math-2026-0002", "phys-2026-0003"]);

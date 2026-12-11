@@ -133,7 +133,7 @@ export interface PublishedOptions {
   fileDate?: string | null;
   /**
    * The date being published (`validateAll()`'s `publishing`): the brief of that date, the findings first briefed on it (whole) or
-   * given text by it (that text alone, `beingPublishedOf()`; a Ledger seed is one of these from its first brief), the terms first
+   * given text by it (that text alone, `beingPublishedOf()`; a Ledger seed or a catch-up finding is one of these from its first brief), the terms first
    * used on it, the corrections dated on it and the reports decided on it are being published and are judged against `config/`
    * (SPEC §4.12 "Stored records"). Or `{ issue }`, the special issue of the 2026 catch-up (`PublishingIssue`). Absent or null: none is.
    */
@@ -186,9 +186,10 @@ export function beingPublishedByIssue(content: PublishedContent, issueId: string
 
 /**
  * Which stored records the run judges against `config/` (SPEC §4.12 "Stored records"), given the date being published. A finding
- * first briefed on that date is judged whole, a Ledger seed (`history`, §8.13) excepted: its title, explainer and figure were written
- * and judged when it was seeded and only a `removed` correction can rewrite them, so from its first brief on a seed is a returning
- * finding. A returning finding is being published when its `updated` is that date and the edition gave it text (`newPartsOf()`), and
+ * first briefed on that date is judged whole, a Ledger seed (`history`, §8.13) and a catch-up finding (`catch_up`, §8.14) excepted: the
+ * title, explainer and figure of each were written and judged when it was stored (the seeder's own check, the catch-up's push, which
+ * judges the special issue's findings whole in `beingPublishedByIssue()`) and only a `removed` correction can rewrite them, so from its
+ * first brief on a seed or a catch-up finding is a returning finding. A returning finding is being published when its `updated` is that date and the edition gave it text (`newPartsOf()`), and
  * then only that text is: the entries the edition recorded, dated or added, which are judged like a new finding's, while the rest of
  * the finding stays an archived record (`parts`). `updated` also moves when a `removed` correction rewrites a finding (§4.10) or the
  * Chinese backlog fills it (§4.6); neither adds text, so a finding changed only that way is no record being published.
@@ -199,7 +200,9 @@ export function beingPublishedOf(brief: Brief | null, content: PublishedContent,
   if (publishing === null) return beingNone();
   if (isPublishingIssue(publishing)) return beingPublishedByIssue(content, publishing.issue);
   for (const f of content.findings) {
-    if (f.first_brief === publishing && !f.history) {
+    // A Ledger seed and a catch-up finding were judged when they were stored, so a day file that first files one (`first_brief` D) gave it new entries
+    // only: the same line as `rollbackEdition()`'s (lib/apply.ts), which never takes either out as a finding D first published.
+    if (f.first_brief === publishing && !f.history && !f.catch_up) {
       findings.add(f.id);
       continue;
     }

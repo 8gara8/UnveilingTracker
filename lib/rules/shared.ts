@@ -95,8 +95,8 @@ export function draftRungEntries(views: Views, key: string): RungView[] {
 }
 
 /**
- * The findings judged whole against `config/`: a new finding of a draft, or a stored finding first briefed on the date being published.
- * A returning finding that the date gave text is not one: only its new entries are being published (`RungView.publishing`,
+ * The findings judged whole against `config/`: a new finding of a draft, or a stored finding first briefed on the date being published
+ * that is no Ledger seed and no catch-up finding. A returning finding that the date gave text is not one: only its new entries are being published (`RungView.publishing`,
  * `SourceView.publishing`, and each string of the inventory), and its title, explainer and figure stay archived records.
  */
 export const publishingFindings = (views: Views): FindingView[] => views.findings.filter((f) => f.publishing && f.basis !== "context");

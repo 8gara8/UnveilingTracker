@@ -528,6 +528,27 @@ describe("validatePublished(): the records being published", () => {
     expect(run(false, added)).toEqual([`error findings/${LIGHT}.json: rung_history[0].note.en`]);
   });
 
+  it("judge the new note of a catch-up finding first briefed on the date as they judge a seed's, and leave the text the catch-up judged alone (SPEC §4.12)", () => {
+    // LIGHT is first briefed on BILINGUAL. As a catch-up finding (stored and judged whole by the catch-up's push, SPEC §8.14), its frozen explainer is an archived
+    // record, and its rung entry of BILINGUAL is that edition's, as for a seed.
+    const hype = "An unprecedented result.";
+    const run = (kind: "none" | "catch_up" | "history", edit: (world: StoredWorld) => void): string[] => {
+      const world = storedWorld();
+      if (kind !== "none") Object.assign(findingOf(world, LIGHT), { [kind]: true, updated: BILINGUAL });
+      edit(world);
+      const result = validatePublished(briefOn(world, BILINGUAL), inputsOf(world, { publishing: BILINGUAL }));
+      return result.issues.filter((i) => i.code === "HYPE_WORDS").map((i) => `${i.severity} ${i.path}`);
+    };
+    const frozen = (world: StoredWorld): void => { findingOf(world, LIGHT).explainer.found.en = hype; };
+    const added = (world: StoredWorld): void => { findingOf(world, LIGHT).rung_history[0]!.note = lz(hype, "一項成果。"); };
+    for (const kind of ["catch_up", "history"] as const) {
+      expect(run(kind, () => {}), kind).toEqual([]);
+      expect(run(kind, frozen), kind).toEqual([]);
+      expect(run(kind, added), kind).toEqual([`error findings/${LIGHT}.json: rung_history[0].note.en`]);
+    }
+    expect(run("none", frozen)).toEqual([`error findings/${LIGHT}.json: explainer.found.en`]);
+  });
+
   it("demote a safety error on a string exactly when the inventory says the string is not being published, on every string of every record (F-55)", () => {
     // Two mechanisms say the same thing: the engine turns an error into a warning by the path it points at (`isPublishingPath()`), and the
     // inventory flags each string (`StringEntry.publishing`) for the rules that read `config/`. A rule that reports at the path of every
