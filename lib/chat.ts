@@ -865,8 +865,10 @@ function chineseWord(runs: readonly RunRecord[]): string {
   return outcome === "ok" ? "done" : outcome === "failed" ? "failed" : "not run";
 }
 
-/** The start of every Run line: `Run HH:MM–HH:MM`, the run's first start to its last end. */
-const runHead = (span: { start: string; end: string }) => `Run ${taipeiTime(span.start)}–${taipeiTime(span.end)}`;
+/** The mark between the two times of a Run line (U+2013, written as a code point so no tool turns it into a hyphen). */
+const TIME_RANGE = String.fromCharCode(0x2013);
+/** The start of every Run line: `Run HH:MM`, the mark, `HH:MM`, the run's first start to its last end. */
+const runHead = (span: { start: string; end: string }) => `Run ${taipeiTime(span.start)}${TIME_RANGE}${taipeiTime(span.end)}`;
 
 /** The run line: the run's span, the data-only time, attempts and repairs, then (published) Chinese and sources, then the Pace's data. */
 function runLine(runs: readonly RunRecord[], brief: Brief, withFull: boolean): string | null {
@@ -1154,7 +1156,7 @@ function todayLine(input: Extract<ChatInput, { kind: "issue" }>, site: string): 
   return `Today: ${renderDayLine({ kind: "day", brief: day, content, runs, notes: [], dryRun, issueLine: null, checkers, failedFeeds }, site, { header: false, notes: false, link: false })}`;
 }
 
-/** The issue edition's Run line (§8.8): `Run HH:MM–HH:MM · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] · <S> sources · Pace data to <d Mon>`; null with no record. */
+/** The issue edition's Run line (§8.8): `Run HH:MM to HH:MM (joined by the Run line's range mark) · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] · <S> sources · Pace data to <d Mon>`; null with no record. */
 function issueRunLine(input: Extract<ChatInput, { kind: "issue" }>): string | null {
   const span = runSpan(input.runs);
   if (span === null) return null;
