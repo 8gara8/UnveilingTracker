@@ -369,6 +369,29 @@ describe("the Learn choice (ISSUE_SECTIONS)", () => {
   });
 });
 
+describe("the trend chart (ISSUE_SECTIONS)", () => {
+  /** The sample issue's chart is check_speed; a context whose metrics file draws only the Pace and the counters does not offer it. */
+  const offering = (charts: IssueContext["trend"]["charts"]) => issueContextOf(world, SATURDAY, { trend: { ...context.trend, charts } });
+
+  it("C1: a chart the context does not offer is ISSUE_SECTIONS at trend.chart, naming the offered ones", () => {
+    expect(draftOf().trend.chart).toBe("check_speed");
+    const e = only(run(draftOf(), { context: offering(["pace", "counters"]) }), "ISSUE_SECTIONS", "trend.chart");
+    expect(e.message).toContain("trend.chart is check_speed");
+    expect(e.message).toContain("offers pace, counters");
+  });
+
+  it("C2: a chart the context offers passes, and so does no chart at all", () => {
+    expect(run(draftOf(), { context: offering(["check_speed"]) }).ok).toBe(true);
+    expect(run(draftOf({ trend: { ...draftOf().trend, chart: null } }), { context: offering([]) }).ok).toBe(true);
+  });
+
+  it("C3: with no chart offered, any named chart fails; the Pace missing leaves out the Pace chart", () => {
+    const e = only(run(draftOf({ trend: { ...draftOf().trend, chart: "pace" } }), { context: offering(["landmarks", "hold"]) }), "ISSUE_SECTIONS", "trend.chart");
+    expect(e.message).toContain("offers landmarks, hold");
+    expect(only(run(draftOf(), { context: offering([]) }), "ISSUE_SECTIONS", "trend.chart").message).toContain("offers none");
+  });
+});
+
 describe("ISSUE_FIELD_CAP and ISSUE_ORDER", () => {
   const moreMath = ["math-2026-0901", "math-2026-0902", "math-2026-0903"].map((id) => cloneFinding(id, "mathematics", "notable"));
   const developmentOf = (id: string) => ({ finding_id: id, text: "A made-up thing happened. A second sentence." });

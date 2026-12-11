@@ -11,6 +11,7 @@ import path from "node:path";
 import { addDays } from "@/lib/dates";
 import type { StoredWorld } from "@/lib/apply";
 import { rollbackIssue, standingOn } from "@/lib/apply-issue";
+import { trendChartsOf } from "@/lib/context";
 import { jsonText } from "@/lib/json";
 import { issueWindowFacts } from "@/lib/issue-window";
 import { filedAs } from "@/lib/items";
@@ -111,7 +112,7 @@ export function issueContextOf(w: StoredWorld, date: string = SATURDAY, over: Pa
     waiting_total: facts.waiting_total,
     trend: {
       metrics_file: `metrics/${date}.json`, status: "ok", sentence: metrics.pace.sentence.en, quotable: metrics.pace.quotable,
-      charts: ["pace"],
+      charts: trendChartsOf(metrics),
     },
     learn: {
       stored: stored.map((l) => ({ id: l.id, kind: l.kind, title: l.title.en, based_on: l.based_on, first_used: l.first_used })),

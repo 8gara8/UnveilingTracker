@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BreakingDay, CONCEPT_BASIS_MAX, DISCOVERY_BASIS_MAX, ISSUE_FIELD_CAP, LEARN_REPEAT_ISSUES, LEARN_TITLE_ID_MAX, breakingFacts, breakingProblems,
-  issueFieldCapProblems, issueLearnChoiceProblems, issueOrderProblems, issueSectionsProblems, issuesRules, learnBasisProblems, learnFirstFacts,
+  issueFieldCapProblems, issueLearnChoiceProblems, issueOrderProblems, issueSectionsProblems, issueTrendChartProblems, issuesRules, learnBasisProblems, learnFirstFacts,
   type SectionsContext, type SectionsIssue,
 } from "@/lib/rules/issues";
 import { codeInfo } from "@/lib/rules";
@@ -120,6 +120,23 @@ describe("ISSUE_SECTIONS, the pure check", () => {
   it("passes a special issue whose fallen development has its didnt_hold entry", () => {
     const special: SectionsIssue = { format: "special", developments: [{ finding_id: "a", rung: "retracted" }], ladder: [], learn: null, didnt_hold: [{ finding_id: "a" }] };
     expect(issueSectionsProblems(special, CTX)).toEqual([]);
+  });
+});
+
+describe("the draft's trend chart", () => {
+  it("passes a chart the context offers, and null whatever is offered", () => {
+    expect(issueTrendChartProblems("pace", ["pace", "hold"])).toEqual([]);
+    expect(issueTrendChartProblems("hold", ["pace", "hold"])).toEqual([]);
+    expect(issueTrendChartProblems(null, ["pace", "hold"])).toEqual([]);
+    expect(issueTrendChartProblems(null, [])).toEqual([]);
+  });
+  it("fails a chart the context does not offer, at trend.chart, naming the offered list", () => {
+    const found = issueTrendChartProblems("counters", ["pace", "hold"]);
+    expect(found.map((p) => p.path)).toEqual(["trend.chart"]);
+    expect(found[0]!.message).toContain("trend.chart is counters");
+    expect(found[0]!.message).toContain("offers pace, hold");
+    expect(found[0]!.message).toContain("set chart to null");
+    expect(issueTrendChartProblems("pace", [])[0]!.message).toContain("offers none");
   });
 });
 

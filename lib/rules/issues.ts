@@ -5,7 +5,7 @@
 //
 // Two layers, so that each rule is written once for the stored record and for the draft that will become it:
 //   - A PURE CHECK FUNCTION over plain values (`issueSectionsProblems()`, `issueFieldCapProblems()`, `issueOrderProblems()`,
-//     `learnBasisProblems()`, `breakingProblems()` and `issueLearnChoiceProblems()`). It reads no input, no file and no clock, and
+//     `learnBasisProblems()`, `breakingProblems()`, `issueLearnChoiceProblems()` and `issueTrendChartProblems()`). It reads no input, no file and no clock, and
 //     names each problem by a path inside the record it judges. R3 wires the same functions to the issue context for a draft
 //     issue (SPEC §12.6, which owns that context), and the 2026 catch-up wires them to its own file forms (§8.14), with no
 //     redesign: they take plain arrays.
@@ -172,6 +172,17 @@ export function issueLearnChoiceProblems(
     out.push(problem("learn.id", `learn.id is ${id}, which one of the ${LEARN_REPEAT_ISSUES} weekly issues before this one named. Name another piece.`));
   }
   return out;
+}
+
+/**
+ * The draft form of ISSUE_SECTIONS' chart test (SPEC §4.12, §4.15 "IssueContext"): a `trend.chart` that is set is one of the issue context's
+ * `trend.charts`, the charts the metrics file can draw (`trendChartsOf()`); null (no chart) is always allowed. The issue is judged as it
+ * was written, so a stored issue's chart is never held to the list: the list is the context's, and the context of that Saturday is not stored.
+ */
+export function issueTrendChartProblems(chart: string | null, offered: readonly string[]): Problem[] {
+  if (chart === null || offered.includes(chart)) return [];
+  return [problem("trend.chart", `trend.chart is ${chart}, which the metrics file cannot draw this week; the context's trend.charts offers ${offered.length === 0 ? "none" : list(offered)}. Name one of them, or set chart to null.`,
+    "The page draws the chart the metrics file holds (SPEC §4.15 trend.charts); a chart with no data is an empty box.")];
 }
 
 // ── ISSUE_FIELD_CAP ──────────────────────────────────────────────────────────────────────────────
