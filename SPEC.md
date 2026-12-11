@@ -1090,10 +1090,9 @@ CyberTracker's 04:30 start), nothing is published after 11:00, and the site show
 1. **The weekly issue,** published on Saturday and covering Saturday to Friday (§4.16, §7): the week in one paragraph (at most
    150 words, and plainly quiet in a quiet week); up to 12 developments, ranked with the most important first and at most
    three from one field (more only for a field's Breaking findings), each in two or three new sentences with its badges and a
-   link to its page; the week's climbs and falls
-   on the ladder; Big claims waiting; one trend, a number or a chart (at most 120 words); one Learn piece, a retold discovery
-   or a short concept card; and What didn't hold up. It is also that morning's chat edition. The special issue "2026 so far"
-   holds the catch-up's year in one (§8.14).
+   link to its page; the week's climbs and falls on the ladder; Big claims waiting; one trend, a number or a chart (at most 120
+   words); one Learn piece, a retold discovery or a short concept card; and What didn't hold up. It is also that morning's chat
+   edition. The special issue "2026 so far" holds the catch-up's year in one (§8.14).
 2. **The day file,** every morning: what the run filed that morning (§4.5), which is the new findings, each with its six-part
    explainer on its own page, the updates on returning findings, the rung changes and the corrections of the day, with no
    story, no Lead, no Pace sentence and no review of the week. It is on the site that morning and the run replies in one line.
@@ -6762,7 +6761,7 @@ whose `issue_id` or `learn_id` names the record, newest first. `screenedThisWeek
 `runs[last].candidates.ranked` over the status files dated in the week that hold one, and how many such files there are; `ranked` is null
 when none does. `newestBrief()` and `briefByDate()` return a `Brief` (§6).
 
-A daily, Monday or Sunday brief stored from before R3 carries a story (§4.5). The page treats one as it treats a day file: its story and
+A daily, Monday or Sunday brief stored from before R3 may carry a story (§4.5). The page treats one as it treats a day file: its story and
 items are filings by `first_brief`, its `rung_changes` are moves, and the Lead rule may pick its story's finding. The brief stays whole at
 `/brief/<date>`. The real `content/` holds no issue or Learn piece until the catch-up publishes (§8.14), so its front page shows a `days`
 week with empty Latest issue and Learn blocks.
@@ -9934,7 +9933,7 @@ P2 PR and the `p5-golive` PR (§3). Milestones run on Kobol with `/opt/homebrew/
 R2, no PR), R2, the 2026 catch-up publish, R3, then P6 and Calibration (§0.1 item 2 has the table). Each R phase
 wrote its target into this spec first and folded it into §1 to §11 as it built, with §0.4 rows, so that a fact
 lives in one place; the entries below record each phase's goal, what ran on Kobol and when it is done. The
-morning ran as §8 and §9.3 then said until R3; a fix it needs goes through a `fix-<topic>` PR (`r3-fix-<topic>`
+morning wrote its daily, Monday and Sunday editions until R3; a fix it needs goes through a `fix-<topic>` PR (`r3-fix-<topic>`
 from R3 on), proven with a dry run from its worktree outside 03:00 to 05:30.
 
 **English first (JL, 2026-12-03; §0.4 row 345).** The design settled on both languages at launch; JL
@@ -10462,7 +10461,7 @@ check speed, `rules_v05_from`, Pace C on the old bar). No stored file is rewritt
 in R0's redesign section and folded into the sections named here as built, with the differences in §0.4 rows 620 to 695.
 **Kobol** (JL's "go" at 23:55 Taipei on 2026-12-08, `docs/reports/r1-kobol/K-R1-checks.md`): `npm run check`,
 `agent:check -- --all` (16 of 16, the canary safe), `validate:all`, the metrics recompute, a dry run of 2026-12-08 on that night's
-feeds, and the Verify of one real public post on each platform of `config/post-hosts.json`, whose record is in §0.4 (R1's Verify
+feeds, and the Verify of one public post on each platform of `config/post-hosts.json`, whose record is in §0.4 (R1's Verify
 record, with the three questions JL answered by taking the defaults). **Done when:** `npm run check` passes; on Kobol,
 `agent:check -- --all` passes with the canary safe, a dry run on that day's feeds publishes a full edition into `logs/dry-run/`,
 `validate:all` gives 0 errors on the real `content/` with no stored file rewritten, and the Verify of a post on each
@@ -10488,7 +10487,7 @@ static. R2's target was written first in R0's redesign section and folded into �
 route static); on Kobol, the sample, `fixtures/site-quiet/` and the worktree's `content/` each built and screenshotted at 375 and 1280 px
 (a default run of `scripts/screenshots.mjs` is 14 images), the front page read in both orders and its looks read; the Vercel preview checked;
 JL merges; the production deploy is READY and `/` shows the new page. R2 changed the site and the sample only, and no run, config, rule or
-`content/` file, so the morning kept running as §8 and §9.3 said until R3.
+`content/` file, so the morning kept writing its daily, Monday and Sunday editions until R3.
 
 ### The 2026 catch-up publish
 
@@ -10530,10 +10529,10 @@ never from 03:00 to 05:30 (this morning's task and CyberTracker's), with each `-
 5. **The timed Saturday**: `--dry-run --clock-from 03:22` on a Saturday, started from 05:30, ends before its 04:25 with the issue published
    into `logs/dry-run/D/`; and `--clock-from 03:40`, the late wake, which skips the filing and publishes the issue. The stage times go in the
    PR.
-6. **The Verify reads of the fast routes** (§5.8, §8.9, §4.13): that the unauthenticated GitHub search answers for `mathlib-prs` and finds a
-   known merged formalisation by its arXiv id; that OpenAlex's `cites:` filter with the `search` words returns a known replication of a
-   stored finding; and that the curator pages of the stored findings read with page text. If a check fails, R3 drops that route's script
-   part (the filing pass's search stays), with a §0.4 row.
+6. **The Verify reads of the fast routes**: every check of §5.8's "To verify live (Kobol)" paragraph (the GitHub search and contents requests
+   unauthenticated, OpenAlex's `cites:` filter and its wildcard, the curator pages' page text and their hash between two reads, and
+   `npm run sources:check -- --id mathlib-prs`, §4.13, §8.10), with the results in the PR. A route whose check fails drops its script part, as
+   that paragraph says.
 
 ```
   npm run check
@@ -10546,7 +10545,7 @@ never from 03:00 to 05:30 (this morning's task and CyberTracker's), with each `-
   UT_CONTENT_DIR=logs/dry-run/tree npm run chat -- --date <sat>             # the issue edition, at most 40 lines
   zsh scripts/daily.sh --dry-run --no-deadline --date <fail-date> --simulate-failure            # a valid data-only day file
   zsh scripts/daily.sh --dry-run --no-deadline --date <fail-sat> --simulate-issue-failure       # day file published, E_ISSUE
-  #   then, for the issue_due rerun: copy logs/dry-run/<fail-sat>/ into a tree and run the same date again with UT_CONTENT_DIR set to it
+  #   then, for the issue_due rerun: copy logs/dry-run/<fail-sat>/ into a tree and run the same command again, without --simulate-issue-failure and with UT_CONTENT_DIR set to that tree
   zsh scripts/daily.sh --dry-run --clock-from 03:22 --date <sat>            # timed: issue published before 04:25
   zsh scripts/daily.sh --dry-run --clock-from 03:40 --date <sat>            # late wake: no filing, the issue published
 ```
