@@ -8453,7 +8453,7 @@ Codex's settings (the link in the PR).
   replies with it. That reply is JL's morning update: on a weekday the day's one-line edition, with the Breaking
   block added on the morning a Breaking item is filed; on a Saturday the weekly issue as the chat edition, which
   always says whether the issue is out (§8.8). When JL replies with a question, the task answers from
-  `logs/<today>.reply.md`, which numbers its items as the chat edition does.
+  `logs/<today>.reply.md`, which numbers its items in the order the chat edition lists them.
 - **Creating it** (P5, Cyber's way): Claude creates it with the scheduled-tasks tool
   from a Remote Control session (title, prompt, cron). The tool sets no folder or permission mode, so JL
   opens the task's Edit form, sets the folder to `/Users/kobol/Projects/UnveilingTracker` and the
@@ -8489,9 +8489,9 @@ Codex's settings (the link in the PR).
 | Job | Command |
 |---|---|
 | Rerun from the app | Run now: before 03:00 it skips (too early); from 03:00 it waits for 03:15; started from about 04:15 to 04:25 it can reach its 04:27 watchdog before its data-only edition (preflight, collect, metrics and that publish can take about 11 minutes); after 04:25 a data-only edition at most; after 11:00 it skips. On a Saturday a run started after 04:00 files nothing and writes no issue (the data-only day file and `E_TIMEOUT`, §8.2, A Saturday morning) |
-| Rerun a failed morning | Before about 04:15: Run now, or `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --trigger manual`, which keeps the morning's clock and is over by its 04:27 watchdog. With `--no-deadline`, which may run 75 minutes: only from 05:30, and by 09:45 for a full attempt with the Chinese pass; a start after 03:15 and before 05:30 would run into CyberTracker's 04:30 to 05:30 run, so preflight skips it (§8.2 "Cyber's run"). On a Saturday whose day file is stored and whose issue is not, the same `--no-deadline` rerun finds the issue due and writes only the issue (§8.2, Reruns). No rerun drafts between 04:30 and 05:30: Run now or a catch-up after 04:25 makes no agent call, so it meets CyberTracker's run only with fetches, pushes and a deploy |
-| Dry run, failure path | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --no-deadline`, plus `--simulate-failure` (the data-only path), `--simulate-issue-failure` (a Saturday's issue stage runs, then fails with `E_ISSUE`), `--no-issue`, `--clock-from HH:MM` (the run's clock rules are computed as if it started then, to rehearse a Saturday; with `--dry-run` only) or `--simulate-zh-failure` (the English-only path; P6's: P3 refuses the flag with exit 2, §8.2). It holds that checkout's `logs/.lock` for up to 77 minutes and may run both agents, so start it from 05:30 and by 01:40, to end before 03:00: a morning that finds the lock held does nothing, and from 04:30 to 05:30 its agents would meet CyberTracker's run. From midnight to 03:15 a run without `--date` is for the date that is not over yet, whose news window has not closed, so no draft can carry a valid `generated_at` and it ends `E_VALIDATION` (K-R1, 2026-12-09): start such a dry run before midnight, or give `--date` the day before (with `--force` when that day's full edition is published) |
-| Publish by hand | `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D` publishes a valid `drafts/D.json` as the full edition (the partial one when D's status record names a failed feed), the step that `E_PUBLISH` names (`--data-only` publishes the data-only edition, `--state` the staged Pace state, `--issue` a valid `drafts/D.issue.json` as a Saturday's weekly issue, checked against `logs/D.issue-context.json` and `logs/D.issue-evidence.json`, `--force` replaces a full edition, `--dry-run` writes into `logs/dry-run/D/`; §8.7). It takes `logs/.lock`, so it is refused while a run holds it, and it is refused off arm64, with a set `UT_CONTENT_DIR` unless it is a `--dry-run` (exit 2, §9.7) and, except for `--state` and `--dry-run`, after 11:00. It is no morning: it passes no re-check result, so it records no new script rung change and runs no report intake, and it looks at no Chinese draft until P6. A script change that a data-only edition of D already recorded stays in the full edition's `rung_changes`; any other is found again by the next morning's re-check, which also reads the open reports again (§5.8, §8.9) |
+| Rerun a failed morning | Before about 04:15: Run now, or `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --trigger manual`, which keeps the morning's clock and is over by its 04:27 watchdog. With `--no-deadline`, which may run 75 minutes: only from 05:30, and by 09:45 for a full attempt with the Chinese pass; a start after 03:15 and before 05:30 would run into CyberTracker's 04:30 to 05:30 run, so preflight skips it (§8.2 "Cyber's run"). On a Saturday whose full or partial day file is stored and whose issue is not, the same `--no-deadline` rerun finds the issue due and writes only the issue; a stored data-only day file is resumed, so that rerun files and then writes the issue (§8.2, Reruns). No rerun drafts between 04:30 and 05:30: Run now or a catch-up after 04:25 makes no agent call, so it meets CyberTracker's run only with fetches, pushes and a deploy |
+| Dry run, failure path | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --no-deadline`, plus `--simulate-failure` (the data-only path), `--simulate-issue-failure` (a Saturday's issue stage runs, then fails with `E_ISSUE`), `--no-issue`, `--clock-from HH:MM` (the run's clock rules are computed as if it started then, to rehearse a Saturday; with `--dry-run` only) or `--simulate-zh-failure` (the English-only path; P6's: P3 refuses the flag with exit 2, §8.2). It holds that checkout's `logs/.lock` for up to 77 minutes and may run the filing pass and, on a Saturday, the issue pass, so start it from 05:30 and by 01:40, to end before 03:00: a morning that finds the lock held does nothing, and from 04:30 to 05:30 its agents would meet CyberTracker's run. From midnight to 03:15 a run without `--date` is for the date that is not over yet, whose news window has not closed, so no draft can carry a valid `generated_at` and it ends `E_VALIDATION` (K-R1, 2026-12-09): start such a dry run before midnight, or give `--date` the day before (with `--force` when that day's full edition is published) |
+| Publish by hand | `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D` publishes a valid `drafts/D.json` as the full edition (the partial one when D's status record names a failed feed), the step that `E_PUBLISH` names (`--data-only` publishes the data-only edition, `--state` the staged Pace state, `--issue` a valid `drafts/D.issue.json` as a Saturday's weekly issue, checked against `logs/D.issue-context.json` and `logs/D.issue-evidence.json`, `--force` replaces a full edition (with `--issue`, a stored issue), `--dry-run` writes into `logs/dry-run/D/`; §8.7). It takes `logs/.lock`, so it is refused while a run holds it, and it is refused off arm64, with a set `UT_CONTENT_DIR` unless it is a `--dry-run` (exit 2, §9.7) and, except for `--state` and `--dry-run`, after 11:00. It is no morning: it passes no re-check result, so it records no new script rung change and runs no report intake, and it looks at no Chinese draft until P6. A script change that a data-only edition of D already recorded stays in the full edition's `rung_changes`; any other is found again by the next morning's re-check, which also reads the open reports again (§5.8, §8.9) |
 
 **What can stop a Saturday** (the weekly issue; the table that follows keeps its six rows for every morning, and a Saturday meets those causes too):
 
@@ -8504,8 +8504,8 @@ Codex's settings (the link in the PR).
   by about 04:21; the deploy check may end as a note ("The site did not show this issue within N minutes.") and the links check does not
   start. Nothing to do (§8.2, A Saturday morning).
 - **The issue pass fails or runs out of time.** `E_ISSUE`; the day file stands and the reply says the issue is not out. A rerun from 05:30
-  to 09:45 writes only the issue, or the hand publish `npm run publish -- --date D --issue` does when the draft validated and its publish
-  failed (the manual runs above; §8.7).
+  to 09:45 writes only the issue, or, when the draft validated, the hand publish `npm run publish -- --date D --issue` before 11:00 does
+  (the manual runs above; §8.7).
 - **`E_LIMIT` or `E_AUTH` during the issue pass.** The issue is not published and the day file stands; the issue record's note names the
   cause, and the run's code is `E_ISSUE` when it has no other. The usage window resets, or JL renews the token (§9.6), and then the
   rerun above.
@@ -8724,13 +8724,14 @@ Cyber's §9.8, with this project's paths: logs never committed; `pruneRunFiles()
 60 days (`pruneCache()` never enters a subfolder, so `cacheBodyDirs()` also lists `cache/feeds/arxiv/`,
 §4.13); `needs-review/D/` kept until Claude clears it when JL asks. The run log, the transcripts, the
 evidence files and the contexts of the passes, the candidates cut list, the re-check result, `D.summary.md`
-and `D.reply.md` are in `logs/`. A Saturday's issue pass adds to `logs/` `D.issue-context.json` (what the issue
-validator and a hand publish read), `D.issue-evidence.json`, `D.issue-validation.json` (the last check's
+and `D.reply.md` are in `logs/`. A Saturday's issue pass adds to `logs/` `D.issue-context.json` (what `validate
+--issue` and a hand publish read), `D.issue-evidence.json`, `D.issue-validation.json` (the last check's
 report) and the transcripts `D.issue-1.jsonl` and `D.issue-1-repair-1.jsonl`, each with a `.stderr` twin, and to
 `drafts/` its draft `D.issue.json` and its context copy `issue-context.json` (§8.2 stage 9a). `pruneRunFiles()`
 removes a dated file at 60 days by the date in its name and never an undated one such as
-`drafts/issue-context.json`, which the next Saturday replaces; `needs-review/D/` takes a copy of the issue draft,
-the context copy and every `logs/D.*` file when a run ends with an error code. `cacheBodyDirs()` leaves out `cache/openalex/`, the Pace's OpenAlex answers
+`drafts/issue-context.json`, which the next Saturday replaces; when a run that is not a dry run ends with an
+error code, `needs-review/D/` takes a copy of `drafts/D.json`, `drafts/context.json`, `drafts/D.issue.json`,
+`drafts/issue-context.json`, `packs/D.md` and every `logs/D.*` file (§8.2, Finish). `cacheBodyDirs()` leaves out `cache/openalex/`, the Pace's OpenAlex answers
 (§5.1, §5.4), so `pruneCache()` never removes one: `metrics --recompute` reads the cached answer of each
 OpenAlex request in D's `inputs` (§4.7, §8.4), and the backfill reuses cached answers (§5.4). Mornings
 add about 13,000 answers a year (36 a morning) and a backfill that refetches every week (the first, or
@@ -9517,8 +9518,8 @@ may give, DATE_MISMATCH); everything read is data; stop by `{{DEADLINE_LOCAL}}`;
 **`routine/REPAIR-ZH.md`**: as REPAIR.md, for the Chinese draft; it is told `{{EN_GENERATED_AT}}` too, the
 earliest `generated_at` the draft may give (DATE_MISMATCH).
 
-**`routine/PROMPT-ISSUE.md`** (about 90 lines). The prompts of the filing pass and the issue pass share no text. Its variables
-are `ISSUE_PROMPT_VARS` (§8.5). Its parts:
+**`routine/PROMPT-ISSUE.md`** (about 90 lines), a prompt of its own that the filing pass never reads, as `routine/PROMPT.md` is never
+read by the issue pass. Its variables are `ISSUE_PROMPT_VARS` (§8.5). Its parts:
 
 1. **Who and what:** the issue writer, unattended, for `{{DATE}}`, a Saturday; the week's findings are filed, so the pass
    ranks and explains them, in English only; nobody answers questions; the job ends with one JSON file.
@@ -9556,7 +9557,7 @@ are `ISSUE_PROMPT_VARS` (§8.5). Its parts:
    `TERM_DEFINED`); words (`WORDS`, `SENTENCE_LENGTH`, `READING_LEVEL`, `NO_EM_DASH`, `HYPE_WORDS`); the refs
    (`REF_UNKNOWN`); sources (`PRIMARY_ONLY`, `SOURCE_SEEN`, `SOURCE_URL`, `BLOCKED_HOST`); numbers (`NUMBER_SOURCED`);
    safety (`DUAL_USE`, `SECRET_LIKE`, `CANARY`). A test (`tests/prompts-issue.test.ts`) keeps the list equal to the codes
-   the validator's source names.
+   of the `issue` scope (`issueDraftCodes()`, §4.12) and to the codes the validator's source names.
 
 **`routine/REPAIR-ISSUE.md`** (about 20 lines): as REPAIR.md, for the issue draft: fix every error and soft-gate warning
 listed and change nothing else, preferring Edit; keep the finding ids and a new Learn piece's `l` source ids and
