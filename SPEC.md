@@ -5504,12 +5504,12 @@ with no id twice, `proposed`, the https addresses the fast routes have already p
 finding's fast reads were sent (below); each of the three maps is in code-unit id order, and `proposed` and
 `fast` default to empty); a finding not in `checked` counts as never checked. Only the `recheck` stage of
 a morning run (§8.2) writes it, never a dry run, a manual `recheck` or a morning that only writes the
-issue (§8.2), and `pruneCache()` never removes it. `writeRungWatch()` (`scripts/recheck.ts`) writes it
-whole through its schema: `checked` as the watch leaves it, and `proposed` and `fast` as the fast routes
+issue (§8.2), and `pruneCache()` never removes it. `recheckFindings()` hands `writeRungWatch()`
+(`scripts/recheck.ts`) `checked` as the watch leaves it, and `proposed` and `fast` as the fast routes
 leave them (as they were read when those did not run), less the ids that are no longer stored findings (a
-retracted finding is still stored, so its entries stay). A finding with no proposed address has no
-`proposed` entry, and a finding's list keeps its newest 50 addresses, the oldest dropped as the file is
-written. After the watch, each finding all of whose checks answered gets D. One with a script change keeps
+retracted finding is still stored, so its entries stay); `writeRungWatch()` writes the three whole through
+the schema. A finding with no proposed address has no `proposed` entry, and a finding's list keeps its
+newest 50 addresses, the oldest dropped as the file is written. After the watch, each finding all of whose checks answered gets D. One with a script change keeps
 its date instead, so it stays ahead of every finding checked that morning, and its next check finds
 nothing new if an edition recorded the change, or the change again if none did; a change from the
 Retraction Watch file comes again with the next Saturday's match. A finding that the 3 minutes or a budget
@@ -5579,7 +5579,7 @@ not hold (`routeOf()` of its Checked and later entries), because a second read o
 on cannot give `two_routes`, which needs a different route (§4.12): a finding Checked on a curator's
 record is not read for a curator, nor one Checked on a rerun for a rerun. A finding at `claimed` or
 `preprint` keeps every read. There is at most one proposal for each finding and kind, and at most 20 in
-a morning (`FAST_PROPOSALS_MAX`, in finding order), and none for an address already in the finding's
+a morning (`FAST_PROPOSALS_MAX`, in the order the findings were chosen), and none for an address already in the finding's
 `proposed`.
 
 - **`machine_proof`** (kind `proof_accepted`). A finding has this read when it has an arXiv id or a DOI
@@ -5592,8 +5592,10 @@ a morning (`FAST_PROPOSALS_MAX`, in finding order), and none for an address alre
   with `date` null, since a file has no merge day. A finding with a file found is not searched. Then
   one search for each other finding, for its first arXiv id (without `arxiv:` and the version), else its
   first own DOI; the first merged pull request of the answer is the proposal, its `date` the Taipei day
-  it was merged. A 404, an empty answer and an answer with open pull requests only are an answer of
-  none. The requests are the `mathlib-prs` feed's (§4.13).
+  it was merged. For a file, a 404 is an answer of none and any other 4xx that is no limit is not an
+  answer. For a search, an empty answer, an answer with open pull requests only and a 4xx that is no
+  limit (GitHub refusing the query) are an answer of none. The requests are the `mathlib-prs` feed's
+  (§4.13).
 - **`curator`** (kind `curator_record`). A finding has this read when one of its cited sources has an
   entry in `checkers.json` with route `curator` and `checked` among its rungs, is not blocked or local,
   and has a stored `sha256` in the archive index that is the hash of the page and not of an abstract
@@ -5602,8 +5604,8 @@ a morning (`FAST_PROPOSALS_MAX`, in finding order), and none for an address alre
   or to a local address refused), and its text is hashed as a snapshot is (`pageHash()`,
   `scripts/lib/page-hash.ts`, the one home of that rule); a hash that differs from the stored one is a
   proposal for the page, with `date` D. Four pages are read at once (`CURATOR_CONCURRENCY`). A page
-  that answers 4xx, or is not HTML, is an answer of none; one that fails, times out, is refused a
-  redirect or answers 5xx is not an answer.
+  that answers 4xx, or is not HTML or holds no text to compare, is an answer of none; one that fails,
+  times out, is refused a redirect or answers 5xx is not an answer.
 - **`rerun`** (kind `rerun_candidate`). A finding has this read when it is Open (`isOpen()`), has a DOI
   or an arXiv id (as `10.48550/arxiv.<id>`) without a comma or a bar, and the run has an OpenAlex
   client. One request `works?filter=doi:<a>|<b>|...&select=id,doi&per-page=100` names the DOIs of every
@@ -5619,12 +5621,13 @@ a morning (`FAST_PROPOSALS_MAX`, in finding order), and none for an address alre
 
 **Sent.** A finding takes D in `fast` only when every read it has was sent and answered. An answer is a
 usable one: any 2xx that parses, an empty one included, or a 4xx that is no limit, since GitHub or the
-page has refused the query and will refuse it tomorrow. A finding for which a read made no request (a
+page has refused the query and will refuse it tomorrow (the exceptions are a contents request for a file,
+of which only a 404 is an answer, and an OpenAlex request, of which a 4xx is none). A finding for which a read made no request (a
 budget, the time or a limit stopped it), got a 403 or 429, failed, timed out, answered 5xx or answered
 something that does not parse, or whose proposal the morning's cap dropped, keeps its old date in `fast`
 and is in `not_reached`, so it is first in its group the next morning. A GitHub answer of 403 or 429
-ends every GitHub read of the morning. A read finding with a proposal has the proposal's address added
-to `proposed`.
+ends every GitHub read of the morning. Each proposal made adds its address to the finding's `proposed`,
+whether or not all of the finding's reads were sent; a proposal the cap dropped adds none.
 
 **Memory.** `proposed` holds the addresses already proposed for each finding, in the order sent, at most
 50. The proposal of an address in the list is not made again, for any kind, so a curator's page, whose
@@ -5666,7 +5669,7 @@ asked, so a morning with no rerun read makes none. The result's `fast` and the l
 (§8.9) are the same summary, `{ read, not_reached, proposals, requests: { mathlib_prs, openalex, curator } }`:
 `read` the ids whose reads were all sent, `not_reached` the ids a budget, the time or a failure did not
 reach, `proposals` the number made, and `requests` the requests made to each source (`mathlib_prs` counts
-requests and retries against the feed's budget of 6, `curator` page requests including retries, and
+requests and retries against the feed's budget of 6, `curator` page requests, and
 `openalex` requests asked of the client, failures included). The standalone `npm run recheck` passes
 no key and fills `rungs.fast`. The morning run (§8.2, stage 4) passes no key either, copies no `fast`
 into its log and does not call `forgetProposed()`.
