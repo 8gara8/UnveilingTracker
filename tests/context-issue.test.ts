@@ -169,6 +169,18 @@ describe("learnCandidates(): the stored findings a new discovery may retell (SPE
     expect(ids(learnCandidates({ ...base, findings: [bio, other, math], issues: farIssues, learn: pieces }))).toContain(other.id);
   });
 
+  it("a concept card covers no field even when it lists findings, and the same piece as a discovery covers the field of its first finding", () => {
+    const first = fresh("math-2025-0101");
+    const other = fresh("math-2025-0106");
+    const named = [weekly(addDays(D, -7), "a-card")];
+    const card = piece("a-card", { kind: "concept", based_on: [first.id], published: "2026-01-01", updated: "2026-01-01" });
+    const asCard = learnCandidates({ ...base, findings: [first, other], issues: named, learn: [card] });
+    expect(ids(asCard)).toEqual([other.id]);
+    expect(asCard[0]!.reasons).toEqual(["rotation"]);
+    const asDiscovery = learnCandidates({ ...base, findings: [first, other], issues: named, learn: [{ ...card, kind: "discovery" }] });
+    expect(ids(asDiscovery)).toEqual([]);
+  });
+
   it("does not count the special issue's piece, nor an issue dated D or later, for rotation, and reports a first finding that is not stored", () => {
     const bio = fresh("bio-2025-0100");
     const other = fresh("bio-2025-0105");

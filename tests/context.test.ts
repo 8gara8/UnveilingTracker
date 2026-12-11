@@ -2050,7 +2050,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
   const FLAGGED = { finding_id: "bio-2026-0143", edition_date: null, term_id: null, issue_id: null, learn_id: null, path: "explainer.background", code: "BLOCKED_HOST" } as const;
   const recheckLog = (over: Json = {}): Json => ({ date: D, script: [], proposals: [], flagged: [], reports: null, rungs: null, intake: null, links: null, ...over });
 
-  it("writes drafts/context.json: the file parses with LegacyAgentContext and is the context of the files in the folder, byte for byte", async () => {
+  it("writes drafts/context.json: the file parses with FilingContext and is the context of the files in the folder, byte for byte", async () => {
     const root = world();
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r).toEqual({ code: 0, out: expect.stringMatching(/^Wrote drafts\/context\.json \(\d+ bytes\)\.\n$/), err: "" });
