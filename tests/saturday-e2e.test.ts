@@ -756,3 +756,37 @@ describe("a dry run of the Saturday", () => {
     expect(fs.existsSync(path.join(h.root, "drafts", `${S}.issue.json`))).toBe(true);
   }, TIMEOUT);
 });
+
+// ── Two clean runs ───────────────────────────────────────────────────────────────────────────────
+
+/** A clock that reads `base` for the first hour of real time, so that two runs a few seconds apart read the same instants (a stage that waits sees time stand still). */
+const pinnedClock = (base: number) => {
+  const t0 = Date.now();
+  return () => base + Math.floor((Date.now() - t0) / 3_600_000) * 3_600_000;
+};
+
+/** Every file of the remote's main under content/, by path, as text. */
+function remoteTree(h: Harness): Record<string, string> {
+  const names = h.git("ls-tree", "-r", "--name-only", "origin/main", "content").split("\n").filter(Boolean);
+  // `code_commit` is the sha of the harness's own seed commit, which differs between two worlds only by its commit time.
+  return Object.fromEntries(names.map((n) => [n, h.remoteFile(n)!.replace(/"code_commit": "[0-9a-f]{40}"/g, '"code_commit": "SHA"')]));
+}
+
+describe("two clean Saturdays", () => {
+  it("E23 two clean runs on the same world and a pinned clock publish the same bytes: every file under content/, the summary and the reply", async () => {
+    const out: { tree: Record<string, string>; summary: string; reply: string; subjects: string[] }[] = [];
+    for (let i = 0; i < 2; i++) {
+      const h = sat();
+      fakeMorning(h, issuePass(issueDraftOf(ctx)));
+      expect(await morning(h, ["--trigger", "schedule"], { now: pinnedClock(at(S, "03:20")) }), logOf(h)).toBe(0);
+      out.push({ tree: remoteTree(h), summary: summaryOf(h), reply: replyOf(h), subjects: subjects(h) });
+    }
+    const [a, b] = out as [typeof out[number], typeof out[number]];
+    expect(Object.keys(a.tree)).toEqual(Object.keys(b.tree));
+    for (const k of Object.keys(a.tree)) expect(a.tree[k] === b.tree[k], k).toBe(true);
+    expect(a.subjects).toEqual(b.subjects);
+    expect(a.summary).toBe(b.summary);
+    expect(a.reply).toBe(b.reply);
+    expect(Object.keys(a.tree)).toContain(`content/issues/${S}.json`);
+  }, TIMEOUT);
+});
