@@ -6740,8 +6740,9 @@ the order an issue's `waiting` uses (§4.16). `aiLandmarks()` is the findings fi
 order. `learnByKind()` returns `{ discovery, concept }`, each with the used pieces first (newest `first_used`, then newest `published`, then
 `id`) and then the unused (newest `published`, then `id`). `correctionsForIssue()` and `correctionsForLearn()` return the stored corrections
 whose `issue_id` or `learn_id` names the record, newest first. `screenedThisWeek()` returns `{ ranked, mornings }`: the sum of
-`runs[last].candidates.ranked` over the status files dated in the week that hold one, and how many such files there are; `ranked` is null
-when none does. `newestBrief()` and `briefByDate()` return a `Brief` (§6).
+`candidates.ranked` of the newest run record that has candidates, over the status files dated in the week that hold one, and how many such
+files there are; `ranked` is null when none does. A later record with no candidates (an issue-only rerun skips collect; a skipped Run now
+adds a record) leaves the morning's count in place, the rule the chat edition's day line uses for `R screened` (§8.8). `newestBrief()` and `briefByDate()` return a `Brief` (§6).
 
 **Before R3** the morning still writes a daily brief with a story (§12.1). The page treats it as it treats a day file: its story and
 items are filings by `first_brief`, its `rung_changes` are moves, and the Lead rule may pick its story's finding. The brief stays whole at

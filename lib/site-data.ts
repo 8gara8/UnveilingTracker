@@ -516,8 +516,10 @@ export function frontLearn(content: Pick<Content, "briefs" | "issues" | "learn">
 }
 
 /**
- * What the quiet line says of the status files (SPEC §7 "FrontPage and the front blocks"): the sum of `runs[last].candidates.ranked` over the status files dated in the week that
- * hold one, and how many such files there are; `ranked` is null when none does. A candidate ranked on two mornings counts twice, and the line says so.
+ * What the quiet line says of the status files (SPEC §7 "FrontPage and the front blocks"): the sum, over the status files dated in the week that hold one, of the
+ * `candidates.ranked` of each file's newest run record that has candidates (a later record with none, such as an issue-only rerun, which skips collect, or a skipped
+ * Run now, does not take the morning's count away, as the chat edition's day line reads it), and how many such files there are; `ranked` is null when none does.
+ * A candidate ranked on two mornings counts twice, and the line says so.
  */
 export function screenedThisWeek(
   content: Pick<Content, "status">, week: Pick<FrontWeek, "from" | "to">,
@@ -525,7 +527,7 @@ export function screenedThisWeek(
   const counts = content.status
     .filter((file) => file.date >= week.from && file.date <= week.to)
     .flatMap((file) => {
-      const ranked = file.runs.at(-1)?.candidates?.ranked;
+      const ranked = file.runs.findLast((run) => run.candidates !== null)?.candidates?.ranked;
       return ranked === undefined ? [] : [ranked];
     });
   return { ranked: counts.length === 0 ? null : counts.reduce((sum, n) => sum + n, 0), mornings: counts.length };
