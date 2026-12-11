@@ -4,9 +4,10 @@
 //
 // Cyber's scripts/lib/agent.ts `renderTemplate()` at the fork commit 3ced1fb, adapted: its rules and messages are Cyber's and the scan is one
 // regular expression instead of a loop (the same checks, no arithmetic to get wrong); it is moved here so that the prompts' test (tests/prompts.test.ts) holds it apart from the agent harness; `PROMPT_VARS` and `REPAIR_VARS` are
-// this project's lists (`FORMAT` and `MAX_FINDINGS` take the place of Cyber's `WEEKLY` and `MAX_ITEMS`). P6 adds the Chinese prompts'
-// lists beside them (SPEC §8.5: `ZH_CONTEXT_PATH`, `ZH_SCHEMA_PATH`, `STYLE_ZH_PATH`, `ZH_DRAFT_PATH`, `ZH_FETCH_BUDGET`,
-// `EN_GENERATED_AT`) and uses `renderTemplate()` as it stands.
+// this project's lists (`FORMAT` and `MAX_FINDINGS` take the place of Cyber's `WEEKLY` and `MAX_ITEMS`). The Saturday issue pass has its
+// own two lists beside them (`ISSUE_PROMPT_VARS` for routine/PROMPT-ISSUE.md and `ISSUE_REPAIR_VARS` for routine/REPAIR-ISSUE.md, SPEC §8.5).
+// P6 adds the Chinese prompts' lists beside them (SPEC §8.5: `ZH_CONTEXT_PATH`, `ZH_SCHEMA_PATH`, `STYLE_ZH_PATH`, `ZH_DRAFT_PATH`,
+// `ZH_FETCH_BUDGET`, `EN_GENERATED_AT`) and uses `renderTemplate()` as it stands.
 
 /** The `{{NAME}}` variables of routine/PROMPT.md (SPEC §8.5). */
 export const PROMPT_VARS = [
@@ -19,8 +20,25 @@ export const REPAIR_VARS = [
   "DATE", "DEADLINE_LOCAL", "DRAFT_PATH", "CONTEXT_PATH", "SCHEMA_PATH", "STYLE_PATH", "FETCH_BUDGET", "ERRORS_JSON",
 ] as const;
 
+/**
+ * The `{{NAME}}` variables of routine/PROMPT-ISSUE.md (SPEC §8.5): the Saturday issue pass writes one file from the issue context, so it needs
+ * no window, pack, format or finding count. `ISSUE_CONTEXT_PATH` is `drafts/issue-context.json`, `ISSUE_SCHEMA_PATH` the issue draft's JSON
+ * Schema, `ISSUE_DRAFT_PATH` the file the pass writes, `DEADLINE_LOCAL` the issue context's `deadline` as HH:MM Taipei, and `FETCH_BUDGET`
+ * the fetches the pass may spend on a new Learn piece (`issue_fetches`).
+ */
+export const ISSUE_PROMPT_VARS = [
+  "DATE", "ISSUE_CONTEXT_PATH", "ISSUE_SCHEMA_PATH", "STYLE_PATH", "ISSUE_DRAFT_PATH", "FETCH_BUDGET", "DEADLINE_LOCAL",
+] as const;
+
+/** The `{{NAME}}` variables of routine/REPAIR-ISSUE.md (SPEC §8.5): the issue pass's list and the validator's findings, as `REPAIR_VARS` does for the day draft. */
+export const ISSUE_REPAIR_VARS = [
+  "DATE", "ISSUE_CONTEXT_PATH", "ISSUE_SCHEMA_PATH", "STYLE_PATH", "ISSUE_DRAFT_PATH", "FETCH_BUDGET", "DEADLINE_LOCAL", "ERRORS_JSON",
+] as const;
+
 export type PromptVar = (typeof PROMPT_VARS)[number];
 export type RepairVar = (typeof REPAIR_VARS)[number];
+export type IssuePromptVar = (typeof ISSUE_PROMPT_VARS)[number];
+export type IssueRepairVar = (typeof ISSUE_REPAIR_VARS)[number];
 
 /**
  * Fills a routine template. Every "{{" must open a `{{NAME}}` placeholder with NAME in [A-Z_]+ and a string value of its own in `vars`; the
