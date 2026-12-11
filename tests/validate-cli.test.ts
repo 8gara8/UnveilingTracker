@@ -1,4 +1,4 @@
-// The validator's command line, scripts/validate.ts (SPEC §8.6, §10 P1 milestone): its three forms and every flag, the exit codes
+// The validator's command line, scripts/validate.ts (SPEC §8.6, §10 P1 milestone): its four forms and every flag, the exit codes
 // (0 valid, 1 invalid, 2 usage or an input the run cannot use), every refusal, the defaults of each input, the stored records the
 // English and Chinese forms hand the engine, the text and `--json` output and their order, `--all` on empty, missing, valid and
 // invalid folders, and the milestone lines run over whatever fixtures exist (each invalid fixture exits 1 with exactly the code in its
@@ -187,18 +187,18 @@ const WEEKDAY_ABS = absFlags(WEEKDAY_FLAGS);
 // ── The usage text and the package scripts ───────────────────────────────────────────────────────
 
 describe("the usage text and the package scripts", () => {
-  it("U1: USAGE shows SPEC §8.6's three forms, each with --json, and names every flag the command takes", () => {
+  it("U1: USAGE shows SPEC §8.6's four forms, each with --json, and names every flag the command takes", () => {
     const spec = read("SPEC.md");
     const block = spec.slice(spec.indexOf("### 8.6 validate.ts"), spec.indexOf("### 8.7 publish.ts"));
     const forms = block.split("\n").filter((l) => l.startsWith("tsx scripts/validate.ts ")).map((l) => l.slice("tsx scripts/validate.ts ".length));
-    expect(forms).toHaveLength(3);
+    expect(forms).toHaveLength(4);
     const usage = USAGE.split("\n").slice(1).map((l) => l.trim());
-    expect(usage).toHaveLength(3);
+    expect(usage).toHaveLength(4);
     forms.forEach((form, i) => {
       const own = form.replace(/ \[--json\]$/, "");
       expect(usage[i]).toBe(`npm run validate -- ${own} [--json]`);
     });
-    for (const flag of ["--all", "--dir", "--context", "--evidence", "--metrics", "--pack", "--zh", "--zh-context", "--zh-evidence", "--json"]) {
+    for (const flag of ["--all", "--dir", "--context", "--evidence", "--metrics", "--pack", "--zh", "--zh-context", "--zh-evidence", "--issue", "--json"]) {
       expect(USAGE).toContain(flag);
     }
   });
@@ -227,6 +227,9 @@ describe("the usage text and the package scripts", () => {
 describe("usage errors: exit 2, the message and the usage text on standard error, nothing on standard output", () => {
   const ENGLISH = "the English form (FILE alone)";
   const CHINESE = "the Chinese form (FILE --zh EN_FILE)";
+  const ISSUE = "the issue form (FILE --issue)";
+  // `--context` and `--evidence` serve the English form and the issue form.
+  const BOTH = `${ENGLISH} or ${ISSUE}`;
   const cases: [string, string[], RegExp][] = [
     ["no arguments", [], /^Give exactly one FILE to validate, or --all\./],
     ["two files", ["a.json", "b.json"], /^Give exactly one FILE to validate, or --all\./],
@@ -247,8 +250,8 @@ describe("usage errors: exit 2, the message and the usage text on standard error
     ["--zh with an empty value", ["a.json", "--zh", ""], /^--zh needs a value\./],
     ["an empty file name", [""], /^A file name is empty\./],
     ["--all with a file", ["--all", "a.json"], /^--all takes no FILE: give the folder with --dir\./],
-    ["--all with --context", ["--all", "--context", "c.json"], new RegExp(`^--context belongs to ${escapeRe(ENGLISH)}, not to --all\\.`)],
-    ["--all with --evidence", ["--all", "--evidence", "c.json"], new RegExp(`^--evidence belongs to ${escapeRe(ENGLISH)}, not to --all\\.`)],
+    ["--all with --context", ["--all", "--context", "c.json"], new RegExp(`^--context belongs to ${escapeRe(BOTH)}, not to --all\\.`)],
+    ["--all with --evidence", ["--all", "--evidence", "c.json"], new RegExp(`^--evidence belongs to ${escapeRe(BOTH)}, not to --all\\.`)],
     ["--all with --metrics", ["--all", "--metrics", "c.json"], new RegExp(`^--metrics belongs to ${escapeRe(ENGLISH)}, not to --all\\.`)],
     ["--all with --pack", ["--all", "--pack", "c.json"], new RegExp(`^--pack belongs to ${escapeRe(ENGLISH)}, not to --all\\.`)],
     ["--all with --zh", ["--all", "--zh", "e.json"], new RegExp(`^--zh belongs to ${escapeRe(CHINESE)}, not to --all\\.`)],
@@ -257,11 +260,22 @@ describe("usage errors: exit 2, the message and the usage text on standard error
     ["--dir without --all", ["a.json", "--dir", "d"], new RegExp(`^--dir belongs to --all, not to ${escapeRe(ENGLISH)}\\.`)],
     ["--zh-context without --zh", ["a.json", "--zh-context", "c.json"], new RegExp(`^--zh-context belongs to ${escapeRe(CHINESE)}, not to ${escapeRe(ENGLISH)}\\.`)],
     ["--zh-evidence without --zh", ["a.json", "--zh-evidence", "c.json"], new RegExp(`^--zh-evidence belongs to ${escapeRe(CHINESE)}, not to ${escapeRe(ENGLISH)}\\.`)],
-    ["--zh with --context", ["a.zh.json", "--zh", "e.json", "--context", "c.json"], new RegExp(`^--context belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(CHINESE)}\\.`)],
-    ["--zh with --evidence", ["a.zh.json", "--zh", "e.json", "--evidence", "c.json"], new RegExp(`^--evidence belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(CHINESE)}\\.`)],
+    ["--zh with --context", ["a.zh.json", "--zh", "e.json", "--context", "c.json"], new RegExp(`^--context belongs to ${escapeRe(BOTH)}, not to ${escapeRe(CHINESE)}\\.`)],
+    ["--zh with --evidence", ["a.zh.json", "--zh", "e.json", "--evidence", "c.json"], new RegExp(`^--evidence belongs to ${escapeRe(BOTH)}, not to ${escapeRe(CHINESE)}\\.`)],
     ["--zh with --metrics", ["a.zh.json", "--zh", "e.json", "--metrics", "c.json"], new RegExp(`^--metrics belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(CHINESE)}\\.`)],
     ["--zh with --pack", ["a.zh.json", "--zh", "e.json", "--pack", "c.json"], new RegExp(`^--pack belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(CHINESE)}\\.`)],
     ["--zh with --dir", ["a.zh.json", "--zh", "e.json", "--dir", "d"], new RegExp(`^--dir belongs to --all, not to ${escapeRe(CHINESE)}\\.`)],
+    ["--all with --issue", ["--all", "--issue"], new RegExp(`^--issue belongs to ${escapeRe(ISSUE)}, not to --all\\.`)],
+    ["--zh with --issue", ["a.zh.json", "--zh", "e.json", "--issue"], new RegExp(`^--issue belongs to ${escapeRe(ISSUE)}, not to ${escapeRe(CHINESE)}\\.`)],
+    ["--issue with --metrics", ["a.issue.json", "--issue", "--metrics", "c.json"], new RegExp(`^--metrics belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(ISSUE)}\\.`)],
+    ["--issue with --pack", ["a.issue.json", "--issue", "--pack", "c.json"], new RegExp(`^--pack belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(ISSUE)}\\.`)],
+    ["--issue with --zh-context", ["a.issue.json", "--issue", "--zh-context", "c.json"], new RegExp(`^--zh-context belongs to ${escapeRe(CHINESE)}, not to ${escapeRe(ISSUE)}\\.`)],
+    ["--issue with --zh-evidence", ["a.issue.json", "--issue", "--zh-evidence", "c.json"], new RegExp(`^--zh-evidence belongs to ${escapeRe(CHINESE)}, not to ${escapeRe(ISSUE)}\\.`)],
+    ["--issue with --dir", ["a.issue.json", "--issue", "--dir", "d"], new RegExp(`^--dir belongs to --all, not to ${escapeRe(ISSUE)}\\.`)],
+    ["--issue given twice", ["a.issue.json", "--issue", "--issue"], /^--issue is given twice\./],
+    ["--issue given a value", ["a.issue.json", "--issue=yes"], /--issue/],
+    ["--issue with no FILE", ["--issue"], /^Give exactly one FILE to validate, or --all\./],
+    ["--issue with two files", ["a.issue.json", "b.issue.json", "--issue"], /^Give exactly one FILE to validate, or --all\./],
     ["--zh with no FILE", ["--zh", "e.json"], /^Give exactly one FILE to validate, or --all\./],
     ["--zh with two files", ["a.zh.json", "b.zh.json", "--zh", "e.json"], /^Give exactly one FILE to validate, or --all\./],
   ];
@@ -887,9 +901,9 @@ function EDITIONS_LIST(): EditionName[] {
 
 // ── The agent-writable copies of a context ───────────────────────────────────────────────────────
 
-describe("the refusal of drafts/context.json and drafts/D.zh-context.json", () => {
+describe("the refusal of drafts/context.json, drafts/issue-context.json and drafts/D.zh-context.json", () => {
   const MESSAGE = (flag: string, given: string): string =>
-    `--${flag}: ${given} is the drafting agent's writable copy of a context and is never read; give the run's own copy in logs/ (logs/D.context.json or logs/D.zh-context.json).`;
+    `--${flag}: ${given} is the drafting agent's writable copy of a context and is never read; give the run's own copy in logs/ (logs/D.context.json, logs/D.zh-context.json or logs/D.issue-context.json).`;
 
   /** A run whose `drafts/` also holds the agent's two copies, which are valid. */
   function withCopies(): Run {

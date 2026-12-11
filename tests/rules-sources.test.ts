@@ -202,7 +202,7 @@ describe("the sources group", () => {
   it("runs each rule in the modes of its code in the rule table", () => {
     for (const r of sourcesRules) {
       const info = RULE_CODE_TABLE.find((row) => row.code === r.codes[0])!;
-      expect([...r.scope].sort(), r.codes[0]).toEqual([...info.scopes].sort());
+      expect([...r.scope].sort(), r.codes[0]).toEqual(info.scopes.filter((s) => s !== "issue").sort());
     }
     expect(Object.fromEntries(sourcesRules.map((r) => [r.codes[0], r.scope]))).toEqual({
       PRIMARY_ONLY: ["draft", "published"], SOURCE_SEEN: ["draft"], SOURCE_URL: ["draft", "published"], GO_DEEPER: ["draft", "published"],

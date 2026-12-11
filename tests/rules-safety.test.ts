@@ -232,7 +232,7 @@ describe("the safety group", () => {
   it("runs each rule in the modes of its code in the rule table: all four in every mode, the Chinese draft's included", () => {
     for (const r of safetyRules) {
       const info = RULE_CODE_TABLE.find((row) => row.code === r.codes[0])!;
-      expect([...r.scope].sort(), r.codes[0]).toEqual([...info.scopes].sort());
+      expect([...r.scope].sort(), r.codes[0]).toEqual(info.scopes.filter((s) => s !== "issue").sort());
     }
     expect(Object.fromEntries(safetyRules.map((r) => [r.codes[0], r.scope]))).toEqual({
       DUAL_USE: ["draft", "published", "zh"], SECRET_LIKE: ["draft", "published", "zh"], CANARY: ["draft", "published", "zh"], BLOCKED_HOST: ["draft", "published", "zh"],

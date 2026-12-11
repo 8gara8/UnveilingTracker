@@ -18,7 +18,7 @@ import {
   RULES, RULE_CODE_TABLE, RULE_GROUPS, RULE_GROUP_NAMES, codeInfo, codesOfGroup, ruleCodes, uncoveredCodes,
   type RuleGroup, type RuleGroupName,
 } from "@/lib/rules";
-import { OLD_FORMAT_ONLY, dayDraftCodes } from "@/lib/rules";
+import { OLD_FORMAT_ONLY, dayDraftCodes, issueDraftCodes } from "@/lib/rules";
 import { RULE_GROUPS as GROUPS_FROM_INDEX } from "@/lib/rules/index";
 import {
   ARCHIVE_WARNING_CODES, ENGINE_CODES, beingPublishedOf, buildDraftInput, buildPublishedInput, comparePaths, runRules, sortIssues,
@@ -1284,6 +1284,48 @@ describe("OLD_FORMAT_ONLY and dayDraftCodes(): the draft rules a day is not judg
   });
 });
 
+describe("the issue scope and issueDraftCodes(): the codes the Saturday issue's draft is judged by", () => {
+  const EXPECTED = [
+    "SCHEMA", "DATE_MISMATCH", "REF_UNKNOWN", "SOURCE_IDS", "ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "PRIMARY_ONLY", "SOURCE_SEEN",
+    "SOURCE_URL", "NUMBER_SOURCED", "WORDS", "SENTENCE_LENGTH", "HYPE_WORDS", "TERM_DEFINED", "READING_LEVEL", "NO_EM_DASH", "DUAL_USE", "SECRET_LIKE", "CANARY",
+    "BLOCKED_HOST",
+  ];
+
+  it("names the 22 codes of the table that carry the `issue` scope, in the table's order", () => {
+    expect(issueDraftCodes()).toEqual(EXPECTED);
+    expect(RULE_CODE_TABLE.filter((r) => r.scopes.includes("issue")).map((r) => r.code)).toEqual(EXPECTED);
+  });
+
+  it("gives the scope to the four issue and Learn codes besides `published`, and not to BREAKING, which judges the day file", () => {
+    for (const code of ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS"]) expect(codeInfo(code)!.scopes, code).toEqual(["published", "issue"]);
+    expect(codeInfo("BREAKING")!.scopes).toEqual(["published"]);
+    expect(issueDraftCodes()).not.toContain("BREAKING");
+  });
+
+  it("keeps the codes of the draft only (REF_UNKNOWN, SOURCE_SEEN, NUMBER_SOURCED) at `draft` and `issue`, never `published`", () => {
+    for (const code of ["REF_UNKNOWN", "SOURCE_SEEN", "NUMBER_SOURCED"]) expect(codeInfo(code)!.scopes, code).toEqual(["draft", "issue"]);
+  });
+
+  it("is no engine mode: no rule of the registry lists it, and every rule runs only in modes its codes have", () => {
+    for (const rule of RULES) expect(rule.scope as readonly string[], rule.codes[0]).not.toContain("issue");
+  });
+
+  it("holds no Chinese, seed or old-format-only code: the issue is English and its own record", () => {
+    for (const code of issueDraftCodes()) {
+      const info = codeInfo(code)!;
+      expect(info.scopes, code).not.toContain("seed");
+      expect(info.group, code).not.toBe("zh");
+      expect(OLD_FORMAT_ONLY, code).not.toContain(code);
+    }
+  });
+
+  it("returns a fresh list each time, so a caller may sort it", () => {
+    const first = issueDraftCodes();
+    first.reverse();
+    expect(issueDraftCodes()).toEqual(EXPECTED);
+  });
+});
+
 describe("the table of codes", () => {
   const spec = fs.readFileSync(path.join(ROOT, "SPEC.md"), "utf8");
   const start = spec.indexOf("| Code | H/S | Check |");
@@ -1308,7 +1350,10 @@ describe("the table of codes", () => {
     expect(RULE_CODE_TABLE.map((r) => r.severity)).toEqual(specCodes.map((s) => s.kind));
     const at = RULE_CODE_TABLE.findIndex((r) => r.code === "SOURCE_IDS");
     expect(RULE_CODE_TABLE.slice(at + 1, at + 6).map((r) => r.code)).toEqual(R1_CODES);
-    for (const code of R1_CODES) expect(codeInfo(code), code).toMatchObject({ severity: "H", scopes: ["published"], tests: ["T"], group: "structure" });
+    // four of the five also judge the Saturday issue's draft (the `issue` scope); BREAKING judges the day file, which is a stored record in every mode
+    for (const code of R1_CODES) {
+      expect(codeInfo(code), code).toMatchObject({ severity: "H", scopes: code === "BREAKING" ? ["published"] : ["published", "issue"], tests: ["T"], group: "structure" });
+    }
   });
 
   it("limits the codes the spec marks (published) or (seed) to that mode, and no other code to one of them alone", () => {
@@ -1323,7 +1368,8 @@ describe("the table of codes", () => {
   it("reads \"Stored records\" the way the spec does: which codes run in which modes", () => {
     const withMode = (mode: string) => RULE_CODE_TABLE.filter((r) => (r.scopes as readonly string[]).includes(mode)).map((r) => r.code);
     // the tests on the run's own inputs run in draft mode only
-    const draftOnly = RULE_CODE_TABLE.filter((r) => r.scopes.length === 1 && r.scopes[0] === "draft").map((r) => r.code);
+    // (the `issue` scope, the Saturday draft's, is no engine mode: REF_UNKNOWN, SOURCE_SEEN and NUMBER_SOURCED carry it besides `draft`)
+    const draftOnly = RULE_CODE_TABLE.filter((r) => r.scopes.filter((m) => m !== "issue").length === 1 && r.scopes.filter((m) => m !== "issue")[0] === "draft").map((r) => r.code);
     expect(draftOnly).toEqual(["REF_UNKNOWN", "DUPLICATE", "RETURN_NEW_FACT", "SOURCE_SEEN", "NUMBER_SOURCED", "REPORT_DECISION", "REPORT_UPHELD"]);
     expect(RULE_CODE_TABLE.filter((r) => r.scopes.length === 1 && r.scopes[0] === "zh").map((r) => r.code)).toEqual(["ZH_KEYS", "ZH_PARITY", "ZH_OFFICIAL"]);
     expect(withMode("seed")).toEqual(["SUBFIELD_UNKNOWN", "ZH_RUNG_LABEL", "SEED_SOURCES", "CATCHUP_SPAN"]);
@@ -1337,7 +1383,7 @@ describe("the table of codes", () => {
     ]);
     // every safety code reads a Chinese string as it reads an English one, BLOCKED_HOST included
     expect(RULE_CODE_TABLE.filter((r) => r.group === "safety").map((r) => r.scopes)).toEqual([
-      ["draft", "published", "zh"], ["draft", "published", "zh"], ["draft", "published", "zh"], ["draft", "published", "zh"],
+      ["draft", "published", "zh", "issue"], ["draft", "published", "zh", "issue"], ["draft", "published", "zh", "issue"], ["draft", "published", "zh", "issue"],
     ]);
     // DATE_MISMATCH is the one structure code that a Chinese draft is judged for
     expect(RULE_CODE_TABLE.filter((r) => r.group === "structure" && (r.scopes as readonly string[]).includes("zh")).map((r) => r.code)).toEqual(["DATE_MISMATCH"]);
