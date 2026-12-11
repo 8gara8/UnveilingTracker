@@ -701,8 +701,9 @@ export function chatInputFor(src: ChatSource): ChatInput {
       content, runs, notes: orderNotes([...rebuiltNotes(date, day, content, runs, "issue", dryRun), ...extra]), dryRun, ...routing,
     };
   }
-  // Any other Saturday says plainly whether its issue is out; no other day has the line.
-  const issueLine = saturday ? issueLineFor(date, runs, dryRun) : null;
+  // Any other Saturday says plainly whether its issue is out; no other day has the line, and no Saturday whose issue is stored does (a failed rerun
+  // of a morning that published its issue must not say the issue was not written), nor a stored brief of the three weekday formats (no issue then).
+  const issueLine = saturday && issue === null && weekdayStored === null ? issueLineFor(date, runs, dryRun) : null;
 
   if (weekdayStored && (left === "full" || left === "partial")) {
     return { kind: "published", brief: weekdayStored, content, runs, notes: orderNotes([...rebuiltNotes(date, weekdayStored, content, runs, "published", dryRun), ...extra]), dryRun };

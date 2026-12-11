@@ -4018,6 +4018,30 @@ describe("a Saturday's reply always says whether the issue is out (SPEC §8.8)",
     // A morning that left nothing published is the failed format, and the stored issue is not mentioned.
     const failedInput = chatInputFor({ date, content: w.content, runs: [runRecord(date, { outcome: "failed", edition: null, error_code: "E_AGENT" })], siteUrl: SITE });
     expect(failedInput.kind).toBe("failed");
+    // The issue is stored, so no run record may make the failed format say it was not written (no `issue` record, a failed one or a skipped one).
+    for (const issue of [null, issueRecord(date, "failed"), issueRecord(date, "skipped_late"), issueRecord(date, "not_run")]) {
+      const failedRun = runRecord(date, { outcome: "failed", edition: null, error_code: "E_PUBLISH", full_published_at: null, issue });
+      const text = chatFor(w.content, date, { runs: [failedRun] });
+      expect(text, String(issue?.outcome)).toContain(`failed** (E_PUBLISH)`);
+      expect(text, String(issue?.outcome)).not.toContain("Weekly issue");
+    }
+  });
+
+  it("says nothing of an issue on a Saturday brief of the old formats, a data-only one included", () => {
+    const old = weekdayBriefs(sample()).find((b) => weekday(b.date) === 6)!;
+    const input = chatInputFor({
+      date: old.date, content: sample(), siteUrl: SITE,
+      runs: [runRecord(old.date, { outcome: "published_data_only", edition: "data_only", error_code: "E_AGENT" })],
+    });
+    expect(input.kind).toBe(old.edition === "data_only" ? "data_only" : "published");
+    const asData = copyOfSample();
+    (asData.briefs.find((b) => b.date === old.date) as { edition: string }).edition = "data_only";
+    const dataOnly = chatInputFor({
+      date: old.date, content: asData, siteUrl: SITE,
+      runs: [runRecord(old.date, { outcome: "published_data_only", edition: "data_only", error_code: "E_AGENT" })],
+    });
+    expect(dataOnly.kind).toBe("data_only");
+    expect(renderChat(dataOnly, SITE)).not.toContain("Weekly issue");
   });
 });
 
