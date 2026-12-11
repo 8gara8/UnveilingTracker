@@ -102,6 +102,15 @@ describe("validateDay(): the door", () => {
     expect(result.issues.map((i) => [i.code, i.path])).toEqual([["RULE_ERROR", "(engine)"]]);
     expect(result.issues[0]!.message).toMatch(/filing context/);
   });
+  it("reports the same one RULE_ERROR, and does not throw, for a context that is missing or has no format", () => {
+    for (const context of [undefined, null, {}]) {
+      const inputs = { ...dayDraftInputs(), context } as unknown as Parameters<typeof validateDay>[1];
+      const result = validateDay(dayDraft(), inputs);
+      expect(result.draft).toBeNull();
+      expect(result.issues.map((i) => [i.code, i.path])).toEqual([["RULE_ERROR", "(engine)"]]);
+      expect(result.issues[0]!.message).toMatch(/filing context/);
+    }
+  });
   it("turns a rule that throws into one RULE_ERROR and keeps the parsed draft", () => {
     const boom: Rule = { codes: ["COUNTS"], severity: "error", scope: ["draft"], needs: [], uses: [], check: () => { throw new Error("broken"); } };
     const result = validateDay(dayDraft(), { ...dayDraftInputs(), rules: [boom] });
