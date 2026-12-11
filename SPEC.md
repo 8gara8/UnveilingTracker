@@ -5892,7 +5892,7 @@ RUNG_EVIDENCE then checks against the cited source (§4.12). The journal-version
 | Route | What the watch reads (script) | Proposal kind | What the filing pass does |
 |---|---|---|---|
 | `peer_review` | The journal-version check above | Script change, as above | Unchanged |
-| `machine_proof` | The merged pull requests of `leanprover-community/mathlib4` that name the finding's arXiv id or DOI, and the `artefacts.lean` files the finding cites under that repository, on `master` (the feed `mathlib-prs`, §4.13) | `proof_accepted` (`url` the pull request or the file) | Opens it, and records `machine_proof` only when the proof states the finding's result |
+| `machine_proof` | The merged pull requests of `leanprover-community/mathlib4` that name the arXiv id or DOI of a finding of a field the feed covers (its `fields`, mathematics), and the `artefacts.lean` files a finding of any field cites under that repository, on `master` (the feed `mathlib-prs`, §4.13) | `proof_accepted` (`url` the pull request or the file) | Opens it, and records `machine_proof` only when the proof states the finding's result |
 | `curator` | A cited source with a `curator` entry in `checkers.json` (§4.11), read again and compared with the archive index's `sha256` for that URL | `curator_record` (`url` the page) | Reads the page and records `curator` only when the curator lists the result as solved, verified or recorded |
 | `rerun` | For an Open finding (`isOpen()`) with a DOI or an arXiv id (as `10.48550/arxiv.<id>`): the works OpenAlex lists as citing it since its `first_published`, whose title or abstract names a reproduction or replication | `rerun_candidate` (`url` the citing work) | Reads it and records `rerun` only when another team reports rerunning the result with the released code, data or weights |
 | `experts` | Nothing: no platform on `config/post-hosts.json` offers a search without signing in, and the run never signs in (§0.2) | None | Searches for named researchers' posts about each `open_claims` finding, `big_if_holds` first, and records `experts` on two outside posts from different affiliations, each snapshotted (SOURCE_SEEN) |
@@ -5933,8 +5933,13 @@ record is not read for a curator, nor one Checked on a rerun for a rerun. A find
 a morning (`FAST_PROPOSALS_MAX`, in the order the findings were chosen), and none for an address already in the finding's
 `proposed`.
 
-- **`machine_proof`** (kind `proof_accepted`). A finding has this read when it has an arXiv id or a DOI
-  that can stand inside the quotes of a search, or a `.lean` file under `leanprover-community/mathlib4`.
+- **`machine_proof`** (kind `proof_accepted`). A finding has this read when it is of a field the `mathlib-prs`
+  feed lists in its `fields` (`config/sources.yaml`: mathematics) and has an arXiv id or a DOI that can stand
+  inside the quotes of a search, or when it cites a `.lean` file under `leanprover-community/mathlib4`, in
+  any field. A finding of another field with no such file has no `machine_proof` read, makes no search
+  and takes no place in the morning's cap, since a mathlib pull request that names a biology paper does not
+  exist and the feed's 6 requests are for the findings that can have one; a finding of another field that
+  cites such a file is read for the file alone.
   The files come first: for each of at most 2 paths of the finding's `artefacts.lean` that sit under
   the repository (`mathlibFilePath()`: a `.lean` path in an address
   `github.com/<repo>/blob/<ref>/<path>` or `raw.githubusercontent.com/<repo>/<ref>/<path>`, with

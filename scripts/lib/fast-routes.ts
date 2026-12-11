@@ -154,9 +154,15 @@ interface Outcome {
 
 // ── The plan for each finding ────────────────────────────────────────────────────────────────────
 
-function planFor(f: Finding, o: FastWatchOptions, hasMathlibFeed: boolean, held: FastCandidate["held"]): Plan {
+/**
+ * What one finding is read for. `mathlibFields` is the `mathlib-prs` feed's own `fields` list, null when the registry has no such feed: the search names an arXiv id or a DOI, so it is made
+ * only for a finding of a field the feed covers (a mathlib pull request naming a biology paper does not exist, and the feed's 6 requests are for the findings that can have one); a finding
+ * that cites a `.lean` file under the repository is read for the file in any field.
+ */
+function planFor(f: Finding, o: FastWatchOptions, mathlibFields: readonly string[] | null, held: FastCandidate["held"]): Plan {
   const checkers = o.config.checkers.checkers;
   const mathlibId = (() => {
+    if (mathlibFields === null || !mathlibFields.includes(f.field)) return null;
     const arxiv = firstArxivId(f);
     if (arxiv !== null && isSearchableId(arxiv)) return arxiv;
     return ownDoisOf(f).find((d) => isSearchableId(d)) ?? null;
@@ -178,7 +184,7 @@ function planFor(f: Finding, o: FastWatchOptions, hasMathlibFeed: boolean, held:
     return doi !== null && !/[,|]/.test(doi) ? doi : null;
   })();
   const reads: FastRead[] = [];
-  if (hasMathlibFeed && (mathlibId !== null || paths.length > 0)) reads.push("machine_proof");
+  if (mathlibFields !== null && (mathlibId !== null || paths.length > 0)) reads.push("machine_proof");
   if (curator !== null) reads.push("curator");
   if (o.openalex !== null && rerunDoi !== null) reads.push("rerun");
   // A finding already Checked is read only for a route it does not hold (§5.8): a curator's page for one that already stands on a curator's record would give a proposal that is no second route.
@@ -261,7 +267,7 @@ async function run(o: FastWatchOptions, counts: FastWatchResult["requests"]): Pr
   for (const f of o.findings) {
     if (f.rung !== "claimed" && f.rung !== "preprint" && f.rung !== "checked") continue;
     const held = heldRoutes(f, o);
-    const plan = planFor(f, o, mathlibFeed !== undefined, held);
+    const plan = planFor(f, o, mathlibFeed?.fields ?? null, held);
     plans.set(f.id, plan);
     candidates.push({
       id: f.id, rung: f.rung, first_published: f.first_published, big_if_holds: isBigClaimWaiting(f), ai: hasAiRole(filedAs(f, corrections, date)),

@@ -277,7 +277,8 @@ describe("the machine_proof read: a merged mathlib pull request that names the p
 
   it("searches for the first own DOI when the finding has no arXiv id", async () => {
     const w = world();
-    const f = finding("soc-2026-0146");
+    // The sample's own finding with a DOI and no arXiv id is a social science one, which the feed does not cover: it is made a mathematics finding for the read.
+    const f = finding("soc-2026-0146", (g) => { g.field = "mathematics"; });
     const fake = feedFake(searchRoute({ "10.5281/zenodo.99900002": fx("mathlib/search-hit.json") }));
     const r = await runFast(w, fake, { findings: [f] });
     expect(askedSearchIds(fake.calls)).toEqual(["10.5281/zenodo.99900002"]);
@@ -286,7 +287,8 @@ describe("the machine_proof read: a merged mathlib pull request that names the p
 
   it("proposes a move to Confirmed, not Checked, for a finding that is already Checked through another route", async () => {
     const w = world();
-    const r = await runFast(w, feedFake(searchRoute({ "2608.99103": fx("mathlib/search-hit.json") })), { findings: [finding("earth-2026-0136")] });
+    // `earth-2026-0136` is an earth science finding, which the feed does not cover: it is made a mathematics finding for the read.
+    const r = await runFast(w, feedFake(searchRoute({ "2608.99103": fx("mathlib/search-hit.json") })), { findings: [finding("earth-2026-0136", (g) => { g.field = "mathematics"; })] });
     expect(r.proposals.map((p) => [p.finding_id, p.to])).toEqual([["earth-2026-0136", "confirmed"]]);
   });
 
@@ -329,6 +331,37 @@ describe("the machine_proof read: a merged mathlib pull request that names the p
     const fake = feedFake();
     await runFast(w, fake, { findings: [finding(MATH_ID)] });
     expect(fake.calls).toEqual([mathlibSearchUrl(MATH_ARXIV)]);
+  });
+
+  it("makes no search for a finding of a field the feed does not cover, and so spends no request and takes no cap place on it", async () => {
+    const w = world();
+    const fake = feedFake(searchRoute());
+    // a biology, a chemistry and an earth science preprint, each with an arXiv id and a DOI: none of them can be named by a mathlib pull request
+    const fields = ["biology", "chemistry", "earth"];
+    const findings = clones(3, (f, k) => { f.field = fields[k - 1]; f.artefacts.doi = [`10.1000/ut-sample-field-${k}`]; });
+    const r = await runFast(w, fake, { findings, openalex: null });
+    expect(fake.calls).toEqual([]);
+    expect([r.read, r.not_reached, r.proposals, r.requests.mathlib_prs]).toEqual([[], [], [], 0]);
+    expect(w.lines).toContain("rung watch fast routes: no finding to read this morning.");
+    // the feed's own `fields` decide it: the same finding as a mathematics one is searched
+    const w2 = world();
+    const fake2 = feedFake(searchRoute());
+    await runFast(w2, fake2, { findings: [finding(MATH_ID)], openalex: null });
+    expect(askedSearchIds(fake2.calls)).toEqual([MATH_ARXIV]);
+  });
+
+  it("reads a Lean file the finding cites under the repository in any field, and still makes no search for it", async () => {
+    const w = world();
+    const fake = feedFake(contentsRoute({ [LEAN_PATH]: 200 }), searchRoute({ [MATH_ARXIV]: fx("mathlib/search-hit.json") }));
+    const r = await runFast(w, fake, { findings: [finding(MATH_ID, (f) => { f.field = "physics"; withMathlibFile(LEAN_PATH)(f); })], openalex: null });
+    expect(fake.calls).toEqual([mathlibContentsUrl(LEAN_PATH)]);
+    expect(r.proposals.map((p) => [p.finding_id, p.kind, p.url])).toEqual([[MATH_ID, "proof_accepted", mathlibMasterUrl(LEAN_PATH)]]);
+    // and a file that is not on `master` leaves no search for a finding of a field the feed does not cover
+    const w2 = world();
+    const fake2 = feedFake(contentsRoute({}), searchRoute({ [MATH_ARXIV]: fx("mathlib/search-hit.json") }));
+    const r2 = await runFast(w2, fake2, { findings: [finding(MATH_ID, (f) => { f.field = "physics"; withMathlibFile(LEAN_PATH)(f); })], openalex: null });
+    expect(fake2.calls).toEqual([mathlibContentsUrl(LEAN_PATH)]);
+    expect(r2.proposals).toEqual([]);
   });
 
   it("makes at most the feed's budget of 6 requests: the seventh finding is not reached, keeps its old turn and is first the next morning", async () => {
@@ -701,7 +734,9 @@ describe("which findings the fast routes read, the proposals' caps and the memor
     const w = world();
     const alex = alexFake({ cites: { [W_EARTH]: CITES_HIT } });
     const fake = feedFake(searchRoute(), pageRoute(CURATOR_SOURCE, PAGE_V2));
-    const r = await runFast(w, fake, { findings: [finding("math-2026-0153"), finding("earth-2026-0136")], openalex: alex.reader });
+    // (`earth-2026-0136` is made a mathematics finding, so that the mathlib search, which only the feed's own fields get, applies to both)
+    const asMath = (f: any) => { f.field = "mathematics"; };
+    const r = await runFast(w, fake, { findings: [finding("math-2026-0153"), finding("earth-2026-0136", asMath)], openalex: alex.reader });
     expect(fake.calls.filter((u) => u.includes("erdosproblems"))).toEqual([]);
     expect(alex.calls).toEqual([]);
     // the mathlib search is a route neither holds, so both are read for that alone
@@ -872,7 +907,8 @@ describe("recheckFindings() with the fast routes (SPEC §5.8, §8.9)", () => {
     const w = await watch(r, threeFake(), { openalex: alex.reader });
     expect(w.proposals.map((p) => [p.kind, p.finding_id])).toEqual([["proof_accepted", MATH_ID], ["curator_record", "math-2026-0153"], ["rerun_candidate", "earth-2026-0136"]]);
     const ids = [...THREE].sort(compareFindingIds);
-    expect(w.fast).toEqual({ read: ids, not_reached: [], proposals: 3, requests: { mathlib_prs: 3, openalex: 3, curator: 1 } });
+    // the mathlib search is made for the two mathematics findings only: the earth science one is read for its rerun alone
+    expect(w.fast).toEqual({ read: ids, not_reached: [], proposals: 3, requests: { mathlib_prs: 2, openalex: 3, curator: 1 } });
     const state = readRungWatchState(r.root);
     expect(Object.keys(state.fast)).toEqual(ids);
     expect(Object.values(state.fast)).toEqual([TODAY, TODAY, TODAY]);
