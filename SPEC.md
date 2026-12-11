@@ -9523,7 +9523,7 @@ and the findings first filed under a later date than an earlier preprint's (`KC3
 of 44 files). JL merged the PR on 2026-12-10 at 21:54 Taipei (13:54 UTC), and Kobol fast-forwarded the main
 checkout, copied the worktree's 57 snapshots into its `cache/snapshots/` and ran a clean dry run there. The first push, at 06:31 on
 2026-12-11 (22:31 UTC on the 10th), refused with TERM_DEFINED and wrote nothing, because that morning's edition had defined a term that a
-catch-up file also defined; PR #16 lists that term by id (§0.4 row 758), and since then a `--verify --dry-run` in the same checkout, on the
+catch-up file also defined; PR #16 lists that term by id, which leaves 63 new terms (§0.4 row 758), and since then a `--verify --dry-run` in the same checkout, on the
 same `main`, comes just before the push. JL ran the push in a terminal on Kobol at 07:49 Taipei (23:49 UTC on the 10th): one commit,
 `catch-up: 2026-so-far`, of 44 files (31 findings, 10 Learn pieces, the special issue, the glossary and the archive index). `validate:all` gave
 0 errors on `main`, and the production deploy was READY, with `/issues/2026-so-far` (31 findings), a finding page, a Learn page, `/issues`
