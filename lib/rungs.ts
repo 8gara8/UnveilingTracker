@@ -468,6 +468,23 @@ export function changeEntry<E extends Pick<RungEntry, "rung">>(finding: { readon
   return history[history.length - 1]!;
 }
 
+/**
+ * A finding's rung and the entry that put it there, as the record stood on `date` (SPEC §5.6: an entry recorded later does not count): `rungAt()` over the
+ * entries recorded on or before `date`, and `changeEntry()` over those entries. An issue keeps what it said on its own morning, so a rerun of an older Saturday,
+ * after the finding climbed again, still reads the rung of that day, and so does the issue context the agent is shown for it (`buildIssueContext()`). When no
+ * entry was recorded by `date` (a record that was not yet stored on it) the whole history is read, so the result is always an entry of the record.
+ * Moved here from lib/apply-issue.ts, which still exports it for its test (the context must not import the issue's writer). The generic form reads
+ * a record, or a test's entry the stored-record rules would refuse on a whole record (a later entry on the same rung by another route).
+ */
+export function standingOn<E extends Pick<RungEntry, "rung" | "recorded">>(
+  finding: { readonly rung_history: readonly E[] }, date: IsoDate,
+): { rung: Rung; entry: E } {
+  const cut = finding.rung_history.filter((r) => r.recorded <= date);
+  const history = cut.length > 0 ? cut : finding.rung_history;
+  const rung = rungAt(history, date) ?? history[history.length - 1]!.rung;
+  return { rung, entry: changeEntry({ rung, rung_history: history }) };
+}
+
 // ── Reactions and Pace C's old bar (SPEC §4.12 "The Landmark bar", §5.5) ───────────────────────
 
 /** A reaction as `independentAffiliations()` reads it; the two flags are set when a `removed` correction rewrote that field's text. */

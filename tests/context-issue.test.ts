@@ -614,3 +614,84 @@ describe("buildIssueContext(): refusals, inputs and the library's own facts", ()
     expect(without.ladder.find((m) => m.finding_id === "math-2026-0153")!.route).toBeNull();
   });
 });
+
+// A past Saturday (SPEC §4.15 "IssueContext", §8.2 `--date D` on a dry run): the stored records are today's, and some of them were written after D. The context
+// is built from each finding as the record stood on D (`recorded <= D`, SPEC §5.6), as `applyIssue()` writes the issue, so the agent is never shown a later
+// confirmation, fall or note beside a rung that says otherwise.
+describe("buildIssueContext(): a Saturday that is already in the past", () => {
+  const SAT = "2026-10-31";
+  const FELL_LATER = "math-2026-0153"; // Checked by a curator on 29 October: retracted on 3 November in these tests
+  const WAITING = "math-2026-0151"; // a Preprint with a big claim, still waiting on D: Checked on 4 November in these tests
+
+  /** `f` with a rung entry recorded on `recorded` and a note dated then appended, and its rung moved to match (what a later morning would store). */
+  function laterOn(f: Finding, rung: Rung, recorded: string, route: string | null): Finding {
+    const copy = clone(f) as Json;
+    const source_id = copy.sources[0].id;
+    copy.rung_history.push({ rung, date: recorded, recorded, source_id, route, checks: [], by: "agent", note: null });
+    copy.since_then.push({ date: recorded, text: { en: "A later note that the Saturday could not know.", zh: null }, source_ids: [source_id] });
+    copy.rung = rung;
+    return Finding.parse(copy);
+  }
+
+  /** The busy Saturday's stored world with two findings written to after D, and the same world as it stood on D. */
+  function worlds() {
+    const asOnD = inputOf("issue-busy");
+    const findings = asOnD.findings.map((f) =>
+      f.id === FELL_LATER ? laterOn(f, "retracted", "2026-11-03", null) : f.id === WAITING ? laterOn(f, "checked", "2026-11-04", "peer_review") : f);
+    return { asOnD, today: { ...asOnD, findings } };
+  }
+
+  it("reads each finding's rung and route as they stood on D, not today's", () => {
+    const { today } = worlds();
+    const stored = today.findings.find((f) => f.id === FELL_LATER)!;
+    expect(stored.rung).toBe("retracted");
+    const { context } = buildIssueContext(today);
+    const shown = context.findings.find((f) => f.id === FELL_LATER)!;
+    expect([shown.rung, shown.route]).toEqual(["checked", "curator"]);
+  });
+
+  it("leaves out the rung entries recorded after D and the notes dated after it, from the finding's record", () => {
+    const { asOnD, today } = worlds();
+    const shown = buildIssueContext(today).context.findings.find((f) => f.id === FELL_LATER)!;
+    expect(shown.rung_history.map((r) => [r.rung, r.recorded])).toEqual([["preprint", "2026-10-20"], ["checked", "2026-10-29"]]);
+    expect(shown.since_then.every((s) => s.date <= SAT)).toBe(true);
+    expect(JSON.stringify(shown)).not.toContain("could not know");
+    expect(shown).toEqual(buildIssueContext(asOnD).context.findings.find((f) => f.id === FELL_LATER));
+  });
+
+  it("reads a waiting claim's rung as on D, and keeps it waiting, as the facts do", () => {
+    const { today } = worlds();
+    const { context } = buildIssueContext(today);
+    expect(context.waiting.map((w) => [w.finding_id, w.rung])).toEqual([[WAITING, "preprint"]]);
+    expect(context.waiting_total).toBe(1);
+  });
+
+  it("is the same context, key for key, as the world as it stood on D gives (the Learn candidates read the same cut records)", () => {
+    const { asOnD, today } = worlds();
+    const onD = buildIssueContext(asOnD);
+    const built = buildIssueContext(today);
+    expect(built.context).toEqual(onD.context);
+    expect(built.text).toBe(onD.text);
+    // The candidates hold the waiting finding with its later entry cut, so this equality reads them too.
+    const candidate = built.context.learn.candidates.find((c) => c.id === WAITING)!;
+    expect(candidate.rung_history.map((r) => r.rung)).toEqual(["preprint"]);
+  });
+
+  it("changes no input: the stored findings keep what was recorded after D", () => {
+    const { today } = worlds();
+    const frozen = { ...today, findings: deepFreeze(today.findings) };
+    expect(() => buildIssueContext(frozen)).not.toThrow();
+    expect(today.findings.find((f) => f.id === FELL_LATER)!.rung_history).toHaveLength(3);
+  });
+
+  it("is untouched on a real Saturday, where nothing was recorded after D: the very same records are read", () => {
+    const input = inputOf("issue-busy");
+    const direct = buildIssueContext(input);
+    expect(direct.context).toEqual(issueContextOf("issue-busy"));
+    for (const f of direct.context.findings) {
+      const stored = input.findings.find((x) => x.id === f.id)!;
+      expect(f.rung_history).toHaveLength(stored.rung_history.length);
+      expect(f.since_then).toHaveLength(stored.since_then.length);
+    }
+  });
+});

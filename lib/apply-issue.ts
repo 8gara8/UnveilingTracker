@@ -32,10 +32,10 @@ import { isSaturday } from "./dates";
 import { byCodeUnit, termIdOf } from "./ids";
 import { issueWindowFacts } from "./issue-window";
 import { filedAs } from "./items";
-import { changeEntry, rungAt, routeOf } from "./rungs";
+import { routeOf, standingOn } from "./rungs";
 import type { Brief } from "./schema/brief";
 import type { IssueContext } from "./schema/context";
-import type { FieldId, IsoDate, Rung } from "./schema/common";
+import type { FieldId, IsoDate } from "./schema/common";
 import type { DraftIssue } from "./schema/draft-issue";
 import type { Finding } from "./schema/finding";
 import { GlossaryFile, Term } from "./schema/glossary";
@@ -218,17 +218,9 @@ function archiveAfterRollback(archive: ArchiveIndex, date: IsoDate, goneLearn: R
 
 // ── applyIssue() ─────────────────────────────────────────────────────────────────────────────────
 
-/**
- * A finding's rung and the entry that put it there, as the record stood on `date` (SPEC §5.6: an entry recorded later does not count). An issue keeps
- * what it said on its own morning, so a rerun of an older Saturday, after the finding climbed again, still reads the rung of that day.
- * Exported for its test, which reads an entry the stored-record rules would refuse on a whole record (a later entry on the same rung by another route).
- */
-export function standingOn(f: Finding, date: IsoDate): { rung: Rung; entry: Finding["rung_history"][number] } {
-  const cut = f.rung_history.filter((r) => r.recorded <= date);
-  const history = cut.length > 0 ? cut : f.rung_history;
-  const rung = rungAt(history, date) ?? history[history.length - 1]!.rung;
-  return { rung, entry: changeEntry({ rung, rung_history: history }) };
-}
+// A finding's rung and route as the record stood on the issue's date: lib/rungs.ts holds the function, since the issue context reads it too (SPEC §4.15). It is
+// re-exported for its test, which reads an entry the stored-record rules would refuse on a whole record (a later entry on the same rung by another route).
+export { standingOn };
 
 /** The fields of the findings a piece is based on, in vocabulary order; every field when it is based on none (a concept card covers no field). */
 function fieldsOfPiece(based: readonly string[], findingBy: ReadonlyMap<string, Finding>, f: (finding: Finding) => FieldId): FieldId[] {
