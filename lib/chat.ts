@@ -478,6 +478,11 @@ export interface ChatSource {
   checkers?: readonly Checker[];
   /** The short labels of the feeds the run could not read (`failedFeedNames()`), for a partial day file's clause; default none. */
   failedFeeds?: readonly string[];
+  /**
+   * The feed rows of the stored status file's newest record that holds some, for a run that collected nothing itself (an `issue_due` rerun skips collect, so its records
+   * hold none): the `feeds stale:` note then reads these, as the partial clause reads `failedFeeds`. Default none; a run whose own records hold feed rows ignores it.
+   */
+  priorFeeds?: RunRecord["feeds"];
 }
 
 const RUN_STARTS: ReadonlySet<string> = new Set(["schedule", "manual", "dry_run"]);
@@ -521,7 +526,7 @@ function allStageNotes(runs: readonly RunRecord[]): string {
 
 /** The notes rebuilt from the records, the brief and the content (§8.8), before the caller's own. */
 function rebuiltNotes(
-  date: string, brief: Brief | null, content: ChatContent, runs: readonly RunRecord[], kind: ChatInput["kind"], dryRun: boolean,
+  date: string, brief: Brief | null, content: ChatContent, runs: readonly RunRecord[], kind: ChatInput["kind"], dryRun: boolean, priorFeeds: RunRecord["feeds"] = [],
 ): string[] {
   const out: string[] = [];
   const last = runs.at(-1);
@@ -530,8 +535,9 @@ function rebuiltNotes(
   const dropped = runs.reduce((n, r) => n + (r.soft_gates?.dropped ?? 0), 0);
   if (dropped > 0) out.push(CHAT_NOTES.dropped(dropped));
 
-  // The first record's feeds: the attempt that collected (a retry reuses its pack).
-  const stale = (runs[0]?.feeds ?? []).filter((f) => f.status === "stale" || f.status === "failed").map((f) => f.id);
+  // The first record's feeds: the attempt that collected (a retry reuses its pack). A run that collected nothing (an `issue_due` rerun) has none, and the stored status file's
+  // newest record that holds some is read in their place (`priorFeeds`, §8.8 Notes), so the warning of the morning's own collect does not vanish on the rerun.
+  const stale = (runs.find((r) => r.feeds.length > 0)?.feeds ?? priorFeeds).filter((f) => f.status === "stale" || f.status === "failed").map((f) => f.id);
   if (stale.length) out.push(CHAT_NOTES.feedsStale(stale));
 
   if (brief && brief.pace.status === "stale") out.push(CHAT_NOTES.paceStale(brief.provenance.data_cutoff));
@@ -698,7 +704,7 @@ export function chatInputFor(src: ChatSource): ChatInput {
     return {
       kind: "issue", issue, day, issueRepairs: Math.max(0, ...runs.map((r) => r.issue?.repair_rounds ?? 0)),
       dataOnly: day !== null && day.edition === "data_only" ? dataOnlyFacts() : null,
-      content, runs, notes: orderNotes([...rebuiltNotes(date, day, content, runs, "issue", dryRun), ...extra]), dryRun, ...routing,
+      content, runs, notes: orderNotes([...rebuiltNotes(date, day, content, runs, "issue", dryRun, src.priorFeeds), ...extra]), dryRun, ...routing,
     };
   }
   // Any other Saturday says plainly whether its issue is out; no other day has the line, and no Saturday whose issue is stored does (a failed rerun
@@ -706,15 +712,15 @@ export function chatInputFor(src: ChatSource): ChatInput {
   const issueLine = saturday && issue === null && weekdayStored === null ? issueLineFor(date, runs, dryRun) : null;
 
   if (weekdayStored && (left === "full" || left === "partial")) {
-    return { kind: "published", brief: weekdayStored, content, runs, notes: orderNotes([...rebuiltNotes(date, weekdayStored, content, runs, "published", dryRun), ...extra]), dryRun };
+    return { kind: "published", brief: weekdayStored, content, runs, notes: orderNotes([...rebuiltNotes(date, weekdayStored, content, runs, "published", dryRun, src.priorFeeds), ...extra]), dryRun };
   }
   if (day && (left === "full" || left === "partial")) {
-    return { kind: "day", brief: day, content, runs, notes: orderNotes([...rebuiltNotes(date, day, content, runs, "day", dryRun), ...extra]), dryRun, issueLine, ...routing };
+    return { kind: "day", brief: day, content, runs, notes: orderNotes([...rebuiltNotes(date, day, content, runs, "day", dryRun, src.priorFeeds), ...extra]), dryRun, issueLine, ...routing };
   }
   if (brief && left === "data_only") {
     return {
       kind: "data_only", brief, content, runs, ...dataOnlyFacts(), issueLine, checkers: routing.checkers,
-      notes: orderNotes([...rebuiltNotes(date, brief, content, runs, "data_only", dryRun), ...extra]), dryRun,
+      notes: orderNotes([...rebuiltNotes(date, brief, content, runs, "data_only", dryRun, src.priorFeeds), ...extra]), dryRun,
     };
   }
 
@@ -736,7 +742,7 @@ export function chatInputFor(src: ChatSource): ChatInput {
     nextStep: leftOut ? BRIEF_LEFT_OUT.nextStep : next(failCode),
     runs,
     needsReview: src.needsReview ?? !dryRun,
-    notes: orderNotes([...rebuiltNotes(date, brief, content, runs, "failed", dryRun), ...extra]),
+    notes: orderNotes([...rebuiltNotes(date, brief, content, runs, "failed", dryRun, src.priorFeeds), ...extra]),
     dryRun,
     issueLine,
   };

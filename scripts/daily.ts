@@ -727,9 +727,20 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
    */
   const failedFeedsNow = (): string[] => {
     try {
-      const rec = [...state.records].reverse().find((r) => r.feeds.length > 0)
-        ?? [...(readStatus(outDir(), D)?.runs ?? [])].reverse().find((r) => r.feeds.length > 0);
-      return rec && config ? failedFeedNames(rec.feeds, config) : [];
+      const rows = [...state.records].reverse().find((r) => r.feeds.length > 0)?.feeds ?? storedFeedRows();
+      return rows.length > 0 && config ? failedFeedNames(rows, config) : [];
+    } catch (e) {
+      line(errorText(e));
+      return [];
+    }
+  };
+  /**
+   * The feed rows of the stored status file's newest record that holds some (an `issue_due` rerun collects nothing, so its own records hold none): the fallback of
+   * `failedFeedsNow()`, and the chat edition's `feeds stale:` note on such a run (`ChatSource.priorFeeds`, §8.8). Never throws.
+   */
+  const storedFeedRows = (): RunRecord["feeds"] => {
+    try {
+      return [...(readStatus(outDir(), D)?.runs ?? [])].reverse().find((r) => r.feeds.length > 0)?.feeds ?? [];
     } catch (e) {
       line(errorText(e));
       return [];
@@ -1458,7 +1469,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       }
       summary = renderChat(chatInputFor({
         date: D, content, runs: state.records, notes: state.notes, issues: state.issues, siteShows: newestEdition(content as never, D),
-        unremovedSeeds: seeds, needsReview: !!errorCode && !dryRun, checkers: config?.checkers.checkers, failedFeeds: failedFeedsNow(),
+        unremovedSeeds: seeds, needsReview: !!errorCode && !dryRun, checkers: config?.checkers.checkers, failedFeeds: failedFeedsNow(), priorFeeds: storedFeedRows(),
       }), siteUrl());
     } catch (e) {
       line(errorText(e));

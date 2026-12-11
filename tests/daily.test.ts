@@ -4206,6 +4206,23 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
     }
   }, TIMEOUT);
 
+  it("D109d an issue_due rerun keeps the morning's feeds-stale note: its records collected nothing, so the note reads the stored status file's feed rows", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    const stale = (text: string) => text.match(/feeds stale: (.+?)(?: · |\. https?:|\n|$)/)?.[1];
+    const morning = stale(satSummary(h));
+    expect(morning).toMatch(/^arxiv-math, /);
+    h.clock.set(h.clock() + 2 * MIN);
+    expect(await run(h, ["--trigger", "manual"])).toBe(0);
+    const r = lastRun(h);
+    expect(r.feeds).toEqual([]);
+    expect(statuses(r).collect).toBe("skipped");
+    expect(stale(satSummary(h))).toBe(morning);
+  }, TIMEOUT);
+
   it("D110 --force on a Saturday replaces the day file and then writes the issue again: publishIssue is told to replace, the issue stage runs after the new day file", async () => {
     const h = sat();
     satAgent(h);

@@ -8529,7 +8529,7 @@ skipped** and **dry-run** formats are Cyber's (a dry run of a full or partial ed
 sentence as the data line and the script rung changes in place of the KEV line. `NEXT_STEP` and
 `WHAT_HAPPENED` are Cyber's texts with
 this project's times. Notes, in order, when they apply: `N findings dropped (unverified)`, `feeds stale:
-<ids>` (the first 5 ids, then `and N more`, as the partial notice does, §4.2), `Pace stale: data to <d Mon>`, `Chinese edition not ready (E_ZH)`, `links: N broken, M changed`,
+<ids>` (the first 5 ids, then `and N more`, as the partial notice does, §4.2; read from the first of the run's records that holds feed rows, and, when none does, from the stored status file's newest record that does, which `ChatSource.priorFeeds` carries, so an `issue_due` rerun, which collects nothing, keeps its morning's note), `Pace stale: data to <d Mon>`, `Chinese edition not ready (E_ZH)`, `links: N broken, M changed`,
 `site not yet showing this edition` (or, in the same place, `site not yet showing this issue`: printed on the issue edition, outside a dry run, when the newest run record that holds an `issue` record says `ok` and its `deploy.shows_issue` is not D, §8.2), `usage NN% of <window> limit`, `status not saved`, `replaced the
 HH:MM edition (--force)`, `Dependencies changed since the last npm ci`, one `seed/ledger/<file> still
 holds removed text` for each file `unremovedSeeds()` lists (§8.13), one `term first used in <finding id>

@@ -1224,6 +1224,17 @@ describe("Notes", () => {
     expect(notesOf([runRecord(D, { feeds: [feed("beta", "ok")] })])).toBeUndefined();
   });
 
+  it("reads the stored status file's feed rows (priorFeeds) only when the run's own records hold none, as an issue_due rerun does", () => {
+    const prior = [feed("alpha", "stale"), feed("beta", "ok"), feed("gamma", "failed")];
+    // An issue_due rerun skips collect: its records hold no feed rows, so the morning's own warning is read from the stored record.
+    expect(notesOf([base()], { priorFeeds: prior })).toBe("Notes: feeds stale: alpha, gamma");
+    expect(notesOf([base()], { priorFeeds: [feed("beta", "ok")] })).toBeUndefined();
+    expect(notesOf([base()])).toBeUndefined();
+    // A record that did collect wins, even when all of its feeds are ok.
+    expect(notesOf([runRecord(D, { feeds: [feed("beta", "ok")] })], { priorFeeds: prior })).toBeUndefined();
+    expect(notesOf([runRecord(D, { feeds: [feed("omega", "failed")] })], { priorFeeds: prior })).toBe("Notes: feeds stale: omega");
+  });
+
   it("notes a stale Pace with the data's date, and nothing for an ok or missing Pace", () => {
     const stale = variant(D, (b) => { b.pace.status = "stale"; });
     expect(notesOf([base()], {}, stale)).toBe(`Notes: Pace stale: data to ${dm(brief.provenance.data_cutoff)}`);
