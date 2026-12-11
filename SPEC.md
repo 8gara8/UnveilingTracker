@@ -7121,7 +7121,7 @@ or not an issue is stored); a full or partial one is `skip_published`, unless it
 `--data-only`) or the state below.
 
 - **`issue_due`**: D is a Saturday, `briefs/D.json` is a stored full or partial brief or day file (a Saturday brief of the old format
-  counts, so the first Saturday after the switch is covered), `issues/D.json` is not stored, the run is not `--force`, `--data-only` or
+  counts too, and the issue is written over it), `issues/D.json` is not stored, the run is not `--force`, `--data-only` or
   `--no-issue`, and the clock state is `normal` or `after_hard_stop`. The note is "Weekly issue due: the day file is published and the
   issue is not." (`NOTES.issueDue`). The run skips the filing: collect is `skipped` (no pack, so the chat edition reads the stored status
   file's feed rows), metrics is the normal stage and finds the committed `metrics/D.json` (reused with `NOTES.reusedMetrics(D)`, so no
