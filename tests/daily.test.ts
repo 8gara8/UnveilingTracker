@@ -4225,4 +4225,28 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
       drop(h);
     }
   }, TIMEOUT * 2);
+
+  it("D122 a Saturday filing's snapshot round ends by issueStartBy less the snapshot reserve, where a weekday's ends 3 minutes on", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    stage(issueOk());
+    const call = vi.mocked(runAgent).getMockImplementation()!;
+    vi.mocked(runAgent).mockImplementation(async (...args) => {
+      const r = await call(...args);
+      h.clock.set(at(S, "03:55"));
+      return r;
+    });
+    try {
+      expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    } finally {
+      vi.mocked(runAgent).mockImplementation(call);
+    }
+    expect(vi.mocked(snapshotUrls)).toHaveBeenCalled();
+    const snap = vi.mocked(snapshotUrls).mock.calls[0]![0];
+    // 04:00 less the 4 minute reserve is 03:56, one minute after the clock stood; the weekday's cap, the 3 minute round, would be 03:58.
+    near(snap.deadline! - Date.now(), MIN, 20_000);
+    expect(lastRun(h)).toMatchObject({ outcome: "published_full", error_code: null });
+    drop(h);
+  }, TIMEOUT);
 });
