@@ -173,7 +173,14 @@ describe("the P3 contract", () => {
       watchdogLateStartMs: 600_000,
       noDeadlineMs: 4_500_000,
       noDeadlineRetryGapMs: 2_100_000,
+      noDeadlineIssueGapMs: 1_500_000,
       noDeadlineZhGapMs: 1_200_000,
+      issueRepairMaxMs: 360_000,
+      issueRepairFloorMs: 120_000,
+      issueSnapshotRoundMs: 180_000,
+      issueSnapshotReserveMs: 60_000,
+      issuePassSlackMs: 120_000,
+      issueTailMs: 540_000,
       windowWaitMs: 900_000,
       cliVersionMs: 30_000,
       keychainMs: 10_000,
@@ -345,6 +352,10 @@ describe("the run-log lines (RL1)", () => {
       restarting: LINES.restarting("a1b2c3d"),
       watchdog: LINES.watchdog("04:27"),
       runEnded: LINES.runEnded("failed"),
+      issueStart: LINES.issueStart({ startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" }),
+      issueSkipped: LINES.issueSkipped("late", "04:00"),
+      issuePublished: LINES.issuePublished({ hhmm: "04:12", sha7: "a1b2c3d", developments: 6, learn: "new" }),
+      issueFailed: LINES.issueFailed("E_TIMEOUT"),
     };
     expect(Object.keys(LINES).sort()).toEqual(Object.keys(lines).sort());
     for (const l of Object.values(lines)) {
@@ -354,7 +365,7 @@ describe("the run-log lines (RL1)", () => {
       expect(parseRunLine(`03:15:01 ${l}`), l).toEqual(parseRunLine(l));
     }
     // Each writer's line reads back into the parts it was given.
-    expect(parseRunLine(lines.first)).toEqual({ kind: "first", date: "2026-12-04", trigger: "schedule", dryRun: true, dataCutoff: "2026-11-30", hardStop: "04:25", retryCutoff: "03:50" });
+    expect(parseRunLine(lines.first)).toEqual({ kind: "first", date: "2026-12-04", trigger: "schedule", dryRun: true, dataCutoff: "2026-11-30", hardStop: "04:25", retryCutoff: "03:50", issueBy: null });
     expect(parseRunLine(lines.cli)).toEqual({ kind: "cli", version: "2.1.316" });
     expect(parseRunLine(lines.agent)).toEqual({ kind: "agent", attempt: 1, repair: null, exitCode: 0, timedOutMin: null, turns: 2, tools: { Read: 1 }, fetches: 0, budget: 40, isError: true });
     expect(parseRunLine(lines.noDraft)).toEqual({ kind: "no_draft", attempt: 1 });
@@ -367,6 +378,10 @@ describe("the run-log lines (RL1)", () => {
     expect(parseRunLine(lines.restarting)).toEqual({ kind: "restarting", sha7: "a1b2c3d" });
     expect(parseRunLine(lines.watchdog)).toEqual({ kind: "watchdog", time: "04:27" });
     expect(parseRunLine(lines.runEnded)).toEqual({ kind: "run_ended", outcome: "failed" });
+    expect(parseRunLine(lines.issueStart)).toEqual({ kind: "issue_start", startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" });
+    expect(parseRunLine(lines.issueSkipped)).toEqual({ kind: "issue_skipped", reason: "late", startBy: "04:00" });
+    expect(parseRunLine(lines.issuePublished)).toEqual({ kind: "issue_published", time: "04:12", sha7: "a1b2c3d", developments: 6, learn: "new" });
+    expect(parseRunLine(lines.issueFailed)).toEqual({ kind: "issue_failed", code: "E_TIMEOUT" });
     // Timed out and stopped agent lines hold no exit code; the other reasons for no retry hold no cutoff.
     expect(parseRunLine(LINES.agent({ ...o, exitCode: null, timedOutMin: 30, repair: 2 })))
       .toEqual({ kind: "agent", attempt: 1, repair: 2, exitCode: null, timedOutMin: 30, turns: 2, tools: { Read: 1 }, fetches: 0, budget: 40, isError: true });
